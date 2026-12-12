@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 113,
+ "total": 114,
  "verify_jwt_false": [
   "ai-recommendations",
   "asia-ingestion",
@@ -222,6 +222,37 @@
     "cors.ts",
     "request-id.ts",
     "structured-logger.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
+   "nome": "app-vitals-ingest",
+   "entrada": "supabase/functions/app-vitals-ingest/index.ts",
+   "arquivos": 1,
+   "linhas": 105,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [
+    "record_app_vital"
+   ],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth.ts",
+    "cors.ts",
+    "request-id.ts",
+    "structured-logger.ts",
+    "zod-validate.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -563,7 +594,7 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 1
   },
@@ -598,7 +629,7 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 1
   },
@@ -606,7 +637,7 @@
    "nome": "cnpj-lookup",
    "entrada": "supabase/functions/cnpj-lookup/index.ts",
    "arquivos": 2,
-   "linhas": 200,
+   "linhas": 205,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -769,7 +800,7 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 1
   },
@@ -888,7 +919,7 @@
    "nome": "connections-hub-audit",
    "entrada": "supabase/functions/connections-hub-audit/index.ts",
    "arquivos": 1,
-   "linhas": 240,
+   "linhas": 242,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1418,7 +1449,7 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 1
   },
@@ -2171,7 +2202,7 @@
    "nome": "manage-users",
    "entrada": "supabase/functions/manage-users/index.ts",
    "arquivos": 1,
-   "linhas": 493,
+   "linhas": 501,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2655,7 +2686,7 @@
    "nome": "process-queue",
    "entrada": "supabase/functions/process-queue/index.ts",
    "arquivos": 1,
-   "linhas": 83,
+   "linhas": 84,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3234,7 +3265,7 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 1
   },
@@ -3383,7 +3414,7 @@
    "nome": "step-up-verify",
    "entrada": "supabase/functions/step-up-verify/index.ts",
    "arquivos": 1,
-   "linhas": 417,
+   "linhas": 420,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

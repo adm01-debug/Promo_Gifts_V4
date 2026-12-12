@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3296,
+ "migrations": 3344,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -189,6 +189,7 @@
   "v_cf_recon_progress",
   "v_color_hierarchy",
   "v_color_nuances_public",
+  "v_commemorative_dates_calendar",
   "v_compras_catalogo",
   "v_compras_precos_faixa",
   "v_compras_precos_variante",
@@ -261,9 +262,13 @@
   "vw_product_images_health",
   "vw_product_notebook_complete",
   "vw_product_novelties_active",
+  "vw_products_commercial_packing",
   "vw_products_min_quantity",
   "vw_products_packaging_info",
   "vw_products_seo_status",
+  "vw_rupture_confidence_audit",
+  "vw_rupture_gap_purchase",
+  "vw_rupture_live_divergence",
   "vw_seo_dashboard",
   "vw_sitemap_all",
   "vw_sitemap_categories",
@@ -281,6 +286,7 @@
   "admin_active_sessions",
   "admin_execute_role_migration_batch",
   "admin_health_check_gravacao",
+  "admin_recurring_errors_last_hour",
   "admin_revoke_user_sessions",
   "apply_transform",
   "assert_quote_discount_integrity",
@@ -427,6 +433,7 @@
   "create_materials_batch",
   "create_mockup_credit_account",
   "create_organization_with_owner",
+  "create_quote_approval_link",
   "create_quote_transactional",
   "create_quote_version",
   "create_quote_with_discount_approval_transactional",
@@ -522,6 +529,9 @@
   "fn_asia_enrich_parent",
   "fn_asia_find_not_found",
   "fn_asia_fix_multi_main_images",
+  "fn_asia_harvest_queue_batch",
+  "fn_asia_image_queue_overview",
+  "fn_asia_image_queue_requeue",
   "fn_asia_import_youtube_videos",
   "fn_asia_legacy_dispatch_batch",
   "fn_asia_legacy_harvest_batch",
@@ -570,6 +580,7 @@
   "fn_backfill_product_attributes_safe",
   "fn_backfill_product_categories",
   "fn_backfill_queue_reap_stuck",
+  "fn_backfill_supplier_external_id",
   "fn_batch_extract_materials_from_name",
   "fn_batch_populate_packing",
   "fn_batch_update_cart_item_sort_order",
@@ -633,6 +644,7 @@
   "fn_cron_guard",
   "fn_cron_safe_run",
   "fn_cron_watchdog",
+  "fn_custom_kits_assert_price_sum",
   "fn_custom_kits_sync_user_id",
   "fn_dar_check_valid_until_future",
   "fn_dar_enforce_initial_status",
@@ -652,11 +664,14 @@
   "fn_derive_similarity_pairs_on_insert",
   "fn_detect_recurring_errors_last_hour",
   "fn_detecta_familia_cor",
+  "fn_dev_index_usage_report",
+  "fn_dev_ingestion_health",
   "fn_dev_medallion_health",
   "fn_dev_ops_connection_health",
   "fn_dev_ops_infra_telemetry",
   "fn_dev_pipeline_health_history",
   "fn_dev_pipeline_known_issues",
+  "fn_dev_public_contract",
   "fn_dev_supplier_pipeline_health",
   "fn_display_product_name",
   "fn_distribute_percentage",
@@ -712,6 +727,7 @@
   "fn_force_user_logout",
   "fn_format_capacity_display",
   "fn_format_dimensions_display",
+  "fn_frontend_telemetry_overview",
   "fn_generate_category_jsonld",
   "fn_generate_market_insights_cache",
   "fn_generate_trends_insights",
@@ -825,6 +841,11 @@
   "fn_notify_champions_on_quote_status",
   "fn_notify_discount_approval_requested",
   "fn_notify_user",
+  "fn_novelties_by_source",
+  "fn_novelties_pipeline_list",
+  "fn_novelties_pipeline_stats",
+  "fn_novelty_health",
+  "fn_novelty_set_flags",
   "fn_order_items_calc_subtotal",
   "fn_orders_sync_seller",
   "fn_pad_categoria_escolha_humana",
@@ -975,6 +996,9 @@
   "fn_run_schema_drift_check",
   "fn_run_smoke_tests",
   "fn_ruptura_forecast_7_15_30",
+  "fn_rupture_by_level",
+  "fn_rupture_confidence_audit",
+  "fn_rupture_gap_purchase",
   "fn_safe_bool",
   "fn_safe_int",
   "fn_safe_jsonb_arr",
@@ -984,6 +1008,9 @@
   "fn_sanitize_url",
   "fn_save_ai_enrichment_results",
   "fn_save_quote_draft",
+  "fn_seo_dashboard",
+  "fn_seo_products_status",
+  "fn_seo_recalc_product",
   "fn_set_category_min_quantity",
   "fn_set_product_as_new",
   "fn_set_updated_at",
@@ -1073,6 +1100,7 @@
   "fn_standardize_raw",
   "fn_standardize_supplier",
   "fn_standardize_variant",
+  "fn_stock_cost_history",
   "fn_super_filtro",
   "fn_super_filtro_facets",
   "fn_super_filtro_opcoes",
@@ -1124,6 +1152,7 @@
   "fn_sync_variant_to_product",
   "fn_sync_vss_to_variant",
   "fn_sync_workspace_notifications_search_vector",
+  "fn_system_alerts_list",
   "fn_system_health_overview",
   "fn_system_health_summary",
   "fn_toggle_group_similarity_pairs",
@@ -1317,6 +1346,9 @@
   "get_promo_sales_90d_by_product",
   "get_promo_sales_ranking",
   "get_public_schema_signatures",
+  "get_quote_approval_summary",
+  "get_quote_public_by_token",
+  "get_quote_public_portal",
   "get_quote_token_by_value",
   "get_quote_token_public",
   "get_root_categories",
@@ -1452,6 +1484,9 @@
   "mark_all_notifications_read",
   "mark_for_processing_trigger",
   "mark_notification_read",
+  "mark_quote_approval_viewed",
+  "mark_quote_token_viewed",
+  "mark_quote_viewed",
   "mark_step_up_password_verified",
   "mcp_audit_actor",
   "mcp_audit_violation",
@@ -1499,6 +1534,7 @@
   "process_supplier_product_data",
   "process_supplier_products_batch",
   "products_generate_search_vector",
+  "promo_colaboradores_publicos",
   "public",
   "purge_edge_invocations_old",
   "purge_expired_security_data",
@@ -1507,6 +1543,7 @@
   "purge_old_audit_logs",
   "purge_old_login_attempts",
   "purge_old_rate_limits",
+  "quote_discount_approval_threshold",
   "rate_limit_check",
   "recalc_order_total",
   "recalculate_sale_prices",
@@ -1574,6 +1611,8 @@
   "set_product_defaults_from_supplier",
   "set_quote_sent_at",
   "set_updated_at",
+  "sign_quote_public",
+  "sign_quote_response",
   "sincronizar_estoque_spot",
   "slugify",
   "snapshot_hardening_status",
@@ -1584,6 +1623,7 @@
   "start_step_up_challenge",
   "step_up_challenge_create",
   "step_up_challenge_verify",
+  "step_up_challenges_guard_flags",
   "step_up_token_create",
   "step_up_token_revoke",
   "step_up_user_settings_get",
@@ -3732,6 +3772,13 @@
    "funcao": "fn_sm_url_map_set_updated"
   },
   {
+   "nome": "trg_step_up_challenges_guard_flags",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "step_up_challenges",
+   "funcao": "step_up_challenges_guard_flags"
+  },
+  {
    "nome": "trg_arquivo_stock_daily_summary",
    "quando": "after",
    "evento": "delete",
@@ -3940,14 +3987,24 @@
    "migration": "20260623171906_fix06_redistribuir_cron_horarios_saindo_00.sql"
   },
   {
+   "nome": "alert-products-without-images",
+   "agenda": "0 8 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "alert-supplier-settings-incomplete",
+   "agenda": "0 9 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "analyze-dictionaries-daily",
    "agenda": "0 2 * * *",
-   "migration": "20260627111905_r8_fix_monitoring_analyze_dictionaries_cron_20260627.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "analyze-weekly-supplement",
    "agenda": "0 3 * * 6",
-   "migration": "20260623101524_add_analyze_cron_supplemental_tables.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "anon-catalog-grant-audit-6h",
@@ -3956,8 +4013,13 @@
   },
   {
    "nome": "anon-insert-rate-purge",
-   "agenda": "*/10 * * * *",
-   "migration": "20260905033718_audit_r3_anon_insert_rate_guard.sql"
+   "agenda": "1,16,31,46 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "app_vitals_purge_weekly",
+   "agenda": "20 4 * * 0",
+   "migration": "20261209210002_app_vitals_tabela_web_vitals.sql"
   },
   {
    "nome": "asia-enqueue-new-products",
@@ -3975,14 +4037,19 @@
    "migration": "20261220180000_medallion_2_7_crons_kit_e_videos_asia_embutidos.sql"
   },
   {
+   "nome": "asia-stock-sync",
+   "agenda": "52 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "auto-block-extreme-offenders",
    "agenda": "*/15 * * * *",
    "migration": "20260419125044_030d3b11-a20a-4092-8fd3-f30da17ff7e8.sql"
   },
   {
    "nome": "auto-block-offenders",
-   "agenda": "1,6,11,16,21,26,31,36,41,46,51,56 * * * *",
-   "migration": "20260623171736_fix02_redistribuir_cron_5min_sql_jobs.sql"
+   "agenda": "1,16,31,46 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "auto-revoke-orphan-mcp-full-keys",
@@ -3997,8 +4064,18 @@
   },
   {
    "nome": "backfill-queue-reap-stuck",
-   "agenda": "*/15 * * * *",
-   "migration": "20261013171417_incidente_2026_10_13_backfill_queue_reaper_idempotente.sql"
+   "agenda": "2,17,32,47 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "backfill-supplier-external-id",
+   "agenda": "17 */6 * * *",
+   "migration": "20261215120000_backfill_supplier_external_id_recorrente.sql"
+  },
+  {
+   "nome": "category-resync-weekly",
+   "agenda": "0 2 * * 0",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "cf-recon-collect",
@@ -4023,12 +4100,18 @@
   {
    "nome": "cleanup-expired-auth-sessions",
    "agenda": "0 4 * * *",
-   "migration": "20261101192817_auth001_cleanup_sessions_cron.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "cleanup-expired-collections-trash",
    "agenda": "25 2 * * *",
    "migration": "20261209080003_retencao_agenda_limpezas_orfas.sql"
+  },
+  {
+   "nome": "cleanup-expired-favorites-trash",
+   "agenda": "15 2 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "cleanup-notifications"
   },
   {
    "nome": "cleanup-expired-token-revocations",
@@ -4041,9 +4124,21 @@
    "migration": "20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql"
   },
   {
+   "nome": "cleanup-notifications",
+   "agenda": "10 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "cleanup-notifications"
+  },
+  {
+   "nome": "cleanup-novelties",
+   "agenda": "5 4 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "cleanup-novelties"
+  },
+  {
    "nome": "cleanup-product-webhook-nonces-hourly",
    "agenda": "17 * * * *",
-   "migration": "20260524202319_add_product_webhook_nonces.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "cleanup-request-rate-limits",
@@ -4051,10 +4146,31 @@
    "migration": "20261209080003_retencao_agenda_limpezas_orfas.sql"
   },
   {
+   "nome": "cleanup-security-logs",
+   "agenda": "30 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "cleanup-skipped-backfill-items",
+   "agenda": "0 2 * * 0",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "cleanup-stale-ai-pending-logs",
    "agenda": "3,13,23,33,43,53 * * * *",
    "migration": "20260623171825_fix04_redistribuir_cron_10min_jobs.sql",
    "chama_edge": "backfill-image-dimensions"
+  },
+  {
+   "nome": "cleanup-webhook-delivery-locks-hourly",
+   "agenda": "47 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "comparison-price-watcher"
+  },
+  {
+   "nome": "cleanup-webhook-logs-daily",
+   "agenda": "10 4 * * *",
+   "migration": "20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
   },
   {
    "nome": "collections-watcher",
@@ -4066,6 +4182,12 @@
    "nome": "color-health-daily",
    "agenda": "19 6 * * *",
    "migration": "20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql"
+  },
+  {
+   "nome": "comparison-price-watcher",
+   "agenda": "40 6 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "comparison-price-watcher"
   },
   {
    "nome": "connections-auto-test",
@@ -4082,12 +4204,12 @@
   {
    "nome": "cron_job_run_details_purge_weekly",
    "agenda": "0 4 * * 0",
-   "migration": "20260524204210_colapso_p0_rotacionar_cron_job_run_details_20260524.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "daily-expire-quotes",
    "agenda": "30 3 * * *",
-   "migration": "20260623000000_fix_audit_novo_orcamento_batch2.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "dashboard-insights-cache-cleanup",
@@ -4096,9 +4218,19 @@
   },
   {
    "nome": "dispatcher-failure-alert",
-   "agenda": "3,13,23,33,43,53 * * * *",
-   "migration": "20261022100020_fix_cron_dispatcher_failure_alert.sql",
+   "agenda": "5,20,35,50 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
    "chama_edge": "hash-product-images"
+  },
+  {
+   "nome": "dispatcher-log-cleanup",
+   "agenda": "0 3 * * 0",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "dispatcher-log-sync",
+   "agenda": "*/2 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "expire-product-novelties",
@@ -4124,13 +4256,19 @@
   },
   {
    "nome": "fantasmas-deactivate-guard",
-   "agenda": "4,9,14,19,24,29,34,39,44,49,54,59 * * * *",
-   "migration": "20260623171736_fix02_redistribuir_cron_5min_sql_jobs.sql"
+   "agenda": "4,34 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "favorites-watcher",
+   "agenda": "20 6 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "favorites-watcher"
   },
   {
    "nome": "fix_price_verified_drift_daily",
    "agenda": "15 3 * * *",
-   "migration": "20260627191603_fix_price_last_verified_drift_and_harden_trigger_20260627.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "frontend-telemetry-retention",
@@ -4139,8 +4277,8 @@
   },
   {
    "nome": "generate-blurhashes",
-   "agenda": "1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59 * * * *",
-   "migration": "20260623171946_fix08_redistribuir_2min_http_jobs_odd_even.sql",
+   "agenda": "40 9-23/2 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
    "chama_edge": "generate-blurhashes"
   },
   {
@@ -4150,8 +4288,8 @@
   },
   {
    "nome": "hash-product-images",
-   "agenda": "4,14,24,34,44,54 * * * *",
-   "migration": "20261022100021_fix_cron_hash_product_images.sql",
+   "agenda": "26 9-23/2 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
    "chama_edge": "hash-product-images"
   },
   {
@@ -4168,7 +4306,7 @@
   {
    "nome": "kill_switch_hits_purge_weekly",
    "agenda": "0 4 * * 0",
-   "migration": "20260524213813_colapso_fase3_kill_switch_telemetry.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "kit-component-auto-approve",
@@ -4181,9 +4319,54 @@
    "migration": "20260623171906_fix06_redistribuir_cron_horarios_saindo_00.sql"
   },
   {
+   "nome": "kit-component-variant-skus-refresh",
+   "agenda": "20 */6 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "kit-enrich-daily",
+   "agenda": "45 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "kit-ficha-fetch",
+   "agenda": "12 1,4,7 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "kit-ficha-parse-site",
+   "agenda": "33 1-8 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "kit-ficha-promote",
+   "agenda": "38 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "kit-material-propagate",
+   "agenda": "10 */6 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "kit-sync-personalization-notes",
    "agenda": "31 6,18 * * *",
    "migration": "20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql"
+  },
+  {
+   "nome": "magazine-cleanup-nightly",
+   "agenda": "15 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "magazine-partition-maintenance",
+   "agenda": "0 4 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "magazine-view-rollup-hourly",
+   "agenda": "5 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "medallion-coverage-daily",
@@ -4203,12 +4386,22 @@
   {
    "nome": "monitor-connections",
    "agenda": "* * * * *",
-   "migration": "20260623172206_fix11_monitoring_connection_guard_table.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "notebook-specs-daily",
    "agenda": "7 5 * * *",
    "migration": "20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql"
+  },
+  {
+   "nome": "novelties-safeguard-hourly",
+   "agenda": "5 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "novelties-sync-bihourly",
+   "agenda": "20 */2 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "ops-grants-self-heal",
@@ -4223,18 +4416,34 @@
   {
    "nome": "pgss-history-weekly",
    "agenda": "41 3 * * 1",
-   "migration": "20260917150000_e40_ops_pgss_history.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "pipeline-health-check-4h",
-   "agenda": "0 */4 * * *",
-   "migration": "20260710111227_create_pipeline_health_cron_2026_07.sql"
+   "agenda": "1 */4 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "pipeline-health-hourly",
+   "agenda": "15 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "pipeline-print-profiles",
    "agenda": "14,29,44,59 * * * *",
    "migration": "20260623171803_fix03_redistribuir_cron_15min_jobs.sql",
    "chama_edge": "process-queue"
+  },
+  {
+   "nome": "pipeline-run-log-purge-weekly",
+   "agenda": "0 4 * * 0",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "populate-novelties-from-supplier",
+   "agenda": "5 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "process-scheduled-reports"
   },
   {
    "nome": "pre-generate-market-insights",
@@ -4255,8 +4464,13 @@
   {
    "nome": "process-scheduled-reports",
    "agenda": "5 * * * *",
-   "migration": "20261108030000_ft005_cron_scheduled_reports.sql",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
    "chama_edge": "process-scheduled-reports"
+  },
+  {
+   "nome": "purge_crm_callback_events_daily",
+   "agenda": "17 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "purge-audit-logs-daily",
@@ -4278,17 +4492,17 @@
   {
    "nome": "purge-kit-quote-requests",
    "agenda": "23 3 * * 0",
-   "migration": "20261018170100_e070_purge_idempotency_ledgers.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "purge-kit-save-requests",
    "agenda": "17 3 * * 0",
-   "migration": "20261018170100_e070_purge_idempotency_ledgers.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "purge-magazine-duplicate-requests",
    "agenda": "31 3 * * 0",
-   "migration": "20261018170100_e070_purge_idempotency_ledgers.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "purge-spr-history-daily",
@@ -4313,8 +4527,8 @@
   },
   {
    "nome": "reconcile-category-products-count",
-   "agenda": "3,18,33,48 * * * *",
-   "migration": "20260623183156_categories_products_count_reconcile_fn_and_cron.sql"
+   "agenda": "5,20,35,50 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "reconcile-stock-gold-daily",
@@ -4374,9 +4588,26 @@
    "migration": "20260623171803_fix03_redistribuir_cron_15min_jobs.sql"
   },
   {
+   "nome": "reposicao-backfill-hourly",
+   "agenda": "42 */4 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "resync-product-physical-weekly",
    "agenda": "0 3 * * 0",
-   "migration": "20260627114025_add_resync_product_physical_cron_20260627.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "send-digest"
+  },
+  {
+   "nome": "retry-failed-webhook-deliveries-10min",
+   "agenda": "*/10 * * * *",
+   "migration": "20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql"
+  },
+  {
+   "nome": "revoke-truncate-daily",
+   "agenda": "5 0 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "send-digest"
   },
   {
    "nome": "schema-drift-check",
@@ -4384,9 +4615,15 @@
    "migration": "20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql"
   },
   {
+   "nome": "send-digest",
+   "agenda": "0 8 * * 1",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
+   "chama_edge": "send-digest"
+  },
+  {
    "nome": "send-scheduled-reports",
    "agenda": "10 * * * *",
-   "migration": "20261108030000_ft005_cron_scheduled_reports.sql",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
    "chama_edge": "send-scheduled-reports"
   },
   {
@@ -4397,7 +4634,7 @@
   {
    "nome": "seo-recalculate-stale-scores",
    "agenda": "30 5 * * *",
-   "migration": "20260611131150_seo_create_pgcron_jobs.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "sm-category-collect",
@@ -4427,8 +4664,8 @@
   },
   {
    "nome": "sm-stock-guard",
-   "agenda": "3,8,13,18,23,28,33,38,43,48,53,58 * * * *",
-   "migration": "20260623171736_fix02_redistribuir_cron_5min_sql_jobs.sql"
+   "agenda": "51 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "sm-url-discover-collect",
@@ -4441,14 +4678,19 @@
    "migration": "20260623171825_fix04_redistribuir_cron_10min_jobs.sql"
   },
   {
+   "nome": "sm-url-map-rebuild",
+   "agenda": "30 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "sm-variant-coherence-guard",
-   "agenda": "2,7,12,17,22,27,32,37,42,47,52,57 * * * *",
-   "migration": "20260623171736_fix02_redistribuir_cron_5min_sql_jobs.sql"
+   "agenda": "57 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "smoke_tests_monthly",
    "agenda": "0 3 1 * *",
-   "migration": "20260525005350_colapso_fase5_smoke_tests_mensal_history_v2.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "smoke_tests_runs_purge",
@@ -4479,12 +4721,12 @@
   {
    "nome": "spot-stock-collect-dispatch",
    "agenda": "5 * * * *",
-   "migration": "20261205130000_spot_stock_auto_collect_pg_net.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "spot-stock-collect-harvest",
    "agenda": "25 * * * *",
-   "migration": "20261205130000_spot_stock_auto_collect_pg_net.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "spot-stock-fast-sync",
@@ -4497,9 +4739,19 @@
    "migration": "20260610121713_p0_quarentena_01_promote_failures_marcam_bronze.sql"
   },
   {
+   "nome": "stock_daily_aggregation",
+   "agenda": "30 22 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "stock_snapshots_weekly_purge",
    "agenda": "11 3 * * 0",
    "migration": "20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql"
+  },
+  {
+   "nome": "stock-daily-backfill-today",
+   "agenda": "15 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "supplier-freshness-alert-daily",
@@ -4509,12 +4761,12 @@
   {
    "nome": "supplier-history-default-partition-alert",
    "agenda": "15 4 * * *",
-   "migration": "20260916193000_e25_supplier_history_partition_automation.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "supplier-history-partition-maintenance",
    "agenda": "0 4 * * *",
-   "migration": "20260916193000_e25_supplier_history_partition_automation.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "sync-derived-product-flags",
@@ -4522,14 +4774,29 @@
    "migration": "20260623172143_fix10_stagger_daily_jobs_3am_storm_v2.sql"
   },
   {
+   "nome": "sync-dynamic-collections",
+   "agenda": "10 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "sync-is-new-expires-at",
+   "agenda": "10 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "sync-is-stockout-universal",
-   "agenda": "0,10,20,30,40,50 * * * *",
-   "migration": "20261022100022_fix_cron_sync_is_stockout_universal.sql"
+   "agenda": "0,15,30,45 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "sync-supplier-timestamps-hourly",
+   "agenda": "57 * * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "table-size-history-daily",
    "agenda": "17 3 * * *",
-   "migration": "20260916211500_e30_ops_table_size_history.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "tags-auto-incremental",
@@ -4547,6 +4814,11 @@
    "migration": "20261101193530_perf002_vacuum_fix_separate_jobs.sql"
   },
   {
+   "nome": "vacuum-high-dead-tuples",
+   "agenda": "30 4 * * 0",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
    "nome": "vacuum-product-novelties",
    "agenda": "3 3 * * 0",
    "migration": "20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql"
@@ -4554,7 +4826,7 @@
   {
    "nome": "vacuum-product-variants-weekly",
    "agenda": "8 3 * * 0",
-   "migration": "20260623184852_fix_vacuum_product_novelties_cron_20260623.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "vacuum-products-post-refactor-20260623",
@@ -4564,7 +4836,12 @@
   {
    "nome": "vacuum-products-weekly",
    "agenda": "3 3 * * 0",
-   "migration": "20260623184852_fix_vacuum_product_novelties_cron_20260623.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "vacuum-request-rate-limits",
+   "agenda": "30 3 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "vacuum-snapshots-now",
@@ -4574,7 +4851,12 @@
   {
    "nome": "vacuum-stock-snapshots",
    "agenda": "0 3 * * 0",
-   "migration": "20261101170001_perf003_vacuum_stock_snapshots_cron.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "video-botcheck-heal",
+   "agenda": "30 1 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "video-recover-stuck",
@@ -4594,7 +4876,7 @@
   {
    "nome": "wraparound-toast-sequence-monitor",
    "agenda": "0 6 * * *",
-   "migration": "20260917160000_e33_ops_wraparound_monitor.sql"
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "xbz-enrich-gold-extractors",
@@ -4614,8 +4896,8 @@
   },
   {
    "nome": "xbz-site-scrape",
-   "agenda": "1,11,21,31,41,51 * * * *",
-   "migration": "20260623184012_fix_b3_b4_b5_guard_xbz_sunday_v2.sql"
+   "agenda": "1,31 1-8 * * *",
+   "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
   },
   {
    "nome": "xbz-stock-sync",
@@ -5424,6 +5706,34 @@
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
+   "nao_usada": true
+  },
+  "_bkp_profiles_org_20261206": {
+   "colunas": {
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "organization_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261206111500_fix_rls_tautologia_organization.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": true,
    "nao_usada": true
   },
   "_bkp_spr_cor_requeue_20261220": {
@@ -8848,7 +9158,71 @@
    "nao_usada": true
   },
   "app_vitals": {
-   "colunas": {},
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "metric_name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "metric_value": {
+     "tipo": "double precision",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "page_url": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "rating": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "request_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_agent": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
    "rls": true,
    "policies": [
     {
@@ -8856,11 +9230,23 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "app_vitals_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "idx_app_vitals_created_at_metric",
+     "colunas": "created_at, metric_name",
+     "unico": false
+    }
+   ],
    "fks": [],
-   "criada_em": null,
+   "criada_em": "20261209210002_app_vitals_tabela_web_vitals.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -9875,7 +10261,7 @@
     {
      "nome": "attribute_definitions_select_policy",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -10100,7 +10486,7 @@
     {
      "nome": "attribute_groups_select_policy",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -11836,7 +12222,7 @@
     "updated_by->auth"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "categories-api",
     "expert-chat",
@@ -17246,7 +17632,7 @@
    ],
    "fks": [],
    "criada_em": "20260322133758_7dc8f3c8-e0a0-4b62-b9e6-75995b2199c5.sql",
-   "usada_no_front": 13,
+   "usada_no_front": 14,
    "usada_em_edges": [],
    "triggers": [
     "trg_validate_kit_status"
@@ -19986,6 +20372,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "frontend_telemetry_admin_read",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "frontend_telemetry_insert_anon",
      "comando": "insert",
      "para": "anon",
@@ -20676,7 +21068,7 @@
     "user_id->auth"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "trg_gm_ensure_job",
@@ -21577,7 +21969,7 @@
    ],
    "fks": [],
    "criada_em": "20260423145604_f3748654-19e3-4d8c-bc72-bcfeee5df79c.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "_shared",
     "github-credentials-test",
@@ -25355,7 +25747,7 @@
     {
      "nome": "mv_select",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -28736,11 +29128,11 @@
     "queue_id->optimization_queue"
    ],
    "criada_em": "20260424213841_362def7e-d8f7-4853-8e49-b6195611d178.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "order_history": {
    "colunas": {
@@ -34298,11 +34690,11 @@
     "product_id->products"
    ],
    "criada_em": "20260627112457_r3d_create_product_fiscal_satellite_20260627.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "product_group_components": {
    "colunas": {
@@ -38279,7 +38671,7 @@
     "product_id->products"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "comparison-price-watcher"
    ],
@@ -39556,7 +39948,7 @@
     "supplier_id->suppliers"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 16,
+   "usada_no_front": 19,
    "usada_em_edges": [
     "categories-api",
     "cleanup-novelties",
@@ -40880,6 +41272,13 @@
   },
   "profiles": {
    "colunas": {
+    "avatar_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "avatar_url": {
      "tipo": "text",
      "nn": false,
@@ -41749,7 +42148,7 @@
     "seller_id->auth"
    ],
    "criada_em": "20260522113314_lote_a_04_quote_approval_tokens.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "trg_generate_secure_approval_token",
@@ -43953,14 +44352,20 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "recently_viewed_products_user_product_uidx",
+     "colunas": "user_id, product_id",
+     "unico": true
+    }
+   ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "redis_config": {
    "colunas": {
@@ -46042,7 +46447,7 @@
    ],
    "fks": [],
    "criada_em": "20251215164521_6de8b3bc-1a58-4a1c-bc1a-3dc254c0ba68.sql",
-   "usada_no_front": 4,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "trends-insights"
    ],
@@ -46899,11 +47304,11 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "shipping_boxes": {
    "colunas": {
@@ -48210,18 +48615,6 @@
      "tipo": "permissive"
     },
     {
-     "nome": "step_up_challenges_insert_own",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "step_up_challenges_update_own",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Users can view own challenges",
      "comando": "select",
      "para": "public",
@@ -48244,7 +48637,9 @@
    "criada_em": "20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_step_up_challenges_guard_flags"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -48326,18 +48721,6 @@
     {
      "nome": "step_up_tokens_delete_admin",
      "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "step_up_tokens_insert_own",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "step_up_tokens_update_own",
-     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -48910,6 +49293,12 @@
     {
      "nome": "avatars_auth_update",
      "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "avatars_owner_select",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -51027,13 +51416,13 @@
    ],
    "fks": [],
    "criada_em": "20260622103112_supplier_reliability_pipeline_v1.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_sre_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "supplier_settings": {
    "colunas": {
@@ -51458,7 +51847,7 @@
     "organization_id->organizations"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 5,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "expert-chat"
    ],
@@ -54326,7 +54715,7 @@
    ],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_a_vss_last_synced_at_honesto",
@@ -54337,7 +54726,7 @@
     "trg_zz_sanitize_restock_dates"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "variation_values": {
    "colunas": {},
@@ -55765,7 +56154,6 @@
  "tabelas_usadas_no_codigo_sem_definicao": [
   "ai_models",
   "auto_tag_rules",
-  "avatars",
   "categories_tree_visual",
   "category_attributes",
   "category_copywriting_config",
@@ -55776,6 +56164,7 @@
   "kit_component_types",
   "messages",
   "mv_material_group_stats",
+  "ncm_codes",
   "property_definitions",
   "sync_logs",
   "v_audit_cobertura_tecnicas",
@@ -55973,6 +56362,21 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_asia_image_queue_overview",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_asia_image_queue_requeue",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_audit_category_health",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_backfill_eco_links",
    "definida": true,
    "usada_em": 1
@@ -56003,6 +56407,11 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_categories_health_check",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "fn_check_item_fits",
    "definida": true,
    "usada_em": 1
@@ -56019,6 +56428,11 @@
   },
   {
    "nome": "fn_find_compatible_packagings",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "fn_frontend_telemetry_overview",
    "definida": true,
    "usada_em": 1
   },
@@ -56108,6 +56522,11 @@
    "usada_em": 1
   },
   {
+   "nome": "fn_log_search_analytics",
+   "definida": true,
+   "usada_em": 2
+  },
+  {
    "nome": "fn_product_has_packaging",
    "definida": true,
    "usada_em": 1
@@ -56169,6 +56588,11 @@
   },
   {
    "nome": "fn_video_queue_stats",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_abc_curve",
    "definida": true,
    "usada_em": 1
   },
@@ -56324,6 +56748,11 @@
   },
   {
    "nome": "get_promo_sales_ranking",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_quote_public_portal",
    "definida": true,
    "usada_em": 1
   },
@@ -56498,12 +56927,22 @@
    "usada_em": 1
   },
   {
+   "nome": "mark_quote_token_viewed",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "mark_step_up_password_verified",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "process_notifications_queue",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "record_app_vital",
    "definida": true,
    "usada_em": 1
   },
@@ -56520,7 +56959,7 @@
   {
    "nome": "record_platform_failure",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "record_public_token_failure",
@@ -56585,7 +57024,7 @@
   {
    "nome": "save_custom_kit_atomic",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "search_products_semantic",
@@ -56614,6 +57053,11 @@
   },
   {
    "nome": "set_custom_kit_pinned",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "sign_quote_response",
    "definida": true,
    "usada_em": 1
   },

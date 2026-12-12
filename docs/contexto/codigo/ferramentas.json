@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5793)",
-   "SQL (3854)",
-   "Markdown (1710)",
+   "TypeScript (5947)",
+   "SQL (3952)",
+   "Markdown (1713)",
    "JavaScript (476)",
    "JSON (164)",
-   "YAML (120)",
+   "YAML (121)",
    "Shell (28)",
-   "HTML (20)"
+   "Python (21)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -279,6 +279,7 @@
    "test:contract": "node scripts/contract-testing.mjs",
    "test:coverage": "TZ=America/Sao_Paulo vitest run --coverage",
    "test:custom-kits-rls:postgres": "python3 tests/sql/custom-kits-rls/run-tests.py --output-dir work/custom-kits-rls-sql",
+   "test:depara-categoria:postgres": "python3 tests/sql/depara-categoria/run-tests.py --output-dir work/depara-categoria-sql",
    "test:deploy-gate": "TZ=America/Sao_Paulo vitest run tests/contracts/migrated-endpoints.contract.test.ts src/lib/theme-presets.test.ts tests/components/products/ProductSparkline.labels.test.tsx --reporter=dot",
    "test:device-trust:postgres": "python3 tests/sql/device-trust/run-tests.py --output-dir work/device-trust-sql",
    "test:e2e": "npx playwright test --grep-invert @smoke && npx playwright test e2e/product-card-click.spec.ts --project=chromium-public --project=mobile-chrome",
@@ -1301,6 +1302,7 @@
     "check:sensitive-rls",
     "lint:baseline",
     "test:ci-core",
+    "test:depara-categoria:postgres",
     "test:device-trust:postgres",
     "test:e2e:smoke",
     "test:quote-rpc:postgres",
@@ -2569,6 +2571,40 @@
    ],
    "actions": [
     "actions/checkout",
+    "actions/upload-artifact"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/p0-suites.yml",
+   "nome": "P0 Suites",
+   "gatilhos": [
+    "pull_request",
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "17 4 * * *"
+   ],
+   "branches": [],
+   "jobs": [
+    "p0-vitest",
+    "p0-e2e"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "E2E_USER_EMAIL",
+    "E2E_USER_PASSWORD",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "actions": [
+    "actions/cache",
+    "actions/checkout",
+    "actions/setup-node",
     "actions/upload-artifact"
    ]
   },
@@ -4391,7 +4427,7 @@
   },
   {
    "pasta": "docs/agentes",
-   "arquivos_md": 29
+   "arquivos_md": 30
   },
   {
    "pasta": "docs/estado",
@@ -4407,7 +4443,7 @@
   },
   {
    "pasta": "docs/db",
-   "arquivos_md": 14
+   "arquivos_md": 15
   },
   {
    "pasta": "docs/qa",
@@ -4849,11 +4885,11 @@
     "arquivos": 12
    },
    {
-    "host": "fixture.invalid",
-    "arquivos": 10
+    "host": "imagedelivery.net",
+    "arquivos": 11
    },
    {
-    "host": "imagedelivery.net",
+    "host": "fixture.invalid",
     "arquivos": 10
    },
    {
@@ -4929,6 +4965,10 @@
     "arquivos": 4
    },
    {
+    "host": "xyz.supabase.co",
+    "arquivos": 4
+   },
+   {
     "host": "abc.supabase.co",
     "arquivos": 3
    },
@@ -4945,15 +4985,19 @@
     "arquivos": 3
    },
    {
+    "host": "exemplo.com",
+    "arquivos": 3
+   },
+   {
     "host": "fonts.gstatic.com",
     "arquivos": 3
    },
    {
-    "host": "x.test",
+    "host": "proj.supabase.co",
     "arquivos": 3
    },
    {
-    "host": "xyz.supabase.co",
+    "host": "x.test",
     "arquivos": 3
    },
    {
@@ -5001,10 +5045,6 @@
     "arquivos": 2
    },
    {
-    "host": "exemplo.com",
-    "arquivos": 2
-   },
-   {
     "host": "imagedelivery.net.evil.com",
     "arquivos": 2
    },
@@ -5026,10 +5066,6 @@
    },
    {
     "host": "pqpdolkaeqlyzpdpbizo.supabase.co",
-    "arquivos": 2
-   },
-   {
-    "host": "proj.supabase.co",
     "arquivos": 2
    },
    {
@@ -5615,7 +5651,6 @@
    "webhook-inbound"
   ],
   "realtime": [
-   "admin-conexoes-credentials-changes:${crypto.randomUUID()}",
    "dar-seller-${userId}",
    "kit-comments-${kitId}",
    "kit-comments-${kitId}-${crypto.randomUUID()}",
@@ -5633,7 +5668,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 92
+    "ocorrencias": 98
    },
    {
     "papel": "status",
@@ -5701,7 +5736,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 15
+    "ocorrencias": 14
    },
    {
     "papel": "option",
@@ -5712,15 +5747,15 @@
     "ocorrencias": 12
    },
    {
+    "papel": "combobox",
+    "ocorrencias": 11
+   },
+   {
     "papel": "region",
     "ocorrencias": 11
    },
    {
     "papel": "anon",
-    "ocorrencias": 10
-   },
-   {
-    "papel": "combobox",
     "ocorrencias": 10
    },
    {
@@ -5756,6 +5791,10 @@
     "ocorrencias": 7
    },
    {
+    "papel": "public",
+    "ocorrencias": 7
+   },
+   {
     "papel": "checkbox",
     "ocorrencias": 6
    },
@@ -5769,10 +5808,6 @@
    },
    {
     "papel": "navigation",
-    "ocorrencias": 6
-   },
-   {
-    "papel": "public",
     "ocorrencias": 6
    },
    {
@@ -6030,8 +6065,10 @@
    "/admin/status",
    "/admin/storage-test",
    "/admin/validade-precos",
+   "/aprovar/:token",
    "/auth/callback",
    "/busca-preco",
+   "/calendario-comemorativo",
    "/carrinhos",
    "/carrinhos/:cartId",
    "/clientes",
@@ -6070,11 +6107,11 @@
    "/orcamentos/:id",
    "/orcamentos/:id/editar",
    "/orcamentos/dashboard",
+   "/orcamentos/follow-ups",
    "/orcamentos/kanban",
    "/orcamentos/lista",
    "/orcamentos/novo",
    "/orcamentos/templates",
-   "/pedidos/:id",
    "/privacidade",
    "/produto/:id",
    "/produtos",
@@ -6094,6 +6131,7 @@
   "tabelas_sem_rls": [
    "_backup_quotes_orgid_null_20260614",
    "_bkp_asia_raw_pre_fix_referencia",
+   "_bkp_profiles_org_20261206",
    "binding_colors",
    "binding_types",
    "color_analysis_staging",

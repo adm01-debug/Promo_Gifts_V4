@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 158,
+  "urls": 160,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 91,
-  "lazy": 207
+  "itens_menu": 88,
+  "lazy": 218
  },
  "urls": [
   {
@@ -154,6 +154,7 @@
     "useGlobalSearch",
     "useGlobalShortcuts",
     "useHasPrintAreas",
+    "useHomeHighlights",
     "useHorizontalScroll",
     "useId",
     "useInfiniteQuery",
@@ -273,6 +274,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useReducer",
     "useRef",
@@ -493,6 +495,7 @@
     "useGlobalSearch",
     "useGlobalShortcuts",
     "useHasPrintAreas",
+    "useHomeHighlights",
     "useHorizontalScroll",
     "useInfiniteScroll",
     "useIntelligenceBadgeSettings",
@@ -600,6 +603,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useRelatedProducts",
     "useReplenishmentCount",
@@ -711,6 +715,7 @@
     "favorite_items_trash",
     "favorite_lists",
     "frontend_telemetry",
+    "generated_mockups",
     "kill_switch_hits",
     "magic_up_brand_kits",
     "magic_up_campaigns",
@@ -726,10 +731,10 @@
     "profiles",
     "quote_items",
     "quotes",
+    "recently_viewed_products",
     "role_permissions",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -747,6 +752,7 @@
     "fn_batch_update_cart_item_sort_order",
     "fn_get_color_swatches_batch",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -756,6 +762,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "search_records_rerank"
@@ -800,7 +807,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 571
+   "arquivos_puxados": 575
   },
   {
    "protegida": false,
@@ -1777,7 +1784,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -1792,6 +1798,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -1800,6 +1807,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -1832,7 +1840,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 425
+   "arquivos_puxados": 427
   },
   {
    "protegida": false,
@@ -2534,7 +2542,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -2551,6 +2558,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -2560,6 +2568,7 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -2595,7 +2604,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 519
   },
   {
    "protegida": false,
@@ -3018,14 +3027,10 @@
     "useApplyClassificationSuggestions",
     "useApproveDeactivation",
     "useAriaLive",
-    "useAttributeDefinitions",
-    "useAttributeGroups",
     "useAuditLog",
     "useAuth",
     "useAuthMFA",
     "useAvailableSizes",
-    "useBackfillAttributes",
-    "useBackfillEcoLinks",
     "useBadgeVisibilityStore",
     "useBadgesManager",
     "useBulkRequestDeactivation",
@@ -3040,15 +3045,15 @@
     "useCatalogRealStats",
     "useCatalogSelection",
     "useCatalogState",
+    "useCatalogTags",
     "useCategoriasTecnicas",
     "useCategories",
     "useCategoriesByIds",
     "useCategoriesTree",
-    "useCategoryAttributes",
     "useCategoryById",
-    "useCategoryColors",
     "useCategoryCopywriting",
     "useCategoryDescendants",
+    "useCategoryHealth",
     "useCategoryIcons",
     "useCategoryMarketingLinks",
     "useCategoryMarketingMutations",
@@ -3108,7 +3113,6 @@
     "useDiscontinuedProducts",
     "useDiscontinuedStats",
     "useDropboxFiles",
-    "useEcoMaterials",
     "useEffect",
     "useEngravingHealthCheck",
     "useEnrichedFavoriteItems",
@@ -3181,6 +3185,7 @@
     "useLogoColorAnalysisByArea",
     "useMagicUpGeneration",
     "useMagicUpState",
+    "useMappingSuppliers",
     "useMarketIntelligenceMacro",
     "useMarketingOptions",
     "useMaterialFilter",
@@ -3203,6 +3208,7 @@
     "useNavigationType",
     "useNetworkStatus",
     "useNomesTecnicasPreco",
+    "useNotebookSpecs",
     "useNotifications",
     "useNovelties",
     "useNoveltiesSelectionMode",
@@ -3233,7 +3239,6 @@
     "useProductBounds",
     "useProductCustomizationOptions",
     "useProductCustomizationOptionsForMockup",
-    "useProductDeactivationRequest",
     "useProductFreshnessOverride",
     "useProductFuzzySearch",
     "useProductGroups",
@@ -3324,7 +3329,6 @@
     "useSellerCarts",
     "useSensor",
     "useSensors",
-    "useSetEcoMaterial",
     "useShippingBoxMutations",
     "useShippingBoxes",
     "useSignedPersonalizationImageUrl",
@@ -3376,7 +3380,6 @@
     "useUndoStack",
     "useUnsavedChangesGuard",
     "useUpcomingCommemorativeDates",
-    "useUpdateEcoMaterialNotes",
     "useUpdateFreightSettings",
     "useUpdateQuota",
     "useUpdateRamoAtividade",
@@ -3414,14 +3417,10 @@
     "useApplyClassificationSuggestions",
     "useApproveDeactivation",
     "useAriaLive",
-    "useAttributeDefinitions",
-    "useAttributeGroups",
     "useAuditLog",
     "useAuth",
     "useAuthMFA",
     "useAvailableSizes",
-    "useBackfillAttributes",
-    "useBackfillEcoLinks",
     "useBadgeVisibilityStore",
     "useBadgesManager",
     "useBulkRequestDeactivation",
@@ -3435,15 +3434,15 @@
     "useCatalogRealStats",
     "useCatalogSelection",
     "useCatalogState",
+    "useCatalogTags",
     "useCategoriasTecnicas",
     "useCategories",
     "useCategoriesByIds",
     "useCategoriesTree",
-    "useCategoryAttributes",
     "useCategoryById",
-    "useCategoryColors",
     "useCategoryCopywriting",
     "useCategoryDescendants",
+    "useCategoryHealth",
     "useCategoryIcons",
     "useCategoryMarketingLinks",
     "useCategoryMarketingMutations",
@@ -3502,7 +3501,6 @@
     "useDiscontinuedProducts",
     "useDiscontinuedStats",
     "useDropboxFiles",
-    "useEcoMaterials",
     "useEngravingHealthCheck",
     "useEnrichedFavoriteItems",
     "useErrorHandler",
@@ -3568,6 +3566,7 @@
     "useLogoColorAnalysisByArea",
     "useMagicUpGeneration",
     "useMagicUpState",
+    "useMappingSuppliers",
     "useMarketIntelligenceMacro",
     "useMarketingOptions",
     "useMaterialFilter",
@@ -3586,6 +3585,7 @@
     "useMultipleTechniquePricing",
     "useNetworkStatus",
     "useNomesTecnicasPreco",
+    "useNotebookSpecs",
     "useNotifications",
     "useNovelties",
     "useNoveltiesSelectionMode",
@@ -3614,7 +3614,6 @@
     "useProductBounds",
     "useProductCustomizationOptions",
     "useProductCustomizationOptionsForMockup",
-    "useProductDeactivationRequest",
     "useProductFreshnessOverride",
     "useProductFuzzySearch",
     "useProductGroups",
@@ -3697,7 +3696,6 @@
     "useSegmentosCompletos",
     "useSegmentosPorRamo",
     "useSellerCarts",
-    "useSetEcoMaterial",
     "useShippingBoxMutations",
     "useShippingBoxes",
     "useSignedPersonalizationImageUrl",
@@ -3746,7 +3744,6 @@
     "useUndoStack",
     "useUnsavedChangesGuard",
     "useUpcomingCommemorativeDates",
-    "useUpdateEcoMaterialNotes",
     "useUpdateFreightSettings",
     "useUpdateQuota",
     "useUpdateRamoAtividade",
@@ -3767,13 +3764,10 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
-    "attribute_definitions",
-    "attribute_groups",
     "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
-    "category_attributes",
     "category_commemorative_dates",
     "category_copywriting_config",
     "category_icons",
@@ -3781,7 +3775,6 @@
     "category_variation_types",
     "commemorative_dates",
     "custom_kits",
-    "eco_material_config",
     "expert_conversations",
     "expert_messages",
     "external_connections",
@@ -3795,13 +3788,11 @@
     "magic_up_brand_kits",
     "magic_up_campaigns",
     "magic_up_generations",
-    "material_types",
     "mockup_drafts",
     "mv_stock_velocity",
     "order_items",
     "orders",
     "print_area_techniques",
-    "product_attributes",
     "product_components",
     "product_group_members",
     "product_groups",
@@ -3817,24 +3808,26 @@
     "role_migration_items",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "security_settings",
     "seller_cart_items",
     "seller_carts",
     "shipping_boxes",
     "supplier_property_mappings",
     "supplier_settings",
-    "suppliers",
     "system_kill_switches",
     "system_settings",
     "tabela_preco_gravacao_oficial_faixa",
     "target_audiences",
     "user_onboarding",
     "user_roles",
+    "v_product_tags_public",
+    "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
+    "v_tags_public",
     "variation_types",
     "video_variant_links",
     "voice_command_logs",
+    "vw_product_notebook_complete",
     "vw_products_with_properties",
     "workspace_notifications"
    ],
@@ -3844,21 +3837,22 @@
     "expert_chat_send_message",
     "fn_add_supplier_mapping",
     "fn_approve_product_deactivation",
-    "fn_backfill_eco_links",
+    "fn_audit_category_health",
     "fn_batch_update_cart_item_sort_order",
     "fn_bulk_request_deactivation",
+    "fn_categories_health_check",
     "fn_get_discontinued_products",
     "fn_get_discontinued_stats",
     "fn_get_similar_products",
     "fn_get_supplier_mappings",
     "fn_list_deactivation_requests",
+    "fn_log_search_analytics",
     "fn_products_quality_dashboard",
     "fn_reject_product_deactivation",
     "fn_request_product_deactivation",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
-    "get_category_colors",
     "get_copywriting_config",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -3867,6 +3861,7 @@
     "increment_kit_template_usage",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "save_custom_kit_atomic",
@@ -3906,7 +3901,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 655
+   "arquivos_puxados": 648
   },
   {
    "protegida": true,
@@ -4639,7 +4634,6 @@
     "role_migration_items",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "security_settings",
     "seller_cart_items",
     "seller_carts",
@@ -4665,6 +4659,7 @@
     "fn_find_compatible_packagings",
     "fn_get_ncm_description",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -4676,6 +4671,7 @@
     "increment_kit_template_usage",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "rpc_enrich_kit_component",
@@ -4716,7 +4712,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 621
+   "arquivos_puxados": 624
   },
   {
    "protegida": true,
@@ -5509,6 +5505,7 @@
     "frontend_telemetry",
     "inbound_webhook_endpoints",
     "inbound_webhook_events",
+    "integration_credentials",
     "kill_switch_hits",
     "kit_templates",
     "login_attempts",
@@ -5533,7 +5530,6 @@
     "role_permissions",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "secret_rotation_log",
     "security_settings",
     "seller_cart_items",
@@ -5555,6 +5551,7 @@
     "fn_admin_sync_external_connections",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_auto_test_job_status",
@@ -5567,6 +5564,7 @@
     "get_promo_sales_ranking",
     "increment_kit_template_usage",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "save_custom_kit_atomic",
@@ -5583,9 +5581,7 @@
     "voice-agent",
     "webhook-inbound"
    ],
-   "canais_realtime": [
-    "admin-conexoes-credentials-changes:${crypto.randomUUID()}"
-   ],
+   "canais_realtime": [],
    "flags": [
     "FEATURE_GROUPS"
    ],
@@ -5614,7 +5610,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 587
+   "arquivos_puxados": 590
   },
   {
    "protegida": true,
@@ -6272,7 +6268,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -6287,6 +6282,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -6295,6 +6291,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -6328,7 +6325,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 436
+   "arquivos_puxados": 438
   },
   {
    "protegida": true,
@@ -6491,6 +6488,7 @@
     "useCallback",
     "useContext",
     "useDeactivationRequests",
+    "useDimensionQuality",
     "useDiscontinuedProducts",
     "useDiscontinuedStats",
     "useEffect",
@@ -6519,6 +6517,7 @@
     "useAuthMFA",
     "useBulkRequestDeactivation",
     "useDeactivationRequests",
+    "useDimensionQuality",
     "useDiscontinuedProducts",
     "useDiscontinuedStats",
     "useOverlayInteractivity",
@@ -6533,7 +6532,9 @@
    ],
    "tabelas": [
     "profiles",
-    "user_roles"
+    "user_roles",
+    "v_dimensions_source_divergence",
+    "v_products_dimensions_audit"
    ],
    "rpcs": [
     "fn_approve_product_deactivation",
@@ -6556,7 +6557,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 55
   },
   {
    "protegida": true,
@@ -6647,19 +6648,26 @@
    "hooks": [
     "useEffect",
     "useEmaPipelineHealth",
+    "useMemo",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useRuptureConfidence",
+    "useState"
    ],
    "hooks_locais": [
-    "useEmaPipelineHealth"
+    "useEmaPipelineHealth",
+    "useRuptureConfidence"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "vw_rupture_confidence_audit",
+    "vw_rupture_live_divergence"
+   ],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 18
   },
   {
    "protegida": true,
@@ -7415,7 +7423,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -7430,6 +7437,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -7438,6 +7446,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -7470,7 +7479,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 427
+   "arquivos_puxados": 429
   },
   {
    "protegida": true,
@@ -8120,7 +8129,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "suppliers",
@@ -8136,6 +8144,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -8144,6 +8153,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -8176,7 +8186,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 433
+   "arquivos_puxados": 435
   },
   {
    "protegida": true,
@@ -8351,44 +8361,25 @@
    "definida_em": "src/routes/admin-routes.tsx",
    "redireciona": null,
    "hooks": [
-    "useCallback",
     "useConnectionHealth",
     "useEffect",
-    "useMutation",
     "useOpsInfraTelemetry",
-    "useOverlayInteractivity",
-    "useProductsWithoutCategoryCount",
-    "useQuery",
-    "useRef",
-    "useReprocessCatalog",
-    "useReprocessSuppliers",
-    "useState"
+    "useQuery"
    ],
    "hooks_locais": [
     "useConnectionHealth",
-    "useOpsInfraTelemetry",
-    "useOverlayInteractivity",
-    "useProductsWithoutCategoryCount",
-    "useReprocessCatalog",
-    "useReprocessSuppliers"
+    "useOpsInfraTelemetry"
    ],
-   "tabelas": [
-    "products",
-    "suppliers"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "alertdialog",
-    "dialog",
     "img",
-    "listbox",
-    "menu",
     "status"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 19
   },
   {
    "protegida": true,
@@ -8433,10 +8424,13 @@
     "useKitComponentPrintAreas",
     "useKitIdentitySuggestion",
     "useKitItemReplaceTarget",
+    "useKitOpenRevalidation",
+    "useKitProductParam",
     "useKitStockForecast",
     "useKitStockValidation",
     "useKitTemplates",
     "useKitUndoRedo",
+    "useKitValidConfetti",
     "useKitVariants",
     "useKitWizardShortcuts",
     "useMemo",
@@ -8485,10 +8479,13 @@
     "useKitComponentPrintAreas",
     "useKitIdentitySuggestion",
     "useKitItemReplaceTarget",
+    "useKitOpenRevalidation",
+    "useKitProductParam",
     "useKitStockForecast",
     "useKitStockValidation",
     "useKitTemplates",
     "useKitUndoRedo",
+    "useKitValidConfetti",
     "useKitVariants",
     "useKitWizardShortcuts",
     "useOverlayInteractivity",
@@ -8537,7 +8534,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 111
+   "arquivos_puxados": 117
   },
   {
    "protegida": false,
@@ -8963,6 +8960,7 @@
     "useOverlayInteractivity",
     "useQuery",
     "useQueryClient",
+    "useSeoAuditSnapshot",
     "useState",
     "useTheme"
    ],
@@ -8970,11 +8968,13 @@
     "useDismissImagelessAlert",
     "useImagelessProducts",
     "useOverlayInteractivity",
+    "useSeoAuditSnapshot",
     "useTheme"
    ],
    "tabelas": [
     "product_qa_image_alerts",
-    "suppliers"
+    "seo_audit_log",
+    "v_suppliers_public"
    ],
    "rpcs": [],
    "edges": [],
@@ -8986,7 +8986,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 26
+   "arquivos_puxados": 28
   },
   {
    "protegida": true,
@@ -9162,7 +9162,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 74
+   "arquivos_puxados": 75
   },
   {
    "protegida": false,
@@ -9361,7 +9361,7 @@
     "menu",
     "public"
    ],
-   "arquivos_puxados": 47
+   "arquivos_puxados": 45
   },
   {
    "protegida": true,
@@ -9848,7 +9848,7 @@
     "separator",
     "supervisor"
    ],
-   "arquivos_puxados": 129
+   "arquivos_puxados": 130
   },
   {
    "protegida": true,
@@ -10026,7 +10026,6 @@
     "useState",
     "useStepUpAttempts",
     "useStepUpAuth",
-    "useStepUpVerifications",
     "useTheme",
     "useToast"
    ],
@@ -10051,7 +10050,6 @@
     "useRBAC",
     "useStepUpAttempts",
     "useStepUpAuth",
-    "useStepUpVerifications",
     "useTheme",
     "useToast"
    ],
@@ -10070,7 +10068,6 @@
     "can_grant_mcp_full",
     "get_full_scope_grants",
     "get_profile_and_roles",
-    "get_step_up_audit",
     "log_user_logout"
    ],
    "edges": [],
@@ -10085,7 +10082,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 94
+   "arquivos_puxados": 92
   },
   {
    "protegida": false,
@@ -10258,7 +10255,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 79
+   "arquivos_puxados": 80
   },
   {
    "protegida": true,
@@ -10338,91 +10335,37 @@
    "hooks": [
     "useAuth",
     "useAuthMFA",
-    "useAutomationStats",
     "useCallback",
     "useContext",
-    "useCrmCompanies",
     "useEffect",
-    "useExternalCategories",
-    "useExternalClientContacts",
-    "useExternalCollections",
-    "useExternalColorGroups",
-    "useExternalColorVariations",
-    "useExternalCompanies",
-    "useExternalMaterialGroups",
-    "useExternalMaterialTypes",
-    "useExternalOrganizations",
-    "useExternalProducts",
-    "useExternalRamosAtividade",
-    "useExternalRamosAtividadeFilho",
-    "useExternalSuppliers",
-    "useExternalTechniques",
-    "useImageCoverageTrend",
-    "useImageQualityReport",
     "useLocation",
     "useMedallionHealth",
     "useMemo",
-    "useOverlayInteractivity",
-    "usePipelineHealthHistory",
-    "usePipelineKnownIssues",
     "useProductsColorsBatch",
     "useProfileRoles",
+    "usePublicContract",
     "useQuery",
     "useRef",
     "useState",
-    "useSupplierPipelineHealth",
-    "useSuppliers",
-    "useTheme",
-    "useVideoHealth"
+    "useTheme"
    ],
    "hooks_locais": [
     "useAuth",
     "useAuthMFA",
-    "useAutomationStats",
-    "useCrmCompanies",
-    "useExternalCategories",
-    "useExternalClientContacts",
-    "useExternalCollections",
-    "useExternalColorGroups",
-    "useExternalColorVariations",
-    "useExternalCompanies",
-    "useExternalMaterialGroups",
-    "useExternalMaterialTypes",
-    "useExternalOrganizations",
-    "useExternalProducts",
-    "useExternalRamosAtividade",
-    "useExternalRamosAtividadeFilho",
-    "useExternalSuppliers",
-    "useExternalTechniques",
-    "useImageCoverageTrend",
-    "useImageQualityReport",
     "useMedallionHealth",
-    "useOverlayInteractivity",
-    "usePipelineHealthHistory",
-    "usePipelineKnownIssues",
     "useProductsColorsBatch",
     "useProfileRoles",
-    "useSupplierPipelineHealth",
-    "useSuppliers",
-    "useTheme",
-    "useVideoHealth"
+    "usePublicContract",
+    "useTheme"
    ],
    "tabelas": [
-    "categories",
-    "kill_switch_hits",
     "login_attempts",
     "profiles",
-    "qa_image_coverage_log",
     "system_kill_switches",
-    "system_settings",
     "user_roles"
    ],
    "rpcs": [
-    "check_image_quality_report",
-    "check_video_health",
     "fn_admin_sync_external_connections",
-    "fn_should_apply_kill_switch",
-    "get_automation_stats",
     "get_profile_and_roles",
     "log_user_logout"
    ],
@@ -10430,13 +10373,9 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "alert",
-    "alertdialog",
-    "dialog",
-    "listbox",
-    "menu"
+    "alert"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -10629,9 +10568,9 @@
     "useHighLimitTelemetry",
     "useId",
     "useMemo",
-    "useNavigationPatterns",
     "useOptimizationMetrics",
     "useOptimizationQueue",
+    "useOptimizationRuns",
     "useOverlayInteractivity",
     "usePlatformFailureAlert",
     "usePlatformFailureMetrics",
@@ -10640,14 +10579,14 @@
     "useProfileRoles",
     "useQuery",
     "useQueryClient",
+    "useRecurringErrors",
     "useRef",
     "useRegressionGuardrail",
     "useResolveProductsSelectComparison",
     "useState",
     "useSyncExternalStore",
     "useTelemetryData",
-    "useTheme",
-    "useVoiceCommandStats"
+    "useTheme"
    ],
    "hooks_locais": [
     "useAppHealth",
@@ -10656,24 +10595,25 @@
     "useDevGate",
     "useErrorCounters",
     "useHighLimitTelemetry",
-    "useNavigationPatterns",
     "useOptimizationMetrics",
     "useOptimizationQueue",
+    "useOptimizationRuns",
     "useOverlayInteractivity",
     "usePlatformFailureAlert",
     "usePlatformFailureMetrics",
     "useProductsColorsBatch",
     "useProductsListingLatencyAlert",
     "useProfileRoles",
+    "useRecurringErrors",
     "useRegressionGuardrail",
     "useResolveProductsSelectComparison",
     "useTelemetryData",
-    "useTheme",
-    "useVoiceCommandStats"
+    "useTheme"
    ],
    "tabelas": [
     "frontend_telemetry",
     "optimization_queue",
+    "optimization_queue_runs",
     "profiles",
     "query_telemetry",
     "user_roles"
@@ -10683,11 +10623,9 @@
     "claim_next_optimization",
     "complete_optimization",
     "enqueue_optimization",
-    "fn_get_navigation_patterns",
     "get_app_health_summary",
     "get_platform_failure_metrics",
     "get_profile_and_roles",
-    "get_voice_command_stats",
     "log_user_logout",
     "lookup_request_id",
     "reset_optimization_queue"
@@ -10701,12 +10639,11 @@
     "alert",
     "alertdialog",
     "dialog",
-    "group",
     "listbox",
     "menu",
     "region"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 109
   },
   {
    "protegida": true,
@@ -10825,6 +10762,7 @@
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
+    "useAvatarUrl",
     "useBadgeVisibilityStore",
     "useCallback",
     "useCartTemplates",
@@ -11078,7 +11016,6 @@
     "useSegmentosPorRamo",
     "useSellerCarts",
     "useSellerDiscountLimits",
-    "useSignedAvatarUrl",
     "useSimilarProducts",
     "useSimulation",
     "useSimulatorPreferences",
@@ -11161,6 +11098,7 @@
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
+    "useAvatarUrl",
     "useBadgeVisibilityStore",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
@@ -11394,7 +11332,6 @@
     "useSegmentosPorRamo",
     "useSellerCarts",
     "useSellerDiscountLimits",
-    "useSignedAvatarUrl",
     "useSimilarProducts",
     "useSimulation",
     "useSimulatorPreferences",
@@ -11457,7 +11394,6 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
-    "avatars",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -11499,7 +11435,6 @@
     "role_permissions",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "security_settings",
     "seller_cart_items",
     "seller_carts",
@@ -11517,6 +11452,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -11527,6 +11463,7 @@
     "increment_kit_template_usage",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -11566,7 +11503,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 565
+   "arquivos_puxados": 570
   },
   {
    "protegida": true,
@@ -11583,34 +11520,30 @@
    "hooks": [
     "useAuth",
     "useAuthMFA",
+    "useAvatarUrl",
     "useCallback",
     "useContext",
     "useEffect",
     "useId",
-    "useLayoutEffect",
     "useMemo",
     "useOverlayInteractivity",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useQuery",
     "useRef",
-    "useSignedAvatarUrl",
     "useState",
-    "useTheme",
     "useUserManagement"
    ],
    "hooks_locais": [
     "useAuth",
     "useAuthMFA",
+    "useAvatarUrl",
     "useOverlayInteractivity",
     "useProductsColorsBatch",
     "useProfileRoles",
-    "useSignedAvatarUrl",
-    "useTheme",
     "useUserManagement"
    ],
    "tabelas": [
-    "avatars",
     "profiles",
     "user_roles"
    ],
@@ -11631,7 +11564,7 @@
     "menu",
     "vendedor"
    ],
-   "arquivos_puxados": 55
+   "arquivos_puxados": 51
   },
   {
    "protegida": true,
@@ -12316,7 +12249,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -12331,6 +12263,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -12339,6 +12272,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -12371,7 +12305,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 432
+   "arquivos_puxados": 434
   },
   {
    "protegida": true,
@@ -12996,7 +12930,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -13011,6 +12944,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "fn_video_queue_stats",
@@ -13020,6 +12954,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -13052,7 +12987,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 428
+   "arquivos_puxados": 430
   },
   {
    "protegida": true,
@@ -13150,7 +13085,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 26
   },
   {
    "protegida": false,
@@ -13237,6 +13172,41 @@
    "arquivos_puxados": 0
   },
   {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/aprovar/:token",
+   "componente": "QuoteApprovalPage",
+   "arquivo": "src/pages/public/QuoteApprovalPage.tsx",
+   "definida_em": "src/routes/public-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCallback",
+    "useEffect",
+    "useId",
+    "useMemo",
+    "useQuotePublicPortal",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useQuotePublicPortal"
+   ],
+   "tabelas": [],
+   "rpcs": [
+    "get_quote_public_portal",
+    "mark_quote_token_viewed",
+    "sign_quote_response"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 22
+  },
+  {
    "protegida": true,
    "wrappers": [],
    "pai": null,
@@ -13301,7 +13271,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 61
   },
   {
    "protegida": false,
@@ -13357,7 +13327,7 @@
    "papeis": [
     "status"
    ],
-   "arquivos_puxados": 43
+   "arquivos_puxados": 44
   },
   {
    "protegida": false,
@@ -13982,7 +13952,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -13997,6 +13966,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -14005,6 +13975,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -14037,7 +14008,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 429
+   "arquivos_puxados": 431
   },
   {
    "protegida": false,
@@ -14086,6 +14057,42 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 0
+  },
+  {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/calendario-comemorativo",
+   "componente": "CommemorativeCalendarPage",
+   "arquivo": "src/pages/CommemorativeCalendarPage.tsx",
+   "definida_em": "src/routes/product-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCampaignHighlights",
+    "useCommemorativeCalendar",
+    "useEffect",
+    "useId",
+    "useMemo",
+    "useProductsByCommemorativeDate",
+    "useQuery",
+    "useSearchParams",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useCampaignHighlights",
+    "useCommemorativeCalendar",
+    "useProductsByCommemorativeDate"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 21
   },
   {
    "protegida": false,
@@ -14717,7 +14724,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -14732,6 +14738,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -14740,6 +14747,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -14774,7 +14782,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 446
+   "arquivos_puxados": 449
   },
   {
    "protegida": false,
@@ -15413,7 +15421,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -15428,6 +15435,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -15436,6 +15444,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -15470,7 +15479,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 457
+   "arquivos_puxados": 459
   },
   {
    "protegida": false,
@@ -16100,7 +16109,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -16115,6 +16123,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -16123,6 +16132,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -16157,7 +16167,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 444
+   "arquivos_puxados": 446
   },
   {
    "protegida": false,
@@ -16904,7 +16914,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -16919,6 +16928,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -16929,6 +16939,7 @@
     "get_promo_sales_ranking",
     "get_top_collected_products",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -16962,7 +16973,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 452
+   "arquivos_puxados": 454
   },
   {
    "protegida": false,
@@ -17661,7 +17672,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -17679,6 +17689,7 @@
     "fn_batch_update_cart_item_sort_order",
     "fn_get_color_swatches_batch",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -17688,6 +17699,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -17729,7 +17741,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 525
+   "arquivos_puxados": 527
   },
   {
    "protegida": false,
@@ -18460,7 +18472,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -18477,6 +18488,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -18487,6 +18499,7 @@
     "get_top_compared_products",
     "get_user_recent_comparisons",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -18520,7 +18533,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 461
+   "arquivos_puxados": 463
   },
   {
    "protegida": false,
@@ -19211,7 +19224,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -19227,6 +19239,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -19236,6 +19249,7 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -19273,7 +19287,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 532
+   "arquivos_puxados": 534
   },
   {
    "protegida": false,
@@ -19956,7 +19970,6 @@
     "role_migration_items",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "security_settings",
     "seller_cart_items",
     "seller_carts",
@@ -19972,6 +19985,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -19981,6 +19995,7 @@
     "get_promo_sales_ranking",
     "increment_kit_template_usage",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "save_custom_kit_atomic",
@@ -20015,7 +20030,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 457
+   "arquivos_puxados": 460
   },
   {
    "protegida": false,
@@ -20747,16 +20762,15 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "stock_notes",
-    "suppliers",
     "system_kill_switches",
     "system_settings",
     "user_onboarding",
     "user_roles",
     "v_stock_velocity_safe",
+    "v_suppliers_public",
     "video_variant_links",
     "voice_command_logs",
     "vw_product_availability",
@@ -20769,6 +20783,7 @@
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
     "fn_get_supplier_reliability",
+    "fn_log_search_analytics",
     "fn_rupture_quick_stats",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
@@ -20781,6 +20796,7 @@
     "get_promo_sales_ranking",
     "get_supplier_reliability_history",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -20825,7 +20841,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 559
+   "arquivos_puxados": 561
   },
   {
    "protegida": false,
@@ -21448,7 +21464,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -21463,6 +21478,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -21471,6 +21487,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -21503,7 +21520,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 425
+   "arquivos_puxados": 427
   },
   {
    "protegida": false,
@@ -22201,7 +22218,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -22219,6 +22235,7 @@
     "fn_batch_update_cart_item_sort_order",
     "fn_get_color_swatches_batch",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -22230,6 +22247,7 @@
     "get_promo_sales_ranking",
     "get_top_favorited_products",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -22271,7 +22289,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 532
+   "arquivos_puxados": 534
   },
   {
    "protegida": false,
@@ -22923,7 +22941,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -22939,6 +22956,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -22953,6 +22971,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -22987,7 +23006,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 474
+   "arquivos_puxados": 476
   },
   {
    "protegida": false,
@@ -23628,7 +23647,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -23643,6 +23661,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -23656,6 +23675,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -23688,7 +23708,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 437
+   "arquivos_puxados": 439
   },
   {
    "protegida": false,
@@ -23981,6 +24001,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useReducer",
     "useRef",
@@ -24308,6 +24329,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useRelatedProducts",
     "useReplenishmentCount",
@@ -24417,6 +24439,7 @@
     "favorite_items_trash",
     "favorite_lists",
     "frontend_telemetry",
+    "generated_mockups",
     "kill_switch_hits",
     "magic_up_brand_kits",
     "magic_up_campaigns",
@@ -24432,11 +24455,11 @@
     "profiles",
     "quote_items",
     "quotes",
+    "recently_viewed_products",
     "role_permissions",
     "sales_goals",
     "saved_filters",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -24454,6 +24477,7 @@
     "fn_batch_update_cart_item_sort_order",
     "fn_get_color_swatches_batch",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -24463,6 +24487,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "search_records_rerank"
@@ -24506,7 +24531,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 563
+   "arquivos_puxados": 566
   },
   {
    "protegida": false,
@@ -25232,7 +25257,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -25249,6 +25273,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -25257,6 +25282,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -25293,7 +25319,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 477
+   "arquivos_puxados": 479
   },
   {
    "protegida": false,
@@ -25382,7 +25408,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 61
   },
   {
    "protegida": false,
@@ -25695,7 +25721,8 @@
     "magazine_soft_delete_v2",
     "magazine_unpublish_v2",
     "magazine_update_item_v2",
-    "magazine_update_metadata_v2"
+    "magazine_update_metadata_v2",
+    "record_platform_failure"
    ],
    "edges": [
     "magazine-public-view"
@@ -25716,7 +25743,7 @@
     "spinbutton",
     "status"
    ],
-   "arquivos_puxados": 201
+   "arquivos_puxados": 203
   },
   {
    "protegida": false,
@@ -26534,7 +26561,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -26549,6 +26575,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -26557,6 +26584,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -26595,7 +26623,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 448
+   "arquivos_puxados": 450
   },
   {
    "protegida": false,
@@ -27218,7 +27246,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -27233,6 +27260,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -27241,6 +27269,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -27273,7 +27302,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 430
+   "arquivos_puxados": 432
   },
   {
    "protegida": false,
@@ -27308,10 +27337,13 @@
     "useKitComponentPrintAreas",
     "useKitIdentitySuggestion",
     "useKitItemReplaceTarget",
+    "useKitOpenRevalidation",
+    "useKitProductParam",
     "useKitStockForecast",
     "useKitStockValidation",
     "useKitTemplates",
     "useKitUndoRedo",
+    "useKitValidConfetti",
     "useKitVariants",
     "useKitWizardShortcuts",
     "useLayoutEffect",
@@ -27348,10 +27380,13 @@
     "useKitComponentPrintAreas",
     "useKitIdentitySuggestion",
     "useKitItemReplaceTarget",
+    "useKitOpenRevalidation",
+    "useKitProductParam",
     "useKitStockForecast",
     "useKitStockValidation",
     "useKitTemplates",
     "useKitUndoRedo",
+    "useKitValidConfetti",
     "useKitVariants",
     "useKitWizardShortcuts",
     "useOverlayInteractivity",
@@ -27395,7 +27430,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 114
+   "arquivos_puxados": 115
   },
   {
    "protegida": false,
@@ -28065,7 +28100,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -28080,6 +28114,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -28088,6 +28123,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -28128,7 +28164,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 481
+   "arquivos_puxados": 483
   },
   {
    "protegida": false,
@@ -28751,7 +28787,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -28766,6 +28801,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -28774,6 +28810,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -28806,7 +28843,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 428
+   "arquivos_puxados": 430
   },
   {
    "protegida": false,
@@ -29522,7 +29559,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -29540,6 +29576,7 @@
     "fn_batch_update_cart_item_sort_order",
     "fn_get_color_swatches_batch",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -29549,6 +29586,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -29592,7 +29630,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 520
+   "arquivos_puxados": 522
   },
   {
    "protegida": false,
@@ -29634,7 +29672,6 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCallback",
-    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -29672,7 +29709,6 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
-    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -29738,7 +29774,6 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
-    "useFreightPlanView",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -29868,7 +29903,6 @@
     "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
-    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteVersions",
@@ -30002,7 +30036,6 @@
     "useBulkSelection",
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
-    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -30039,7 +30072,6 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
-    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -30103,7 +30135,6 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
-    "useFreightPlanView",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -30220,7 +30251,6 @@
     "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
-    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteVersions",
@@ -30368,7 +30398,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -30386,11 +30415,11 @@
    ],
    "rpcs": [
     "check_ai_quota",
-    "convert_quote_to_order",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -30400,11 +30429,11 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart",
-    "soft_delete_quote"
+    "restore_seller_cart"
    ],
    "edges": [
     "ai-recommendations",
@@ -30444,7 +30473,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 683
+   "arquivos_puxados": 674
   },
   {
    "protegida": false,
@@ -30484,10 +30513,7 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
-    "useBusinessCalendarMutations",
-    "useBusinessCalendarYear",
     "useCallback",
-    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -30523,7 +30549,6 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
-    "useConvertQuoteToOrder",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -30541,7 +30566,6 @@
     "useDeleteFreshnessOverride",
     "useDeleteRamoAtividade",
     "useDeleteSegmento",
-    "useDeletedShippingBoxes",
     "useDiscountApproval",
     "useDropboxFiles",
     "useEffect",
@@ -30584,10 +30608,7 @@
     "useFilteredProductIds",
     "useFilteredTechniques",
     "useFocusTrap",
-    "useFreightPlan",
     "useFreightPlanOptions",
-    "useFreightPlanView",
-    "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
     "useHasPrintAreas",
@@ -30599,7 +30620,6 @@
     "useInvalidateTecnicas",
     "useIsProductNovelty",
     "useKeyboardShortcut",
-    "useKitFreightPlan",
     "useLayoutEffect",
     "useLegacyFavoritesMigration",
     "useLocation",
@@ -30644,7 +30664,6 @@
     "usePrefersReducedMotion",
     "usePrefetchProduct",
     "usePriceSimulator",
-    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -30660,7 +30679,6 @@
     "useProductIntelligenceBadges",
     "useProductIntelligenceData",
     "useProductMatch",
-    "useProductMeasures",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
     "useProductRecommendations",
@@ -30668,7 +30686,6 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
-    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -30699,7 +30716,6 @@
     "useQuoteHistory",
     "useQuoteIssuerCompany",
     "useQuoteItems",
-    "useQuoteOrderLink",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuoteViewedMap",
@@ -30737,8 +30753,6 @@
     "useSegmentosPorRamo",
     "useSellerCarts",
     "useSellerDiscountLimits",
-    "useShippingBoxMutations",
-    "useShippingBoxes",
     "useSignedAvatarUrl",
     "useSimilarProducts",
     "useSimulation",
@@ -30783,7 +30797,6 @@
     "useUndoStack",
     "useUnsavedChangesGuard",
     "useUpcomingCommemorativeDates",
-    "useUpdateFreightSettings",
     "useUpdateQuota",
     "useUpdateRamoAtividade",
     "useUpdateSegmento",
@@ -30817,9 +30830,6 @@
     "useAutoSaveQuote",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
-    "useBusinessCalendarMutations",
-    "useBusinessCalendarYear",
-    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -30854,7 +30864,6 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
-    "useConvertQuoteToOrder",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -30872,7 +30881,6 @@
     "useDeleteFreshnessOverride",
     "useDeleteRamoAtividade",
     "useDeleteSegmento",
-    "useDeletedShippingBoxes",
     "useDiscountApproval",
     "useDropboxFiles",
     "useEnrichedFavoriteItems",
@@ -30913,10 +30921,7 @@
     "useFilterPanelState",
     "useFilteredTechniques",
     "useFocusTrap",
-    "useFreightPlan",
     "useFreightPlanOptions",
-    "useFreightPlanView",
-    "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
     "useHasPrintAreas",
@@ -30926,7 +30931,6 @@
     "useInvalidateTecnicas",
     "useIsProductNovelty",
     "useKeyboardShortcut",
-    "useKitFreightPlan",
     "useLegacyFavoritesMigration",
     "useLogoColorAnalysis",
     "useLogoColorAnalysisByArea",
@@ -30963,7 +30967,6 @@
     "usePrecoCalculation",
     "usePrefetchProduct",
     "usePriceSimulator",
-    "usePriceTableBands",
     "usePrimaryImage",
     "usePrintAreas",
     "useProduct",
@@ -30979,7 +30982,6 @@
     "useProductIntelligenceBadges",
     "useProductIntelligenceData",
     "useProductMatch",
-    "useProductMeasures",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
     "useProductRecommendations",
@@ -30987,7 +30989,6 @@
     "useProductSupplierSources",
     "useProductVariantStock",
     "useProductVariantsWithStock",
-    "useProductionLeadTime",
     "useProducts",
     "useProductsByCategory",
     "useProductsByColor",
@@ -31016,7 +31017,6 @@
     "useQuoteHistory",
     "useQuoteIssuerCompany",
     "useQuoteItems",
-    "useQuoteOrderLink",
     "useQuoteVersions",
     "useQuoteViewData",
     "useQuoteViewedMap",
@@ -31050,8 +31050,6 @@
     "useSegmentosPorRamo",
     "useSellerCarts",
     "useSellerDiscountLimits",
-    "useShippingBoxMutations",
-    "useShippingBoxes",
     "useSignedAvatarUrl",
     "useSimilarProducts",
     "useSimulation",
@@ -31095,7 +31093,6 @@
     "useUndoStack",
     "useUnsavedChangesGuard",
     "useUpcomingCommemorativeDates",
-    "useUpdateFreightSettings",
     "useUpdateQuota",
     "useUpdateRamoAtividade",
     "useUpdateSegmento",
@@ -31114,7 +31111,6 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
-    "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -31126,7 +31122,6 @@
     "favorite_items",
     "favorite_items_trash",
     "favorite_lists",
-    "freight_settings",
     "frontend_telemetry",
     "issuer_companies",
     "kill_switch_hits",
@@ -31137,7 +31132,6 @@
     "mv_stock_velocity",
     "order_items",
     "orders",
-    "print_area_techniques",
     "product_component_locations",
     "product_components",
     "product_price_freshness_overrides",
@@ -31153,15 +31147,11 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
-    "shipping_boxes",
-    "supplier_settings",
     "system_kill_switches",
     "system_settings",
-    "tabela_preco_gravacao_oficial_faixa",
     "user_roles",
     "video_variant_links",
     "voice_command_logs",
@@ -31169,11 +31159,11 @@
    ],
    "rpcs": [
     "check_ai_quota",
-    "convert_quote_to_order",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -31183,11 +31173,11 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart",
-    "soft_delete_quote"
+    "restore_seller_cart"
    ],
    "edges": [
     "ai-recommendations",
@@ -31219,7 +31209,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 586
+   "arquivos_puxados": 560
   },
   {
    "protegida": false,
@@ -31965,7 +31955,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -31987,6 +31976,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -31996,6 +31986,7 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -32036,7 +32027,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 603
+   "arquivos_puxados": 605
   },
   {
    "protegida": false,
@@ -32701,7 +32692,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -32717,6 +32707,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -32726,6 +32717,7 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -32760,7 +32752,40 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 511
+  },
+  {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/orcamentos/follow-ups",
+   "componente": "FollowUpsPage",
+   "arquivo": "src/pages/quotes/FollowUpsPage.tsx",
+   "definida_em": "src/routes/quote-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useEffect",
+    "useFollowUpReminderMutations",
+    "useFollowUpReminders",
+    "useMemo",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "hooks_locais": [
+    "useFollowUpReminderMutations",
+    "useFollowUpReminders"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -33425,7 +33450,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -33441,6 +33465,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -33450,6 +33475,7 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -33484,7 +33510,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -33526,7 +33552,6 @@
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useCallback",
-    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -33564,7 +33589,6 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
-    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -33630,7 +33654,6 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
-    "useFreightPlanView",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -33760,7 +33783,6 @@
     "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
-    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteVersions",
@@ -33894,7 +33916,6 @@
     "useBulkSelection",
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
-    "useCancelQuote",
     "useCartTemplates",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
@@ -33931,7 +33952,6 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
-    "useConvertQuoteToOrder",
     "useCountUp",
     "useCreateRamoAtividade",
     "useCreateSegmento",
@@ -33995,7 +34015,6 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
-    "useFreightPlanView",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -34112,7 +34131,6 @@
     "useQuoteIssuerCompany",
     "useQuoteItemCounts",
     "useQuoteItems",
-    "useQuoteOrderLink",
     "useQuoteSummaryState",
     "useQuoteTemplates",
     "useQuoteVersions",
@@ -34260,7 +34278,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -34278,11 +34295,11 @@
    ],
    "rpcs": [
     "check_ai_quota",
-    "convert_quote_to_order",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -34292,11 +34309,11 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
-    "restore_seller_cart",
-    "soft_delete_quote"
+    "restore_seller_cart"
    ],
    "edges": [
     "ai-recommendations",
@@ -34336,7 +34353,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 683
+   "arquivos_puxados": 674
   },
   {
    "protegida": false,
@@ -35080,7 +35097,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -35102,6 +35118,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -35111,6 +35128,7 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -35151,7 +35169,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 603
+   "arquivos_puxados": 605
   },
   {
    "protegida": false,
@@ -35270,40 +35288,6 @@
     "menu"
    ],
    "arquivos_puxados": 89
-  },
-  {
-   "protegida": false,
-   "wrappers": [
-    "ValidQuoteIdRoute"
-   ],
-   "pai": null,
-   "indice": false,
-   "lazy": true,
-   "tipo": "tela",
-   "caminho": "/pedidos/:id",
-   "componente": "OrderViewPage",
-   "arquivo": "src/pages/orders/OrderViewPage.tsx",
-   "definida_em": "src/routes/quote-routes.tsx",
-   "redireciona": null,
-   "hooks": [
-    "useEffect",
-    "useNavigate",
-    "useOrderView",
-    "useQuery"
-   ],
-   "hooks_locais": [
-    "useOrderView"
-   ],
-   "tabelas": [
-    "order_items",
-    "orders"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "canais_realtime": [],
-   "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 17
   },
   {
    "protegida": false,
@@ -35436,7 +35420,6 @@
     "useCategoryById",
     "useCategoryDescendants",
     "useCategoryIcons",
-    "useCategoryMinQuantity",
     "useCategoryRanking",
     "useCategorySelection",
     "useClientFuzzySearch",
@@ -35451,6 +35434,7 @@
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
     "useComparisonStore",
+    "useCompatiblePackagings",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
     "useConnectionTester",
@@ -35595,7 +35579,6 @@
     "useProductAccessories",
     "useProductAnalytics",
     "useProductBounds",
-    "useProductComposition",
     "useProductCustomizationOptions",
     "useProductCustomizationOptionsForMockup",
     "useProductEngravingOptions",
@@ -35604,13 +35587,13 @@
     "useProductFuzzySearch",
     "useProductImages",
     "useProductImagesBatch",
+    "useProductIncludedPackagings",
     "useProductInsights",
     "useProductIntelligenceBadges",
     "useProductIntelligenceData",
     "useProductLeafCategories",
     "useProductMatch",
     "useProductPackagingFlags",
-    "useProductPackagingSummary",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
     "useProductPrintPositions",
@@ -35695,6 +35678,7 @@
     "useState",
     "useStockAlerts",
     "useStockChartData",
+    "useStockCostHistory",
     "useStockDailySummary",
     "useStockFreshness",
     "useStockVelocity",
@@ -35783,7 +35767,6 @@
     "useCategoryById",
     "useCategoryDescendants",
     "useCategoryIcons",
-    "useCategoryMinQuantity",
     "useCategoryRanking",
     "useCategorySelection",
     "useClientFuzzySearch",
@@ -35798,6 +35781,7 @@
     "useCommemorativeDatesWithColors",
     "useCommercialKPIs",
     "useComparisonStore",
+    "useCompatiblePackagings",
     "useConnectionTestDetails",
     "useConnectionTestHistory",
     "useConnectionTester",
@@ -35928,7 +35912,6 @@
     "useProductAccessories",
     "useProductAnalytics",
     "useProductBounds",
-    "useProductComposition",
     "useProductCustomizationOptions",
     "useProductCustomizationOptionsForMockup",
     "useProductEngravingOptions",
@@ -35937,13 +35920,13 @@
     "useProductFuzzySearch",
     "useProductImages",
     "useProductImagesBatch",
+    "useProductIncludedPackagings",
     "useProductInsights",
     "useProductIntelligenceBadges",
     "useProductIntelligenceData",
     "useProductLeafCategories",
     "useProductMatch",
     "useProductPackagingFlags",
-    "useProductPackagingSummary",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
     "useProductPrintPositions",
@@ -36021,6 +36004,7 @@
     "useSpeechRecognition",
     "useStockAlerts",
     "useStockChartData",
+    "useStockCostHistory",
     "useStockDailySummary",
     "useStockFreshness",
     "useStockVelocity",
@@ -36082,7 +36066,6 @@
     "cart_templates",
     "catalog_analytics",
     "categories",
-    "category_attributes",
     "category_icons",
     "expert_conversations",
     "expert_messages",
@@ -36103,6 +36086,7 @@
     "product_components",
     "product_faqs",
     "product_group_members",
+    "product_included_packagings",
     "product_price_freshness_overrides",
     "product_print_positions",
     "product_variants",
@@ -36111,9 +36095,9 @@
     "profiles",
     "quote_items",
     "quotes",
+    "recently_viewed_products",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -36130,20 +36114,21 @@
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
+    "fn_find_compatible_packagings",
     "fn_get_product_accessories",
-    "fn_get_product_packaging_summary",
     "fn_get_product_properties",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_product_has_packaging",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
     "get_favorite_list_counts",
-    "get_product_composition",
     "get_profile_and_roles",
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -36186,7 +36171,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 571
+   "arquivos_puxados": 573
   },
   {
    "protegida": false,
@@ -36454,6 +36439,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useReducer",
     "useRef",
@@ -36781,6 +36767,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useRelatedProducts",
     "useReplenishmentCount",
@@ -36890,6 +36877,7 @@
     "favorite_items_trash",
     "favorite_lists",
     "frontend_telemetry",
+    "generated_mockups",
     "kill_switch_hits",
     "magic_up_brand_kits",
     "magic_up_campaigns",
@@ -36905,11 +36893,11 @@
     "profiles",
     "quote_items",
     "quotes",
+    "recently_viewed_products",
     "role_permissions",
     "sales_goals",
     "saved_filters",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -36927,6 +36915,7 @@
     "fn_batch_update_cart_item_sort_order",
     "fn_get_color_swatches_batch",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -36936,6 +36925,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "search_records_rerank"
@@ -36979,7 +36969,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 563
+   "arquivos_puxados": 566
   },
   {
    "protegida": false,
@@ -37718,7 +37708,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -37734,6 +37723,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -37742,6 +37732,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -37775,7 +37766,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 426
+   "arquivos_puxados": 428
   },
   {
    "protegida": false,
@@ -38474,7 +38465,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -38493,6 +38483,7 @@
     "fn_get_color_swatches_batch",
     "fn_get_reposicao_variants_summary",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_bundle_suggestions",
@@ -38502,6 +38493,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -38547,7 +38539,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 529
+   "arquivos_puxados": 531
   },
   {
    "protegida": false,
@@ -38733,6 +38725,7 @@
     "useOverlayInteractivity",
     "usePositionHistory",
     "usePrecoCalculation",
+    "usePrefersReducedMotion",
     "usePriceSimulator",
     "usePrintAreas",
     "useProductPrintAreas",
@@ -38842,7 +38835,8 @@
     "fn_recomendar_tecnica",
     "fn_should_apply_kill_switch",
     "get_profile_and_roles",
-    "log_user_logout"
+    "log_user_logout",
+    "record_platform_failure"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -38855,7 +38849,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 175
+   "arquivos_puxados": 178
   },
   {
    "protegida": false,
@@ -39532,7 +39526,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
@@ -39549,6 +39542,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -39558,6 +39552,7 @@
     "get_promo_sales_ranking",
     "log_rls_denial",
     "log_user_logout",
+    "record_platform_failure",
     "request_discount_approval_transactional",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
@@ -39593,7 +39588,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 530
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -40216,7 +40211,6 @@
     "quotes",
     "sales_goals",
     "scheduled_reports",
-    "search_analytics",
     "seller_cart_items",
     "seller_carts",
     "system_kill_switches",
@@ -40231,6 +40225,7 @@
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -40239,6 +40234,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -40271,7 +40267,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 449
+   "arquivos_puxados": 451
   },
   {
    "protegida": false,
@@ -40954,6 +40950,7 @@
     "fn_get_conversion_funnel",
     "fn_get_repressed_demand",
     "fn_get_similar_products",
+    "fn_log_search_analytics",
     "fn_should_apply_kill_switch",
     "fn_super_filtro_product_ids",
     "get_catalog_bestseller_page",
@@ -40962,6 +40959,7 @@
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
     "log_user_logout",
+    "record_platform_failure",
     "restore_favorite_from_trash",
     "restore_seller_cart"
    ],
@@ -40999,7 +40997,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 465
+   "arquivos_puxados": 467
   },
   {
    "protegida": false,
@@ -41389,7 +41387,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminSegurancaAcessoPage.tsx"
   },
   {
@@ -41416,7 +41414,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/components/audit/AuditReport.tsx"
   },
   {
@@ -41425,7 +41423,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminRbacRoutesPage.tsx"
   },
   {
@@ -41454,15 +41452,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
    "resolve_para": "src/pages/tools/AdvancedPriceSearchPage.tsx"
-  },
-  {
-   "rotulo": "Cadastros",
-   "destino": "/admin/cadastros",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
-   "resolve_para": "src/pages/admin/AdminCadastrosPage.tsx"
   },
   {
    "rotulo": "Caixas de transporte",
@@ -41501,6 +41490,15 @@
    "resolve_para": "src/pages/Index.tsx"
   },
   {
+   "rotulo": "Categoria a revisar",
+   "destino": "/admin/categoria-a-revisar",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": null
+  },
+  {
    "rotulo": "Central de Notificações",
    "destino": "notifications",
    "grupo": null,
@@ -41524,7 +41522,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminCloudflareImagesPage.tsx"
   },
   {
@@ -41578,7 +41576,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminConexoesPage.tsx"
   },
   {
@@ -41587,7 +41585,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": null
   },
   {
@@ -41614,17 +41612,8 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/cadastros-nav-items.ts",
-   "resolve_para": "src/pages/admin/AdminDadosBackendPage.tsx"
-  },
-  {
-   "rotulo": "Datas comemorativas",
-   "destino": "/admin/datas-comemorativas",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
-   "resolve_para": "src/pages/admin/AdminDatasComemorativasPage.tsx"
+   "resolve_para": "src/pages/admin/AdminDadosBackendPage.tsx"
   },
   {
    "rotulo": "Descontinuados",
@@ -41659,7 +41648,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminEmbalagensPage.tsx"
   },
   {
@@ -41670,6 +41659,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
    "resolve_para": "src/pages/admin/StockDashboardPage.tsx"
+  },
+  {
+   "rotulo": "Experiência do usuário",
+   "destino": "/admin/experiencia-usuario",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": null
   },
   {
    "rotulo": "FAQ dos produtos",
@@ -41688,15 +41686,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/mobile/SmartMobileNav.tsx",
    "resolve_para": "src/pages/products/FavoritesPage.tsx"
-  },
-  {
-   "rotulo": "Ferramentas de embalagem",
-   "destino": "/admin/embalagens/ferramentas",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
-   "resolve_para": "src/pages/admin/AdminEmbalagensFerramentasPage.tsx"
   },
   {
    "rotulo": "Flow",
@@ -41722,7 +41711,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminFreteSettingsPage.tsx"
   },
   {
@@ -41785,7 +41774,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminInfraOpsPage.tsx"
   },
   {
@@ -41803,7 +41792,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/intelligenceGroup.ts",
    "resolve_para": "src/pages/bi/CommercialIntelligencePage.tsx"
   },
   {
@@ -41816,6 +41805,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "Kits prontos",
+   "destino": "/admin/kit-templates",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": "src/pages/admin/KitTemplatesAdminPage.tsx"
+  },
+  {
    "rotulo": "Layout & Gerar",
    "destino": "layout",
    "grupo": null,
@@ -41823,15 +41821,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/pages/magazine/MagazineEditorPage.tsx",
    "resolve_para": null
-  },
-  {
-   "rotulo": "Limites de desconto",
-   "destino": "/admin/limites-desconto",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
-   "resolve_para": "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
   },
   {
    "rotulo": "Magazine",
@@ -41861,7 +41850,7 @@
    "resolve_para": "src/pages/products/ProductMatchPage.tsx"
   },
   {
-   "rotulo": "Métricas de Kits",
+   "rotulo": "Métricas de kits",
    "destino": "/admin/kit-templates/metricas",
    "grupo": null,
    "papeis": [],
@@ -41902,7 +41891,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/ObservabilityDashboard.tsx"
   },
   {
@@ -41929,7 +41918,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminClientPerformancePage.tsx"
   },
   {
@@ -41987,12 +41976,21 @@
    "resolve_para": "src/pages/admin/AdminProdutosSemFotoPage.tsx"
   },
   {
+   "rotulo": "Promessas de Reposição",
+   "destino": "/admin/promessas-fornecedor",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "resolve_para": null
+  },
+  {
    "rotulo": "Prompts IA",
    "destino": "/admin/prompts-ia",
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminPromptsIAPage.tsx"
   },
   {
@@ -42041,21 +42039,12 @@
    "resolve_para": null
   },
   {
-   "rotulo": "Saúde do banco",
-   "destino": "/admin/saude-banco",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
-   "resolve_para": "src/pages/admin/AdminSaudeBancoPage.tsx"
-  },
-  {
    "rotulo": "Segurança",
    "destino": "/admin/seguranca",
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminSegurancaPage.tsx"
   },
   {
@@ -42064,7 +42053,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminSessionsPage.tsx"
   },
   {
@@ -42100,7 +42089,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/system/SystemStatusPage.tsx"
   },
   {
@@ -42127,17 +42116,8 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminTelemetriaPage.tsx"
-  },
-  {
-   "rotulo": "Templates de Kits",
-   "destino": "/admin/kit-templates",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
-   "resolve_para": "src/pages/admin/KitTemplatesAdminPage.tsx"
   },
   {
    "rotulo": "Tendências",
@@ -42145,17 +42125,8 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/intelligenceGroup.ts",
    "resolve_para": "src/pages/bi/TrendsPage.tsx"
-  },
-  {
-   "rotulo": "Uso do Catálogo",
-   "destino": "/admin/uso-do-catalogo",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
-   "resolve_para": "src/pages/admin/AdminUsoCatalogoPage.tsx"
   },
   {
    "rotulo": "Usuários",
@@ -42163,7 +42134,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminUsuariosPage.tsx"
   },
   {
@@ -42172,7 +42143,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/PriceFreshnessSettings.tsx"
   },
   {
@@ -42181,7 +42152,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminCrmSellerLinksPage.tsx"
   },
   {
@@ -42190,7 +42161,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/SidebarReorganized.tsx",
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminWorkflowsPage.tsx"
   }
  ],
@@ -42198,12 +42169,15 @@
   "AIMockupAssistant": "src/components/ai/index.ts",
   "AddToCollectionModal": "src/components/collections/AddToCollectionModal.tsx",
   "AdminAiUsagePage": "src/pages/admin/AdminAiUsagePage.tsx",
+  "AdminAlertasPage": "src/pages/admin/AdminAlertasPage.tsx",
   "AdminCadastrosPage": "src/pages/admin/AdminCadastrosPage.tsx",
+  "AdminCategoriaRevisarPage": "src/pages/admin/AdminCategoriaRevisarPage.tsx",
   "AdminClientPerformancePage": "src/pages/admin/AdminClientPerformancePage.tsx",
   "AdminCloudflareImagesPage": "src/pages/admin/AdminCloudflareImagesPage.tsx",
   "AdminConexoesPage": "src/pages/admin/AdminConexoesPage.tsx",
   "AdminConexoesStatusPage": "src/pages/admin/AdminConexoesStatusPage.tsx",
   "AdminCrmSellerLinksPage": "src/pages/admin/AdminCrmSellerLinksPage.tsx",
+  "AdminCurvaAbcPage": "src/pages/admin/AdminCurvaAbcPage.tsx",
   "AdminDadosBackendPage": "src/pages/admin/AdminDadosBackendPage.tsx",
   "AdminDatasComemorativasPage": "src/pages/admin/AdminDatasComemorativasPage.tsx",
   "AdminDescontinuadosPage": "src/pages/admin/AdminDescontinuadosPage.tsx",
@@ -42211,22 +42185,28 @@
   "AdminDiagnosticosPage": "src/pages/admin/AdminDiagnosticosPage.tsx",
   "AdminEmbalagensFerramentasPage": "src/pages/admin/AdminEmbalagensFerramentasPage.tsx",
   "AdminEmbalagensPage": "src/pages/admin/AdminEmbalagensPage.tsx",
+  "AdminExperienciaUsuarioPage": "src/pages/admin/AdminExperienciaUsuarioPage.tsx",
   "AdminExternalDbPage": "src/pages/admin/AdminExternalDbPage.tsx",
   "AdminFaqsPage": "src/pages/admin/AdminFaqsPage.tsx",
+  "AdminFilaImagensAsiaPage": "src/pages/admin/AdminFilaImagensAsiaPage.tsx",
   "AdminFreteSettingsPage": "src/pages/admin/AdminFreteSettingsPage.tsx",
   "AdminGruposSimilaresPage": "src/pages/admin/AdminGruposSimilaresPage.tsx",
   "AdminInfraOpsPage": "src/pages/admin/AdminInfraOpsPage.tsx",
   "AdminLoginAttemptsPage": "src/pages/admin/AdminLoginAttemptsPage.tsx",
   "AdminMigracaoPapeisPage": "src/pages/admin/AdminMigracaoPapeisPage.tsx",
+  "AdminNovidadesPipelinePage": "src/pages/admin/AdminNovidadesPipelinePage.tsx",
   "AdminProductFormPage": "src/pages/admin/AdminProductFormPage.tsx",
   "AdminProdutosSemFotoPage": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
+  "AdminPromessasFornecedorPage": "src/pages/admin/AdminPromessasFornecedorPage.tsx",
   "AdminPromoverUsuarioPage": "src/pages/admin/AdminPromoverUsuarioPage.tsx",
   "AdminPromptsIAPage": "src/pages/admin/AdminPromptsIAPage.tsx",
   "AdminRbacRoutesPage": "src/pages/admin/AdminRbacRoutesPage.tsx",
   "AdminSaudeBancoPage": "src/pages/admin/AdminSaudeBancoPage.tsx",
+  "AdminSaudeFiscalPage": "src/pages/admin/AdminSaudeFiscalPage.tsx",
   "AdminSegurancaAcessoPage": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
   "AdminSegurancaChavesPage": "src/pages/admin/AdminSegurancaChavesPage.tsx",
   "AdminSegurancaPage": "src/pages/admin/AdminSegurancaPage.tsx",
+  "AdminSeoCatalogoPage": "src/pages/admin/AdminSeoCatalogoPage.tsx",
   "AdminSessionsPage": "src/pages/admin/AdminSessionsPage.tsx",
   "AdminTagsAutomaticasPage": "src/pages/admin/AdminTagsAutomaticasPage.tsx",
   "AdminTelemetriaPage": "src/pages/admin/AdminTelemetriaPage.tsx",
@@ -42239,7 +42219,6 @@
   "AdvancedPriceSearchPage": "src/pages/tools/AdvancedPriceSearchPage.tsx",
   "AppHealthDashboard": "src/components/admin/telemetry/AppHealthDashboard.tsx",
   "AppProviders": "src/components/providers/AppProviders.tsx",
-  "AttributesManager": "src/components/admin/attributes-manager/index.ts",
   "AuditHistory": "src/components/audit/AuditHistory.tsx",
   "AuditSuitePage": "src/components/audit/AuditReport.tsx",
   "Auth": "src/pages/auth/Auth.tsx",
@@ -42253,10 +42232,8 @@
   "CartCompanyPickerDialog": "src/components/cart/CartCompanyPickerDialog.tsx",
   "CartSelectorDialog": "src/components/cart/CartSelectorDialog.tsx",
   "CartsListPage": "src/pages/products/CartsListPage.tsx",
-  "CatalogAttributeBackfill": "src/components/admin/products/CatalogAttributeBackfill.tsx",
   "CatalogQualityPanel": "src/components/admin/products/CatalogQualityPanel.tsx",
   "CategoriesManager": "src/components/admin/categories-manager/index.ts",
-  "CategoryConfigManager": "src/components/admin/categories-manager/index.ts",
   "ClassificationAuditManager": "src/components/admin/classification-audit/index.ts",
   "ClientComparatorPage": "src/pages/clients/ClientComparatorPage.tsx",
   "ClientDetailPage": "src/pages/clients/ClientDetailPage.tsx",
@@ -42264,6 +42241,7 @@
   "ColdVsWarmCrmCard": "src/components/admin/telemetry/ColdVsWarmCrmCard.tsx",
   "CollectionDetailPage": "src/pages/collections/CollectionDetailPage.tsx",
   "CollectionsPage": "src/pages/collections/CollectionsHubPage.tsx",
+  "CommemorativeCalendarPage": "src/pages/CommemorativeCalendarPage.tsx",
   "CommercialIntelligencePage": "src/pages/bi/CommercialIntelligencePage.tsx",
   "ComparePage": "src/pages/products/ComparePage.tsx",
   "CoverageInsightsDashboardPage": "src/pages/tools/CoverageInsightsDashboardPage.tsx",
@@ -42273,7 +42251,6 @@
   "DiscountApprovalsPage": "src/pages/admin/DiscountApprovalsPage.tsx",
   "DiscountRequestDetailPage": "src/pages/admin/DiscountRequestDetailPage.tsx",
   "DropboxBrowserPage": "src/pages/tools/DropboxBrowserPage.tsx",
-  "EcoMaterialsManager": "src/components/admin/eco-materials/index.ts",
   "EdgeInvokeLivePanel": "src/components/admin/telemetry/EdgeInvokeLivePanel.tsx",
   "EmaHealthPage": "src/pages/admin/EmaHealthPage.tsx",
   "EngravingRegistrationContent": "src/pages/tools/EngravingRegistrationPage.tsx",
@@ -42283,6 +42260,7 @@
   "FavoritesPage": "src/pages/products/FavoritesPage.tsx",
   "FiltersPage": "src/pages/products/FiltersPage.tsx",
   "FloatingCompareBar": "src/components/compare/FloatingCompareBar.tsx",
+  "FollowUpsPage": "src/pages/quotes/FollowUpsPage.tsx",
   "ForgotPasswordConfirmation": "src/pages/auth/ForgotPasswordConfirmation.tsx",
   "FreightReadinessReport": "src/components/admin/freight/index.ts",
   "FreightSimulatorPage": "src/pages/freight/FreightSimulatorPage.tsx",
@@ -42315,8 +42293,8 @@
   "MockupLayoutButtons": "src/components/mockup/approval/MockupLayoutButtons.tsx",
   "MockupResultCard": "src/components/mockup/MockupResultCard.tsx",
   "MockupWizard": "src/components/mockup/MockupWizard.tsx",
-  "NavigationPatternsCard": "src/components/admin/telemetry/NavigationPatternsCard.tsx",
   "NotFound": "src/pages/NotFound.tsx",
+  "NotebookSpecsPanel": "src/components/admin/products/NotebookSpecsPanel.tsx",
   "NoveltiesPage": "src/pages/products/NoveltiesPage.tsx",
   "ObservabilityDashboardPage": "src/pages/admin/ObservabilityDashboard.tsx",
   "OffscreenLayoutCapture": "src/components/mockup/approval/OffscreenLayoutCapture.tsx",
@@ -42347,8 +42325,10 @@
   "ProductsListingLatencyAlert": "src/components/admin/telemetry/ProductsListingLatencyAlert.tsx",
   "ProductsManager": "src/components/admin/ProductsManager.tsx",
   "PublicMagazineView": "src/pages/magazine/PublicMagazineView.tsx",
+  "PublicQuoteApprovalPage": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
   "QAPage": "src/pages/QAPage.tsx",
   "QuickQuoteFAB": "src/components/quotes/QuickQuoteFAB.tsx",
+  "QuoteApprovalPage": "src/pages/public/QuoteApprovalPage.tsx",
   "QuoteBuilderHandoffCard": "src/components/admin/telemetry/QuoteBuilderHandoffCard.tsx",
   "QuoteBuilderPage": "src/pages/quotes/QuoteBuilderPage.tsx",
   "QuoteTemplatesPage": "src/pages/quotes/QuoteTemplatesPage.tsx",
@@ -42358,6 +42338,7 @@
   "QuotesListPage": "src/pages/quotes/QuotesListPage.tsx",
   "RamosAtividadeManager": "src/components/admin/ramos-atividade/index.ts",
   "RateLimitDashboard": "src/pages/system/RateLimitDashboardPage.tsx",
+  "RecurringErrorsCard": "src/components/admin/telemetry/RecurringErrorsCard.tsx",
   "RegressionGuardrailBanner": "src/components/admin/telemetry/RegressionGuardrailBanner.tsx",
   "ReplenishmentsPage": "src/pages/products/ReplenishmentsPage.tsx",
   "ResetPassword": "src/pages/auth/ResetPassword.tsx",
@@ -42367,6 +42348,7 @@
   "RolePermissionsPage": "src/pages/admin/RolePermissionsPage.tsx",
   "RolesPage": "src/pages/admin/RolesPage.tsx",
   "RupturePanelEma": "src/components/inventory/risk/RupturePanelEma.tsx",
+  "RupturePurchasePlanPage": "src/pages/admin/RupturePurchasePlanPage.tsx",
   "SSOCallbackPage": "src/pages/auth/SSOCallbackPage.tsx",
   "SalesHistoryChart": "src/components/products/SalesHistoryChart.tsx",
   "ScrollProgressIndicator": "src/components/common/ScrollProgress.tsx",
@@ -42389,6 +42371,7 @@
   "StockVelocityPanel": "src/components/inventory/StockVelocityPanel.tsx",
   "StorageTestPage": "src/pages/admin/StorageTestPage.tsx",
   "SupplierComparisonModal": "src/components/compare/SupplierComparisonModal.tsx",
+  "SupplierPropertyMappingsCard": "src/components/admin/products/SupplierPropertyMappingsCard.tsx",
   "SupplierReliabilityTab": "src/components/inventory/supplier-reliability/SupplierReliabilityTab.tsx",
   "SupplierRiskPanel": "src/components/inventory/SupplierRiskPanel.tsx",
   "SuppliersManager": "src/components/admin/suppliers-manager/index.ts",
@@ -42400,7 +42383,6 @@
   "Unauthorized": "src/components/access/UnauthorizedPage.tsx",
   "VariantPickerDialog": "src/components/products/VariantPickerDialog.tsx",
   "VisualSearchPage": "src/pages/tools/VisualSearchPage.tsx",
-  "VoiceCommandStatsCard": "src/components/admin/telemetry/VoiceCommandStatsCard.tsx",
   "WhatIfPanel": "src/components/inventory/risk/WhatIfPanel.tsx"
  }
 }

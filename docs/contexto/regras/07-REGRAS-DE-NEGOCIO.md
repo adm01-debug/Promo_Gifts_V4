@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a77a0c3bca` · branch `main` · 2026-12-11 22:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fc5ee960e0` · branch `main` · 2026-12-12 08:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -503,7 +503,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `notifications` | users_update_own_notifications | UPDATE | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |
 | `user_favorites` | users_view_own_favorites | SELECT | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
 | `notifications` | users_view_own_notifications | SELECT | public | permissive | `("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))` |  |
-| … +588 linhas — lista completa em `context.json` | | | | | | |
+| … +593 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -618,6 +618,30 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `prod_audit.test_results` | `(tabela)` | CONSTRAINT "test_results_result_check" CHECK (("result" = ANY (ARRAY['pass'::"text", 'fail'::"text", 'warning'::"text", 'skip'::"text"]))) |
 | `prod_audit.test_results` | `(tabela)` | CONSTRAINT "test_results_severity_check" CHECK (("severity" = ANY (ARRAY['critical'::"text", 'high'::"text", 'medium'::"text", 'low'::"text", 'info'::"text"]))) |
 | `prod_audit.test_results` | `(tabela)` | constraint test_results_pkey PRIMARY KEY ("id") |
+| `_bkp_f4a_pca_criadas_20261209190000` | `id` | PK |
+| `_bkp_f4a_pca_criadas_20261209190000` | `product_id` | obrigatório |
+| `_bkp_f4a_pca_criadas_20261209190000` | `criado_em` | default now() |
+| `_bkp_f4b_pm_criadas_20261209200000` | `id` | PK |
+| `_bkp_f4b_pm_criadas_20261209200000` | `product_id` | obrigatório |
+| `_bkp_f4b_pm_criadas_20261209200000` | `criado_em` | default now() |
+| `_bkp_f4b_prod_mat_20261209200000` | `product_id` | PK |
+| `_bkp_f4b_prod_mat_20261209200000` | `copiado_em` | default now() |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `id` | PK |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `acao` | obrigatório; CHECK acao IN ('criada', 'corrigida') |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `supplier_id` | obrigatório |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `source_value` | obrigatório |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `target_value` | obrigatório |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `n_produtos` | obrigatório |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `parte` | obrigatório |
+| `_bkp_f4b_svm_mudancas_20261209200000` | `criado_em` | default now() |
+| `_bkp_locked_fields_20261209` | `product_id` | PK |
+| `_bkp_locked_fields_20261209` | `locked_fields_antigo` | obrigatório |
+| `_bkp_locked_fields_20261209` | `locked_fields_novo` | obrigatório |
+| `_bkp_locked_fields_20261209` | `liberados` | obrigatório |
+| `_bkp_locked_fields_20261209` | `mantidos_duvidosos` | obrigatório |
+| `_bkp_locked_fields_20261209` | `saved_at` | default now() |
+| `_bkp_products_padronizacao_id_20261209150000` | `product_id` | PK |
+| `_bkp_products_padronizacao_id_20261209150000` | `copiado_em` | default now() |
 | `_qa_pct_results` | `id` | default "nextval"('"public"."_qa_pct_results_id_seq"'::"regclass") |
 | `_qa_pct_results` | `created_at` | default "now"() |
 | `_qa_pct_results` | `(tabela)` | constraint _qa_pct_results_pkey PRIMARY KEY ("id") |
@@ -785,31 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `asia_image_import_queue` | `image_type` | obrigatório |
 | `asia_image_import_queue` | `display_order` | default 1 |
 | `asia_image_import_queue` | `product_id` | FK → products.id |
-| `asia_image_import_queue` | `status` | default 'pending'::"text" |
-| `asia_image_import_queue` | `attempts` | default 0 |
-| `asia_image_import_queue` | `created_at` | default "now"() |
-| `asia_image_import_queue` | `updated_at` | default "now"() |
-| `asia_image_import_queue` | `variant_id` | FK → product_variants.id |
-| `asia_image_import_queue` | `(tabela)` | CONSTRAINT "asia_image_import_queue_image_type_check" CHECK (("image_type" = ANY (ARRAY['main'::"text", 'gallery'::"text"]))) |
-| `asia_image_import_queue` | `(tabela)` | CONSTRAINT "asia_image_import_queue_status_check" CHECK (("status" = ANY (ARRAY['pending'::"text", 'uploading'::"text", 'done'::"text", 'error'::"text", 'skipped'::"text"]))) |
-| `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_pkey PRIMARY KEY ("id") |
-| `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_url_original_key UNIQUE ("url_original") |
-| `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_product_id_fkey FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") |
-| `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_variant_id_fkey FOREIGN KEY ("variant_id") REFERENCES "public"."product_variants"("id") |
-| `asia_image_import_queue` | `(tabela)` | constraint asia_image_import_queue_status_check CHECK (status = ANY (ARRAY['pending'::text, 'uploading'::text, 'done'::text, 'error'::text, 'skipped'::text, 'quarantine'::text])) |
-| `asia_upload_mapping` | `id` | default "nextval"('"public"."asia_upload_mapping_id_seq"'::"regclass") |
-| `asia_upload_mapping` | `request_id` | obrigatório |
-| `asia_upload_mapping` | `cf_custom_id` | obrigatório |
-| `asia_upload_mapping` | `source_url` | obrigatório |
-| `asia_upload_mapping` | `status` | default 'pending'::"text" |
-| `asia_upload_mapping` | `created_at` | default "now"() |
-| `asia_upload_mapping` | `(tabela)` | constraint asia_upload_mapping_pkey PRIMARY KEY ("id") |
-| `attribute_definitions` | `id` | default "gen_random_uuid"() |
-| `attribute_definitions` | `organization_id` | obrigatório; FK → organizations.id |
-| `attribute_definitions` | `group_id` | FK → attribute_groups.id |
-| `attribute_definitions` | `name` | obrigatório |
-| `attribute_definitions` | `slug` | obrigatório |
-| … +3952 linhas — lista completa em `context.json` | | |
+| … +3980 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1115,7 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | trg_validate_commission_status | BEFORE INSERT OR UPDATE | `commission_entries` | `validate_commission_status` |  |
 | update_commission_rules_updated_at | BEFORE UPDATE | `commission_rules` | `update_updated_at_column` |  |
 | update_commission_entries_updated_at | BEFORE UPDATE | `commission_entries` | `update_updated_at_column` |  |
-| … +199 linhas — lista completa em `context.json` | | | | |
+| … +198 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1147,14 +1147,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `set_connection_failure_window_minutes` | forbidden: admin role required | `supabase/migrations/20260423185624_0cc97b9f-b1ba-469a-914d-6ac6422b584d.sql` |
 | `set_connection_failure_window_minutes` | invalid window: must be one of 0, 15, 30, 60, 120, 240 minutes | `supabase/migrations/20260423185624_0cc97b9f-b1ba-469a-914d-6ac6422b584d.sql` |
 | `get_auto_test_job_status` | forbidden: admin role required | `supabase/migrations/20260423190831_794cb398-e9f7-4572-b089-46170a6da8c4.sql` |
-| `request_step_up_challenge` | unauthorized: no session | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
-| `request_step_up_challenge` | forbidden: dev role required | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
-| `request_step_up_challenge` | rate_limited: too many step-up requests | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
-| `verify_step_up_otp` | unauthorized | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
-| `verify_step_up_otp` | invalid_or_expired_challenge | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
-| `verify_step_up_otp` | password_not_verified_first | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
-| `verify_step_up_otp` | max_attempts_exceeded | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
-| `verify_step_up_otp` | invalid_otp | `supabase/migrations/20260425203103_eec2662c-3ad4-48ca-8fcb-f3cbf6be16bc.sql` |
 | `log_full_scope_grant` | unauthorized | `supabase/migrations/20260425212807_54b0bb33-1b1f-47d7-a5d3-4409ca43bf80.sql` |
 | `guard_mcp_api_keys_writes` | Direct writes to mcp_api_keys are not allowed | `supabase/migrations/20260425214848_66d5769e-6e89-4d0d-b49b-c44d1dd2285b.sql` |
 | `auto_revoke_orphan_full_keys` | invalid source: % | `supabase/migrations/20260426122751_c0bc82e4-dc78-47da-8da4-74691b181d3d.sql` |
@@ -1198,7 +1190,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `prevent_removing_last_owner` | Cannot demote the last owner of the organization | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `reset_user_step_up_state` | Permission denied | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `revoke_mcp_full_from_user` | Permission denied | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
-| `revoke_user_step_up` | Permission denied | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `rotate_mcp_key` | Key not found or access denied | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `step_up_token_create` | Challenge not verified | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
 | `step_up_user_settings_set` | Permission denied | `supabase/migrations/20260513000000_reconcile_orphan_functions_from_prod.sql` |
@@ -1219,7 +1210,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `create_organization_with_owner` | Slug "%" ja esta em uso. Escolha outro. | `supabase/migrations/20260519230000_harden_create_organization_with_owner.sql` |
 | `is_admin_or_above` | forbidden: cannot query role of another user | `supabase/migrations/20260522093521_rls_002_security_definer_hardening.sql` |
 | `is_coord_or_above` | forbidden: cannot query role of another user | `supabase/migrations/20260522093521_rls_002_security_definer_hardening.sql` |
-| `submit_quote_response` | Invalid response value | `supabase/migrations/20260522113334_lote_a_05_funcoes_quote_token.sql` |
 | `start_step_up_challenge` | Nao autenticado | `supabase/migrations/20260522113351_lote_a_06_funcoes_step_up.sql` |
 | `verify_step_up_password` | Nao autenticado | `supabase/migrations/20260522113351_lote_a_06_funcoes_step_up.sql` |
 | `cron_invoke_edge` | Vault secret % not found | `supabase/migrations/20260522114648_lote_f_04_cron_invoke_edge.sql` |
@@ -1308,7 +1298,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `restore_seller_cart` | not_authenticated | `supabase/migrations/20260716164056_restore_seller_cart_fn.sql` |
 | `restore_seller_cart` | invalid_snapshot | `supabase/migrations/20260716164056_restore_seller_cart_fn.sql` |
 | `restore_seller_cart` | seller_mismatch | `supabase/migrations/20260716164056_restore_seller_cart_fn.sql` |
-| `fn_run_and_persist_smoke_tests` | not authorized | `supabase/migrations/20260903100000_fix_jwt_dual_read_guard_in_smoke_persist.sql` |
 | `fn_anon_insert_rate_guard` | anon_insert_rate_limit_exceeded: % (limite %/min por IP) | `supabase/migrations/20260905033718_audit_r3_anon_insert_rate_guard.sql` |
 | `magazine_remove_items_atomic` | magazine_auth_required | `supabase/migrations/20260909181100_magazine_remove_items_atomic.sql` |
 | `magazine_remove_items_atomic` | magazine_item_ids_invalid | `supabase/migrations/20260909181100_magazine_remove_items_atomic.sql` |
@@ -1421,7 +1410,18 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazine_import_local_v2` | magazine_import_idempotency_ambiguous | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_import_local_v2` | magazine_import_idempotency_key_reused | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `magazine_import_local_v2` | magazine_import_payload_unknown_fields | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
-| … +264 linhas — lista completa em `context.json` | | |
+| `magazine_import_local_v2` | magazine_import_payload_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_import_local_v2` | magazine_import_items_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_import_local_v2` | magazine_import_page_order_reference_missing | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `magazine_import_local_v2` | magazine_import_page_order_invalid | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
+| `get_sitemap_public` | sitemap_limit_invalid | `supabase/migrations/20260909201000_public_sitemap_rpc.sql` |
+| `get_sitemap_public` | sitemap_offset_invalid | `supabase/migrations/20260909201000_public_sitemap_rpc.sql` |
+| `save_custom_kit_atomic` | Authentication required | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
+| `save_custom_kit_atomic` | request_id and object payload are required | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
+| `save_custom_kit_atomic` | items_data must be an array and personalization_data must be an object | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
+| `save_custom_kit_atomic` | kit quantity, prices and volume usage must be non-negative (quantity >= 1) | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
+| `save_custom_kit_atomic` | Kit save accepts only draft or ready status | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
+| … +296 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1502,6 +1502,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `magazines` | `status` | **livre (sem enum/CHECK)** | `draft` |
 | `product_images` | `cf_sync_status` | **livre (sem enum/CHECK)** | `pending` |
 | `supplier_customization_raw` | `status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | `pending` |
+| `supplier_freshness_alert_log` | `situacao` | **livre (sem enum/CHECK)** |  |
 | `user_onboarding` | `current_step` | **livre (sem enum/CHECK)** | `0` |
 | `quotes_inbound` | `status` | **livre (sem enum/CHECK)** |  |
 | `webhook_inbound_log` | `http_status` | **livre (sem enum/CHECK)** |  |
@@ -1514,8 +1515,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_audit_log_y2026m06` | `status` | **livre (sem enum/CHECK)** |  |
 | `webhook_delivery_metrics_y2026m05` | `http_status` | **livre (sem enum/CHECK)** |  |
 | `webhook_delivery_metrics_y2026m06` | `http_status` | **livre (sem enum/CHECK)** |  |
-| `_bkp_desativacao_sem_pessoa_20261209` | `status` | **livre (sem enum/CHECK)** |  |
-| `supplier_freshness_alert_log` | `situacao` | **livre (sem enum/CHECK)** |  |
 | `reward_redemptions` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `sync_jobs` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `bitrix_deals` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -1642,6 +1641,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `ending-soon` | compara | `src/components/products/ProductStatusBadge.tsx` |
 | `type` | `error` | compara, escreve | `src/components/a11y/AriaLive.tsx`<br>`src/components/admin/connections/useIncidentTimeline72h.ts`<br>`src/components/admin/connections/useRecentIncidents.ts`<br>`src/hooks/ui/useWorkspaceNotifications.tsx`<br>`supabase/functions/connections-health-check/index.ts` |
 | `type` | `event` | escreve | `src/lib/telemetry/navigationMetrics.ts`<br>`src/utils/performance-budget.ts`<br>`supabase/functions/crm-callback-alerts/index.ts` |
+| `type` | `expiring` | compara | `src/hooks/quotes/useFollowUpReminders.ts` |
 | `type` | `featured` | compara, escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts`<br>`src/components/novelties/NoveltyCards.tsx`<br>`src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>… +2 |
 | `type` | `filter` | compara, escreve | `recovery/src-legacy/src/hooks/useContextualSuggestions.ts`<br>`recovery/src-legacy/src/hooks/useVoiceCommandHistory.ts`<br>`src/components/search/GlobalSearchIdleState.tsx`<br>`src/hooks/intelligence/useContextualSuggestions.ts` |
 | `type` | `fob` | compara | `src/components/pdf/ProposalHtmlTemplate.tsx` |
@@ -1669,6 +1669,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `low_stock` | compara, escreve | `src/components/inventory/StockAlertDialogs.tsx`<br>`src/hooks/stock/stockAlerts.ts` |
 | `type` | `magic_up` | escreve | `src/components/search/useGlobalSearch.ts` |
 | `type` | `main` | compara | `src/lib/external-db/products.ts` |
+| `type` | `manual` | compara | `src/hooks/quotes/useFollowUpReminders.ts` |
 | `type` | `matchAll` | escreve | `tests/sw/sw-harness.ts` |
 | `type` | `mcp` | compara, escreve | `src/components/admin/connections/SecretField.utils.ts`<br>`supabase/functions/_shared/connection-test-runner.ts` |
 | `type` | `media` | escreve | `src/components/search/useGlobalSearch.ts` |
@@ -1678,6 +1679,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `n8n` | compara, escreve | `src/components/admin/connections/SecretField.utils.ts`<br>`supabase/functions/_shared/connection-test-runner.ts` |
 | `type` | `navigation` | compara, escreve | `recovery/src-legacy/src/hooks/useContextualSuggestions.ts`<br>`src/components/search/GlobalSearchIdleState.tsx` |
 | `type` | `new-arrival` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts`<br>`src/hooks/products/useProductIntelligenceBadges.ts` |
+| `type` | `no_response` | compara | `src/hooks/quotes/useFollowUpReminders.ts` |
+| `type` | `no_view` | compara | `src/hooks/quotes/useFollowUpReminders.ts` |
 | `type` | `normal` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts` |
 | `type` | `notebook` | escreve | `supabase/functions/generate-ad-image/index.ts` |
 | `type` | `novelty` | compara | `src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>`src/components/products/useProductStatusNavigation.ts`<br>`src/pages/products/FiltersPage.tsx` |
@@ -1750,17 +1753,20 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `CLOSED` | compara | `src/components/dashboard/MyDiscountRequestsWidget.tsx` |
 | `status` | `CRITICAL` | compara | `src/components/system/PipelineHealthHistoryCard.tsx`<br>`src/lib/system/pipeline-observability.ts` |
 | `status` | `Concluído` | compara | `src/components/kit-builder/PersonalizationConfig.tsx` |
+| `status` | `FAIL` | compara | `src/hooks/admin/usePublicContract.ts` |
 | `status` | `Inválido` | compara | `src/components/kit-builder/PersonalizationConfig.tsx` |
 | `status` | `OK` | compara | `src/components/inventory/StockHeroRiskBanner.tsx` |
+| `status` | `PASS` | compara | `src/hooks/admin/usePublicContract.ts` |
 | `status` | `PASSED` | compara | `src/components/audit/AuditReport.tsx` |
 | `status` | `REPROVADO` | compara | `src/components/admin/products/video-gallery/videoValidation.ts` |
 | `status` | `SUBSCRIBED` | compara | `src/components/dashboard/MyDiscountRequestsWidget.tsx` |
 | `status` | `Status` | escreve | `src/components/audit/AuditHistory.tsx` |
 | `status` | `TIMED_OUT` | compara | `src/components/dashboard/MyDiscountRequestsWidget.tsx`<br>`src/hooks/kit-builder/useCustomKitsRealtime.ts`<br>`src/hooks/kit-builder/useKitCollaboration.ts`<br>`src/hooks/quotes/useQuotes.ts`<br>`src/hooks/ui/usePushNotifications.tsx`<br>… +1 |
 | `status` | `UNKNOWN` | compara | `src/hooks/stock/useEmaRiskSummary.ts` |
-| `status` | `WARN` | compara | `src/components/inventory/StockHeroRiskBanner.tsx` |
+| `status` | `WARN` | compara | `src/components/inventory/StockHeroRiskBanner.tsx`<br>`src/hooks/admin/usePublicContract.ts` |
 | `status` | `WARNING` | compara | `src/lib/system/pipeline-observability.ts` |
-| `status` | `active` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useNovelties.ts`<br>`src/components/admin/connections/Bitrix24Tab.tsx`<br>`src/components/admin/connections/ConnectionStatusBadge.tsx`<br>`src/components/admin/connections/DataSourceDebugTab.tsx`<br>`src/components/admin/connections/N8nTab.tsx`<br>… +11 |
+| `status` | `aborted_rate_limit` | compara | `src/lib/ops/infra-diagnostics.ts` |
+| `status` | `active` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useNovelties.ts`<br>`src/components/admin/connections/Bitrix24Tab.tsx`<br>`src/components/admin/connections/ConnectionStatusBadge.tsx`<br>`src/components/admin/connections/DataSourceDebugTab.tsx`<br>`src/components/admin/connections/N8nTab.tsx`<br>… +14 |
 | `status` | `aging` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts`<br>`src/utils/stock-freshness.ts` |
 | `status` | `aligned` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `all` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/connections/ConnectionsOverviewFilters.tsx`<br>`src/components/admin/connections/WebhookOutboxPanel.tsx`<br>… +15 |
@@ -1769,8 +1775,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `archived` | compara, escreve | `src/components/kit-library/KitCard.tsx`<br>`src/lib/kit-builder/persistence.ts`<br>`src/pages/kit-builder/KitLibraryPage.tsx`<br>`src/pages/magazine/MagazineEditorPage.tsx`<br>`src/pages/magazine/pg.ts`<br>… +2 |
 | `status` | `available` | compara | `src/components/kit-builder/KitSummary.tsx` |
 | `status` | `blocked` | compara, escreve | `src/pages/Simulation.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts`<br>`supabase/functions/simulation-orchestrator/index.ts` |
-| `status` | `cancelled` | compara, escreve | `src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`src/components/common/StatusTimeline.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +9 |
-| `status` | `changed` | compara, escreve | `src/hooks/kit-builder/useKitPriceValidation.ts`<br>`src/pages/kit-builder/useKitBuilderQuote.ts` |
+| `status` | `cancelled` | compara, escreve | `src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`src/components/common/StatusTimeline.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +8 |
+| `status` | `changed` | compara, escreve | `src/hooks/kit-builder/useKitPriceValidation.ts`<br>`src/lib/kit-builder/revalidation-messages.ts`<br>`src/pages/kit-builder/useKitBuilderQuote.ts` |
 | `status` | `client-only` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `compatible` | compara | `src/components/kit-builder/BoxComparisonDialog.tsx`<br>`src/components/kit-builder/BoxSelector.tsx`<br>`src/lib/kit-builder/ai-composition.ts` |
 | `status` | `completed` | compara | `src/components/admin/mockup-creditos/MockupCreditosPanel.tsx`<br>`src/lib/inventory/future-stock-stats.ts` |
@@ -1786,18 +1792,19 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `denied` | compara, escreve, filtra | `src/components/admin/security/keys/audit/McpAuditRow.tsx`<br>`src/components/admin/security/keys/audit/useStepUpAttempts.ts`<br>`supabase/functions/connections-hub-audit/index.ts`<br>`supabase/functions/mcp-keys-issue/index.ts`<br>`supabase/functions/mcp-keys-revoke/index.ts`<br>… +4 |
 | `status` | `destructive` | compara | `src/components/kit-builder/VolumeIndicator.tsx`<br>`src/pages/admin/AdminClientPerformancePage.tsx` |
 | `status` | `dimension` | compara, escreve | `src/components/pricing/calculator/QuantityComparisonTable.tsx` |
-| `status` | `done` | compara | `src/components/magic-up/MagicUpBatchGenerationPanel.tsx`<br>`src/components/mockup/MockupCompletionStates.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts`<br>`supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql` |
+| `status` | `done` | compara | `src/components/magic-up/MagicUpBatchGenerationPanel.tsx`<br>`src/components/mockup/MockupCompletionStates.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts`<br>`supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql`<br>`supabase/rollbacks/20261209110000_rollback.sql` |
 | `status` | `down` | compara | `recovery/src-legacy/src/hooks/useCloudStatus.ts`<br>`src/components/system/CloudStatusBanner.tsx`<br>`src/hooks/ui/useCloudStatus.ts`<br>`src/lib/external-db/invoke.ts` |
-| `status` | `draft` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useKitAutoSave.ts`<br>`recovery/src-legacy/src/hooks/useKitTemplates.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpGeneration.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpState.ts`<br>`recovery/src-legacy/src/hooks/useQuoteBuilderState.ts`<br>… +41 |
+| `status` | `draft` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useKitAutoSave.ts`<br>`recovery/src-legacy/src/hooks/useKitTemplates.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpGeneration.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpState.ts`<br>`recovery/src-legacy/src/hooks/useQuoteBuilderState.ts`<br>… +42 |
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/receive-crm-callback/index.ts` |
 | `status` | `em_separacao` | escreve | `src/hooks/products/useSellerCarts.ts` |
 | `status` | `empty` | escreve | `src/components/admin/connections/KeysValidationTab.tsx` |
-| `status` | `error` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`recovery/src-legacy/src/pages/SystemStatusPage.tsx`<br>`src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>… +33 |
+| `status` | `error` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`recovery/src-legacy/src/pages/SystemStatusPage.tsx`<br>`src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>… +34 |
 | `status` | `expired` | compara | `src/components/admin/security/keys/McpKeyDetailsDrawer.tsx`<br>`src/components/admin/security/keys/McpKeyRow.tsx`<br>`src/components/admin/security/keys/useMcpKeys.ts`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>`src/components/quotes/QuoteValidityBanner.tsx`<br>… +4 |
 | `status` | `expiring_soon` | compara | `src/components/novelties/NoveltyCards.tsx` |
 | `status` | `fail` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`src/components/admin/connections/ConnectionTestHistoryPanel.tsx`<br>`src/hooks/intelligence/useConnectionsOverviewFilters.ts`<br>`supabase/functions/full-op-diagnostics/index.ts` |
-| `status` | `failed` | compara, escreve | `recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/WebhookOutboxPanel.tsx`<br>`src/components/magic-up/MagicUpBatchGenerationPanel.tsx`<br>`src/components/workflows/WorkflowCanvas.tsx`<br>… +7 |
+| `status` | `failed` | compara, escreve | `recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx`<br>`src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/WebhookOutboxPanel.tsx`<br>`src/components/magic-up/MagicUpBatchGenerationPanel.tsx`<br>`src/components/workflows/WorkflowCanvas.tsx`<br>… +8 |
 | `status` | `forbidden` | escreve | `supabase/functions/e2e-cleanup/handler_characterization_test.ts`<br>`supabase/functions/e2e-cleanup/index.ts` |
+| `status` | `found` | escreve | `src/lib/pricing/supplierCostTier.ts` |
 | `status` | `fresh` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/stock-freshness.ts` |
 | `status` | `fulfilled` | compara, escreve | `src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`src/hooks/mockup/mockupGenerationService.ts`<br>`src/hooks/mockup/mockupGeneratorModel.ts`<br>`src/hooks/quotes/useQuoteBuilderState.helpers.ts`<br>… +7 |
 | `status` | `gap` | compara, escreve | `src/components/bi/ClientCategoryRadar.tsx` |
@@ -1821,9 +1828,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `not_found` | escreve | `supabase/functions/e2e-cleanup/index.ts` |
 | `status` | `not_ready` | escreve | `api/ready.ts` |
 | `status` | `novo` | escreve | `recovery/src-legacy/src/hooks/useSellerCarts.ts` |
-| `status` | `number` | compara | `recovery/src-legacy/src/components/admin/telemetry/BridgeCallDetailDrawer.tsx`<br>`src/components/admin/connections/SecretsManagerHealthPanel.tsx`<br>`src/components/admin/connections/TestAllConnectionsButton.tsx`<br>`src/components/admin/telemetry/BridgeCallDetailDrawer.tsx`<br>`src/contexts/SellerCartContext.tsx`<br>… +9 |
+| `status` | `number` | compara | `recovery/src-legacy/src/components/admin/telemetry/BridgeCallDetailDrawer.tsx`<br>`src/components/admin/connections/SecretsManagerHealthPanel.tsx`<br>`src/components/admin/connections/TestAllConnectionsButton.tsx`<br>`src/components/admin/telemetry/BridgeCallDetailDrawer.tsx`<br>`src/contexts/SellerCartContext.tsx`<br>… +10 |
 | `status` | `offline` | compara | `src/components/quotes/QuoteAutoSave.tsx` |
-| `status` | `ok` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx`<br>`recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/pages/SystemStatusPage.tsx`<br>… +36 |
+| `status` | `ok` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx`<br>`recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/pages/SystemStatusPage.tsx`<br>… +38 |
 | `status` | `open` | compara | `src/lib/system/pipeline-observability.ts` |
 | `status` | `order` | compara | `src/components/dashboard/MyClientsWidget.tsx` |
 | `status` | `out-of-stock` | compara, escreve | `recovery/src-legacy/src/pages/ComparePage.tsx`<br>`recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx`<br>`src/components/compare/ComparisonRadarChart.tsx`<br>`src/components/compare/StockRiskBadge.tsx`<br>`src/components/products/ProductQuickView.tsx`<br>… +4 |
@@ -1856,15 +1863,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `skipped_duplicate` | escreve | `supabase/functions/webhook-dispatcher/index.ts` |
 | `status` | `slow` | compara | `src/pages/auth/SSOCallbackPage.tsx`<br>`supabase/functions/_shared/external-db-telemetry.ts` |
 | `status` | `soon` | compara | `src/lib/carts/shipping-deadline.ts`<br>`src/pages/products/CartsListPage.tsx` |
-| `status` | `stale` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts`<br>`src/utils/stock-freshness.ts` |
-| `status` | `started` | escreve | `supabase/functions/e2e-cleanup/index.ts` |
-| `status` | `step_up_error` | compara, escreve | `src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`src/lib/auth/invoke-full-scope.ts`<br>`src/pages/admin/DevChallengeExamplesPage.tsx` |
-| `status` | `string` | compara | `src/lib/ops/capacity-forecast.ts`<br>`src/lib/products/stock-status.ts`<br>`src/lib/quotes/quote-lifecycle-errors.ts`<br>`src/lib/system/pipeline-observability.ts` |
-| `status` | `succeeded` | compara | `src/components/workflows/WorkflowCanvas.tsx` |
-| `status` | `success` | compara, escreve | `recovery/src-legacy/src/hooks/useAiUsage.ts`<br>`src/components/admin/connections/FailedDeliveriesPanel.tsx`<br>`src/components/admin/security/keys/audit/McpAuditRow.tsx`<br>`src/components/kit-builder/VolumeIndicator.tsx`<br>`src/hooks/intelligence/useAiUsage.ts`<br>… +17 |
-| `status` | `super` | compara | `src/components/bi/ClientCategoryRadar.tsx` |
-| `status` | `unauthorized` | escreve | `supabase/functions/e2e-cleanup/handler_characterization_test.ts`<br>`supabase/functions/e2e-cleanup/index.ts` |
-| … +143 linhas — lista completa em `context.json` | | | |
+| … +153 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1981,6 +1980,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | QuoteBuilderStep | client \| conditions \| items \| personalization \| review | `src/components/quotes/QuoteBuilderStepper.tsx` |
 | SaveStatus | error \| idle \| offline \| saved \| saving | `src/components/quotes/quoteAutoSaveStatus.ts` |
 | SearchResultType | art_file \| cart_template \| category \| client \| collection \| command \| component \| conversation \| kit \| magic_up \| media \| mockup \| product \| quote \| reminder | `src/components/search/useGlobalSearch.ts` |
+| FaixaNota | bom \| critico \| melhorar \| sem_nota | `src/components/seo/SeoAuditSnapshotPanel.tsx` |
 | EdgeFallbackVariant | disconnected \| empty \| error \| loading | `src/components/shared/EdgeFallback.tsx` |
 | DatePickerFieldVariant | compact \| input | `src/components/ui/date-picker-field.tsx` |
 | StatVariant | danger \| default \| info \| orange \| success \| warning | `src/components/ui/stat-card.tsx` |
@@ -1989,6 +1989,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ReplenishmentStatus | active \| expired \| expiring_soon | `src/hooks/useReplenishments.ts` |
 | StockStatus | in-stock \| low-stock \| out-of-stock | `src/hooks/useReplenishments.ts` |
 | AI_QUOTA_SUMMARY_QUERY_KEY | 'admin-ai-quota-summary' | `src/hooks/admin/useAiQuotaSummary.ts` |
+| ASIA_IMAGE_QUEUE_KEY | 'asia-image-queue' | `src/hooks/admin/useAsiaImageQueue.ts` |
 | AuditAction | DELETE \| INSERT \| UPDATE | `src/hooks/admin/useAuditLog.ts` |
 | AuditEntityType | categories \| color_variations \| companies \| company_contacts \| material_types \| order_items \| orders \| product_images \| product_variants \| product_videos \| products \| quote_items \| quotes \| suppliers | `src/hooks/admin/useAuditLog.ts` |
 | AUTO_TAG_RULES_KEY | 'admin-auto-tag-rules' | `src/hooks/admin/useAutoTagRules.ts` |
@@ -2007,10 +2008,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MOCKUP_LINKS_QUERY_KEY | 'admin-mockup-links-aprovacao' | `src/hooks/admin/useMockupCreditos.ts` |
 | NAVIGATION_PATTERNS_QUERY_KEY | 'navigation-patterns' | `src/hooks/admin/useNavigationPatterns.ts` |
 | NAVIGATION_PATTERNS_PERIODS | 7, 30, 90 | `src/hooks/admin/useNavigationPatterns.ts` |
+| NoveltyStatusFilter | destaques \| expirando \| inativas \| todas \| vigentes | `src/hooks/admin/useNoveltiesPipeline.ts` |
 | MatchType | exact_hash \| keyword \| visual_similar | `src/hooks/admin/useProductVisualSearch.ts` |
+| PublicContractStatus | FAIL \| PASS \| WARN | `src/hooks/admin/usePublicContract.ts` |
+| PUBLIC_CONTRACT_COST_CHECKS | 'P0_cost_price_nao_vaza', 'P0_suggested_nao_vaza', 'anon_SEM_grant_custo', | `src/hooks/admin/usePublicContract.ts` |
 | ReprocessAction | automations \| materials \| products | `src/hooks/admin/useReprocessCatalog.ts` |
 | RETEST_COOLDOWN_PRESETS_MS | 3000, 10_000, 30_000, 60_000 | `src/hooks/admin/useRetestCooldownSetting.ts` |
+| SeoStatusCode | bom \| otimo \| outro \| regular \| ruim | `src/hooks/admin/useSeoCatalog.ts` |
+| AlertSeverity | critical \| info \| warning | `src/hooks/admin/useSystemAlerts.ts` |
+| SYSTEM_ALERTS_QUERY_KEY | 'system-alerts' | `src/hooks/admin/useSystemAlerts.ts` |
 | SYSTEM_HEALTH_KEY | 'system-health' | `src/hooks/admin/useSystemHealth.ts` |
+| TELEMETRY_WINDOWS | 1, 7, 30 | `src/hooks/admin/useTelemetryOverview.ts` |
 | EventType | approved \| expired \| order_created \| rejected \| sent_to_client | `src/hooks/admin/useV4Callbacks.ts` |
 | VIDEO_QUEUE_SUPPLIERS | { value: 'SPOT', label: 'Spot' }, { value: 'asia', label: 'Asia Import' }, { value: 'xbz', label: 'XBZ' }, { value: 'somarcas', label: 'Só Marcas' }, | `src/hooks/admin/useVideoQueueStats.ts` |
 | OutboxStatus | dead_letter \| failed \| pending \| processing \| sent | `src/hooks/admin/useWebhookOutbox.ts` |
@@ -2020,6 +2028,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | StepUpAction | demote_dev \| mcp_full_escalate \| mcp_full_issue \| mcp_key_revoke \| mcp_key_rotate \| promote_dev \| secret_revoke \| secret_rotation | `src/hooks/auth/useStepUpAuth.ts` |
 | HealthTier | attention \| healthy \| risk \| unknown | `src/hooks/bi/useClientHealthScore.ts` |
 | ComparisonClassification | above \| below \| no_data \| on_par | `src/hooks/bi/useClientVsIndustry.ts` |
+| MONTH_NAMES | 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro', | `src/hooks/calendar/useCommemorativeCalendar.ts` |
 | ATTRIBUTE_DEFINITIONS_QK | 'admin', 'attribute_definitions' | `src/hooks/catalog/useAttributeDefinitions.ts` |
 | ATTRIBUTE_GROUPS_QK | 'admin', 'attribute_groups' | `src/hooks/catalog/useAttributeGroups.ts` |
 | B2B_COLLECTIONS_KEY | 'b2b-collections' | `src/hooks/collections/useB2bCollections.ts` |
@@ -2037,13 +2046,19 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | FilterKey | category \| product \| supplier | `src/hooks/intelligence/useZeroResultDiagnosis.ts` |
 | KitStockStatus | available \| checking \| idle \| unavailable \| unknown | `src/hooks/kit-builder/useKitStockValidation.ts` |
 | MockupGenerationErrorCode | edge_error \| missing_dimensions | `src/hooks/mockup/mockupGeneratorModel.ts` |
+| AbcMetric | quantity \| revenue \| stock_value | `src/hooks/products/useAbcCurve.ts` |
 | ViewMode | grid \| list \| table | `src/hooks/products/useCatalogState.helpers.ts` |
 | SortOption | best-seller-promo \| best-seller-supplier \| color-match \| name \| newest \| price-asc \| price-desc \| stock | `src/hooks/products/useCatalogState.helpers.ts` |
 | SpecificClassifier | kit_executivo \| porta_caneta \| porta_copo \| porta_garrafa \| porta_retrato \| porta_whisky | `src/hooks/products/useCategorySuggestion.ts` |
 | SuggestionConfidence | alta \| baixa | `src/hooks/products/useCategorySuggestion.ts` |
 | FitRating | good \| loose \| tight | `src/hooks/products/useCompatiblePackagings.ts` |
+| MotivoSemMapeamento | sem_cadastro \| sem_destino | `src/hooks/products/useDeparaCobertura.ts` |
+| DEPARA_PERIODOS | 7, 30, 90 | `src/hooks/products/useDeparaCobertura.ts` |
+| STATUS_AUDITADOS | 'COMPLETO', 'PARCIAL', 'VAZIO', 'CRITICO' | `src/hooks/products/useDimensionQuality.ts` |
 | DiscontinuedStatus | all \| has_request \| inactive \| stock_zero | `src/hooks/products/useDiscontinuedProducts.ts` |
 | EXTERNAL_CATEGORIES_QUERY_KEY | 'external-categories' | `src/hooks/products/useExternalCategoriesQuery.ts` |
+| FISCAL_HEALTH_KEY | 'fiscal-health' | `src/hooks/products/useFiscalHealth.ts` |
+| HOME_HIGHLIGHTS_QUERY_KEY | 'home-highlights' | `src/hooks/products/useHomeHighlights.ts` |
 | DiscoverMinFit | good \| loose \| tight | `src/hooks/products/usePackagingAdminTools.ts` |
 | DiscoverProfile | bottles \| default \| fragile \| precision | `src/hooks/products/usePackagingAdminTools.ts` |
 | PACKING_COUNT_KEY | 'packaging-count-by-packing' | `src/hooks/products/usePackagingAdminTools.ts` |
@@ -2058,12 +2073,15 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AlertLevel | critical \| low \| out | `src/hooks/products/useStockAlerts.ts` |
 | StockNotificationKind | low \| new \| restocked \| stockout | `src/hooks/products/useStockNotifications.ts` |
 | SupplierComparisonSort | commonColors \| leadTime \| price \| score \| stock | `src/hooks/products/useSupplierComparison.ts` |
+| SUPPLIER_PROMISES_KEY | 'supplier-promises' | `src/hooks/products/useSupplierPromises.ts` |
 | MotivoIlegivel | data-invalida \| envelope-invalido \| fora-de-forma \| inacessivel \| json-invalido | `src/hooks/quotes/quoteDraftApply.ts` |
+| FOLLOW_UP_QUERY_KEY | 'follow-up-reminders' | `src/hooks/quotes/useFollowUpReminders.ts` |
 | QUOTE_VIEWED_MAP_QUERY_KEY | 'quotes', 'viewed-map' | `src/hooks/quotes/useQuoteViewedMap.ts` |
 | SortOption | popularity \| price_asc \| price_desc \| recommended \| time_asc \| time_desc | `src/hooks/simulation/useTechniqueRecommendations.ts` |
 | EtlStatus | ERROR \| OK \| WARN | `src/hooks/stock/useEmaRiskSummary.ts` |
 | RuptureLevel | ALERTA \| ATENÇÃO \| CRÍTICO \| OK \| RUPTURA | `src/hooks/stock/useRuptureAlerts.ts` |
 | ConfidenceLevel | ALTA \| BAIXA \| INSUFICIENTE \| MÉDIA | `src/hooks/stock/useRuptureAlerts.ts` |
+| RuptureLevel | ALERTA \| ATENÇÃO \| CRÍTICO \| OK \| RUPTURA | `src/hooks/stock/useRupturePurchasePlan.ts` |
 | VoiceAgentPhase | error \| idle \| listening \| processing \| speaking | `src/hooks/voice/types.ts` |
 | GOLD_RELATIONS | 'v_products_public', 'v_suppliers_public', 'v_print_area_techniques_public', 'v_variant_sale_prices_public', 'v_product_images_cdn', 'v_products_min_price', 'product_variants', 'variant_supplier_sources', 'vw_medallion_coverage', 'v_pipeline_progress', | `src/integrations/supabase/gold-relations.ts` |
 | BatchEndReason | completed \| max-batches \| stopped | `src/lib/batch-runner.ts` |
@@ -2151,26 +2169,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CapacityLevel | info \| ok \| warn | `src/lib/ops/capacity-forecast.ts` |
 | InfraStatus | critical \| ok \| unknown \| warn | `src/lib/ops/infra-telemetry.ts` |
 | RegressionSeverity | critical \| warn | `src/lib/ops/medallion-coverage.ts` |
-| SpotHealthLevel | bad \| good \| unknown \| warn | `src/lib/ops/spot-health.ts` |
-| PaymentGatewayStatus | approved \| pending \| rejected | `src/lib/payments/order-payment-simulator.ts` |
-| OrderFinalStatus | cancelled \| confirmed \| pending | `src/lib/payments/order-payment-simulator.ts` |
-| TotalsColorScheme | discount-hero \| total-hero | `src/lib/pdf/totalsColorScheme.ts` |
-| PriceSchemaVersion | unknown \| v5.9-nested \| v6.x-flat \| v7-new | `src/lib/personalization/adapters/schema-detection.ts` |
-| CATALOG_STOCK_STATUSES | 'in-stock', 'low-stock', 'out-of-stock' | `src/lib/products/stock-status.ts` |
-| DiscountValidationKind | exceeds_limit \| idle \| invalid_negative \| invalid_over_100 \| markup_hint \| within_limit | `src/lib/quotes/discount-validation-messages.ts` |
-| DiscountValidationSeverity | error \| info \| success \| warning | `src/lib/quotes/discount-validation-messages.ts` |
-| ExpirationTone | text-amber-400 \| text-amber-500 \| text-destructive \| text-muted-foreground/80 | `src/lib/quotes/expiration.ts` |
-| RouteRole | admin \| authenticated \| dev \| public | `src/lib/rbac/route-matrix-types.ts` |
-| RouteGuard | AdminRoute \| DevRoute \| ProtectedRoute \| public | `src/lib/rbac/route-matrix-types.ts` |
-| RouteRole | admin \| authenticated \| dev \| public | `src/lib/rbac/route-matrix.types.ts` |
-| RouteGuard | AdminRoute \| DevRoute \| ProtectedRoute \| public | `src/lib/rbac/route-matrix.types.ts` |
-| BlockedAccessSeverity | atencao \| critico \| info | `src/lib/security/blockedAccess.ts` |
-| BlockedAccessPeriod | 7d \| 24h \| 30d \| tudo | `src/lib/security/blockedAccess.ts` |
-| RlsOperation | DELETE \| INSERT \| SELECT \| UPDATE | `src/lib/security/rls-denial-logger.ts` |
-| ComplexidadeArte | complexa \| simples | `src/lib/simulator/tecnicaRecomendadaParams.ts` |
-| VelocityBand | alta \| baixa \| media \| parada | `src/lib/stock/velocity.ts` |
-| HealthLevel | info \| ok \| problem \| warning | `src/lib/system/media-health.ts` |
-| … +85 linhas — lista completa em `context.json` | | |
+| … +109 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2427,7 +2426,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   
   ```
-  - Regras cruzadas (refine): “CNPJ deve conter exatamente 14 dígitos ou letras A-Z (sem máscara).” · “CNPJ inválido (dígitos verificadores não conferem).”
+  - Regras cruzadas (refine): “CNPJ deve conter exatamente 14 caracteres (sem máscara), com as 2 últimas posições numéricas.” · “CNPJ inválido (dígitos verificadores não conferem).”
 - **uuidSchema** (`supabase/functions/_shared/zod-validate.ts`, z.string):
   ```ts
   
@@ -2680,6 +2679,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { confirm_phrase: z.literal("EXCLUIR MINHA CONTA"), }
   ```
+- **MetricSchema** (`supabase/functions/app-vitals-ingest/index.ts`, z.object):
+  ```ts
+  { name: z.enum(VITAL_NAMES), value: z.number().finite().min(0).max(1_000_000), rating: z.enum(["good", "needs-improvement", "poor"]).optional(), route: z.string().max(512).optional(), request_id: z.string().max(128).optional(), }
+  ```
+- **BodySchema** (`supabase/functions/app-vitals-ingest/index.ts`, z.object):
+  ```ts
+  { metrics: z.array(MetricSchema).min(1).max(20), }
+  ```
 - **BitrixSyncSchema** (`supabase/functions/bitrix-sync/index.ts`, z.object):
   ```ts
   { action: z.enum([ 'get_companies', 'get_company', 'search_companies', 'get_deals', 'get_deal_products', 'sync_full', 'get_stored_clients', 'get_stored_deals', 'create_deal', 'update_deal', 'get_sync_logs', ]), data: z.record(z.unknown()).optional(), }
@@ -2698,9 +2705,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **CnpjBodySchema** (`supabase/functions/cnpj-lookup/index.ts`, z.object):
   ```ts
-  { cnpj: z .string() .min(1, 'CNPJ é obrigatório') .transform((v) => v.replace(/\D/g, '')) .refine((v) => v.length === 14, 'CNPJ deve ter 14 dígitos'), }
+  { cnpj: z .string() .min(1, 'CNPJ é obrigatório') .transform((v) => v.toUpperCase().replace(/[^0-9A-Z]/g, '')) .refine( (v) => /^[0-9A-Z]{12}[0-9]{2}$/.test(v), 'CNPJ deve ter 14 caracteres (2 últimos numéricos)', ), }
   ```
-  - Regras cruzadas (refine): “CNPJ deve ter 14 dígitos”
+  - Regras cruzadas (refine): “CNPJ deve ter 14 caracteres (2 últimos numéricos)”
 - **ActionSchema** (`supabase/functions/commemorative-dates/index.ts`, z.object):
   ```ts
   { action: z.enum(['get_active_dates', 'get_upcoming_dates', 'get_products_by_date', 'get_dates_with_colors']), params: z.object({ days_ahead: z.number().int().min(1).max(365).optional(), slug: z.string().trim().min(1).max(200).optional(), limit: z.number().int().min(1).max(500).optional(), include_all_colors: z.boolean().optional(), }).optional(), }
@@ -2890,7 +2897,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **UpdateProfileSchema** (`supabase/functions/manage-users/index.ts`, z.object):
   ```ts
-  { action: z.literal('update_profile'), user_id: uuidSchema, full_name: z.string().trim().max(200).nullable().optional(), email: emailSchema.nullable().optional(), is_active: z.boolean().optional(), // ACH-AVATARS-PUBLIC-001: bucket "avatars" é privado; o campo guarda o // storage path ("<user_id>/avatar.<ext>"), não mais a URL pública. avatar_url: z.string().max(300).nullable().optional(), }
+  { action: z.literal('update_profile'), user_id: uuidSchema, full_name: z.string().trim().max(200).nullable().optional(), email: emailSchema.nullable().optional(), is_active: z.boolean().optional(), avatar_url: z.string().url().max(2048).nullable().optional(), // Bucket vatars é privado (20261206080000): o caminho é a fonte da verdade e // a URL gravada é uma URL assinada, que não bate com o prefixo público. avatar_path: z.string().max(512).nullable().optional(), }
   ```
 - **DeleteSchema** (`supabase/functions/manage-users/index.ts`, z.object):
   ```ts
@@ -3261,6 +3268,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `sup-min-order` | min, type=number, min | `src/components/admin/suppliers-manager/SupplierFormDialog.tsx` |
 | `sup-prazo` | type=number | `src/components/admin/suppliers-manager/SupplierFormDialog.tsx` |
 | `sup-priority` | type=number | `src/components/admin/suppliers-manager/SupplierFormDialog.tsx` |
+| `recurring-errors-min` | min, type=number, min=1 | `src/components/admin/telemetry/RecurringErrorsCard.tsx` |
 | `create-email` | type=email | `src/components/admin/users/CreateUserDialog.tsx` |
 | `avatar-upload` | accept=image/*, disabled=isUploading | `src/components/admin/users/EditUserDialog.tsx` |
 | `edit-email` | type=email | `src/components/admin/users/EditUserDialog.tsx` |
@@ -3359,7 +3367,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_cf_recon_progress` | `SELECT cf_sync_status, count(*) AS n, round(100.0*count(*)/NULLIF(sum(count(*)) OVER (),0),2) AS pct FROM public.product_images GROUP BY cf_sync_status` |
 | `v_color_coverage_monitor` | `WITH "imagens" AS ( SELECT "pi"."supplier_code", "pi"."image_type", "count"(*) AS "total", "count"("pi"."color_id") AS "com_color_id" FROM "public"."product_images" "pi" WHERE ("pi"."is_active" = true) GROUP BY "pi"."supplier_code", "pi"."image_type" ), "variantes" AS ( SELECT "pi_sup"."supplier_cod …` |
 | `v_color_nuances_public` | `SELECT cn.id, cn.name, cn.slug, cn.description, cn.sort_order FROM public.color_nuances cn WHERE cn.is_active = true` |
-| `v_commemorative_dates_calendar` | `SELECT "id", "name", "slug", "date_day", "date_month", "is_fixed_date", "variable_date_rule", "category", "target_audience", "icon_name", "color_hex", "campaign_start_days", "is_featured", CASE WHEN ("is_fixed_date" AND ("date_day" IS NOT NULL)) THEN (("lpad"(("date_day")::"text", 2, '0'::"text") \|\| …` |
+| `v_commemorative_dates_calendar` | `SELECT id, name, slug, date_day, date_month, is_fixed_date, variable_date_rule, category, target_audience, icon_name, color_hex, campaign_start_days, is_featured, CASE WHEN is_fixed_date AND date_day IS NOT NULL THEN (lpad(date_day::text, 2, '0'::text) \|\| '/'::text) \|\| lpad(date_month::text, 2, '0': …` |
 | `v_commemorative_dates_with_colors` | `SELECT "id", "name", "slug", "date_day", "date_month", "is_fixed_date", "category", "icon_name", "color_hex" AS "date_color", "campaign_start_days", "is_featured", "is_active", COALESCE(( SELECT "json_agg"("json_build_object"('color_group_id', "cg"."id", 'color_name', "cg"."name", 'color_hex', "cg". …` |
 | `v_compras_catalogo` | `select p.id as pim_product_id, v.id as pim_variant_id, p.sku, p.sku_promo, p.name, p.supplier_id, s.code as supplier_code, s.name as supplier_name, coalesce(v.supplier_sku, p.supplier_reference) as supplier_reference, p.supplier_external_id, p.cost_price, p.sale_price, p.suggested_price, p.ipi_rate, …` |
 | `v_compras_precos_faixa` | `select pcp.product_id as pim_product_id, null::uuid as pim_variant_id, band.qty_min, lead(band.qty_min) over ( partition by pcp.id order by band.ord ) - 1 as qty_max, band.unit_cost, null::numeric as unit_price, 'spot_customization'::text as source, pcp.service_code, pcp.table_code, pcp.component, p …` |
@@ -3427,6 +3435,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_smoke_tests_trend` | `SELECT ran_at, count(*)::integer AS total, count(*) FILTER (WHERE result LIKE '%PASS%')::integer AS passed, count(*) FILTER (WHERE result LIKE '%FAIL%')::integer AS failed, count(*) FILTER (WHERE result LIKE '%WARN%')::integer AS warned, avg(duration_ms) AS avg_duration_ms FROM public.smoke_test_run …` |
 | `v_stock_velocity_safe` | `WITH p99_caps AS ( SELECT PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY avg_daily_depletion_7d) FILTER (WHERE avg_daily_depletion_7d > 0) AS cap_7d, PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY avg_daily_depletion_30d) FILTER (WHERE avg_daily_depletion_30d > 0) AS cap_30d, PERCENTILE_CONT(0.99) WITHI …` |
 | `v_super_filtro_options` | `SELECT 'cor'::"text" AS "filtro_tipo", "cg"."name" AS "valor", "cg"."slug" AS "slug_ou_codigo", "cg"."hex_code" AS "hex", ("count"(DISTINCT "pv"."product_id"))::integer AS "total_produtos", "cg"."sort_order" AS "ordem" FROM ((("public"."color_groups" "cg" JOIN "public"."color_variations" "cv" ON ((( …` |
+| `v_supplier_freshness` | `WITH sup AS ( SELECT s.id, s.code, s.name FROM public.suppliers s WHERE s.sync_enabled = true ), spr AS ( SELECT supplier_id, max(updated_at) FILTER (WHERE updated_at > COALESCE(GREATEST(site_enqueued_at, site_scraped_at, site_processed_at, stock_synced_at, stock_processed_at), '-infinity'::timestam …` |
 | `v_suppliers_public` | `SELECT id, name, code, trading_name, logo_url, website, active, is_product_supplier, is_engraving_supplier, state_uf, low_stock_threshold FROM suppliers` |
 | `v_system_alerts` | `WITH cron_alerts AS ( SELECT 'CRON_FAIL_RECENT'::text AS codigo, 'critical'::text AS severidade, 'Job ' \|\| j.jobid \|\| ' (' \|\| j.jobname \|\| ') com falhas na ultima hora' AS mensagem, COUNT(CASE WHEN d.status='failed' THEN 1 END)::text AS detalhe FROM cron.job_run_details d JOIN cron.job j ON j.jobid …` |
 | `v_system_health_dashboard` | `WITH metrics AS ( SELECT 'database'::text AS categoria, 'total_tables_public'::text AS metrica, (( SELECT count(*) AS count FROM (pg_class c JOIN pg_namespace n ON ((n.oid = c.relnamespace))) WHERE ((n.nspname = 'public'::name) AND (c.relkind = 'r'::"char"))))::text AS valor, 'count'::text AS unit U …` |
@@ -3482,12 +3491,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `vw_product_commemorative_dates` | `SELECT "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku", "cd"."id" AS "date_id", "cd"."name" AS "date_name", "cd"."date_day", "cd"."date_month", "cd"."target_audience", "pcd"."source", "pcd"."is_featured", "pcd"."relevance_score" FROM (("public"."product_commemorative_dates" "pcd" J …` |
 | `vw_product_images_health` | `WITH base AS ( SELECT COUNT(*) AS total_images, COUNT(*) FILTER (WHERE is_active = true) AS active_images, COUNT(*) FILTER (WHERE is_active = false) AS inactive_images, COUNT(DISTINCT product_id) AS products_with_images, COUNT(*) FILTER (WHERE is_primary = true AND is_active = true) AS primary_image …` |
 | `vw_product_images_variant_gap` | `SELECT "pi"."id" AS "image_id", "pi"."product_id", "p"."supplier_id", "pi"."source_supplier", "pi"."image_type", "pi"."applies_to_color", "pi"."cloudflare_image_id", "pi"."color_id", "cv"."name" AS "color_name", "cv"."hex_code", ( SELECT "count"(*) AS "count" FROM "public"."product_variants" "pv2" W …` |
-| `vw_product_notebook_complete` | `SELECT p.id AS product_id, p.name AS product_name, p.sku, (CASE WHEN auth.role() = ANY (ARRAY['authenticated'::text,'service_role'::text]) THEN p.cost_price ELSE NULL::numeric END)::numeric(10,2) AS cost_price, p.is_active, s.name AS supplier_name, pf.code AS format_code, pf.name AS format_name, pf. …` |
+| `vw_product_notebook_complete` | `SELECT p.id AS product_id, p.name AS product_name, p.sku, CASE WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price ELSE NULL::numeric END::numeric(10,2) AS cost_price, p.is_active, s.name AS supplier_name, pf.code AS format_code, pf.name AS format_name, pf.w …` |
 | `vw_product_packaging_options` | `SELECT "p"."id" AS "product_id", "p"."supplier_reference" AS "product_ref", "p"."name" AS "product_name", "pkg"."id" AS "packaging_id", "pkg"."name" AS "packaging_name", "pt"."name" AS "packaging_type", "pp"."relationship_type", CASE "pp"."relationship_type" WHEN 'included'::"text" THEN '✅ Inclusa': …` |
 | `vw_products_ai_status` | `SELECT "p"."id", "p"."sku", "p"."name", "c"."name" AS "category_name", "p"."ai_version", "p"."ai_generated_at", "p"."ai_model", CASE WHEN ("p"."ai_generated_at" IS NULL) THEN 'PENDENTE'::"text" WHEN ("p"."ai_version" = 1) THEN 'GERADO_V1'::"text" WHEN ("p"."ai_version" > 1) THEN ('ATUALIZADO_V'::"te …` |
 | `vw_products_by_date` | `SELECT "cd"."id" AS "date_id", "cd"."name" AS "date_name", "cd"."date_day", "cd"."date_month", "cd"."target_audience", "cd"."campaign_start_days", "cd"."campaign_end_days", "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku", "c"."name" AS "category_name", "pcd"."is_featured", "pcd"."r …` |
 | `vw_products_by_property_category` | `SELECT "pd"."category", "count"(DISTINCT "pp"."product_id") AS "product_count", "count"("pp"."id") AS "property_count", "array_agg"(DISTINCT "pd"."name_pt" ORDER BY "pd"."name_pt") AS "properties_in_category" FROM ("public"."property_definitions" "pd" JOIN "public"."product_properties" "pp" ON (("pd …` |
-| `vw_products_commercial_packing` | `SELECT "p"."id", "p"."sku", "p"."name", "p"."slug", "p"."packing_type", "p"."packing_classification", "p"."has_gift_box", "p"."sale_price", "p"."cost_price", "p"."category_id", "c"."name" AS "category_name", "c"."slug" AS "category_slug", "p"."supplier_id", "s"."name" AS "supplier_name", "p"."primar …` |
+| `vw_products_commercial_packing` | `SELECT p.id, p.sku, p.name, p.slug, p.packing_type, p.packing_classification, p.has_gift_box, p.sale_price, p.cost_price, p.category_id, c.name AS category_name, c.slug AS category_slug, p.supplier_id, s.name AS supplier_name, p.primary_image_url AS image_url, p.is_active, p.is_new, CASE WHEN p.pack …` |
 | `vw_products_min_quantity` | `SELECT p.id, p.sku, p.name, p.category_id, c.name AS category_name, c.min_order_quantity AS category_min, p.min_order_quantity AS product_override, COALESCE(p.min_order_quantity, c.min_order_quantity, 1) AS effective_min_quantity, CASE WHEN p.min_order_quantity IS NOT NULL THEN 'product_override'::t …` |
 | `vw_products_packaging_info` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.product_type, p.shape_type, p.height_cm, p.width_cm, p.length_cm, p.diameter_cm, p.weight_g, CASE p.shape_type WHEN 'cylindrical'::text THEN ((('ø'::text \|\| COALESCE(p.diameter_cm::text, '?'::text)) \|\| 'x'::text) \|\| COALESCE(p.height_cm::text, '?': …` |
 | `vw_products_pending_variants` | `SELECT "s"."name" AS "fornecedor", "s"."code" AS "supplier_code", "p"."id" AS "product_id", "p"."supplier_reference", "p"."name" AS "product_name", "p"."is_active", ("p"."created_at")::"date" AS "criado_em", ("p"."updated_at")::"date" AS "atualizado_em", ( SELECT "spr"."status" FROM "public"."suppli …` |
@@ -3497,9 +3506,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `vw_produtos_sem_ncm` | `WITH "base" AS ( SELECT "p"."id" AS "product_id", "p"."sku", "p"."supplier_reference", "p"."name", "p"."stock_quantity", "p"."is_active", "s"."name" AS "supplier", ( SELECT COALESCE(("spr"."raw_data" ->> 'Ncm'::"text"), ("spr"."raw_data" ->> 'ncm'::"text"), ("spr"."raw_data" ->> 'Taric'::"text"), (" …` |
 | `vw_property_statistics` | `SELECT "pd"."code", "pd"."name_pt", "pd"."category", "pd"."is_thermal_indicator", "pd"."icon_code", "count"("pp"."id") AS "product_count", "pd"."display_order" FROM ("public"."property_definitions" "pd" LEFT JOIN "public"."product_properties" "pp" ON (("pd"."code" = "pp"."property_code"))) GROUP BY …` |
 | `vw_qa_products_missing_images` | `SELECT "id", COALESCE("sku_promo", ("sku")::character varying) AS "sku", "name", "supplier_id", "created_at", CASE WHEN ((COALESCE("primary_image_url", ''::"text") = ''::"text") AND (NOT (("jsonb_typeof"("images") = 'array'::"text") AND ("jsonb_array_length"("images") > 0)))) THEN 'CRITICO'::"text" …` |
-| `vw_rupture_confidence_audit` | `SELECT "supplier_name", "nivel_alerta", "confidence_level", "count"(*) AS "total_vss", "count"(*) FILTER (WHERE ("confidence_level" = 'INSUFICIENTE'::"text")) AS "insuficiente", "count"(*) FILTER (WHERE ("confidence_level" = 'BAIXA'::"text")) AS "baixa", "count"(*) FILTER (WHERE ("confidence_level" …` |
-| `vw_rupture_gap_purchase` | `SELECT "m"."supplier_id", "m"."supplier_name", "m"."nivel_alerta", "count"(*) AS "total_skus", "sum"("m"."gap_unidades") AS "total_gap_unidades", "round"("sum"((("m"."gap_unidades")::numeric * COALESCE("vss"."cost_price", (0)::numeric))), 2) AS "valor_compra_estimado_r", "min"("m"."cobertura_dias") …` |
-| `vw_rupture_live_divergence` | `WITH "ls" AS ( SELECT "vss"."id" AS "vss_id", (COALESCE("vss"."stock_main_warehouse", 0) + COALESCE("vss"."stock_other_warehouses", 0)) AS "stock_live", "vss"."last_synced_at" FROM "public"."variant_supplier_sources" "vss" WHERE (("vss"."is_active" = true) AND ("vss"."removed_from_api" IS DISTINCT F …` |
+| `vw_rupture_confidence_audit` | `SELECT supplier_name, nivel_alerta, confidence_level, count(*) AS total_vss, count(*) FILTER (WHERE confidence_level = 'INSUFICIENTE'::text) AS insuficiente, count(*) FILTER (WHERE confidence_level = 'BAIXA'::text) AS baixa, count(*) FILTER (WHERE confidence_level = 'MÉDIA'::text) AS media, count(*) …` |
+| `vw_rupture_gap_purchase` | `SELECT m.supplier_id, m.supplier_name, m.nivel_alerta, count(*) AS total_skus, sum(m.gap_unidades) AS total_gap_unidades, round(sum(m.gap_unidades::numeric * COALESCE(vss.cost_price, 0::numeric)), 2) AS valor_compra_estimado_r, min(m.cobertura_dias) AS pior_cobertura_dias, max(m.ema_diaria) AS maior …` |
+| `vw_rupture_live_divergence` | `WITH ls AS ( SELECT vss.id AS vss_id, COALESCE(vss.stock_main_warehouse, 0) + COALESCE(vss.stock_other_warehouses, 0) AS stock_live, vss.last_synced_at FROM variant_supplier_sources vss WHERE vss.is_active = true AND vss.removed_from_api IS DISTINCT FROM true ) SELECT m.vss_id, m.supplier_name, m.su …` |
 | `vw_seo_dashboard` | `WITH product_stats AS ( SELECT COUNT(*) AS total_products, COUNT(*) FILTER (WHERE slug IS NOT NULL AND LENGTH(TRIM(slug)) > 0) AS with_slug, COUNT(*) FILTER (WHERE meta_title IS NOT NULL AND LENGTH(TRIM(meta_title)) > 0) AS with_meta_title, COUNT(*) FILTER (WHERE meta_description IS NOT NULL AND LEN …` |
 | `vw_sitemap_categories` | `SELECT 'category'::text AS url_type, '/categoria/' \|\| slug AS url_path, slug AS identifier, name AS title, updated_at AS lastmod, COALESCE(seo_priority, CASE WHEN level = 1 THEN 0.9 WHEN level = 2 THEN 0.8 ELSE 0.7 END ) AS priority, 'weekly'::text AS changefreq, image_url, COALESCE(meta_title, name …` |
 | `vw_sitemap_products` | `SELECT 'product'::text AS url_type, '/produto/' \|\| COALESCE(slug, id::text) AS url_path, COALESCE(slug, id::text) AS identifier, name AS title, supplier_reference, updated_at AS lastmod, CASE WHEN is_featured = true THEN 1.0 WHEN is_bestseller = true THEN 0.9 WHEN is_new = true THEN 0.8 ELSE 0.7 END …` |
@@ -3534,7 +3543,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supplier_stricker.v_products_complete` | `SELECT "p"."id", "p"."prod_reference", "p"."name", "p"."description", "p"."brand", "p"."type_name", "p"."subtype_name", "p"."is_stockout", "p"."main_image", "count"("o"."id") AS "total_variants", "count"(DISTINCT "o"."color_code") AS "total_colors", "min"("o"."price_1") AS "min_price", "max"("o"."pr …` |
 | `supplier_stricker.v_stock_by_product` | `SELECT "p"."prod_reference", "p"."name", "count"(DISTINCT "o"."sku") AS "total_skus", "sum"("s"."stock_quantity") AS "total_stock", "min"("s"."stock_quantity") AS "min_stock_sku", "max"("s"."stock_quantity") AS "max_stock_sku", "bool_or"(("s"."stock_quantity" > 0)) AS "has_stock", "min"("s"."next_da …` |
 | `v_full_scope_grants` | `SELECT sual.id AS audit_id, sual.created_at AS granted_at, sual.user_id AS granted_to_user_id, p.full_name AS granted_to_name, u.email AS granted_to_email, sual.action AS step_up_action, (sual.metadata->>'operation') AS operation, (sual.metadata->>'key_id')::uuid AS key_id, (sual.metadata->>'key_pre …` |
-| `v_supplier_freshness` | `WITH sup AS ( SELECT s.id, s.code, s.name FROM public.suppliers s WHERE s.sync_enabled = true ), spr AS ( SELECT supplier_id, max(updated_at) FILTER (WHERE updated_at > COALESCE(GREATEST(site_enqueued_at, site_scraped_at, site_processed_at, stock_synced_at, stock_processed_at), '-infinity'::timestam …` |
 | `v_color_hierarchy` | `SELECT cg.id AS group_id, cg.name AS group_name, cg.slug AS group_slug, cg.hex_code AS group_hex, cg.sort_order AS group_sort, cv.id AS variation_id, cv.name AS variation_name, cv.slug AS variation_slug, cv.hex_code AS variation_hex, cv.sort_order AS variation_sort FROM color_groups cg LEFT JOIN col …` |
 | `v_product_novelties` | `SELECT n.id AS novelty_id, n.product_id, p.name AS product_name, p.sku AS product_sku, p.description AS product_description, p.price AS base_price, p.images[1] AS product_image, n.supplier_id, n.supplier_code, n.supplier_product_code, p.supplier_name, p.category_id, p.category_name, n.detected_at, n …` |
 | `slow_queries_view` | `SELECT pg_stat_statements.userid::regrole::text AS "user", pg_stat_statements.dbid, pg_stat_statements.queryid, left(pg_stat_statements.query, 200) AS query_snippet, pg_stat_statements.calls, round((pg_stat_statements.total_exec_time / pg_stat_statements.calls)::numeric, 2) AS avg_ms, round(pg_stat_ …` |
@@ -3880,6 +3888,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   const patch: ShippingBoxPatch = {}; if (changed(values.code, row.code)) patch.code = values.code; if (changed(values.name, row.name)) patch.name = values.name; if (changed(values.outer_height_cm, row.outer_height_cm)) { patch.outer_height_cm = values.outer_height_cm; } if (changed(values.outer_width_cm, row.outer_width_cm)) { patch.outer_width_cm = values.outer_width_cm; } if (changed(values.outer_length_cm, row.outer_length_cm)) { patch.outer_length_cm = values.outer_length_cm; } if (changed(va …
   ```
+- **applyThreshold()** — `src/components/admin/telemetry/RecurringErrorsCard.tsx`
+  ```
+  const next = normalizeMinOccurrences(Number(input)); setInput(String(next)); setMin(next);
+  ```
 - **materiaisDaLinha(row: ProductCompositionRow)** — `src/components/audit/ProductCompositionAuditPanel.tsx`
   ```
   if (!Array.isArray(row.materials_detail)) return []; return row.materials_detail .map(lerMaterial) .filter((item): item is CompositionMaterial => item !== null);
@@ -3887,6 +3899,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **score(r: MergedRow)** — `src/components/bi/ClientCategoryRadar.tsx`
   ```
   
+  ```
+- **formatPrice(value: number | null)** — `src/components/calendar/CommemorativeDateProductsPanel.tsx`
+  ```
+  if (value === null) return 'sem preço'; return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   ```
 - **formatCurrency(value: number)** — `src/components/cart/CartUtilComponents.tsx`
   ```
@@ -4110,7 +4126,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **extractPriceTiersFromSource(source: SupplierSourcePricing, basePrice: number,)** — `src/components/products/InlinePriceCalculator.tsx`
   ```
-  const tiers: PriceTableRow[] = []; const baseCost = source.cost_price_1 ?? source.cost_price ?? null; const markupRatio = baseCost && baseCost > 0 ? basePrice / baseCost : 1; for (let i = 1; i <= 5; i++) { const costPrice = source[`cost_price_${i}` as keyof SupplierSourcePricing] as number | null; const qty = source[`min_qty_${i}` as keyof SupplierSourcePricing] as number | null; if (costPrice !== null && costPrice > 0) { const quantity = qty !== null && qty > 0 ? qty : i === 1 ? 1 : i * 50; con …
+  const tiers: PriceTableRow[] = []; const baseCost = source.cost_price_1 ?? source.cost_price ?? null; const markupRatio = baseCost && baseCost > 0 ? basePrice / baseCost : 1; // DD-134 (decisão do dono, 08/12/2026): só entram faixas com quantidade e preço reais; // preço sem quantidade (ex.: Só Marcas cost_price_2) não vira faixa com quantidade inventada. for (const { minQty, cost } of buildSupplierCostTiers(source)) { const salePrice = cost * markupRatio; tiers.push({ quantity: minQty, unitPric …
   ```
 - **formatPrice(price: number)** — `src/components/products/InlinePriceCalculator.tsx`
   ```
@@ -4175,6 +4191,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **totalFormatado(template: QuoteTemplate)** — `src/components/quotes/AdminTemplatesManager.tsx`
   ```
   textoDoTotal(template, formatCurrency);
+  ```
+- **generateLink()** — `src/components/quotes/QuoteApprovalLinkButton.tsx`
+  ```
+  setLoading(true); try { const { data: userData } = await supabase.auth.getUser(); const sellerId = userData.user?.id; if (!sellerId) { toast.error('Sessão expirada. Entre novamente para gerar o link.'); return; } const { data: existing, error: existingError } = await supabase .from('quote_approval_tokens') .select('token') .eq('quote_id', quoteId) .eq('status', 'active') .order('created_at', { ascending: false }) .limit(1) .maybeSingle(); if (existingError) throw existingError; let token = exist …
   ```
 - **formatCurrency(value: number)** — `src/components/quotes/QuoteListCellRenderer.tsx`
   ```
@@ -4243,10 +4263,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **invalidate()** — `src/hooks/admin/useCategoryVariationTypes.ts`
   ```
   queryClient.invalidateQueries({ queryKey: KEYS.links });
-  ```
-- **generateDeviceFingerprint()** — `src/hooks/admin/useDeviceDetection.ts`
-  ```
-  const components = [ navigator.userAgent, navigator.language, navigator.platform, screen.width, screen.height, screen.colorDepth, new Date().getTimezoneOffset(), navigator.hardwareConcurrency || 'unknown', (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 'unknown', ]; const fingerprint = components.join('|'); // Simple hash function let hash = 0; for (let i = 0; i < fingerprint.length; i++) { const char = fingerprint.charCodeAt(i); hash = (hash << 5) - hash + char; hash &= ha …
   ```
 - **invalidarCreditos(queryClient: ReturnType<typeof useQueryClient>)** — `src/hooks/admin/useMockupCreditos.ts`
   ```
@@ -4468,6 +4484,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   if (!Array.isArray(value)) { return { items_data: null, items_error: 'Os itens deste template precisam de revisão. Os dados originais foram preservados.', }; } const items: QuoteTemplateItem[] = []; for (const [index, entry] of value.entries()) { if (!isQuoteTemplateItem(entry)) { return { items_data: null, items_error: `O item ${index + 1} contém dados incompletos ou inválidos. Os dados originais foram preservados.`, }; } items.push(entry); } return { items_data: items, items_error: null };
   ```
+- **invalidate()** — `src/hooks/quotes/useFollowUpReminders.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY });
+  ```
 - **applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters)** — `src/hooks/quotes/useQuoteBuilderState.helpers.ts`
   ```
   s.setClientId(quote.client_id || ''); s.setContactId(quote.contact_id || ''); s.setValidUntil(quote.valid_until || defaultQuoteValidUntil()); // BUG-007 FIX: sync validityDays Select ao carregar quote existente if (quote.valid_until) { s.setValidityDays(syncValidityDaysFromDate(quote.valid_until)); } s.setNotes(quote.notes || ''); s.setQuoteNumber(quote.quote_number || ''); s.setCurrentStatus(quote.status); if (quote.client_name) { s.setContactInfo({ id: '', name: quote.client_name, email: quote …
@@ -4515,6 +4535,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **generateStockAlerts(products: ProductStockSummary[])** — `src/hooks/stock/stockAlerts.ts`
   ```
   const alerts: StockAlert[] = []; products.forEach((product) => { product.variants.forEach((variant) => { const baseAlert = { productId: product.productId, productName: product.productName, productSku: product.productSku, variantId: variant.variantId, colorName: variant.colorName, currentStock: variant.currentStock, threshold: variant.minStock, createdAt: new Date().toISOString(), }; if (variant.status === 'out_of_stock') { alerts.push({ id: `alert-${variant.id}-out`, type: 'out_of_stock', severi …
+  ```
+- **totalsByLevel(rows: PurchasePlanRow[])** — `src/hooks/stock/useRupturePurchasePlan.ts`
+  ```
+  const mapa = new Map<string, LevelTotal>(); for (const r of rows) { const atual = mapa.get(r.nivel) ?? { nivel: r.nivel, valorCompra: 0, totalSkus: 0, totalGapUnidades: 0, fornecedores: 0, temSinalDeDemanda: r.nivel !== 'RUPTURA', }; atual.valorCompra += r.valorCompra; atual.totalSkus += r.totalSkus; atual.totalGapUnidades += r.totalGapUnidades; atual.fornecedores += 1; mapa.set(r.nivel, atual); } const ordem = ['CRÍTICO', 'ALERTA', 'ATENÇÃO', 'RUPTURA', 'OK']; return [...mapa.values()].sort((a, …
+  ```
+- **supplierRanking(rows: PurchasePlanRow[])** — `src/hooks/stock/useRupturePurchasePlan.ts`
+  ```
+  return [...rows].sort((a, b) => { if (a.nivel === 'RUPTURA' && b.nivel !== 'RUPTURA') return 1; if (b.nivel === 'RUPTURA' && a.nivel !== 'RUPTURA') return -1; return b.valorCompra - a.valorCompra; });
   ```
 - **invalidate()** — `src/hooks/stock/useSavedStockViews.ts`
   ```
@@ -4744,6 +4772,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   let scoped = builder; if (options.id) scoped = scoped.eq('id', options.id); if (options.filters) { for (const [key, value] of Object.entries(remapFilters(table, options.filters))) { if (Array.isArray(value)) scoped = scoped.in(key, value); else if (value === null) scoped = scoped.is(key, null); else scoped = scoped.eq(key, value); } } return scoped;
   ```
+- **generateDeviceFingerprint()** — `src/lib/device/deviceInfo.ts`
+  ```
+  const components = [ navigator.userAgent, navigator.language, navigator.platform, screen.width, screen.height, screen.colorDepth, new Date().getTimezoneOffset(), navigator.hardwareConcurrency || 'unknown', (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 'unknown', ]; const fingerprint = components.join('|'); // Simple hash function let hash = 0; for (let i = 0; i < fingerprint.length; i++) { const char = fingerprint.charCodeAt(i); hash = (hash << 5) - hash + char; hash &= ha …
+  ```
 - **computeBottleneckScore(s: InvokeFnSummary)** — `src/lib/edge/invokeBottlenecks.ts`
   ```
   score: number; reason: string
@@ -4874,7 +4906,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **rankBoxesForItems(boxes: KitBox[], items: KitItem[])** — `src/lib/kit-builder/box-recommendations.ts`
   ```
-  return boxes .map((box) => evaluateBoxForItems(box, items)) .sort((left, right) => { const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status]; if (statusDifference !== 0) return statusDifference; const occupancyDifference = Math.abs(left.usagePercent - 70) - Math.abs(right.usagePercent - 70); if (occupancyDifference !== 0) return occupancyDifference; return ( left.box.price - right.box.price || left.box.name.localeCompare(right.box.name, 'pt-BR') ); });
+  const itemsWeightGrams = items.reduce( (total, item) => total + (item.weight ?? 0) * (item.quantity ?? 1), 0, ); const weightRank = (box: KitBox): number => { if (!Number.isFinite(box.maxWeight) || (box.maxWeight ?? 0) <= 0) return 1; return itemsWeightGrams <= box.maxWeight! ? 0 : 2; }; return boxes .map((box) => evaluateBoxForItems(box, items)) .sort((left, right) => { const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status]; if (statusDifference !== 0) return statusDiffer …
+  ```
+- **weightRank(box: KitBox)** — `src/lib/kit-builder/box-recommendations.ts`
+  ```
+  if (!Number.isFinite(box.maxWeight) || (box.maxWeight ?? 0) <= 0) return 1; return itemsWeightGrams <= box.maxWeight! ? 0 : 2;
   ```
 - **personalizationTotal(personalization: KitPersonalization['box'] | null | undefined, quantity: number,)** — `src/lib/kit-builder/price-calculator.ts`
   ```
@@ -4955,6 +4991,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **canNavigateTo(pathname: string, opts: { isDev: boolean; isAdmin: boolean },)** — `src/lib/navigation/restricted-routes.ts`
   ```
   if (isDevOnlyPath(pathname)) return opts.isDev; if (isAdminOnlyPath(pathname)) return opts.isAdmin || opts.isDev; return true;
+  ```
+- **ingestionFeedStatus(row: IngestionFeedRow)** — `src/lib/ops/infra-diagnostics.ts`
+  ```
+  const age = ingestionAgeStatus(row.idade_horas); const run = ingestionRunStatus(row.ultimo_status); return RANK[age] >= RANK[run] ? age : run;
   ```
 - **wraparoundStatus(row: OpsWraparoundRow)** — `src/lib/ops/infra-telemetry.ts`
   ```
@@ -5136,6 +5176,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   const value = note.trim(); if (value.length === 0) { return { ok: false, value, message: 'Escreva a nota antes de salvar.' }; } if (value.length < STOCK_NOTE_MIN_LENGTH) { return { ok: false, value, message: `A nota precisa de pelo menos ${STOCK_NOTE_MIN_LENGTH} caracteres.`, }; } if (value.length > STOCK_NOTE_MAX_LENGTH) { return { ok: false, value, message: `A nota passa do limite de ${STOCK_NOTE_MAX_LENGTH} caracteres.`, }; } return { ok: true, value, message: null };
   ```
+- **invalidateSignedUrl(bucket: string, path: string)** — `src/lib/storage/signed-url.ts`
+  ```
+  cache.delete(`${bucket}/${path}`);
+  ```
 - **validateRLSPolicies()** — `src/lib/supabase/rls-validator.ts`
   ```
   const log = createClientLogger('rls.validator'); const errors: string[] = []; const warnings: string[] = []; const checks: RLSCheck[] = []; let isHealthy = true; try { const session = await supabase.auth.getSession(); if (!session.data.session) { log.debug('rls_check_skipped_no_session'); return { isHealthy: true, // Not authenticated yet; can't check checks: [], warnings: ['RLS validation deferred (not authenticated)'], errors: [], appliedAt: new Date(), }; } // Test each critical table for (co …
@@ -5167,6 +5211,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **validateRestoreEvent(event: RestoreEventName, fields: Record<string, unknown>,)** — `src/lib/telemetry/restoreEventSchema.ts`
   ```
   const violations: SchemaViolation[] = []; // 1. correlation_id — obrigatório e string não-vazia em TODOS os eventos. const cid = fields.correlation_id; if (typeof cid !== 'string' || cid.trim().length === 0) { violations.push({ field: 'correlation_id', reason: 'expected non-empty string', got: cid, }); } // 2. duration_ms — obrigatório em ok/failed/skipped; opcional em start. // Quando presente em start, ainda precisa ser válido. const dur = fields.duration_ms; const requiresDuration = event !== …
+  ```
+- **rank(name: string)** — `src/lib/telemetry/webVitalsView.ts`
+  ```
+  const index = ORDER.indexOf(name); return index === -1 ? ORDER.length : index;
   ```
 - **validateQuoteForm(data: { clientId: string; contactId: string; paymentMethod: string; paymentTerms: string; deliveryTime: string; shipping)** — `src/lib/validations/quoteSchema.ts`
   ```
@@ -5215,6 +5263,22 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **applySearch()** — `src/pages/admin/AdminDescontinuadosPage.tsx`
   ```
   setSearch(searchInput); setPage(0);
+  ```
+- **aplicarBusca()** — `src/pages/admin/AdminNovidadesPipelinePage.tsx`
+  ```
+  setBuscaAplicada(busca.trim() === '' ? null : busca.trim()); setPage(0);
+  ```
+- **scoreTone(score: number)** — `src/pages/admin/AdminSeoCatalogoPage.tsx`
+  ```
+  if (score >= 80) return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'; if (score >= 60) return 'bg-amber-500/10 text-amber-700 dark:text-amber-400'; if (score >= 45) return 'bg-orange-500/10 text-orange-700 dark:text-orange-400'; return 'bg-red-500/10 text-red-700 dark:text-red-400';
+  ```
+- **aplicarFiltro(code: SeoStatusCode | null)** — `src/pages/admin/AdminSeoCatalogoPage.tsx`
+  ```
+  setStatus(code); setPage(0);
+  ```
+- **recalcular(id: string)** — `src/pages/admin/AdminSeoCatalogoPage.tsx`
+  ```
+  recalc.mutate(id, { onSuccess: (data) => { toast.success( data?.seo_score === undefined ? 'Nota recalculada.' : `Nota recalculada: ${data.seo_score}.`, ); }, onError: (e: unknown) => { toast.error(e instanceof Error ? e.message : 'Não foi possível recalcular.'); }, });
   ```
 - **DiscountApprovalsPage()** — `src/pages/admin/DiscountApprovalsPage.tsx`
   ```
@@ -5386,7 +5450,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **validateCnpj(value: string)** — `src/utils/masks.ts`
   ```
-  const raw = normalizeCnpj(value); if (raw.length !== 14) return false; // Rejeita sequências de um único caractere repetido (ex: 00000000000000) if (/^(.)\1{13}$/.test(raw)) return false; const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const calc = (slice: string, weights: number[]) => weights.reduce((sum, w, i) => sum + cnpjCharValue(slice[i]) * w, 0); let remainder = calc(raw, w1) % 11; const d1 = remainder < 2 ? 0 : 11 - remainder; if (cnpj …
+  const chars = normalizeCnpj(value); if (chars.length !== 14) return false; if (/^([0-9A-Z])\1{13}$/.test(chars)) return false; // Os 2 DVs continuam numéricos; letra ali é erro de digitação. if (!/^[0-9]{2}$/.test(chars.slice(12))) return false; const calc = (slice: string, weights: number[]) => weights.reduce((sum, w, i) => sum + cnpjCharValue(slice[i]) * w, 0); const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; let remainder = calc(chars, w1) % …
   ```
 - **calc(slice: string, weights: number[])** — `src/utils/masks.ts`
   ```
@@ -5406,7 +5470,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **applyPixMask(value: string, tipo: string)** — `src/utils/pixMask.ts`
   ```
-  const digits = value.replace(/\D/g, ''); switch (tipo) { case 'CPF': // 000.000.000-00 return digits .slice(0, 11) .replace(/(\d{3})(\d)/, '$1.$2') .replace(/(\d{3})(\d)/, '$1.$2') .replace(/(\d{3})(\d{1,2})$/, '$1-$2'); case 'CNPJ': // 00.000.000/0000-00 return digits .slice(0, 14) .replace(/(\d{2})(\d)/, '$1.$2') .replace(/(\d{3})(\d)/, '$1.$2') .replace(/(\d{3})(\d)/, '$1/$2') .replace(/(\d{4})(\d{1,2})$/, '$1-$2'); case 'Telefone': // (00) 00000-0000 or (00) 0000-0000 if (digits.length <= 10 …
+  const digits = value.replace(/\D/g, ''); switch (tipo) { case 'CPF': // 000.000.000-00 return digits .slice(0, 11) .replace(/(\d{3})(\d)/, '$1.$2') .replace(/(\d{3})(\d)/, '$1.$2') .replace(/(\d{3})(\d{1,2})$/, '$1-$2'); case 'CNPJ': // 00.000.000/0000-00 — mesmo formato do CNPJ alfanumérico (jul/2026). return maskCnpj(value); case 'Telefone': // (00) 00000-0000 or (00) 0000-0000 if (digits.length <= 10) { return digits .slice(0, 10) .replace(/(\d{2})(\d)/, '($1) $2') .replace(/(\d{4})(\d{1,4})$ …
   ```
 - **validateCpfDigits(value: string)** — `src/utils/pixMask.ts`
   ```
@@ -5414,11 +5478,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **validateCnpjDigits(value: string)** — `src/utils/pixMask.ts`
   ```
-  const digits = value.replace(/\D/g, ''); if (digits.length !== 14) return false; if (/^(\d)\1{13}$/.test(digits)) return false; const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; let sum = 0; for (let i = 0; i < 12; i++) sum += parseInt(digits[i]) * weights1[i]; let check = sum % 11 < 2 ? 0 : 11 - (sum % 11); if (parseInt(digits[12]) !== check) return false; const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; sum = 0; for (let i = 0; i < 13; i++) sum += parseInt(digits[i]) * weights2[i …
+  return validateCnpj(value);
   ```
 - **validatePixKey(chave: string, tipo: string)** — `src/utils/pixMask.ts`
   ```
-  const raw = chave.replace(/\D/g, ''); switch (tipo) { case 'CPF': if (raw.length < 11) return null; // ainda digitando return validateCpfDigits(raw) ? null : 'CPF inválido (dígitos verificadores)'; case 'CNPJ': if (raw.length < 14) return null; return validateCnpjDigits(raw) ? null : 'CNPJ inválido (dígitos verificadores)'; default: return null; }
+  const raw = tipo === 'CNPJ' ? normalizeCnpj(chave) : chave.replace(/\D/g, ''); switch (tipo) { case 'CPF': if (raw.length < 11) return null; // ainda digitando return validateCpfDigits(raw) ? null : 'CPF inválido (dígitos verificadores)'; case 'CNPJ': if (raw.length < 14) return null; return validateCnpjDigits(raw) ? null : 'CNPJ inválido (dígitos verificadores)'; default: return null; }
   ```
 - **formatPriceDateShort(date: Date)** — `src/utils/price-freshness.ts`
   ```
@@ -5675,6 +5739,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `return values[Math.floor(values.length * 0.5)] ?? null;` | `src/components/admin/telemetry/EdgeInvokeLivePanel.tsx` |
 | `* - Amarelo (warning): falhas dentro do esperado (<2% taxa).` | `src/components/admin/telemetry/PlatformFailureCards.tsx` |
 | `* - Vermelho (destructive): pico de falhas (>2% taxa) ou delta crescente.` | `src/components/admin/telemetry/PlatformFailureCards.tsx` |
+| `Medido nos navegadores de quem usa o sistema, em amostra de 10% e só com a instrumentação` | `src/components/admin/telemetry/WebVitalsCard.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/ai/AIMockupAssistant.tsx` |
 | `* no `src/`. Composição que não fecha 100% é rótulo errado — o painel lista` | `src/components/audit/ProductCompositionAuditPanel.tsx` |
 | `Fecham 100%` | `src/components/audit/ProductCompositionAuditPanel.tsx` |
@@ -5906,6 +5971,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `// if the user reached 80% of the limit very fast (e.g. in less than 10% of the window)` | `supabase/functions/_shared/rate-limiter.ts` |
 | `* Aceita qualquer Database / SchemaName, com default "public" — cobre 100%` | `supabase/functions/_shared/supabase-client-adapter.ts` |
 | `* v1: preserva 100% do schema atual em produção. Aceito por padrão.` | `supabase/functions/_shared/contracts/schemas/product-webhook.ts` |
+| `* por visibilitychange/pagehide, já amostrado em 10% no cliente (navigationMetrics). Aqui só validamos` | `supabase/functions/app-vitals-ingest/index.ts` |
 | `// vazavam nos resultados (696 casos = 2.49% dos assignments).` | `supabase/functions/categories-api/index.ts` |
 | `* Cruza user_comparisons ativas com price_history; se houve queda > 5% nos` | `supabase/functions/comparison-price-watcher/index.ts` |
 | `// Coverage: JPEG+PNG+WebP+GIF ≈ 99.9% of all verified product images.` | `supabase/functions/generate-blurhashes/index.ts` |
@@ -5984,6 +6050,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `DEPLOY_VERSION` | `'2026.07.06.1220'` | `src/deploy-version.ts` |
 | `PDF_LAYOUT_MILESTONE` | `'pdf-layout-v1-2026-07-06'` | `src/deploy-version.ts` |
 | `MESSAGE_ROTATION_MS` | `2500` | `src/components/LoadingScreen.tsx` |
+| `LIMITE_ABSURDO_CM` | `200` | `src/components/admin/DimensionQualityPanel.tsx` |
 | `PAGE_SIZE` | `50` | `src/components/admin/DiscountApprovalQueue.tsx` |
 | `POR_PAGINA` | `25` | `src/components/admin/backend-data/BackendDataTableView.tsx` |
 | `COLUNAS_NA_GRADE` | `8` | `src/components/admin/backend-data/BackendDataTableView.tsx` |
@@ -5994,6 +6061,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `LIMITE_PREVIA` | `50` | `src/components/admin/classification-audit/ClassificationApplyDialog.tsx` |
 | `PREVIEW_LIMIT` | `8` | `src/components/admin/connections/ConnectionTestDetailsDialog.tsx` |
 | `DEFAULT_PREVIEW_SIZE` | `5` | `src/components/admin/connections/ConnectionTestHistoryPanel.tsx` |
+| `POLL_MS` | `60` | `src/components/admin/connections/CredentialsChangedBanner.tsx` |
 | `TOOLTIP_LIMIT` | `12` | `src/components/admin/connections/CredentialsSourceIndicator.tsx` |
 | `PAGE_SIZE` | `25` | `src/components/admin/connections/FailedDeliveriesPanel.tsx` |
 | `MAX_NOTES` | `200` | `src/components/admin/connections/RotateSecretConfirmDialog.tsx` |
@@ -6021,6 +6089,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `PRICE_FRESHNESS_THRESHOLD_COLUMN` | `'price_freshness_threshold_days'` | `src/components/admin/products/priceFreshnessFallback.ts` |
 | `PERMISSION_DENIED_MESSAGE` | `'Sem permissão para editar marketing deste produto'` | `src/components/admin/products/productMarketingData.ts` |
 | `DELETE_BUTTON_DEACTIVATION_REASON` | `'Pedido pelo botão "` | `src/components/admin/products/useProductDeactivationRequest.ts` |
+| `DELETE_BUTTON_DEACTIVATION_REASON` | `'Pedido pelo botão "` | `src/components/admin/products/useProductsManager.ts` |
 | `MAX_ROWS` | `10` | `src/components/admin/products/bulk-import/types.ts` |
 | `NO_TYPE` | `'__none__'` | `src/components/admin/products/kit-components/ComponentForm.tsx` |
 | `PRODUCTION_DAYS_MAX` | `365` | `src/components/admin/products/sections/engraving/productionDays.ts` |
@@ -6139,6 +6208,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `SWATCH_SIZE_VAR` | `'--swatch-size'` | `src/components/products/swatchSizing.ts` |
 | `DRAFT_TTL_MS` | `1000` | `src/components/products/customization/LocationPanel.tsx` |
 | `MANUAL_PHONE_PLACEHOLDER` | `'(11) 91234-5678'` | `src/components/products/gallery/VideoShareWhatsAppDialog.tsx` |
+| `PRICE_TO_CONFIRM_LABEL` | `'Preço a confirmar'` | `src/components/products/inline-price/QuantityCalculator.tsx` |
 | `BRAZIL_COUNTRY_CODE` | `'55'` | `src/components/products/share/whatsapp.ts` |
 | `TEMPLATE_SEM_VENDEDOR` | `'__sistema__'` | `src/components/quotes/AdminTemplatesManager.tsx` |
 | `MAX_MARKUP` | `50` | `src/components/quotes/NegotiationMarkupCard.tsx` |
@@ -6185,6 +6255,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MOCKUP_CREDITOS_LIMIT` | `100` | `src/hooks/admin/useMockupCreditos.ts` |
 | `MOCKUP_LISTA_LIMIT` | `25` | `src/hooks/admin/useMockupCreditos.ts` |
 | `NAVIGATION_LOW_EVENTS_THRESHOLD` | `100` | `src/hooks/admin/useNavigationPatterns.ts` |
+| `NOVELTIES_PAGE_SIZE` | `50` | `src/hooks/admin/useNoveltiesPipeline.ts` |
 | `HISTORY_LIMIT` | `42` | `src/hooks/admin/usePipelineHealthHistory.ts` |
 | `MAX_BASE64_CHARS` | `10` | `src/hooks/admin/useProductVisualSearch.ts` |
 | `REAPPLY_BATCH_SIZE` | `500` | `src/hooks/admin/useReapplyTags.ts` |
@@ -6192,6 +6263,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `REPROCESS_DEFAULT_BATCH` | `100` | `src/hooks/admin/useReprocessCatalog.ts` |
 | `REPROCESS_MAX_BATCH` | `500` | `src/hooks/admin/useReprocessCatalog.ts` |
 | `DEFAULT_MS` | `3000` | `src/hooks/admin/useRetestCooldownSetting.ts` |
+| `SEO_PAGE_SIZE` | `50` | `src/hooks/admin/useSeoCatalog.ts` |
 | `SPOT_CUSTOMIZATION_STALE_DAYS` | `14` | `src/hooks/admin/useSpotCustomizationStatus.ts` |
 | `DEFAULT_LIMIT` | `1000` | `src/hooks/admin/useV4Callbacks.ts` |
 | `DEFAULT_VIDEO_QUEUE_SUPPLIER` | `'SPOT'` | `src/hooks/admin/useVideoQueueStats.ts` |
@@ -6214,6 +6286,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `THRESHOLD` | `15` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
+| `DATE_PAGE_SIZE` | `48` | `src/hooks/calendar/useCommemorativeCalendar.ts` |
 | `B2B_COLLECTION_PRODUCTS_PAGE_SIZE` | `48` | `src/hooks/collections/useB2bCollections.ts` |
 | `MAX_HISTORY` | `10` | `src/hooks/common/useSearchHistory.ts` |
 | `MAX_STACK` | `10` | `src/hooks/common/useUndoStack.ts` |
@@ -6225,14 +6298,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `LEAD_TIME_STALE_TIME_MS` | `24` | `src/hooks/freight/keys.ts` |
 | `SUPPLIER_LEAD_TIME_STALE_TIME_MS` | `60` | `src/hooks/freight/keys.ts` |
 | `PRODUCT_MEASURES_BATCH_SIZE` | `100` | `src/hooks/freight/useProductMeasures.ts` |
-| `ENGRAVING_AUDIT_LIMIT` | `400` | `src/hooks/gravacao/useEngravingAuditLog.ts` |
-| `PARADOXOS_LIMIT` | `500` | `src/hooks/gravacao/useEngravingCoverage.ts` |
-| `TABELAS_GRAVACAO_LIMIT` | `300` | `src/hooks/gravacao/useTabelasPrecoOficiais.ts` |
-| `MAGIC_UP_SHARE_NO_IMAGE_REASON` | `'Gere uma imagem antes de compartilhar no WhatsApp'` | `src/hooks/intelligence/magicUpShare.ts` |
-| `MAX_RETRIES` | `2` | `src/hooks/intelligence/useAIRecommendations.ts` |
-| `INITIAL_BACKOFF_MS` | `500` | `src/hooks/intelligence/useAIRecommendations.ts` |
-| `ID_CHUNK_SIZE` | `150` | `src/hooks/intelligence/useCommercialIntelligence.helpers.ts` |
-| … +550 linhas — lista completa em `context.json` | | |
+| … +586 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6538,7 +6604,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useCostPriceFreshness.ts` |
 | `const ipTimeout = setTimeout(() => ipCtrl.abort(), 5000);` | `src/hooks/admin/useIPValidation.ts` |
 | `gcTime: 2 * 60 * 60 * 1000,` | `src/hooks/admin/useKitComponentTypes.ts` |
-| … +501 linhas — lista completa em `context.json` | |
+| … +542 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6611,6 +6677,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 1 | `src/components/layout/SidebarReorganized.tsx` |
 | 1 | `src/components/products/ProductPersonalizationRules.tsx` |
 | 50 | `src/components/quotes/MarginInsightBadge.tsx` |
+| 1 | `src/components/quotes/QuoteApprovalLinkButton.tsx` |
 | 5 | `src/components/search/useGlobalSearch.ts` |
 | 10 | `src/components/security/useSecurityData.ts` |
 | 20 | `src/components/security/useSecurityData.ts` |
@@ -6648,6 +6715,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 3 | `src/hooks/products/useProductInsights.ts` |
 | 20 | `src/hooks/products/useProductRecommendations.ts` |
 | 0 | `src/hooks/products/useProductsColorsBatch.ts` |
+| 1 | `src/hooks/products/useSeoAuditSnapshot.ts` |
 | 1000 | `src/hooks/products/useSimilarityGroups.ts` |
 | 8 | `src/hooks/products/useSimilarityGroups.ts` |
 | 1 | `src/hooks/products/useSupplierFiscalData.ts` |
@@ -7037,7 +7105,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém valor vazio/não textual | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1544 linhas — lista completa em `context.json` | |
+| … +1577 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7162,9 +7230,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20260909200000_magazine_hardening_v2.sql` |
 | `admin` | `supabase/migrations/20261112120400_fn_insights_cache_count.sql` |
 | `admin` | `supabase/migrations/20261112120500_fix_optimization_queue_rpcs_dev_access.sql` |
+| `admin` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
+| `manager` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
+| `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (26160 testes em 2632 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (26838 testes em 2700 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7220,7 +7291,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/lib/security/__tests__/sanitize-ssrf.test.ts` | 47 | sanitizeUrl — CRIT-2 typeof guard · returns null for a number (truthy non-string) · returns null for an object · returns null for an array … |
 | `src/hooks/quotes/__tests__/quoteDraftApply.test.ts` | 46 | quoteDraftKey · usa o prefixo que o QuoteAutoSave grava · readStoredQuoteDraft · devolve null quando não há rascunho … |
 | `tests/components/TelemetryCharts.test.tsx` | 46 | TelemetryCharts - Rendering · returns null when no rows · renders chart titles when rows exist · renders bar chart for table distribution … |
-| `tests/scripts/check-sensitive-tables-rls.test.mjs` | 46 | parsePolicyRole · policy sem TO vale para PUBLIC (inclui anon) · TO authenticated nao alcanca anon · TO anon alcanca anon … |
 | `tests/unit/stock-chart-utils.test.ts` | 46 | seededRandom · returns a value in [0, 1) · is deterministic: same seed produces same result · different seeds produce different results (most of the time) … |
 | `tests/edge-functions/integration/freight-quest-webhook-simulation.test.ts` | 45 | webhook-inbound — happy path (v2 envelope) · aceita evento  · webhook-inbound — múltiplas fontes · aceita source= … |
 | `e2e/products-module.spec.ts` | 44 | Products Module - Public Access (No Auth) · should redirect to auth when accessing ${route.path} unauthenticated · should display auth page for all product routes · should not expose product catalog data to unauthenticated users … |
@@ -7261,22 +7331,25 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/lib/stock/__tests__/saved-views.test.ts` | 35 | normalizeViewName · colapsa espacos e apara as pontas · devolve string vazia quando so ha espaco · normalizeFilters … |
 | `tests/e2e/phase5-propagation.test.ts` | 35 | Phase 5.1 — Quote Items with size_code · quote item with color and size · quote item without size (non-apparel) · quote item subtotal calculation … |
 | `tests/lib/date-utils.test.ts` | 35 | date-utils · formatDate · formats ISO string with default pattern · formats Date object … |
+| `tests/scripts/check-sensitive-tables-rls.test.mjs` | 35 | parsePolicyRole · policy sem TO vale para PUBLIC (inclui anon) · TO authenticated nao alcanca anon · TO anon alcanca anon … |
 | `tests/scripts/check-types-inventory-drift.test.mjs` | 35 | extractTypesInventory (TypeScript Compiler API) · rejeita entrada vazia, truncada ou desconhecida: %s · extrai Tables/Views/Functions/Enums por schema e ignora __InternalSupabase · countsOf reduz o inventário a contagens por schema/categoria … |
 | `e2e/admin-conexoes-module.spec.ts` | 34 | Admin / Conexões Module - Public Access (No Auth) · should redirect to auth when accessing ${route.path} unauthenticated · should display auth page for all admin routes · should not expose admin/conexoes data to unauthenticated users … |
 | `src/components/search/__tests__/searchStates.test.ts` | 34 | GlobalSearchPalette search-state conditions (BUG-GS-02 regression) · empty query (length 0) · shows idle state · does NOT show short-query hint … |
 | `src/lib/assistant/__tests__/buildReason.test.ts` | 34 | buildReason · com todos os sinais ligados, cita os sete na ordem do mais forte ao mais fraco · a ordem dos trechos acompanha ORDEM_DOS_SINAIS · só um sinal … |
 | `src/lib/security/__tests__/blockedAccess.test.ts` | 34 | describeBlockReason · traduz motivo catalogado com gravidade real · trata excesso de tentativas como atenção, não como crítico · cai no fallback para motivo não catalogado … |
 | `src/pages/magazine/__tests__/stepValidation.test.ts` | 34 | validateStep identity · bloqueia se título vazio · bloqueia se título apenas espaços · NÃO bloqueia se título preenchido … |
+| `src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx` | 33 | faixaDaNota · classifica pelas faixas do painel · trata nota ausente sem fingir que é zero · lerProblemas … |
 | `src/lib/freight/__tests__/units.test.ts` | 33 | mmToCm · converte milímetro em centímetro · não arrasta erro de ponto flutuante · não perde o empate por imprecisão binária … |
+| `src/lib/ops/__tests__/infra-telemetry.test.ts` | 33 | formatBytes / formatSignedBytes · formata unidades binárias e trata ausência de dado · mostra sinal explícito na variação · formatDurationMs / formatCount / formatPct / formatCapturedAt … |
 | `src/lib/security/__tests__/sanitize-adversarial.test.ts` | 33 | sanitizeUrl — G1 WHATWG decimal IP normalisation · blocks http://2130706433 (decimal 127.0.0.1) · blocks http://2886729729 (decimal 172.16.0.1 — RFC1918) · blocks http://167772161 (decimal 10.0.0.1 — RFC1918) … |
 | `tests/edge-functions/integration/data-ops.test.ts` | 33 | external-db-bridge · SELECT com tabela válida → 200 + rows · SELECT com filtro WHERE → 200 · INSERT → 200 + inserted_id … |
 | `tests/scripts/check-conflict-ledger.test.mjs` | 33 | check-conflict-ledger: comportamento básico (sem bug) · sem GITHUB_BASE_REF/GITHUB_HEAD_REF, pula a verificação com exit 0 · sem commits de merge semântico, passa com exit 0 · commit merge(pr-N): sem atualizar o ledger + --gate => exit 1 … |
 | `tests/scripts/check-workflow-contracts.test.mjs` | 33 | C1 — permissions · flags workflow without top-level permissions · accepts workflow with top-level permissions · C2 — concurrency … |
 | `src/hooks/mockup/__tests__/useMockupDraft.test.ts` | 32 | estado inicial · retorna isSaving=false, isLoading=true, lastSaved=null, error=null · expõe saveDraft, loadDraft, clearDraft como funções · saveDraft — localStorage … |
 | `src/hooks/products/__tests__/futureStock.battery.test.ts` | 32 | Estoque Futuro · processStockEntries · gera entradas para todas as variantes do fixture realista · preserva entryIndex (1, 2, 3) mesmo quando entradas anteriores são puladas · ignora quantidades negativas, zero, NaN e datas vazias … |
-| `src/lib/ops/__tests__/infra-telemetry.test.ts` | 32 | formatBytes / formatSignedBytes · formata unidades binárias e trata ausência de dado · mostra sinal explícito na variação · formatDurationMs / formatCount / formatPct / formatCapturedAt … |
 | `src/lib/security/__tests__/anonExposure.test.ts` | 32 | normalizarViolacao · aceita o formato da RPC quando os três campos são texto não vazio · recusa não-objetos, arrays e registros incompletos · recusa campos em branco e não-texto … |
 | `src/pages/magazine/hooks/__tests__/useMagazineReaderState.test.ts` | 32 | useMagazineReaderState — hidratação inicial · estado zerado quando localStorage vazio · lê bookmarks + lastPage válidos do localStorage · sobrevive a JSON corrompido em bookmarks … |
+| `src/utils/masks.test.ts` | 32 | Utility Masks & Validation · CNPJ Masking & Validation · masks a raw 14-digit string to CNPJ format · masks the reference format 02.931.668/0001-88 … |
 | `tests/edge-functions/integration/connections.test.ts` | 32 | connections-hub-audit · payload válido · GET sem body → 200 + lista de conexões · POST com connection_id → 200 + audit entries … |
 | `tests/integration/freight-quest/webhook-matrix-1000.test.ts` | 32 | matriz 1: todos eventos × todas fontes (v2 envelope) · event=$event source=$source → 200 · matriz 2: todos eventos com envelope v1 · evento  … |
 | `tests/unit/freight-quest/quote-shipping-validation.test.ts` | 32 | quoteFormSchema — valid cases · CIF com shippingCost=0 → válido · FOB com shippingCost=0 → válido · FOB_PRE com shippingCost=50 → válido … |
@@ -7289,12 +7362,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/scripts/seed-shipping-boxes.test.mjs` | 31 | parseCsv · lê o CSV real: 4 caixas, cada uma com a linha do arquivo (cabeçalho é a linha 1) · o cabeçalho do CSV real são as colunas graváveis, sem as inner_*_cm geradas · aponta a linha que tem campo a mais ou a menos … |
 | `tests/unit/quote-status-config.test.ts` | 31 | QUOTE_STATUS_CONFIG shape · defines all 10 expected statuses · every entry has a non-empty label · every entry has a color string … |
 | `src/pages/products/seller-carts/__tests__/cartViewModePrefs.test.ts` | 30 | getLocalDateStamp — timezone local · usa componentes de data LOCAL (não UTC) · formata com padding de mês/dia · não depende de toISOString (UTC) … |
-| `src/utils/masks.test.ts` | 30 | Utility Masks & Validation · CNPJ Masking & Validation · masks a raw 14-digit string to CNPJ format · masks the reference format 02.931.668/0001-88 … |
 | `tests/lib/print-area-grouping.test.ts` | 30 | groupPrintAreasByComponent · groups areas by component and location · puts null component under  · sorts primary areas first within locations … |
 | `tests/unit/format-utils.test.ts` | 30 | formatTooltipNumber · returns  · returns  · returns  … |
 | `tests/unit/freight-quest/freight-property-based.test.ts` | 30 | property: preço nunca zero ou negativo · método %s: preço > 0 para todo peso e quantidade · property: peso total determinístico · w=%i g × q=%i → totalWeightKg correto … |
 | `e2e/reports-bi-module.spec.ts` | 29 | Reports / BI Module - Public Access (No Auth) · should redirect to auth when accessing ${route.path} unauthenticated · should display auth page for all report routes · should not expose BI/report data to unauthenticated users … |
 | `e2e/catalog/catalog-search-audit.spec.ts` | 29 | Catálogo · Busca · termos comuns (grade não-vazia + relevância) · busca comum retorna resultados relevantes:  · Catálogo · Busca · SKU exato (bug #1) · busca por SKU encontra o produto:  … |
+| `src/components/admin/__tests__/DimensionQualityPanel.test.tsx` | 29 | paraNumero · aceita número, string numérica e devolve null no resto · maiorMedida / medidaAbsurda · pega a maior das três medidas escalares … |
 | `src/components/inventory/__tests__/ri[REDACTED].test.tsx` | 29 | RiskKpi · renders label, value and sub · renders with alert style when alert=true · renders with warning style when warning=true … |
 | `src/components/products/__tests__/ColorSwatchTwoLineOverflow.test.tsx` | 29 | V1 ProductColorSwatches (wrap, max=14) · 7 cores → exibe TODAS, sem chip  · 14 cores → exibe TODAS, sem chip  · 20 cores → 13 bolinhas + chip  … |
 | `src/lib/freight/__tests__/packMixed.test.ts` | 29 | packMixed · 50 cadernetas + 50 squeezes cabem numa GG só · misturar nunca usa mais caixas que separar · preserva a quantidade de cada produto quando precisa de várias caixas … |
@@ -7306,10 +7379,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/pages/ProductDetail.test.ts` | 29 | mapPromobrindToProduct — full integration · maps basic fields correctly · maps colors with hex, code, images · maps materials from comma-separated string … |
 | `tests/unit/sensitive-masking.test.ts` | 29 | maskSecretValue · masks null with ???? placeholder · masks undefined · masks empty string … |
 | `src/components/common/__tests__/IntelligenceBadges.adversarial.test.tsx` | 28 | [A] Toggle OFF — TODOS os 9 tipos desaparecem (data-testid) · OCULTA type= · [B] Toggle ON — TODOS os 9 tipos visíveis (data-testid) · EXIBE type= … |
+| `src/components/inventory/__tests__/RuptureConfidencePanel.test.tsx` | 28 | paraNumero · aceita o numeric que o PostgREST manda como texto · devolve nulo para nulo e para lixo · confiancaFraca … |
 | `src/components/mockup/__tests__/techniqueColorUtils.test.ts` | 28 | classifyTechnique · detecta  · detecta  · detecta  … |
 | `src/components/search/__tests__/useGlobalSearch.test.ts` | 28 | useGlobalSearch · expõe estado inicial e sugestões rápidas · limpa resultados para consultas com menos de 3 caracteres sem chamar a IA · busca mista monta resultados de produtos, clientes, orçamentos e tabelas auxiliares … |
 | `src/components/ui/__tests__/currency-input.test.ts` | 28 | CurrencyInput · round2 · round2(%s) === %s · CurrencyInput · formatBR (pt-BR, 2 casas) · formata com vírgula decimal e ponto de milhar … |
 | `src/hooks/__tests__/bug-g7-regression.unit.test.ts` | 28 | BUG-G7 — TooltipTrigger asChild nao envolve Radix composto · nenhum bloco TooltipTrigger asChild contem <Select> · ordem correta dentro do Select: Tooltip -> span wrapper -> SelectTrigger; SelectContent fora do Tooltip · DEFAULT_SORT_VALUE deriva do SSOT (SORT_OPTIONS[0]) … |
+| `src/hooks/admin/__tests__/useNoveltiesPipeline.test.ts` | 28 | mapNoveltyRow · normaliza numero que vem como texto do postgrest · mantem days_remaining nulo quando a novidade nao expira · usa rotulo legivel quando falta nome ou sku … |
 | `src/lib/freight/__tests__/planFreight.robustez.test.ts` | 28 | planFreight — falha fechada: caixa ou parâmetro inválido bloqueia · controle: 3 cubos de 30 cm dão 2× GG + 1× M, com cubado maior que zero · linha crua de freight_settings (snake_case) não vira cubado 0 com status ok · divisor dos Correios %d bloqueia o plano … |
 | `tests/components/KitComposition.test.tsx` | 28 | KitComposition · renders trigger card with component count · abre o diálogo pelo teclado (%s) · renders header with correct component and piece counts in dialog … |
 | `tests/factory/factory.test.ts` | 28 | Q24 — namespace por RUN_ID + WORKER_ID · compõe o namespace com run e worker · separa workers — o mesmo label vira registro distinto · separa execuções — mesmo worker, run diferentes não colidem … |
@@ -7325,6 +7400,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/common/__tests__/useEntitySelectionMode.test.ts` | 27 | estado inicial · selectedCount=0, sem IDs · modais fechados · selectedProducts vazio … |
 | `src/hooks/products/__tests__/useAdvancedFilters.test.ts` | 27 | useAdvancedFilters · estado inicial · BUG-LOADING-01: isLoading inicia false (sem flash de skeleton) · filters iniciam como defaultAdvancedFilters … |
 | `src/lib/edge/__tests__/safeInvokeCall.test.ts` | 27 | safeInvokeCall — Onda 17 · ok → kind=ok, data propagada · data=null (204) → ok/null · status=%i → err/%s … |
+| `src/lib/external-db/rest-native.test.ts` | 27 | isRestNativeEligible · whitelisted COM coluna de busca → elegível mesmo com _search · A1: whitelisted SEM coluna de busca → continua elegível com _search · não-whitelisted → inelegível … |
 | `src/lib/quotes/__tests__/collapsedItemsStorage.test.ts` | 27 | normalizeQuoteId · mapeia null/undefined/ · preserva ids reais (e faz trim) · collapsedItemsStorageKey … |
 | `src/lib/quotes/__tests__/personalizationSummary.test.ts` | 27 | normalizeColorsCount · normaliza %p → %p · formatColors · singular vs plural … |
 | `src/pages/magazine/__tests__/useMagazineEditor.staleRef.test.ts` | 27 | useMagazineEditor — stale ref race condition · restaura rascunho local quando a versão-base ainda coincide · permite reaplicar conscientemente recovery conflitante sobre a versão atual · não restaura sobre versão remota mais nova e permite descartar … |
@@ -7352,7 +7428,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/product-risk-detail.test.tsx` | 25 | ProductRiskDetail — loading state · renders loading spinner when isLoading=true · ProductRiskDetail — error state · renders error message when summary has error and no data … |
 | `src/lib/auth/__tests__/post-login-redirect.test.ts` | 25 | clearPostLoginRedirect · remove a chave do sessionStorage quando ela existe · nao lanca erro quando sessionStorage esta vazio · nao lanca erro quando sessionStorage.removeItem lanca excecao … |
 | `src/lib/freight/__tests__/fitCount.test.ts` | 25 | fitCount — caderneta 21 × 14 × 1 cm, 120 g · P: geometria manda, 64 unidades · M: geometria manda, 128 unidades · G: geometria manda, 140 unidades … |
-| `src/tests/orphan-mounts.test.ts` | 25 | componentes prontos continuam montados · a página de BI monta o botão de dossiê em PDF ao lado do resumo executivo · /estoque monta o painel preditivo de ruptura · a flag que promete o painel de ruptura continua ligada … |
 | `src/utils/__tests__/cnpj-gap-hunt.test.ts` | 25 | G1 — maskCnpj com input já mascarado não duplica separadores · idempotência: mask(mask(x)) === mask(x) · input parcial mascarado não gera pontuação órfã · G2 — normalizeCnpj com surrogate pairs / emoji / unicode invisível … |
 | `tests/contracts/webhooks.contract.test.ts` | 25 | contract: webhook-inbound v1 (passthrough) · aceita qualquer objeto (compat com produção) · aceita array (compat — v1 é any) · body vazio → 400 missing_body … |
 | `tests/hooks/useKitBuilderPageState.legacy.test.tsx` | 25 | Original PageState operational integration preserves its state/actions · empty save is rejected without success or network mutation · manual save uses real state and response, cancels debounce and acknowledges ID/revision · does not race with %s save … |
@@ -7360,6 +7435,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/integration/magazine-service-fuzz.test.ts` | 25 | magazineService — lifecycle happy path · snapshot legado ao editar título não apaga itens quando INSERT está indisponível · snapshot legado de metadados preserva IDs e ordem dos itens · falha de inclusão rejeita, nunca confirma o snapshot antigo como sucesso … |
 | `tests/scripts/check-public-views-drift.test.mjs` | 25 | contrato real (.security/public-views-columns.json) · cobre exatamente as 10 views do contrato público · passa a validação estrutural hoje (0 erros) — nenhuma coluna sensível sem allowlist · v_products_public documenta ncm_code/ncm_id/bitrix_product_id como REQUER-PO … |
 | `scripts/__tests__/promote-draft-migration.test.ts` | 24 | parseHandleList · retorna [] para vazio/undefined/null · aceita separador vírgula · aceita separador espaço … |
+| `src/hooks/admin/__tests__/useSeoCatalog.test.ts` | 24 | toNum · converte numeric vindo como string · mantem numero · devolve 0 para nulo, undefined e texto invalido … |
 | `src/hooks/quotes/__tests__/useAutoSaveQuote.test.ts` | 24 | migratePayload · migra payload v1 (sem campo version) para v2 · retorna payload v2 sem modificação (passthrough) · retorna null para versão futura (previne corrupção) … |
 | `src/lib/ai/__tests__/quota-summary.test.ts` | 24 | parseAiQuotaRows · devolve lista vazia quando o payload nao e um array · descarta linhas sem user_id e mantem as validas · normaliza numeros e booleanos vindos como texto … |
 | `src/lib/auth/__tests__/resolve-redirect-target.test.ts` | 24 | resolveRedirectTarget — precedência pós-login · 1️⃣ location.state.from vence todas as outras fontes · Google: state.from sobrescreve ?redirect e sessionStorage · E-mail/senha: state.from idem … |
@@ -7375,7 +7451,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/magazine/helpers.test.ts` | 24 | helpers/ringsOf — detecção de rings base · detecta ring-primary e ring-amber-500 na forma canônica · detecta família amber em qualquer shade (400, 500, 600, 700) · detecta ring-primary com opacity (ring-primary/50, ring-primary/70) … |
 | `tests/scripts/check-no-db-push.test.mjs` | 24 | ALLOWLIST – new entry from PR · contains the new audit file entry · isAllowed() returns true for the new audit file (exact match) · isAllowed() rejects a path that is a prefix of the new entry … |
 | `tests/utils/price-calculator.test.ts` | 24 | calculateBoxPrice · returns 0 for null box · multiplies box price by quantity · defaults quantity to 1 … |
-| `src/lib/external-db/rest-native.test.ts` | 23 | isRestNativeEligible · whitelisted COM coluna de busca → elegível mesmo com _search · A1: whitelisted SEM coluna de busca → continua elegível com _search · não-whitelisted → inelegível … |
 | `src/lib/inventory/__tests__/rupture-risk.test.ts` | 23 | rupture-risk constants · exposes the canonical horizon options · defaults the horizon to 3 days · computeRuptureRisk — precondition guards on current … |
 | `src/lib/navigation/__tests__/active-match.test.ts` | 23 | isNavItemActive · highlights on the exact /carrinhos route · highlights on child routes /carrinhos/:id · highlights on deep child routes /carrinhos/:id/editar … |
 | `src/lib/security/__tests__/anonAccessAudit.test.ts` | 23 | parseAnonAccessRows · devolve lista vazia quando a resposta nao e array · ignora itens invalidos e objetos sem nome · normaliza severidade e categoria … |
@@ -7412,6 +7487,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useSimulatorWizard.test.ts` | 22 | WIZARD_STEPS · has exactly 4 steps in correct order · getStepIndex · returns correct indices … |
 | `tests/lib/postgrest-migration.test.ts` | 22 | postgrest helper — table aliases · resolves products → v_products_public · resolves suppliers → v_suppliers_public · postgrest helper — PT↔EN column remap … |
 | `tests/lib/rest-native-fallback.test.ts` | 22 | rest-native-fallback: supabase-direct module · resolveTable - alias resolution · resolves products → v_products_public · resolves suppliers → v_suppliers_public … |
+| `tests/lib/personalization/adapters/price-response.adapter.test.ts` | 22 | detectPriceSchema · detecta v5.9 nested · detecta v6.x flat · detecta v7-new … |
 | `tests/pages/kit-builder/useKitBuilderQuote.test.ts` | 22 | useKitBuilderQuote — payloads · inclui seller_id e chave de idempotência na RPC transacional · anexa a observação do kit ao final das notas do orçamento · não anexa observação quando o kit não tem notas … |
 | `tests/rls/telemetry-logs-connections-access.test.ts` | 22 | Helpers semânticos — alinhamento com gates primitivos · can_view_audit_logs(${r}) === is_dev(${r}) · can_view_telemetry(${r}) === is_supervisor_or_above(${r}) · can_view_connections(${r}) === is_supervisor_or_above(${r}) … |
 | `tests/scripts/check-allowlist-memory-crosscheck.test.mjs` | 22 | .security/ ausente (bug real corrigido) · sai com exit 2 e mensagem ❌ limpa, sem stack trace bruto do Node · exit 2 (erro operacional) é distinto de exit 1 (achado real de cross-check) · .security/ existente e vazio … |
@@ -7423,6 +7499,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/StockDashboard.test.tsx` | 21 | StockDashboard — render states · mostra o estado de carregamento (skeletons + progresso) · mostra estado de erro com botão  · renderiza cartões de KPI e tabela quando carregado … |
 | `src/components/mockup/__tests__/a11y.mockup.test.tsx` | 21 | ProductSearchCombobox — a11y · não tem violações axe no estado fechado · não tem violações axe no estado aberto (lista exposta) · não tem violações axe com um produto já selecionado … |
 | `src/hooks/admin/__tests__/useCatalogUsageAnalytics.test.ts` | 21 | lerSortEventData · aceita o formato gravado pela vitrine · recusa registro fora do formato em vez de derrubar a agregação · normaliza campos ausentes sem inventar valor … |
+| `src/hooks/calendar/__tests__/useCommemorativeCalendar.test.ts` | 21 | mapDate · traduz a linha da view, inclusive product_count como string · aceita data movel sem dia · mapDateProduct … |
 | `src/hooks/common/__tests__/useDebounce.test.ts` | 21 | useDebounce · retorna valor inicial imediatamente · nao atualiza antes do delay · atualiza após o delay completo … |
 | `src/hooks/common/__tests__/useUnsavedChangesGuard.test.ts` | 21 | estado inicial · showDialog=false, nenhuma ação pendente · message padrão em PT-BR · message customizada respeitada … |
 | `src/hooks/quotes/__tests__/useQuoteConcurrencyGuard.test.ts` | 21 | estado inicial · baseline é null quando quote=null · retorna funções estáveis (useCallback) · checkForConflict — sem consulta ao DB … |
@@ -7440,7 +7517,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/hooks/useProducts.test.ts` | 21 | findKnownHex · finds exact match · is case insensitive · handles accents (NFD normalization) … |
 | `tests/hooks/useTechniquePricing.test.ts` | 21 | filterMatchingTables · filters by table_code match · filters by fullcode match · filters case-insensitively … |
 | `tests/hooks/freight/useShippingBoxes.test.ts` | 21 | useShippingBoxes · por padrão lê só as ativas e devolve linhas e caixas do motor · includeInactive traz as inativas nas linhas, mas o motor só recebe ativa e mapeável · caixa excluída que chegue na lista não vai para o motor … |
-| `tests/lib/personalization/adapters/price-response.adapter.test.ts` | 21 | detectPriceSchema · detecta v5.9 nested · detecta v6.x flat · detecta v7-new … |
 | `tests/pages/quote-view/root-quote-helpers.test.ts` | 21 | %s root quote synchronization · accepts the actual Edge success envelope using ok · retains both explicit success envelopes: %j · never treats failure/nonboolean envelopes as success: %j … |
 | `tests/scripts/check-anon-write-grants.test.mjs` | 21 | loadAllowlist · devolve grants=[] quando o arquivo não existe · lê grants de um arquivo válido · tolera arquivo sem campo grants (array vazio) … |
 | `tests/scripts/gates-hardening-regressions.test.mjs` | 21 | check-generated-files-protected · redução real ≥20% num arquivo gerado reprova (100 → 50 linhas) · redução pequena (<20%) passa · GITHUB_BASE_SHA com opção do git ( … |
@@ -7463,12 +7539,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/lib/analytics/__tests__/mfaNavigationAnalytics.test.ts` | 20 | inferGoBackOrigin · idx > 0 → internal · rota lembrada presente → internal mesmo com idx 0 · referrer da mesma origem → internal … |
 | `src/lib/assistant/__tests__/ramoAliases.test.ts` | 20 | normalizeRamo · os 22 nomes do catálogo (confiança alta) · reconhece os 22 nomes exatos e resolve o ID pelo catálogo · sem catálogo, traduz o nome mas devolve ramoPaiId null … |
-| `src/lib/inventory/__tests__/stock-filter.edge-cases.test.ts` | 20 | normalize — função base · normalize(%j) === %j · regressão — categoria · categoryId=%j → %j … |
-| `src/lib/security/__tests__/sanitize-message.test.ts` | 20 | sanitize-message (SSOT) · looksTechnical · detects %s as technical · does not flag %s … |
-| `src/lib/telemetry/__tests__/restoreEventSchema.test.ts` | 20 | restoreEventSchema — payloads válidos · restore_start válido · restore_ok válido (success) · restore_ok aceita restore_result=%s … |
-| `src/pages/quotes/__tests__/useQuotesListPage.expiring.test.ts` | 20 | useQuotesListPage — filtro  · I1: exclui quotes com status=expired mesmo com valid_until futuro · I2: exclui valid_until no passado (mesmo status=pending) · I3: exclui quotes sem valid_until … |
-| `src/pages/quotes/__tests__/useQuotesListPage.test.ts` | 20 | useQuotesListPage — onlyPendingStatuses · false quando lista está vazia · true quando todos os quotes são pending · false quando há mix de status … |
-| … +2332 linhas — lista completa em `context.json` | | |
+| … +2400 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7794,6 +7865,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Reconstrói apenas headers seguros (servidor já mascarou os sensíveis) | `src/components/admin/connections/ConnectionTestDetailsDialog.tsx` |
 | Limit fetched rows to cover the largest preview size + headroom for filtering | `src/components/admin/connections/ConnectionTestHistoryPanel.tsx` |
 | * Callback quando o estado aberto muda (apenas em modo controlado). */ | `src/components/admin/connections/ConnectionTimelineDrawer.tsx` |
+| * L104: a tabela NÃO está na publicação `supabase_realtime` e não deve entrar — | `src/components/admin/connections/CredentialsChangedBanner.tsx` |
 | * Importante: é apenas leitura, não dispara invocações novas — recebe os | `src/components/admin/connections/CredentialsSourceIndicator.tsx` |
 | * Handler de refresh manual: deve invalidar o cache no servidor | `src/components/admin/connections/CredentialsSourceIndicator.tsx` |
 | Pega o secret mais recentemente atualizado (apenas os com updated_at) | `src/components/admin/connections/CredentialsSourceIndicator.tsx` |
@@ -7834,6 +7906,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | e só vira número aqui, na validação. Os limites repetem os CHECK da tabela | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
 | * Só algarismos; o limite de cada campo vem da faixa abaixo. */ | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
 | * Aplica a máscara 00000-000 ao que foi digitado (só dígitos, no máximo 8). */ | `src/components/admin/freight-settings/freightSettingsFormSchema.ts` |
+| "Índices sem uso" (fn_index_usage_report). Ambas somente leitura, dev-gated pela RPC. | `src/components/admin/infra-ops/InfraOpsDiagnostics.tsx` |
 | * Toda a validacao de valor vive em `@/lib/mockup/creditos` (puro e testado): | `src/components/admin/mockup-creditos/MockupCreditosDialogs.tsx` |
 | arquivos (regra 3 do AGENTS.md). | `src/components/admin/mockup-creditos/MockupCreditosPanel.tsx` |
 | * Fixa o piso do eixo (ex.: 0 para percentuais); sem isto usa o mínimo dos dados. */ | `src/components/admin/ops/MiniSparkline.tsx` |
@@ -7851,6 +7924,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Produto não se apaga (regra do dono). O antigo "Excluir" de Cadastros > Produtos cria um | `src/components/admin/products/useProductDeactivationRequest.ts` |
 | * useProductsManager — Business logic hook for ProductsManager. | `src/components/admin/products/useProductsManager.ts` |
 | BUG-08: galeria completa preservada; imageUrl apenas como fallback | `src/components/admin/products/useProductsManager.ts` |
+| * Produto não se apaga (regra do dono). O antigo "Excluir" agora cria um pedido de | `src/components/admin/products/useProductsManager.ts` |
 | Edição desfeita: o rascunho gravado nesta sessão não pode reviver o valor desfeito. | `src/components/admin/products/hooks/useProductFormDraft.ts` |
 | Marca + País + Prazo + Modo */} | `src/components/admin/products/sections/ProductInfoSection.tsx` |
 | * Grava o prazo de personalização (null = usa a tabela). */ | `src/components/admin/products/sections/engraving/EngravingAreaCard.tsx` |
@@ -7885,7 +7959,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `check-file-size-baseline` e não pode crescer: montar os dois cards novos de | `src/components/admin/telemetry/LiveSurfacesSection.tsx` |
 | ultrapassa o limite configurado, mostra um alerta destacado com | `src/components/admin/telemetry/PlatformFailureAlertBanner.tsx` |
 | - obriga justificativa (mínimo 10 caracteres) | `src/components/admin/users/PromotionDialog.tsx` |
-| R4: exibida apenas quando o usuário digita texto livre (não é uma ação rápida conhecida) | `src/components/ai/AIMockupAssistant.tsx` |
+| URL assinada expira em 1h: persistir só o caminho (fonte da verdade). | `src/components/admin/users/useUserManagement.ts` |
 | Mesma regra do motivo por produto: com mais de um grupo de cor casado, não | `src/components/assistant/SalesAssistantCard.tsx` |
 | * Máximo teórico da nota: 30 (ramo) + 25 (cor) + 15 (giro) + 12 (novidade) + | `src/components/assistant/SalesAssistantProductRow.tsx` |
 | que o pai deve automaticamente focar o formulário de e-mail (sem exigir clique). | `src/components/auth/SocialLoginButtons.tsx` |
@@ -7938,7 +8012,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Filtro: mostrar apenas items com queda de preço */ | `src/components/favorites/FavoritesSortBar.tsx` |
 | acima do limite do gate de tamanho de arquivo; PresentationMode e um overlay | `src/components/favorites/FavoritesViewHeader.tsx` |
 | VERSÃO COMPACTA (apenas swatches inline) | `src/components/filters/ColorGroupFilter.tsx` |
-| Auto-swap: se novo mínimo supera máximo real (< sentinela 9999), inverte | `src/components/filters/FilterPanel.tsx` |
-| Auto-swap: se novo máximo real é menor que mínimo, inverte | `src/components/filters/FilterPanel.tsx` |
-| // Ao clicar numa cor já selecionada → remove apenas ela (mantém as demais). | `src/components/filters/InlineColorGroupFilter.tsx` |
-| … +1656 linhas — lista completa em `context.json` | |
+| … +1709 linhas — lista completa em `context.json` | |

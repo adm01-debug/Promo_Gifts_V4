@@ -1560,7 +1560,7 @@
   {
    "arquivo": "scripts/check-sensitive-tables-rls.mjs",
    "descricao": "* check-sensitive-tables-rls.mjs  (Q05 — testes P0 de RLS que nunca rodavam)",
-   "linhas": 335,
+   "linhas": 374,
    "env": [],
    "npm_scripts": [
     "check:sensitive-rls"
@@ -1626,7 +1626,7 @@
   {
    "arquivo": "scripts/check-supabase-linter.mjs",
    "descricao": "* Gate de CI: usa os Security Advisors da Management API e os gates de",
-   "linhas": 221,
+   "linhas": 231,
    "env": [
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_PROJECT_REF",

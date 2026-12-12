@@ -3,28 +3,28 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (131)",
+   "src/pages (133)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1090)",
-   "src/pages (216)",
+   "src/components (1108)",
+   "src/pages (230)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (413)",
+   "src/hooks (443)",
    "recovery/src-legacy (196)",
    "src/components (89)"
   ],
   "servicos_logica": [
-   "src/lib (323)",
+   "src/lib (338)",
    "src/utils (35)",
-   "src/services (21)"
+   "src/services (23)"
   ],
   "testes": [
-   "tests/ (1118)",
-   "co-localizado (__tests__) (1001)",
+   "tests/ (1123)",
+   "co-localizado (__tests__) (1064)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1425)"
+  ".tsx (1457)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(resgate): trabalho órfão da PR #4841 (#4974)",
-   "chore(ledger): registra o merge semantico do resgate da PR #4875 (#4976)",
-   "fix(build): destrava a main — fechamentos comidos pelo merge e 6 erros de lint (#5010)",
-   "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4957)",
-   "chore(ci): reavalia os gates com o recibo da 20261205160000 na main (#4929)"
+   "feat(quotes): portal público de aprovação de orçamento (/aprovar/:token) (#4698)",
+   "feat(orcamento): aviso de validade da proposta na visualizacao (RN-05) (#4696)",
+   "feat(storage): recupera e finaliza bucket privado de avatares da PR #4493 (#4685)",
+   "test(esteira): bateria SQL que executa Bronze -> Prata -> Ouro em cópia do banco (#4680)",
+   "Calculadora de preço: quantidade fora da faixa do fornecedor vira 'Preço a confirmar' (DD-134) (#4679)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
