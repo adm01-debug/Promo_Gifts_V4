@@ -20,7 +20,6 @@ const mockData = {
   loadingSummary: false,
   hasData: true,
   hasError: false,
-  isDemo: false,
   chartData: [],
   effectiveIntelligence: {
     abc_classification: 'A',
@@ -80,22 +79,23 @@ describe('StockHistoryChart Tooltips', () => {
   });
 });
 
-describe('StockHistoryChart — rótulo de dados simulados', () => {
-  it('exibe "dados simulados (sem histórico)" quando isDemo é true', () => {
+describe('StockHistoryChart — sem histórico', () => {
+  it('exibe o aviso "Sem histórico de estoque" e não desenha o gráfico quando não há dados', () => {
     vi.mocked(useStockChartData).mockReturnValue({
       ...mockData,
-      isDemo: true,
+      hasData: false,
     } as unknown as ReturnType<typeof useStockChartData>);
     render(<StockHistoryChart productId="test-prod" />);
-    expect(screen.getByText('dados simulados (sem histórico)')).toBeInTheDocument();
+    expect(screen.getByText(/Sem histórico de estoque/)).toBeInTheDocument();
+    expect(screen.queryByText(/Como o mercado está comprando/)).not.toBeInTheDocument();
   });
 
-  it('não exibe o rótulo quando há histórico real', () => {
+  it('não exibe o aviso quando há histórico real', () => {
     vi.mocked(useStockChartData).mockReturnValue(
       mockData as unknown as ReturnType<typeof useStockChartData>,
     );
     render(<StockHistoryChart productId="test-prod" />);
-    expect(screen.queryByText('dados simulados (sem histórico)')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sem histórico de estoque/)).not.toBeInTheDocument();
   });
 });
 
