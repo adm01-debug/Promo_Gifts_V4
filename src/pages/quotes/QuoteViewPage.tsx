@@ -96,6 +96,7 @@ export default function QuoteViewPage() {
     quoteLoadError,
     loadQuote,
     clientCnpj,
+    issuerCompany,
     isGeneratingPDF,
     isSyncing,
     syncingTarget,
@@ -442,6 +443,13 @@ export default function QuoteViewPage() {
               quoteId={quote.id}
               quoteNumber={quote.quote_number}
               quoteStatus={quote.status}
+              issuerCompany={{
+                companies: issuerCompany.companies,
+                selectedId: issuerCompany.selectedId,
+                isLoading: issuerCompany.isLoading,
+                isSaving: issuerCompany.isSaving,
+                onChange: issuerCompany.onChange,
+              }}
             />
             <Separator />
             <QuoteItemsTable items={displayItems as never} />
