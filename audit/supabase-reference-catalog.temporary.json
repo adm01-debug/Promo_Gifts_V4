@@ -767,107 +767,58 @@
     },
     {
       "kind": "relation",
-      "name": "v_gravacao_cobertura",
-      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (92 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
-    },
-    {
-      "kind": "relation",
-      "name": "v_audit_cobertura_tecnicas",
-      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (17 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
-    },
-    {
-      "kind": "relation",
-      "name": "v_audit_paradoxos_gravacao",
-      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (4390 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
-    },
-    {
-      "kind": "relation",
-      "name": "v_integration_credentials_metadata",
-      "file": "src/pages/admin/AdminConexoesStatusPage.tsx",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View canonica versionada na migration supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql (security_invoker=false + security_barrier=true, guarda de linha public.is_admin_or_above(), SELECT so para authenticated, REVOKE de PUBLIC e anon; nunca expoe secret_value, notes ou metadata), ainda pendente do workflow E15. Substitui a leitura direta de integration_credentials na tela /admin/conexoes/status, que hoje erra porque authenticated nao tem SELECT na tabela e as 4 politicas nunca disparam. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicacao via db-apply-migration.yml (version=20261207092500), verificacao via pg_catalog e recaptura administrativa."
-    },
-    {
-      "kind": "relation",
-      "name": "product_print_attributes",
       "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
-      "occurrences": 2,
-      "stage": 104,
-      "reason": "Tabela criada por supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql (linha 44), que o supabase/MIGRATIONS_SYNC_LOG.md registra como aplicada em producao em 2026-12-10 (sha256 5b69737d...a89f04, version presente em supabase_migrations.schema_migrations). Portanto a relacao deve existir no canonico, mas nao foi possivel confirmar via pg_catalog nesta sessao (MCP do Supabase recusado), e o catalogo de relations e uma captura de 2026-09-12, anterior a tabela. Por isso entra como excecao source-scoped e nao como relacao canonica. RLS e policies vem da propria migration. Remover esta excecao e promover ao catalogo apos recaptura administrativa com pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_discover_packagings",
-      "file": "src/hooks/products/usePackagingAdminTools.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209163000_fn_admin_discover_packagings.sql (nesta PR), consumida por src/hooks/products/usePackagingAdminTools.ts. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e promover o objeto para o catalogo apos o apply, confirmado via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_spot_customization_status",
       "file": "src/hooks/admin/useSpotCustomizationStatus.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (agregados do pipeline de preco de gravacao Spot; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_webhook_outbox_overview",
-      "file": "src/hooks/admin/useWebhookOutbox.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (contagem e itens da webhook_outbox sem payload; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_webhook_outbox_requeue",
-      "file": "src/hooks/admin/useWebhookOutbox.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (reenfileira evento dead_letter/failed; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_system_health_overview",
       "file": "src/hooks/admin/useSystemHealth.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206094500_saude_banco_para_de_mentir.sql (RETURNS json; SECURITY DEFINER com search_path fixo; exige is_admin_or_above((SELECT auth.uid())) e levanta 42501 caso contrario; chama fn_system_health_summary() dentro de bloco EXCEPTION e devolve summary_error quando ela falha; REVOKE de PUBLIC e GRANT EXECUTE para authenticated) e consumida pela tela /admin/saude-banco. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "relation",
-      "name": "stock_notes",
+      "file": "src/hooks/admin/useWebhookOutbox.ts",
+      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
+      "file": "src/hooks/products/usePackagingAdminTools.ts",
+      "file": "src/hooks/quotes/useQuoteIssuerCompany.ts",
       "file": "src/hooks/stock/useStockNotes.ts",
-      "occurrences": 3,
-      "stage": 51,
-      "reason": "Tabela ausente no canonico (confirmado via pg_catalog em 2026-11-02, zero linhas em pg_class; tambem ausente de supabase_migrations.schema_migrations). Existe migration pronta no repo (supabase/migrations/20261031000000_create_stock_notes.sql, criada apos a captura deste catalogo em 2026-09-12) que cria a tabela com RLS e trigger, mas nunca foi aplicada. useStockNotes.ts nao tem nenhum importador em src/ hoje (hook orfao) — nao quebra producao, mas aplicar a migration sem decisao do PO sobre a feature repetiria o problema. Remover esta excecao so apos o PO decidir: aplicar a migration + ligar a UI, ou remover o hook morto."
-    },
-    {
+      "file": "src/lib/auth/auth-audit.ts",
+      "file": "src/pages/admin/AdminConexoesStatusPage.tsx",
+      "file": "src/pages/kit-builder/useKitBuilderQuote.ts",
+      "kind": "relation",
       "kind": "rpc",
       "name": "check_auth_config_status",
-      "file": "src/lib/auth/auth-audit.ts",
-      "occurrences": 1,
-      "stage": 48,
-      "reason": "Fallback deliberado de runAuthAudit; decidir ligação ou aposentadoria antes de criar RPC."
-    },
-    {
-      "kind": "rpc",
       "name": "create_quote_transactional",
-      "file": "src/pages/kit-builder/useKitBuilderQuote.ts",
+      "name": "fn_admin_discover_packagings",
+      "name": "fn_admin_spot_customization_status",
+      "name": "fn_admin_webhook_outbox_overview",
+      "name": "fn_admin_webhook_outbox_requeue",
+      "name": "fn_system_health_overview",
+      "name": "issuer_companies",
+      "name": "product_print_attributes",
+      "name": "stock_notes",
+      "name": "v_audit_cobertura_tecnicas",
+      "name": "v_audit_paradoxos_gravacao",
+      "name": "v_gravacao_cobertura",
+      "name": "v_integration_credentials_metadata",
       "occurrences": 1,
-      "stage": 147,
+      "occurrences": 2,
+      "occurrences": 3,
       "reason": "Adoção transacional do Kit Maker: types e migration forward-only registram a RPC, mas ela está ausente do catálogo pg_catalog temporário. Remover após consulta read-only ao canônico confirmar assinatura e grants e renovar o catálogo."
+      "reason": "DD-133 (decisao do dono, 08/12/2026): tabela criada pela migration supabase/migrations/20261218190000_dd133_empresa_emissora_proposta.sql (cadastro das empresas emissoras do rodape da proposta), pendente de aplicacao em producao via db-apply-migration.yml. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicada e confirmada via pg_catalog."
+      "reason": "Fallback deliberado de runAuthAudit; decidir ligação ou aposentadoria antes de criar RPC."
+      "reason": "RPC criada pela migration supabase/migrations/20261206094500_saude_banco_para_de_mentir.sql (RETURNS json; SECURITY DEFINER com search_path fixo; exige is_admin_or_above((SELECT auth.uid())) e levanta 42501 caso contrario; chama fn_system_health_summary() dentro de bloco EXCEPTION e devolve summary_error quando ela falha; REVOKE de PUBLIC e GRANT EXECUTE para authenticated) e consumida pela tela /admin/saude-banco. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (agregados do pipeline de preco de gravacao Spot; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (contagem e itens da webhook_outbox sem payload; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (reenfileira evento dead_letter/failed; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+      "reason": "RPC criada pela migration supabase/migrations/20261209163000_fn_admin_discover_packagings.sql (nesta PR), consumida por src/hooks/products/usePackagingAdminTools.ts. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e promover o objeto para o catalogo apos o apply, confirmado via pg_catalog."
+      "reason": "Tabela ausente no canonico (confirmado via pg_catalog em 2026-11-02, zero linhas em pg_class; tambem ausente de supabase_migrations.schema_migrations). Existe migration pronta no repo (supabase/migrations/20261031000000_create_stock_notes.sql, criada apos a captura deste catalogo em 2026-09-12) que cria a tabela com RLS e trigger, mas nunca foi aplicada. useStockNotes.ts nao tem nenhum importador em src/ hoje (hook orfao) — nao quebra producao, mas aplicar a migration sem decisao do PO sobre a feature repetiria o problema. Remover esta excecao so apos o PO decidir: aplicar a migration + ligar a UI, ou remover o hook morto."
+      "reason": "Tabela criada por supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql (linha 44), que o supabase/MIGRATIONS_SYNC_LOG.md registra como aplicada em producao em 2026-12-10 (sha256 5b69737d...a89f04, version presente em supabase_migrations.schema_migrations). Portanto a relacao deve existir no canonico, mas nao foi possivel confirmar via pg_catalog nesta sessao (MCP do Supabase recusado), e o catalogo de relations e uma captura de 2026-09-12, anterior a tabela. Por isso entra como excecao source-scoped e nao como relacao canonica. RLS e policies vem da propria migration. Remover esta excecao e promover ao catalogo apos recaptura administrativa com pg_catalog."
+      "reason": "View canonica versionada na migration supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql (security_invoker=false + security_barrier=true, guarda de linha public.is_admin_or_above(), SELECT so para authenticated, REVOKE de PUBLIC e anon; nunca expoe secret_value, notes ou metadata), ainda pendente do workflow E15. Substitui a leitura direta de integration_credentials na tela /admin/conexoes/status, que hoje erra porque authenticated nao tem SELECT na tabela e as 4 politicas nunca disparam. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicacao via db-apply-migration.yml (version=20261207092500), verificacao via pg_catalog e recaptura administrativa."
+      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (17 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
+      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (4390 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
+      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (92 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
+      "stage": 103,
+      "stage": 104,
+      "stage": 116,
+      "stage": 147,
+      "stage": 48,
+      "stage": 51,
+    {
+    },
     }
   ],
   "dynamic_baseline": [

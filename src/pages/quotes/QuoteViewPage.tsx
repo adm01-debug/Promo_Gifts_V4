@@ -99,6 +99,7 @@ export default function QuoteViewPage() {
     isSyncing,
     syncingTarget,
     proposalData,
+    issuerCompany,
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
@@ -429,6 +430,7 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
+              issuerCompany={issuerCompany}
             />
             <Separator />
             <QuoteItemsTable items={displayItems as never} />
