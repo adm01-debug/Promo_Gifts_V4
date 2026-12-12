@@ -2,8 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlarmClock,
-  BellRing,
   Package,
   Users,
   Heart,
@@ -11,7 +9,6 @@ import {
   FolderOpen,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   ShieldCheck,
   Calculator,
   Sparkles,
@@ -35,14 +32,11 @@ import {
   Crosshair,
   Settings,
   Plug,
-  Stethoscope,
   ChevronsDownUp,
   Cloud,
   BookOpen,
   UserCheck,
   Database,
-  CalendarHeart,
-  Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -57,7 +51,6 @@ import {
   withPendingApprovalBadge,
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
-import { useNavShortcuts } from './sidebar/useNavShortcuts';
 import { cadastrosNavItems } from './sidebar/cadastros-nav-items';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
@@ -89,12 +82,6 @@ const navGroups: NavGroup[] = [
         exact: true,
         shortcut: 'Alt+O',
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
-      },
-      {
-        icon: AlarmClock,
-        label: 'Follow-ups',
-        href: '/orcamentos/follow-ups',
-        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
       },
       {
         icon: ShoppingCart,
@@ -149,12 +136,6 @@ const navGroups: NavGroup[] = [
         label: 'Coleções',
         href: '/colecoes',
         tooltip: 'Organize seleções de produtos por cliente, campanha ou tema e compartilhe.',
-      },
-      {
-        icon: CalendarDays,
-        label: 'Calendário de Datas',
-        href: '/calendario-comemorativo',
-        tooltip: 'Veja as datas comemorativas do ano e os produtos já ligados a cada uma.',
       },
       {
         icon: Heart,
@@ -280,25 +261,11 @@ const navGroups: NavGroup[] = [
         tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
       },
       {
-        icon: BellRing,
-        label: 'Alertas do Sistema',
-        href: '/admin/alertas',
-        adminOnly: true,
-        tooltip: 'Veja o que o sistema já detectou de errado no catálogo e nos fornecedores.',
-      },
-      {
         icon: UserCheck,
         label: 'Vínculos CRM',
         href: '/admin/vinculos-vendedor-crm',
         adminOnly: true,
         tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
-      },
-      {
-        icon: Percent,
-        label: 'Limites de Desconto',
-        href: '/admin/limites-desconto',
-        adminOnly: true,
-        tooltip: 'Defina o teto de desconto de cada vendedor e veja o impacto nas aprovações.',
       },
       {
         icon: Settings,
@@ -329,14 +296,6 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja sessões de login ativas e revogue o acesso de um usuário.',
       },
       {
-        icon: Stethoscope,
-        label: 'Diagnósticos',
-        href: '/admin/diagnosticos',
-        devOnly: true,
-        tooltip:
-          'Veja os relatórios de saúde que o banco já calcula: catálogo, infraestrutura e permissões.',
-      },
-      {
         icon: Plug,
         label: 'Conexões',
         href: '/admin/conexoes',
@@ -357,20 +316,6 @@ const navGroups: NavGroup[] = [
         href: '/admin/frete',
         adminOnly: true,
         tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
-      },
-      {
-        icon: Boxes,
-        label: 'Templates de Kits',
-        href: '/admin/kit-templates',
-        adminOnly: true,
-        tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
-      },
-      {
-        icon: BarChart3,
-        label: 'Métricas de Kits',
-        href: '/admin/kit-templates/metricas',
-        adminOnly: true,
-        tooltip: 'Veja o desempenho de vendas de cada template de kit.',
       },
       {
         icon: Sparkles,
@@ -448,44 +393,6 @@ const navGroups: NavGroup[] = [
         href: '/admin/embalagens',
         adminOnly: true,
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
-      },
-      {
-        icon: BarChart3,
-        label: 'Uso do Catálogo',
-        href: '/admin/uso-do-catalogo',
-        adminOnly: true,
-        tooltip:
-          'Veja por qual critério a vitrine é reordenada e abra o catálogo do jeito que vende.',
-      },
-      {
-        icon: Activity,
-        label: 'Saúde do banco',
-        href: '/admin/saude-banco',
-        devOnly: true,
-        tooltip: 'Veja num olhar se o banco está íntegro, com alerta real em vez de verde fixo.',
-      },
-      {
-        icon: CalendarHeart,
-        label: 'Datas comemorativas',
-        href: '/admin/datas-comemorativas',
-        adminOnly: true,
-        tooltip: 'Defina as cores de cada campanha e tire produtos que não combinam com a data.',
-      },
-      {
-        icon: Percent,
-        label: 'Limites de desconto',
-        href: '/admin/limites-desconto',
-        adminOnly: true,
-        tooltip:
-          'Defina a alçada máxima de desconto de cada vendedor e veja o impacto nas aprovações.',
-      },
-      {
-        icon: Boxes,
-        label: 'Ferramentas de embalagem',
-        href: '/admin/embalagens/ferramentas',
-        adminOnly: true,
-        tooltip:
-          'Recalcule as caixas compatíveis e consulte o preço dos fornecedores de embalagem.',
       },
       {
         icon: ShieldCheck,
@@ -588,7 +495,34 @@ export const SidebarReorganized = React.memo(
       });
     };
 
-    useNavShortcuts(navGroups, navigate);
+    useEffect(() => {
+      const shortcutMap: Record<string, string> = {};
+      navGroups.forEach((g) =>
+        g.items.forEach((item) => {
+          if (item.shortcut) {
+            shortcutMap[item.shortcut.replace('Alt+', '').toLowerCase()] = item.href;
+          }
+        }),
+      );
+      const handler = (e: KeyboardEvent) => {
+        if (e.altKey && !e.ctrlKey && !e.metaKey) {
+          const target = e.target as HTMLElement;
+          if (
+            target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.isContentEditable
+          )
+            return;
+          const href = shortcutMap[e.key.toLowerCase()];
+          if (href) {
+            e.preventDefault();
+            navigate(href);
+          }
+        }
+      };
+      window.addEventListener('keydown', handler);
+      return () => window.removeEventListener('keydown', handler);
+    }, [navigate]);
 
     const hasAnyGroupOpen = Object.values(openGroups).some(Boolean);
 
