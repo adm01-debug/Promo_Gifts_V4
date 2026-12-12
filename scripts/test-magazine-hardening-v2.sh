@@ -27,7 +27,7 @@ if [[ -n "${legacy_callers}" ]]; then
 fi
 
 cleanup() {
-  docker rm -f "${container_name}" >/dev/null 2>&1 || true
+  docker rm -f -v "${container_name}" >/dev/null 2>&1 || true
   find "${race_dir}" -type f -delete 2>/dev/null || true
   rmdir "${race_dir}" 2>/dev/null || true
 }

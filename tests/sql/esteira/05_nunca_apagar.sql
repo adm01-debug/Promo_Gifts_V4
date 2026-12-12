@@ -57,7 +57,6 @@ BEGIN
 
   -- 5.3 não existe DELETE de produto, variante, fonte de custo, imagem, Prata ou histórico/Bronze dentro de função do schema public.
   --     (varredura do código no catálogo; "agendada" = algum cron chama a função pelo nome)
-  --     Aceita o padrão "copia para a tabela de arquivo e só então apaga" (função que também faz INSERT INTO ...archive/arquivo...).
   BEGIN
     SELECT count(*), string_agg(f.nome || CASE WHEN f.agendada THEN ' (agendada)' ELSE ' (sem cron)' END, ', ' ORDER BY f.nome)
       INTO v_n, v_lista
@@ -65,8 +64,7 @@ BEGIN
                    EXISTS (SELECT 1 FROM cron.job j WHERE j.command ~ ('\m' || p.proname || '\M')) AS agendada
               FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
              WHERE n.nspname = 'public' AND p.prokind = 'f'
-               AND p.prosrc ~* 'delete\s+from\s+(public\.)?(products|product_variants|variant_supplier_sources|product_images|product_category_assignments|supplier_products_raw|supplier_products_raw_history|produtos_padronizacao|produtos_padronizacao_variantes)\M'
-               AND p.prosrc !~* 'insert\s+into\s+(public\.)?\w*(archive|arquivo)\w*') f;
+               AND p.prosrc ~* 'delete\s+from\s+(public\.)?(products|product_variants|variant_supplier_sources|product_images|product_category_assignments|supplier_products_raw|supplier_products_raw_history|produtos_padronizacao|produtos_padronizacao_variantes)\M') f;
     PERFORM pg_temp.rpt('global', '5.3 nenhuma função apaga produto, Prata ou histórico', v_n = 0,
       format('%s função(ões) com DELETE: %s', v_n, COALESCE(v_lista, 'nenhuma')));
   EXCEPTION WHEN OTHERS THEN
