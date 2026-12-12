@@ -39,6 +39,10 @@ import {
   Crosshair,
   Settings,
   Plug,
+  Stethoscope,
+  AlarmClock,
+  CalendarDays,
+  CalendarClock,
   ChevronsDownUp,
   Cloud,
   BookOpen,
@@ -93,6 +97,12 @@ const navGroups: NavGroup[] = [
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
       },
       {
+        icon: AlarmClock,
+        label: 'Follow-ups',
+        href: '/orcamentos/follow-ups',
+        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
+      },
+      {
         icon: ShoppingCart,
         label: 'Carrinhos',
         href: '/carrinhos',
@@ -145,6 +155,12 @@ const navGroups: NavGroup[] = [
         label: 'Coleções',
         href: '/colecoes',
         tooltip: 'Organize seleções de produtos por cliente, campanha ou tema e compartilhe.',
+      },
+      {
+        icon: CalendarDays,
+        label: 'Calendário de Datas',
+        href: '/calendario-comemorativo',
+        tooltip: 'Veja as datas comemorativas do ano e os produtos já ligados a cada uma.',
       },
       {
         icon: Heart,
@@ -320,6 +336,14 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja sessões de login ativas e revogue o acesso de um usuário.',
       },
       {
+        icon: Stethoscope,
+        label: 'Diagnósticos',
+        href: '/admin/diagnosticos',
+        devOnly: true,
+        tooltip:
+          'Veja os relatórios de saúde que o banco já calcula: catálogo, infraestrutura e permissões.',
+      },
+      {
         icon: Plug,
         label: 'Conexões',
         href: '/admin/conexoes',
@@ -368,6 +392,13 @@ const navGroups: NavGroup[] = [
             label: 'Caixas de transporte',
             href: '/admin/cadastros?tab=caixas',
             tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
+          },
+          {
+            icon: Database,
+            label: 'Dados do backend',
+            href: '/admin/dados-backend',
+            tooltip:
+              'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
           },
           {
             icon: ClipboardCheck,
@@ -570,6 +601,21 @@ const navGroups: NavGroup[] = [
         href: '/admin/fila-imagens-asia',
         adminOnly: true,
         tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
+      },
+      {
+        icon: BarChart3,
+        label: 'Uso do Catálogo',
+        href: '/admin/uso-do-catalogo',
+        adminOnly: true,
+        tooltip:
+          'Veja por qual critério a vitrine é reordenada e abra o catálogo do jeito que vende.',
+      },
+      {
+        icon: CalendarClock,
+        label: 'Promessas de Reposição',
+        href: '/admin/promessas-fornecedor',
+        adminOnly: true,
+        tooltip: 'Veja se a data de reposição que o fornecedor promete costuma mudar.',
       },
       {
         icon: ShieldCheck,

@@ -79,6 +79,19 @@ vi.mock('@/components/quotes/QuoteItemsTable', () => ({ QuoteItemsTable: () => n
 vi.mock('@/components/quotes/QuoteTotalsSummary', () => ({ QuoteTotalsSummary: () => null }));
 // O card de prazo tem hooks de rede próprios; aqui só interessa que a página o
 // monte em modo leitura com o prazo salvo e os itens do orçamento.
+// `useFreightSettings` roda no contêiner antes do card: sem o mock ele dispara
+// uma query real e derruba o render.
+vi.mock('@/hooks/freight/useFreightSettings', () => ({
+  useFreightSettings: () => ({
+    row: null,
+    settings: SETTINGS_PADRAO,
+    isLoading: false,
+    isFetching: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock('@/components/freight-plan/ProductionLeadTimeCard', () => ({
   ProductionLeadTimeCard: (props: {
     readOnly?: boolean;
