@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf5458086ec39b107f718b085d72031adb19d5e5",
+  "sha": "6997a468baa597d008a8f35057ad69ff44df5c74",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-12 15:04 UTC",
-  "files_total": 12719,
-  "code_files": 10461,
-  "code_lines": 1494185
+  "generated_at": "2026-12-12 17:58 UTC",
+  "files_total": 12718,
+  "code_files": 10459,
+  "code_lines": 1494913
  },
  "version": "1.3.2",
- "facts_hash": "d6017ce40665e006",
+ "facts_hash": "13368006d3d9480b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1176,7 +1176,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3985,
+   ".sql": 3983,
    ".ts": 3608,
    ".tsx": 2377,
    ".mjs": 469,
@@ -57170,15 +57170,6 @@
     "src": "supabase/migrations/20260620170001_fix_favorites_gaps_11_12.sql"
    },
    {
-    "name": "trg_fl_assign_position",
-    "when": "BEFORE INSERT",
-    "table": "favorite_lists",
-    "function": "fn_favorite_lists_assign_position",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260621000002_fix_favorites_security_position.sql"
-   },
-   {
     "name": "trg_sre_updated_at",
     "when": "BEFORE UPDATE",
     "table": "supplier_replenishment_events",
@@ -57771,6 +57762,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261209210000_fila_otimizacao_gatilho_updated_at.sql"
+   },
+   {
+    "name": "trg_fl_assign_position",
+    "when": "BEFORE INSERT",
+    "table": "favorite_lists",
+    "function": "fn_favorite_lists_assign_position",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql"
    },
    {
     "name": "trg_product_code_aliases_so_inclusao",
@@ -74089,7 +74089,7 @@
     "args": "\"_quote_id\" \"uuid\", \"_quote_patch\" \"jsonb\", \"_items\" \"jsonb\", \"_expected_version\" integer DEFAULT NULL::integer",
     "returns": "?",
     "lang": "",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql",
     "security_definer": false,
     "search_path": false,
     "body": "DECLARE _updated_quote public.quotes; _current_version integer; _prev_status text; _prev_total numeric; _item jsonb; _pers jsonb; _item_id uuid; _actor_id uuid; _action text; _desc text; _variant_id uuid; _effective_product_id uuid; _existing public.quote_items%ROWTYPE; _seen_ids uuid[] := '{}'::uuid[]; _removed_ids uuid[] := '{}'::uuid[]; _matches integer; _selection_valid boolean; BEGIN IF jsonb_typeof(coalesce(_quote_patch,'{}'::jsonb)) <> 'object' THEN RAISE EXCEPTION '_quote_patch must be a JSON object' USING ERRCODE='22023'; END IF; IF jsonb_typeof(coalesce(_items,'[]'::jsonb)) <> 'array' THEN RAISE EXCEPTION '_items must be a JSON array' USING ERRCODE='22023'; END IF; IF _quote_patch …",
@@ -74194,7 +74194,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260621000002_fix_favorites_security_position.sql",
+    "src": "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_max int; BEGIN SELECT COALESCE(MAX(position), -1) + 1 INTO v_max FROM public.favorite_lists WHERE user_id = NEW.user_id; NEW.position := v_max; RETURN NEW; END;",
@@ -75450,9 +75450,9 @@
    },
    "set_crm_callback_events_updated_at": {
     "args": "",
-    "returns": "TRIGGER",
+    "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260706223316_3cc4c8a9-76b3-4c02-922a-bbcde6031622.sql",
+    "src": "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN NEW.updated_at = NOW(); RETURN NEW; END;",
@@ -95016,7 +95016,7 @@
    },
    "v_products_min_price": {
     "body": "SELECT vp.product_id, p.name, p.sku, min(vp.sale_price_1) AS min_price, max(vp.sale_price_1) AS max_price, count(DISTINCT vp.variant_id) AS variants_count FROM public.v_variant_sale_prices_public vp JOIN public.v_products_public p ON p.id = vp.product_id GROUP BY vp.product_id, p.name, p.sku",
-    "src": "supabase/migrations/20260611150000_medallion_front_public_contract_hardening.sql"
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    },
    "analytics.mv_stock_velocity": {
     "body": "WITH latest_per_vss AS ( SELECT DISTINCT ON (sd.variant_supplier_source_id) sd.variant_supplier_source_id, sd.supplier_id, sd.supplier_branch_id, sd.variant_id, sd.product_id, sd.stock_close AS current_stock, sd.cost_price_close AS current_price, sd.summary_date AS last_update_date FROM stock_daily_summary sd WHERE sd.sync_count > 0 ORDER BY sd.variant_supplier_source_id, sd.summary_date DESC ), agg_7d AS ( SELECT sd.variant_supplier_source_id, SUM(GREATEST(0, -COALESCE(sd.net_change, 0))) AS depleted, SUM(GREATEST(0, COALESCE(sd.net_change, 0))) AS restocked, COUNT(*) FILTER (WHERE sd.sync_co …",
@@ -95091,12 +95091,12 @@
     "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
    },
    "v_site_product_techniques": {
-    "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, COALESCE(pt.estimated_days, 0) AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id LEFT JOIN public.personalization_technique_mappings ptm ON ptm.tecnica_grav …",
-    "src": "supabase/migrations/20261212010000_create_site_views_zd09.sql"
+    "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, 0 AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id WHERE pat.is_active = true AND tpg.ativo = true",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    },
    "v_site_price_bands": {
     "body": "WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) AS preco_min_300, MIN(CASE WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario END) AS preco_min_500 FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = …",
-    "src": "supabase/migrations/20261212010000_create_site_views_zd09.sql"
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    }
   },
   "sources": [
@@ -98326,7 +98326,6 @@
    "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
    "supabase/migrations/20261205150000_xbz_stock_fast_sync_quantity_field.sql",
    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
-   "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
    "supabase/migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql",
    "supabase/migrations/20261205170000_fn_products_by_technique.sql",
    "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
@@ -98345,7 +98344,6 @@
    "supabase/migrations/20261206150000_fn_system_alerts_list.sql",
    "supabase/migrations/20261206160000_quote_approval_public_flow.sql",
    "supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql",
-   "supabase/migrations/20261206170000_calendario_product_count.sql",
    "supabase/migrations/20261206170000_tabelas_a_confirmar_squeeze.sql",
    "supabase/migrations/20261206175000_material_borossilicato_pelo_texto.sql",
    "supabase/migrations/20261206175900_material_desfaz_auto_2802_contradiz_nome.sql",
@@ -98370,7 +98368,6 @@
    "supabase/migrations/20261207160000_reforca_alcada_desconto_no_servidor.sql",
    "supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql",
    "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql",
-   "supabase/migrations/20261207180000_custom_kits_price_integrity.sql",
    "supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql",
    "supabase/migrations/20261207190000_valida_preco_personalizacao_transacional.sql",
    "supabase/migrations/20261207200000_notification_queue_lease_state.sql",
@@ -98378,7 +98375,6 @@
    "supabase/migrations/20261208160000_categorias_etapa4_aplicar.sql",
    "supabase/migrations/20261208170000_policies_select_catalogo_por_organizacao.sql",
    "supabase/migrations/20261208180000_asia_pede_desativacao_copias_pp.sql",
-   "supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql",
    "supabase/migrations/20261208190000_mockup_assets_bucket_privado.sql",
    "supabase/migrations/20261208200000_magic_up_leitura_por_supervisor.sql",
    "supabase/migrations/20261208210000_depara_categoria_mais_especifica.sql",
@@ -98411,7 +98407,6 @@
    "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
    "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
    "supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql",
-   "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
    "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
    "supabase/migrations/20261209104000_avatars_bucket_privado.sql",
    "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
@@ -98427,7 +98422,6 @@
    "supabase/migrations/20261209150500_extract_product_material_stable.sql",
    "supabase/migrations/20261209160000_write_source_travas_e_pendencia_estoque.sql",
    "supabase/migrations/20261209163000_fn_admin_discover_packagings.sql",
-   "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql",
    "supabase/migrations/20261209170000_product_edit_audit_trilha_de_edicao_humana.sql",
    "supabase/migrations/20261209171000_mockup_job_e_credito_porta_de_entrada.sql",
    "supabase/migrations/20261209171500_embalagens_vinculo_manual_admin.sql",
@@ -98455,6 +98449,7 @@
    "supabase/migrations/20261210160000_alerta_estoque_spot_parado.sql",
    "supabase/migrations/20261210170000_embalagens_vinculo_manual_admin.sql",
    "supabase/migrations/20261212010000_create_site_views_zd09.sql",
+   "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
    "supabase/migrations/20261215120000_backfill_supplier_external_id_recorrente.sql",
    "supabase/migrations/20261215170000_calendario_product_count.sql",
    "supabase/migrations/20261216094516_fn_rupture_plano_compra.sql",
@@ -98480,6 +98475,8 @@
    "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
    "supabase/migrations/20261222160000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql",
    "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
+   "supabase/migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql",
+   "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -98706,7 +98703,6 @@
    "supabase/rollbacks/20261205150000_rollback.sql",
    "supabase/rollbacks/20261205151500_rollback.sql",
    "supabase/rollbacks/20261205160000_rollback.sql",
-   "supabase/rollbacks/20261205160000_spot_harvest_grava_bronze.sql",
    "supabase/rollbacks/20261205170000_rollback.sql",
    "supabase/rollbacks/20261205180000_rollback.sql",
    "supabase/rollbacks/20261205190000_rollback.sql",
@@ -98748,7 +98744,7 @@
    "supabase/rollbacks/20261207160000_reforca_alcada_desconto_no_servidor.sql",
    "supabase/rollbacks/20261207172000_rollback.sql",
    "supabase/rollbacks/20261207175000_rollback.sql",
-   "supabase/rollbacks/20261207180000_rollback.sql",
+   "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql",
    "supabase/rollbacks/20261207190000_rollback.sql",
    "supabase/rollbacks/20261207200000_rollback.sql",
    "supabase/rollbacks/20261208120000_rollback.sql",
@@ -98851,6 +98847,8 @@
    "supabase/rollbacks/20261222150000_rollback.sql",
    "supabase/rollbacks/20261222160000_rollback.sql",
    "supabase/rollbacks/20261222170000_rollback.sql",
+   "supabase/rollbacks/20261223090000_rollback.sql",
+   "supabase/rollbacks/20261223100000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -149475,22 +149473,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "fn_import_stock_from_spot",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_spot_stock_collect_harvest",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "fn_products_by_technique",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -150239,14 +150221,6 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select",
-    "object": "suppliers",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql"
    },
    {
     "kind": "grant",
@@ -151206,70 +151180,6 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "PUBLIC",
     "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
@@ -151631,22 +151541,6 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261209163000_fn_admin_discover_packagings.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_add_packaging_compatibility",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_product_has_packaging",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql"
    },
    {
     "kind": "revoke",
@@ -152719,6 +152613,30 @@
     "objkind": "function",
     "roles": "service_role, postgres",
     "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_products_min_price",
+    "objkind": "table",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "v_site_product_techniques",
+    "objkind": "table",
+    "roles": "anon, authenticated, public",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_site_product_techniques",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    },
    {
     "kind": "revoke",
@@ -154460,14 +154378,6 @@
     "kind": "revoke",
     "privs": "select",
     "object": "v_products_dimensions_audit",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/rollbacks/20261207175000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "select",
-    "object": "suppliers",
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20261207175000_rollback.sql"
@@ -158017,131 +157927,6 @@
     "src": "supabase/rollbacks/20261207160000_reforca_alcada_desconto_no_servidor.sql"
    },
    {
-    "function": "update_quote_transactional",
-    "msg": "_quote_patch must be a JSON object",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_items must be a JSON array",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_removed_item_ids must be a JSON array",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_removed_item_ids contains an invalid UUID",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_removed_item_ids contains duplicates",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Or�amento n�o encontrado: %",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_expected_version is required for authenticated updates",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Conflito de vers�o: or�amento foi modificado por outro usu�rio (vers�o atual: %, vers�o esperada: %). Recarregue e tente novamente.",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Removed item id does not belong to this quote",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Each quote item must be a JSON object",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "quote item id is invalid",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Item id does not belong to this quote",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Ambiguous legacy item: send quote item id",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Duplicate quote item identity",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Item cannot be retained and removed in the same request",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Changing product requires explicit variant and artwork payload",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "artwork_urls must contain at most 20 safe strings",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "mockup_urls must contain at most 20 safe strings",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "personalizations must be a JSON array",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Each personalization must be a JSON object",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Selected variant is inactive or does not belong to an active quoted product",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Selected product is inactive or deleted",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Every omitted persisted item must be listed in _removed_item_ids",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Conflito de vers�o durante atualiza��o dos itens",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Version must advance exactly once per transaction",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
     "function": "fn_ingest_supplier_raw",
     "msg": "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
     "src": "supabase/rollbacks/20261209080000_rollback.sql"
@@ -158295,6 +158080,131 @@
     "function": "respond_discount_approval_transactional",
     "msg": "Snapshot ou percentual mudou; solicite nova aprovação.",
     "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_quote_patch must be a JSON object",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_items must be a JSON array",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids must be a JSON array",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains an invalid UUID",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains duplicates",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Or�amento n�o encontrado: %",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_expected_version is required for authenticated updates",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de vers�o: or�amento foi modificado por outro usu�rio (vers�o atual: %, vers�o esperada: %). Recarregue e tente novamente.",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Removed item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each quote item must be a JSON object",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "quote item id is invalid",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Ambiguous legacy item: send quote item id",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Duplicate quote item identity",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item cannot be retained and removed in the same request",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Changing product requires explicit variant and artwork payload",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "artwork_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "mockup_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "personalizations must be a JSON array",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each personalization must be a JSON object",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected variant is inactive or does not belong to an active quoted product",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected product is inactive or deleted",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Every omitted persisted item must be listed in _removed_item_ids",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de vers�o durante atualiza��o dos itens",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Version must advance exactly once per transaction",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -160282,7 +160192,6 @@
    "function:fn_super_filtro": "Catálogo principal do storefront (SECURITY DEFINER). fix_version 20260717: ",
    "function:fn_global_search": "Busca global. anon EXECUTE OK (quotes gated por auth.uid() IS NOT NULL). fix_version 20260717_grant_anon_catalog_rpcs_v1. ANTI-REGRESSAO: nao revogar anon.",
    "function:fn_backfill_queue_reap_stuck": "Rede de segurança de idempotência: reclama linhas de image_backfill_queue travadas em processing, incrementa attempts e desiste (failed) após N tentativas em vez de tentar para sempre. Agendada via pg_cron (incidente 2026-10-13).",
-   "column:spot_stock_collect_log.bronze_written": "Linhas de supplier_products_raw gravadas via upsert_supplier_stock_raw nesta resposta (mesmo que o import falhe depois).",
    "table:ai_workflows": "Definições dos workflows multiagente de /admin/workflows. steps = array ordenado de {id,name,type,description,agentModel,prompt,config}. Execução em ai_workflow_runs via edge run-workflow.",
    "table:ai_workflow_runs": "Histórico de execuções de ai_workflows. status=running é escrito no início; succeeded/failed no fim. step_results registra cada etapa (entrada, saída, modelo e duração).",
    "column:generated_mockups.asset_path": "Caminho do mockup dentro do bucket mockup-assets (sem URL). Preferir este campo a mockup_url: a URL é assinada na leitura.",
@@ -160292,6 +160201,7 @@
    "column:mockups.layout_asset_path": "Caminho do layout dentro do bucket mockup-assets.",
    "column:mockups.logo_asset_path": "Caminho do logo aplicado dentro do bucket mockup-assets.",
    "column:profiles.avatar_path": "Caminho da foto dentro do bucket privado avatars (prefixo = user_id). Preferir este campo a avatar_url: a URL é assinada na leitura.",
+   "column:spot_stock_collect_log.bronze_written": "Linhas de supplier_products_raw gravadas via upsert_supplier_stock_raw nesta resposta (mesmo que o import falhe depois).",
    "table:app_vitals": "Web Vitals reais (LCP/CLS/INP/TTFB) enviados pelo front via edge app-vitals-ingest -> record_app_vital(). ",
    "table:issuer_companies": "DD-133: empresas emissoras/faturadoras da Promo (razao social + CNPJ do rodape da proposta). Cadastro preenchido pelo dono.",
    "column:quotes.issuer_company_id": "DD-133: empresa que vai faturar; sai no rodape da proposta. NULL = proposta sem CNPJ/razao social.",
@@ -173685,7 +173595,7 @@
   {
    "module": "scripts",
    "files": 310,
-   "lines": 68846,
+   "lines": 68886,
    "tables": [
     "a",
     "b",
@@ -173925,7 +173835,7 @@
   {
    "module": "src/components",
    "files": 1760,
-   "lines": 331500,
+   "lines": 331515,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -174650,7 +174560,7 @@
   {
    "module": "src/lib",
    "files": 553,
-   "lines": 80640,
+   "lines": 80651,
    "tables": [
     "...",
     "categories",
@@ -174862,7 +174772,7 @@
   {
    "module": "src/pages",
    "files": 475,
-   "lines": 102677,
+   "lines": 102688,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -175067,7 +174977,7 @@
   {
    "module": "src/routes",
    "files": 16,
-   "lines": 1660,
+   "lines": 1642,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -175895,8 +175805,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3351,
-   "lines": 275104,
+   "files": 3348,
+   "lines": 275201,
    "tables": [
     "...",
     "admin_audit_log",
@@ -175995,8 +175905,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 372,
-   "lines": 29964,
+   "files": 373,
+   "lines": 30536,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -196086,6 +195996,10 @@
    {
     "file": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
     "msg": "Sessão expirada"
+   },
+   {
+    "file": "src/pages/admin/AdminSeoCatalogoPage.tsx",
+    "msg": "Não foi possível recalcular."
    },
    {
     "file": "src/pages/admin/AdminTemasPage.tsx",
@@ -241611,6 +241525,12 @@
    {
     "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
+    "value": "admin",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
     "value": "authenticated",
     "kind": "escreve"
    },
@@ -249294,7 +249214,7 @@
     "file": "src/pages/admin/AdminSeoCatalogoPage.tsx",
     "name": "recalcular",
     "params": "id: string",
-    "body": "recalc.mutate(id, { onSuccess: (data) => { toast.success( data?.seo_score === undefined ? 'Nota recalculada.' : `Nota recalculada: ${data.seo_score}.`, ); }, onError: (e: unknown) => { toast.error(e instanceof Error ? e.message : 'Não foi possível recalcular.'); }, });"
+    "body": "recalc.mutate(id, { onSuccess: (data) => { toast.success( data?.seo_score === undefined ? 'Nota recalculada.' : `Nota recalculada: ${data.seo_score}.`, ); }, onError: (e: unknown) => { toast.error('Não foi possível recalcular.', { description: sanitizeError(e) }); }, });"
    },
    {
     "file": "src/pages/admin/DiscountApprovalsPage.tsx",
@@ -252975,14 +252895,6 @@
     "line": "AND started_at > now() - interval '30 minutes'"
    },
    {
-    "file": "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
-    "line": "AND l.started_at > now() - interval '60 minutes'"
-   },
-   {
-    "file": "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
-    "line": "AND started_at < now() - interval '60 minutes';"
-   },
-   {
     "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
     "line": "SELECT cron.schedule('anon-insert-rate-purge', '1,16,31,46 * * * *', $cron$DELETE FROM public.anon_insert_rate WHERE window_start < now() - interval '2 hours'$c …"
    },
@@ -253159,16 +253071,16 @@
     "line": "AND updated_at < :'apply_ts'::timestamptz + interval '2 minutes';"
    },
    {
-    "file": "supabase/rollbacks/20261205160000_spot_harvest_grava_bronze.sql",
+    "file": "supabase/rollbacks/20261205190000_rollback.sql",
+    "line": "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   },
+   {
+    "file": "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql",
     "line": "AND l.started_at > now() - interval '60 minutes'"
    },
    {
-    "file": "supabase/rollbacks/20261205160000_spot_harvest_grava_bronze.sql",
+    "file": "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql",
     "line": "AND started_at < now() - interval '60 minutes';"
-   },
-   {
-    "file": "supabase/rollbacks/20261205190000_rollback.sql",
-    "line": "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
    },
    {
     "file": "supabase/rollbacks/20261209010000_rollback.sql",
@@ -303529,6 +303441,10 @@
    {
     "file": "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx",
     "name": "avisa e cita a migration quando a leitura falha"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx",
+    "name": "nao vaza a mensagem crua do banco no card de erro"
    },
    {
     "file": "src/pages/admin/__tests__/AdminUsoCatalogoPage.test.tsx",
@@ -375305,15 +375221,6 @@
     "src": "supabase/migrations/20260620170001_fix_favorites_gaps_11_12.sql"
    },
    {
-    "name": "trg_fl_assign_position",
-    "when": "BEFORE INSERT",
-    "table": "favorite_lists",
-    "function": "fn_favorite_lists_assign_position",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260621000002_fix_favorites_security_position.sql"
-   },
-   {
     "name": "trg_sre_updated_at",
     "when": "BEFORE UPDATE",
     "table": "supplier_replenishment_events",
@@ -375906,6 +375813,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20261209210000_fila_otimizacao_gatilho_updated_at.sql"
+   },
+   {
+    "name": "trg_fl_assign_position",
+    "when": "BEFORE INSERT",
+    "table": "favorite_lists",
+    "function": "fn_favorite_lists_assign_position",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql"
    },
    {
     "name": "trg_product_code_aliases_so_inclusao",
@@ -392224,7 +392140,7 @@
     "args": "\"_quote_id\" \"uuid\", \"_quote_patch\" \"jsonb\", \"_items\" \"jsonb\", \"_expected_version\" integer DEFAULT NULL::integer",
     "returns": "?",
     "lang": "",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql",
     "security_definer": false,
     "search_path": false,
     "body": "DECLARE _updated_quote public.quotes; _current_version integer; _prev_status text; _prev_total numeric; _item jsonb; _pers jsonb; _item_id uuid; _actor_id uuid; _action text; _desc text; _variant_id uuid; _effective_product_id uuid; _existing public.quote_items%ROWTYPE; _seen_ids uuid[] := '{}'::uuid[]; _removed_ids uuid[] := '{}'::uuid[]; _matches integer; _selection_valid boolean; BEGIN IF jsonb_typeof(coalesce(_quote_patch,'{}'::jsonb)) <> 'object' THEN RAISE EXCEPTION '_quote_patch must be a JSON object' USING ERRCODE='22023'; END IF; IF jsonb_typeof(coalesce(_items,'[]'::jsonb)) <> 'array' THEN RAISE EXCEPTION '_items must be a JSON array' USING ERRCODE='22023'; END IF; IF _quote_patch …",
@@ -392329,7 +392245,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260621000002_fix_favorites_security_position.sql",
+    "src": "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_max int; BEGIN SELECT COALESCE(MAX(position), -1) + 1 INTO v_max FROM public.favorite_lists WHERE user_id = NEW.user_id; NEW.position := v_max; RETURN NEW; END;",
@@ -393585,9 +393501,9 @@
    },
    "set_crm_callback_events_updated_at": {
     "args": "",
-    "returns": "TRIGGER",
+    "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260706223316_3cc4c8a9-76b3-4c02-922a-bbcde6031622.sql",
+    "src": "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN NEW.updated_at = NOW(); RETURN NEW; END;",
@@ -399192,131 +399108,6 @@
     "src": "supabase/rollbacks/20261207160000_reforca_alcada_desconto_no_servidor.sql"
    },
    {
-    "function": "update_quote_transactional",
-    "msg": "_quote_patch must be a JSON object",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_items must be a JSON array",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_removed_item_ids must be a JSON array",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_removed_item_ids contains an invalid UUID",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_removed_item_ids contains duplicates",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Or�amento n�o encontrado: %",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "_expected_version is required for authenticated updates",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Conflito de vers�o: or�amento foi modificado por outro usu�rio (vers�o atual: %, vers�o esperada: %). Recarregue e tente novamente.",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Removed item id does not belong to this quote",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Each quote item must be a JSON object",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "quote item id is invalid",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Item id does not belong to this quote",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Ambiguous legacy item: send quote item id",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Duplicate quote item identity",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Item cannot be retained and removed in the same request",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Changing product requires explicit variant and artwork payload",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "artwork_urls must contain at most 20 safe strings",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "mockup_urls must contain at most 20 safe strings",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "personalizations must be a JSON array",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Each personalization must be a JSON object",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Selected variant is inactive or does not belong to an active quoted product",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Selected product is inactive or deleted",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Every omitted persisted item must be listed in _removed_item_ids",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Conflito de vers�o durante atualiza��o dos itens",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
-    "function": "update_quote_transactional",
-    "msg": "Version must advance exactly once per transaction",
-    "src": "supabase/rollbacks/20261207190000_rollback.sql"
-   },
-   {
     "function": "fn_ingest_supplier_raw",
     "msg": "fn_ingest_supplier_raw: supplier_id e reference sao obrigatorios",
     "src": "supabase/rollbacks/20261209080000_rollback.sql"
@@ -399470,6 +399261,131 @@
     "function": "respond_discount_approval_transactional",
     "msg": "Snapshot ou percentual mudou; solicite nova aprovação.",
     "src": "supabase/rollbacks/20261222110000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_quote_patch must be a JSON object",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_items must be a JSON array",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids must be a JSON array",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains an invalid UUID",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_removed_item_ids contains duplicates",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Or�amento n�o encontrado: %",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "_expected_version is required for authenticated updates",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de vers�o: or�amento foi modificado por outro usu�rio (vers�o atual: %, vers�o esperada: %). Recarregue e tente novamente.",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Removed item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each quote item must be a JSON object",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "quote item id is invalid",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item id does not belong to this quote",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Ambiguous legacy item: send quote item id",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Duplicate quote item identity",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Item cannot be retained and removed in the same request",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Changing product requires explicit variant and artwork payload",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "artwork_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "mockup_urls must contain at most 20 safe strings",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "personalizations must be a JSON array",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Each personalization must be a JSON object",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected variant is inactive or does not belong to an active quoted product",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Selected product is inactive or deleted",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Every omitted persisted item must be listed in _removed_item_ids",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Conflito de vers�o durante atualiza��o dos itens",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "update_quote_transactional",
+    "msg": "Version must advance exactly once per transaction",
+    "src": "supabase/rollbacks/20261223090000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -400416,7 +400332,7 @@
    },
    "v_products_min_price": {
     "body": "SELECT vp.product_id, p.name, p.sku, min(vp.sale_price_1) AS min_price, max(vp.sale_price_1) AS max_price, count(DISTINCT vp.variant_id) AS variants_count FROM public.v_variant_sale_prices_public vp JOIN public.v_products_public p ON p.id = vp.product_id GROUP BY vp.product_id, p.name, p.sku",
-    "src": "supabase/migrations/20260611150000_medallion_front_public_contract_hardening.sql"
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    },
    "analytics.mv_stock_velocity": {
     "body": "WITH latest_per_vss AS ( SELECT DISTINCT ON (sd.variant_supplier_source_id) sd.variant_supplier_source_id, sd.supplier_id, sd.supplier_branch_id, sd.variant_id, sd.product_id, sd.stock_close AS current_stock, sd.cost_price_close AS current_price, sd.summary_date AS last_update_date FROM stock_daily_summary sd WHERE sd.sync_count > 0 ORDER BY sd.variant_supplier_source_id, sd.summary_date DESC ), agg_7d AS ( SELECT sd.variant_supplier_source_id, SUM(GREATEST(0, -COALESCE(sd.net_change, 0))) AS depleted, SUM(GREATEST(0, COALESCE(sd.net_change, 0))) AS restocked, COUNT(*) FILTER (WHERE sd.sync_co …",
@@ -400491,12 +400407,12 @@
     "src": "supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql"
    },
    "v_site_product_techniques": {
-    "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, COALESCE(pt.estimated_days, 0) AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id LEFT JOIN public.personalization_technique_mappings ptm ON ptm.tecnica_grav …",
-    "src": "supabase/migrations/20261212010000_create_site_views_zd09.sql"
+    "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, 0 AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id WHERE pat.is_active = true AND tpg.ativo = true",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    },
    "v_site_price_bands": {
     "body": "WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) AS preco_min_300, MIN(CASE WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario END) AS preco_min_500 FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = …",
-    "src": "supabase/migrations/20261212010000_create_site_views_zd09.sql"
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    }
   },
   "pagination": [
@@ -412047,7 +411963,6 @@
    "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql",
    "supabase/migrations/20261205140100_kit_material_reconcile_dicionario_novo.sql",
    "supabase/migrations/20261205151500_categoria_squeeze_canetas_metal.sql",
-   "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
    "supabase/migrations/20261205170000_fn_products_by_technique.sql",
    "supabase/migrations/20261205180000_tecnica_a_confirmar_producao.sql",
    "supabase/migrations/20261205190000_modelo_gravacao_por_categoria_canetas_metal.sql",
@@ -412099,7 +412014,6 @@
    "supabase/migrations/20261209081500_infra_ops_tuplas_mortas_e_retencao.sql",
    "supabase/migrations/20261209090000_frescor_fornecedor_dado_novo_vs_rotina.sql",
    "supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql",
-   "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
    "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
    "supabase/migrations/20261209120000_arquivo_dados_produto.sql",
    "supabase/migrations/20261209121500_seguranca_orfaos_hardening_grants_gatilhos.sql",
@@ -412111,7 +412025,6 @@
    "supabase/migrations/20261209150000_esteira_vinculo_prata_e_variacoes_asia.sql",
    "supabase/migrations/20261209160000_write_source_travas_e_pendencia_estoque.sql",
    "supabase/migrations/20261209163000_fn_admin_discover_packagings.sql",
-   "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql",
    "supabase/migrations/20261209170000_product_edit_audit_trilha_de_edicao_humana.sql",
    "supabase/migrations/20261209171000_mockup_job_e_credito_porta_de_entrada.sql",
    "supabase/migrations/20261209171500_embalagens_vinculo_manual_admin.sql",
@@ -412147,6 +412060,7 @@
    "supabase/migrations/20261222140000_public_quote_portal.sql",
    "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
    "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
+   "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -462920,22 +462834,6 @@
    {
     "kind": "revoke",
     "privs": "all",
-    "object": "fn_import_stock_from_spot",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "fn_spot_stock_collect_harvest",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
     "object": "fn_products_by_technique",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -463684,14 +463582,6 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select",
-    "object": "suppliers",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql"
    },
    {
     "kind": "grant",
@@ -464651,70 +464541,6 @@
     "object": "admin_health_check_gravacao",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "fn_validate_print_area_dimensions",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "admin_health_check_gravacao",
-    "objkind": "function",
-    "roles": "PUBLIC",
     "src": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql"
    },
    {
@@ -465076,22 +464902,6 @@
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/migrations/20261209163000_fn_admin_discover_packagings.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_add_packaging_compatibility",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "fn_product_has_packaging",
-    "objkind": "function",
-    "roles": "anon",
-    "src": "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql"
    },
    {
     "kind": "revoke",
@@ -466164,6 +465974,30 @@
     "objkind": "function",
     "roles": "service_role, postgres",
     "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_products_min_price",
+    "objkind": "table",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "v_site_product_techniques",
+    "objkind": "table",
+    "roles": "anon, authenticated, public",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "v_site_product_techniques",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
    },
    {
     "kind": "revoke",
@@ -467905,14 +467739,6 @@
     "kind": "revoke",
     "privs": "select",
     "object": "v_products_dimensions_audit",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/rollbacks/20261207175000_rollback.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "select",
-    "object": "suppliers",
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/rollbacks/20261207175000_rollback.sql"
@@ -500527,7 +500353,7 @@
   },
   "scripts/check-vercel-promotion-gate.mjs": {
    "path": "scripts/check-vercel-promotion-gate.mjs",
-   "lines": 208,
+   "lines": 233,
    "exports": [
     "function avaliar"
    ],
@@ -500572,11 +500398,14 @@
     "Falha de rede não pode virar \"libera\": a próxima tentativa da Vercel",
     "e não pode disparar process.exit por tabela."
    ],
-   "doc": "!/usr/bin/env node"
+   "doc": "!/usr/bin/env node",
+   "percents": [
+    "* deploy quando o gate finalmente conclui, bloquear aqui parava 100% das"
+   ]
   },
   "scripts/check-vercel-promotion-gate.unit.mjs": {
    "path": "scripts/check-vercel-promotion-gate.unit.mjs",
-   "lines": 53,
+   "lines": 68,
    "doc": "Testes do porteiro de promoção da Vercel (P0 #38). O contrato é de saída: exit 1 = constrói e promove, exit 0 = ignora o build. Aqui exercitamos só a decisão pura — sem rede, sem subprocesso."
   },
   "scripts/check-visual-baselines.mjs": {
@@ -523572,7 +523401,7 @@
   },
   "src/components/layout/sidebar/adminGroup.ts": {
    "path": "src/components/layout/sidebar/adminGroup.ts",
-   "lines": 406,
+   "lines": 421,
    "exports": [
     "const adminGroup"
    ],
@@ -570363,7 +570192,7 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 742,
+   "lines": 753,
    "exports": [
     "type RouteRole",
     "type RouteGuard",
@@ -570691,6 +570520,11 @@
     {
      "field": "role",
      "value": "dev",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "admin",
      "kind": "escreve"
     },
     {
@@ -574404,9 +574238,12 @@
   },
   "src/pages/admin/AdminSeoCatalogoPage.tsx": {
    "path": "src/pages/admin/AdminSeoCatalogoPage.tsx",
-   "lines": 323,
+   "lines": 324,
    "exports": [
     "function AdminSeoCatalogoPage"
+   ],
+   "errors": [
+    "Não foi possível recalcular."
    ],
    "doc": "/admin/seo-catalogo — estado de SEO do catálogo. Lê as RPCs de `supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql`. A mesma migration corrige `public.calculate_seo_score`, que lia uma tabela inexistente e deixou a nota congelada desde 16/07/2026.",
    "calc_fns": [
@@ -574423,7 +574260,7 @@
     {
      "name": "recalcular",
      "params": "id: string",
-     "body": "recalc.mutate(id, { onSuccess: (data) => { toast.success( data?.seo_score === undefined ? 'Nota recalculada.' : `Nota recalculada: ${data.seo_score}.`, ); }, onError: (e: unknown) => { toast.error(e instanceof Error ? e.message : 'Não foi possível recalcular.'); }, });"
+     "body": "recalc.mutate(id, { onSuccess: (data) => { toast.success( data?.seo_score === undefined ? 'Nota recalculada.' : `Nota recalculada: ${data.seo_score}.`, ); }, onError: (e: unknown) => { toast.error('Não foi possível recalcular.', { description: sanitizeError(e) }); }, });"
     }
    ]
   },
@@ -575505,7 +575342,7 @@
   },
   "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx": {
    "path": "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx",
-   "lines": 161,
+   "lines": 171,
    "is_test": true,
    "tests": [
     "AdminSeoCatalogoPage",
@@ -575518,7 +575355,8 @@
     "troca o filtro ao clicar em Ótimo",
     "dispara o recalculo do produto",
     "mostra estado vazio quando o filtro nao tem produto",
-    "avisa e cita a migration quando a leitura falha"
+    "avisa e cita a migration quando a leitura falha",
+    "nao vaza a mensagem crua do banco no card de erro"
    ]
   },
   "src/pages/admin/__tests__/AdminUsoCatalogoPage.test.tsx": {
@@ -583351,7 +583189,7 @@
   },
   "src/routes/admin-routes.tsx": {
    "path": "src/routes/admin-routes.tsx",
-   "lines": 227,
+   "lines": 209,
    "exports": [
     "const adminRoutes"
    ],
@@ -583533,60 +583371,6 @@
     {
      "path": "/admin/aprovacoes-desconto/:id",
      "component": "DiscountRequestDetailPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/alertas",
-     "component": "AdminAlertasPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/experiencia-usuario",
-     "component": "AdminExperienciaUsuarioPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/seo-catalogo",
-     "component": "AdminSeoCatalogoPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/plano-compra-ruptura",
-     "component": "RupturePurchasePlanPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/novidades-pipeline",
-     "component": "AdminNovidadesPipelinePage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/saude-fiscal",
-     "component": "AdminSaudeFiscalPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/promessas-fornecedor",
-     "component": "AdminPromessasFornecedorPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/curva-abc",
-     "component": "AdminCurvaAbcPage",
-     "guard": "",
-     "roles": []
-    },
-    {
-     "path": "/admin/fila-imagens-asia",
-     "component": "AdminFilaImagensAsiaPage",
      "guard": "",
      "roles": []
     },
@@ -616514,15 +616298,6 @@
    "lines": 398,
    "uses_service_role": true
   },
-  "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql": {
-   "path": "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
-   "lines": 432,
-   "temporal": [
-    "AND l.started_at > now() - interval '60 minutes'",
-    "AND started_at < now() - interval '60 minutes';"
-   ],
-   "uses_service_role": true
-  },
   "supabase/migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql": {
    "path": "supabase/migrations/20261205160000_tecnica_jato_areia_e_uvdig_papel.sql",
    "lines": 38
@@ -616615,10 +616390,6 @@
   "supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql": {
    "path": "supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql",
    "lines": 300
-  },
-  "supabase/migrations/20261206170000_calendario_product_count.sql": {
-   "path": "supabase/migrations/20261206170000_calendario_product_count.sql",
-   "lines": 65
   },
   "supabase/migrations/20261206170000_tabelas_a_confirmar_squeeze.sql": {
    "path": "supabase/migrations/20261206170000_tabelas_a_confirmar_squeeze.sql",
@@ -616728,7 +616499,7 @@
   },
   "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql": {
    "path": "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql",
-   "lines": 216,
+   "lines": 226,
    "rule_comments": [
     "4 — Kit Maker: custo de personalização sem validação no servidor."
    ]
@@ -616749,12 +616520,8 @@
   },
   "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql": {
    "path": "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql",
-   "lines": 39,
+   "lines": 72,
    "uses_service_role": true
-  },
-  "supabase/migrations/20261207180000_custom_kits_price_integrity.sql": {
-   "path": "supabase/migrations/20261207180000_custom_kits_price_integrity.sql",
-   "lines": 86
   },
   "supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql": {
    "path": "supabase/migrations/20261207180000_spot_harvest_grava_bronze.sql",
@@ -616788,10 +616555,6 @@
    "path": "supabase/migrations/20261208180000_asia_pede_desativacao_copias_pp.sql",
    "lines": 272,
    "uses_service_role": true
-  },
-  "supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql": {
-   "path": "supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql",
-   "lines": 23
   },
   "supabase/migrations/20261208190000_mockup_assets_bucket_privado.sql": {
    "path": "supabase/migrations/20261208190000_mockup_assets_bucket_privado.sql",
@@ -616977,11 +616740,6 @@
    "lines": 336,
    "uses_service_role": true
   },
-  "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql": {
-   "path": "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
-   "lines": 58,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql": {
    "path": "supabase/migrations/20261209101500_orfaos_orcamentos_pedidos_gravacao.sql",
    "lines": 58,
@@ -617092,11 +616850,6 @@
   "supabase/migrations/20261209163000_fn_admin_discover_packagings.sql": {
    "path": "supabase/migrations/20261209163000_fn_admin_discover_packagings.sql",
    "lines": 102,
-   "uses_service_role": true
-  },
-  "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql": {
-   "path": "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql",
-   "lines": 54,
    "uses_service_role": true
   },
   "supabase/migrations/20261209170000_product_edit_audit_trilha_de_edicao_humana.sql": {
@@ -617257,7 +617010,11 @@
   },
   "supabase/migrations/20261212010000_create_site_views_zd09.sql": {
    "path": "supabase/migrations/20261212010000_create_site_views_zd09.sql",
-   "lines": 123
+   "lines": 118
+  },
+  "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql": {
+   "path": "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
+   "lines": 60
   },
   "supabase/migrations/20261215120000_backfill_supplier_external_id_recorrente.sql": {
    "path": "supabase/migrations/20261215120000_backfill_supplier_external_id_recorrente.sql",
@@ -617406,6 +617163,15 @@
    "temporal": [
     "v_parado := v_ultimo IS NULL OR v_ultimo < now() - v_horas * interval '1 hour';"
    ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql": {
+   "path": "supabase/migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql",
+   "lines": 579
+  },
+  "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql": {
+   "path": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
+   "lines": 138,
    "uses_service_role": true
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
@@ -618351,14 +618117,6 @@
    "path": "supabase/rollbacks/20261205160000_rollback.sql",
    "lines": 12
   },
-  "supabase/rollbacks/20261205160000_spot_harvest_grava_bronze.sql": {
-   "path": "supabase/rollbacks/20261205160000_spot_harvest_grava_bronze.sql",
-   "lines": 143,
-   "temporal": [
-    "AND l.started_at > now() - interval '60 minutes'",
-    "AND started_at < now() - interval '60 minutes';"
-   ]
-  },
   "supabase/rollbacks/20261205170000_rollback.sql": {
    "path": "supabase/rollbacks/20261205170000_rollback.sql",
    "lines": 6
@@ -618537,11 +618295,15 @@
   },
   "supabase/rollbacks/20261207175000_rollback.sql": {
    "path": "supabase/rollbacks/20261207175000_rollback.sql",
-   "lines": 13
+   "lines": 17
   },
-  "supabase/rollbacks/20261207180000_rollback.sql": {
-   "path": "supabase/rollbacks/20261207180000_rollback.sql",
-   "lines": 4
+  "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql": {
+   "path": "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql",
+   "lines": 143,
+   "temporal": [
+    "AND l.started_at > now() - interval '60 minutes'",
+    "AND started_at < now() - interval '60 minutes';"
+   ]
   },
   "supabase/rollbacks/20261207190000_rollback.sql": {
    "path": "supabase/rollbacks/20261207190000_rollback.sql",
@@ -619019,6 +618781,14 @@
   "supabase/rollbacks/20261222170000_rollback.sql": {
    "path": "supabase/rollbacks/20261222170000_rollback.sql",
    "lines": 12
+  },
+  "supabase/rollbacks/20261223090000_rollback.sql": {
+   "path": "supabase/rollbacks/20261223090000_rollback.sql",
+   "lines": 565
+  },
+  "supabase/rollbacks/20261223100000_rollback.sql": {
+   "path": "supabase/rollbacks/20261223100000_rollback.sql",
+   "lines": 7
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -645626,10 +645396,155 @@
   }
  },
  "git": {
-  "sha": "cf5458086ec39b107f718b085d72031adb19d5e5",
+  "sha": "6997a468baa597d008a8f35057ad69ff44df5c74",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6997a46",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(db): liga 13 migrations de funcoes ausentes e recupera 2 triggers perdidos (#5137)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql"
+    ]
+   },
+   {
+    "sha": "475949f",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(ci): gira baseline de cron jobs para 160 jobs (inclui mockup-credits-reset-diario) (#5136)",
+    "files": [
+     "supabase/baseline/20261210160000_cron_jobs.json"
+    ]
+   },
+   {
+    "sha": "3ddbbe1",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): recibos de 23 migrations aplicadas em producao (lote 1 de funcoes ausentes) (#5135)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "aed9a8b",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): recibos de 20261207150000 e 20261223090000 aplicadas em producao (#5134)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "04b61bf",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): RPC transacional passa a gravar o prazo de producao (#5123)",
+    "files": [
+     "supabase/migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql",
+     "supabase/rollbacks/20261223090000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "6c23f1e",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(security): tira o GRANT de tabela em suppliers da migration das views (#5124)",
+    "files": [
+     "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql",
+     "supabase/rollbacks/20261207175000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "b3d14ea",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): validacao de servidor para de passar posicoes como pontos de bordado (#5127)",
+    "files": [
+     "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql"
+    ]
+   },
+   {
+    "sha": "480b77d",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(migrations): remove as 6 cópias duplicadas que colidiam de versão (#5129)",
+    "files": [
+     "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
+     "supabase/migrations/20261206170000_calendario_product_count.sql",
+     "supabase/migrations/20261207180000_custom_kits_price_integrity.sql",
+     "supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql",
+     "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
+     "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql",
+     "supabase/rollbacks/20261207180000_rollback.sql",
+     "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql"
+    ]
+   },
+   {
+    "sha": "20df0b8",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs(migrations): registra 6 recibos faltantes e audita as 71 migrations sem recibo (#5130)",
+    "files": [
+     "docs/auditoria-migrations-sem-recibo-2026-12-12.md",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "4c45be1",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(admin): devolve 2 itens de menu e remove 9 rotas admin duplicadas (#5125)",
+    "files": [
+     "src/components/layout/sidebar/adminGroup.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/routes/admin-routes.tsx"
+    ]
+   },
+   {
+    "sha": "5e1f398",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(admin): sanitiza o erro do banco na tela de SEO do catalogo (#5126)",
+    "files": [
+     "src/pages/admin/AdminSeoCatalogoPage.tsx",
+     "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx"
+    ]
+   },
+   {
+    "sha": "37bd300",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): corrige a data dos recibos de aplicacao para 12/12/2026 (#5133)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "17e8145",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(migrations): restaura v_products_min_price e views do site; recibos das 26 migrations aplicadas em produção (#5131)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261212010000_create_site_views_zd09.sql",
+     "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
+     "supabase/rollbacks/20261223100000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "e558744",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(deploy): promoção da Vercel não fica mais presa em run de gate na fila (#5132)",
+    "files": [
+     "scripts/check-vercel-promotion-gate.mjs",
+     "scripts/check-vercel-promotion-gate.unit.mjs"
+    ]
+   },
    {
     "sha": "cf54580",
     "date": "2026-12-12",
@@ -645792,191 +645707,15 @@
      "tests/components/pages/Index.test.tsx",
      "tests/components/pages/KitBuilderPage.test.tsx"
     ]
-   },
-   {
-    "sha": "70ee1ae",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(log-migrations): restaura o log da #5098 e aplica o delta real da #5052 (#5116)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/MIGRATIONS_SYNC_LOG_SUPERADOS.md"
-    ]
-   },
-   {
-    "sha": "07c6066",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(log-migrations): recibo de 20261130011644 aplicado e nota de consolidacao (#5114)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/MIGRATIONS_SYNC_LOG_SUPERADOS.md"
-    ]
-   },
-   {
-    "sha": "b84de69",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(types): zera os ratchets de `as Tipo` e `as unknown as` nas bordas de RPC (#5089)",
-    "files": [
-     "src/hooks/gravacao/useEngravingCoverage.ts",
-     "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
-     "src/hooks/products/useCatalogTags.ts",
-     "src/hooks/products/useDimensionQuality.ts",
-     "src/hooks/products/useProductCompositions.ts",
-     "src/hooks/quotes/useQuotePublicPortal.ts",
-     "src/hooks/stock/useRestockForecast.ts",
-     "src/lib/kit-library/duplicateCustomKit.ts"
-    ]
-   },
-   {
-    "sha": "11763fb",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(kit): deixa o vendedor escolher quais kits comparar (#5090)",
-    "files": [
-     "src/pages/kit-builder/KitLibraryPage.tsx"
-    ]
-   },
-   {
-    "sha": "050818f",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(telemetria): mostra as travadas da interface (#5091)",
-    "files": [
-     "src/components/admin/telemetry/LiveSurfacesSection.tsx",
-     "src/components/admin/telemetry/LongTaskWatchdogCard.tsx",
-     "src/lib/telemetry/longTaskWatchdog.ts"
-    ]
-   },
-   {
-    "sha": "a72b449",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(compare): PDF da comparação sai com a marca do cliente escolhido (#5100)",
-    "files": [
-     "src/components/compare/ExportComparisonButton.tsx",
-     "src/pages/products/ComparePage.tsx"
-    ]
-   },
-   {
-    "sha": "b45be59",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(simulator): alerta de estoque do simulador com dado real do catálogo (#5099)",
-    "files": [
-     "src/components/simulator/StockAlert.tsx",
-     "src/components/simulator/__tests__/StockAlert.stock-info.test.ts",
-     "src/components/simulator/wizard/StepComparison.tsx",
-     "src/components/simulator/wizard/StepProduct.tsx",
-     "src/components/simulator/wizard/WizardContextBar.tsx",
-     "src/types/domain/simulator-wizard.ts"
-    ]
-   },
-   {
-    "sha": "9e730a6",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(carrinho): produto desativado não entra no orçamento (#5097)",
-    "files": [
-     "src/pages/products/seller-carts/useSellerCartsPage.ts"
-    ]
-   },
-   {
-    "sha": "b1338e8",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): tela do orçamento reflete o cancelamento sem recarregar (#5083)",
-    "files": [
-     "src/components/quotes/QuoteViewActionsMenu.tsx"
-    ]
-   },
-   {
-    "sha": "704b1cf",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(catalog): mostra na página do produto os 3 dados de catálogo sem tela (#5086)",
-    "files": [
-     "src/pages/products/ProductDetail.tsx",
-     "src/pages/products/product-detail/ProductDetailExtras.tsx",
-     "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx"
-    ]
-   },
-   {
-    "sha": "1abf73b",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(admin): dá rota, RBAC e menu à tela de Colaboradores (#5109)",
-    "files": [
-     "src/components/layout/sidebar/adminGroup.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/routes/admin-routes.tsx",
-     "src/routes/lazy-pages.ts"
-    ]
-   },
-   {
-    "sha": "7870208",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(components): adota os módulos adminGroup e intelligenceGroup na sidebar (#5070)",
-    "files": [
-     "src/components/layout/SidebarReorganized.tsx",
-     "src/components/layout/__tests__/SidebarReorganized.kitTemplates.test.ts",
-     "src/components/layout/sidebar/adminGroup.ts",
-     "src/components/layout/sidebar/intelligenceGroup.ts"
-    ]
-   },
-   {
-    "sha": "d17aa04",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(products): remove resumo de embalagens superado e seu teste vermelho (#5102)",
-    "files": [
-     "src/components/products/PackagingSummarySections.tsx",
-     "src/components/products/__tests__/PackagingModal.summary.test.tsx"
-    ]
-   },
-   {
-    "sha": "ffe4d22",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(test): completa o mock de favoritos no teste de ordenacao do catalogo (#5093)",
-    "files": [
-     "src/tests/CatalogSortingIntegration.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/hooks/gravacao/useEngravingCoverage.ts",
-    2
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    6
    ],
    [
-    "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
-    2
-   ],
-   [
-    "src/hooks/products/useCatalogTags.ts",
-    2
-   ],
-   [
-    "src/hooks/products/useDimensionQuality.ts",
-    2
-   ],
-   [
-    "src/hooks/products/useProductCompositions.ts",
-    2
-   ],
-   [
-    "src/hooks/stock/useRestockForecast.ts",
-    2
-   ],
-   [
-    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
-    2
-   ],
-   [
-    "src/components/products/__tests__/PackagingModal.summary.test.tsx",
+    "supabase/baseline/20261210160000_cron_jobs.json",
     2
    ],
    [
@@ -645984,47 +645723,71 @@
     2
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
+    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
     2
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG_SUPERADOS.md",
-    2
-   ],
-   [
-    "src/components/layout/sidebar/adminGroup.ts",
-    2
-   ],
-   [
-    ".github/workflows/deploy-gates.yml",
+    "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
     1
    ],
    [
-    "scripts/test-quote-discount-amount-threshold.sh",
+    "supabase/migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql",
     1
    ],
    [
-    "tests/sql/quote_discount_amount_threshold_test.sql",
+    "supabase/rollbacks/20261223090000_rollback.sql",
     1
    ],
    [
-    "src/hooks/stock/useRupturePurchasePlan.ts",
+    "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql",
     1
    ],
    [
-    "src/pages/admin/RupturePurchasePlanPage.tsx",
+    "supabase/rollbacks/20261207175000_rollback.sql",
     1
    ],
    [
-    "src/pages/admin/__tests__/RupturePurchasePlanPage.test.tsx",
+    "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql",
     1
    ],
    [
-    "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql",
+    "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
     1
    ],
    [
-    "supabase/rollbacks/20261206180000_rollback.sql",
+    "supabase/migrations/20261206170000_calendario_product_count.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261207180000_custom_kits_price_integrity.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261207180000_rollback.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql",
+    1
+   ],
+   [
+    "docs/auditoria-migrations-sem-recibo-2026-12-12.md",
+    1
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
     1
    ]
   ]

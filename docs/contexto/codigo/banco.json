@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3353,
+ "migrations": 3350,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -1958,7 +1958,7 @@
    "quando": "before",
    "evento": "update",
    "tabela": "crm_callback_events",
-   "funcao": "set_updated_at"
+   "funcao": "set_crm_callback_events_updated_at"
   },
   {
    "nome": "trg_validate_kit_status",

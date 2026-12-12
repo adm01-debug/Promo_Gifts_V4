@@ -5,7 +5,7 @@
   "urls": 172,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 101,
+  "itens_menu": 103,
   "lazy": 222
  },
  "urls": [
@@ -10886,7 +10886,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 17
+   "arquivos_puxados": 18
   },
   {
    "protegida": true,
@@ -42403,6 +42403,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "Alertas do Sistema",
+   "destino": "/admin/alertas",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/admin/AdminAlertasPage.tsx"
+  },
+  {
    "rotulo": "Análise de Tendências",
    "destino": "/tendencias",
    "grupo": null,
@@ -42707,6 +42716,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
    "resolve_para": "src/pages/admin/StockDashboardPage.tsx"
+  },
+  {
+   "rotulo": "Experiência do usuário",
+   "destino": "/admin/experiencia-usuario",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/admin/AdminExperienciaUsuarioPage.tsx"
   },
   {
    "rotulo": "FAQ dos produtos",

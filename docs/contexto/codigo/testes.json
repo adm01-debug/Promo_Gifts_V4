@@ -4754,11 +4754,11 @@
   {
    "arquivo": "scripts/check-vercel-promotion-gate.unit.mjs",
    "tipo": "unit",
-   "linhas": 53,
+   "linhas": 68,
    "testa": [
     "scripts/check-vercel-promotion-gate.mjs"
    ],
-   "casos": 7
+   "casos": 9
   },
   {
    "arquivo": "scripts/graphify-local.unit.mjs",
@@ -13719,12 +13719,12 @@
   {
    "arquivo": "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx",
    "tipo": "unit",
-   "linhas": 161,
+   "linhas": 171,
    "testa": [
     "src/hooks/admin/useSeoCatalog.ts",
     "src/pages/admin/AdminSeoCatalogoPage.tsx"
    ],
-   "casos": 10
+   "casos": 11
   },
   {
    "arquivo": "src/pages/admin/__tests__/AdminUsoCatalogoPage.test.tsx",

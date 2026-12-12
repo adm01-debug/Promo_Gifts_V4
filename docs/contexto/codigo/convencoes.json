@@ -35,7 +35,7 @@
    "scripts/graphify (4)"
   ],
   "docs": [
-   "docs (152)",
+   "docs (153)",
    "(raiz) (14)",
    ".github (4)"
   ]
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(hooks): fecha os 7 erros de tipo herdados nas views do Supabase (#5128)",
-   "chore(testes): devolve o harness SQL da alcada de desconto por valor, perdido na consolidacao (#5112)",
-   "fix(migrations): remove a copia duplicada do plano de compra da ruptura (#5120)",
-   "fix(quotes): prazo gravado volta a vencer o seletor de texto na tela de leitura (#5118)",
-   "fix(test): include do teste SQL aponta a migration que existe (#5119)"
+   "fix(db): liga 13 migrations de funcoes ausentes e recupera 2 triggers perdidos (#5137)",
+   "chore(ci): gira baseline de cron jobs para 160 jobs (inclui mockup-credits-reset-diario) (#5136)",
+   "chore(migrations): recibos de 23 migrations aplicadas em producao (lote 1 de funcoes ausentes) (#5135)",
+   "chore(migrations): recibos de 20261207150000 e 20261223090000 aplicadas em producao (#5134)",
+   "fix(quotes): RPC transacional passa a gravar o prazo de producao (#5123)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

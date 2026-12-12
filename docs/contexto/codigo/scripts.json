@@ -1745,7 +1745,7 @@
   {
    "arquivo": "scripts/check-vercel-promotion-gate.mjs",
    "descricao": "* check-vercel-promotion-gate.mjs (P0 #38)",
-   "linhas": 208,
+   "linhas": 233,
    "env": [
     "GATE_VERCEL_FORCE",
     "GH_TOKEN",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf5458086e` · branch `main` · 2026-12-12 15:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6997a468ba` · branch `main` · 2026-12-12 17:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5262,7 +5262,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **recalcular(id: string)** — `src/pages/admin/AdminSeoCatalogoPage.tsx`
   ```
-  recalc.mutate(id, { onSuccess: (data) => { toast.success( data?.seo_score === undefined ? 'Nota recalculada.' : `Nota recalculada: ${data.seo_score}.`, ); }, onError: (e: unknown) => { toast.error(e instanceof Error ? e.message : 'Não foi possível recalcular.'); }, });
+  recalc.mutate(id, { onSuccess: (data) => { toast.success( data?.seo_score === undefined ? 'Nota recalculada.' : `Nota recalculada: ${data.seo_score}.`, ); }, onError: (e: unknown) => { toast.error('Não foi possível recalcular.', { description: sanitizeError(e) }); }, });
   ```
 - **DiscountApprovalsPage()** — `src/pages/admin/DiscountApprovalsPage.tsx`
   ```
@@ -6581,7 +6581,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `return Math.floor((agora.getTime() - t) / (24 * 60 * 60 * 1000));` | `src/hooks/admin/useCostPriceFreshness.ts` |
 | `return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useCostPriceFreshness.ts` |
 | `const ipTimeout = setTimeout(() => ipCtrl.abort(), 5000);` | `src/hooks/admin/useIPValidation.ts` |
-| … +550 linhas — lista completa em `context.json` | |
+| … +548 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7082,7 +7082,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém valor vazio/não textual | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1592 linhas — lista completa em `context.json` | |
+| … +1593 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7212,7 +7212,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (26906 testes em 2711 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (26907 testes em 2711 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|

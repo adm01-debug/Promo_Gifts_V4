@@ -4,8 +4,8 @@
  "stack": {
   "linguagens": [
    "TypeScript (5985)",
-   "SQL (3985)",
-   "Markdown (1715)",
+   "SQL (3983)",
+   "Markdown (1716)",
    "JavaScript (476)",
    "JSON (164)",
    "YAML (121)",
@@ -4350,6 +4350,11 @@
    "arquivo": "docs/api-audit-2026-05-26.md",
    "titulo": "Auditoria de APIs Externas — Promo Gifts v4",
    "linhas": 225
+  },
+  {
+   "arquivo": "docs/auditoria-migrations-sem-recibo-2026-12-12.md",
+   "titulo": "Auditoria: migrations da `main` sem recibo no log e fora do ledger — 2026-12-12",
+   "linhas": 112
   },
   {
    "arquivo": "docs/bronze-table-analysis.md",

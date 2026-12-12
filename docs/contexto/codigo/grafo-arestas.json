@@ -15541,7 +15541,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/skeleton.tsx",
-   "src/hooks/admin/useSeoCatalog.ts"
+   "src/hooks/admin/useSeoCatalog.ts",
+   "src/lib/security/sanitize-error.ts"
   ],
   "src/pages/admin/AdminSessionsPage.tsx": [
    "src/components/seo/PageSEO.tsx",

@@ -20779,7 +20779,7 @@
     "AdminSeoCatalogoPage"
    ],
    "export_default": "AdminSeoCatalogoPage",
-   "linhas": 323,
+   "linhas": 324,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useSeoCounters",

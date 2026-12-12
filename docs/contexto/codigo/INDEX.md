@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf5458086ec39b107f718b085d72031adb19d5e5` (2026-12-12T10:42:42-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6997a468baa597d008a8f35057ad69ff44df5c74` (2026-12-12T12:24:57-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (5985), SQL (3985), Markdown (1715), JavaScript (476), JSON (164), YAML (121), Shell (29), Python (22)
+- linguagens: TypeScript (5985), SQL (3983), Markdown (1716), JavaScript (476), JSON (164), YAML (121), Shell (29), Python (22)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,24 +34,24 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 12786 |
+| arquivos_total | 12785 |
 | arquivos_codigo | 6478 |
-| linhas_codigo | 1188884 |
+| linhas_codigo | 1188943 |
 | rotas | 172 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
-| itens_menu | 101 |
+| itens_menu | 103 |
 | modulos | 194 |
 | componentes | 1466 |
 | hooks | 799 |
 | edge_functions | 116 |
 | tabelas | 594 |
-| migrations | 3353 |
+| migrations | 3350 |
 | cron_jobs | 181 |
 | testes | 3055 |
 | workflows | 93 |
 | scripts | 294 |
-| docs_md | 1715 |
+| docs_md | 1716 |
 
 ## Onde ficam as coisas
 - telas: src/pages (145), src/components (3), api/health.ts (1)
@@ -62,7 +62,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (7), scripts/graphify (4)
-- docs: docs (152), (raiz) (14), .github (4)
+- docs: docs (153), (raiz) (14), .github (4)
 - nomenclatura: {"componentes":"PascalCase (96%)","hooks":"use + PascalCase","servicos":"camelCase (49%)","edge_functions":"kebab-case (99%)","tabelas":"snake_case (87%)"}
 - instruções para agentes no repo: .claude/CLAUDE.md, AGENTS.md, CLAUDE.md
 
@@ -151,7 +151,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/validations | 0 | 0 | 5 | 0 | 0 | 0 |
 | pages | 4 | 8 | 8 | 355 | 5 | 66 |
 | pages/__visual | 0 | 9 | 9 | 294 | 4 | 52 |
-| pages/admin | 46 | 67 | 93 | 630 | 15 | 177 |
+| pages/admin | 48 | 67 | 93 | 630 | 15 | 177 |
 | pages/auth | 0 | 7 | 11 | 12 | 0 | 3 |
 | pages/bi | 3 | 3 | 3 | 312 | 4 | 46 |
 | pages/clients | 0 | 3 | 3 | 288 | 5 | 42 |
@@ -701,27 +701,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 56928 nós · 97063 arestas · 3194 comunidades · grafo do commit `cf545808`
-- comunidades maiores: vitest (1302), ref_components (778), ref_hooks (527), react (492), ref_node_child_process (406), sonner (385), ref_node_fs (366), scripts (324), ref_utils (311), cors.ts (292), nav.ts (288), date-fns (284)
+- 56936 nós · 97071 arestas · 3203 comunidades · grafo do commit `6997a468`
+- comunidades maiores: vitest (1144), ref_components (910), ref_integrations (619), ref_lib (556), ref_node_child_process (500), @tanstack/react-query (494), react-router-dom (486), ref_hooks (454), ref_types (425), sonner (398), ref_node_fs (392), ref_utils (389)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py), maskUrl() (scripts/check-result-contract.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/MIGRATIONS_SYNC_LOG.md (106)
+- supabase/MIGRATIONS_SYNC_LOG.md (111)
 - src/components/layout/SidebarReorganized.tsx (41)
-- src/lib/rbac/route-matrix.ts (40)
-- docs/coordenacao/conflitos-semanticos.md (19)
+- src/lib/rbac/route-matrix.ts (41)
+- docs/coordenacao/conflitos-semanticos.md (20)
 - src/routes/lazy-pages.ts (18)
-- docs/pendencias/_p1-revalidado-2026-12-02.md (14)
+- src/routes/admin-routes.tsx (15)
 - src/pages/quotes/QuoteViewPage.tsx (14)
-- src/routes/admin-routes.tsx (14)
-- audit/supabase-reference-catalog.temporary.json (10)
+- docs/pendencias/_p1-revalidado-2026-12-02.md (11)
 - src/integrations/supabase/types.ts (10)
-- src/pages/kit-builder/KitLibraryPage.tsx (9)
-- src/pages/kit-builder/KitBuilderPage.tsx (8)
+- audit/supabase-reference-catalog.temporary.json (8)
+- src/pages/kit-builder/KitLibraryPage.tsx (8)
 - src/hooks/quotes/useQuoteBuilderState.ts (7)
+- src/pages/kit-builder/KitBuilderPage.tsx (7)
 - src/pages/products/ProductDetail.tsx (7)
-- package.json (6)
+- src/pages/admin/AdminInfraOpsPage.tsx (6)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1300,6 +1300,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/UNUSED_INDEXES_AUDIT_2026-05-24.md` — Auditoria de índices não utilizados — Maio/2026 (103 linhas)
 - `docs/_encoding_probe.md` (3 linhas)
 - `docs/api-audit-2026-05-26.md` — Auditoria de APIs Externas — Promo Gifts v4 (225 linhas)
+- `docs/auditoria-migrations-sem-recibo-2026-12-12.md` — Auditoria: migrations da `main` sem recibo no log e fora do ledger — 2026-12-12 (112 linhas)
 - `docs/bronze-table-analysis.md` — 📊 Análise Exaustiva — Tabela Bronze (131 linhas)
 - `docs/bugs-super-filtro-audit-2026-05.md` — Auditoria Super Filtro — 26/05/2026 (247 linhas)
 - `docs/deploy-flow.md` — Fluxo de Deploy — Promo Brindes (92 linhas)
@@ -1318,21 +1319,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)
 
 ## Últimos commits
+- 2026-12-12 `6997a468` fix(db): liga 13 migrations de funcoes ausentes e recupera 2 triggers perdidos (#5137)
+- 2026-12-12 `475949f4` chore(ci): gira baseline de cron jobs para 160 jobs (inclui mockup-credits-reset-diario) (#5136)
+- 2026-12-12 `3ddbbe16` chore(migrations): recibos de 23 migrations aplicadas em producao (lote 1 de funcoes ausentes) (#5135)
+- 2026-12-12 `aed9a8b4` chore(migrations): recibos de 20261207150000 e 20261223090000 aplicadas em producao (#5134)
+- 2026-12-12 `04b61bfc` fix(quotes): RPC transacional passa a gravar o prazo de producao (#5123)
+- 2026-12-12 `6c23f1ee` fix(security): tira o GRANT de tabela em suppliers da migration das views (#5124)
+- 2026-12-12 `b3d14ea2` fix(kit): validacao de servidor para de passar posicoes como pontos de bordado (#5127)
+- 2026-12-12 `480b77d8` fix(migrations): remove as 6 cópias duplicadas que colidiam de versão (#5129)
+- 2026-12-12 `20df0b8d` docs(migrations): registra 6 recibos faltantes e audita as 71 migrations sem recibo (#5130)
+- 2026-12-12 `4c45be19` fix(admin): devolve 2 itens de menu e remove 9 rotas admin duplicadas (#5125)
+- 2026-12-12 `5e1f3984` fix(admin): sanitiza o erro do banco na tela de SEO do catalogo (#5126)
+- 2026-12-12 `37bd300e` chore(migrations): corrige a data dos recibos de aplicacao para 12/12/2026 (#5133)
+- 2026-12-12 `17e8145a` fix(migrations): restaura v_products_min_price e views do site; recibos das 26 migrations aplicadas em produção (#5131)
+- 2026-12-12 `e5587445` fix(deploy): promoção da Vercel não fica mais presa em run de gate na fila (#5132)
 - 2026-12-12 `cf545808` fix(hooks): fecha os 7 erros de tipo herdados nas views do Supabase (#5128)
-- 2026-12-12 `3bc0a73a` chore(testes): devolve o harness SQL da alcada de desconto por valor, perdido na consolidacao (#5112)
-- 2026-12-12 `d33baf42` fix(migrations): remove a copia duplicada do plano de compra da ruptura (#5120)
-- 2026-12-12 `3bc23c00` fix(quotes): prazo gravado volta a vencer o seletor de texto na tela de leitura (#5118)
-- 2026-12-12 `2b6e325f` fix(test): include do teste SQL aponta a migration que existe (#5119)
-- 2026-12-12 `6ed39bef` fix(test): cobre a alcada de desconto em reais na tela de limites (#5122)
-- 2026-12-12 `59a43f01` fix(descontos): completa o tipo de edicao da alcada em reais (#5121)
-- 2026-12-12 `8b06db65` fix(test): restaura o contrato do PackagingModal (PR #5088) (#5117)
-- 2026-12-12 `7508a066` fix(rbac): matriz auditavel volta a listar a rota de ferramentas de embalagem (#5115)
-- 2026-12-12 `0e11e5c1` chore(testes): devolve o harness SQL do codigo de fornecedor oculto para anon (#5113)
-- 2026-12-12 `03b95a82` fix(descontos): devolve a UI da alcada de desconto em reais, perdida na consolidacao (#5111)
-- 2026-12-12 `6694d149` fix(catalogo): atualiza o catalogo de referencias Supabase com o dump de producao de 2026-12-10 (#5110)
-- 2026-12-12 `7e6a4592` fix(edge): declara autorização e teste LIVE das 2 edges que faltavam (#5104)
-- 2026-12-12 `4a70ff87` fix(baseline): snapshot de cron volta ao contrato de 3 colunas ordenadas (#5107)
-- 2026-12-12 `970b279f` fix(tests): completa mock de frete no simulador de margem do kit (#5106)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
