@@ -738,6 +738,16 @@ version, nunca aplicada) ficou só com `system_settings`; e as migrations
 pendentes que tocam tabela (`20261013180000`, `20261015120500`,
 `20261015130000`) passaram a ter `SET LOCAL lock_timeout = '1s'` como 1º
 statement, independente do que o workflow passa por `PGOPTIONS`.
+## 2026-12-12 — alerta de estoque parado para XBZ e Só Marcas
+
+Resgate da branch `claude/feat-alerta-estoque-xbz-somarcas-261210-1221`. A `main` só tem o alerta da
+SPOT (`fn_alerta_estoque_spot_parado`, `20261210160000`); estoque travado em XBZ ou Só Marcas passava
+sem aviso. Renumerada de `20261210170000` (essa versão já é de `embalagens_vinculo_manual_admin` na main).
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261222170000` | `20261222170000_alerta_estoque_xbz_somarcas_parado.sql` | `9005995ca6f75ca39255bd3273ca5d84d7084650b4db43b87ba2e064cf922a8d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261222170000`), aprovação do dono (DDL + 2 crons em produção). Cria `fn_alerta_estoque_fornecedor_parado(text, numeric)` (SECURITY DEFINER, `search_path` fixo, EXECUTE só para `service_role`/`postgres`, com checagem de papel dentro da função) e os crons `xbz-estoque-parado-alerta` (`3,33 * * * *`) e `somarcas-estoque-parado-alerta` (`6,36 * * * *`), ambos por `fn_cron_safe_run`. Limites default XBZ 60 h e Só Marcas 78 h, do maior intervalo normal medido em produção pelo agente da branch (51,5 h e 72,0 h em 57 dias) mais folga; `p_horas` troca sem migration. Grava 1 notificação em `workspace_notifications` (categoria `integrations`) por dev/admin ativo, sem duplicar (`idempotency_key`), e encerra o alerta avisando quando o estoque volta. Não toca produto, estoque nem a SPOT. Rollback: `supabase/rollbacks/20261222170000_rollback.sql` (desliga os crons e remove a função; as notificações ficam). Verificado em Postgres 16 descartável com fixture própria: alerta dispara com 100 h de atraso (2 destinatários, usuário inativo e vendedor não recebem), segunda execução não duplica (`alertas_novos=0`), Só Marcas sem nenhum estoque dispara com `desde nunca`, volta do estoque encerra os 2 alertas (`is_read=true`) e emite 2 avisos de volta, fornecedor não suportado e `p_horas<=0` recusam com erro próprio, rollback deixa 0 função e 0 cron preservando as 6 notificações, e a reaplicação é idempotente. |
+
 ## Legado — não verificado
 > Todo o conteúdo abaixo desta linha **existia neste arquivo antes da Etapa
 > E48** (2026-09-16) e é preservado **sem alteração** — narrativa histórica,
