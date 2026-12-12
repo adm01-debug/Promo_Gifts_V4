@@ -456,7 +456,11 @@ export default function ProductDetail() {
 
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 
-        <ProductDetailExtras productId={product.id} categoryId={product.category_id ?? null} />
+        <ProductDetailExtras
+          productId={product.id}
+          categoryId={product.category_id ?? null}
+          categoryName={product.category_name ?? null}
+        />
 
         <Suspense fallback={<ModalSkeleton />}>
           <SupplierComparisonModal

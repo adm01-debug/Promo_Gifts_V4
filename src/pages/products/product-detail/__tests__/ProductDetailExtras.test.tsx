@@ -12,6 +12,12 @@ vi.mock('@/hooks/products/useProductProperties', () => ({
 vi.mock('@/hooks/products/useProductFaqs', () => ({
   useProductFaqs: () => mocks.faqs,
 }));
+// O bloco de informacoes de catalogo usa react-query (useQuery) e este teste
+// renderiza sem QueryClientProvider; aqui so interessam caracteristicas e FAQ.
+// Cobertura propria em src/hooks/products/__tests__/useProductCatalogInfo.test.tsx.
+vi.mock('@/components/products/ProductCatalogInfoBlock', () => ({
+  ProductCatalogInfoBlock: () => null,
+}));
 
 const { ProductDetailExtras } = await import('../ProductDetailExtras');
 
