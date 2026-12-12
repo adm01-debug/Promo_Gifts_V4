@@ -122,8 +122,15 @@ vi.mock('@/contexts/ProductsContext', () => {
     ProductsContext: Context,
   };
 });
+// `lists` e `membership` entram aqui porque o `useFavoritePicker` real (importado
+// direto do arquivo, fora deste mock) le os dois de `useFavoriteQuickAdd` para
+// montar o QuickListPicker da Index. Sem eles, `lists.map` quebra a montagem.
 vi.mock('@/hooks/favorites', () => ({
-  useFavoriteQuickAdd: vi.fn(() => ({ handleQuickAdd: vi.fn() })),
+  useFavoriteQuickAdd: vi.fn(() => ({
+    handleQuickAdd: vi.fn(),
+    lists: [],
+    membership: new Map<string, Set<string>>(),
+  })),
 }));
 vi.mock('@/hooks/intelligence/useSparklineSales', () => ({
   useSparklineSales: vi.fn(() => ({ data: new Map() })),
