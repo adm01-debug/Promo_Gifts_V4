@@ -132,7 +132,11 @@ function SortableItemBadge({
           stockByVariant={stockByVariant}
           kitQuantity={kitQuantity}
         />
-        {item.isReplaceable && item.allowedVariantIds && item.allowedVariantIds.length > 0 && (
+        {/* A lista de variantes permitidas vem de `product_kit_components.allowed_variant_ids`;
+            `products.is_replaceable` não existe no catálogo, então exigir
+            `isReplaceable` escondia o seletor de cor/tamanho em todo o catálogo e o kit
+            seguia para o orçamento sem variante definida. */}
+        {Array.isArray(item.allowedVariantIds) && item.allowedVariantIds.length > 0 && (
           <VariantSelector
             itemId={getKitItemLineId(item)}
             itemName={item.name}

@@ -3,6 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { SelectedItemsBadges } from '../SelectedItemsBadges';
 import { getKitItemLineId, type KitItem } from '@/lib/kit-builder';
 
+vi.mock('../VariantSelector', () => ({
+  VariantSelector: ({ itemId }: { itemId: string }) => (
+    <span data-testid={`kit-variant-selector-${itemId}`} />
+  ),
+}));
+
 const item: KitItem = {
   id: 'p1',
   name: 'Caneca',
@@ -104,5 +110,41 @@ describe('SelectedItemsBadges - remocao da ultima unidade', () => {
     fireEvent.click(screen.getByLabelText('Diminuir quantidade'));
     fireEvent.click(screen.getByRole('button', { name: 'Manter no kit' }));
     expect(onRemoveItem).not.toHaveBeenCalled();
+  });
+});
+
+describe('SelectedItemsBadges - variante obrigatoria', () => {
+  // `products.is_replaceable` nao existe no catalogo: o unico sinal de que o item
+  // precisa de cor/tamanho e a lista vinda de product_kit_components.
+  it('mostra o seletor de variante mesmo sem isReplaceable no produto', () => {
+    const comVariantes: KitItem = {
+      ...item,
+      allowedVariantIds: ['v1', 'v2'],
+    };
+    render(
+      <SelectedItemsBadges
+        items={[comVariantes]}
+        onRemoveItem={vi.fn()}
+        onUpdateQuantity={vi.fn()}
+        onUpdateVariant={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByTestId(`kit-variant-selector-${getKitItemLineId(comVariantes)}`),
+    ).toBeInTheDocument();
+  });
+
+  it('nao mostra seletor quando o produto nao tem variantes permitidas', () => {
+    render(
+      <SelectedItemsBadges
+        items={[item]}
+        onRemoveItem={vi.fn()}
+        onUpdateQuantity={vi.fn()}
+        onUpdateVariant={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId(/kit-variant-selector-/)).not.toBeInTheDocument();
   });
 });
