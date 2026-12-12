@@ -1,0 +1,47 @@
+import { addDays, format } from 'date-fns';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+interface QuoteValidityDaysFieldProps {
+  value: string;
+  /** Recebe os dias escolhidos e a data de validade já calculada (yyyy-MM-dd). */
+  onChange: (dias: string, validUntil: string) => void;
+}
+
+/**
+ * Campo "Validade | Proposta" das condições comerciais. Extraído de
+ * QuoteBuilderPage sem mudança de comportamento (o arquivo passava do limite
+ * de tamanho).
+ */
+export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFieldProps) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs text-muted-foreground">
+        <span className="mr-1">📅</span>Validade | Proposta
+      </Label>
+      <Select
+        value={value}
+        onValueChange={(val) =>
+          onChange(val, format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'))
+        }
+      >
+        <SelectTrigger className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none">
+          <SelectValue placeholder="Selecione" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="1">1 dia</SelectItem>
+          <SelectItem value="3">3 dias</SelectItem>
+          <SelectItem value="7">7 dias</SelectItem>
+          <SelectItem value="15">15 dias</SelectItem>
+          <SelectItem value="30">30 dias</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}

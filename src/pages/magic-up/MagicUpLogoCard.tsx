@@ -12,7 +12,7 @@ type MagicUpStateReturn = ReturnType<typeof useMagicUpState>;
 
 export function LogoCard({ m }: { m: MagicUpStateReturn }) {
   return (
-    <Card>
+    <Card id="magic-up-logo" tabIndex={-1}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">

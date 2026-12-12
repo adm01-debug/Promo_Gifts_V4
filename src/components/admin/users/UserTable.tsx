@@ -8,29 +8,11 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserAvatar } from '@/components/users/UserAvatar';
 import { Loader2, Pencil, Trash2, ArrowUpCircle } from 'lucide-react';
 import { RoleBadge } from '@/components/RoleBadge';
-import { useSignedAvatarUrl } from '@/hooks/storage/useSignedAvatarUrl';
+import { useDpColaboradores } from '@/hooks/admin/useDpColaboradores';
 import { type UserWithRole } from './types';
-
-export function UserAvatar({
-  avatarPath,
-  fullName,
-}: {
-  avatarPath: string | null;
-  fullName: string | null;
-}) {
-  const { signedUrl } = useSignedAvatarUrl(avatarPath);
-  return (
-    <Avatar className="h-8 w-8">
-      <AvatarImage src={signedUrl || undefined} alt={fullName || ''} />
-      <AvatarFallback className="bg-muted text-xs">
-        {(fullName || '?').charAt(0).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  );
-}
 
 interface UserTableProps {
   users: UserWithRole[];
@@ -59,6 +41,7 @@ export function UserTable({
           <TableHead>Usuário</TableHead>
           <TableHead>Email</TableHead>
           <TableHead>Role</TableHead>
+          <TableHead>Cargo (DP)</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Criado em</TableHead>
           <TableHead className="text-right">Ações</TableHead>
@@ -70,7 +53,12 @@ export function UserTable({
             <TableRow key={userItem.id}>
               <TableCell className="font-medium">
                 <div className="flex items-center gap-3">
-                  <UserAvatar avatarPath={userItem.avatar_url} fullName={userItem.full_name} />
+                  <UserAvatar
+                    avatarPath={userItem.avatar_path}
+                    avatarUrl={userItem.avatar_url}
+                    name={userItem.full_name}
+                    className="h-8 w-8"
+                  />
                   <div className="flex items-center gap-2">
                     {userItem.full_name || 'Sem nome'}
                     {userItem.user_id === currentUserId && (
@@ -82,6 +70,9 @@ export function UserTable({
                 </div>
               </TableCell>
               <TableCell className="text-muted-foreground">{userItem.email || '-'}</TableCell>
+              <TableCell>
+                <CargoDoColaborador email={userItem.email} />
+              </TableCell>
               <TableCell>
                 <RoleBadge role={userItem.role} />
               </TableCell>
@@ -150,5 +141,25 @@ export function UserTable({
         })}
       </TableBody>
     </Table>
+  );
+}
+
+// Cargo vem do Departamento Pessoal e é casado por e-mail: papel de sistema
+// ("admin") não diz o que a pessoa faz na empresa ("Gerente Comercial").
+function CargoDoColaborador({ email }: { email: string | null | undefined }) {
+  const { data: colaboradores = [] } = useDpColaboradores();
+  const alvo = (email ?? '').toLowerCase();
+  const colaborador = alvo
+    ? colaboradores.find((c) => (c.email ?? '').toLowerCase() === alvo)
+    : undefined;
+
+  if (!colaborador) {
+    return <span className="text-xs text-muted-foreground">—</span>;
+  }
+  return (
+    <div className="leading-tight">
+      <p className="text-sm">{colaborador.cargo}</p>
+      <p className="text-xs text-muted-foreground">{colaborador.departamento}</p>
+    </div>
   );
 }

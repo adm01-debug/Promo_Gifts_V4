@@ -87,11 +87,10 @@ export function useTabelasPrecoOficiais(
         .select(COLUMNS)
         .order('grupo_tecnica', { ascending: true, nullsFirst: false })
         .order('ordem_exibicao', { ascending: true, nullsFirst: false })
-        .limit(limit)
-        .returns<TabelaPrecoOficialRow[]>();
+        .limit(limit);
 
       if (queryError) throw new Error(queryError.message);
-      return rowsData ?? [];
+      return (rowsData ?? []) as unknown as TabelaPrecoOficialRow[];
     },
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

@@ -2,6 +2,8 @@ import type { NavigateFunction } from 'react-router-dom';
 import type { useToast } from '@/hooks/ui/use-toast';
 import type { IPValidationResult } from '@/hooks/admin/useIPValidation';
 import { logger } from '@/lib/logger';
+import { getDeviceInfo } from '@/lib/device/deviceInfo';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
 interface PostLoginGuardDeps {
   validateIPForAuthenticatedUser: (userId: string) => Promise<IPValidationResult>;
@@ -37,7 +39,17 @@ export function createPostLoginGuards(deps: PostLoginGuardDeps) {
     setLoginStatus,
   } = deps;
 
+  // Fire-and-forget: o registro do dispositivo nunca bloqueia o login.
+  // Cobria só o callback SSO; o login por senha ficava sem linha em
+  // user_known_devices e nenhum "novo dispositivo" era detectado.
+  const trackDevice = (userId: string, email: string): void => {
+    void invokeEdge('detect-new-device', {
+      body: { userId, userEmail: email, deviceInfo: getDeviceInfo() },
+    }).then(undefined, () => undefined);
+  };
+
   const ensureIPAllowed = async (userId: string, email: string): Promise<boolean> => {
+    trackDevice(userId, email);
     const ipValidation = await validateIPForAuthenticatedUser(userId);
 
     if (!ipValidation.isAllowed && ipValidation.hasRestrictions) {

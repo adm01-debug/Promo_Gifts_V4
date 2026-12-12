@@ -2,7 +2,6 @@
  * Hook to manage QuoteViewPage state and data fetching.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuotes, type Quote } from '@/hooks/quotes';
@@ -12,7 +11,7 @@ import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { parseStoredFreightPlan } from '@/lib/freight';
-import { buildQuoteLeadTimeSnapshot } from '@/components/freight-plan/productionLeadTimeFromQuote';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import {
   buildWhatsAppUrl,
   calcPersTotal,
@@ -249,13 +248,6 @@ export function useQuoteViewData(id: string | undefined) {
     }
   };
 
-  // Prazo de produção do orçamento salvo: mesma fonte que o builder usa, só que
-  // alimentada pelo que foi persistido (delivery_time + itens).
-  const leadTimeSnapshot = useMemo(
-    () => (quote ? buildQuoteLeadTimeSnapshot(quote) : null),
-    [quote],
-  );
-
   const approvalLink = useMemo(
     () => (quote ? `${window.location.origin}/orcamentos/${quote.id}` : null),
     [quote],
@@ -373,7 +365,6 @@ export function useQuoteViewData(id: string | undefined) {
     isSyncing,
     syncingTarget,
     proposalData,
-    leadTimeSnapshot,
     issuerCompany,
     approvalLink,
     // Actions

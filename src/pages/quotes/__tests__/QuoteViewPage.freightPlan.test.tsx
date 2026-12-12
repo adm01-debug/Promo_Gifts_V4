@@ -77,6 +77,22 @@ vi.mock('@/components/quotes/PdfGenerationDialog', () => ({ PdfGenerationDialog:
 vi.mock('@/components/quotes/QuoteClientInfo', () => ({ QuoteClientInfo: () => null }));
 vi.mock('@/components/quotes/QuoteItemsTable', () => ({ QuoteItemsTable: () => null }));
 vi.mock('@/components/quotes/QuoteTotalsSummary', () => ({ QuoteTotalsSummary: () => null }));
+// O card de prazo tem hooks de rede próprios; aqui só interessa que a página o
+// monte em modo leitura com o prazo salvo e os itens do orçamento.
+vi.mock('@/components/freight-plan/ProductionLeadTimeCard', () => ({
+  ProductionLeadTimeCard: (props: {
+    readOnly?: boolean;
+    estimatedDeliveryDays?: number | null;
+    items?: Array<{ productId: string | null; quantity: number }>;
+  }) => (
+    <div
+      data-testid="lead-time-card"
+      data-readonly={String(props.readOnly)}
+      data-days={String(props.estimatedDeliveryDays)}
+      data-items={String(props.items?.length ?? 0)}
+    />
+  ),
+}));
 
 import type { Json } from '@/integrations/supabase/types';
 import { planFreight, toStoredFreightPlan } from '@/lib/freight';
@@ -153,5 +169,22 @@ describe('QuoteViewPage — plano de volumes em leitura (etapa 66)', () => {
     render(<QuoteViewPage />);
 
     expect(await screen.findByText('Volumes para transporte')).toBeInTheDocument();
+  });
+
+  it('prazo de produção aparece em leitura, com o prazo salvo e os itens do orçamento', async () => {
+    fetchQuote.mockResolvedValue({
+      ...makeQuote(null, [
+        { product_id: 'caderneta', product_name: 'Caderneta A5' },
+        { product_id: 'squeeze', product_name: 'Squeeze 500 ml' },
+      ]),
+      estimated_delivery_days: 18,
+    });
+
+    render(<QuoteViewPage />);
+
+    const card = await screen.findByTestId('lead-time-card');
+    expect(card.getAttribute('data-readonly')).toBe('true');
+    expect(card.getAttribute('data-days')).toBe('18');
+    expect(card.getAttribute('data-items')).toBe('2');
   });
 });

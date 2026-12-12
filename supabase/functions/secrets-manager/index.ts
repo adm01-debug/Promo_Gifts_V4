@@ -35,6 +35,10 @@ const ALLOWED_SECRETS = new Set<string>([
   // pela UI é impossível e o serviço fica preso em 503.
   "ELEVENLABS_API_KEY",
   "RESEND_API_KEY",
+  // Colaboradores e cargos vivem no Departamento Pessoal. Consumidas por
+  // dp-colaboradores-bridge; sem elas a rota /admin/colaboradores fica em 503.
+  "EXTERNAL_DP_URL",
+  "EXTERNAL_DP_SERVICE_ROLE_KEY",
 ]);
 
 const ALLOWED_PREFIXES = [

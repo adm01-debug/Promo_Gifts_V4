@@ -57,47 +57,19 @@ export interface UseProductCompositionsResult extends ProductCompositionsData {
   truncada: boolean;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function textoOuNulo(value: unknown): string | null {
-  return typeof value === 'string' ? value : null;
-}
-
-function numeroOuTexto(value: unknown): number | string | null {
-  return typeof value === 'number' || typeof value === 'string' ? value : null;
-}
-
 /** Normaliza um item de `materials_detail`, que pode vir como string JSON. */
 export function lerMaterial(item: unknown): CompositionMaterial | null {
-  let valor: unknown = item;
+  if (item === null || item === undefined) return null;
   if (typeof item === 'string') {
     try {
-      valor = JSON.parse(item);
+      const parsed: unknown = JSON.parse(item);
+      return typeof parsed === 'object' && parsed !== null ? (parsed as CompositionMaterial) : null;
     } catch {
       return null;
     }
   }
-  if (!isRecord(valor)) return null;
-  return {
-    material_id: textoOuNulo(valor.material_id),
-    material_name: textoOuNulo(valor.material_name),
-    group_name: textoOuNulo(valor.group_name),
-    part: textoOuNulo(valor.part),
-    percentage: numeroOuTexto(valor.percentage),
-  };
-}
-
-function lerLinha(raw: unknown): ProductCompositionRow | null {
-  if (!isRecord(raw) || typeof raw.product_id !== 'string') return null;
-  return {
-    product_id: raw.product_id,
-    product_name: textoOuNulo(raw.product_name),
-    total_materials: numeroOuTexto(raw.total_materials),
-    total_percentage: numeroOuTexto(raw.total_percentage),
-    materials_detail: Array.isArray(raw.materials_detail) ? raw.materials_detail : null,
-  };
+  if (typeof item === 'object') return item as CompositionMaterial;
+  return null;
 }
 
 export function useProductCompositions(
@@ -136,10 +108,7 @@ export function useProductCompositions(
       if (somaCorretaResponse.error) throw new Error(somaCorretaResponse.error.message);
       if (semMaterialResponse.error) throw new Error(semMaterialResponse.error.message);
 
-      const rows = (rowsResponse.data ?? []).flatMap((raw) => {
-        const linha = lerLinha(raw);
-        return linha ? [linha] : [];
-      });
+      const rows = (rowsResponse.data ?? []) as unknown as ProductCompositionRow[];
 
       return {
         rows,

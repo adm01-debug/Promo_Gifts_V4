@@ -107,6 +107,12 @@ vi.mock('@/hooks/ui', () => ({ useToast: () => ({ toast: toastSpy }) }));
 
 vi.mock('@/hooks/common', () => ({ useDebouncedFilters: <T,>(value: T) => value }));
 
+// O manager passou a montar o CatalogTagsAuditPanel, que usa React Query.
+// Aqui interessa só a auditoria de classificação; o filho tem teste próprio.
+vi.mock('../CatalogTagsAuditPanel', () => ({
+  CatalogTagsAuditPanel: () => null,
+}));
+
 describe('ClassificationAuditManager', () => {
   beforeEach(() => {
     summaryState.summary = { ...resumoVazio };

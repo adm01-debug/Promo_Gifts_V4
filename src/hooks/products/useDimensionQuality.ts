@@ -125,51 +125,46 @@ export function useDimensionQuality(): UseDimensionQualityResult {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [DIMENSION_QUALITY_QUERY_KEY],
     queryFn: async (): Promise<DimensionQualityData> => {
-      const [lista, divergencias, semDimensoes, semPeso, semFonte, porStatus] = await Promise.all([
-        supabase
-          .from('v_products_dimensions_audit')
-          .select(AUDIT_COLUMNS, { count: 'exact' })
-          .eq('is_active', true)
-          .in('status_qualidade', ['CRITICO', 'VAZIO'])
-          .order('status_qualidade')
-          .order('sku')
-          .limit(DIMENSION_QUALITY_LIMIT),
-        supabase
-          .from('v_dimensions_source_divergence')
-          .select(DIVERGENCE_COLUMNS)
-          .order('severity'),
-        contarFlagAtiva('sem_dimensoes'),
-        contarSemPeso(),
-        contarFlagAtiva('sem_fonte'),
-        Promise.all(STATUS_AUDITADOS.map((s) => contarStatus(s))),
-      ]);
+      const [lista, divergencias, semDimensoes, semPeso, semFonte, ...porStatus] =
+        await Promise.all([
+          supabase
+            .from('v_products_dimensions_audit')
+            .select(AUDIT_COLUMNS, { count: 'exact' })
+            .eq('is_active', true)
+            .in('status_qualidade', ['CRITICO', 'VAZIO'])
+            .order('status_qualidade')
+            .order('sku')
+            .limit(DIMENSION_QUALITY_LIMIT),
+          supabase
+            .from('v_dimensions_source_divergence')
+            .select(DIVERGENCE_COLUMNS)
+            .order('severity'),
+          contarFlagAtiva('sem_dimensoes'),
+          contarSemPeso(),
+          contarFlagAtiva('sem_fonte'),
+          ...STATUS_AUDITADOS.map((s) => contarStatus(s)),
+        ]);
 
       if (lista.error) throw new Error(lista.error.message);
       if (divergencias.error) throw new Error(divergencias.error.message);
 
-      // A view declara `product_id`/`id` como anuláveis; linha sem chave não
-      // identifica produto, então é descartada em vez de afirmada com `as`.
-      const linhas = (lista.data ?? []).flatMap((r): DimensionAuditRow[] =>
-        r.product_id ? [{ ...r, product_id: r.product_id }] : [],
-      );
+      const linhas = (lista.data ?? []) as DimensionAuditRow[];
       const total = lista.count ?? linhas.length;
 
       const ativosPorStatus: Record<string, number> = {};
       STATUS_AUDITADOS.forEach((s, i) => {
-        ativosPorStatus[s] = porStatus[i] ?? 0;
+        ativosPorStatus[s] = porStatus[i] as number;
       });
 
       return {
         acaoNecessaria: linhas,
         totalAcaoNecessaria: total,
         truncado: total > linhas.length,
-        divergencias: (divergencias.data ?? []).flatMap((r): DimensionDivergenceRow[] =>
-          r.id ? [{ ...r, id: r.id }] : [],
-        ),
+        divergencias: (divergencias.data ?? []) as DimensionDivergenceRow[],
         ativosPorStatus,
-        ativosSemDimensoes: semDimensoes,
-        ativosSemPeso: semPeso,
-        ativosSemFonte: semFonte,
+        ativosSemDimensoes: semDimensoes as number,
+        ativosSemPeso: semPeso as number,
+        ativosSemFonte: semFonte as number,
       };
     },
     staleTime: 10 * 60 * 1000,

@@ -10,7 +10,6 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import type { Database } from '@/integrations/supabase/types';
 
 export const RESTOCK_FORECAST_QUERY_KEY = 'restock-forecast-availability';
 export const RESTOCK_FORECAST_LIMIT = 600;
@@ -18,7 +17,22 @@ export const RESTOCK_FORECAST_LIMIT = 600;
 const COLUMNS =
   'variant_id,product_id,sku,stock_quantity,next_quantity_1,next_date_1,next_quantity_2,next_date_2,next_quantity_3,next_date_3,availability_status,has_incoming_stock,has_upcoming_restock,last_sync_at';
 
-export type RestockForecastRow = Database['public']['Views']['vw_product_availability']['Row'];
+export interface RestockForecastRow {
+  variant_id: string;
+  product_id: string | null;
+  sku: string | null;
+  stock_quantity: number | null;
+  next_quantity_1: number | null;
+  next_date_1: string | null;
+  next_quantity_2: number | null;
+  next_date_2: string | null;
+  next_quantity_3: number | null;
+  next_date_3: string | null;
+  availability_status: string | null;
+  has_incoming_stock: boolean | null;
+  has_upcoming_restock: boolean | null;
+  last_sync_at: string | null;
+}
 
 export interface RestockForecastData {
   /** Variantes zeradas COM reposição programada (as linhas acionáveis). */
@@ -77,7 +91,7 @@ export function useRestockForecast(
         throw new Error(emEstoqueComReposicaoResponse.error.message);
       }
 
-      const rows = rowsResponse.data ?? [];
+      const rows = (rowsResponse.data ?? []) as unknown as RestockForecastRow[];
 
       return {
         rows,

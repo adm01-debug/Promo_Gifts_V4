@@ -18,10 +18,14 @@ interface PendingChange {
 }
 
 /**
- * Subscreve postgres_changes em `public.integration_credentials` e exibe uma
- * faixa de aviso com um botão de atualização imediata sempre que credenciais
- * são inseridas, alteradas ou removidas no banco. Garante que a UI do
+ * Detecta mudanças em `public.integration_credentials` e exibe uma faixa de
+ * aviso com um botão de atualização imediata. Garante que a UI do
  * /admin/conexoes reflete o estado real do banco sem depender do refresh manual.
+ *
+ * L104: a tabela NÃO está na publicação `supabase_realtime` e não deve entrar —
+ * o payload do postgres_changes carrega a linha inteira, inclusive
+ * `secret_value`, e credencial não vai para o navegador por broadcast. Por isso
+ * a detecção é por polling de `secret_name`/`updated_at` (RLS: só admin lê).
  */
 export function CredentialsChangedBanner({ onRefreshed }: CredentialsChangedBannerProps) {
   const { refreshCache, list } = useSecretsManager();
@@ -34,34 +38,55 @@ export function CredentialsChangedBanner({ onRefreshed }: CredentialsChangedBann
   }, [onRefreshed]);
 
   useEffect(() => {
-    const channel = supabase
-      // BUG-RT-CHANNEL FIX: tópico único por montagem — evita reaproveitar canal já inscrito
-      // (crash "postgres_changes ... after subscribe()") em remount/StrictMode.
-      .channel(`admin-conexoes-credentials-changes:${crypto.randomUUID()}`)
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'integration_credentials' },
-        (payload) => {
-          const event = payload.eventType as 'DELETE' | 'INSERT' | 'UPDATE';
-          // Coluna real em integration_credentials é `secret_name` —
-          // typo histórico (`name`) escondia o nome do secret alterado
-          // no aviso de auto-refresh.
-          const row =
-            (payload.new as { secret_name?: string } | null) ??
-            (payload.old as { secret_name?: string } | null);
-          const name = row?.secret_name ?? null;
-          setPending((prev) => ({
-            count: (prev?.count ?? 0) + 1,
-            lastEvent: event,
-            lastName: name,
-            lastAt: Date.now(),
-          }));
-        },
-      )
-      .subscribe();
+    const POLL_MS = 60_000;
+    let cancelled = false;
+    let previous: Map<string, string> | null = null;
+
+    const poll = async () => {
+      const { data, error } = await supabase
+        .from('integration_credentials')
+        .select('secret_name, updated_at');
+      if (cancelled || error) return;
+
+      const next = new Map<string, string>();
+      for (const row of (data ?? []) as Array<{
+        secret_name: string | null;
+        updated_at: string | null;
+      }>) {
+        if (row.secret_name) next.set(row.secret_name, row.updated_at ?? '');
+      }
+
+      const before = previous;
+      previous = next;
+      if (!before) return; // primeira leitura só semeia o retrato atual
+
+      const changes: Array<{ name: string; event: PendingChange['lastEvent'] }> = [];
+      for (const [name, updatedAt] of next) {
+        if (!before.has(name)) changes.push({ name, event: 'INSERT' });
+        else if (before.get(name) !== updatedAt) changes.push({ name, event: 'UPDATE' });
+      }
+      for (const name of before.keys()) {
+        if (!next.has(name)) changes.push({ name, event: 'DELETE' });
+      }
+      if (changes.length === 0) return;
+
+      const last = changes[changes.length - 1];
+      setPending((prev) => ({
+        count: (prev?.count ?? 0) + changes.length,
+        lastEvent: last.event,
+        lastName: last.name,
+        lastAt: Date.now(),
+      }));
+    };
+
+    void poll();
+    const timer = window.setInterval(() => {
+      void poll();
+    }, POLL_MS);
 
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      window.clearInterval(timer);
     };
   }, []);
 

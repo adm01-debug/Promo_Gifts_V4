@@ -84,6 +84,20 @@ describe('addProductWithColor', () => {
     expect(result.current.items[0].quantity).toBe(50);
   });
 
+  it('minQuantity B2B: item carrega min_quantity para validar no envio', () => {
+    const { result } = renderHook(() => useQuoteItems());
+    act(() => {
+      result.current.addProductWithColor(P2, null);
+    });
+    expect(result.current.items[0].min_quantity).toBe(50);
+
+    act(() => {
+      result.current.addProductWithColor(P1, null);
+    });
+    // Mínimo 1 não restringe nada → não precisa carregar.
+    expect(result.current.items[1].min_quantity).toBeNull();
+  });
+
   it('deduplicacao: mesmo product+color+size incrementa qty', () => {
     const { result } = renderHook(() => useQuoteItems());
     act(() => {

@@ -89,7 +89,7 @@ function BriefingCard({ m }: { m: MagicUpStateReturn }) {
   ];
 
   return (
-    <Card className="border-primary/20">
+    <Card id="magic-up-cenario" tabIndex={-1} className="border-primary/20">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Briefcase className="h-4 w-4 text-primary" /> Briefing da campanha
@@ -193,7 +193,7 @@ function ClientCard({ m }: { m: MagicUpStateReturn }) {
 
 function ProductCard({ m }: { m: MagicUpStateReturn }) {
   return (
-    <Card>
+    <Card id="magic-up-produto" tabIndex={-1}>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">

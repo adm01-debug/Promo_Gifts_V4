@@ -61,7 +61,11 @@ export function MagicUpResultPanel({ m }: MagicUpResultPanelProps) {
       : '';
 
   return (
-    <div className="space-y-3 lg:sticky lg:top-4 lg:self-start">
+    <div
+      id="magic-up-gerar"
+      tabIndex={-1}
+      className="space-y-3 lg:sticky lg:top-4 lg:self-start"
+    >
       {/* Live region para leitores de tela: anuncia troca de variação (WCAG 4.1.3) */}
       <div
         role="status"

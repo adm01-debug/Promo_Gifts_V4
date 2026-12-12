@@ -16,7 +16,10 @@ import type { ScenePrompt } from '@/components/magic-up/PromptBank';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';
 import { useMagicUpGeneration } from '@/hooks/intelligence/useMagicUpGeneration';
 import { listFailedBatchLabels, summarizeBatchOutcome } from '@/lib/magic-up/batch-outcome';
-import { brandKitSyncKey, buildBrandKitFromClient } from '@/hooks/intelligence/magicUpBrandKitSync';
+import {
+  brandKitSyncKey,
+  buildBrandKitFromClient,
+} from '@/hooks/intelligence/magicUpBrandKitSync';
 import {
   DEFAULT_BRAND_KIT,
   DEFAULT_BRIEF,
@@ -689,18 +692,16 @@ CENÁRIO: ${effectivePrompt}`;
               : queued,
           ),
         );
-        announceStatus(
-          ok ? `Variação gerada: ${variant.label}` : `Falha na variação: ${variant.label}`,
-        );
+        announceStatus(ok ? `Variação gerada: ${variant.label}` : `Falha na variação: ${variant.label}`);
       }
       const outcome = summarizeBatchOutcome(labels, results);
       if (outcome.kind === 'success') {
-        toast.success(outcome.title);
+        toast.success(outcome.message);
       } else {
         if (outcome.kind === 'error') {
-          toast.error(outcome.title, { description: outcome.description });
+          toast.error(outcome.message, { description: outcome.description });
         } else {
-          toast.warning(outcome.title, { description: outcome.description });
+          toast.warning(outcome.message, { description: outcome.description });
         }
         announceAlert(
           listFailedBatchLabels(labels, results).length > 0

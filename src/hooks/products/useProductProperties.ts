@@ -17,20 +17,27 @@ export interface ProductPropertyRow {
 export interface PropertyGroup {
   category: string;
   label: string;
-  items: Array<{ code: string; label: string; isThermal: boolean }>;
+  items: Array<{ code: string; label: string; isThermal: boolean; iconCode: string | null }>;
 }
 
 const CATEGORY_ORDER = ['thermal', 'material', 'certification', 'sustainability'];
 const CATEGORY_LABEL: Record<string, string> = {
-  thermal: 'Térmico',
+  thermal: 'Térmicos',
   material: 'Material',
   certification: 'Certificações',
   sustainability: 'Sustentabilidade',
+  feature: 'Funcionalidades',
+  notebook: 'Caderno',
+  writing: 'Escrita',
+  electronics: 'Eletrônicos',
+  packaging: 'Embalagem',
+  legal: 'Legal',
+  origin: 'Origem',
 };
 
 function categoryLabel(category: string): string {
   if (CATEGORY_LABEL[category]) return CATEGORY_LABEL[category];
-  return category === '' ? 'Outras' : category.charAt(0).toUpperCase() + category.slice(1);
+  return category === '' ? 'Outras características' : category.charAt(0).toUpperCase() + category.slice(1);
 }
 
 function isHidden(value: string | null | undefined): boolean {
@@ -54,6 +61,7 @@ export function groupProperties(rows: ProductPropertyRow[]): PropertyGroup[] {
       code: row.property_code,
       label: showValue ? `${row.property_name}: ${value}` : row.property_name,
       isThermal: row.is_thermal,
+      iconCode: (row.icon_code ?? '').trim() || null,
     });
     groups.set(category, group);
   }

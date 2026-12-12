@@ -11,16 +11,14 @@
  * do render — o estado permanece cru (`^[0-9A-Z]{0,14}$`).
  */
 export function normalizeCnpj(value: string | null | undefined): string {
-  return (
-    (value ?? '')
-      .toUpperCase()
-      // Rótulo textual ("CNPJ: ", "CNPJ  ") não faz parte do documento. Exige
-      // separador logo após o rótulo: um CNPJ alfanumérico legítimo que comece
-      // com as letras CNPJ não tem separador na 5ª posição.
-      .replace(/^CNPJ[\s.:/-]+/, '')
-      .replace(/[^0-9A-Z]/g, '')
-      .slice(0, 14)
-  );
+  return (value ?? '')
+    .toUpperCase()
+    // Rótulo textual ("CNPJ: ", "CNPJ  ") não faz parte do documento. Exige
+    // separador logo após o rótulo: um CNPJ alfanumérico legítimo que comece
+    // com as letras CNPJ não tem separador na 5ª posição.
+    .replace(/^CNPJ[\s.:/-]+/, '')
+    .replace(/[^0-9A-Z]/g, '')
+    .slice(0, 14);
 }
 
 /**

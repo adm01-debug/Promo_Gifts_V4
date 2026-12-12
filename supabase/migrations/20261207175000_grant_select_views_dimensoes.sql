@@ -9,12 +9,17 @@
 -- Estado medido em producao (doufsxqlfjyuvxuezpln, 2026-12-07):
 --   v_products_dimensions_audit      security_invoker=true  authenticated SELECT=false
 --   v_dimensions_source_divergence   security_invoker=true  authenticated SELECT=false
---   suppliers (tabela base)          RLS=true, 5 politicas. NAO recebe GRANT aqui:
---                                    `authenticated` ja le por GRANT por coluna
---                                    (20261107180000), incluindo `id` e `name`,
---                                    unicas colunas que as views usam. Um GRANT de
---                                    tabela inteira desfaria o fix que revogou a
---                                    leitura de `suppliers.api_credentials`.
+--   suppliers (tabela base)          RLS=true, 5 politicas, authenticated SELECT=false
+--                                    mas authenticated JA tem INSERT/UPDATE/DELETE
+--                                    e a politica `suppliers_authenticated_read`
+--                                    (SELECT, role authenticated, USING true) existe
+--                                    sem o GRANT correspondente — politica morta.
+--
+-- Por que suppliers entra aqui: as duas views sao `security_invoker=true`, logo
+-- rodam com os privilegios de quem chama. Sem SELECT em `suppliers` o GRANT nas
+-- views nao resolve nada — a consulta falha na tabela base. O GRANT abaixo apenas
+-- habilita a politica de leitura que o proprio banco ja declara para
+-- `authenticated`; a RLS continua valendo e filtrando as linhas.
 --
 -- `products` (a outra base) ja tem SELECT para authenticated, com RLS e 5 politicas.
 --
@@ -26,6 +31,7 @@
 
 BEGIN;
 
+GRANT SELECT ON public.suppliers TO authenticated;
 GRANT SELECT ON public.v_products_dimensions_audit TO authenticated;
 GRANT SELECT ON public.v_dimensions_source_divergence TO authenticated;
 

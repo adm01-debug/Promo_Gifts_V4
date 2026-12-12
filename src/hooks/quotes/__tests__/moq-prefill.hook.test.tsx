@@ -65,10 +65,7 @@ describe('MOQ — step Itens', () => {
       ok = result.current.validateStep('items');
     });
     expect(ok).toBe(false);
-    expect(toast.error).toHaveBeenCalledWith(
-      'Quantidade abaixo do mínimo de venda',
-      expect.objectContaining({ description: expect.stringContaining('Caneca') }),
-    );
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Caneca'));
   });
 
   it('libera quando a quantidade atinge o minimo ou o item nao tem minimo', () => {

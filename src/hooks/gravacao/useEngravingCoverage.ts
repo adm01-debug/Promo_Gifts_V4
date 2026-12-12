@@ -50,8 +50,7 @@ export interface CoberturaRow {
 export interface GrupoRow {
   grupo: string | null;
   grupo_nome: string | null;
-  /** `boolean` na view (confere com src/integrations/supabase/types.ts:46121). */
-  catalogo_ativo: boolean | null;
+  catalogo_ativo: number | null;
   tabelas_ativas: number | null;
   tabelas_inativas: number | null;
   legacy: number | null;
@@ -111,12 +110,12 @@ export function useEngravingCoverage(): UseEngravingCoverageResult {
       if (grupos.error) throw new Error(grupos.error.message);
       if (paradoxos.error) throw new Error(paradoxos.error.message);
 
-      const linhasParadoxo: ParadoxoRow[] = paradoxos.data ?? [];
+      const linhasParadoxo = (paradoxos.data ?? []) as ParadoxoRow[];
       const total = paradoxos.count ?? linhasParadoxo.length;
 
       return {
-        cobertura: cobertura.data ?? [],
-        grupos: grupos.data ?? [],
+        cobertura: (cobertura.data ?? []) as CoberturaRow[],
+        grupos: (grupos.data ?? []) as GrupoRow[],
         paradoxos: linhasParadoxo,
         totalParadoxos: total,
         truncado: total > linhasParadoxo.length,

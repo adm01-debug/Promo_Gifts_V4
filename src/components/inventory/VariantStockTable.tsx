@@ -22,8 +22,9 @@ import {
 import { cn } from '@/lib/utils';
 import { type ProductStockSummary, type VariantStock, type StockStatus } from '@/types/stock';
 import { VariantThumb, RichColorSwatch, StockStatusChip } from './VariantStockVisuals';
-import { VariantStockRowActions } from './VariantStockRowActions';
 import { QuickViewThumb } from '@/components/products/QuickViewThumb';
+import { VariantStockRowActions } from './VariantStockRowActions';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { computeRuptureRisk } from '@/lib/inventory/rupture-risk';
 import { useRuptureHorizon } from '@/hooks/stock/useRuptureHorizon';
 import { useRuptureAlerts, type RuptureAlertRow } from '@/hooks/stock/useRuptureAlerts';
@@ -302,7 +303,9 @@ function FlatVariantRow({
           </TableCell>
         )}
         <TableCell className="hidden sm:table-cell">
-          <VariantStockRowActions product={product} variant={variant} />
+          <TooltipProvider delayDuration={200}>
+            <VariantStockRowActions product={product} variant={variant} />
+          </TooltipProvider>
         </TableCell>
       </TableRow>
       {collectionOpen && (
@@ -611,7 +614,6 @@ function VariantStockTableInner({
           <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Buscar na tabela..."
-            aria-label="Buscar na tabela de variantes"
             value={inlineSearch}
             onChange={(e) => {
               setInlineSearch(e.target.value);

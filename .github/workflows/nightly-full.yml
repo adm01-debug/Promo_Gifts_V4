@@ -142,6 +142,7 @@ jobs:
       - name: Run Playwright tests (Sharded Parallel)
         run: |
           npx playwright test --shard=${{ matrix.shard }}/2 \
+            e2e/flows/p0 \
             e2e/catalog.spec.ts \
             e2e/kit-builder.spec.ts \
             e2e/login.spec.ts \

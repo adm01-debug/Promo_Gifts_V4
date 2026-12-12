@@ -478,6 +478,7 @@ export function ProductsManager() {
         </CardContent>
       </Card>
 
+      {/* Pedido de desativação (produto não se apaga; aguarda aprovação humana) */}
       <ConfirmDialog
         open={s.isDeleteOpen}
         onOpenChange={s.setIsDeleteOpen}

@@ -18,7 +18,11 @@ import {
   dedupeById,
   rankProductSearchResults,
 } from '@/utils/product-search';
-import { validateQuoteForm } from '@/lib/validations';
+import {
+  validateQuoteForm,
+  findItemsBelowMinQuantity,
+  formatMinQuantityViolations,
+} from '@/lib/validations';
 import type { PromobrindProduct } from '@/lib/external-db';
 import { logger } from '@/lib/logger';
 import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
@@ -253,14 +257,11 @@ export function useQuoteBuilderSteps(deps: {
             announce('Erro: Adicione pelo menos um item');
             return false;
           }
-          // MOQ: bloqueia proposta abaixo do mínimo de venda do fornecedor.
-          const belowMin = items.filter((it) => it.min_quantity && it.quantity < it.min_quantity);
+          // MOQ: o fornecedor não produz abaixo do mínimo de venda.
+          const belowMin = findItemsBelowMinQuantity(items);
           if (belowMin.length > 0) {
-            const [f] = belowMin;
-            const extra =
-              belowMin.length > 1 ? ` (+${belowMin.length - 1} itens abaixo do mínimo)` : '';
-            const message = `"${f.product_name}": mínimo de ${f.min_quantity} un. (atual ${f.quantity})${extra}`;
-            toast.error('Quantidade abaixo do mínimo de venda', { description: message });
+            const message = `Quantidade mínima do fornecedor não atendida: ${formatMinQuantityViolations(belowMin)}`;
+            toast.error(message);
             announce(`Erro: ${message}`);
             return false;
           }

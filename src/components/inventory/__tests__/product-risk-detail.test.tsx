@@ -56,42 +56,44 @@ vi.mock('@/hooks/intelligence', () => ({
 }));
 
 // Use vi.hoisted so factory functions are available when vi.mock runs
-const {
-  mockGenerateMockVelocity,
-  mockGenerateMockIntelligence,
-  mockSafePriceChanges,
-  mockIsRealIntelligence,
-} = vi.hoisted(() => ({
-  mockGenerateMockVelocity: vi.fn(() => ({
-    avg_daily_depletion_7d: 3.5,
-    days_to_stockout: 28,
-    velocity_trend: 1.1,
-    current_stock: 100,
-  })),
-  mockGenerateMockIntelligence: vi.fn(() => ({
-    is_hot_product: false,
-    is_stockout_risk: false,
-    is_stagnant: false,
-    is_negotiation_opportunity: false,
-    has_frequent_restock: false,
-    abc_classification: 'B',
-    total_current_stock: 100,
-    supplier_count: 1,
-  })),
+const { mockSafePriceChanges } = vi.hoisted(() => ({
   mockSafePriceChanges: vi.fn(() => 0),
-  mockIsRealIntelligence: vi.fn(() => false),
 }));
+
+/** Real-shaped velocity row from stock stock-velocity (no mock generator). */
+const realVelocity = (over: Record<string, unknown> = {}) => ({
+  product_id: 'p1',
+  variant_id: 'v1',
+  variant_supplier_source_id: 'vs1',
+  supplier_id: 's1',
+  current_stock: 100,
+  avg_daily_depletion_7d: 3.5,
+  days_to_stockout: 28,
+  velocity_trend: 1.1,
+  last_movement_date: '2026-12-01',
+  ...over,
+});
+
+/** Real-shaped intelligence row from fn_get_product_intelligence_all. */
+const realIntelligence = (over: Record<string, unknown> = {}) => ({
+  product_id: 'p1',
+  turnover_score: 42,
+  avg_depletion_7d: 3.5,
+  avg_depletion_30d: 3.1,
+  abc_classification: 'B',
+  total_depleted_30d: 93,
+  total_depleted_90d: 279,
+  supplier_count: 1,
+  total_current_stock: 100,
+  ...over,
+});
 
 vi.mock('@/lib/stock-chart-utils', async (importOriginal) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const actual = await importOriginal<any>();
   return {
     ...actual,
-    generateMockStockData: vi.fn(() => []),
-    generateMockVelocity: mockGenerateMockVelocity,
-    generateMockIntelligence: mockGenerateMockIntelligence,
     safePriceChanges: mockSafePriceChanges,
-    isRealIntelligence: mockIsRealIntelligence,
     safeParseDateForChart: vi.fn((date: string) => ({
       dateFormatted: date.substring(5, 10),
       fullDate: date,
@@ -111,24 +113,11 @@ beforeEach(() => {
   intelState.data = null;
   intelState.error = null;
   intelState.refetch = vi.fn();
-  mockGenerateMockVelocity.mockReturnValue({
-    avg_daily_depletion_7d: 3.5,
-    days_to_stockout: 28,
-    velocity_trend: 1.1,
-    current_stock: 100,
-  });
-  mockGenerateMockIntelligence.mockReturnValue({
-    is_hot_product: false,
-    is_stockout_risk: false,
-    is_stagnant: false,
-    is_negotiation_opportunity: false,
-    has_frequent_restock: false,
-    abc_classification: 'B',
-    total_current_stock: 100,
-    supplier_count: 1,
-  });
+  // Realistic baseline: a product with real velocity and intelligence data.
+  summaryState.data = [{ product_id: 'p1', summary_date: '2026-12-01' }];
+  velocityState.data = [realVelocity()];
+  intelState.data = realIntelligence();
   mockSafePriceChanges.mockReturnValue(0);
-  mockIsRealIntelligence.mockReturnValue(false);
 });
 
 describe('ProductRiskDetail — loading state', () => {
@@ -141,6 +130,7 @@ describe('ProductRiskDetail — loading state', () => {
 
 describe('ProductRiskDetail — error state', () => {
   it('renders error message when summary has error and no data', () => {
+    summaryState.data = null;
     summaryState.error = new Error('fetch failed');
     render(<ProductRiskDetail productId="p1" />);
     expect(screen.getByText(/Erro ao carregar dados/i)).toBeInTheDocument();
@@ -150,6 +140,7 @@ describe('ProductRiskDetail — error state', () => {
     const refetchSummary = vi.fn();
     const refetchVelocity = vi.fn();
     const refetchIntel = vi.fn();
+    summaryState.data = null;
     summaryState.error = new Error('fail');
     summaryState.refetch = refetchSummary;
     velocityState.refetch = refetchVelocity;
@@ -174,8 +165,12 @@ describe('ProductRiskDetail — demo mode', () => {
   });
 
   it('renders "dados simulados (sem histórico)" badge in demo mode', () => {
+    summaryState.data = null;
+    velocityState.data = null;
+    intelState.data = null;
     render(<ProductRiskDetail productId="p1" productName="Test" />);
-    expect(screen.getByText('dados simulados (sem histórico)')).toBeInTheDocument();
+    expect(screen.queryByText('dados simulados (sem histórico)')).not.toBeInTheDocument();
+    expect(screen.getByText(/Sem histórico de estoque/i)).toBeInTheDocument();
   });
 
   it('renders period tab buttons 15d through 180d', () => {
@@ -217,62 +212,44 @@ describe('ProductRiskDetail — demo mode', () => {
     expect(() => fireEvent.click(tab60)).not.toThrow();
   });
 
-  it('shows days-to-stockout 28 from mock velocity', () => {
+  it('shows days-to-stockout 28 from real velocity', () => {
     render(<ProductRiskDetail productId="p1" />);
     expect(screen.getByText('28')).toBeInTheDocument();
   });
 
   it('shows ∞ when days_to_stockout is Infinity', () => {
-    mockGenerateMockVelocity.mockReturnValueOnce({
-      avg_daily_depletion_7d: 0,
-      days_to_stockout: Infinity,
-      velocity_trend: 1.0,
-      current_stock: 100,
-    });
+    velocityState.data = [
+      realVelocity({ avg_daily_depletion_7d: 0, days_to_stockout: Infinity }),
+    ];
     render(<ProductRiskDetail productId="p2" />);
     expect(screen.getByText('∞')).toBeInTheDocument();
   });
 
   it('shows URGENTE when daysToStockout < 7', () => {
-    mockGenerateMockVelocity.mockReturnValueOnce({
-      avg_daily_depletion_7d: 10,
-      days_to_stockout: 3,
-      velocity_trend: 1.5,
-      current_stock: 30,
-    });
+    velocityState.data = [
+      realVelocity({ avg_daily_depletion_7d: 10, days_to_stockout: 3, current_stock: 30 }),
+    ];
     render(<ProductRiskDetail productId="p3" />);
     expect(screen.getByText('URGENTE!')).toBeInTheDocument();
   });
 
   it('shows "atenção" when daysToStockout >= 7 and < 15', () => {
-    mockGenerateMockVelocity.mockReturnValueOnce({
-      avg_daily_depletion_7d: 5,
-      days_to_stockout: 10,
-      velocity_trend: 1.2,
-      current_stock: 50,
-    });
+    velocityState.data = [
+      realVelocity({ avg_daily_depletion_7d: 5, days_to_stockout: 10, current_stock: 50 }),
+    ];
     render(<ProductRiskDetail productId="p4" />);
     expect(screen.getByText('atenção')).toBeInTheDocument();
   });
 });
 
 describe('ProductRiskDetail — ABC classification badge', () => {
-  it('shows "Classe B" badge from mock intelligence', () => {
+  it('shows "Classe B" badge from real intelligence', () => {
     render(<ProductRiskDetail productId="p1" />);
     expect(screen.getByText('Classe B')).toBeInTheDocument();
   });
 
   it('shows "Classe A" badge when abc_classification=A', () => {
-    mockGenerateMockIntelligence.mockReturnValue({
-      is_hot_product: false,
-      is_stockout_risk: false,
-      is_stagnant: false,
-      is_negotiation_opportunity: false,
-      has_frequent_restock: false,
-      abc_classification: 'A',
-      total_current_stock: 50,
-      supplier_count: 2,
-    });
+    intelState.data = realIntelligence({ abc_classification: 'A', supplier_count: 2 });
     render(<ProductRiskDetail productId="p5" />);
     // "Classe A" may appear in ABC badge and/or class-a flag label
     expect(screen.getAllByText('Classe A').length).toBeGreaterThan(0);

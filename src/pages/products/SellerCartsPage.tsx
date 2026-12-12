@@ -58,6 +58,7 @@ import { maskCnpj } from '@/utils/masks';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useSellerCartsPage } from '@/pages/products/seller-carts/useSellerCartsPage';
 import { CartSidebar } from '@/pages/products/seller-carts/CartSidebar';
+import { CartTabsRich } from '@/components/cart/CartTabsRich';
 import { purgeOrphanCartPrefs } from '@/pages/products/seller-carts/purgeOrphanCartPrefs';
 import {
   CART_VIEW_MODE_DEFAULT,
@@ -228,7 +229,8 @@ export function CartStatusSelect({
           });
           if (!decision.allowed) {
             toast.error(EMPTY_CART_BLOCK_TITLE, {
-              description: 'Adicione ao menos um produto antes de marcar como pronto para orçamento.',
+              description:
+                'Adicione ao menos um produto antes de marcar como pronto para orçamento.',
             });
             setLiveMessage(
               'Não é possível marcar o carrinho como pronto para orçamento: ele está vazio.',
@@ -606,6 +608,18 @@ function SellerCartsContent() {
       >
         <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5" /> Voltar aos carrinhos
       </button>
+
+      {/* Tabs ricas: alterna entre carrinhos sem voltar à lista */}
+      {s.carts.length > 0 && (
+        <CartTabsRich
+          carts={s.carts}
+          activeCartId={s.activeCartId}
+          canCreateCart={s.canCreateCart}
+          onSelect={(id) => s.navigate(`/carrinhos/${id}`)}
+          onNew={() => s.setShowNewCart(true)}
+          isLoading={s.isLoading}
+        />
+      )}
       {/* Header removido por solicitação do PO (2026-07-09). */}
       {/* Botão "Novo Carrinho" acessível via Ctrl+K / picker; título via <title>. */}
 

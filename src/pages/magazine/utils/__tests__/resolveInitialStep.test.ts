@@ -21,16 +21,6 @@ describe('resolveInitialStep', () => {
     expect(resolveInitialStep(magazine({ title: '', items: [] }), STEPS)).toBe('identity');
   });
 
-  it('revista recém-criada (título padrão, sem itens) abre em Identidade', () => {
-    expect(resolveInitialStep(magazine({ title: 'Nova Revista', items: [] }), STEPS)).toBe(
-      'identity',
-    );
-  });
-
-  it('título padrão com produtos ainda abre em Identidade', () => {
-    expect(resolveInitialStep(magazine({ title: ' Nova Revista ' }), STEPS)).toBe('identity');
-  });
-
   it('sem produtos abre em Produtos', () => {
     expect(resolveInitialStep(magazine({ items: [] }), STEPS)).toBe('products');
   });

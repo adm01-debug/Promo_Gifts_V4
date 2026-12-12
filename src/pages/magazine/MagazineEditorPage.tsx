@@ -10,7 +10,7 @@
  * Wizard 5 etapas + validação por step + a11y.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -52,11 +52,16 @@ import { ProductsStep } from './components/steps/ProductsStep';
 import { ContentStep } from './components/steps/ContentStep';
 import { DesignStep } from './components/steps/DesignStep';
 import { LayoutStep } from './components/steps/LayoutStep';
-import { canPublish, validateStep, type StepId, type StepValidation } from './utils/stepValidation';
+import {
+  canPublish,
+  resolveInitialStep,
+  validateStep,
+  type StepId,
+  type StepValidation,
+} from './utils/stepValidation';
 import { TEMPLATE_REGISTRY } from './components/templates/TemplateRegistry';
 import type { MagazineTemplateId } from '@/types/magazine';
 import { useBluePremiumTheme } from './hooks/useBluePremiumTheme';
-import { useInitialEditorStep } from './hooks/useInitialEditorStep';
 import { PG_BTN, PG_BTN_OUTLINE, PG_ICON_BTN, PG_PAGE, PG_PANEL } from './pg';
 import './magazine.css';
 
@@ -200,7 +205,20 @@ export default function MagazineEditorPage() {
     if (idx >= 0) setPreviewIdx(idx);
   }, [highlightedItemId, pages]);
 
-  useInitialEditorStep(magazine, STEPS, setStep, searchParams.has('applyTemplate'));
+  // Abre no primeiro passo com pendência (revista completa abre na geração).
+  // `?applyTemplate` tem precedência: aquele efeito já leva para "Design".
+  const initialStepAppliedRef = useRef(false);
+  useEffect(() => {
+    if (initialStepAppliedRef.current || !magazine) return;
+    if (searchParams.has('applyTemplate')) return;
+    initialStepAppliedRef.current = true;
+    const target = resolveInitialStep(
+      magazine,
+      STEPS.map((s) => s.id),
+    );
+    if (target !== 'identity') setStep(target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [magazine?.id, magazine?.title, magazine?.items?.length]);
 
   // ── CORREÇÃO React #310 (2026-07-16) ──────────────────────────────
   // `publishable` e `useMagazinePublish` PRECISAM rodar incondicionalmente.

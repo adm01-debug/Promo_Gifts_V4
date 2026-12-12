@@ -31,6 +31,8 @@ export interface RestoredQuoteDraft {
   paymentMethod?: string | null;
   paymentTerms?: string | null;
   deliveryTime?: string | null;
+  /** Prazo de producao em dias uteis (quotes.estimated_delivery_days). */
+  estimatedDeliveryDays?: number | null;
   shippingType?: string | null;
   shippingCost?: number | null;
   /** Gravados pelo autosave; valor fora do esperado vira o padrão na restauração. */
@@ -54,6 +56,7 @@ export interface RestoredDraftSetters {
   setDeliveryTime: (v: string) => void;
   setDeliveryMode: (v: 'data' | 'prazo') => void;
   setDeliveryDate: (v: Date) => void;
+  setEstimatedDeliveryDays: (v: number | null) => void;
   /** QBP-07: state pendente + efeito com cleanup, evita setState em desmontado. */
   setPendingShippingTypeRestore: (v: string) => void;
   setShippingCost: (v: number) => void;
@@ -91,6 +94,8 @@ export function applyRestoredDraft(saved: RestoredQuoteDraft, s: RestoredDraftSe
       s.setDeliveryMode('prazo');
     }
   }
+  if (typeof saved.estimatedDeliveryDays === 'number')
+    s.setEstimatedDeliveryDays(saved.estimatedDeliveryDays);
   if (saved.shippingType) s.setPendingShippingTypeRestore(saved.shippingType);
   if (saved.shippingCost) s.setShippingCost(saved.shippingCost);
   if (saved.freightMixMode !== undefined)

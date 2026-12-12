@@ -78,6 +78,10 @@ vi.mock('@/components/quotes/PdfGenerationDialog', () => ({ PdfGenerationDialog:
 vi.mock('@/components/quotes/QuoteClientInfo', () => ({ QuoteClientInfo: () => null }));
 vi.mock('@/components/quotes/QuoteItemsTable', () => ({ QuoteItemsTable: () => null }));
 vi.mock('@/components/quotes/QuoteTotalsSummary', () => ({ QuoteTotalsSummary: () => null }));
+// Card de prazo: hooks de rede próprios, irrelevantes para o fluxo de exclusão.
+vi.mock('@/components/freight-plan/ProductionLeadTimeCard', () => ({
+  ProductionLeadTimeCard: () => null,
+}));
 
 import QuoteViewPage from '../QuoteViewPage';
 

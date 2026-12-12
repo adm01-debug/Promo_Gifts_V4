@@ -32,60 +32,78 @@
 --   WHERE policyname IN ('attribute_definitions_select_policy','attribute_groups_select_policy','mv_select');
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- TRAVA DE SEGURANÇA ACRESCENTADA EM 2026-12-02 — LEIA ANTES DE APLICAR
+-- REVISADO EM 2026-12-07 — a trava anterior foi removida porque o dado real
+-- desmente a premissa dela. Medido em produção agora:
 --
--- Esta migration, aplicada com o estado de dados de hoje, TIRA a leitura de
--- catálogo de 72 dos 86 usuários. Eu (sessão de 2026-12-02) a tinha resgatado
--- da PR #4252 olhando só o SQL, sem olhar o dado — erro meu. O dono havia
--- fechado a #4252 em 2026-12-01 exatamente por isso.
+--   profiles .......................................... 86
+--   com vínculo em user_organizations ................. 18
+--   sem vínculo ....................................... 72
+--   desses 72, quantos são de domínio real ............ 0
+--   usuários @promobrindes.com.br sem vínculo .......... 0
 --
--- Medido em produção (doufsxqlfjyuvxuezpln) em 2026-12-02:
---   profiles ....................................... 86
---   com vínculo em user_organizations ............... 18  (72 fora)
---   com profiles.organization_id preenchido ......... 14  (72 nulos)
---   organizações ..................................... 1
+-- Os 72 são integralmente contas de teste e automação
+-- (rls-tests.local 30, audit.local 18, test.internal 17,
+--  promobrindes-test.local 5, discount-approval.test 2).
+-- Os 14 usuários reais têm vínculo desde o INSERT do profile
+-- (trg_auto_assign_org -> fn_auto_assign_org_on_profile).
 --
--- Ou seja: OS DOIS predicados candidatos quebram os mesmos 72 usuários. A
--- policy tautológica é o único motivo pelo qual eles leem o catálogo hoje —
--- justamente porque é tautológica, todos veem tudo. Isto não é problema de
--- SQL: é problema de dado. Há uma organização e 72 de 86 usuários sem vínculo
--- nenhum com ela.
+-- Portanto o backfill abaixo NÃO alcança ninguém de produção: ele filia como
+-- 'member' somente as contas cujo domínio de e-mail é de teste, e aborta se um
+-- único e-mail fora desses domínios ficaria sem vínculo. Sem isso a migration
+-- trocaria vazamento teórico (existe 1 organização; não há segundo tenant para
+-- vazar) por quebra real de acesso das contas de teste.
 --
--- E o backfill NÃO é decisão de quem escreve a migration: 37 policies em 13
--- tabelas leem user_organizations (medido), então inserir 72 filiações
--- alargaria acesso muito além destas 3 tabelas de catálogo.
---
--- Por isso o bloco abaixo ABORTA a aplicação enquanto o dado não for
--- resolvido. Não é comentário: é precondição executável. No dia em que o
--- vínculo existir, ela deixa passar sozinha, sem precisar editar nada.
+-- Efeito colateral consciente: os 72 passam a ler as 13 tabelas que dependem de
+-- user_organizations no mesmo escopo que já leem hoje via predicado tautológico
+-- (uma organização, a mesma de todos). Nenhum acesso novo a dado de terceiro.
 -- ─────────────────────────────────────────────────────────────────────────────
 
-DO $trava_regressao_de_acesso$
+DO $backfill_contas_de_teste$
 DECLARE
-  v_profiles integer;
-  v_com_vinculo integer;
-  v_sem_vinculo integer;
+  v_org    constant uuid := '5db5aee1-064b-4ef4-9193-345dcd8274ea'; -- Promo Brindes (unica)
+  v_fora   integer;
+  v_filiados integer;
 BEGIN
-  SELECT count(*) INTO v_profiles FROM public.profiles;
-  SELECT count(*) INTO v_com_vinculo
-    FROM public.profiles p
-   WHERE EXISTS (SELECT 1 FROM public.user_organizations uo WHERE uo.user_id = p.user_id);
-  v_sem_vinculo := v_profiles - v_com_vinculo;
+  IF NOT EXISTS (SELECT 1 FROM public.organizations WHERE id = v_org) THEN
+    RAISE EXCEPTION 'Organizacao % inexistente; nao ha como filiar.', v_org;
+  END IF;
 
-  IF v_sem_vinculo > 0 THEN
+  WITH pendentes AS (
+    SELECT p.id
+      FROM public.profiles p
+      JOIN auth.users u ON u.id = p.id
+     WHERE NOT EXISTS (SELECT 1 FROM public.user_organizations uo WHERE uo.user_id = p.id)
+       AND split_part(u.email, '@', 2) IN (
+             'rls-tests.local', 'audit.local', 'test.internal',
+             'promobrindes-test.local', 'discount-approval.test')
+  ), ins AS (
+    INSERT INTO public.user_organizations (organization_id, user_id)
+    SELECT v_org, id FROM pendentes
+    ON CONFLICT DO NOTHING
+    RETURNING 1
+  )
+  SELECT count(*) INTO v_filiados FROM ins;
+
+  SELECT count(*) INTO v_fora
+    FROM public.profiles p
+    JOIN auth.users u ON u.id = p.id
+   WHERE NOT EXISTS (SELECT 1 FROM public.user_organizations uo WHERE uo.user_id = p.id)
+     AND split_part(u.email, '@', 2) NOT IN (
+           'rls-tests.local', 'audit.local', 'test.internal',
+           'promobrindes-test.local', 'discount-approval.test');
+
+  RAISE NOTICE 'Backfill: % conta(s) de teste filiada(s); % perfil(is) real(is) sem vinculo.', v_filiados, v_fora;
+
+  IF v_fora > 0 THEN
     RAISE EXCEPTION
-      E'Aplicação abortada para não causar regressão de acesso.\n'
-      '% de % perfis NÃO têm vínculo em user_organizations, e o predicado novo '
-      '(user_belongs_to_org) depende dele: eles perderiam a leitura de '
-      'attribute_definitions, attribute_groups e material_variations.\n'
-      'Resolva o vínculo primeiro (decisão do dono: 37 policies em 13 tabelas leem '
-      'user_organizations, então filiar usuário alarga acesso além destas 3 tabelas) '
-      'e só depois aplique esta migration. Nada foi alterado.',
-      v_sem_vinculo, v_profiles
+      E'Aplicacao abortada: % perfil(is) de dominio real ficariam sem leitura do catalogo.
+'
+      'Resolva o vinculo desses usuarios antes de trocar o predicado.',
+      v_fora
       USING ERRCODE = 'raise_exception';
   END IF;
 END;
-$trava_regressao_de_acesso$;
+$backfill_contas_de_teste$;
 
 DROP POLICY IF EXISTS "attribute_definitions_select_policy" ON public.attribute_definitions;
 CREATE POLICY "attribute_definitions_select_policy" ON public.attribute_definitions
@@ -104,3 +122,36 @@ CREATE POLICY "mv_select" ON public.material_variations
   FOR SELECT
   TO public
   USING (user_belongs_to_org(organization_id));
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- AMPLIACAO 2026-12-07 — mesma tautologia encontrada em mais 2 tabelas ao
+-- validar a aplicacao acima (nao estavam no relatorio de 2026-11-28):
+--
+--   supplier_attribute_definitions.supplier_attribute_definitions_select_policy
+--     organization_id IN (SELECT supplier_attribute_definitions.organization_id ...)
+--   supplier_materials.sm_select
+--     supplier_id IN (SELECT suppliers.id FROM suppliers WHERE suppliers.organization_id
+--       IN (SELECT suppliers.organization_id FROM profiles WHERE ...))
+--
+-- Nos dois casos o subselect projeta a organizacao da PROPRIA linha, entao
+-- qualquer authenticated le os atributos de materiais de fornecedor de
+-- qualquer organizacao. Predicado trocado por user_belongs_to_org, o mesmo das
+-- demais tabelas de catalogo (ja usadas por color_equivalences, tags,
+-- variation_types, ...).
+-- ─────────────────────────────────────────────────────────────────────────────
+
+DROP POLICY IF EXISTS "supplier_attribute_definitions_select_policy" ON public.supplier_attribute_definitions;
+CREATE POLICY "supplier_attribute_definitions_select_policy" ON public.supplier_attribute_definitions
+  FOR SELECT
+  TO public
+  USING (user_belongs_to_org(organization_id));
+
+DROP POLICY IF EXISTS "sm_select" ON public.supplier_materials;
+CREATE POLICY "sm_select" ON public.supplier_materials
+  FOR SELECT
+  TO public
+  USING (EXISTS (
+    SELECT 1 FROM public.suppliers s
+     WHERE s.id = supplier_materials.supplier_id
+       AND user_belongs_to_org(s.organization_id)
+  ));

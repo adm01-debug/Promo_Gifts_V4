@@ -69,7 +69,10 @@ export function createRespondToApproval({
           _admin_notes: adminNotes?.trim() || undefined,
           _expected_version: expectedVersion,
         };
-        const { error } = await supabase.rpc('respond_discount_approval_transactional', rpcArgs);
+        const { error } = await supabase.rpc(
+          'respond_discount_approval_transactional',
+          rpcArgs,
+        );
         if (error) {
           await logRlsDenial(error, {
             table: 'discount_approval_requests',

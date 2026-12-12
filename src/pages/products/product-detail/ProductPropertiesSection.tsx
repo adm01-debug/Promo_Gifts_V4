@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { productPropertyIcon } from '@/components/products/productPropertyIcons';
 import { useProductProperties } from '@/hooks/products/useProductProperties';
 
 /** Bloco "Características" da PDP: selos e diferenciais do produto agrupados por categoria. */
@@ -23,11 +24,24 @@ export function ProductPropertiesSection({ productId }: { productId: string }) {
             <span className="w-32 text-xs uppercase tracking-wide text-muted-foreground">
               {group.label}
             </span>
-            {group.items.map((item) => (
-              <Badge key={item.code} variant={item.isThermal ? 'default' : 'secondary'}>
-                {item.label}
-              </Badge>
-            ))}
+            {group.items.map((item) => {
+              const Icon = productPropertyIcon(item.iconCode);
+              return (
+                <Badge
+                  key={item.code}
+                  variant={item.isThermal ? 'default' : 'secondary'}
+                  className="gap-1"
+                >
+                  <Icon className="h-3 w-3" aria-hidden="true" />
+                  {item.label}
+                  {item.isThermal && (
+                    <span className="ml-1 rounded bg-primary/10 px-1 text-[9px] font-semibold text-primary">
+                      Térmico
+                    </span>
+                  )}
+                </Badge>
+              );
+            })}
           </div>
         ))}
       </div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ImageOff, Search } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
+import { SeoAuditSnapshotPanel } from '@/components/seo/SeoAuditSnapshotPanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -97,7 +98,10 @@ export default function AdminProdutosSemFotoPage() {
       <PageSEO title="Produtos sem foto" noIndex />
 
       <header className="space-y-1">
-        <h1 className="flex items-center gap-2 font-display text-2xl font-bold" data-testid="page-title-sem-foto">
+        <h1
+          className="flex items-center gap-2 font-display text-2xl font-bold"
+          data-testid="page-title-sem-foto"
+        >
           <ImageOff className="h-6 w-6" aria-hidden />
           Produtos ativos sem foto
         </h1>
@@ -135,7 +139,11 @@ export default function AdminProdutosSemFotoPage() {
       {query.data && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="sem-foto-kpis">
-            <Kpi label="Sem foto agora" value={String(query.data.openTotal)} hint="produtos ativos" />
+            <Kpi
+              label="Sem foto agora"
+              value={String(query.data.openTotal)}
+              hint="produtos ativos"
+            />
             <Kpi
               label="Há mais de 90 dias"
               value={String(query.data.over90Days)}
@@ -213,7 +221,9 @@ export default function AdminProdutosSemFotoPage() {
                         </TableCell>
                         <TableCell className="space-x-2 text-right">
                           <Button asChild size="sm" variant="outline">
-                            <Link to={`/admin/cadastros/produto/${a.productId}`}>Adicionar foto</Link>
+                            <Link to={`/admin/cadastros/produto/${a.productId}`}>
+                              Adicionar foto
+                            </Link>
                           </Button>
                           <Button
                             size="sm"
@@ -234,6 +244,9 @@ export default function AdminProdutosSemFotoPage() {
         </>
       )}
 
+      {/* Nota de SEO de todo o catalogo (seo_audit_log) */}
+      <SeoAuditSnapshotPanel />
+
       <Dialog open={target !== null} onOpenChange={(open) => !open && closeDialog()}>
         <DialogContent data-testid="dismiss-dialog">
           <DialogHeader>
@@ -245,7 +258,9 @@ export default function AdminProdutosSemFotoPage() {
           </DialogHeader>
           <p className="text-sm">
             <span className="font-medium">{target?.productName ?? '—'}</span>{' '}
-            <span className="font-mono text-xs text-muted-foreground">{target?.skuPromo ?? ''}</span>
+            <span className="font-mono text-xs text-muted-foreground">
+              {target?.skuPromo ?? ''}
+            </span>
           </p>
           <Textarea
             placeholder="Por que este alerta não procede?"

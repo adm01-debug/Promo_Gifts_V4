@@ -138,7 +138,7 @@ const renderDetail = (productId = 'prod-1', productName?: string) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // default: demo mode (no data, no error)
+  // default: sem dados e sem erro (estado vazio)
   mockSummary.mockReturnValue(query({ refetch: refetchSummary }));
   mockVelocity.mockReturnValue(query({ refetch: refetchVelocity }));
   mockIntelligence.mockReturnValue(query({ refetch: refetchIntelligence }));
@@ -169,20 +169,13 @@ describe('ProductRiskDetail — loading & error', () => {
   });
 });
 
-describe('ProductRiskDetail — demo mode', () => {
-  it('renderiza badge "dados simulados (sem histórico)" e KPIs quando não há dados nem erro', () => {
-    renderDetail('prod-demo', 'Produto Demo');
-    expect(screen.getByText('Produto Demo')).toBeInTheDocument();
-    expect(screen.getByText('dados simulados (sem histórico)')).toBeInTheDocument();
-    expect(screen.getByText('Saída/dia (7d)')).toBeInTheDocument();
-    expect(screen.getByText('Dias até acabar')).toBeInTheDocument();
-    expect(screen.getByText('Estoque atual')).toBeInTheDocument();
-    expect(screen.getByText('Tendência')).toBeInTheDocument();
-  });
-
-  it('usa productId como título quando productName ausente', () => {
-    renderDetail('prod-xyz');
-    expect(screen.getByText('prod-xyz')).toBeInTheDocument();
+describe('ProductRiskDetail — sem histórico', () => {
+  it('exibe o estado vazio "Sem histórico de estoque" e não inventa KPIs quando não há dados nem erro', () => {
+    renderDetail('prod-empty', 'Produto Vazio');
+    expect(screen.getByText('Sem histórico de estoque')).toBeInTheDocument();
+    expect(screen.queryByText('dados simulados (sem histórico)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Saída/dia (7d)')).not.toBeInTheDocument();
+    expect(screen.queryByText('Estoque atual')).not.toBeInTheDocument();
   });
 });
 
@@ -236,6 +229,17 @@ describe('ProductRiskDetail — real data', () => {
 });
 
 describe('ProductRiskDetail — interactions', () => {
+  beforeEach(() => {
+    mockSummary.mockReturnValue(
+      query({
+        data: [summaryRow('2026-06-10', 500), summaryRow('2026-06-11', 480)],
+        refetch: refetchSummary,
+      }),
+    );
+    mockVelocity.mockReturnValue(query({ data: [velocityRow()], refetch: refetchVelocity }));
+    mockIntelligence.mockReturnValue(query({ data: realIntel(), refetch: refetchIntelligence }));
+  });
+
   it('navega para a página do produto ao clicar "Ver produto"', async () => {
     const user = userEvent.setup();
     renderDetail('prod-nav', 'NavProd');

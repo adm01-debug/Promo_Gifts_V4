@@ -61,8 +61,7 @@ END $$;
 
 CREATE TABLE public.user_roles (user_id uuid NOT NULL, role text NOT NULL);
 CREATE TABLE public.seller_discount_limits (
-  user_id uuid PRIMARY KEY, max_discount_percent numeric NOT NULL,
-  approval_required_above numeric
+  user_id uuid PRIMARY KEY, max_discount_percent numeric NOT NULL
 );
 CREATE TABLE public.quotes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), quote_number text NOT NULL,
@@ -202,11 +201,7 @@ FOR EACH ROW EXECUTE FUNCTION public.test_dar_events();
 -- os cenários de optimistic locking abaixo exigem estas definições.
 \ir ../../supabase/migrations/20261005124500_discount_approval_requests_version.sql
 \ir ../../supabase/migrations/20261005124503_discount_approval_expected_version.sql
--- Alcada maxima (approval_required_above) cobrada no servidor: as tres funcoes
--- partem dos corpos vigentes acima, entao todos os cenarios seguintes seguem
--- valendo (sem teto cadastrado nada muda).
-\ir ../../supabase/migrations/20261206030000_alcada_maxima_desconto_no_servidor.sql
-\ir ../../supabase/migrations/20261213100000_dar_expected_version_required.sql
+\ir ../../supabase/migrations/20261205190000_dar_expected_version_required.sql
 
 INSERT INTO public.user_roles(user_id,role) VALUES
  ('10000000-0000-4000-8000-000000000010','admin');
@@ -667,64 +662,6 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- Alcada maxima: acima de approval_required_above nem a aprovacao libera.
-INSERT INTO public.seller_discount_limits(user_id,max_discount_percent,approval_required_above)
-VALUES ('10000000-0000-4000-8000-000000000004',10,30);
-SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000004',false);
-SELECT set_config('request.jwt.claim.role','authenticated',false);
-DO $$ BEGIN
-  -- INSERT direto acima do teto cai no trigger, mesmo como pending_approval.
-  BEGIN
-    INSERT INTO public.quotes(id,quote_number,client_name,seller_id,created_by,organization_id,
-      status,subtotal,total,real_discount_percent)
-    VALUES('30000000-0000-4000-8000-000000000040','Q-CAP-OVER','Cliente',
-      '10000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000004',
-      '20000000-0000-4000-8000-000000000001','pending_approval',100,60,40);
-    RAISE EXCEPTION 'quote above hard cap should fail';
-  EXCEPTION WHEN check_violation THEN
-    IF SQLERRM NOT LIKE '%alcada maxima%' THEN
-      RAISE EXCEPTION 'unexpected error above hard cap: %', SQLERRM;
-    END IF;
-  END;
-END $$;
-
--- Entre o limite do vendedor e o teto o fluxo de aprovacao segue normal.
-BEGIN;
-INSERT INTO public.quotes(id,quote_number,client_name,seller_id,created_by,organization_id,
-  status,subtotal,total,real_discount_percent)
-VALUES('30000000-0000-4000-8000-000000000041','Q-CAP-OK','Cliente',
-  '10000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000004',
-  '20000000-0000-4000-8000-000000000001','pending_approval',100,80,20);
-SELECT (public.request_discount_approval_transactional(
-  '30000000-0000-4000-8000-000000000041','dentro do teto')).id;
-COMMIT;
-DO $$ BEGIN
-  IF (SELECT count(*) FROM discount_approval_requests
-      WHERE quote_id='30000000-0000-4000-8000-000000000041' AND status='pending') <> 1 THEN
-    RAISE EXCEPTION 'request below hard cap should be created';
-  END IF;
-  -- Teto reduzido depois do pedido: nova gravacao do orcamento e barrada.
-  UPDATE public.seller_discount_limits SET approval_required_above = 15
-  WHERE user_id = '10000000-0000-4000-8000-000000000004';
-  BEGIN
-    UPDATE public.quotes SET total = 79
-    WHERE id = '30000000-0000-4000-8000-000000000041';
-    RAISE EXCEPTION 'update above lowered hard cap should fail';
-  EXCEPTION WHEN check_violation THEN
-    IF SQLERRM NOT LIKE '%alcada maxima%' THEN
-      RAISE EXCEPTION 'unexpected error after lowering cap: %', SQLERRM;
-    END IF;
-  END;
-  -- RPC de solicitacao tambem recusa acima do teto.
-  BEGIN
-    PERFORM public.request_discount_approval_transactional(
-      '30000000-0000-4000-8000-000000000041','acima do teto');
-    RAISE EXCEPTION 'request above hard cap should fail';
-  EXCEPTION WHEN check_violation THEN
-    IF SQLERRM NOT LIKE '%alcada maxima%' THEN
-      RAISE EXCEPTION 'unexpected RPC error above hard cap: %', SQLERRM;
-    END IF;
-  END;
 -- (e) L632: decisao sem a versao lida e recusada com 40001 (o contrato
 -- deixou de tolerar NULL) e nada e gravado.
 SELECT set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);

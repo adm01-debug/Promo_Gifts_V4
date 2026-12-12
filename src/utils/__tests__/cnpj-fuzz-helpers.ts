@@ -41,16 +41,7 @@ export function generateValidCnpj(seed: number): string {
 }
 
 export type MutationKind =
-  | 'break-dv'
-  | 'duplicate-digit'
-  | 'emoji'
-  | 'inject-letter'
-  | 'nbsp'
-  | 'noop'
-  | 'rtl'
-  | 'truncate'
-  | 'whitespace'
-  | 'zero-width';
+  'break-dv' | 'duplicate-digit' | 'emoji' | 'inject-letter' | 'nbsp' | 'noop' | 'rtl' | 'truncate' | 'whitespace' | 'zero-width';
 
 const ZWJ = '\u200D';
 const ZWSP = '\u200B';
@@ -98,11 +89,7 @@ export function mutate(
 }
 
 export function randomMask(cnpj: string, rand: () => number): string {
-  const d = cnpj
-    .replace(/[^0-9A-Z]/gi, '')
-    .toUpperCase()
-    .padEnd(14, '0')
-    .slice(0, 14);
+  const d = cnpj.replace(/[^0-9A-Z]/gi, '').toUpperCase().padEnd(14, '0').slice(0, 14);
   const styles = [
     `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`,
     `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8, 12)} ${d.slice(12)}`,

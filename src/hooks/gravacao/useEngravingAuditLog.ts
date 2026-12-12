@@ -97,7 +97,7 @@ export function useEngravingAuditLog(limit = ENGRAVING_AUDIT_LIMIT): UseEngravin
       if (rowsResponse.error) throw new Error(rowsResponse.error.message);
       if (semCamposResponse.error) throw new Error(semCamposResponse.error.message);
 
-      const rows: EngravingAuditRow[] = rowsResponse.data ?? [];
+      const rows = (rowsResponse.data ?? []) as EngravingAuditRow[];
 
       return {
         rows,
@@ -131,13 +131,6 @@ export interface EngravingAuditSnapshots {
   valor_depois: Record<string, unknown> | null;
 }
 
-/** Snapshot válido é um objeto JSON; qualquer outra coisa vira null. */
-function comoSnapshot(valor: unknown): Record<string, unknown> | null {
-  return typeof valor === 'object' && valor !== null && !Array.isArray(valor)
-    ? Object.fromEntries(Object.entries(valor))
-    : null;
-}
-
 export interface UseEngravingAuditEntryResult {
   snapshots: EngravingAuditSnapshots | null;
   isLoading: boolean;
@@ -163,8 +156,8 @@ export function useEngravingAuditEntry(id: number | null): UseEngravingAuditEntr
       if (queryError) throw new Error(queryError.message);
 
       return {
-        valor_antes: comoSnapshot(row?.valor_antes),
-        valor_depois: comoSnapshot(row?.valor_depois),
+        valor_antes: (row?.valor_antes ?? null) as Record<string, unknown> | null,
+        valor_depois: (row?.valor_depois ?? null) as Record<string, unknown> | null,
       };
     },
     staleTime: 10 * 60 * 1000,

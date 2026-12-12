@@ -13,14 +13,22 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { X, Search, Gem, Save, Pencil } from 'lucide-react';
+import { X, Search, Gem, Save, Pencil, Wand2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { MaterialGroupTree } from './MaterialGroupTree';
 import { ORGANIZATION_ID } from './new-supplier/types';
+import {
+  resolveMaterialSuggestions,
+  useSuggestProductMaterials,
+  type MaterialSuggestion,
+} from '@/hooks/products/useSuggestProductMaterials';
 
 interface ProductMaterialsSectionProps {
   productId: string;
+  /** Texto do formulário usado para sugerir materiais (opcional). */
+  productName?: string;
+  productDescription?: string;
 }
 
 interface LinkedMaterial {
@@ -96,8 +104,14 @@ function MaterialDetailEditor({
   );
 }
 
-export function ProductMaterialsSection({ productId }: ProductMaterialsSectionProps) {
+export function ProductMaterialsSection({
+  productId,
+  productName = '',
+  productDescription = '',
+}: ProductMaterialsSectionProps) {
   const queryClient = useQueryClient();
+  const suggest = useSuggestProductMaterials();
+  const [suggestions, setSuggestions] = useState<MaterialSuggestion[] | null>(null);
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
   const [editingMaterialId, setEditingMaterialId] = useState<string | null>(null);
@@ -220,6 +234,16 @@ export function ProductMaterialsSection({ productId }: ProductMaterialsSectionPr
     }
   }, [allTypes, linkedMaterialIds, toggleMaterial]);
 
+  const handleSuggest = useCallback(() => {
+    suggest.mutate(
+      { productName, productDescription },
+      {
+        onSuccess: (extraction) => setSuggestions(resolveMaterialSuggestions(extraction, allTypes)),
+        onError: () => toast.error('Erro ao sugerir materiais'),
+      },
+    );
+  }, [suggest, productName, productDescription, allTypes]);
+
   const isLoading = loadingGroups || loadingTypes || loadingProductMaterials;
 
   if (isLoading) {
@@ -254,9 +278,56 @@ export function ProductMaterialsSection({ productId }: ProductMaterialsSectionPr
     : typesByGroup;
 
   const editingLinked = editingMaterialId ? linkedMap.get(editingMaterialId) : undefined;
+  const pendingSuggestions = suggestions?.filter((s) => !linkedMaterialIds.has(s.materialId));
+  const canSuggest = productName.trim() !== '' || productDescription.trim() !== '';
 
   return (
     <div className="space-y-3">
+      {/* Sugestão pelo nome e descrição — nunca grava sem clique */}
+      {canSuggest && (
+        <div className="space-y-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1.5 text-xs"
+            disabled={suggest.isPending}
+            onClick={handleSuggest}
+          >
+            <Wand2 className="h-3 w-3" />
+            {suggest.isPending ? 'Analisando...' : 'Sugerir pelo nome e descrição'}
+          </Button>
+          {pendingSuggestions &&
+            (pendingSuggestions.length === 0 ? (
+              <p className="text-[11px] text-muted-foreground">
+                {suggestions && suggestions.length > 0
+                  ? 'Os materiais identificados já estão vinculados'
+                  : 'Nenhum material identificado no texto'}
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5" data-testid="material-suggestions">
+                {pendingSuggestions.map((s) => (
+                  <Button
+                    key={s.materialId}
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-6 gap-1 rounded-full px-2 text-[11px]"
+                    aria-label={`Aplicar ${s.name}`}
+                    onClick={() => toggleMaterial(s.materialId, false)}
+                  >
+                    <Plus className="h-3 w-3" />
+                    {s.name}
+                    {s.isPrimary && (
+                      <span className="text-[9px] text-muted-foreground">principal</span>
+                    )}
+                  </Button>
+                ))}
+              </div>
+            ))}
+        </div>
+      )}
+
       {/* Badges dos materiais selecionados — padrão Super Filtro */}
       {linkedCount > 0 && (
         <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">

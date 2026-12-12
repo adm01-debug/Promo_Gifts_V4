@@ -51,8 +51,9 @@ Deno.serve(async (req) => {
     }
 
     // Confirm delivery — sets dispatched_at and clears the lease on each row.
-    // If this call fails the lease will expire and the batch will be re-claimed,
-    // giving at-least-once delivery semantics.
+    // Never sets is_read: "read" belongs to the user in the bell, not to the
+    // delivery pipeline. If this call fails the lease expires and the batch is
+    // re-claimed, giving at-least-once delivery semantics.
     const notifIds = (unreadNotifs as NotifRow[]).map((n) => n.id);
     const { error: confirmError } = await supabase.rpc('confirm_notifications_dispatched', {
       p_ids: notifIds,

@@ -35,17 +35,12 @@ export function buildDuplicateKitPayload(kit: CustomKitRow): Record<string, unkn
   };
 }
 
-/** Normaliza para `Json` (descarta `undefined`) sem asserção de tipo: JSON.parse devolve `any`. */
-function toJsonPayload(payload: Record<string, unknown>): Json {
-  return JSON.parse(JSON.stringify(payload));
-}
-
 export async function duplicateCustomKit(kit: CustomKitRow, requestId: string): Promise<string> {
   const { data, error } = await supabase.rpc('save_custom_kit_atomic', {
     p_request_id: requestId,
     p_kit_id: null!,
     p_expected_revision: null!,
-    p_payload: toJsonPayload(buildDuplicateKitPayload(kit)),
+    p_payload: buildDuplicateKitPayload(kit) as Json,
   });
 
   if (error) throw error;

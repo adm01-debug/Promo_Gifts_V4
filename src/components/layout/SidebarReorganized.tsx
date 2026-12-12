@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  AlarmClock,
   Receipt,
   Star,
   TrendingUp,
@@ -13,7 +12,6 @@ import {
   FolderOpen,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   ShieldCheck,
   Calculator,
   Sparkles,
@@ -35,19 +33,18 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Boxes,
-  CalendarClock,
   PackageX,
   ImagePlus,
   BarChart3,
   Crosshair,
   Settings,
   Plug,
-  Stethoscope,
   ChevronsDownUp,
   Cloud,
   BookOpen,
   UserCheck,
   Database,
+  CalendarHeart,
   Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -63,6 +60,7 @@ import {
   withPendingApprovalBadge,
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
+import { useNavShortcuts } from './sidebar/useNavShortcuts';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -93,12 +91,6 @@ const navGroups: NavGroup[] = [
         exact: true,
         shortcut: 'Alt+O',
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
-      },
-      {
-        icon: AlarmClock,
-        label: 'Follow-ups',
-        href: '/orcamentos/follow-ups',
-        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
       },
       {
         icon: ShoppingCart,
@@ -153,12 +145,6 @@ const navGroups: NavGroup[] = [
         label: 'Coleções',
         href: '/colecoes',
         tooltip: 'Organize seleções de produtos por cliente, campanha ou tema e compartilhe.',
-      },
-      {
-        icon: CalendarDays,
-        label: 'Calendário de Datas',
-        href: '/calendario-comemorativo',
-        tooltip: 'Veja as datas comemorativas do ano e os produtos já ligados a cada uma.',
       },
       {
         icon: Heart,
@@ -334,14 +320,6 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja sessões de login ativas e revogue o acesso de um usuário.',
       },
       {
-        icon: Stethoscope,
-        label: 'Diagnósticos',
-        href: '/admin/diagnosticos',
-        devOnly: true,
-        tooltip:
-          'Veja os relatórios de saúde que o banco já calcula: catálogo, infraestrutura e permissões.',
-      },
-      {
         icon: Plug,
         label: 'Conexões',
         href: '/admin/conexoes',
@@ -380,17 +358,16 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
           },
           {
+            icon: FolderOpen,
+            label: 'Categoria a revisar',
+            href: '/admin/categoria-a-revisar',
+            tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
+          },
+          {
             icon: Boxes,
             label: 'Caixas de transporte',
             href: '/admin/cadastros?tab=caixas',
             tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
-          },
-          {
-            icon: Database,
-            label: 'Dados do backend',
-            href: '/admin/dados-backend',
-            tooltip:
-              'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
           },
           {
             icon: ClipboardCheck,
@@ -412,6 +389,20 @@ const navGroups: NavGroup[] = [
         href: '/admin/frete',
         adminOnly: true,
         tooltip: 'Defina o CEP de origem e as regras usadas no cálculo de frete.',
+      },
+      {
+        icon: Boxes,
+        label: 'Templates de Kits',
+        href: '/admin/kit-templates',
+        adminOnly: true,
+        tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
+      },
+      {
+        icon: BarChart3,
+        label: 'Métricas de Kits',
+        href: '/admin/kit-templates/metricas',
+        adminOnly: true,
+        tooltip: 'Veja o desempenho de vendas de cada template de kit.',
       },
       {
         icon: Sparkles,
@@ -491,11 +482,11 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
       },
       {
-        icon: CalendarClock,
-        label: 'Promessas de Reposição',
-        href: '/admin/promessas-fornecedor',
+        icon: CalendarHeart,
+        label: 'Datas comemorativas',
+        href: '/admin/datas-comemorativas',
         adminOnly: true,
-        tooltip: 'Veja se a data de reposição que o fornecedor promete costuma mudar.',
+        tooltip: 'Defina as cores de cada campanha e tire produtos que não combinam com a data.',
       },
       // Cinco telas que perderam o item de menu em merges "main wins" depois de
       // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
@@ -636,34 +627,7 @@ export const SidebarReorganized = React.memo(
       });
     };
 
-    useEffect(() => {
-      const shortcutMap: Record<string, string> = {};
-      navGroups.forEach((g) =>
-        g.items.forEach((item) => {
-          if (item.shortcut) {
-            shortcutMap[item.shortcut.replace('Alt+', '').toLowerCase()] = item.href;
-          }
-        }),
-      );
-      const handler = (e: KeyboardEvent) => {
-        if (e.altKey && !e.ctrlKey && !e.metaKey) {
-          const target = e.target as HTMLElement;
-          if (
-            target.tagName === 'INPUT' ||
-            target.tagName === 'TEXTAREA' ||
-            target.isContentEditable
-          )
-            return;
-          const href = shortcutMap[e.key.toLowerCase()];
-          if (href) {
-            e.preventDefault();
-            navigate(href);
-          }
-        }
-      };
-      window.addEventListener('keydown', handler);
-      return () => window.removeEventListener('keydown', handler);
-    }, [navigate]);
+    useNavShortcuts(navGroups, navigate);
 
     const hasAnyGroupOpen = Object.values(openGroups).some(Boolean);
 

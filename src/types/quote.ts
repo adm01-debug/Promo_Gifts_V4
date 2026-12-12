@@ -51,6 +51,8 @@ export interface Quote {
   valid_until: string | null; // ISO date
   payment_terms: string | null;
   delivery_time: string | null;
+  /** Prazo de producao em dias uteis calculado/ajustado no construtor (coluna desde 2025). */
+  estimated_delivery_days?: number | null;
   shipping_type: string | null; // 'cif' (cortesia) | 'fob' (cliente paga) | 'fob_pre' (pré-negociado com cost)
   shipping_cost: number | null;
   notes: string | null; // Notas para cliente

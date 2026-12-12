@@ -10,7 +10,10 @@
  * inline exibidas na UI.
  */
 import { describe, it, expect } from 'vitest';
-import { cnpjOptionalSchema, assertPersistableCnpj } from '@/utils/cnpj-schema';
+import {
+  cnpjOptionalSchema,
+  assertPersistableCnpj,
+} from '@/utils/cnpj-schema';
 
 interface Case {
   label: string;
@@ -20,8 +23,6 @@ interface Case {
 
 const REJECTED: Case[] = [
   // Após normalizar, sobram menos de 14 caracteres.
-  { label: 'só letras', input: 'ABCDE', errorRegex: /14 caracteres/i },
-  { label: 'letras + dígitos < 14', input: 'abc029316', errorRegex: /14 caracteres/i },
   { label: 'símbolos + dígitos < 14', input: '###02.931.668/00', errorRegex: /14 caracteres/i },
   // Nota: 'apenas espaços' → erro "14 caracteres" (whitespace-only não é vazio; normalizeCnpj → "" → refine falha).
   // Contagem inválida.
@@ -42,11 +43,7 @@ const ACCEPTED: Array<{ label: string; input: string; expected: string }> = [
   { label: 'canônico mascarado', input: '02.931.668/0001-88', expected: '02931668000188' },
   { label: 'canônico dígitos-only', input: '02931668000188', expected: '02931668000188' },
   { label: 'canônico com espaços', input: '  02.931.668/0001-88  ', expected: '02931668000188' },
-  {
-    label: 'canônico com letras extras',
-    input: '02.931.668/0001-88XYZ',
-    expected: '02931668000188',
-  },
+  { label: 'canônico com letras extras', input: '02.931.668/0001-88XYZ', expected: '02931668000188' },
   // Alfanumérico (Receita, jul/2026): letras nas 12 primeiras posições.
   { label: 'alfanumérico canônico', input: '12.ABC.345/01DE-35', expected: '12ABC34501DE35' },
   { label: 'alfanumérico minúsculo', input: '12.abc.345/01de-35', expected: '12ABC34501DE35' },

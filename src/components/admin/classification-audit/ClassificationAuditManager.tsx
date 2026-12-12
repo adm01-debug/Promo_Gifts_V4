@@ -29,6 +29,7 @@ import {
   useClassificationSuggestions,
   useClassificationSummary,
 } from '@/hooks/admin/useClassificationAudit';
+import { CatalogTagsAuditPanel } from './CatalogTagsAuditPanel';
 import { ClassificationKpis } from './ClassificationKpis';
 import { ClassificationSuggestionsTable } from './ClassificationSuggestionsTable';
 import { ClassificationApplyDialog } from './ClassificationApplyDialog';
@@ -264,6 +265,8 @@ export function ClassificationAuditManager() {
           Última execução: {describeApplyOutcome(lastResult)}
         </p>
       ) : null}
+
+      <CatalogTagsAuditPanel />
     </div>
   );
 }
