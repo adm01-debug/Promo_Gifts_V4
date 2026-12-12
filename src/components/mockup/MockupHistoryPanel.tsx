@@ -5,6 +5,7 @@
 
 import { useState, useMemo, useCallback, useDeferredValue, useEffect, memo } from 'react';
 import { cn } from '@/lib/utils';
+import { useMockupImageUrl } from '@/hooks/mockup/useMockupImageUrl';
 import { buildMockupTechniqueOptions } from '@/components/mockup/mockupTechniqueOptions';
 import { LayoutPopover } from '@/components/products/LayoutPopover';
 import { getDefaultColumns, type ColumnCount } from '@/components/products/ColumnSelector';
@@ -491,6 +492,9 @@ const MockupGridCard = memo(
     onDownload: (url: string) => void;
     onDelete: (id: string) => void;
   }) => {
+    // Bucket privado (20261206080000): imagem vem do caminho assinado, com a
+    // URL pública antiga como fallback.
+    const imageUrl = useMockupImageUrl(mockup);
     return (
       <div
         className={cn(
@@ -544,7 +548,7 @@ const MockupGridCard = memo(
           aria-label={`Abrir mockup de ${mockup.product_name}`}
         >
           <img
-            src={mockup.layout_url || mockup.mockup_url}
+            src={imageUrl ?? undefined}
             alt={`Mockup de ${mockup.product_name}`}
             className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
             loading="lazy"
@@ -638,7 +642,7 @@ const MockupGridCard = memo(
                 aria-label={`Baixar mockup de ${mockup.product_name}`}
                 variant="secondary"
                 className="shadow-md"
-                onClick={() => onDownload(mockup.layout_url || mockup.mockup_url)}
+                onClick={() => imageUrl && onDownload(imageUrl)}
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
               </Button>
@@ -684,6 +688,9 @@ const MockupListRow = memo(
     onDownload: (url: string) => void;
     onDelete: (id: string) => void;
   }) => {
+    // Bucket privado (20261206080000): imagem vem do caminho assinado, com a
+    // URL pública antiga como fallback.
+    const imageUrl = useMockupImageUrl(mockup);
     return (
       <div
         className={cn(
@@ -724,7 +731,7 @@ const MockupListRow = memo(
         </div>
         <div className="h-20 w-16 flex-shrink-0 overflow-hidden rounded-md border bg-muted/30">
           <img
-            src={mockup.layout_url || mockup.mockup_url}
+            src={imageUrl ?? undefined}
             alt={mockup.product_name}
             className="h-full w-full object-contain"
             loading="lazy"
@@ -799,7 +806,7 @@ const MockupListRow = memo(
                 size="icon"
                 aria-label={`Baixar mockup de ${mockup.product_name}`}
                 variant="secondary"
-                onClick={() => onDownload(mockup.layout_url || mockup.mockup_url)}
+                onClick={() => imageUrl && onDownload(imageUrl)}
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
               </Button>

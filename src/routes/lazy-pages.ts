@@ -66,6 +66,7 @@ export const QuoteViewPage = lazyWithRetry(() => import('@/pages/quotes/QuoteVie
 export const OrderViewPage = lazyWithRetry(() => import('@/pages/orders/OrderViewPage'));
 export const QuotesKanbanPage = lazyWithRetry(() => import('@/pages/quotes/QuotesKanbanPage'));
 export const QuoteTemplatesPage = lazyWithRetry(() => import('@/pages/quotes/QuoteTemplatesPage'));
+export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUpsPage'));
 
 // ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)
@@ -234,6 +235,9 @@ export const MagazineEditorPage = lazyWithRetry(
   () => import('@/pages/magazine/MagazineEditorPage'),
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
+export const QuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/public/QuoteApprovalPage'),
+);
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
 );
@@ -285,8 +289,6 @@ export const CommemorativeCalendarPage = lazyWithRetry(
   () => import('@/pages/CommemorativeCalendarPage'),
 );
 
-export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUpsPage'));
-
 // ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)
 // ─────────────────────────────────────────────────────────────────
@@ -319,4 +321,8 @@ export const AdminPromessasFornecedorPage = lazyWithRetry(
 
 export const AdminFilaImagensAsiaPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
+);
+
+export const AdminCategoriaRevisarPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminCategoriaRevisarPage'),
 );

@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { UserAvatar } from '@/components/users/UserAvatar';
 import {
   Search,
   ArrowRight,
@@ -26,7 +27,6 @@ import {
 } from 'lucide-react';
 import { useUserManagement } from '@/components/admin/users/useUserManagement';
 import { PromotionDialog } from '@/components/admin/users/PromotionDialog';
-import { UserAvatar } from '@/components/admin/users/UserTable';
 import { type UserWithRole } from '@/components/admin/users/types';
 
 type PermissionRow = { label: string; agente: boolean; supervisor: boolean };
@@ -152,7 +152,6 @@ export default function AdminPromoverUsuarioPage() {
               <div className="relative max-w-sm pt-2">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                aria-label="Buscar por nome ou email"
                   placeholder="Buscar por nome ou email…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -174,7 +173,12 @@ export default function AdminPromoverUsuarioPage() {
                   {agentes.map((u) => (
                     <li key={u.user_id} className="flex items-center justify-between gap-3 py-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <UserAvatar avatarPath={u.avatar_url} fullName={u.full_name} />
+                        <UserAvatar
+                          avatarPath={u.avatar_path}
+                          avatarUrl={u.avatar_url}
+                          name={u.full_name}
+                          className="h-9 w-9"
+                        />
                         <div className="min-w-0">
                           <div className="truncate font-medium">{u.full_name || 'Sem nome'}</div>
                           <div className="truncate text-xs text-muted-foreground">

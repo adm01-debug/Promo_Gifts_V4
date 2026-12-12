@@ -14,6 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Share2, Download, Link2, Mail, MessageCircle, FileText } from 'lucide-react';
 import { toast } from 'sonner';
+import { resolveMockupAssetUrl } from '@/lib/mockup-storage';
+
 const getJsPDF = () => import('jspdf').then((m) => m.default);
 
 interface ShareMenuProps {
@@ -28,9 +30,15 @@ interface ShareMenuProps {
 export function ShareMenu({ mockupUrl, productName, techniqueName, className }: ShareMenuProps) {
   const fileName = `mockup-${productName?.replace(/\s+/g, '-') || 'produto'}`;
 
+  // L131: `mockup-assets` é privado — a URL recebida pode estar vencida (histórico
+  // aberto há dias). Link compartilhado fora do app precisa ser reemitido agora,
+  // com a validade cheia, ou quem receber abre uma página de erro.
+  const freshShareUrl = async (): Promise<string> =>
+    (await resolveMockupAssetUrl(mockupUrl)) ?? mockupUrl;
+
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(mockupUrl);
+      await navigator.clipboard.writeText(await freshShareUrl());
       toast.success('Link copiado!');
     } catch (err: unknown) {
       logger.error('[ShareMenu] Falha ao copiar link:', err);
@@ -40,7 +48,7 @@ export function ShareMenu({ mockupUrl, productName, techniqueName, className }: 
 
   const handleDownloadPNG = async () => {
     try {
-      const response = await fetch(mockupUrl);
+      const response = await fetch(await freshShareUrl());
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -61,7 +69,7 @@ export function ShareMenu({ mockupUrl, productName, techniqueName, className }: 
     try {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.src = mockupUrl;
+      img.src = await freshShareUrl();
       await new Promise((resolve, reject) => {
         img.onload = resolve;
         img.onerror = reject;
@@ -94,15 +102,16 @@ export function ShareMenu({ mockupUrl, productName, techniqueName, className }: 
     }
   };
 
-  const handleWhatsApp = () => {
-    const text = `Confira o mockup${productName ? `: ${productName}` : ''}${techniqueName ? ` (${techniqueName})` : ''}\n${mockupUrl}`;
+  const handleWhatsApp = async () => {
+    const text = `Confira o mockup${productName ? `: ${productName}` : ''}${techniqueName ? ` (${techniqueName})` : ''}\n${await freshShareUrl()}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   };
 
-  const handleEmail = () => {
+  const handleEmail = async () => {
     const subject = encodeURIComponent(`Mockup${productName ? `: ${productName}` : ''}`);
+    const link = await freshShareUrl();
     const body = encodeURIComponent(
-      `Olá,\n\nSegue o mockup do produto${productName ? ` ${productName}` : ''}${techniqueName ? ` com técnica ${techniqueName}` : ''}:\n\n${mockupUrl}\n\nAtenciosamente`,
+      `Olá,\n\nSegue o mockup do produto${productName ? ` ${productName}` : ''}${techniqueName ? ` com técnica ${techniqueName}` : ''}:\n\n${link}\n\nAtenciosamente`,
     );
     window.open(`mailto:?subject=${subject}&body=${body}`);
   };

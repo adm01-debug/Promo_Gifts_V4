@@ -47,7 +47,10 @@ import {
   calculateTotalItemsVolume,
   getKitItemLineId,
 } from '@/lib/kit-builder';
-import { openCommercialInquiry } from '@/lib/kit-builder/commercial-inquiry';
+import {
+  buildCommercialInquiryMessage,
+  buildCommercialInquiryUrl,
+} from '@/lib/kit-builder/commercial-inquiry';
 import { BoxComparisonDialog } from './BoxComparisonDialog';
 import type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
 export type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
@@ -521,7 +524,16 @@ export function BoxSelector({
             variant="outline"
             size="sm"
             className="flex-shrink-0"
-            onClick={() => openCommercialInquiry(kitName, kitItems, recommendations.length === 0)}
+            onClick={() => {
+              // Antes navegava para /orcamentos sem nada do kit: o cliente caía numa
+              // lista vazia e precisava remontar tudo. Agora leva a composição.
+              const message = buildCommercialInquiryMessage({
+                kitName,
+                items: kitItems.map((item) => ({ name: item.name, quantity: item.quantity })),
+                reason: recommendations.length === 0 ? 'no-boxes-available' : 'no-compatible-box',
+              });
+              window.open(buildCommercialInquiryUrl(message), '_blank', 'noopener,noreferrer');
+            }}
           >
             Falar com o comercial
           </Button>

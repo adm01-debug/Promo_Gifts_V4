@@ -23,6 +23,20 @@ export function saveSession(state: SimulatorWizardState) {
   }
 }
 
+/** Data em que o rascunho retomado foi salvo, ou null quando não há rascunho válido. */
+export function getSessionSavedAt(): number | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    if (typeof saved?.savedAt !== 'number') return null;
+    if (Date.now() - saved.savedAt > SESSION_TTL) return null;
+    return saved.savedAt;
+  } catch {
+    return null;
+  }
+}
+
 export function loadSession(): Partial<SimulatorWizardState> | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);

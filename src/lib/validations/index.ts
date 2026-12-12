@@ -21,8 +21,10 @@ export {
   quoteItemSchema,
   validateQuoteForm,
   QUOTE_FIELD_LABELS,
+  findItemsBelowMinQuantity,
+  formatMinQuantityViolations,
 } from './quoteSchema';
-export type { QuoteFormData, QuoteItemData } from './quoteSchema';
+export type { QuoteFormData, QuoteItemData, MinQuantityViolation } from './quoteSchema';
 
 export { salesGoalSchema } from './goalSchema';
 export type { SalesGoalFormData } from './goalSchema';
