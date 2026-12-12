@@ -123,38 +123,65 @@ vi.mock("@/data/mockData", () => ({
   SUPPLIERS: [],
 }));
 
+// A API de useCatalogState mudou (searchTerm -> searchQuery, hasActiveFilters ->
+// hasActiveCatalogConstraints, paginacao por scroll infinito). O mock antigo
+// ficou para tras e o render quebrava em Index.tsx:116 com
+// "Cannot read properties of undefined (reading 'trim')". Aqui estao apenas as
+// chaves que Index.tsx consome de fato.
 vi.mock("@/hooks/products/useCatalogState", () => ({
   useCatalogState: vi.fn().mockReturnValue({
-    products: [],
+    // catalogo e paginacao
     filteredProducts: [],
-    loading: false,
-    error: null,
+    paginatedProducts: [],
+    totalEstimate: 0,
+    hasMoreProducts: false,
+    hasNextPage: false,
+    isLoadingMore: false,
+    loadMore: vi.fn(),
+    loadMoreRef: { current: null },
+    refetchCatalog: vi.fn(),
+    isCatalogError: false,
+    shouldShowCatalogSkeleton: false,
+    shouldShowEmptyState: false,
+    scrollResetKey: 0,
+    statBadges: [],
+    // busca e filtros
+    searchQuery: "",
+    searchHistory: [],
+    clearHistory: vi.fn(),
     filters: {},
     setFilters: vi.fn(),
     resetFilters: vi.fn(),
+    activeFiltersCount: 0,
+    hasActiveCatalogConstraints: false,
+    filterSheetOpen: false,
+    setFilterSheetOpen: vi.fn(),
     sortBy: "name",
     setSortBy: vi.fn(),
-    searchTerm: "",
-    setSearchTerm: vi.fn(),
-    layout: "grid",
-    setLayout: vi.fn(),
-    columns: 4,
-    setColumns: vi.fn(),
-    totalProducts: 0,
-    favoriteCount: 0,
+    // layout
+    viewMode: "grid",
+    setViewMode: vi.fn(),
+    gridColumns: 4,
+    setGridColumns: vi.fn(),
+    // selecao em lote
+    selectionMode: false,
+    toggleSelectionMode: vi.fn(),
+    selectedCount: 0,
+    setSelectedCount: vi.fn(),
+    // acoes de produto
+    handleViewProduct: vi.fn(),
+    handleShareProduct: vi.fn(),
+    handleFavoriteProduct: vi.fn(),
+    handleFavoriteAdd: vi.fn(),
+    favoritePicker: { open: false, product: null, close: vi.fn() },
+    shareProduct: null,
+    setShareProduct: vi.fn(),
     isFavorite: vi.fn().mockReturnValue(false),
     toggleFavorite: vi.fn(),
     isInCompare: vi.fn().mockReturnValue(false),
     toggleCompare: vi.fn().mockReturnValue({ added: false, isFull: false }),
     canAddMore: true,
-    compareCount: 0,
-    currentPage: 1,
-    setCurrentPage: vi.fn(),
-    totalPages: 1,
-    paginatedProducts: [],
-    activeFilterCount: 0,
-    hasActiveFilters: false,
-    stats: { total: 0, filtered: 0, categories: 0, suppliers: 0 },
+    navigate: vi.fn(),
   }),
 }));
 

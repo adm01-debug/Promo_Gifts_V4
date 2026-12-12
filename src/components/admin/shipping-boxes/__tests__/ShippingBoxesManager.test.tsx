@@ -454,6 +454,9 @@ describe('aba Caixas de transporte em /admin/cadastros', () => {
       'Classificação',
       'Personalização',
       'Badges',
+      // Abas acrescentadas depois deste teste; a ordem continua travada aqui.
+      'Materiais ecológicos',
+      'Atributos',
       'Qualidade',
       'Busca por foto',
     ]);
