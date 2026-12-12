@@ -430,6 +430,7 @@ export default function ProductDetail() {
           <PackagingModal
             isOpen={packagingModalOpen}
             onClose={() => setPackagingModalOpen(false)}
+            productId={product.id}
             packingType={
               (product.packagingContext === 'with_customization'
                 ? product.repackingType || product.packingType
@@ -443,7 +444,6 @@ export default function ProductDetail() {
             boxWeightKg={product.boxWeightKg ?? null}
             boxQuantity={product.boxQuantity ?? null}
             boxVolumeCm3={product.boxVolumeCm3 ?? null}
-            productId={product.id}
           />
         </Suspense>
       </div>
