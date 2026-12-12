@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Magazine } from '@/types/magazine';
-import { resolveInitialStep, type StepId } from '../stepValidation';
+import {
+  DEFAULT_MAGAZINE_TITLE,
+  resolveInitialStep,
+  type StepId,
+} from '../stepValidation';
 
 const STEPS: StepId[] = ['identity', 'products', 'content', 'design', 'layout'];
 
@@ -23,6 +27,10 @@ describe('resolveInitialStep', () => {
 
   it('sem produtos abre em Produtos', () => {
     expect(resolveInitialStep(magazine({ items: [] }), STEPS)).toBe('products');
+  });
+
+  it('revista com o título padrão abre em Identidade, para ganhar nome', () => {
+    expect(resolveInitialStep(magazine({ title: DEFAULT_MAGAZINE_TITLE }), STEPS)).toBe('identity');
   });
 
   it('revista completa abre em Layout & Gerar', () => {
