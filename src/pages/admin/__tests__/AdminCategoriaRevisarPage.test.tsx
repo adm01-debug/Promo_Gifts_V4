@@ -74,6 +74,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
+vi.mock('@/components/admin/categoria-revisar/DeparaCoberturaPanel', () => ({
+  DeparaCoberturaPanel: () => createElement('section', { 'data-testid': 'cobertura-panel' }),
+}));
 
 vi.mock('@/hooks/products/useCategoryReviewQueue', async (importOriginal) => {
   const real = await importOriginal<typeof ReviewModule>();
@@ -164,6 +167,13 @@ describe('AdminCategoriaRevisarPage', () => {
     expect(screen.getByText('2 subcategorias')).toBeInTheDocument();
     expect(screen.getByText('Sem categoria')).toBeInTheDocument();
     expect(screen.getByTestId('revisar-total')).toHaveTextContent('2 produtos na fila');
+  });
+
+  it('mostra o painel de cobertura do de-para acima da fila', () => {
+    renderPage();
+    const painel = screen.getByTestId('cobertura-panel');
+    const tabela = screen.getByTestId('revisar-table');
+    expect(painel.compareDocumentPosition(tabela) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('seletor mostra só as finais embaixo da categoria atual e salva a escolha', async () => {
