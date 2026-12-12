@@ -41,9 +41,10 @@ const UpdateProfileSchema = z.object({
   full_name: z.string().trim().max(200).nullable().optional(),
   email: emailSchema.nullable().optional(),
   is_active: z.boolean().optional(),
-  // ACH-AVATARS-PUBLIC-001: bucket "avatars" é privado; o campo guarda o
-  // storage path ("<user_id>/avatar.<ext>"), não mais a URL pública.
-  avatar_url: z.string().max(300).nullable().optional(),
+  avatar_url: z.string().url().max(2048).nullable().optional(),
+  // Bucket vatars é privado (20261206080000): o caminho é a fonte da verdade e
+  // a URL gravada é uma URL assinada, que não bate com o prefixo público.
+  avatar_path: z.string().max(512).nullable().optional(),
 });
 
 const DeleteSchema = z.object({
@@ -220,12 +221,18 @@ Deno.serve(async (req) => {
     }
 
     if (payload.action === 'update_profile') {
-      // Path esperado: "<user_id>/avatar.<ext>" (gerado por handleAvatarUpload,
-      // sempre com o user_id ALVO — inclusive quando é o admin subindo a foto
-      // de outra pessoa). Bucket "avatars" é privado (ACH-AVATARS-PUBLIC-001).
-      const avatarPathRe = new RegExp(`^${payload.user_id}/avatar\\.[A-Za-z0-9]{1,10}$`);
-      if (payload.avatar_url && !avatarPathRe.test(payload.avatar_url)) {
-        return jsonRes(corsHeaders, { error: 'Path de foto inválido' }, 400);
+      const avatarPrefix = `${supabaseUrl}/storage/v1/object/public/avatars/`;
+      const avatarOwner = payload.avatar_path?.split('/')[0];
+      if (payload.avatar_path && avatarOwner !== payload.user_id) {
+        return jsonRes(corsHeaders, { error: 'Caminho de foto inválido' }, 400);
+      }
+      if (
+        payload.avatar_url &&
+        !payload.avatar_url.startsWith(avatarPrefix) &&
+        // From 20261206080000 the bucket is private, so uploads register a signed URL.
+        !payload.avatar_url.includes('/storage/v1/object/sign/avatars/')
+      ) {
+        return jsonRes(corsHeaders, { error: 'URL de foto inválida' }, 400);
       }
 
       const { data: currentProfile, error: currentErr } = await supabaseAdmin
@@ -259,6 +266,7 @@ Deno.serve(async (req) => {
       if (payload.email !== undefined) updates.email = payload.email;
       if (payload.is_active !== undefined) updates.is_active = payload.is_active;
       if (payload.avatar_url !== undefined) updates.avatar_url = payload.avatar_url;
+      if (payload.avatar_path !== undefined) updates.avatar_path = payload.avatar_path;
       if (Object.keys(updates).length === 0) {
         return jsonRes(corsHeaders, { error: 'Nenhum campo para atualizar' }, 400);
       }

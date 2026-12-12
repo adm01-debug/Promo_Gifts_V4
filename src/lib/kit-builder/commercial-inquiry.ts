@@ -54,17 +54,3 @@ export function buildCommercialInquiryMessage(input: CommercialInquiryInput = {}
 export function buildCommercialInquiryUrl(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
-
-/** Abre o WhatsApp com a composição do kit (sem número: o usuário escolhe o contato). */
-export function openCommercialInquiry(
-  kitName: string | null | undefined,
-  kitItems: readonly CommercialInquiryItem[],
-  noBoxesAvailable: boolean,
-): void {
-  const message = buildCommercialInquiryMessage({
-    kitName,
-    items: kitItems.map((item) => ({ name: item.name, quantity: item.quantity })),
-    reason: noBoxesAvailable ? 'no-boxes-available' : 'no-compatible-box',
-  });
-  window.open(buildCommercialInquiryUrl(message), '_blank', 'noopener,noreferrer');
-}
