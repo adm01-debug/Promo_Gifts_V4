@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { logger } from '@/lib/logger';
+import { normalizeCnpj } from '@/utils/masks';
 import { normalizeBitrixQuoteId, QUOTE_PDF_SIGNED_URL_TTL_SECONDS } from './QuoteBitrixSync';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
@@ -26,7 +27,7 @@ export function calcPersTotal(totalCost: number, _qty?: number): number {
 }
 
 export function formatCNPJ(cnpj: string): string {
-  const digits = cnpj.replace(/\D/g, '');
+  const digits = normalizeCnpj(cnpj);
   if (digits.length === 14) {
     return `${digits.slice(0, 2)}.${digits.slice(2, 5)}.${digits.slice(5, 8)}/${digits.slice(8, 12)}-${digits.slice(12, 14)}`;
   }

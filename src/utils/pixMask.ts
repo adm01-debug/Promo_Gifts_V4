@@ -1,3 +1,5 @@
+import { maskCnpj, normalizeCnpj, validateCnpj } from './masks';
+
 /**
  * Aplica máscara de formatação para chaves PIX com base no tipo selecionado.
  */
@@ -14,13 +16,8 @@ export function applyPixMask(value: string, tipo: string): string {
         .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 
     case 'CNPJ':
-      // 00.000.000/0000-00
-      return digits
-        .slice(0, 14)
-        .replace(/(\d{2})(\d)/, '$1.$2')
-        .replace(/(\d{3})(\d)/, '$1.$2')
-        .replace(/(\d{3})(\d)/, '$1/$2')
-        .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+      // 00.000.000/0000-00 — mesmo formato do CNPJ alfanumérico (jul/2026).
+      return maskCnpj(value);
 
     case 'Telefone':
       // (00) 00000-0000 or (00) 0000-0000
@@ -60,28 +57,18 @@ export function validateCpfDigits(value: string): boolean {
   return parseInt(digits[10]) === check;
 }
 
-/** Valida dígitos verificadores de CNPJ */
+/**
+ * Valida dígitos verificadores de CNPJ. Delega para `validateCnpj` (SSOT em
+ * `@/utils/masks`) porque a chave PIX de empresa pode ser um CNPJ
+ * alfanumérico desde jul/2026.
+ */
 export function validateCnpjDigits(value: string): boolean {
-  const digits = value.replace(/\D/g, '');
-  if (digits.length !== 14) return false;
-  if (/^(\d)\1{13}$/.test(digits)) return false;
-
-  const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  let sum = 0;
-  for (let i = 0; i < 12; i++) sum += parseInt(digits[i]) * weights1[i];
-  let check = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-  if (parseInt(digits[12]) !== check) return false;
-
-  const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  sum = 0;
-  for (let i = 0; i < 13; i++) sum += parseInt(digits[i]) * weights2[i];
-  check = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-  return parseInt(digits[13]) === check;
+  return validateCnpj(value);
 }
 
 /** Valida chave PIX conforme o tipo. Retorna mensagem de erro ou null se válido. */
 export function validatePixKey(chave: string, tipo: string): string | null {
-  const raw = chave.replace(/\D/g, '');
+  const raw = tipo === 'CNPJ' ? normalizeCnpj(chave) : chave.replace(/\D/g, '');
   switch (tipo) {
     case 'CPF':
       if (raw.length < 11) return null; // ainda digitando

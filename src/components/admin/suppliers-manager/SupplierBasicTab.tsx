@@ -154,9 +154,9 @@ export function SupplierBasicTab({
               onChange={(e) => updateField('cnpj', normalizeCnpj(e.target.value))}
               className={`${fieldClass} flex-1 font-mono`}
               maxLength={18}
-              inputMode="numeric"
+              inputMode="text"
               aria-invalid={(() => {
-                const d = (editingSupplier.cnpj ?? '').replace(/\D/g, '');
+                const d = normalizeCnpj(editingSupplier.cnpj);
                 return d.length > 0 && (d.length !== 14 || !validateCnpj(d));
               })()}
               aria-describedby="admin-cnpj-error"
@@ -166,9 +166,7 @@ export function SupplierBasicTab({
               variant="outline"
               size="sm"
               className="h-9 shrink-0 px-2.5"
-              disabled={
-                fetchingCnpj || (editingSupplier.cnpj?.replace(/\D/g, '') ?? '').length !== 14
-              }
+              disabled={fetchingCnpj || normalizeCnpj(editingSupplier.cnpj).length !== 14}
               onClick={handleCnpjLookup}
             >
               {fetchingCnpj ? (
@@ -179,7 +177,7 @@ export function SupplierBasicTab({
             </Button>
           </div>
           {(() => {
-            const d = (editingSupplier.cnpj ?? '').replace(/\D/g, '');
+            const d = normalizeCnpj(editingSupplier.cnpj);
             if (d.length === 0) return null;
             if (d.length !== 14) {
               return (

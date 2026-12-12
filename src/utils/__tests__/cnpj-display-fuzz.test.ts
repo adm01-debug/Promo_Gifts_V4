@@ -30,7 +30,6 @@ describe('B4.P2 — dígitos da máscara ≡ normalizeCnpj (não inventa) [500 r
       fc.property(fc.string(), (s) => {
         const masked = maskCnpj(s);
         const normalized = normalizeCnpj(s);
-        // CNPJ alfanumerico (IN RFB 2229): o conteudo sao [0-9A-Z], nao so digitos.
         expect(masked.replace(/[^0-9A-Z]/g, '')).toBe(normalized);
       }),
       { numRuns: 500, seed: 0xc0ffee + 1 },

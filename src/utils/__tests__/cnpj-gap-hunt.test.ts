@@ -47,7 +47,18 @@ describe('G2 — normalizeCnpj com surrogate pairs / emoji / unicode invisível'
 });
 
 describe('G3 — cnpjOptionalSchema: safeParse e assert concordam sempre', () => {
-  const samples = ['', '   ', null, undefined, VALID, VALID_MASKED, '00000000000000', '02931668000100', 'abc', '123'];
+  const samples = [
+    '',
+    '   ',
+    null,
+    undefined,
+    VALID,
+    VALID_MASKED,
+    '00000000000000',
+    '02931668000100',
+    'abc',
+    '123',
+  ];
   for (const s of samples) {
     it(`consistência assert vs safeParse: ${JSON.stringify(s)}`, () => {
       const parsed = cnpjOptionalSchema.safeParse(s);
@@ -98,7 +109,7 @@ describe('G10 — assertPersistableCnpj: vazio/null/undefined todos viram null (
   }
   for (const v of ['   ', '\t']) {
     it(`espaços/tab ${JSON.stringify(v)} → lança erro "14 dígitos" (não é nulo)`, () => {
-      expect(() => assertPersistableCnpj(v)).toThrow(/14 d[ií]gitos/i);
+      expect(() => assertPersistableCnpj(v)).toThrow(/14 caracteres/i);
     });
   }
   it('14 dígitos válidos → dígitos-only', () => {
@@ -109,7 +120,7 @@ describe('G10 — assertPersistableCnpj: vazio/null/undefined todos viram null (
     expect(() => assertPersistableCnpj('02931668000100')).toThrow(/inv[aá]lido/i);
   });
   it('rejeita contagem !== 14', () => {
-    expect(() => assertPersistableCnpj('123')).toThrow(/14 d[ií]gitos/i);
+    expect(() => assertPersistableCnpj('123')).toThrow(/14 caracteres/i);
     expect(() => assertPersistableCnpj('0'.repeat(15))).toThrow();
   });
 });
@@ -151,7 +162,7 @@ function scatterMask(rnd: () => number, digits: string): string {
 
 describe('Property-based (5.000 iter): SSOT do CNPJ', () => {
   const N = 5000;
-  const rnd = mulberry32(0xC0FFEE);
+  const rnd = mulberry32(0xc0ffee);
 
   it(`${N} amostras: normalize(mask(normalize(x))) === normalize(x)`, () => {
     for (let i = 0; i < N; i++) {
@@ -164,7 +175,7 @@ describe('Property-based (5.000 iter): SSOT do CNPJ', () => {
   });
 
   it(`${N} amostras: mask(normalize(valid)) tem 18 chars e regex canônica`, () => {
-    const r = mulberry32(0xBADA55);
+    const r = mulberry32(0xbada55);
     const re = /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/;
     for (let i = 0; i < N; i++) {
       const v = genValidCnpj(r);
@@ -175,7 +186,7 @@ describe('Property-based (5.000 iter): SSOT do CNPJ', () => {
   });
 
   it(`${N} amostras: assertPersistableCnpj nunca retorna não-dígito`, () => {
-    const r = mulberry32(0xDECAF);
+    const r = mulberry32(0xdecaf);
     for (let i = 0; i < N; i++) {
       const v = genValidCnpj(r);
       const masked = scatterMask(r, v);
@@ -188,13 +199,15 @@ describe('Property-based (5.000 iter): SSOT do CNPJ', () => {
   });
 
   it(`${N} amostras adversariais: entrada aleatória nunca vaza máscara na saída aceita`, () => {
-    const r = mulberry32(0xF00D);
+    const r = mulberry32(0xf00d);
     let accepted = 0;
     let rejected = 0;
     for (let i = 0; i < N; i++) {
       // Mistura chars aleatórios ASCII
       const len = 1 + Math.floor(r() * 30);
-      const s = Array.from({ length: len }, () => String.fromCharCode(32 + Math.floor(r() * 95))).join('');
+      const s = Array.from({ length: len }, () =>
+        String.fromCharCode(32 + Math.floor(r() * 95)),
+      ).join('');
       const parsed = cnpjOptionalSchema.safeParse(s);
       if (parsed.success) {
         accepted++;
