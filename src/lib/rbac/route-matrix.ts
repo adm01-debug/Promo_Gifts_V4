@@ -343,14 +343,14 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
-    path: '/admin/plano-compra-ruptura',
-    label: 'Plano de Compra (Ruptura)',
+    path: '/admin/novidades-pipeline',
+    label: 'Esteira de Novidades',
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
-    rlsHelper: 'is_admin (trava dentro das RPCs fn_rupture_*)',
+    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_novelt*)',
     notes:
-      'As views vw_rupture_* leem mv_stock_rupture_alert, sem SELECT para authenticated; leitura so por RPC SECURITY DEFINER.',
+      'product_novelties so tem policy de SELECT com is_active = true e nenhuma policy de UPDATE; historico e escrita so por RPC SECURITY DEFINER.',
     category: 'ops',
   },
   {

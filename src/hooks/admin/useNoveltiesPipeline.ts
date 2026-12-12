@@ -23,7 +23,6 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { RlsDeniedError, sanitizeError } from '@/lib/security/sanitize-error';
 import { untypedRpc } from '@/lib/supabase-untyped';
 
 export const NOVELTIES_PAGE_SIZE = 50;
@@ -279,7 +278,7 @@ export function useNoveltySetFlags() {
       if (error) throw error;
       const result = isRecord(data) ? data : {};
       if (result.success !== true) {
-        throw new RlsDeniedError(
+        throw new Error(
           typeof result.error === 'string' ? result.error : 'Não foi possível alterar a novidade',
         );
       }
@@ -291,7 +290,7 @@ export function useNoveltySetFlags() {
       void queryClient.invalidateQueries({ queryKey: ['novidades-esteira-stats'] });
     },
     onError: (err: unknown) => {
-      toast.error('Falha ao atualizar a novidade', { description: sanitizeError(err) });
+      toast.error(err instanceof Error ? err.message : 'Falha ao atualizar a novidade');
     },
   });
 }
