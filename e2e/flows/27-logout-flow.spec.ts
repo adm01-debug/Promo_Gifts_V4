@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { LOGIN_URL_RE } from "../helpers/auth";
 
 const hasAuth = !!(process.env.E2E_USER_EMAIL && process.env.E2E_USER_PASSWORD)
   && process.env.E2E_MOCK_AUTH !== '1';
@@ -28,7 +29,7 @@ test.describe('Logout Flow @smoke', () => {
     await signOutBtn.click();
 
     // 4. Verificar redirecionamento para /login
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(LOGIN_URL_RE);
 
     // 5. Verificar toast de sucesso
     await expect(page.locator('text=Até logo!')).toBeVisible();
@@ -36,6 +37,6 @@ test.describe('Logout Flow @smoke', () => {
 
     // 6. Tentar acessar uma rota protegida e ser bloqueado (opcional, mas bom)
     await page.goto('/favoritos');
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(LOGIN_URL_RE);
   });
 });

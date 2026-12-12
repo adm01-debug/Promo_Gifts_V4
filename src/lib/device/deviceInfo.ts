@@ -13,7 +13,13 @@ export interface DeviceInfo {
   deviceType: string;
 }
 
+/** `deviceMemory` e Chrome-only: a interface evita o cast em `navigator`. */
+interface NavigatorComMemoria extends Navigator {
+  deviceMemory?: number;
+}
+
 function generateDeviceFingerprint(): string {
+  const navigatorComMemoria: NavigatorComMemoria = navigator;
   const components = [
     navigator.userAgent,
     navigator.language,
@@ -23,7 +29,7 @@ function generateDeviceFingerprint(): string {
     screen.colorDepth,
     new Date().getTimezoneOffset(),
     navigator.hardwareConcurrency || 'unknown',
-    (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 'unknown',
+    navigatorComMemoria.deviceMemory || 'unknown',
   ];
 
   const fingerprint = components.join('|');

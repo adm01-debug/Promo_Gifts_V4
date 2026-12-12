@@ -30,6 +30,8 @@ interface QuoteProductionLeadTimeSectionProps {
     }[] | null;
     /** Dia da aprovação (`AAAA-MM-DD`); null = o prazo começa hoje. */
     approved_on?: string | null;
+    /** Prazo em dias que o vendedor escolheu no builder; só leitura. */
+    estimated_delivery_days?: number | null;
   };
 }
 
@@ -70,7 +72,8 @@ export function QuoteProductionLeadTimeSection({ quote }: QuoteProductionLeadTim
             productNames={productNames}
             deliveryMode={snapshot.mode}
             requestedDate={snapshot.requestedDate}
-            estimatedDeliveryDays={snapshot.estimatedDeliveryDays}
+            readOnly
+            estimatedDeliveryDays={snapshot.estimatedDeliveryDays ?? quote.estimated_delivery_days ?? null}
             onEstimatedDeliveryDaysChange={NOOP}
           />
         )}

@@ -60,8 +60,8 @@ export function useCategoryHealth(): UseCategoryHealthResult {
       if (categoriasResponse.error) throw new Error(categoriasResponse.error.message);
 
       return {
-        checks: (checksResponse.data ?? []) as unknown as CategoryStructuralCheck[],
-        categorias: (categoriasResponse.data ?? []) as unknown as CategoryHealthRow[],
+        checks: checksResponse.data ?? [],
+        categorias: categoriasResponse.data ?? [],
       };
     },
     staleTime: 10 * 60 * 1000,

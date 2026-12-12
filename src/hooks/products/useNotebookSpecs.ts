@@ -16,29 +16,8 @@ import { supabase } from '@/integrations/supabase/client';
 export const NOTEBOOK_SPECS_QUERY_KEY = 'product-notebook-specs';
 export const NOTEBOOK_SPECS_LIMIT = 1000;
 
-const COLUMNS = [
-  'product_id',
-  'product_name',
-  'sku',
-  'is_active',
-  'supplier_name',
-  'format_name',
-  'width_cm',
-  'height_cm',
-  'ruling_name',
-  'weight_gsm',
-  'weight_description',
-  'paper_color_name',
-  'sheet_count',
-  'binding_name',
-  'binding_color_name',
-  'cover_type_name',
-  'cover_material_name',
-  'cover_finish_name',
-  'is_eco_friendly',
-  'manually_reviewed',
-  'feature_names',
-].join(',');
+const COLUMNS =
+  'product_id,product_name,sku,is_active,supplier_name,format_name,width_cm,height_cm,ruling_name,weight_gsm,weight_description,paper_color_name,sheet_count,binding_name,binding_color_name,cover_type_name,cover_material_name,cover_finish_name,is_eco_friendly,manually_reviewed,feature_names' as const;
 
 export interface NotebookSpecRow {
   product_id: string | null;
@@ -81,7 +60,7 @@ export function useNotebookSpecs(limit: number = NOTEBOOK_SPECS_LIMIT): UseNoteb
         .order('product_name', { ascending: true, nullsFirst: false })
         .limit(limit);
       if (queryError) throw new Error(queryError.message);
-      return (rowsData ?? []) as unknown as NotebookSpecRow[];
+      return rowsData ?? [];
     },
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,

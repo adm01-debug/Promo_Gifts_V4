@@ -24,6 +24,15 @@ export function useKitOpenRevalidation({
   kitQuantity: number;
 }) {
   const checkedRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
+
+  // Só descarta o aviso se a tela fechou; mudar items/box durante a consulta não pode perdê-lo.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!scope) return;
@@ -31,15 +40,13 @@ export function useKitOpenRevalidation({
     if (!box && items.length === 0) return;
     checkedRef.current = scope;
 
-    let active = true;
-
     void (async () => {
       try {
         const [price, stock] = await Promise.all([
           validateKitPricesForQuote(box, items),
           validateKitStockForQuote(items, box, kitQuantity),
         ]);
-        if (!active) return;
+        if (!mountedRef.current) return;
 
         const messages = buildKitRevalidationMessages({
           price,
@@ -52,9 +59,5 @@ export function useKitOpenRevalidation({
         logger.warn('[kit-builder] Open revalidation failed:', scope, err);
       }
     })();
-
-    return () => {
-      active = false;
-    };
   }, [scope, box, items, kitQuantity]);
 }
