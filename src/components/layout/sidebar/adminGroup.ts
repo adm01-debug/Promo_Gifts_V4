@@ -2,6 +2,7 @@ import {
   Activity,
   BarChart3,
   Boxes,
+  Briefcase,
   CalendarClock,
   CalendarHeart,
   ClipboardCheck,
