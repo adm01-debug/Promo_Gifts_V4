@@ -60,7 +60,9 @@ vi.mock('@/hooks/kit-builder/useCustomKitsRealtime', () => ({
   useCustomKitsRealtime: vi.fn(),
 }));
 vi.mock('@/hooks/kit-builder/useTemplateSnapshot', () => ({ useTemplateSnapshot: vi.fn() }));
-vi.mock('@/hooks/kit-builder/useDuplicateKitDetector', () => ({ useDuplicateKitDetector: vi.fn() }));
+vi.mock('@/hooks/kit-builder/useDuplicateKitDetector', () => ({
+  useDuplicateKitDetector: vi.fn(),
+}));
 vi.mock('@/pages/kit-builder/useKitBuilderQuote', () => ({
   useKitBuilderQuote: () => ({ handleAddToQuote: m.quote, isCreatingQuote: false }),
 }));
@@ -325,7 +327,16 @@ describe('Deep-link product integration respects mode, URL, account and deadline
     m.saved = [saved()];
     const { result } = renderHook(useKitBuilderPageState);
     await waitFor(() => expect(result.current.state.currentRevision).toBe(4));
-    expect(m.invoke).not.toHaveBeenCalled();
+    // O kit salvo revalida preço/estoque ao abrir (#4585), então dbInvoke é
+    // chamado — o que não pode acontecer é o `product` da URL ser adicionado.
+    const idsConsultados = m.invoke.mock.calls.flatMap((call) => {
+      const arg = call[0] as { filters?: Record<string, unknown> } | undefined;
+      return Object.values(arg?.filters ?? {}).flatMap((valor) =>
+        Array.isArray(valor) ? valor : [valor],
+      );
+    });
+    expect(idsConsultados).not.toContain('linked');
+    expect(result.current.state.kitState.items.map((i) => i.id)).toEqual(['actual-item']);
   });
   it('load failure retains the prior editable kit', async () => {
     const { result, rerender } = renderHook(useKitBuilderPageState);
