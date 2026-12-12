@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { getCdnUrl } from '@/utils/image-utils';
@@ -57,6 +57,13 @@ import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
+import {
+  BundleSuggestionCard,
+  type BundleSuggestion,
+} from '@/components/cart/BundleSuggestionCard';
+import { supabase } from '@/integrations/supabase/client';
+import { ProductIntelligence } from '@/components/products/ProductIntelligence';
+import { useSellerCartContext } from '@/contexts/SellerCartContext';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
 import { ProductDetailExtras } from '@/pages/products/product-detail/ProductDetailExtras';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
@@ -81,6 +88,38 @@ export default function ProductDetail() {
   const [futureStockOpen, setFutureStockOpen] = useState(false);
   const [packagingModalOpen, setPackagingModalOpen] = useState(false);
   const { addToRecentlyViewed } = useRecentlyViewedStore();
+  const { carts, addToActiveCart } = useSellerCartContext();
+
+  /**
+   * A RPC `get_bundle_suggestions` não devolve preço: o valor é lido do catálogo
+   * no clique, para o carrinho nunca receber item com preço inventado.
+   */
+  const addSuggestedToCart = useCallback(
+    async (s: BundleSuggestion) => {
+      const { data: row } = await supabase
+        .from('products')
+        .select('id,sale_price,sku,min_quantity,primary_image_url')
+        .eq('id', s.product_id)
+        .maybeSingle();
+      const price = row?.sale_price ?? 0;
+      if (!row || price <= 0) {
+        toast({
+          title: 'Preço indisponível',
+          description: `${s.product_name} está sem preço no catálogo. Abra o produto para ver o valor atual.`,
+        });
+        return;
+      }
+      await addToActiveCart({
+        product_id: s.product_id,
+        product_name: s.product_name,
+        product_sku: row.sku || undefined,
+        product_image_url: s.product_image_url || row.primary_image_url || undefined,
+        product_price: price,
+        quantity: row.min_quantity && row.min_quantity > 1 ? row.min_quantity : 1,
+      });
+    },
+    [addToActiveCart, toast],
+  );
 
   const { data, isLoading, isError } = useProduct(id || '');
   const product = data as Product | null | undefined;
@@ -346,6 +385,15 @@ export default function ProductDetail() {
           hasErrorNiches={isError}
         />
 
+        {carts.length > 0 && (
+          <BundleSuggestionCard
+            productId={product.id}
+            onAdd={(s) => {
+              addSuggestedToCart(s).catch(() => undefined);
+            }}
+          />
+        )}
+
         <Suspense fallback={null}>
           <ProductEngravingSection
             productId={product.id}
@@ -401,6 +449,10 @@ export default function ProductDetail() {
             />
           </Suspense>
         </div>
+
+        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          <ProductIntelligence productId={product.id} productSku={product.sku} />
+        </Suspense>
 
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 

@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  BarChart3,
   LayoutGrid,
   Library,
   List,
@@ -32,8 +33,7 @@ import { KitLibraryFilters, type SortOption } from '@/components/kit-library/Kit
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
-import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
-import { KitCompareBar, nextCompareSelection } from '@/components/kit-library/KitCompareBar';
+import { KitComparisonDialog } from '@/components/kit-builder/KitComparisonDialog';
 import {
   useCustomKitPersistence,
   useKitTemplates,
@@ -184,12 +184,11 @@ export default function KitLibraryPage() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [sort, setSort] = useState<SortOption>('recent');
   const [statusFilter, setStatusFilter] = useState<KitStatusFilter>('all');
   const [view, setView] = useState<LibraryView>('grid');
   const [previewTemplate, setPreviewTemplate] = useState<KitTemplateRow | null>(null);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
 
   // Mine
   const {
@@ -372,11 +371,6 @@ export default function KitLibraryPage() {
     };
   };
 
-  const toggleCompare = (id: string) => setCompareIds((prev) => nextCompareSelection(prev, id));
-
-  const selectedKits = myKits.filter((k) => compareIds.includes(k.id)).map(toComparisonKit);
-  const compareEnabled = tab !== 'suggested';
-
   const tplToCard = (t: KitTemplateRow): KitCardData => ({
     id: t.id,
     name: t.name,
@@ -422,20 +416,19 @@ export default function KitLibraryPage() {
             Acesse seus kits salvos ou clone um template do sistema para acelerar sua rotina.
           </p>
         </div>
-        <Button onClick={() => navigate('/montar-kit')} className="gap-2">
-          <Plus className="h-4 w-4" /> Montar novo kit
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {myKits.length >= 2 && (
+            <Button variant="outline" onClick={() => setCompareOpen(true)} className="gap-2">
+              <BarChart3 className="h-4 w-4" /> Comparar kits
+            </Button>
+          )}
+          <Button onClick={() => navigate('/montar-kit')} className="gap-2">
+            <Plus className="h-4 w-4" /> Montar novo kit
+          </Button>
+        </div>
       </div>
 
       <KitLibraryStats kits={myKits} />
-
-      {compareEnabled && (
-        <KitCompareBar
-          count={compareIds.length}
-          onClear={() => setCompareIds([])}
-          onCompare={() => setCompareOpen(true)}
-        />
-      )}
 
       {/* Search */}
       <div className="relative max-w-md">
@@ -585,9 +578,6 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
                       }
                       onTogglePin={() => togglePinned(pinnedKit.id, false)}
-                      selectable
-                      selected={compareIds.includes(pinnedKit.id)}
-                      onToggleSelect={() => toggleCompare(pinnedKit.id)}
                       onToggleArchive={() =>
                         archiveMutation.mutate({
                           id: pinnedKit.id,
@@ -618,9 +608,6 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                       }
                       onTogglePin={() => togglePinned(k.id, true)}
-                      selectable
-                      selected={compareIds.includes(k.id)}
-                      onToggleSelect={() => toggleCompare(k.id)}
                       onToggleArchive={() =>
                         archiveMutation.mutate({ id: k.id, archived: k.status !== 'archived' })
                       }
@@ -700,9 +687,6 @@ export default function KitLibraryPage() {
                     favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                   }
                   onTogglePin={() => togglePinned(k.id, !k.is_pinned)}
-                  selectable
-                  selected={compareIds.includes(k.id)}
-                  onToggleSelect={() => toggleCompare(k.id)}
                 />
               ))}
             </div>
@@ -711,6 +695,29 @@ export default function KitLibraryPage() {
       </Tabs>
 
       {/* Preview template */}
+      <KitComparisonDialog
+        open={compareOpen}
+        onOpenChange={setCompareOpen}
+        kits={[...myKits]
+          .sort((a, b) =>
+            (b.last_used_at || b.updated_at).localeCompare(a.last_used_at || a.updated_at),
+          )
+          .slice(0, 4)
+          .map((k) => ({
+            id: k.id,
+            name: k.name,
+            kit_type: k.kit_type ?? 'montado',
+            status: k.status,
+            box_data: k.box_data ?? {},
+            items_data: k.items_data ?? [],
+            kit_quantity: k.kit_quantity,
+            box_price: k.box_price,
+            items_price: k.items_price,
+            personalization_price: k.personalization_price,
+            total_price: k.total_price,
+            volume_usage_percent: k.volume_usage_percent,
+          }))}
+      />
       <KitTemplatePreviewDialog
         template={previewTemplate}
         allTemplates={templates}
@@ -720,8 +727,6 @@ export default function KitLibraryPage() {
         onSelectRelated={(t) => setPreviewTemplate(t)}
         isCloning={isCloning}
       />
-
-      <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
 
       {/* Delete dialog */}
       <ConfirmDialog
