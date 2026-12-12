@@ -73,10 +73,10 @@ vi.mock('@/lib/mockup-draft-logos', async () => {
   return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
 });
 vi.mock('@/lib/mockup-storage', () => ({
-  // Upload devolve o CAMINHO no bucket privado (20261206080000).
-  uploadLogoToStorage: vi.fn(() => 'u/logos/uploaded-logo.png'),
-  getMockupAssetSignedUrl: vi.fn(async (path: string) =>
-    ['https://storage/signed', path].join('/'),
+  // Contrato real de `@/lib/mockup-storage`: o upload devolve a URL ASSINADA do
+  // bucket privado (20261206080000) e o caminho sai dela por extractMockupStoragePath.
+  uploadLogoToStorage: vi.fn(
+    () => 'https://storage/v1/object/sign/mockup-assets/u/logos/uploaded-logo.png?token=sig',
   ),
   downloadImageAsPdfFromUrl: vi.fn(async () => {}),
   // L131: o serviço assina em lote na leitura e extrai o caminho na escrita.
@@ -258,7 +258,9 @@ describe('saveMockupToDb', () => {
     expect(uploadLogoToStorage).toHaveBeenCalledTimes(1);
     // Logo gravada: caminho na coluna dedicada + URL assinada na coluna legada.
     expect(captured.insert!.logo_asset_path).toBe('u/logos/uploaded-logo.png');
-    expect(captured.insert!.logo_url).toBe('https://storage/signed/u/logos/uploaded-logo.png');
+    expect(captured.insert!.logo_url).toBe(
+      'https://storage/v1/object/sign/mockup-assets/u/logos/uploaded-logo.png?token=sig',
+    );
     expect(captured.insert!.product_id).toBeNull();
     // O retry sem vínculo não pode ser silencioso: avisa o vendedor e deixa o motivo no payload.
     expect(toast.warning).toHaveBeenCalledWith(
