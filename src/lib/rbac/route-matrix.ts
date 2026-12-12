@@ -522,6 +522,98 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes:
       'frontend_telemetry: policy frontend_telemetry_admin_read (SELECT) e RPC fn_frontend_telemetry_overview (SECURITY INVOKER).',
   },
+  // Oito entradas perdidas em merges "main wins" depois de as paginas terem
+  // sido mergeadas: a pagina, o hook e o teste ficaram, o registro de RBAC
+  // nao. Recuperadas dos commits originais (#4749, #4756, #4758, #4759,
+  // #4761, #4765, #4497) mais /admin/curva-abc (#4490), que nunca existiu e
+  // segue o padrao das irmas.
+  {
+    path: '/admin/seo-catalogo',
+    label: 'SEO do catálogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_seo_*)',
+    notes:
+      'Le vw_seo_dashboard / vw_products_seo_status via RPC SECURITY DEFINER; as views nao tem SELECT para authenticated.',
+    category: 'catalog',
+  },
+  {
+    path: '/admin/plano-compra-ruptura',
+    label: 'Plano de Compra (Ruptura)',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin (trava dentro das RPCs fn_rupture_*)',
+    notes:
+      'As views vw_rupture_* leem mv_stock_rupture_alert, sem SELECT para authenticated; leitura so por RPC SECURITY DEFINER.',
+    category: 'ops',
+  },
+  {
+    path: '/admin/novidades-pipeline',
+    label: 'Esteira de Novidades',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_novelt*)',
+    notes:
+      'product_novelties so tem policy de SELECT com is_active = true e nenhuma policy de UPDATE; historico e escrita so por RPC SECURITY DEFINER.',
+    category: 'ops',
+  },
+  {
+    path: '/admin/saude-fiscal',
+    label: 'Saude fiscal do catalogo',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      'product_fiscal_authenticated_select e auth_read_ncm_codes (SELECT para authenticated)',
+    category: 'catalog',
+    notes:
+      'le product_fiscal, ncm_codes, products e suppliers — nenhuma RPC nova, nenhuma escrita.',
+  },
+  {
+    path: '/admin/promessas-fornecedor',
+    label: 'Promessas de reposicao do fornecedor',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper:
+      "policy 'auth read events' (SELECT para authenticated) em supplier_replenishment_events",
+    category: 'catalog',
+    notes:
+      'le supplier_replenishment_events, variant_supplier_sources, product_variants, products e v_suppliers_public — nenhuma RPC nova, nenhuma escrita.',
+  },
+  {
+    path: '/admin/curva-abc',
+    label: 'Curva ABC',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (trava dentro da RPC get_abc_curve)',
+    notes:
+      'Le a curva ABC pela RPC get_abc_curve (useAbcCurve); a #4490 nao trouxe entrada para esta matriz.',
+    category: 'ops',
+  },
+  {
+    path: '/admin/fila-imagens-asia',
+    label: 'Fila de imagens Asia',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above (dentro de fn_asia_image_queue_overview/requeue)',
+    category: 'catalog',
+    notes:
+      'asia_image_import_queue tem RLS deny-all para authenticated; leitura e reprocessamento passam pelas RPC SECURITY DEFINER.',
+  },
+  {
+    path: '/orcamentos/follow-ups',
+    label: 'Follow-ups',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'user',
+  },
 ];
 
 /** Resumo agregado para cards de overview. */
