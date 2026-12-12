@@ -343,17 +343,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
-    path: '/admin/novidades-pipeline',
-    label: 'Esteira de Novidades',
-    guard: 'AdminRoute',
-    role: 'admin',
-    mfaAal2: true,
-    rlsHelper: 'is_admin_or_above (trava dentro das RPCs fn_novelt*)',
-    notes:
-      'product_novelties so tem policy de SELECT com is_active = true e nenhuma policy de UPDATE; historico e escrita so por RPC SECURITY DEFINER.',
-    category: 'ops',
-  },
-  {
     path: '/admin/telemetria',
     label: 'Telemetria',
     guard: 'DevRoute',
@@ -422,14 +411,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'lista auth.sessions vivas; revoga via manage-users revoke_sessions.',
   },
   {
-    path: '/admin/uso-do-catalogo',
-    label: 'Uso do catálogo',
+    path: '/admin/saude-fiscal',
+    label: 'Saude fiscal do catalogo',
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
-    rlsHelper: 'is_manager_or_admin (SELECT em catalog_analytics e voice_command_logs)',
+    rlsHelper:
+      'product_fiscal_authenticated_select e auth_read_ncm_codes (SELECT para authenticated)',
     category: 'catalog',
-    notes: 'le catalog_analytics (event_type sort) e voice_command_logs direto — nenhuma RPC nova.',
+    notes:
+      'le product_fiscal, ncm_codes, products e suppliers — nenhuma RPC nova, nenhuma escrita.',
   },
   {
     path: '/admin/embalagens',
