@@ -122,24 +122,6 @@ export const adminRoutes = (
         element={<Navigate to="/admin/usuarios?tab=discounts" replace />}
       />
       <Route path="/admin/aprovacoes-desconto/:id" element={<DiscountRequestDetailPage />} />
-      <Route path="/admin/alertas" element={<AdminAlertasPage />} />
-
-      {/* Oito telas que chegaram completas (página, hook, teste e migration) mas
-          perderam a <Route> em merges "main wins": o import ficou, a rota não.
-          Sem elas o painel não alcançava /admin/seo-catalogo (#4756),
-          /admin/experiencia-usuario (#4749), /admin/plano-compra-ruptura (#4758),
-          /admin/novidades-pipeline (#4759), /admin/saude-fiscal (#4761),
-          /admin/promessas-fornecedor (#4765), /admin/curva-abc (#4490) nem
-          /admin/fila-imagens-asia (#4497). */}
-      <Route path="/admin/experiencia-usuario" element={<AdminExperienciaUsuarioPage />} />
-      <Route path="/admin/seo-catalogo" element={<AdminSeoCatalogoPage />} />
-      <Route path="/admin/plano-compra-ruptura" element={<RupturePurchasePlanPage />} />
-      <Route path="/admin/novidades-pipeline" element={<AdminNovidadesPipelinePage />} />
-      <Route path="/admin/saude-fiscal" element={<AdminSaudeFiscalPage />} />
-      <Route path="/admin/promessas-fornecedor" element={<AdminPromessasFornecedorPage />} />
-      <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
-      <Route path="/admin/fila-imagens-asia" element={<AdminFilaImagensAsiaPage />} />
-
       {/* Dez telas que chegaram completas (página, hook, teste e, quando havia,
           migration) mas perderam a <Route> em merges "main wins": o import ficou
           em lazy-pages, a rota não. Sem elas o painel não alcançava nenhuma
