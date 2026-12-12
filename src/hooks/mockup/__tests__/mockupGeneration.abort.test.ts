@@ -80,7 +80,8 @@ vi.mock('@/lib/mockup-draft-logos', async () => {
   return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
 });
 vi.mock('@/lib/mockup-storage', () => ({
-  uploadLogoToStorage: vi.fn(() => Promise.resolve('https://cdn.example.com/logo.png')),
+  uploadLogoToStorage: vi.fn(() => Promise.resolve('u/logos/logo.png')),
+  getMockupAssetSignedUrl: vi.fn(() => Promise.resolve('https://cdn.example.com/logo.png')),
   downloadImageAsPdfFromUrl: vi.fn(() => Promise.resolve(undefined)),
   extractMockupStoragePath: (v: string | null) => {
     if (!v) return null;
