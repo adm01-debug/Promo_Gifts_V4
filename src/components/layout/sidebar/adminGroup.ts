@@ -1,6 +1,7 @@
 import {
   Activity,
   BarChart3,
+  BellRing,
   Boxes,
   Briefcase,
   CalendarClock,
@@ -54,6 +55,20 @@ export const adminGroup: NavGroup = {
       badgeKey: 'pending-discount-approvals',
       adminOnly: true,
       tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
+    },
+    {
+      icon: BellRing,
+      label: 'Alertas do Sistema',
+      href: '/admin/alertas',
+      adminOnly: true,
+      tooltip: 'Veja o que o sistema já detectou de errado no catálogo e nos fornecedores.',
+    },
+    {
+      icon: Gauge,
+      label: 'Experiência do usuário',
+      href: '/admin/experiencia-usuario',
+      adminOnly: true,
+      tooltip: 'Veja os erros e as páginas lentas que seus clientes enfrentam no site.',
     },
     {
       icon: Briefcase,
