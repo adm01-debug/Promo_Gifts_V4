@@ -356,50 +356,14 @@ export const adminGroup: NavGroup = {
       adminOnly: true,
       tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
     },
-    // Cinco telas que perderam o item de menu em merges "main wins" depois de
-    // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
-    // havia como chegar nela.
+    // Mesmo caso do painel de cobertura de testes: a rota /ferramentas/cobertura
+    // existia desde antes e nao havia item de menu para chegar nela.
     {
       icon: Gauge,
       label: 'Cobertura por rota',
       href: '/ferramentas/cobertura',
       devOnly: true,
       tooltip: 'Importe o relatório de cobertura do CI e veja quais módulos estão abaixo do limiar.',
-    },
-    {
-      icon: TrendingUp,
-      label: 'SEO do catálogo',
-      href: '/admin/seo-catalogo',
-      adminOnly: true,
-      tooltip: 'Veja a nota de SEO de cada produto e o que falta para ele aparecer na busca.',
-    },
-    {
-      icon: ShoppingCart,
-      label: 'Plano de Compra (Ruptura)',
-      href: '/admin/plano-compra-ruptura',
-      adminOnly: true,
-      tooltip: 'Veja quanto investir em cada fornecedor para fechar a falta de estoque.',
-    },
-    {
-      icon: Star,
-      label: 'Esteira de Novidades',
-      href: '/admin/novidades-pipeline',
-      adminOnly: true,
-      tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
-    },
-    {
-      icon: Receipt,
-      label: 'Saúde Fiscal',
-      href: '/admin/saude-fiscal',
-      adminOnly: true,
-      tooltip: 'Veja quais produtos não podem ser faturados por falta de código fiscal.',
-    },
-    {
-      icon: ImagePlus,
-      label: 'Fila de imagens Asia',
-      href: '/admin/fila-imagens-asia',
-      adminOnly: true,
-      tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
     },
     {
       icon: BarChart3,
