@@ -22,15 +22,14 @@ interface Case {
 }
 
 const REJECTED: Case[] = [
-  // Entradas que, após normalizar, resultam em < 14 caracteres alfanuméricos.
-  // Nota: 14 letras maiúsculas (ex: "ABCDEFGHIJKLMN") normalizam para 14 chars e
-  // falham nos DVs (not no comprimento) — uso curto aqui para testar erro de tamanho.
-  { label: 'só letras', input: 'ABCDE', errorRegex: /14 d[ií]gitos/i },
-  { label: 'letras + dígitos < 14', input: 'abc029316', errorRegex: /14 d[ií]gitos/i },
-  { label: 'símbolos + dígitos < 14', input: '###02.931.668/00', errorRegex: /14 d[ií]gitos/i },
-  // Nota: 'apenas espaços' → erro "14 dígitos" (whitespace-only não é vazio; normalizeCnpj → "" → refine falha).
+  // Após normalizar, sobram menos de 14 caracteres.
+  { label: 'símbolos + dígitos < 14', input: '###02.931.668/00', errorRegex: /14 caracteres/i },
+  // Nota: 'apenas espaços' → erro "14 caracteres" (whitespace-only não é vazio; normalizeCnpj → "" → refine falha).
   // Contagem inválida.
-  { label: 'menos de 14', input: '02931668000', errorRegex: /14 d[ií]gitos/i },
+  { label: 'menos de 14', input: '02931668000', errorRegex: /14 caracteres/i },
+  // 14 caracteres, mas os DVs precisam ser numéricos (alfanumérico só nas 12 primeiras posições).
+  { label: 'só letras', input: 'ABCDEFGHIJKLMN', errorRegex: /14 caracteres/i },
+  { label: 'letras nos DVs', input: 'abc02931668000', errorRegex: /inv[aá]lido/i },
   // DVs inválidos.
   { label: 'DV errado canônico', input: '02.931.668/0001-00', errorRegex: /inv[aá]lido/i },
   { label: 'DV errado dígitos-only', input: '02931668000100', errorRegex: /inv[aá]lido/i },
@@ -45,6 +44,9 @@ const ACCEPTED: Array<{ label: string; input: string; expected: string }> = [
   { label: 'canônico dígitos-only', input: '02931668000188', expected: '02931668000188' },
   { label: 'canônico com espaços', input: '  02.931.668/0001-88  ', expected: '02931668000188' },
   { label: 'canônico com letras extras', input: '02.931.668/0001-88XYZ', expected: '02931668000188' },
+  // Alfanumérico (Receita, jul/2026): letras nas 12 primeiras posições.
+  { label: 'alfanumérico canônico', input: '12.ABC.345/01DE-35', expected: '12ABC34501DE35' },
+  { label: 'alfanumérico minúsculo', input: '12.abc.345/01de-35', expected: '12ABC34501DE35' },
 ];
 
 describe('CNPJ — contrato de API (create/edit fornecedor + produto)', () => {
@@ -68,12 +70,12 @@ describe('CNPJ — contrato de API (create/edit fornecedor + produto)', () => {
     }
   });
 
-  describe('valores aceitos retornam dígitos-only (nada de máscara persistida)', () => {
+  describe('valores aceitos retornam 14 caracteres sem máscara (A-Z e 0-9)', () => {
     for (const c of ACCEPTED) {
       it(`aceita e normaliza: ${c.label}`, () => {
         const persisted = assertPersistableCnpj(c.input);
         expect(persisted).toBe(c.expected);
-        expect(persisted).toMatch(/^\d{14}$/);
+        expect(persisted).toMatch(/^[0-9A-Z]{14}$/);
       });
     }
   });
@@ -88,8 +90,8 @@ describe('CNPJ — contrato de API (create/edit fornecedor + produto)', () => {
 
   describe('espaços/whitespace-only → erro (não é vazio)', () => {
     for (const v of ['   ', '\t'] as const) {
-      it(`whitespace ${JSON.stringify(v)} → lança "14 dígitos"`, () => {
-        expect(() => assertPersistableCnpj(v)).toThrow(/14 d[ií]gitos/i);
+      it(`whitespace ${JSON.stringify(v)} → lança "14 caracteres"`, () => {
+        expect(() => assertPersistableCnpj(v)).toThrow(/14 caracteres/i);
       });
     }
   });

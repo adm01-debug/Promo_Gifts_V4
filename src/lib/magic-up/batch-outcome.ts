@@ -11,7 +11,7 @@ export type BatchToastKind = 'error' | 'success' | 'warning';
 
 export interface BatchOutcomeToast {
   kind: BatchToastKind;
-  title: string;
+  message: string;
   description?: string;
 }
 
@@ -43,7 +43,7 @@ export function summarizeBatchOutcome(
 ): BatchOutcomeToast {
   const total = labels.length;
   if (total === 0) {
-    return { kind: 'warning', title: 'Fila de variações vazia' };
+    return { kind: 'warning', message: 'Fila de variações vazia' };
   }
 
   const ok = results.filter((result) => result?.ok).length;
@@ -51,20 +51,20 @@ export function summarizeBatchOutcome(
   const firstError = firstErrorOf(results);
 
   if (ok === total) {
-    return { kind: 'success', title: `Fila de variações concluída: ${ok} de ${total} geradas` };
+    return { kind: 'success', message: `Fila de variações concluída: ${ok} de ${total} geradas` };
   }
 
   if (ok === 0) {
     return {
       kind: 'error',
-      title: `Nenhuma das ${total} variações foi gerada`,
+      message: `Nenhuma das ${total} variações foi gerada`,
       description: firstError ?? `Sem imagem: ${failed.join(', ')}`,
     };
   }
 
   return {
     kind: 'warning',
-    title: `${ok} de ${total} variações geradas`,
+    message: `${ok} de ${total} variações geradas`,
     description: [
       `Sem imagem: ${failed.join(', ')}`,
       firstError ? `Último erro: ${firstError}` : null,

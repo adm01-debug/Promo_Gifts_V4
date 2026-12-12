@@ -7,11 +7,18 @@
  *   - IP sem restrição ou permitido → passa;
  *   - validateAndRedirect(ipChecked=true) não re-checa IP e não escreve
  *     success (o caller escreve — dedup de login_attempts);
- *   - exceção no meio → fail-open com navegação.
+ *   - exceção no meio → fail-open com navegação;
+ *   - todo login registra o dispositivo (detect-new-device) — antes só o
+ *     callback SSO chamava e user_known_devices ficava vazia.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createPostLoginGuards } from '@/pages/auth/postLoginGuards';
 import type { IPValidationResult } from '@/hooks/admin/useIPValidation';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+
+vi.mock('@/lib/edge/safeInvokeCall', () => ({
+  invokeEdge: vi.fn(() => Promise.resolve({ data: null, error: null, requestId: 'r' })),
+}));
 
 function makeDeps(overrides: Partial<Parameters<typeof createPostLoginGuards>[0]> = {}) {
   const deps = {
@@ -173,5 +180,29 @@ describe('validateAndRedirect', () => {
     await vi.advanceTimersByTimeAsync(600);
     expect(await promise).toBe(true);
     expect(deps.navigate).toHaveBeenCalledWith('/home', { replace: true });
+  });
+});
+
+
+describe('registro de dispositivo', () => {
+  it('ensureIPAllowed registra o dispositivo do login', async () => {
+    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
+    await ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com');
+
+    expect(invokeEdge).toHaveBeenCalledWith('detect-new-device', {
+      body: expect.objectContaining({
+        userId: '11111111-1111-4111-8111-111111111111',
+        userEmail: 'a@b.com',
+        deviceInfo: expect.objectContaining({ fingerprint: expect.any(String) }),
+      }),
+    });
+  });
+
+  it('falha do registro não derruba o login (IP permitido segue)', async () => {
+    vi.mocked(invokeEdge).mockReturnValueOnce(Promise.reject(new Error('edge down')));
+    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
+    await expect(
+      ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com'),
+    ).resolves.toBe(true);
   });
 });

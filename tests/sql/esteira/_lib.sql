@@ -222,13 +222,6 @@ BEGIN
   PERFORM set_config('app.write_source', '', true);
   PERFORM set_config('app.bulk_import_mode', '', true);
   PERFORM set_config('app.deactivation_approved', '', true);
-  PERFORM set_config('request.jwt.claims', '', true);   -- sem pessoa logada (auth.uid() = NULL)
-END $$;
-
--- Simula a sessão de uma pessoa logada (a tela do admin chega ao banco com auth.uid() preenchido).
-CREATE FUNCTION pg_temp.como_usuario(p_uid uuid) RETURNS void LANGUAGE plpgsql AS $$
-BEGIN
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
 END $$;
 
 CREATE FUNCTION pg_temp.prod(p_code text, p_pai text) RETURNS uuid LANGUAGE sql AS $$

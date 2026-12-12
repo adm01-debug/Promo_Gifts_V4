@@ -8,9 +8,84 @@
 import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
+
+/** Bucket dos logos, layouts e mockups do módulo. */
+export const MOCKUP_ASSETS_BUCKET = 'mockup-assets';
+
+/**
+ * TTL das URLs assinadas exibidas/compartilhadas. 7 dias — mesmo valor do PDF do
+ * orçamento (`QUOTE_PDF_SIGNED_URL_TTL_SECONDS`): abre no e-mail/WhatsApp/Bitrix de
+ * quem recebeu, e é reemitida a cada leitura.
+ */
+export const MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7;
+
+const MOCKUP_ASSET_URL_RE = /\/storage\/v1\/object\/(?:public|sign)\/mockup-assets\/(.+)$/;
+
+/** Prefixos de valor que já são uma URL utilizável (não são caminho do bucket). */
+function isAbsoluteAssetValue(value: string): boolean {
+  return /^(?:https?:|data:|blob:)/i.test(value);
+}
+
+/**
+ * Caminho no bucket `mockup-assets` a partir de URL pública/assinada ou do próprio
+ * caminho. Devolve `null` para URL externa, `data:` e valores vazios.
+ */
+export function extractMockupStoragePath(value?: string | null): string | null {
+  if (!value) return null;
+  const clean = value.split('?')[0] ?? '';
+  if (!clean) return null;
+  const match = MOCKUP_ASSET_URL_RE.exec(clean);
+  if (match?.[1]) return match[1];
+  // Já é caminho (backfill grava caminho): `{uid}/logos/…`.
+  if (!isAbsoluteAssetValue(clean) && clean.includes('/')) return clean;
+  return null;
+}
+
+/**
+ * Assina em lote os caminhos do bucket. Best-effort: caminho que falha fica de fora
+ * do mapa e o chamador cai para o valor original (degradação de exibição, nunca erro).
+ */
+export async function signMockupAssetPaths(
+  paths: string[],
+  ttlSeconds: number = MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS,
+): Promise<Map<string, string>> {
+  const unique = Array.from(new Set(paths.filter(Boolean)));
+  const signed = new Map<string, string>();
+  if (unique.length === 0) return signed;
+
+  const { data, error } = await supabase.storage
+    .from(MOCKUP_ASSETS_BUCKET)
+    .createSignedUrls(unique, ttlSeconds);
+
+  if (error) {
+    logger.warn('[mockup-storage] Falha ao assinar assets do mockup', { error });
+    return signed;
+  }
+
+  for (const item of data ?? []) {
+    if (item.error || !item.signedUrl || !item.path) continue;
+    signed.set(item.path, item.signedUrl);
+  }
+  return signed;
+}
+
+/**
+ * Resolve um valor guardado (caminho ou URL legada pública) em URL utilizável.
+ * URL externa/`data:` volta como está; falha de assinatura volta o valor original.
+ */
+export async function resolveMockupAssetUrl(
+  value?: string | null,
+  ttlSeconds?: number,
+): Promise<string | null> {
+  if (!value) return null;
+  const path = extractMockupStoragePath(value);
+  if (!path) return value;
+  const signed = await signMockupAssetPaths([path], ttlSeconds);
+  return signed.get(path) ?? value;
+}
 /** P0 #5: bucket mockup-assets privado — a URL assinada cobre o uso imediato;
  * a exibição posterior sempre re-assina a partir do caminho (extractMockupStoragePath). */
-const LOGO_SIGNED_URL_TTL_SECONDS = 7 * 24 * 60 * 60;
+const LOGO_SIGNED_URL_TTL_SECONDS = MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS;
 
 /**
  * Upload a base64 image to the mockup-assets bucket.

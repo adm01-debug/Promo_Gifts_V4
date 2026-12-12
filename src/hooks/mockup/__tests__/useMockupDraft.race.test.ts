@@ -52,7 +52,13 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 const { mockUploadLogo } = vi.hoisted(() => ({ mockUploadLogo: vi.fn() }));
-vi.mock('@/lib/mockup-storage', () => ({ uploadLogoToStorage: mockUploadLogo }));
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
+});
+vi.mock('@/lib/mockup-storage', () => ({
+  extractMockupStoragePath: () => null,
+  resolveMockupAssetUrl: vi.fn((v) => Promise.resolve(v)), uploadLogoToStorage: mockUploadLogo }));
 
 vi.mock('@/lib/logger', () => ({
   logger: { error: vi.fn(), warn: vi.fn() },

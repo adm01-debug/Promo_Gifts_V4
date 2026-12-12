@@ -37,18 +37,20 @@ vi.mock('@/hooks/products/useDiscontinuedProducts', () => ({
     isError: false,
   }),
   useDeactivationRequests: () => ({ data: [], isLoading: false, isError: false }),
-  BULK_DEACTIVATION_MAX: 200,
-  useBulkRequestDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRequestDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useApproveDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRejectDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
-vi.mock('@/hooks/admin/useSpotRemovedSweep', () => ({
-  sweepAbortMessage: () => '',
-  useSpotRemovedList: () => ({ data: { total: 0, items: [] }, isLoading: false, isError: false }),
-  useSpotRemovedSweep: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useSpotRemovedRevert: () => ({ mutateAsync: vi.fn(), isPending: false }),
+vi.mock('@/hooks/products/useDimensionQuality', () => ({
+  DIMENSION_QUALITY_LIMIT: 300,
+  useDimensionQuality: () => ({
+    data: undefined,
+    isLoading: true,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
 }));
 
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
@@ -63,7 +65,6 @@ describe('AdminDescontinuadosPage', () => {
     expect(screen.getByTestId('filter-supplier')).toBeInTheDocument();
     expect(screen.getByTestId('filter-search')).toBeInTheDocument();
     expect(screen.getByTestId('deactivation-requests-panel')).toBeInTheDocument();
-    expect(screen.getByTestId('spot-removed-panel')).toBeInTheDocument();
     expect(screen.getByTestId('discontinued-table-empty')).toBeInTheDocument();
   });
 

@@ -73,6 +73,7 @@ import {
   AdminPromessasFornecedorPage,
   AdminCurvaAbcPage,
   AdminFilaImagensAsiaPage,
+  AdminCategoriaRevisarPage,
 } from './lazy-pages';
 
 /**
