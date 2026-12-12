@@ -148,8 +148,13 @@ export function useDimensionQuality(): UseDimensionQualityResult {
       if (lista.error) throw new Error(lista.error.message);
       if (divergencias.error) throw new Error(divergencias.error.message);
 
-      const linhas = (lista.data ?? []) as DimensionAuditRow[];
+      const linhas = ((lista.data ?? []) as DimensionAuditRow[]).filter(
+        (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
+      );
       const total = lista.count ?? linhas.length;
+      const divergenciasReais = ((divergencias.data ?? []) as DimensionDivergenceRow[]).filter(
+        (d) => typeof d.id === 'string' && d.id.length > 0,
+      );
 
       const ativosPorStatus: Record<string, number> = {};
       STATUS_AUDITADOS.forEach((s, i) => {
@@ -160,7 +165,7 @@ export function useDimensionQuality(): UseDimensionQualityResult {
         acaoNecessaria: linhas,
         totalAcaoNecessaria: total,
         truncado: total > linhas.length,
-        divergencias: (divergencias.data ?? []) as DimensionDivergenceRow[],
+        divergencias: divergenciasReais,
         ativosPorStatus,
         ativosSemDimensoes: semDimensoes as number,
         ativosSemPeso: semPeso as number,
