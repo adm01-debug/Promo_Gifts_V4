@@ -21,7 +21,12 @@ import { toast } from 'sonner';
 import { blockIfDiscountBeyondApproval, exceedsThreshold } from './discount-approval-guard';
 import { blockIfStalePricesUnconfirmed } from './stale-price-guard';
 import { sanitizeError } from '@/lib/security/sanitize-error';
-import { validateQuoteForm, QUOTE_FIELD_LABELS } from '@/lib/validations';
+import {
+  validateQuoteForm,
+  QUOTE_FIELD_LABELS,
+  findItemsBelowMinQuantity,
+  formatMinQuantityViolations,
+} from '@/lib/validations';
 import { rascunhoRestauradoEValido } from '@/lib/quotes/quoteDraftRecovery';
 import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
@@ -713,6 +718,17 @@ export function useQuoteBuilderState() {
           const missing = validationErrors.map((e) => QUOTE_FIELD_LABELS[e] || e).join(', ');
           toast.error(`Preencha os campos obrigatórios: ${missing}`);
           return;
+        }
+
+        // MOQ: o fornecedor não produz abaixo do mínimo — bloquear o envio (não o rascunho).
+        if (status !== 'draft') {
+          const belowMin = findItemsBelowMinQuantity(items);
+          if (belowMin.length > 0) {
+            toast.error(
+              `Quantidade mínima do fornecedor não atendida: ${formatMinQuantityViolations(belowMin)}`,
+            );
+            return;
+          }
         }
 
         // BUG-Q FIX: require validUntil for non-draft saves (empty was silently ignored)

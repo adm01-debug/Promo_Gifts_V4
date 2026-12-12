@@ -82,13 +82,17 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
             product_image_url: imageUrl,
             quantity: initialQuantity,
             unit_price: product.price,
-            min_quantity: product.minQuantity,
             color_name: colorName,
             color_hex: colorHex,
             size_code: sizeCode,
             bitrix_product_id: variant?.bitrix_product_id ?? null,
             price_updated_at: product.priceUpdatedAt ?? null,
             price_freshness_threshold_days: product.priceFreshnessThresholdDays ?? null,
+            // MOQ: guardado no item para o envio poder bloquear quantidade inviável.
+            min_quantity:
+              typeof product.minQuantity === 'number' && product.minQuantity > 1
+                ? Math.floor(product.minQuantity)
+                : null,
             product_category_id: product.categoryId ?? null,
             product_category_name: product.categoryName ?? null,
             personalizations: [],
