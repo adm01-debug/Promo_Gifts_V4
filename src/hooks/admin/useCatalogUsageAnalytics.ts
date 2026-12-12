@@ -130,7 +130,7 @@ function extremos(datas: Array<string | null>): { primeiro: string | null; ultim
   const validas = datas.filter((d): d is string => typeof d === 'string' && d !== '').sort();
   return {
     primeiro: validas[0] ?? null,
-    ultimo: validas[validas.length - 1] ?? null,
+    ultimo: validas.length > 0 ? validas[validas.length - 1] : null,
   };
 }
 
@@ -174,7 +174,7 @@ export function agregarOrdenacao(rows: SortEventoBruto[], truncado = false): Uso
       .sort((a, b) => b.n - a.n),
     transicoes: [...transicoes.entries()]
       .map(([chave, n]) => {
-        const [de = '', para = ''] = chave.split('\u0000');
+        const [de, para] = chave.split('\u0000');
         return { de, para, n };
       })
       .sort((a, b) => b.n - a.n)
