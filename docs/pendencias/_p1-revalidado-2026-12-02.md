@@ -1755,14 +1755,11 @@ Contagem da confirmacao destrutiva do Connections Hub consulta coluna inexistent
 
 - **Como foi feito:** `src/components/admin/connections/pendingDestructiveCounts.ts` passou a filtrar `inbound_webhook_events` por `created_at` (a tabela tem `created_at` e `processed_at`, nao tem `received_at`) e a propagar o erro do PostgREST em vez de somar `?? 0` — com erro, `useIntegrationsHealthCard.ts` mostra "Falha ao calcular impacto" em vez de um "0 registros" falso antes de um ato destrutivo. A mesma coluna errada estava na funcao do banco `public.cleanup_webhook_logs()`, que por isso nunca apagou nada; a correcao da funcao foi junto como migration (`supabase/migrations/20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql`), junto do `cron.schedule` que faltava. Casos cobertos por `src/components/admin/connections/__tests__/pendingDestructiveCounts.test.tsx` (usa `created_at` e propaga erro).
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 No Kit Maker, 'Falar com o comercial' continua jogando para /orcamentos sem levar o kit montado
 
-- **Risco se ficar como está:** O cliente que nao achou caixa compativel cai numa tela de orcamentos vazia e precisa remontar o kit do zero; na pratica abandona.
-
-- **Evidência:** src/components/kit-builder/BoxSelector.tsx:520-527 (origin/main): o botao rotulado 'Falar com o comercial' (:526) tem onClick={() => navigate('/orcamentos')} (:524), sem nenhum state, query string ou id do kit.
-- **Correção proposta:** Passar contexto na navegacao — navigate('/orcamentos', { state: { kitId, itens, caixaIncompativel: true } }) — e ler esse state na tela de orcamentos para abrir um rascunho ja preenchido. Se o canal certo for outro (WhatsApp comercial), e decisao do dono qual canal usar.
+- **Como foi feito:** o botão do passo de caixa (`src/components/kit-builder/BoxSelector.tsx`) deixou de navegar para `/orcamentos` e passou a abrir o WhatsApp com a composição do kit na mensagem — nome do kit (`kitName`, novo prop, alimentado por `state.kitState.name` em `KitBuilderPage.tsx`) e cada linha com quantidade e nome, mais o motivo (nenhuma caixa compatível / nenhuma caixa disponível com os filtros). A mensagem é montada por `src/lib/kit-builder/commercial-inquiry.ts`, no mesmo padrão do botão WhatsApp do resumo (`KitActionsBar.tsx`): `https://wa.me/?text=...`, sem número fixo — o vendedor escolhe a conversa. Casos cobertos por `src/lib/kit-builder/__tests__/commercial-inquiry.test.ts`.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
