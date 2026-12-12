@@ -81,7 +81,9 @@ export default function SellerDiscountLimitsAdminPage() {
 
       const { data: limits } = await supabase
         .from('seller_discount_limits')
-        .select('user_id, max_discount_percent, approval_required_above, notes')
+        .select(
+          'user_id, max_discount_percent, approval_required_above, approval_required_above_amount, notes',
+        )
         .in('user_id', ids);
 
       const byId = new Map(
@@ -91,6 +93,10 @@ export default function SellerDiscountLimitsAdminPage() {
             pct: Number(l.max_discount_percent),
             approvalAbove:
               l.approval_required_above === null ? null : Number(l.approval_required_above),
+            approvalAboveAmount:
+              l.approval_required_above_amount === null
+                ? null
+                : Number(l.approval_required_above_amount),
             notes: l.notes ?? null,
           },
         ]),
@@ -104,6 +110,7 @@ export default function SellerDiscountLimitsAdminPage() {
           email: p.email,
           max_discount_percent: lim?.pct ?? DEFAULT_LIMIT,
           approval_required_above: lim?.approvalAbove ?? null,
+          approval_required_above_amount: lim?.approvalAboveAmount ?? null,
           notes: lim?.notes ?? null,
           hasCustomLimit: !!lim,
         };
@@ -177,11 +184,13 @@ export default function SellerDiscountLimitsAdminPage() {
       userId,
       percent,
       approvalAbove,
+      approvalAboveAmount,
       notes,
     }: {
       userId: string;
       percent: number;
       approvalAbove: number | null;
+      approvalAboveAmount: number | null;
       notes: string;
     }) => {
       const { data: u } = await supabase.auth.getUser();
@@ -191,6 +200,7 @@ export default function SellerDiscountLimitsAdminPage() {
           user_id: userId,
           max_discount_percent: percent,
           approval_required_above: approvalAbove,
+          approval_required_above_amount: approvalAboveAmount,
           notes: notes || null,
           set_by: u.user.id,
         },
@@ -360,6 +370,10 @@ export default function SellerDiscountLimitsAdminPage() {
                             e.approvalAbove !== undefined
                               ? e.approvalAbove
                               : row.approval_required_above,
+                          approvalAboveAmount:
+                            e.approvalAboveAmount !== undefined
+                              ? e.approvalAboveAmount
+                              : row.approval_required_above_amount,
                           notes: e.notes ?? row.notes ?? '',
                         });
                       }}

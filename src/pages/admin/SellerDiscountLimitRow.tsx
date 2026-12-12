@@ -5,6 +5,8 @@
  *
  * `max_discount_percent` = a partir daqui o orçamento exige aprovação do gestor.
  * `approval_required_above` = alçada máxima; acima dela nem a aprovação libera.
+ * `approval_required_above_amount` = alçada em reais; acima dela o orçamento exige
+ * aprovação do coordenador (trigger fn_quotes_validate_discount_amount). NULL = sem teto.
  */
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,7 @@ export interface SellerRow {
   email: string | null;
   max_discount_percent: number;
   approval_required_above: number | null;
+  approval_required_above_amount: number | null;
   notes: string | null;
   hasCustomLimit: boolean;
 }
@@ -34,6 +37,7 @@ export interface ImpactRow {
 export interface SellerEditDraft {
   percent?: number;
   approvalAbove?: number | null;
+  approvalAboveAmount?: number | null;
   notes?: string;
 }
 
@@ -79,10 +83,15 @@ export function SellerDiscountLimitRow({
   const currentPct = edit.percent ?? row.max_discount_percent;
   const currentAbove =
     edit.approvalAbove !== undefined ? edit.approvalAbove : row.approval_required_above;
+  const currentAboveAmount =
+    edit.approvalAboveAmount !== undefined
+      ? edit.approvalAboveAmount
+      : row.approval_required_above_amount;
   const currentNotes = edit.notes ?? row.notes ?? '';
   const dirty =
     currentPct !== row.max_discount_percent ||
     currentAbove !== row.approval_required_above ||
+    currentAboveAmount !== row.approval_required_above_amount ||
     currentNotes !== (row.notes ?? '');
   const stress = imp && imp.max_requested > row.max_discount_percent;
 
@@ -127,6 +136,20 @@ export function SellerDiscountLimitRow({
             title="Alçada máxima: acima deste desconto o orçamento não pode ser enviado nem com aprovação. Em branco = não há bloqueio."
           />
           <span className="text-xs text-muted-foreground">% máx.</span>
+          <Input
+            type="number"
+            min={0}
+            step={10}
+            value={currentAboveAmount ?? ''}
+            placeholder="—"
+            onChange={(e) =>
+              onChange({ approvalAboveAmount: e.target.value === '' ? null : +e.target.value })
+            }
+            className="w-28"
+            aria-label="Alçada de desconto em reais — acima dela o orçamento exige aprovação"
+            title="Valor de desconto em reais a partir do qual o orçamento exige aprovação do coordenador. Em branco = sem alçada por valor."
+          />
+          <span className="text-xs text-muted-foreground">R$ aprov.</span>
           <Button size="sm" disabled={!dirty || savePending} onClick={onSave}>
             <Save className="mr-1 h-3.5 w-3.5" /> Salvar
           </Button>
