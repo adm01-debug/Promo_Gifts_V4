@@ -11,10 +11,15 @@
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
 import { toast } from 'sonner';
+import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+import { resolveMockupFieldUrl } from './mockupSignedUrls';
+
+export { resolveMockupFieldUrl };
+
 export interface Technique {
   id: string;
   name: string;
@@ -58,33 +63,9 @@ export interface GeneratedMockup {
   client_id: string | null;
 }
 
-const TECHNIQUE_PROMPTS: Record<string, string> & { default: string } = {
-  bordado: 'professional machine embroidery with visible thread stitch texture',
-  silk: 'screen printed with flat solid colors, matte finish',
-  dtf: 'DTF printed transfer with vibrant colors, slight glossy finish',
-  laser: 'laser engraved, etched into the material surface, monochromatic',
-  laser_co2: 'CO2 laser engraved with precise etching on organic materials',
-  laser_fibra: 'fiber laser marked on metal with high-contrast permanent mark',
-  sublimacao: 'sublimation printed, colors absorbed seamlessly into the material',
-  tampografia: 'pad printed with slightly glossy ink, precise small details',
-  hot_stamping: 'hot stamped with metallic foil finish, shiny reflective surface',
-  adesivo: 'vinyl sticker/decal applied to surface',
-  uv: 'UV printed with raised ink texture, vibrant colors',
-  transfer: 'heat transfer vinyl, smooth finish with slight sheen',
-  default: 'professionally printed/applied logo',
-};
+import { getTechniquePrompt } from './techniquePrompts';
 
-// T7 FIX: skip "default" in the loop to avoid false substring matches.
-// "as " prefix reintroduced at return site so TECHNIQUE_PROMPTS stays free of
-// false-positive TS assertion matches in the as-assertions ratchet (E125).
-export function getTechniquePrompt(technique: Technique): string {
-  const code = technique.code?.toLowerCase() || technique.name.toLowerCase();
-  for (const [key, prompt] of Object.entries(TECHNIQUE_PROMPTS)) {
-    if (key === 'default') continue;
-    if (code.includes(key) || technique.name.toLowerCase().includes(key)) return `as ${prompt}`;
-  }
-  return `as ${TECHNIQUE_PROMPTS.default}`;
-}
+export { getTechniquePrompt };
 
 // T8 FIX: limit to 200 records (invalid `limit` falls back to it) to prevent unbounded payload.
 // Explicit column list (incl. layout_url + area_config). Geometry now lives in
@@ -146,36 +127,44 @@ export async function fetchMockupHistory(userId?: string, limit = 200): Promise<
   const rows: MockupHistoryRow[] = Array.isArray(data)
     ? (data as unknown as MockupHistoryRow[])
     : [];
-  return rows.map((row) => {
-    const cfg = row.area_config ?? {};
-    return {
-      id: row.id,
-      product_id: row.product_id,
-      product_name: row.product_name,
-      product_sku: row.product_sku,
-      technique_id: row.technique_id,
-      technique_name: row.technique_name,
-      mockup_url: row.mockup_url,
-      layout_url: row.layout_url,
-      logo_url: row.logo_url ?? cfg.logoUrl ?? null,
-      position_x: row.position_x ?? cfg.positionX ?? null,
-      position_y: row.position_y ?? cfg.positionY ?? null,
-      logo_width_cm: row.logo_width_cm ?? cfg.logoWidth ?? null,
-      logo_height_cm: row.logo_height_cm ?? cfg.logoHeight ?? null,
-      // BUG-MISSING-COLS FIX: read logo_rotation/logo_scale from top-level columns
-      // (added migration 20260620000001), falling back to area_config for older rows.
-      logo_rotation: row.logo_rotation ?? cfg.logoRotation ?? null,
-      logo_scale: row.logo_scale ?? cfg.logoScale ?? null,
-      // BUG-CLIENT-ID FIX: client_id and client_name are now real columns
-      // (migration 20260620000001). Fall back to area_config for rows created before the migration.
-      client_id: row.client_id,
-      client_name: row.client_name ?? cfg.clientName ?? null,
-      location_name: row.area_name,
-      colors_count: cfg.colorsCount ?? null,
-      annotations: cfg.annotations ?? null,
-      created_at: row.created_at,
-    } satisfies GeneratedMockup;
-  });
+  return Promise.all(
+    rows.map(async (row) => {
+      const cfg = row.area_config ?? {};
+      const rawLogoUrl = row.logo_url ?? cfg.logoUrl ?? null;
+      const [mockupUrl, layoutUrl, logoUrl] = await Promise.all([
+        resolveMockupFieldUrl(row.mockup_url),
+        resolveMockupFieldUrl(row.layout_url),
+        resolveMockupFieldUrl(rawLogoUrl),
+      ]);
+      return {
+        id: row.id,
+        product_id: row.product_id,
+        product_name: row.product_name,
+        product_sku: row.product_sku,
+        technique_id: row.technique_id,
+        technique_name: row.technique_name,
+        mockup_url: mockupUrl ?? row.mockup_url,
+        layout_url: layoutUrl,
+        logo_url: logoUrl,
+        position_x: row.position_x ?? cfg.positionX ?? null,
+        position_y: row.position_y ?? cfg.positionY ?? null,
+        logo_width_cm: row.logo_width_cm ?? cfg.logoWidth ?? null,
+        logo_height_cm: row.logo_height_cm ?? cfg.logoHeight ?? null,
+        // BUG-MISSING-COLS FIX: read logo_rotation/logo_scale from top-level columns
+        // (added migration 20260620000001), falling back to area_config for older rows.
+        logo_rotation: row.logo_rotation ?? cfg.logoRotation ?? null,
+        logo_scale: row.logo_scale ?? cfg.logoScale ?? null,
+        // BUG-CLIENT-ID FIX: client_id and client_name are now real columns
+        // (migration 20260620000001). Fall back to area_config for rows created before the migration.
+        client_id: row.client_id,
+        client_name: row.client_name ?? cfg.clientName ?? null,
+        location_name: row.area_name,
+        colors_count: cfg.colorsCount ?? null,
+        annotations: cfg.annotations ?? null,
+        created_at: row.created_at,
+      } satisfies GeneratedMockup;
+    }),
+  );
 }
 
 export interface SaveMockupParams {
@@ -273,10 +262,22 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
           productId: safeProductId,
         });
         const { data: retryRow, error: retryError } = await untypedFrom('generated_mockups')
-          .insert({ ...insertPayload, product_id: null })
+          .insert({
+            ...insertPayload,
+            product_id: null,
+            area_config: {
+              ...insertPayload.area_config,
+              product_link_warning: { code: '23503', productId: safeProductId },
+            },
+          })
           .select('id')
           .single();
-        if (!retryError) return retryRow?.id || null;
+        if (!retryError) {
+          toast.warning('Mockup salvo sem vínculo com o produto', {
+            description: 'O histórico não vai conseguir filtrar este mockup pelo produto.',
+          });
+          return retryRow?.id || null;
+        }
         logger.error('[saveMockupToDb] FK retry also failed:', retryError);
       }
       logger.error('Error saving to history:', error);
@@ -512,25 +513,34 @@ async function findMockupUsage(
   id: string,
   mockupUrl: string | null,
 ): Promise<MockupUsageReferences | null> {
-  let quoteNumbers: string[] = [];
-  if (mockupUrl) {
-    type QuoteItemUsageRow = { quotes: { quote_number: string | null } | null };
+  // O orçamento guarda o caminho no bucket (seletor de mockups do item) ou a URL
+  // completa (legado): a trava confere os dois formatos.
+  const storagePath = extractMockupStoragePath(mockupUrl);
+  const candidates = Array.from(new Set([mockupUrl, storagePath].filter((v): v is string => !!v)));
+  // O embed `quotes(...)` é to-one em runtime (objeto), mas o parser de tipos do
+  // PostgREST infere lista: aceita os dois formatos sem asserção.
+  type QuoteRef = { quote_number: string | null };
+  type QuoteItemUsageRow = { quotes: QuoteRef | QuoteRef[] | null };
+  const quoteNumberSet = new Set<string>();
+  for (const candidate of candidates) {
     const { data, error } = await untypedFrom('quote_items')
       .select('quote_id, quotes(quote_number)')
-      .contains('mockup_urls', [mockupUrl])
+      .contains('mockup_urls', [candidate])
       .limit(20);
     if (error) {
       logger.warn('[deleteMockupFromDb] Falha ao checar quote_items (não bloqueia)', error);
-    } else {
-      quoteNumbers = Array.from(
-        new Set(
-          ((data as unknown as QuoteItemUsageRow[] | null) ?? [])
-            .map((row) => row.quotes?.quote_number?.trim())
-            .filter((quoteNumber): quoteNumber is string => !!quoteNumber),
-        ),
-      );
+      continue;
+    }
+    const usageRows: QuoteItemUsageRow[] = data ?? [];
+    for (const row of usageRows) {
+      const refs = Array.isArray(row.quotes) ? row.quotes : row.quotes ? [row.quotes] : [];
+      for (const ref of refs) {
+        const quoteNumber = ref.quote_number?.trim();
+        if (quoteNumber) quoteNumberSet.add(quoteNumber);
+      }
     }
   }
+  const quoteNumbers = Array.from(quoteNumberSet);
 
   type ArtAttachmentRow = { id: string };
   const { data: artRows, error: artError } = await untypedFrom('art_file_attachments')
@@ -538,9 +548,13 @@ async function findMockupUsage(
     .eq('mockup_id', id)
     .limit(20);
   if (artError) {
-    logger.warn('[deleteMockupFromDb] Falha ao checar art_file_attachments (não bloqueia)', artError);
+    logger.warn(
+      '[deleteMockupFromDb] Falha ao checar art_file_attachments (não bloqueia)',
+      artError,
+    );
   }
-  const artAttachments = ((artRows as ArtAttachmentRow[] | null) ?? []).length;
+  const artList: ArtAttachmentRow[] = artRows ?? [];
+  const artAttachments = artList.length;
 
   if (quoteNumbers.length === 0 && artAttachments === 0) return null;
   return { quoteNumbers, artAttachments };
@@ -596,18 +610,6 @@ export function validateSvgLogo(logoDataUrl: string): { valid: boolean; reason?:
   }
 }
 
-export function buildMockupToastMessage(
-  technique: string,
-  revisionsLeft?: number,
-): { title: string; description: string } {
-  const title = `Mockup gerado com ${technique}`;
-  const description =
-    revisionsLeft !== undefined && revisionsLeft > 0
-      ? `Você ainda tem ${revisionsLeft} revisões disponíveis.`
-      : 'Resultado final.';
-  return { title, description };
-}
-
 export function buildTechniqueList(techniquesRaw: unknown[]): Technique[] {
   return techniquesRaw
     .filter(
@@ -621,10 +623,4 @@ export function buildTechniqueList(techniquesRaw: unknown[]): Technique[] {
     }));
 }
 
-export function toastMockupSaved(productName: string): void {
-  toast.success(`Mockup de ${productName} salvo no histórico!`);
-}
-
-export function toastMockupError(reason?: string): void {
-  toast.error(reason || 'Erro ao gerar mockup. Tente novamente.');
-}
+export { buildMockupToastMessage, toastMockupError, toastMockupSaved } from './mockupToasts';

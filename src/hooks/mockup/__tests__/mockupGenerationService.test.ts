@@ -68,9 +68,23 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
+});
 vi.mock('@/lib/mockup-storage', () => ({
   uploadLogoToStorage: vi.fn(() => 'https://storage/uploaded-logo.png'),
   downloadImageAsPdfFromUrl: vi.fn(async () => {}),
+  // L131: o serviço assina em lote na leitura e extrai o caminho na escrita.
+  extractMockupStoragePath: vi.fn((v: string | null) => {
+    if (!v) return null;
+    const m = /\/mockup-assets\/(.+)$/.exec(v.split('?')[0] ?? '');
+    return m?.[1] ?? (v.includes('/') && !/^[a-z]+:/i.test(v) ? v : null);
+  }),
+  signMockupAssetPaths: vi.fn(async () => new Map<string, string>()),
+  resolveMockupAssetUrl: vi.fn(async (v: string | null) => v),
+  MOCKUP_ASSETS_BUCKET: 'mockup-assets',
+  MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS: 604800,
 }));
 
 vi.mock('sonner', () => ({
@@ -240,6 +254,14 @@ describe('saveMockupToDb', () => {
     expect(uploadLogoToStorage).toHaveBeenCalledTimes(1);
     expect(captured.insert!.logo_url).toBe('https://storage/uploaded-logo.png');
     expect(captured.insert!.product_id).toBeNull();
+    // O retry sem vínculo não pode ser silencioso: avisa o vendedor e deixa o motivo no payload.
+    expect(toast.warning).toHaveBeenCalledWith(
+      'Mockup salvo sem vínculo com o produto',
+      expect.objectContaining({ description: expect.any(String) }),
+    );
+    const cfg = captured.insert!.area_config as Record<string, unknown>;
+    expect(cfg.product_link_warning).toEqual({ code: '23503', productId: 'ghost' });
+    expect(cfg.positionX).toBeDefined();
   });
 
   it('returns null (does not throw) when the insert fails', async () => {
@@ -345,6 +367,31 @@ describe('deleteMockupFromDb', () => {
     expect((failure as Error).message).toContain('ORC-1001');
     expect(calls.some((c) => c.table === 'quote_items' && c.method === 'contains')).toBe(true);
     expect(calls.some((c) => c.table === 'generated_mockups' && c.method === 'update')).toBe(false);
+  });
+
+  it('bloqueia exclusão também pelo caminho do bucket gravado em quote_items (L1137)', async () => {
+    tableResults.generated_mockups = {
+      data: [
+        {
+          logo_url: null,
+          mockup_url:
+            'https://x.supabase.co/storage/v1/object/public/mockup-assets/u1/mockups/a.png',
+        },
+      ],
+      error: null,
+    };
+    tableResults.quote_items = {
+      data: [{ quote_id: 'q2', quotes: { quote_number: 'ORC-2002' } }],
+      error: null,
+    };
+    tableResults.art_file_attachments = { data: [], error: null };
+
+    const failure = await deleteMockupFromDb('m7', 'user-1').catch((e: unknown) => e);
+    expect(isMockupInUseError(failure)).toBe(true);
+    const containsArgs = calls
+      .filter((c) => c.table === 'quote_items' && c.method === 'contains')
+      .map((c) => c.args[1]);
+    expect(containsArgs).toContainEqual(['u1/mockups/a.png']);
   });
 
   it('bloqueia exclusão quando há arquivo de arte com mockup_id (L1137)', async () => {

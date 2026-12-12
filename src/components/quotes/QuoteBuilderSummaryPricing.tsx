@@ -34,6 +34,8 @@ interface QuoteBuilderSummaryPricingProps {
   setNegotiationMarkup?: (v: number) => void;
   realSubtotal?: number;
   realDiscountPercent?: number;
+  /** Margem real da proposta em %; omitido vale 0. */
+  currentMarginPercent?: number;
   formatCurrency: (v: number) => string;
 }
 
@@ -53,6 +55,8 @@ export function QuoteBuilderSummaryPricing({
   setNegotiationMarkup,
   realSubtotal = 0,
   realDiscountPercent = 0,
+  /** Margem real da proposta em % (subtotal real menos custo, sobre o real). */
+  currentMarginPercent = 0,
   formatCurrency,
 }: QuoteBuilderSummaryPricingProps) {
   if (items.length === 0) return null;
@@ -61,7 +65,7 @@ export function QuoteBuilderSummaryPricing({
     discountType === 'percent'
       ? discountValue
       : realSubtotal > 0
-        ? (discountAmount / (realSubtotal * (1 + (negotiationMarkup || 0) / 100))) * 100
+        ? (discountAmount / presentedSubtotal) * 100
         : 0;
 
   return (
@@ -252,6 +256,18 @@ export function QuoteBuilderSummaryPricing({
         )}
       </div>
 
+      {realSubtotal > 0 && (
+        <div className="px-4 pt-3">
+          {/* Margem da proposta contra a mediana do próprio vendedor:
+              verde = acima do histórico, âmbar = abaixo. */}
+          <MarginInsightBadge
+            currentMarginPercent={currentMarginPercent}
+            realMarginPercent={realDiscountPercent}
+            markupPercent={negotiationMarkup ?? 0}
+          />
+        </div>
+      )}
+
       {/* Negotiation Markup + Price Comparison (lado a lado) */}
       {setNegotiationMarkup && (
         <div className="px-4 pt-3">
@@ -281,12 +297,11 @@ export function QuoteBuilderSummaryPricing({
                     discountType === 'percent'
                       ? discountValue
                       : realSubtotal > 0
-                        ? (discountAmount / (realSubtotal * (1 + (negotiationMarkup || 0) / 100))) *
-                          100
+                        ? (discountAmount / presentedSubtotal) * 100
                         : 0
                   }
                   realDiscountPercent={realDiscountPercent}
-                  presentedSubtotal={realSubtotal * (1 + negotiationMarkup / 100)}
+                  presentedSubtotal={presentedSubtotal}
                   isOverLimit={
                     maxDiscountPercent !== null &&
                     maxDiscountPercent !== undefined &&

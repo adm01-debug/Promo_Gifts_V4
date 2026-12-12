@@ -82,6 +82,7 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
             product_image_url: imageUrl,
             quantity: initialQuantity,
             unit_price: product.price,
+            min_quantity: product.minQuantity,
             color_name: colorName,
             color_hex: colorHex,
             size_code: sizeCode,
@@ -154,7 +155,9 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
   const handleMockupUrlsChange = useCallback((index: number, mockupUrls: string[]) => {
     setItems((prev) =>
       prev.map((item, idx) =>
-        idx === index ? { ...item, mockup_urls: Array.from(new Set(mockupUrls.filter(Boolean))) } : item,
+        idx === index
+          ? { ...item, mockup_urls: Array.from(new Set(mockupUrls.filter(Boolean))) }
+          : item,
       ),
     );
   }, []);
