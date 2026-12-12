@@ -5,19 +5,13 @@ import { ptBR } from 'date-fns/locale';
 import {
   ArrowLeft,
   ChevronDown,
-  Copy,
   CreditCard,
-  Edit2,
   Eye,
-  History,
   Loader2,
-  MoreHorizontal,
   Package,
   RefreshCw,
   Shield,
   Truck,
-  Trash2,
-  Undo2,
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import {
@@ -30,14 +24,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
@@ -64,8 +56,9 @@ import type { FreightProductLabels } from '@/components/freight-plan/FreightMiss
 import { parseStoredFreightPlan } from '@/lib/freight';
 import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
-import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
+import { QuoteViewActionsMenu } from '@/components/quotes/QuoteViewActionsMenu';
+import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
@@ -240,6 +233,8 @@ export default function QuoteViewPage() {
               />
             )}
 
+            <QuoteConvertToOrderButton quote={quote} />
+
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
                 {/* Split button: clique principal sincroniza tudo; caret abre menu */}
@@ -293,116 +288,15 @@ export default function QuoteViewPage() {
               </div>
             )}
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="h-7 w-7 rounded-full border-primary/40 hover:border-primary hover:bg-primary/10"
-                  aria-label="Mais opções"
-                >
-                  <MoreHorizontal className="h-4 w-4 text-primary" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                sideOffset={6}
-                className="w-44 rounded-lg p-1.5 text-[12px] leading-tight tracking-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2 [&_svg]:h-3.5 [&_svg]:w-3.5"
-              >
-                {quote.status === 'sent' && (
-                  <DropdownMenuItem
-                    onClick={async () => {
-                      try {
-                        // BUG-REVERT-SILENT-FAIL FIX: Supabase .update() does NOT throw on RLS
-                        // denial or DB errors — it returns { error }. Without destructuring, an
-                        // RLS rejection was silently swallowed and the success toast fired anyway,
-                        // misleading the seller into thinking the status was reverted when it wasn't.
-                        // Etapa 099 (ACH-086): a escrita passa pelo caminho único, que valida
-                        // sent → pending no mapa do FE antes do UPDATE.
-                        await updateQuoteStatusSafely({
-                          quoteId: quote.id ?? '',
-                          from: quote.status,
-                          to: 'pending',
-                          source: 'ui',
-                        });
-                        await logQuoteHistory(
-                          quote.id ?? '',
-                          'status_change',
-                          'Status revertido para Pendente',
-                          { oldValue: quote.status, newValue: 'pending' },
-                        );
-                        setQuote((prev) => (prev ? { ...prev, status: 'pending' } : prev));
-                        toast.success('Sincronização cancelada');
-                      } catch (err: unknown) {
-                        const msg = err instanceof Error ? err.message : 'Erro';
-                        toast.error('Erro ao cancelar', { description: msg });
-                      }
-                    }}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <Undo2 className="mr-2 h-4 w-4" /> Cancelar Sincronização
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => navigate(`/orcamentos/${id}/editar`)}>
-                  <Edit2 className="mr-2 h-4 w-4" /> Editar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={async () => {
-                    const newQuote = await duplicateQuote(quote.id ?? '');
-                    if (!newQuote?.id) {
-                      toast.error('Não foi possível duplicar o orçamento.');
-                      return;
-                    }
-                    const newId = newQuote.id;
-                    // Paridade com a exclusão: toast único com Desfazer (undo =
-                    // deletar a cópia recém-criada). 8s de janela.
-                    showUndoToast({
-                      title: 'Orçamento duplicado',
-                      description: 'Você pode desfazer esta ação.',
-                      duration: 8000,
-                      onUndo: async () => {
-                        const ok = await deleteQuote(newId);
-                        if (ok) toast.success('Duplicação desfeita.');
-                        else toast.error('Não foi possível desfazer a duplicação.');
-                      },
-                    });
-                    navigate(`/orcamentos/${newId}`);
-                  }}
-                  data-testid="quote-actions-duplicate"
-                >
-                  <Copy className="mr-2 h-4 w-4" /> Duplicar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    if (!quote?.id) return;
-                    setDeleteOpen(true);
-                  }}
-                  className="text-destructive focus:text-destructive"
-                  data-testid="quote-actions-delete"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" /> Excluir
-                </DropdownMenuItem>
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                      <History className="mr-2 h-4 w-4" /> Histórico
-                    </DropdownMenuItem>
-                  </SheetTrigger>
-                  <SheetContent className="flex flex-col gap-0 sm:max-w-md">
-                    <SheetHeader className="border-b border-border/40 pb-4">
-                      <SheetTitle className="flex items-center gap-2 text-base font-semibold">
-                        <History className="h-4 w-4 text-primary" aria-hidden="true" />
-                        Histórico de Alterações
-                      </SheetTitle>
-                    </SheetHeader>
-                    <div className="flex-1 overflow-hidden pt-4">
-                      <QuoteHistoryPanel quoteId={quote.id ?? ''} />
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <QuoteViewActionsMenu
+              quote={quote}
+              quoteId={id}
+              setQuote={setQuote}
+              logQuoteHistory={logQuoteHistory}
+              duplicateQuote={duplicateQuote}
+              deleteQuote={deleteQuote}
+              onDeleteRequest={() => setDeleteOpen(true)}
+            />
           </div>
         </div>
 
@@ -532,10 +426,7 @@ export default function QuoteViewPage() {
             {freightPlanView && (
               <>
                 <Separator />
-                <FreightPlanPanel
-                  plan={freightPlanView.plan}
-                  products={freightPlanView.products}
-                />
+                <FreightPlanPanel plan={freightPlanView.plan} products={freightPlanView.products} />
               </>
             )}
 

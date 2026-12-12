@@ -5,11 +5,24 @@
  */
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 
 import AdminDescontinuadosPage from '@/pages/admin/AdminDescontinuadosPage';
 
+// SpotRemovedSweepPanel (filho da pagina) usa useQuery: sem provider o render
+// quebra com "No QueryClient set". retry:false para o teste nao esperar backoff.
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <AdminDescontinuadosPage />
+    </QueryClientProvider>,
+  );
+}
+
 vi.mock('@/hooks/products/useDiscontinuedProducts', () => ({
+  BULK_DEACTIVATION_MAX: 200,
   useDiscontinuedStats: () => ({
     data: {
       total_ativos: 8047,
@@ -38,6 +51,9 @@ vi.mock('@/hooks/products/useDiscontinuedProducts', () => ({
   }),
   useDeactivationRequests: () => ({ data: [], isLoading: false, isError: false }),
   useRequestDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  // A pagina ganhou o pedido em lote (useBulkRequestDeactivation); o mock tinha
+  // ficado para tras e o render abortava antes de montar qualquer KPI.
+  useBulkRequestDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useApproveDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useRejectDeactivation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
@@ -58,7 +74,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('AdminDescontinuadosPage', () => {
   it('monta KPIs, filtros, painel de aprovacao e tabela', () => {
-    render(<AdminDescontinuadosPage />);
+    renderPage();
     expect(screen.getByTestId('page-title-descontinuados')).toBeInTheDocument();
     expect(screen.getByTestId('discontinued-kpis')).toHaveTextContent('1.757');
     expect(screen.getByTestId('filter-status')).toBeInTheDocument();
@@ -69,7 +85,7 @@ describe('AdminDescontinuadosPage', () => {
   });
 
   it('mostra a paginacao quando o total passa de uma pagina', () => {
-    render(<AdminDescontinuadosPage />);
+    renderPage();
     expect(screen.getByTestId('discontinued-pagination')).toHaveTextContent('de 1.757');
   });
 });

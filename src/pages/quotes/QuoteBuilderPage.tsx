@@ -622,9 +622,9 @@ export default function QuoteBuilderPage() {
                       approvedOn={null}
                       productNames={
                         new Map(
-                          s.items
-                            .filter((item) => item.product_id)
-                            .map((item) => [item.product_id as string, item.product_name]),
+                          s.items.flatMap((item) =>
+                            item.product_id ? [[item.product_id, item.product_name] as const] : [],
+                          ),
                         )
                       }
                       deliveryMode={s.deliveryMode}

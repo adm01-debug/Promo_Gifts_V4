@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { SectionErrorBoundary } from '@/components/errors/SectionErrorBoundary';
 import { PageSEO } from '@/components/seo/PageSEO';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,10 +18,7 @@ import { cn } from '@/lib/utils';
 import {
   Activity,
   AlertTriangle,
-  Clock,
-  Database,
   RefreshCw,
-  Zap,
   Trash2,
   Download,
   FileText,
@@ -44,6 +41,9 @@ import {
   GridCardsSkeleton,
 } from '@/pages/admin/telemetry/TelemetrySkeletons';
 import { InstrumentationToggleButton } from '@/components/admin/telemetry/InstrumentationToggleButton';
+import { NavigationPatternsCard } from '@/components/admin/telemetry/NavigationPatternsCard';
+import { VoiceCommandStatsCard } from '@/components/admin/telemetry/VoiceCommandStatsCard';
+import { TelemetryStatsSection } from '@/pages/admin/telemetry/TelemetryStatsSection';
 
 // ============================================================================
 // CODE-SPLIT: cada card pesado entra como chunk próprio.
@@ -386,73 +386,18 @@ export default function AdminTelemetriaPage() {
           </Suspense>
         </SectionErrorBoundary>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {[
-            {
-              icon: AlertTriangle,
-              color: 'destructive',
-              value: stats.verySlow,
-              label: 'Muito Lentas (>8s)',
-            },
-            { icon: Clock, color: 'warning', value: stats.slow, label: 'Lentas (>3s)' },
-            { icon: Zap, color: 'destructive', value: stats.errors, label: 'Erros' },
-            {
-              icon: Database,
-              color: 'primary',
-              value: formatDuration(stats.avgDuration),
-              label: 'Média de duração',
-            },
-          ].map(({ icon, color, value, label }) => {
-            const IconComponent = icon;
+        <TelemetryStatsSection stats={stats} topOffenders={topOffenders} />
 
-            return (
-              <Card key={label}>
-                <CardContent className="flex items-center gap-3 p-4">
-                  <div className={`rounded-lg p-2 bg-${color}/10`}>
-                    <IconComponent className={`h-5 w-5 text-${color}`} />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold">{value}</p>
-                    <p className="text-[11px] text-muted-foreground">{label}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        <SectionErrorBoundary
+          section="telemetry.NavigationPatternsCard"
+          label="padrões de navegação"
+        >
+          <NavigationPatternsCard />
+        </SectionErrorBoundary>
 
-        {/* Top Offenders */}
-        {topOffenders.length > 0 && (
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Database className="h-4 w-4" />
-                Tabelas Mais Problemáticas
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {topOffenders.map((s) => (
-                  <div key={s.name} className="rounded-lg border border-border/50 bg-muted/30 p-3">
-                    <p className="truncate font-mono text-sm font-medium" title={s.name}>
-                      {s.name}
-                    </p>
-                    <div className="mt-1 flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">{s.count}× alertas</span>
-                      <span className="text-xs text-destructive">
-                        max {formatDuration(s.maxMs)}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[10px] text-muted-foreground">
-                      média: {formatDuration(Math.round(s.totalMs / s.count))}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        <SectionErrorBoundary section="telemetry.VoiceCommandStatsCard" label="comandos de voz">
+          <VoiceCommandStatsCard />
+        </SectionErrorBoundary>
 
         <SectionErrorBoundary section="telemetry.TelemetryCharts" label="gráficos de telemetria">
           <Suspense fallback={<ChartsSkeleton />}>

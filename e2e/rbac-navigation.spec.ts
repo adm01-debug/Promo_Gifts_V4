@@ -5,7 +5,7 @@
  * e funcionalidades designados, conforme a matriz de permissões.
  */
 import { test, expect } from "./fixtures/test-base";
-import { loginAs, logout } from "./helpers/auth";
+import { loginAs, logout, LOGIN_URL_RE } from "./helpers/auth";
 import { gotoAndSettle } from "./helpers/nav";
 
 test.describe("RBAC & Navigation Integrity", () => {
@@ -103,7 +103,7 @@ test.describe("RBAC & Navigation Integrity", () => {
       await page.goto(targetPath);
       
       // Deve estar na tela de login com state.from preservado (implícito no redirect do ProtectedRoute)
-      await expect(page).toHaveURL(/\/login/);
+      await expect(page).toHaveURL(LOGIN_URL_RE);
       
       // Faz login manual para testar o fluxo de retorno
       const email = process.env.E2E_USER_EMAIL!;
@@ -124,7 +124,7 @@ test.describe("RBAC & Navigation Integrity", () => {
     test("tentativa de acesso direto a rota admin por usuário deslogado", async ({ page }) => {
       await logout(page);
       await page.goto("/admin/usuarios");
-      await expect(page).toHaveURL(/\/login/);
+      await expect(page).toHaveURL(LOGIN_URL_RE);
     });
   });
 });

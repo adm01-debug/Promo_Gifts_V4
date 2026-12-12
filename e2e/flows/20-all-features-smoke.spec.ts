@@ -23,7 +23,7 @@ import {
   findUnknownCoveredFeatures,
 } from "../routes/_catalog";
 import { gotoAndWaitReady, pollUntil } from "../helpers/waits";
-import { loginAs } from "../helpers/auth";
+import { loginAs, LOGIN_URL_RE } from "../helpers/auth";
 
 /** Ordem fixa: garante mesmo relatório em todo run do CI. */
 test.describe.configure({ mode: "serial" });
@@ -312,7 +312,7 @@ test.describe("@smoke Rotas públicas (gate de CI)", () => {
     await expect(submit).toBeVisible({ timeout: TIMEOUT_BTN });
     await expect(submit).toBeEnabled({ timeout: TIMEOUT_BTN });
     await submit.click({ timeout: TIMEOUT_BTN });
-    await expect(page).toHaveURL(/\/login/, { timeout: TIMEOUT_URL });
+    await expect(page).toHaveURL(LOGIN_URL_RE, { timeout: TIMEOUT_URL });
     await expect(submit).toBeEnabled({ timeout: TIMEOUT_BTN });
   });
 

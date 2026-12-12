@@ -15,6 +15,7 @@ import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCatalogQuality } from '@/hooks/products/useCatalogQuality';
 import { ProductPropertiesGapPanel } from './ProductPropertiesGapPanel';
+import { CatalogAttributeBackfill } from './CatalogAttributeBackfill';
 
 const integer = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
@@ -207,6 +208,8 @@ export function CatalogQualityPanel() {
       </div>
 
       <ProductPropertiesGapPanel />
+
+      <CatalogAttributeBackfill />
 
       {data.snapshot_at && (
         <p className="text-[10px] text-muted-foreground/70">

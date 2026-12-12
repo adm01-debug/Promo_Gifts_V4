@@ -41,4 +41,4 @@ export const intelligenceGroup: NavGroup = {
       tooltip: 'Veja quais produtos concentram o dinheiro do catálogo.',
     },
   ],
-}
+};

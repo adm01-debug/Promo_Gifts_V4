@@ -70,7 +70,8 @@ export const publicQuoteQueryKey = (token: string) => ['public-quote', token] as
 export async function fetchPublicQuote(token: string): Promise<PublicQuotePayload | null> {
   const { data, error } = await untypedRpc('get_quote_public_by_token', { _token: token });
   if (error) throw error;
-  return (data as PublicQuotePayload | null) ?? null;
+  const payload: PublicQuotePayload | null = data ?? null;
+  return payload;
 }
 
 export function usePublicQuote(token: string | undefined) {

@@ -1,6 +1,7 @@
 import { Route } from 'react-router-dom';
 import {
   FollowUpsPage,
+  OrderViewPage,
   QuoteBuilderPage,
   QuoteTemplatesPage,
   QuoteViewPage,
@@ -44,5 +45,9 @@ export const quoteRoutes = (
         </ValidQuoteIdRoute>
       }
     />
+
+    {/* Pedido gerado por `convert_quote_to_order`; o selo "Pedido #…" da tela
+        do orçamento e `QuoteConvertToOrderButton` navegam para cá. */}
+    <Route path="/pedidos/:id" element={<OrderViewPage />} />
   </>
 );
