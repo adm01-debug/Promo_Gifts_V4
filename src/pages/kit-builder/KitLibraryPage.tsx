@@ -32,8 +32,6 @@ import { KitLibraryFilters, type SortOption } from '@/components/kit-library/Kit
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
-import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
-import { KitCompareBar, nextCompareSelection } from '@/components/kit-library/KitCompareBar';
 import {
   useCustomKitPersistence,
   useKitTemplates,
@@ -41,7 +39,7 @@ import {
   type KitTemplateRow,
 } from '@/hooks/kit-builder';
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
-import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
+import { buildCustomKitInsert } from '@/lib/kit-library/buildCustomKitInsert';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { cn } from '@/lib/utils';
 
@@ -143,6 +141,26 @@ export async function deleteOwnKit(userId: string, id: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * L420: arquivar kit. O filtro "Arquivados" da biblioteca existia mas nada
+ * gravava `status`, então ele vinha sempre vazio e a única saída era excluir.
+ * Reativar volta como 'draft' — o status anterior ('ready') não é recuperável
+ * e 'draft' nunca promete um kit válido que não é.
+ */
+export async function setOwnKitStatus(
+  userId: string,
+  id: string,
+  status: 'archived' | 'draft',
+): Promise<void> {
+  if (!userId) throw new Error('Não autenticado');
+  const { error } = await supabase
+    .from('custom_kits')
+    .update({ status })
+    .eq('id', id)
+    .eq('user_id', userId);
+  if (error) throw error;
+}
+
 export async function setOwnKitFavorite(userId: string, id: string, value: boolean): Promise<void> {
   if (!userId) throw new Error('Não autenticado');
   const { error } = await supabase
@@ -168,8 +186,6 @@ export default function KitLibraryPage() {
   const [statusFilter, setStatusFilter] = useState<KitStatusFilter>('all');
   const [view, setView] = useState<LibraryView>('grid');
   const [previewTemplate, setPreviewTemplate] = useState<KitTemplateRow | null>(null);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
 
   // Mine
   const {
@@ -215,10 +231,30 @@ export default function KitLibraryPage() {
     onError: () => toast.error('Erro ao atualizar favorito'),
   });
 
+  const archiveMutation = useMutation({
+    mutationFn: async ({ id, archived }: { id: string; archived: boolean }) => {
+      await setOwnKitStatus(user?.id ?? '', id, archived ? 'archived' : 'draft');
+      return archived;
+    },
+    onSuccess: (archived) => {
+      queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
+      toast.success(archived ? 'Kit arquivado' : 'Kit reativado');
+    },
+    onError: () => toast.error('Erro ao arquivar kit'),
+  });
+
   const duplicateMutation = useMutation({
     mutationFn: async (kit: CustomKitRow) => {
       if (!user?.id) throw new Error('Não autenticado');
-      await duplicateCustomKit(kit, crypto.randomUUID());
+      const payload = buildCustomKitInsert(kit, {
+        user_id: user.id,
+        name: `${kit.name} (cópia)`,
+        status: 'draft',
+        is_pinned: false,
+        last_used_at: null,
+      });
+      const { error } = await supabase.from('custom_kits').insert(payload as never);
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
@@ -332,11 +368,6 @@ export default function KitLibraryPage() {
     };
   };
 
-  const toggleCompare = (id: string) => setCompareIds((prev) => nextCompareSelection(prev, id));
-
-  const selectedKits = myKits.filter((k) => compareIds.includes(k.id)).map(toComparisonKit);
-  const compareEnabled = tab !== 'suggested';
-
   const tplToCard = (t: KitTemplateRow): KitCardData => ({
     id: t.id,
     name: t.name,
@@ -388,14 +419,6 @@ export default function KitLibraryPage() {
       </div>
 
       <KitLibraryStats kits={myKits} />
-
-      {compareEnabled && (
-        <KitCompareBar
-          count={compareIds.length}
-          onClear={() => setCompareIds([])}
-          onCompare={() => setCompareOpen(true)}
-        />
-      )}
 
       {/* Search */}
       <div className="relative max-w-md">
@@ -545,9 +568,12 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
                       }
                       onTogglePin={() => togglePinned(pinnedKit.id, false)}
-                      selectable
-                      selected={compareIds.includes(pinnedKit.id)}
-                      onToggleSelect={() => toggleCompare(pinnedKit.id)}
+                      onToggleArchive={() =>
+                        archiveMutation.mutate({
+                          id: pinnedKit.id,
+                          archived: pinnedKit.status !== 'archived',
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -572,9 +598,9 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                       }
                       onTogglePin={() => togglePinned(k.id, true)}
-                      selectable
-                      selected={compareIds.includes(k.id)}
-                      onToggleSelect={() => toggleCompare(k.id)}
+                      onToggleArchive={() =>
+                        archiveMutation.mutate({ id: k.id, archived: k.status !== 'archived' })
+                      }
                     />
                   ))}
                 </div>
@@ -651,9 +677,6 @@ export default function KitLibraryPage() {
                     favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                   }
                   onTogglePin={() => togglePinned(k.id, !k.is_pinned)}
-                  selectable
-                  selected={compareIds.includes(k.id)}
-                  onToggleSelect={() => toggleCompare(k.id)}
                 />
               ))}
             </div>
@@ -671,8 +694,6 @@ export default function KitLibraryPage() {
         onSelectRelated={(t) => setPreviewTemplate(t)}
         isCloning={isCloning}
       />
-
-      <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
 
       {/* Delete dialog */}
       <ConfirmDialog

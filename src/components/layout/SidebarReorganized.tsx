@@ -33,19 +33,19 @@ import {
   SlidersHorizontal,
   ClipboardCheck,
   Boxes,
-  CalendarClock,
   PackageX,
   ImagePlus,
   BarChart3,
   Crosshair,
   Settings,
   Plug,
-  Stethoscope,
   ChevronsDownUp,
   Cloud,
   BookOpen,
   UserCheck,
   Database,
+  CalendarHeart,
+  Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -60,6 +60,7 @@ import {
   withPendingApprovalBadge,
 } from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
+import { useNavShortcuts } from './sidebar/useNavShortcuts';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -284,6 +285,13 @@ const navGroups: NavGroup[] = [
         tooltip: 'Ligue cada usuário ao vendedor certo no CRM e corrija vínculos errados.',
       },
       {
+        icon: Percent,
+        label: 'Limites de Desconto',
+        href: '/admin/limites-desconto',
+        adminOnly: true,
+        tooltip: 'Defina o teto de desconto de cada vendedor e veja o impacto nas aprovações.',
+      },
+      {
         icon: Settings,
         label: 'Configurações',
         href: '/configuracoes',
@@ -310,14 +318,6 @@ const navGroups: NavGroup[] = [
         href: '/admin/sessoes',
         devOnly: true,
         tooltip: 'Veja sessões de login ativas e revogue o acesso de um usuário.',
-      },
-      {
-        icon: Stethoscope,
-        label: 'Diagnósticos',
-        href: '/admin/diagnosticos',
-        devOnly: true,
-        tooltip:
-          'Veja os relatórios de saúde que o banco já calcula: catálogo, infraestrutura e permissões.',
       },
       {
         icon: Plug,
@@ -358,17 +358,16 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
           },
           {
+            icon: FolderOpen,
+            label: 'Categoria a revisar',
+            href: '/admin/categoria-a-revisar',
+            tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
+          },
+          {
             icon: Boxes,
             label: 'Caixas de transporte',
             href: '/admin/cadastros?tab=caixas',
             tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
-          },
-          {
-            icon: Database,
-            label: 'Dados do backend',
-            href: '/admin/dados-backend',
-            tooltip:
-              'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
           },
           {
             icon: ClipboardCheck,
@@ -393,17 +392,17 @@ const navGroups: NavGroup[] = [
       },
       {
         icon: Boxes,
-        label: 'Kits prontos',
+        label: 'Templates de Kits',
         href: '/admin/kit-templates',
         adminOnly: true,
-        tooltip: 'Cadastre os kits sugeridos ao vendedor para montar mais rápido.',
+        tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
       },
       {
-        icon: Gauge,
-        label: 'Métricas de kits',
+        icon: BarChart3,
+        label: 'Métricas de Kits',
         href: '/admin/kit-templates/metricas',
         adminOnly: true,
-        tooltip: 'Veja quais kits prontos a equipe mais usa e o que precisa de ajuste.',
+        tooltip: 'Veja o desempenho de vendas de cada template de kit.',
       },
       {
         icon: Sparkles,
@@ -483,11 +482,11 @@ const navGroups: NavGroup[] = [
         tooltip: 'Veja em que caixa cada produto cabe e quais ainda não têm embalagem.',
       },
       {
-        icon: CalendarClock,
-        label: 'Promessas de Reposição',
-        href: '/admin/promessas-fornecedor',
+        icon: CalendarHeart,
+        label: 'Datas comemorativas',
+        href: '/admin/datas-comemorativas',
         adminOnly: true,
-        tooltip: 'Veja se a data de reposição que o fornecedor promete costuma mudar.',
+        tooltip: 'Defina as cores de cada campanha e tire produtos que não combinam com a data.',
       },
       // Cinco telas que perderam o item de menu em merges "main wins" depois de
       // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
@@ -628,34 +627,7 @@ export const SidebarReorganized = React.memo(
       });
     };
 
-    useEffect(() => {
-      const shortcutMap: Record<string, string> = {};
-      navGroups.forEach((g) =>
-        g.items.forEach((item) => {
-          if (item.shortcut) {
-            shortcutMap[item.shortcut.replace('Alt+', '').toLowerCase()] = item.href;
-          }
-        }),
-      );
-      const handler = (e: KeyboardEvent) => {
-        if (e.altKey && !e.ctrlKey && !e.metaKey) {
-          const target = e.target as HTMLElement;
-          if (
-            target.tagName === 'INPUT' ||
-            target.tagName === 'TEXTAREA' ||
-            target.isContentEditable
-          )
-            return;
-          const href = shortcutMap[e.key.toLowerCase()];
-          if (href) {
-            e.preventDefault();
-            navigate(href);
-          }
-        }
-      };
-      window.addEventListener('keydown', handler);
-      return () => window.removeEventListener('keydown', handler);
-    }, [navigate]);
+    useNavShortcuts(navGroups, navigate);
 
     const hasAnyGroupOpen = Object.values(openGroups).some(Boolean);
 

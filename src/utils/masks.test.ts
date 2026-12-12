@@ -59,9 +59,17 @@ describe('Utility Masks & Validation', () => {
       expect(normalizeCnpj('029316680001889999')).toBe('02931668000188');
     });
 
-    it('strips punctuation and whitespace, mantendo letras (IN RFB 2229)', () => {
-      expect(normalizeCnpj('  02.931.668/0001-88  ')).toBe('02931668000188');
-      expect(normalizeCnpj(' 12.ABC.345/01DE-35 ')).toBe('12ABC34501DE35');
+    it('mantém letras (CNPJ alfanumérico) e normaliza para maiúsculas', () => {
+      // Letras ocupam posições: normaliza e trunca em 14 caracteres.
+      expect(normalizeCnpj('  02abc931.668/0001-88xyz')).toBe('02ABC931668000');
+      expect(normalizeCnpj('12.abc.345/01de-35')).toBe('12ABC34501DE35');
+    });
+
+    it('remove o rótulo "CNPJ:" que vem colado em legados', () => {
+      expect(normalizeCnpj('CNPJ: 38.457.038/0001-60')).toBe('38457038000160');
+      expect(normalizeCnpj('cnpj 12.abc.345/01de-35')).toBe('12ABC34501DE35');
+      // Sem separador após o rótulo, "CNPJ" continua sendo conteúdo legítimo.
+      expect(normalizeCnpj('CNPJ12345678901234')).toBe('CNPJ1234567890');
     });
 
     it('handles null/undefined/empty safely', () => {
@@ -76,21 +84,27 @@ describe('Utility Masks & Validation', () => {
       expect(maskCnpj(stored)).toBe('02.931.668/0001-88');
     });
 
-    it('isNormalizedCnpj accepts only 14 digits without punctuation', () => {
+    it('isNormalizedCnpj accepts only 14 caracteres sem pontuação', () => {
       expect(isNormalizedCnpj('02931668000188')).toBe(true);
+      expect(isNormalizedCnpj('12ABC34501DE35')).toBe(true);
       expect(isNormalizedCnpj('02.931.668/0001-88')).toBe(false);
       expect(isNormalizedCnpj('0293166800018')).toBe(false);
       expect(isNormalizedCnpj('')).toBe(false);
       expect(isNormalizedCnpj(null)).toBe(false);
     });
+
+    it('isNormalizedCnpj rejeita texto livre com letras nos DVs', () => {
+      // Sem DVs numéricos, qualquer texto de 14 letras viraria "CNPJ".
+      expect(isNormalizedCnpj(normalizeCnpj('Peças automotivas'))).toBe(false);
+      expect(isNormalizedCnpj('ABCDEFGHIJKLMN')).toBe(false);
+    });
   });
 
   describe('normalizeCnpj — edge cases (<14, >14, empty)', () => {
-    it('empty / whitespace / somente pontuacao returns ""', () => {
+    it('empty / whitespace returns "" and preserva letras válidas', () => {
       expect(normalizeCnpj('')).toBe('');
       expect(normalizeCnpj('   ')).toBe('');
-      expect(normalizeCnpj('.-/---')).toBe('');
-      // Letras sao caracteres validos de CNPJ alfanumerico (IN RFB 2229).
+      // Pontuação sai; letras viram maiúsculas e permanecem (alfanumérico).
       expect(normalizeCnpj('abc-xyz/---')).toBe('ABCXYZ');
     });
 
@@ -135,6 +149,8 @@ describe('Utility Masks & Validation', () => {
       expect(isNormalizedCnpj(maskCnpj(partial))).toBe(false);
     });
   });
+
+
 
   describe('Phone Masking', () => {
     it('masks a 10-digit landline number', () => {

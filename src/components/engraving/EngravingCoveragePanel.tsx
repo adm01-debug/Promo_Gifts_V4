@@ -284,7 +284,7 @@ export function EngravingCoveragePanel() {
                     <span className="ml-1">{p.codigo}</span> — {p.descricao}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {p.linhas.toLocaleString('pt-BR')} linhas, das carregadas
+                    {p.linhas.toLocaleString('pt-BR')} linhas entre as carregadas
                   </p>
                 </div>
               </div>

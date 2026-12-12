@@ -595,12 +595,11 @@ URL de mockup/arte e guardada crua no orcamento e nao existe bucket privado de o
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
+### `RESOLVIDO` · tamanho medio
+
 Prazo de producao nao aparece no orcamento: ProductionLeadTimeCard/useProductionLeadTime nunca foram montados.
 
-- **Risco se ficar como está:** A proposta sai sem prazo de entrega/producao; o cliente pergunta e o vendedor responde por fora do sistema.
-
-- **Evidência:** git grep -lw ProductionLeadTimeCard em origin/main (sem testes) -> so src/components/freight-plan/ProductionLeadTimeCard.tsx e src/components/freight-plan/index.ts; o proprio arquivo :10 diz 'PONTO UNICO DE MONTAGEM (ainda nao montado em QuoteBuilderPage.tsx)'.
-- **Correção proposta:** Montar <ProductionLeadTimeCard> em src/pages/quotes/QuoteBuilderPage.tsx ao lado do FreightPlanCard (:672), passando items/deliveryMode/estimatedDeliveryDays, e persistir o prazo na quote se o dono quiser mostra-lo na proposta.
+- **Como foi feito:** o card foi montado em `src/pages/quotes/QuoteBuilderPage.tsx`, logo depois do `FreightPlanCard`, recebendo itens (produto, quantidade e personalizacoes), modo de entrega e data pedida. O prazo passou a ser estado do construtor (`estimatedDeliveryDays`) e e gravado em `quotes.estimated_delivery_days` junto com o resto do orcamento; ao reabrir o orcamento e ao restaurar um rascunho o valor volta (casos cobertos por `src/lib/quotes/__tests__/estimatedDeliveryDays.test.ts`).
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
@@ -728,14 +727,11 @@ Rascunho nao e restaurado quando o orcamento e aberto em edicao.
 - **Evidência:** src/hooks/quotes/useQuoteBuilderState.ts:270-271 'enabled: (!!clientId || items.length > 0) && !isEditMode' e 'restoreEnabled: !isEditMode && !hasIncomingHandoff'.
 - **Correção proposta:** Habilitar autosave/restore no modo edicao com chave por quoteId e conflito contra o que veio do banco (useQuoteBuilderState.ts:270-271 + src/lib/quotes/quoteDraftRecovery.ts), com teste do caso de recarregar a pagina no meio da edicao.
 
-### `PENDENTE-CODIGO` · tamanho pequeno
+### `RESOLVIDO` · tamanho pequeno
 
 MOQ (quantidade minima do produto) nao e validada no envio do orcamento comum.
 
-- **Risco se ficar como está:** Vendedor envia orcamento com quantidade abaixo do minimo do fornecedor; o pedido nao pode ser produzido pelo preco cotado e a proposta ja foi para o cliente.
-
-- **Evidência:** src/hooks/quotes/useQuoteBuilderState.helpers.ts:78 'minQuantity: p.min_quantity ?? 1' e :472 'quantity: Math.max(1, parseInt(searchParams.get("min_quantity")...))' sao os unicos usos; validateQuoteForm (chamado em :198) nao recebe nem checa min_quantity.
-- **Correção proposta:** Levar minQuantity de cada item ao validateQuoteForm (src/lib/validations) e bloquear o submit em src/hooks/quotes/useQuoteBuilderState.helpers.ts:198, com mensagem por item; teste unitario no mesmo arquivo de validacao.
+- **Como foi feito:** o item do orcamento passou a carregar `min_quantity` do catalogo (`src/hooks/quotes/quoteTypes.ts`, gravado em `useQuoteItems.addProductWithColor` e no pre-fill por query string em `useQuoteBuilderState.helpers.ts`) e dois gates usam isso: o avanco do passo "Itens" (`validateStep('items')`, bloquearia o vendedor de seguir com quantidade inviavel) e o envio (`handleSaveQuote` em `useQuoteBuilderState.ts`, para `pending_approval`/`pending` — rascunho continua liberado). A mensagem cita produto, minimo e quantidade atual (`findItemsBelowMinQuantity`/`formatMinQuantityViolations` em `src/lib/validations/quoteSchema.ts`). `min_quantity` e runtime-only: `buildItemsInsertPayload` monta o payload campo a campo, entao a coluna nao vai para `quote_items` (a tabela nao tem esse campo). Casos cobertos por `src/lib/validations/__tests__/quoteSchema.minQuantity.test.ts` (4), `src/hooks/quotes/__tests__/useQuoteBuilderState.moq.test.tsx` (4 — bloqueio no envio, rascunho liberado, item no minimo passa, avanco barrado) e um caso em `useQuoteItems.test.ts` (o item guarda o minimo).
 
 ### `PENDENTE-DECISAO` · tamanho grande
 

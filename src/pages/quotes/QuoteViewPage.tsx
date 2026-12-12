@@ -49,11 +49,8 @@ import {
   useQuotes,
 } from '@/hooks/quotes';
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
-
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
-
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
-
 import { QuoteClientInfo } from '@/components/quotes/QuoteClientInfo';
 import { QuoteItemsTable } from '@/components/quotes/QuoteItemsTable';
 import { QuoteTotalsSummary } from '@/components/quotes/QuoteTotalsSummary';
@@ -61,29 +58,15 @@ import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
-import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
-import type { LeadTimeQuoteItemInput } from '@/hooks/freight';
-import type { IsoDate } from '@/lib/lead-time';
 import { parseStoredFreightPlan } from '@/lib/freight';
+import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
-
-/** Item vindo de `fetchQuote`: carrega o array runtime-only de personalizações. */
-type QuoteItemWithPersonalizations = QuoteItem & {
-  personalizations?: Array<{
-    technique_id?: string | null;
-    location_code?: string | null;
-    personalized_quantity?: number | null;
-  }>;
-};
-
-/** A visualização não altera o prazo: o card entra em modo somente leitura. */
-const ignoreEstimatedDeliveryDaysChange = () => undefined;
 
 const statusConfig = Object.fromEntries(
   Object.entries(QUOTE_STATUS_CONFIG).map(([k, v]) => [
@@ -101,6 +84,7 @@ export default function QuoteViewPage() {
   const { getApprovalStatus } = useDiscountApproval();
   const [approvalRequest, setApprovalRequest] = useState<DiscountApprovalRequest | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -151,44 +135,6 @@ export default function QuoteViewPage() {
     return { plan: resultado.plan, products };
   }, [quote]);
 
-  // Prazo de produção na proposta: usa as personalizações que `fetchQuote` já
-  // carrega por item (campo runtime-only `personalizations`) — sem elas o cálculo
-  // ignoraria a personalização e prometeria um prazo menor que o real.
-  const leadTimeItems = useMemo<LeadTimeQuoteItemInput[]>(() => {
-    if (!quote?.items) return [];
-    return quote.items.map((raw) => {
-      const item = raw as QuoteItemWithPersonalizations;
-      return {
-        productId: item.product_id,
-        quantity: item.quantity,
-        personalizations: (item.personalizations ?? []).map((pers) => ({
-          techniqueId: pers.technique_id ?? null,
-          locationCode: pers.location_code ?? null,
-          quantity: pers.personalized_quantity ?? null,
-        })),
-      };
-    });
-  }, [quote]);
-
-  const leadTimeProductNames = useMemo(() => {
-    const names = new Map<string, string>();
-    for (const item of quote?.items ?? []) {
-      if (item.product_id) names.set(item.product_id, item.product_name);
-    }
-    return names;
-  }, [quote]);
-
-  // `approved_at` existe em `quotes` mas ainda não está no tipo `Quote`.
-  const leadTimeApprovedOn = useMemo<IsoDate | null>(() => {
-    const approvedAt = (quote as { approved_at?: string | null } | null)?.approved_at;
-    if (!approvedAt) return null;
-    const parsed = new Date(approvedAt);
-    return Number.isNaN(parsed.getTime()) ? null : format(parsed, 'yyyy-MM-dd');
-  }, [quote]);
-
-  const quoteEstimatedDeliveryDays = (quote as { estimated_delivery_days?: number | null } | null)
-    ?.estimated_delivery_days ?? null;
-
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
       getApprovalStatus(id).then(setApprovalRequest);
@@ -227,7 +173,6 @@ export default function QuoteViewPage() {
         noIndex
       />
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-2.5 px-3 py-2.5 pb-24 sm:space-y-3 sm:px-4 sm:py-3 md:pb-5 lg:px-6 xl:px-8 print:max-w-none print:px-0 print:py-0">
-        {/* Status Timeline (topo da página, sem moldura) */}
         <div className="w-full print:hidden">
           <QuoteStatusTimeline
             status={quote.status}
@@ -238,7 +183,6 @@ export default function QuoteViewPage() {
           />
         </div>
 
-        {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
           <div className="flex items-center gap-2.5">
             <Button
@@ -491,6 +435,9 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
+              quoteId={quote.id}
+              quoteNumber={quote.quote_number}
+              quoteStatus={quote.status}
             />
             <Separator />
             <QuoteItemsTable items={displayItems as never} />
@@ -500,18 +447,6 @@ export default function QuoteViewPage() {
               discountAmount={quote.discount_amount}
               shippingType={quote.shipping_type}
               shippingCost={quote.shipping_cost}
-            />
-            {/* Prazo de produção: o vendedor via isso só no construtor; na proposta
-                enviada o cliente cobrava a data e ele respondia por fora do sistema. */}
-            <ProductionLeadTimeCard
-              items={leadTimeItems}
-              approvedOn={leadTimeApprovedOn}
-              productNames={leadTimeProductNames}
-              deliveryMode="prazo"
-              requestedDate={null}
-              estimatedDeliveryDays={quoteEstimatedDeliveryDays}
-              onEstimatedDeliveryDaysChange={ignoreEstimatedDeliveryDaysChange}
-              readOnly
             />
 
             {(quote.payment_terms || quote.delivery_time) && (
@@ -621,6 +556,12 @@ export default function QuoteViewPage() {
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
+      />
+
+      <QuoteApprovalLinkDialog
+        quoteId={quote?.id ?? null}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
       />
 
       <ConfirmDialog

@@ -245,6 +245,20 @@ jobs:
             exit 1
           fi
 
+          # L185: o registro no ledger é feito por nós, não só pelo `migration repair`
+          # do CLI. Monta o INSERT em arquivo porque `psql -c` não interpola -v.
+          # `version` já é validada por scripts/validate-migration-target.mjs (só dígitos);
+          # `name` vem do basename do arquivo e é escapado contra aspas simples.
+          MIGRATION_NAME="$(basename "$MIGRATION_FILE" .sql)"
+          MIGRATION_NAME="${MIGRATION_NAME#"${MIGRATION_VERSION}_"}"
+          MIGRATION_NAME="${MIGRATION_NAME//\'/\'\'}"
+          LEDGER_INSERT_SQL="${RUNNER_TEMP:-/tmp}/ledger_insert_${MIGRATION_VERSION}.sql"
+          printf "%s\n" \
+            "INSERT INTO supabase_migrations.schema_migrations (version, name, created_by)" \
+            "VALUES ('${MIGRATION_VERSION}', '${MIGRATION_NAME}', 'db-apply-migration.yml')" \
+            "ON CONFLICT (version) DO NOTHING;" \
+            > "$LEDGER_INSERT_SQL"
+
           if [ "$NO_TX" = "true" ]; then
             # transaction: none declarado — sem -1 para permitir operações não-transacionais
             # (CONCURRENTLY, ALTER TYPE ADD VALUE, etc.) aprovadas no preflight.
@@ -255,15 +269,24 @@ jobs:
               -c "SET lock_timeout = '${MIGRATION_LOCK_TIMEOUT}'" \
               -c "SET statement_timeout = '${MIGRATION_STATEMENT_TIMEOUT}'" \
               -f "$MIGRATION_FILE"
+            # L185: sem transação não há como registrar o ledger atomicamente;
+            # registra logo após o arquivo (idempotente) em vez de depender só
+            # do `migration repair` do CLI.
+            psql -X -w -v ON_ERROR_STOP=1 -f "$LEDGER_INSERT_SQL"
           else
             # Migração transacional padrão — -1 garante rollback atômico em caso de erro.
             # Com -1, psql emite BEGIN antes do primeiro -c/-f e COMMIT após o último
             # (ROLLBACK se algum falhar com ON_ERROR_STOP): os SET LOCAL e o arquivo
             # rodam na MESMA transação, na ordem dada.
+            # L185: o registro no ledger é o ÚLTIMO statement da mesma transação. Um
+            # apply bem-sucedido seguido de falha no `migration repair` (rede/CLI)
+            # deixava a versão em produção e fora do ledger — o `blocking_remote_only`
+            # que o Gate E40 acusou nos runs de 2026-12-08.
             psql -X -w -1 -v ON_ERROR_STOP=1 \
               -c "SET LOCAL lock_timeout = '${MIGRATION_LOCK_TIMEOUT}'" \
               -c "SET LOCAL statement_timeout = '${MIGRATION_STATEMENT_TIMEOUT}'" \
-              -f "$MIGRATION_FILE"
+              -f "$MIGRATION_FILE" \
+              -f "$LEDGER_INSERT_SQL"
           fi
 
       - name: Setup Supabase CLI
@@ -272,6 +295,10 @@ jobs:
           version: 2.101.0
 
       - name: migration repair --status applied
+        # L185: desde o INSERT dentro da transação acima, este repair é
+        # idempotência/reconciliação do ledger com o CLI — nunca mais o único
+        # caminho de registro. Se falhar, a versão já está no ledger e o
+        # `post-check` confirma; a DDL não fica órfã.
         run: |
           set -euo pipefail
           supabase link --project-ref "$SUPABASE_PROJECT_REF"

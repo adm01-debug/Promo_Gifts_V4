@@ -234,6 +234,9 @@ export const MagazineEditorPage = lazyWithRetry(
   () => import('@/pages/magazine/MagazineEditorPage'),
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
+export const QuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/public/QuoteApprovalPage'),
+);
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
 );
@@ -319,4 +322,8 @@ export const AdminPromessasFornecedorPage = lazyWithRetry(
 
 export const AdminFilaImagensAsiaPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
+);
+
+export const AdminCategoriaRevisarPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminCategoriaRevisarPage'),
 );
