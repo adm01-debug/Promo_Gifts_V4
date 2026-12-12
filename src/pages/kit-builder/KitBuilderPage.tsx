@@ -21,6 +21,7 @@ import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog'
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
 import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
+import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
@@ -57,6 +58,7 @@ function announceReplacementPrice(previous: KitItem | undefined, next: KitItem) 
 export default function KitBuilderPage() {
   const { state, actions, meta } = useKitBuilderPageState();
   const { handleSaveKit, redo, undo } = actions;
+  const boxSwap = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
   const [tourOpen, setTourOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideChapter, setGuideChapter] = useState<KitMakerGuideChapterId>('items');
@@ -266,6 +268,7 @@ export default function KitBuilderPage() {
         noIndex
       />
       {!state.isLanding && <KitShortcutsDialog />}
+      {boxSwap.confirmDialog}
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
       <KitMakerGuideDialog
         open={guideOpen}
@@ -375,7 +378,7 @@ export default function KitBuilderPage() {
                         selectedBox={state.kitState.box}
                         kitItems={state.kitState.items}
                         kitName={state.kitState.name}
-                        onSelect={actions.selectBox}
+                        onSelect={boxSwap.handleSelectBox}
                         onClear={actions.clearBox}
                         boxes={state.availableBoxes}
                         allBoxes={state.allAvailableBoxes}
