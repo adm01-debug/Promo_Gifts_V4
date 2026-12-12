@@ -11,6 +11,13 @@ import type { Magazine } from '@/types/magazine';
 
 export type StepId = 'content' | 'design' | 'identity' | 'layout' | 'products';
 
+/**
+ * Título que `magazineService.createMagazine` grava quando o vendedor não
+ * digita nada (`src/services/magazineService.ts:507`). Conta como "sem nome":
+ * tem texto, mas não é o nome da revista.
+ */
+export const DEFAULT_MAGAZINE_TITLE = 'Nova Revista';
+
 export interface StepValidation {
   blocks: string[];
   warnings: string[];
@@ -62,6 +69,9 @@ export function canPublish(m: Magazine): boolean {
  * derivado: primeiro com bloqueio; revista sem pendência abre na geração.
  */
 export function resolveInitialStep(m: Magazine, orderedSteps: readonly StepId[]): StepId {
+  // Revista recém-criada já vem com o título padrão, então `identity` não
+  // bloqueia e o editor pulava o passo onde se dá nome à revista.
+  if ((m.title ?? '').trim() === DEFAULT_MAGAZINE_TITLE) return 'identity';
   const blocked = orderedSteps.find((id) => validateStep(id, m).blocks.length > 0);
   return blocked ?? 'layout';
 }
