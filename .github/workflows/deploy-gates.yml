@@ -812,11 +812,14 @@ jobs:
         with:
           skip-install: 'true'
       # Fecha os dois testes P0 de RLS que viviam como it.skip sem corpo
-      # (tests/p0/rls-data-integrity.test.ts). Le as migrations como estado
-      # final de policy: RLS habilitado e nenhuma policy de SELECT/escrita
-      # alcancavel por `anon`, salvo as declaradas em
-      # .security/sensitive-tables-rls.json. Sem banco — roda em todo PR.
-      - name: Gate Q05 - reduzir policies sensiveis e falhar se anon alcancar
+      # (tests/p0/rls-data-integrity.test.ts). Fonte canonica: pg_policies +
+      # pg_class.relrowsecurity do banco canonico; a reducao das migrations fica
+      # como fallback (sem credencial) e como checagem secundaria de divergencia.
+      # Forks nao recebem SUPABASE_ACCESS_TOKEN: neles roda so a fonte estatica.
+      - name: Gate Q05 - RLS das tabelas sensiveis no banco canonico
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
         run: npm run check:sensitive-rls
 
   build:
