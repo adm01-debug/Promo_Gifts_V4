@@ -325,6 +325,7 @@ export default function KitBuilderPage() {
             onReset={actions.resetKit}
             kitState={state.kitState}
             onAIApply={actions.applyAISuggestion}
+            onAIAppend={actions.appendAISuggestion}
             aiCatalogItems={state.allAvailableItems}
             aiCatalogBoxes={state.allAvailableBoxes}
             currentStep={state.wizardState.currentStep}
@@ -351,6 +352,7 @@ export default function KitBuilderPage() {
                       <BoxSelector
                         selectedBox={state.kitState.box}
                         kitItems={state.kitState.items}
+                        kitName={state.kitState.name}
                         onSelect={actions.selectBox}
                         onClear={actions.clearBox}
                         boxes={state.availableBoxes}
@@ -397,8 +399,7 @@ export default function KitBuilderPage() {
                         canProceed={state.wizardState.canProceed}
                         replaceTarget={replaceTarget}
                         onReplaceItem={(oldItemId, newItem) => {
-                          actions.removeItem(oldItemId);
-                          const result = actions.addItem(newItem);
+                          const result = actions.replaceItem(oldItemId, newItem);
                           setReplaceItemTarget(null);
                           actions.goToStep('personalization');
                           return result;

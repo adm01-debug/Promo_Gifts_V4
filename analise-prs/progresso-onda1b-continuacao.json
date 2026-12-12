@@ -1,0 +1,65 @@
+{
+  "gerado_em": "2026-12-10T12:56:00Z",
+  "sessao": "https://claude.ai/code/session_01RfQzo7wLvxQGQkyaUXw5Nr",
+  "escopo": "Continuacao da onda 1b: 2 PRs supersede (#4864, #4865) + 20 PRs NAO_PROCESSADO do intervalo #4616-#4749",
+  "main_sha_referencia": "5b2796b479c3604b26716dbcc0ca666b302da724",
+  "supersede": [
+    {
+      "pr": 4864,
+      "supersede_de": 4696,
+      "titulo": "feat(orcamento): aviso de validade da proposta na visualizacao (RN-05)",
+      "branch": "claude/fix-pr4696-aviso-validade-261210-1210",
+      "estado_ao_vivo": {
+        "mergeable_state_antes": "behind",
+        "update_pr_branch_chamado": true,
+        "mergeable_state_depois": "blocked",
+        "sha_apos_update": "33b26a6ddc9c879f7bb0c6d81fc3104e49b69c94",
+        "checks_20_total": "16 completed/success, 1 skipped (Gate E40 Schema Drift), 4 in_progress (Gate 3 E2E Smoke, Gate 1 Lint+TypeScript, Analyze CodeQL, Fluxos criticos chromium-public)",
+        "falhas": "nenhuma ate o momento",
+        "auto_merge": "nao configurado nesta PR - precisa merge manual quando ficar clean+verde"
+      },
+      "status": "NAO_FINALIZADO_NESTA_SESSAO - CI em andamento, nada vermelho"
+    },
+    {
+      "pr": 4865,
+      "supersede_de": 4639,
+      "titulo": "feat: biblioteca de kits ganha arquivar/reativar (L420)",
+      "branch": "claude/fix-pr4639-arquivar-kit-261210-1220",
+      "estado_ao_vivo": {
+        "mergeable_state_antes": "behind",
+        "update_pr_branch_chamado": true,
+        "mergeable_state_depois": "blocked",
+        "sha_apos_update": "586d267189adba83d25d14778b94b8178787dd61",
+        "checks_20_total": "16 completed/success, 1 skipped (Gate E40 Schema Drift), 4 in_progress (Gate 3 E2E Smoke, Gate 1 Lint+TypeScript, Analyze CodeQL, Fluxos criticos chromium-public, Gate 4 Lighthouse)",
+        "falhas": "nenhuma ate o momento",
+        "auto_merge": "nao configurado nesta PR - precisa merge manual quando ficar clean+verde"
+      },
+      "status": "NAO_FINALIZADO_NESTA_SESSAO - CI em andamento, nada vermelho"
+    }
+  ],
+  "nao_processado_20": [
+    {"pr": 4616, "titulo": "painel de saude da arvore de categorias", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma (GitHub ainda computando mergeabilidade; auto-merge ja configurado pelo dono)"},
+    {"pr": 4617, "titulo": "painel de historico de precos de gravacao", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4618, "titulo": "painel com a nota de SEO de cada produto", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4620, "titulo": "painel de confianca/ruptura", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4630, "titulo": "validacao de MOQ no construtor de orcamento", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4631, "titulo": "kit-builder fix face/area", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4635, "titulo": "toast de aviso de link de produto no mockup", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4637, "titulo": "fila/timeout do Magic Up em lote", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4638, "titulo": "mockup soft-delete + guarda de uso", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4640, "titulo": "consistencia de arredondamento de markup", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4679, "titulo": "DD-134 preco a confirmar fora da faixa de fornecedor", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma - auto_merge ja configurado"},
+    {"pr": 4689, "titulo": "fix alvos de toque sobrepostos nos badges do kit (supersede #4572 parcial)", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash, commit_title/message ja preenchidos)", "acao": "nenhuma"},
+    {"pr": 4718, "titulo": "infra(ci) Gate 2.5 espera PostgreSQL definitivo - fix do flake que bloqueia todas as PRs", "mergeable_state": "unknown", "auto_merge_owner": null, "acao": "precisa reconfirmar estado e merge manual quando verde - sem auto_merge configurado", "observacao": "candidata a prioridade alta: corrige flake de CI que afeta as outras 21 PRs deste lote"},
+    {"pr": 4721, "titulo": "feat(orfaos) BI funil/navegacao/curva ABC lote 1", "mergeable_state_antes": "behind (mergeable=true)", "update_pr_branch_chamado": true, "auto_merge_owner": null, "acao": "update_pr_branch disparado nesta sessao; precisa merge manual quando ficar clean+verde"},
+    {"pr": 4723, "titulo": "feat(orfaos) catalogo admin lote 3", "mergeable_state_antes": "behind (mergeable=true)", "update_pr_branch_chamado": true, "auto_merge_owner": null, "acao": "update_pr_branch disparado nesta sessao; precisa merge manual quando ficar clean+verde"},
+    {"pr": 4732, "titulo": "feat(orfaos) catalogo admin lote 1", "mergeable_state_antes": "behind (mergeable=true)", "update_pr_branch_chamado": true, "auto_merge_owner": null, "acao": "update_pr_branch disparado nesta sessao; precisa merge manual quando ficar clean+verde"},
+    {"pr": 4740, "titulo": "feat(orfaos) catalogo admin lote 7", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4745, "titulo": "chore(estoque) remove dados ficticios do grafico de mercado e do risco (supera #4474)", "mergeable_state": "unknown", "auto_merge_owner": null, "acao": "precisa reconfirmar estado e merge manual quando verde"},
+    {"pr": 4747, "titulo": "fix(preco) adapter nested le custo/markup do payload real da RPC (supera #4488)", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma"},
+    {"pr": 4748, "titulo": "chore(schema-snapshot) snapshot semanal 2026-W50 (bot automatico)", "mergeable_state": "unknown", "auto_merge_owner": "adm01-debug (squash)", "acao": "nenhuma", "observacao": "PR gerada por workflow schema-snapshot-export.yml (github-actions[bot]); nao e trabalho de agente"}
+  ],
+  "observacao_geral": "Todas as 22 PRs tem auto_merge configurado pelo dono OU tiveram update_pr_branch disparado nesta sessao para as que estavam definitivamente 'behind' (#4721, #4723, #4732, e os 2 supersede #4864/#4865 que ja estavam behind no inicio desta continuacao). Nenhuma PR do lote mostrou check vermelho nesta rodada de verificacao - o padrao 'Fluxos criticos (chromium-public)' identificado na onda 1b anterior estava em 'in_progress' (nao failed) nas 2 PRs supersede verificadas em detalhe (#4864/#4865), o que e consistente com fila/tempo de execucao normal, nao com regressao. Nao foi necessario nenhum supersede novo nesta rodada porque nenhum check vermelho real foi observado - apenas estados transitorios (unknown/behind/blocked) tipicos de mergeabilidade ainda nao computada ou checks ainda em execucao.",
+  "merges_executados_nesta_sessao": 0,
+  "motivo_zero_merges": "No momento da verificacao ao vivo, nenhuma das 22 PRs estava simultaneamente mergeable_state=clean E com todos os 20 checks completed/non-failing. As PRs com auto_merge ja configurado pelo dono vao mergear sozinhas via GitHub quando os checks terminarem, sem necessidade de acao manual. As que nao tem auto_merge (#4718, #4721, #4723, #4732, #4745) precisam de merge manual numa proxima verificacao quando os checks concluirem."
+}

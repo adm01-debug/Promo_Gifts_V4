@@ -779,13 +779,18 @@ export function useGlobalSearch() {
         ({ data }) => {
           const userId = data.user?.id;
           if (!userId) return;
+          // Via fn_log_search_analytics em vez de insert direto: a RPC tambem faz o
+          // upsert em user_search_history (historico pessoal, que ficava vazio) e
+          // aplica debounce de 2s por termo+usuario. O redactPii continua aqui porque
+          // a RPC nao redige PII.
           return supabase
-            .from('search_analytics')
-            .insert({
-              user_id: userId,
-              search_term: redactPii(searchQuery.toLowerCase().trim()).slice(0, 200),
-              results_count: finalResults.length,
-              search_context: JSON.stringify({ latency_ms: latencyMs, intent_type: intent.type }),
+            .rpc('fn_log_search_analytics', {
+              p_search_term: redactPii(searchQuery.toLowerCase().trim()).slice(0, 200),
+              p_results_count: finalResults.length,
+              p_search_context: JSON.stringify({
+                latency_ms: latencyMs,
+                intent_type: intent.type,
+              }),
             })
             .then(
               () => undefined,

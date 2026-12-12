@@ -70,4 +70,12 @@ describe('abrir kit salvo fora da lista', () => {
     await waitFor(() => expect(result.current.state.hydrationError).toContain('sem permissão'));
     expect(result.current.state.isHydrating).toBe(false);
   });
+
+  it('distingue falha de consulta de kit inexistente', async () => {
+    maybeSingle.mockResolvedValue({ data: null, error: { message: 'network down' } });
+    const { result } = renderHook(() => useKitBuilderPageState(), { wrapper });
+    await waitFor(() => expect(result.current.state.hydrationError).toContain('Não foi possível carregar'));
+    expect(result.current.state.hydrationError).not.toContain('sem permissão');
+    expect(result.current.state.isHydrating).toBe(false);
+  });
 });
