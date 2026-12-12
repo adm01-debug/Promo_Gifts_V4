@@ -56,6 +56,12 @@ import { useWorkflows } from '@/hooks/admin/useWorkflows';
 
 export type { WorkflowDefinition, WorkflowStep } from './workflowModel';
 
+// step_results vem do banco como jsonb: pode não ser array enquanto a execução
+// está em andamento, então a contagem nunca assume um formato.
+function countRunSteps(stepResults: unknown): number {
+  return Array.isArray(stepResults) ? stepResults.length : 0;
+}
+
 const WORKFLOW_STATUS_CLASSES: Record<WorkflowDefinition['status'], string> = {
   draft: 'bg-muted text-muted-foreground',
   active: 'bg-primary/10 text-primary',
@@ -390,7 +396,7 @@ export function WorkflowCanvas() {
                       </span>
                     )}
                     <span className="text-xs text-muted-foreground">
-                      {run.step_results.length} etapa(s)
+                      {countRunSteps(run.step_results)} etapa(s)
                     </span>
                   </div>
                   {run.error_message && (
