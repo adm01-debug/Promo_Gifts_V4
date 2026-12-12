@@ -10,7 +10,6 @@ import { CurrencyInput } from '@/components/ui/currency-input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { QuoteItem } from '@/hooks/quotes';
-import { MarginInsightBadge } from '@/components/quotes/MarginInsightBadge';
 import {
   NegotiationMarkupCard,
   NegotiationPriceComparison,
