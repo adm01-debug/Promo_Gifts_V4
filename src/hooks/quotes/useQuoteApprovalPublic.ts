@@ -21,9 +21,9 @@ export interface QuoteApprovalSummary {
   seller_name: string | null;
 }
 
-function firstRow<T>(data: unknown): T | null {
-  const rows = Array.isArray(data) ? data : data ? [data] : [];
-  return (rows[0] as T) ?? null;
+function firstRow<T>(data: T | T[] | null | undefined): T | null {
+  const rows: T[] = Array.isArray(data) ? data : data ? [data] : [];
+  return rows[0] ?? null;
 }
 
 export function useQuoteApproval(token: string | undefined) {
@@ -74,11 +74,11 @@ export function useQuoteApproval(token: string | undefined) {
   return {
     summary: summaryQuery.data ?? null,
     isLoading: summaryQuery.isLoading,
-    error: summaryQuery.error as Error | null,
+    error: summaryQuery.error,
     registerView: viewMutation.mutate,
     respond: respondMutation.mutateAsync,
     isResponding: respondMutation.isPending,
-    responseError: respondMutation.error as Error | null,
+    responseError: respondMutation.error,
   };
 }
 

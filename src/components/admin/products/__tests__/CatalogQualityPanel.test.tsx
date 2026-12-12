@@ -13,6 +13,12 @@ vi.mock('../ProductPropertiesGapPanel', () => ({
   ProductPropertiesGapPanel: () => null,
 }));
 
+// Mesma razão do mock acima: o preenchimento em lote usa React Query.
+// Cobertura própria em CatalogAttributeBackfill.test.tsx.
+vi.mock('../CatalogAttributeBackfill', () => ({
+  CatalogAttributeBackfill: () => null,
+}));
+
 import { CatalogQualityPanel } from '../CatalogQualityPanel';
 
 /** Payload real de fn_products_quality_dashboard() em 2026-12-06 (doufsxqlfjyuvxuezpln). */

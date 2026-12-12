@@ -19,6 +19,11 @@ import { useQuery } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
 
+/** jsonb chega como `Json`: o guard troca o cast por checagem na borda. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export const ENGRAVING_AUDIT_QUERY_KEY = 'engraving-audit-log';
 export const ENGRAVING_AUDIT_ENTRY_QUERY_KEY = 'engraving-audit-entry';
 export const ENGRAVING_AUDIT_LIMIT = 400;
@@ -97,7 +102,7 @@ export function useEngravingAuditLog(limit = ENGRAVING_AUDIT_LIMIT): UseEngravin
       if (rowsResponse.error) throw new Error(rowsResponse.error.message);
       if (semCamposResponse.error) throw new Error(semCamposResponse.error.message);
 
-      const rows = (rowsResponse.data ?? []) as EngravingAuditRow[];
+      const rows: EngravingAuditRow[] = rowsResponse.data ?? [];
 
       return {
         rows,
@@ -155,9 +160,11 @@ export function useEngravingAuditEntry(id: number | null): UseEngravingAuditEntr
 
       if (queryError) throw new Error(queryError.message);
 
+      const antes: unknown = row?.valor_antes ?? null;
+      const depois: unknown = row?.valor_depois ?? null;
       return {
-        valor_antes: (row?.valor_antes ?? null) as Record<string, unknown> | null,
-        valor_depois: (row?.valor_depois ?? null) as Record<string, unknown> | null,
+        valor_antes: isRecord(antes) ? antes : null,
+        valor_depois: isRecord(depois) ? depois : null,
       };
     },
     staleTime: 10 * 60 * 1000,

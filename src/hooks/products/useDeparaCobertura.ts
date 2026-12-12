@@ -76,7 +76,8 @@ export function useDeparaCobertura(dias: number) {
     queryFn: async (): Promise<DeparaCoberturaRow[]> => {
       const { data, error } = await untypedRpc('fn_depara_cobertura', { p_dias: dias });
       if (error) throw error;
-      return ((data ?? []) as CoberturaRpcRow[]).map((r) => ({
+      const rows: CoberturaRpcRow[] = data ?? [];
+      return rows.map((r) => ({
         supplierId: r.fornecedor_id,
         supplierName: r.fornecedor ?? '—',
         novos: n(r.novos),
@@ -104,7 +105,8 @@ export function useCodigosSemMapeamento(dias: number, supplierId: string, enable
         p_fornecedor: supplierId,
       });
       if (error) throw error;
-      return ((data ?? []) as CodigoRpcRow[]).map((r) => ({
+      const rows: CodigoRpcRow[] = data ?? [];
+      return rows.map((r) => ({
         codigo: r.codigo,
         nome: r.nome_codigo,
         motivo: r.motivo,

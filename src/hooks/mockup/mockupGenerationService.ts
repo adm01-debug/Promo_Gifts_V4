@@ -223,6 +223,12 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       thumbnail_url: mockupUrl,
       logo_url: logoUrl,
       layout_url: extra?.layoutUrl || null,
+      // Bucket privado (20261206080000): o CAMINHO no bucket e a fonte da verdade
+      // (as colunas de URL guardam a URL assinada, que vence em 7 dias). Sem estas
+      // tres colunas, `useMockupImageUrl` nao tinha de onde reassinar.
+      asset_path: extractMockupStoragePath(mockupUrl),
+      layout_asset_path: extractMockupStoragePath(extra?.layoutUrl || null),
+      logo_asset_path: extractMockupStoragePath(logoUrl),
       position_x: area.positionX,
       position_y: area.positionY,
       logo_width_cm: area.logoWidth,

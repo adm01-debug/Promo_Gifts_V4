@@ -89,7 +89,7 @@ export function useCategoryReviewQueue(filters: CategoryReviewFilters) {
         p_offset: filters.page * CATEGORY_REVIEW_PAGE_SIZE,
       });
       if (error) throw error;
-      const rows = (data ?? []) as RpcRow[];
+      const rows: RpcRow[] = data ?? [];
       return {
         total: rows.length > 0 ? Number(rows[0].total ?? 0) : 0,
         items: rows.map((r) => ({
