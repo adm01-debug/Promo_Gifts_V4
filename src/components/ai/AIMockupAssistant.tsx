@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import {
   Bot,
@@ -38,6 +38,7 @@ interface QuickAction {
 interface AIMockupAssistantProps {
   productName?: string;
   techniqueName?: string;
+  hasLogo?: boolean;
   /** Legacy callback (type/value pair). */
   onSuggestionApply?: (type: string, value: unknown) => void;
   /** Modern callback receiving structured suggestion (techniqueId, position, etc). */
@@ -85,6 +86,7 @@ const INITIAL_MESSAGES: Message[] = [
 export function AIMockupAssistant({
   productName,
   techniqueName,
+  hasLogo,
   className,
 }: AIMockupAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -92,13 +94,6 @@ export function AIMockupAssistant({
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
 
   // Texto livre vai para a edge mockup-assistant, que devolve a orientação
   // do Matheus com o contexto real da tela (produto, técnica, logo).
@@ -124,7 +119,7 @@ export function AIMockupAssistant({
         context: {
           productName,
           techniqueName,
-          hasLogo: undefined,
+          hasLogo,
         },
       },
     })
@@ -228,7 +223,9 @@ export function AIMockupAssistant({
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-sm font-semibold">Matheus — Expert em Layouts</h3>
-          {!isMinimized && <p className="truncate text-xs text-muted-foreground">Em desenvolvimento</p>}
+          {!isMinimized && (
+            <p className="truncate text-xs text-muted-foreground">Em desenvolvimento</p>
+          )}
         </div>
         <Badge variant="secondary" className="text-[10px]">
           Beta
@@ -250,12 +247,7 @@ export function AIMockupAssistant({
       {!isMinimized && (
         <>
           {/* Messages */}
-          <ScrollArea
-            className={cn(
-              'flex-1',
-              'h-[calc(100%-130px)]',
-            )}
-          >
+          <ScrollArea className={cn('flex-1', 'h-[calc(100%-130px)]')}>
             <div className="space-y-4 p-3">
               <AnimatePresence>
                 {messages.map((message, idx) => (
@@ -328,34 +320,34 @@ export function AIMockupAssistant({
 
           {/* Input */}
           <div className="border-t bg-muted/30 p-3">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSend();
-                }}
-                className="flex gap-2"
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="flex gap-2"
+            >
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Pergunte sobre o mockup..."
+                className="h-10 flex-1 !border-[hsl(145,80%,30%)] !ring-[hsl(145,80%,30%)] hover:!border-[hsl(145,80%,30%)]/50 focus-visible:!border-[hsl(145,80%,30%)] focus-visible:!ring-[hsl(145,80%,30%)]/20"
+                disabled={isLoading}
+              />
+              <Button
+                type="submit"
+                size="icon"
+                aria-label={isLoading ? 'Enviando...' : 'Enviar pergunta'}
+                className="h-10 w-10 shrink-0 bg-primary text-white hover:bg-primary/90"
+                disabled={!input.trim() || isLoading}
               >
-                <Input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Pergunte sobre o mockup..."
-                  className="h-10 flex-1 !border-[hsl(145,80%,30%)] !ring-[hsl(145,80%,30%)] hover:!border-[hsl(145,80%,30%)]/50 focus-visible:!border-[hsl(145,80%,30%)] focus-visible:!ring-[hsl(145,80%,30%)]/20"
-                  disabled={isLoading}
-                />
-                <Button
-                  type="submit"
-                  size="icon"
-                  aria-label={isLoading ? 'Enviando...' : 'Enviar pergunta'}
-                  className="h-10 w-10 shrink-0 bg-primary text-white hover:bg-primary/90"
-                  disabled={!input.trim() || isLoading}
-                >
-                  {isLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="h-4 w-4" />
-                  )}
-                </Button>
-              </form>
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+              </Button>
+            </form>
           </div>
         </>
       )}

@@ -1,81 +1,122 @@
--- Rollback de 20261205190000_modelo_gravacao_por_categoria_canetas_metal
--- Volta fn_apply_print_profiles à versão anterior (só inferência) e remove o modelo por categoria.
--- Linhas de print_area_techniques já criadas pelo modelo (notes 'modelo_categoria v1 ...') ficam.
-CREATE OR REPLACE FUNCTION public.fn_apply_print_profiles(p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true)
- RETURNS jsonb
+-- Rollback de 20261205190000_dar_expected_version_required.sql
+-- Volta a função anterior: `_expected_version` opcional de verdade (sem guarda),
+-- com replay e optimistic locking tolerando NULL. Execute só depois de
+-- confirmar que nenhum cliente precisa mais do caminho sem versão.
+CREATE OR REPLACE FUNCTION public.respond_discount_approval_transactional(_request_id uuid, _approved boolean, _admin_notes text DEFAULT NULL::text, _expected_version integer DEFAULT NULL::integer)
+ RETURNS discount_approval_requests
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_applied  integer := 0;
-  v_areas    integer := 0;
-  v_skipped  integer := 0;
-  v_prod     RECORD;
-  v_template uuid;
-  v_conf     numeric;
-  v_n        integer;
+  _uid uuid := auth.uid();
+  _quote_id uuid;
+  _q public.quotes;
+  _request public.discount_approval_requests;
+  _decision text := CASE WHEN _approved THEN 'approved' ELSE 'rejected' END;
+  _snapshot text;
 BEGIN
-  IF auth.uid() IS NOT NULL AND NOT public.is_admin_or_above((SELECT auth.uid())) THEN
-    RAISE EXCEPTION 'Acesso negado: requer perfil admin ou superior';
+  IF _uid IS NULL OR NOT public.is_supervisor_or_above(_uid) THEN
+    RAISE EXCEPTION 'Apenas coordenador ou superior pode decidir aprovação.'
+      USING ERRCODE = '42501';
   END IF;
 
-  FOR v_prod IN
-    SELECT p.id, p.category_id
-    FROM public.products p
-    WHERE p.is_active
-      AND p.category_id IS NOT NULL
-      AND NOT EXISTS (SELECT 1 FROM public.print_area_techniques pat WHERE pat.product_id = p.id)
-    ORDER BY p.created_at DESC
-    LIMIT p_limit
-  LOOP
-    -- perfil da categoria: fingerprint modal + produto exemplar (template) + confiança
-    WITH fp AS (
-      SELECT pat.product_id,
-             string_agg(DISTINCT pat.location_code||'|'||pat.tabela_preco_id::text, ';'
-                        ORDER BY pat.location_code||'|'||pat.tabela_preco_id::text) AS f
-      FROM public.print_area_techniques pat
-      JOIN public.products px ON px.id = pat.product_id
-      WHERE px.category_id = v_prod.category_id AND pat.is_active
-      GROUP BY pat.product_id
-    ),
-    modal AS (
-      SELECT f, count(*) AS n_modal, sum(count(*)) OVER () AS n_total
-      FROM fp GROUP BY f ORDER BY count(*) DESC LIMIT 1
+  SELECT quote_id INTO _quote_id
+  FROM public.discount_approval_requests WHERE id = _request_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Solicitação não encontrada.' USING ERRCODE = 'P0002';
+  END IF;
+
+  SELECT * INTO _q FROM public.quotes WHERE id = _quote_id FOR UPDATE;
+  SELECT * INTO _request
+  FROM public.discount_approval_requests WHERE id = _request_id FOR UPDATE;
+
+  IF _request.quote_id IS DISTINCT FROM _quote_id THEN
+    RAISE EXCEPTION 'Solicitação mudou durante a decisão.' USING ERRCODE = '40001';
+  END IF;
+
+  -- Replay idempotente ANTES da checagem de versão: a decisão gravada bumpa
+  -- version, então um retry idêntico (resposta perdida) chegaria com a versão
+  -- obsoleta e falharia 40001 sem nunca chegar aqui. Replay idêntico (mesmo
+  -- status-alvo, mesmo autor, mesmas notas) devolve a decisão já gravada —
+  -- MAS só se a versão atual for a que a própria decisão produziu
+  -- (esperada+1): alterações posteriores à decisão (ex.: validade editada)
+  -- também bumpam version, e aí o retry não pode mais fingir sucesso.
+  -- Com _expected_version NULL (clientes antigos) o replay segue tolerado.
+  IF _request.status = _decision
+     AND _request.admin_id IS NOT DISTINCT FROM _uid
+     AND _request.admin_notes IS NOT DISTINCT FROM NULLIF(btrim(_admin_notes), '') THEN
+    IF _expected_version IS NOT NULL
+       AND _request.version > _expected_version + 1 THEN
+      RAISE EXCEPTION 'Solicitação mudou após a decisão (versão esperada %, atual %). Recarregue e decida de novo.',
+        _expected_version, _request.version
+        USING ERRCODE = '40001';
+    END IF;
+    RETURN _request;
+  END IF;
+  -- Mesma decisão com autor/notas divergentes é conflito real: o segundo
+  -- gestor precisa saber que a decisão dele NÃO foi gravada.
+  IF _request.status = _decision THEN
+    RAISE EXCEPTION 'Decisão concorrente divergente: solicitação já está % decidida por outro gestor ou com notas diferentes.',
+      _request.status
+      USING ERRCODE = '40001';
+  END IF;
+  IF _request.status <> 'pending' THEN
+    RAISE EXCEPTION 'Decisão terminal conflitante: solicitação já está %.', _request.status
+      USING ERRCODE = '23514';
+  END IF;
+
+  -- Optimistic locking: se o cliente leu a solicitação antes de decidir,
+  -- a versão tem que bater com a observada (NULL = não verificar, retrocompat).
+  IF _expected_version IS NOT NULL
+     AND _request.version IS DISTINCT FROM _expected_version THEN
+    RAISE EXCEPTION 'Solicitação mudou desde a leitura (versão esperada %, atual %). Recarregue e decida de novo.',
+      _expected_version, _request.version
+      USING ERRCODE = '40001';
+  END IF;
+
+  _snapshot := public.compute_quote_snapshot_hash(_quote_id);
+  IF _request.quote_snapshot_hash IS DISTINCT FROM _snapshot
+     OR _request.requested_discount_percent < COALESCE(_q.real_discount_percent, 0) THEN
+    RAISE EXCEPTION 'Snapshot ou percentual mudou; solicite nova aprovação.'
+      USING ERRCODE = '23514';
+  END IF;
+
+  UPDATE public.discount_approval_requests
+  SET status = _decision,
+      admin_id = _uid,
+      admin_notes = NULLIF(btrim(_admin_notes), ''),
+      responded_at = clock_timestamp(),
+      valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END
+  WHERE id = _request_id
+  RETURNING * INTO _request;
+
+  IF NOT _approved THEN
+    PERFORM set_config('app.discount_approval_request_id', _request_id::text, true);
+  END IF;
+
+  UPDATE public.quotes
+  SET status = CASE WHEN _approved THEN 'pending' ELSE 'draft' END
+  WHERE id = _quote_id;
+
+  INSERT INTO public.quote_history (
+    quote_id, user_id, action, description, field_changed,
+    old_value, new_value, metadata
+  ) VALUES (
+    _quote_id, _uid,
+    CASE WHEN _approved THEN 'discount_approved' ELSE 'discount_rejected' END,
+    format('Desconto de %s%% %s pelo gestor',
+      _request.requested_discount_percent,
+      CASE WHEN _approved THEN 'aprovado' ELSE 'rejeitado' END),
+    'discount', _request.max_allowed_percent::text || '%',
+    _request.requested_discount_percent::text || '%',
+    jsonb_build_object(
+      'request_id', _request_id,
+      'admin_notes', NULLIF(btrim(_admin_notes), ''),
+      'status', _decision
     )
-    SELECT (SELECT fp.product_id FROM fp JOIN modal m ON fp.f = m.f LIMIT 1),
-           m.n_modal::numeric / NULLIF(m.n_total,0), m.n_total::integer
-      INTO v_template, v_conf, v_n
-    FROM modal m;
+  );
 
-    IF v_template IS NULL OR v_n IS NULL OR v_n < 3 OR v_conf IS NULL OR v_conf < 0.60 THEN
-      v_skipped := v_skipped + 1;
-      CONTINUE;
-    END IF;
-
-    IF NOT p_dry_run THEN
-      INSERT INTO public.print_area_techniques
-        (product_id, tabela_preco_id, location_code, location_name, location_order,
-         max_width, max_height, is_curved, shape, technique_order, is_active, notes)
-      SELECT v_prod.id, t.tabela_preco_id, t.location_code, t.location_name, t.location_order,
-             t.max_width, t.max_height, t.is_curved, t.shape, t.technique_order, true,
-             'profile_inference v1 (cat='||v_prod.category_id||', conf='||round(v_conf*100)||'%, n='||v_n||')'
-      FROM public.print_area_techniques t
-      WHERE t.product_id = v_template AND t.is_active;
-      GET DIAGNOSTICS v_areas = ROW_COUNT;
-    ELSE
-      SELECT count(*) INTO v_areas FROM public.print_area_techniques t
-      WHERE t.product_id = v_template AND t.is_active;
-    END IF;
-
-    v_applied := v_applied + 1;
-  END LOOP;
-
-  RETURN jsonb_build_object('success', true, 'dry_run', p_dry_run,
-    'produtos_processados', v_applied + v_skipped,
-    'produtos_aplicados', v_applied, 'produtos_sem_perfil_confiavel', v_skipped);
+  RETURN _request;
 END;
-$function$;
-DROP FUNCTION IF EXISTS public.fn_category_print_template_category(uuid);
-DROP TABLE IF EXISTS public.category_area_techniques;
-DROP TABLE IF EXISTS public.category_print_areas;
+$function$

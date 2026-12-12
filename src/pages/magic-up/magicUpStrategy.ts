@@ -30,6 +30,18 @@ export type MagicUpBatchVariant = {
   tone?: string;
   aspectRatio?: string;
   refinementInstruction?: string;
+  /** Preenchido pela fila de lote: estado da geração por variação. */
+  status?: 'done' | 'failed' | 'pending';
+};
+
+/**
+ * Placar de uma geração (avulsa ou em lote). `ok: false` sempre traz o motivo,
+ * porque o toast de erro some depois de alguns segundos e o vendedor precisa
+ * saber quais variações da fila ficaram sem imagem.
+ */
+export type MagicUpGenerationResult = {
+  ok: boolean;
+  error?: string;
 };
 
 export type MagicUpQualityScore = {

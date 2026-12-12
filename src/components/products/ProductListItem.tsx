@@ -31,10 +31,10 @@ import {
   useExternalVariantStock,
   type ExternalVariantStock,
 } from '@/hooks/products/useExternalVariantStock';
-import type { Product } from '@/types/product-catalog';
 import { toast } from 'sonner';
 import { GenderBadge } from './GenderBadge';
 import { getSupplierColors } from '@/lib/supplier-colors';
+import type { Product } from '@/types/product-catalog';
 import { getCatalogStockStatus } from '@/lib/catalog-stock-status';
 import {
   resolveColorImage,
@@ -57,7 +57,7 @@ import { AddToCollectionModal } from '@/components/collections/AddToCollectionMo
 import { ProductQuickView } from './ProductQuickView';
 import { SharePreviewDialog } from './share/SharePreviewDialog';
 import { VariantPickerDialog, type VariantActionMode } from './VariantPickerDialog';
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoritesStore, type FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import { useProductSelectionStore } from '@/stores/useProductSelectionStore';
 import { useSellerCartContext } from '@/contexts/SellerCartContext';
@@ -65,6 +65,8 @@ import { CartSelectorDialog } from '@/components/cart/CartSelectorDialog';
 import { CartCompanyPickerDialog } from '@/components/cart/CartCompanyPickerDialog';
 import { isProductKit } from '@/lib/products/kit-detection';
 import { useWordMagic } from '@/hooks/word-magic/useWordMagic';
+import { getStockTextColor } from './product-card-format';
+import { useProductStatusNavigation } from './useProductStatusNavigation';
 
 // BUG-LIST-04 FIX (2026-06-21): Intl.NumberFormat criado por render por item →
 // com 500 itens na lista, 500 instâncias por render. Módulo-nível: instância única.
@@ -79,6 +81,8 @@ interface ProductListItemProps {
   onFavorite?: (product: Product) => void;
   isFavorited?: boolean;
   onToggleFavorite?: (productId: string) => void;
+  /** FIX B-4: favoritar com variante pelo item de lista — ver ProductCardProps.onFavoriteAdd */
+  onFavoriteAdd?: (product: Product, variant?: FavoriteVariantInfo) => void;
   isInCompare?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
   onToggleCompare?: (productId: string) => { added: boolean; isFull: boolean } | void;
@@ -101,6 +105,7 @@ export const ProductListItem = memo(
     onShare,
     isFavorited = false,
     onToggleFavorite,
+    onFavoriteAdd,
     isInCompare = false,
     onToggleCompare,
     canAddToCompare = true,
@@ -153,7 +158,8 @@ export const ProductListItem = memo(
     const clearSelectedColor = useProductSelectionStore((st) => st.clearSelectedColor);
     const userSelectedColorName =
       useProductSelectionStore((st) => st.selectedColors[product.id]) ?? null;
-    const userSelectedVariantId = useProductSelectionStore((st) => st.selectedVariantIds[product.id]) ?? null;
+    const userSelectedVariantId =
+      useProductSelectionStore((st) => st.selectedVariantIds[product.id]) ?? null;
 
     // FIX-COLOR-SEL-02 (2026-06-21): busca dados reais da variante ao selecionar cor.
     // Dispara SOMENTE quando o usuário clicou numa bolinha (userSelectedColorName != null).
@@ -196,30 +202,7 @@ export const ProductListItem = memo(
     const favAddFavorite = useFavoritesStore((s) => s.addFavorite);
     const compAddToCompare = useComparisonStore((s) => s.addToCompare);
 
-    const handleStatusClick = useCallback(
-      (type: string, _value?: number | string) => {
-        if (onStatusClick) {
-          onStatusClick(type, _value);
-          return;
-        }
-
-        switch (type) {
-          case 'novelty':
-            navigate('/novidades');
-            break;
-          case 'promotion':
-            navigate('/filtros?onSale=1');
-            break;
-          case 'featured':
-            navigate('/filtros?featured=1');
-            break;
-          case 'kit':
-            navigate('/filtros?isKit=1');
-            break;
-        }
-      },
-      [onStatusClick, navigate],
-    );
+    const handleStatusClick = useProductStatusNavigation(onStatusClick);
 
     const markBusy = () => {
       actionBusyRef.current = true;
@@ -241,7 +224,11 @@ export const ProductListItem = memo(
           : undefined;
 
         if (variantPickerMode === 'favorite') {
-          favAddFavorite(product.id, variantInfo);
+          if (onFavoriteAdd) {
+            onFavoriteAdd(product, variantInfo);
+          } else {
+            favAddFavorite(product.id, variantInfo);
+          }
           toast.success(
             `"${product.name}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
           );
@@ -280,21 +267,8 @@ export const ProductListItem = memo(
           setShareDialogOpen(true);
         }
       },
-      [variantPickerMode, product, favAddFavorite, compAddToCompare, carts],
+      [variantPickerMode, product, favAddFavorite, onFavoriteAdd, compAddToCompare, carts],
     );
-
-    const getStockColor = (status: string) => {
-      switch (status) {
-        case 'in-stock':
-          return 'text-success';
-        case 'low-stock':
-          return 'text-warning';
-        case 'out-of-stock':
-          return 'text-destructive';
-        default:
-          return 'text-success';
-      }
-    };
 
     const handleClick = (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -401,13 +375,16 @@ export const ProductListItem = memo(
       product.og_image_url ||
       product.images[0] ||
       null;
-    const rawImageUrl = useSwatchesV2 ? (swatchV2.displayImage ?? fallbackImageUrl) : fallbackImageUrl;
+    const rawImageUrl = useSwatchesV2
+      ? (swatchV2.displayImage ?? fallbackImageUrl)
+      : fallbackImageUrl;
     const thumbUrl = rawImageUrl ? getCdnUrl(rawImageUrl, 'card') : '/placeholder.svg';
 
     const colorStock = resolveColorStock(product, activeColorFilter, userSelectedColorName);
     // FIX-COLOR-SEL-02: liveStockQty supera resolveColorStock quando disponível —
     // dado real do BD vs cache que pode estar sem stock por falta de hydration anterior.
-    const fallbackStock = liveStockQty !== null ? liveStockQty : (colorStock?.stock ?? product.stock);
+    const fallbackStock =
+      liveStockQty !== null ? liveStockQty : (colorStock?.stock ?? product.stock);
     const displayStock = useSwatchesV2 ? swatchV2.displayStock : fallbackStock;
     const displayStatus = useSwatchesV2
       ? getCatalogStockStatus(swatchV2.displayStock, undefined, product.minQuantity)
@@ -640,7 +617,7 @@ export const ProductListItem = memo(
               <span
                 className={cn(
                   'flex items-center gap-1 text-[10px] font-medium md:hidden',
-                  getStockColor(displayStatus),
+                  getStockTextColor(displayStatus),
                 )}
                 aria-label={`Estoque: ${displayStock.toLocaleString('pt-BR')} unidades`}
               >
@@ -665,7 +642,7 @@ export const ProductListItem = memo(
             <span
               className={cn(
                 'flex items-center gap-1 text-[11px] font-medium sm:text-xs',
-                getStockColor(displayStatus),
+                getStockTextColor(displayStatus),
               )}
             >
               <Package className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
@@ -782,7 +759,13 @@ export const ProductListItem = memo(
                 variant="icon-only"
               />
               <span className="whitespace-nowrap font-display text-base font-bold text-foreground sm:text-lg">
-                {formatPrice(product.price)}
+                {(product.price ?? 0) > 0 ? (
+                  formatPrice(product.price)
+                ) : (
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Preço a consultar
+                  </span>
+                )}
               </span>
             </div>
           </div>

@@ -51,11 +51,35 @@ O `pg_dump --data-only` da schema `cron` não retornou linhas (tabelas de config
 
 138 linhas bate exatamente com a contagem medida no plano (136 ativos + 2 inativos).
 
-## Checklist de conclusão (E03)
+## 5. Backup periódico de DADOS + validação de restore — ✅ implementado em 2026-12-10 (PR aberta, aguardando aprovação do dono)
+
+`docs/pendencias/_ordem.md` (P0 #47) apontava que nada acima cobre **dados** de produção: o item 2
+é schema-only (DDL, sem linha nenhuma) e o item 3/4 cobrem só o ledger de migrations e `cron.job`.
+Workflow novo `.github/workflows/db-data-backup.yml`:
+
+- Semanal (quinta 06:40 UTC, fora do dia do `schema-snapshot-export.yml`) + `workflow_dispatch`.
+- `pg_dump --format=custom --compress=9` dos schemas de aplicação em `supabase/baseline/schemas.txt`
+  (mesma SSOT do `schema-snapshot-export.yml`/`db-schema-drift-check.yml`), via os secrets `PG*`
+  (pooler IPv4) que `db-apply-migration.yml` já usa.
+- **Validação de restore real**: o dump é restaurado (`pg_restore`) num Postgres 17 efêmero
+  (`services:` do próprio job, descartável, sem credencial nova) e uma contagem de tabelas
+  confirma que o dump é íntegro antes do job terminar com sucesso.
+- Concurrency `db-ddl-serial` (mesmo grupo de `db-apply-migration.yml`/`schema-snapshot-export.yml`):
+  o `pg_dump` mantém `ACCESS SHARE` em todas as tabelas por minutos, então nunca roda ao mesmo
+  tempo que uma migration ou o dump de schema.
+- **O dump NUNCA é commitado no git** (contém dados reais; este repositório é público) — sobe só
+  como artifact do Actions, retenção 30 dias (mesmo tier do recovery dump E072), com checksum
+  SHA256 ao lado para conferência antes de um restore de verdade.
+
+Por tocar `.github/workflows/`, esta PR fica aberta para o dono decidir (AGENTS.md Git regra 7) —
+não é mergeada automaticamente mesmo com CI verde.
+
+## Checklist de conclusão (E03 + P0 #47)
 
 - [ ] PITR/backup confirmado e documentado com data — **pendente do PO**
 - [x] Dump schema-only + hash guardado
 - [x] Ledger exportado + hash guardado
 - [x] `cron.job` exportado
+- [x] Backup periódico de dados + validação de restore — implementado, **PR aberta para o dono aprovar/mergear** (toca `.github/workflows/`)
 
-**E03: 3/4 concluído em 2026-09-16.** Item 1 depende exclusivamente de ação do PO no painel Supabase.
+**E03: 4/5 concluído em 2026-12-10.** Item 1 (PITR no painel) depende exclusivamente de ação do PO.
