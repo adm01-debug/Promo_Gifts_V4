@@ -164,6 +164,14 @@
       "reason": "2026-12-10 (migration 20261208220000): define a categoria de um produto a partir da tela de cadastro, com guarda de permissão interna. SECURITY DEFINER necessário porque a escrita passa por products/categories com policies restritas; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC e liberado só a authenticated."
     },
     {
+      "fn": "public.fn_dev_index_usage_report(_top integer, _only_review boolean)",
+      "reason": "20261209210001: relatorio de uso de indices da tela /admin/infra-ops (DevRoute). SECURITY DEFINER necessario para encapsular fn_index_usage_report (leitura do catalogo estatistico) sem abrir a funcao original; guarda interna is_dev(auth.uid()) com RAISE 42501, search_path fixo, _top limitado a 200. EXECUTE revogado de PUBLIC/anon e so authenticated. Somente leitura; nada e apagado (COMMENT original: NUNCA dropar automaticamente)."
+    },
+    {
+      "fn": "public.fn_dev_ingestion_health()",
+      "reason": "20261209210001: saude da esteira de ingestao para /admin/infra-ops (DevRoute). SECURITY DEFINER necessario porque fn_ingestion_health segue so service_role (le ingestion_run_log); guarda interna is_dev(auth.uid()) com RAISE 42501, search_path fixo. EXECUTE revogado de PUBLIC/anon e so authenticated. Somente leitura."
+    },
+    {
       "fn": "public.fn_dev_medallion_health()",
       "reason": "Saúde do pipeline medallion (UI dev) — 20261112120300: SECURITY DEFINER de leitura; exige is_dev(auth.uid()) e levanta 42501 para os demais; as tabelas subjacentes seguem sem grant para authenticated."
     },

@@ -7,7 +7,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const SOURCE = readFileSync(resolve(__dirname, '..', 'SidebarReorganized.tsx'), 'utf-8');
+// Os grupos Admin e Insights vivem em módulos próprios (sidebar/*Group.ts), mas fazem parte da
+// mesma navegação: o teste precisa enxergar os três arquivos juntos (igual a tooltips.test.ts).
+const SOURCE = ['SidebarReorganized.tsx', 'sidebar/adminGroup.ts', 'sidebar/intelligenceGroup.ts']
+  .map((f) => readFileSync(resolve(__dirname, '..', f), 'utf-8'))
+  .join('\n');
 
 function itemBlock(href: string): string | null {
   const re = new RegExp(`\\{[\\s\\S]*?href:\\s*'${href}'[\\s\\S]*?\\}`);

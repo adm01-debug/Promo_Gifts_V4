@@ -1,3 +1,6 @@
+-- Renumerada de 20261209210000 para 20261222160000 em 2026-12-12: a versao 20261209210000 ja pertence a outra
+-- migration (colisao de nome que reprovava scripts/check-migration-filename-contract.mjs).
+-- Conteudo inalterado, fora este cabecalho e o proprio carimbo de versao.
 -- ============================================================================
 -- Espelha na cadeia 9 remocoes de funcao que foram feitas em producao fora do
 -- fluxo de migration. Em producao este arquivo e NO-OP por desenho: as 9 nao
@@ -5,7 +8,9 @@
 -- preview, ensaio de restauracao), que hoje nasce com 9 funcoes que o banco
 -- canonico nao tem.
 --
--- Rollback: supabase/rollbacks/20261209210000_rollback.sql
+-- Rollback: nao existe arquivo de rollback para esta migration (antes da renumeracao o cabecalho
+-- citava um arquivo 20261209210000_rollback.sql que nunca foi criado). Ela espelha remocoes ja
+-- feitas em producao; desfazer exige recriar as funcoes a partir do baseline.
 --
 -- Mesmo objetivo declarado por 20260513000000_reconcile_orphan_functions_from_prod.sql
 -- ("a shadow DB / `supabase db reset` reproduces production exactly") e por
@@ -90,14 +95,14 @@ begin
 
       if deps > 0 then
         preservadas := preservadas + 1;
-        raise warning 'espelho 20261209210000: % tem % dependente(s) e NAO foi removida', reg.assinatura, deps;
+        raise warning 'espelho 20261222160000: % tem % dependente(s) e NAO foi removida', reg.assinatura, deps;
       else
         execute format('drop function %s', reg.assinatura);
         removidas := removidas + 1;
-        raise notice 'espelho 20261209210000: removida %', reg.assinatura;
+        raise notice 'espelho 20261222160000: removida %', reg.assinatura;
       end if;
     end loop;
   end loop;
 
-  raise notice 'espelho 20261209210000: % removida(s), % preservada(s) por dependencia', removidas, preservadas;
+  raise notice 'espelho 20261222160000: % removida(s), % preservada(s) por dependencia', removidas, preservadas;
 end $$;

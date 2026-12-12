@@ -1,3 +1,6 @@
+-- Renumerada de 20261207150000 para 20261222150000 em 2026-12-12: a versao 20261207150000 ja pertence a outra
+-- migration (colisao de nome que reprovava scripts/check-migration-filename-contract.mjs).
+-- Conteudo inalterado, fora este cabecalho e o proprio carimbo de versao.
 -- Restaura o modelo claim/confirm de entrega de notificações (P0).
 --
 -- Regressão: a migration 20260623201801, ao recriar RPCs "ausentes" (mismatch de

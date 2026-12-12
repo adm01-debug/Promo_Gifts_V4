@@ -1,3 +1,6 @@
+-- Renumerada de 20261209200000 para 20261222130000 em 2026-12-12: a versao 20261209200000 ja pertence a outra
+-- migration (colisao de nome que reprovava scripts/check-migration-filename-contract.mjs).
+-- Conteudo inalterado, fora este cabecalho e o proprio carimbo de versao.
 -- Portal publico de aprovacao de orcamento (/aprovar/:token).
 --
 -- Contexto: a tabela quote_approval_tokens (migration 20260522113314) e as RPCs

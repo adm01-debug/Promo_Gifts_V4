@@ -1,0 +1,25 @@
+-- Rollback de 20261222160000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql
+--
+-- Esta migration e NO-OP em producao por desenho: as 9 funcoes que ela dropa
+-- ja nao existem no banco canonico (removidas fora do fluxo de migration). O
+-- ganho dela e so no replay completo (supabase db reset / branch de preview /
+-- ensaio de restauracao), que hoje nasce com 9 funcoes que producao nao tem.
+--
+-- Nao existe comando de reverter: desfazer significa RECRIAR as 9 funcoes, o que
+-- exige os corpos anteriores. Caminho de restauracao, se alguma delas passar a
+-- ser necessaria: reaplicar a migration que a criou originalmente (listada no
+-- cabecalho da migration) num ambiente descartavel, extrair o corpo vivo e
+-- escrever aqui o CREATE OR REPLACE correspondente. Funcoes espelhadas:
+--   create_default_print_areas_for_product(uuid)
+--   create_quote_version(uuid, text)
+--   fn_apply_asia_properties_to_product(uuid)
+--   fn_expire_product_novelties()
+--   get_color_filters()
+--   li_increment_api_usage(uuid, integer)
+--   populate_media_from_products()
+--   reset_credit_limits()
+--   update_media_timestamp()
+--
+-- O proprio migration faz DROP condicional (so quando pg_depend mostra zero
+-- dependentes) e sem CASCADE, entao reaplicar e no-op.
+SELECT 1;
