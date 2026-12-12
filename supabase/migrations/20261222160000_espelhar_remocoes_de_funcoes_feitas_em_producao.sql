@@ -8,9 +8,8 @@
 -- preview, ensaio de restauracao), que hoje nasce com 9 funcoes que o banco
 -- canonico nao tem.
 --
--- Rollback: nao existe arquivo de rollback para esta migration (antes da renumeracao o cabecalho
--- citava um arquivo 20261209210000_rollback.sql que nunca foi criado). Ela espelha remocoes ja
--- feitas em producao; desfazer exige recriar as funcoes a partir do baseline.
+-- Rollback: supabase/rollbacks/20261222160000_rollback.sql
+-- (so prosa: desfazer exige recriar as 9 funcoes; os corpos antigos estao nas migrations de origem.)
 --
 -- Mesmo objetivo declarado por 20260513000000_reconcile_orphan_functions_from_prod.sql
 -- ("a shadow DB / `supabase db reset` reproduces production exactly") e por
