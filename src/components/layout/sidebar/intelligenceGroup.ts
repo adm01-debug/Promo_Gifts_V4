@@ -1,9 +1,15 @@
-import { Activity, Brain } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  Brain,
+} from 'lucide-react';
 import type { NavGroup } from './SidebarNavGroup';
 
 /**
- * Grupo "Insights" do menu lateral, extraído de `SidebarReorganized.tsx`
- * para respeitar o limite de 500 linhas do gate de tamanho de arquivo.
+ * Grupo "Insights" do menu lateral.
+ * Extraído de `SidebarReorganized.tsx` para manter o arquivo principal abaixo
+ * do limite de 500 linhas exigido pelo gate `check-file-size-baseline.mjs`.
+ * O objeto é o mesmo que estava inline, linha por linha.
  */
 export const intelligenceGroup: NavGroup = {
   id: 'intelligence',
@@ -25,6 +31,14 @@ export const intelligenceGroup: NavGroup = {
       label: 'Tendências',
       href: '/tendencias',
       tooltip: 'Acompanhe o que está em alta e antecipe a próxima campanha do seu cliente.',
+    },
+    // Item de menu perdido junto com a rota da Curva ABC (#4490).
+    {
+      icon: BarChart3,
+      label: 'Curva ABC',
+      href: '/admin/curva-abc',
+      adminOnly: true,
+      tooltip: 'Veja quais produtos concentram o dinheiro do catálogo.',
     },
   ],
 };
