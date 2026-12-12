@@ -62,6 +62,21 @@ describe('getKitValidationIssues', () => {
     expect(getKitValidationIssues(input())).toEqual([]);
   });
 
+  describe('nome do kit', () => {
+    it('kit sem nome não passa na revisão', () => {
+      expect(codes({ name: '' })).toContain('kit_name_missing');
+      expect(codes({ name: '   ' })).toContain('kit_name_missing');
+    });
+
+    it('nome preenchido não gera pendência', () => {
+      expect(codes({ name: 'Kit Boas-Vindas' })).not.toContain('kit_name_missing');
+    });
+
+    it('chamadas que não informam nome (retrocompat) não são bloqueadas', () => {
+      expect(codes()).not.toContain('kit_name_missing');
+    });
+  });
+
   describe('cadastral', () => {
     it('caixa e itens ausentes apontam para o passo de cada um', () => {
       const issues = getKitValidationIssues(input({ box: null, items: [] }));

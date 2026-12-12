@@ -9,6 +9,12 @@ import {
 import { hasKnownKitPrice, hasKnownKitPrices } from './pricing-availability';
 
 interface KitValidationInput {
+  /**
+   * Nome do kit. Opcional para nao quebrar chamadas antigas, mas quando vem
+   * vazio o kit nao pode ser levado ao orcamento: e o nome que o cliente le no
+   * PDF e que o vendedor usa para reencontrar o kit depois.
+   */
+  name?: string | null;
   box: KitBox | null;
   items: KitItem[];
   personalization: KitPersonalization;
@@ -18,6 +24,7 @@ interface KitValidationInput {
 }
 
 export function getKitValidationIssues({
+  name: kitName,
   box: selectedBox,
   items: selectedItems,
   personalization,
@@ -26,6 +33,13 @@ export function getKitValidationIssues({
   itemsWeight,
 }: KitValidationInput): KitValidationIssue[] {
   const issues: KitValidationIssue[] = [];
+  if (kitName !== undefined && !(kitName ?? '').trim())
+    issues.push({
+      code: 'kit_name_missing',
+      category: 'cadastral',
+      message: 'Dê um nome ao kit',
+      target: 'items',
+    });
   if (!selectedBox)
     issues.push({
       code: 'box_missing',
