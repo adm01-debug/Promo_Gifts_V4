@@ -115,6 +115,7 @@ export const AdminClientPerformancePage = lazyWithRetry(
 export const AdminCrmSellerLinksPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCrmSellerLinksPage'),
 );
+export const AdminCurvaAbcPage = lazyWithRetry(() => import('@/pages/admin/AdminCurvaAbcPage'));
 export const AdminDesignTokensPage = lazyWithRetry(
   () => import('@/pages/admin/AdminDesignTokensPage'),
 );
@@ -236,6 +237,10 @@ export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/Ma
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
 );
+// N02 — portal público de aprovação de orçamento (sem login).
+export const PublicQuoteApprovalPage = lazyWithRetry(
+  () => import('@/pages/quotes/PublicQuoteApprovalPage'),
+);
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );
@@ -287,3 +292,31 @@ export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUp
 // ─────────────────────────────────────────────────────────────────
 
 export const AdminAlertasPage = lazyWithRetry(() => import('@/pages/admin/AdminAlertasPage'));
+
+export const AdminExperienciaUsuarioPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminExperienciaUsuarioPage'),
+);
+
+export const AdminSeoCatalogoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSeoCatalogoPage'),
+);
+
+export const RupturePurchasePlanPage = lazyWithRetry(
+  () => import('@/pages/admin/RupturePurchasePlanPage'),
+);
+
+export const AdminNovidadesPipelinePage = lazyWithRetry(
+  () => import('@/pages/admin/AdminNovidadesPipelinePage'),
+);
+
+export const AdminSaudeFiscalPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminSaudeFiscalPage'),
+);
+
+export const AdminPromessasFornecedorPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminPromessasFornecedorPage'),
+);
+
+export const AdminFilaImagensAsiaPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
+);

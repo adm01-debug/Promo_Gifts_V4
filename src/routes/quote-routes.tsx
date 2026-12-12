@@ -1,6 +1,5 @@
 import { Route } from 'react-router-dom';
 import {
-  OrderViewPage,
   FollowUpsPage,
   QuoteBuilderPage,
   QuoteTemplatesPage,
@@ -34,14 +33,6 @@ export const quoteRoutes = (
       element={
         <ValidQuoteIdRoute>
           <QuoteBuilderPage />
-        </ValidQuoteIdRoute>
-      }
-    />
-    <Route
-      path="/pedidos/:id"
-      element={
-        <ValidQuoteIdRoute>
-          <OrderViewPage />
         </ValidQuoteIdRoute>
       }
     />

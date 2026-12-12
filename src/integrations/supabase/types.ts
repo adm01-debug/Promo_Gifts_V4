@@ -1517,6 +1517,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string
           id?: string
           name?: string
@@ -1528,6 +1529,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          deleted_at?: string | null
           description?: string
           id?: string
           name?: string
@@ -60192,6 +60194,11 @@ export type Database = {
       }
       fn_asia_fix_multi_main_images: { Args: never; Returns: Json }
       fn_asia_harvest_queue_batch: { Args: never; Returns: Json }
+      fn_asia_image_queue_overview: { Args: never; Returns: Json }
+      fn_asia_image_queue_requeue: {
+        Args: { p_queue_id: string }
+        Returns: Json
+      }
       fn_asia_import_youtube_videos: { Args: never; Returns: Json }
       fn_asia_ingest_all_pages: {
         Args: { p_por_pagina?: number }
@@ -61802,6 +61809,10 @@ export type Database = {
           threshold: number
           value: number
         }[]
+      }
+      fn_frontend_telemetry_overview: {
+        Args: { p_days?: number }
+        Returns: Json
       }
       fn_product_market_intelligence: {
         Args: { p_days?: number; p_product_id: string }

@@ -24,9 +24,8 @@
 -- Por que REVOKE de tabela antes do GRANT de coluna: no Postgres o privilegio de
 -- tabela nao e subtraido por REVOKE de coluna -- um "REVOKE SELECT (coluna)" aqui
 -- seria no-op.
---
--- Sem BEGIN/COMMIT proprios: o db-apply-migration.yml aplica com psql -1 (uma
--- transacao unica); o post-check abaixo aborta e reverte tudo se falhar.
+
+BEGIN;
 
 -- 1. stock_daily_summary: SELECT deixa de ser de tabela e passa a ser das 20
 --    colunas sem custo (ficam fora: cost_price_open, cost_price_close, price_changed).
@@ -67,7 +66,7 @@ RETURNS TABLE(
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path TO 'public', 'pg_temp'
+SET search_path TO 'public'
 AS $function$
   SELECT
     s.summary_date,
@@ -150,7 +149,7 @@ BEGIN
     SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'public' AND p.proname = 'fn_stock_cost_history'
        AND p.prosecdef
-       AND array_to_string(p.proconfig, ',') LIKE '%search_path=public%pg_temp%'
+       AND p.proconfig @> ARRAY['search_path=public']
        AND p.prosrc LIKE '%is_supervisor_or_above%'
   ) THEN
     RAISE EXCEPTION 'fn_stock_cost_history nao ficou SECURITY DEFINER com search_path fixo e guard de papel';
@@ -165,3 +164,5 @@ BEGIN
   END IF;
 END
 $$;
+
+COMMIT;

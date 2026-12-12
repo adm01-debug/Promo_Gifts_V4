@@ -1,5 +1,4 @@
 import {
-  Database,
   Package,
   Truck,
   Palette,
@@ -44,12 +43,6 @@ export const cadastrosNavItems: NavItem[] = [
     label: 'Caixas de transporte',
     href: '/admin/cadastros?tab=caixas',
     tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
-  },
-  {
-    icon: Database,
-    label: 'Dados do backend',
-    href: '/admin/dados-backend',
-    tooltip: 'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
   },
   {
     icon: ClipboardCheck,

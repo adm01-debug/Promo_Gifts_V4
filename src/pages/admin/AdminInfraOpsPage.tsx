@@ -12,7 +12,6 @@ import { useState, type ReactElement } from 'react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConnectionHealthCard } from '@/components/admin/ops/ConnectionHealthCard';
-import { ReprocessCatalogSection } from '@/components/admin/infra-ops/ReprocessCatalogSection';
 import { useOpsInfraTelemetry } from '@/hooks/admin/useOpsInfraTelemetry';
 import {
   countWraparoundStatus,
@@ -192,7 +191,6 @@ export default function AdminInfraOpsPage(): ReactElement {
       </header>
 
       <ConnectionHealthCard />
-      <ReprocessCatalogSection />
 
       {isLoading ? (
         <p className="text-sm text-gray-500">Carregando telemetria…</p>

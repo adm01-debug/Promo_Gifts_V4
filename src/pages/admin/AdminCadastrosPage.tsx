@@ -4,7 +4,6 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Boxes,
-  SlidersHorizontal,
   Building2,
   Package,
   Palette,
@@ -15,7 +14,6 @@ import {
   Sparkles,
   ClipboardCheck,
   Camera,
-  Leaf,
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
@@ -42,13 +40,14 @@ const BadgesManager = lazyWithRetry(() =>
   import('@/components/admin/badges-manager').then((m) => ({ default: m.BadgesManager })),
 );
 
-const AttributesManager = lazyWithRetry(() =>
-  import('@/components/admin/attributes-manager').then((m) => ({ default: m.AttributesManager })),
-);
-
 const ProductVisualSearchPanel = lazyWithRetry(() =>
   import('@/components/admin/ProductVisualSearchPanel').then((m) => ({
     default: m.ProductVisualSearchPanel,
+  })),
+);
+const SupplierPropertyMappingsCard = lazyWithRetry(() =>
+  import('@/components/admin/products/SupplierPropertyMappingsCard').then((m) => ({
+    default: m.SupplierPropertyMappingsCard,
   })),
 );
 const CatalogQualityPanel = lazyWithRetry(() =>
@@ -67,27 +66,9 @@ const RamosAtividadeManager = lazyWithRetry(() =>
   })),
 );
 
-const EcoMaterialsManager = lazyWithRetry(() =>
-  import('@/components/admin/eco-materials').then((m) => ({
-    default: m.EcoMaterialsManager,
-  })),
-);
-
 const ClassificationAuditManager = lazyWithRetry(() =>
   import('@/components/admin/classification-audit').then((m) => ({
     default: m.ClassificationAuditManager,
-  })),
-);
-
-const CatalogAttributeBackfill = lazyWithRetry(() =>
-  import('@/components/admin/products/CatalogAttributeBackfill').then((m) => ({
-    default: m.CatalogAttributeBackfill,
-  })),
-);
-
-const CategoryConfigManager = lazyWithRetry(() =>
-  import('@/components/admin/categories-manager').then((m) => ({
-    default: m.CategoryConfigManager,
   })),
 );
 
@@ -109,8 +90,6 @@ const VALID_TABS = [
   'classificacao',
   'personalizacao',
   'badges',
-  'eco-materiais',
-  'atributos',
 ] as const;
 
 export default function AdminCadastrosPage() {
@@ -184,14 +163,6 @@ export default function AdminCadastrosPage() {
               <Tags className="h-4 w-4" />
               Badges
             </TabsTrigger>
-            <TabsTrigger value="eco-materiais" className="gap-2">
-              <Leaf className="h-4 w-4" />
-              Materiais ecológicos
-            </TabsTrigger>
-            <TabsTrigger value="atributos" className="gap-2">
-              <SlidersHorizontal className="h-4 w-4" />
-              Atributos
-            </TabsTrigger>
             <TabsTrigger value="qualidade" className="gap-2">
               <ClipboardCheck className="h-4 w-4" />
               Qualidade
@@ -235,10 +206,7 @@ export default function AdminCadastrosPage() {
 
           <TabsContent value="categorias">
             <Suspense fallback={<TabFallback />}>
-              <div className="space-y-6">
-                <CategoriesManager />
-                <CategoryConfigManager />
-              </div>
+              <CategoriesManager />
             </Suspense>
           </TabsContent>
 
@@ -266,22 +234,11 @@ export default function AdminCadastrosPage() {
             </Suspense>
           </TabsContent>
 
-          <TabsContent value="eco-materiais">
-            <Suspense fallback={<TabFallback />}>
-              <EcoMaterialsManager />
-            </Suspense>
-          </TabsContent>
-          <TabsContent value="atributos">
-            <Suspense fallback={<TabFallback />}>
-              <AttributesManager />
-            </Suspense>
-          </TabsContent>
-
           <TabsContent value="qualidade">
             <Suspense fallback={<TabFallback />}>
               <div className="space-y-4">
                 <CatalogQualityPanel />
-                <CatalogAttributeBackfill />
+                <SupplierPropertyMappingsCard />
               </div>
             </Suspense>
           </TabsContent>

@@ -10,6 +10,7 @@ import {
   PrivacyPage,
   PublicMagazineView,
   MagazinePrintPage,
+  PublicQuoteApprovalPage,
 } from './lazy-pages';
 import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
 
@@ -56,6 +57,8 @@ export const publicRoutes = (
     <Route path="/termos" element={<TermsPage />} />
     <Route path="/privacidade" element={<PrivacyPage />} />
     <Route path="/revista-publica/:token" element={<PublicMagazineView />} />
+    {/* N02 — o cliente aprova o orçamento sem criar conta. */}
+    <Route path="/aprovacao/:token" element={<PublicQuoteApprovalPage />} />
     <Route
       path="/magazine/print"
       element={

@@ -7,7 +7,7 @@ CREATE OR REPLACE FUNCTION public.fn_get_conversion_funnel(p_user_id uuid DEFAUL
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO public, pg_temp
+ SET search_path TO 'public'
 AS $function$
 DECLARE
   v_since          timestamptz;
@@ -123,7 +123,7 @@ CREATE OR REPLACE FUNCTION public.fn_get_navigation_patterns(p_user_id uuid DEFA
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO public, pg_temp
+ SET search_path TO 'public'
 AS $function$
 DECLARE
   v_since   timestamptz;

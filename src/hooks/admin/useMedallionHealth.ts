@@ -13,7 +13,7 @@
  *   - history: média diária de cobertura por camada nos últimos 30 dias
  *     (migration 20261209080001)
  *
- * Consumido pelo MedallionPipelineCard em /system/status.
+ * Consumido pelo MedallionPipelineCard em /admin/status.
  */
 import { useQuery } from '@tanstack/react-query';
 import type { MedallionCoverageRow, PipelineProgressRow } from '@/integrations/supabase/gold';

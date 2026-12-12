@@ -137,8 +137,7 @@ export function ChampionsDeliveriesPanel() {
           </div>
         ) : list.isError ? (
           <p className="py-6 text-center text-sm text-destructive">
-            Não foi possível obter a lista de entregas. Tente atualizar. Não foi possível carregar
-            as entregas. Tente atualizar.
+            Não foi possível obter a lista de entregas. Tente atualizar.
           </p>
         ) : rows.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">

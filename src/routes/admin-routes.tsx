@@ -65,6 +65,14 @@ import {
   TrendsPage,
   ObservabilityDashboardPage,
   AdminAlertasPage,
+  AdminExperienciaUsuarioPage,
+  AdminSeoCatalogoPage,
+  RupturePurchasePlanPage,
+  AdminNovidadesPipelinePage,
+  AdminSaudeFiscalPage,
+  AdminPromessasFornecedorPage,
+  AdminCurvaAbcPage,
+  AdminFilaImagensAsiaPage,
 } from './lazy-pages';
 
 /**
