@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6997a468ba` · branch `main` · 2026-12-12 17:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f1460da623` · branch `main` · 2026-12-12 19:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2752,6 +2752,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { userId: z.string().uuid(), userEmail: z.string().email().max(255), deviceInfo: DeviceInfoSchema, }
   ```
+- **RequestSchema** (`supabase/functions/dp-colaboradores-bridge/index.ts`, z.object):
+  ```ts
+  { action: z.enum(['list', 'by_email']).optional(), email: z.string().trim().email().optional(), }
+  ```
 - **BodySchema** (`supabase/functions/dropbox-list/index.ts`, z.object):
   ```ts
   { path: z.string().max(1000).default(''), action: z.enum(['list', 'check']).default('list'), // BUG-A19 FIX: aceita cursor para paginação (Dropbox has_more / cursor) cursor: z.string().max(500).optional(), }
@@ -4572,6 +4576,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   const { tabelas: _tabelas, isLoading, error, calculateAllPrices } = usePrecoCalculation(); const [quantity, setQuantity] = useState(100); const [selectedTechniqueCode, setSelectedTechniqueCode] = useState<string | null>(null); const calculations = useMemo(() => { return calculateAllPrices(quantity); }, [calculateAllPrices, quantity]); const selectedCalculation = useMemo(() => { if (!selectedTechniqueCode) return calculations[0] || null; return calculations.find((c) => c.techniqueCode === selecte …
   ```
+- **invalidate()** — `src/hooks/tecnicas/useTecnicaMutations.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: TECNICAS_QUERY_KEYS.all });
+  ```
 - **validateAction(action: VoiceAgentAction)** — `src/hooks/voice/processTranscript.ts`
   ```
   if (!action?.action || !action?.response) { return { action: 'answer', response: action?.response || 'Desculpe, não entendi. Pode repetir?', data: {}, }; } return action;
@@ -6275,7 +6283,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `FREIGHT_STALE_TIME_MS` | `10` | `src/hooks/freight/keys.ts` |
 | `PRODUCT_MEASURES_STALE_TIME_MS` | `5` | `src/hooks/freight/keys.ts` |
 | `LEAD_TIME_STALE_TIME_MS` | `24` | `src/hooks/freight/keys.ts` |
-| … +592 linhas — lista completa em `context.json` | | |
+| … +594 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7212,7 +7220,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (26907 testes em 2711 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (26924 testes em 2714 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7516,7 +7524,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/lib/analytics/__tests__/mfaNavigationAnalytics.test.ts` | 20 | inferGoBackOrigin · idx > 0 → internal · rota lembrada presente → internal mesmo com idx 0 · referrer da mesma origem → internal … |
 | `src/lib/assistant/__tests__/ramoAliases.test.ts` | 20 | normalizeRamo · os 22 nomes do catálogo (confiança alta) · reconhece os 22 nomes exatos e resolve o ID pelo catálogo · sem catálogo, traduz o nome mas devolve ramoPaiId null … |
-| … +2411 linhas — lista completa em `context.json` | | |
+| … +2414 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7994,4 +8002,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Filtro: mostrar apenas items com queda de preço */ | `src/components/favorites/FavoritesSortBar.tsx` |
 | acima do limite do gate de tamanho de arquivo; PresentationMode e um overlay | `src/components/favorites/FavoritesViewHeader.tsx` |
 | VERSÃO COMPACTA (apenas swatches inline) | `src/components/filters/ColorGroupFilter.tsx` |
-| … +1735 linhas — lista completa em `context.json` | |
+| … +1737 linhas — lista completa em `context.json` | |

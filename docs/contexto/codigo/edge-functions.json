@@ -1131,7 +1131,7 @@
    "nome": "dp-colaboradores-bridge",
    "entrada": "supabase/functions/dp-colaboradores-bridge/index.ts",
    "arquivos": 1,
-   "linhas": 119,
+   "linhas": 120,
    "verify_jwt": true,
    "metodos": [
     "POST"
@@ -1148,10 +1148,12 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "_zod.ts",
     "cors.ts",
     "credentials.ts",
     "request-id.ts",
-    "structured-logger.ts"
+    "structured-logger.ts",
+    "zod-validate.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],

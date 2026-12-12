@@ -10649,7 +10649,7 @@
    "hooks_exportados": [
     "useEngravingCoverage"
    ],
-   "linhas": 139,
+   "linhas": 143,
    "dominio": "hooks/gravacao",
    "tabelas": [
     "v_audit_cobertura_tecnicas",
@@ -10693,7 +10693,7 @@
    "hooks_exportados": [
     "useTabelasPrecoOficiais"
    ],
-   "linhas": 114,
+   "linhas": 116,
    "dominio": "hooks/gravacao",
    "tabelas": [
     "v_tabela_preco_gravacao_oficial_public"
@@ -11854,7 +11854,7 @@
    "hooks_exportados": [
     "useKitBuilder"
    ],
-   "linhas": 776,
+   "linhas": 830,
    "dominio": "hooks/kit-builder",
    "tabelas": [],
    "rpcs": [],
@@ -11864,6 +11864,7 @@
     "useKitBuilderQueries",
     "useMemo",
     "usePersonalizationReview",
+    "useRef",
     "useState"
    ],
    "canais_realtime": [],
@@ -11871,7 +11872,7 @@
    "usado_por_arquivos": [
     "src/hooks/kit-builder/index.ts"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/kit-builder/useKitBuilderPageState.ts",
@@ -12866,7 +12867,7 @@
    "hooks_exportados": [
     "useCatalogTags"
    ],
-   "linhas": 77,
+   "linhas": 78,
    "dominio": "hooks/products",
    "tabelas": [
     "v_product_tags_public",
@@ -13232,7 +13233,7 @@
    "hooks_exportados": [
     "useDimensionQuality"
    ],
-   "linhas": 194,
+   "linhas": 196,
    "dominio": "hooks/products",
    "tabelas": [
     "v_dimensions_source_divergence",
@@ -13862,7 +13863,7 @@
    "hooks_exportados": [
     "useProductCompositions"
    ],
-   "linhas": 168,
+   "linhas": 169,
    "dominio": "hooks/products",
    "tabelas": [
     "v_product_compositions_public"
@@ -16623,7 +16624,7 @@
    "hooks_exportados": [
     "useRestockForecast"
    ],
-   "linhas": 131,
+   "linhas": 132,
    "dominio": "hooks/stock",
    "tabelas": [
     "vw_product_availability"
@@ -17001,7 +17002,7 @@
    "hooks_exportados": [
     "useTecnicaMutations"
    ],
-   "linhas": 121,
+   "linhas": 158,
    "dominio": "hooks/tecnicas",
    "tabelas": [],
    "rpcs": [],

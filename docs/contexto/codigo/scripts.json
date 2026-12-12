@@ -1597,7 +1597,7 @@
   {
    "arquivo": "scripts/check-soft-delete-policy.mjs",
    "descricao": "* Gate: política soft-delete (auditoria 20-dim 2026-10-02, item processo).",
-   "linhas": 85,
+   "linhas": 152,
    "env": [],
    "npm_scripts": [
     "check:soft-delete-policy",

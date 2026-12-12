@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 433,
+ "total": 434,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 341,
+  "lib": 342,
   "python": 9,
   "services": 24,
   "stores": 9,
@@ -5909,9 +5909,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "lib/kit-builder"
+    "lib/kit-builder",
+    "pages/kit-builder"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -5976,7 +5977,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 50,
+   "coberto_por_testes": 51,
    "orfao": false
   },
   {
@@ -6177,12 +6178,14 @@
    "arquivo": "src/lib/kit-builder/replace-item.ts",
    "camada": "lib",
    "exports": [
+    "ReplacementPriceSummary",
     "carryPersonalizationToReplacement",
     "checkKitItemReplacement",
-    "replaceKitItemLine"
+    "replaceKitItemLine",
+    "summarizeReplacementPrice"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 103,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6191,9 +6194,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "hooks/kit-builder"
+    "hooks/kit-builder",
+    "pages/kit-builder"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -10189,6 +10193,32 @@
    "usado_por_modulos": [
     "components/system",
     "hooks/admin"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/tecnicas/tecnica-price-table-patch.ts",
+   "camada": "lib",
+   "exports": [
+    "TECNICA_FIELD_NOT_PERSISTED_MESSAGE",
+    "TecnicaPatch",
+    "TecnicaPatchInput",
+    "toTecnicaPriceTablePatch"
+   ],
+   "export_default": null,
+   "linhas": 91,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "hooks/tecnicas"
    ],
    "coberto_por_testes": 1,
    "orfao": false

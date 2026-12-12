@@ -12418,7 +12418,7 @@
     "SelectedItemsBadges"
    ],
    "export_default": null,
-   "linhas": 237,
+   "linhas": 270,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12521,7 +12521,7 @@
     "KitCardData"
    ],
    "export_default": null,
-   "linhas": 332,
+   "linhas": 333,
    "dominio": "components/kit-library",
    "hooks_locais": [],
    "tabelas": [],
@@ -18959,7 +18959,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 57,
+   "usado_por": 58,
    "orfao": false
   },
   {
@@ -21964,7 +21964,7 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 506,
+   "linhas": 530,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useKitBuilderPageState",
@@ -21982,7 +21982,7 @@
     "KitLibraryPage"
    ],
    "export_default": "KitLibraryPage",
-   "linhas": 785,
+   "linhas": 818,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useAuth",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6997a468baa597d008a8f35057ad69ff44df5c74",
+  "sha": "f1460da62366e68eea4b185cd3151e4c5cd8a9f3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-12 17:58 UTC",
-  "files_total": 12718,
-  "code_files": 10459,
-  "code_lines": 1494913
+  "generated_at": "2026-12-12 19:22 UTC",
+  "files_total": 12722,
+  "code_files": 10463,
+  "code_lines": 1495587
  },
  "version": "1.3.2",
- "facts_hash": "13368006d3d9480b",
+ "facts_hash": "ae24181fcff9a7fb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1177,8 +1177,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3983,
-   ".ts": 3608,
-   ".tsx": 2377,
+   ".ts": 3611,
+   ".tsx": 2378,
    ".mjs": 469,
    ".py": 22,
    ".js": 7
@@ -160317,7 +160317,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 318
+    "deps_count": 319
    },
    {
     "path": "",
@@ -161186,7 +161186,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 193
+    "deps_count": 194
    },
    {
     "path": "",
@@ -173595,7 +173595,7 @@
   {
    "module": "scripts",
    "files": 310,
-   "lines": 68886,
+   "lines": 68953,
    "tables": [
     "a",
     "b",
@@ -173835,7 +173835,7 @@
   {
    "module": "src/components",
    "files": 1760,
-   "lines": 331515,
+   "lines": 331593,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -174196,8 +174196,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 735,
-   "lines": 120779,
+   "files": 736,
+   "lines": 120968,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -174559,8 +174559,8 @@
   },
   {
    "module": "src/lib",
-   "files": 553,
-   "lines": 80651,
+   "files": 555,
+   "lines": 80861,
    "tables": [
     "...",
     "categories",
@@ -174771,8 +174771,8 @@
   },
   {
    "module": "src/pages",
-   "files": 475,
-   "lines": 102688,
+   "files": 476,
+   "lines": 102795,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -175555,7 +175555,7 @@
   {
    "module": "supabase/functions",
    "files": 293,
-   "lines": 54665,
+   "lines": 54666,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -176082,7 +176082,7 @@
   {
    "module": "tests",
    "files": 1167,
-   "lines": 187883,
+   "lines": 187905,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -186632,6 +186632,14 @@
     "chain": []
    },
    {
+    "file": "supabase/functions/dp-colaboradores-bridge/index.ts",
+    "name": "RequestSchema",
+    "kind": "object",
+    "body": "{ action: z.enum(['list', 'by_email']).optional(), email: z.string().trim().email().optional(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
     "file": "supabase/functions/dropbox-list/index.ts",
     "name": "BodySchema",
     "kind": "object",
@@ -195659,19 +195667,19 @@
    },
    {
     "file": "src/hooks/tecnicas/useTecnicaMutations.ts",
-    "msg": "Erro ao alterar status da técnica"
+    "msg": "C?digo da t?cnica ? obrigat?rio."
    },
    {
     "file": "src/hooks/tecnicas/useTecnicaMutations.ts",
-    "msg": "Erro ao atualizar técnica"
+    "msg": "Erro ao alterar status da t?cnica"
    },
    {
     "file": "src/hooks/tecnicas/useTecnicaMutations.ts",
-    "msg": "Erro ao criar técnica"
+    "msg": "Erro ao atualizar t?cnica"
    },
    {
     "file": "src/hooks/tecnicas/useTecnicaMutations.ts",
-    "msg": "Erro ao remover técnica"
+    "msg": "Erro ao remover t?cnica"
    },
    {
     "file": "src/hooks/ui/useErrorHandler.ts",
@@ -203544,6 +203552,14 @@
    {
     "file": "src/lib/system/dev-gate/DevInfraGate.ts",
     "text": "* Determina se o overlay deve ser exibido."
+   },
+   {
+    "file": "src/lib/tecnicas/tecnica-price-table-patch.ts",
+    "text": "coluna de prazo, que só existe na tabela de preço."
+   },
+   {
+    "file": "src/lib/tecnicas/tecnica-price-table-patch.ts",
+    "text": "equivalente (prazo estimado). Precisa ser tratado pelo chamador — gravar"
    },
    {
     "file": "src/lib/telemetry/bridgeAlertThresholds.ts",
@@ -229883,6 +229899,11 @@
     "value": "'personalization-images'"
    },
    {
+    "file": "src/hooks/tecnicas/useTecnicaMutations.ts",
+    "name": "TECNICA_WRITE_TABLE",
+    "value": "'tecnica_gravacao'"
+   },
+   {
     "file": "src/hooks/ui/use-mobile.tsx",
     "name": "MOBILE_BREAKPOINT",
     "value": "768"
@@ -231086,6 +231107,11 @@
     "file": "src/pages/freight/FreightSimulatorPage.tsx",
     "name": "AUTOSAVE_SCHEMA_VERSION",
     "value": "2"
+   },
+   {
+    "file": "src/pages/kit-builder/KitLibraryPage.tsx",
+    "name": "KIT_NAO_ENCONTRADO",
+    "value": "'Este kit não existe mais ou você não tem acesso a ele'"
    },
    {
     "file": "src/pages/magazine/MagazineListPage.tsx",
@@ -248177,6 +248203,12 @@
     "name": "usePriceSimulator",
     "params": "productBasePrice = 0",
     "body": "const { tabelas: _tabelas, isLoading, error, calculateAllPrices } = usePrecoCalculation(); const [quantity, setQuantity] = useState(100); const [selectedTechniqueCode, setSelectedTechniqueCode] = useState<string | null>(null); const calculations = useMemo(() => { return calculateAllPrices(quantity); }, [calculateAllPrices, quantity]); const selectedCalculation = useMemo(() => { if (!selectedTechniqueCode) return calculations[0] || null; return calculations.find((c) => c.techniqueCode === selecte …"
+   },
+   {
+    "file": "src/hooks/tecnicas/useTecnicaMutations.ts",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: TECNICAS_QUERY_KEYS.all });"
    },
    {
     "file": "src/hooks/voice/processTranscript.ts",
@@ -272551,6 +272583,22 @@
     "name": "clique em "
    },
    {
+    "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    "name": "SelectedItemsBadges - remocao da ultima unidade"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    "name": "nao apaga a linha e a personalizacao no primeiro clique"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    "name": "remove so depois da confirmacao"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    "name": "cancelar mantem o item no kit"
+   },
+   {
     "file": "src/components/kit-builder/__tests__/useDimensionDrafts.test.tsx",
     "name": "useDimensionDrafts"
    },
@@ -285147,6 +285195,14 @@
     "name": "distingue falha de consulta de kit inexistente"
    },
    {
+    "file": "src/hooks/kit-builder/__tests__/useKitBuilder.remove-item.test.tsx",
+    "name": "useKitBuilder.removeItem"
+   },
+   {
+    "file": "src/hooks/kit-builder/__tests__/useKitBuilder.remove-item.test.tsx",
+    "name": "remove a linha e a personalizacao, mas devolve as duas no Desfazer"
+   },
+   {
     "file": "src/hooks/kit-builder/__tests__/useKitBuilder.select-box.test.tsx",
     "name": "useKitBuilder.selectBox"
    },
@@ -297496,6 +297552,22 @@
    },
    {
     "file": "src/lib/kit-builder/__tests__/replace-item.test.ts",
+    "name": "summarizeReplacementPrice"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/replace-item.test.ts",
+    "name": "mostra a variação da linha inteira, na quantidade preservada"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/replace-item.test.ts",
+    "name": "devolve variação negativa quando o substituto é mais barato"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/replace-item.test.ts",
+    "name": "não anuncia variação quando algum preço é desconhecido"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/replace-item.test.ts",
     "name": "checkKitItemReplacement"
    },
    {
@@ -301851,6 +301923,30 @@
     "name": "retorna "
    },
    {
+    "file": "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+    "name": "toTecnicaPriceTablePatch"
+   },
+   {
+    "file": "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+    "name": "traduz os campos EN do admin para as colunas PT da tabela de pre?o"
+   },
+   {
+    "file": "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+    "name": "nunca envia o id dentro do payload de update"
+   },
+   {
+    "file": "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+    "name": "separa os campos sem coluna no banco em vez de gravar em sil?ncio"
+   },
+   {
+    "file": "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+    "name": "descarta chaves desconhecidas para n?o causar erro 400 no PostgREST"
+   },
+   {
+    "file": "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+    "name": "mant?m a mensagem ao admin sobre o que n?o ? persistido"
+   },
+   {
     "file": "src/lib/telemetry/instrumentationControl.test.ts",
     "name": "instrumentationControl storage contract"
    },
@@ -304297,6 +304393,10 @@
    {
     "file": "src/pages/freight/__tests__/FreightSimulatorPage.test.tsx",
     "name": "leva para o orçamento gravando rascunho com itens e mixMode (etapa 57)"
+   },
+   {
+    "file": "src/pages/kit-builder/__tests__/kitLibraryActions.test.ts",
+    "name": "acoes da biblioteca de kits"
    },
    {
     "file": "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx",
@@ -500110,7 +500210,7 @@
   },
   "scripts/check-soft-delete-policy.mjs": {
    "path": "scripts/check-soft-delete-policy.mjs",
-   "lines": 85,
+   "lines": 152,
    "rule_comments": [
     "* Toda tabela de NEGÓCIO criada em migration nova deve ter coluna"
    ],
@@ -522551,7 +522651,7 @@
   },
   "src/components/kit-builder/SelectedItemsBadges.tsx": {
    "path": "src/components/kit-builder/SelectedItemsBadges.tsx",
-   "lines": 237,
+   "lines": 270,
    "exports": [
     "function SelectedItemsBadges"
    ],
@@ -522720,13 +522820,17 @@
   },
   "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx": {
    "path": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
-   "lines": 65,
+   "lines": 109,
    "is_test": true,
    "tests": [
     "SelectedItemsBadges — alvos de toque",
     "não estende o alvo dos botões sobre os vizinhos (gap de 2px)",
     "clique em ",
-    "clique em "
+    "clique em ",
+    "SelectedItemsBadges - remocao da ultima unidade",
+    "nao apaga a linha e a personalizacao no primeiro clique",
+    "remove so depois da confirmacao",
+    "cancelar mantem o item no kit"
    ]
   },
   "src/components/kit-builder/__tests__/useDimensionDrafts.test.tsx": {
@@ -522853,7 +522957,7 @@
   },
   "src/components/kit-library/KitCard.tsx": {
    "path": "src/components/kit-library/KitCard.tsx",
-   "lines": 332,
+   "lines": 333,
    "exports": [
     "interface KitCardData",
     "function KitCard"
@@ -543862,7 +543966,7 @@
   },
   "src/hooks/gravacao/useEngravingCoverage.ts": {
    "path": "src/hooks/gravacao/useEngravingCoverage.ts",
-   "lines": 139,
+   "lines": 143,
    "exports": [
     "const ENGRAVING_COVERAGE_QUERY_KEY",
     "const PARADOXOS_LIMIT",
@@ -543932,7 +544036,7 @@
   },
   "src/hooks/gravacao/useTabelasPrecoOficiais.ts": {
    "path": "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
-   "lines": 114,
+   "lines": 116,
    "exports": [
     "const TABELAS_GRAVACAO_QUERY_KEY",
     "const TABELAS_GRAVACAO_LIMIT",
@@ -546167,7 +546271,7 @@
   },
   "src/hooks/kit-builder/useKitBuilder.ts": {
    "path": "src/hooks/kit-builder/useKitBuilder.ts",
-   "lines": 776,
+   "lines": 830,
    "exports": [
     "function useKitBuilder"
    ],
@@ -546937,6 +547041,15 @@
     "busca no banco quando o kit não está na lista do usuário",
     "informa que o link pode ser de outra pessoa quando não encontra",
     "distingue falha de consulta de kit inexistente"
+   ]
+  },
+  "src/hooks/kit-builder/__tests__/useKitBuilder.remove-item.test.tsx": {
+   "path": "src/hooks/kit-builder/__tests__/useKitBuilder.remove-item.test.tsx",
+   "lines": 87,
+   "is_test": true,
+   "tests": [
+    "useKitBuilder.removeItem",
+    "remove a linha e a personalizacao, mas devolve as duas no Desfazer"
    ]
   },
   "src/hooks/kit-builder/__tests__/useKitBuilder.select-box.test.tsx": {
@@ -548361,7 +548474,7 @@
   },
   "src/hooks/products/useCatalogTags.ts": {
    "path": "src/hooks/products/useCatalogTags.ts",
-   "lines": 77,
+   "lines": 78,
    "exports": [
     "const CATALOG_TAGS_QUERY_KEY",
     "interface CatalogTagRow",
@@ -548836,7 +548949,7 @@
   },
   "src/hooks/products/useDimensionQuality.ts": {
    "path": "src/hooks/products/useDimensionQuality.ts",
-   "lines": 194,
+   "lines": 196,
    "exports": [
     "const DIMENSION_QUALITY_QUERY_KEY",
     "const DIMENSION_QUALITY_LIMIT",
@@ -549827,7 +549940,7 @@
   },
   "src/hooks/products/useProductCompositions.ts": {
    "path": "src/hooks/products/useProductCompositions.ts",
-   "lines": 168,
+   "lines": 169,
    "exports": [
     "const PRODUCT_COMPOSITIONS_QUERY_KEY",
     "const PRODUCT_COMPOSITIONS_LIMIT",
@@ -556715,7 +556828,7 @@
   },
   "src/hooks/stock/useRestockForecast.ts": {
    "path": "src/hooks/stock/useRestockForecast.ts",
-   "lines": 131,
+   "lines": 132,
    "exports": [
     "const RESTOCK_FORECAST_QUERY_KEY",
     "const RESTOCK_FORECAST_LIMIT",
@@ -557439,19 +557552,32 @@
   },
   "src/hooks/tecnicas/useTecnicaMutations.ts": {
    "path": "src/hooks/tecnicas/useTecnicaMutations.ts",
-   "lines": 121,
+   "lines": 158,
    "exports": [
     "function useTecnicaMutations"
    ],
    "errors": [
-    "Erro ao alterar status da técnica",
-    "Erro ao atualizar técnica",
-    "Erro ao criar técnica",
-    "Erro ao remover técnica"
+    "C?digo da t?cnica ? obrigat?rio.",
+    "Erro ao alterar status da t?cnica",
+    "Erro ao atualizar t?cnica",
+    "Erro ao remover t?cnica"
    ],
-   "doc": "Hook: Mutations de Técnicas Responsável por: CRUD operations (create, update, delete, toggle)",
+   "params": [
+    {
+     "name": "TECNICA_WRITE_TABLE",
+     "value": "'tecnica_gravacao'"
+    }
+   ],
+   "doc": "Hook: Mutations de T?cnicas Respons?vel por: CRUD operations (create, update, delete, toggle) FIX (cat?logo anexo A, item L37): as mutations gravavam em `personalization_techniques`, mas a listagem (`useTecnicasList`) e a precifica??o leem `tabela_preco_gravacao_oficial` (bridge `tecnica_gravacao`). …",
    "hooks": [
     "useTecnicaMutations"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: TECNICAS_QUERY_KEYS.all });"
+    }
    ]
   },
   "src/hooks/tecnicas/useTecnicasList.ts": {
@@ -566920,9 +567046,11 @@
   },
   "src/lib/kit-builder/replace-item.ts": {
    "path": "src/lib/kit-builder/replace-item.ts",
-   "lines": 76,
+   "lines": 103,
    "exports": [
     "function replaceKitItemLine",
+    "interface ReplacementPriceSummary",
+    "function summarizeReplacementPrice",
     "function checkKitItemReplacement",
     "function carryPersonalizationToReplacement"
    ]
@@ -567256,7 +567384,7 @@
   },
   "src/lib/kit-builder/__tests__/replace-item.test.ts": {
    "path": "src/lib/kit-builder/__tests__/replace-item.test.ts",
-   "lines": 174,
+   "lines": 213,
    "is_test": true,
    "tests": [
     "replaceKitItemLine",
@@ -567269,6 +567397,10 @@
     "carryPersonalizationToReplacement: compatibilidade do substituto",
     "descarta a configuração quando o substituto não aceita personalização",
     "não leva o mockup gerado para o produto antigo",
+    "summarizeReplacementPrice",
+    "mostra a variação da linha inteira, na quantidade preservada",
+    "devolve variação negativa quando o substituto é mais barato",
+    "não anuncia variação quando algum preço é desconhecido",
     "checkKitItemReplacement",
     "recusa quando a linha de origem não está mais no kit",
     "aceita sem caixa escolhida",
@@ -572143,6 +572275,33 @@
     "LocalStorageGateProvider",
     "lê valores do localStorage",
     "retorna "
+   ]
+  },
+  "src/lib/tecnicas/tecnica-price-table-patch.ts": {
+   "path": "src/lib/tecnicas/tecnica-price-table-patch.ts",
+   "lines": 91,
+   "exports": [
+    "type TecnicaPatchInput",
+    "interface TecnicaPatch",
+    "function toTecnicaPriceTablePatch",
+    "const TECNICA_FIELD_NOT_PERSISTED_MESSAGE"
+   ],
+   "rule_comments": [
+    "coluna de prazo, que só existe na tabela de preço.",
+    "equivalente (prazo estimado). Precisa ser tratado pelo chamador — gravar"
+   ]
+  },
+  "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts": {
+   "path": "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "toTecnicaPriceTablePatch",
+    "traduz os campos EN do admin para as colunas PT da tabela de pre?o",
+    "nunca envia o id dentro do payload de update",
+    "separa os campos sem coluna no banco em vez de gravar em sil?ncio",
+    "descarta chaves desconhecidas para n?o causar erro 400 no PostgREST",
+    "mant?m a mensagem ao admin sobre o que n?o ? persistido"
    ]
   },
   "src/lib/telemetry/bridgeAlertThresholds.ts": {
@@ -577204,7 +577363,7 @@
   },
   "src/pages/kit-builder/KitBuilderPage.tsx": {
    "path": "src/pages/kit-builder/KitBuilderPage.tsx",
-   "lines": 506,
+   "lines": 530,
    "exports": [
     "function KitBuilderPage"
    ],
@@ -577224,7 +577383,7 @@
   },
   "src/pages/kit-builder/KitLibraryPage.tsx": {
    "path": "src/pages/kit-builder/KitLibraryPage.tsx",
-   "lines": 785,
+   "lines": 818,
    "exports": [
     "function fetchOwnKits",
     "function deleteOwnKit",
@@ -577239,19 +577398,19 @@
     },
     {
      "table": "custom_kits",
-     "op": "delete"
+     "op": "delete,select"
     },
     {
      "table": "custom_kits",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "custom_kits",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "custom_kits",
-     "op": "insert"
+     "op": "insert,select"
     }
    ],
    "table_cols": {
@@ -577271,6 +577430,12 @@
     "Erro ao duplicar",
     "Erro ao excluir",
     "Não autenticado"
+   ],
+   "params": [
+    {
+     "name": "KIT_NAO_ENCONTRADO",
+     "value": "'Este kit não existe mais ou você não tem acesso a ele'"
+    }
    ],
    "status_values": [
     {
@@ -577421,6 +577586,14 @@
    "doc": "useKitBuilderQuote — Lógica de criação de orçamento a partir do kit",
    "hooks": [
     "useKitBuilderQuote"
+   ]
+  },
+  "src/pages/kit-builder/__tests__/kitLibraryActions.test.ts": {
+   "path": "src/pages/kit-builder/__tests__/kitLibraryActions.test.ts",
+   "lines": 50,
+   "is_test": true,
+   "tests": [
+    "acoes da biblioteca de kits"
    ]
   },
   "src/pages/kit-builder/__tests__/useKitBuilderQuote.centavos.test.tsx": {
@@ -594133,13 +594306,22 @@
   },
   "supabase/functions/dp-colaboradores-bridge/index.ts": {
    "path": "supabase/functions/dp-colaboradores-bridge/index.ts",
-   "lines": 119,
+   "lines": 120,
    "rpc": [
     "promo_colaboradores_publicos"
    ],
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
+   ],
+   "zod": [
+    {
+     "name": "RequestSchema",
+     "kind": "object",
+     "body": "{ action: z.enum(['list', 'by_email']).optional(), email: z.string().trim().email().optional(), }",
+     "refines": [],
+     "chain": []
+    }
    ],
    "status_values": [
     {
@@ -624858,7 +625040,7 @@
   },
   "tests/contracts/kit-quote-server-personalization-migration.test.ts": {
    "path": "tests/contracts/kit-quote-server-personalization-migration.test.ts",
-   "lines": 40,
+   "lines": 47,
    "is_test": true,
    "tests": [
     "Kit Maker quote: personalização recalculada no servidor",
@@ -631538,10 +631720,13 @@
   },
   "tests/hooks/useKitBuilderPageState.legacy.test.tsx": {
    "path": "tests/hooks/useKitBuilderPageState.legacy.test.tsx",
-   "lines": 509,
+   "lines": 520,
    "is_test": true,
    "errors": [
     ", async () => {\n    m.search = "
+   ],
+   "rule_comments": [
+    "chamado — o que não pode acontecer é o `product` da URL ser adicionado."
    ],
    "tests": [
     "Original PageState operational integration preserves its state/actions",
@@ -636768,7 +636953,7 @@
   },
   "tests/pages/legacy-KitBuilder.partial-preservation.test.tsx": {
    "path": "tests/pages/legacy-KitBuilder.partial-preservation.test.tsx",
-   "lines": 338,
+   "lines": 342,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent("
@@ -645396,10 +645581,106 @@
   }
  },
  "git": {
-  "sha": "6997a468baa597d008a8f35057ad69ff44df5c74",
+  "sha": "f1460da62366e68eea4b185cd3151e4c5cd8a9f3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f1460da",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(tecnicas): admin grava na tabela de preco que o catalogo le (#5149)",
+    "files": [
+     "src/hooks/tecnicas/useTecnicaMutations.ts",
+     "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
+     "src/lib/tecnicas/tecnica-price-table-patch.ts"
+    ]
+   },
+   {
+    "sha": "6e77659",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): troca de item mostra o efeito no preço do kit (#5146)",
+    "files": [
+     "src/lib/kit-builder/__tests__/replace-item.test.ts",
+     "src/lib/kit-builder/replace-item.ts",
+     "src/pages/kit-builder/KitBuilderPage.tsx"
+    ]
+   },
+   {
+    "sha": "62fba40",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): ultima unidade so sai do kit depois de confirmar (#5145)",
+    "files": [
+     "src/components/kit-builder/SelectedItemsBadges.tsx",
+     "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx"
+    ]
+   },
+   {
+    "sha": "ab31694",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(test): os 4 testes vermelhos herdados na main (contrato kit, deep-link, dimensoes, snapshot de cron) (#5143)",
+    "files": [
+     "scripts/check-cron-drift.mjs",
+     "src/hooks/products/__tests__/useDimensionQuality.test.tsx",
+     "supabase/baseline/20261210160000_cron_jobs.json",
+     "tests/contracts/kit-quote-server-personalization-migration.test.ts",
+     "tests/hooks/useKitBuilderPageState.legacy.test.tsx"
+    ]
+   },
+   {
+    "sha": "0e82043",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(test): mocks do Kit desatualizados voltam a exercitar os fluxos (#5142)",
+    "files": [
+     "tests/pages/kit-builder/KitLibraryPage.ownership.test.ts",
+     "tests/pages/legacy-KitBuilder.partial-preservation.test.tsx"
+    ]
+   },
+   {
+    "sha": "f8fe265",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): acoes da biblioteca so comemoram quando gravaram de verdade (#5141)",
+    "files": [
+     "src/components/kit-library/KitCard.tsx",
+     "src/pages/kit-builder/KitLibraryPage.tsx",
+     "src/pages/kit-builder/__tests__/kitLibraryActions.test.ts"
+    ]
+   },
+   {
+    "sha": "c7c59df",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): desfazer a remocao do item devolve linha e personalizacao (#5140)",
+    "files": [
+     "src/hooks/kit-builder/__tests__/useKitBuilder.remove-item.test.tsx",
+     "src/hooks/kit-builder/useKitBuilder.ts"
+    ]
+   },
+   {
+    "sha": "520bfb4",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(quality): fecha 3 gates estaticos vermelhos herdados da main (#5138)",
+    "files": [
+     ".as-assertions-baseline.json",
+     ".as-unknown-baseline.json",
+     ".file-size-baseline.json",
+     ".soft-delete-baseline.json",
+     "scripts/check-soft-delete-policy.mjs",
+     "src/hooks/gravacao/useEngravingCoverage.ts",
+     "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
+     "src/hooks/products/useCatalogTags.ts",
+     "src/hooks/products/useDimensionQuality.ts",
+     "src/hooks/products/useProductCompositions.ts",
+     "src/hooks/stock/useRestockForecast.ts",
+     "supabase/functions/dp-colaboradores-bridge/index.ts"
+    ]
+   },
    {
     "sha": "6997a46",
     "date": "2026-12-12",
@@ -645628,85 +645909,6 @@
     "files": [
      "src/components/products/__tests__/PackagingModal.summary.test.tsx"
     ]
-   },
-   {
-    "sha": "7508a06",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(rbac): matriz auditavel volta a listar a rota de ferramentas de embalagem (#5115)",
-    "files": [
-     "src/lib/rbac/route-matrix.ts"
-    ]
-   },
-   {
-    "sha": "0e11e5c",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(testes): devolve o harness SQL do codigo de fornecedor oculto para anon (#5113)",
-    "files": [
-     "package.json",
-     "tests/sql/anon-codigo-fornecedor/fixture.sql",
-     "tests/sql/anon-codigo-fornecedor/run-tests.py"
-    ]
-   },
-   {
-    "sha": "03b95a8",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(descontos): devolve a UI da alcada de desconto em reais, perdida na consolidacao (#5111)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "src/pages/admin/SellerDiscountLimitRow.tsx",
-     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
-    ]
-   },
-   {
-    "sha": "6694d14",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(catalogo): atualiza o catalogo de referencias Supabase com o dump de producao de 2026-12-10 (#5110)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json"
-    ]
-   },
-   {
-    "sha": "7e6a459",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(edge): declara autorização e teste LIVE das 2 edges que faltavam (#5104)",
-    "files": [
-     "supabase/functions/_shared/edge-authz-manifest.ts",
-     "tests/edge-functions/live/dp-colaboradores-bridge.test.ts",
-     "tests/edge-functions/live/notify-quote-client-response.test.ts"
-    ]
-   },
-   {
-    "sha": "4a70ff8",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(baseline): snapshot de cron volta ao contrato de 3 colunas ordenadas (#5107)",
-    "files": [
-     "supabase/baseline/20261210160000_cron_jobs.json"
-    ]
-   },
-   {
-    "sha": "970b279",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(tests): completa mock de frete no simulador de margem do kit (#5106)",
-    "files": [
-     "tests/components/kit-builder/KitSummary.marginSimulator.test.tsx"
-    ]
-   },
-   {
-    "sha": "cc7ee88",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(tests): completa mocks que derrubavam o render de Index e KitBuilder (#5105)",
-    "files": [
-     "tests/components/pages/Index.test.tsx",
-     "tests/components/pages/KitBuilderPage.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -645719,75 +645921,75 @@
     2
    ],
    [
-    "src/lib/rbac/route-matrix.ts",
+    "src/hooks/gravacao/useEngravingCoverage.ts",
     2
    ],
    [
-    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
+    "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
     2
    ],
    [
-    "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql",
+    "src/hooks/products/useCatalogTags.ts",
+    2
+   ],
+   [
+    "src/hooks/products/useDimensionQuality.ts",
+    2
+   ],
+   [
+    "src/hooks/products/useProductCompositions.ts",
+    2
+   ],
+   [
+    "src/hooks/stock/useRestockForecast.ts",
+    2
+   ],
+   [
+    "src/hooks/tecnicas/useTecnicaMutations.ts",
     1
    ],
    [
-    "supabase/migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql",
+    "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
     1
    ],
    [
-    "supabase/rollbacks/20261223090000_rollback.sql",
+    "src/lib/tecnicas/tecnica-price-table-patch.ts",
     1
    ],
    [
-    "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql",
+    "src/lib/kit-builder/__tests__/replace-item.test.ts",
     1
    ],
    [
-    "supabase/rollbacks/20261207175000_rollback.sql",
+    "src/lib/kit-builder/replace-item.ts",
     1
    ],
    [
-    "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql",
+    "src/pages/kit-builder/KitBuilderPage.tsx",
     1
    ],
    [
-    "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
+    "src/components/kit-builder/SelectedItemsBadges.tsx",
     1
    ],
    [
-    "supabase/migrations/20261206170000_calendario_product_count.sql",
+    "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20261207180000_custom_kits_price_integrity.sql",
+    "scripts/check-cron-drift.mjs",
     1
    ],
    [
-    "supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql",
+    "src/hooks/products/__tests__/useDimensionQuality.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
+    "tests/contracts/kit-quote-server-personalization-migration.test.ts",
     1
    ],
    [
-    "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261207180000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql",
-    1
-   ],
-   [
-    "docs/auditoria-migrations-sem-recibo-2026-12-12.md",
-    1
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
+    "tests/hooks/useKitBuilderPageState.legacy.test.tsx",
     1
    ]
   ]

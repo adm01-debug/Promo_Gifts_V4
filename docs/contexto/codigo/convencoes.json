@@ -18,13 +18,13 @@
    "src/components (89)"
   ],
   "servicos_logica": [
-   "src/lib (341)",
+   "src/lib (342)",
    "src/utils (35)",
    "src/services (24)"
   ],
   "testes": [
    "tests/ (1127)",
-   "co-localizado (__tests__) (1074)",
+   "co-localizado (__tests__) (1077)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(db): liga 13 migrations de funcoes ausentes e recupera 2 triggers perdidos (#5137)",
-   "chore(ci): gira baseline de cron jobs para 160 jobs (inclui mockup-credits-reset-diario) (#5136)",
-   "chore(migrations): recibos de 23 migrations aplicadas em producao (lote 1 de funcoes ausentes) (#5135)",
-   "chore(migrations): recibos de 20261207150000 e 20261223090000 aplicadas em producao (#5134)",
-   "fix(quotes): RPC transacional passa a gravar o prazo de producao (#5123)"
+   "fix(tecnicas): admin grava na tabela de preco que o catalogo le (#5149)",
+   "fix(kit): troca de item mostra o efeito no preço do kit (#5146)",
+   "fix(kit): ultima unidade so sai do kit depois de confirmar (#5145)",
+   "fix(test): os 4 testes vermelhos herdados na main (contrato kit, deep-link, dimensoes, snapshot de cron) (#5143)",
+   "fix(test): mocks do Kit desatualizados voltam a exercitar os fluxos (#5142)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

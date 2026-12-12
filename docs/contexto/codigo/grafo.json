@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3423,
- "arestas": 13496,
+ "nos": 3424,
+ "arestas": 13502,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
-   "importado_por": 132
+   "importado_por": 133
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -125,12 +125,12 @@
    "importado_por": 65
   },
   {
-   "arquivo": "src/components/ui/tabs.tsx",
+   "arquivo": "src/components/ui/ConfirmDialog.tsx",
    "importado_por": 61
   },
   {
-   "arquivo": "src/components/ui/ConfirmDialog.tsx",
-   "importado_por": 60
+   "arquivo": "src/components/ui/tabs.tsx",
+   "importado_por": 61
   },
   {
    "arquivo": "src/hooks/quotes/index.ts",
