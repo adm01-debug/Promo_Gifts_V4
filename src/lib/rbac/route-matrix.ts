@@ -130,6 +130,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'user',
   },
   {
+    path: '/pedidos/:id',
+    label: 'Pedido (leitura)',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'user',
+    notes:
+      'Pedido criado por `convert_quote_to_order` a partir do orçamento aprovado; leitura de `orders` + `order_items` via useOrderView.',
+  },
+  {
     path: '/carrinhos',
     label: 'Carrinhos',
     guard: 'ProtectedRoute',
