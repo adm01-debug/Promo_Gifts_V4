@@ -320,3 +320,7 @@ export const AdminPromessasFornecedorPage = lazyWithRetry(
 export const AdminFilaImagensAsiaPage = lazyWithRetry(
   () => import('@/pages/admin/AdminFilaImagensAsiaPage'),
 );
+
+export const AdminCategoriaRevisarPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminCategoriaRevisarPage'),
+);

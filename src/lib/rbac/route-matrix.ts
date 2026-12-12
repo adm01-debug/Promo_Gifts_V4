@@ -233,6 +233,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
+    path: '/admin/categoria-a-revisar',
+    label: 'Categoria a revisar',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'catalog',
+    notes: 'fila pela RPC fn_produtos_categoria_a_revisar; grava products.category_id.',
+  },
+  {
     path: '/admin/frete',
     label: 'Parâmetros de frete',
     guard: 'AdminRoute',
