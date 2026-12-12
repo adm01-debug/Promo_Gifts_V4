@@ -45,6 +45,7 @@ export function StepProduct({ wizard }: StepProductProps) {
       sku: p.sku,
       price: p.sale_price ?? 0,
       imageUrl: p.primary_image_url || p.image_url || (p.images?.[0] ?? null),
+      stock: p.stock_quantity ?? null,
       category_name: null as string | null,
       categoryName: null as string | null,
       brand: p.brand || null,
@@ -70,6 +71,7 @@ export function StepProduct({ wizard }: StepProductProps) {
       imageUrl: product.imageUrl,
       categoryName: product.categoryName,
       brand: product.brand,
+      stock: product.stock,
       colors: product.colors,
     });
   };

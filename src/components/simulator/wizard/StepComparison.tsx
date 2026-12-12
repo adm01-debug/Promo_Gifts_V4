@@ -24,6 +24,7 @@ import type { TechniqueComparisonResult } from '@/types/domain/simulator-wizard'
 import { ComparisonCard } from './ComparisonCard';
 import { NicheRecommendationBadge } from '../NicheRecommendationBadge';
 import { ConfirmedSummary } from './ConfirmedSummary';
+import { StockAlert } from '../StockAlert';
 
 interface StepComparisonProps {
   wizard: UseSimulatorWizardReturn;
@@ -128,6 +129,9 @@ export function StepComparison({ wizard }: StepComparisonProps) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
+      {/* Estoque: a tiragem comparada pode não caber no que a fábrica tem */}
+      <StockAlert product={wizard.selectedProduct} quantity={wizard.quantity} />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
