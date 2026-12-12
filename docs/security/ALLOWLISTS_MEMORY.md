@@ -243,6 +243,16 @@ alteração — nenhuma entrada nova foi criada aqui.
 - `public.fn_remove_orphan_color_links(p_product_id uuid, p_old_color_id uuid)` — 2026-12-10 (migration 20261209190000, F4a): remove vínculos cor-produto órfãos quando uma cor deixa de existir, devolvendo jsonb com o que foi limpo. SECURITY DEFINER para escrever em product_color_links sob as policies do cadastro; search_path fixo (public, pg_temp); EXECUTE revogado de PUBLIC/anon.
 - `public.rpc_enrich_kit_component(p_kit_component_id uuid, p_source character varying, p_shape_type character varying, p_length_mm integer, p_width_mm integer, p_height_mm integer, p_diameter_mm integer, p_weight_g integer, p_pkg_ext_length_mm integer, p_pkg_ext_width_mm integer, p_pkg_ext_height_mm integer, p_pkg_int_length_mm integer, p_pkg_int_width_mm integer, p_pkg_int_height_mm integer, p_pkg_material character varying, p_pkg_color character varying, p_pkg_finish character varying, p_notes text)` — 2026-12-09: enriquecimento manual de componente de kit pela esteira bronze->prata->ouro, chamado pelo ComponentForm do cadastro de produto. SECURITY DEFINER necessário para gravar em kit_component_enrichment_raw, kit_component_padronizacao e product_kit_components; guarda dentro da função: auth.role()='service_role' ou public.is_admin_or_above(auth.uid()), senão 42501. EXECUTE restrito a authenticated e service_role (revogado de PUBLIC/anon). Migration 20261209140002.
 
+### Allowlist 0029 — entradas acrescentadas em 11-12/12
+
+Mesmo caso do bloco acima: registradas na allowlist por outras sessões sem o
+rationale aqui. Razão transcrita da própria allowlist, sem alteração.
+
+- `public.fn_rupture_confidence_audit()` — PR #4516 (2026-12-16, migration 20261216094516): auditoria admin da confiança do sinal de demanda da ruptura; SECURITY DEFINER necessário porque vw_rupture_confidence_audit lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated.
+- `public.fn_rupture_gap_purchase()` — PR #4516 (2026-12-16, migration 20261216094516): plano de compra da ruptura por fornecedor; SECURITY DEFINER necessário porque vw_rupture_gap_purchase lê mv_stock_rupture_alert, cujo SELECT foi revogado de authenticated de propósito. Guarda interna public.is_admin() com RAISE 42501 e search_path fixo; EXECUTE revogado de PUBLIC e anon, concedido só a authenticated.
+- `public.start_step_up_challenge(_action text, _target_ref text)` — E18 (2026-09-17): RAISE EXCEPTION se auth.uid() IS NULL; challenge sempre criado com user_id=auth.uid().
+- `public.verify_step_up_password(_challenge_id uuid, _password_attempt text)` — E18 (2026-09-17): UPDATE restrito a id=_challenge_id AND user_id=auth.uid() AND consumed=false AND expires_at>now() — só o dono do challenge, ainda válido, pode confirmá-lo.
+
 ### Allowlist `secdef-anon` — snapshot literal do `pg_catalog`
 
 - `public.check_login_rate_limit(_email text, _ip text)` — Fluxo pré-autenticação: aplica rate limit antes da sessão existir. Grant canônico confirmado em pg_catalog em 2026-08-29.
