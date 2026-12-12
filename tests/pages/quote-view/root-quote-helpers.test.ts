@@ -275,7 +275,11 @@ describe('root PDF and message helpers', () => {
     expect(url.pathname).toBe(clientPhone ? '/5511999991234' : '/');
     expect(url.searchParams.get('text')).toContain('📋 *Proposta Comercial ORC 001*');
     expect(url.searchParams.get('text')).toContain('📅 Válida até: 01/12/2026');
-    expect(url.searchParams.get('text')).toContain(`✅ Aprovar proposta: ${approval}`);
+    // O texto deixou de prometer aprovacao: /orcamentos/:id e rota protegida e o
+    // portal publico foi descontinuado pelo PO em 07/05 (FT-022). Ver a decisao
+    // em src/pages/quotes/quote-view/QuoteActionHandlers.ts:48-55.
+    expect(url.searchParams.get('text')).toContain(`🔗 Link da proposta: ${approval}`);
+    expect(url.searchParams.get('text')).not.toContain('Aprovar proposta');
   });
   it('omits optional validity/approval lines while preserving zero value', () => {
     const url = new URL(buildWhatsAppUrl(quote({ total: 0, quote_number: undefined }), null));

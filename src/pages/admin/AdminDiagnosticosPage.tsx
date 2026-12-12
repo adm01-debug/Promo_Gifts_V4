@@ -17,7 +17,7 @@ export default function AdminDiagnosticosPage() {
         description="Relatórios que o banco já calcula: saúde do catálogo, da infraestrutura e das permissões."
         path="/admin/diagnosticos"
       />
-      <div className="container mx-auto space-y-4 py-6">
+      <div className="container mx-auto max-w-7xl space-y-4 py-6">
         <header className="flex items-center gap-2">
           <Stethoscope className="h-6 w-6 text-primary" />
           <div>
