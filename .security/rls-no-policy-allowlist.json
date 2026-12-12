@@ -97,6 +97,324 @@
       "reason": "Deny-all por desenho: copia de seguranca do material das pecas de kit (ouro e prata) criada pela migration 20261205140100 antes de aplicar fn_kit_material_reconcile. So e lida pelo rollback supabase/rollbacks/20261205140100_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public._bkp_asia_pp_20261208",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261208180000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_categoria_20261206",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206220000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_categoria_20261208",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261208160000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261208210000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_spot_subtipo_20261208",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261208235000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_xbz_asia_spot_20261208",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261208230000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_desativacao_sem_pessoa_20261209",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209030000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pad_cat_20261209190000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209190000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_20261209190000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209190000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_criadas_20261209190000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209190000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_products_cat_20261209190000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209190000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_pad_tec_20261209200000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209200000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_pm_criadas_20261209200000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209200000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_prod_mat_20261209200000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209200000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_svm_20261209200000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209200000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_svm_mudancas_20261209200000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209200000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_locked_fields_20261209",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209160000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_material_auto2802_20261206",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206175900 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_material_boro_20261206",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206175000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_material_incertos_20261206",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206175950 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_products_padronizacao_id_20261209150000",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261209150000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_sublimacao_20261206",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206210000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_gravacao_squeeze_20261206",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206233000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_kit_print_areas_20261206",
+      "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206185000 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_spot_subtipo_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da Spot | Stricker (supplier_categories.ignorar_na_categorizacao e supplier_category_mappings.category_id) antes da migration 20261208235000. So e lida pelo rollback supabase/rollbacks/20261208235000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_products_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria dos produtos (category_id, main_category_id, category_name, locked_fields) que a migration 20261209190000 corrige. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_20261209190000",
+      "reason": "Deny-all por desenho: copia dos vinculos de product_category_assignments que a migration 20261209190000 move ou arquiva. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pad_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria decidida na Prata (produtos_padronizacao) que a migration 20261209190000 pode atualizar. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_criadas_20261209190000",
+      "reason": "Deny-all por desenho: lista dos vinculos de product_category_assignments criados pela migration 20261209190000 (o rollback os remove). So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_products_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria dos produtos (category_id, main_category_id, category_name, locked_fields) que a migration 20261209190000 corrige. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_20261209190000",
+      "reason": "Deny-all por desenho: copia dos vinculos de product_category_assignments que a migration 20261209190000 move ou arquiva. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pad_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria decidida na Prata (produtos_padronizacao) que a migration 20261209190000 pode atualizar. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_criadas_20261209190000",
+      "reason": "Deny-all por desenho: lista dos vinculos de product_category_assignments criados pela migration 20261209190000 (o rollback os remove). So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_products_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria dos produtos (category_id, main_category_id, category_name, locked_fields) que a migration 20261209190000 corrige. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_20261209190000",
+      "reason": "Deny-all por desenho: copia dos vinculos de product_category_assignments que a migration 20261209190000 move ou arquiva. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pad_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria decidida na Prata (produtos_padronizacao) que a migration 20261209190000 pode atualizar. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_criadas_20261209190000",
+      "reason": "Deny-all por desenho: lista dos vinculos de product_category_assignments criados pela migration 20261209190000 (o rollback os remove). So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_svm_20261209200000",
+      "reason": "Deny-all por desenho: copia do de-para de tecnica (supplier_value_mappings, field_type technique) como estava antes da migration 20261209200000. So e lida pelo rollback supabase/rollbacks/20261209200000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_svm_mudancas_20261209200000",
+      "reason": "Deny-all por desenho: lista do que a migration 20261209200000 criou ou corrigiu no de-para de tecnica, com a evidencia (n de produtos e parte que concorda). So e lida pelo rollback supabase/rollbacks/20261209200000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_pad_tec_20261209200000",
+      "reason": "Deny-all por desenho: copia da tecnica decidida na Prata (produtos_padronizacao: tecnica_codigo, tecnica_origem, tecnica_decidida_em) das linhas que a migration 20261209200000 reavalia. So e lida pelo rollback supabase/rollbacks/20261209200000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_prod_mat_20261209200000",
+      "reason": "Deny-all por desenho: copia de products.materials, auto_material e updated_at dos produtos que recebem material do de-para pela migration 20261209200000. So e lida pelo rollback supabase/rollbacks/20261209200000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4b_pm_criadas_20261209200000",
+      "reason": "Deny-all por desenho: lista dos vinculos de product_materials inseridos pela migration 20261209200000 (o rollback os remove). So e lida pelo rollback supabase/rollbacks/20261209200000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_depara_somarcas_20261208",
+      "reason": "Deny-all por desenho: copia do de-para de categoria da So Marcas (supplier_categories e supplier_category_mappings) antes da migration 20261208210000. So e lida pelo rollback supabase/rollbacks/20261208210000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_products_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria dos produtos (category_id, main_category_id, category_name, locked_fields) que a migration 20261209190000 corrige. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_20261209190000",
+      "reason": "Deny-all por desenho: copia dos vinculos de product_category_assignments que a migration 20261209190000 move ou arquiva. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pad_cat_20261209190000",
+      "reason": "Deny-all por desenho: copia da categoria decidida na Prata (produtos_padronizacao) que a migration 20261209190000 pode atualizar. So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public._bkp_f4a_pca_criadas_20261209190000",
+      "reason": "Deny-all por desenho: lista dos vinculos de product_category_assignments criados pela migration 20261209190000 (o rollback os remove). So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
+      "secdef_fn": null,
+      "cron_job": null
     }
   ]
 }

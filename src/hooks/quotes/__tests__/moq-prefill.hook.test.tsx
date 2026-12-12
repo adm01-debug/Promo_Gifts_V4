@@ -50,7 +50,13 @@ describe('MOQ — step Itens', () => {
     act(() => {
       result.current.setItems(
         mapCartItemsToQuoteItems([
-          { product_id: 'p1', product_name: 'Caneca', quantity: 5, unit_price: 10, min_quantity: 50 },
+          {
+            product_id: 'p1',
+            product_name: 'Caneca',
+            quantity: 5,
+            unit_price: 10,
+            min_quantity: 50,
+          },
         ]),
       );
     });
@@ -70,7 +76,13 @@ describe('MOQ — step Itens', () => {
     act(() => {
       result.current.setItems(
         mapCartItemsToQuoteItems([
-          { product_id: 'p1', product_name: 'Caneca', quantity: 50, unit_price: 10, min_quantity: 50 },
+          {
+            product_id: 'p1',
+            product_name: 'Caneca',
+            quantity: 50,
+            unit_price: 10,
+            min_quantity: 50,
+          },
           { product_id: 'p2', product_name: 'Caneta', quantity: 1, unit_price: 2 },
         ]),
       );

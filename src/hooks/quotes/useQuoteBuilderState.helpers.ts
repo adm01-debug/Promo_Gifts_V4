@@ -5,7 +5,6 @@
  */
 import { useState, useMemo, useCallback, type MutableRefObject } from 'react';
 import Fuse from 'fuse.js';
-import { startOfDay } from 'date-fns';
 import { toast } from 'sonner';
 import { findKnownHex } from '@/hooks/products';
 import type { Quote, QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes';
@@ -26,18 +25,9 @@ import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFre
 import { parseStoredFreightPlan, type FreightPlan, type MixMode } from '@/lib/freight';
 import { defaultQuoteValidUntil } from '@/lib/quotes/validity';
 
-const VALIDITY_PRESETS = ['1', '3', '7', '15', '30'] as const;
+import { syncValidityDaysFromDate } from './useQuoteBuilderState.validity';
 
-export function syncValidityDaysFromDate(dateStr: string): string {
-  try {
-    const daysFromNow = Math.round(
-      (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24),
-    );
-    return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? '';
-  } catch {
-    return '';
-  }
-}
+export { syncValidityDaysFromDate };
 
 export interface Product {
   id: string;
@@ -116,6 +106,33 @@ export async function loadQuoteSearchProducts(search: string): Promise<Product[]
 // ============================================
 // STEPPER (ex-bloco do hook)
 // ============================================
+export const QUOTE_STEPS: QuoteBuilderStep[] = [
+  'client',
+  'conditions',
+  'items',
+  'personalization',
+  'review',
+];
+
+/**
+ * Primeiro passo que ainda tem pendência.
+ *
+ * Um orçamento já preenchido abria sempre em "Cliente", exigindo um clique de
+ * aquecimento para chegar onde falta trabalho. Derivar o passo do que está
+ * preenchido evita guardar mais um campo no rascunho.
+ */
+export function firstPendingQuoteStep(
+  completedSteps: QuoteBuilderStep[],
+  { hasPersonalization = false }: { hasPersonalization?: boolean } = {},
+): QuoteBuilderStep {
+  const done = new Set(completedSteps);
+  return (
+    QUOTE_STEPS.find(
+      (step) => !done.has(step) && (step !== 'personalization' || hasPersonalization),
+    ) ?? 'review'
+  );
+}
+
 export function useQuoteBuilderSteps(deps: {
   clientId: string;
   contactId: string;
@@ -236,17 +253,13 @@ export function useQuoteBuilderSteps(deps: {
             announce('Erro: Adicione pelo menos um item');
             return false;
           }
-          // MOQ: quantidade mínima de venda do fornecedor. Sem este bloqueio o
-          // vendedor envia proposta que não pode ser produzida pelo preço cotado.
-          const belowMin = items.filter(
-            (it) => (it.min_quantity ?? 0) > 0 && it.quantity < it.min_quantity!,
-          );
+          // MOQ: bloqueia proposta abaixo do mínimo de venda do fornecedor.
+          const belowMin = items.filter((it) => it.min_quantity && it.quantity < it.min_quantity);
           if (belowMin.length > 0) {
-            const [first] = belowMin;
-            const message =
-              belowMin.length === 1
-                ? `"${first.product_name}": mínimo de ${first.min_quantity} un. (atual ${first.quantity})`
-                : `${belowMin.length} itens abaixo do mínimo de venda — ex.: "${first.product_name}" (mín. ${first.min_quantity} un.)`;
+            const [f] = belowMin;
+            const extra =
+              belowMin.length > 1 ? ` (+${belowMin.length - 1} itens abaixo do mínimo)` : '';
+            const message = `"${f.product_name}": mínimo de ${f.min_quantity} un. (atual ${f.quantity})${extra}`;
             toast.error('Quantidade abaixo do mínimo de venda', { description: message });
             announce(`Erro: ${message}`);
             return false;

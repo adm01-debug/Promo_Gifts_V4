@@ -14,12 +14,14 @@ import { DiscontinuedItemsAlert } from './DiscontinuedItemsAlert';
 import { useKitStockValidation, type KitStockStatus } from '@/hooks/kit-builder';
 import {
   calculateTotalKitPrice,
+  getKitItemLineId,
   type KitIdentity,
   type KitState,
   type KitValidationTarget,
 } from '@/lib/kit-builder';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
-import { useKitFreightPlan } from '@/hooks/freight';
+import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
+import { useKitFreightPlan, type LeadTimeQuoteItemInput } from '@/hooks/freight';
 import type { FreightKit } from '@/lib/freight/fromKit';
 import type { FreightPlan } from '@/lib/freight';
 import { KitIdentificationCard } from './kit-summary/KitIdentificationCard';
@@ -36,6 +38,9 @@ import { ClientPicker, type ClientData } from '@/components/quotes/ClientPicker'
 import type { KitPriceRefresh } from '@/hooks/kit-builder/useKitCatalogPriceRefresh';
 
 const NOTES_MAX_LENGTH = 500;
+
+/** O resumo do kit mostra o prazo: quem grava é o construtor do orçamento. */
+const ignoreEstimatedDeliveryDaysChange = () => undefined;
 
 interface KitSummaryProps {
   kitState: KitState;
@@ -100,6 +105,34 @@ export function KitSummary({
     [box, items],
   );
   const freightPlan = useKitFreightPlan(freightKit, kitQuantity);
+  // Prazo de produção do kit: o vendedor via isso só depois de gerar o orçamento.
+  const leadTimeItems = useMemo<LeadTimeQuoteItemInput[]>(
+    () =>
+      items.map((item) => {
+        const config =
+          personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id];
+        return {
+          productId: item.id,
+          quantity: item.quantity * kitQuantity,
+          personalizations:
+            config?.enabled && config.techniqueId
+              ? [
+                  {
+                    techniqueId: config.techniqueId,
+                    locationCode: config.positionCode ?? null,
+                    quantity: null,
+                  },
+                ]
+              : [],
+        };
+      }),
+    [items, personalization.items, kitQuantity],
+  );
+  const leadTimeProductNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const item of items) names.set(item.id, item.name);
+    return names;
+  }, [items]);
   const personalizedCount =
     (personalization.box.enabled ? 1 : 0) +
     Object.values(personalization.items).filter((p) => p.enabled).length;
@@ -270,6 +303,16 @@ export function KitSummary({
             products={freightPlan.products}
             unavailable={freightPlan.unavailable}
             className="bg-card"
+          />
+          <ProductionLeadTimeCard
+            items={leadTimeItems}
+            approvedOn={null}
+            productNames={leadTimeProductNames}
+            deliveryMode="prazo"
+            requestedDate={null}
+            estimatedDeliveryDays={null}
+            onEstimatedDeliveryDaysChange={ignoreEstimatedDeliveryDaysChange}
+            readOnly
           />
         </aside>
       </div>

@@ -98,7 +98,7 @@ describe('G10 — assertPersistableCnpj: vazio/null/undefined todos viram null (
   }
   for (const v of ['   ', '\t']) {
     it(`espaços/tab ${JSON.stringify(v)} → lança erro "14 dígitos" (não é nulo)`, () => {
-      expect(() => assertPersistableCnpj(v)).toThrow(/14 d[ií]gitos/i);
+      expect(() => assertPersistableCnpj(v)).toThrow(/14 caracteres/i);
     });
   }
   it('14 dígitos válidos → dígitos-only', () => {
@@ -109,7 +109,7 @@ describe('G10 — assertPersistableCnpj: vazio/null/undefined todos viram null (
     expect(() => assertPersistableCnpj('02931668000100')).toThrow(/inv[aá]lido/i);
   });
   it('rejeita contagem !== 14', () => {
-    expect(() => assertPersistableCnpj('123')).toThrow(/14 d[ií]gitos/i);
+    expect(() => assertPersistableCnpj('123')).toThrow(/14 caracteres/i);
     expect(() => assertPersistableCnpj('0'.repeat(15))).toThrow();
   });
 });
@@ -199,7 +199,8 @@ describe('Property-based (5.000 iter): SSOT do CNPJ', () => {
       if (parsed.success) {
         accepted++;
         if (parsed.data !== null) {
-          expect(parsed.data).toMatch(/^\d{14}$/);
+          // IN RFB 2229: CNPJ pode conter letras A-Z além de dígitos
+          expect(parsed.data).toMatch(/^[0-9A-Z]{14}$/);
         }
       } else {
         rejected++;

@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react';
 import { OptimizedImage } from '@/components/ui/OptimizedImage';
 import { getProxiedImageUrl } from '@/utils/imageProxy';
+import { cn } from '@/lib/utils';
 
 interface Props {
   src: string;
@@ -47,7 +48,7 @@ export function ImageZoomCell({
       <OptimizedImage
         src={src}
         alt={alt}
-        className="object-contain"
+        className={cn('object-contain', className)}
         containerClassName="h-full w-full"
         urlOriginal={urlOriginal ?? getProxiedImageUrl(src) ?? null}
       />

@@ -28,6 +28,12 @@ import {
   checkItemFits,
   calculateTotalKitPrice,
 } from '@/lib/kit-builder';
+import {
+  checkKitItemReplacement,
+  replaceKitItemLine,
+  carryPersonalizationToReplacement,
+} from '@/lib/kit-builder/replace-item';
+import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-composition';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
@@ -298,6 +304,19 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setSelectedItems((prev) => [...prev, normalizedItem]);
       }
 
+      return result;
+    },
+    [selectedBox, selectedItems],
+  );
+
+  /** Troca a linha preservando quantidade e arte; antes (remove+add) voltava a 1 un. e perdia a arte. */
+  const replaceItem = useCallback(
+    (oldItemId: string, newItem: KitItem): CompatibilityResult => {
+      const result = checkKitItemReplacement(selectedItems, selectedBox, oldItemId, newItem);
+      if (!result.fits) return result;
+
+      setSelectedItems((prev) => replaceKitItemLine(prev, oldItemId, newItem));
+      setPersonalization((prev) => carryPersonalizationToReplacement(prev, oldItemId, newItem));
       return result;
     },
     [selectedBox, selectedItems],
@@ -609,6 +628,30 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     [resetReview],
   );
 
+  /**
+   * Adds an AI-suggested composition to the kit that already exists instead of
+   * replacing it. Returns which lines were accepted and which did not fit, so the
+   * UI can be explicit about what was actually added.
+   */
+  const appendAIComposition = useCallback(
+    (composition: KitAIComposition) => {
+      const merged = mergeAICompositionIntoKit(
+        selectedItems,
+        composition.items,
+        selectedBox,
+        (item, others, quantity) =>
+          selectedBox
+            ? checkItemFits(item, selectedBox, others, quantity)
+            : { fits: true, reason: '' },
+      );
+
+      setSelectedItems(merged.items);
+      resetReview();
+      return merged;
+    },
+    [resetReview, selectedBox, selectedItems],
+  );
+
   // ============================================
   // FILTROS COM COMPATIBILIDADE
   // ============================================
@@ -703,6 +746,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     selectBox,
     clearBox,
     addItem,
+    replaceItem,
     removeItem,
     clearItems,
     updateItemQuantity,
@@ -725,6 +769,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     loadKit,
     restoreKitSnapshot,
     applyAIComposition,
+    appendAIComposition,
     flow,
   };
 }

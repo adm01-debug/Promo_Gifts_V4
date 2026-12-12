@@ -1,6 +1,6 @@
 # Storage — Política Oficial de Buckets Públicos
 
-**Última atualização**: 2026-05-12 (T23 do redeploy Fase 2)
+**Última atualização**: 2026-12-08 (L131 — `mockup-assets` deixa de ser público)
 **Owner**: Joaquim + Tech Lead
 **Aplicável a**: project Supabase `doufsxqlfjyuvxuezpln` (Promo_Gifts)
 
@@ -16,8 +16,23 @@
 | `quarantine` | ❌ privado | quarentena de uploads sob análise | apenas admin |
 | `supplier-logos` | ❌ privado | logos de fornecedores | leitura por authenticated |
 | `component-media` | ❌ privado | mídia de componentes de kit | uploads e leitura por authenticated |
+| `art-files` | ❌ privado | PDFs de proposta (`quotes/{quoteId}/…`) e artes anexas | URL assinada de 7 dias (`QUOTE_PDF_SIGNED_URL_TTL_SECONDS`) |
+| `mockup-assets` | ❌ privado (L131) | logos, mockups e layouts do módulo Mockup, em `{uid}/…` | dono lê/grava/exclui a pasta dele; supervisor+ lê todas; URL assinada de 7 dias |
+| `avatars` | ✅ público | foto de perfil de usuário (não é PII sensível, serve `<img>` em toda a UI) | justificado abaixo |
 
-**Não há atualmente nenhum bucket público no projeto.**
+**Único bucket público: `avatars`.**
+
+### `mockup-assets` — por que deixou de ser público (L131)
+
+O banco **não guarda URL**: `generated_mockups.mockup_url/thumbnail_url/layout_url/logo_url` e
+`mockup_drafts` guardam o **caminho** (`{uid}/logos/…`, `{uid}/mockup-layouts/…`). A leitura
+assina em lote (`signMockupAssetPaths`) e a escrita extrai o caminho
+(`extractMockupStoragePath`) — ambos em `src/lib/mockup-storage.ts`, que aceitam também as
+URLs públicas antigas, então registro legado continua abrindo.
+
+`getPublicUrl` neste bucket não pode voltar: `src/tests` e o teste de
+`src/lib/__tests__/mockup-storage.test.ts` quebrariam, e o link vazaria para quem não tem sessão.
+
 
 ## Política
 
@@ -48,7 +63,20 @@ const { data, error } = await supabase.storage
 
 ### Buckets públicos justificados
 
-Nenhum no momento.
+#### avatars
+
+- **Justificativa**: foto de perfil exibida em toda a UI (avatar de usuário, comentários, histórico). Servir por URL assinada exigiria assinatura a cada render de lista.
+- **Conteúdo permitido**: imagem (`image/png`, `image/jpeg`, `image/webp`) até o limite do bucket.
+- **Conteúdo proibido**: documento, comprovante, arte de cliente, qualquer arquivo que não seja foto de perfil.
+
+### Legado: URLs públicas gravadas antes do L131
+
+`quote_items.mockup_urls` / `artwork_urls` e linhas antigas de `generated_mockups` podem conter
+URL pública de `mockup-assets`. Medição em produção (08/12/2026): **1 linha** com URL pública
+(o restante já estava em `data:` ou caminho), e `quote_items` sem nenhuma URL `http`. Por isso o
+backfill em lote não foi necessário: `extractMockupStoragePath` lê tanto a URL pública quanto o
+caminho, e a URL antiga deixa de abrir assim que o bucket fica privado — a linha é reprojetada
+para URL assinada na primeira leitura.
 
 Quando algum bucket precisar ser público (ex: assets de marketing servidos sem autenticação), adicionar uma seção aqui no formato:
 
