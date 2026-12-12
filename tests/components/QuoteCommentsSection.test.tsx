@@ -14,6 +14,13 @@ const mock = vi.hoisted(() => ({
   refetch: vi.fn<() => Promise<void>>(),
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: mock.user }) }));
+// O avatar do autor passou a ser assinado em 8963a01754 (#4846, bucket
+// "avatars" fechado): useSignedAvatarUrl usa useQuery e quebrava o render()
+// deste arquivo, que nao tem QueryClientProvider. O assunto aqui e a thread de
+// comentarios, nao a assinatura da imagem.
+vi.mock('@/hooks/storage/useSignedAvatarUrl', () => ({
+  useSignedAvatarUrl: () => ({ signedUrl: null, isLoading: false }),
+}));
 vi.mock('@/hooks/useQuoteComments', () => ({
   QUOTE_COMMENT_MAX_LENGTH: 5000,
   useQuoteComments: () => mock,

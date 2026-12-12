@@ -21,6 +21,7 @@ import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog'
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
 import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
+import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
@@ -325,6 +326,7 @@ export default function KitBuilderPage() {
             onReset={actions.resetKit}
             kitState={state.kitState}
             onAIApply={actions.applyAISuggestion}
+            onAIAppend={actions.appendAISuggestion}
             aiCatalogItems={state.allAvailableItems}
             aiCatalogBoxes={state.allAvailableBoxes}
             currentStep={state.wizardState.currentStep}
@@ -351,6 +353,7 @@ export default function KitBuilderPage() {
                       <BoxSelector
                         selectedBox={state.kitState.box}
                         kitItems={state.kitState.items}
+                        kitName={state.kitState.name}
                         onSelect={actions.selectBox}
                         onClear={actions.clearBox}
                         boxes={state.availableBoxes}
@@ -397,8 +400,7 @@ export default function KitBuilderPage() {
                         canProceed={state.wizardState.canProceed}
                         replaceTarget={replaceTarget}
                         onReplaceItem={(oldItemId, newItem) => {
-                          actions.removeItem(oldItemId);
-                          const result = actions.addItem(newItem);
+                          const result = actions.replaceItem(oldItemId, newItem);
                           setReplaceItemTarget(null);
                           actions.goToStep('personalization');
                           return result;
@@ -477,6 +479,10 @@ export default function KitBuilderPage() {
               {!usesFullWorkspace && (
                 <div className="space-y-6 lg:col-span-1">
                   {heroPricing}
+                  <SimilarKitsWidget
+                    currentSkus={state.kitState.items.map((it) => it.sku).filter(Boolean)}
+                    excludeId={state.currentKitId ?? undefined}
+                  />
                   <Suspense
                     fallback={<div className="aspect-square animate-pulse rounded-2xl bg-muted" />}
                   >

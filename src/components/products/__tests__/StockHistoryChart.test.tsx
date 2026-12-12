@@ -20,7 +20,6 @@ const mockData = {
   loadingSummary: false,
   hasData: true,
   hasError: false,
-  isDemo: false,
   chartData: [],
   effectiveIntelligence: {
     abc_classification: 'A',
@@ -80,22 +79,23 @@ describe('StockHistoryChart Tooltips', () => {
   });
 });
 
-describe('StockHistoryChart — rótulo de dados simulados', () => {
-  it('exibe "dados simulados (sem histórico)" quando isDemo é true', () => {
+describe('StockHistoryChart — sem histórico', () => {
+  it('exibe o aviso "Sem histórico de estoque" e não desenha o gráfico quando não há dados', () => {
     vi.mocked(useStockChartData).mockReturnValue({
       ...mockData,
-      isDemo: true,
+      hasData: false,
     } as unknown as ReturnType<typeof useStockChartData>);
     render(<StockHistoryChart productId="test-prod" />);
-    expect(screen.getByText('dados simulados (sem histórico)')).toBeInTheDocument();
+    expect(screen.getByText(/Sem histórico de estoque/)).toBeInTheDocument();
+    expect(screen.queryByText(/Como o mercado está comprando/)).not.toBeInTheDocument();
   });
 
-  it('não exibe o rótulo quando há histórico real', () => {
+  it('não exibe o aviso quando há histórico real', () => {
     vi.mocked(useStockChartData).mockReturnValue(
       mockData as unknown as ReturnType<typeof useStockChartData>,
     );
     render(<StockHistoryChart productId="test-prod" />);
-    expect(screen.queryByText('dados simulados (sem histórico)')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sem histórico de estoque/)).not.toBeInTheDocument();
   });
 });
 
@@ -106,5 +106,25 @@ describe('Gallery Tooltip Regression', () => {
     // Potencial badge used to have a title, now it shouldn't (it uses a Tooltip component)
     const potencialBadge = screen.queryByTitle(/Potencial comercial:/i);
     expect(potencialBadge).not.toBeInTheDocument();
+  });
+});
+
+describe('Botão "Ver custo" (migration 20261207012000)', () => {
+  it('fica escondido quando o usuário não pode ver custo', () => {
+    vi.mocked(useStockChartData).mockReturnValue({
+      ...mockData,
+      podeVerCusto: false,
+    } as unknown as ReturnType<typeof useStockChartData>);
+    render(<StockHistoryChart productId="test-prod" />);
+    expect(screen.queryByTestId('stock-chart-toggle-custo')).not.toBeInTheDocument();
+  });
+
+  it('aparece para supervisor+ com custo disponível', () => {
+    vi.mocked(useStockChartData).mockReturnValue({
+      ...mockData,
+      podeVerCusto: true,
+    } as unknown as ReturnType<typeof useStockChartData>);
+    render(<StockHistoryChart productId="test-prod" />);
+    expect(screen.getByTestId('stock-chart-toggle-custo')).toBeInTheDocument();
   });
 });

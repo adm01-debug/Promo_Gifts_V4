@@ -6,6 +6,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { ArrowRight, Info, Calculator, Loader2 } from 'lucide-react';
 import type React from 'react';
 
+// DD-134 (decisão do dono, 08/12/2026): fora da faixa do fornecedor o preço é pedido ao Compras.
+const PRICE_TO_CONFIRM_LABEL = 'Preço a confirmar';
+const PRICE_TO_CONFIRM_HINT =
+  'Essa quantidade está fora da tabela do fornecedor. O Compras precisa confirmar o preço dessa tiragem.';
+
 interface QuantityCalculatorProps {
   customQuantity: number;
   onQuantityChange: (qty: number) => void;
@@ -13,6 +18,8 @@ interface QuantityCalculatorProps {
   unitPrice: number;
   total: number;
   discount: number;
+  /** DD-134: quantidade fora da faixa do fornecedor — sem preço até o Compras confirmar. */
+  priceToConfirm?: boolean;
   formatPrice: (price: number) => string;
   compact?: boolean;
   isLoading?: boolean;
@@ -26,6 +33,7 @@ export function QuantityCalculator({
   unitPrice,
   total,
   discount,
+  priceToConfirm = false,
   formatPrice,
   compact = false,
   isLoading = false,
@@ -74,12 +82,20 @@ export function QuantityCalculator({
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 </div>
               )}
-              <span className="whitespace-nowrap text-base font-bold text-success">
-                {formatPrice(total)}
-              </span>
-              <span className="whitespace-nowrap text-[11px] text-muted-foreground/60">
-                ({formatPrice(unitPrice)}/un)
-              </span>
+              {priceToConfirm ? (
+                <span className="whitespace-nowrap text-sm font-bold text-warning">
+                  {PRICE_TO_CONFIRM_LABEL}
+                </span>
+              ) : (
+                <>
+                  <span className="whitespace-nowrap text-base font-bold text-success">
+                    {formatPrice(total)}
+                  </span>
+                  <span className="whitespace-nowrap text-[11px] text-muted-foreground/60">
+                    ({formatPrice(unitPrice)}/un)
+                  </span>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -87,12 +103,14 @@ export function QuantityCalculator({
           <Button
             className="h-11 w-full gap-2 font-bold"
             size="lg"
+            disabled={priceToConfirm}
             onClick={() => onAddToQuote(customQuantity, unitPrice)}
           >
             <Calculator className="h-4 w-4" />
             Orçar {Math.round(customQuantity + Number.EPSILON).toLocaleString('pt-BR')} un
           </Button>
         )}
+        {priceToConfirm && <p className="text-xs text-muted-foreground">{PRICE_TO_CONFIRM_HINT}</p>}
       </div>
     );
   }
@@ -133,15 +151,21 @@ export function QuantityCalculator({
                 <Loader2 className="h-5 w-5 animate-spin text-primary" />
               </div>
             )}
-            <div>
-              <span className="text-lg font-bold text-success">{formatPrice(total)}</span>
-              {discount > 0 && (
-                <Badge variant="secondary" className="ml-2 bg-success/20 text-xs text-success">
-                  -{discount}%
-                </Badge>
-              )}
-            </div>
-            <span className="text-sm text-muted-foreground">({formatPrice(unitPrice)}/un)</span>
+            {priceToConfirm ? (
+              <span className="text-base font-bold text-warning">{PRICE_TO_CONFIRM_LABEL}</span>
+            ) : (
+              <>
+                <div>
+                  <span className="text-lg font-bold text-success">{formatPrice(total)}</span>
+                  {discount > 0 && (
+                    <Badge variant="secondary" className="ml-2 bg-success/20 text-xs text-success">
+                      -{discount}%
+                    </Badge>
+                  )}
+                </div>
+                <span className="text-sm text-muted-foreground">({formatPrice(unitPrice)}/un)</span>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -149,12 +173,14 @@ export function QuantityCalculator({
         <Button
           className="w-full gap-2 font-bold transition-all hover:scale-[1.01] active:scale-[0.99]"
           size="lg"
+          disabled={priceToConfirm}
           onClick={() => onAddToQuote(customQuantity, unitPrice)}
         >
           <Calculator className="h-4 w-4" />
           Orçar {Math.round(customQuantity + Number.EPSILON).toLocaleString('pt-BR')} un
         </Button>
       )}
+      {priceToConfirm && <p className="text-sm text-muted-foreground">{PRICE_TO_CONFIRM_HINT}</p>}
     </div>
   );
 }

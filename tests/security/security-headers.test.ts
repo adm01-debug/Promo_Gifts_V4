@@ -192,6 +192,23 @@ describe('Security Headers: Content-Security-Policy', () => {
     expect(scriptSrc).not.toContain('blob:');
   });
 
+  it('allows viacep.com.br in connect-src (autofill de CEP)', () => {
+    // src/utils/viacep.ts faz fetch direto em https://viacep.com.br/ws/<cep>/json/.
+    // Sem o host no connect-src o browser bloqueia a chamada e o formulario de
+    // endereco fica vazio sem erro visivel.
+    const connectSrc = csp.match(/connect-src\s+([^;]+)/)?.[1] || '';
+    const sources = connectSrc.trim().split(/\s+/);
+
+    expect(csp).toContain('form-action');
+    expect(sources).toContain('https://viacep.com.br');
+    expect(sources).not.toContain('*');
+  });
+
+  it('nao permite cdn.gpteng.co em script-src (so serve ao editor Lovable)', () => {
+    const scriptSrc = csp.match(/script-src\s+([^;]+)/)![1];
+    expect(scriptSrc).not.toContain('cdn.gpteng.co');
+  });
+
   it('does not allow data: in worker-src', () => {
     const workerSrc = csp.match(/worker-src\s+([^;]+)/)?.[1];
     expect(workerSrc).toBeDefined();

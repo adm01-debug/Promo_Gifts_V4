@@ -12,17 +12,22 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { KIT_DIMENSIONS_QUERY_KEY } from '@/hooks/products/useKitDimensionsSummary';
 
 import { ComponentForm } from './ComponentForm';
 import { ComponentMediaManager } from './ComponentMediaManager';
 import { PrintAreasManager } from './PrintAreasManager';
 import { VolumeValidation } from './VolumeValidation';
+import { KitDimensionsSummaryCard } from './KitDimensionsSummaryCard';
 import {
   fetchKitComponents,
   fetchPrintAreas,
   createComponent,
   updateComponent,
   deleteComponent,
+  enrichKitComponent,
+  hasEnrichableMeasures,
 } from './api';
 import {
   type KitComponent,
@@ -30,6 +35,12 @@ import {
   type BoxInternalDimensions,
   EMPTY_FORM,
 } from './types';
+
+const ENRICHMENT_LABEL: Record<string, string> = {
+  missing: 'faltam medidas',
+  partial: 'parcial',
+  complete: 'completo',
+};
 
 interface ProductKitComponentsSectionProps {
   productId: string;
@@ -41,6 +52,7 @@ export function ProductKitComponentsSection({
   boxInternalDimensions,
 }: ProductKitComponentsSectionProps) {
   const queryClient = useQueryClient();
+  const { isAdmin } = useAuth();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -75,6 +87,7 @@ export function ProductKitComponentsSection({
 
   const invalidate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['kit-components', productId] });
+    queryClient.invalidateQueries({ queryKey: [KIT_DIMENSIONS_QUERY_KEY, productId] });
   }, [queryClient, productId]);
 
   const buildPayload = (formData: ComponentFormData) => ({
@@ -92,6 +105,7 @@ export function ProductKitComponentsSection({
     width_mm: formData.width_mm,
     length_mm: formData.length_mm,
     weight_g: formData.weight_g,
+    diameter_mm: formData.diameter_mm,
     is_optional: formData.is_optional,
     is_packaging: formData.is_packaging,
     is_replaceable: formData.is_replaceable,
@@ -101,12 +115,34 @@ export function ProductKitComponentsSection({
     notes: formData.notes.trim() || null,
   });
 
+  // Depois de salvar, as medidas passam pela esteira bronze -> prata -> ouro (admin).
+  // Falha aqui nao desfaz o componente salvo: so avisa.
+  const enrichAfterSave = async (componentId: string | null, formData: ComponentFormData) => {
+    if (!isAdmin || !componentId || !hasEnrichableMeasures(formData)) return;
+    try {
+      const res = await enrichKitComponent(componentId, formData);
+      if (res.ok) {
+        toast.success(
+          `Medidas padronizadas: ${ENRICHMENT_LABEL[res.enrichmentStatus ?? ''] ?? 'registrado'}`,
+        );
+      } else {
+        toast.error('Falha ao enriquecer componente', {
+          description:
+            res.error === 'component not found' ? 'Componente não encontrado.' : res.error,
+        });
+      }
+    } catch {
+      toast.error('Falha ao enriquecer componente');
+    }
+  };
+
   const handleCreate = async (formData: ComponentFormData) => {
     setIsSaving(true);
     try {
-      await createComponent({ kit_product_id: productId, ...buildPayload(formData) });
+      const newId = await createComponent({ kit_product_id: productId, ...buildPayload(formData) });
       toast.success('Componente criado com sucesso');
       setIsCreating(false);
+      await enrichAfterSave(newId, formData);
       invalidate();
     } catch {
       toast.error('Erro ao criar componente');
@@ -121,6 +157,7 @@ export function ProductKitComponentsSection({
       await updateComponent(compId, buildPayload(formData));
       toast.success('Componente atualizado');
       setEditingId(null);
+      await enrichAfterSave(compId, formData);
       invalidate();
     } catch {
       toast.error('Erro ao atualizar');
@@ -202,6 +239,8 @@ export function ProductKitComponentsSection({
         <VolumeValidation components={components} boxDimensions={boxInternalDimensions} />
       )}
 
+      {productId && components.length > 0 && <KitDimensionsSummaryCard kitId={productId} />}
+
       {isCreating && (
         <ComponentForm
           initial={{ ...EMPTY_FORM, display_order: components.length }}
@@ -233,6 +272,14 @@ export function ProductKitComponentsSection({
                     width_mm: comp.width_mm,
                     length_mm: comp.length_mm,
                     weight_g: comp.weight_g,
+                    diameter_mm: comp.diameter_mm ?? null,
+                    pkg_ext_length_mm: comp.pkg_ext_length_mm ?? null,
+                    pkg_ext_width_mm: comp.pkg_ext_width_mm ?? null,
+                    pkg_ext_height_mm: comp.pkg_ext_height_mm ?? null,
+                    pkg_int_length_mm: comp.pkg_int_length_mm ?? null,
+                    pkg_int_width_mm: comp.pkg_int_width_mm ?? null,
+                    pkg_int_height_mm: comp.pkg_int_height_mm ?? null,
+                    pkg_material: comp.pkg_material || '',
                     is_optional: comp.is_optional ?? false,
                     is_packaging: comp.is_packaging ?? false,
                     is_replaceable: comp.is_replaceable ?? false,
@@ -296,6 +343,15 @@ export function ProductKitComponentsSection({
                       {comp.is_packaging && (
                         <Badge variant="outline" className="px-1 py-0 text-[9px]">
                           Embalagem
+                        </Badge>
+                      )}
+                      {comp.enrichment_status && ENRICHMENT_LABEL[comp.enrichment_status] && (
+                        <Badge
+                          variant={comp.enrichment_status === 'complete' ? 'secondary' : 'outline'}
+                          className="px-1 py-0 text-[9px]"
+                          data-testid="kit-component-enrichment"
+                        >
+                          Medidas: {ENRICHMENT_LABEL[comp.enrichment_status]}
                         </Badge>
                       )}
                       {comp.allows_personalization && (

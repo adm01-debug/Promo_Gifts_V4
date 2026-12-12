@@ -15,8 +15,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { FieldLabel, SectionCard, type FormSectionProps } from '../ProductFormHelpers';
 import { Package, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { IncludedPackagingsSection } from '@/components/products/IncludedPackagingsSection';
+import { CompatiblePackagingsList } from '@/components/products/CompatiblePackagingsList';
 
-type Props = FormSectionProps;
+type Props = FormSectionProps & {
+  /** Só em edição: produto já salvo. Habilita embalagem inclusa e caixas compatíveis. */
+  productId?: string;
+};
 
 const PACKING_TYPES = [
   'Caixa',
@@ -64,6 +69,7 @@ export function ProductPackagingSection({
   numericProps,
   watch,
   setValue,
+  productId,
 }: Props) {
   const packingType = watch?.('packing_type') ?? '';
   const packagingMaterial = watch?.('packaging_material') ?? '';
@@ -334,6 +340,16 @@ export function ProductPackagingSection({
           />
         </div>
       </div>
+
+      {productId && (
+        <div
+          className="mt-5 space-y-4 border-t border-border/50 pt-4"
+          data-testid="embalagem-leitura"
+        >
+          <IncludedPackagingsSection productId={productId} />
+          <CompatiblePackagingsList productId={productId} />
+        </div>
+      )}
     </SectionCard>
   );
 }

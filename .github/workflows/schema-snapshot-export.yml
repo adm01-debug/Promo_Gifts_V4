@@ -193,7 +193,7 @@ jobs:
           # E037: cron.job (pg_cron) — falha silenciosa se extensão ausente
           psql -X -w \
             -t -A -c \
-            "SELECT COALESCE(json_agg(t ORDER BY t.jobname),'[]'::json) FROM (SELECT jobid::text,jobname,schedule,command,nodename,active FROM cron.job) t;" \
+            "SELECT COALESCE(json_agg(t ORDER BY t.jobname),'[]'::json) FROM (SELECT jobname,schedule,active FROM cron.job) t;" \
             2>/tmp/cron_err.txt | tr -d '\n' > /tmp/cron_jobs.json || {
             if grep -q 'does not exist\|schema "cron"' /tmp/cron_err.txt 2>/dev/null; then
               echo '[]' > /tmp/cron_jobs.json

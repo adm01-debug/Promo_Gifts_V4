@@ -2,12 +2,10 @@
  * QuoteBuilderSummaryColumn — Coluna 3: Resumo com cards de itens, desconto e CTAs
  */
 
-import { Badge } from '@/components/ui/badge';
+import { QuoteStalePriceFilter } from '@/components/quotes/QuoteStalePriceFilter';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
-  AlertTriangle,
-  CheckCircle2,
   ChevronsDownUp,
   ChevronsUpDown,
   Layers,
@@ -17,7 +15,6 @@ import {
   Shield,
   ShoppingCart,
   Plus,
-  X,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -63,6 +60,8 @@ interface Props {
   setNegotiationMarkup?: (v: number) => void;
   realSubtotal?: number;
   realDiscountPercent?: number;
+  /** Margem real da proposta em % (o que sobra depois do custo). */
+  currentMarginPercent?: number;
   /** Marca um item como "preço confirmado com fornecedor" — suprime alerta stale. */
   confirmItemPrice?: (index: number) => void;
   /** Marca todos os itens com preço aging/stale como confirmados. */
@@ -110,6 +109,7 @@ export function QuoteBuilderSummaryColumn({
   setNegotiationMarkup,
   realSubtotal = 0,
   realDiscountPercent = 0,
+  currentMarginPercent = 0,
   confirmItemPrice,
   confirmAllStalePrices,
   shippingType,
@@ -316,43 +316,12 @@ export function QuoteBuilderSummaryColumn({
           </div>
 
           {/* Stale price filter */}
-          {staleCount > 0 && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-3">
-              <button
-                type="button"
-                onClick={() => setShowOnlyStale((v) => !v)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-1 text-xs font-medium transition-all',
-                  showOnlyStale
-                    ? 'border-warning bg-warning/15 text-warning shadow-sm'
-                    : 'border-warning/40 bg-warning/5 text-warning hover:bg-warning/10',
-                )}
-                aria-pressed={showOnlyStale}
-                aria-label={`Mostrar apenas ${staleCount} item(ns) com preço a confirmar`}
-              >
-                <AlertTriangle className="h-3.5 w-3.5" />
-                <span>Preços a confirmar</span>
-                <Badge
-                  variant="secondary"
-                  className="h-4 border-0 bg-warning px-1.5 text-[10px] text-warning-foreground"
-                >
-                  {staleCount}
-                </Badge>
-                {showOnlyStale && <X className="ml-0.5 h-3 w-3" aria-hidden="true" />}
-              </button>
-              {confirmAllStalePrices && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 gap-1.5 border-warning/40 px-2.5 text-xs text-warning hover:bg-warning/10 hover:text-warning"
-                  onClick={() => setConfirmAllOpen(true)}
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Confirmar todos
-                </Button>
-              )}
-            </div>
-          )}
+          <QuoteStalePriceFilter
+            staleCount={staleCount}
+            showOnlyStale={showOnlyStale}
+            onToggle={() => setShowOnlyStale((v) => !v)}
+            onConfirmAll={confirmAllStalePrices ? () => setConfirmAllOpen(true) : undefined}
+          />
 
           {/* Product Cards */}
           <QuoteBuilderSummaryItems
@@ -395,6 +364,7 @@ export function QuoteBuilderSummaryColumn({
             setNegotiationMarkup={setNegotiationMarkup}
             realSubtotal={realSubtotal}
             realDiscountPercent={realDiscountPercent}
+            currentMarginPercent={currentMarginPercent}
             formatCurrency={formatCurrency}
           />
 

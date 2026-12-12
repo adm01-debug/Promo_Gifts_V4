@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  BarChart3,
   LayoutGrid,
   Library,
   List,
@@ -32,6 +33,7 @@ import { KitLibraryFilters, type SortOption } from '@/components/kit-library/Kit
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
+import { KitComparisonDialog } from '@/components/kit-builder/KitComparisonDialog';
 import {
   useCustomKitPersistence,
   useKitTemplates,
@@ -141,6 +143,26 @@ export async function deleteOwnKit(userId: string, id: string): Promise<void> {
   if (error) throw error;
 }
 
+/**
+ * L420: arquivar kit. O filtro "Arquivados" da biblioteca existia mas nada
+ * gravava `status`, então ele vinha sempre vazio e a única saída era excluir.
+ * Reativar volta como 'draft' — o status anterior ('ready') não é recuperável
+ * e 'draft' nunca promete um kit válido que não é.
+ */
+export async function setOwnKitStatus(
+  userId: string,
+  id: string,
+  status: 'archived' | 'draft',
+): Promise<void> {
+  if (!userId) throw new Error('Não autenticado');
+  const { error } = await supabase
+    .from('custom_kits')
+    .update({ status })
+    .eq('id', id)
+    .eq('user_id', userId);
+  if (error) throw error;
+}
+
 export async function setOwnKitFavorite(userId: string, id: string, value: boolean): Promise<void> {
   if (!userId) throw new Error('Não autenticado');
   const { error } = await supabase
@@ -162,6 +184,7 @@ export default function KitLibraryPage() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [sort, setSort] = useState<SortOption>('recent');
   const [statusFilter, setStatusFilter] = useState<KitStatusFilter>('all');
   const [view, setView] = useState<LibraryView>('grid');
@@ -209,6 +232,18 @@ export default function KitLibraryPage() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] }),
     onError: () => toast.error('Erro ao atualizar favorito'),
+  });
+
+  const archiveMutation = useMutation({
+    mutationFn: async ({ id, archived }: { id: string; archived: boolean }) => {
+      await setOwnKitStatus(user?.id ?? '', id, archived ? 'archived' : 'draft');
+      return archived;
+    },
+    onSuccess: (archived) => {
+      queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
+      toast.success(archived ? 'Kit arquivado' : 'Kit reativado');
+    },
+    onError: () => toast.error('Erro ao arquivar kit'),
   });
 
   const duplicateMutation = useMutation({
@@ -381,9 +416,16 @@ export default function KitLibraryPage() {
             Acesse seus kits salvos ou clone um template do sistema para acelerar sua rotina.
           </p>
         </div>
-        <Button onClick={() => navigate('/montar-kit')} className="gap-2">
-          <Plus className="h-4 w-4" /> Montar novo kit
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {myKits.length >= 2 && (
+            <Button variant="outline" onClick={() => setCompareOpen(true)} className="gap-2">
+              <BarChart3 className="h-4 w-4" /> Comparar kits
+            </Button>
+          )}
+          <Button onClick={() => navigate('/montar-kit')} className="gap-2">
+            <Plus className="h-4 w-4" /> Montar novo kit
+          </Button>
+        </div>
       </div>
 
       <KitLibraryStats kits={myKits} />
@@ -536,6 +578,12 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
                       }
                       onTogglePin={() => togglePinned(pinnedKit.id, false)}
+                      onToggleArchive={() =>
+                        archiveMutation.mutate({
+                          id: pinnedKit.id,
+                          archived: pinnedKit.status !== 'archived',
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -560,6 +608,9 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                       }
                       onTogglePin={() => togglePinned(k.id, true)}
+                      onToggleArchive={() =>
+                        archiveMutation.mutate({ id: k.id, archived: k.status !== 'archived' })
+                      }
                     />
                   ))}
                 </div>
@@ -644,6 +695,29 @@ export default function KitLibraryPage() {
       </Tabs>
 
       {/* Preview template */}
+      <KitComparisonDialog
+        open={compareOpen}
+        onOpenChange={setCompareOpen}
+        kits={[...myKits]
+          .sort((a, b) =>
+            (b.last_used_at || b.updated_at).localeCompare(a.last_used_at || a.updated_at),
+          )
+          .slice(0, 4)
+          .map((k) => ({
+            id: k.id,
+            name: k.name,
+            kit_type: k.kit_type ?? 'montado',
+            status: k.status,
+            box_data: k.box_data ?? {},
+            items_data: k.items_data ?? [],
+            kit_quantity: k.kit_quantity,
+            box_price: k.box_price,
+            items_price: k.items_price,
+            personalization_price: k.personalization_price,
+            total_price: k.total_price,
+            volume_usage_percent: k.volume_usage_percent,
+          }))}
+      />
       <KitTemplatePreviewDialog
         template={previewTemplate}
         allTemplates={templates}

@@ -84,7 +84,20 @@ function MagicUpHeader({
   );
 }
 
-function MagicUpProgress({ step }: { step: number }) {
+const MAGIC_UP_STEP_ANCHORS = [
+  'magic-up-produto',
+  'magic-up-logo',
+  'magic-up-cenario',
+  'magic-up-gerar',
+] as const;
+
+function MagicUpProgress({
+  step,
+  onStepClick,
+}: {
+  step: number;
+  onStepClick: (step: number) => void;
+}) {
   return (
     <div className="flex items-center gap-2">
       {['Produto', 'Logo', 'Cenário', 'Gerar'].map((label, i) => {
@@ -93,7 +106,11 @@ function MagicUpProgress({ step }: { step: number }) {
         const active = step === s;
         return (
           <div key={label} className="flex flex-1 items-center gap-2">
-            <div
+            <button
+              type="button"
+              onClick={() => onStepClick(s)}
+              aria-current={active ? 'step' : undefined}
+              aria-label={`Etapa ${s}: ${label}`}
               className={cn(
                 'flex flex-1 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-all',
                 done
@@ -116,7 +133,7 @@ function MagicUpProgress({ step }: { step: number }) {
                 {done ? '✓' : s}
               </span>
               <span className="hidden sm:inline">{label}</span>
-            </div>
+            </button>
             {i < 3 && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
           </div>
         );
@@ -129,6 +146,15 @@ function MagicUpProgress({ step }: { step: number }) {
 
 function MagicUpContent() {
   const m = useMagicUpState();
+
+  const goToStep = (target: number) => {
+    const anchor = MAGIC_UP_STEP_ANCHORS[target - 1];
+    if (!anchor) return;
+    const el = document.getElementById(anchor);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.focus({ preventScroll: true });
+  };
 
   return (
     <>
@@ -143,7 +169,7 @@ function MagicUpContent() {
           historyCount={m.history.length}
           summary={`${m.selectedClient?.name || 'Cliente não definido'} · ${m.selectedProduct?.name || 'Produto não selecionado'} · ${m.brief.channel} · ${m.brief.objective} · ${m.brief.tone}`}
         />
-        <MagicUpProgress step={m.step} />
+        <MagicUpProgress step={m.step} onStepClick={goToStep} />
 
         {!m.initialProductsLoaded && <MagicUpSkeleton />}
 
