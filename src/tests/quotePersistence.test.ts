@@ -35,14 +35,21 @@ describe('Quote Module - Integration (Frontend Totals vs Backend Persistence)', 
     // realSubtotal = 1555.00 + 45.33 = 1600.33
     expect(totals.realSubtotal).toBe(1600.33);
 
-    // subtotal (with 10.5% markup) = 1600.33 * 1.105 = 1768.36465 -> round2 -> 1768.36
-    expect(totals.subtotal).toBe(1768.36);
+    // ACH-091 (1d38206365, PR #4827): o markup e aplicado LINHA A LINHA, com
+    // arredondamento ao centavo em cada uma, para o subtotal persistido fechar
+    // com as linhas que o cliente ve no PDF. Antes era round2(total * fator),
+    // que divergia em centavos. Ver quoteHelpers.ts:105-110 e
+    // src/lib/quotes/__tests__/markup-divergence.test.ts.
+    //   unitario: round2(15.55 * 1.105) = 17.18 -> 17.18 * 100 = 1718.00
+    //   personalizacao: round2(45.33 * 1.105) = 50.09
+    //   subtotal = 1718.00 + 50.09 = 1768.09
+    expect(totals.subtotal).toBe(1768.09);
 
-    // discountAmount (5% of 1768.36) = 1768.36 * 0.05 = 88.418 -> round2 -> 88.42
-    expect(totals.discountAmount).toBe(88.42);
+    // discountAmount (5% de 1768.09) = 88.4045 -> round2 -> 88.40
+    expect(totals.discountAmount).toBe(88.4);
 
-    // total = 1768.36 - 88.42 + 250.75 = 1930.69
-    expect(totals.total).toBe(1930.69);
+    // total = 1768.09 - 88.40 + 250.75 = 1930.44
+    expect(totals.total).toBe(1930.44);
   });
 
   it('should build a payload where totals are equal to frontend calculations', () => {

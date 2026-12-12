@@ -16,9 +16,14 @@ vi.mock('@/integrations/supabase/client', () => ({
           uploadCalls.push({ path, options });
           return Promise.resolve({ data: { path }, error: uploadError });
         }),
-        getPublicUrl: vi.fn((path: string) => ({
-          data: { publicUrl: `https://storage.example.com/${path}` },
-        })),
+        // O bucket "mockup-assets" e privado: mockup-storage.ts:56 assina a URL
+        // com createSignedUrl em vez de montar a publica.
+        createSignedUrl: vi.fn((path: string, ttl: number) =>
+          Promise.resolve({
+            data: { signedUrl: `https://storage.example.com/${path}?token=sig&ttl=${ttl}` },
+            error: null,
+          }),
+        ),
       })),
     },
   },
@@ -36,9 +41,9 @@ beforeEach(() => {
 });
 
 describe('uploadLogoToStorage', () => {
-  it('uploads a data: URL and returns the public URL under {userId}/logos/', async () => {
+  it('uploads a data: URL and returns the signed URL under {userId}/logos/', async () => {
     const url = await uploadLogoToStorage('user-42', PNG_DATA_URL, 'My Logo!');
-    expect(url).toMatch(/^https:\/\/storage\.example\.com\//);
+    expect(url).toMatch(/^https:\/\/storage\.example\.com\/user-42\/logos\/.*\?token=sig/);
     expect(uploadCalls).toHaveLength(1);
     expect(uploadCalls[0].path).toMatch(/^user-42\/logos\/\d+-My_Logo_\.png$/);
     expect(uploadCalls[0].options).toMatchObject({ contentType: 'image/png', upsert: false });
