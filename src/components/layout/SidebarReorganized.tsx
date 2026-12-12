@@ -42,6 +42,7 @@ import {
   BookOpen,
   UserCheck,
   Database,
+  Star,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -369,6 +370,13 @@ const navGroups: NavGroup[] = [
             tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
           },
         ],
+      },
+      {
+        icon: Star,
+        label: 'Esteira de Novidades',
+        href: '/admin/novidades-pipeline',
+        adminOnly: true,
+        tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
       },
       {
         icon: Truck,
