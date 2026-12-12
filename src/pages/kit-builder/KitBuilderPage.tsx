@@ -27,6 +27,7 @@ import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
 import type { FreightPlan } from '@/lib/freight';
 import { formatCurrency, getKitItemLineId, type KitItem } from '@/lib/kit-builder';
+import type { KitMakerGuideChapterId } from '@/lib/kit-builder/guide-content';
 import { summarizeReplacementPrice } from '@/lib/kit-builder/replace-item';
 
 const KitIsometricPreview = lazy(() =>
