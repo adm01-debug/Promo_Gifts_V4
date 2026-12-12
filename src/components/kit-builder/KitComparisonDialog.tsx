@@ -52,6 +52,12 @@ export interface KitForComparison {
   } | null;
 }
 
+const KIT_TYPE_LABELS: Record<string, string> = {
+  montado: 'Montado',
+  original: 'Original',
+  simples: 'Simples',
+};
+
 /** Converte a linha de `custom_kits` no payload do diálogo (campos já existentes na tabela). */
 export function toComparisonKit(k: {
   id: string;
@@ -73,7 +79,7 @@ export function toComparisonKit(k: {
     kit_type: k.kit_type ?? 'standard',
     status: k.status,
     box_data: (k.box_data ?? {}) as KitBoxData,
-    items_data: (k.items_data ?? []) as KitItemData[],
+    items_data: k.items_data ?? [],
     kit_quantity: Number(k.kit_quantity) || 0,
     box_price: Number(k.box_price) || 0,
     items_price: Number(k.items_price) || 0,
@@ -117,13 +123,7 @@ export function KitComparisonDialog({ open, onOpenChange, kits }: KitComparisonD
     {
       label: 'Tipo',
       icon: <Box className="h-3.5 w-3.5" />,
-      getValue: (k: KitForComparison) =>
-        (
-          ({ montado: 'Montado', original: 'Original', simples: 'Simples' }) as Record<
-            string,
-            string
-          >
-        )[k.kit_type] || k.kit_type,
+      getValue: (k: KitForComparison) => KIT_TYPE_LABELS[k.kit_type] || k.kit_type,
     },
     {
       label: 'Embalagem',

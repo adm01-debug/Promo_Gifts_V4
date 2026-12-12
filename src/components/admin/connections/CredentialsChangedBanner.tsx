@@ -49,10 +49,7 @@ export function CredentialsChangedBanner({ onRefreshed }: CredentialsChangedBann
       if (cancelled || error) return;
 
       const next = new Map<string, string>();
-      for (const row of (data ?? []) as Array<{
-        secret_name: string | null;
-        updated_at: string | null;
-      }>) {
+      for (const row of data ?? []) {
         if (row.secret_name) next.set(row.secret_name, row.updated_at ?? '');
       }
 

@@ -59,13 +59,26 @@ type WorkflowRow = {
 
 const WORKFLOWS_KEY = ['ai-workflows'] as const;
 
+/**
+ * `steps` e `step_results` sao jsonb: o banco devolve `Json` e nao o tipo da UI.
+ * O guard troca o double-cast por uma checagem de verdade na borda.
+ */
+function isWorkflowSteps(value: unknown): value is WorkflowStep[] {
+  return Array.isArray(value);
+}
+
+/** Ida: o round-trip garante que so JSON valido chega na coluna jsonb. */
+function stepsToJsonb(steps: WorkflowStep[]) {
+  return JSON.parse(JSON.stringify(steps));
+}
+
 function normalizeRow(row: WorkflowRow): WorkflowDefinition {
   return {
     id: row.id,
     name: row.name,
     description: row.description,
     status: row.status as WorkflowDefinition['status'],
-    steps: Array.isArray(row.steps) ? (row.steps as unknown as WorkflowStep[]) : [],
+    steps: isWorkflowSteps(row.steps) ? row.steps : [],
     updatedAt: row.updated_at,
   };
 }
@@ -105,7 +118,7 @@ export function useWorkflows() {
             name: workflow.name,
             description: workflow.description,
             status: workflow.status,
-            steps: workflow.steps as unknown as never,
+            steps: stepsToJsonb(workflow.steps),
             created_by: userId,
             updated_by: userId,
           })
@@ -120,7 +133,7 @@ export function useWorkflows() {
           name: workflow.name,
           description: workflow.description,
           status: workflow.status,
-          steps: workflow.steps as unknown as never,
+          steps: stepsToJsonb(workflow.steps),
           updated_by: userId,
         })
         .eq('id', workflow.id)
@@ -164,7 +177,9 @@ export function useWorkflows() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('ai_workflow_runs')
-        .select('id, workflow_id, status, input_text, output_text, error_message, step_results, duration_ms, created_at, finished_at')
+        .select(
+          'id, workflow_id, status, input_text, output_text, error_message, step_results, duration_ms, created_at, finished_at',
+        )
         .eq('workflow_id', selected.id ?? '')
         .is('deleted_at', null)
         .order('created_at', { ascending: false })
@@ -175,42 +190,63 @@ export function useWorkflows() {
   });
 
   // Edições locais do rascunho: cada ação é otimista e o "Salvar" confirma.
-  const editDraft = useCallback((updater: (prev: WorkflowDefinition) => WorkflowDefinition) => {
-    setDraft((prev) => updater(prev ?? selected));
-  }, [selected]);
+  const editDraft = useCallback(
+    (updater: (prev: WorkflowDefinition) => WorkflowDefinition) => {
+      setDraft((prev) => updater(prev ?? selected));
+    },
+    [selected],
+  );
 
-  const addStep = useCallback((type: WorkflowStep['type']) => {
-    let label = '';
-    setDraft((prev) => {
-      const base = prev ?? selected;
-      const next = addStepToDraft(base, type);
-      label = next.steps[next.steps.length - 1]?.name ?? '';
-      return next;
-    });
-    if (label) toast.success(`Etapa "${label}" adicionada — salve para confirmar`);
-  }, [selected]);
+  const addStep = useCallback(
+    (type: WorkflowStep['type']) => {
+      let label = '';
+      setDraft((prev) => {
+        const base = prev ?? selected;
+        const next = addStepToDraft(base, type);
+        label = next.steps[next.steps.length - 1]?.name ?? '';
+        return next;
+      });
+      if (label) toast.success(`Etapa "${label}" adicionada — salve para confirmar`);
+    },
+    [selected],
+  );
 
-  const deleteStep = useCallback((id: string) => {
-    setDraft((prev) => deleteStepFromDraft(prev ?? selected, id));
-  }, [selected]);
+  const deleteStep = useCallback(
+    (id: string) => {
+      setDraft((prev) => deleteStepFromDraft(prev ?? selected, id));
+    },
+    [selected],
+  );
 
-  const duplicateStep = useCallback((step: WorkflowStep) => {
-    setDraft((prev) => duplicateStepInDraft(prev ?? selected, step));
-    toast.success('Etapa duplicada — salve para confirmar');
-  }, [selected]);
+  const duplicateStep = useCallback(
+    (step: WorkflowStep) => {
+      setDraft((prev) => duplicateStepInDraft(prev ?? selected, step));
+      toast.success('Etapa duplicada — salve para confirmar');
+    },
+    [selected],
+  );
 
-  const reorder = useCallback((fromId: string, toId: string) => {
-    setDraft((prev) => reorderStepsInDraft(prev ?? selected, fromId, toId));
-  }, [selected]);
+  const reorder = useCallback(
+    (fromId: string, toId: string) => {
+      setDraft((prev) => reorderStepsInDraft(prev ?? selected, fromId, toId));
+    },
+    [selected],
+  );
 
-  const updateStep = useCallback((id: string, patch: Partial<WorkflowStep>) => {
-    setDraft((prev) => updateStepInDraft(prev ?? selected, id, patch));
-    toast.success('Etapa atualizada — salve para confirmar');
-  }, [selected]);
+  const updateStep = useCallback(
+    (id: string, patch: Partial<WorkflowStep>) => {
+      setDraft((prev) => updateStepInDraft(prev ?? selected, id, patch));
+      toast.success('Etapa atualizada — salve para confirmar');
+    },
+    [selected],
+  );
 
-  const updateMeta = useCallback((patch: Partial<Pick<WorkflowDefinition, 'description' | 'name' | 'status'>>) => {
-    setDraft((prev) => ({ ...(prev ?? selected), ...patch }));
-  }, [selected]);
+  const updateMeta = useCallback(
+    (patch: Partial<Pick<WorkflowDefinition, 'description' | 'name' | 'status'>>) => {
+      setDraft((prev) => ({ ...(prev ?? selected), ...patch }));
+    },
+    [selected],
+  );
 
   const run = useMutation({
     mutationFn: async (input: string) => {
@@ -236,7 +272,8 @@ export function useWorkflows() {
 
   const isDirty = useMemo(() => {
     if (!draft) return false;
-    if (!draft.id) return draft.steps.length > 0 || draft.name.trim() !== '' || draft.description.trim() !== '';
+    if (!draft.id)
+      return draft.steps.length > 0 || draft.name.trim() !== '' || draft.description.trim() !== '';
     const persisted = workflows.find((w) => w.id === draft.id);
     if (!persisted) return true;
     return (
