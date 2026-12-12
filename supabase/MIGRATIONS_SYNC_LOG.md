@@ -738,6 +738,19 @@ version, nunca aplicada) ficou só com `system_settings`; e as migrations
 pendentes que tocam tabela (`20261013180000`, `20261015120500`,
 `20261015130000`) passaram a ter `SET LOCAL lock_timeout = '1s'` como 1º
 statement, independente do que o workflow passa por `PGOPTIONS`.
+## 2026-12-12 — alçada de desconto por VALOR (R$) entra no servidor
+
+Resgate da branch `claude/fix-pr4647-261209-1900`. A `main` só tem alçada de
+desconto em **percentual** (`approval_required_above`, `max_discount_percent`);
+não havia nenhum teto em **reais** — `approval_required_above_amount`,
+`fn_quotes_validate_discount_amount` e `trg_quotes_validate_discount_amount`
+tinham zero ocorrências na `main`. A coluna é opt-in: `NULL` preserva o
+comportamento atual byte a byte.
+
+| versão | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261221100000` | `20261221100000_alcada_desconto_por_valor.sql` | `64e16efb87f24e784f6389758d49cafd5864c8056ed314a399ccd91d68ed18f9` | pendente — aplicar via `db-apply-migration.yml` (`version=20261221100000`), aprovação do dono. Renumerada de `20261205210000` (anterior à `20261220180000`, última já na `main`). Acrescenta `seller_discount_limits.approval_required_above_amount numeric(14,2)`, cria `fn_quotes_validate_discount_amount()` (SECURITY DEFINER, `search_path` fixo) e o trigger `BEFORE INSERT OR UPDATE ON public.quotes`. Early-returns preservam: expiração por cron (`app.write_source='cron_expire'`, `status='expired'`), `service_role`, sessão sem `auth.uid()`, desconto ≤ 0, vendedor nulo, supervisor ou acima, teto NULL ou não excedido, orçamento já em `pending_approval`, e aprovação válida com `quote_snapshot_hash` igual ao `compute_quote_snapshot_hash(NEW.id)`; fora disso recusa com `23514`. Rollback: `supabase/rollbacks/20261221100000_rollback.sql` (derruba trigger e função, mantém a coluna inerte). Verificado em Postgres 16 descartável com o próprio harness `tests/sql/quote_discount_amount_threshold_test.sql`: `quote_discount_amount_threshold_test: PASS`; depois o rollback (trigger=0, função=0, coluna=1, insert de desconto R$ 99.999 volta a passar). |
+
 ## Legado — não verificado
 > Todo o conteúdo abaixo desta linha **existia neste arquivo antes da Etapa
 > E48** (2026-09-16) e é preservado **sem alteração** — narrativa histórica,
