@@ -40,7 +40,7 @@ export default function AdminDadosBackendPage() {
         description="Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo."
         path="/admin/dados-backend"
       />
-      <div className="container mx-auto max-w-7xl space-y-4 px-4 py-6">
+      <div className="container mx-auto space-y-4 py-6">
         <header className="flex items-center gap-2">
           <Database className="h-6 w-6 text-primary" />
           <div>
