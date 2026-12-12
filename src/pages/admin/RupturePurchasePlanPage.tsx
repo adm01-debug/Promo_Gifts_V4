@@ -3,7 +3,7 @@
  *
  * A soma por fornecedor × nível existe em `public.vw_rupture_gap_purchase` e não
  * aparecia em tela nenhuma. A tela /estoque mostra item a item; aqui é o total.
- * Leitura pelas RPCs de `supabase/migrations/20261216094516_fn_rupture_plano_compra.sql`.
+ * Leitura pelas RPCs de `supabase/migrations/20261206180000_fn_rupture_plano_compra.sql`.
  */
 import { useMemo, useState } from 'react';
 import { AlertTriangle, ChevronLeft, ChevronRight, ShoppingCart } from 'lucide-react';
@@ -84,7 +84,7 @@ export default function RupturePurchasePlanPage() {
               <p className="mt-1 text-muted-foreground">
                 {plano.error instanceof Error ? plano.error.message : 'Erro desconhecido.'} As
                 funções de leitura entram em produção com a migration{' '}
-                <code>20261216094516_fn_rupture_plano_compra</code>.
+                <code>20261206180000_fn_rupture_plano_compra</code>.
               </p>
             </CardContent>
           </Card>

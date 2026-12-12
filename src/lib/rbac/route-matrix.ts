@@ -343,14 +343,15 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'connections',
   },
   {
-    path: '/calendario-comemorativo',
-    label: 'Calendário de Datas',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
+    path: '/admin/plano-compra-ruptura',
+    label: 'Plano de Compra (Ruptura)',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin (trava dentro das RPCs fn_rupture_*)',
     notes:
-      'Le v_commemorative_dates_calendar e product_commemorative_dates direto por PostgREST (nao pela edge function commemorative-dates, que aponta para banco externo).',
-    category: 'catalog',
+      'As views vw_rupture_* leem mv_stock_rupture_alert, sem SELECT para authenticated; leitura so por RPC SECURITY DEFINER.',
+    category: 'ops',
   },
   {
     path: '/admin/telemetria',

@@ -161,7 +161,7 @@ describe('RupturePurchasePlanPage', () => {
     planoState.error = new Error('acesso negado');
     render(<RupturePurchasePlanPage />);
     expect(screen.getByText(/Não foi possível ler o plano de compra/)).toBeInTheDocument();
-    expect(screen.getByText(/20261216094516_fn_rupture_plano_compra/)).toBeInTheDocument();
+    expect(screen.getByText(/20261206180000_fn_rupture_plano_compra/)).toBeInTheDocument();
   });
 
   it('mostra estado vazio quando nao ha falta de estoque', () => {
