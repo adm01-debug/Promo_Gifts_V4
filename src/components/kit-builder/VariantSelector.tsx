@@ -35,7 +35,16 @@ export interface VariantSelectionData {
 interface VariantSelectorProps {
   itemId: string;
   itemName: string;
-  allowedVariantIds: string[];
+  /**
+   * Catalog product id (not the kit line id). Used as the fallback scope when
+   * the composition has no `allowed_variant_ids`: the product's own active
+   * variants are then offered, otherwise a coloured product could never be
+   * quoted with a colour. 3.545 of 3.552 `product_kit_components` rows have a
+   * null `component_product_id`, so the restriction is almost never populated
+   * in production and the fallback is the real path.
+   */
+  productId?: string;
+  allowedVariantIds?: string[];
   selectedColor?: { name: string; hex?: string };
   selectedSize?: string;
   onSelectVariant: (itemId: string, data: VariantSelectionData) => void;
@@ -54,29 +63,35 @@ function sizeSort(a: string, b: string): number {
 
 export function VariantSelector({
   itemId,
-  allowedVariantIds,
+  productId,
+  allowedVariantIds = [],
   selectedColor,
   selectedSize,
   onSelectVariant,
 }: VariantSelectorProps) {
   const [open, setOpen] = useState(false);
+  const hasRestriction = allowedVariantIds.length > 0;
 
   const { data: variants = [], isLoading } = useQuery({
-    queryKey: ['kit-variant-options', itemId, allowedVariantIds],
+    queryKey: ['kit-variant-options', productId ?? itemId, allowedVariantIds],
     queryFn: async () => {
-      if (!allowedVariantIds.length) return [];
+      // A composition restriction wins: it is the commercial subset approved
+      // for this kit. Without it the product's own variants are the scope.
+      const filters = hasRestriction
+        ? { id: allowedVariantIds, is_active: true }
+        : { product_id: productId, is_active: true };
 
       const result = await dbInvoke<VariantOption>({
         table: 'product_variants',
         operation: 'select',
         select: 'id, color_name, color_hex, color_code, sku, selected_thumbnail, size_code',
-        filters: { id: allowedVariantIds, is_active: true },
+        filters,
         limit: 50,
       });
 
       return result.records.filter((v) => v.color_name);
     },
-    enabled: open && allowedVariantIds.length > 0,
+    enabled: hasRestriction || !!productId,
     staleTime: 10 * 60 * 1000,
   });
 
@@ -99,7 +114,12 @@ export function VariantSelector({
     return map;
   }, [variants, hasSizes]);
 
-  if (!allowedVariantIds.length) return null;
+  // Nothing to offer: no restriction, no product scope, or the product has no
+  // active variant. While it resolves, stay hidden to avoid a "Trocar" button
+  // that would open an empty popover.
+  if (!hasRestriction && !productId) return null;
+  if (isLoading && !hasRestriction && !selectedColor && !selectedSize) return null;
+  if (!isLoading && variants.length === 0 && !selectedColor && !selectedSize) return null;
 
   const triggerLabel = () => {
     if (selectedColor) {

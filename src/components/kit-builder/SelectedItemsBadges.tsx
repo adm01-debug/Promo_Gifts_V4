@@ -135,17 +135,20 @@ function SortableItemBadge({
         {/* A lista de variantes permitidas vem de `product_kit_components.allowed_variant_ids`;
             `products.is_replaceable` não existe no catálogo, então exigir
             `isReplaceable` escondia o seletor de cor/tamanho em todo o catálogo e o kit
-            seguia para o orçamento sem variante definida. */}
-        {Array.isArray(item.allowedVariantIds) && item.allowedVariantIds.length > 0 && (
+            seguia para o orçamento sem variante definida. Sem restrição na composição,
+            `hasVariantOptions` deixa o próprio seletor cair nas variantes do produto. */}
+        {(Array.isArray(item.allowedVariantIds) && item.allowedVariantIds.length > 0) ||
+        item.hasVariantOptions ? (
           <VariantSelector
             itemId={getKitItemLineId(item)}
             itemName={item.name}
+            productId={item.id}
             allowedVariantIds={item.allowedVariantIds}
             selectedColor={item.selectedColor}
             selectedSize={item.selectedSize}
             onSelectVariant={onUpdateVariant}
           />
-        )}
+        ) : null}
         {/* Alvos de toque de 20px com espaçamento de 2px não comportam a expansão de
           `before:inset-[-12px]`: as áreas ficavam maiores que o botão e se sobrepunham
           (o clique em `-` acertava o `+`, que é renderizado depois). Mantém a área
