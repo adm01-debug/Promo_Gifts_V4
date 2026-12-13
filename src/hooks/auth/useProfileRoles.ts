@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { type AppRole, type Profile } from '@/contexts/AuthContext';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import type { PostgrestError } from '@supabase/supabase-js';
+import { useAuthHydrationMetrics } from '@/hooks/auth/useAuthHydrationMetrics';
 
 // AUTH-HYDRATION-FIX v2.2 (2026-07-14):
 //  [v2]   1. Timeout 5s → 7s (watchdog em 8s, mantendo 1s de margem)
@@ -63,6 +64,12 @@ type RPCCallerFn = (
 ) => Promise<{ data: RPCProfileAndRoles | null; error: PostgrestError | null }>;
 
 export function useProfileRoles() {
+  // Observabilidade da hidratação (latência, timeouts, retries). O hook existia
+  // pronto e o próprio cabeçalho dele apontava este arquivo como destino.
+  const hydrationMetrics = useAuthHydrationMetrics();
+  const hydrationMetricsRef = useRef(hydrationMetrics);
+  hydrationMetricsRef.current = hydrationMetrics;
+
   const [profile, setProfile] = useState<Profile | null>(null);
   const [userRoles, setUserRoles] = useState<AppRole[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -100,6 +107,7 @@ export function useProfileRoles() {
     const doFetch = async () => {
       log.info('start', { userId });
       let succeeded = false;
+      const startedAt = Date.now();
       try {
         // BUG-FIX v2: cliente inicializado ANTES do withTimeout para que a
         // inicialização lazy do singleton não consuma o budget do timer.
@@ -164,6 +172,21 @@ export function useProfileRoles() {
           setIsLoading(false);
           setRolesLoaded(true);
 
+          // Registra a amostra antes de incrementar fetchAttemptsRef (abaixo),
+          // para que o flag de retry descreva ESTA busca.
+          const metrics = hydrationMetricsRef.current;
+          metrics.recordHydration(Date.now() - startedAt, succeeded, fetchAttemptsRef.current > 0);
+          const snapshot = metrics.getMetrics();
+          if (snapshot.isSlowHydration) {
+            log.warn('hydration_slow', {
+              p95Ms: snapshot.p95Ms,
+              avgSuccessMs: snapshot.avgSuccessMs,
+              failureRate: snapshot.failureRate,
+              totalFetches: snapshot.totalFetches,
+              totalRetries: snapshot.totalRetries,
+            });
+          }
+
           // Agenda retry em background se a busca falhou (timeout/rede).
           // A UI já foi liberada acima; o retry repopula silenciosamente.
           if (!succeeded && fetchAttemptsRef.current < HYDRATION_MAX_RETRIES) {
@@ -197,6 +220,7 @@ export function useProfileRoles() {
       retryTimerRef.current = null;
     }
     fetchAttemptsRef.current = 0;
+    hydrationMetricsRef.current.resetMetrics();
     setProfile(null);
     setUserRoles([]);
     setIsLoading(false);
@@ -228,5 +252,6 @@ export function useProfileRoles() {
     fetchUserData,
     clearProfileRoles,
     fetchPromiseRef,
+    getHydrationMetrics: hydrationMetrics.getMetrics,
   };
 }
