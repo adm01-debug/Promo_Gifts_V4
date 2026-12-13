@@ -3353,3 +3353,9 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+
+## 2026-12-13 — F3c: recálculo das travas de locked_fields (função pronta, sem execução)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211060000` | `20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql` | `32679542ab9a5da8953684fe818a5ea528b83b6d0b29f1a7cc0140f7dddca364` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211060000`), com aprovacao do dono (DDL). Cria `_bkp_f3c_locked_fields` (so insercao, RLS), `fn_f3c_recalcula_travas`, `fn_f3c_desfaz_recalculo` e 2 auxiliares; so service_role executa. NAO executa o recalculo, sem cron, nao destrava nada. Rollback em `supabase/rollbacks/20261211060000_rollback.sql`. |
