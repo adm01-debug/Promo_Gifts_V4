@@ -80,7 +80,7 @@ END
 $fx$;
 
 CREATE TEMP TABLE _base AS
-  SELECT (SELECT count(*) FROM public.supplier_products_raw_history) AS hist,
+  SELECT (SELECT count(*) FROM public.supplier_products_raw_history WHERE raw_id IN (SELECT id FROM public.supplier_products_raw WHERE supplier_sku LIKE 'ZZM-%')) AS hist,
          (SELECT count(*) FROM public.product_edit_audit WHERE product_id IN (SELECT v::uuid FROM _fx WHERE k IN ('p1','p2'))) AS aud,
          (SELECT count(*) FROM public.supplier_products_raw WHERE supplier_id = 'bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0') AS spr;
 
@@ -242,9 +242,10 @@ BEGIN
     PERFORM pg_temp.skip('9.12b janela de 150 min do harvest', 'sem acesso a net._http_response neste ambiente: ' || SQLERRM);
   END;
 
-  -- 9.13 nada de linha nova no historico do Bronze, nenhuma trava falsa, nenhuma auditoria de edicao humana
+  -- 9.13 (so raws do fixture ZZM-*: o fast_sync sem argumento processa TODO raw STRICKER pendente, inclusive reais de um snapshot)
+  -- nada de linha nova no historico do Bronze, nenhuma trava falsa, nenhuma auditoria de edicao humana
   PERFORM pg_temp.rpt('9.13 0 linhas novas em supplier_products_raw_history',
-    (SELECT count(*) FROM public.supplier_products_raw_history) = (SELECT hist FROM _base), '');
+    (SELECT count(*) FROM public.supplier_products_raw_history WHERE raw_id IN (SELECT id FROM public.supplier_products_raw WHERE supplier_sku LIKE 'ZZM-%')) = (SELECT hist FROM _base), '');
   PERFORM pg_temp.rpt('9.14 0 travas falsas em products.locked_fields e nenhuma auditoria nova',
     (SELECT count(*) FROM public.products WHERE id IN (v_p1, v_p2) AND COALESCE(cardinality(locked_fields), 0) > 0) = 0
     AND (SELECT count(*) FROM public.product_edit_audit WHERE product_id IN (v_p1, v_p2)) = (SELECT aud FROM _base), '');
