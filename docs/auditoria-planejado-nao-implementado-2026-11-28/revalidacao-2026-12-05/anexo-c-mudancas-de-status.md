@@ -1220,3 +1220,18 @@ Trava: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) — aviso pr
 promessa antiga, nenhuma edge lendo `mockup_prompt_configs`, e o comentario do compositor
 deterministico intacto. Se algum agente religar a config na geracao, o teste acusa e obriga a revisar o
 aviso. Verificado: vitest 4/4, eslint limpo.
+
+## 2026-12-13 — reconciliacao do anexo B: assistente do mockup e /admin/workflows
+
+Duas entradas do anexo B estavam desatualizadas e foram fechadas **sem mudanca de codigo**, porque a medicao
+provou que outro agente ja tinha concluido:
+
+1. **Assistente de IA do mockup (Matheus)** — PR #4788 (`db835ce8d0`). `AIMockupAssistant.tsx:105-140` chama a
+   edge `mockup-assistant` com `history` (ultimas 10 mensagens) e `context` (produto/tecnica/logo). Nao existe
+   mais `freeTextEnabled`, `setTimeout` nem resposta fixa. Producao: a edge responde
+   `401 UNAUTHORIZED_NO_AUTH_HEADER` sem token (publicada) e `ai_usage_logs` tem 0 linhas `mockup-assistant`
+   — ainda sem uso real, o que e adocao e nao fiaacao.
+2. **`/admin/workflows`** — a pagina (`AdminWorkflowsPage.tsx:28`) monta `WorkflowCanvas` e a persistencia vive
+   em `src/hooks/admin/useWorkflows.ts` (grava em `ai_workflows` linhas 93/116/131/160, lista execucoes em
+   `ai_workflow_runs` linha 179, executa pela edge `run-workflow` linha 254). Producao: `ai_workflows` e
+   `ai_workflow_runs` existem, ambas com 0 linhas — nenhum workflow criado ainda.
