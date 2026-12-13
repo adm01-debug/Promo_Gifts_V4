@@ -447,3 +447,12 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `buildQuoteUpdates` divergia da RPC `fn_apply_crm_callback` (em `sent_to_client` sobrescrevia `sent_at`, que o banco
   preserva). A edge agora chama a RPC, igual a `receive-crm-callback`. Guarda em
   `tests/security/crm-callback-mapeamento-unico.test.ts` (3 casos verdes).
+
+## Revalidacao 2026-12-13 (observabilidade de edge e skips de E2E)
+
+- **anexo A linha 10 (infra)** erros de edge no Sentry: `parcial` -> `decisao (credencial)`. 0 ocorrencias de
+  `captureException`/`reportEdgeError` nas edges; `createEdge.ts:134` so faz `console.error`; nenhum
+  `SENTRY_DSN`/`GLITCHTIP_DSN` no vault (17 segredos) nem no repo.
+- **anexo A linha 21 e 23 (testes)** skips de E2E: `parcial` -> `decisao (ambiente)`. Recontados 23 `test.skip(` em
+  `e2e/`, sendo 21 condicionais de ambiente e so 2 incondicionais legítimos (`smoke.spec.ts:29` sem credencial e
+  `visual/preview-button.spec.ts:112` harness sem `quote-timeline`).
