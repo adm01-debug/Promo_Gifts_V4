@@ -3314,3 +3314,9 @@ Busca do catalogo, cadastro, edicao e sincronizacao de produto estavam bloqueado
 Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar fora de
 `extensions` em `public` (66 -> 0), `search_products_fulltext('caneca')` e
 `fn_super_filtro('caneca', ...)` retornam 5 linhas e o `UPDATE` em `products` completa.
+
+## 2026-12-13 — Medallion 1.1: fn_promote_variants_of_parent (campos perdidos Prata -> Ouro, colisão de SKU, VSS sempre)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220191000` | `20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql` | `36da06dd031bfdb76209c5cc560759d73e7a5ab007fb86097361c4d6121a7869` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220191000`), com aprovacao do dono, depois da 20261220160000 (1.2) e da 20261220120000 (0.4). Redefine `fn_promote_variants_of_parent` (trava de deriva por md5; dono, ACL e search_path preservados), propaga supplier_thumbnail, imagens, videos, multiplicador, cost_price_2, min_qty_1..5 e janelas next_* da Prata para a VSS (e janelas para product_variants), cria a VSS de toda variante e recusa colisao de SKU entre produtos sem derrubar o lote. Backfill idempotente na mesma migration (so preenche lacuna) com backup em `_bkp_pvp_*_20261213`. Rollback em `supabase/rollbacks/20261220191000_rollback.sql` (restaura a funcao e os dados do backup). Teste em `tests/sql/medallion-1-1/`. |
