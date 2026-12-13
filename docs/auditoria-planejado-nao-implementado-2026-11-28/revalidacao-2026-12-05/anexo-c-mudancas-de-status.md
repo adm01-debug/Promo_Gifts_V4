@@ -406,3 +406,10 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `magic_up_creatives`.
 - **anexo A linhas 350/372/380** buckets: `resolvido` — 11 buckets em producao, todos `public = false`
   (`mockup-assets`, `mockup-art-files`, `art-files`); URLs assinadas em `src/lib/mockup-storage.ts:58`.
+
+## Revalidacao 2026-12-13 (inventario de autorizacao das edges)
+
+- **anexo A linha 221** gate de autorizacao: `parcial` -> `resolvido` no inventario. Novo teste
+  `tests/security/edge-authz-inventory.test.ts` (2 casos) cobre as 116 pastas de `supabase/functions`: toda categoria
+  diferente de `public` precisa de primitiva de auth reconhecida no `index.ts`, e toda edge precisa estar no manifesto.
+  Rodado: 2/2 verde; `tsc -p tsconfig.app.json` 0 erros; eslint 0 problemas.
