@@ -190,6 +190,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P1 — Compartilhar criativo do Magic Up no WhatsApp não leva o criativo (linha 10)
 - Evidência: src/hooks/intelligence/magicUpShare.ts:50-52 devolve https://wa.me/?text=<texto> sem imageUrl; chamado em useMagicUpGeneration.ts:482.
+> **Status 2026-12-13:** `resolvido` para o caso em que o cliente recebe o criativo. `handleShare` (src/hooks/intelligence/useMagicUpGeneration.ts) agora usa a Web Share API com o arquivo da imagem (`navigator.canShare({ files })` -> `navigator.share({ files, text })`), nome derivado de produto+cenario por `magicUpShareFileName`; `wa.me/?text=` continua como fallback no desktop, onde antes era o unico caminho. Testes: `src/hooks/intelligence/__tests__/magicUpShare.test.ts` (4 casos).
 - Impacto: O cliente recebe só um texto descritivo, sem a imagem que deveria aprovar.
 
 ### P1 — Tela /admin/workflows exposta sem persistir nem executar (linhas 17 e 65)
