@@ -671,3 +671,24 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - Ainda falta (dono): credencial da Loggi e deploy da edge. `não verificado`: o handler em si nunca rodou em
   Deno com a transportadora real; `deno check` não roda neste checkout (resolução de `npm:@supabase/supabase-js`
   no `node_modules` compartilhado), então a edge está coberta por teste do contrato + leitura do fonte.
+## Geração paga do Magic Up — idempotência e cancelamento (2026-12-14)
+
+Item 348 do `anexo-a` (mockup linha 5) sai de `nao_iniciado` para `implementado`.
+
+- **Causa**: `invokeEdge` repete a requisição em falha de rede/timeout (`maxRetries` 2). Em `generate-ad-image`
+  não havia idempotência, então uma imagem já gerada e cobrada podia ser gerada de novo pelo retry do mesmo
+  clique; e não existia forma de cancelar uma geração em andamento.
+- **Edge** `supabase/functions/generate-ad-image/index.ts` + `idempotency.ts` (novo): reserva por
+  `(usuário, Idempotency-Key)` com TTL de 5 min e teto de 32 chaves; segunda requisição durante a geração
+  recebe `409 generation_in_progress`; retry depois do sucesso recebe o mesmo corpo com
+  `Idempotency-Replayed: true`; falha do provedor libera a chave.
+- **Hook** `src/hooks/intelligence/useMagicUpGeneration.ts`: `idempotencyKey` + `signal`, `cancelGeneration`,
+  trava de clique duplo; cancelamento devolve `{ ok: false, canceled: true }` sem toast de erro; a fila do lote
+  (`useMagicUpState`) interrompe nas variações seguintes.
+- **Guard** `src/lib/auth/safeAuthCall.ts`: `if (signal?.aborted) break;` — cancelar não pode ser retentado.
+- **UI**: `MagicUpConfigPanel` ganhou "Cancelar geração" (`data-testid="magic-up-cancel"`).
+- **Verificado**: 23 testes novos PASS + 63 na suíte vizinha (logo, score-timeout, safeAuthCall), eslint limpo,
+  `tsc --noEmit` 0 erros.
+- **Residual**: a guarda vive na memória do isolate — duas instâncias simultâneas da edge ainda podem gerar a
+  mesma key. Dedupe durável exige tabela e trigger (DDL ⇒ PR aberta para aval do dono).
+- **NÃO VERIFICADO**: deploy da edge e comportamento com o provedor real (sem runner de CI e sem token da Vercel).
