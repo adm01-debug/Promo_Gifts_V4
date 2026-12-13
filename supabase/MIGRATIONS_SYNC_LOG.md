@@ -3352,6 +3352,11 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
+## 2026-12-13 — Medallion 1.4: selo de frescor de estoque deixa de ler o Bronze
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220192000` | `20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql` | `af9f5ef1daf3a6e0ef78d9289ef5103e54616edbb887ee051615ebe24efd41fc` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220192000`), com aprovacao do dono, **depois** de 20261220100000 (0.2) e 20261220130000 (0.1) (a propria migration aborta se faltarem). `fn_variant_stock_freshness(uuid[])` passa a ler `variant_supplier_sources.stock_synced_at` (Ouro); backfill idempotente do carimbo a partir do Bronze (XBZ e SOMARCAS excluidos = "desconhecido") com backup em `public._bkp_vss_stock_synced_at_20261213`. Rollback em `supabase/rollbacks/20261220192000_rollback.sql`. |
 ## 2026-12-13 — Bloco 1.5 do plano Medallion: ingestão e estoque da Asia por Bronze → Prata → Ouro
 
 | versao | arquivo | sha256 | status |
