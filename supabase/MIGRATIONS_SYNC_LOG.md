@@ -3326,3 +3326,9 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
+
+## 2026-12-13 — Bloco 3.2: refresh das MVs separado em leve (catálogo) e pesado (analytics)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211110000` | `20261211110000_perf_b32_separa_refresh_mv_leve_e_pesado.sql` | `548431297dff0b25de2d95562ece903463ac64e51124f386fb82bfea31e67f16` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211110000`) só com o dono. Cria `fn_refresh_mv_catalogo()` e `fn_refresh_mv_analytics()` (ACL só service_role), troca o comando do cron 234 para a função de analytics (mesmo schedule, chave 47 e teto 600 s) e agenda `refresh-mv-catalogo` (`28 */2 * * *`, chave 9260320, herda o estado ativo do 234). `refresh_all_materialized_views()` não é alterada. Trava de deriva por md5 (produção 13/12 `1597bace…` ou baseline `20668012…`) e pelo comando do cron 234. Rollback exato em `supabase/rollbacks/20261211110000_rollback.sql`. Teste: `tests/sql/esteira/34_refresh_mv_leve_pesado.sql`. |
