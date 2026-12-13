@@ -3326,3 +3326,12 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
+## 2026-12-13 — gravação de estoque (stock_snapshots) volta a funcionar
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211000000` | `20261211000000_restaura_fn_resolve_supplier_arrivals.sql` | `aefbeb155ec3406464eed885af0a473e9882e0806d7fa02e427e03600aee0fb2` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211000000`), com aprovacao do dono. Devolve o corpo de 10/12 da `fn_resolve_supplier_arrivals` (gatilho `trg_resolve_supplier_arrivals` em `stock_snapshots`). Rollback em `supabase/rollbacks/20261211000000_rollback.sql`. |
+
+Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
+2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
+`fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
