@@ -969,6 +969,332 @@ aval do dono.
 Validação desta rodada: `node node_modules/vitest/vitest.mjs run tests/p0/detect-new-device.test.ts
 tests/contracts/step-up-otp-email.contract.test.ts` → **2 arquivos, 16 testes verdes**.
 
+## Revalidação 13/12 — trava de transição de orçamento e publicação de edges
+
+**`P1 · 6` → `resolvido`.** A trava `fn_quotes_assert_status_transition` está viva em produção:
+trigger `trg_quotes_assert_status_transition` (BEFORE UPDATE OF status ON `public.quotes`, `tgenabled='O'`).
+Prova comportamental em transação com `ROLLBACK`: `expired -> approved` recusado com sqlstate 23514,
+`expired -> draft` aceito, distribuição de status intacta depois (5 `expired`, 2 `draft`, 1 `pending`).
+Consequência prática: o reprocessamento do CRM não consegue mais devolver um orçamento aprovado
+para rascunho/pendente; a linha falha e fica registrada com `status: "failed"` e a mensagem do trigger.
+
+**`P1 · 26` → `resolvido`.** A migration `20261203190000_quotes_status_transitions_guard.sql` está
+aplicada — a matriz no banco confere com o arquivo (inclusive `approved -> converted`).
+
+**`P1 · 0` → `nao_verificavel`.** Publicação das edges alteradas desde 2026-12-01 14:53Z segue
+sem prova: Management API e CLI respondem 403 com o token disponível, e o dispatch do workflow de deploy
+(run 49109100410) ficou `pending` sem job — a fila de Actions não aloca runner. 34 diretórios de
+`supabase/functions/**` estão à espera de publicação.
+
+Validação desta rodada: nenhuma alteração de código — só medição em produção
+(consultas ao catálogo `pg_proc`/`pg_trigger` e transação revertida).
+
+## Revalidação 13/12 — workflows de IA e alçada de desconto por valor
+
+**Workflows de IA (`/admin/workflows`) → `resolvido`.** A tela deixou de ser maquete: `useWorkflows`
+grava em `ai_workflows`, executa pela edge `run-workflow` (autorização `supervisor`, chamada real de LLM)
+e mostra histórico de `ai_workflow_runs`. As duas tabelas existem em produção com RLS. Zero workflows
+salvos até agora — nada foi perdido, o recurso apenas ainda não foi usado.
+
+**Alçada de desconto por valor → `parcial · configuração`.** O enforcement é do banco
+(`fn_quotes_validate_discount_amount`), não do front. O bloqueio real é de dado: os 86 vendedores estão
+com `approval_required_above_amount` NULL e, com threshold nulo, a função libera qualquer desconto.
+Definir o valor por vendedor é decisão de negócio do dono (a tela de configuração já existe).
+
+## Revalidação 13/12 — buckets públicos (linhas 24 e 94 do anexo A)
+
+**`mockup-assets` e `avatars` — `resolvido · banco`.** Medi `storage.buckets` em produção: os 11 buckets
+têm `public = false`. O que faltava era provar que a *policy* também não abre caminho, e ela não abre:
+
+- `mockup-assets`: SELECT por pasta do dono ou admin (`mockup_assets_owner_select`); INSERT/UPDATE/DELETE
+  com `with_check`/`qual` comparando `storage.foldername(name)[1]` a `auth.uid()`;
+- `avatars`: SELECT por dono ou admin; INSERT/UPDATE/DELETE por `owner`;
+- a policy `Users can upload their own mockup assets` está declarada para o papel `public`, mas o
+  `with_check` exige `auth.uid()` — sem JWT o `auth.uid()` é nulo, então `anon` não grava.
+
+O código já usa URL assinada (`src/lib/mockup-storage.ts:58`, `createSignedUrls`) e o capture offscreen
+carrega a trava comentada (`src/components/mockup/approval/OffscreenLayoutCapture.tsx:135`). Nada a
+implementar: era item de medição, e a medição fecha.
+
+## Revalidação 13/12 — redação de PII no logger de edge (anexo A linha 52)
+
+`createStructuredLogger` passou a mascarar tudo o que emite. Antes, `emit()` copiava `base` e `fields`
+crus e `serializeError()` devolvia `message` intacta — qualquer edge que logasse `{ err }` com um
+e-mail na mensagem gravava o e-mail no Logflare.
+
+Regras aplicadas na borda do log (`_shared/log-safety.ts`):
+
+- chave sensível (`token`, `authorization`, `apikey`, `secret`, `password`...) → `[redacted]`;
+- e-mail → `[masked:email]`; CPF → `[masked:cpf]`; telefone BR → `[masked:phone]`;
+- JWT, `Bearer`, segredo em query string e ref do Supabase → `[masked]`/`[masked-ref]`;
+- objeto aninhado desce até 3 níveis (além disso vira `[objeto:profundo]`, nunca cru);
+- `err` mantém `name`/`code`/`status` e mascara `message`/`stack`.
+
+Guardas: `_shared/structured-logger.test.ts` (10 testes) e suíte `_shared` inteira 147/147.
+Gap remanescente medido: 110 chamadas de `console.*` direto em 68 edges, que não usam o logger.
+
+## Revalidação 13/12 — suite 2x2 de isolamento (anexo A linha 47)
+
+`tests/sql/isolamento-2x2.sql` é a primeira prova executável de isolamento do projeto. Antes existiam
+documentos afirmando que o RLS separava usuários; nenhum teste exercitava duas identidades ao mesmo tempo.
+
+Como funciona: a suíte abre `BEGIN`, cria 2 usuários (`auth.users`) e 3 organizações sintéticas, semeia
+favoritos/preferências/notificações/vínculos de cada usuário, assume `role authenticated` com o
+`request.jwt.claims` de cada um e mede o que cada identidade vê e consegue alterar. Resultado (13/12,
+produção, transação revertida): **15/15 cenários OK**.
+
+Cobertura por cenário: leitura do próprio registro, invisibilidade do registro alheio, `UPDATE` e `DELETE`
+da linha alheia afetando 0 linhas, e vínculo de organização de terceiro invisível.
+
+Guarda: `tests/db/isolamento-2x2-guard.test.ts` (5 testes) impede que a suíte perca tabela do escopo, o
+`raise` de falha, os dois usuários distintos ou o `ROLLBACK` final.
+
+Achado de negócio que a suíte revelou: o trigger `on_auth_user_created` matricula automaticamente todo
+usuário novo na organização padrão — logo os dados com escopo de organização são visíveis para toda a
+equipe, e o isolamento entre empresas só existe se houver mais de uma organização em uso.
+
+---
+
+## 2026-12-13 — Modelo de roles canônico nas edges (anexo A linha 67, P1)
+
+`app_role` no banco tem 7 valores; o front (`src/contexts/AuthContext.tsx:39`) já os declarava, mas os dois helpers de
+autorização de edge (`_shared/authorize.ts:13`, `_shared/dispatcher-auth.ts:25`) tinham unions de **5** valores e dois
+`ROLE_RANK` independentes. `manager` e `coordenador` não existiam em nenhum dos dois.
+
+O efeito não era só omissão de tipo: `dispatcher-auth.ts:198` filtrava `.filter((r) => r in ROLE_RANK)`. Papel fora do
+mapa era **descartado em silêncio**; usuário cujo único papel fosse `manager` resultava em `highestRole = null`,
+rank 0 e 403 `insufficient_role` — exatamente a classe do ACH-022 já corrigida para `vendedor`/`admin`.
+
+Feito: `_shared/roles.ts` passa a ser o SSOT (`APP_ROLES`, `AppRole`, `ROLE_RANK`, `roleRank()`). Os dois helpers re-exportam
+dele, então nenhum consumidor precisou mudar, e o filtro passou a usar `APP_ROLES.includes`.
+
+Ranks escolhidos espelhando o que o banco já decide em RLS (não inventei hierarquia): `manager` = 2, porque
+`is_supervisor_or_above()` = `role IN ('dev','supervisor','admin','manager')`; `coordenador` = tier-base, porque
+`is_coord_or_above()` apenas delega para `is_supervisor_or_above()`, que não o inclui — dar tier 2 na edge deixaria passar
+quem o RLS rejeitaria.
+
+Medido em produção: 86 linhas em `user_roles` — 2 `dev`, 4 `admin`, 80 `vendedor`, **zero `manager`, zero
+`coordenador`**. O defeito era latente; nenhuma conta estava quebrada. Ele apareceria no primeiro usuário promovido a
+`manager` ou `coordenador`.
+
+Guarda: `_shared/role-rank-parity.test.ts` ampliado para 6 testes (`deno test` 6/6) — os dois helpers re-exportam o SSOT,
+cobre os 7 valores, checa os ranks contra as funções de RLS e exige rank 0 para papel desconhecido/nulo. `deno check`
+limpo nos 3 arquivos; `dispatcher-auth.test.ts` 13/13; `tests/security/edge-authz-bypass.test.ts` 2 passed.
+
+Achado colateral (não corrigido aqui, anotado para análise separada): `is_supervisor_or_above()` não inclui
+`coordenador` enquanto `is_coord_or_above()` existe com nome que sugere o contrário — ou o nome da função está errado
+ou falta `coordenador` no conjunto. É decisão de negócio sobre alçada, não bug de código.
+
+## Schema `net` (pg_net) e schemas internos: exposicao medida e travada (13/12/2026)
+
+Item P1 "Schema net.* acessivel a anon/PUBLIC" (anexo A linha 47). Medido contra producao:
+
+- `has_schema_privilege('anon','net','USAGE')` = true, idem `authenticated`;
+- `net._http_response` e `net.http_request_queue` com ACL `supabase_admin=arwdDxtm | =arwdDxtm` — PUBLIC com tudo;
+- owner do schema = `supabase_admin`; `postgres` e membro de `anon` **e** de `authenticated`, e nao tem grant option
+  sobre o ACL: `REVOKE ... FROM PUBLIC` roda, emite "no privileges could be revoked" e a ACL fica identica.
+
+**Nao ha exposicao real hoje.** Request com a chave publica do projeto e `Accept-Profile: net` devolve `PGRST106` com a
+lista fechada de schemas expostos pelo PostgREST: `public, graphql_public, graphql, cron, pgmq, supabase_functions, api`.
+Os demais candidatos internos tambem estao barrados: `cron` responde 401 "permission denied for schema cron" (anon sem
+USAGE apesar de `has_table_privilege` dizer sim) e `supabase_functions.http_request` e trigger function com `RETURNS
+trigger`, portanto nao chamavel por RPC apesar de `anon_exec=true`.
+
+Correcao definitiva (fechar o grant) exige o papel `supabase_admin`. O que o repositorio passa a garantir e a trava
+contra regressao: `tests/security/internal-schema-exposure.test.ts` varre todas as migrations e falha se alguma conceder
+schema ou objeto de `net`, `cron`, `vault`, `pgbouncer`, `repack` ou `pgsodium` para anon/authenticated/PUBLIC — os
+grants legitimas (ex.: `GRANT USAGE ON SCHEMA vault TO postgres, service_role`) continuam permitidos.
+
+## Barril do motor de frete completado: typecheck volta a zero erro (13/12/2026)
+
+Trabalho parcial herdado: `quoteContract.ts` e `rankQuotes.ts` definiam `QuoteRequest`, `QuoteResponse`,
+`QuoteRequestParams`, `RankQuotesResult`, `RankedQuote`, `QuoteOption`, `QuoteVolume`, `QuoteError`,
+`RankQuotesParams`, `BuildQuoteRequestResult`, mas o barril `src/lib/freight/index.ts` reexportava apenas as
+funcoes. Quatro importacoes de tipo (`src/hooks/freight/useFreightQuote.ts:23-24`,
+`src/services/freightQuoteService.ts:18-19`) ficavam sem export e o tipo de `state.ranking.ranked` degradava
+para `any`, gerando mais 3 erros de `implicit any` em `src/components/freight-plan/FreightQuotePanel.tsx:216`.
+
+Medido em `main` antes: **7 erros** `tsc -p tsconfig.app.json`. Depois de completar o barril: **0 erros**. Os
+1206 testes de frete (`src/lib/freight/__tests__` + `tests/unit/freight-quest`) continuam passando.
+
+## Auditoria de buckets de Storage concluida (13/12/2026)
+
+Medicao em producao dos 11 buckets, da RLS de `storage.objects` e das 34 policies. Resultado: **nenhum bucket
+publico** e nenhuma escrita aberta a `anon`; os predicados das policies com `roles = {public}` dependem de
+`auth.uid()` e por isso nao autorizam visitante deslogado.
+
+Achado novo, nao listado antes: `supplier-logos` e `product-videos` sao usados com `getPublicUrl()`, mas o
+Storage recusa a rota publica em bucket privado (`http=400 / NoSuchBucket`, provado com a chave publica do
+projeto). O helper `src/lib/storage/signed-url.ts` (`parseStorageUrl`) foi escrito exatamente para assinar esse
+tipo de URL, tem teste (`src/lib/storage/__tests__/signed-url.test.tsx`) e **nao e importado por nenhum
+consumidor** — trabalho parcial de outro agente que ainda precisa ser ligado. Fica aguardando decisao do dono
+entre tornar os dois buckets publicos (migration) ou assinar as URLs na leitura (codigo).
+
+## URLs de bucket privado passam a ser assinadas antes de renderizar (13/12/2026)
+
+O helper `useStorageImageUrl` (`src/lib/storage/signed-url.ts`) existia desde antes com cache de 6h,
+deduplicacao de requisicoes em voo e fallback para a URL original, mas **nenhum componente o importava** —
+trabalho parcial de outro agente parado no papel.
+
+Ligado agora em:
+
+- `src/components/storage/StorageImage.tsx` (novo) — `<img>` que assina antes de renderizar; usado no logo do
+  fornecedor (`SupplierTable.tsx`, `SupplierBasicTab.tsx`) e na miniatura do video (`VideoGrid.tsx`);
+- `src/components/ui/OptimizedImage.tsx` — a `src` de bucket do Storage passa pelo mesmo hook, o que cobre as
+  galerias de produto e o catalogo de uma vez.
+
+Motivo: o Storage recusa `/object/public/<bucket>/...` quando a flag do bucket e privada
+(`http=400 NoSuchBucket`, medido com a chave publica em 13/12), e `supplier-logos` e `product-videos` sao
+privados. URL externa (fornecedor, YouTube, `data:`) atravessa intacta porque `parseStorageUrl` devolve `null`.
+
+Verificacao: `tsc -p tsconfig.app.json` 0 erros; `OptimizedImage` 15 testes + `signed-url` 6 testes + novo
+`StorageImage` 3 testes + `videoValidation` 5 testes, todos passando.
+
+## Auditoria de `search_path` das funcoes `SECURITY DEFINER` (2026-12-13)
+
+Anexo A linha 59 (auditoria das funcoes/views `SECURITY DEFINER`, `parcial - codigo`) fechado por medicao,
+nao por reescrita: `select count(*) from pg_proc ... where prosecdef` no schema `public` devolveu **707**
+funcoes `SECURITY DEFINER` e **0** sem `search_path` em `pg_proc.proconfig`. A divida nao existe no banco.
+
+O que faltava era a trava no repositorio, para a divida nao voltar: o historico tem 17 funcoes cujo
+`create function` nao declara `set search_path` no cabecalho (elas funcionam por `ALTER FUNCTION`
+posterior — o loop `ALTER FUNCTION ... SET search_path = public` de 20260527/20260529, aplicado em
+producao em 2026-12-12, e a restauracao de `20261223130000_restaura_search_path_achatado_12_12.sql`).
+Por isso a trava le a **versao final** de cada funcao (redefinicao e `alter function` contam como
+correcao) e trata as 17 medidas como lista fechada com o `proconfig` real; nome novo sem `search_path`
+quebra o teste.
+
+`tests/security/secd-search-path.test.ts`: 5 testes (leitor sintetico, correcao por `alter function`,
+>100 funcoes cobertas, nenhuma violacao fora da lista, lista sem entrada morta). Verificado: vitest 5/5 e
+`tsc -p tsconfig.app.json` 0 erros.
+
+## Alerta de preco de gravacao passa a olhar o gold, nao so o bronze (2026-12-13)
+
+`isSpotCustomizationStale` (`src/hooks/admin/useSpotCustomizationStatus.ts`) media so `raw_age_days`, que vem
+de `max(updated_at)` em `supplier_customization_raw` - o **bronze**. Com o coletor rodando, o bronze fica
+fresco todos os dias **mesmo quando a promocao para `product_customization_prices` (o gold) falha**, e o card
+`SpotCustomizationStatusCard` aparecia verde com o preco de gravacao congelado. Foi exatamente o estado de
+junho a dezembro/2026: 327 linhas de bronze coletadas, `prices_last_updated_at` em 2026-06-13 e o card sem
+nenhum aviso.
+
+Agora `isSpotCustomizationStale` soma duas condicoes: bronze parado (`isSpotBronzeStale`, regra antiga
+preservada) **ou** gold parado (`idadeEmDias(prices_last_updated_at) > SPOT_CUSTOMIZATION_STALE_DAYS`).
+`prices_last_updated_at` e opcional no tipo para nao quebrar chamadas parciais - ausente = semantica antiga.
+A mensagem do card ramifica: "Ultimo lote ha N dias" (bronze) vs "Bronze em dia, mas os precos por produto
+(gold) estao parados ha N dias - a promocao nao esta rodando".
+
+Nao toca no `updated_at` do bronze: e o campo que alimenta o proprio alerta de bronze parado.
+
+Verificacao: `OrfaosOrcamentosPaineis.test.tsx` + `useWebhookOutbox.test.tsx` 18/18, `eslint` exit 0,
+`tsc -p tsconfig.app.json` 0 erros.
+
+## 2026-12-13 — barra de "vistos recentemente" montada na pagina de produto
+
+Achado desta sessao (nao constava no catalogo): `src/components/products/RecentlyViewedBar.tsx`
+(149 linhas) nunca era importado por nenhuma pagina. O estado e a sincronizacao com o servidor
+existiam — `useRecentlyViewedStore` + `useRecentlyViewedSync`, alimentados por
+`ProductDetail.tsx:215` (`addToRecentlyViewed`) — e o unico consumidor visual do store era
+`RecentlyViewedPopover`, montado em `CatalogHeader.tsx:188` e `FiltersPage.tsx:344`.
+
+Efeito: quem abria um produto gravava o item, mas nao tinha nenhum atalho na propria pagina para
+voltar ao que viu antes. A barra e agora montada em `ProductDetail.tsx` logo acima da secao de
+produtos semelhantes, com guarda em `src/tests/orphan-mounts.test.ts`.
+
+## 2026-12-13 — painel de prompts de IA declarado como legado (anexo B linha 62)
+
+Medicao: `mockup_prompt_configs` tem 0 linhas em producao e **nenhuma** edge function nem hook do front
+a consultam (grep em `supabase/functions` e `src`: as unicas referencias sao
+`src/components/admin/MockupPromptManager.tsx` e `src/integrations/supabase/types.ts`). A razao e
+estrutural: `supabase/functions/generate-mockup/index.ts:22-26` declara a funcao como *deterministic canvas
+compositor* — a rota de IA ("nano-banana") foi removida — e o texto de gravacao exibido vem de
+`src/hooks/mockup/techniquePrompts.ts`, hardcoded no front. Ou seja: a tabela nao tem consumidor por
+desenho, nao por bug.
+
+Decisao: nao apagar o painel (trabalho de outro agente, com historico de versoes em
+`mockup_prompt_history`) e nao fingir que ele controla a geracao. O painel passou a declarar o estado
+real: `Alert` no topo de `MockupPromptManager.tsx` (`data-testid="mockup-prompts-legado-aviso"`), titulo
+"Prompts do Gerador de Mockups (legado)" e descricao da pagina admin reescrita
+(`AdminPromptsIAPage.tsx:28`).
+
+Trava: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) — aviso presente, pagina sem a
+promessa antiga, nenhuma edge lendo `mockup_prompt_configs`, e o comentario do compositor
+deterministico intacto. Se algum agente religar a config na geracao, o teste acusa e obriga a revisar o
+aviso. Verificado: vitest 4/4, eslint limpo.
+
+## 2026-12-13 — reconciliacao do anexo B: assistente do mockup e /admin/workflows
+
+Duas entradas do anexo B estavam desatualizadas e foram fechadas **sem mudanca de codigo**, porque a medicao
+provou que outro agente ja tinha concluido:
+
+1. **Assistente de IA do mockup (Matheus)** — PR #4788 (`db835ce8d0`). `AIMockupAssistant.tsx:105-140` chama a
+   edge `mockup-assistant` com `history` (ultimas 10 mensagens) e `context` (produto/tecnica/logo). Nao existe
+   mais `freeTextEnabled`, `setTimeout` nem resposta fixa. Producao: a edge responde
+   `401 UNAUTHORIZED_NO_AUTH_HEADER` sem token (publicada) e `ai_usage_logs` tem 0 linhas `mockup-assistant`
+   — ainda sem uso real, o que e adocao e nao fiaacao.
+2. **`/admin/workflows`** — a pagina (`AdminWorkflowsPage.tsx:28`) monta `WorkflowCanvas` e a persistencia vive
+   em `src/hooks/admin/useWorkflows.ts` (grava em `ai_workflows` linhas 93/116/131/160, lista execucoes em
+   `ai_workflow_runs` linha 179, executa pela edge `run-workflow` linha 254). Producao: `ai_workflows` e
+   `ai_workflow_runs` existem, ambas com 0 linhas — nenhum workflow criado ainda.
+
+## `anon` lia a composicao de produto de todos os tenants (2026-12-13)
+
+Anexo A linhas 41/51 (`Views SECURITY DEFINER`) pediam "converter ou justificar" as views que ignoram
+a RLS. Medido em producao em 2026-12-13: das 201 views de `public`, **23** rodam como dono (o resto ja
+esta `security_invoker = on`). A maioria tem justificativa: as `*_public` existem para o catalogo
+anonimo e foram desenhadas sem coluna sensivel; `mv_stock_velocity` alimenta "esgotado" na vitrine
+(`ProductGrid`, `VirtualizedProductGrid`); `v_compras_catalogo` **ja** e `security_invoker = on`.
+
+O caso sem justificativa era `public.mv_product_compositions` (wrapper DEFINER sobre
+`analytics.mv_product_compositions`) com `SELECT` para `anon`. Testado com a sessao `anon` (so a anon
+key, que vai no bundle): **8537 linhas** com `organization_id`, `product_name`, `total_materials` e
+`materials_detail` de todas as organizacoes. Nenhuma rota publica consome essa view — o catalogo usa
+`v_product_compositions_public`, que nao expoe `organization_id`.
+
+`20261223200000_revoke_anon_composicoes_produto.sql` revoga o `SELECT` de `anon` e reafirma
+`authenticated`/`service_role`. O wrapper continua DEFINER de proposito: o incidente de 2026-07-17
+(403 em massa no PostgREST, registrado em `src/lib/db-retry.ts`) veio exatamente de converter wrapper
+de `analytics` para `security_invoker = true`; aqui o controle e o `GRANT`.
+
+Verificado em producao (`BEGIN ... ROLLBACK`): `anon` -> *permission denied*; `authenticated` ->
+8537 linhas (sem regressao); rollback devolve `anon=r`. Guarda: `tests/rls/anon-sem-composicoes.test.ts`
+(5 casos, inclui varredura de migrations posteriores que tentem devolver o grant). `eslint` exit 0;
+`check-migration-filename-contract` e `check-migration-path-references` exit 0.
+
+Tambem medido e **nao** alterado: `v_compras_precos_variante` devolve 0 linha para `authenticated`
+porque a base `vw_variant_sale_prices` e `security_invoker = on` e a RLS filtra tudo — a view tem
+28814 linhas como superusuario e nao tem consumidor no `src/` (so `v_compras_catalogo` e usada, por
+`useCostPriceFreshness`). Fica registrado como codigo morto, nao como bug.
+## Colaborador do kit passa a abrir e editar o kit (KMC-020, 2026-12-13)
+
+Anexo A linha 75 (`Propriedade e isolamento (KMC-020)`) apontava como falta "testar o colaborador do kit".
+Testado contra producao com dois vendedores reais: **o colaborador nao conseguia abrir o kit**.
+
+Kit do vendedor A, colaborador B com `permission = 'edit'` em `kit_collaborators`. Sessao de B
+(`role authenticated` + claims):
+`SELECT custom_kits` = **0 linhas**, `UPDATE` = **0 linhas**, `DELETE` = **0 linhas**, mas
+`SELECT kit_collaborators` = 1 linha. Ou seja B via a lista de convidados, podia comentar
+(`kit_comments` aceita `is_kit_collaborator`), e nao abria o kit: o convite nao entregava nada.
+
+Causa: a RLS de `custom_kits` so conhece dono e coordenador+ (`ck_select_own_or_coord`,
+`ck_update_own_or_coord`) e as policies de `kit_variants` so conhecem o dono do kit.
+`is_kit_collaborator` existia desde sempre, mas era usada **apenas** em `kit_comments` (2 policies).
+
+`20261223190000_kit_colaborador_ve_e_edita.sql`: cria `is_kit_viewer` e `is_kit_editor`
+(`SECURITY DEFINER` + `set search_path = public` para nao reentrar na RLS de `custom_kits`, que agora
+consulta `kit_collaborators`, e `kit_collaborators` consulta `custom_kits` via `is_kit_owner` - recursao
+infinita de policy). Colaborador le em qualquer permissao; grava so com `permission = 'edit'`;
+`DELETE` do kit continua em `ck_delete_own_or_coord` (colaborador nao apaga kit alheio) e
+`Owner can delete variants` nao foi tocada.
+
+Matriz medida na mesma transacao (producao, `BEGIN ... ROLLBACK`): A dono le/escreve; B `edit` le kit e
+variante e grava nos dois (DELETE 0); C `view` le kit e variante e nao grava (UPDATE 0 nos dois);
+D vendedor sem convite nao ve o kit (0). Rollback reaplicado devolve exatamente os nomes antigos
+(`ck_select_own_or_coord`, `ck_update_own_or_coord`, `Owner can view/insert/update variants`) e remove
+os helpers.
+
+Guarda: `tests/rls/kit-colaborador-access.test.ts` (7 casos). Verificado: `tests/rls` verde, `eslint`
+exit 0, `tsc -p tsconfig.app.json` 0 erros.
+
 ## Alerta de falha do CRM: edge existia, cron nunca agendado (2026-12-13)
 
 Item `P1 · 13` de `clientes-crm-integracoes.md` (`orfao`). A edge `crm-callback-alerts` foi escrita em 05/12 e o SQL
