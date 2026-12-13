@@ -22,9 +22,8 @@ import { type QuoteStatus } from '@/types/quote';
 import { logInvalidStatusTransition } from '@/lib/telemetry/quoteStatusTelemetry';
 import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
 import { sanitizeQuoteStatus } from './quoteService.status';
-
+import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
-
 import { logger } from '@/lib/logger';
 
 const EMAIL_STATUS_MAP: Partial<Record<QuoteStatus, EmailEventType>> = {
@@ -378,6 +377,7 @@ export const quoteService = {
   },
 
   async updateQuoteStatus(quoteId: string, status: Quote['status']) {
+    assertQuoteStatusWritableInGifts(status); // approved/rejected/converted: só o Champions grava
     // Fetch current status + email fields in one query to avoid a second round-trip.
     const { data: current, error: fetchErr } = await supabase
       .from('quotes') // rls-allow: SELECT por id; RLS (can_access_quote) valida ownership
