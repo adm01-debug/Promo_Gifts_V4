@@ -107,6 +107,7 @@ import { generateMockupApi } from '@/hooks/mockup/mockupGenerationService';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
+import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
 
 interface PersonalizationConfigProps {
   box: KitBox | null;
@@ -1190,21 +1191,20 @@ export function PersonalizationPreview({
             <Images className="h-3.5 w-3.5" /> Artes usadas neste kit
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
+            {/* `personalization-images` é bucket privado: o endpoint
+                /object/public/ devolve 404 incondicional
+                (useSignedPersonalizationImageUrl.ts:9-17), então o <img src={url}>
+                cru que havia aqui nunca mostrava a miniatura. O thumbnail assina a
+                URL — é componente próprio porque o hook roda por item do .map(). */}
             {savedArtworkUrls.map((url) => (
-              <button
+              <SavedArtworkThumbnail
                 key={url}
-                type="button"
+                url={url}
+                selected={personalization.artworkUrl === url}
                 onClick={() =>
                   onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
                 }
-                className={cn(
-                  'h-12 w-12 shrink-0 overflow-hidden rounded border bg-background p-1',
-                  personalization.artworkUrl === url && 'border-primary ring-2 ring-primary/30',
-                )}
-                aria-label="Reutilizar arte salva"
-              >
-                <img src={url} alt="Arte salva" className="h-full w-full object-contain" />
-              </button>
+              />
             ))}
           </div>
         </div>
