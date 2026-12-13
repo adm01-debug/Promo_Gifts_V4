@@ -1052,3 +1052,35 @@ Guarda: `tests/db/isolamento-2x2-guard.test.ts` (5 testes) impede que a suíte p
 Achado de negócio que a suíte revelou: o trigger `on_auth_user_created` matricula automaticamente todo
 usuário novo na organização padrão — logo os dados com escopo de organização são visíveis para toda a
 equipe, e o isolamento entre empresas só existe se houver mais de uma organização em uso.
+
+---
+
+## 2026-12-13 — Modelo de roles canônico nas edges (anexo A linha 67, P1)
+
+`app_role` no banco tem 7 valores; o front (`src/contexts/AuthContext.tsx:39`) já os declarava, mas os dois helpers de
+autorização de edge (`_shared/authorize.ts:13`, `_shared/dispatcher-auth.ts:25`) tinham unions de **5** valores e dois
+`ROLE_RANK` independentes. `manager` e `coordenador` não existiam em nenhum dos dois.
+
+O efeito não era só omissão de tipo: `dispatcher-auth.ts:198` filtrava `.filter((r) => r in ROLE_RANK)`. Papel fora do
+mapa era **descartado em silêncio**; usuário cujo único papel fosse `manager` resultava em `highestRole = null`,
+rank 0 e 403 `insufficient_role` — exatamente a classe do ACH-022 já corrigida para `vendedor`/`admin`.
+
+Feito: `_shared/roles.ts` passa a ser o SSOT (`APP_ROLES`, `AppRole`, `ROLE_RANK`, `roleRank()`). Os dois helpers re-exportam
+dele, então nenhum consumidor precisou mudar, e o filtro passou a usar `APP_ROLES.includes`.
+
+Ranks escolhidos espelhando o que o banco já decide em RLS (não inventei hierarquia): `manager` = 2, porque
+`is_supervisor_or_above()` = `role IN ('dev','supervisor','admin','manager')`; `coordenador` = tier-base, porque
+`is_coord_or_above()` apenas delega para `is_supervisor_or_above()`, que não o inclui — dar tier 2 na edge deixaria passar
+quem o RLS rejeitaria.
+
+Medido em produção: 86 linhas em `user_roles` — 2 `dev`, 4 `admin`, 80 `vendedor`, **zero `manager`, zero
+`coordenador`**. O defeito era latente; nenhuma conta estava quebrada. Ele apareceria no primeiro usuário promovido a
+`manager` ou `coordenador`.
+
+Guarda: `_shared/role-rank-parity.test.ts` ampliado para 6 testes (`deno test` 6/6) — os dois helpers re-exportam o SSOT,
+cobre os 7 valores, checa os ranks contra as funções de RLS e exige rank 0 para papel desconhecido/nulo. `deno check`
+limpo nos 3 arquivos; `dispatcher-auth.test.ts` 13/13; `tests/security/edge-authz-bypass.test.ts` 2 passed.
+
+Achado colateral (não corrigido aqui, anotado para análise separada): `is_supervisor_or_above()` não inclui
+`coordenador` enquanto `is_coord_or_above()` existe com nome que sugere o contrário — ou o nome da função está errado
+ou falta `coordenador` no conjunto. É decisão de negócio sobre alçada, não bug de código.
