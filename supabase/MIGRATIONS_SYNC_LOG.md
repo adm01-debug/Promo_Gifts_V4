@@ -3323,6 +3323,11 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261220193000` | `20261220193000_medallion_1_5_ingestao_asia_fast_sync_bronze_prata_ouro.sql` | `fb1d8438d0511c504db207a1bc57db538b5ee6357aa3f1995d146dea392b06ec` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220193000`), com aprovação do dono, depois de `20261220130000` (usa `fn_spot_safe_date`). `fn_ingest_asia_product`: `ON CONFLICT (supplier_id, supplier_reference)` (constraint `uq_supplier_product_raw`; `uq_spr_supplier_sku` NÃO é dropada). `fn_asia_stock_fast_sync(jsonb)` reescrita set-based Bronze → Prata → Ouro (`variant_supplier_sources` com SP em `stock_main_warehouse` e SC em `stock_other_warehouses`, `product_variants`, `color_swatches` só dos produtos alterados), sem `organization_id` fixo; 2ª execução = 0 linhas. Trava de deriva por md5 (4fc62f17…/af8f2140… e 046c321c…), ACL de anon/authenticated revogada (idempotente). Rollback em `supabase/rollbacks/20261220193000_rollback.sql`. A edge function `asia-ingestion` (`source_channel` `edge_function`) sai na mesma PR e só vai ao ar pelo `deploy-edge-functions.yml`. |
+## 2026-12-13 — Medallion 1.4: selo de frescor de estoque deixa de ler o Bronze
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220192000` | `20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql` | `af9f5ef1daf3a6e0ef78d9289ef5103e54616edbb887ee051615ebe24efd41fc` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220192000`), com aprovacao do dono, **depois** de 20261220100000 (0.2) e 20261220130000 (0.1) (a propria migration aborta se faltarem). `fn_variant_stock_freshness(uuid[])` passa a ler `variant_supplier_sources.stock_synced_at` (Ouro); backfill idempotente do carimbo a partir do Bronze (XBZ e SOMARCAS excluidos = "desconhecido") com backup em `public._bkp_vss_stock_synced_at_20261213`. Rollback em `supabase/rollbacks/20261220192000_rollback.sql`. |
 ## 2026-12-13 — fn_cron_safe_run fechada para usuário logado (SQL arbitrário como postgres)
 
 | versao | arquivo | sha256 | status |
