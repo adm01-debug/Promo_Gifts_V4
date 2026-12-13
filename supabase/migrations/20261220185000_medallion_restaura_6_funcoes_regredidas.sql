@@ -5,7 +5,7 @@
 -- sem statements), mas o efeito não está no banco. Evidência por função em
 -- ~/projetos/_tmp/claude/medallion/drift1312/RELATORIO.md (md5 de prosrc e de pg_get_functiondef).
 --
--- O QUE FAZ: para cada função, aceita só dois estados — o antigo medido em produção ou o da cadeia
+-- O QUE FAZIA (1ª versão, nunca aplicada): para cada função, aceitava só dois estados — o antigo medido em produção ou o da cadeia
 -- (idempotente) — e grava o corpo da cadeia exatamente como pg_get_functiondef o devolve numa cópia com a
 -- cadeia completa (baseline + migrations até 20261223140100). CREATE OR REPLACE preserva dono e ACL.
 -- Nenhuma tabela, coluna, cron ou GRANT muda. Nenhum dado é tocado.
@@ -20,209 +20,34 @@
 -- Fora do escopo: fn_resolve_supplier_arrivals (PR #5336, sessão BSG); fn_capture_supplier_promise e
 -- fn_expire_pending_promises (diferença só de forma, conferida pela sessão BSG).
 
-DO $guarda$
+-- REVISÃO 13/12/2026 ~21h UTC (antes de qualquer aplicação desta versão): entre a primeira
+-- versão e agora, a produção mudou por fora do workflow (sessão Copilot reaplicou migrations):
+--   * fn_xbz_stock_fast_sync_v3 já está no corpo da cadeia (17cbe13b…);
+--   * fn_promote_padronizacao está no corpo pós-20261220190001 (9c4f0c22…), MAIS NOVO que a cadeia
+--     usada aqui (b385d5ed…) — regravá-la desfaria a 1.3;
+--   * as outras 4 seguem no corpo antigo.
+-- Por isso esta versão NÃO grava nenhuma função por padrão: para cada uma, grava o corpo da cadeia
+-- só se o corpo vivo for exatamente o antigo medido; se já estiver na cadeia (ou, no caso de
+-- xbz/promote, num estado conhecido mais novo), não toca; qualquer outro estado aborta tudo.
+-- fn_xbz_stock_fast_sync_v3 e fn_promote_padronizacao NUNCA são gravadas aqui (só conferidas).
+
+DO $restaura$
 DECLARE
   v_md5 text;
 BEGIN
   PERFORM pg_advisory_xact_lock(9260101);
   v_md5 := md5(pg_get_functiondef('public.fn_xbz_stock_fast_sync_v3(uuid)'::regprocedure));
-  IF v_md5 NOT IN ('b684b2cd3dcf47da7956c703c0945c53', '17cbe13b24aa71fdabb8d000739e9842') THEN
-    RAISE EXCEPTION 'deriva: fn_xbz_stock_fast_sync_v3 vivo tem md5 % (esperado b684b2cd3dcf47da7956c703c0945c53 antigo ou 17cbe13b24aa71fdabb8d000739e9842 cadeia)', v_md5;
+  IF v_md5 NOT IN ('17cbe13b24aa71fdabb8d000739e9842') THEN
+    RAISE EXCEPTION 'deriva: public.fn_xbz_stock_fast_sync_v3(uuid) vivo tem md5 % (esperado um de: 17cbe13b24aa71fdabb8d000739e9842); esta migration não a grava, só confere', v_md5;
   END IF;
   v_md5 := md5(pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure));
-  -- 2026-12-13: a 20261220190001 (MEDALLION 1.3) ja instalou o corpo superconjunto
-  -- (F2.2 + backlink padronizacao_id + sync_status='synced'); md5 9c4f0c22. Nao regride.
-  IF v_md5 NOT IN ('71c1a961b681a1b00a5b34fd0e46ed58', 'b385d5edfbc04775a0b68363d5f4ea25', '9c4f0c22d1680ae82377bd508a08a9cd') THEN
-    RAISE EXCEPTION 'deriva: fn_promote_padronizacao vivo tem md5 % (esperado 71c1a961 antigo, b385d5ed cadeia ou 9c4f0c22 medallion 1.3)', v_md5;
+  IF v_md5 NOT IN ('b385d5edfbc04775a0b68363d5f4ea25', '9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8') THEN
+    RAISE EXCEPTION 'deriva: public.fn_promote_padronizacao(uuid) vivo tem md5 % (esperado um de: b385d5edfbc04775a0b68363d5f4ea25, 9c4f0c22d1680ae82377bd508a08a9cd, 5cd9066684bf0de524e61cd14ed1c6d8); esta migration não a grava, só confere', v_md5;
   END IF;
+  -- fn_import_stock_from_spot
   v_md5 := md5(pg_get_functiondef('public.fn_import_stock_from_spot(jsonb)'::regprocedure));
-  IF v_md5 NOT IN ('114453eab7466c2712bf0bf1c77baf3b', 'a6ff14b670f111763d51a8398034ab17') THEN
-    RAISE EXCEPTION 'deriva: fn_import_stock_from_spot vivo tem md5 % (esperado 114453eab7466c2712bf0bf1c77baf3b antigo ou a6ff14b670f111763d51a8398034ab17 cadeia)', v_md5;
-  END IF;
-  v_md5 := md5(pg_get_functiondef('public.fn_spot_direct_prices_gold(jsonb)'::regprocedure));
-  IF v_md5 NOT IN ('f00dd4b7e92ce8c29be72a090b18bbc5', 'fa1b48930e634dfcaab73b253c017677') THEN
-    RAISE EXCEPTION 'deriva: fn_spot_direct_prices_gold vivo tem md5 % (esperado f00dd4b7e92ce8c29be72a090b18bbc5 antigo ou fa1b48930e634dfcaab73b253c017677 cadeia)', v_md5;
-  END IF;
-  v_md5 := md5(pg_get_functiondef('public.fn_asia_recover_stale_queue()'::regprocedure));
-  IF v_md5 NOT IN ('2c35e6778a8c94ba58d0fdd8d40b5090', '1b698c07cc20682300ac149d0d83eee1') THEN
-    RAISE EXCEPTION 'deriva: fn_asia_recover_stale_queue vivo tem md5 % (esperado 2c35e6778a8c94ba58d0fdd8d40b5090 antigo ou 1b698c07cc20682300ac149d0d83eee1 cadeia)', v_md5;
-  END IF;
-  v_md5 := md5(pg_get_functiondef('public.fn_asia_run_image_cycle(integer,integer)'::regprocedure));
-  IF v_md5 NOT IN ('5ad8ada3a0a48653e12378703d0dca94', '0787d6b2730054d1fbae78b08b12ac12') THEN
-    RAISE EXCEPTION 'deriva: fn_asia_run_image_cycle vivo tem md5 % (esperado 5ad8ada3a0a48653e12378703d0dca94 antigo ou 0787d6b2730054d1fbae78b08b12ac12 cadeia)', v_md5;
-  END IF;
-END
-$guarda$;
-
--- fn_xbz_stock_fast_sync_v3
-CREATE OR REPLACE FUNCTION public.fn_xbz_stock_fast_sync_v3(p_supplier_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
- SET statement_timeout TO '300s'
-AS $function$
-DECLARE
-  v_silver_updated   int := 0;
-  v_vss_updated      int := 0;
-  v_variants_updated int := 0;
-  v_bronze_closed    int := 0;
-  v_swatches         int := 0;
-  v_changed_products uuid[] := '{}';
-  v_prev_bulk        text := current_setting('app.bulk_import_mode', true);
-  v_prev_src         text := current_setting('app.write_source', true);
-  v_t0               timestamptz := clock_timestamp();
-BEGIN
-  -- Uma execução por vez (o cron já tem a trava dele; esta cobre chamada manual em paralelo).
-  IF NOT pg_try_advisory_xact_lock(hashtextextended('fn_xbz_stock_fast_sync_v3', 0)) THEN
-    RETURN jsonb_build_object('success', true, 'skipped', 'lock_ocupado', 'ts', now());
-  END IF;
-
-  -- Escrita do pipeline: não cria trava falsa em products.locked_fields (fn_products_capture_manual_edits)
-  -- e liga o modo em lote (os gatilhos por linha de swatches pulam; o rebuild é feito no passo 4).
-  PERFORM set_config('app.write_source', 'pipeline', true);
-  PERFORM set_config('app.bulk_import_mode', 'true', true);
-
-  -- PASSO 1: Bronze (stock_data.Quantity) -> Prata (produtos_padronizacao_variantes).
-  -- Quantity ausente, JSON null, vazio ou não numérico: a linha fica de fora (nunca zera estoque).
-  WITH src AS (
-    SELECT spr.supplier_reference::text AS ref,
-           LEAST(GREATEST(round(q.qty), 0), 2000000000)::int AS qty,
-           CASE WHEN p.preco > 0 AND p.preco <= 999999.9999 THEN p.preco END AS preco
-      FROM public.supplier_products_raw spr
-      CROSS JOIN LATERAL (
-        SELECT CASE
-                 WHEN jsonb_typeof(spr.stock_data->'Quantity') = 'number' THEN (spr.stock_data->>'Quantity')::numeric
-                 WHEN spr.stock_data->>'Quantity' ~ '^\s*[0-9]+\s*$'      THEN btrim(spr.stock_data->>'Quantity')::numeric
-               END AS qty
-      ) q
-      CROSS JOIN LATERAL (
-        SELECT CASE
-                 WHEN jsonb_typeof(spr.raw_data->'PrecoVenda') = 'number' THEN (spr.raw_data->>'PrecoVenda')::numeric
-                 WHEN spr.raw_data->>'PrecoVenda' ~ '^\s*[0-9]+(\.[0-9]+)?\s*$' THEN btrim(spr.raw_data->>'PrecoVenda')::numeric
-               END AS preco
-      ) p
-     WHERE spr.supplier_id = p_supplier_id
-       AND q.qty IS NOT NULL
-  )
-  UPDATE public.produtos_padronizacao_variantes ppv
-     SET stock_quantity  = src.qty,
-         cost_price      = COALESCE(src.preco, ppv.cost_price),
-         stock_synced_at = now()
-    FROM src
-   WHERE ppv.supplier_id       = p_supplier_id
-     AND ppv.variant_reference = src.ref
-     AND (ppv.stock_quantity IS DISTINCT FROM src.qty
-          OR ppv.stock_synced_at IS NULL
-          OR (src.preco IS NOT NULL AND ppv.cost_price IS DISTINCT FROM src.preco));
-  GET DIAGNOSTICS v_silver_updated = ROW_COUNT;
-
-  -- PASSO 2: Prata -> Ouro variant_supplier_sources (só variante ativa; custo nunca apagado por feed sem preço).
-  WITH silver AS (
-    SELECT DISTINCT ON (ppv.variant_id)
-           ppv.variant_id,
-           GREATEST(ppv.stock_quantity, 0) AS qty,
-           CASE WHEN ppv.cost_price > 0 AND ppv.cost_price <= 999999.9999 THEN round(ppv.cost_price, 4) END AS cost
-      FROM public.produtos_padronizacao_variantes ppv
-     WHERE ppv.supplier_id = p_supplier_id
-       AND ppv.variant_id IS NOT NULL
-       AND ppv.stock_quantity IS NOT NULL
-     ORDER BY ppv.variant_id, ppv.updated_at DESC, ppv.id
-  )
-  UPDATE public.variant_supplier_sources vss
-     SET quantity             = s.qty,
-         stock_main_warehouse = s.qty,
-         cost_price           = COALESCE(NULLIF(s.cost, 0), vss.cost_price),
-         stock_synced_at      = now(),
-         last_synced_at       = now()
-    FROM silver s
-    JOIN public.product_variants pv ON pv.id = s.variant_id AND pv.is_active = true
-   WHERE vss.variant_id  = s.variant_id
-     AND vss.supplier_id = p_supplier_id
-     AND (vss.quantity IS DISTINCT FROM s.qty
-          OR vss.stock_main_warehouse IS DISTINCT FROM s.qty
-          OR vss.stock_synced_at IS NULL
-          OR COALESCE(NULLIF(s.cost, 0), vss.cost_price) IS DISTINCT FROM vss.cost_price);
-  GET DIAGNOSTICS v_vss_updated = ROW_COUNT;
-
-  -- PASSO 3: Prata -> Ouro product_variants (só variante ativa) e guarda os produtos que mudaram.
-  WITH silver AS (
-    SELECT DISTINCT ON (ppv.variant_id)
-           ppv.variant_id,
-           GREATEST(ppv.stock_quantity, 0) AS qty
-      FROM public.produtos_padronizacao_variantes ppv
-     WHERE ppv.supplier_id = p_supplier_id
-       AND ppv.variant_id IS NOT NULL
-       AND ppv.stock_quantity IS NOT NULL
-     ORDER BY ppv.variant_id, ppv.updated_at DESC, ppv.id
-  ),
-  upd AS (
-    UPDATE public.product_variants pv
-       SET stock_quantity        = s.qty,
-           last_sync_at          = now(),
-           last_sync_supplier_id = p_supplier_id
-      FROM silver s
-     WHERE pv.id = s.variant_id
-       AND pv.is_active = true
-       AND pv.stock_quantity IS DISTINCT FROM s.qty
-    RETURNING pv.product_id
-  )
-  SELECT count(*), COALESCE(array_agg(DISTINCT product_id), '{}'::uuid[])
-    INTO v_variants_updated, v_changed_products
-    FROM upd;
-
-  -- PASSO 4a: fecha o estoque pendente no Bronze das linhas que já têm Prata e Quantity válida e carimba
-  -- stock_synced_at/stock_processed_at (como fn_import_stock_xbz). Só linhas pendentes são carimbadas.
-  UPDATE public.supplier_products_raw spr
-     SET stock_status       = 'processed'::public.supplier_raw_status,
-         stock_synced_at    = now(),
-         stock_processed_at = now()
-   WHERE spr.supplier_id  = p_supplier_id
-     AND spr.stock_status IN ('pending'::public.supplier_raw_status, 'processing'::public.supplier_raw_status, 'failed'::public.supplier_raw_status)
-     AND (jsonb_typeof(spr.stock_data->'Quantity') = 'number' OR spr.stock_data->>'Quantity' ~ '^\s*[0-9]+\s*$')
-     AND EXISTS (SELECT 1
-                   FROM public.produtos_padronizacao_variantes ppv
-                  WHERE ppv.supplier_id       = spr.supplier_id
-                    AND ppv.variant_reference = spr.supplier_reference);
-  GET DIAGNOSTICS v_bronze_closed = ROW_COUNT;
-
-  -- PASSO 4b: bulk_import_mode desliga o gatilho por linha de swatches; refaz só os produtos alterados.
-  -- fn_rebuild_color_swatches retorna jsonb (PERFORM seria no-op silencioso).
-  IF cardinality(v_changed_products) > 0 THEN
-    UPDATE public.products p
-       SET color_swatches = s.sw
-      FROM (SELECT x.id, public.fn_rebuild_color_swatches(x.id) AS sw
-              FROM unnest(v_changed_products) AS x(id)) s
-     WHERE p.id = s.id
-       AND p.color_swatches IS DISTINCT FROM s.sw;
-    GET DIAGNOSTICS v_swatches = ROW_COUNT;
-  END IF;
-
-  -- devolve o contexto da transação como estava
-  PERFORM set_config('app.bulk_import_mode', COALESCE(v_prev_bulk, ''), true);
-  PERFORM set_config('app.write_source', COALESCE(v_prev_src, ''), true);
-
-  RETURN jsonb_build_object(
-    'success',          true,
-    'silver_updated',   v_silver_updated,
-    'vss_updated',      v_vss_updated,
-    'variants_updated', v_variants_updated,
-    'bronze_closed',    v_bronze_closed,
-    'swatches_rebuilt', v_swatches,
-    'segundos',         round(extract(epoch FROM clock_timestamp() - v_t0)::numeric, 2),
-    'ts',               now()
-  );
-END;
-$function$;
-
--- fn_promote_padronizacao
--- 2026-12-13: corpo NAO recriado aqui de proposito. O corpo que esta migration trazia
--- (md5 b385d5ed) e anterior ao MEDALLION 1.3 (20261220190001), que instalou o superconjunto
--- com sync_status='synced'. Recriar com o corpo antigo seria regressao. O guard acima
--- aceita o corpo 1.3 e o pos-check confirma que o corpo vivo e um dos dois.
-
--- fn_import_stock_from_spot
-CREATE OR REPLACE FUNCTION public.fn_import_stock_from_spot(p_stocks jsonb)
+  IF v_md5 = '114453eab7466c2712bf0bf1c77baf3b' THEN
+    EXECUTE $def_fn_import_stock_from_spot$CREATE OR REPLACE FUNCTION public.fn_import_stock_from_spot(p_stocks jsonb)
  RETURNS TABLE(total_processed integer, total_updated integer, total_created integer, total_skipped integer, total_errors integer, details jsonb)
  LANGUAGE plpgsql
  SET search_path TO 'pg_catalog', 'public', 'pg_temp'
@@ -242,10 +67,18 @@ BEGIN
     0,
     jsonb_build_object('ingest', v_ing, 'sync', v_sync, 'fluxo', 'bronze_prata_ouro');
 END;
-$function$;
-
--- fn_spot_direct_prices_gold
-CREATE OR REPLACE FUNCTION public.fn_spot_direct_prices_gold(p_items jsonb)
+$function$
+$def_fn_import_stock_from_spot$;
+    RAISE NOTICE 'restaurada: fn_import_stock_from_spot';
+  ELSIF v_md5 = 'a6ff14b670f111763d51a8398034ab17' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_import_stock_from_spot';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_import_stock_from_spot(jsonb) vivo tem md5 % (esperado 114453eab7466c2712bf0bf1c77baf3b antigo ou a6ff14b670f111763d51a8398034ab17 cadeia)', v_md5;
+  END IF;
+  -- fn_spot_direct_prices_gold
+  v_md5 := md5(pg_get_functiondef('public.fn_spot_direct_prices_gold(jsonb)'::regprocedure));
+  IF v_md5 = 'f00dd4b7e92ce8c29be72a090b18bbc5' THEN
+    EXECUTE $def_fn_spot_direct_prices_gold$CREATE OR REPLACE FUNCTION public.fn_spot_direct_prices_gold(p_items jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -411,10 +244,18 @@ BEGIN
     'updated_at',    now()
   );
 END;
-$function$;
-
--- fn_asia_recover_stale_queue
-CREATE OR REPLACE FUNCTION public.fn_asia_recover_stale_queue()
+$function$
+$def_fn_spot_direct_prices_gold$;
+    RAISE NOTICE 'restaurada: fn_spot_direct_prices_gold';
+  ELSIF v_md5 = 'fa1b48930e634dfcaab73b253c017677' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_spot_direct_prices_gold';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_spot_direct_prices_gold(jsonb) vivo tem md5 % (esperado f00dd4b7e92ce8c29be72a090b18bbc5 antigo ou fa1b48930e634dfcaab73b253c017677 cadeia)', v_md5;
+  END IF;
+  -- fn_asia_recover_stale_queue
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_recover_stale_queue()'::regprocedure));
+  IF v_md5 = '2c35e6778a8c94ba58d0fdd8d40b5090' THEN
+    EXECUTE $def_fn_asia_recover_stale_queue$CREATE OR REPLACE FUNCTION public.fn_asia_recover_stale_queue()
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -466,10 +307,18 @@ BEGIN
   RETURN jsonb_build_object('queue_recovered', v_recovered, 'errors_retried', v_retried,
                             'quarantined', v_quarantined, 'mapping_stale', v_mapping_stale);
 END;
-$function$;
-
--- fn_asia_run_image_cycle
-CREATE OR REPLACE FUNCTION public.fn_asia_run_image_cycle(p_limit integer DEFAULT 20, p_wait_seconds integer DEFAULT 60)
+$function$
+$def_fn_asia_recover_stale_queue$;
+    RAISE NOTICE 'restaurada: fn_asia_recover_stale_queue';
+  ELSIF v_md5 = '1b698c07cc20682300ac149d0d83eee1' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_asia_recover_stale_queue';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_asia_recover_stale_queue() vivo tem md5 % (esperado 2c35e6778a8c94ba58d0fdd8d40b5090 antigo ou 1b698c07cc20682300ac149d0d83eee1 cadeia)', v_md5;
+  END IF;
+  -- fn_asia_run_image_cycle
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_run_image_cycle(integer,integer)'::regprocedure));
+  IF v_md5 = '5ad8ada3a0a48653e12378703d0dca94' THEN
+    EXECUTE $def_fn_asia_run_image_cycle$CREATE OR REPLACE FUNCTION public.fn_asia_run_image_cycle(p_limit integer DEFAULT 20, p_wait_seconds integer DEFAULT 60)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -498,19 +347,28 @@ BEGIN
     'harvest', v_harvest, 'stale', v_stale,
     'pending_queue', (SELECT COUNT(*) FROM public.asia_image_import_queue WHERE status = 'pending'));
 END;
-$function$;
+$function$
+$def_fn_asia_run_image_cycle$;
+    RAISE NOTICE 'restaurada: fn_asia_run_image_cycle';
+  ELSIF v_md5 = '0787d6b2730054d1fbae78b08b12ac12' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_asia_run_image_cycle';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_asia_run_image_cycle(integer,integer) vivo tem md5 % (esperado 5ad8ada3a0a48653e12378703d0dca94 antigo ou 0787d6b2730054d1fbae78b08b12ac12 cadeia)', v_md5;
+  END IF;
+END
+$restaura$;
 
 DO $pos$
 DECLARE
   v_md5 text;
 BEGIN
   v_md5 := md5(pg_get_functiondef('public.fn_xbz_stock_fast_sync_v3(uuid)'::regprocedure));
-  IF v_md5 <> '17cbe13b24aa71fdabb8d000739e9842' THEN
-    RAISE EXCEPTION 'pos-check: fn_xbz_stock_fast_sync_v3 ficou com md5 % (esperado 17cbe13b24aa71fdabb8d000739e9842)', v_md5;
+  IF v_md5 NOT IN ('17cbe13b24aa71fdabb8d000739e9842') THEN
+    RAISE EXCEPTION 'pos-check: public.fn_xbz_stock_fast_sync_v3(uuid) com md5 %', v_md5;
   END IF;
   v_md5 := md5(pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure));
-  IF v_md5 NOT IN ('b385d5edfbc04775a0b68363d5f4ea25', '9c4f0c22d1680ae82377bd508a08a9cd') THEN
-    RAISE EXCEPTION 'pos-check: fn_promote_padronizacao ficou com md5 % (esperado b385d5ed ou 9c4f0c22 da 1.3)', v_md5;
+  IF v_md5 NOT IN ('b385d5edfbc04775a0b68363d5f4ea25', '9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8') THEN
+    RAISE EXCEPTION 'pos-check: public.fn_promote_padronizacao(uuid) com md5 %', v_md5;
   END IF;
   v_md5 := md5(pg_get_functiondef('public.fn_import_stock_from_spot(jsonb)'::regprocedure));
   IF v_md5 <> 'a6ff14b670f111763d51a8398034ab17' THEN
@@ -528,6 +386,6 @@ BEGIN
   IF v_md5 <> '0787d6b2730054d1fbae78b08b12ac12' THEN
     RAISE EXCEPTION 'pos-check: fn_asia_run_image_cycle ficou com md5 % (esperado 0787d6b2730054d1fbae78b08b12ac12)', v_md5;
   END IF;
-  RAISE NOTICE 'medallion restaura 6: corpos da cadeia gravados';
+  RAISE NOTICE 'medallion restaura: as 4 regredidas no corpo da cadeia; xbz e promote conferidas sem regravar';
 END
 $pos$;
