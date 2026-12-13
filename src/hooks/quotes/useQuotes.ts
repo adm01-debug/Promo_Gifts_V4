@@ -181,8 +181,8 @@ export function useQuotes() {
       invalidateQuoteCaches(queryClient);
       toast.success('Status atualizado');
     },
-    onError: () => {
-      toast.error('Erro ao atualizar status');
+    onError: (err: unknown) => {
+      toast.error('Erro ao atualizar status', { description: getErrorMessage(err) });
     },
   });
 
