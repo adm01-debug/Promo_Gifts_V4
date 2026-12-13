@@ -191,6 +191,8 @@ Configurados via `supabase secrets set`; obrigatórios para as funções listada
 | `EXTERNAL_SUPABASE_URL` | URL Supabase (ext) | — | `_shared/ai-router/index.ts`, `commemorative-dates/index.ts` |
 | `IMAGE_PROXY_ALLOW_LOCALHOST` | Flag de config | — | `image-proxy/index.ts` |
 | `IMAGE_PROXY_MAX_BYTES` | Config tamanho | — | `image-proxy/index.ts` |
+| `LOGGI_FREIGHT_QUOTE_URL` | URL serviço | Sob demanda | `freight-quote/index.ts` (sem ela a cotação Loggi responde "informe manualmente") |
+| `LOGGI_SERVICE_KEY` | API key | Semestral | `freight-quote/index.ts` |
 | `LOG_CREDENTIAL_RESOLUTION` | Flag de log | — | `_shared/credentials.ts` |
 | `LOG_CRM_BRIDGE_VERBOSE` | Flag de log | — | `crm-db-bridge/index.ts` |
 | `LOVABLE_API_KEY` | API Key Lovable | Trimestral | `_shared/ai-credentials.ts`, `bi-copilot/index.ts` |
