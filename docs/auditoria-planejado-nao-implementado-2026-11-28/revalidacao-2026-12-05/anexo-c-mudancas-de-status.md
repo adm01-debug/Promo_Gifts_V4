@@ -833,3 +833,37 @@ de migration, não o efeito no banco. Medido agora em produção, só com `SELEC
   `approval_required_above_amount` presentes.
 
 **O que continua aberto (dono):** nada em código. A tela que grava a alçada em reais já está no repositório (`src/pages/admin/SellerDiscountLimitsAdminPage.tsx` e `SellerDiscountLimitRow.tsx`, com `SellerDiscountLimitsAdminPage.approvalAbove.test.tsx`) e a coluna já existe em produção; falta só confirmar que o deploy da Vercel publicou essa versão — depende de token do projeto Vercel, que não tenho.
+
+## Preço do orçamento validado no servidor (2026-12-24)
+
+- **anexo-a — Reconferência dos 204 itens — P0 linha 61**: `implementado_errado → codigo` →
+  `resolvido → codigo`.
+- **anexo-a — Reconferência dos 204 itens — P0 linha 62**: idem, para orçamento de kit.
+
+Causa da dúvida: o item dizia que o preço não era conferido "de forma completa" — e de fato a leitura de um
+só arquivo de migration não mostra a cadeia inteira. A cadeia medida no banco vivo, só com `SELECT`:
+
+1. `create_quote_transactional` / `update_quote_transactional` → `fn_quote_assert_server_price(_items)` +
+   `fn_quote_assert_personalization_price(_items)` (quando existe `auth.uid()`).
+2. `fn_quote_assert_server_price` recusa produto inexistente/inativo/sem preço e exige `unit_price` igual a
+   `products.sale_price`, comparado em centavos (`round(x*100)`), ERRCODE 23514.
+3. `create_quote_with_discount_approval_transactional` e `update_quote_with_discount_approval_transactional`
+   apenas delegam para (1) — o caminho de aprovação não abre exceção.
+4. `create_kit_quote_transactional` → `fn_kit_quote_assert_server_price(_quote,_items)`: preço, subtotal da
+   linha (`sale_price*quantity`), personalização não-negativa e total de personalização recalculados.
+5. `trg_quotes_recalc_from_items` (ativo) → `fn_quotes_recalc_subtotal_from_items()` reescreve `subtotal`,
+   `discount_amount` e `total` a partir dos itens — o total enviado pelo navegador não sobrevive.
+
+Consequência de negócio: não há caminho de UI (nem de chamada direta à RPC) para gravar orçamento com preço
+abaixo do catálogo ou com total maquiado; a única flexibilidade legítima é markup de negociação e desconto
+dentro da alçada.
+
+**Execução real (não só leitura):** `python3 tests/sql/kit-quote/run-tests.py` nesta sessão, em container
+`postgres:17.6` descartável com `--network none` → **7/7 verificações PASS**, incluindo `assert.sql` com
+**16 casos** (preço divergente, pedido mínimo, encaixe, volume, sobrepeso, total do servidor, idempotência,
+request id reutilizado, permissões) e as 3 de concorrência.
+
+**O que continua aberto (dívida de teste, não de código):** o harness acima cobre o **kit**. Para o
+orçamento **normal** não existe suíte SQL equivalente (`tests/sql` tem alçada e invariantes de desconto,
+mas nada que exercite `fn_quote_assert_server_price`); a prova desse caminho é leitura de `pg_proc` —
+NÃO VERIFICADO por execução.
