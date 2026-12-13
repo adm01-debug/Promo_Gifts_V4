@@ -53,7 +53,7 @@ describe('quoteService.updateQuoteStatus — telemetria de transições inválid
     vi.clearAllMocks();
   });
 
-  it('emite quote_status_transition_blocked (not_allowed_by_config) ao tentar draft→converted', async () => {
+  it('emite quote_status_transition_blocked (not_allowed_by_config) ao tentar draft→expired', async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabase.from as any).mockReturnValueOnce(
       mockSelectSingle({
@@ -68,7 +68,7 @@ describe('quoteService.updateQuoteStatus — telemetria de transições inválid
 
     await expect(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      quoteService.updateQuoteStatus('q-1', 'converted' as any),
+      quoteService.updateQuoteStatus('q-1', 'expired' as any),
     ).rejects.toThrow(/Transição de status inválida/);
 
     expect(warnMock).toHaveBeenCalledWith(
@@ -76,12 +76,24 @@ describe('quoteService.updateQuoteStatus — telemetria de transições inválid
       expect.objectContaining({
         quote_id: 'q-1',
         from_status: 'draft',
-        to_status: 'converted',
+        to_status: 'expired',
         reason: 'not_allowed_by_config',
         source: 'service',
       }),
     );
   });
+
+  // Decisão do dono (13/12/2026): approved/rejected/converted só o Promo
+  // Champions grava — o serviço recusa antes de ler ou escrever no banco.
+  it.each(['approved', 'rejected', 'converted'] as const)(
+    'recusa gravar %s no Gifts sem tocar no banco',
+    async (status) => {
+      await expect(quoteService.updateQuoteStatus('q-x', status)).rejects.toThrow(
+        /Aprovação e pedido ficam no Promo Champions/,
+      );
+      expect(supabase.from).not.toHaveBeenCalled();
+    },
+  );
 
   it('emite quote_status_transition_blocked (db_check_violation) quando o banco rejeita com 23514', async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

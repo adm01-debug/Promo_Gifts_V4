@@ -10,6 +10,8 @@ import {
   useQuoteOrderLink,
 } from '@/hooks/quotes/useQuoteLifecycle';
 import { formatCurrency } from '@/lib/format';
+import { isChampionsOwnedQuoteStatus } from '@/lib/quotes/champions-ownership';
+import { QuoteChampionsOwnershipNotice } from './QuoteChampionsOwnershipNotice';
 
 interface QuoteConvertToOrderButtonProps {
   quote: {
@@ -49,6 +51,10 @@ export function QuoteConvertToOrderButton({ quote }: QuoteConvertToOrderButtonPr
       </Button>
     );
   }
+
+  // Decisão do dono (13/12/2026): pedido é criado no Promo Champions. O botão
+  // abaixo fica desligado; o selo do pedido antigo (acima) continua.
+  if (isChampionsOwnedQuoteStatus('converted')) return <QuoteChampionsOwnershipNotice />;
 
   const sellerId = quote.seller_id ?? user?.id ?? null;
   const allowed = canConvertQuote({
