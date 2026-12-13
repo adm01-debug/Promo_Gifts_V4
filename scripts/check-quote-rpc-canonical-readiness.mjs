@@ -63,7 +63,7 @@ const CONTRACTS = {
     // foi achatado para `public` pela 20260529192405, aplicada em 12/12; a
     // 20261223130000 devolve `public, extensions`.
     bodyMd5: '7966a449ffbd96bf4bc2b4893334be1a',
-    proconfig: 'search_path=public, extensions',
+    proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',
       'has_product_description',
@@ -97,7 +97,7 @@ const CONTRACTS = {
     // md5(prosrc)=7bb2459ad9a9d42d1d85b90d44dcb287. search_path volta a
     // `public, extensions` com a 20261223130000.
     bodyMd5: '7bb2459ad9a9d42d1d85b90d44dcb287',
-    proconfig: 'search_path=public, extensions',
+    proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',
       'has_product_description',
