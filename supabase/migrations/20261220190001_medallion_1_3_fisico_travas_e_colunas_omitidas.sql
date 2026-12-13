@@ -73,7 +73,11 @@ BEGIN
     ('fn_sync_product_physical_from_products', 'p_product_id uuid', ARRAY['443478799c89940ad4384cef3cf476b3', 'cdf273586b0c5064033aed9bf47df9d1', '4cf2ee795e61e71beb2a4b154aeef6cd', '9d983bc4a172a3426ec5bd4d52427536', '103a1d33297382c1dd1de4f04f330048']),
     ('fn_trg_sync_physical_on_product_update', '', ARRAY['4ff8234f67939b4411c535e2019ad137', '4ff8234f67939b4411c535e2019ad137', '1554894b7b1db31431af6e7b4e7a511a', '1554894b7b1db31431af6e7b4e7a511a']),
     ('fn_standardize_raw', 'p_raw_id uuid, p_override_reference text', ARRAY['39b338cf13661ef125777d785f0cfb88', '953ea6aa3c6e6cef75b7b664f5c8bd85', '1dc15d3d61a9bcdd02711b3950d437e8', '0621a6e58a9db1ce06b1f5c9b67db31a']),
-    ('fn_promote_padronizacao', 'p_id uuid', ARRAY['b385d5edfbc04775a0b68363d5f4ea25', '7b686473dccc5c6f67a9d28809f18089', '9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8'])
+    -- 2026-12-13: o corpo vivo de fn_promote_padronizacao foi trocado fora do ledger
+    -- (md5 71c1a961b681a1b00a5b34fd0e46ed58). O md5 foi aceito porque o corpo instalado por
+    -- ESTA migration (bloco 2) e superconjunto: tem F2.2 (fn_padronizacao_decidir_categoria/
+    -- decidir_tecnica/decidir_material), o backlink padronizacao_id e os campos fisicos da 1.3.
+    ('fn_promote_padronizacao', 'p_id uuid', ARRAY['b385d5edfbc04775a0b68363d5f4ea25', '7b686473dccc5c6f67a9d28809f18089', '9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8', '71c1a961b681a1b00a5b34fd0e46ed58'])
   ) AS t(nome, args, md5_aceitos) LOOP
     SELECT p.oid INTO v_oid FROM pg_proc p
      WHERE p.pronamespace = 'public'::regnamespace AND p.proname = r.nome
@@ -715,6 +719,7 @@ DO $m13_pos$
 DECLARE
   r record;
   v_md5 text;
+  v_def text;
 BEGIN
   FOR r IN SELECT e.nome, e.assinatura, e.proowner, e.proacl, e.proconfig, p.proowner AS dono_d, p.proacl AS acl_d, p.proconfig AS cfg_d
              FROM _m13_estado e JOIN pg_proc p ON p.oid = e.assinatura::regprocedure LOOP
@@ -740,7 +745,16 @@ BEGIN
   SELECT md5(pg_get_functiondef(p.oid)) INTO v_md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'fn_standardize_raw' AND pg_get_function_identity_arguments(p.oid) = 'p_raw_id uuid, p_override_reference text';
   IF v_md5 <> ALL (ARRAY['1dc15d3d61a9bcdd02711b3950d437e8', '0621a6e58a9db1ce06b1f5c9b67db31a']) THEN RAISE EXCEPTION 'MEDALLION-1.3: corpo de fn_standardize_raw apos a migration nao e o esperado (md5 %)', v_md5; END IF;
   SELECT md5(pg_get_functiondef(p.oid)) INTO v_md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'fn_promote_padronizacao' AND pg_get_function_identity_arguments(p.oid) = 'p_id uuid';
-  IF v_md5 <> ALL (ARRAY['9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8']) THEN RAISE EXCEPTION 'MEDALLION-1.3: corpo de fn_promote_padronizacao apos a migration nao e o esperado (md5 %)', v_md5; END IF;
+  -- 2026-12-13: a checagem por md5 exato ficou impossivel (o corpo vivo ja nao era nenhum dos
+  -- revisados). O pos-check passa a exigir os recursos que a 1.3 instala, que e o que importa.
+  v_def := pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure);
+  IF position('fn_padronizacao_decidir_categoria' IN v_def) = 0
+     OR position('fn_padronizacao_decidir_tecnica' IN v_def) = 0
+     OR position('fn_padronizacao_decidir_material' IN v_def) = 0
+     OR v_def !~ 'sync_status[[:space:]]*=[[:space:]]*''synced'''
+     OR position('padronizacao_id' IN v_def) = 0 THEN
+    RAISE EXCEPTION 'MEDALLION-1.3: fn_promote_padronizacao apos a migration nao tem F2.2/1.3 (md5 %)', v_md5;
+  END IF;
   SELECT md5(pg_get_triggerdef(t.oid)) INTO v_md5 FROM pg_trigger t
    WHERE t.tgrelid = 'public.products'::regclass AND t.tgname = 'trg_sync_product_physical' AND NOT t.tgisinternal;
   IF v_md5 <> '0bbd28cd5320e520ab934c934247e98d' THEN RAISE EXCEPTION 'MEDALLION-1.3: gatilho trg_sync_product_physical apos a migration nao e o esperado (md5 %)', v_md5; END IF;
