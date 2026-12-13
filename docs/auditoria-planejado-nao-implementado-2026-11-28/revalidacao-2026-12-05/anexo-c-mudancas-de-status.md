@@ -1476,3 +1476,4 @@ deixaram de existir). 79 rotas foram classificadas com rótulo PT-BR, papel e ex
 Resultado: 181 inconsistências → 0, com `rotas no roteador: 158 | entradas na matriz: 148`.
 
 
+
