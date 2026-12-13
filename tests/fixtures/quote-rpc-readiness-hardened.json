@@ -2,10 +2,10 @@
   "rows": [
     {
       "signature": "create_quote_transactional(jsonb,jsonb)",
-      "body_md5": "3021a1f9e3fe578e56829797451e6222",
+      "body_md5": "7966a449ffbd96bf4bc2b4893334be1a",
       "security_invoker": true,
       "owner": "postgres",
-      "proconfig": "search_path=public",
+      "proconfig": "search_path=public, extensions",
       "authenticated_execute": true,
       "service_role_execute": true,
       "has_product_variant_id": true,
@@ -38,10 +38,10 @@
     },
     {
       "signature": "update_quote_transactional(uuid,jsonb,jsonb,integer)",
-      "body_md5": "25b59340d63bf228ba230871ba61a83b",
+      "body_md5": "7bb2459ad9a9d42d1d85b90d44dcb287",
       "security_invoker": true,
       "owner": "postgres",
-      "proconfig": "search_path=public",
+      "proconfig": "search_path=public, extensions",
       "authenticated_execute": true,
       "service_role_execute": true,
       "has_product_variant_id": true,
