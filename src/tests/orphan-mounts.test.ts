@@ -449,6 +449,29 @@ describe('as colunas da comparação podem ser reordenadas', () => {
   });
 });
 
+describe('as telas de admin de permissão e propriedade continuam no menu', () => {
+  it('Acessos Negados e Auditoria de Propriedade têm entrada no grupo Admin', () => {
+    // Ambas as telas existem sob <AdminRoute /> (admin-routes.tsx:98-99) e não
+    // estão em DEV_ONLY_ROUTE_PREFIXES, mas nenhum menu, breadcrumb ou link
+    // levava a elas: só eram alcançáveis digitando a URL. Se a entrada sair, o
+    // gestor perde de novo a visão de quem tentou abrir dado sem permissão e a
+    // conferência de dono de orçamento/cliente.
+    const grupo = ler('src/components/layout/sidebar/adminGroup.ts');
+    expect(grupo).toContain("href: '/admin/rls-denials'");
+    expect(grupo).toContain("href: '/admin/auditoria-propriedade'");
+
+    const rotas = ler('src/routes/admin-routes.tsx');
+    expect(rotas).toContain('path="/admin/rls-denials"');
+    expect(rotas).toContain('path="/admin/auditoria-propriedade"');
+
+    // Nenhuma das duas é dev-only: se entrarem na lista, o sidebar volta a
+    // esconder o link do admin.
+    const restritas = ler('src/lib/navigation/restricted-routes.ts');
+    expect(restritas).not.toContain("'/admin/rls-denials'");
+    expect(restritas).not.toContain("'/admin/auditoria-propriedade'");
+  });
+});
+
 describe('o splash de carregamento continua cobrindo o boot', () => {
   it('main.tsx carrega App sob demanda com LoadingScreen no fallback', () => {
     // O <Suspense fallback={<LoadingScreen />}> de App.tsx:90 nunca dispara:

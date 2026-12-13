@@ -9,6 +9,7 @@ import {
   Cloud,
   Database,
   DollarSign,
+  FileSearch,
   FolderOpen,
   Gauge,
   ImagePlus,
@@ -16,6 +17,7 @@ import {
   Plug,
   Receipt,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   ShoppingCart,
   SlidersHorizontal,
@@ -86,6 +88,22 @@ export const adminGroup: NavGroup = {
       href: '/admin/limites-desconto',
       adminOnly: true,
       tooltip: 'Defina o teto de desconto de cada vendedor e veja o impacto nas aprovações.',
+    },
+    {
+      icon: ShieldAlert,
+      label: 'Acessos Negados',
+      href: '/admin/rls-denials',
+      adminOnly: true,
+      tooltip:
+        'Veja quem tentou abrir dado que não podia e corrija permissão errada antes de virar reclamação.',
+    },
+    {
+      icon: FileSearch,
+      label: 'Auditoria de Propriedade',
+      href: '/admin/auditoria-propriedade',
+      adminOnly: true,
+      tooltip:
+        'Confira de quem é cada orçamento e cliente e encontre registro sem dono ou com dono errado.',
     },
     {
       icon: Settings,
@@ -303,7 +321,8 @@ export const adminGroup: NavGroup = {
       label: 'Cobertura por rota',
       href: '/ferramentas/cobertura',
       devOnly: true,
-      tooltip: 'Importe o relatório de cobertura do CI e veja quais módulos estão abaixo do limiar.',
+      tooltip:
+        'Importe o relatório de cobertura do CI e veja quais módulos estão abaixo do limiar.',
     },
     {
       icon: BarChart3,
