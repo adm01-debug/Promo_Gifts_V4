@@ -50,7 +50,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/hooks/products', () => ({
-  useProductCustomizationOptions: (...args: unknown[]) => mocks.productCustomizationOptions(...args),
+  useProductCustomizationOptions: (...args: unknown[]) =>
+    mocks.productCustomizationOptions(...args),
 }));
 
 vi.mock('@/hooks/simulation', () => ({
@@ -142,7 +143,9 @@ const CONFIG: KitItemPersonalization = {
 };
 
 function Harness({ quantity = 50 }: { quantity?: number }) {
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
   const [personalizations, setPersonalizations] = useState<Record<string, KitItemPersonalization>>({
     'line-1': CONFIG,
     'line-2': CONFIG,
@@ -308,14 +311,20 @@ describe('PersonalizationConfig async behavior', () => {
     expect(areaSelects[0]).toHaveTextContent('Frente');
   });
 
-  it('espelha somente o produto no verso e mantém a arte legível', () => {
+  it('verso não espelha o produto e avisa que a imagem é ilustrativa', () => {
     render(<Harness />);
+    // A arte só é desenhada na face da área escolhida; trocar para o verso não
+    // pode espelhar o produto (o catálogo tem uma foto só) nem sumir com o aviso
+    // que evita o cliente achar que está vendo a traseira real do item.
     fireEvent.click(screen.getByRole('button', { name: 'Verso' }));
 
     const product = screen.getByAltText('Verso de Garrafa');
-    const artwork = screen.getByAltText('Arte enviada para personalização');
-    expect(product).toHaveStyle({ transform: 'scaleX(-1)' });
-    expect(artwork).not.toHaveStyle({ transform: 'scaleX(-1)' });
+    expect(product).not.toHaveStyle({ transform: 'scaleX(-1)' });
     expect(product.parentElement).toHaveStyle({ transform: 'scale(1)' });
+    expect(screen.getByText(/Imagem ilustrativa/i)).toBeInTheDocument();
+
+    // O rótulo "Frente" ganha sufixo sr-only quando é a face da área escolhida.
+    fireEvent.click(screen.getByRole('button', { name: /^Frente/ }));
+    expect(screen.getByAltText('Arte enviada para personalização')).toBeInTheDocument();
   });
 });

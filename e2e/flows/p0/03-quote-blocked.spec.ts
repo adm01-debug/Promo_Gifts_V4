@@ -5,6 +5,7 @@
 import { test, expect } from "../../fixtures/test-base";
 import { Sel } from "../../fixtures/selectors";
 import { gotoAndSettle } from "../../helpers/nav";
+import { loginAs } from "../../helpers/auth";
 import { e2eName } from "../../fixtures/test-user";
 import { mockBitrixWebhookFail, mockCrmBridgeOffline } from "./_mocks";
 
@@ -16,6 +17,10 @@ test.describe("P0 — Orçamento bloqueado", () => {
   });
 
   test("crm-db-bridge 503: seletor de empresa cai pra busca local sem travar", async ({ page }) => {
+    // `/orcamentos/novo` é rota protegida: sem sessão o ProtectedRoute manda
+    // para /auth e o seletor de empresa nunca monta (o teste queimava os 120s
+    // esperando `company-search-input`).
+    await loginAs(page);
     await mockCrmBridgeOffline(page);
     await gotoAndSettle(page, "/orcamentos/novo");
 

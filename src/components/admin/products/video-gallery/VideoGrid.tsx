@@ -17,6 +17,7 @@ import { type ExternalVideo, type VariantLink, type VideoVariant, formatBytes } 
 import { useVideoTypes } from '@/hooks/admin/useVideoTypes';
 import { validationBadgeInfo, type VideoValidation } from './videoValidation';
 import { VideoMetaEditor } from './VideoMetaEditor';
+import { StorageImage } from '@/components/storage/StorageImage';
 
 interface Props {
   filteredVideos: ExternalVideo[];
@@ -99,7 +100,7 @@ export function VideoGrid({
             onClick={() => editingVideoId !== video.id && setPreviewVideo(video)}
           >
             {thumbnail ? (
-              <img
+              <StorageImage
                 src={thumbnail}
                 alt={video.title || 'Vídeo'}
                 className="h-full w-full object-cover"

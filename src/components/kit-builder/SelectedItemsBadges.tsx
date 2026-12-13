@@ -20,7 +20,9 @@ import {
   horizontalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useState } from 'react';
 import { VariantSelector, type VariantSelectionData } from './VariantSelector';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getKitItemLineId, type KitItem } from '@/lib/kit-builder';
@@ -85,6 +87,10 @@ function SortableItemBadge({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: getKitItemLineId(item),
   });
+  // L16 (anexo A, kit-maker linha 16): o `-` com quantidade 1 removia o item e
+  // tudo o que estava configurado nele (grava??o, cor, tamanho) sem aviso. A
+  // confirma??o s? aparece quando existe algo a perder al?m da pr?pria linha.
+  const [removeConfirm, setRemoveConfirm] = useState(false);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -93,87 +99,121 @@ function SortableItemBadge({
   };
 
   return (
-    <Badge
-      ref={setNodeRef}
-      style={style}
-      variant="secondary"
-      className="flex cursor-default items-center gap-1.5 py-1 pl-1 pr-1"
-    >
-      <span
-        {...attributes}
-        {...listeners}
-        className="cursor-grab touch-none active:cursor-grabbing"
+    <>
+      <Badge
+        ref={setNodeRef}
+        style={style}
+        variant="secondary"
+        className="flex cursor-default items-center gap-1.5 py-1 pl-1 pr-1"
       >
-        <GripVertical className="h-3 w-3 text-muted-foreground" />
-      </span>
-      <input
-        data-testid="kit-item-quantity"
-        type="number"
-        min={1}
-        value={item.quantity}
-        onChange={(e) => {
-          const v = parseInt(e.target.value, 10);
-          if (!isNaN(v) && v >= 1) onUpdateQuantity(getKitItemLineId(item), v);
-        }}
-        className="w-10 rounded border border-border/40 bg-transparent px-1 text-center text-sm font-medium"
-        aria-label="Quantidade"
-      />
-      <span className="max-w-[150px] truncate">{item.name}</span>
-      <StockBadge
-        item={item}
-        stockByProduct={stockByProduct}
-        stockByVariant={stockByVariant}
-        kitQuantity={kitQuantity}
-      />
-      {item.isReplaceable && item.allowedVariantIds && item.allowedVariantIds.length > 0 && (
-        <VariantSelector
-          itemId={getKitItemLineId(item)}
-          itemName={item.name}
-          allowedVariantIds={item.allowedVariantIds}
-          selectedColor={item.selectedColor}
-          selectedSize={item.selectedSize}
-          onSelectVariant={onUpdateVariant}
+        <span
+          {...attributes}
+          {...listeners}
+          className="cursor-grab touch-none active:cursor-grabbing"
+        >
+          <GripVertical className="h-3 w-3 text-muted-foreground" />
+        </span>
+        <input
+          data-testid="kit-item-quantity"
+          type="number"
+          min={1}
+          value={item.quantity}
+          onChange={(e) => {
+            const v = parseInt(e.target.value, 10);
+            if (!isNaN(v) && v >= 1) onUpdateQuantity(getKitItemLineId(item), v);
+          }}
+          className="w-10 rounded border border-border/40 bg-transparent px-1 text-center text-sm font-medium"
+          aria-label="Quantidade"
         />
-      )}
-      {/* Alvos de toque de 20px com espaçamento de 2px não comportam a expansão de
+        <span className="max-w-[150px] truncate">{item.name}</span>
+        <StockBadge
+          item={item}
+          stockByProduct={stockByProduct}
+          stockByVariant={stockByVariant}
+          kitQuantity={kitQuantity}
+        />
+        {/* A lista de variantes permitidas vem de `product_kit_components.allowed_variant_ids`;
+            `products.is_replaceable` não existe no catálogo, então exigir
+            `isReplaceable` escondia o seletor de cor/tamanho em todo o catálogo e o kit
+            seguia para o orçamento sem variante definida. Sem restrição na composição,
+            `hasVariantOptions` deixa o próprio seletor cair nas variantes do produto. */}
+        {(Array.isArray(item.allowedVariantIds) && item.allowedVariantIds.length > 0) ||
+        item.hasVariantOptions ? (
+          <VariantSelector
+            itemId={getKitItemLineId(item)}
+            itemName={item.name}
+            productId={item.id}
+            allowedVariantIds={item.allowedVariantIds}
+            selectedColor={item.selectedColor}
+            selectedSize={item.selectedSize}
+            onSelectVariant={onUpdateVariant}
+          />
+        ) : null}
+        {/* Alvos de toque de 20px com espaçamento de 2px não comportam a expansão de
           `before:inset-[-12px]`: as áreas ficavam maiores que o botão e se sobrepunham
           (o clique em `-` acertava o `+`, que é renderizado depois). Mantém a área
           limitada a metade do gap em cada lado. */}
-      <div className="ml-1 flex items-center gap-0.5">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
-          onClick={() =>
-            item.quantity <= 1
-              ? onRemoveItem(getKitItemLineId(item))
-              : onUpdateQuantity(getKitItemLineId(item), item.quantity - 1)
-          }
-          aria-label="Diminuir quantidade"
-        >
-          -
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
-          onClick={() => onUpdateQuantity(getKitItemLineId(item), item.quantity + 1)}
-          aria-label="Aumentar quantidade"
-        >
-          +
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Fechar"
-          data-testid="remove-kit-item"
-          className="relative h-5 w-5 text-destructive before:absolute before:inset-[-1px] before:content-[''] hover:text-destructive"
-          onClick={() => onRemoveItem(getKitItemLineId(item))}
-        >
-          <X className="h-3 w-3" />
-        </Button>
-      </div>
-    </Badge>
+        <div className="ml-1 flex items-center gap-0.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
+            onClick={() =>
+              item.quantity <= 1
+                ? setRemoveConfirm(true)
+                : onUpdateQuantity(getKitItemLineId(item), item.quantity - 1)
+            }
+            aria-label="Diminuir quantidade"
+          >
+            -
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
+            onClick={() => onUpdateQuantity(getKitItemLineId(item), item.quantity + 1)}
+            aria-label="Aumentar quantidade"
+          >
+            +
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Fechar"
+            data-testid="remove-kit-item"
+            className="relative h-5 w-5 text-destructive before:absolute before:inset-[-1px] before:content-[''] hover:text-destructive"
+            onClick={() => onRemoveItem(getKitItemLineId(item))}
+          >
+            <X className="h-3 w-3" />
+          </Button>
+        </div>
+      </Badge>
+      <ConfirmDialog
+        open={removeConfirm}
+        onOpenChange={setRemoveConfirm}
+        title="Remover este item do kit?"
+        description="Ele ? a ?ltima unidade desta linha. Remover apaga tamb?m o que foi configurado nela."
+        confirmLabel="Remover item"
+        cancelLabel="Manter no kit"
+        variant="destructive"
+        testId="kit-item-remove-confirm"
+        impactPreview={{
+          title: 'O que ser? descartado',
+          items: [
+            ...(item.personalization?.enabled
+              ? ['Gravação configurada (técnica, área e preço)']
+              : []),
+            ...(item.selectedColor?.name ? [`Cor: ${item.selectedColor.name}`] : []),
+            ...(item.selectedSize ? [`Tamanho: ${item.selectedSize}`] : []),
+            `${item.name} ? 1 unidade`,
+          ],
+        }}
+        onConfirm={() => {
+          setRemoveConfirm(false);
+          onRemoveItem(getKitItemLineId(item));
+        }}
+      />
+    </>
   );
 }
 

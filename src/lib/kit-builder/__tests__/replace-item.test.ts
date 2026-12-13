@@ -4,6 +4,7 @@ import {
   checkKitItemReplacement,
   replaceKitItemLine,
   carryPersonalizationToReplacement,
+  summarizeReplacementPrice,
 } from '@/lib/kit-builder/replace-item';
 
 function item(overrides: Partial<KitItem> & Pick<KitItem, 'id'>): KitItem {
@@ -120,6 +121,44 @@ describe('carryPersonalizationToReplacement: compatibilidade do substituto', () 
 
     expect(next.items['new:base'].artworkUrl).toBe('https://exemplo/arte.png');
     expect(next.items['new:base'].generatedMockupUrl).toBeUndefined();
+  });
+});
+
+describe('summarizeReplacementPrice', () => {
+  it('mostra a variação da linha inteira, na quantidade preservada', () => {
+    const summary = summarizeReplacementPrice(
+      item({ id: 'old', quantity: 10, price: 10 }),
+      item({ id: 'new', price: 12.5 }),
+    );
+    expect(summary).not.toBeNull();
+    expect(summary?.quantity).toBe(10);
+    expect(summary?.previousUnitPrice).toBe(10);
+    expect(summary?.nextUnitPrice).toBe(12.5);
+    expect(summary?.deltaTotal).toBe(25);
+  });
+
+  it('devolve variação negativa quando o substituto é mais barato', () => {
+    const summary = summarizeReplacementPrice(
+      item({ id: 'old', quantity: 3, price: 20 }),
+      item({ id: 'new', price: 15 }),
+    );
+    expect(summary?.deltaTotal).toBe(-15);
+  });
+
+  it('não anuncia variação quando algum preço é desconhecido', () => {
+    expect(
+      summarizeReplacementPrice(
+        item({ id: 'old', price: 10, priceKnown: false }),
+        item({ id: 'new', price: 12 }),
+      ),
+    ).toBeNull();
+    expect(
+      summarizeReplacementPrice(
+        item({ id: 'old', price: 10 }),
+        item({ id: 'new', price: 12, priceKnown: false }),
+      ),
+    ).toBeNull();
+    expect(summarizeReplacementPrice(undefined, item({ id: 'new', price: 12 }))).toBeNull();
   });
 });
 

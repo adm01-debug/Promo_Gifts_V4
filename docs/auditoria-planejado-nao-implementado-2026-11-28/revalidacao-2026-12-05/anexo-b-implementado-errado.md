@@ -5,13 +5,16 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ## auth-rbac-seguranca (`dominios/auth-rbac-seguranca.md`)
 
 ### P1 — Nenhuma edge function publicada desde 2026-12-01 14:53Z: correções mergeadas em 03-04/12 não estão em produção
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido. 18 edges desatualizadas foram deployadas em producao (sync-quote-bitrix v295, bitrix-sync v282, secure-upload v296, image-proxy v306, webhook-dispatcher v318, send-notification v320, generate-mockup v284, step-up-verify v290, process-queue v314, connections-hub-audit v287, manage-users v285, secrets-manager v300, send-transactional-email v290, generate-ad-prompt v294, kit-ai-builder v305, collections-watcher v315, cnpj-lookup v288, elevenlabs-tts v288), todas com `updated_at` entre 2026-12-13 01:13 e 01:15 UTC. Ver anexo C.
 
 ### P1 — step-up-verify em produção ainda manda o payload antigo
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido. `step-up-verify` v290 deployada em 2026-12-13 01:14 UTC com o codigo atual da main. Ver anexo C.
 
 ### P1 — manage-users em produção não revoga sessão ao desativar
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido. `manage-users` v285 deployada em 2026-12-13 01:14 UTC e a RPC `fn_revoke_sessions_on_deactivate` provada ao vivo em producao com `BEGIN ... ROLLBACK`: caller `admin`, alvo com 18 sessoes -> `{"revoked": true, "sessions_found": 18}` e 18 refresh tokens marcados `revoked`. Ver anexo C.
 
 ### P1 — Detecção de novo dispositivo ligada só ao callback de SSO, que nunca roda
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
@@ -63,7 +66,8 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ## bi-inteligencia-relatorios (`dominios/bi-inteligencia-relatorios.md`)
 
 ### P1 — get_app_health_summary lê public.app_vitals, que não existe em produção (linha 2)
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido. `public.app_vitals` existe em producao (`to_regclass` != NULL) e `get_app_health_summary(60)` responde `jsonb` do tipo `object` com claims de admin, sem erro de relacao ausente. Ver anexo C.
 
 ### P1 — Página de cobertura de testes com seedData fixo (linha 3)
 - Evidência: src/pages/tools/CoverageInsightsDashboardPage.tsx:15,43; rota src/routes/tools-routes.tsx:95; sem supabase/fetch no arquivo
@@ -87,6 +91,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P1 — Favoritar pelo card ignora as listas do servidor (linha 12)
+> **Status 2026-12-13:** resolvido. O card do catalogo ja usava `onFavoriteAdd`; os caminhos restantes (favoritar selecionados em /filtros e novidades/reposicao, e o FAB de acoes rapidas dos cards leves) agora gravam em `favorite_items` na lista padrao via `useFavoriteBulkAdd` (`src/hooks/favorites/useFavoriteBulkAdd.ts`). Ver anexo C.
 - Evidência: src/components/products/ProductCard.tsx:356,407 -> src/stores/useFavoritesStore.ts:41,64 só localStorage
 - Impacto: O favorito não aparece em outro aparelho e some quando o navegador é limpo, contra o plano de listas remotas.
 
@@ -141,7 +146,8 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ## edge-functions (`dominios/edge-functions.md`)
 
 ### P1 — Correções de edge mergeadas em 03-04/12 sem deploy em produção (sem efeito real)
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido pelo deploy das 18 edges desatualizadas. Ver anexo C.
 
 ### P2 — Bloqueio de destino do webhook-dispatcher usa a allowlist de CDNs de catálogo
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
@@ -171,6 +177,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P1 — Linhas 15/50/84 — transformer lê coluna products.allowed_variant_ids que não existe (status mantido parcial)
 - Evidência: information_schema.columns products.allowed_variant_ids = 0 (SQL 2026-12-05); useKitBuilderTransformers.ts:162-163 lê product.allowed_variant_ids, que fica sempre undefined.
+> **Status 2026-12-13:** `resolvido`. `useKitBuilderTransformers.ts` nao le mais `products.allowed_variant_ids`; a restricao vive em `product_kit_components.allowed_variant_ids` e e lida por `src/lib/kit-builder/allowed-variants.ts:31-48` (`select: component_product_id, allowed_variant_ids`), com testes em `src/lib/kit-builder/__tests__/allowed-variants.test.ts` e consumo em `SelectedItemsBadges.tsx:139-148`.
 - Impacto: A restrição de variantes elegíveis nunca tem efeito; kit pode ser orçado sem cor/tamanho definidos.
 
 ### P2 — Linha 72 — migration 20260604000005_admin_rls_kit_write_policies.sql no repo sem efeito em produção
@@ -181,9 +188,11 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ### P1 — Assistente de IA do mockup (Matheus) montado em produção sem nenhuma chamada de IA (linhas 9 e 38)
 - Evidência: MockupGenerator.tsx:556 renderiza AIMockupAssistant; AIMockupAssistant.tsx:94 freeTextEnabled=import.meta.env.DEV, :113 setTimeout, :120 ASSISTANT_UNAVAILABLE_MSG; grep invoke/fetch( -> 0; SQL ai_usage_logs ilike '%mockup%' = 0.
 - Impacto: O vendedor vê um assistente de IA que nunca responde de verdade; a edge mockup-assistant existe e nunca foi chamada.
+> **Status 2026-12-13:** `resolvido` pela PR #4788 (`db835ce8d0`). `src/components/ai/AIMockupAssistant.tsx` chama a edge `mockup-assistant` via `invokeEdge` (linhas 105-140), enviando as ultimas 10 mensagens em `history` e `context` (produto/tecnica/logo); `freeTextEnabled`, `setTimeout` e o fallback fixo nao existem mais. Medido em producao: a edge responde `401 UNAUTHORIZED_NO_AUTH_HEADER` sem token (esta publicada) e `ai_usage_logs` nao tem nenhuma linha `mockup-assistant` — ainda sem uso real, o que e adocao, nao fiaacao quebrada.
 
 ### P1 — Compartilhar criativo do Magic Up no WhatsApp não leva o criativo (linha 10)
 - Evidência: src/hooks/intelligence/magicUpShare.ts:50-52 devolve https://wa.me/?text=<texto> sem imageUrl; chamado em useMagicUpGeneration.ts:482.
+> **Status 2026-12-13:** `resolvido` para o caso em que o cliente recebe o criativo. `handleShare` (src/hooks/intelligence/useMagicUpGeneration.ts) agora usa a Web Share API com o arquivo da imagem (`navigator.canShare({ files })` -> `navigator.share({ files, text })`), nome derivado de produto+cenario por `magicUpShareFileName`; `wa.me/?text=` continua como fallback no desktop, onde antes era o unico caminho. Testes: `src/hooks/intelligence/__tests__/magicUpShare.test.ts` (4 casos).
 - Impacto: O cliente recebe só um texto descritivo, sem a imagem que deveria aprovar.
 
 ### P1 — Tela /admin/workflows exposta sem persistir nem executar (linhas 17 e 65)
@@ -192,6 +201,8 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ### P2 — Gerenciador de prompts de IA grava em tabela que nenhuma edge lê (linha 62)
 - Evidência: AdminPromptsIAPage.tsx:32 monta MockupPromptManager; grep mockup_prompt_configs em supabase/functions -> 0; SQL count mockup_prompt_configs = 0.
 - Impacto: Admin acha que está ajustando os prompts da geração de mockup, mas a mudança não tem efeito nenhum.
+> **Status 2026-12-13:** `resolvido`. `src/pages/admin/AdminWorkflowsPage.tsx:28` monta `WorkflowCanvas`, que delega toda a persistencia a `src/hooks/admin/useWorkflows.ts`: grava em `ai_workflows` (linhas 93, 116, 131, 160), lista execucoes em `ai_workflow_runs` (179) e executa pela edge `run-workflow` (254). Em producao as duas tabelas existem e estao com 0 linhas: nenhum workflow foi criado ainda — nao falta persistencia nem execucao.
+> **Status 2026-12-13:** `resolvido como legado declarado`. A geração de mockup não usa IA desde a remoção da rota "nano-banana": `supabase/functions/generate-mockup/index.ts:22-26` documenta o compositor determinístico e o texto da técnica vem de `src/hooks/mockup/techniquePrompts.ts` (não do banco), então a tabela não tem consumidor por design. `MockupPromptManager.tsx` agora abre com aviso (`data-testid="mockup-prompts-legado-aviso"`) e título "(legado)"; `AdminPromptsIAPage.tsx:28` deixou de descrever o painel como gerador ativo de IA. Guard: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) falha se o aviso sumir ou se alguma edge passar a ler `mockup_prompt_configs` sem atualizar o aviso.
 
 ## notificacoes-comunicacao (`dominios/notificacoes-comunicacao.md`)
 
@@ -199,10 +210,12 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P2 — process-queue marca como LIDA toda notificação não lida a cada 10 minutos (o 'dispatch' virou 'mark read')
+> **Status 2026-12-14:** resolvido pela PR #4562 (`f19092a947`) — `supabase/functions/process-queue/index.ts:54` documenta o invariante ("Never sets is_read: 'read' belongs to the user in the bell") e o cron voltou ao ciclo claim/confirm: `is_read` só muda pelo sino do usuário, nunca pelo processamento em lote.
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P2 — Tela de segurança lê a tabela notifications, que está sempre vazia
 - Evidência: src/components/security/useSecurityData.ts:114 .from('notifications'); SQL: notifications=0 e workspace_notifications=4234.
+> **Status 2026-12-13:** `resolvido` pela PR #4984 (`1deb2facec`). `src/components/security/useSecurityData.ts:114-120` le `workspace_notifications` filtrando `type = security`; a tabela tem 2.099 linhas desse tipo em producao (SQL 2026-12-13).
 - Impacto: O bloco de notificações do painel de segurança nunca exibe nenhum registro, então o admin acha que não há eventos.
 
 ### P2 — cleanup_webhook_logs apaga por uma coluna que não existe (inbound_webhook_events.received_at)
@@ -221,6 +234,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P1 — Tela de técnicas salva numa tabela e lista outra (linha 37)
+> **Status 2026-12-14:** resolvido pela PR #5149 (`f1460da623`) — `src/hooks/tecnicas/useTecnicaMutations.ts:26` grava em `tecnica_gravacao` (a tabela que a listagem e a precificação leem) via `toTecnicaPriceTablePatch`, e campo sem coluna de preço é recusado com `TECNICA_FIELD_NOT_PERSISTED_MESSAGE` em vez de 'salvo com sucesso'.
 - Evidência: useTecnicasList.ts:77,152,171 (tecnica_gravacao) x useTecnicaMutations.ts:22,41,59,78 (personalization_techniques).
 - Impacto: O admin vê 'salvo com sucesso' e a técnica e o preço cotado não mudam.
 
@@ -280,6 +294,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P2 — Correção de área de toque de 44px no Kit Maker criou áreas de toque sobrepostas (linha 16)
 - Evidência: src/components/ui/button.tsx:40 size=icon = 'h-11 w-11 min-h-[44px] min-w-[44px]' (igual em 110dc341f); src/lib/utils.ts:5 twMerge não remove min-h/min-w quando chega h-5 w-5, então os botões já tinham 44x44. O PR #4259 acrescentou 'relative ... before:absolute before:inset-[-12px]' em SelectedItemsBadges.tsx:142,155,166, com os 3 botões lado a lado em 'flex gap-0.5' (:138). O pseudo-elemento do botão seguinte cobre cerca de 10px da borda direita do anterior. Conclusão tirada da leitura do código; não foi testado no navegador.
+> **Status 2026-12-13:** `resolvido` pelo resgate da PR #4908 (`6bb63418f6`): a expansao `before:inset-[-12px]` virou `before:inset-[-1px]`, limitada a metade do gap de 2px, com o motivo escrito no comentario em `src/components/kit-builder/SelectedItemsBadges.tsx:148-151`. Os botoes ja tinham 44x44 por `size="icon"` (`src/components/ui/button.tsx:40`).
 - Impacto: No celular, quem toca na parte direita do '−' aumenta a quantidade, e quem toca na parte direita do '+' remove o item do kit sem querer. A auditoria original também estava errada: os botões já tinham 44px. O certo é retirar o pseudo-elemento (inset -12px) e manter só a <caption>.
 
 ## Reconferência dos 204 itens dados como resolvidos
@@ -299,13 +314,16 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P1 — 8c560e32 (sub-PR 'fix(auth): desativar usuario passa a encerrar as sessoes dele') — edge manage-users não publicada
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido. `manage-users` v285 em producao desde 2026-12-13 01:14 UTC. Ver anexo C.
 
 ### P1 — 3d44b91f (sub-PR 'fix(auth): OTP de step-up volta a ser enviado') — step-up-verify e send-transactional-email não publicadas
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido. `step-up-verify` v290 e `send-transactional-email` v290 em producao desde 2026-12-13 01:14 UTC. Ver anexo C.
 
 ### P1 — 2bebb8f6 fix(edge): resposta de erro não vaza a URL do webhook — bitrix-sync não publicada
-- Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+> **Status 2026-12-13:** resolvido. `bitrix-sync` v282 em producao desde 2026-12-13 01:13 UTC. Ver anexo C.
 
 ### P1 — 1b32f408 fix(quotes): alçada máxima de desconto chega ao app e ao admin (P0 #56) — trava só no front
 - Evidência: Só mudou o front (useQuoteBuilderState, discount-approval-guard.ts, SellerDiscountLimitsAdminPage). No banco, procurei approval_required_above no corpo de toda função que lê seller_discount_limits: assert_quote_discount_integrity, fn_ensure_seller_discount_limit, fn_quotes_validate_discount e request_discount_approval_transactional dão uses_ara=false e uses_max=true.
@@ -332,10 +350,12 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P1 — Kit Maker: personalização da caixa sem preço calculado vira zero no total
 - Evidência: src/pages/kit-builder/useKitBuilderQuote.ts:268-275 usa `(personRef.box.estimatedPrice ?? 0) * kitQuantity`. Os itens lançam erro (linhas 155-161). O servidor (fn_kit_quote_assert_server_price) soma coalesce(personalization_cost,0) sem recalcular.
+> **Status 2026-12-14:** resolvido — `src/pages/kit-builder/useKitBuilderQuote.ts:231-249` lança 'Preço de personalização da caixa indisponível para criação do orçamento' quando `box.estimatedPrice` não é número finito ≥ 0 (mesmo padrão dos itens): o total nunca sai com a gravação da caixa grátis.
 - Impacto: O orçamento sai com a gravação da caixa grátis, contra a regra KM2-117/119/146.
 
 ### P2 — Validade do orçamento: o builder usa 7 dias e a regra diz 30
 - Evidência: src/hooks/quotes/useQuoteBuilderState.ts:88-89 e :937 usam validityDays='7' e addDays(7). O fallback em useQuoteBuilderState.helpers.ts:516 usa 30, e os templates também (useQuoteTemplates.ts:36). regras.md §6 diz 30 dias a partir do envio. A expiração (cron daily-expire-quotes, fn_expire_overdue_quotes) segue valid_until.
+> **Status 2026-12-14:** resolvido pela PR #4537 (`a2e582d3cb`) — a validade padrão da proposta é fonte única em `src/lib/quotes/validity.ts:10` (`DEFAULT_QUOTE_VALIDITY_DAYS = 7`, RN-05) e todo ponto que precisa do número (orçamento novo, carregado sem data, modelo, kit, PDF) lê dali. Os '30 dias' de `docs/contexto/regras/manual/regras.md:125` são o prazo de expiração do orçamento **enviado sem resposta** (`fn_expire_overdue_quotes` segue `valid_until`), regra de produto distinta da validade da proposta — não é divergência de valor.
 - Impacto: Orçamentos novos expiram em 7 dias, não em 30, e o prazo muda conforme a tela de origem.
 
 ### P2 — Ciclo de vida e cancelamento do orçamento documentados não batem com o banco e o código
@@ -354,10 +374,14 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Impacto: Divergência só de documentação. Centavos fazem sentido em preço unitário de brinde; o manual precisa ser corrigido.
 
 ### P3 — bitrix-sync: ação get_sync_logs lê tabela inexistente
+
+> **Status 2026-12-13:** confirmado e ampliado. `to_regclass` em producao devolve NULL para `sync_logs`, `bitrix_sync_logs`, `bitrix_clients` e `bitrix_deals`, entao a acao `get_sync_logs` (`supabase/functions/bitrix-sync/index.ts:253-261`) falha com 42P01 e as escritas da edge tambem nao tem destino. Nao e erro de nome: depende da decisao do dono sobre o CRM oficial.
 - Evidência: supabase/functions/bitrix-sync/index.ts:256 faz .from('sync_logs'), e a tabela não existe no banco (pg_class null). Nada em src/ chama essa ação.
 - Impacto: Código morto que devolveria erro 42P01 se fosse chamado.
 
 ### P3 — xbz-image-uploader depende de tabela inexistente
+
+> **Status 2026-12-13:** `implementado_errado` -> **obsoleto, nao implementar**. A edge e esqueleto (`TODO` e resposta `not_implemented`, `supabase/functions/xbz-image-uploader/index.ts:12,59`), le `xbz_image_import_staging` que nao existe e nenhum cron aponta para ela. O pipeline real roda no banco: cron 327 `xbz-image-cycle` a cada 15min chama `fn_xbz_run_image_cycle(50, 0)`, sobre `xbz_gallery_staging` (`source_url`, `cloudflare_image_id`, `status`) e `complete_xbz_image_import`, todos presentes em producao.
 - Evidência: supabase/functions/xbz-image-uploader/index.ts:43 faz .from('xbz_image_import_staging'); só existe xbz_gallery_staging. Não há cron.job ativo para essa edge.
 - Impacto: Edge órfã e quebrada. Dá falso conforto de que existe pipeline de imagens XBZ.
 

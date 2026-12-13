@@ -94,3 +94,39 @@ Deno.test("collections-watcher: insert bem-sucedido incrementa users_notified um
   );
   assert(usersNotified === 1, `contador esperado 1; recebeu ${usersNotified}`);
 });
+
+Deno.test("collections-watcher: chave de dedupe tem escopo por coleção, não por dia", async () => {
+  const source = await Deno.readTextFile(
+    new URL("./index.ts", import.meta.url),
+  );
+
+  assert(
+    source.includes("export function buildIncidentKey(collectionId: string): string"),
+    "deve existir buildIncidentKey recebendo o id da coleção",
+  );
+  assert(
+    source.includes("collections_drop:${collectionId}"),
+    "a chave deve carregar o id da coleção",
+  );
+  // A chave por dia já mascarou quedas de coleções diferentes: não pode voltar.
+  assert(
+    !source.includes("collections_drop:${dayKey}"),
+    "a chave não pode ser derivada apenas do dia",
+  );
+  assert(
+    !source.includes("new Date().toISOString().slice(0, 10)"),
+    "o cálculo da chave não deve depender da data do dia",
+  );
+  assert(
+    source.indexOf("for (const [collectionId, collectionDrops] of byCollection.entries())") > 0,
+    "as quedas devem ser agrupadas e notificadas por coleção",
+  );
+  assert(
+    source.includes('action_url: `/colecoes/${collectionId}`'),
+    "o link da notificação deve apontar para a coleção que caiu",
+  );
+  assert(
+    source.includes('DEDUPE_WINDOW_HOURS = 24'),
+    "a janela de dedupe de 24h continua",
+  );
+});

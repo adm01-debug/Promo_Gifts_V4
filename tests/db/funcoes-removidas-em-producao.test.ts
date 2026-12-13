@@ -21,7 +21,7 @@ import path from 'node:path';
 
 const RAIZ = path.resolve(import.meta.dirname, '../..');
 const DIR_MIG = path.join(RAIZ, 'supabase/migrations');
-const VERSAO = '20261209210000';
+const VERSAO = '20261222160000';
 const ARQ_ESPELHO = `${VERSAO}_espelhar_remocoes_de_funcoes_feitas_em_producao.sql`;
 
 /** As nove, e a migration que ainda carrega a definição de cada uma. */
@@ -43,9 +43,11 @@ const espelho = readFileSync(path.join(DIR_MIG, ARQ_ESPELHO), 'utf8');
 const criaFuncao = (sql: string, nome: string) =>
   new RegExp(`create\\s+(or\\s+replace\\s+)?function\\s+("?public"?\\.)?"?${nome}"?\\s*\\(`, 'i').test(sql);
 
-describe('espelho das funções removidas em produção (20261209210000)', () => {
+describe('espelho das funções removidas em produção (20261222160000)', () => {
   it('a migration existe e declara rollback lógico no cabeçalho (Gate 1.3)', () => {
-    expect(espelho).toMatch(/^--\s*Rollback:\s*supabase\/rollbacks\/20261209210000_rollback\.sql\s*$/m);
+    expect(espelho).toMatch(
+      new RegExp(`^--\\s*Rollback:\\s*supabase/rollbacks/${VERSAO}_rollback\\.sql\\s*$`, 'm'),
+    );
     expect(existsSync(path.join(RAIZ, 'supabase/rollbacks', `${VERSAO}_rollback.sql`))).toBe(true);
   });
 

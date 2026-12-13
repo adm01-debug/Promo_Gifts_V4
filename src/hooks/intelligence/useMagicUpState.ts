@@ -684,6 +684,12 @@ CENÁRIO: ${effectivePrompt}`;
       for (const variant of batchQueue) {
         const result = await generation.handleGenerate(variant);
         results.push(result);
+        // Fila cancelada pelo usuario: para de gastar geracao paga nas
+        // variacoes seguintes em vez de continuar ate o fim.
+        if (result?.canceled) {
+          announceAlert('Geracao em lote cancelada pelo usuario');
+          break;
+        }
         const ok = !!result?.ok;
         setBatchQueue((prev) =>
           prev.map((queued) =>

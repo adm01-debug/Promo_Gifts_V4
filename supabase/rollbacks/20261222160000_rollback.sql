@@ -20,6 +20,21 @@
 --   reset_credit_limits()
 --   update_media_timestamp()
 --
+-- Origem de cada uma (onde o corpo antigo continua recuperavel):
+--   create_default_print_areas_for_product -> 20250103070000_complete_catalog_structure.sql
+--   create_quote_version                   -> 20251228000005_quote_versioning.sql
+--   fn_apply_asia_properties_to_product    -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   fn_expire_product_novelties            -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   get_color_filters                      -> 20260109125132_c8eb2ca4-378d-455c-b380-0f1b3b55efd6.sql
+--   li_increment_api_usage                 -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   populate_media_from_products           -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   reset_credit_limits                    -> 20250103090000_mockup_ai_complete.sql
+--   update_media_timestamp                 -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--
+-- NAO RECRIE fn_expire_product_novelties sem corrigir a causa: ela filtrava por
+-- products.created_at em vez de expires_at e expirou 6016 produtos validos
+-- indevidamente. Recriar como estava repete o estrago.
+--
 -- O proprio migration faz DROP condicional (so quando pg_depend mostra zero
 -- dependentes) e sem CASCADE, entao reaplicar e no-op.
 SELECT 1;

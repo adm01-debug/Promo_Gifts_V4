@@ -9,6 +9,8 @@ import {
   Layers,
   HelpCircle,
   PackageX,
+  FolderOpen,
+  Database,
 } from 'lucide-react';
 import type { NavItem } from './SidebarNavGroup';
 
@@ -37,6 +39,12 @@ export const cadastrosNavItems: NavItem[] = [
     label: 'Produtos sem foto',
     href: '/admin/produtos-sem-foto',
     tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
+  },
+  {
+    icon: FolderOpen,
+    label: 'Categoria a revisar',
+    href: '/admin/categoria-a-revisar',
+    tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
   },
   {
     icon: Boxes,
@@ -73,5 +81,11 @@ export const cadastrosNavItems: NavItem[] = [
     label: 'Descontinuados',
     href: '/admin/descontinuados',
     tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
+  },
+  {
+    icon: Database,
+    label: 'Dados do backend',
+    href: '/admin/dados-backend',
+    tooltip: 'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
   },
 ];

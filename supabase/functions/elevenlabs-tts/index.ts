@@ -106,6 +106,19 @@ Deno.serve(async (req) => {
         );
       }
 
+      // 402 = creditos/plano esgotado no upstream. Nao e falha do nosso servidor:
+      // devolver 500 fazia o front tratar como erro interno e repetir a chamada
+      // (que nunca vai passar ate o plano ser recarregado).
+      if (response.status === 402) {
+        return new Response(
+          JSON.stringify({
+            error: 'Creditos de sintese de voz esgotados. Fale com o administrador.',
+            code: 'voice_quota_exhausted',
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
       return new Response(
         JSON.stringify({ error: `TTS failed: ${response.status}` }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

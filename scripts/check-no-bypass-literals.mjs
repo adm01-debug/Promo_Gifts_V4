@@ -7,7 +7,7 @@
  *   `_shared/auth.ts` continha `ELITE_SIM_KEY = "a46c3981-..."` aceito como
  *   Bearer token, devolvendo userRole='dev' + service_role client. Bypass
  *   remoto total em ~64 edges. Mesmo UUID estava em
- *   `test-contract-orchestrator/index.ts` como `SIM_BYPASS`.
+ *   `contract-check/index.ts` como `SIM_BYPASS`.
  *
  * O fix correto é usar `SIMULATION_BYPASS_KEY` do vault/env via
  * `resolveCredential()` ou `Deno.env.get()`, com comparação em tempo constante

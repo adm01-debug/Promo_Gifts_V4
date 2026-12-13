@@ -38,7 +38,12 @@ import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-compositio
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
-import { canGoToStep, getWizardSteps } from '@/hooks/kit-builder/wizard-navigation';
+import {
+  canAdvanceFromStep,
+  canGoToStep,
+  getWizardSteps,
+  type StepAdvanceContext,
+} from '@/hooks/kit-builder/wizard-navigation';
 import { usePersonalizationReview } from '@/hooks/kit-builder/personalization-review';
 
 // ============================================
@@ -128,6 +133,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     );
 
     const validationIssues = getKitValidationIssues({
+      name: kitName,
       box: selectedBox,
       items: selectedItems,
       personalization,
@@ -178,26 +184,23 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     return steps;
   }, [selectedBox, selectedItems.length, personalizationReviewed]);
 
+  const stepAdvanceContext = useMemo(
+    (): StepAdvanceContext => ({
+      hasBox: selectedBox !== null,
+      selectedItemsCount: selectedItems.length,
+      volumeUsagePercent: kitState.volumeUsagePercent,
+      hasIncompatibleItem:
+        kitState.validationIssues?.some((issue) => issue.code === 'item_incompatible') ?? false,
+      hasPersonalizationIssue:
+        kitState.validationIssues?.some((issue) => issue.target === 'personalization') ?? false,
+      hasNonPersonalizationIssue:
+        kitState.validationIssues?.some((issue) => issue.target !== 'personalization') ?? false,
+    }),
+    [selectedBox, selectedItems.length, kitState],
+  );
+
   const wizardState = useMemo((): KitBuilderWizardState => {
-    let canProceed = false;
-    switch (currentStep) {
-      case 'box':
-        canProceed = selectedBox !== null;
-        break;
-      case 'items':
-        canProceed =
-          selectedItems.length > 0 &&
-          (!selectedBox ||
-            (kitState.volumeUsagePercent <= 100 &&
-              !kitState.validationIssues?.some((issue) => issue.code === 'item_incompatible')));
-        break;
-      case 'personalization':
-        canProceed = kitState.isValid;
-        break;
-      case 'summary':
-        canProceed = kitState.isValid;
-        break;
-    }
+    const canProceed = canAdvanceFromStep(currentStep, stepAdvanceContext);
 
     return {
       currentStep,
@@ -205,7 +208,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       canProceed,
       flow,
     };
-  }, [currentStep, completedSteps, selectedBox, selectedItems, kitState, flow]);
+  }, [currentStep, completedSteps, stepAdvanceContext, flow]);
 
   // ============================================
   // AÇÕES
@@ -525,15 +528,12 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   const nextStep = useCallback(() => {
     const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
-    const canAdvance =
-      (currentStep === 'box' && selectedBox !== null) ||
-      (currentStep === 'items' && selectedItems.length > 0 && (!selectedBox || kitState.isValid)) ||
-      (currentStep === 'personalization' && kitState.isValid);
+    const canAdvance = canAdvanceFromStep(currentStep, stepAdvanceContext);
     if (canAdvance && currentIndex < steps.length - 1) {
       if (currentStep === 'personalization') markReviewed();
       setCurrentStep(steps[currentIndex + 1]);
     }
-  }, [currentStep, flow, selectedBox, selectedItems.length, kitState.isValid, markReviewed]);
+  }, [currentStep, flow, stepAdvanceContext, markReviewed]);
 
   const prevStep = useCallback(() => {
     const steps = getWizardSteps(flow);

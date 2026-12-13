@@ -12357,6 +12357,174 @@ export type Database = {
         }
         Relationships: []
       }
+      magazine_recipient_links: {
+        Row: {
+          code: string
+          company_name: string | null
+          company_slug: string
+          contact_email: string | null
+          contact_name: string
+          contact_phone: string | null
+          created_at: string
+          crm_company_id: string | null
+          crm_contact_id: string | null
+          first_device_fp: string | null
+          first_opened_at: string | null
+          id: string
+          last_opened_at: string | null
+          magazine_id: string
+          max_page_index: number | null
+          open_count: number
+          organization_id: string | null
+          owner_id: string
+          revoked_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          company_name?: string | null
+          company_slug: string
+          contact_email?: string | null
+          contact_name: string
+          contact_phone?: string | null
+          created_at?: string
+          crm_company_id?: string | null
+          crm_contact_id?: string | null
+          first_device_fp?: string | null
+          first_opened_at?: string | null
+          id?: string
+          last_opened_at?: string | null
+          magazine_id: string
+          max_page_index?: number | null
+          open_count?: number
+          organization_id?: string | null
+          owner_id: string
+          revoked_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          company_name?: string | null
+          company_slug?: string
+          contact_email?: string | null
+          contact_name?: string
+          contact_phone?: string | null
+          created_at?: string
+          crm_company_id?: string | null
+          crm_contact_id?: string | null
+          first_device_fp?: string | null
+          first_opened_at?: string | null
+          id?: string
+          last_opened_at?: string | null
+          magazine_id?: string
+          max_page_index?: number | null
+          open_count?: number
+          organization_id?: string | null
+          owner_id?: string
+          revoked_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "magazine_recipient_links_magazine_id_fkey"
+            columns: ["magazine_id"]
+            isOneToOne: false
+            referencedRelation: "magazines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      magazine_recipient_open_network: {
+        Row: {
+          created_at: string
+          ip: string | null
+          open_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          ip?: string | null
+          open_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          ip?: string | null
+          open_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "magazine_recipient_open_network_open_id_fkey"
+            columns: ["open_id"]
+            isOneToOne: true
+            referencedRelation: "magazine_recipient_opens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      magazine_recipient_opens: {
+        Row: {
+          browser: string | null
+          city: string | null
+          country: string | null
+          device_fp: string | null
+          device_type: string
+          id: string
+          is_new_device: boolean
+          last_seen_at: string
+          link_id: string
+          magazine_id: string
+          max_page_index: number | null
+          opened_at: string
+          os: string | null
+          referer_host: string | null
+          region: string | null
+        }
+        Insert: {
+          browser?: string | null
+          city?: string | null
+          country?: string | null
+          device_fp?: string | null
+          device_type?: string
+          id?: string
+          is_new_device?: boolean
+          last_seen_at?: string
+          link_id: string
+          magazine_id: string
+          max_page_index?: number | null
+          opened_at?: string
+          os?: string | null
+          referer_host?: string | null
+          region?: string | null
+        }
+        Update: {
+          browser?: string | null
+          city?: string | null
+          country?: string | null
+          device_fp?: string | null
+          device_type?: string
+          id?: string
+          is_new_device?: boolean
+          last_seen_at?: string
+          link_id?: string
+          magazine_id?: string
+          max_page_index?: number | null
+          opened_at?: string
+          os?: string | null
+          referer_host?: string | null
+          region?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "magazine_recipient_opens_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "magazine_recipient_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       magazine_templates: {
         Row: {
           branding: Json
@@ -64456,6 +64624,44 @@ export type Database = {
         Args: { p_expected_edit_version: number; p_magazine_id: string }
         Returns: Json
       }
+      magazine_recipient_link_create: {
+        Args: {
+          p_company_name: string
+          p_contact_email?: string
+          p_contact_name: string
+          p_contact_phone?: string
+          p_crm_company_id: string
+          p_crm_contact_id: string
+          p_magazine_id: string
+        }
+        Returns: Json
+      }
+      magazine_recipient_link_revoke: {
+        Args: { p_link_id: string }
+        Returns: boolean
+      }
+      magazine_recipient_open: {
+        Args: {
+          p_browser?: string
+          p_city?: string
+          p_code: string
+          p_country?: string
+          p_device_fp?: string
+          p_device_type?: string
+          p_ip?: string
+          p_os?: string
+          p_referer_host?: string
+          p_region?: string
+          p_slug?: string
+          p_user_agent?: string
+        }
+        Returns: Json
+      }
+      magazine_recipient_progress: {
+        Args: { p_code: string; p_open_id: string; p_page_index: number }
+        Returns: boolean
+      }
+      magazine_recipient_slug: { Args: { p_name: string }; Returns: string }
       magazine_remove_items_atomic: {
         Args: {
           p_expected_updated_at: string

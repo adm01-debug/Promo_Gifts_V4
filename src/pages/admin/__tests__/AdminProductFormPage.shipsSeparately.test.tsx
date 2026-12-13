@@ -5,6 +5,7 @@
  * desligado e o salvar seguinte apagava a marcação.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -139,5 +140,44 @@ describe('AdminProductFormPage — Não mistura', () => {
       expect(invalidar).toHaveBeenCalledWith({ queryKey: FREIGHT_QUERY_KEYS.productMeasuresAll }),
     );
     expect(h.dbInvokeSingle.mock.calls[0][0].operation).toBe('insert');
+  });
+});
+
+describe('AdminProductFormPage - concorrencia ao salvar', () => {
+  beforeEach(() => {
+    h.fetchById.mockReset().mockResolvedValue(PRODUTO);
+    h.fetchFlag.mockReset().mockResolvedValue(true);
+    h.dbInvokeSingle.mockReset().mockResolvedValue({ id: 'p1' });
+  });
+
+  it('o UPDATE leva o updated_at lido como filtro (lock otimista)', async () => {
+    const user = userEvent.setup();
+    renderPagina(new QueryClient());
+    await waitFor(() => expect(screen.getByTestId('flag').textContent).toBe('true'));
+
+    await user.click(screen.getByText('salvar-teste'));
+    await waitFor(() => expect(h.dbInvokeSingle).toHaveBeenCalledTimes(1));
+
+    const call = h.dbInvokeSingle.mock.calls[0][0] as {
+      operation: string;
+      filters?: Record<string, unknown>;
+    };
+    expect(call.operation).toBe('update');
+    expect(call.filters).toEqual({ updated_at: '2026-11-20T00:00:00Z' });
+  });
+
+  it('0 linhas atualizadas significa que outra pessoa salvou: avisa e nao relê o produto', async () => {
+    const user = userEvent.setup();
+    h.dbInvokeSingle.mockResolvedValue(null);
+    renderPagina(new QueryClient());
+    await waitFor(() => expect(screen.getByTestId('flag').textContent).toBe('true'));
+
+    await user.click(screen.getByText('salvar-teste'));
+
+    await waitFor(() => expect(vi.mocked(toast.error)).toHaveBeenCalled());
+    expect(String(vi.mocked(toast.error).mock.calls[0][0])).toMatch(/alterado por outra pessoa/);
+    // Sem o conflito nao ha releitura do produto nem toast de sucesso.
+    expect(h.fetchById).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(toast.success)).not.toHaveBeenCalled();
   });
 });

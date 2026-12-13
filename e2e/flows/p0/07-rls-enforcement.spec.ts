@@ -149,7 +149,9 @@ test.describe("P0 — RLS enforcement", () => {
           "Content-Type": "application/json",
           Prefer: "return=representation",
         },
-        body: JSON.stringify({ display_name: "PWNED" }),
+        // `profiles` não tem `display_name`: PostgREST respondia 400/PGRST204
+        // (coluna fora do schema cache) e o teste nem exercitava a RLS.
+        body: JSON.stringify({ full_name: "PWNED" }),
       },
     );
     let body: unknown = null;
