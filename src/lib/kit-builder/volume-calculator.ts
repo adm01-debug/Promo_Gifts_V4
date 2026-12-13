@@ -10,7 +10,9 @@ import type { KitBox, KitItem, CompatibilityResult } from './types';
 // ============================================
 
 // Fator de folga para empacotamento (itens não ocupam 100% do volume)
-const PACKING_EFFICIENCY = 0.75; // 75% de eficiência
+// Regra canônica também do servidor: `fn_check_item_fits` usa o mesmo 0,75
+// (ver supabase/migrations/20261213130000_kit_fit_parity_packing_efficiency.sql).
+export const PACKING_EFFICIENCY = 0.75; // 75% de eficiência
 
 // Limite de alerta de volume
 const VOLUME_WARNING_THRESHOLD = 0.85; // 85%
