@@ -529,3 +529,19 @@ Cada linha: item, status antigo → novo e a evidência usada.
   nome). Medido em produção: 8.098 produtos ativos, 1.940 com `sale_price <= 15`. O limite virou
   `PRICE_SEARCH_LIMIT` e a página avisa quando o recorte ainda bate no teto.
 
+
+## Kit Maker — orçamento com harness de banco (2026-12-13)
+
+- **kit-maker linha 33** `parcial · codigo` → `implementado · codigo`: cada componente do kit já tem seu card de
+  personalização consultando a RPC por `productId` do item (`PersonalizationConfig.tsx:266`, targets em
+  `:1340-1355`, card em `:1533`), então as técnicas vêm por produto e por componente. Por variante não existe
+  no modelo: `print_area_techniques` é indexada por produto + área e nenhuma tabela do catálogo publica técnica
+  por variante — conferido nas colunas da tabela em produção em 2026-12-13. Depende de dado do fornecedor.
+- **kit-maker linha 36** segue `parcial · codigo`, mas a parte de lote/estoque/encaixe deixou de ser
+  "não testada": novo harness `tests/sql/kit-quote` (16 casos, 4/4 verificações PASS) roda a
+  `create_kit_quote_transactional` real extraída da migration. O que falta e não depende de código é a cotação de
+  frete por CEP — não há integração de frete no projeto.
+- **kit-maker linha 56** segue `parcial · codigo` com a paridade TS↔SQL agora testada (md5 de `prosrc` contra o
+  recorte da migration + marcadores do contrato); falta apenas gravar a versão da regra no orçamento.
+- Harness: `tests/sql/kit-quote/run-tests.py`, casos em `fixture.sql` e `assert.sql`; script
+  `npm run test:kit-quote:postgres`.
