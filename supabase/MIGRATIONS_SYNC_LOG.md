@@ -3405,7 +3405,7 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261224220000` | `20261224220000_desativa_webhook_champions_projeto_antigo.sql` | `077153caaaf3cf68062e3feefc07e1f058031cf7334254a19970f91b3446e15a` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224220000`), autorizada pelo dono no chat em 13/12/2026. `outbound_webhooks` ba1be942… passa a `active=false` (url do projeto morto rapjswienfhkobhlamxb, porta antiga receive-quote-sync); nada é apagado. Envio oficial continua pelo edge quote-sync-promo-champions. Rollback em `supabase/rollbacks/20261224220000_rollback.sql`. |
+| `20261224220000` | `20261224220000_desativa_webhook_champions_projeto_antigo.sql` | `e95ce2a062cff1270b310e8c214bc8079178a0b7ad3293c876f6573c43bae65c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224220000`), autorizada pelo dono no chat em 13/12/2026. `outbound_webhooks` ba1be942… passa a `active=false` (url do projeto morto rapjswienfhkobhlamxb, porta antiga receive-quote-sync); nada é apagado. Envio oficial continua pelo edge quote-sync-promo-champions. Rollback em `supabase/rollbacks/20261224220000_rollback.sql`. |
 ## 2026-12-13 — Medallion 1.4: selo de frescor de estoque deixa de ler o Bronze
 
 | versao | arquivo | sha256 | status |

@@ -3,4 +3,5 @@
 UPDATE public.outbound_webhooks
    SET active = true
  WHERE id = 'ba1be942-e8cd-47ca-bee5-741af211a885'
-   AND url LIKE 'https://rapjswienfhkobhlamxb.supabase.co/%';
+   AND url NOT LIKE '%doufsxqlfjyuvxuezpln%'
+   AND url NOT LIKE '%usyxfpqlsspldubptrdl%';
