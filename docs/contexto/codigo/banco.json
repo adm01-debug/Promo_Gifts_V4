@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3356,
+ "migrations": 3357,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -952,6 +952,7 @@
   "fn_quote_items_assert_moq",
   "fn_quote_items_calc_subtotal",
   "fn_quotes_assert_status_transition",
+  "fn_quotes_block_champions_owned_status",
   "fn_quotes_block_delete_protected",
   "fn_quotes_calc_real_values",
   "fn_quotes_enforce_immutability",
@@ -3548,6 +3549,13 @@
    "evento": "update of status",
    "tabela": "quotes",
    "funcao": "fn_quotes_assert_status_transition"
+  },
+  {
+   "nome": "trg_quotes_block_champions_owned_status",
+   "quando": "before",
+   "evento": "insert or update of status",
+   "tabela": "quotes",
+   "funcao": "fn_quotes_block_champions_owned_status"
   },
   {
    "nome": "trg_quotes_block_delete_protected",
@@ -44270,6 +44278,7 @@
     "trg_dispatch_webhook_quotes",
     "trg_notify_quote_status_change",
     "trg_quotes_assert_status_transition",
+    "trg_quotes_block_champions_owned_status",
     "trg_quotes_block_delete_protected",
     "trg_quotes_increment_version",
     "trg_quotes_notify_champions",

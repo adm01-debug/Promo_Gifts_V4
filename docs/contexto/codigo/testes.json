@@ -1337,7 +1337,7 @@
   {
    "arquivo": "e2e/flows/04m-quotes-status-tooltips-a11y.spec.ts",
    "tipo": "e2e",
-   "linhas": 94,
+   "linhas": 95,
    "testa": [
     "src/components/quotes/QuotesStatusChips.tsx"
    ],
@@ -2623,7 +2623,7 @@
   {
    "arquivo": "e2e/helpers/quotes-status-seed.ts",
    "tipo": "e2e",
-   "linhas": 479,
+   "linhas": 489,
    "testa": [],
    "casos": 1
   },

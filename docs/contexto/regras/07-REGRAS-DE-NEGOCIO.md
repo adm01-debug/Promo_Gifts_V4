@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `404a59d374` · branch `main` · 2026-12-13 18:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `356732880e` · branch `main` · 2026-12-13 18:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `save_custom_kit_atomic` | items_data must be an array and personalization_data must be an object | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
 | `save_custom_kit_atomic` | kit quantity, prices and volume usage must be non-negative (quantity >= 1) | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
 | `save_custom_kit_atomic` | Kit save accepts only draft or ready status | `supabase/migrations/20260911130357_kit_maker_optimistic_persistence.sql` |
-| … +301 linhas — lista completa em `context.json` | | |
+| … +302 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -7732,6 +7732,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notify_discount_approval_request` | `supabase/migrations/20261114170845_fix_workspace_notifications_insert_policy_reapply.sql` |
 | `notify_hardening_regression` | `supabase/migrations/20261202160600_add_realtime_publication_kits_prefs_analytics.sql` |
 | `notify_hardening_regression` | `supabase/migrations/20261209121500_seguranca_orfaos_hardening_grants_gatilhos.sql` |
+| `notify` | `supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql` |
 | `notify` | `tests/contracts/webhook-schemas.ts` |
 | `invoke(` | `tests/hooks/_helpers/mock-supabase-builder.ts` |
 

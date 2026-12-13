@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "404a59d3749754b8a791c5dc7a2cc5a44a7b89e5",
+  "commit": "356732880e71b5ea26488022fe962a94069a0ee8",
   "branch": "main",
-  "data_commit": "2026-12-13T15:39:21-03:00",
+  "data_commit": "2026-12-13T15:54:19-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "35673288",
+    "data": "2026-12-13",
+    "assunto": "[DDL] fix(orcamentos): banco recusa aprovar, recusar e converter orçamento fora do retorno do Champions (#5333)"
+   },
    {
     "sha": "404a59d3",
     "data": "2026-12-13",
@@ -126,14 +131,9 @@
     "sha": "950e3585",
     "data": "2026-12-13",
     "assunto": "docs(catalogo): preco do orcamento validado no servidor, dois P0 para resolvido (#5285)"
-   },
-   {
-    "sha": "5a507246",
-    "data": "2026-12-13",
-    "assunto": "docs(catalogo): alcada de desconto conferida no banco vivo, tres itens para resolvido (#5284)"
    }
   ],
-  "arquivos_mudados_7d": 13007,
+  "arquivos_mudados_7d": 13009,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 42
+    "mudancas": 43
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -226,12 +226,12 @@
     "mudancas": 11
    },
    {
-    "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
+    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
-    "mudancas": 10
+    "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
+    "mudancas": 9
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 12884,
+  "arquivos_total": 12886,
   "arquivos_codigo": 6559,
-  "linhas_codigo": 1199408,
+  "linhas_codigo": 1199419,
   "rotas": 172,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -322,7 +322,7 @@
   "hooks": 801,
   "edge_functions": 116,
   "tabelas": 594,
-  "migrations": 3356,
+  "migrations": 3357,
   "cron_jobs": 182,
   "testes": 3123,
   "workflows": 94,
@@ -556,7 +556,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26134
+   "linhas": 26135
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -576,7 +576,7 @@
   },
   "e2e/helpers": {
    "arquivos": 38,
-   "linhas": 5239
+   "linhas": 5249
   },
   "e2e/initial-load.spec.ts": {
    "arquivos": 1,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "404a59d3749754b8a791c5dc7a2cc5a44a7b89e5",
+  "sha": "356732880e71b5ea26488022fe962a94069a0ee8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-13 18:40 UTC",
-  "files_total": 12817,
-  "code_files": 10554,
-  "code_lines": 1507574
+  "generated_at": "2026-12-13 18:57 UTC",
+  "files_total": 12819,
+  "code_files": 10556,
+  "code_lines": 1508033
  },
  "version": "1.3.2",
- "facts_hash": "1b9a499af5a85d93",
+ "facts_hash": "b0b436289a11f601",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1184,7 +1184,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 3997,
+   ".sql": 3999,
    ".ts": 3659,
    ".tsx": 2406,
    ".mjs": 469,
@@ -60952,15 +60952,18 @@
     ]
    },
    "fn_apply_crm_callback": {
-    "args": "p_quote_id UUID, p_event_type TEXT, p_occurred_at TIMESTAMPTZ, p_approved_by TEXT DEFAULT NULL, p_rejection_reason TEXT DEFAULT NULL, p_order_id UUID DEFAULT NULL, p_order_number TEXT DEFAULT NULL",
-    "returns": "TABLE(affected INTEGER, applied BOOLEAN, detail TEXT)",
+    "args": "p_quote_id uuid, p_event_type text, p_occurred_at timestamp with time zone, p_approved_by text DEFAULT NULL::text, p_rejection_reason text DEFAULT NULL::text, p_order_id uuid DEFAULT NULL::uuid, p_ord …",
+    "returns": "TABLE(affected integer, applied boolean, detail text)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260709160300_20260709160300_fn_apply_crm_callback.sql",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "...",
+    "body": "DECLARE _rows INTEGER; _current_status TEXT; BEGIN CASE p_event_type WHEN 'sent_to_client' THEN UPDATE public.quotes SET last_sent_at = p_occurred_at, sent_at = COALESCE(sent_at, p_occurred_at), updated_at = NOW() WHERE id = p_quote_id; WHEN 'approved' THEN SELECT status INTO _current_status FROM public.quotes WHERE id = p_quote_id; IF _current_status IS NULL THEN RETURN QUERY SELECT 0, FALSE, 'quote_not_found'; RETURN; END IF; IF _current_status NOT IN ('draft') THEN RETURN QUERY SELECT 0, FALSE, 'invalid_transition:' || _current_status || '->approved'; RETURN; END IF; UPDATE public.quotes SET status = 'approved', approved_at = p_occurred_at, client_response = 'approved', client_response_at …",
     "raises": [],
-    "tables": []
+    "tables": [
+     "_current_status",
+     "quotes"
+    ]
    },
    "fn_apply_print_profiles": {
     "args": "p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true",
@@ -78165,6 +78168,21 @@
      "product_materials",
      "products",
      "products_with_materials"
+    ]
+   },
+   "fn_quotes_assert_status_transition": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_allowed text[]; BEGIN IF NEW.status IS NOT DISTINCT FROM OLD.status THEN RETURN NEW; END IF; v_allowed := CASE OLD.status WHEN 'draft' THEN ARRAY['pending', 'pending_approval', 'sent', 'cancelled'] WHEN 'pending_approval' THEN ARRAY['draft', 'pending', 'cancelled'] WHEN 'pending' THEN ARRAY['draft', 'pending_approval', 'sent', 'expired', 'cancelled'] WHEN 'sent' THEN ARRAY['approved', 'rejected', 'viewed', 'pending', 'expired', 'cancelled'] WHEN 'viewed' THEN ARRAY['approved', 'rejected', 'pending', 'expired', 'cancelled'] WHEN 'approved' THEN ARRAY['converted'] WHEN 'converted' THEN ARRAY[]::text[] WHEN 'rejected' THEN ARRAY['draft', 'sent', 'cancelled'] WHEN 'expired' THEN ARRAY[ …",
+    "raises": [
+     "Transicao de status de orcamento nao permitida: % -> % (orcamento %)"
+    ],
+    "tables": [
+     "OLD"
     ]
    },
    "update_notification_updated_at": {
@@ -98499,6 +98517,7 @@
    "supabase/migrations/20261223130000_restaura_search_path_achatado_12_12.sql",
    "supabase/migrations/20261223140000_webhook_quote_event_trigger.sql",
    "supabase/migrations/20261223140100_webhook_outbox_cron.sql",
+   "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
    "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -98875,6 +98894,7 @@
    "supabase/rollbacks/20261223100000_rollback.sql",
    "supabase/rollbacks/20261223120000_rollback.sql",
    "supabase/rollbacks/20261223130000_rollback.sql",
+   "supabase/rollbacks/20261224190000_rollback.sql",
    "supabase/rollbacks/20261224200000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
@@ -152667,6 +152687,94 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_quotes_block_champions_owned_status",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_apply_crm_callback",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_apply_crm_callback",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "convert_quote_to_order",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "convert_quote_to_order",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -154979,6 +155087,46 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "fn_apply_crm_callback",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "convert_quote_to_order",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select, insert, update, delete",
     "object": "ai_insights_cache",
     "objkind": "table",
@@ -157044,11 +157192,6 @@
     "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
    },
    {
-    "function": "fn_quotes_assert_status_transition",
-    "msg": "Transicao de status de orcamento nao permitida: % -> % (orcamento %)",
-    "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
-   },
-   {
     "function": "fn_spot_stock_collect_dispatch",
     "msg": "fn_spot_stock_collect_dispatch: SPOT_ACCESS_KEY ausente no Vault",
     "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
@@ -157724,6 +157867,11 @@
     "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
    },
    {
+    "function": "fn_quotes_block_champions_owned_status",
+    "msg": "Aprovação, recusa e pedido ficam no Promo Champions: o Gifts não grava o status % (orçamento %)",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -158232,6 +158380,11 @@
     "function": "update_quote_transactional",
     "msg": "Version must advance exactly once per transaction",
     "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_assert_status_transition",
+    "msg": "Transicao de status de orcamento nao permitida: % -> % (orcamento %)",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -173186,7 +173339,7 @@
   {
    "module": "e2e",
    "files": 642,
-   "lines": 78036,
+   "lines": 78047,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -175870,8 +176023,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3354,
-   "lines": 275907,
+   "files": 3355,
+   "lines": 276185,
    "tables": [
     "...",
     "admin_audit_log",
@@ -175970,8 +176123,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 377,
-   "lines": 31012,
+   "files": 378,
+   "lines": 31182,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -365094,6 +365247,10 @@
     "call": "notify_hardening_regression"
    },
    {
+    "file": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
+    "call": "notify"
+   },
+   {
     "file": "tests/contracts/webhook-schemas.ts",
     "call": "notify"
    },
@@ -381446,15 +381603,18 @@
     ]
    },
    "fn_apply_crm_callback": {
-    "args": "p_quote_id UUID, p_event_type TEXT, p_occurred_at TIMESTAMPTZ, p_approved_by TEXT DEFAULT NULL, p_rejection_reason TEXT DEFAULT NULL, p_order_id UUID DEFAULT NULL, p_order_number TEXT DEFAULT NULL",
-    "returns": "TABLE(affected INTEGER, applied BOOLEAN, detail TEXT)",
+    "args": "p_quote_id uuid, p_event_type text, p_occurred_at timestamp with time zone, p_approved_by text DEFAULT NULL::text, p_rejection_reason text DEFAULT NULL::text, p_order_id uuid DEFAULT NULL::uuid, p_ord …",
+    "returns": "TABLE(affected integer, applied boolean, detail text)",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260709160300_20260709160300_fn_apply_crm_callback.sql",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "...",
+    "body": "DECLARE _rows INTEGER; _current_status TEXT; BEGIN CASE p_event_type WHEN 'sent_to_client' THEN UPDATE public.quotes SET last_sent_at = p_occurred_at, sent_at = COALESCE(sent_at, p_occurred_at), updated_at = NOW() WHERE id = p_quote_id; WHEN 'approved' THEN SELECT status INTO _current_status FROM public.quotes WHERE id = p_quote_id; IF _current_status IS NULL THEN RETURN QUERY SELECT 0, FALSE, 'quote_not_found'; RETURN; END IF; IF _current_status NOT IN ('draft') THEN RETURN QUERY SELECT 0, FALSE, 'invalid_transition:' || _current_status || '->approved'; RETURN; END IF; UPDATE public.quotes SET status = 'approved', approved_at = p_occurred_at, client_response = 'approved', client_response_at …",
     "raises": [],
-    "tables": []
+    "tables": [
+     "_current_status",
+     "quotes"
+    ]
    },
    "fn_apply_print_profiles": {
     "args": "p_limit integer DEFAULT 200, p_dry_run boolean DEFAULT true",
@@ -398661,6 +398821,21 @@
      "products_with_materials"
     ]
    },
+   "fn_quotes_assert_status_transition": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "DECLARE v_allowed text[]; BEGIN IF NEW.status IS NOT DISTINCT FROM OLD.status THEN RETURN NEW; END IF; v_allowed := CASE OLD.status WHEN 'draft' THEN ARRAY['pending', 'pending_approval', 'sent', 'cancelled'] WHEN 'pending_approval' THEN ARRAY['draft', 'pending', 'cancelled'] WHEN 'pending' THEN ARRAY['draft', 'pending_approval', 'sent', 'expired', 'cancelled'] WHEN 'sent' THEN ARRAY['approved', 'rejected', 'viewed', 'pending', 'expired', 'cancelled'] WHEN 'viewed' THEN ARRAY['approved', 'rejected', 'pending', 'expired', 'cancelled'] WHEN 'approved' THEN ARRAY['converted'] WHEN 'converted' THEN ARRAY[]::text[] WHEN 'rejected' THEN ARRAY['draft', 'sent', 'cancelled'] WHEN 'expired' THEN ARRAY[ …",
+    "raises": [
+     "Transicao de status de orcamento nao permitida: % -> % (orcamento %)"
+    ],
+    "tables": [
+     "OLD"
+    ]
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -400658,11 +400833,6 @@
     "src": "supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql"
    },
    {
-    "function": "fn_quotes_assert_status_transition",
-    "msg": "Transicao de status de orcamento nao permitida: % -> % (orcamento %)",
-    "src": "supabase/migrations/20261203190000_quotes_status_transitions_guard.sql"
-   },
-   {
     "function": "fn_spot_stock_collect_dispatch",
     "msg": "fn_spot_stock_collect_dispatch: SPOT_ACCESS_KEY ausente no Vault",
     "src": "supabase/migrations/20261205130000_spot_stock_auto_collect_pg_net.sql"
@@ -401338,6 +401508,11 @@
     "src": "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql"
    },
    {
+    "function": "fn_quotes_block_champions_owned_status",
+    "msg": "Aprovação, recusa e pedido ficam no Promo Champions: o Gifts não grava o status % (orçamento %)",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
     "function": "fn_dryrun_standardize_supplier",
     "msg": "Acesso negado: requer perfil admin ou superior",
     "src": "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
@@ -401846,6 +402021,11 @@
     "function": "update_quote_transactional",
     "msg": "Version must advance exactly once per transaction",
     "src": "supabase/rollbacks/20261223090000_rollback.sql"
+   },
+   {
+    "function": "fn_quotes_assert_status_transition",
+    "msg": "Transicao de status de orcamento nao permitida: % -> % (orcamento %)",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
    },
    {
     "function": "audit_ownership_orphans",
@@ -413630,6 +413810,7 @@
    "e2e/flows/28-error-boundaries.spec.ts",
    "e2e/flows/webhook-fuzzing.spec.ts",
    "e2e/helpers/kit-quote-rest.ts",
+   "e2e/helpers/quotes-status-seed.ts",
    "e2e/reporters/redact-secrets.ts",
    "qa/migrations-draft/2026-06-18_security_definer_acl.sql",
    "qa/migrations-draft/2026-06-19_reposicao_variants_summary.sql",
@@ -414542,6 +414723,7 @@
    "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
    "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
    "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
+   "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
    "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -414592,6 +414774,7 @@
    "supabase/rollbacks/20261220120000_rollback.sql",
    "supabase/rollbacks/20261220130000_rollback.sql",
    "supabase/rollbacks/20261221090000_rollback.sql",
+   "supabase/rollbacks/20261224190000_rollback.sql",
    "supabase/rollbacks/20261224200000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
@@ -468486,6 +468669,94 @@
    },
    {
     "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_quotes_block_champions_owned_status",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_apply_crm_callback",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_apply_crm_callback",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "convert_quote_to_order",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "convert_quote_to_order",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
@@ -470795,6 +471066,46 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/rollbacks/20261221090000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_apply_crm_callback",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "convert_quote_to_order",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sign_quote_response",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_quote_approval_link",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_quote_response",
+    "objkind": "function",
+    "roles": "anon, service_role",
+    "src": "supabase/rollbacks/20261224190000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -483539,7 +483850,7 @@
   },
   "e2e/flows/04m-quotes-status-tooltips-a11y.spec.ts": {
    "path": "e2e/flows/04m-quotes-status-tooltips-a11y.spec.ts",
-   "lines": 94,
+   "lines": 95,
    "is_test": true,
    "temporal": [
     "await expect(tip).toBeVisible({ timeout: 2_000 });",
@@ -487662,7 +487973,7 @@
   },
   "e2e/helpers/quotes-status-seed.ts": {
    "path": "e2e/helpers/quotes-status-seed.ts",
-   "lines": 479,
+   "lines": 489,
    "exports": [
     "const ALL_BADGE_KEYS",
     "type BadgeKey",
@@ -487711,7 +488022,8 @@
    "rule_comments": [
     "`e2e-cleanup` apagar apenas estes registros.",
     "assinado. Ele serve apenas para exercitar UI com rotas mockadas e jamais"
-   ]
+   ],
+   "uses_service_role": true
   },
   "e2e/helpers/require-env-base-url.ts": {
    "path": "e2e/helpers/require-env-base-url.ts",
@@ -621116,6 +621428,14 @@
    "path": "supabase/migrations/20261223140100_webhook_outbox_cron.sql",
    "lines": 25
   },
+  "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql": {
+   "path": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
+   "lines": 278,
+   "side_effects": [
+    "notify"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql": {
    "path": "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql",
    "lines": 39,
@@ -622748,6 +623068,11 @@
   "supabase/rollbacks/20261223130000_rollback.sql": {
    "path": "supabase/rollbacks/20261223130000_rollback.sql",
    "lines": 415
+  },
+  "supabase/rollbacks/20261224190000_rollback.sql": {
+   "path": "supabase/rollbacks/20261224190000_rollback.sql",
+   "lines": 170,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20261224200000_rollback.sql": {
    "path": "supabase/rollbacks/20261224200000_rollback.sql",
@@ -649727,10 +650052,23 @@
   }
  },
  "git": {
-  "sha": "404a59d3749754b8a791c5dc7a2cc5a44a7b89e5",
+  "sha": "356732880e71b5ea26488022fe962a94069a0ee8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3567328",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "[DDL] fix(orcamentos): banco recusa aprovar, recusar e converter orçamento fora do retorno do Champions (#5333)",
+    "files": [
+     "e2e/flows/04m-quotes-status-tooltips-a11y.spec.ts",
+     "e2e/helpers/quotes-status-seed.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
+     "supabase/rollbacks/20261224190000_rollback.sql"
+    ]
+   },
    {
     "sha": "404a59d",
     "date": "2026-12-13",
@@ -650077,24 +650415,6 @@
     "author": "adm01-debug",
     "subject": "fix(docs): corrige referência a migration inexistente que reprovava o Gate 1 (#5212)",
     "files": []
-   },
-   {
-    "sha": "dfc964d",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix: fecha a suite de testes verde (frete, contrato/live da freight-quote, crm-reprocess, cart-limit) (#5277)",
-    "files": [
-     "scripts/check-actions-policy.mjs",
-     "src/components/cart/__tests__/CartLimitExhaustive.test.tsx",
-     "src/components/freight-plan/FreightQuotePanel.tsx",
-     "src/components/quotes/QuoteVersionCompare.tsx",
-     "src/components/quotes/__tests__/QuotesConfigurableList.selection.test.tsx",
-     "src/routes/__tests__/quote-templates-route.integration.test.tsx",
-     "tests/contracts/webhook-schemas.ts",
-     "tests/edge-functions/integration/crm-callback-reprocess-and-alerts.test.ts",
-     "tests/edge-functions/live/descriptors.ts",
-     "tests/edge-functions/live/freight-quote.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -650107,15 +650427,27 @@
     18
    ],
    [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    2
+   ],
+   [
     "src/tests/orphan-mounts.test.ts",
     2
    ],
    [
-    "tests/edge-functions/live/descriptors.ts",
-    2
+    "e2e/flows/04m-quotes-status-tooltips-a11y.spec.ts",
+    1
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
+    "e2e/helpers/quotes-status-seed.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261224190000_rollback.sql",
     1
    ],
    [
@@ -650164,18 +650496,6 @@
    ],
    [
     "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
     1
    ]
   ]
