@@ -3353,3 +3353,9 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+
+## 2026-12-13 — F2.4: backfill Ouro -> Prata (dado que só o Ouro tem volta para a Prata)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211020000` | `20261211020000_f24_backfill_ouro_para_prata.sql` | `cdf56ed169d6f9efbd691c705ebcb0bf30d1ecca2114e93a5ef438a902ed3405` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211020000`) SÓ com aprovação do dono (DDL + escrita em dado de produto). Preenche na Prata (`produtos_padronizacao`, `produtos_padronizacao_variantes`) apenas o campo vazio que o Ouro tem (custo, peso, medidas, descrição, caixa, capacidade, NCM, cor da variante); nunca sobrescreve nem apaga; não escreve no Ouro. Cópia célula a célula em `public._bkp_f24_backfill_prata_20261211` (RLS, sem acesso do app). Cria `fn_f24_backfill_ouro_para_prata` e `fn_f24_desfaz_backfill` (SECURITY INVOKER, EXECUTE revogado de PUBLIC/anon/authenticated). Desliga os gatilhos de usuário das duas tabelas durante a escrita (voltam ao fim). Em cópia: 27.088 células (21.348 em produtos_padronizacao + 5.740 em variantes), rollback exato. Rollback em `supabase/rollbacks/20261211020000_rollback.sql`. |
