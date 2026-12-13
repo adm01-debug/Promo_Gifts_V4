@@ -602,6 +602,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'Esta página.',
   },
   {
+    path: '/admin/alertas',
+    label: 'Alertas do Sistema',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'admin',
+    notes:
+      'RPC fn_system_alerts_list sobre a view v_system_alerts (src/hooks/admin/useSystemAlerts.ts:123).',
+  },
+  {
     path: '/admin/experiencia-usuario',
     label: 'Experiência do usuário',
     guard: 'AdminRoute',

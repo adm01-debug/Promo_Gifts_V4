@@ -20,8 +20,7 @@ export interface MagicUpShareSource {
 export type MagicUpShareResult =
   { ok: false; reason: string } | { ok: true; url: string; text: string };
 
-export const MAGIC_UP_SHARE_NO_IMAGE_REASON =
-  'Gere uma imagem antes de compartilhar no WhatsApp';
+export const MAGIC_UP_SHARE_NO_IMAGE_REASON = 'Gere uma imagem antes de compartilhar no WhatsApp';
 
 /** Nome do criativo: produto + cenário — o que identifica a peça compartilhada. */
 function buildMagicUpCreativeName(source: MagicUpShareSource): string {
@@ -40,6 +39,23 @@ function buildMagicUpShareText(source: MagicUpShareSource): string {
   const fallback = `${greeting}✨ Confira a imagem publicitária${color} com ${technique}:`;
   const description = source.copyPack?.whatsapp?.trim() || fallback;
   return `${description}\n${name}`;
+}
+
+/**
+ * Nome do arquivo compartilhado pela Web Share API. Derivado de produto + cenario
+ * para o cliente reconhecer a peca na conversa; nunca usa data URL.
+ */
+export function magicUpShareFileName(source: MagicUpShareSource, ext = 'png'): string {
+  const slug = [source.selectedProduct?.name, source.selectedScene?.title]
+    .map((value) => (value ?? '').trim())
+    .filter(Boolean)
+    .join(' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+  return `magic-up-${slug || 'criativo'}.${ext}`;
 }
 
 /** Prepara o link de compartilhamento; recusa (com motivo) quando não há imagem gerada. */

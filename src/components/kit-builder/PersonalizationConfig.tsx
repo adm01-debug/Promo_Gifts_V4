@@ -58,9 +58,11 @@ import { areaFaceLabel, deriveAreaFace } from '@/lib/kit-builder/area-face';
 import {
   buildKitMockupRequest,
   medidasAutoritativas,
+  percentNaFace,
   recusaPorMedidasAusentes,
   type MedidasProdutoCm,
 } from '@/components/kit-builder/kitMockupDimensions';
+import { ArtPositionPicker } from '@/components/kit-builder/ArtPositionPicker';
 
 /**
  * Switching the print area is independent of the technique grid, but a technique
@@ -167,6 +169,10 @@ export function reconcilePersonalizationForTechnique(
       ? (clampConfiguredDimension(personalization.height, technique.efetiva_altura_max) ??
         technique.efetiva_altura_max)
       : undefined,
+    // A posicao escolhida vale para a area anterior; a nova area pode ter outro
+    // ponto de gravacao, entao volta ao centro ate o vendedor escolher de novo.
+    artPositionX: undefined,
+    artPositionY: undefined,
     estimatedPrice: undefined,
     pricedQuantity: undefined,
     setupCost: undefined,
@@ -187,6 +193,8 @@ function kitMockupInputFingerprint(
   personalization: KitItemPersonalization,
 ): string {
   return JSON.stringify({
+    artPositionX: personalization.artPositionX ?? null,
+    artPositionY: personalization.artPositionY ?? null,
     artworkColors: personalization.artworkColors ?? [],
     artworkUrl: personalization.artworkUrl ?? null,
     displayName,
@@ -294,7 +302,8 @@ function ItemPersonalizationCard({
     setHeightDraft(personalization.height ? String(personalization.height) : '');
   }, [personalization.height]);
 
-  const widthError = widthLimit > 0 ? dimensionLimitMessage(widthDraft, widthLimit, 'largura') : null;
+  const widthError =
+    widthLimit > 0 ? dimensionLimitMessage(widthDraft, widthLimit, 'largura') : null;
   const heightError =
     heightLimit > 0 ? dimensionLimitMessage(heightDraft, heightLimit, 'altura') : null;
   const dimensionIssue = combineDimensionMessages(widthError, heightError);
@@ -812,6 +821,8 @@ function ItemPersonalizationCard({
                   dimensoes={dimensoes}
                   personalization={personalization}
                   onChange={onChange}
+                  maxWidthCm={currentTech?.efetiva_largura_max}
+                  maxHeightCm={currentTech?.efetiva_altura_max}
                 />
               )}
             </div>
@@ -892,15 +903,20 @@ interface PersonalizationPreviewProps {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   savedArtworkUrls?: string[];
+  /** Medidas máximas da área de gravação (cm), quando a técnica as informa. */
+  maxWidthCm?: number | null;
+  maxHeightCm?: number | null;
 }
 
-function PersonalizationPreview({
+export function PersonalizationPreview({
   displayName,
   imageUrl,
   dimensoes,
   personalization,
   onChange,
   savedArtworkUrls = [],
+  maxWidthCm,
+  maxHeightCm,
 }: PersonalizationPreviewProps) {
   const areaFace = useMemo(
     () =>
@@ -991,7 +1007,6 @@ function PersonalizationPreview({
             src={imageUrl}
             alt={`${side === 'front' ? 'Frente' : 'Verso'} de ${displayName}`}
             className="h-full w-full object-cover"
-            style={{ transform: side === 'back' ? 'scaleX(-1)' : undefined }}
           />
         ) : (
           <div className="flex h-full items-center justify-center">
@@ -999,8 +1014,15 @@ function PersonalizationPreview({
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent" />
-        {!personalization.generatedMockupUrl && personalization.artworkUrl ? (
-          <div className="absolute inset-x-[22%] top-[35%] flex aspect-square items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]">
+        {!personalization.generatedMockupUrl && personalization.artworkUrl && side === 'front' ? (
+          <div
+            className="absolute flex aspect-square w-[42%] items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]"
+            style={{
+              left: `${percentNaFace(personalization.artPositionX)}%`,
+              top: `${percentNaFace(personalization.artPositionY)}%`,
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
             {/* personalization-images é bucket privado: a URL devolvida pelo
                 upload responde 400. StorageImage assina no render. */}
             <StorageImage
@@ -1009,16 +1031,31 @@ function PersonalizationPreview({
               className="h-full w-full object-contain"
             />
           </div>
-        ) : !personalization.generatedMockupUrl ? (
-          <div className="absolute inset-x-[12%] top-[39%] rounded border border-dashed border-primary/50 bg-background/70 px-2 py-3 text-center text-xs font-medium text-muted-foreground backdrop-blur-sm">
+        ) : !personalization.generatedMockupUrl && side === 'front' ? (
+          <div
+            className="absolute w-[60%] rounded border border-dashed border-primary/50 bg-background/70 px-2 py-3 text-center text-xs font-medium text-muted-foreground backdrop-blur-sm"
+            style={{
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
             Envie ou reutilize uma arte
+          </div>
+        ) : null}
+        {/* O cat?logo guarda UMA foto por produto: o lado B n?o tem imagem real.
+            Antes o verso era a mesma foto espelhada (scaleX(-1)), o que dava ao
+            cliente a impress?o de ver a traseira do item. Agora o verso aparece
+            sem espelhamento e diz explicitamente que a imagem ? ilustrativa. */}
+        {!personalization.generatedMockupUrl && imageUrl && side === 'back' ? (
+          <div className="absolute inset-x-[8%] bottom-[14%] rounded border border-dashed border-muted-foreground/50 bg-background/85 px-2 py-2 text-center text-[11px] font-medium text-muted-foreground backdrop-blur-sm">
+            Imagem ilustrativa: o cat?logo n?o tem foto do verso deste item
           </div>
         ) : null}
       </div>
       {personalization.positionName && (
         <span className="absolute bottom-2 left-2 rounded bg-background/85 px-2 py-1 text-[10px] font-medium">
-          {personalization.positionName} ·{' '}
-          {areaFaceLabel(areaFace ?? side)}
+          {personalization.positionName} · {areaFaceLabel(areaFace ?? side)}
         </span>
       )}
     </div>
@@ -1104,6 +1141,22 @@ function PersonalizationPreview({
         </div>
       </div>
 
+      <ArtPositionPicker
+        x={personalization.artPositionX}
+        y={personalization.artPositionY}
+        positionName={personalization.positionName}
+        maxWidthCm={maxWidthCm}
+        maxHeightCm={maxHeightCm}
+        onChange={(x, y) =>
+          onChange({
+            ...personalization,
+            artPositionX: x,
+            artPositionY: y,
+            generatedMockupUrl: undefined,
+          })
+        }
+      />
+
       <MockupSwitchNotice />
 
       <Button
@@ -1182,7 +1235,6 @@ interface PersonalizationTarget {
   quantity: number;
 }
 
-
 /** Read-only projection of the left-hand target list — no new domain data. */
 function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarget[] }) {
   return (
@@ -1192,10 +1244,7 @@ function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarg
       </CardHeader>
       <CardContent className="space-y-2">
         {targets.map((target) => {
-          const configured = isPersonalizationConfigured(
-            target.personalization,
-            target.quantity,
-          );
+          const configured = isPersonalizationConfigured(target.personalization, target.quantity);
           // FT-107: estado inválido — técnica selecionada mas preço retornou 0 ou negativo
           const invalid =
             target.personalization.enabled &&

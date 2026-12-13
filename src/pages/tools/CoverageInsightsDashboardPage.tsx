@@ -26,12 +26,32 @@ const getTrend = (values: number[]) => {
   return Number((values[values.length - 1] - values[0]).toFixed(1));
 };
 
+const STORAGE_KEY = 'coverage-insights:snapshots:v1';
+
+const readStoredSnapshots = (): CoverageSnapshot[] => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    return parseDataset(raw);
+  } catch {
+    return [];
+  }
+};
+
+const persistSnapshots = (items: CoverageSnapshot[]) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ snapshots: items }));
+  } catch {
+    // modo privado ou cota cheia: segue apenas em memoria
+  }
+};
+
 export default function CoverageInsightsDashboardPage() {
   const [threshold, setThreshold] = useState(75);
-  // Inicia vazio — os dados de maio/2026 que ficavam aqui eram fictícios e não devem
-  // ser exibidos como reais. Use o botão "Importar JSON" para carregar dados reais
-  // exportados pelo pipeline de CI (formato: { snapshots: [...] }).
-  const [snapshots, setSnapshots] = useState<CoverageSnapshot[]>([]);
+  // Nada fictício: começa com o último relatório importado (persistido no navegador) e
+  // só muda quando o usuário importa o JSON exportado pelo pipeline de CI
+  // (formato: { snapshots: [...] }).
+  const [snapshots, setSnapshots] = useState<CoverageSnapshot[]>(readStoredSnapshots);
 
   const grouped = useMemo(() => {
     const map = new Map<string, CoverageSnapshot[]>();
@@ -83,7 +103,10 @@ export default function CoverageInsightsDashboardPage() {
                 if (!file) return;
                 const text = await file.text();
                 const data = parseDataset(text);
-                if (data.length > 0) setSnapshots(data);
+                if (data.length > 0) {
+                  setSnapshots(data);
+                  persistSnapshots(data);
+                }
               }}
             />
           </label>

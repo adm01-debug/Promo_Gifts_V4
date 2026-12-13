@@ -287,6 +287,7 @@ export function KitCard({
                   size="icon"
                   className="h-8 w-8"
                   onClick={onDuplicate}
+                  disabled={isBusy}
                   aria-label="Duplicar"
                 >
                   <Copy className="h-4 w-4" />

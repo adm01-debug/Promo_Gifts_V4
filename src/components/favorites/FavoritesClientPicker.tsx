@@ -4,12 +4,12 @@
  */
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, Search, Loader2, X } from 'lucide-react';
+import { AlertTriangle, Building2, Search, Loader2, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { searchCrm } from '@/lib/crm-db';
+import { searchCrm, selectCrmById } from '@/lib/crm-db';
 import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
 
 interface CompanyItem {
@@ -61,6 +61,33 @@ export function FavoritesClientPicker({ selectedClientId, selectedClientName, on
     retry: 0,
   });
 
+  /**
+   * Anexo A, linha 24/39 "cliente removido": o kit guarda o id do cliente no
+   * CRM. Se o cliente for apagado (ou o vendedor perder acesso) o orçamento
+   * ainda leva o nome congelado, sem ninguém perceber. Aqui conferimos a
+   * existência do vínculo; erro de rede não acusa cliente removido.
+   */
+  const { data: linkedExists, isLoading: checkingLinked } = useQuery({
+    queryKey: ['fav-client-picker-link', selectedClientId],
+    queryFn: async () => {
+      if (!selectedClientId) return true;
+      try {
+        const company = await selectCrmById<CrmCompany>(
+          'companies',
+          selectedClientId,
+          'id,razao_social,nome_fantasia',
+        );
+        return !!company;
+      } catch {
+        return true;
+      }
+    },
+    enabled: !!selectedClientId,
+    staleTime: 60 * 1000,
+    retry: 0,
+  });
+
+  const linkedClientMissing = !!selectedClientId && !checkingLinked && linkedExists === false;
   const list = useMemo(() => serverResults.slice(0, 20), [serverResults]);
 
   const isLoading = loadingServer;
@@ -68,14 +95,41 @@ export function FavoritesClientPicker({ selectedClientId, selectedClientName, on
   // Quando já tem cliente selecionado, mostra chip e permite remover
   if (selectedClientId && selectedClientName) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
+      <div
+        className={cn(
+          'flex items-center justify-between gap-2 rounded-lg border px-3 py-2',
+          linkedClientMissing
+            ? 'border-destructive/40 bg-destructive/5'
+            : 'border-primary/30 bg-primary/5',
+        )}
+        data-testid="favorites-client-selected"
+      >
         <div className="flex min-w-0 items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
-            <Building2 className="h-4 w-4 text-primary" />
+          <div
+            className={cn(
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-md',
+              linkedClientMissing ? 'bg-destructive/10' : 'bg-primary/10',
+            )}
+          >
+            {linkedClientMissing ? (
+              <AlertTriangle className="h-4 w-4 text-destructive" />
+            ) : (
+              <Building2 className="h-4 w-4 text-primary" />
+            )}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-foreground">{selectedClientName}</p>
-            <p className="text-[10px] text-muted-foreground">Cliente vinculado</p>
+            <p
+              className={cn(
+                'text-[10px]',
+                linkedClientMissing ? 'text-destructive' : 'text-muted-foreground',
+              )}
+              role={linkedClientMissing ? 'alert' : undefined}
+            >
+              {linkedClientMissing
+                ? 'Cliente removido do CRM: confira os dados ou troque o cliente antes de enviar'
+                : 'Cliente vinculado'}
+            </p>
           </div>
         </div>
         <Button

@@ -19,6 +19,12 @@
  *     isso acontece em PR de fork e em push de tag, que não vão para produção.
  *   - commit COM run do workflow e sem `Gate Final` concluído/success: bloqueia.
  *     Aqui está o ganho: o deploy espera o gate em vez de atropelá-lo.
+ *   - run do workflow ainda `queued` (nenhum job iniciado, nenhum runner pegou
+ *     o run): libera. Sem job iniciado não existe veredito a esperar — a fila do
+ *     repositório já chegou a ficar sem runner e, como a Vercel não redispara
+ *     deploy quando o gate finalmente conclui, bloquear aqui parava 100% das
+ *     promoções para sempre (observado em 23/12/2026: 12 deploys de produção
+ *     seguidos CANCELADOS em ~5s).
  *
  * Sem `VERCEL_GIT_COMMIT_SHA` (execução fora da Vercel) e sem `--sha`: sai 75,
  * que não é 0 nem 1 — a Vercel trata como falha do ignoreCommand e constrói,
@@ -61,11 +67,14 @@ function concluir(status, summary) {
   emitCheckResult({ check: 'vercel-promotion-gate', status, summary });
 }
 
+/** Conclusões que provam veredito vermelho — não existe deploy possível. */
+const CONCLUSOES_VERMELHAS = new Set(['failure', 'cancelled', 'timed_out', 'action_required']);
+
 /**
  * Decide a promoção a partir do que a API devolveu. Pura de propósito: é o
  * núcleo que o teste unitário exercita sem tocar na rede.
  *
- * @param {{runsDoGate: {conclusion: string|null}[], gate: {status: string, conclusion: string|null}|null}} entrada
+ * @param {{runsDoGate: {status?: string|null, conclusion: string|null}[], gate: {status: string, conclusion: string|null}|null}} entrada
  * @returns {{acao: 'deploy'|'skip', motivo: string}}
  */
 export function avaliar({ runsDoGate, gate }) {
@@ -73,10 +82,26 @@ export function avaliar({ runsDoGate, gate }) {
     return { acao: 'deploy', motivo: `commit sem run de ${GATE_WORKFLOW}` };
   }
   if (!gate) {
+    // Run na fila sem job iniciado = nenhum runner pegou. O gate não vai
+    // publicar veredito e a Vercel não redispara o build quando ele concluir;
+    // esperar aqui é esperar para sempre.
+    const iniciou = runsDoGate.some((r) => (r.status && r.status !== 'queued') || r.conclusion);
+    if (!iniciou) {
+      return {
+        acao: 'deploy',
+        motivo: `run de ${GATE_WORKFLOW} ainda em fila (sem job iniciado); nenhum veredito a esperar`,
+      };
+    }
     return { acao: 'skip', motivo: `run de ${GATE_WORKFLOW} sem check "${GATE_CHECK}"` };
   }
   if (gate.conclusion === 'success') {
     return { acao: 'deploy', motivo: `"${GATE_CHECK}" concluído em success` };
+  }
+  if (CONCLUSOES_VERMELHAS.has(gate.conclusion)) {
+    return {
+      acao: 'skip',
+      motivo: `"${GATE_CHECK}" concluído em ${gate.conclusion}; commit não tem veredito verde`,
+    };
   }
   return {
     acao: 'skip',

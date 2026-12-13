@@ -87,11 +87,13 @@ export function useTabelasPrecoOficiais(
         .select(COLUMNS)
         .order('grupo_tecnica', { ascending: true, nullsFirst: false })
         .order('ordem_exibicao', { ascending: true, nullsFirst: false })
-        .limit(limit);
+        .limit(limit)
+        .returns<TabelaPrecoOficialRow[]>();
 
       if (queryError) throw new Error(queryError.message);
-      // O gerador marca toda coluna de view como anulavel.
-      const rows = (rowsData ?? []) as unknown as TabelaPrecoOficialRow[];
+      // O gerador marca toda coluna de view como anulavel; `.returns<T>()`
+      // fixa o contrato da view uma vez, sem asserção no ponto de uso.
+      const rows = rowsData ?? [];
       return rows;
     },
     staleTime: 10 * 60 * 1000,

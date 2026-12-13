@@ -35,7 +35,7 @@ vi.mock('@/integrations/supabase/client', () => {
         ? { data: [divergence('d1', 'A'), divergence(null, 'B')], error: null, count: 3 }
         : { data: [audit('p1', 'A'), audit(null, 'B')], error: null, count: 3 };
     const q: Record<string, unknown> = {};
-    for (const m of ['select', 'eq', 'is', 'in', 'order', 'limit']) q[m] = () => q;
+    for (const m of ['select', 'eq', 'is', 'in', 'order', 'limit', 'returns']) q[m] = () => q;
     q.then = (ok: (v: unknown) => unknown) => Promise.resolve(ok(resultado));
     return q;
   };

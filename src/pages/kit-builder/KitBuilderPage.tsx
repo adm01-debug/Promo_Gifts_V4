@@ -21,12 +21,15 @@ import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog'
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
 import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
+import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
 import type { FreightPlan } from '@/lib/freight';
-import type { KitMakerGuideChapterId } from '@/lib/kit-builder';
+import { formatCurrency, getKitItemLineId, type KitItem } from '@/lib/kit-builder';
+import type { KitMakerGuideChapterId } from '@/lib/kit-builder/guide-content';
+import { summarizeReplacementPrice } from '@/lib/kit-builder/replace-item';
 
 const KitIsometricPreview = lazy(() =>
   import('@/components/kit-builder/KitIsometricPreview').then((m) => ({
@@ -34,9 +37,28 @@ const KitIsometricPreview = lazy(() =>
   })),
 );
 
+/** FT-129: troca de item precisa mostrar o efeito no preço, não só concluir em silêncio. */
+function announceReplacementPrice(previous: KitItem | undefined, next: KitItem) {
+  const summary = summarizeReplacementPrice(previous, next);
+  if (!summary) {
+    toast('Item trocado', {
+      description: 'A quantidade da linha foi mantida. Preço do substituto ainda não confirmado.',
+    });
+    return;
+  }
+  const variation =
+    summary.deltaTotal === 0
+      ? 'sem alteração de preço'
+      : `${summary.deltaTotal > 0 ? '+' : '-'}${formatCurrency(Math.abs(summary.deltaTotal))} no total`;
+  toast('Item trocado', {
+    description: `${summary.quantity} un. mantidas. ${formatCurrency(summary.previousUnitPrice)} → ${formatCurrency(summary.nextUnitPrice)} por unidade, ${variation}.`,
+  });
+}
+
 export default function KitBuilderPage() {
   const { state, actions, meta } = useKitBuilderPageState();
   const { handleSaveKit, redo, undo } = actions;
+  const boxSwap = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
   const [tourOpen, setTourOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideChapter, setGuideChapter] = useState<KitMakerGuideChapterId>('items');
@@ -246,6 +268,7 @@ export default function KitBuilderPage() {
         noIndex
       />
       {!state.isLanding && <KitShortcutsDialog />}
+      {boxSwap.confirmDialog}
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
       <KitMakerGuideDialog
         open={guideOpen}
@@ -310,6 +333,7 @@ export default function KitBuilderPage() {
             isAutoSaving={meta.isAutoSaving}
             lastSavedAt={meta.lastSavedAt}
             autoSaveError={meta.autoSaveError}
+            isConflictError={meta.isConflictError}
             onRetryAutoSave={() => {
               void actions.retryAutoSave();
             }}
@@ -354,7 +378,7 @@ export default function KitBuilderPage() {
                         selectedBox={state.kitState.box}
                         kitItems={state.kitState.items}
                         kitName={state.kitState.name}
-                        onSelect={actions.selectBox}
+                        onSelect={boxSwap.handleSelectBox}
                         onClear={actions.clearBox}
                         boxes={state.availableBoxes}
                         allBoxes={state.allAvailableBoxes}
@@ -400,8 +424,12 @@ export default function KitBuilderPage() {
                         canProceed={state.wizardState.canProceed}
                         replaceTarget={replaceTarget}
                         onReplaceItem={(oldItemId, newItem) => {
+                          const previous = state.kitState.items.find(
+                            (item) => getKitItemLineId(item) === oldItemId,
+                          );
                           const result = actions.replaceItem(oldItemId, newItem);
                           setReplaceItemTarget(null);
+                          if (result.fits) announceReplacementPrice(previous, newItem);
                           actions.goToStep('personalization');
                           return result;
                         }}
