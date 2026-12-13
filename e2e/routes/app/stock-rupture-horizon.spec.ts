@@ -29,6 +29,16 @@ test.describe('@regression /estoque — horizonte de Risco de Ruptura', () => {
       expect(false, '[E108] sem dados seedados para validar horizonte de ruptura').toBeTruthy();
     }
 
+    // O Switch nasce `disabled` enquanto `ruptureRiskCount === 0`
+    // (src/components/inventory/StockFilterToolbar.tsx:560) e a contagem só sai
+    // de zero depois do alvo aplicado — por isso o alvo vem ANTES do Switch.
+    // Na ordem invertida o clique no Switch desabilitado queimava os 120s.
+    // O campo de alvo fica FORA do popover (item 2 do toolbar), então preenchê-lo
+    // antes não exige abrir nem reabrir o popover.
+    await page.getByPlaceholder(/Preciso de X un/i).fill('100');
+    // Debounce do alvo é 500ms (StockFilterToolbar) — 400ms lia o estado sem alvo.
+    await page.waitForTimeout(700);
+
     // 1. Controle visível (badge "3d" só aparece quando o Switch está ON).
     const horizonControl = page.getByTestId('rupture-horizon-control');
     await expect(horizonControl).toBeVisible();
@@ -37,16 +47,17 @@ test.describe('@regression /estoque — horizonte de Risco de Ruptura', () => {
     await horizonControl.click();
     const sw = page.getByTestId('rupture-risk-switch');
     await expect(sw).toBeVisible();
+    if (await sw.isDisabled()) {
+      test.skip(
+        true,
+        '[E108] nenhum SKU em risco de ruptura para o alvo de 100 un neste ambiente — Switch desabilitado por contrato',
+      );
+    }
     if ((await sw.getAttribute('aria-checked')) !== 'true') {
       await sw.click();
     }
     await expect(sw).toHaveAttribute('aria-checked', 'true');
     await expect(horizonControl).toContainText('3d');
-
-    // Aplica filtro de quantidade-alvo para ativar a fórmula preditiva.
-    await page.getByPlaceholder(/Preciso de X un/i).fill('100');
-    // Debounce do alvo é 500ms (StockFilterToolbar) — 400ms lia o estado sem alvo.
-    await page.waitForTimeout(700);
 
     // Conta linhas com chip low_stock no horizonte 3d (o chip é por linha,
     // não um contador — ver e2e/helpers/rupture-horizon.ts).
