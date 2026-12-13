@@ -103,8 +103,8 @@ export function ProductDetailHero({
   const minQuantity = product.minQuantity || 1;
   const stockInfo = getStockStatusInfo(product.stockStatus);
 
-  // P0 #44 — idade real da sincronização de estoque vinda do bronze
-  // (`last_sync_at`/`last_stock_update_at` recebem now() e não servem).
+  // P0 #44 — idade real da sincronização de estoque vinda do Ouro
+  // (`variant_supplier_sources.stock_synced_at`); `last_sync_at`/`last_stock_update_at` recebem now() e não servem.
   const stockSyncedAt = useProductStockSyncedAt(product.variations, selectedVariation?.id);
 
   const { badges: intelBadges } = useProductIntelligenceBadges(id, {
