@@ -389,6 +389,34 @@ describe('a hidratação de auth é medida', () => {
   });
 });
 
+describe('a ficha de produto tem navegação por seções', () => {
+  it('ProductDetail monta ProductSectionNav com as abas das seções que existem', () => {
+    const pdp = ler('src/pages/products/ProductDetail.tsx');
+    expect(pdp).toContain("from '@/components/products/ProductSectionNav'");
+    expect(pdp).toContain('<ProductSectionNav');
+    expect(pdp).toContain("id: 'sec-descricao'");
+    expect(pdp).toContain("id: 'sec-semelhantes'");
+    expect(pdp).toContain("id: 'sec-historico'");
+    expect(pdp).toContain("id: 'sec-inteligencia'");
+  });
+
+  it('cada aba tem uma âncora correspondente renderizada', () => {
+    const pdp = ler('src/pages/products/ProductDetail.tsx');
+    const hero = ler('src/pages/products/product-detail/ProductDetailHero.tsx');
+    expect(hero).toContain('id="sec-descricao"');
+    for (const id of ['sec-semelhantes', 'sec-historico', 'sec-inteligencia']) {
+      expect(pdp).toContain(`id="${id}"`);
+    }
+  });
+
+  it('a barra de seções não fica sob o cabeçalho fixo do produto', () => {
+    const pdp = ler('src/pages/products/ProductDetail.tsx');
+    expect(pdp).toContain('md:top-[max(var(--header-h,56px),3.5rem)]');
+    const sticky = ler('src/components/products/ProductStickyHeader.tsx');
+    expect(sticky).toContain('h-14');
+  });
+});
+
 describe('a prévia em hover do produto está montada', () => {
   it('a linha da tabela envolve o nome com ProductHoverPreview', () => {
     const row = ler('src/components/products/table-view/ProductTableRow.tsx');
