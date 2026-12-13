@@ -2,7 +2,7 @@
 
 Etapa 81 do plano de frete. Este documento descreve a chamada que o Promo Gifts faz para pedir
 cotação de frete ao Loggi Flow. O lado Promo está em `src/lib/freight/quoteContract.ts` (zod). O lado
-Loggi (`supabase/functions/_shared/freightQuoteContract.ts`) deve ser escrito a partir do bloco abaixo.
+Loggi está em `supabase/functions/_shared/freightQuoteContract.ts` e o endpoint em `supabase/functions/freight-quote/index.ts` (implementados em 2026-12-13 a partir do bloco abaixo; a chamada real exige `LOGGI_FREIGHT_QUOTE_URL` e `LOGGI_SERVICE_KEY` no ambiente da edge).
 
 ## Como funciona
 

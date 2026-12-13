@@ -31,6 +31,19 @@ export const DEV_ONLY_ROUTE_PREFIXES = [
   '/admin/infra-ops',
   '/admin/audit-suite',
   '/admin/saude-banco',
+  // Telas que o roteador já monta sob `<DevRoute />` mas que faltavam aqui —
+  // sem elas o sidebar/breadcrumb ofereciam ao gestor um link que caía em
+  // `DevAccessDeniedPage`. Fonte da verdade é o guard do roteador.
+  '/admin/badges-inteligencia',
+  '/admin/ema-health',
+  '/admin/v4-callbacks',
+  '/admin/design-tokens',
+  '/admin/client-performance',
+  '/admin/external-db',
+  '/admin/consumo-ia',
+  '/admin/storage-test',
+  '/admin/cloudflare-images',
+  '/external-db-test',
 ] as const;
 
 /** Prefixos `/admin/*` administrativos (não técnicos) — exigem `admin` ou `dev`. */

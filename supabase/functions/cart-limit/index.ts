@@ -1,12 +1,9 @@
 /**
- * test-cart-limit — Edge function de CI para validar o trigger enforce_seller_cart_limit.
+ * cart-limit — utilitario de diagnostico (role dev), nao uma edge de teste.
  *
- * IMPORTANTE: cria usuário temporário via auth.admin para evitar:
- *  - Violar FK (seller_id REFERENCES auth.users) com UUID falso
- *  - Contaminar/apagar dados de usuários reais
- * Cleanup: deleteUser cascateia seller_carts (ON DELETE CASCADE).
- *
- * Limite atual: MAX_SELLER_CARTS = 50 (enforcement client-side; backend sem trigger desde 20260623172606).
+ * Renomeado de `test-*` em 2026-12-13: o padrao `test-*` em supabase/functions/
+ * confundia com suite de teste (item 4 de edge-functions na auditoria) — estas
+ * funcoes nao tem assertion, so executam uma acao e devolvem contadores.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
