@@ -15,6 +15,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TECNICAS_QUERY_KEYS } from '@/hooks/tecnicas/keys';
 import type { PersonalizationTechniqueRaw } from '@/types/tecnica-unificada';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import {
   toTecnicaPriceTablePatch,
   TECNICA_FIELD_NOT_PERSISTED_MESSAGE,
@@ -87,7 +88,8 @@ export function useTecnicaMutations() {
       toast.success('T?cnica criada!');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Erro ao criar t?cnica');
+      logger.error('[useTecnicaMutations] falha ao criar técnica', error);
+      toast.error('Erro ao criar técnica');
     },
   });
 
