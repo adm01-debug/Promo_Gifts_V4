@@ -76,14 +76,19 @@ describe('QuotesConfigurableList — aprovar da lista', () => {
     Element.prototype.scrollIntoView = vi.fn() as unknown as Element['scrollIntoView'];
   });
 
-  it('aprova o orçamento pelo mesmo caminho que o pai já usa para o lote', async () => {
+  // Decisão do dono (13/12/2026): aprovação é no Promo Champions. O item vira
+  // aviso desabilitado e não chama o handler do lote.
+  it('mostra o aviso do Promo Champions no lugar de aprovar', async () => {
     const onBulkStatusChange = vi.fn();
     renderList({ onBulkStatusChange }, 'sent');
 
     const user = await openRowMenu();
-    await user.click(screen.getByTestId('quote-row-menu-approve-q-1'));
+    const item = screen.getByTestId('quote-row-menu-approve-q-1');
+    expect(item).toHaveAttribute('data-disabled');
+    expect(item).toHaveTextContent('Aprovação e pedido ficam no Promo Champions');
+    await user.click(item);
 
-    expect(onBulkStatusChange).toHaveBeenCalledWith(['q-1'], 'approved');
+    expect(onBulkStatusChange).not.toHaveBeenCalled();
   }, 15000);
 
   it('não oferece aprovar quando a transição é inválida para o status atual', async () => {

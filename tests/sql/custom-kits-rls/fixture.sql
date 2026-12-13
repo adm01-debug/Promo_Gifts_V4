@@ -176,3 +176,96 @@ INSERT INTO public.custom_kits(id, user_id, name) VALUES
   ('10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000a','kit A'),
   ('10000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000b','kit B'),
   ('10000000-0000-0000-0000-00000000000d','00000000-0000-0000-0000-00000000000d','kit D');
+
+
+-- ---------------------------------------------------------------------------
+-- Kit Maker colaboradores: espelho vivo de public.kit_collaborators e do
+-- contrato das RPCs de persistencia (lido de producao em 2026-12-24, so SELECT).
+-- ESTADO PRE-MIGRATION: as 4 policies de custom_kits acima NAO tem colaborador e
+-- is_kit_collaborator ainda e SECURITY INVOKER. O runner aplica
+-- supabase/migrations/20261224100000_kit_collaborator_access.sql sobre esta
+-- fixture antes dos casos: e a migration real que esta sob teste.
+CREATE TABLE public.kit_collaborators (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  kit_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  permission text NOT NULL DEFAULT 'view'::text,
+  invited_by uuid,
+  invited_email text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT kit_collaborators_pkey PRIMARY KEY (id),
+  CONSTRAINT kit_collaborators_kit_id_fkey FOREIGN KEY (kit_id) REFERENCES public.custom_kits(id) ON DELETE CASCADE,
+  CONSTRAINT kit_collaborators_kit_id_user_id_key UNIQUE (kit_id, user_id),
+  CONSTRAINT kit_collaborators_permission_check CHECK (permission = ANY (ARRAY['view'::text, 'edit'::text]))
+);
+
+ALTER TABLE public.kit_collaborators ENABLE ROW LEVEL SECURITY;
+GRANT INSERT, SELECT, UPDATE, DELETE, REFERENCES, TRIGGER ON public.kit_collaborators TO authenticated;
+
+CREATE TABLE public.kit_save_requests (
+  request_id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  kit_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT kit_save_requests_pkey PRIMARY KEY (request_id),
+  CONSTRAINT kit_save_requests_kit_id_fkey FOREIGN KEY (kit_id) REFERENCES public.custom_kits(id) ON DELETE CASCADE,
+  CONSTRAINT kit_save_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+
+ALTER TABLE public.kit_save_requests ENABLE ROW LEVEL SECURITY;
+GRANT INSERT, SELECT, UPDATE, DELETE, REFERENCES, TRIGGER ON public.kit_save_requests TO authenticated;
+
+CREATE POLICY kit_save_requests_insert_own ON public.kit_save_requests AS PERMISSIVE FOR INSERT TO authenticated
+  WITH CHECK ((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)));
+CREATE POLICY kit_save_requests_select_own ON public.kit_save_requests AS PERMISSIVE FOR SELECT TO authenticated
+  USING ((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)));
+
+CREATE UNIQUE INDEX custom_kits_one_pinned_per_user_idx
+  ON public.custom_kits (user_id)
+  WHERE is_pinned;
+
+CREATE OR REPLACE FUNCTION public.is_kit_owner(_kit_id uuid, _user_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM public.custom_kits WHERE id = _kit_id AND user_id = _user_id);
+$function$;
+
+CREATE OR REPLACE FUNCTION public.is_kit_collaborator(_kit_id uuid, _user_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM public.kit_collaborators WHERE kit_id = _kit_id AND user_id = _user_id);
+$function$;
+
+REVOKE ALL ON FUNCTION public.is_kit_owner(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.is_kit_collaborator(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_kit_owner(uuid, uuid) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_kit_collaborator(uuid, uuid) TO anon, authenticated, service_role;
+
+CREATE POLICY "Owner can invite collaborators" ON public.kit_collaborators AS PERMISSIVE FOR INSERT TO authenticated
+  WITH CHECK (is_kit_owner(kit_id, ( SELECT ( SELECT auth.uid() AS uid) AS uid)));
+CREATE POLICY "Owner can remove collaborators" ON public.kit_collaborators AS PERMISSIVE FOR DELETE TO authenticated
+  USING (is_kit_owner(kit_id, ( SELECT ( SELECT auth.uid() AS uid) AS uid)));
+CREATE POLICY "Owner can update collaborators" ON public.kit_collaborators AS PERMISSIVE FOR UPDATE TO authenticated
+  USING (is_kit_owner(kit_id, ( SELECT ( SELECT auth.uid() AS uid) AS uid)));
+CREATE POLICY "View collaborators if owner or self" ON public.kit_collaborators AS PERMISSIVE FOR SELECT TO authenticated
+  USING ((is_kit_owner(kit_id, ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (user_id = auth.uid())));
+
+-- E colabora com permissao 'edit' no kit de A; F colabora com 'view'; G e alheio.
+INSERT INTO auth.users(id) VALUES
+  ('00000000-0000-0000-0000-00000000000e'),
+  ('00000000-0000-0000-0000-00000000000f'),
+  ('00000000-0000-0000-0000-000000000010');
+INSERT INTO public.user_roles(user_id, role) VALUES
+  ('00000000-0000-0000-0000-00000000000e','vendedor'),
+  ('00000000-0000-0000-0000-00000000000f','vendedor'),
+  ('00000000-0000-0000-0000-000000000010','vendedor');
+INSERT INTO public.kit_collaborators(kit_id, user_id, permission, invited_by) VALUES
+  ('10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000e','edit','00000000-0000-0000-0000-00000000000a'),
+  ('10000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000f','view','00000000-0000-0000-0000-00000000000a');
