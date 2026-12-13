@@ -4,8 +4,7 @@
  * Cobre o gap deixado por `magazine-smoke.spec.ts` (que só valida leitura):
  *   1. Autentica via `loginAs` (skip auto se .env.e2e ausente).
  *   2. Cria uma revista (magazine-create-btn).
- *   3. Preenche título com prefixo `e2eName(...)` para o cleanup escopado
- *      não deixar lixo no BD Gold.
+ *   3. Preenche título com o marcador `autocleanMagazineTitle()`.
  *   4. Adiciona 1 produto (step "Produtos").
  *   5. Vai à etapa "Layout & Gerar" e clica em "Publicar".
  *   6. Concede permissão de clipboard APÓS navegação confirmada.
@@ -15,6 +14,9 @@
  *      - Aberta em uma nova aba pública, a URL renderiza sem redirecionar
  *        para /login e sem enviar header Authorization à edge
  *        magazine-public-view.
+ *   8. Limpeza (`e2e/helpers/magazine-cleanup.ts`): o `afterEach` exclui a
+ *      revista criada (mesmo em falha/timeout) pela RPC de exclusão do app,
+ *      e o início do teste varre execuções mortas com o mesmo marcador.
  *
  * Convenções do projeto E2E:
  *   - Seletores via `[data-testid=...]` (memória E2E Selectors Policy).
@@ -41,7 +43,13 @@ import {
   shouldRetryBrowserError,
 } from '../helpers/http-status';
 import { gotoAndSettle, waitForRouteIdle } from '../helpers/nav';
-import { e2eName } from '../helpers/e2e-resources';
+import {
+  autocleanMagazineTitle,
+  readMagazineSession,
+  softDeleteMagazine,
+  sweepStaleAutocleanMagazines,
+  type MagazineSession,
+} from '../helpers/magazine-cleanup';
 
 const PUBLIC_TOKEN_RE = /\/revista-publica\/([a-f0-9]{16,64})/i;
 const MAGAZINE_LIST_ATTEMPTS = 3;
@@ -99,6 +107,19 @@ async function openMagazineWhenBackendReady(page: Page): Promise<void> {
 
 test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
   test.setTimeout(600_000);
+
+  // Revista criada por este teste + sessão usada para excluí-la no afterEach.
+  let created: { id: string; session: MagazineSession } | null = null;
+
+  test.afterEach(async ({ page }) => {
+    if (!created) return;
+    const { id, session } = created;
+    created = null;
+    // Prefere o JWT atual da página (o app renova a sessão); cai no capturado.
+    const fresh = await readMagazineSession(page);
+    await softDeleteMagazine(fresh.session ?? session, id);
+  });
+
   test('publica revista e copia URL pública gerada', async ({ page, context }) => {
     await loginAs(page);
 
@@ -108,6 +129,14 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
     // "Nova revista" enquanto o PostgREST ainda estava em cold start e deixava
     // leitura + escrita competirem pela mesma conexão.
     await openMagazineWhenBackendReady(page);
+
+    // Sem sessão para limpar, não cria: falhar é melhor que deixar lixo no banco.
+    const sessionResult = await readMagazineSession(page);
+    if (!sessionResult.session) {
+      throw new Error(`sem sessão para limpar a revista criada: ${sessionResult.reason}`);
+    }
+    const session = sessionResult.session;
+    await sweepStaleAutocleanMagazines(session);
 
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
       origin: new URL(page.url()).origin,
@@ -129,11 +158,14 @@ test.describe('@smoke Magazine — fluxo autenticado de publicação', () => {
     expect(createResponse.ok(), `magazine_create_v2 respondeu ${createResponse.status()}`).toBe(
       true,
     );
+    const createdPayload = (await createResponse.json()) as { magazine_id?: string };
+    expect(createdPayload.magazine_id, 'magazine_create_v2 não devolveu magazine_id').toBeTruthy();
+    created = { id: String(createdPayload.magazine_id), session };
     await page.waitForURL(/\/magazine\/[a-f0-9-]{6,}/i, { timeout: 120_000 });
     await waitForRouteIdle(page);
 
-    // 2) Preenche o título com prefixo E2E (cleanup escopado).
-    const title = e2eName('magazine-publish');
+    // 2) Preenche o título com o marcador reconhecido pela varredura.
+    const title = autocleanMagazineTitle();
     const titleInput = page.locator('[data-testid="magazine-title-input"]').first();
     await titleInput.waitFor({ state: 'visible', timeout: 20_000 });
     await titleInput.fill(title);

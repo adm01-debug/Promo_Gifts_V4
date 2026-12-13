@@ -1168,6 +1168,430 @@ quebra o teste.
 >100 funcoes cobertas, nenhuma violacao fora da lista, lista sem entrada morta). Verificado: vitest 5/5 e
 `tsc -p tsconfig.app.json` 0 erros.
 
+## Alerta de preco de gravacao passa a olhar o gold, nao so o bronze (2026-12-13)
+
+`isSpotCustomizationStale` (`src/hooks/admin/useSpotCustomizationStatus.ts`) media so `raw_age_days`, que vem
+de `max(updated_at)` em `supplier_customization_raw` - o **bronze**. Com o coletor rodando, o bronze fica
+fresco todos os dias **mesmo quando a promocao para `product_customization_prices` (o gold) falha**, e o card
+`SpotCustomizationStatusCard` aparecia verde com o preco de gravacao congelado. Foi exatamente o estado de
+junho a dezembro/2026: 327 linhas de bronze coletadas, `prices_last_updated_at` em 2026-06-13 e o card sem
+nenhum aviso.
+
+Agora `isSpotCustomizationStale` soma duas condicoes: bronze parado (`isSpotBronzeStale`, regra antiga
+preservada) **ou** gold parado (`idadeEmDias(prices_last_updated_at) > SPOT_CUSTOMIZATION_STALE_DAYS`).
+`prices_last_updated_at` e opcional no tipo para nao quebrar chamadas parciais - ausente = semantica antiga.
+A mensagem do card ramifica: "Ultimo lote ha N dias" (bronze) vs "Bronze em dia, mas os precos por produto
+(gold) estao parados ha N dias - a promocao nao esta rodando".
+
+Nao toca no `updated_at` do bronze: e o campo que alimenta o proprio alerta de bronze parado.
+
+Verificacao: `OrfaosOrcamentosPaineis.test.tsx` + `useWebhookOutbox.test.tsx` 18/18, `eslint` exit 0,
+`tsc -p tsconfig.app.json` 0 erros.
+
+## 2026-12-13 — barra de "vistos recentemente" montada na pagina de produto
+
+Achado desta sessao (nao constava no catalogo): `src/components/products/RecentlyViewedBar.tsx`
+(149 linhas) nunca era importado por nenhuma pagina. O estado e a sincronizacao com o servidor
+existiam — `useRecentlyViewedStore` + `useRecentlyViewedSync`, alimentados por
+`ProductDetail.tsx:215` (`addToRecentlyViewed`) — e o unico consumidor visual do store era
+`RecentlyViewedPopover`, montado em `CatalogHeader.tsx:188` e `FiltersPage.tsx:344`.
+
+Efeito: quem abria um produto gravava o item, mas nao tinha nenhum atalho na propria pagina para
+voltar ao que viu antes. A barra e agora montada em `ProductDetail.tsx` logo acima da secao de
+produtos semelhantes, com guarda em `src/tests/orphan-mounts.test.ts`.
+
+## 2026-12-13 — painel de prompts de IA declarado como legado (anexo B linha 62)
+
+Medicao: `mockup_prompt_configs` tem 0 linhas em producao e **nenhuma** edge function nem hook do front
+a consultam (grep em `supabase/functions` e `src`: as unicas referencias sao
+`src/components/admin/MockupPromptManager.tsx` e `src/integrations/supabase/types.ts`). A razao e
+estrutural: `supabase/functions/generate-mockup/index.ts:22-26` declara a funcao como *deterministic canvas
+compositor* — a rota de IA ("nano-banana") foi removida — e o texto de gravacao exibido vem de
+`src/hooks/mockup/techniquePrompts.ts`, hardcoded no front. Ou seja: a tabela nao tem consumidor por
+desenho, nao por bug.
+
+Decisao: nao apagar o painel (trabalho de outro agente, com historico de versoes em
+`mockup_prompt_history`) e nao fingir que ele controla a geracao. O painel passou a declarar o estado
+real: `Alert` no topo de `MockupPromptManager.tsx` (`data-testid="mockup-prompts-legado-aviso"`), titulo
+"Prompts do Gerador de Mockups (legado)" e descricao da pagina admin reescrita
+(`AdminPromptsIAPage.tsx:28`).
+
+Trava: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) — aviso presente, pagina sem a
+promessa antiga, nenhuma edge lendo `mockup_prompt_configs`, e o comentario do compositor
+deterministico intacto. Se algum agente religar a config na geracao, o teste acusa e obriga a revisar o
+aviso. Verificado: vitest 4/4, eslint limpo.
+
+## 2026-12-13 — reconciliacao do anexo B: assistente do mockup e /admin/workflows
+
+Duas entradas do anexo B estavam desatualizadas e foram fechadas **sem mudanca de codigo**, porque a medicao
+provou que outro agente ja tinha concluido:
+
+1. **Assistente de IA do mockup (Matheus)** — PR #4788 (`db835ce8d0`). `AIMockupAssistant.tsx:105-140` chama a
+   edge `mockup-assistant` com `history` (ultimas 10 mensagens) e `context` (produto/tecnica/logo). Nao existe
+   mais `freeTextEnabled`, `setTimeout` nem resposta fixa. Producao: a edge responde
+   `401 UNAUTHORIZED_NO_AUTH_HEADER` sem token (publicada) e `ai_usage_logs` tem 0 linhas `mockup-assistant`
+   — ainda sem uso real, o que e adocao e nao fiaacao.
+2. **`/admin/workflows`** — a pagina (`AdminWorkflowsPage.tsx:28`) monta `WorkflowCanvas` e a persistencia vive
+   em `src/hooks/admin/useWorkflows.ts` (grava em `ai_workflows` linhas 93/116/131/160, lista execucoes em
+   `ai_workflow_runs` linha 179, executa pela edge `run-workflow` linha 254). Producao: `ai_workflows` e
+   `ai_workflow_runs` existem, ambas com 0 linhas — nenhum workflow criado ainda.
+
+## `anon` lia a composicao de produto de todos os tenants (2026-12-13)
+
+Anexo A linhas 41/51 (`Views SECURITY DEFINER`) pediam "converter ou justificar" as views que ignoram
+a RLS. Medido em producao em 2026-12-13: das 201 views de `public`, **23** rodam como dono (o resto ja
+esta `security_invoker = on`). A maioria tem justificativa: as `*_public` existem para o catalogo
+anonimo e foram desenhadas sem coluna sensivel; `mv_stock_velocity` alimenta "esgotado" na vitrine
+(`ProductGrid`, `VirtualizedProductGrid`); `v_compras_catalogo` **ja** e `security_invoker = on`.
+
+O caso sem justificativa era `public.mv_product_compositions` (wrapper DEFINER sobre
+`analytics.mv_product_compositions`) com `SELECT` para `anon`. Testado com a sessao `anon` (so a anon
+key, que vai no bundle): **8537 linhas** com `organization_id`, `product_name`, `total_materials` e
+`materials_detail` de todas as organizacoes. Nenhuma rota publica consome essa view — o catalogo usa
+`v_product_compositions_public`, que nao expoe `organization_id`.
+
+`20261223200000_revoke_anon_composicoes_produto.sql` revoga o `SELECT` de `anon` e reafirma
+`authenticated`/`service_role`. O wrapper continua DEFINER de proposito: o incidente de 2026-07-17
+(403 em massa no PostgREST, registrado em `src/lib/db-retry.ts`) veio exatamente de converter wrapper
+de `analytics` para `security_invoker = true`; aqui o controle e o `GRANT`.
+
+Verificado em producao (`BEGIN ... ROLLBACK`): `anon` -> *permission denied*; `authenticated` ->
+8537 linhas (sem regressao); rollback devolve `anon=r`. Guarda: `tests/rls/anon-sem-composicoes.test.ts`
+(5 casos, inclui varredura de migrations posteriores que tentem devolver o grant). `eslint` exit 0;
+`check-migration-filename-contract` e `check-migration-path-references` exit 0.
+
+Tambem medido e **nao** alterado: `v_compras_precos_variante` devolve 0 linha para `authenticated`
+porque a base `vw_variant_sale_prices` e `security_invoker = on` e a RLS filtra tudo — a view tem
+28814 linhas como superusuario e nao tem consumidor no `src/` (so `v_compras_catalogo` e usada, por
+`useCostPriceFreshness`). Fica registrado como codigo morto, nao como bug.
+## Colaborador do kit passa a abrir e editar o kit (KMC-020, 2026-12-13)
+
+Anexo A linha 75 (`Propriedade e isolamento (KMC-020)`) apontava como falta "testar o colaborador do kit".
+Testado contra producao com dois vendedores reais: **o colaborador nao conseguia abrir o kit**.
+
+Kit do vendedor A, colaborador B com `permission = 'edit'` em `kit_collaborators`. Sessao de B
+(`role authenticated` + claims):
+`SELECT custom_kits` = **0 linhas**, `UPDATE` = **0 linhas**, `DELETE` = **0 linhas**, mas
+`SELECT kit_collaborators` = 1 linha. Ou seja B via a lista de convidados, podia comentar
+(`kit_comments` aceita `is_kit_collaborator`), e nao abria o kit: o convite nao entregava nada.
+
+Causa: a RLS de `custom_kits` so conhece dono e coordenador+ (`ck_select_own_or_coord`,
+`ck_update_own_or_coord`) e as policies de `kit_variants` so conhecem o dono do kit.
+`is_kit_collaborator` existia desde sempre, mas era usada **apenas** em `kit_comments` (2 policies).
+
+`20261223190000_kit_colaborador_ve_e_edita.sql`: cria `is_kit_viewer` e `is_kit_editor`
+(`SECURITY DEFINER` + `set search_path = public` para nao reentrar na RLS de `custom_kits`, que agora
+consulta `kit_collaborators`, e `kit_collaborators` consulta `custom_kits` via `is_kit_owner` - recursao
+infinita de policy). Colaborador le em qualquer permissao; grava so com `permission = 'edit'`;
+`DELETE` do kit continua em `ck_delete_own_or_coord` (colaborador nao apaga kit alheio) e
+`Owner can delete variants` nao foi tocada.
+
+Matriz medida na mesma transacao (producao, `BEGIN ... ROLLBACK`): A dono le/escreve; B `edit` le kit e
+variante e grava nos dois (DELETE 0); C `view` le kit e variante e nao grava (UPDATE 0 nos dois);
+D vendedor sem convite nao ve o kit (0). Rollback reaplicado devolve exatamente os nomes antigos
+(`ck_select_own_or_coord`, `ck_update_own_or_coord`, `Owner can view/insert/update variants`) e remove
+os helpers.
+
+Guarda: `tests/rls/kit-colaborador-access.test.ts` (7 casos). Verificado: `tests/rls` verde, `eslint`
+exit 0, `tsc -p tsconfig.app.json` 0 erros.
+
+## Kit Maker — P0 do custo de personalização e paridade tela/PDF (2026-12-24)
+
+- **Anexo A, kit-maker linha 4 (P0)**: `parcial` → `implementado`. O total do kit não fecha
+  silenciosamente em R$ 0: `price-calculator.ts:47-52,164` sinaliza, `useKitBuilderQuote.ts:175`
+  bloqueia a criação do orçamento, a tela mostra "Preço pendente" e o PDF omite o total. Coberto por
+  `subtotal-personalization.test.ts:80-107` e `kitPdfGenerator.test.ts:200`.
+- **Anexo A, kit-maker linha 49**: `parcial` → `implementado`. Novo teste
+  `kitParidadeTelaPdf.test.tsx` prova que o total do resumo comercial e o do PDF são o mesmo número.
+  O rótulo de parcelas em si depende de decisão comercial (não há regra de parcelamento no orçamento).
+
+
+## Kit Maker — revalidação das linhas 33, 35 e 56 (2026-12-24)
+
+- **Linha 33** `parcial · codigo` → `parcial · dados`: a técnica por componente já é consultada
+  (`PersonalizationConfig.tsx:277` → `print_area_techniques`) com 5 testes; o que falta é a dimensão
+  por variante, que não existe no cadastro (`print_area_techniques` = 31.734 linhas / 4.400 produtos,
+  sem coluna de variante).
+- **Linha 35** `parcial`: paginação e estoque agregado já têm 3 testes; a lacuna real é a queda de
+  estoque durante a revisão, que o cache de 60s (`useKitStockValidation.ts:314`) e a ausência de
+  `refetchOnWindowFocus` (`query-config.ts:275`) escondem.
+- **Linha 56** `parcial`: o servidor revalida preço em `fn_kit_quote_assert_server_price`, mas não há
+  teste de paridade TS↔SQL nem versão da regra gravada no orçamento.
+
+- **Correção da linha 35 (2026-12-24)**: a reclassificação anterior dizia que a queda de estoque
+  durante a revisão ficava escondida pelo cache de 60s. Não fica: `useKitBuilderQuote.ts:381-391`
+  refaz a checagem ao vivo no clique de criar orçamento e aborta em `unavailable`/`unknown`. O item
+  passa a `implementado`; o cache só afeta o painel de resumo.
+
+
+## Revista e orçamentos — linhas 4 e 16 (2026-12-24)
+
+- **magazine-revista linha 4** `parcial · codigo` → `implementado`: publicar (8 contratos), despublicar e
+  arquivar (máquina de estados + RPC forward-only) e duplicar (3 casos) têm teste automatizado. A ressalva
+  que sobra é externa ao código: nenhum teste roda no GitHub Actions porque o repositório está com 0
+  runners.
+- **orcamentos-quotes linha 16** `nao_iniciado · codigo` → `resolvido · dados`: levantamento feito em
+  produção — 3 itens com personalização, 0 sem custo, 8 orçamentos, exposição de R$ 0.
+
+
+## Kit Maker — paridade TS×SQL da regra de encaixe (2026-12-13)
+
+**Item:** `anexo-a` · kit-maker · linha 56 (aparece em duas seções; ambas atualizadas).
+**Status:** `parcial · codigo` → `parcial · codigo`, com a pendência de teste de paridade fechada.
+
+**Divergência real encontrada (não era só falta de teste).** O editor
+(`src/lib/kit-builder/volume-calculator.ts`) valida com `PACKING_EFFICIENCY = 0.75` e exige que o item
+caiba nas dimensões internas em alguma orientação (`canFitInSpace`, dims ordenadas);
+`fn_check_item_fits` comparava com o **volume cheio** e ignorava orientação. Resultado: um item
+30×2×2 cm numa caixa 20×20×20 era recusado no editor e **aprovado** pelo servidor.
+
+**Correção.** `supabase/migrations/20261213130000_kit_fit_parity_packing_efficiency.sql`
+(rollback em `supabase/rollbacks/20261213130000_rollback.sql`) reescreve `fn_check_item_fits` com a regra
+canônica: `fits`, `available_volume` e `percentage_used` sobre a capacidade útil (volume interno
+× 0,75), `packaging_volume` devolve a capacidade útil — é o campo que
+`create_kit_quote_transactional` e `useKitFitsValidation` usam como limite, então os três
+consumidores passam a concordar sem tocar no front — e caixa/produto sem dimensões devolve
+`fits = NULL` em vez de um bloqueio inventado (mesma semântica de `confidence: 'unknown'` no TS).
+
+**Prova.** `tests/sql/kit-fit-parity/` (fixture + assert + `run-tests.py`, container `postgres:17.6`
+descartável, `--network none`): 7 asserções **PASS** em 2026-12-13, incluindo o caso da
+orientação e o de volume cheio que passa de 0,75. Os mesmos 7 cenários em
+`src/lib/kit-builder/__tests__/volume-calculator.parity.test.ts` (7/7 verde) fecham o lado TS. Regressão
+do bloco Kit: 49 arquivos / 325 testes verdes.
+
+**Pendente.** A migration é DDL em produção → regra 8: vai em PR aberta, aguardando o dono.
+O orçamento ainda não grava qual versão da regra o aprovou.
+
+## Alerta de falha do CRM: edge existia, cron nunca agendado (2026-12-13)
+
+Item `P1 · 13` de `clientes-crm-integracoes.md` (`orfao`). A edge `crm-callback-alerts` foi escrita em 05/12 e o SQL
+manual de agendamento (`docs/sql/crm_callback_alerts_cron.sql`) nunca foi aplicado: em 13/12 não havia job em
+`cron.job` nem chave de limiar em `system_settings`. No período, `crm_callback_events` acumulou 111 eventos, **62 de
+erro (56%)**, sem nenhum alerta ao time.
+
+Dois ajustes, no mesmo PR (aberto por conter migration — regra 8):
+
+1. `supabase/functions/crm-callback-alerts/index.ts` passou a autenticar também por `x-cron-secret` = vault
+   `CRON_SECRET` (o padrão dos 14 jobs que já usam esse segredo). O motivo: o SQL original pedia a service role no
+   Bearer, mas `SUPABASE_SERVICE_ROLE_KEY` **não existe no vault** do projeto, logo o cron jamais conseguiria
+   autenticar. O Bearer service_role continua aceito para chamada manual, e sem nenhum dos dois a edge segue 401.
+2. `supabase/migrations/20261224120000_cron_crm_callback_alerts.sql`: cria a chave `crm_callback_alerts` com os
+   limiares padrão e agenda o job `crm_callback_alerts` de minuto em minuto via `net.http_post` +
+   `get_edge_functions_base_url()`. É fail-loud: falta de pg_cron, pg_net, base URL ou segredo levanta exceção —
+   aviso silencioso foi exatamente o que manteve o alerta órfão.
+
+Validação: migration rodada em `BEGIN … ROLLBACK` no banco canônico (job e chave criados, 0 resíduo);
+`deno test supabase/functions/tests/crm-callback-alerts-cron_test.ts` → 5/5 verdes.
+
+## 2026-12-13 — SECURITY DEFINER: EXECUTE de `authenticated` fechado em 192 rotinas internas (anexo A linha 72, P1)
+
+No Postgres, função nova nasce com `EXECUTE` para `PUBLIC`; `anon` e `authenticated` herdam. Os quatro gates do repo
+cobriam `search_path`, hardening de migration nova, drift de `anon` e auditoria live de `proconfig` — **nenhum olhava
+para `authenticated`**.
+
+Medição em produção (`doufsxqlfjyuvxuezpln`, 13/12): 707 funções SECURITY DEFINER em `public`; 691 executáveis por
+`authenticated`; 5 por `anon` (todos intencionais: `fn_super_filtro*`, `check_login_rate_limit`, `submit_quote_response`
+por token); 0 sem `search_path`. Cruzando com o código: 329 escrevem sem checar `auth.uid()`/papel, 298 não têm
+nenhum `.rpc()` no repo, 276 também não aparecem em `src/` nem em `supabase/functions/` (ignorando `types.ts` gerado).
+Das 276, 83 são chamadas por função SECURITY INVOKER ou por view e ficaram de fora — revogar quebraria trigger/leitura.
+
+`20261213160000_revoga_execute_secd_internal_authenticated.sql` revoga `EXECUTE` de `PUBLIC`, `anon` e `authenticated` nas
+**192 restantes (193 funções — uma tem duas assinaturas)** e re-concede a `service_role`. Cada nome fica registrado em
+`public.secd_execute_revoked` (RLS on, sem policy, `service_role` lê) para auditoria e rollback.
+
+Garantias verificadas antes de revogar: **0** das 192 aparece em `pg_policies` (policy roda como o usuário atual); as 68
+usadas por `pg_cron` rodam como `postgres`; as 119 chamadas por outras SECURITY DEFINER rodam como o owner.
+
+Prova (produção, transação revertida): funções executáveis por `authenticated` 691 → **498**; 0 ainda em `anon`;
+0 sem `service_role`; `fn_super_filtro` e as RPCs do app (`check_edge_rate_limit`, `fn_apply_crm_callback`,
+`fn_check_login_allowed`) mantêm `EXECUTE`; rollback re-concede 193 funções e remove a tabela. Guarda:
+`tests/db/secd-revoke-guard.test.ts` (6 testes).
+
+Aplicação em produção pendente (regra 8).
+
+
+
+## 2026-12-13 — Credenciais de fornecedores saem do texto puro e vão para o Vault (anexo A linha 30, P1)
+
+`public.suppliers.api_credentials` carregava senha e token de integração em texto puro. Medido em produção:
+5 fornecedores, 3 com credencial preenchida — XBZ Brindes (`auth_method`, `client_code`, `sync_config`,
+`clientes_rate_limit`), Asia Import e Só Marcas (`password`, `username`, `token_base64`, `default_state`).
+
+A migration `20261107180000` só revogou o `SELECT` da coluna para `anon`/`authenticated`; o valor continuava
+legível por `postgres`/`service_role`, entrava em dump e backup, e qualquer `UPDATE` de `authenticated` podia
+gravar um segredo novo ali.
+
+`20261213140500_supplier_credentials_para_vault.sql` faz três coisas: copia cada JSON para `vault.secrets`
+como `supplier_credentials_<slug>_<id8>` (criptografado em repouso), troca o valor da coluna por
+`{"vault_ref": ..., "migrated_at": ...}` e instala `suppliers_api_credentials_guard_trg`, que recusa
+`password`, `token`, `secret`, `api_key`, `credential` e correlatos em qualquer nível do JSON.
+
+Prova executada em produção dentro de transação revertida: 3/3 valores do Vault idênticos ao original
+(`decrypted_secret::jsonb = api_credentials`), guarda bloqueia `{"password":"x"}` com `ERRCODE 23514` e
+aceita `{"vault_ref": ...}`; rollback devolve 5/5 linhas idênticas ao original, apaga os 3 segredos e a
+guarda (é preciso removê-la antes de restaurar, senão ela barra o próprio rollback — corrigido).
+
+Nenhum consumidor de código lê `api_credentials`: o front usa `v_suppliers_public` (sem a coluna) e as
+integrações leem do Vault. Nenhuma função SQL e nenhuma view usam a coluna (medido em `pg_proc` e
+`information_schema.view_column_usage`) — por isso a troca por referência não quebra nada.
+
+Fora do escopo (registrado): `integration_credentials.secret_value` (21 linhas, todas com `secret_name`
+também) ainda tem valor literal em 12 linhas e é lido de verdade por `_shared/credentials.ts:444` e
+`webhook-inbound/index.ts:240` — migrar essa tabela exige trocar o resolvedor de credenciais das edges.
+
+
+
+## Revalidaçãõo 13/12 — monitor de vitalidade da CI (anexo A linha 476)
+
+**Monitor de vitalidade da CI — `implementado {{dot}} codigo` (migration aguarda aval).** O monitor que faltava existe agora: cron `ci-vitality-monitor` de hora em hora chama uma edge fora do Actions, que lé a API pública do GitHub sem token, classifica o veredito e grava snapshot + alerta. O ponto central é que ele continua funcionando quando o Actions não funciona — é a única coisa no sistema que olha a CI de fora.
+
+**Modo de falha real é outro.** O desenho do postmortem de 02/12 previa "todos os runs em `startup_failure`". Medido em 13/12 12:40Z: 800 runs concluídos com 198 success / 68 failure / 518 cancelled / 16 action_required, e nos 100 mais recentes 11 pending + 57 queued. Ou seja: existe runner e o que trava é fila por concorréncia/cancelamento. Por isso o monitor tem `fila_travada` e `sem_sucesso` além de `startup_failure` — um alerta que só olhasse `startup_failure` ficaria verde com a CI travada.
+
+**Validaçãõõ desta rodada:** `deno test` 8/8 em `_shared/ci-vitality.test.ts`; `deno check` exit 0 na edge; `check-edge-authorization` 117/117 com a entrada `service`/`custom`; `cors-snapshot.json` regenerado; migration aplicada em transação revertida (veredito inválido barrado pelo CHECK, anon barrado com 42501, alerta duplicado barrado pelo índice único parcial, dois cron jobs agendados, secret criado no Vault, zero resíduo depois do ROLLBACK). Nada foi aplicado em produçãõo.
+
+
+
+## Matriz RBAC_ROUTES com gate de CI (13/12/2026)
+
+A matriz de rotas de `/admin/rbac-routes` existia só como documentação: nenhum script, teste ou workflow a
+comparava com o roteador real. Na primeira medição o roteador tinha 79 rotas que a matriz não citava — todas
+essas apareciam como "não mapeadas" na tela de governança de acesso.
+
+O que passou a existir:
+
+- `scripts/check-rbac-route-matrix.mjs` — lê os 6 arquivos de `src/routes/`, herda o guard de cada bloco
+  (`<AdminRoute />`, `<DevRoute />`, `<ProtectedRoute />`) e exige entrada correspondente na matriz. O leitor de
+  JSX foi escrito à mão porque o `>` de `element={<AdminRoute />}` quebrava a regex e fazia toda rota de admin
+  parecer protegida por `ProtectedRoute` (94 divergências falsas). Ignora o harness (`/__visual`, `/__test`,
+  `/debug`) e o catch-all `*`, mas não a raiz `/`.
+- `tests/security/rbac-route-matrix.test.ts` — 10 testes: as 5 regras do gate, o leitor (guard com `>` dentro de
+  chaves, path com aspas simples, normalização de barra) e um teste que roda contra o código real.
+- `.github/workflows/deploy-gates.yml` — "Gate 1.12.1", no mesmo passo bloqueante dos gates de contrato.
+
+Correções que o gate forçou na matriz: `/approve/:token` → `/aprovar/:token` (nome real), `/status` →
+`/admin/status` com guard `DevRoute`/papel `dev`/MFA AAL2, e saída de `/proposta/:token`, `/kit/:token` e
+`/dossie/:token`, removidas de propósito pela decisão 010/011 em 07/05/2026 (portais públicos por link sem login
+deixaram de existir). 79 rotas foram classificadas com rótulo PT-BR, papel e exigência de MFA conforme o guard.
+
+Resultado: 181 inconsistências → 0, com `rotas no roteador: 158 | entradas na matriz: 148`.
+
+
+
+
+
+
+
+
+
+
+## Estoque/Fornecedores — SPOT: coleta semanal do feed de personalizacao (2026-12-13)
+
+Item reclassificado: **`estoque-fornecedores-frete` linha 9 · parcial · codigo -> implementado (PR aberta)**.
+
+Evidencia coletada antes da implementacao:
+
+- `supplier_customization_raw`: 327 linhas, `max(updated_at)` = `2026-06-23 07:03:24`.
+- Nenhum `cron.job` de customizacao SPOT (os ativos sao stock/alerta/imagens).
+- `upsert_supplier_customization_raw` em producao nao lista `content_hash` no INSERT, mas a coluna
+  e `NOT NULL` sem default -> `23502` em qualquer linha nova; nas existentes o `ON CONFLICT`
+  compara um hash que nunca e atualizado, reabrindo o item sempre.
+- API validada ao vivo: `AuthenticateClient` (200 + `Token`) e `customizationtables?lang=PT`
+  (200, `Count=299`).
+
+Entregue em `20261213140000_spot_customization_weekly_sync.sql` (+ rollback): upsert corrigido,
+`fn_spot_customization_ingest`, `fn_spot_customization_sync_tick`, cron `spot-cust-weekly-sync`
+via `fn_cron_safe_run(311213, ...)`. Harness `tests/sql/spot-customization-ingest` (16 assercoes,
+`PASS`) e doc `medallion/fornecedores/SPOT/COLETA_CUSTOMIZATION_TABLES.md`.
+
+## Registro de consentimento LGPD — tabela `consent_logs` (2026-12-14)
+
+`docs/LGPD.md` já declarava `consent_logs` como fonte dos consentimentos e dizia que `anonymize-user` a
+expurgava, mas a tabela nunca existiu (`SELECT to_regclass('public.consent_logs')` -> `null`, 0 ocorrências
+no código). Implementado ponta a ponta em PR aberta (DDL exige aval do dono):
+
+- **Migration** `supabase/migrations/20261214120000_create_consent_logs.sql`: tabela append-only (revogação
+  é linha nova com `granted = false`), `GRANT SELECT` para `authenticated` + CRUD limitado para `service_role`,
+  RLS ligada, policies `consent_logs_select_own` (`user_id = auth.uid()`) e `consent_logs_select_admin`
+  (`public.is_admin()`), trigger `trg_consent_logs_append_only` (UPDATE sempre 23514; DELETE só por
+  `postgres`/`service_role`/`supabase_admin`) e RPC `record_consent(kind, version, granted, source)`
+  `SECURITY DEFINER` com `search_path = public`, que tira o `user_id` de `auth.uid()` (42501 sem sessão).
+  Rollback em `supabase/rollbacks/20261214120000_rollback.sql`.
+- **App** `src/services/consentService.ts`: único caminho de escrita (`TERMS_VERSION = '2026-12-14'`),
+  `recordTermsConsent()` chamado no login (`src/pages/auth/postLoginGuards.ts`, fire-and-forget dentro de
+  `ensureIPAllowed`) e `listMyConsents()` para o histórico.
+- **LGPD no expurgo**: `supabase/functions/anonymize-user/index.ts` apaga `consent_logs` do usuário no bloco 2b
+  e devolve `wiped.consents` na resposta — o documento deixa de estar à frente do código.
+- **Verificado**: `tests/contracts/consent-logs-migration.test.ts` (9) + `src/services/__tests__/consentService.test.ts` (8)
+  = **17/17 PASS**; eslint limpo; `tsc --noEmit` 0 erros; gates de migration offline passaram
+  (`check:migration-filename-contract`, `check:migration-receipts`, `check:migration-refs`, `ssot:schema:check`,
+  `preflight-migration-apply --version=20261214120000`); recibo `pendente` gravado em `supabase/MIGRATIONS_SYNC_LOG.md`.
+- **Residual**: não há UI de revogação de marketing/cookies ainda — `listMyConsents` está pronto para alimentar a tela.
+- **NÃO VERIFICADO**: migration não aplicada em produção; `src/integrations/supabase/types.ts` só passa a
+  conhecer `consent_logs`/`record_consent` depois da aplicação + `types:generate:supabase`.
+
+## Colaborador do Kit Maker: leitura, escrita e posse (2026-12-24)
+
+- **anexo-a — kit-maker — linha 75** `parcial → codigo` → `implementado → codigo`. Causa medida no banco
+  vivo (`pg_policies` de `public.custom_kits`): existiam só `ck_select/update/delete_own_or_coord` e
+  `ck_insert_self`, todas por dono ou coordenação. `kit_collaborators` e `kit_comments` já usavam
+  `is_kit_owner OR is_kit_collaborator`, mas `custom_kits` nunca aplicou o mesmo padrão — por isso o colaborador
+  `edit` não abria o kit compartilhado. A migration `20261224100000_kit_collaborator_access.sql` cria
+  `is_kit_editor`, as duas policies de colaborador, `set_custom_kit_favorite`, torna `is_kit_collaborator`
+  `SECURITY DEFINER` (o INVOKER recursava RLS: `custom_kits → kit_collaborators → is_kit_owner → custom_kits`),
+  ajusta `save_custom_kit_atomic` e `set_custom_kit_pinned` para aceitar o colaborador sempre em nome do dono
+  (o pin sweep continua escopado ao dono) e instala `trg_custom_kits_guard_owner`, que barra a troca de `user_id`
+  pelo colaborador (sem ele a policy de UPDATE deixava o colaborador virar dono do kit).
+
+- **anexo-a — kit-maker — linha 74** `parcial → codigo` → `parcial → codigo` (mais perto). A função
+  oficial de favoritar kit agora existe e a tela passou a usá-la (`KitLibraryPage.tsx:183`); o que falta é
+  só ligar a suíte SQL a um job de CI.
+
+**Verificado nesta sessão:** `python3 tests/sql/custom-kits-rls/run-tests.py` → **79/79 PASS** (Docker
+`postgres:17.6`, `--network none`, produção intocada; a suíte aplica a migration real depois da fixture);
+rollback testado em cluster descartável — aborta com `kit_collaborators` preenchido
+(`kit_collaborators has rows`), aplica limpo quando vazio e devolve as 4 policies originais com
+`is_kit_collaborator` de volta a INVOKER; migration idempotente (aplicada duas vezes, sem erro);
+`npx tsc --noEmit` → exit 0 / 0 erros; eslint limpo nos arquivos tocados; `vitest run` nos dois testes de
+favorito → 9 PASS; `check-edge-live-coverage` 115/115 e `check-contract-coverage` OK.
+**Pendente (regra 8 / dono):** PR aberta, migration não aplicada em produção.
+
+## Varredura de descontinuados da SPOT agendada (2026-12-13)
+
+- **Item**: anexo A, bloco de estoque/fornecedores — “Produtos descontinuados na SPOT continuam ativos no catálogo”
+  (`P1 · linha 13` de `estoque-fornecedores-frete.md`).
+- **Status**: `orfao` → `parcial · codigo + migration`.
+- **Causa medida**: `fn_admin_spot_removed_sweep` e `fn_mark_removed_from_spot` existem, têm janela de 72h sobre
+  `last_synced_at` e cobertura mínima de 80%, mas **nenhum cron as chama** e o `dry_run` padrão é `true`
+  — a varredura só acontece se um admin clicar em “aplicar” em `AdminDescontinuadosPage`.
+- **Números de 2026-12-13**: 3.665 SKUs ativos, 0 marcados como removidos, último stock sync 03:25 UTC,
+  dry-run com janela de 72h = 197 SKUs a remover, cobertura 94,6%.
+- **Implementado**: `20261224130000_cron_spot_removed_sweep.sql` — nova função
+  `fn_spot_removed_sweep_scheduled(p_dry_run default false, p_window_hours default 72)` (SECURITY DEFINER,
+  `REVOKE` de `anon`/`authenticated`, `GRANT` para `service_role`) + job `spot-removed-sweep` diário às 04:45,
+  com `RAISE EXCEPTION` quando falta pg_cron, a função de marcação ou o fornecedor.
+- **Validação**: transação `BEGIN`/`ROLLBACK` contra produção — job criado, execução real marcou 197,
+  log em `product_sync_logs` (`success`, 3.468 processados / 197 atualizados), 0 resíduo após rollback.
+- **Guarda**: `tests/db/spot-removed-sweep-cron.test.ts`, 8/8 verdes.
+- **Pendência**: aplicar a migration em produção (PR aberta por regra 8).
+
+## Correção da tautologia de RLS em atributos de catálogo (2026-12-13)
+
+**`P1 · 15`, `P1 · 16` e o item de tautologia → `parcial · migration`.** Medido em produção:
+`attribute_definitions` e `attribute_groups` têm as 8 policies com
+`organization_id IN (SELECT <tabela>.organization_id FROM profiles ...)`, que é `X IN (X)` — sempre
+verdadeiro para quem tem perfil. `material_variations` já estava correta. As duas migrations que
+tentaram corrigir (20261130011644 e 20261206111500) constam como aplicadas em
+`supabase_migrations.schema_migrations`, mas o texto antigo voltou ao banco.
+
+Migration `20261224160000_corrige_tautologia_rls_atributos.sql` reescreve as 8 policies com o escopo
+real (`SELECT pr.organization_id FROM profiles pr WHERE pr.id = auth.uid()`), mantém
+`is_org_owner_or_admin(organization_id)` no UPDATE e adiciona guarda que aborta se a auto-referência
+voltar. Rollback em `supabase/rollbacks/20261224160000_rollback.sql`.
+
+Validação desta rodada: `tests/db/rls-tautologia-atributos.test.ts` — **7/7 verdes**; transação com
+`ROLLBACK` contra produção → 0 policies auto-referentes dentro da transação, 8 depois do rollback; leitura
+como `authenticated` preservada (46 definições e 8 grupos). Nada aplicado em produção (regra 8).
+
 ## 2026-12-13 — `consent_logs` (LGPD): registro do aceite dos termos + gate no app
 
 O anexo A (linha 37) dizia `nao_iniciado`: nao existia registro de quem aceitou os Termos de Uso ou a

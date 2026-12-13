@@ -141,10 +141,11 @@ export const CATALOG_PAGE_SIZE = 500;
  * uma leitura em vez de quatro concorrentes.
  *
  * `CATALOG_PAGE_SIZE` segue em 500 de propósito: baixá-lo multiplicaria o número
- * de chamadas por sessão (o prefetch de `useCatalogState` percorre o catálogo
- * inteiro porque os filtros de categoria são client-side), trocando um pico por
- * uma carga total maior. Reduzir a página só faz sentido junto com filtros no
- * servidor, que é trabalho separado.
+ * de chamadas por sessão (com filtro client-side ativo — cor, categoria etc. —
+ * `useCatalogFullScanPrefetch` ainda percorre o catálogo inteiro), trocando um
+ * pico por uma carga total maior. Sem filtro a próxima página só vem pelo
+ * scroll. Reduzir a página só faz sentido junto com filtros no servidor, que é
+ * trabalho separado.
  */
 export const CATALOG_BATCH_PAGES = 1;
 
