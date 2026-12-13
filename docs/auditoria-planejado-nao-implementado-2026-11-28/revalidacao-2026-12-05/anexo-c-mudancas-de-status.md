@@ -1479,3 +1479,4 @@ Resultado: 181 inconsistências → 0, com `rotas no roteador: 158 | entradas na
 
 
 
+
