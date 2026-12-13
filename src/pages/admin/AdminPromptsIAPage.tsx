@@ -25,7 +25,7 @@ export default function AdminPromptsIAPage() {
               Prompts IA
             </h1>
             <p className="text-muted-foreground">
-              Gerencie prompts do gerador de mockups e modelos de IA
+              Histórico dos prompts do gerador de mockups (a geração atual não usa IA)
             </p>
           </div>
         </div>

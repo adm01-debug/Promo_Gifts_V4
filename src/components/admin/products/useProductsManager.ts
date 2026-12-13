@@ -192,6 +192,21 @@ export function useProductsManager() {
           serverFilters.is_active = activeFilters.is_active;
           serverFilters.active = activeFilters.is_active;
         }
+        // Pre?o e kit v?o na consulta: antes eram aplicados s? na p?gina carregada, ent?o o
+        // resultado e a contagem ignoravam o resto do cat?logo. `between` aceita piso/teto na
+        // mesma coluna; limite ausente n?o vira predicado daquele lado.
+        const priceMin =
+          typeof activeFilters.price_min === 'number' && activeFilters.price_min > 0
+            ? activeFilters.price_min
+            : null;
+        const priceMax =
+          typeof activeFilters.price_max === 'number' && activeFilters.price_max > 0
+            ? activeFilters.price_max
+            : null;
+        if (priceMin !== null || priceMax !== null) {
+          serverFilters.sale_price = { op: 'between', value: [priceMin, priceMax] };
+        }
+        if (activeFilters.is_kit) serverFilters.is_kit = true;
 
         const result = await fetchPromobrindProducts({
           search: search || undefined,
@@ -360,6 +375,8 @@ export function useProductsManager() {
     [pageSize, searchTerm, fetchProducts],
   );
 
+  // Rede de seguran?a: o servidor j? entrega filtrado (resultado e contagem no cat?logo
+  // inteiro), mas manter o corte local protege contra payload divergente do fornecedor.
   const displayedProducts = useMemo(() => {
     let filtered = products;
     const { price_min, price_max, is_kit } = advancedFilters;

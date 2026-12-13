@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   SPOT_CUSTOMIZATION_STALE_DAYS,
+  idadeEmDias,
+  isSpotBronzeStale,
   isSpotCustomizationStale,
   useSpotCustomizationStatus,
 } from '@/hooks/admin/useSpotCustomizationStatus';
@@ -39,9 +41,11 @@ export function SpotCustomizationStatusCard() {
               <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <span>
-                  {data.raw_age_days === null
-                    ? 'Nenhum lote de preço de gravação recebido.'
-                    : `Último lote há ${data.raw_age_days} dias (limite ${SPOT_CUSTOMIZATION_STALE_DAYS}).`}{' '}
+                  {isSpotBronzeStale(data)
+                    ? (data.raw_age_days === null
+                        ? 'Nenhum lote de preço de gravação recebido.'
+                        : `Último lote há ${data.raw_age_days} dias (limite ${SPOT_CUSTOMIZATION_STALE_DAYS}).`)
+                    : `Bronze em dia, mas os preços por produto (gold) estão parados há ${idadeEmDias(data.prices_last_updated_at) ?? '?'} dias (limite ${SPOT_CUSTOMIZATION_STALE_DAYS}) — a promoção não está rodando.`}{' '}
                   Os preços de gravação da Spot não estão sendo atualizados.
                 </span>
               </div>

@@ -45,6 +45,11 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatBRL, formatBRLShort } from '@/utils/currency';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
+import {
+  CHAMPIONS_OWNERSHIP_DETAIL,
+  CHAMPIONS_OWNERSHIP_MESSAGE,
+  isChampionsOwnedQuoteStatus,
+} from '@/lib/quotes/champions-ownership';
 
 type QuoteStatus = Quote['status'];
 
@@ -356,6 +361,12 @@ export function QuoteKanbanBoard({ quotes }: QuoteKanbanBoardProps) {
     }
 
     if (targetStatus && targetStatus !== draggedQuote.status) {
+      // Decisão do dono (13/12/2026): Aprovado/Rejeitado/Convertido chegam do
+      // Promo Champions; arrastar para essas colunas não grava nada.
+      if (isChampionsOwnedQuoteStatus(targetStatus)) {
+        toast.info(CHAMPIONS_OWNERSHIP_MESSAGE, { description: CHAMPIONS_OWNERSHIP_DETAIL });
+        return;
+      }
       if (!isValidQuoteTransition(draggedQuote.status, targetStatus)) {
         toast.error('Transição inválida', {
           description: `Não é possível mover de "${columns.find((c) => c.id === draggedQuote.status)?.title}" para "${columns.find((c) => c.id === targetStatus)?.title}"`,
