@@ -3314,3 +3314,9 @@ Busca do catalogo, cadastro, edicao e sincronizacao de produto estavam bloqueado
 Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar fora de
 `extensions` em `public` (66 -> 0), `search_products_fulltext('caneca')` e
 `fn_super_filtro('caneca', ...)` retornam 5 linhas e o `UPDATE` em `products` completa.
+
+## 2026-12-13 — fn_cron_safe_run fechada para usuário logado (SQL arbitrário como postgres)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261224200000` | `20261224200000_fn_cron_safe_run_sem_authenticated.sql` | `3a9c459e35842ccaa827814b7488c76ee57677546350775047e8d90ae34bfecd` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224200000`), aprovada pelo dono no chat em 13/12/2026. REVOKE EXECUTE de PUBLIC/anon/authenticated em `fn_cron_safe_run(bigint,text,integer,text)` (SECURITY DEFINER, dono postgres, roda `EXECUTE p_sql`); service_role mantém, crons rodam como postgres. Rollback em `supabase/rollbacks/20261224200000_rollback.sql`. |
