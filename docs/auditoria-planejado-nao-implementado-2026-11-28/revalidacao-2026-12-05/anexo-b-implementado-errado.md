@@ -91,6 +91,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P1 — Favoritar pelo card ignora as listas do servidor (linha 12)
+> **Status 2026-12-13:** resolvido. O card do catalogo ja usava `onFavoriteAdd`; os caminhos restantes (favoritar selecionados em /filtros e novidades/reposicao, e o FAB de acoes rapidas dos cards leves) agora gravam em `favorite_items` na lista padrao via `useFavoriteBulkAdd` (`src/hooks/favorites/useFavoriteBulkAdd.ts`). Ver anexo C.
 - Evidência: src/components/products/ProductCard.tsx:356,407 -> src/stores/useFavoritesStore.ts:41,64 só localStorage
 - Impacto: O favorito não aparece em outro aparelho e some quando o navegador é limpo, contra o plano de listas remotas.
 
