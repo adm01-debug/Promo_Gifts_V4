@@ -3326,3 +3326,9 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
+
+## 2026-12-13 — Bloco 3.1 item 5 (Medallion v3.3): policy de login_attempts avalia a função uma vez
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211100400` | `20261211100400_perf_b31_login_attempts_policy_avalia_uma_vez.sql` | `35d84d6fc96ee5d6e7ff3c7ebe460762409cc05cfda5c42cad0cd37105ebdb93` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211100400`), com aprovacao do dono. `ALTER POLICY "Devs can view login attempts"`: mesma condicao embrulhada em `(SELECT ...)` para virar InitPlan (antes a funcao rodava por linha: nao-dev varria 50 mil linhas em 5.154 ms na copia, ~20 s em producao; depois 13 ms). Semantica identica (dev ve tudo, nao-dev ve 0). Rollback em `supabase/rollbacks/20261211100400_rollback.sql`. |
