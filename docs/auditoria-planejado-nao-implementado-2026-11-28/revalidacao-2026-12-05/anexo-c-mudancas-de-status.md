@@ -1199,3 +1199,39 @@ existiam — `useRecentlyViewedStore` + `useRecentlyViewedSync`, alimentados por
 Efeito: quem abria um produto gravava o item, mas nao tinha nenhum atalho na propria pagina para
 voltar ao que viu antes. A barra e agora montada em `ProductDetail.tsx` logo acima da secao de
 produtos semelhantes, com guarda em `src/tests/orphan-mounts.test.ts`.
+
+## 2026-12-13 — painel de prompts de IA declarado como legado (anexo B linha 62)
+
+Medicao: `mockup_prompt_configs` tem 0 linhas em producao e **nenhuma** edge function nem hook do front
+a consultam (grep em `supabase/functions` e `src`: as unicas referencias sao
+`src/components/admin/MockupPromptManager.tsx` e `src/integrations/supabase/types.ts`). A razao e
+estrutural: `supabase/functions/generate-mockup/index.ts:22-26` declara a funcao como *deterministic canvas
+compositor* — a rota de IA ("nano-banana") foi removida — e o texto de gravacao exibido vem de
+`src/hooks/mockup/techniquePrompts.ts`, hardcoded no front. Ou seja: a tabela nao tem consumidor por
+desenho, nao por bug.
+
+Decisao: nao apagar o painel (trabalho de outro agente, com historico de versoes em
+`mockup_prompt_history`) e nao fingir que ele controla a geracao. O painel passou a declarar o estado
+real: `Alert` no topo de `MockupPromptManager.tsx` (`data-testid="mockup-prompts-legado-aviso"`), titulo
+"Prompts do Gerador de Mockups (legado)" e descricao da pagina admin reescrita
+(`AdminPromptsIAPage.tsx:28`).
+
+Trava: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) — aviso presente, pagina sem a
+promessa antiga, nenhuma edge lendo `mockup_prompt_configs`, e o comentario do compositor
+deterministico intacto. Se algum agente religar a config na geracao, o teste acusa e obriga a revisar o
+aviso. Verificado: vitest 4/4, eslint limpo.
+
+## 2026-12-13 — reconciliacao do anexo B: assistente do mockup e /admin/workflows
+
+Duas entradas do anexo B estavam desatualizadas e foram fechadas **sem mudanca de codigo**, porque a medicao
+provou que outro agente ja tinha concluido:
+
+1. **Assistente de IA do mockup (Matheus)** — PR #4788 (`db835ce8d0`). `AIMockupAssistant.tsx:105-140` chama a
+   edge `mockup-assistant` com `history` (ultimas 10 mensagens) e `context` (produto/tecnica/logo). Nao existe
+   mais `freeTextEnabled`, `setTimeout` nem resposta fixa. Producao: a edge responde
+   `401 UNAUTHORIZED_NO_AUTH_HEADER` sem token (publicada) e `ai_usage_logs` tem 0 linhas `mockup-assistant`
+   — ainda sem uso real, o que e adocao e nao fiaacao.
+2. **`/admin/workflows`** — a pagina (`AdminWorkflowsPage.tsx:28`) monta `WorkflowCanvas` e a persistencia vive
+   em `src/hooks/admin/useWorkflows.ts` (grava em `ai_workflows` linhas 93/116/131/160, lista execucoes em
+   `ai_workflow_runs` linha 179, executa pela edge `run-workflow` linha 254). Producao: `ai_workflows` e
+   `ai_workflow_runs` existem, ambas com 0 linhas — nenhum workflow criado ainda.
