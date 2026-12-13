@@ -12,7 +12,7 @@
  * que usam service_role internamente e nunca expõem o token cru ao BD
  * (gravam sha256(token), não o token):
  *
- *   - GET  magazine-reader-state-read  → busca bookmarks/last-page
+ *   - POST magazine-reader-state-read  → busca bookmarks/last-page
  *   - POST magazine-reader-state-write → upsert (debounced)
  *
  * Persistência:
@@ -116,11 +116,13 @@ function cryptoUUID(): string {
   (globalThis.crypto || window.crypto).getRandomValues(bytes);
   bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
   bytes[8] = (bytes[8] & 0x3f) | 0x80; // variant
-  const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+  const hex = Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-function getOrCreateFingerprint(storage: Storage | null): string {
+export function getOrCreateFingerprint(storage: Storage | null): string {
   if (!storage) {
     return `session-${cryptoUUID()}`;
   }
@@ -278,8 +280,18 @@ export function useMagazineReaderState(token: string | undefined): MagazineReade
     (async () => {
       try {
         safeSetSyncStatus('syncing');
-        const url = `${READ_ENDPOINT}?token=${encodeURIComponent(token)}&fingerprint=${encodeURIComponent(fingerprint)}`;
-        const res = await withTimeout(fetch(url, { method: 'GET' }), REMOTE_TIMEOUT_MS);
+        // A edge recusa GET desde E090 ("fingerprint não deve trafegar em query
+        // string"): o fetch antigo levava 405 em toda carga e a sincronização nunca
+        // saía de local-only. Mesmo formato do write: POST com token e fingerprint
+        // no corpo.
+        const res = await withTimeout(
+          fetch(READ_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, fingerprint }),
+          }),
+          REMOTE_TIMEOUT_MS,
+        );
 
         if (cancelled) return;
 
@@ -299,7 +311,9 @@ export function useMagazineReaderState(token: string | undefined): MagazineReade
           ? data.bookmarks.filter((n) => Number.isFinite(n) && n >= 0)
           : [];
         const remoteLast =
-          typeof data.lastPageIndex === 'number' && data.lastPageIndex >= 0 ? data.lastPageIndex : 0;
+          typeof data.lastPageIndex === 'number' && data.lastPageIndex >= 0
+            ? data.lastPageIndex
+            : 0;
 
         setBookmarks((current) => {
           const union = new Set<number>(current);
@@ -408,7 +422,10 @@ export function useMagazineReaderState(token: string | undefined): MagazineReade
         else if (next.size < MAX_BOOKMARKS) next.add(index);
         else return current;
         writeBookmarksLocal(storage, token, next);
-        scheduleRemote(Array.from(next).sort((a, b) => a - b), lastPageIndexRef.current);
+        scheduleRemote(
+          Array.from(next).sort((a, b) => a - b),
+          lastPageIndexRef.current,
+        );
         return next;
       });
     },

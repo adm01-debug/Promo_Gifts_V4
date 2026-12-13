@@ -18,6 +18,7 @@ import {
   Sparkles,
   Briefcase,
   Zap,
+  X,
 } from 'lucide-react';
 import {
   Select,
@@ -574,6 +575,20 @@ function GenerateButton({ m }: { m: MagicUpStateReturn }) {
           </>
         )}
       </Button>
+
+      {m.generating && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => m.cancelGeneration()}
+          className="w-full gap-2"
+          size="sm"
+          data-testid="magic-up-cancel"
+        >
+          <X className="h-4 w-4" />
+          Cancelar geração
+        </Button>
+      )}
     </div>
   );
 }
