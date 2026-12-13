@@ -1167,3 +1167,22 @@ quebra o teste.
 `tests/security/secd-search-path.test.ts`: 5 testes (leitor sintetico, correcao por `alter function`,
 >100 funcoes cobertas, nenhuma violacao fora da lista, lista sem entrada morta). Verificado: vitest 5/5 e
 `tsc -p tsconfig.app.json` 0 erros.
+
+## 2026-12-13 — webhooks de saída: pedido e desconto (anexo A linha 11)
+
+Medição antes de mexer (produção, projeto `doufsxqlfjyuvxuezpln`):
+
+- `pg_proc` de `dispatch_quote_webhook_event`: 49 linhas de corpo, só `quote.created` / `quote.<status>`, grava em `webhook_outbox`. Nenhuma menção a `orders` ou `discount_approval_requests` — a versão multi-tabela de `20260514112149_edge_function_secrets_callers_hardening.sql` foi sobrescrita pela de `20260419130037`.
+- `pg_trigger` em `public.quotes`: 15 triggers, nenhuma de webhook. Em `public.orders`: 5, nenhuma. Em `public.discount_approval_requests`: 12, nenhuma.
+- `public.webhook_outbox`: **0 linhas** em qualquer evento.
+- `public.outbound_webhooks`: 1 endpoint ativo (`Promo Champions Sync`) inscrito em `quote.sent, quote.approved, quote.rejected`.
+- `webhook-dispatcher` (489 linhas) é genérico: casa `outbound_webhooks.events` por `contains`, sem allowlist de nome de evento.
+- `fn_process_webhook_outbox_batch` existe, mas nenhum cron com nome `webhook-outbox` está agendado em `cron.job`.
+
+Decisão: manter o modelo de **outbox** (assíncrono, já previsto por `20261223140000` e `20261223140100`, ambas em `main`) em vez do `http_post` síncrono de 14/05, que segurava a transação do pedido por até 5s.
+
+Entregue em `20261223150000_webhooks_quote_order_discount.sql`: função multi-tabela (três ramos + filtro de assinatura + `EXCEPTION WHEN OTHERS`) e as três triggers. Rollback em `supabase/rollbacks/20261223150000_rollback.sql` restaura o corpo que está em produção hoje.
+
+Verificação: aplicada e exercitada em Postgres 15 descartável (`docker run postgres:15-alpine`) com tabelas mínimas — 9 asserções cobertas por `tests/db/webhooks-multi-tabela-guard.test.ts` (9/9 verde), incluindo o caso "última definição da função no repositório vence", que impede uma migration nova de apagar os ramos de pedido/desconto em silêncio.
+
+**Ressalva (regra 8)**: sem aplicação em produção. As três migrations (`140000`, `140100`, `150000`) estão no repositório e nenhuma rodou; até rodarem, `webhook_outbox` continua vazia e nada é entregue.
