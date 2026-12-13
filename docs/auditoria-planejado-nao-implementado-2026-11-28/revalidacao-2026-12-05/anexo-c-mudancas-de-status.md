@@ -783,3 +783,30 @@ Suíte completa medida antes/depois em worktree isolado (`2251` arquivos, `37581
      declarada mas sem nenhuma asserção (9 expectativas comentadas, 6 erradas), agora valida os 10 casos.
   4. `src/components/cart/__tests__/CartLimitExhaustive.test.tsx` lia `supabase/functions/test-cart-limit/index.ts`
      (inexistente): a função real é `cart-limit/index.ts:14`; o fuzz de 200 montagens ganhou timeout explícito.
+
+## Descriptors das edges publicas da revista + revalidacao de 4 itens no banco vivo (2026-12-14)
+
+- **anexo-a · revista · linha 4** `nao_iniciado → codigo` → `parcial → codigo`. As quatro edges
+  publicas da revista digital (`verify_jwt = false`) tinham teste LIVE, mas todas caíam no descritor
+  padrao `{ fn }`: nenhuma mandava o `validBody` que o `bodySchema` real exige, então a fronteira de auth
+  provava "handler alcançado" com body vazio — o mesmo resultado de um endpoint quebrado. Agora
+  `tests/edge-functions/live/descriptors.ts` traz a constante `MAGAZINE_TOKEN_HEX` (hex de 32 chars,
+  sintaticamente valido e inexistente → `401 invalid_or_expired`, nunca 5xx), `validBody` por função
+  e inputs invalidos tirados do schema de cada uma: `token` curto e nao-hexadecimal em
+  `magazine-public-view`, `kind` fora do enum e `pageIndex` negativo em `magazine-public-react`,
+  `fingerprint` curto (E090) em `magazine-reader-state-read`, `lastPageIndex` negativo em
+  `magazine-reader-state-write`. **Verificado:** `npx vitest run tests/edge-functions/live` → 2 arquivos /
+  14 testes PASS e 958 skip (LIVE depende de env, como antes), `node scripts/check-edge-live-coverage.mjs`
+  → 115/115, `check-contract-coverage` OK, `tsc --noEmit` 0 erros, eslint limpo no arquivo.
+  **Pendente (dono):** revogar o token vazado — acao de seguranca fora do repositorio.
+
+- **anexo-a linhas 19 e 20** (`supplier_attribute_definitions`, `supplier_materials`) `nao_iniciado → codigo`
+  → `implementado → codigo`: medido direto no Postgres de producao (`pg_class.relrowsecurity`, `pg_policy`).
+  As duas tabelas tem RLS ligada e as 8 policies filtram por organizacao (`is_org_owner_or_admin`,
+  `supplier_id IN (select id from suppliers ...)`, `profiles.organization_id`) — nao sobrou `qual` nem
+  `with check` tautologico. Era catalogo desatualizado, nao divida de codigo.
+
+- **anexo-a · kit-maker · linha 11** `nao_iniciado → codigo` → `parcial → codigo`: o spec E2E do
+  percurso caixa-primeiro existe (`e2e/flows/06c-kit-box-first-quote.spec.ts` + `e2e/helpers/kit-quote-rest.ts`)
+  e a camada que roda sempre soma 15 casos verdes (`wizard-navigation.test.ts` 10,
+  `WizardSteps.flow.test.tsx` 5). Continua `parcial` porque a execucao autenticada e opt-in e nunca rodou.
