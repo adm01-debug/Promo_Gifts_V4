@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-09T09:20:24.541Z",
-  "total": 112,
+  "generated_at": "2026-12-13T05:30:57.198Z",
+  "total": 114,
   "counts": {
-    "shared": 107,
+    "shared": 109,
     "inline": 0,
     "none": 5
   },
@@ -89,6 +89,30 @@
     },
     {
       "name": "bulk-random-passwords",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cart-concurrency",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cart-limit",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cart-rls",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -233,6 +257,14 @@
     },
     {
       "name": "detect-new-device",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "dp-colaboradores-bridge",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -584,6 +616,14 @@
       "allowOrigin": null
     },
     {
+      "name": "notify-quote-client-response",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "ownership-audit",
       "mode": "shared",
       "allowHeaders": [],
@@ -696,6 +736,14 @@
       "allowOrigin": null
     },
     {
+      "name": "run-workflow",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "secrets-manager",
       "mode": "shared",
       "allowHeaders": [],
@@ -777,38 +825,6 @@
     },
     {
       "name": "sync-quote-bitrix",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-concurrency",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-limit",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-rls",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-contract-orchestrator",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

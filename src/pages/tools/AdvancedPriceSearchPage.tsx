@@ -36,7 +36,10 @@ import {
 import { AnimatePresence, m as motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { PageSEO } from '@/components/seo/PageSEO';
-import { useAdvancedPriceSearch } from '@/pages/advanced-price-search/useAdvancedPriceSearch';
+import {
+  PRICE_SEARCH_LIMIT,
+  useAdvancedPriceSearch,
+} from '@/pages/advanced-price-search/useAdvancedPriceSearch';
 import {
   type SearchFilters,
   formatCurrency,
@@ -78,6 +81,7 @@ export default function AdvancedPriceSearchPage() {
     runSearch,
     resetSearch,
     filteredProducts,
+    resultsTruncated,
     categories,
     availableColors,
     techniques,
@@ -325,6 +329,19 @@ export default function AdvancedPriceSearchPage() {
 
           {/* Results */}
           <div className="space-y-4">
+            {isSearching && resultsTruncated && (
+              <div
+                role="status"
+                className="flex items-start gap-2 rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  A busca carregou {PRICE_SEARCH_LIMIT.toLocaleString('pt-BR')} produtos e pode
+                  haver mais fora deste recorte. Estreite a faixa de preço ou informe um termo
+                  de busca para ver o restante do catálogo.
+                </span>
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
                 {isSearching ? (

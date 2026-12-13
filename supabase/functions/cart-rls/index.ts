@@ -1,16 +1,9 @@
 /**
- * test-cart-rls — Teste E2E de RLS do módulo Carrinhos.
+ * cart-rls — utilitario de diagnostico (role dev), nao uma edge de teste.
  *
- * PROBLEMA ORIGINAL: usava seller_id hardcoded de produção e não testava RLS de verdade
- * (retornava "Passed via SQL inspection" sem verificar nada).
- *
- * SOLUÇÃO: cria 2 usuários temporários, cria carrinho para user1, tenta acessar
- * com JWT de user2, verifica isolamento, limpa tudo via deleteUser (CASCADE).
- *
- * Cenários testados:
- *   A) user1 consegue ler seus próprios carrinhos (RLS permite)
- *   B) user2 NÃO consegue ler carrinhos de user1 (RLS bloqueia)
- *   C) user2 NÃO consegue deletar carrinho de user1 (RLS bloqueia)
+ * Renomeado de `test-*` em 2026-12-13: o padrao `test-*` em supabase/functions/
+ * confundia com suite de teste (item 4 de edge-functions na auditoria) — estas
+ * funcoes nao tem assertion, so executam uma acao e devolvem contadores.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";

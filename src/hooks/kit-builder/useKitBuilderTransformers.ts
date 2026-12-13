@@ -154,6 +154,10 @@ export function transformToKitItem(
     weight: isKnownItemWeight(product.weight_g) ? product.weight_g : undefined,
     material: resolveProductMaterial(product),
     category: resolvedCategory,
+    // 8.035 of the 8.098 kit-builder products declare colours. The composition
+    // restriction (`allowed_variant_ids`) is almost never populated, so this
+    // flag is what lets the badge offer a colour/size choice.
+    hasVariantOptions: Array.isArray(product.colors) && product.colors.length > 0,
     quantity: 1,
     isOptional: false,
     isReplaceable: product.is_replaceable === true,
