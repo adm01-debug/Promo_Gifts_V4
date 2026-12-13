@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(segurança): fecha fn_cron_safe_run para usuário logado (SQL arbitrário como postgres) (#5334)",
    "fix(orcamentos): Gifts nao aprova, recusa nem converte em pedido (#5321)",
    "fix(admin): declara painel de prompts de IA como legado (anexo B linha 62) (#5313)",
    "fix(produto): monta a barra de vistos recentemente na pagina de produto (#5315)",
-   "fix(seo): marca o Gifts como noindex e tira o sitemap do robots.txt (#5310)",
-   "fix(spot): alerta de frescor do preco de gravacao passa a olhar o gold (#5318)"
+   "fix(seo): marca o Gifts como noindex e tira o sitemap do robots.txt (#5310)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
