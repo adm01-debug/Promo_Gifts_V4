@@ -1554,3 +1554,22 @@ rollback testado em cluster descartável — aborta com `kit_collaborators` pree
 `npx tsc --noEmit` → exit 0 / 0 erros; eslint limpo nos arquivos tocados; `vitest run` nos dois testes de
 favorito → 9 PASS; `check-edge-live-coverage` 115/115 e `check-contract-coverage` OK.
 **Pendente (regra 8 / dono):** PR aberta, migration não aplicada em produção.
+
+## Varredura de descontinuados da SPOT agendada (2026-12-13)
+
+- **Item**: anexo A, bloco de estoque/fornecedores — “Produtos descontinuados na SPOT continuam ativos no catálogo”
+  (`P1 · linha 13` de `estoque-fornecedores-frete.md`).
+- **Status**: `orfao` → `parcial · codigo + migration`.
+- **Causa medida**: `fn_admin_spot_removed_sweep` e `fn_mark_removed_from_spot` existem, têm janela de 72h sobre
+  `last_synced_at` e cobertura mínima de 80%, mas **nenhum cron as chama** e o `dry_run` padrão é `true`
+  — a varredura só acontece se um admin clicar em “aplicar” em `AdminDescontinuadosPage`.
+- **Números de 2026-12-13**: 3.665 SKUs ativos, 0 marcados como removidos, último stock sync 03:25 UTC,
+  dry-run com janela de 72h = 197 SKUs a remover, cobertura 94,6%.
+- **Implementado**: `20261224130000_cron_spot_removed_sweep.sql` — nova função
+  `fn_spot_removed_sweep_scheduled(p_dry_run default false, p_window_hours default 72)` (SECURITY DEFINER,
+  `REVOKE` de `anon`/`authenticated`, `GRANT` para `service_role`) + job `spot-removed-sweep` diário às 04:45,
+  com `RAISE EXCEPTION` quando falta pg_cron, a função de marcação ou o fornecedor.
+- **Validação**: transação `BEGIN`/`ROLLBACK` contra produção — job criado, execução real marcou 197,
+  log em `product_sync_logs` (`success`, 3.468 processados / 197 atualizados), 0 resíduo após rollback.
+- **Guarda**: `tests/db/spot-removed-sweep-cron.test.ts`, 8/8 verdes.
+- **Pendência**: aplicar a migration em produção (PR aberta por regra 8).
