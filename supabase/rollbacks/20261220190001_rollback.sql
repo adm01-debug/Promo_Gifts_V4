@@ -6,6 +6,11 @@
 -- receber, o sync_status/last_sync_at dos produtos promovidos e circumference_cm em product_physical ficam; nada se apaga).
 -- Trava (locked_fields) criada por edição humana de diameter_cm/circumference_cm depois da migration também fica.
 -- As colunas da 20261220190000 não são removidas (aditivas, nulas, sem uso pelas funções devolvidas).
+-- ACL: devolve EXECUTE para anon em fn_products_capture_manual_edits, fn_sync_product_physical_from_products e
+-- fn_trg_sync_physical_on_product_update, que é o ACL ANTERIOR medido no baseline. ATENÇÃO: se em produção a 0.4 (#4911) já tinha tirado
+-- anon antes desta migration, este rollback o RECOLOCA (estado diferente do vivo de antes). Nesse caso, após o rollback, rode
+-- REVOKE EXECUTE ON FUNCTION ... FROM anon nessas três. 'authenticated' nunca é tocado.
+-- (a ordem dos itens dentro do array proacl pode mudar, anon vai para o fim; o conjunto de privilégios volta idêntico.)
 
 BEGIN;
 
@@ -36,6 +41,9 @@ BEGIN
     v_md5 := md5(pg_get_functiondef(v_oid));
     IF NOT (v_md5 = ANY (r.md5_aceitos)) THEN
       RAISE EXCEPTION 'MEDALLION-1.3: public.%(%) mudou desde a revisao (md5 % fora de %); reler o corpo vivo antes de aplicar', r.nome, r.args, v_md5, r.md5_aceitos;
+    END IF;
+    IF (SELECT p.proacl FROM pg_proc p WHERE p.oid = v_oid) IS NULL THEN
+      RAISE EXCEPTION 'MEDALLION-1.3: public.%(%) tem ACL padrao (NULL, EXECUTE para PUBLIC); a migration espera ACL explicita', r.nome, r.args;
     END IF;
     SELECT p.proconfig INTO v_cfg FROM pg_proc p WHERE p.oid = v_oid;
     IF v_cfg IS NOT NULL AND (cardinality(v_cfg) <> 1 OR v_cfg[1] NOT LIKE 'search_path=%') THEN
@@ -587,6 +595,11 @@ $m13fn$;
 
 CREATE OR REPLACE TRIGGER trg_sync_product_physical AFTER UPDATE ON public.products FOR EACH ROW WHEN (((new.weight_g IS DISTINCT FROM old.weight_g) OR (new.height_cm IS DISTINCT FROM old.height_cm) OR (new.width_cm IS DISTINCT FROM old.width_cm) OR (new.length_cm IS DISTINCT FROM old.length_cm) OR (new.diameter_cm IS DISTINCT FROM old.diameter_cm) OR (new.capacity_ml IS DISTINCT FROM old.capacity_ml) OR ((new.shape_type)::text IS DISTINCT FROM (old.shape_type)::text) OR (new.box_length_cm IS DISTINCT FROM old.box_length_cm) OR (new.box_width_cm IS DISTINCT FROM old.box_width_cm) OR (new.box_height_cm IS DISTINCT FROM old.box_height_cm) OR (new.box_quantity IS DISTINCT FROM old.box_quantity) OR (new.box_weight_kg IS DISTINCT FROM old.box_weight_kg) OR (new.box_volume_cm3 IS DISTINCT FROM old.box_volume_cm3) OR (new.box_length_mm IS DISTINCT FROM old.box_length_mm) OR (new.box_width_mm IS DISTINCT FROM old.box_width_mm) OR (new.box_height_mm IS DISTINCT FROM old.box_height_mm))) EXECUTE FUNCTION fn_trg_sync_physical_on_product_update();
 
+-- ACL anterior exata (baseline): anon tinha EXECUTE nas 3 funcoes abaixo. fn_promote_padronizacao e fn_standardize_raw nunca o tiveram.
+GRANT EXECUTE ON FUNCTION public.fn_products_capture_manual_edits()           TO anon;
+GRANT EXECUTE ON FUNCTION public.fn_sync_product_physical_from_products(uuid) TO anon;
+GRANT EXECUTE ON FUNCTION public.fn_trg_sync_physical_on_product_update()     TO anon;
+
 -- preserva o search_path que estava VIVO (CREATE OR REPLACE o troca pelo declarado no corpo)
 DO $m13_cfg$
 DECLARE
@@ -612,10 +625,19 @@ DECLARE
   r record;
   v_md5 text;
 BEGIN
-  FOR r IN SELECT e.nome, e.proowner, e.proacl, e.proconfig, p.proowner AS dono_d, p.proacl AS acl_d, p.proconfig AS cfg_d
+  FOR r IN SELECT e.nome, e.assinatura, e.proowner, e.proacl, e.proconfig, p.proowner AS dono_d, p.proacl AS acl_d, p.proconfig AS cfg_d
              FROM _m13_estado e JOIN pg_proc p ON p.oid = e.assinatura::regprocedure LOOP
     IF r.dono_d IS DISTINCT FROM r.proowner THEN RAISE EXCEPTION 'MEDALLION-1.3: dono de % mudou', r.nome; END IF;
-    IF r.acl_d  IS DISTINCT FROM r.proacl   THEN RAISE EXCEPTION 'MEDALLION-1.3: ACL de % mudou', r.nome; END IF;
+    -- ACL esperada: ACL anterior + EXECUTE para anon nas 3 funcoes que o tinham no baseline
+    IF EXISTS (
+      (SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.acl_d)
+       EXCEPT
+       SELECT * FROM (SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.proacl) UNION ALL SELECT p.proowner, 'anon'::regrole::oid, 'EXECUTE'::text, false FROM pg_proc p WHERE p.oid = r.assinatura::regprocedure AND r.nome IN ('fn_products_capture_manual_edits','fn_sync_product_physical_from_products','fn_trg_sync_physical_on_product_update') AND NOT EXISTS (SELECT 1 FROM aclexplode(r.proacl) q WHERE q.grantee = 'anon'::regrole::oid AND q.privilege_type = 'EXECUTE')) x)
+      UNION ALL
+      (SELECT * FROM (SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.proacl) UNION ALL SELECT p.proowner, 'anon'::regrole::oid, 'EXECUTE'::text, false FROM pg_proc p WHERE p.oid = r.assinatura::regprocedure AND r.nome IN ('fn_products_capture_manual_edits','fn_sync_product_physical_from_products','fn_trg_sync_physical_on_product_update') AND NOT EXISTS (SELECT 1 FROM aclexplode(r.proacl) q WHERE q.grantee = 'anon'::regrole::oid AND q.privilege_type = 'EXECUTE')) x
+       EXCEPT
+       SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.acl_d))
+    ) THEN RAISE EXCEPTION 'MEDALLION-1.3: ACL de % nao e a esperada (ACL anterior + EXECUTE para anon nas 3 funcoes que o tinham no baseline); antes=% depois=%', r.nome, r.proacl, r.acl_d; END IF;
     IF r.cfg_d  IS DISTINCT FROM r.proconfig THEN RAISE EXCEPTION 'MEDALLION-1.3: proconfig de % mudou (% -> %)', r.nome, r.proconfig, r.cfg_d; END IF;
   END LOOP;
   SELECT md5(pg_get_functiondef(p.oid)) INTO v_md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'fn_products_capture_manual_edits' AND pg_get_function_identity_arguments(p.oid) = '';

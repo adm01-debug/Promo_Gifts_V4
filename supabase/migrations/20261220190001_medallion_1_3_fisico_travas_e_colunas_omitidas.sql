@@ -21,8 +21,11 @@
 --      (fill-only) e que não estão em products. Remover o INSERT fica como passo posterior, depois de unificar essas duas.
 --   4. fn_promote_padronizacao(uuid): products.sync_status = 'synced' e last_sync_at = now() no UPDATE (hoje fica 'pending').
 --
--- rls-helper: nenhuma função NOVA e nenhum privilégio alterado — são CREATE OR REPLACE de funções existentes, com dono, ACL e search_path
---   preservados e conferidos no fim. O fechamento de anon/authenticated nas funções internas é da 20261220120000 (0.4) e da PR #5301.
+--   5. ACL (gate de hardening de SECURITY DEFINER): REVOKE EXECUTE FROM PUBLIC, anon em fn_products_capture_manual_edits,
+--      fn_sync_product_physical_from_products, fn_trg_sync_physical_on_product_update e fn_promote_padronizacao. São funções de
+--      gatilho/esteira: gatilho não checa EXECUTE ao disparar e nada no repo as chama como anon. 'authenticated' NÃO é tocado
+--      (é da PR #5301). O pós-check exige exatamente "ACL anterior sem anon/PUBLIC". No baseline (estado medido) as três
+--      primeiras tinham EXECUTE para anon; em produção a 0.4 (#4911) pode já tê-lo tirado: o REVOKE então é no-op.
 --
 -- NÃO FAZ: não cria is_clearance; não mexe nas funções dos blocos 1.1/1.4/1.5; não toca fn_standardize_variant (0.3).
 --
@@ -81,6 +84,9 @@ BEGIN
     v_md5 := md5(pg_get_functiondef(v_oid));
     IF NOT (v_md5 = ANY (r.md5_aceitos)) THEN
       RAISE EXCEPTION 'MEDALLION-1.3: public.%(%) mudou desde a revisao (md5 % fora de %); reler o corpo vivo antes de aplicar', r.nome, r.args, v_md5, r.md5_aceitos;
+    END IF;
+    IF (SELECT p.proacl FROM pg_proc p WHERE p.oid = v_oid) IS NULL THEN
+      RAISE EXCEPTION 'MEDALLION-1.3: public.%(%) tem ACL padrao (NULL, EXECUTE para PUBLIC); a migration espera ACL explicita', r.nome, r.args;
     END IF;
     SELECT p.proconfig INTO v_cfg FROM pg_proc p WHERE p.oid = v_oid;
     IF v_cfg IS NOT NULL AND (cardinality(v_cfg) <> 1 OR v_cfg[1] NOT LIKE 'search_path=%') THEN
@@ -678,6 +684,13 @@ $m13fn$;
 -- ════════ 3) gatilho trg_sync_product_physical: circumference_cm na condicao ════════
 CREATE OR REPLACE TRIGGER trg_sync_product_physical AFTER UPDATE ON public.products FOR EACH ROW WHEN (((new.weight_g IS DISTINCT FROM old.weight_g) OR (new.height_cm IS DISTINCT FROM old.height_cm) OR (new.width_cm IS DISTINCT FROM old.width_cm) OR (new.length_cm IS DISTINCT FROM old.length_cm) OR (new.diameter_cm IS DISTINCT FROM old.diameter_cm) OR (new.circumference_cm IS DISTINCT FROM old.circumference_cm) OR (new.capacity_ml IS DISTINCT FROM old.capacity_ml) OR ((new.shape_type)::text IS DISTINCT FROM (old.shape_type)::text) OR (new.box_length_cm IS DISTINCT FROM old.box_length_cm) OR (new.box_width_cm IS DISTINCT FROM old.box_width_cm) OR (new.box_height_cm IS DISTINCT FROM old.box_height_cm) OR (new.box_quantity IS DISTINCT FROM old.box_quantity) OR (new.box_weight_kg IS DISTINCT FROM old.box_weight_kg) OR (new.box_volume_cm3 IS DISTINCT FROM old.box_volume_cm3) OR (new.box_length_mm IS DISTINCT FROM old.box_length_mm) OR (new.box_width_mm IS DISTINCT FROM old.box_width_mm) OR (new.box_height_mm IS DISTINCT FROM old.box_height_mm))) EXECUTE FUNCTION fn_trg_sync_physical_on_product_update();
 
+-- ════════ 4) ACL: anon/PUBLIC sem EXECUTE nas funcoes SECURITY DEFINER redefinidas (authenticated NAO e tocado: PR #5301) ════════
+-- Sao funcoes de gatilho/esteira; gatilho nao checa EXECUTE ao disparar e nada no repo as chama como anon.
+REVOKE EXECUTE ON FUNCTION public.fn_products_capture_manual_edits()           FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.fn_sync_product_physical_from_products(uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.fn_trg_sync_physical_on_product_update()     FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.fn_promote_padronizacao(uuid)                FROM PUBLIC, anon;
+
 -- preserva o search_path que estava VIVO (CREATE OR REPLACE o troca pelo declarado no corpo)
 DO $m13_cfg$
 DECLARE
@@ -703,10 +716,19 @@ DECLARE
   r record;
   v_md5 text;
 BEGIN
-  FOR r IN SELECT e.nome, e.proowner, e.proacl, e.proconfig, p.proowner AS dono_d, p.proacl AS acl_d, p.proconfig AS cfg_d
+  FOR r IN SELECT e.nome, e.assinatura, e.proowner, e.proacl, e.proconfig, p.proowner AS dono_d, p.proacl AS acl_d, p.proconfig AS cfg_d
              FROM _m13_estado e JOIN pg_proc p ON p.oid = e.assinatura::regprocedure LOOP
     IF r.dono_d IS DISTINCT FROM r.proowner THEN RAISE EXCEPTION 'MEDALLION-1.3: dono de % mudou', r.nome; END IF;
-    IF r.acl_d  IS DISTINCT FROM r.proacl   THEN RAISE EXCEPTION 'MEDALLION-1.3: ACL de % mudou', r.nome; END IF;
+    -- ACL esperada: ACL anterior sem anon/PUBLIC
+    IF EXISTS (
+      (SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.acl_d)
+       EXCEPT
+       SELECT * FROM (SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.proacl) WHERE grantee <> 0 AND grantee <> 'anon'::regrole::oid) x)
+      UNION ALL
+      (SELECT * FROM (SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.proacl) WHERE grantee <> 0 AND grantee <> 'anon'::regrole::oid) x
+       EXCEPT
+       SELECT grantor, grantee, privilege_type, is_grantable FROM aclexplode(r.acl_d))
+    ) THEN RAISE EXCEPTION 'MEDALLION-1.3: ACL de % nao e a esperada (ACL anterior sem anon/PUBLIC); antes=% depois=%', r.nome, r.proacl, r.acl_d; END IF;
     IF r.cfg_d  IS DISTINCT FROM r.proconfig THEN RAISE EXCEPTION 'MEDALLION-1.3: proconfig de % mudou (% -> %)', r.nome, r.proconfig, r.cfg_d; END IF;
   END LOOP;
   SELECT md5(pg_get_functiondef(p.oid)) INTO v_md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'fn_products_capture_manual_edits' AND pg_get_function_identity_arguments(p.oid) = '';
