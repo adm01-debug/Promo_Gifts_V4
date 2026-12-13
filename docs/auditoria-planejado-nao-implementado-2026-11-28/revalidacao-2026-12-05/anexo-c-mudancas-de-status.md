@@ -421,3 +421,29 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `tests/p0/scheduled-reports-nao-falso-enviado.test.ts` (2 casos verdes).
 - **anexo A linha 410** artefatos mortos: `resolvido` — scripts removidos na PR #5003 (`d2c7b80d2c`) e
   `src/pages/products/ProductMatchPage.tsx` sem mock/`import.meta.env.DEV`.
+
+## Revalidacao 2026-12-13 (webhooks de orcamento)
+
+- **anexo A linha 192** webhooks de orcamento: `parcial`. A funcao `dispatch_quote_webhook_event()` ja existia completa
+  em producao, mas sem trigger em `quotes` (so em `kit_share_tokens`). Migration nova
+  `20261223140000_webhook_quote_event_trigger.sql`, validada em Postgres 15 descartavel (created/sent, sem enfileirar
+  em update sem mudanca de status). Aguarda aplicacao em producao (DDL).
+
+## Revalidacao 2026-12-13 (fila de webhooks de saida e Web Push)
+
+- **anexo A linha 361** envio/reenvio de webhooks de saida: `nao_iniciado` -> `parcial (codigo + migration)`. Medido em
+  producao que `fn_process_webhook_outbox_batch(int)` existe e o segredo `WEBHOOK_DISPATCHER_SECRET` esta no vault
+  (44 chars), mas nenhum dos 7 `cron.job` de webhook a executa. Migration nova
+  `20261223140100_webhook_outbox_cron.sql` agenda `webhook-outbox-processor` a cada 2 min por `fn_cron_safe_run`.
+  Validada em Postgres 15 descartavel: aplica limpa e e idempotente. Aguarda aplicacao em producao (DDL).
+- **anexo A linha 362** Web Push/VAPID: `parcial` -> `decisao (credencial)`. Zero tabelas `%push%`/`%subscription%` no
+  schema public e zero segredos VAPID no vault: nem a base do recurso existe. Depende de decisao do dono.
+- **anexo A linha 364** fila `webhook_outbox` desligada: `decisao` -> `parcial (codigo + migration)`, mesma causa da
+  linha 361; com a trigger da `20261223140000` o caminho evento -> outbox -> dispatcher fica fechado apos aplicar.
+
+## Revalidacao 2026-12-13 (reprocessamento de callback do CRM)
+
+- **anexo A linha 29** `crm-callback-reprocess` com logica duplicada: `nao_iniciado` -> `resolvido`. A copia local
+  `buildQuoteUpdates` divergia da RPC `fn_apply_crm_callback` (em `sent_to_client` sobrescrevia `sent_at`, que o banco
+  preserva). A edge agora chama a RPC, igual a `receive-crm-callback`. Guarda em
+  `tests/security/crm-callback-mapeamento-unico.test.ts` (3 casos verdes).
