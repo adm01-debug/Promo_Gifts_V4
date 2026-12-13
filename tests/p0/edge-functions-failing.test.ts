@@ -91,6 +91,48 @@ const diagnosticsModule = await import("../../supabase/functions/full-op-diagnos
 diagnosticsHandler = serveSlot ?? (diagnosticsModule as unknown as { default?: EdgeHandler }).default!;
 expect(diagnosticsHandler).toBeTypeOf("function");
 
+// Handler REAL de external-db-bridge. A edge foi descomissionada em
+// 2026-06-01 (kill-switch `edge_external_db_bridge`) e devolve 410 para tudo:
+// o contrato de rate-limit 429 descrito no antigo `it.skip` nao existe mais.
+const externalBridgeModule = await import("../../supabase/functions/external-db-bridge/index.ts");
+const externalBridgeHandler: EdgeHandler =
+  serveSlot ?? (externalBridgeModule as unknown as { default?: EdgeHandler }).default!;
+expect(externalBridgeHandler).toBeTypeOf("function");
+
+/* ----------------------------------------------------------------------- */
+/* connections-auto-test                                                    */
+/*                                                                          */
+/* `processBatch` e a parte concorrente da edge. O runner de probe e o unico */
+/* ponto de I/O: e ele que mockamos, mantendo o codigo de producao inteiro. */
+/* ----------------------------------------------------------------------- */
+
+const DELAY_MS = 25;
+const runnerCalls: Array<{ id: string; attempts: number; skipPersistence: boolean }> = [];
+
+vi.mock("../../supabase/functions/_shared/connection-test-runner.ts", () => ({
+  runConnectionTest: async (
+    args: { connection_id: string; attempts: number; skipPersistence?: boolean },
+  ) => {
+    runnerCalls.push({
+      id: args.connection_id,
+      attempts: args.attempts,
+      skipPersistence: args.skipPersistence === true,
+    });
+    await new Promise((r) => setTimeout(r, DELAY_MS));
+    return { ok: true, status: "success", latency_ms: DELAY_MS, attempts: args.attempts };
+  },
+  isTransientFailure: () => false,
+}));
+
+const connectionsFixture = Array.from({ length: 5 }, (_, i) => ({
+  id: `conn-${i + 1}`,
+  type: "supabase" as const,
+  name: `Conexao ${i + 1}`,
+  env_key: null,
+  config: { url: "https://example.invalid" },
+  created_by: LOGGED_USER_ID,
+}));
+
 describe("P0 — Edge functions com falha", () => {
   let fetchMock: ReturnType<typeof mockEdgeFunctionFetch>;
 
@@ -99,6 +141,7 @@ describe("P0 — Edge functions com falha", () => {
     diagnosticsAuthError = null;
     diagnosticsRpcError = null;
     rpcCalls.length = 0;
+    runnerCalls.length = 0;
   });
 
   afterEach(() => {
@@ -186,43 +229,47 @@ describe("P0 — Edge functions com falha", () => {
 ;
 
   // ─── crm-db-bridge ─────────────────────────────────────────────────────
-  it.skip("crm-db-bridge: retorna 503 quando DB externo offline (sem 500)", async () => {
-    // TODO(P0): garantir que a função não vaza stack trace e devolve JSON estável.
-    fetchMock = mockEdgeFunctionFetch({ "/crm-db-bridge": crmDbBridgeOffline });
-    const res = await fetch(`${FUNCTIONS_BASE}/crm-db-bridge`, {
-      method: "POST",
-      body: JSON.stringify({ action: "select_companies" }),
-    });
-    expect(res.status).toBe(503);
-    const data = await res.json();
-    expect(data.success).toBe(false);
-    expect(data.error).toMatch(/unreachable|offline/i);
-  });
+  it.todo(
+    "crm-db-bridge: caminho HTTP sem JWT (401, nunca 500) + fallback de tabela opcional (200 `unavailable:true` na leitura, 503 na escrita) — MANUAL/BLOQUEADO: a edge importa `https://esm.sh/...`, que o loader ESM do vitest nao resolve; exercitar isso exige `deno test` no runtime Deno, nao vitest.",
+  );
 
-  it.skip("crm-db-bridge: marca payload como `stale` quando cache servido", async () => {
-    fetchMock = mockEdgeFunctionFetch({ "/crm-db-bridge": crmDbBridgeStale });
-    const res = await fetch(`${FUNCTIONS_BASE}/crm-db-bridge`, { method: "POST" });
-    const data = await res.json();
-    expect(data.stale).toBe(true);
-    expect(data.lastUpdate).toBeTruthy();
-  });
+  it.todo(
+    "crm-db-bridge: fallback de tabela opcional (200 `unavailable:true` na leitura, 503 na escrita) — MANUAL: exige cliente CRM externo com o modulo de orcamentos ausente; o teste automatizado usaria um CRM falso e nao provaria nada do contrato real.",
+  );
 
   // ─── external-db-bridge ────────────────────────────────────────────────
-  it.skip("external-db-bridge: rate-limit 429 retornado com Retry-After", async () => {
-    // TODO(P0): após o fix de typing 19 erros, validar headers de retry.
-    const rl: EdgeFnResponseSpec = {
-      status: 429,
-      body: { error: "rate_limited" },
-      headers: { "Retry-After": "30" },
-    };
-    fetchMock = mockEdgeFunctionFetch({ "/external-db-bridge": rl });
-    const res = await fetch(`${FUNCTIONS_BASE}/external-db-bridge`);
-    expect(res.status).toBe(429);
-    expect(res.headers.get("Retry-After")).toBe("30");
+  it("external-db-bridge (handler real): descomissionada responde 410 e nunca 429/500", async () => {
+    const res = await externalBridgeHandler(
+      new Request(`${FUNCTIONS_BASE}/external-db-bridge`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "select_companies" }),
+      }),
+    );
+
+    expect(res.status).toBe(410);
+    const body = (await res.json()) as { error: string; message: string };
+    expect(body.error).toBe("endpoint_decommissioned");
+    expect(body.message).toMatch(/REST nativo/i);
+    // A edge e publica: o CORS tem que continuar aberto para o navegador.
+    expect(res.headers.get("access-control-allow-origin")).toBeTruthy();
   });
 
   // ─── connections-auto-test ─────────────────────────────────────────────
-  it.skip("connections-auto-test: roda 5 conexões em paralelo sem timeout global");
+  it("connections-auto-test (processBatch real): 5 conexoes rodam em paralelo, sem timeout global", async () => {
+    const { processBatch } = await import("../../supabase/functions/connections-auto-test/index.ts");
+
+    const started = Date.now();
+    const results = await processBatch({} as never, connectionsFixture);
+    const wallMs = Date.now() - started;
+
+    // Cada conexao faz 2 chamadas ao runner (probe + persistencia final).
+    expect(runnerCalls).toHaveLength(connectionsFixture.length * 2);
+    expect(results).toHaveLength(connectionsFixture.length);
+    expect(results.every((r) => r.ok === true)).toBe(true);
+    // Serial seriam 10 x DELAY; paralelo tem que caber em ~2 rodadas.
+    expect(wallMs).toBeLessThan(connectionsFixture.length * DELAY_MS * 2);
+  });
 
   // ─── e2e-cleanup ───────────────────────────────────────────────────────
   it.todo("e2e-cleanup: usa service role e remove apenas usuários de teste (@e2e.test)");
