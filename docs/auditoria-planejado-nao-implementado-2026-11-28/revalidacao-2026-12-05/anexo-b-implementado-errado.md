@@ -367,10 +367,14 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Impacto: Divergência só de documentação. Centavos fazem sentido em preço unitário de brinde; o manual precisa ser corrigido.
 
 ### P3 — bitrix-sync: ação get_sync_logs lê tabela inexistente
+
+> **Status 2026-12-13:** confirmado e ampliado. `to_regclass` em producao devolve NULL para `sync_logs`, `bitrix_sync_logs`, `bitrix_clients` e `bitrix_deals`, entao a acao `get_sync_logs` (`supabase/functions/bitrix-sync/index.ts:253-261`) falha com 42P01 e as escritas da edge tambem nao tem destino. Nao e erro de nome: depende da decisao do dono sobre o CRM oficial.
 - Evidência: supabase/functions/bitrix-sync/index.ts:256 faz .from('sync_logs'), e a tabela não existe no banco (pg_class null). Nada em src/ chama essa ação.
 - Impacto: Código morto que devolveria erro 42P01 se fosse chamado.
 
 ### P3 — xbz-image-uploader depende de tabela inexistente
+
+> **Status 2026-12-13:** `implementado_errado` -> **obsoleto, nao implementar**. A edge e esqueleto (`TODO` e resposta `not_implemented`, `supabase/functions/xbz-image-uploader/index.ts:12,59`), le `xbz_image_import_staging` que nao existe e nenhum cron aponta para ela. O pipeline real roda no banco: cron 327 `xbz-image-cycle` a cada 15min chama `fn_xbz_run_image_cycle(50, 0)`, sobre `xbz_gallery_staging` (`source_url`, `cloudflare_image_id`, `status`) e `complete_xbz_image_import`, todos presentes em producao.
 - Evidência: supabase/functions/xbz-image-uploader/index.ts:43 faz .from('xbz_image_import_staging'); só existe xbz_gallery_staging. Não há cron.job ativo para essa edge.
 - Impacto: Edge órfã e quebrada. Dá falso conforto de que existe pipeline de imagens XBZ.
 
