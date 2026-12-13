@@ -24,7 +24,7 @@ BEGIN
 
   FOR r IN SELECT * FROM (VALUES
     ('fn_products_capture_manual_edits', '', ARRAY['a633f6b9be904acad786a322a34168f4', '7952a3164b813cc1ad0e89a26768ca5e', '318b73675e2709259e3a2c999727cbf9', '7aa44e267140e12c123b12dd6782013f']),
-    ('fn_sync_product_physical_from_products', 'p_product_id uuid', ARRAY['443478799c89940ad4384cef3cf476b3', 'cdf273586b0c5064033aed9bf47df9d1', '4cf2ee795e61e71beb2a4b154aeef6cd', '9d983bc4a172a3426ec5bd4d52427536']),
+    ('fn_sync_product_physical_from_products', 'p_product_id uuid', ARRAY['443478799c89940ad4384cef3cf476b3', 'cdf273586b0c5064033aed9bf47df9d1', '4cf2ee795e61e71beb2a4b154aeef6cd', '9d983bc4a172a3426ec5bd4d52427536', '103a1d33297382c1dd1de4f04f330048']),
     ('fn_trg_sync_physical_on_product_update', '', ARRAY['4ff8234f67939b4411c535e2019ad137', '4ff8234f67939b4411c535e2019ad137', '1554894b7b1db31431af6e7b4e7a511a', '1554894b7b1db31431af6e7b4e7a511a']),
     ('fn_standardize_raw', 'p_raw_id uuid, p_override_reference text', ARRAY['39b338cf13661ef125777d785f0cfb88', '953ea6aa3c6e6cef75b7b664f5c8bd85', '1dc15d3d61a9bcdd02711b3950d437e8', '0621a6e58a9db1ce06b1f5c9b67db31a']),
     ('fn_promote_padronizacao', 'p_id uuid', ARRAY['b385d5edfbc04775a0b68363d5f4ea25', '7b686473dccc5c6f67a9d28809f18089', '9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8'])
