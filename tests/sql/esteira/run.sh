@@ -32,7 +32,7 @@ fi
 
 if [ $# -gt 0 ]; then ARQS=("$@"); else mapfile -t ARQS < <(cd "$DIR" && ls [0-9][0-9]_*.sql); fi
 
-# Expande "\ir _lib.sql" no texto (o psql roda dentro do container e não enxerga esta pasta).
+# Expande "\ir _lib.sql" (e "\ir ../../../supabase/{migrations,rollbacks}/<arq>.sql") no texto (o psql roda dentro do container e não enxerga esta pasta).
 # Se APLICAR estiver definido, as migrations entram antes da biblioteca, sem BEGIN/COMMIT próprios.
 expande() {
   awk -v dir="$DIR" -v aplicar="${APLICAR:-}" '
@@ -51,12 +51,7 @@ expande() {
       }
       emite(dir "/" $2); next
     }
-    # Outros "\ir <caminho>.sql" (ex.: migration reexecutada pelos testes 32 e 33): caminho relativo a esta pasta.
-    /^\\ir[ \t]+[^ \t]+\.sql[ \t]*$/ {
-      f = dir "/" $2
-      if ((getline l < f) < 0) { printf "DO $ir$ BEGIN RAISE EXCEPTION %crun.sh: \\\\ir não encontrou %s%c; END $ir$;\n", 39, $2, 39; next }
-      close(f); emite(f); next
-    }
+    /^\\ir[ \t]+\.\.\/\.\.\/\.\.\/supabase\/(migrations|rollbacks)\/[0-9A-Za-z_]+\.sql[ \t]*$/ { emite(dir "/" $2); next }
     { print }
   ' "$1"
 }
