@@ -867,3 +867,40 @@ request id reutilizado, permissões) e as 3 de concorrência.
 orçamento **normal** não existe suíte SQL equivalente (`tests/sql` tem alçada e invariantes de desconto,
 mas nada que exercite `fn_quote_assert_server_price`); a prova desse caminho é leitura de `pg_proc` —
 NÃO VERIFICADO por execução.
+
+## Filtros de pre\u00e7o e kit do admin consultam o cat\u00e1logo inteiro (2026-12-24)
+
+Item encerrado: **`P1 \u00b7 linha 4`** (anexo A) \u2014 "filtro pre\u00e7o/kit s\u00f3 na p\u00e1gina carregada".
+
+O que estava errado: `src/components/admin/products/useProductsManager.ts` carregava 50 produtos por p\u00e1gina
+e aplicava `price_min`, `price_max` e `is_kit` em `displayedProducts` (`useMemo`, client-side). A grade e o
+`totalCount` refletiam apenas aquela p\u00e1gina.
+
+O que passou a acontecer: os tr\u00eas filtros entram em `serverFilters`, enviados a `fetchPromobrindProducts`
+e resolvidos em `v_products_public`:
+
+- `sale_price: { op: 'between', value: [piso, teto] }` \u2014 o operador `between` foi adicionado a
+  `applyFilters` em `src/lib/external-db/rest-native.ts`, porque o motor aceita **um operador por coluna** e
+  piso/teto s\u00e3o a mesma coluna. Limite ausente (`null`) n\u00e3o vira predicado daquele lado.
+- `is_kit: true` quando a caixa "somente kits" est\u00e1 marcada.
+
+O filtro local foi mantido como rede de seguran\u00e7a (payload divergente do fornecedor), sem alterar o resultado.
+
+Efeito medido no banco de produ\u00e7\u00e3o (`doufsxqlfjyuvxuezpln`):
+
+| Recorte | Produtos |
+| --- | --- |
+| Cat\u00e1logo (\(v\_products\_public\)) | 8.098 |
+| Faixa R$ 10\u2013R$ 50 | 3.222 |
+| Faixa R$ 10\u2013R$ 50 + kit | 199 |
+| Somente kit | 978 |
+
+Antes, o m\u00e1ximo vis\u00edvel era 50 linhas por p\u00e1gina \u2014 a contagem e a grade nunca representaram esses n\u00fameros.
+
+Valida\u00e7\u00e3o executada: `vitest` \u2014 `useProductsManager.serverFilters.test.tsx` (3 casos: faixa+kit,
+s\u00f3 teto, campos vazios), `useProductsManager.deactivation.test.tsx` (5, sem regress\u00e3o) e
+`rest-native.test.ts` (24, +2 do operador `between`) \u2014 **32 PASS**; `tsc --noEmit` **0 erros**.
+
+Efeito colateral declarado: 23 dos 8.098 produtos n\u00e3o t\u00eam `sale_price` (pre\u00e7o nulo). Antes apareciam
+quando s\u00f3 havia teto (pre\u00e7o 0 \u2264 teto); com o filtro no servidor deixam de aparecer em qualquer recorte de
+pre\u00e7o. S\u00e3o registros sem pre\u00e7o \u2014 mantidos no cat\u00e1logo e vis\u00edveis sem filtro de pre\u00e7o.
