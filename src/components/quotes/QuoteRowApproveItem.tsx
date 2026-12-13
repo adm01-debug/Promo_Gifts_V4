@@ -1,6 +1,11 @@
 import { CheckCircle2 } from 'lucide-react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
+import {
+  CHAMPIONS_OWNERSHIP_DETAIL,
+  CHAMPIONS_OWNERSHIP_MESSAGE,
+  isChampionsOwnedQuoteStatus,
+} from '@/lib/quotes/champions-ownership';
 import type { Quote } from '@/hooks/quotes';
 
 interface QuoteRowApproveItemProps {
@@ -23,6 +28,18 @@ interface QuoteRowApproveItemProps {
 export function QuoteRowApproveItem({ quote, onApprove }: QuoteRowApproveItemProps) {
   const quoteId = quote.id;
   if (!onApprove || !isValidQuoteTransition(quote.status, 'approved')) return null;
+  // Decisão do dono (13/12/2026): aprovar é no Promo Champions — fica o aviso.
+  if (isChampionsOwnedQuoteStatus('approved')) {
+    return (
+      <DropdownMenuItem
+        data-testid={`quote-row-menu-approve-${quote.id}`}
+        disabled
+        title={CHAMPIONS_OWNERSHIP_DETAIL}
+      >
+        <CheckCircle2 className="mr-2 h-4 w-4" /> {CHAMPIONS_OWNERSHIP_MESSAGE}
+      </DropdownMenuItem>
+    );
+  }
 
   return (
     <DropdownMenuItem

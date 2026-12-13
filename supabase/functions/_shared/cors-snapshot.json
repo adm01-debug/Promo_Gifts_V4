@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-13T05:30:57.198Z",
-  "total": 114,
+  "generated_at": "2026-12-13T12:48:35.055Z",
+  "total": 116,
   "counts": {
-    "shared": 109,
+    "shared": 111,
     "inline": 0,
     "none": 5
   },
@@ -129,6 +129,14 @@
     },
     {
       "name": "check-login",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "ci-vitality-monitor",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -345,6 +353,14 @@
     },
     {
       "name": "force-global-logout",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "freight-quote",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
