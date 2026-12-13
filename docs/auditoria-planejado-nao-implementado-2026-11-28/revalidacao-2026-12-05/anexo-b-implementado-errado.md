@@ -207,6 +207,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P2 — process-queue marca como LIDA toda notificação não lida a cada 10 minutos (o 'dispatch' virou 'mark read')
+> **Status 2026-12-14:** resolvido pela PR #4562 (`f19092a947`) — `supabase/functions/process-queue/index.ts:54` documenta o invariante ("Never sets is_read: 'read' belongs to the user in the bell") e o cron voltou ao ciclo claim/confirm: `is_read` só muda pelo sino do usuário, nunca pelo processamento em lote.
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P2 — Tela de segurança lê a tabela notifications, que está sempre vazia
@@ -230,6 +231,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P1 — Tela de técnicas salva numa tabela e lista outra (linha 37)
+> **Status 2026-12-14:** resolvido pela PR #5149 (`f1460da623`) — `src/hooks/tecnicas/useTecnicaMutations.ts:26` grava em `tecnica_gravacao` (a tabela que a listagem e a precificação leem) via `toTecnicaPriceTablePatch`, e campo sem coluna de preço é recusado com `TECNICA_FIELD_NOT_PERSISTED_MESSAGE` em vez de 'salvo com sucesso'.
 - Evidência: useTecnicasList.ts:77,152,171 (tecnica_gravacao) x useTecnicaMutations.ts:22,41,59,78 (personalization_techniques).
 - Impacto: O admin vê 'salvo com sucesso' e a técnica e o preço cotado não mudam.
 
@@ -345,10 +347,12 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P1 — Kit Maker: personalização da caixa sem preço calculado vira zero no total
 - Evidência: src/pages/kit-builder/useKitBuilderQuote.ts:268-275 usa `(personRef.box.estimatedPrice ?? 0) * kitQuantity`. Os itens lançam erro (linhas 155-161). O servidor (fn_kit_quote_assert_server_price) soma coalesce(personalization_cost,0) sem recalcular.
+> **Status 2026-12-14:** resolvido — `src/pages/kit-builder/useKitBuilderQuote.ts:231-249` lança 'Preço de personalização da caixa indisponível para criação do orçamento' quando `box.estimatedPrice` não é número finito ≥ 0 (mesmo padrão dos itens): o total nunca sai com a gravação da caixa grátis.
 - Impacto: O orçamento sai com a gravação da caixa grátis, contra a regra KM2-117/119/146.
 
 ### P2 — Validade do orçamento: o builder usa 7 dias e a regra diz 30
 - Evidência: src/hooks/quotes/useQuoteBuilderState.ts:88-89 e :937 usam validityDays='7' e addDays(7). O fallback em useQuoteBuilderState.helpers.ts:516 usa 30, e os templates também (useQuoteTemplates.ts:36). regras.md §6 diz 30 dias a partir do envio. A expiração (cron daily-expire-quotes, fn_expire_overdue_quotes) segue valid_until.
+> **Status 2026-12-14:** resolvido pela PR #4537 (`a2e582d3cb`) — a validade padrão da proposta é fonte única em `src/lib/quotes/validity.ts:10` (`DEFAULT_QUOTE_VALIDITY_DAYS = 7`, RN-05) e todo ponto que precisa do número (orçamento novo, carregado sem data, modelo, kit, PDF) lê dali. Os '30 dias' de `docs/contexto/regras/manual/regras.md:125` são o prazo de expiração do orçamento **enviado sem resposta** (`fn_expire_overdue_quotes` segue `valid_until`), regra de produto distinta da validade da proposta — não é divergência de valor.
 - Impacto: Orçamentos novos expiram em 7 dias, não em 30, e o prazo muda conforme a tela de origem.
 
 ### P2 — Ciclo de vida e cancelamento do orçamento documentados não batem com o banco e o código
