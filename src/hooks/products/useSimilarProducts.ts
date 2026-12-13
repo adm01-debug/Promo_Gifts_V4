@@ -75,7 +75,37 @@ async function fetchProductsByIds(ids: string[]): Promise<SimilarProductItem[]> 
   return (records || []).filter((p) => p.sale_price > 0).map(mapLightweightToSimilarItem);
 }
 
-/** Busca produtos similares via RPC bidirecional → grupos → fornecedor/categoria (3 níveis). */
+/**
+ * Nível 0 (Medallion 4.3 item 4): produtos que o PRÓPRIO fornecedor indica como relacionados
+ * (`products.related_references`, referências do mesmo fornecedor). Em produção (13/12/2026)
+ * 2.839 de 2.861 referências casam com `supplier_reference` de produto ativo do mesmo fornecedor.
+ * As colunas só são legíveis por usuário logado (a PDP fica atrás de ProtectedRoute).
+ */
+async function fetchSupplierRelatedIds(productId: string, supplierId: string): Promise<string[]> {
+  const { data: row, error } = await supabase
+    .from('products')
+    .select('related_references')
+    .eq('id', productId)
+    .maybeSingle();
+  if (error) throw error;
+  const raw: unknown = row?.related_references;
+  const refs = Array.isArray(raw)
+    ? raw.filter((r): r is string => typeof r === 'string' && r.trim() !== '').map((r) => r.trim())
+    : [];
+  if (refs.length === 0) return [];
+  const { data: rows, error: relErr } = await supabase
+    .from('products')
+    .select('id')
+    .eq('supplier_id', supplierId)
+    .eq('is_active', true)
+    .in('supplier_reference', refs.slice(0, 50))
+    .neq('id', productId)
+    .limit(50);
+  if (relErr) throw relErr;
+  return (rows ?? []).map((r) => r.id).filter(Boolean);
+}
+
+/** Busca similares: relacionados do fornecedor → RPC bidirecional → grupos → fornecedor/categoria. */
 export function useSimilarProducts(product: Product | null | undefined) {
   const productId = product?.id;
   const supplierId = product?.supplier?.id;
@@ -85,6 +115,16 @@ export function useSimilarProducts(product: Product | null | undefined) {
     queryKey: ['similar-products', productId],
     queryFn: async () => {
       if (!productId) return [];
+
+      // ── Nível 0: relacionados indicados pelo fornecedor (related_references) ──
+      if (supplierId && supplierId !== 'unknown') {
+        try {
+          const items = await fetchProductsByIds(await fetchSupplierRelatedIds(productId, supplierId));
+          if (items.length > 0) return items;
+        } catch (err) {
+          logger.warn('[useSimilarProducts] related_references do fornecedor indisponível:', err);
+        }
+      }
 
       // ── Nível 1: fn_get_similar_products (BIDIRECIONAL via RPC) ──────────────
       // Corrige o gap onde produtos só em related_product_id nunca apareciam.
