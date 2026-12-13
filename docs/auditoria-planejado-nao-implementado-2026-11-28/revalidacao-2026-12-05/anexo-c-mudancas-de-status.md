@@ -969,10 +969,10 @@ aval do dono.
 Validação desta rodada: `node node_modules/vitest/vitest.mjs run tests/p0/detect-new-device.test.ts
 tests/contracts/step-up-otp-email.contract.test.ts` → **2 arquivos, 16 testes verdes**.
 
-## Alerta de falha do CRM: edge existia, cron nunca agendado (2026-12-24)
+## Alerta de falha do CRM: edge existia, cron nunca agendado (2026-12-13)
 
 Item `P1 · 13` de `clientes-crm-integracoes.md` (`orfao`). A edge `crm-callback-alerts` foi escrita em 05/12 e o SQL
-manual de agendamento (`docs/sql/crm_callback_alerts_cron.sql`) nunca foi aplicado: em 24/12 não havia job em
+manual de agendamento (`docs/sql/crm_callback_alerts_cron.sql`) nunca foi aplicado: em 13/12 não havia job em
 `cron.job` nem chave de limiar em `system_settings`. No período, `crm_callback_events` acumulou 111 eventos, **62 de
 erro (56%)**, sem nenhum alerta ao time.
 
