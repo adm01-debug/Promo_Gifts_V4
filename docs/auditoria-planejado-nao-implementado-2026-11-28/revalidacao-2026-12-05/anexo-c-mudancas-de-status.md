@@ -421,3 +421,10 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `tests/p0/scheduled-reports-nao-falso-enviado.test.ts` (2 casos verdes).
 - **anexo A linha 410** artefatos mortos: `resolvido` — scripts removidos na PR #5003 (`d2c7b80d2c`) e
   `src/pages/products/ProductMatchPage.tsx` sem mock/`import.meta.env.DEV`.
+
+## Revalidacao 2026-12-13 (webhooks de orcamento)
+
+- **anexo A linha 192** webhooks de orcamento: `parcial`. A funcao `dispatch_quote_webhook_event()` ja existia completa
+  em producao, mas sem trigger em `quotes` (so em `kit_share_tokens`). Migration nova
+  `20261223140000_webhook_quote_event_trigger.sql`, validada em Postgres 15 descartavel (created/sent, sem enfileirar
+  em update sem mudanca de status). Aguarda aplicacao em producao (DDL).
