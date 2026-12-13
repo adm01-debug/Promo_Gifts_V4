@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-12T15:48:49.495Z",
+  "generatedAt": "2026-12-13T20:04:16.866Z",
   "description": "Tabelas criadas em migration sem coluna deleted_at/archived_at e sem marcação soft-delete-exempt (política em docs/db/POLITICA_SOFT_DELETE.md).",
-  "tablesWithoutSoftDelete": 555,
+  "tablesWithoutSoftDelete": 561,
   "counts": {
     "supabase/migrations/20241231000000_saved_filters.sql": 1,
     "supabase/migrations/20241231000001_entity_versions.sql": 1,
@@ -289,6 +289,9 @@
     "supabase/migrations/20260917160000_e33_ops_wraparound_monitor.sql": 1,
     "supabase/migrations/20261104100000_partitions_supplier_products_raw_history_2027.sql": 10,
     "supabase/migrations/20261206185000_biblioteca_pecas_kit.sql": 1,
-    "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql": 1
+    "supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql": 1,
+    "supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql": 1,
+    "supabase/migrations/20261223180000_revista_link_por_cliente.sql": 3,
+    "supabase/migrations/20261224170000_ci_vitality_monitor.sql": 2
   }
 }
