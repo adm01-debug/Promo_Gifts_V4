@@ -2,11 +2,121 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f1460da62366e68eea4b185cd3151e4c5cd8a9f3",
+  "commit": "464d4723009ffe2f38fc2191ceb2f240c0777598",
   "branch": "main",
-  "data_commit": "2026-12-12T15:09:29-03:00",
+  "data_commit": "2026-12-12T17:52:33-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "464d4723",
+    "data": "2026-12-12",
+    "assunto": "fix(collections-watcher): dedupe de queda de preco com escopo por colecao (#5173)"
+   },
+   {
+    "sha": "e1249b08",
+    "data": "2026-12-12",
+    "assunto": "feat(status): expoe estado do monitoramento Sentry em /admin/status (#5172)"
+   },
+   {
+    "sha": "1b1f8085",
+    "data": "2026-12-12",
+    "assunto": "chore(docs): reclassifica orfaos de orcamento e pedido ja montados (#5171)"
+   },
+   {
+    "sha": "9e9cb66b",
+    "data": "2026-12-12",
+    "assunto": "chore(docs): reclassifica divergencia de markup e personalizacao da caixa como implementados (#5170)"
+   },
+   {
+    "sha": "3c78c5fb",
+    "data": "2026-12-12",
+    "assunto": "docs(auditoria): marca concorrencia do produto como implementada (PR #5168) (#5169)"
+   },
+   {
+    "sha": "c63f7f71",
+    "data": "2026-12-12",
+    "assunto": "fix(admin): lock otimista ao salvar ficha do produto (#5168)"
+   },
+   {
+    "sha": "6b98ea5a",
+    "data": "2026-12-12",
+    "assunto": "feat(system): liga PipelineObservabilitySection em /admin/status (#5167)"
+   },
+   {
+    "sha": "dcf9e54b",
+    "data": "2026-12-12",
+    "assunto": "feat(admin): fonte unica para os filhos de Cadastros no menu (#5166)"
+   },
+   {
+    "sha": "9d526038",
+    "data": "2026-12-12",
+    "assunto": "fix(admin): remover itens duplicados do menu Admin (#5165)"
+   },
+   {
+    "sha": "f75500a5",
+    "data": "2026-12-12",
+    "assunto": "feat(admin): ligar painel de cobertura ao menu e persistir relatorio importado (#5164)"
+   },
+   {
+    "sha": "6d1081f3",
+    "data": "2026-12-12",
+    "assunto": "chore(docs): segundo passe de reverificacao do anexo A (12 linhas) (#5163)"
+   },
+   {
+    "sha": "0994f31c",
+    "data": "2026-12-12",
+    "assunto": "chore(docs): reclassificar 14 linhas do anexo A com prova arquivo:linha (#5161)"
+   },
+   {
+    "sha": "d7f67a39",
+    "data": "2026-12-12",
+    "assunto": "fix(kit-ai-builder): teto de uso de IA por vendedor antes de chamar o provedor (#5160)"
+   },
+   {
+    "sha": "3b9cdb1f",
+    "data": "2026-12-12",
+    "assunto": "fix(kit-maker): confirmar antes de trocar a embalagem e perder a gravacao cotada (#5159)"
+   },
+   {
+    "sha": "00e0eb22",
+    "data": "2026-12-12",
+    "assunto": "fix(kit): sugestao da IA nao escolhe item sem estoque (#5158)"
+   },
+   {
+    "sha": "12a4e9ac",
+    "data": "2026-12-12",
+    "assunto": "docs: marca no anexo A o que o kit-maker ja resolveu (#5157)"
+   },
+   {
+    "sha": "a5fc222f",
+    "data": "2026-12-12",
+    "assunto": "fix(kit): seletor de cor e tamanho volta a aparecer no kit (#5156)"
+   },
+   {
+    "sha": "6ac8dced",
+    "data": "2026-12-12",
+    "assunto": "fix(kit): exige ciencia no encaixe nao verificado da sugestao de IA (#5155)"
+   },
+   {
+    "sha": "009981d8",
+    "data": "2026-12-12",
+    "assunto": "fix(kit): verso para de espelhar a foto da frente (#5154)"
+   },
+   {
+    "sha": "d20464dc",
+    "data": "2026-12-12",
+    "assunto": "fix(favoritos): avisa quando o cliente vinculado foi removido do CRM (#5153)"
+   },
+   {
+    "sha": "1cd6923b",
+    "data": "2026-12-12",
+    "assunto": "fix(kit): kit sem nome nao avanca para o orcamento (#5151)"
+   },
+   {
+    "sha": "32bb71b4",
+    "data": "2026-12-12",
+    "assunto": "fix(kit): avisa e retoma quando outra pessoa salvou o kit antes (#5150)"
+   },
    {
     "sha": "f1460da6",
     "data": "2026-12-12",
@@ -21,123 +131,13 @@
     "sha": "62fba405",
     "data": "2026-12-12",
     "assunto": "fix(kit): ultima unidade so sai do kit depois de confirmar (#5145)"
-   },
-   {
-    "sha": "ab31694a",
-    "data": "2026-12-12",
-    "assunto": "fix(test): os 4 testes vermelhos herdados na main (contrato kit, deep-link, dimensoes, snapshot de cron) (#5143)"
-   },
-   {
-    "sha": "0e820438",
-    "data": "2026-12-12",
-    "assunto": "fix(test): mocks do Kit desatualizados voltam a exercitar os fluxos (#5142)"
-   },
-   {
-    "sha": "f8fe2653",
-    "data": "2026-12-12",
-    "assunto": "fix(kit): acoes da biblioteca so comemoram quando gravaram de verdade (#5141)"
-   },
-   {
-    "sha": "c7c59df0",
-    "data": "2026-12-12",
-    "assunto": "fix(kit): desfazer a remocao do item devolve linha e personalizacao (#5140)"
-   },
-   {
-    "sha": "520bfb4f",
-    "data": "2026-12-12",
-    "assunto": "fix(quality): fecha 3 gates estaticos vermelhos herdados da main (#5138)"
-   },
-   {
-    "sha": "6997a468",
-    "data": "2026-12-12",
-    "assunto": "fix(db): liga 13 migrations de funcoes ausentes e recupera 2 triggers perdidos (#5137)"
-   },
-   {
-    "sha": "475949f4",
-    "data": "2026-12-12",
-    "assunto": "chore(ci): gira baseline de cron jobs para 160 jobs (inclui mockup-credits-reset-diario) (#5136)"
-   },
-   {
-    "sha": "3ddbbe16",
-    "data": "2026-12-12",
-    "assunto": "chore(migrations): recibos de 23 migrations aplicadas em producao (lote 1 de funcoes ausentes) (#5135)"
-   },
-   {
-    "sha": "aed9a8b4",
-    "data": "2026-12-12",
-    "assunto": "chore(migrations): recibos de 20261207150000 e 20261223090000 aplicadas em producao (#5134)"
-   },
-   {
-    "sha": "04b61bfc",
-    "data": "2026-12-12",
-    "assunto": "fix(quotes): RPC transacional passa a gravar o prazo de producao (#5123)"
-   },
-   {
-    "sha": "6c23f1ee",
-    "data": "2026-12-12",
-    "assunto": "fix(security): tira o GRANT de tabela em suppliers da migration das views (#5124)"
-   },
-   {
-    "sha": "b3d14ea2",
-    "data": "2026-12-12",
-    "assunto": "fix(kit): validacao de servidor para de passar posicoes como pontos de bordado (#5127)"
-   },
-   {
-    "sha": "480b77d8",
-    "data": "2026-12-12",
-    "assunto": "fix(migrations): remove as 6 cópias duplicadas que colidiam de versão (#5129)"
-   },
-   {
-    "sha": "20df0b8d",
-    "data": "2026-12-12",
-    "assunto": "docs(migrations): registra 6 recibos faltantes e audita as 71 migrations sem recibo (#5130)"
-   },
-   {
-    "sha": "4c45be19",
-    "data": "2026-12-12",
-    "assunto": "fix(admin): devolve 2 itens de menu e remove 9 rotas admin duplicadas (#5125)"
-   },
-   {
-    "sha": "5e1f3984",
-    "data": "2026-12-12",
-    "assunto": "fix(admin): sanitiza o erro do banco na tela de SEO do catalogo (#5126)"
-   },
-   {
-    "sha": "37bd300e",
-    "data": "2026-12-12",
-    "assunto": "chore(migrations): corrige a data dos recibos de aplicacao para 12/12/2026 (#5133)"
-   },
-   {
-    "sha": "17e8145a",
-    "data": "2026-12-12",
-    "assunto": "fix(migrations): restaura v_products_min_price e views do site; recibos das 26 migrations aplicadas em produção (#5131)"
-   },
-   {
-    "sha": "e5587445",
-    "data": "2026-12-12",
-    "assunto": "fix(deploy): promoção da Vercel não fica mais presa em run de gate na fila (#5132)"
-   },
-   {
-    "sha": "cf545808",
-    "data": "2026-12-12",
-    "assunto": "fix(hooks): fecha os 7 erros de tipo herdados nas views do Supabase (#5128)"
-   },
-   {
-    "sha": "3bc0a73a",
-    "data": "2026-12-12",
-    "assunto": "chore(testes): devolve o harness SQL da alcada de desconto por valor, perdido na consolidacao (#5112)"
-   },
-   {
-    "sha": "d33baf42",
-    "data": "2026-12-12",
-    "assunto": "fix(migrations): remove a copia duplicada do plano de compra da ruptura (#5120)"
    }
   ],
-  "arquivos_mudados_7d": 12909,
+  "arquivos_mudados_7d": 12917,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 540
+    "mudancas": 538
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -145,19 +145,19 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 208
+    "mudancas": 201
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 203
+    "mudancas": 196
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 177
+    "mudancas": 178
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 127
+    "mudancas": 126
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/hooks/admin",
-    "mudancas": 116
+    "mudancas": 112
    },
    {
     "pasta": "src/components/inventory",
@@ -173,23 +173,23 @@
    },
    {
     "pasta": "src/pages/magazine",
-    "mudancas": 107
-   },
-   {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 106
-   },
-   {
-    "pasta": "src/pages/quotes",
-    "mudancas": 98
+    "mudancas": 105
    },
    {
     "pasta": "src/components/layout",
     "mudancas": 95
    },
    {
+    "pasta": "src/pages/quotes",
+    "mudancas": 94
+   },
+   {
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 92
+   },
+   {
     "pasta": "src/hooks/quotes",
-    "mudancas": 91
+    "mudancas": 87
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -199,23 +199,23 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 106
+    "mudancas": 92
    },
    {
     "arquivo": "src/components/layout/SidebarReorganized.tsx",
-    "mudancas": 41
+    "mudancas": 39
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 41
+    "mudancas": 39
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 20
+    "mudancas": 17
    },
    {
     "arquivo": "src/routes/lazy-pages.ts",
-    "mudancas": 18
+    "mudancas": 16
    },
    {
     "arquivo": "src/routes/admin-routes.tsx",
@@ -223,34 +223,34 @@
    },
    {
     "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
-    "mudancas": 14
+    "mudancas": 12
    },
    {
     "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
     "mudancas": 11
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "src/pages/kit-builder/KitBuilderPage.tsx",
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
     "mudancas": 9
    },
    {
-    "arquivo": "src/pages/kit-builder/KitBuilderPage.tsx",
+    "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
     "mudancas": 8
    },
    {
-    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
+    "arquivo": "src/components/layout/sidebar/adminGroup.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/products/ProductDetail.tsx",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "arquivo": "src/hooks/kit-builder/useKitBuilderPageState.ts",
     "mudancas": 6
    },
    {
@@ -258,8 +258,16 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/pages/products/ProductDetail.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/tests/orphan-mounts.test.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
+    "mudancas": 5
    },
    {
     "arquivo": "src/components/kit-library/KitCard.tsx",
@@ -274,7 +282,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/hooks/kit-builder/useKitBuilderPageState.ts",
+    "arquivo": "src/hooks/kit-builder/useKitBuilder.ts",
     "mudancas": 5
    },
    {
@@ -286,15 +294,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/hooks/stock/useRestockForecast.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/quotes/QuoteBuilderPage.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx",
+    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
     "mudancas": 5
    }
   ],
@@ -310,13 +310,13 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 12789,
-  "arquivos_codigo": 6482,
-  "linhas_codigo": 1189617,
+  "arquivos_total": 12799,
+  "arquivos_codigo": 6492,
+  "linhas_codigo": 1190701,
   "rotas": 172,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 103,
+  "itens_menu": 105,
   "modulos": 195,
   "componentes": 1466,
   "hooks": 799,
@@ -324,7 +324,7 @@
   "tabelas": 594,
   "migrations": 3350,
   "cron_jobs": 181,
-  "testes": 3058,
+  "testes": 3068,
   "workflows": 93,
   "scripts": 294,
   "docs_md": 1716
@@ -1975,8 +1975,8 @@
    "linhas": 130
   },
   "src/components": {
-   "arquivos": 1760,
-   "linhas": 331594
+   "arquivos": 1766,
+   "linhas": 332198
   },
   "src/config": {
    "arquivos": 1,
@@ -2000,15 +2000,15 @@
   },
   "src/hooks": {
    "arquivos": 736,
-   "linhas": 120968
+   "linhas": 120970
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 67253
   },
   "src/lib": {
-   "arquivos": 554,
-   "linhas": 80851
+   "arquivos": 555,
+   "linhas": 80993
   },
   "src/logic": {
    "arquivos": 5,
@@ -2020,7 +2020,7 @@
   },
   "src/pages": {
    "arquivos": 476,
-   "linhas": 102795
+   "linhas": 102881
   },
   "src/routes": {
    "arquivos": 16,
@@ -2051,8 +2051,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 293,
-   "linhas": 54666
+   "arquivos": 294,
+   "linhas": 54885
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2147,8 +2147,8 @@
    "linhas": 165
   },
   "tests/edge-functions": {
-   "arquivos": 183,
-   "linhas": 13946
+   "arquivos": 184,
+   "linhas": 13950
   },
   "tests/factory": {
    "arquivos": 2,
@@ -2183,8 +2183,8 @@
    "linhas": 42
   },
   "tests/lib": {
-   "arquivos": 70,
-   "linhas": 10055
+   "arquivos": 71,
+   "linhas": 10082
   },
   "tests/magazine": {
    "arquivos": 18,
@@ -2374,7 +2374,7 @@
   },
   {
    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "linhas": 1521
+   "linhas": 1525
   },
   {
    "arquivo": "supabase/functions/expert-chat/index.ts",
@@ -3400,7 +3400,6 @@
    "src/components/simulator/MockupPreview.tsx",
    "src/components/simulator/TechniqueCard.tsx",
    "src/components/system/PipelineHealthCards.tsx",
-   "src/components/system/PipelineObservabilitySection.tsx",
    "src/components/ui/carousel.tsx",
    "src/components/ui/DataCard.tsx",
    "src/components/ui/form.tsx",

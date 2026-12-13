@@ -5719,7 +5719,7 @@
     "resolveKitAICompositions"
    ],
    "export_default": null,
-   "linhas": 166,
+   "linhas": 169,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5732,7 +5732,7 @@
    "usado_por_modulos": [
     "lib/kit-builder"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -5977,7 +5977,7 @@
     "pages/kit-builder",
     "utils"
    ],
-   "coberto_por_testes": 51,
+   "coberto_por_testes": 54,
    "orfao": false
   },
   {
@@ -6281,7 +6281,7 @@
     "normalizeKitItemLine"
    ],
    "export_default": null,
-   "linhas": 430,
+   "linhas": 431,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6308,7 +6308,7 @@
     "getKitValidationIssues"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 179,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9530,15 +9530,17 @@
    "arquivo": "src/lib/sentry.ts",
    "camada": "lib",
    "exports": [
+    "SentryConfigStatus",
     "captureException",
     "captureMessage",
+    "getSentryConfigStatus",
     "getSentryErrorBoundary",
     "initSentry",
     "scrubBeforeSend",
     "setSentryUser"
    ],
    "export_default": null,
-   "linhas": 339,
+   "linhas": 368,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9556,12 +9558,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
+    "components/system",
     "lib",
     "lib/telemetry"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 5,
    "orfao": false
   },
   {

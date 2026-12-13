@@ -673,7 +673,7 @@
    "nome": "collections-watcher",
    "entrada": "supabase/functions/collections-watcher/index.ts",
    "arquivos": 2,
-   "linhas": 249,
+   "linhas": 305,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1903,7 +1903,7 @@
    "nome": "kit-ai-builder",
    "entrada": "supabase/functions/kit-ai-builder/index.ts",
    "arquivos": 1,
-   "linhas": 256,
+   "linhas": 273,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1930,7 +1930,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 1
+   "testes": 2
   },
   {
    "nome": "kit-identity-suggest",

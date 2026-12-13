@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f1460da62366e68eea4b185cd3151e4c5cd8a9f3",
+  "sha": "464d4723009ffe2f38fc2191ceb2f240c0777598",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-12 19:22 UTC",
-  "files_total": 12722,
-  "code_files": 10463,
-  "code_lines": 1495587
+  "generated_at": "2026-12-12 23:47 UTC",
+  "files_total": 12732,
+  "code_files": 10473,
+  "code_lines": 1496671
  },
  "version": "1.3.2",
- "facts_hash": "ae24181fcff9a7fb",
+ "facts_hash": "06c9c52e5d175924",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1177,8 +1177,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3983,
-   ".ts": 3611,
-   ".tsx": 2378,
+   ".ts": 3616,
+   ".tsx": 2383,
    ".mjs": 469,
    ".py": 22,
    ".js": 7
@@ -160317,7 +160317,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 319
+    "deps_count": 320
    },
    {
     "path": "",
@@ -161186,7 +161186,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 194
+    "deps_count": 197
    },
    {
     "path": "",
@@ -168117,7 +168117,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2041,
+  "components_count": 2047,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -173834,8 +173834,8 @@
   },
   {
    "module": "src/components",
-   "files": 1760,
-   "lines": 331593,
+   "files": 1766,
+   "lines": 332197,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -174197,7 +174197,7 @@
   {
    "module": "src/hooks",
    "files": 736,
-   "lines": 120968,
+   "lines": 120970,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -174559,8 +174559,8 @@
   },
   {
    "module": "src/lib",
-   "files": 555,
-   "lines": 80861,
+   "files": 556,
+   "lines": 81003,
    "tables": [
     "...",
     "categories",
@@ -174772,7 +174772,7 @@
   {
    "module": "src/pages",
    "files": 476,
-   "lines": 102795,
+   "lines": 102881,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -175554,8 +175554,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 293,
-   "lines": 54666,
+   "files": 294,
+   "lines": 54885,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -176081,8 +176081,8 @@
   },
   {
    "module": "tests",
-   "files": 1167,
-   "lines": 187905,
+   "files": 1169,
+   "lines": 187936,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -189474,7 +189474,7 @@
    {
     "file": "src/lib/kit-builder/types.ts",
     "name": "KitValidationCode",
-    "values": "box_dimensions_unknown | box_missing | item_dimensions_unknown | item_incompatible | items_missing | personalization_dimension_exceeded | personalization_incomplete | personalization_price_pending | price_unknown | volume_exceeded | weight_exceeded"
+    "values": "box_dimensions_unknown | box_missing | item_dimensions_unknown | item_incompatible | items_missing | kit_name_missing | personalization_dimension_exceeded | personalization_incomplete | personalization_price_pending | price_unknown | volume_exceeded | weight_exceeded"
    },
    {
     "file": "src/lib/kit-builder/types.ts",
@@ -193662,6 +193662,10 @@
     "msg": "Nao foi possivel exportar em PDF"
    },
    {
+    "file": "src/components/favorites/FavoritesClientPicker.tsx",
+    "msg": " : undefined}\n            >\n              {linkedClientMissing\n                ? "
+   },
+   {
     "file": "src/components/filters/FilterPresets.ts",
     "msg": "Erro ao atualizar preset"
    },
@@ -193839,6 +193843,10 @@
    },
    {
     "file": "src/components/kit-builder/KitAIPromptDialog.tsx",
+    "msg": ";\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from "
+   },
+   {
+    "file": "src/components/kit-builder/KitAIPromptDialog.tsx",
     "msg": "Descreva melhor o kit desejado"
    },
    {
@@ -193872,6 +193880,10 @@
    {
     "file": "src/components/kit-builder/PersonalizationConfig.tsx",
     "msg": "Selecione a técnica e envie uma arte antes de gerar a prévia."
+   },
+   {
+    "file": "src/components/kit-builder/kit-summary/KitIdentificationCard.tsx",
+    "msg": " className="
    },
    {
     "file": "src/components/kit-builder/kit-summary/KitValidationChecklist.tsx",
@@ -195964,6 +195976,10 @@
    {
     "file": "src/pages/admin/AdminProductFormPage.tsx",
     "msg": "Erro ao salvar produto"
+   },
+   {
+    "file": "src/pages/admin/AdminProductFormPage.tsx",
+    "msg": "Este produto foi alterado por outra pessoa enquanto você editava. Recarregue a página para ver a versão atual e salve novamente."
    },
    {
     "file": "src/pages/admin/AdminProductFormPage.tsx",
@@ -200422,14 +200438,6 @@
     "text": "Mostra apenas em estados saudáveis — banner já cobre os demais."
    },
    {
-    "file": "src/components/system/DataHealthCards.tsx",
-    "text": "* Existe como componente próprio porque `SystemStatusPage.tsx` já está acima do limite de 500"
-   },
-   {
-    "file": "src/components/system/DataHealthCards.tsx",
-    "text": "linhas do `check-file-size-baseline` e não pode crescer: agrupar os dois cards aqui deixa a"
-   },
-   {
     "file": "src/components/system/RootInteractivityGuard.tsx",
     "text": "1. position must be \"fixed\" or \"absolute\" - real ghosts always use fixed"
    },
@@ -203139,6 +203147,10 @@
    },
    {
     "file": "src/lib/kit-builder/validate-composition.ts",
+    "text": "vazio o kit nao pode ser levado ao orcamento: e o nome que o cliente le no"
+   },
+   {
+    "file": "src/lib/kit-builder/validate-composition.ts",
     "text": "Weight validation"
    },
    {
@@ -204362,6 +204374,10 @@
     "text": "4. Detailed RLS Validation"
    },
    {
+    "file": "src/pages/tools/CoverageInsightsDashboardPage.tsx",
+    "text": "modo privado ou cota cheia: segue apenas em memoria"
+   },
+   {
     "file": "src/pages/tools/VisualSearchPage.tsx",
     "text": "Intencionalmente dispara APENAS quando filtros mudam; incluir"
    },
@@ -205146,6 +205162,14 @@
     "text": "Rule to inject X-Cf-Origin-Secret on every request to this function."
    },
    {
+    "file": "supabase/functions/collections-watcher/index.ts",
+    "text": "Uma notificação por coleção: uma queda não pode esconder as demais."
+   },
+   {
+    "file": "supabase/functions/collections-watcher/notification-insert.contract_test.ts",
+    "text": "A chave por dia já mascarou quedas de coleções diferentes: não pode voltar."
+   },
+   {
     "file": "supabase/functions/connection-tester/index.ts",
     "text": "Sequential to limit DB pressure; small N (<= dozens of connections)."
    },
@@ -205392,6 +205416,10 @@
    {
     "file": "supabase/functions/intelligence-substitute-applied/index.ts",
     "text": "apenas para escrever o `user_id` autenticado sem depender do JWT no PostgREST)."
+   },
+   {
+    "file": "supabase/functions/kit-ai-builder/index.ts",
+    "text": "gerar kits por IA ficava sem limite nenhum (acquire_ai_quota e a SSOT)."
    },
    {
     "file": "supabase/functions/kit-identity-suggest/index.ts",
@@ -244880,6 +244908,12 @@
    },
    {
     "file": "supabase/functions/kit-ai-builder/index.ts",
+    "field": "status",
+    "value": "error",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/kit-ai-builder/index.ts",
     "field": "role",
     "value": "system",
     "kind": "escreve"
@@ -248316,7 +248350,7 @@
     "file": "src/lib/sentry.ts",
     "name": "shouldLoadSentry",
     "params": "",
-    "body": "const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined; if (!dsn) return false; if (!isValidSentryDsn(dsn)) { if (import.meta.env.DEV) { logger.warn( '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' + 'Formato esperado: https://<public_key>@<host>/<project_id> ' + '(public_key sem hífens — UUIDs do GlitchTip não são compatíveis com SDK Sentry 8.x). ' + 'Regenere a Client Key no GlitchTip para obter uma chave alfanumérica compatível.', ); } return false; …"
+    "body": "const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined; const status = getSentryConfigStatus(); if (!dsn) { // Produção sem DSN = monitoramento cego. Antes isso era silencioso. if (import.meta.env.PROD) { logger.error( '[sentry] VITE_SENTRY_DSN ausente em produção — erros do app não serão monitorados.', ); } return false; } if (!status.configured) { if (import.meta.env.DEV) { logger.warn( '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' + 'Formato esper …"
    },
    {
     "file": "src/lib/stock-chart-utils.ts",
@@ -269527,6 +269561,22 @@
     "name": "JSON preserva price_at_save e nota, e deixa null no que não existe"
    },
    {
+    "file": "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx",
+    "name": "FavoritesClientPicker - cliente removido do CRM"
+   },
+   {
+    "file": "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx",
+    "name": "avisa quando o cliente vinculado nao existe mais no CRM"
+   },
+   {
+    "file": "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx",
+    "name": "nao acusa remocao quando o cliente existe"
+   },
+   {
+    "file": "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx",
+    "name": "falha de rede nao marca o cliente como removido"
+   },
+   {
     "file": "src/components/favorites/__tests__/QuickListPicker.test.tsx",
     "name": "QuickListPicker — seletor de lista ao favoritar"
    },
@@ -272535,6 +272585,50 @@
     "name": "abre o WhatsApp com a composição do kit, e não a lista de orçamentos"
    },
    {
+    "file": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
+    "name": "KitAIPromptDialog \\u2014 encaixe n\\u00e3o verificado"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
+    "name": "bloqueia aplicar at\\u00e9 o vendedor assumir a confer\\u00eancia e ent\\u00e3o aplica"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
+    "name": "bloqueia tamb\\u00e9m adicionar ao kit atual enquanto n\\u00e3o houver ci\\u00eancia"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBoxSwapConfirm.wiring.test.ts",
+    "name": "KitBuilderPage - confirmacao ao trocar a embalagem"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBoxSwapConfirm.wiring.test.ts",
+    "name": "usa o hook de confirmacao em vez de trocar a caixa direto"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBoxSwapConfirm.wiring.test.ts",
+    "name": "renderiza o dialogo de confirmacao"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+    "name": "KitBuilderHeader ? L31 conflito de edi??o"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+    "name": "mostra o banner de erro gen?rico quando n?o ? conflito"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+    "name": "troca o r?tulo para conflito de edi??o quando o banco recusa a revis?o"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+    "name": "o bot?o de conflito chama a retomada do salvamento pendente"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+    "name": "n?o mostra banner nenhum quando o autosave est? saud?vel"
+   },
+   {
     "file": "src/components/kit-builder/__tests__/KitComparisonDialog.test.tsx",
     "name": "KitComparisonDialog"
    },
@@ -272567,6 +272661,22 @@
     "name": "não renderiza quando o kit está vazio"
    },
    {
+    "file": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
+    "name": "previa de personalizacao - verso sem foto real"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
+    "name": "nao espelha a foto do produto no verso"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
+    "name": "avisa que o verso e ilustrativo quando nao ha previa gerada"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
+    "name": "no verso sem arte nao oferece o bloco de envio da frente"
+   },
+   {
     "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
     "name": "SelectedItemsBadges — alvos de toque"
    },
@@ -272597,6 +272707,18 @@
    {
     "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
     "name": "cancelar mantem o item no kit"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    "name": "SelectedItemsBadges - variante obrigatoria"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    "name": "mostra o seletor de variante mesmo sem isReplaceable no produto"
+   },
+   {
+    "file": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    "name": "nao mostra seletor quando o produto nao tem variantes permitidas"
    },
    {
     "file": "src/components/kit-builder/__tests__/useDimensionDrafts.test.tsx",
@@ -280633,6 +280755,34 @@
    {
     "file": "src/components/system/__tests__/PublicContractCard.test.tsx",
     "name": "null vira lista vazia e só FAIL de check de custo entra em costLeakFailures"
+   },
+   {
+    "file": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+    "name": "getSentryConfigStatus"
+   },
+   {
+    "file": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+    "name": "reporta missing quando VITE_SENTRY_DSN não existe"
+   },
+   {
+    "file": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+    "name": "reporta invalid quando a chave do DSN tem hífens (UUID do GlitchTip)"
+   },
+   {
+    "file": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+    "name": "reporta configurado para DSN válido"
+   },
+   {
+    "file": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+    "name": "SentryConfigCard"
+   },
+   {
+    "file": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+    "name": "mostra Desligado com o motivo quando falta o DSN"
+   },
+   {
+    "file": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+    "name": "mostra Ativo sem alerta quando o DSN é válido"
    },
    {
     "file": "src/components/system/__tests__/observabilityCards.test.tsx",
@@ -297263,6 +297413,18 @@
     "name": "idempotência + ids únicos sob qualquer combinação"
    },
    {
+    "file": "src/lib/kit-builder/__tests__/ai-composition-estoque.test.ts",
+    "name": "resolveKitAICompositions - estoque"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/ai-composition-estoque.test.ts",
+    "name": "n?o sugere produto sem saldo mesmo sendo o mais barato"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/ai-composition-estoque.test.ts",
+    "name": "mant?m produto com estoque desconhecido"
+   },
+   {
     "file": "src/lib/kit-builder/__tests__/allowed-variants.test.ts",
     "name": "variantes permitidas da composição"
    },
@@ -297677,6 +297839,22 @@
    {
     "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
     "name": "kit completo não tem pendência"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "nome do kit"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "kit sem nome não passa na revisão"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "nome preenchido não gera pendência"
+   },
+   {
+    "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+    "name": "chamadas que não informam nome (retrocompat) não são bloqueadas"
    },
    {
     "file": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
@@ -303369,6 +303547,18 @@
    {
     "file": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
     "name": "criar produto (e duplicar, que cria um novo) invalida o cache de medidas"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
+    "name": "AdminProductFormPage - concorrencia ao salvar"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
+    "name": "o UPDATE leva o updated_at lido como filtro (lock otimista)"
+   },
+   {
+    "file": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
+    "name": "0 linhas atualizadas significa que outra pessoa salvou: avisa e nao relê o produto"
    },
    {
     "file": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
@@ -313937,6 +314127,18 @@
    {
     "file": "supabase/functions/generate-mockup/index.test.ts",
     "name": "falha fechado: redirect opaco, loop de redirects e URL inicial recusada"
+   },
+   {
+    "file": "supabase/functions/kit-ai-builder/index.quota.test.ts",
+    "name": "kit-ai-builder - teto de uso de IA"
+   },
+   {
+    "file": "supabase/functions/kit-ai-builder/index.quota.test.ts",
+    "name": "cota esgotada devolve 429 sem chamar o provedor"
+   },
+   {
+    "file": "supabase/functions/kit-ai-builder/index.quota.test.ts",
+    "name": "reserva a cota na funcao e no modelo desta edge"
    },
    {
     "file": "supabase/functions/magazine-import-local/logic.test.ts",
@@ -340465,6 +340667,22 @@
    {
     "file": "tests/lib/buildCustomKitInsert.test.ts",
     "name": "aceita substituir kit_type explicitamente"
+   },
+   {
+    "file": "tests/lib/cadastros-nav-items.test.ts",
+    "name": "cadastros-nav-items"
+   },
+   {
+    "file": "tests/lib/cadastros-nav-items.test.ts",
+    "name": "mantem as telas que existiam nas duas listas divergentes"
+   },
+   {
+    "file": "tests/lib/cadastros-nav-items.test.ts",
+    "name": "nao repete nenhuma rota"
+   },
+   {
+    "file": "tests/lib/cadastros-nav-items.test.ts",
+    "name": "e a fonte unica dos filhos de Cadastros no menu Admin"
    },
    {
     "file": "tests/lib/catalog-stock-status.test.ts",
@@ -519001,9 +519219,12 @@
   },
   "src/components/favorites/FavoritesClientPicker.tsx": {
    "path": "src/components/favorites/FavoritesClientPicker.tsx",
-   "lines": 155,
+   "lines": 209,
    "exports": [
     "function FavoritesClientPicker"
+   ],
+   "errors": [
+    " : undefined}\n            >\n              {linkedClientMissing\n                ? "
    ],
    "rule_comments": [
     "Server-side search apenas (preload de 100 empresas estourava statement_timeout no CRM)."
@@ -519124,6 +519345,21 @@
     "oferece os três formatos",
     "CSV leva as colunas do vendedor e cruza a nota pelo product_id",
     "JSON preserva price_at_save e nota, e deixa null no que não existe"
+   ]
+  },
+  "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx": {
+   "path": "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx",
+   "lines": 70,
+   "is_test": true,
+   "errors": [
+    ")).toBeNull();\n  });\n\n  it(",
+    ").textContent).toContain("
+   ],
+   "tests": [
+    "FavoritesClientPicker - cliente removido do CRM",
+    "avisa quando o cliente vinculado nao existe mais no CRM",
+    "nao acusa remocao quando o cliente existe",
+    "falha de rede nao marca o cliente como removido"
    ]
   },
   "src/components/favorites/__tests__/QuickListPicker.test.tsx": {
@@ -522265,7 +522501,7 @@
   },
   "src/components/kit-builder/KitAIPromptDialog.tsx": {
    "path": "src/components/kit-builder/KitAIPromptDialog.tsx",
-   "lines": 611,
+   "lines": 650,
    "exports": [
     "function buildAlternativeTitle",
     "function mapKitAiErrorMessage",
@@ -522273,6 +522509,7 @@
     "function KitAIPromptDialog"
    ],
    "errors": [
+    ";\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from ",
     "Descreva melhor o kit desejado",
     "Sugestão indisponível"
    ],
@@ -522306,7 +522543,7 @@
   },
   "src/components/kit-builder/KitBuilderHeader.tsx": {
    "path": "src/components/kit-builder/KitBuilderHeader.tsx",
-   "lines": 469,
+   "lines": 498,
    "exports": [
     "function KitBuilderHeader"
    ],
@@ -522602,12 +522839,13 @@
   },
   "src/components/kit-builder/PersonalizationConfig.tsx": {
    "path": "src/components/kit-builder/PersonalizationConfig.tsx",
-   "lines": 1521,
+   "lines": 1525,
    "exports": [
     "function reconcilePersonalizationForArea",
     "interface FlatTechnique",
     "function reconcilePersonalizationForTechnique",
     "interface FlatArea",
+    "function PersonalizationPreview",
     "function PersonalizationConfig"
    ],
    "errors": [
@@ -522651,7 +522889,7 @@
   },
   "src/components/kit-builder/SelectedItemsBadges.tsx": {
    "path": "src/components/kit-builder/SelectedItemsBadges.tsx",
-   "lines": 270,
+   "lines": 274,
    "exports": [
     "function SelectedItemsBadges"
    ],
@@ -522795,6 +523033,42 @@
     "abre o WhatsApp com a composição do kit, e não a lista de orçamentos"
    ]
   },
+  "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx": {
+   "path": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
+   "lines": 137,
+   "is_test": true,
+   "rule_comments": [
+    "* Guarda: o selo \"Encaixe requer confer\\u00eancia\" era apenas informativo."
+   ],
+   "doc": "Guarda: o selo \"Encaixe requer confer\\u00eancia\" era apenas informativo. A composi\\u00e7\\u00e3o entrava no kit mesmo quando o cat\\u00e1logo n\\u00e3o provava que caberia, e o vendedor s\\u00f3 descobria no or\\u00e7amento. Agora a aplica\\u00e7\\u00e3o fica bloqueada at\\u00e9 ele assumir a confer\\u00eanc …",
+   "tests": [
+    "KitAIPromptDialog \\u2014 encaixe n\\u00e3o verificado",
+    "bloqueia aplicar at\\u00e9 o vendedor assumir a confer\\u00eancia e ent\\u00e3o aplica",
+    "bloqueia tamb\\u00e9m adicionar ao kit atual enquanto n\\u00e3o houver ci\\u00eancia"
+   ]
+  },
+  "src/components/kit-builder/__tests__/KitBoxSwapConfirm.wiring.test.ts": {
+   "path": "src/components/kit-builder/__tests__/KitBoxSwapConfirm.wiring.test.ts",
+   "lines": 25,
+   "is_test": true,
+   "tests": [
+    "KitBuilderPage - confirmacao ao trocar a embalagem",
+    "usa o hook de confirmacao em vez de trocar a caixa direto",
+    "renderiza o dialogo de confirmacao"
+   ]
+  },
+  "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx": {
+   "path": "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+   "lines": 91,
+   "is_test": true,
+   "tests": [
+    "KitBuilderHeader ? L31 conflito de edi??o",
+    "mostra o banner de erro gen?rico quando n?o ? conflito",
+    "troca o r?tulo para conflito de edi??o quando o banco recusa a revis?o",
+    "o bot?o de conflito chama a retomada do salvamento pendente",
+    "n?o mostra banner nenhum quando o autosave est? saud?vel"
+   ]
+  },
   "src/components/kit-builder/__tests__/KitComparisonDialog.test.tsx": {
    "path": "src/components/kit-builder/__tests__/KitComparisonDialog.test.tsx",
    "lines": 56,
@@ -522818,9 +523092,21 @@
     "não renderiza quando o kit está vazio"
    ]
   },
+  "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx": {
+   "path": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "doc": "O verso da previa era a mesma foto do produto espelhada (scaleX(-1)). Isso dava ao cliente a impressao de estar vendo a traseira do item, quando o catalogo guarda uma unica foto por produto. Ref.: anexo A, linhas 22/32/47 (previa frente/verso).",
+   "tests": [
+    "previa de personalizacao - verso sem foto real",
+    "nao espelha a foto do produto no verso",
+    "avisa que o verso e ilustrativo quando nao ha previa gerada",
+    "no verso sem arte nao oferece o bloco de envio da frente"
+   ]
+  },
   "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx": {
    "path": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
-   "lines": 109,
+   "lines": 151,
    "is_test": true,
    "tests": [
     "SelectedItemsBadges — alvos de toque",
@@ -522830,7 +523116,10 @@
     "SelectedItemsBadges - remocao da ultima unidade",
     "nao apaga a linha e a personalizacao no primeiro clique",
     "remove so depois da confirmacao",
-    "cancelar mantem o item no kit"
+    "cancelar mantem o item no kit",
+    "SelectedItemsBadges - variante obrigatoria",
+    "mostra o seletor de variante mesmo sem isReplaceable no produto",
+    "nao mostra seletor quando o produto nao tem variantes permitidas"
    ]
   },
   "src/components/kit-builder/__tests__/useDimensionDrafts.test.tsx": {
@@ -522864,9 +523153,12 @@
   },
   "src/components/kit-builder/kit-summary/KitIdentificationCard.tsx": {
    "path": "src/components/kit-builder/kit-summary/KitIdentificationCard.tsx",
-   "lines": 65,
+   "lines": 74,
    "exports": [
     "function KitIdentificationCard"
+   ],
+   "errors": [
+    " className="
    ],
    "html_constraints": [
     {
@@ -523505,7 +523797,7 @@
   },
   "src/components/layout/sidebar/adminGroup.ts": {
    "path": "src/components/layout/sidebar/adminGroup.ts",
-   "lines": 421,
+   "lines": 332,
    "exports": [
     "const adminGroup"
    ],
@@ -523515,7 +523807,7 @@
   },
   "src/components/layout/sidebar/cadastros-nav-items.ts": {
    "path": "src/components/layout/sidebar/cadastros-nav-items.ts",
-   "lines": 78,
+   "lines": 92,
    "exports": [
     "const cadastrosNavItems"
    ],
@@ -535249,18 +535541,6 @@
    ],
    "doc": "CloudStatusDot — Indicador discreto de saúde do Cloud (dev only). Substitui o banner sticky quando o status é healthy/unknown. Pequeno ponto flutuante no canto inferior direito com tooltip."
   },
-  "src/components/system/DataHealthCards.tsx": {
-   "path": "src/components/system/DataHealthCards.tsx",
-   "lines": 19,
-   "exports": [
-    "function DataHealthCards"
-   ],
-   "rule_comments": [
-    "* Existe como componente próprio porque `SystemStatusPage.tsx` já está acima do limite de 500",
-    "linhas do `check-file-size-baseline` e não pode crescer: agrupar os dois cards aqui deixa a"
-   ],
-   "doc": "Cards de saúde do dado em /admin/status: pipeline Medallion + contrato público Gold↔front. Existe como componente próprio porque `SystemStatusPage.tsx` já está acima do limite de 500 linhas do `check-file-size-baseline` e não pode crescer: agrupar os dois cards aqui deixa a página com o mesmo tamanh …"
-  },
   "src/components/system/ImageCoverageTrendCard.tsx": {
    "path": "src/components/system/ImageCoverageTrendCard.tsx",
    "lines": 141,
@@ -535350,7 +535630,7 @@
   },
   "src/components/system/PipelineObservabilitySection.tsx": {
    "path": "src/components/system/PipelineObservabilitySection.tsx",
-   "lines": 25,
+   "lines": 29,
    "exports": [
     "function PipelineObservabilitySection"
    ],
@@ -535404,6 +535684,14 @@
     "[w * 0.75, h * 0.65],",
     "const COVERAGE = 0.9; // element must span >=90% of the viewport in both axes"
    ]
+  },
+  "src/components/system/SentryConfigCard.tsx": {
+   "path": "src/components/system/SentryConfigCard.tsx",
+   "lines": 65,
+   "exports": [
+    "function SentryConfigCard"
+   ],
+   "doc": "SentryConfigCard — estado do monitoramento de erros em /admin/status. O monitoramento é ligado por variável de ambiente da Vercel. Quando ela some (ou fica com formato inválido), o app roda sem registrar erro nenhum e ninguém percebe — era exatamente o caso antes deste cartão: o Sentry estava ligado …"
   },
   "src/components/system/SupplierPipelineCard.tsx": {
    "path": "src/components/system/SupplierPipelineCard.tsx",
@@ -535483,6 +535771,21 @@
     "parsePublicContract / costLeakFailures",
     "rejeita payload fora do contrato",
     "null vira lista vazia e só FAIL de check de custo entra em costLeakFailures"
+   ]
+  },
+  "src/components/system/__tests__/SentryConfigCard.test.tsx": {
+   "path": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+   "lines": 51,
+   "is_test": true,
+   "doc": "getSentryConfigStatus / SentryConfigCard: o monitoramento de erros desligado precisa ser vis?vel em /admin/status, n?o silencioso.",
+   "tests": [
+    "getSentryConfigStatus",
+    "reporta missing quando VITE_SENTRY_DSN não existe",
+    "reporta invalid quando a chave do DSN tem hífens (UUID do GlitchTip)",
+    "reporta configurado para DSN válido",
+    "SentryConfigCard",
+    "mostra Desligado com o motivo quando falta o DSN",
+    "mostra Ativo sem alerta quando o DSN é válido"
    ]
   },
   "src/components/system/__tests__/observabilityCards.test.tsx": {
@@ -546271,7 +546574,7 @@
   },
   "src/hooks/kit-builder/useKitBuilder.ts": {
    "path": "src/hooks/kit-builder/useKitBuilder.ts",
-   "lines": 830,
+   "lines": 831,
    "exports": [
     "function useKitBuilder"
    ],
@@ -546298,7 +546601,7 @@
   },
   "src/hooks/kit-builder/useKitBuilderPageState.ts": {
    "path": "src/hooks/kit-builder/useKitBuilderPageState.ts",
-   "lines": 602,
+   "lines": 603,
    "exports": [
     "function isKitMakerLandingRoute",
     "function useKitBuilderPageState"
@@ -559672,9 +559975,11 @@
   },
   "src/lib/sentry.ts": {
    "path": "src/lib/sentry.ts",
-   "lines": 339,
+   "lines": 368,
    "exports": [
     "function scrubBeforeSend",
+    "interface SentryConfigStatus",
+    "function getSentryConfigStatus",
     "function initSentry",
     "function captureException",
     "function setSentryUser",
@@ -559703,7 +560008,7 @@
     {
      "name": "shouldLoadSentry",
      "params": "",
-     "body": "const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined; if (!dsn) return false; if (!isValidSentryDsn(dsn)) { if (import.meta.env.DEV) { logger.warn( '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' + 'Formato esperado: https://<public_key>@<host>/<project_id> ' + '(public_key sem hífens — UUIDs do GlitchTip não são compatíveis com SDK Sentry 8.x). ' + 'Regenere a Client Key no GlitchTip para obter uma chave alfanumérica compatível.', ); } return false; …"
+     "body": "const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined; const status = getSentryConfigStatus(); if (!dsn) { // Produção sem DSN = monitoramento cego. Antes isso era silencioso. if (import.meta.env.PROD) { logger.error( '[sentry] VITE_SENTRY_DSN ausente em produção — erros do app não serão monitorados.', ); } return false; } if (!status.configured) { if (import.meta.env.DEV) { logger.warn( '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' + 'Formato esper …"
     }
    ],
    "temporal": [
@@ -566715,7 +567020,7 @@
   },
   "src/lib/kit-builder/ai-composition.ts": {
    "path": "src/lib/kit-builder/ai-composition.ts",
-   "lines": 166,
+   "lines": 169,
    "exports": [
     "function resolveKitAICompositions"
    ],
@@ -567077,7 +567382,7 @@
   },
   "src/lib/kit-builder/types.ts": {
    "path": "src/lib/kit-builder/types.ts",
-   "lines": 430,
+   "lines": 431,
    "exports": [
     "type KitType",
     "interface KitBox",
@@ -567123,7 +567428,7 @@
     },
     {
      "name": "KitValidationCode",
-     "values": "box_dimensions_unknown | box_missing | item_dimensions_unknown | item_incompatible | items_missing | personalization_dimension_exceeded | personalization_incomplete | personalization_price_pending | price_unknown | volume_exceeded | weight_exceeded"
+     "values": "box_dimensions_unknown | box_missing | item_dimensions_unknown | item_incompatible | items_missing | kit_name_missing | personalization_dimension_exceeded | personalization_incomplete | personalization_price_pending | price_unknown | volume_exceeded | weight_exceeded"
     },
     {
      "name": "KitBuilderStep",
@@ -567146,12 +567451,13 @@
   },
   "src/lib/kit-builder/validate-composition.ts": {
    "path": "src/lib/kit-builder/validate-composition.ts",
-   "lines": 165,
+   "lines": 179,
    "exports": [
     "function getKitValidationIssues",
     "function getKitValidationErrors"
    ],
    "rule_comments": [
+    "vazio o kit nao pode ser levado ao orcamento: e o nome que o cliente le no",
     "Weight validation"
    ]
   },
@@ -567243,6 +567549,20 @@
    "rule_comments": [
     "O catálogo usa zero como ausência de informação, então o kit deve manter essa",
     "* Mesma regra que `isKnownMeasure` (`src/lib/freight/units.ts`), que é a SSOT"
+   ]
+  },
+  "src/lib/kit-builder/__tests__/ai-composition-estoque.test.ts": {
+   "path": "src/lib/kit-builder/__tests__/ai-composition-estoque.test.ts",
+   "lines": 80,
+   "is_test": true,
+   "rule_comments": [
+    "* A sugest?o da IA escolhia itens apenas por pre?o e dimens?o: um produto com"
+   ],
+   "doc": "A sugest?o da IA escolhia itens apenas por pre?o e dimens?o: um produto com estoque zero podia virar a base do kit e o vendedor s? descobria na revis?o. `stock === null` continua eleg?vel porque desconhecido n?o ? zero. `anexo-a-pendentes-p0-p1.md` bloco kit-maker, linha 38.",
+   "tests": [
+    "resolveKitAICompositions - estoque",
+    "n?o sugere produto sem saldo mesmo sendo o mais barato",
+    "mant?m produto com estoque desconhecido"
    ]
   },
   "src/lib/kit-builder/__tests__/allowed-variants.test.ts": {
@@ -567474,12 +567794,16 @@
   },
   "src/lib/kit-builder/__tests__/validate-composition.test.ts": {
    "path": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
-   "lines": 253,
+   "lines": 268,
    "is_test": true,
    "doc": "P0 #49 (auditoria 2026-11-28, item 146): as pendências impeditivas do kit saem tipadas (code/category/target) para o checklist agrupar por categoria e levar ao passo de correção sem casar texto. `getKitValidationErrors` continua devolvendo as mesmas strings para os consumidores atuais.",
    "tests": [
     "getKitValidationIssues",
     "kit completo não tem pendência",
+    "nome do kit",
+    "kit sem nome não passa na revisão",
+    "nome preenchido não gera pendência",
+    "chamadas que não informam nome (retrocompat) não são bloqueadas",
     "cadastral",
     "caixa e itens ausentes apontam para o passo de cada um",
     "dimensões não confirmadas da caixa e do item, com a linha do item",
@@ -574192,7 +574516,7 @@
   },
   "src/pages/admin/AdminProductFormPage.tsx": {
    "path": "src/pages/admin/AdminProductFormPage.tsx",
-   "lines": 706,
+   "lines": 725,
    "exports": [
     "function AdminProductFormPage"
    ],
@@ -574204,6 +574528,7 @@
    "errors": [
     "Erro ao carregar produto",
     "Erro ao salvar produto",
+    "Este produto foi alterado por outra pessoa enquanto você editava. Recarregue a página para ver a versão atual e salve novamente.",
     "Meta descrição ignorada: precisa ter entre 50 e 170 caracteres.",
     "Meta título ignorado: precisa ter entre 10 e 70 caracteres.",
     "Produto não encontrado",
@@ -575406,7 +575731,7 @@
   },
   "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx": {
    "path": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
-   "lines": 144,
+   "lines": 184,
    "is_test": true,
    "routes": [
     {
@@ -575436,7 +575761,10 @@
     "AdminProductFormPage — Não mistura",
     "carrega marcado -> salva -> continua marcado ao voltar para a aba Editar",
     "salvar produto editado invalida o cache de medidas do plano de volumes",
-    "criar produto (e duplicar, que cria um novo) invalida o cache de medidas"
+    "criar produto (e duplicar, que cria um novo) invalida o cache de medidas",
+    "AdminProductFormPage - concorrencia ao salvar",
+    "o UPDATE leva o updated_at lido como filtro (lock otimista)",
+    "0 linhas atualizadas significa que outra pessoa salvou: avisa e nao relê o produto"
    ]
   },
   "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx": {
@@ -577363,7 +577691,7 @@
   },
   "src/pages/kit-builder/KitBuilderPage.tsx": {
    "path": "src/pages/kit-builder/KitBuilderPage.tsx",
-   "lines": 530,
+   "lines": 534,
    "exports": [
     "function KitBuilderPage"
    ],
@@ -583052,9 +583380,12 @@
   },
   "src/pages/tools/CoverageInsightsDashboardPage.tsx": {
    "path": "src/pages/tools/CoverageInsightsDashboardPage.tsx",
-   "lines": 176,
+   "lines": 199,
    "exports": [
     "function CoverageInsightsDashboardPage"
+   ],
+   "rule_comments": [
+    "modo privado ou cota cheia: segue apenas em memoria"
    ]
   },
   "src/pages/tools/DropboxBrowserPage.tsx": {
@@ -592962,7 +593293,10 @@
   },
   "supabase/functions/collections-watcher/index.ts": {
    "path": "supabase/functions/collections-watcher/index.ts",
-   "lines": 152,
+   "lines": 172,
+   "exports": [
+    "function buildIncidentKey"
+   ],
    "tables": [
     {
      "table": "workspace_notifications",
@@ -593032,6 +593366,9 @@
      "kind": "escreve"
     }
    ],
+   "rule_comments": [
+    "Uma notificação por coleção: uma queda não pode esconder as demais."
+   ],
    "pagination": [
     "1"
    ],
@@ -593039,7 +593376,7 @@
   },
   "supabase/functions/collections-watcher/notification-insert.contract_test.ts": {
    "path": "supabase/functions/collections-watcher/notification-insert.contract_test.ts",
-   "lines": 97,
+   "lines": 133,
    "tables": [
     {
      "table": "workspace_notifications",
@@ -593049,6 +593386,9 @@
    "errors": [
     "[collections-watcher] workspace_notifications insert failed: ${notificationError.message}",
     "esperava rejeição"
+   ],
+   "rule_comments": [
+    "A chave por dia já mascarou quedas de coleções diferentes: não pode voltar."
    ],
    "doc": "Contrato offline do collections-watcher. Não importamos index.ts: ele registra Deno.serve e importa o client remoto. O teste faz uma caracterização do contrato observável no fonte e simula o retorno normal do Supabase ({ error }), que não é uma Promise rejeitada."
   },
@@ -596492,9 +596832,24 @@
    ],
    "doc": "supabase/functions/intelligence-substitute-applied/index.ts Espelha o evento client-side `intelligence.substitute_applied` no pipeline `ai_usage_events`, permitindo medir a conversão diagnóstico → recuperação (usuário aplicou um substituto ranqueado após receber um diagnóstico de resultado zero em / …"
   },
+  "supabase/functions/kit-ai-builder/index.quota.test.ts": {
+   "path": "supabase/functions/kit-ai-builder/index.quota.test.ts",
+   "lines": 146,
+   "is_test": true,
+   "errors": [
+    "handler nao registrado via Deno.serve",
+    "unauthorized"
+   ],
+   "doc": "Teto de gasto da IA de montagem de kit. Exercita o handler REAL (capturado do `Deno.serve` de index.ts) com as fronteiras de rede/DB mockadas. Prova: 1. cota esgotada devolve 429 e nao toca o provedor; 2. a reserva usa a funcao e o modelo desta edge (acquire_ai_quota); 3. com cota liberada a chamada …",
+   "tests": [
+    "kit-ai-builder - teto de uso de IA",
+    "cota esgotada devolve 429 sem chamar o provedor",
+    "reserva a cota na funcao e no modelo desta edge"
+   ]
+  },
   "supabase/functions/kit-ai-builder/index.ts": {
    "path": "supabase/functions/kit-ai-builder/index.ts",
-   "lines": 256,
+   "lines": 273,
    "params": [
     {
      "name": "MODEL",
@@ -596505,6 +596860,11 @@
     {
      "field": "status",
      "value": "success",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "error",
      "kind": "escreve"
     },
     {
@@ -596645,6 +597005,9 @@
    ],
    "role_checks": [
     "agente"
+   ],
+   "rule_comments": [
+    "gerar kits por IA ficava sem limite nenhum (acquire_ai_quota e a SSOT)."
    ]
   },
   "supabase/functions/kit-identity-suggest/index.ts": {
@@ -627384,6 +627747,12 @@
     "mantém o tempo limite da edge ligado ao teto da generate-ad-image (E-14)"
    ]
   },
+  "tests/edge-functions/kit-ai-builder.quota.test.ts": {
+   "path": "tests/edge-functions/kit-ai-builder.quota.test.ts",
+   "lines": 4,
+   "is_test": true,
+   "doc": "Entrada do runner Vitest para o teste co-localizado da edge kit-ai-builder (`supabase/functions/**` nao esta no include do vitest.config.ts)."
+  },
   "tests/edge-functions/live-client-retry.test.ts": {
    "path": "tests/edge-functions/live-client-retry.test.ts",
    "lines": 160,
@@ -634177,6 +634546,17 @@
     "buildCustomKitInsert",
     "preserva kit_type ao duplicar um kit salvo",
     "aceita substituir kit_type explicitamente"
+   ]
+  },
+  "tests/lib/cadastros-nav-items.test.ts": {
+   "path": "tests/lib/cadastros-nav-items.test.ts",
+   "lines": 27,
+   "is_test": true,
+   "tests": [
+    "cadastros-nav-items",
+    "mantem as telas que existiam nas duas listas divergentes",
+    "nao repete nenhuma rota",
+    "e a fonte unica dos filhos de Cadastros no menu Admin"
    ]
   },
   "tests/lib/catalog-stock-status.test.ts": {
@@ -645581,10 +645961,235 @@
   }
  },
  "git": {
-  "sha": "f1460da62366e68eea4b185cd3151e4c5cd8a9f3",
+  "sha": "464d4723009ffe2f38fc2191ceb2f240c0777598",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "464d472",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(collections-watcher): dedupe de queda de preco com escopo por colecao (#5173)",
+    "files": [
+     "supabase/functions/collections-watcher/index.ts",
+     "supabase/functions/collections-watcher/notification-insert.contract_test.ts"
+    ]
+   },
+   {
+    "sha": "e1249b0",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(status): expoe estado do monitoramento Sentry em /admin/status (#5172)",
+    "files": [
+     "src/components/system/PipelineObservabilitySection.tsx",
+     "src/components/system/SentryConfigCard.tsx",
+     "src/components/system/__tests__/SentryConfigCard.test.tsx",
+     "src/lib/sentry.ts"
+    ]
+   },
+   {
+    "sha": "1b1f808",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(docs): reclassifica orfaos de orcamento e pedido ja montados (#5171)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md"
+    ]
+   },
+   {
+    "sha": "9e9cb66",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(docs): reclassifica divergencia de markup e personalizacao da caixa como implementados (#5170)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md"
+    ]
+   },
+   {
+    "sha": "3c78c5f",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): marca concorrencia do produto como implementada (PR #5168) (#5169)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md"
+    ]
+   },
+   {
+    "sha": "c63f7f7",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(admin): lock otimista ao salvar ficha do produto (#5168)",
+    "files": [
+     "src/pages/admin/AdminProductFormPage.tsx",
+     "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx"
+    ]
+   },
+   {
+    "sha": "6b98ea5",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(system): liga PipelineObservabilitySection em /admin/status (#5167)",
+    "files": [
+     "src/components/system/DataHealthCards.tsx",
+     "src/components/system/PipelineObservabilitySection.tsx",
+     "src/pages/system/SystemStatusPage.tsx"
+    ]
+   },
+   {
+    "sha": "dcf9e54",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(admin): fonte unica para os filhos de Cadastros no menu (#5166)",
+    "files": [
+     "src/components/layout/sidebar/adminGroup.ts",
+     "src/components/layout/sidebar/cadastros-nav-items.ts",
+     "tests/lib/cadastros-nav-items.test.ts"
+    ]
+   },
+   {
+    "sha": "9d52603",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(admin): remover itens duplicados do menu Admin (#5165)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+     "src/components/layout/sidebar/adminGroup.ts"
+    ]
+   },
+   {
+    "sha": "f75500a",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(admin): ligar painel de cobertura ao menu e persistir relatorio importado (#5164)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+     "src/components/layout/sidebar/adminGroup.ts",
+     "src/pages/tools/CoverageInsightsDashboardPage.tsx"
+    ]
+   },
+   {
+    "sha": "6d1081f",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(docs): segundo passe de reverificacao do anexo A (12 linhas) (#5163)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md"
+    ]
+   },
+   {
+    "sha": "0994f31",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(docs): reclassificar 14 linhas do anexo A com prova arquivo:linha (#5161)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md"
+    ]
+   },
+   {
+    "sha": "d7f67a3",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit-ai-builder): teto de uso de IA por vendedor antes de chamar o provedor (#5160)",
+    "files": [
+     "supabase/functions/kit-ai-builder/index.quota.test.ts",
+     "supabase/functions/kit-ai-builder/index.ts",
+     "tests/edge-functions/kit-ai-builder.quota.test.ts"
+    ]
+   },
+   {
+    "sha": "3b9cdb1",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit-maker): confirmar antes de trocar a embalagem e perder a gravacao cotada (#5159)",
+    "files": [
+     "src/components/kit-builder/__tests__/KitBoxSwapConfirm.wiring.test.ts",
+     "src/pages/kit-builder/KitBuilderPage.tsx"
+    ]
+   },
+   {
+    "sha": "00e0eb2",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): sugestao da IA nao escolhe item sem estoque (#5158)",
+    "files": [
+     "src/lib/kit-builder/__tests__/ai-composition-estoque.test.ts",
+     "src/lib/kit-builder/ai-composition.ts"
+    ]
+   },
+   {
+    "sha": "12a4e9a",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs: marca no anexo A o que o kit-maker ja resolveu (#5157)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md"
+    ]
+   },
+   {
+    "sha": "a5fc222",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): seletor de cor e tamanho volta a aparecer no kit (#5156)",
+    "files": [
+     "src/components/kit-builder/SelectedItemsBadges.tsx",
+     "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx"
+    ]
+   },
+   {
+    "sha": "6ac8dce",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): exige ciencia no encaixe nao verificado da sugestao de IA (#5155)",
+    "files": [
+     "src/components/kit-builder/KitAIPromptDialog.tsx",
+     "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx"
+    ]
+   },
+   {
+    "sha": "009981d",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): verso para de espelhar a foto da frente (#5154)",
+    "files": [
+     "src/components/kit-builder/PersonalizationConfig.tsx",
+     "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx"
+    ]
+   },
+   {
+    "sha": "d20464d",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(favoritos): avisa quando o cliente vinculado foi removido do CRM (#5153)",
+    "files": [
+     "src/components/favorites/FavoritesClientPicker.tsx",
+     "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx"
+    ]
+   },
+   {
+    "sha": "1cd6923",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): kit sem nome nao avanca para o orcamento (#5151)",
+    "files": [
+     "src/components/kit-builder/kit-summary/KitIdentificationCard.tsx",
+     "src/hooks/kit-builder/useKitBuilder.ts",
+     "src/lib/kit-builder/__tests__/validate-composition.test.ts",
+     "src/lib/kit-builder/types.ts",
+     "src/lib/kit-builder/validate-composition.ts"
+    ]
+   },
+   {
+    "sha": "32bb71b",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(kit): avisa e retoma quando outra pessoa salvou o kit antes (#5150)",
+    "files": [
+     "src/components/kit-builder/KitBuilderHeader.tsx",
+     "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+     "src/hooks/kit-builder/useKitBuilderPageState.ts",
+     "src/pages/kit-builder/KitBuilderPage.tsx"
+    ]
+   },
    {
     "sha": "f1460da",
     "date": "2026-12-12",
@@ -645680,316 +646285,87 @@
      "src/hooks/stock/useRestockForecast.ts",
      "supabase/functions/dp-colaboradores-bridge/index.ts"
     ]
-   },
-   {
-    "sha": "6997a46",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(db): liga 13 migrations de funcoes ausentes e recupera 2 triggers perdidos (#5137)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261212160000_triggers_faltantes_posicao_listas_e_updated_at_crm.sql"
-    ]
-   },
-   {
-    "sha": "475949f",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(ci): gira baseline de cron jobs para 160 jobs (inclui mockup-credits-reset-diario) (#5136)",
-    "files": [
-     "supabase/baseline/20261210160000_cron_jobs.json"
-    ]
-   },
-   {
-    "sha": "3ddbbe1",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): recibos de 23 migrations aplicadas em producao (lote 1 de funcoes ausentes) (#5135)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "aed9a8b",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): recibos de 20261207150000 e 20261223090000 aplicadas em producao (#5134)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "04b61bf",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): RPC transacional passa a gravar o prazo de producao (#5123)",
-    "files": [
-     "supabase/migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql",
-     "supabase/rollbacks/20261223090000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "6c23f1e",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(security): tira o GRANT de tabela em suppliers da migration das views (#5124)",
-    "files": [
-     "supabase/migrations/20261207175000_grant_select_views_dimensoes.sql",
-     "supabase/rollbacks/20261207175000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "b3d14ea",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(kit): validacao de servidor para de passar posicoes como pontos de bordado (#5127)",
-    "files": [
-     "supabase/migrations/20261207150000_valida_personalizacao_kit_servidor.sql"
-    ]
-   },
-   {
-    "sha": "480b77d",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): remove as 6 cópias duplicadas que colidiam de versão (#5129)",
-    "files": [
-     "supabase/migrations/20261205160000_spot_harvest_grava_bronze.sql",
-     "supabase/migrations/20261206170000_calendario_product_count.sql",
-     "supabase/migrations/20261207180000_custom_kits_price_integrity.sql",
-     "supabase/migrations/20261208180000_mockup_assets_bucket_privado.sql",
-     "supabase/migrations/20261209100000_orfaos_orcamentos_pedidos_gravacao.sql",
-     "supabase/migrations/20261209170000_embalagens_vinculo_manual_admin.sql",
-     "supabase/rollbacks/20261207180000_rollback.sql",
-     "supabase/rollbacks/20261207180000_spot_harvest_grava_bronze.sql"
-    ]
-   },
-   {
-    "sha": "20df0b8",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs(migrations): registra 6 recibos faltantes e audita as 71 migrations sem recibo (#5130)",
-    "files": [
-     "docs/auditoria-migrations-sem-recibo-2026-12-12.md",
-     "docs/coordenacao/conflitos-semanticos.md",
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "4c45be1",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(admin): devolve 2 itens de menu e remove 9 rotas admin duplicadas (#5125)",
-    "files": [
-     "src/components/layout/sidebar/adminGroup.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/routes/admin-routes.tsx"
-    ]
-   },
-   {
-    "sha": "5e1f398",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(admin): sanitiza o erro do banco na tela de SEO do catalogo (#5126)",
-    "files": [
-     "src/pages/admin/AdminSeoCatalogoPage.tsx",
-     "src/pages/admin/__tests__/AdminSeoCatalogoPage.test.tsx"
-    ]
-   },
-   {
-    "sha": "37bd300",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): corrige a data dos recibos de aplicacao para 12/12/2026 (#5133)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "17e8145",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): restaura v_products_min_price e views do site; recibos das 26 migrations aplicadas em produção (#5131)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261212010000_create_site_views_zd09.sql",
-     "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
-     "supabase/rollbacks/20261223100000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "e558744",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(deploy): promoção da Vercel não fica mais presa em run de gate na fila (#5132)",
-    "files": [
-     "scripts/check-vercel-promotion-gate.mjs",
-     "scripts/check-vercel-promotion-gate.unit.mjs"
-    ]
-   },
-   {
-    "sha": "cf54580",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(hooks): fecha os 7 erros de tipo herdados nas views do Supabase (#5128)",
-    "files": [
-     "src/hooks/gravacao/useEngravingCoverage.ts",
-     "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
-     "src/hooks/products/useCatalogTags.ts",
-     "src/hooks/products/useDimensionQuality.ts",
-     "src/hooks/products/useProductCompositions.ts",
-     "src/hooks/stock/useRestockForecast.ts"
-    ]
-   },
-   {
-    "sha": "3bc0a73",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(testes): devolve o harness SQL da alcada de desconto por valor, perdido na consolidacao (#5112)",
-    "files": [
-     ".github/workflows/deploy-gates.yml",
-     "scripts/test-quote-discount-amount-threshold.sh",
-     "tests/sql/quote_discount_amount_threshold_test.sql"
-    ]
-   },
-   {
-    "sha": "d33baf4",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): remove a copia duplicada do plano de compra da ruptura (#5120)",
-    "files": [
-     "src/hooks/stock/useRupturePurchasePlan.ts",
-     "src/pages/admin/RupturePurchasePlanPage.tsx",
-     "src/pages/admin/__tests__/RupturePurchasePlanPage.test.tsx",
-     "supabase/migrations/20261206180000_fn_rupture_plano_compra.sql",
-     "supabase/rollbacks/20261206180000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "3bc23c0",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(quotes): prazo gravado volta a vencer o seletor de texto na tela de leitura (#5118)",
-    "files": [
-     "src/components/freight-plan/QuoteProductionLeadTimeSection.tsx",
-     "src/pages/quotes/__tests__/QuoteViewPage.freightPlan.test.tsx"
-    ]
-   },
-   {
-    "sha": "2b6e325",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(test): include do teste SQL aponta a migration que existe (#5119)",
-    "files": [
-     "tests/sql/approved_plan_execution_test.sql"
-    ]
-   },
-   {
-    "sha": "6ed39be",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(test): cobre a alcada de desconto em reais na tela de limites (#5122)",
-    "files": [
-     "src/pages/admin/__tests__/SellerDiscountLimitsAdminPage.approvalAbove.test.tsx"
-    ]
-   },
-   {
-    "sha": "59a43f0",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(descontos): completa o tipo de edicao da alcada em reais (#5121)",
-    "files": [
-     "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
-    ]
-   },
-   {
-    "sha": "8b06db6",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(test): restaura o contrato do PackagingModal (PR #5088) (#5117)",
-    "files": [
-     "src/components/products/__tests__/PackagingModal.summary.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    8
    ],
    [
-    "supabase/baseline/20261210160000_cron_jobs.json",
-    2
-   ],
-   [
-    "src/hooks/gravacao/useEngravingCoverage.ts",
-    2
-   ],
-   [
-    "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
-    2
-   ],
-   [
-    "src/hooks/products/useCatalogTags.ts",
-    2
-   ],
-   [
-    "src/hooks/products/useDimensionQuality.ts",
-    2
-   ],
-   [
-    "src/hooks/products/useProductCompositions.ts",
-    2
-   ],
-   [
-    "src/hooks/stock/useRestockForecast.ts",
-    2
-   ],
-   [
-    "src/hooks/tecnicas/useTecnicaMutations.ts",
-    1
-   ],
-   [
-    "src/lib/tecnicas/__tests__/tecnica-price-table-patch.test.ts",
-    1
-   ],
-   [
-    "src/lib/tecnicas/tecnica-price-table-patch.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/__tests__/replace-item.test.ts",
-    1
-   ],
-   [
-    "src/lib/kit-builder/replace-item.ts",
-    1
+    "src/components/layout/sidebar/adminGroup.ts",
+    3
    ],
    [
     "src/pages/kit-builder/KitBuilderPage.tsx",
-    1
+    3
+   ],
+   [
+    "src/components/system/PipelineObservabilitySection.tsx",
+    2
    ],
    [
     "src/components/kit-builder/SelectedItemsBadges.tsx",
-    1
+    2
    ],
    [
     "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
+    2
+   ],
+   [
+    "src/hooks/kit-builder/useKitBuilder.ts",
+    2
+   ],
+   [
+    "supabase/functions/collections-watcher/index.ts",
     1
    ],
    [
-    "scripts/check-cron-drift.mjs",
+    "supabase/functions/collections-watcher/notification-insert.contract_test.ts",
     1
    ],
    [
-    "src/hooks/products/__tests__/useDimensionQuality.test.tsx",
+    "src/components/system/SentryConfigCard.tsx",
     1
    ],
    [
-    "tests/contracts/kit-quote-server-personalization-migration.test.ts",
+    "src/components/system/__tests__/SentryConfigCard.test.tsx",
     1
    ],
    [
-    "tests/hooks/useKitBuilderPageState.legacy.test.tsx",
+    "src/lib/sentry.ts",
+    1
+   ],
+   [
+    "src/pages/admin/AdminProductFormPage.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
+    1
+   ],
+   [
+    "src/components/system/DataHealthCards.tsx",
+    1
+   ],
+   [
+    "src/pages/system/SystemStatusPage.tsx",
+    1
+   ],
+   [
+    "src/components/layout/sidebar/cadastros-nav-items.ts",
+    1
+   ],
+   [
+    "tests/lib/cadastros-nav-items.test.ts",
+    1
+   ],
+   [
+    "src/pages/tools/CoverageInsightsDashboardPage.tsx",
+    1
+   ],
+   [
+    "supabase/functions/kit-ai-builder/index.quota.test.ts",
     1
    ]
   ]

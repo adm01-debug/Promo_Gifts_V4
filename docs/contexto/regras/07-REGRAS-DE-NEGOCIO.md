@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f1460da623` · branch `main` · 2026-12-12 19:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `464d472300` · branch `main` · 2026-12-12 23:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2157,7 +2157,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | KitOrigin | ai \| manual \| template | `src/lib/kit-builder/types.ts` |
 | KitValidationCategory | cadastral \| financeira \| fisica \| personalizacao | `src/lib/kit-builder/types.ts` |
 | KitValidationTarget | box \| items \| personalization | `src/lib/kit-builder/types.ts` |
-| KitValidationCode | box_dimensions_unknown \| box_missing \| item_dimensions_unknown \| item_incompatible \| items_missing \| personalization_dimension_exceeded \| personalization_incomplete \| personalization_price_pending \| price_unknown \| volume_exceeded \| weight_exceeded | `src/lib/kit-builder/types.ts` |
+| KitValidationCode | box_dimensions_unknown \| box_missing \| item_dimensions_unknown \| item_incompatible \| items_missing \| kit_name_missing \| personalization_dimension_exceeded \| personalization_incomplete \| personalization_price_pending \| price_unknown \| volume_exceeded \| weight_exceeded | `src/lib/kit-builder/types.ts` |
 | KitBuilderStep | box \| items \| personalization \| summary | `src/lib/kit-builder/types.ts` |
 | KitBuilderFlow | box-first \| items-first | `src/lib/kit-builder/types.ts` |
 | LeadTimeIssueCode | invalid_input \| personalization_lead_time \| supplier_lead_time | `src/lib/lead-time/types.ts` |
@@ -4650,7 +4650,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **shouldLoadSentry()** — `src/lib/sentry.ts`
   ```
-  const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined; if (!dsn) return false; if (!isValidSentryDsn(dsn)) { if (import.meta.env.DEV) { logger.warn( '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' + 'Formato esperado: https://<public_key>@<host>/<project_id> ' + '(public_key sem hífens — UUIDs do GlitchTip não são compatíveis com SDK Sentry 8.x). ' + 'Regenere a Client Key no GlitchTip para obter uma chave alfanumérica compatível.', ); } return false; …
+  const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined; const status = getSentryConfigStatus(); if (!dsn) { // Produção sem DSN = monitoramento cego. Antes isso era silencioso. if (import.meta.env.PROD) { logger.error( '[sentry] VITE_SENTRY_DSN ausente em produção — erros do app não serão monitorados.', ); } return false; } if (!status.configured) { if (import.meta.env.DEV) { logger.warn( '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' + 'Formato esper …
   ```
 - **safePriceChanges(velocityData: unknown)** — `src/lib/stock-chart-utils.ts`
   ```
@@ -7090,7 +7090,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém valor vazio/não textual | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1593 linhas — lista completa em `context.json` | |
+| … +1597 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7220,7 +7220,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (26924 testes em 2714 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (26970 testes em 2723 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7413,6 +7413,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/product-risk-detail.test.tsx` | 25 | ProductRiskDetail — loading state · renders loading spinner when isLoading=true · ProductRiskDetail — error state · renders error message when summary has error and no data … |
 | `src/lib/auth/__tests__/post-login-redirect.test.ts` | 25 | clearPostLoginRedirect · remove a chave do sessionStorage quando ela existe · nao lanca erro quando sessionStorage esta vazio · nao lanca erro quando sessionStorage.removeItem lanca excecao … |
 | `src/lib/freight/__tests__/fitCount.test.ts` | 25 | fitCount — caderneta 21 × 14 × 1 cm, 120 g · P: geometria manda, 64 unidades · M: geometria manda, 128 unidades · G: geometria manda, 140 unidades … |
+| `src/lib/kit-builder/__tests__/validate-composition.test.ts` | 25 | getKitValidationIssues · kit completo não tem pendência · nome do kit · kit sem nome não passa na revisão … |
 | `src/utils/__tests__/cnpj-gap-hunt.test.ts` | 25 | G1 — maskCnpj com input já mascarado não duplica separadores · idempotência: mask(mask(x)) === mask(x) · input parcial mascarado não gera pontuação órfã · G2 — normalizeCnpj com surrogate pairs / emoji / unicode invisível … |
 | `tests/contracts/webhooks.contract.test.ts` | 25 | contract: webhook-inbound v1 (passthrough) · aceita qualquer objeto (compat com produção) · aceita array (compat — v1 é any) · body vazio → 400 missing_body … |
 | `tests/hooks/useKitBuilderPageState.legacy.test.tsx` | 25 | Original PageState operational integration preserves its state/actions · empty save is rejected without success or network mutation · manual save uses real state and response, cancels debounce and acknowledges ID/revision · does not race with %s save … |
@@ -7490,7 +7491,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/quotes/__tests__/useQuoteConcurrencyGuard.test.ts` | 21 | estado inicial · baseline é null quando quote=null · retorna funções estáveis (useCallback) · checkForConflict — sem consulta ao DB … |
 | `src/lib/auth/auth-utils.test.ts` | 21 | auth-utils · getGreeting · returns  · returns  … |
 | `src/lib/freight/__tests__/quoteContract.test.ts` | 21 | quoteRequestSchema · aceita o pedido válido, com e sem ready_date · recusa: %s · quoteResponseSchema … |
-| `src/lib/kit-builder/__tests__/validate-composition.test.ts` | 21 | getKitValidationIssues · kit completo não tem pendência · cadastral · caixa e itens ausentes apontam para o passo de cada um … |
 | `src/lib/mockup/__tests__/creditos.test.ts` | 21 | parseMockupCreditoRows · converte numeric em string para numero · preserva limite nulo como null, sem virar zero · descarta linha sem user_id e payload que nao e lista … |
 | `src/utils/cnpj-schema.test.ts` | 21 | cnpjOptionalSchema · normalizes masked CNPJ to 14-digit string on parse · accepts already-normalized 14-digit input · coerces empty / null / undefined to null … |
 | `supabase/functions/generate-mockup/index.geometry.test.ts` | 21 | geometry (generate-mockup) — sem dimensões cadastradas, o fallback é a estimativa do editor · sem dimensões a conta usa 8×20 cm (o que o editor mostra), não o produto-referência de 20 cm do canvas · dimensões inválidas (0, negativa, string) valem como ausentes — mesmo fallback, nunca NaN · o handler recusa payload sem nenhuma dimensão real (422 missing_dimensions) … |
@@ -7524,7 +7524,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/lib/analytics/__tests__/mfaNavigationAnalytics.test.ts` | 20 | inferGoBackOrigin · idx > 0 → internal · rota lembrada presente → internal mesmo com idx 0 · referrer da mesma origem → internal … |
 | `src/lib/assistant/__tests__/ramoAliases.test.ts` | 20 | normalizeRamo · os 22 nomes do catálogo (confiança alta) · reconhece os 22 nomes exatos e resolve o ID pelo catálogo · sem catálogo, traduz o nome mas devolve ramoPaiId null … |
-| … +2414 linhas — lista completa em `context.json` | | |
+| … +2423 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8002,4 +8002,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Filtro: mostrar apenas items com queda de preço */ | `src/components/favorites/FavoritesSortBar.tsx` |
 | acima do limite do gate de tamanho de arquivo; PresentationMode e um overlay | `src/components/favorites/FavoritesViewHeader.tsx` |
 | VERSÃO COMPACTA (apenas swatches inline) | `src/components/filters/ColorGroupFilter.tsx` |
-| … +1737 linhas — lista completa em `context.json` | |
+| … +1740 linhas — lista completa em `context.json` | |

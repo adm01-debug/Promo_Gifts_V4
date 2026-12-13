@@ -23,8 +23,8 @@
    "src/services (24)"
   ],
   "testes": [
-   "tests/ (1127)",
-   "co-localizado (__tests__) (1077)",
+   "tests/ (1129)",
+   "co-localizado (__tests__) (1084)",
    "e2e/ (638)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(tecnicas): admin grava na tabela de preco que o catalogo le (#5149)",
-   "fix(kit): troca de item mostra o efeito no preço do kit (#5146)",
-   "fix(kit): ultima unidade so sai do kit depois de confirmar (#5145)",
-   "fix(test): os 4 testes vermelhos herdados na main (contrato kit, deep-link, dimensoes, snapshot de cron) (#5143)",
-   "fix(test): mocks do Kit desatualizados voltam a exercitar os fluxos (#5142)"
+   "fix(collections-watcher): dedupe de queda de preco com escopo por colecao (#5173)",
+   "feat(status): expoe estado do monitoramento Sentry em /admin/status (#5172)",
+   "chore(docs): reclassifica orfaos de orcamento e pedido ja montados (#5171)",
+   "chore(docs): reclassifica divergencia de markup e personalizacao da caixa como implementados (#5170)",
+   "docs(auditoria): marca concorrencia do produto como implementada (PR #5168) (#5169)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

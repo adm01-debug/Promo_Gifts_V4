@@ -5,22 +5,22 @@
   "vitest",
   "playwright"
  ],
- "total": 3058,
+ "total": 3068,
  "por_tipo": {
   "contrato": 74,
   "e2e": 680,
   "pytest": 12,
   "qa": 17,
-  "unit": 2275
+  "unit": 2285
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1127
+   "arquivos": 1129
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1077
+   "arquivos": 1084
   },
   {
    "padrao": "e2e/",
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 164
+   "arquivos": 165
   },
   {
    "padrao": "outro",
@@ -6245,6 +6245,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/components/favorites/__tests__/FavoritesClientPicker.cliente-removido.test.tsx",
+   "tipo": "unit",
+   "linhas": 70,
+   "testa": [
+    "src/components/favorites/FavoritesClientPicker.tsx"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/components/favorites/__tests__/QuickListPicker.test.tsx",
    "tipo": "unit",
    "linhas": 57,
@@ -6871,6 +6880,32 @@
    "casos": 1
   },
   {
+   "arquivo": "src/components/kit-builder/__tests__/KitAIPromptDialog.encaixe.test.tsx",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [
+    "src/components/kit-builder/KitAIPromptDialog.tsx",
+    "src/lib/kit-builder/index.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/kit-builder/__tests__/KitBoxSwapConfirm.wiring.test.ts",
+   "tipo": "unit",
+   "linhas": 25,
+   "testa": [],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/kit-builder/__tests__/KitBuilderHeader.autosave-conflict.test.tsx",
+   "tipo": "unit",
+   "linhas": 91,
+   "testa": [
+    "src/components/kit-builder/KitBuilderHeader.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/kit-builder/__tests__/KitComparisonDialog.test.tsx",
    "tipo": "unit",
    "linhas": 56,
@@ -6889,14 +6924,24 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/kit-builder/__tests__/PersonalizationPreview.verso.test.tsx",
+   "tipo": "unit",
+   "linhas": 74,
+   "testa": [
+    "src/components/kit-builder/PersonalizationConfig.tsx",
+    "src/lib/kit-builder/index.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/components/kit-builder/__tests__/SelectedItemsBadges.touch-targets.test.tsx",
    "tipo": "unit",
-   "linhas": 109,
+   "linhas": 151,
    "testa": [
     "src/components/kit-builder/SelectedItemsBadges.tsx",
     "src/lib/kit-builder/index.ts"
    ],
-   "casos": 6
+   "casos": 8
   },
   {
    "arquivo": "src/components/kit-builder/__tests__/useDimensionDrafts.test.tsx",
@@ -9080,6 +9125,16 @@
     "src/hooks/admin/usePublicContract.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/components/system/__tests__/SentryConfigCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/components/system/SentryConfigCard.tsx",
+    "src/lib/sentry.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/system/__tests__/supplier-cards.test.tsx",
@@ -12587,6 +12642,17 @@
    "casos": 7
   },
   {
+   "arquivo": "src/lib/kit-builder/__tests__/ai-composition-estoque.test.ts",
+   "tipo": "unit",
+   "linhas": 80,
+   "testa": [
+    "src/hooks/kit-builder/useKitBuilderTransformers.ts",
+    "src/lib/kit-builder/ai-composition.ts",
+    "src/lib/kit-builder/index.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/lib/kit-builder/__tests__/allowed-variants.test.ts",
    "tipo": "unit",
    "linhas": 40,
@@ -12725,12 +12791,12 @@
   {
    "arquivo": "src/lib/kit-builder/__tests__/validate-composition.test.ts",
    "tipo": "unit",
-   "linhas": 253,
+   "linhas": 268,
    "testa": [
     "src/lib/kit-builder/index.ts",
     "src/lib/kit-builder/validate-composition.ts"
    ],
-   "casos": 15
+   "casos": 18
   },
   {
    "arquivo": "src/lib/lead-time/__tests__/businessDays.test.ts",
@@ -13691,12 +13757,12 @@
   {
    "arquivo": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
    "tipo": "unit",
-   "linhas": 144,
+   "linhas": 184,
    "testa": [
     "src/hooks/freight/keys.ts",
     "src/pages/admin/AdminProductFormPage.tsx"
    ],
-   "casos": 3
+   "casos": 5
   },
   {
    "arquivo": "src/pages/admin/__tests__/AdminProdutosSemFotoPage.test.tsx",
@@ -16412,6 +16478,15 @@
     "supabase/functions/generate-mockup/fetch-guard.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "supabase/functions/kit-ai-builder/index.quota.test.ts",
+   "tipo": "unit",
+   "linhas": 146,
+   "testa": [
+    "supabase/functions/kit-ai-builder/index.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "supabase/functions/magazine-import-local/logic.test.ts",
@@ -19841,6 +19916,13 @@
    "casos": 13
   },
   {
+   "arquivo": "tests/edge-functions/kit-ai-builder.quota.test.ts",
+   "tipo": "unit",
+   "linhas": 4,
+   "testa": [],
+   "casos": 0
+  },
+  {
    "arquivo": "tests/edge-functions/live-client-retry.test.ts",
    "tipo": "unit",
    "linhas": 160,
@@ -22658,6 +22740,16 @@
     "src/lib/kit-library/buildCustomKitInsert.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "tests/lib/cadastros-nav-items.test.ts",
+   "tipo": "unit",
+   "linhas": 27,
+   "testa": [
+    "src/components/layout/sidebar/adminGroup.ts",
+    "src/components/layout/sidebar/cadastros-nav-items.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "tests/lib/catalog-stock-status.test.ts",
@@ -26683,6 +26775,7 @@
   "src/components/expert/ExpertChatDialog.tsx": 1,
   "src/components/favorites/ExportFavoritesButton.tsx": 1,
   "src/components/favorites/FavoritePresentationLauncher.tsx": 1,
+  "src/components/favorites/FavoritesClientPicker.tsx": 1,
   "src/components/favorites/QuickListPicker.tsx": 2,
   "src/components/filters/FilterPanel.tsx": 14,
   "src/components/filters/PresetsBar.tsx": 1,
@@ -26744,8 +26837,8 @@
   "src/components/kit-builder/FavoriteToggleButton.tsx": 1,
   "src/components/kit-builder/ItemCard.tsx": 3,
   "src/components/kit-builder/ItemSelector.tsx": 2,
-  "src/components/kit-builder/KitAIPromptDialog.tsx": 1,
-  "src/components/kit-builder/KitBuilderHeader.tsx": 2,
+  "src/components/kit-builder/KitAIPromptDialog.tsx": 2,
+  "src/components/kit-builder/KitBuilderHeader.tsx": 3,
   "src/components/kit-builder/KitComparisonDialog.tsx": 2,
   "src/components/kit-builder/KitHeroPricingCard.tsx": 2,
   "src/components/kit-builder/KitMakerGuideDialog.tsx": 1,
@@ -26756,7 +26849,7 @@
   "src/components/kit-builder/KitSmartSuggestions.tsx": 1,
   "src/components/kit-builder/KitSummary.tsx": 2,
   "src/components/kit-builder/KitVisualPreview.tsx": 1,
-  "src/components/kit-builder/PersonalizationConfig.tsx": 2,
+  "src/components/kit-builder/PersonalizationConfig.tsx": 3,
   "src/components/kit-builder/SelectedItemsBadges.tsx": 1,
   "src/components/kit-builder/SimilarKitsWidget.tsx": 1,
   "src/components/kit-builder/VirtualizedKitItemList.tsx": 1,
@@ -26781,6 +26874,8 @@
   "src/components/layout/sidebar/RestrictedRouteNotice.tsx": 1,
   "src/components/layout/sidebar/SidebarBrandHeader.tsx": 1,
   "src/components/layout/sidebar/SidebarNavGroup.tsx": 9,
+  "src/components/layout/sidebar/adminGroup.ts": 1,
+  "src/components/layout/sidebar/cadastros-nav-items.ts": 1,
   "src/components/layout/sidebar/pending-approval-badge.ts": 1,
   "src/components/magic-up/AdImageResult.tsx": 1,
   "src/components/magic-up/MagicUpCreativeControls.tsx": 1,
@@ -26957,6 +27052,7 @@
   "src/components/system/PipelineKnownIssuesCard.tsx": 1,
   "src/components/system/PublicContractCard.tsx": 1,
   "src/components/system/RootInteractivityGuard.tsx": 2,
+  "src/components/system/SentryConfigCard.tsx": 1,
   "src/components/system/SupplierPipelineCard.tsx": 1,
   "src/components/ui/ColorSwatchPicker.tsx": 1,
   "src/components/ui/ConfirmDialog.tsx": 3,
@@ -27116,7 +27212,7 @@
   "src/hooks/kit-builder/useKitBuilder.ts": 4,
   "src/hooks/kit-builder/useKitBuilderPageState.ts": 6,
   "src/hooks/kit-builder/useKitBuilderQueries.ts": 3,
-  "src/hooks/kit-builder/useKitBuilderTransformers.ts": 5,
+  "src/hooks/kit-builder/useKitBuilderTransformers.ts": 6,
   "src/hooks/kit-builder/useKitCatalogPriceRefresh.ts": 1,
   "src/hooks/kit-builder/useKitCollaboration.ts": 2,
   "src/hooks/kit-builder/useKitFitsValidation.ts": 1,
@@ -27406,14 +27502,14 @@
   "src/lib/inventory/supplier-reliability/score.ts": 1,
   "src/lib/inventory/supplier-reliability/types.ts": 4,
   "src/lib/json-value.ts": 1,
-  "src/lib/kit-builder/ai-composition.ts": 2,
+  "src/lib/kit-builder/ai-composition.ts": 3,
   "src/lib/kit-builder/allowed-variants.ts": 1,
   "src/lib/kit-builder/area-face.ts": 1,
   "src/lib/kit-builder/box-recommendations.ts": 1,
   "src/lib/kit-builder/box-swap.ts": 1,
   "src/lib/kit-builder/commercial-inquiry.ts": 1,
   "src/lib/kit-builder/dimension-input.ts": 1,
-  "src/lib/kit-builder/index.ts": 51,
+  "src/lib/kit-builder/index.ts": 54,
   "src/lib/kit-builder/item-sort.ts": 1,
   "src/lib/kit-builder/merge-ai-composition.ts": 1,
   "src/lib/kit-builder/money.ts": 1,
@@ -27501,7 +27597,7 @@
   "src/lib/security/sanitize.ts": 2,
   "src/lib/security/validation.ts": 3,
   "src/lib/sensitive-masking.ts": 1,
-  "src/lib/sentry.ts": 4,
+  "src/lib/sentry.ts": 5,
   "src/lib/simulator/tecnicaRecomendadaParams.ts": 1,
   "src/lib/stock-chart-utils.ts": 1,
   "src/lib/stock/saved-views.ts": 2,
@@ -27797,6 +27893,7 @@
   "supabase/functions/generate-mockup/fetch-guard.ts": 3,
   "supabase/functions/generate-mockup/geometry.ts": 1,
   "supabase/functions/generate-mockup/limits.ts": 1,
+  "supabase/functions/kit-ai-builder/index.ts": 1,
   "supabase/functions/magazine-import-local/logic.ts": 1,
   "supabase/functions/magic-up-score/index.ts": 2,
   "supabase/functions/mockup-assistant/index.ts": 3,

@@ -5,7 +5,7 @@
   "urls": 172,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 103,
+  "itens_menu": 105,
   "lazy": 222
  },
  "urls": [
@@ -10969,33 +10969,48 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useImageCoverageTrend",
+    "useImageQualityReport",
     "useLocation",
     "useMedallionHealth",
     "useMemo",
+    "useOverlayInteractivity",
+    "usePipelineHealthHistory",
+    "usePipelineKnownIssues",
     "useProductsColorsBatch",
     "useProfileRoles",
     "usePublicContract",
     "useQuery",
     "useRef",
     "useState",
-    "useTheme"
+    "useTheme",
+    "useVideoHealth"
    ],
    "hooks_locais": [
     "useAuth",
     "useAuthMFA",
+    "useImageCoverageTrend",
+    "useImageQualityReport",
     "useMedallionHealth",
+    "useOverlayInteractivity",
+    "usePipelineHealthHistory",
+    "usePipelineKnownIssues",
     "useProductsColorsBatch",
     "useProfileRoles",
     "usePublicContract",
-    "useTheme"
+    "useTheme",
+    "useVideoHealth"
    ],
    "tabelas": [
     "login_attempts",
     "profiles",
+    "qa_image_coverage_log",
     "system_kill_switches",
     "user_roles"
    ],
    "rpcs": [
+    "check_image_quality_report",
+    "check_video_health",
     "fn_admin_sync_external_connections",
     "get_profile_and_roles",
     "log_user_logout"
@@ -11004,9 +11019,13 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "alert"
+    "alert",
+    "alertdialog",
+    "dialog",
+    "listbox",
+    "menu"
    ],
-   "arquivos_puxados": 51
+   "arquivos_puxados": 66
   },
   {
    "protegida": false,
@@ -42466,6 +42485,15 @@
    "resolve_para": "src/pages/tools/AdvancedPriceSearchPage.tsx"
   },
   {
+   "rotulo": "Cadastros",
+   "destino": "/admin/cadastros",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/admin/AdminCadastrosPage.tsx"
+  },
+  {
    "rotulo": "Caixas de transporte",
    "destino": "/admin/cadastros?tab=caixas",
    "grupo": null,
@@ -42516,7 +42544,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "definido_em": "src/components/layout/sidebar/cadastros-nav-items.ts",
    "resolve_para": "src/pages/admin/AdminCategoriaRevisarPage.tsx"
   },
   {
@@ -42545,6 +42573,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/pages/admin/AdminCloudflareImagesPage.tsx"
+  },
+  {
+   "rotulo": "Cobertura por rota",
+   "destino": "/ferramentas/cobertura",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/tools/CoverageInsightsDashboardPage.tsx"
   },
   {
    "rotulo": "Colaboradores",
@@ -42651,7 +42688,7 @@
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "definido_em": "src/components/layout/sidebar/cadastros-nav-items.ts",
    "resolve_para": "src/pages/admin/AdminDadosBackendPage.tsx"
   },
   {

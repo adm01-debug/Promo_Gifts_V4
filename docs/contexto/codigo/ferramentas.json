@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5989)",
+   "TypeScript (5999)",
    "SQL (3983)",
    "Markdown (1716)",
    "JavaScript (476)",
@@ -4936,6 +4936,10 @@
     "arquivos": 5
    },
    {
+    "host": "edge.test",
+    "arquivos": 5
+   },
+   {
     "host": "fonts.googleapis.com",
     "arquivos": 5
    },
@@ -4948,11 +4952,11 @@
     "arquivos": 5
    },
    {
-    "host": "criar-together-now.lovable.app",
+    "host": "cdn.example",
     "arquivos": 4
    },
    {
-    "host": "edge.test",
+    "host": "criar-together-now.lovable.app",
     "arquivos": 4
    },
    {
@@ -4981,10 +4985,6 @@
    },
    {
     "host": "abc.supabase.co",
-    "arquivos": 3
-   },
-   {
-    "host": "cdn.example",
     "arquivos": 3
    },
    {
@@ -5691,7 +5691,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 98
+    "ocorrencias": 99
    },
    {
     "papel": "status",
@@ -5719,7 +5719,7 @@
    },
    {
     "papel": "vendedor",
-    "ocorrencias": 28
+    "ocorrencias": 29
    },
    {
     "papel": "listitem",

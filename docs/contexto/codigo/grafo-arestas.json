@@ -7499,8 +7499,10 @@
    "src/lib/kit-builder/index.ts"
   ],
   "src/components/kit-builder/KitAIPromptDialog.tsx": [
+   "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
@@ -8050,7 +8052,8 @@
    "src/lib/utils.ts"
   ],
   "src/components/layout/sidebar/adminGroup.ts": [
-   "src/components/layout/sidebar/SidebarNavGroup.tsx"
+   "src/components/layout/sidebar/SidebarNavGroup.tsx",
+   "src/components/layout/sidebar/cadastros-nav-items.ts"
   ],
   "src/components/layout/sidebar/cadastros-nav-items.ts": [
    "src/components/layout/sidebar/SidebarNavGroup.tsx"
@@ -11042,10 +11045,6 @@
    "src/contexts/CloudStatusContext.tsx",
    "src/lib/utils.ts"
   ],
-  "src/components/system/DataHealthCards.tsx": [
-   "src/components/system/MedallionPipelineCard.tsx",
-   "src/components/system/PublicContractCard.tsx"
-  ],
   "src/components/system/ImageCoverageTrendCard.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -11113,7 +11112,9 @@
    "src/components/system/MedallionPipelineCard.tsx",
    "src/components/system/MediaHealthCard.tsx",
    "src/components/system/PipelineHealthHistoryCard.tsx",
-   "src/components/system/PipelineKnownIssuesCard.tsx"
+   "src/components/system/PipelineKnownIssuesCard.tsx",
+   "src/components/system/PublicContractCard.tsx",
+   "src/components/system/SentryConfigCard.tsx"
   ],
   "src/components/system/PublicContractCard.tsx": [
    "src/components/ui/badge.tsx",
@@ -11126,6 +11127,11 @@
   "src/components/system/RootInteractivityGuard.tsx": [
    "src/lib/dom/scroll-lock.ts",
    "src/lib/logger.ts"
+  ],
+  "src/components/system/SentryConfigCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/lib/sentry.ts"
   ],
   "src/components/system/SupplierPipelineCard.tsx": [
    "src/components/ui/badge.tsx",
@@ -16373,6 +16379,7 @@
    "src/utils/image-utils.ts"
   ],
   "src/pages/kit-builder/KitBuilderPage.tsx": [
+   "src/components/kit-builder/KitBoxSwapConfirm.tsx",
    "src/components/kit-builder/KitBuilderHeader.tsx",
    "src/components/kit-builder/KitHeroPricingCard.tsx",
    "src/components/kit-builder/KitIsometricPreview.tsx",
@@ -17612,7 +17619,7 @@
   ],
   "src/pages/system/SystemStatusPage.tsx": [
    "src/components/seo/PageSEO.tsx",
-   "src/components/system/DataHealthCards.tsx",
+   "src/components/system/PipelineObservabilitySection.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",

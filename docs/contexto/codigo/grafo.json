@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3424,
- "arestas": 13502,
+ "arestas": 13509,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 588
+   "importado_por": 589
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 453
+   "importado_por": 454
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
-   "importado_por": 133
+   "importado_por": 136
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -612,7 +612,6 @@
   "src/components/freight-plan/index.ts",
   "src/components/inventory/HealthScoreInfoDialog.tsx",
   "src/components/inventory/StockCategoryTreeSelect.tsx",
-  "src/components/kit-builder/KitBoxSwapConfirm.tsx",
   "src/components/kit-builder/KitMakerGuideHost.tsx",
   "src/components/kit-builder/KitTemplates.tsx",
   "src/components/kit-builder/SavedArtworkThumbnail.tsx",
@@ -620,7 +619,8 @@
   "src/components/layout/Header.types.ts",
   "src/components/layout/PageHeader.tsx",
   "src/components/layout/index.ts",
-  "src/components/layout/sidebar/cadastros-nav-items.ts"
+  "src/components/loading/index.ts",
+  "src/components/mobile/index.ts"
  ],
  "modulos_mais_acoplados": [
   {

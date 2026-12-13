@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 1466,
- "orfaos": 135,
+ "orfaos": 134,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -10150,7 +10150,7 @@
     "FavoritesClientPicker"
    ],
    "export_default": null,
-   "linhas": 155,
+   "linhas": 209,
    "dominio": "components/favorites",
    "hooks_locais": [],
    "tabelas": [],
@@ -11949,7 +11949,7 @@
     "KitIdentificationCard"
    ],
    "export_default": null,
-   "linhas": 65,
+   "linhas": 74,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12005,7 +12005,7 @@
     "KitAIPromptDialog"
    ],
    "export_default": null,
-   "linhas": 611,
+   "linhas": 650,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12019,7 +12019,7 @@
     "KitBuilderHeader"
    ],
    "export_default": null,
-   "linhas": 469,
+   "linhas": 498,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useRBAC",
@@ -12380,10 +12380,11 @@
    "exports": [
     "FlatArea",
     "FlatTechnique",
-    "PersonalizationConfig"
+    "PersonalizationConfig",
+    "PersonalizationPreview"
    ],
    "export_default": null,
-   "linhas": 1521,
+   "linhas": 1525,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useCustomizationPriceReactive",
@@ -12418,7 +12419,7 @@
     "SelectedItemsBadges"
    ],
    "export_default": null,
-   "linhas": 270,
+   "linhas": 274,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -18486,20 +18487,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/system/DataHealthCards.tsx",
-   "exports": [
-    "DataHealthCards"
-   ],
-   "export_default": null,
-   "linhas": 19,
-   "dominio": "components/system",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/components/system/ImageCoverageTrendCard.tsx",
    "exports": [
     "ImageCoverageTrendCard"
@@ -18558,7 +18545,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -18631,13 +18618,13 @@
     "PipelineObservabilitySection"
    ],
    "export_default": null,
-   "linhas": 25,
+   "linhas": 29,
    "dominio": "components/system",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/system/PublicContractCard.tsx",
@@ -18662,6 +18649,20 @@
    ],
    "export_default": null,
    "linhas": 249,
+   "dominio": "components/system",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/system/SentryConfigCard.tsx",
+   "exports": [
+    "SentryConfigCard"
+   ],
+   "export_default": null,
+   "linhas": 65,
    "dominio": "components/system",
    "hooks_locais": [],
    "tabelas": [],
@@ -18741,7 +18742,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 38,
+   "usado_por": 39,
    "orfao": false
   },
   {
@@ -18772,7 +18773,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 588,
+   "usado_por": 589,
    "orfao": false
   },
   {
@@ -18841,7 +18842,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 453,
+   "usado_por": 454,
    "orfao": false
   },
   {
@@ -18907,7 +18908,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 31,
+   "usado_por": 32,
    "orfao": false
   },
   {
@@ -20603,7 +20604,7 @@
     "AdminProductFormPage"
    ],
    "export_default": "AdminProductFormPage",
-   "linhas": 706,
+   "linhas": 725,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAuditLog"
@@ -21964,9 +21965,10 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 530,
+   "linhas": 534,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
+    "useKitBoxSwapConfirm",
     "useKitBuilderPageState",
     "useKitItemReplaceTarget",
     "useKitWizardShortcuts"
@@ -23624,7 +23626,7 @@
     "CoverageInsightsDashboardPage"
    ],
    "export_default": "CoverageInsightsDashboardPage",
-   "linhas": 176,
+   "linhas": 199,
    "dominio": "pages/tools",
    "hooks_locais": [],
    "tabelas": [],
