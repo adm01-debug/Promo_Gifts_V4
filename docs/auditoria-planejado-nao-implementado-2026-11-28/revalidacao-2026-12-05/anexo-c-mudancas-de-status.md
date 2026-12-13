@@ -968,3 +968,23 @@ aval do dono.
 
 Validação desta rodada: `node node_modules/vitest/vitest.mjs run tests/p0/detect-new-device.test.ts
 tests/contracts/step-up-otp-email.contract.test.ts` → **2 arquivos, 16 testes verdes**.
+
+## Revalidação 13/12 — trava de transição de orçamento e publicação de edges
+
+**`P1 · 6` → `resolvido`.** A trava `fn_quotes_assert_status_transition` está viva em produção:
+trigger `trg_quotes_assert_status_transition` (BEFORE UPDATE OF status ON `public.quotes`, `tgenabled='O'`).
+Prova comportamental em transação com `ROLLBACK`: `expired -> approved` recusado com sqlstate 23514,
+`expired -> draft` aceito, distribuição de status intacta depois (5 `expired`, 2 `draft`, 1 `pending`).
+Consequência prática: o reprocessamento do CRM não consegue mais devolver um orçamento aprovado
+para rascunho/pendente; a linha falha e fica registrada com `status: "failed"` e a mensagem do trigger.
+
+**`P1 · 26` → `resolvido`.** A migration `20261203190000_quotes_status_transitions_guard.sql` está
+aplicada — a matriz no banco confere com o arquivo (inclusive `approved -> converted`).
+
+**`P1 · 0` → `nao_verificavel`.** Publicação das edges alteradas desde 2026-12-01 14:53Z segue
+sem prova: Management API e CLI respondem 403 com o token disponível, e o dispatch do workflow de deploy
+(run 49109100410) ficou `pending` sem job — a fila de Actions não aloca runner. 34 diretórios de
+`supabase/functions/**` estão à espera de publicação.
+
+Validação desta rodada: nenhuma alteração de código — só medição em produção
+(consultas ao catálogo `pg_proc`/`pg_trigger` e transação revertida).
