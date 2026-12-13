@@ -1,229 +1,30 @@
--- Rollback de 20261220185000: devolve os corpos ANTIGOS medidos em produção em 13/12/2026 (estado anterior exato).
--- Atenção: isso reintroduz os defeitos descritos na migration (estoque XBZ/SPOT fora da Prata, promoção ignorando a
--- Prata, preço SPOT com erro, fila Asia sem quarentena). Só usar se a restauração causar problema pior.
-DO $g$ BEGIN PERFORM pg_advisory_xact_lock(9260101); END $g$;
-
--- fn_xbz_stock_fast_sync_v3
-CREATE OR REPLACE FUNCTION public.fn_xbz_stock_fast_sync_v3(p_supplier_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
- SET statement_timeout TO '120s'
-AS $function$
-DECLARE
-  v_vss_updated      int := 0;
-  v_variants_updated int := 0;
-  v_t0               timestamptz := clock_timestamp();
+-- Rollback de 20261220185000 (revisão de 13/12 ~21h UTC): devolve SÓ as 4 funções que a migration
+-- grava (import_stock_from_spot, spot_direct_prices_gold, asia_recover_stale_queue, asia_run_image_cycle)
+-- aos corpos ANTIGOS medidos em produção em 13/12/2026. fn_xbz_stock_fast_sync_v3 e fn_promote_padronizacao
+-- NÃO são tocadas: a migration não as grava (a promote está no corpo pós-1.3, que não pode ser desfeito aqui).
+-- Atenção: reintroduz os defeitos (estoque SPOT fora da Prata, preço SPOT com erro, fila Asia sem quarentena).
+DO $g$
+DECLARE v_md5 text;
 BEGIN
-  -- 1) variant_supplier_sources: Quantity e o estoque total do fornecedor.
-  WITH raw_vals AS (
-    SELECT
-      supplier_sku,
-      GREATEST((stock_data->>'Quantity')::numeric, 0) AS qty,
-      NULLIF((raw_data->>'PrecoVenda')::numeric, 0)                          AS preco
-    FROM supplier_products_raw
-    WHERE supplier_id = p_supplier_id
-      AND NULLIF(stock_data->>'Quantity', '') IS NOT NULL
-  )
-  UPDATE variant_supplier_sources vss
-  SET
-    quantity             = rv.qty,
-    stock_main_warehouse = rv.qty,
-    cost_price           = COALESCE(rv.preco, vss.cost_price),
-    last_synced_at       = now()
-  FROM raw_vals rv
-  WHERE vss.supplier_sku = rv.supplier_sku
-    AND vss.supplier_id  = p_supplier_id
-    AND (
-      vss.quantity IS DISTINCT FROM rv.qty
-      OR (rv.preco IS NOT NULL AND vss.cost_price IS DISTINCT FROM rv.preco)
-    );
-  GET DIAGNOSTICS v_vss_updated = ROW_COUNT;
-
-  -- 2) product_variants via variant_id.
-  WITH raw_vals AS (
-    SELECT
-      variant_id,
-      GREATEST((stock_data->>'Quantity')::numeric, 0) AS qty
-    FROM supplier_products_raw
-    WHERE supplier_id = p_supplier_id
-      AND variant_id IS NOT NULL
-      AND NULLIF(stock_data->>'Quantity', '') IS NOT NULL
-  )
-  UPDATE product_variants pv
-  SET
-    stock_quantity        = rv.qty,
-    last_sync_at          = now(),
-    last_sync_supplier_id = p_supplier_id
-  FROM raw_vals rv
-  WHERE pv.id = rv.variant_id
-    AND pv.stock_quantity IS DISTINCT FROM rv.qty;
-  GET DIAGNOSTICS v_variants_updated = ROW_COUNT;
-
-  RETURN jsonb_build_object(
-    'success',          true,
-    'vss_updated',      v_vss_updated,
-    'variants_updated', v_variants_updated,
-    'segundos',         round(extract(epoch FROM clock_timestamp() - v_t0)::numeric, 2),
-    'ts',               now()
-  );
-END;
-$function$;
-
--- fn_promote_padronizacao
-CREATE OR REPLACE FUNCTION public.fn_promote_padronizacao(p_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-DECLARE
-  s        public.produtos_padronizacao%ROWTYPE;
-  v_pid    uuid;
-  v_org    uuid;
-  v_locked text[];
-  v_is_new boolean := false;
-  v_cat_id   uuid    := NULL;
-  v_cat_src  text;
-  v_cat_l1   text;
-  v_existing_cat uuid := NULL;
-  v_min_qty  integer := NULL;
-  v_display_name text;
-BEGIN
-  SELECT * INTO s FROM public.produtos_padronizacao WHERE id = p_id FOR UPDATE;
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('success', false, 'error', 'padronizacao_nao_encontrada', 'id', p_id);
+  PERFORM pg_advisory_xact_lock(9260101);
+  v_md5 := md5(pg_get_functiondef('public.fn_import_stock_from_spot(jsonb)'::regprocedure));
+  IF v_md5 NOT IN ('114453eab7466c2712bf0bf1c77baf3b', 'a6ff14b670f111763d51a8398034ab17') THEN
+    RAISE EXCEPTION 'rollback: public.fn_import_stock_from_spot(jsonb) em corpo inesperado (md5 %)', v_md5;
   END IF;
-  IF s.status <> 'standardized' THEN
-    RETURN jsonb_build_object('success', false, 'error', 'status_invalido', 'status', s.status);
+  v_md5 := md5(pg_get_functiondef('public.fn_spot_direct_prices_gold(jsonb)'::regprocedure));
+  IF v_md5 NOT IN ('f00dd4b7e92ce8c29be72a090b18bbc5', 'fa1b48930e634dfcaab73b253c017677') THEN
+    RAISE EXCEPTION 'rollback: public.fn_spot_direct_prices_gold(jsonb) em corpo inesperado (md5 %)', v_md5;
   END IF;
-
-  PERFORM set_config('app.write_source',     'pipeline', true);
-  PERFORM set_config('app.bulk_import_mode', 'true',     true);
-
-  v_display_name := public.fn_display_product_name(s.name);
-
-  SELECT id, locked_fields, category_id INTO v_pid, v_locked, v_existing_cat
-  FROM public.products
-  WHERE supplier_id = s.supplier_id AND supplier_reference = s.supplier_reference;
-
-  IF v_pid IS NULL THEN
-    v_is_new := true;
-    SELECT organization_id INTO v_org FROM public.suppliers WHERE id = s.supplier_id;
-    INSERT INTO public.products (organization_id, supplier_id, supplier_reference, sku, name, is_active, product_type, category_id, padronizacao_id)
-    VALUES (v_org, s.supplier_id, s.supplier_reference,
-            COALESCE(s.supplier_reference, s.name),
-            COALESCE(v_display_name, s.name, 'Produto ' || s.supplier_reference),
-            true, 'product', 'c0000000-0000-0000-0000-000000000000', p_id)
-    RETURNING id, locked_fields INTO v_pid, v_locked;
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_recover_stale_queue()'::regprocedure));
+  IF v_md5 NOT IN ('2c35e6778a8c94ba58d0fdd8d40b5090', '1b698c07cc20682300ac149d0d83eee1') THEN
+    RAISE EXCEPTION 'rollback: public.fn_asia_recover_stale_queue() em corpo inesperado (md5 %)', v_md5;
   END IF;
-
-  v_locked := COALESCE(v_locked, '{}');
-
-  -- Categoria nível 1
-  IF s.raw_id IS NOT NULL AND NOT ('category_id' = ANY(v_locked)) THEN
-    BEGIN
-      SELECT sfm.source_field INTO v_cat_src
-      FROM public.supplier_field_mappings sfm
-      WHERE sfm.supplier_id = s.supplier_id AND sfm.target_field = 'categories'
-      LIMIT 1;
-      IF v_cat_src IS NOT NULL THEN
-        SELECT split_part(COALESCE(spr.raw_data ->> v_cat_src, ''), '|', 1)
-        INTO v_cat_l1
-        FROM public.supplier_products_raw spr WHERE spr.id = s.raw_id;
-        IF NULLIF(TRIM(v_cat_l1), '') IS NOT NULL THEN
-          SELECT scm.category_id INTO v_cat_id
-          FROM public.supplier_categories sc
-          JOIN public.supplier_category_mappings scm ON scm.supplier_category_id = sc.id
-          WHERE sc.supplier_id = s.supplier_id AND TRIM(sc.supplier_code) = TRIM(v_cat_l1)
-          LIMIT 1;
-        END IF;
-      END IF;
-    EXCEPTION WHEN OTHERS THEN NULL;
-    END;
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_run_image_cycle(integer,integer)'::regprocedure));
+  IF v_md5 NOT IN ('5ad8ada3a0a48653e12378703d0dca94', '0787d6b2730054d1fbae78b08b12ac12') THEN
+    RAISE EXCEPTION 'rollback: public.fn_asia_run_image_cycle(integer,integer) em corpo inesperado (md5 %)', v_md5;
   END IF;
-
-  IF v_cat_id IS NULL AND v_existing_cat IS NULL AND NOT ('category_id' = ANY(v_locked)) THEN
-    v_cat_id := public.fn_promote_category_fallback(s.name);
-  END IF;
-
-  IF s.min_quantity IS NOT NULL THEN
-    SELECT GREATEST(s.min_quantity, COALESCE(c.min_order_quantity, 1))
-    INTO v_min_qty
-    FROM public.categories c
-    WHERE c.id = COALESCE(v_cat_id,
-        (SELECT category_id FROM public.products WHERE id = v_pid));
-    v_min_qty := COALESCE(v_min_qty, s.min_quantity);
-  END IF;
-
-  UPDATE public.products p SET
-    sku                = COALESCE(p.sku, s.supplier_reference, s.name),
-    name               = CASE WHEN 'name'               = ANY(v_locked) THEN p.name               ELSE COALESCE(v_display_name, s.name, p.name)           END,
-    description        = CASE WHEN 'description'        = ANY(v_locked) THEN p.description        ELSE COALESCE(s.description,        p.description)        END,
-    short_description  = CASE WHEN 'short_description'  = ANY(v_locked) THEN p.short_description  ELSE COALESCE(s.short_description,  p.short_description)  END,
-    cost_price         = CASE WHEN 'cost_price'         = ANY(v_locked) THEN p.cost_price         ELSE COALESCE(NULLIF(s.cost_price,      0), p.cost_price)      END,
-    suggested_price    = CASE WHEN 'suggested_price'    = ANY(v_locked) THEN p.suggested_price    ELSE COALESCE(NULLIF(s.suggested_price, 0), p.suggested_price) END,
-    stock_quantity     = CASE WHEN 'stock_quantity'     = ANY(v_locked) THEN p.stock_quantity     ELSE COALESCE(s.stock_quantity,     p.stock_quantity)     END,
-    min_quantity       = CASE WHEN 'min_quantity'       = ANY(v_locked) THEN p.min_quantity
-                              WHEN v_min_qty IS NOT NULL                THEN v_min_qty
-                              ELSE COALESCE(s.min_quantity, p.min_quantity)              END,
-    primary_image_url  = CASE
-      WHEN 'primary_image_url' = ANY(v_locked)        THEN p.primary_image_url
-      WHEN p.primary_image_url LIKE '%imagedelivery%' THEN p.primary_image_url
-      ELSE COALESCE(s.primary_image_url, p.primary_image_url)
-    END,
-    images             = CASE WHEN 'images'             = ANY(v_locked) THEN p.images             ELSE COALESCE(s.images,             p.images)             END,
-    ncm_code           = CASE WHEN 'ncm_code'           = ANY(v_locked) THEN p.ncm_code           ELSE COALESCE(NULLIF(s.ncm_code,'00000000'), p.ncm_code)  END,
-    weight_g           = CASE WHEN 'weight_g'           = ANY(v_locked) THEN p.weight_g           ELSE COALESCE(NULLIF(s.weight_g,   0), p.weight_g)   END,
-    height_cm          = CASE WHEN 'height_cm'          = ANY(v_locked) THEN p.height_cm          ELSE COALESCE(NULLIF(s.height_cm,  0), p.height_cm)  END,
-    width_cm           = CASE WHEN 'width_cm'           = ANY(v_locked) THEN p.width_cm           ELSE COALESCE(NULLIF(s.width_cm,   0), p.width_cm)   END,
-    length_cm          = CASE WHEN 'length_cm'          = ANY(v_locked) THEN p.length_cm          ELSE COALESCE(NULLIF(s.length_cm,  0), p.length_cm)  END,
-    circumference_cm   = CASE WHEN 'circumference_cm'   = ANY(v_locked) THEN p.circumference_cm   ELSE COALESCE(NULLIF(s.circumference_cm, 0), p.circumference_cm) END,
-    diameter_cm        = CASE WHEN 'diameter_cm'        = ANY(v_locked) THEN p.diameter_cm        ELSE COALESCE(NULLIF(s.diameter_cm, 0), p.diameter_cm) END,
-    dimensions_display = CASE WHEN 'dimensions_display' = ANY(v_locked) THEN p.dimensions_display ELSE COALESCE(s.dimensions_display, p.dimensions_display) END,
-    box_length_cm      = CASE WHEN 'box_length_cm'      = ANY(v_locked) THEN p.box_length_cm      ELSE COALESCE(s.box_length_cm,      p.box_length_cm)      END,
-    box_width_cm       = CASE WHEN 'box_width_cm'       = ANY(v_locked) THEN p.box_width_cm       ELSE COALESCE(s.box_width_cm,       p.box_width_cm)       END,
-    box_height_cm      = CASE WHEN 'box_height_cm'      = ANY(v_locked) THEN p.box_height_cm      ELSE COALESCE(s.box_height_cm,      p.box_height_cm)      END,
-    box_weight_kg      = CASE WHEN 'box_weight_kg'      = ANY(v_locked) THEN p.box_weight_kg      ELSE COALESCE(s.box_weight_kg,      p.box_weight_kg)      END,
-    box_volume_cm3     = CASE WHEN 'box_volume_cm3'     = ANY(v_locked) THEN p.box_volume_cm3     ELSE COALESCE(s.box_volume_cm3,     p.box_volume_cm3)     END,
-    box_quantity       = CASE WHEN 'box_quantity'       = ANY(v_locked) THEN p.box_quantity       ELSE COALESCE(s.box_quantity,       p.box_quantity)       END,
-    box_inner_quantity = CASE WHEN 'box_inner_quantity' = ANY(v_locked) THEN p.box_inner_quantity ELSE COALESCE(s.box_inner_quantity, p.box_inner_quantity) END,
-    brand              = CASE WHEN 'brand'              = ANY(v_locked) THEN p.brand              ELSE COALESCE(s.brand,              p.brand)              END,
-    packing_type       = CASE WHEN 'packing_type'       = ANY(v_locked) THEN p.packing_type       ELSE COALESCE(s.packing_type,       p.packing_type)       END,
-    repacking_type     = CASE WHEN 'repacking_type'     = ANY(v_locked) THEN p.repacking_type     ELSE COALESCE(s.repacking_type,     p.repacking_type)     END,
-    capacities         = CASE WHEN 'capacities'         = ANY(v_locked) THEN p.capacities         ELSE COALESCE(s.capacities,         p.capacities)         END,
-    capacity_ml        = CASE WHEN 'capacity_ml'        = ANY(v_locked) THEN p.capacity_ml        ELSE COALESCE(NULLIF(s.capacity_ml, 0), p.capacity_ml) END,
-    ipi_rate           = CASE WHEN 'ipi_rate'           = ANY(v_locked) THEN p.ipi_rate           ELSE COALESCE(s.ipi_rate,           p.ipi_rate)           END,
-    engraving_type     = CASE WHEN 'engraving_type'     = ANY(v_locked) THEN p.engraving_type     ELSE COALESCE(s.engraving_type,     p.engraving_type)     END,
-    colors             = CASE WHEN 'colors'             = ANY(v_locked) THEN p.colors             ELSE COALESCE(s.colors,             p.colors)             END,
-    combined_sizes     = CASE WHEN 'combined_sizes'     = ANY(v_locked) THEN p.combined_sizes     ELSE COALESCE(s.combined_sizes,     p.combined_sizes)     END,
-    box_image          = CASE WHEN 'box_image'          = ANY(v_locked) THEN p.box_image          ELSE COALESCE(s.box_image,          p.box_image)          END,
-    is_textil          = CASE WHEN 'is_textil'          = ANY(v_locked) THEN p.is_textil          ELSE COALESCE(s.is_textil,          p.is_textil)          END,
-    category_id        = CASE WHEN 'category_id'        = ANY(v_locked) THEN p.category_id        ELSE COALESCE(v_cat_id, v_existing_cat, p.category_id)     END,
-    padronizacao_id    = p_id,
-    updated_at         = now()
-  WHERE p.id = v_pid;
-
-  INSERT INTO public.product_physical (product_id, weight_g, height_cm, width_cm, length_cm, diameter_cm, circumference_cm, capacity_ml)
-  VALUES (v_pid, NULLIF(s.weight_g,0), NULLIF(s.height_cm,0), NULLIF(s.width_cm,0), NULLIF(s.length_cm,0), NULLIF(s.diameter_cm,0), NULLIF(s.circumference_cm,0), NULLIF(s.capacity_ml,0))
-  ON CONFLICT (product_id) DO UPDATE SET
-    weight_g         = COALESCE(public.product_physical.weight_g,         EXCLUDED.weight_g),
-    height_cm        = COALESCE(public.product_physical.height_cm,        EXCLUDED.height_cm),
-    width_cm         = COALESCE(public.product_physical.width_cm,         EXCLUDED.width_cm),
-    length_cm        = COALESCE(public.product_physical.length_cm,        EXCLUDED.length_cm),
-    diameter_cm      = COALESCE(public.product_physical.diameter_cm,      EXCLUDED.diameter_cm),
-    circumference_cm = COALESCE(public.product_physical.circumference_cm, EXCLUDED.circumference_cm),
-    capacity_ml      = COALESCE(public.product_physical.capacity_ml,      EXCLUDED.capacity_ml),
-    updated_at       = now();
-
-  UPDATE public.produtos_padronizacao SET status = 'promoted', product_id = v_pid, updated_at = now()
-  WHERE id = p_id;
-
-  RETURN jsonb_build_object('success', true, 'created', v_is_new, 'product_id', v_pid);
-END;
-$function$;
-
+END
+$g$;
 -- fn_import_stock_from_spot
 CREATE OR REPLACE FUNCTION public.fn_import_stock_from_spot(p_stocks jsonb)
  RETURNS TABLE(total_processed integer, total_updated integer, total_created integer, total_skipped integer, total_errors integer, details jsonb)
@@ -634,13 +435,17 @@ BEGIN
 END;
 $function$;
 
+
 DO $pos$
+DECLARE v_md5 text;
 BEGIN
-  IF md5(pg_get_functiondef('public.fn_xbz_stock_fast_sync_v3(uuid)'::regprocedure)) <> 'b684b2cd3dcf47da7956c703c0945c53' THEN RAISE EXCEPTION 'rollback: fn_xbz_stock_fast_sync_v3 nao voltou ao md5 b684b2cd3dcf47da7956c703c0945c53'; END IF;
-  IF md5(pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure)) <> '71c1a961b681a1b00a5b34fd0e46ed58' THEN RAISE EXCEPTION 'rollback: fn_promote_padronizacao nao voltou ao md5 71c1a961b681a1b00a5b34fd0e46ed58'; END IF;
-  IF md5(pg_get_functiondef('public.fn_import_stock_from_spot(jsonb)'::regprocedure)) <> '114453eab7466c2712bf0bf1c77baf3b' THEN RAISE EXCEPTION 'rollback: fn_import_stock_from_spot nao voltou ao md5 114453eab7466c2712bf0bf1c77baf3b'; END IF;
-  IF md5(pg_get_functiondef('public.fn_spot_direct_prices_gold(jsonb)'::regprocedure)) <> 'f00dd4b7e92ce8c29be72a090b18bbc5' THEN RAISE EXCEPTION 'rollback: fn_spot_direct_prices_gold nao voltou ao md5 f00dd4b7e92ce8c29be72a090b18bbc5'; END IF;
-  IF md5(pg_get_functiondef('public.fn_asia_recover_stale_queue()'::regprocedure)) <> '2c35e6778a8c94ba58d0fdd8d40b5090' THEN RAISE EXCEPTION 'rollback: fn_asia_recover_stale_queue nao voltou ao md5 2c35e6778a8c94ba58d0fdd8d40b5090'; END IF;
-  IF md5(pg_get_functiondef('public.fn_asia_run_image_cycle(integer,integer)'::regprocedure)) <> '5ad8ada3a0a48653e12378703d0dca94' THEN RAISE EXCEPTION 'rollback: fn_asia_run_image_cycle nao voltou ao md5 5ad8ada3a0a48653e12378703d0dca94'; END IF;
+  v_md5 := md5(pg_get_functiondef('public.fn_import_stock_from_spot(jsonb)'::regprocedure));
+  IF v_md5 <> '114453eab7466c2712bf0bf1c77baf3b' THEN RAISE EXCEPTION 'pos-rollback: public.fn_import_stock_from_spot(jsonb) ficou com md5 %', v_md5; END IF;
+  v_md5 := md5(pg_get_functiondef('public.fn_spot_direct_prices_gold(jsonb)'::regprocedure));
+  IF v_md5 <> 'f00dd4b7e92ce8c29be72a090b18bbc5' THEN RAISE EXCEPTION 'pos-rollback: public.fn_spot_direct_prices_gold(jsonb) ficou com md5 %', v_md5; END IF;
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_recover_stale_queue()'::regprocedure));
+  IF v_md5 <> '2c35e6778a8c94ba58d0fdd8d40b5090' THEN RAISE EXCEPTION 'pos-rollback: public.fn_asia_recover_stale_queue() ficou com md5 %', v_md5; END IF;
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_run_image_cycle(integer,integer)'::regprocedure));
+  IF v_md5 <> '5ad8ada3a0a48653e12378703d0dca94' THEN RAISE EXCEPTION 'pos-rollback: public.fn_asia_run_image_cycle(integer,integer) ficou com md5 %', v_md5; END IF;
 END
 $pos$;
