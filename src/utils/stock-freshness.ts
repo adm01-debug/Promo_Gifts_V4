@@ -8,8 +8,8 @@
  * `product_variants.last_sync_at` recebem `now()` do enriquecimento a cada
  * execução, mesmo sem dado novo do fornecedor — em 2026-12-04 marcavam o dia
  * corrente sobre números de junho. A idade real vem de
- * `supplier_products_raw.stock_synced_at`, exposta pela RPC
- * `fn_variant_stock_freshness` (migration 20261204150000).
+ * `variant_supplier_sources.stock_synced_at` (Ouro), exposta pela RPC
+ * `fn_variant_stock_freshness` (migration 20261220192000).
  *
  * Reusa o vocabulário visual e as faixas de `price-freshness.ts`: o vendedor já
  * conhece a semântica de "fresco / próximo do limite / defasado".
