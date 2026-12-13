@@ -198,6 +198,7 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
                     ? 'bg-muted text-muted-foreground'
                     : 'bg-primary text-primary-foreground hover:bg-primary/90',
                 )}
+                data-testid="quick-quote-fab"
                 aria-label={isOpen ? 'Fechar menu' : 'Ações rápidas'}
                 aria-expanded={isOpen}
               >
