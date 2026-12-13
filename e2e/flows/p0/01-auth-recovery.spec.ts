@@ -15,7 +15,6 @@
 import { test, expect } from "../../fixtures/test-base";
 import { Sel } from "../../fixtures/selectors";
 import { gotoAndSettle } from "../../helpers/nav";
-import { e2eName } from "../../fixtures/test-user";
 import { mockSessionExpired } from "./_mocks";
 
 test.describe("P0 — Auth recovery", () => {
@@ -26,8 +25,10 @@ test.describe("P0 — Auth recovery", () => {
       route.fulfill({ status: 503, body: JSON.stringify({ error: "service_unavailable" }) }),
     );
     await gotoAndSettle(page, "/auth");
-    await page.fill(Sel.login.email, e2eName("auth-recovery", { prefix: "user" }) + "@example.com");
-    await page.fill(Sel.login.password, e2eName("pwd"));
+    // `e2eName()` nomeia RECURSOS (contém espaços) — em e-mail reprova no
+    // zod do loginForm e o submit nem chega no auth, logo nenhum toast sobe.
+    await page.fill(Sel.login.email, `auth-recovery-${Date.now()}@example.com`);
+    await page.fill(Sel.login.password, `Senha-${Date.now()}!`);
     await page.locator(Sel.login.submit).first().click();
     // O app nunca teve banner global de erro de auth; a superfície é o toast.
     await expect(page.locator(Sel.app.toast).first()).toBeVisible();

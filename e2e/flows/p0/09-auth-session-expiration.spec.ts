@@ -54,8 +54,11 @@ test.describe("P0 — Auth E2E (login/logout/sessão/expiração)", () => {
     await page.locator(Sel.login.password).first().fill("SenhaInvalida@2026!");
     await page.locator(Sel.login.submit).first().click();
 
-    await expect(page.getByText("Erro ao entrar")).toBeVisible();
-    await expect(page.getByText("Email ou senha incorretos")).toBeVisible();
+    // Copy SSOT: src/pages/auth/loginErrorCopy.ts (branch `Invalid login credentials` / 400).
+    await expect(page.getByText("E-mail ou Senha Incorretos")).toBeVisible();
+    await expect(
+      page.getByText("Não encontramos uma conta com esses dados", { exact: false }),
+    ).toBeVisible();
     await expect(page).toHaveURL(LOGIN_URL_RE);
   });
 
