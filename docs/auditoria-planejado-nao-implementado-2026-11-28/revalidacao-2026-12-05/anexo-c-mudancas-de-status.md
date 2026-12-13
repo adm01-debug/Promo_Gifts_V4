@@ -336,3 +336,9 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **anexo A linha 18** Docs de QA dos hooks sem teste: `nao_iniciado` -> `implementado`. `docs/qa/hooks-sem-teste.md` inventaria os arquivos de `src/hooks/quotes` e a cobertura; entraram `__tests__/stalePriceGuard.test.ts`, `__tests__/discountApprovalGuard.test.ts` e `__tests__/useQuoteBuilderCalcs.test.tsx` (17 casos). `npx vitest run src/hooks/quotes` -> 34 arquivos, 327 testes verdes; `tsc` e `eslint` limpos.
 - **anexo A linha 0 (MOQ no orcamento comum)** `parcial` -> `implementado`. Cliente bloqueia no envio nao-rascunho (`findItemsBelowMinQuantity`, `src/lib/validations/quoteSchema.ts:138`, com teste) e o servidor tem `trg_quote_items_assert_moq` (migration `20261210003000`). Prova ao vivo em producao com `BEGIN ... ROLLBACK`: qty 10 (minimo 10) inseriu; qty 1 falhou com `23514` e a mensagem `Quantidade 1 abaixo da quantidade minima de venda (10)`. Residual: o trigger e BEFORE INSERT only, entao UPDATE de item existente nao e revalidado no servidor (a edicao passa pelo mesmo `handleSave`, que valida no cliente).
 
+## Revalidacao 2026-12-13 (duplicar kit no Kit Maker)
+
+- **anexo A linha 60** Kit Maker: duplicar kit direto na tabela: `parcial/codigo` -> `parcial/decisao`. O payload
+  herda os valores da linha `custom_kits` lida (RLS do dono), nao de input do usuario; o "preco vindo do navegador"
+  do catalogo original nao se aplica a este fluxo. O que falta e RPC de duplicacao (nao existe em producao:
+  `pg_proc` so tem `magazine_duplicate_atomic` e `magazine_duplicate_v2`), item de migration.
