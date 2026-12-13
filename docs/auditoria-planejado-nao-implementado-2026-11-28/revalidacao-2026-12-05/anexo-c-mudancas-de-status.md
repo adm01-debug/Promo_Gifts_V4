@@ -947,3 +947,24 @@ D\u00edvida declarada: o recorte do servidor usa `sale_price` (pre\u00e7o base d
 personaliza\u00e7\u00e3o s\u00f3 soma \u2014, mas em faixa fechada o piso do servidor \u00e9 **permissivo**: traz tamb\u00e9m itens cujo pre\u00e7o
 personalizado cai abaixo do piso, e o corte local os remove na p\u00e1gina. Nunca esconde item v\u00e1lido; pode mostrar
 "carregando mais do que exibe" quando a faixa \u00e9 estreita e o cat\u00e1logo grande.
+
+## Autenticação e dispositivo: três itens revalidados (2026-12-24)
+
+Anexo A, linhas 73 (`P1 · 81`), 75 (`P1 · 84`) e 77 (`P1 · 87`) estavam como `implementado_errado`/`orfao`
+com a evidência técnica omitida. Reconstruí a causa lendo o código e medindo o banco de produção.
+
+**`P1 · 81` → resolvido.** O rastreio de dispositivo existia desde o SSO e o login por senha não o chamava;
+`c32937ae82` (11/12) ligou `trackDevice` em `postLoginGuards.ts`. Produção confirma escrita depois do fix:
+2.436 notificações em 12/12–13/12 e 9 dispositivos conhecidos. `tests/p0/detect-new-device.test.ts`: 5/5.
+
+**`P1 · 84` → resolvido.** O step-up mandava o payload antigo para `send-transactional-email` (recusado com 400)
+e o `{ error }` do `invoke` não era conferido, o que gravava `email_dispatched: true` sem e-mail. Corrigido antes de
+02/12: contrato v2, `accept-version: 2`, verificação do erro e 503 quando o envio falha; template `step_up_otp`
+presente. `tests/contracts/step-up-otp-email.contract.test.ts`: 11/11.
+
+**`P1 · 87` → parcial, em PR.** O convite de colaborador já grava, mas as policies só reconheciam o dono. A
+correção (migration de 395 linhas + rollback + testes SQL de RLS) está na PR #5282, aberta por regra 8 até o
+aval do dono.
+
+Validação desta rodada: `node node_modules/vitest/vitest.mjs run tests/p0/detect-new-device.test.ts
+tests/contracts/step-up-otp-email.contract.test.ts` → **2 arquivos, 16 testes verdes**.
