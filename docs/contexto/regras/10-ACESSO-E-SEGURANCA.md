@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `356732880e` · branch `main` · 2026-12-13 18:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4e60b97eff` · branch `main` · 2026-12-13 20:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1063 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1064 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
@@ -343,6 +343,7 @@
 - `e2e/flows/28-error-boundaries.spec.ts`
 - `e2e/flows/webhook-fuzzing.spec.ts`
 - `e2e/helpers/kit-quote-rest.ts`
+- `e2e/helpers/magazine-cleanup.ts`
 - `e2e/helpers/quotes-status-seed.ts`
 - `e2e/reporters/redact-secrets.ts`
 - `qa/migrations-draft/2026-06-18_security_definer_acl.sql`
@@ -478,8 +479,7 @@
 - `supabase/functions/connection-tester/index.ts`
 - `supabase/functions/connections-auto-test/index.ts`
 - `supabase/functions/connections-health-check/index.ts`
-- `supabase/functions/connections-hub-audit/index.ts`
-- … +913 (lista completa em `context.json`)
+- … +914 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

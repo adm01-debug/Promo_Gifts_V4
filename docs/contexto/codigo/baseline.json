@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "356732880e71b5ea26488022fe962a94069a0ee8",
+  "commit": "4e60b97eff0097ec1a0ca67c4142e12a1d8bfb9d",
   "branch": "main",
-  "data_commit": "2026-12-13T15:54:19-03:00",
+  "data_commit": "2026-12-13T16:37:42-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "4e60b97e",
+    "data": "2026-12-13",
+    "assunto": "fix(quotes): orçamento só vira enviado depois que o Promo Champions aceita (#5347)"
+   },
+   {
+    "sha": "0aa69036",
+    "data": "2026-12-13",
+    "assunto": "fix(e2e): smoke de publicação exclui a revista que cria (#5345)"
+   },
    {
     "sha": "35673288",
     "data": "2026-12-13",
@@ -121,19 +131,9 @@
     "sha": "6a82dc50",
     "data": "2026-12-13",
     "assunto": "fix(busca-preco): faixa de preco vai na consulta ao catalogo (#5287)"
-   },
-   {
-    "sha": "5ff09cce",
-    "data": "2026-12-13",
-    "assunto": "fix(admin): filtro de preco e kit do catalogo vai para a consulta (#5286)"
-   },
-   {
-    "sha": "950e3585",
-    "data": "2026-12-13",
-    "assunto": "docs(catalogo): preco do orcamento validado no servidor, dois P0 para resolvido (#5285)"
    }
   ],
-  "arquivos_mudados_7d": 13009,
+  "arquivos_mudados_7d": 13012,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -176,12 +176,12 @@
     "mudancas": 105
    },
    {
-    "pasta": "src/components/inventory",
-    "mudancas": 104
-   },
-   {
     "pasta": "src/hooks/quotes",
     "mudancas": 102
+   },
+   {
+    "pasta": "src/components/inventory",
+    "mudancas": 101
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/components/kit-builder",
-    "mudancas": 86
+    "mudancas": 85
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -230,11 +230,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
-    "mudancas": 9
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+    "mudancas": 8
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+    "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
     "mudancas": 8
    },
    {
@@ -244,10 +244,6 @@
    {
     "arquivo": "src/pages/kit-builder/KitBuilderPage.tsx",
     "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-    "mudancas": 6
    },
    {
     "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
@@ -267,6 +263,10 @@
    },
    {
     "arquivo": "package.json",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
     "mudancas": 5
    },
    {
@@ -310,9 +310,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 12886,
-  "arquivos_codigo": 6559,
-  "linhas_codigo": 1199419,
+  "arquivos_total": 12889,
+  "arquivos_codigo": 6562,
+  "linhas_codigo": 1199859,
   "rotas": 172,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "tabelas": 594,
   "migrations": 3357,
   "cron_jobs": 182,
-  "testes": 3123,
+  "testes": 3125,
   "workflows": 94,
   "scripts": 295,
   "docs_md": 1719
@@ -556,7 +556,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26135
+   "linhas": 26167
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -575,8 +575,8 @@
    "linhas": 20
   },
   "e2e/helpers": {
-   "arquivos": 38,
-   "linhas": 5249
+   "arquivos": 39,
+   "linhas": 5423
   },
   "e2e/initial-load.spec.ts": {
    "arquivos": 1,
@@ -2051,8 +2051,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 299,
-   "linhas": 55784
+   "arquivos": 301,
+   "linhas": 56018
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2459,7 +2459,7 @@
  ],
  "qualidade": {
   "any": 704,
-  "console_log": 1322,
+  "console_log": 1323,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 105,

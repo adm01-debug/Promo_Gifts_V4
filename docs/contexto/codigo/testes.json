@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3123,
+ "total": 3125,
  "por_tipo": {
   "contrato": 75,
-  "e2e": 683,
+  "e2e": 684,
   "pytest": 13,
   "qa": 17,
-  "unit": 2335
+  "unit": 2336
  },
  "onde_ficam": [
   {
@@ -24,11 +24,11 @@
   },
   {
    "padrao": "e2e/",
-   "arquivos": 641
+   "arquivos": 642
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 168
+   "arquivos": 169
   },
   {
    "padrao": "outro",
@@ -2173,7 +2173,7 @@
   {
    "arquivo": "e2e/flows/magazine-publish-smoke.spec.ts",
    "tipo": "e2e",
-   "linhas": 288,
+   "linhas": 320,
    "testa": [],
    "casos": 1
   },
@@ -2589,6 +2589,13 @@
    "arquivo": "e2e/helpers/location-panel-quote.ts",
    "tipo": "e2e",
    "linhas": 130,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "e2e/helpers/magazine-cleanup.ts",
+   "tipo": "e2e",
+   "linhas": 174,
    "testa": [],
    "casos": 0
   },
@@ -16891,14 +16898,25 @@
    "casos": 3
   },
   {
-   "arquivo": "supabase/functions/quote-sync-promo-champions/index.test.ts",
+   "arquivo": "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
    "tipo": "unit",
-   "linhas": 992,
+   "linhas": 121,
    "testa": [
-    "supabase/functions/_shared/credentials.ts",
+    "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
     "supabase/functions/quote-sync-promo-champions/index.ts"
    ],
-   "casos": 31
+   "casos": 4
+  },
+  {
+   "arquivo": "supabase/functions/quote-sync-promo-champions/index.test.ts",
+   "tipo": "unit",
+   "linhas": 1026,
+   "testa": [
+    "supabase/functions/_shared/credentials.ts",
+    "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
+    "supabase/functions/quote-sync-promo-champions/index.ts"
+   ],
+   "casos": 32
   },
   {
    "arquivo": "supabase/functions/receive-crm-callback/index.test.ts",
@@ -28425,7 +28443,8 @@
   "supabase/functions/mockup-assistant/index.ts": 3,
   "supabase/functions/notify-quote-client-response/index.ts": 1,
   "supabase/functions/process-scheduled-reports/index.ts": 1,
-  "supabase/functions/quote-sync-promo-champions/index.ts": 1,
+  "supabase/functions/quote-sync-promo-champions/champions-contrato.ts": 2,
+  "supabase/functions/quote-sync-promo-champions/index.ts": 2,
   "supabase/functions/receive-crm-callback/index.ts": 1,
   "supabase/functions/send-notification/template.ts": 1,
   "supabase/functions/simulation-orchestrator/outcomes.ts": 1,

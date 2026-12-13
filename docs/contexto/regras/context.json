@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "356732880e71b5ea26488022fe962a94069a0ee8",
+  "sha": "4e60b97eff0097ec1a0ca67c4142e12a1d8bfb9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-13 18:57 UTC",
-  "files_total": 12819,
-  "code_files": 10556,
-  "code_lines": 1508033
+  "generated_at": "2026-12-13 20:52 UTC",
+  "files_total": 12822,
+  "code_files": 10559,
+  "code_lines": 1508473
  },
  "version": "1.3.2",
- "facts_hash": "b0b436289a11f601",
+ "facts_hash": "ee5eccbd5420243b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3999,
-   ".ts": 3659,
+   ".ts": 3662,
    ".tsx": 2406,
    ".mjs": 469,
    ".py": 23,
@@ -173338,8 +173338,8 @@
   },
   {
    "module": "e2e",
-   "files": 642,
-   "lines": 78047,
+   "files": 643,
+   "lines": 78253,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -175772,8 +175772,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 299,
-   "lines": 55784,
+   "files": 301,
+   "lines": 56018,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -182332,6 +182332,7 @@
     "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
     "e2e/helpers/discount-approval-seed-page.ts",
     "e2e/helpers/kit-quote-rest.ts",
+    "e2e/helpers/magazine-cleanup.ts",
     "e2e/helpers/quotes-status-seed.ts",
     "scripts/check-restore-seller-cart-rpc.mjs",
     "scripts/check-security-definer-acl.mjs",
@@ -182542,6 +182543,7 @@
    "SUPABASE_URL": [
     "docs/promo-champions/receive-quote-sync.ts",
     "e2e/helpers/cleanup-client.ts",
+    "e2e/helpers/magazine-cleanup.ts",
     "scripts/ai-context/cenarios.mjs",
     "scripts/check-restore-seller-cart-rpc.mjs",
     "scripts/check-rpc-get-profile-and-roles.mjs",
@@ -182824,6 +182826,7 @@
     "e2e/flows/06b-kit-quote-end-to-end.spec.ts",
     "e2e/helpers/discount-approval-seed-page.ts",
     "e2e/helpers/kit-quote-rest.ts",
+    "e2e/helpers/magazine-cleanup.ts",
     "e2e/helpers/quotes-status-seed.ts",
     "e2e/helpers/require-env-base-url.ts",
     "scripts/e2e-check-stock-seed.mjs",
@@ -182854,6 +182857,7 @@
     "e2e/flows/p0/07-rls-enforcement.spec.ts",
     "e2e/helpers/discount-approval-seed-page.ts",
     "e2e/helpers/kit-quote-rest.ts",
+    "e2e/helpers/magazine-cleanup.ts",
     "e2e/helpers/quotes-status-seed.ts",
     "e2e/helpers/require-env-base-url.ts",
     "recovery/src-legacy/src/hooks/useAIRecommendations.ts",
@@ -182894,6 +182898,7 @@
     "e2e/flows/webhook-fuzzing.spec.ts",
     "e2e/freight/simulator.spec.ts",
     "e2e/helpers/cleanup-client.ts",
+    "e2e/helpers/magazine-cleanup.ts",
     "e2e/helpers/require-env-base-url.ts",
     "recovery/src-legacy/src/hooks/useAIRecommendations.ts",
     "recovery/src-legacy/src/pages/SystemStatusPage.tsx",
@@ -187360,6 +187365,16 @@
     "chain": []
    },
    {
+    "file": "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
+    "name": "CHAMPIONS_QUOTE_SYNC_CONTRACT",
+    "kind": "object",
+    "body": "{ action: z.literal(\"create_or_update_quote\"), quote: z.object({ id: z.string().min(1), quote_number: z.string().min(1), status: z.string().min(1), subtotal: z.number().nonnegative().optional(), discount_percent: z.number().min(0).max(100).optional(), discount_amount: z.number().nonnegative().optional(), total: z.number().nonnegative(), client_id: z.string().optional().nullable(), client_name: z.string().min(1), client_email: z.string().email().optional().nullable(), client_phone: z.string().optional().nullable(), seller_id: z.string().optional().nullable(), seller_name: z.string().optional().nullable(), seller_email: z.string().optional().nullable(), notes: z.string().optional().nullable(), valid_until: z.string().optional().nullable(), items: z.array( z.object({ product_id: z.string().op …",
+    "refines": [
+     "É obrigatório fornecer client_email ou client_phone"
+    ],
+    "chain": []
+   },
+   {
     "file": "supabase/functions/quote-sync-promo-champions/index.ts",
     "name": "Body",
     "kind": "object",
@@ -190356,6 +190371,11 @@
     "values": "OK | WARN | ERROR | UNKNOWN"
    },
    {
+    "file": "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
+    "name": "CHAMPIONS_STATUS_ACEITOS",
+    "values": "\"draft\", \"sent\", \"pending\", \"approved\", \"accepted\", \"rejected\", \"declined\", \"expired\", \"cancelled\","
+   },
+   {
     "file": "supabase/functions/receive-crm-callback/index.ts",
     "name": "ALLOWED_EVENT_TYPES",
     "values": "\"approved\", \"rejected\", \"order_created\", \"sent_to_client\", \"expired\","
@@ -190517,6 +190537,10 @@
    {
     "file": "e2e/helpers/forms.ts",
     "msg": "Nenhum dos seletores visível: ${selectors.join("
+   },
+   {
+    "file": "e2e/helpers/magazine-cleanup.ts",
+    "msg": "[magazine-cleanup] não excluiu a revista ${magazineId}: ${lastError}"
    },
    {
     "file": "e2e/helpers/nav.ts",
@@ -206085,6 +206109,10 @@
    {
     "file": "supabase/functions/quote-sync/index.ts",
     "text": "negotiation_markup_percent must NEVER reach external systems — the prefix alone"
+   },
+   {
+    "file": "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
+    "text": "Usada SÓ pelos testes: prova que o corpo montado aqui passa na validação de lá."
    },
    {
     "file": "supabase/functions/quote-sync-promo-champions/index.ts",
@@ -316151,6 +316179,22 @@
     "name": "provedor aceita: marca last_sent_at e devolve sent"
    },
    {
+    "file": "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
+    "name": "contrato Champions: orçamento completo (gravação, item sem produto, numéricos em texto) é aceito"
+   },
+   {
+    "file": "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
+    "name": "contrato Champions: só telefone, e-mail inválido descartado — aceito"
+   },
+   {
+    "file": "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
+    "name": "contrato Champions: frete FOB vira item e desconto/margem fecham no total — aceito"
+   },
+   {
+    "file": "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
+    "name": "contrato Champions: sem e-mail do vendedor, sem número e sem datas — aceito"
+   },
+   {
     "file": "supabase/functions/quote-sync-promo-champions/index.test.ts",
     "name": "normalizeTs: variantes do mesmo instante colapsam no ISO canônico"
    },
@@ -413810,6 +413854,7 @@
    "e2e/flows/28-error-boundaries.spec.ts",
    "e2e/flows/webhook-fuzzing.spec.ts",
    "e2e/helpers/kit-quote-rest.ts",
+   "e2e/helpers/magazine-cleanup.ts",
    "e2e/helpers/quotes-status-seed.ts",
    "e2e/reporters/redact-secrets.ts",
    "qa/migrations-draft/2026-06-18_security_definer_acl.sql",
@@ -486597,10 +486642,11 @@
   },
   "e2e/flows/magazine-publish-smoke.spec.ts": {
    "path": "e2e/flows/magazine-publish-smoke.spec.ts",
-   "lines": 288,
+   "lines": 320,
    "is_test": true,
    "errors": [
-    "listagem de revistas falhou após ${attempt} tentativa(s); trace: ${trace.join("
+    "listagem de revistas falhou após ${attempt} tentativa(s); trace: ${trace.join(",
+    "sem sessão para limpar a revista criada: ${sessionResult.reason}"
    ],
    "params": [
     {
@@ -487875,6 +487921,54 @@
    "exports": [
     "function openQuoteWithPersonalizableProduct"
    ]
+  },
+  "e2e/helpers/magazine-cleanup.ts": {
+   "path": "e2e/helpers/magazine-cleanup.ts",
+   "lines": 174,
+   "exports": [
+    "const MAGAZINE_AUTOCLEAN_LABEL",
+    "interface MagazineSession",
+    "function autocleanMagazineTitle",
+    "function readMagazineSession",
+    "function softDeleteMagazine",
+    "function sweepStaleAutocleanMagazines"
+   ],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "errors": [
+    "[magazine-cleanup] não excluiu a revista ${magazineId}: ${lastError}"
+   ],
+   "params": [
+    {
+     "name": "MAGAZINE_AUTOCLEAN_LABEL",
+     "value": "'magazine-publish-autolimpa'"
+    },
+    {
+     "name": "SWEEP_MIN_AGE_MS",
+     "value": "30"
+    },
+    {
+     "name": "SWEEP_LIMIT",
+     "value": "20"
+    },
+    {
+     "name": "DELETE_ATTEMPTS",
+     "value": "3"
+    }
+   ],
+   "rule_comments": [
+    "* Limpeza das revistas criadas pelo E2E, pelo MESMO caminho de permissão do app.",
+    "Lança em falha real — erro de limpeza não pode virar \"ok\" silencioso."
+   ],
+   "temporal": [
+    "const SWEEP_MIN_AGE_MS = 30 * 60 * 1000;"
+   ],
+   "uses_service_role": true
   },
   "e2e/helpers/mock-auth.ts": {
    "path": "e2e/helpers/mock-auth.ts",
@@ -603201,9 +603295,60 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts": {
+   "path": "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
+   "lines": 121,
+   "is_test": true,
+   "rule_comments": [
+    "Campos que o Champions usa e não pode perder na validação"
+   ],
+   "doc": "Teste de contrato: o corpo que este edge envia passa no schema que o Promo Champions aplica no receive-quote-webhook (cópia fixada em champions-contrato.ts). Sem isso, uma mudança de um lado só aparecia em produção como 422 no clique do vendedor.",
+   "calc_fns": [
+    {
+     "name": "valida",
+     "params": "body: unknown",
+     "body": "// JSON ida-e-volta: o Champions recebe texto, não o objeto (undefined some). const r = CHAMPIONS_QUOTE_SYNC_CONTRACT.safeParse(JSON.parse(JSON.stringify(body))); assert(r.success, `Champions recusaria: ${JSON.stringify(r.success ? null : r.error.issues)}`); return r.data;"
+    }
+   ],
+   "tests": [
+    "contrato Champions: orçamento completo (gravação, item sem produto, numéricos em texto) é aceito",
+    "contrato Champions: só telefone, e-mail inválido descartado — aceito",
+    "contrato Champions: frete FOB vira item e desconto/margem fecham no total — aceito",
+    "contrato Champions: sem e-mail do vendedor, sem número e sem datas — aceito"
+   ]
+  },
+  "supabase/functions/quote-sync-promo-champions/champions-contrato.ts": {
+   "path": "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
+   "lines": 56,
+   "exports": [
+    "const CHAMPIONS_QUOTE_SYNC_CONTRACT",
+    "const CHAMPIONS_STATUS_ACEITOS"
+   ],
+   "zod": [
+    {
+     "name": "CHAMPIONS_QUOTE_SYNC_CONTRACT",
+     "kind": "object",
+     "body": "{ action: z.literal(\"create_or_update_quote\"), quote: z.object({ id: z.string().min(1), quote_number: z.string().min(1), status: z.string().min(1), subtotal: z.number().nonnegative().optional(), discount_percent: z.number().min(0).max(100).optional(), discount_amount: z.number().nonnegative().optional(), total: z.number().nonnegative(), client_id: z.string().optional().nullable(), client_name: z.string().min(1), client_email: z.string().email().optional().nullable(), client_phone: z.string().optional().nullable(), seller_id: z.string().optional().nullable(), seller_name: z.string().optional().nullable(), seller_email: z.string().optional().nullable(), notes: z.string().optional().nullable(), valid_until: z.string().optional().nullable(), items: z.array( z.object({ product_id: z.string().op …",
+     "refines": [
+      "É obrigatório fornecer client_email ou client_phone"
+     ],
+     "chain": []
+    }
+   ],
+   "enums": [
+    {
+     "name": "CHAMPIONS_STATUS_ACEITOS",
+     "values": "\"draft\", \"sent\", \"pending\", \"approved\", \"accepted\", \"rejected\", \"declined\", \"expired\", \"cancelled\","
+    }
+   ],
+   "rule_comments": [
+    "Usada SÓ pelos testes: prova que o corpo montado aqui passa na validação de lá."
+   ],
+   "doc": "Cópia fixada do contrato que o Promo Champions aplica no receive-quote-webhook. Usada SÓ pelos testes: prova que o corpo montado aqui passa na validação de lá. Fonte: Promo_Champions_V2.1/supabase/functions/_shared/webhook-validator.ts (WebhookContracts.quoteSync, contrato 1.3.0 + quote.seller_email …"
+  },
   "supabase/functions/quote-sync-promo-champions/index.test.ts": {
    "path": "supabase/functions/quote-sync-promo-champions/index.test.ts",
-   "lines": 992,
+   "lines": 1026,
    "is_test": true,
    "env": [
     "QUOTE_SYNC_API_KEY"
@@ -603213,6 +603358,10 @@
    ],
    "params": [
     {
+     "name": "SELLER_EMAIL",
+     "value": "\"Vendedor.Jwt@PromoBrindes.com.br\""
+    },
+    {
      "name": "OTHER_QUOTE",
      "value": "\"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee\""
     }
@@ -603220,6 +603369,7 @@
    "rule_comments": [
     "- Valida rateio: soma dos itens (+ frete) fecha com o total (regra [TOTAL_MISMATCH] do Champions)",
     "- Cobre ownership check (404 quote_not_found, 403 forbidden)",
+    "* PATCH em /rest/v1/quotes (marcação de enviado) — não confunde com o rate limit. */",
     "string inparseável não deve quebrar o fluxo — devolve como veio",
     "Champions NÃO deve ser chamado quando o quote nao existe",
     "Deve ter feito UPDATE em quotes (status='sent' + sent_at + last_sent_at)",
@@ -603255,7 +603405,7 @@
   },
   "supabase/functions/quote-sync-promo-champions/index.ts": {
    "path": "supabase/functions/quote-sync-promo-champions/index.ts",
-   "lines": 573,
+   "lines": 596,
    "exports": [
     "const CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK",
     "function handler",
@@ -650052,10 +650202,32 @@
   }
  },
  "git": {
-  "sha": "356732880e71b5ea26488022fe962a94069a0ee8",
+  "sha": "4e60b97eff0097ec1a0ca67c4142e12a1d8bfb9d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4e60b97",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(quotes): orçamento só vira enviado depois que o Promo Champions aceita (#5347)",
+    "files": [
+     "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
+     "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
+     "supabase/functions/quote-sync-promo-champions/index.test.ts",
+     "supabase/functions/quote-sync-promo-champions/index.ts"
+    ]
+   },
+   {
+    "sha": "0aa6903",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): smoke de publicação exclui a revista que cria (#5345)",
+    "files": [
+     "e2e/flows/magazine-publish-smoke.spec.ts",
+     "e2e/helpers/magazine-cleanup.ts"
+    ]
+   },
    {
     "sha": "3567328",
     "date": "2026-12-13",
@@ -650398,33 +650570,16 @@
      "src/components/layout/sidebar/adminGroup.ts",
      "src/tests/orphan-mounts.test.ts"
     ]
-   },
-   {
-    "sha": "53a8c36",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "docs(revalidacao): registra o resultado final da suite verde e o que falta travar (#5280)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md"
-    ]
-   },
-   {
-    "sha": "dbc4687",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(docs): corrige referência a migration inexistente que reprovava o Gate 1 (#5212)",
-    "files": []
    }
   ],
   "hot_files": [
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    22
+    21
    ],
    [
     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    18
+    17
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -650433,6 +650588,30 @@
    [
     "src/tests/orphan-mounts.test.ts",
     2
+   ],
+   [
+    "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/quote-sync-promo-champions/champions-contrato.ts",
+    1
+   ],
+   [
+    "supabase/functions/quote-sync-promo-champions/index.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/quote-sync-promo-champions/index.ts",
+    1
+   ],
+   [
+    "e2e/flows/magazine-publish-smoke.spec.ts",
+    1
+   ],
+   [
+    "e2e/helpers/magazine-cleanup.ts",
+    1
    ],
    [
     "e2e/flows/04m-quotes-status-tooltips-a11y.spec.ts",
@@ -650472,30 +650651,6 @@
    ],
    [
     "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteConvertToOrderButton.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteKanbanBoard.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuoteRowApproveItem.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
     1
    ]
   ]

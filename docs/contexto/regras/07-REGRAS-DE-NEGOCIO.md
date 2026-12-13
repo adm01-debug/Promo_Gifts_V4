@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `356732880e` · branch `main` · 2026-12-13 18:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4e60b97eff` · branch `main` · 2026-12-13 20:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2169,7 +2169,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | KNOWN_SCOPES | 'quotes:read', 'orders:read', 'crm:read', 'products:read', 'code:read', 'code:write', '*', | `src/lib/mcp/scopes.ts` |
 | ADMIN_ONLY_ROUTE_PREFIXES | '/admin/usuarios', '/admin/cadastros' | `src/lib/navigation/restricted-routes.ts` |
 | CapacityLevel | info \| ok \| warn | `src/lib/ops/capacity-forecast.ts` |
-| … +112 linhas — lista completa em `context.json` | | |
+| … +113 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2993,6 +2993,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   'action', [ SyncQuoteSchema, SyncAllPendingSchema, TestWebhookSchema, ]
   ```
+- **CHAMPIONS_QUOTE_SYNC_CONTRACT** (`supabase/functions/quote-sync-promo-champions/champions-contrato.ts`, z.object):
+  ```ts
+  { action: z.literal("create_or_update_quote"), quote: z.object({ id: z.string().min(1), quote_number: z.string().min(1), status: z.string().min(1), subtotal: z.number().nonnegative().optional(), discount_percent: z.number().min(0).max(100).optional(), discount_amount: z.number().nonnegative().optional(), total: z.number().nonnegative(), client_id: z.string().optional().nullable(), client_name: z.string().min(1), client_email: z.string().email().optional().nullable(), client_phone: z.string().optional().nullable(), seller_id: z.string().optional().nullable(), seller_name: z.string().optional().nullable(), seller_email: z.string().optional().nullable(), notes: z.string().optional().nullable(), valid_until: z.string().optional().nullable(), items: z.array( z.object({ product_id: z.string().op …
+  ```
+  - Regras cruzadas (refine): “É obrigatório fornecer client_email ou client_phone”
 - **Body** (`supabase/functions/quote-sync-promo-champions/index.ts`, z.object):
   ```ts
   { quote_id: z.string().uuid(), quote_number: z.string().optional().nullable(), status: z.string().optional().nullable(), client_id: z.string().optional().nullable(), client_name: z.string().optional().nullable(), total: z.number().optional().nullable(), updated_at: z.string().optional().nullable(), seller_email: z.string().optional().nullable(), }
@@ -6859,6 +6864,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Duplicate request detected for ${url} within ${window}ms | `e2e/helpers/consistency.ts` |
 | [e2e-resources] ${context} name= | `e2e/helpers/e2e-resources.ts` |
 | Nenhum dos seletores visível: ${selectors.join( | `e2e/helpers/forms.ts` |
+| [magazine-cleanup] não excluiu a revista ${magazineId}: ${lastError} | `e2e/helpers/magazine-cleanup.ts` |
 | Console errors detected:\n${errors.map((e) => e.text).join( | `e2e/helpers/nav.ts` |
 | [quotes-layout mirror] divergente do SSOT em  | `e2e/helpers/quotes-layout.ts` |
 | JWT expirado | `e2e/helpers/quotes-status-seed.ts` |
@@ -7124,8 +7130,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
-| allowlist inválida: versions contém valor vazio/não textual | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1612 linhas — lista completa em `context.json` | |
+| … +1613 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7257,7 +7262,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (27375 testes em 2775 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27379 testes em 2776 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7561,7 +7566,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/quotes/__tests__/getQuoteRowBadge.test.ts` | 20 | getQuoteRowBadge · draft → Rascunho roxo tracejado · pending + !synced + sem DAR → Criado (Não Sincronizado) amarelo · pending + null synced → trata como não sincronizado … |
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/hooks/quotes/__tests__/useQuoteBuilderStateHelpers.money.test.ts` | 20 | buildSimulatorQuoteItem · sem produto nao cria item · leva preco unitario e minimo do fornecedor para o item · produto sem preco entra com zero, nunca undefined … |
-| … +2475 linhas — lista completa em `context.json` | | |
+| … +2476 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8040,4 +8045,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
 | Server-side search apenas (preload de 100 empresas estourava statement_timeout no CRM). | `src/components/favorites/FavoritesClientPicker.tsx` |
 | * Filtro: mostrar apenas items com queda de preço */ | `src/components/favorites/FavoritesSortBar.tsx` |
-| … +1760 linhas — lista completa em `context.json` | |
+| … +1761 linhas — lista completa em `context.json` | |

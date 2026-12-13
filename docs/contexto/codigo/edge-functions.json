@@ -3098,8 +3098,8 @@
   {
    "nome": "quote-sync-promo-champions",
    "entrada": "supabase/functions/quote-sync-promo-champions/index.ts",
-   "arquivos": 1,
-   "linhas": 573,
+   "arquivos": 2,
+   "linhas": 652,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -3130,7 +3130,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 2
+   "testes": 3
   },
   {
    "nome": "rate-limit-check",
