@@ -9,6 +9,7 @@ import {
   TermsPage,
   PrivacyPage,
   PublicMagazineView,
+  RecipientMagazineView,
   MagazinePrintPage,
   QuoteApprovalPage,
 } from './lazy-pages';
@@ -57,6 +58,7 @@ export const publicRoutes = (
     <Route path="/termos" element={<TermsPage />} />
     <Route path="/privacidade" element={<PrivacyPage />} />
     <Route path="/revista-publica/:token" element={<PublicMagazineView />} />
+    <Route path="/r/:code" element={<RecipientMagazineView />} />
     {/* Portal de aprovação de orçamento — cliente responde sem login, via token */}
     <Route path="/aprovar/:token" element={<QuoteApprovalPage />} />
     <Route
