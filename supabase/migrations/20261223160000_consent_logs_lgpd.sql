@@ -22,6 +22,18 @@
 -- Rollback: supabase/rollbacks/20261223160000_rollback.sql
 -- =============================================================================
 
+-- 2026-12-13: a 20261214120000 (PR paralela) ja criou public.consent_logs com
+-- (granted, source, created_at) e sem accepted_at; o app le as duas formas
+-- (src/lib/legal/consent.ts -> accepted_at; src/services/consentService.ts -> granted/created_at).
+-- Compatibiliza sem remover coluna de ninguem antes do create table (que vira no-op).
+do $compat$
+begin
+  if to_regclass('public.consent_logs') is not null then
+    alter table public.consent_logs add column if not exists accepted_at timestamptz not null default now();
+  end if;
+end
+$compat$;
+
 create table if not exists public.consent_logs (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
