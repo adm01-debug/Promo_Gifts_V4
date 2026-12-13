@@ -468,3 +468,10 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `p.is_active=true` do `fn_xbz_dispatch_image_batch`) e os 3 `error` tem `source_url` em 404 na origem.
 - **anexo A linha 11** cobertura de imagem: permanece `pendente`, agora classificado como `dados`. 844 de 8.098 produtos
   ativos sem foto (era 841 em 28/11); `product_images` com 73.104 linhas. Recuperar exige coleta na origem.
+
+## Revalidacao 2026-12-13 (fila de fotos XBZ)
+
+- **anexo A linha 19** (dominio catalogo): `parcial` -> `resolvido`. 18.624 linhas em `xbz_gallery_staging`,
+  18.594 `uploaded` (99,84%); cron `xbz-image-cycle` (`/15 * * * *`) com as 5 ultimas execucoes `succeeded`.
+  Os 27 `pending` sao de produtos inativos (filtro `p.is_active=true` do `fn_xbz_dispatch_image_batch`), nao ha
+  item preso em `uploading`, e os 3 `error` tem `source_url` em 404 na origem.
