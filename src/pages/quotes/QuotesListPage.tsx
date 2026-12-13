@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import {
   BookTemplate,
   FileText,
+  LayoutGrid,
   Plus,
   Search,
   ArrowUpDown,
@@ -160,6 +161,27 @@ export default function QuotesListPage() {
                   ))}
                 </SelectContent>
               </Select>
+              {/* Entrada única para a visão Kanban: a tela existe
+                  (src/routes/quote-routes.tsx:27) e tem o seletor de volta para
+                  Lista e Dashboard (QuotesKanbanPage.tsx:149-160), mas nenhum
+                  caminho da UI chegava até ela. */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    data-testid="quotes-kanban-button"
+                    onClick={() => navigate('/orcamentos/kanban')}
+                    variant="outline"
+                    size="icon"
+                    aria-label="Ver orçamentos em Kanban"
+                    className="h-11 w-11 shrink-0 rounded-full"
+                  >
+                    <LayoutGrid className="h-5 w-5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="left">
+                  Acompanhe o pipeline dos orçamentos por etapa
+                </TooltipContent>
+              </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
