@@ -388,3 +388,118 @@ describe('a hidratação de auth é medida', () => {
     expect(hook).toContain('getHydrationMetrics: hydrationMetrics.getMetrics,');
   });
 });
+
+describe('a ficha de produto tem navegação por seções', () => {
+  it('ProductDetail monta ProductSectionNav com as abas das seções que existem', () => {
+    const pdp = ler('src/pages/products/ProductDetail.tsx');
+    expect(pdp).toContain("from '@/components/products/ProductSectionNav'");
+    expect(pdp).toContain('<ProductSectionNav');
+    expect(pdp).toContain("id: 'sec-descricao'");
+    expect(pdp).toContain("id: 'sec-semelhantes'");
+    expect(pdp).toContain("id: 'sec-historico'");
+    expect(pdp).toContain("id: 'sec-inteligencia'");
+  });
+
+  it('cada aba tem uma âncora correspondente renderizada', () => {
+    const pdp = ler('src/pages/products/ProductDetail.tsx');
+    const hero = ler('src/pages/products/product-detail/ProductDetailHero.tsx');
+    expect(hero).toContain('id="sec-descricao"');
+    for (const id of ['sec-semelhantes', 'sec-historico', 'sec-inteligencia']) {
+      expect(pdp).toContain(`id="${id}"`);
+    }
+  });
+
+  it('a barra de seções não fica sob o cabeçalho fixo do produto', () => {
+    const pdp = ler('src/pages/products/ProductDetail.tsx');
+    expect(pdp).toContain('md:top-[max(var(--header-h,56px),3.5rem)]');
+    const sticky = ler('src/components/products/ProductStickyHeader.tsx');
+    expect(sticky).toContain('h-14');
+  });
+});
+
+describe('a prévia em hover do produto está montada', () => {
+  it('a linha da tabela envolve o nome com ProductHoverPreview', () => {
+    const row = ler('src/components/products/table-view/ProductTableRow.tsx');
+    expect(row).toContain("from '@/components/products/ProductHoverPreview'");
+    expect(row).toContain('<ProductHoverPreview product={product}');
+    const abre = row.indexOf('<ProductHoverPreview');
+    expect(row.indexOf('{displayName}')).toBeGreaterThan(abre);
+  });
+
+  it('o card de produto continua sem a prévia: lá o hover já abre as ações', () => {
+    const card = ler('src/components/products/ProductCard.tsx');
+    expect(card).not.toContain('ProductHoverPreview');
+    expect(card).toContain('actionsOpen');
+  });
+});
+
+describe('as colunas da comparação podem ser reordenadas', () => {
+  it('ComparePage monta SortableColumnWrapper ligado à store', () => {
+    const page = ler('src/pages/products/ComparePage.tsx');
+    expect(page).toContain("from '@/components/compare/SortableColumnWrapper'");
+    expect(page).toContain('<SortableColumnWrapper');
+    expect(page).toContain('onReorder={reorderCompare}');
+    expect(page).toContain('ids={compareKeys}');
+  });
+
+  it('a store tem a ação de reordenar e persiste a ordem', () => {
+    const store = ler('src/stores/useComparisonStore.ts');
+    expect(store).toContain('reorderCompare:');
+    expect(store).toContain('export function compareItemKey');
+  });
+});
+
+describe('as telas de admin de permissão e propriedade continuam no menu', () => {
+  it('Acessos Negados e Auditoria de Propriedade têm entrada no grupo Admin', () => {
+    // Ambas as telas existem sob <AdminRoute /> (admin-routes.tsx:98-99) e não
+    // estão em DEV_ONLY_ROUTE_PREFIXES, mas nenhum menu, breadcrumb ou link
+    // levava a elas: só eram alcançáveis digitando a URL. Se a entrada sair, o
+    // gestor perde de novo a visão de quem tentou abrir dado sem permissão e a
+    // conferência de dono de orçamento/cliente.
+    const grupo = ler('src/components/layout/sidebar/adminGroup.ts');
+    expect(grupo).toContain("href: '/admin/rls-denials'");
+    expect(grupo).toContain("href: '/admin/auditoria-propriedade'");
+
+    const rotas = ler('src/routes/admin-routes.tsx');
+    expect(rotas).toContain('path="/admin/rls-denials"');
+    expect(rotas).toContain('path="/admin/auditoria-propriedade"');
+
+    // Nenhuma das duas é dev-only: se entrarem na lista, o sidebar volta a
+    // esconder o link do admin.
+    const restritas = ler('src/lib/navigation/restricted-routes.ts');
+    expect(restritas).not.toContain("'/admin/rls-denials'");
+    expect(restritas).not.toContain("'/admin/auditoria-propriedade'");
+  });
+});
+
+describe('o splash de carregamento continua cobrindo o boot', () => {
+  it('main.tsx carrega App sob demanda com LoadingScreen no fallback', () => {
+    // O <Suspense fallback={<LoadingScreen />}> de App.tsx:90 nunca dispara:
+    // todo boundary sob ele é coberto por um interno (App.tsx:58,67,76 com
+    // fallback={null} e AppRoutes.tsx:88 com os esqueletos por rota). Provado em
+    // navegador real: atrasando o chunk da rota, o app-shell ou os CloudStatus*,
+    // o splash não aparecia em nenhum dos três casos. Com App sob demanda, o
+    // splash cobre o download do próprio chunk do App — o trecho que ficava em
+    // tela preta no primeiro acesso. Se o import voltar a ser estático, nada
+    // suspende aqui e a tela preta volta.
+    const main = ler('src/main.tsx');
+    expect(main).toContain("lazy(() => import('./App.tsx'))");
+    expect(main).toContain("import LoadingScreen from '@/components/LoadingScreen'");
+    expect(main).toContain('<Suspense fallback={<LoadingScreen />}>');
+    expect(main).not.toContain("import App from './App.tsx'");
+  });
+});
+
+describe('a barra de vistos recentemente deixa de ser orfa', () => {
+  it('a pagina de produto monta RecentlyViewedBar', () => {
+    // Barra (149 linhas) e sync com o servidor existiam desde antes do popover,
+    // mas so RecentViewedPopover era montado (CatalogHeader, FiltersPage). Quem
+    // abria um produto nao tinha atalho para voltar ao que acabou de ver, e o
+    // unico consumidor do store na pagina era o proprio alimentador.
+    const pagina = ler('src/pages/products/ProductDetail.tsx');
+    expect(pagina).toContain("from '@/components/products/RecentlyViewedBar'");
+    expect(pagina).toContain('<RecentlyViewedBar');
+    // O alimentador continua sendo a propria pagina de produto.
+    expect(pagina).toContain('addToRecentlyViewed(product.id)');
+  });
+});

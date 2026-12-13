@@ -188,6 +188,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ### P1 — Assistente de IA do mockup (Matheus) montado em produção sem nenhuma chamada de IA (linhas 9 e 38)
 - Evidência: MockupGenerator.tsx:556 renderiza AIMockupAssistant; AIMockupAssistant.tsx:94 freeTextEnabled=import.meta.env.DEV, :113 setTimeout, :120 ASSISTANT_UNAVAILABLE_MSG; grep invoke/fetch( -> 0; SQL ai_usage_logs ilike '%mockup%' = 0.
 - Impacto: O vendedor vê um assistente de IA que nunca responde de verdade; a edge mockup-assistant existe e nunca foi chamada.
+> **Status 2026-12-13:** `resolvido` pela PR #4788 (`db835ce8d0`). `src/components/ai/AIMockupAssistant.tsx` chama a edge `mockup-assistant` via `invokeEdge` (linhas 105-140), enviando as ultimas 10 mensagens em `history` e `context` (produto/tecnica/logo); `freeTextEnabled`, `setTimeout` e o fallback fixo nao existem mais. Medido em producao: a edge responde `401 UNAUTHORIZED_NO_AUTH_HEADER` sem token (esta publicada) e `ai_usage_logs` nao tem nenhuma linha `mockup-assistant` — ainda sem uso real, o que e adocao, nao fiaacao quebrada.
 
 ### P1 — Compartilhar criativo do Magic Up no WhatsApp não leva o criativo (linha 10)
 - Evidência: src/hooks/intelligence/magicUpShare.ts:50-52 devolve https://wa.me/?text=<texto> sem imageUrl; chamado em useMagicUpGeneration.ts:482.
@@ -200,6 +201,8 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ### P2 — Gerenciador de prompts de IA grava em tabela que nenhuma edge lê (linha 62)
 - Evidência: AdminPromptsIAPage.tsx:32 monta MockupPromptManager; grep mockup_prompt_configs em supabase/functions -> 0; SQL count mockup_prompt_configs = 0.
 - Impacto: Admin acha que está ajustando os prompts da geração de mockup, mas a mudança não tem efeito nenhum.
+> **Status 2026-12-13:** `resolvido`. `src/pages/admin/AdminWorkflowsPage.tsx:28` monta `WorkflowCanvas`, que delega toda a persistencia a `src/hooks/admin/useWorkflows.ts`: grava em `ai_workflows` (linhas 93, 116, 131, 160), lista execucoes em `ai_workflow_runs` (179) e executa pela edge `run-workflow` (254). Em producao as duas tabelas existem e estao com 0 linhas: nenhum workflow foi criado ainda — nao falta persistencia nem execucao.
+> **Status 2026-12-13:** `resolvido como legado declarado`. A geração de mockup não usa IA desde a remoção da rota "nano-banana": `supabase/functions/generate-mockup/index.ts:22-26` documenta o compositor determinístico e o texto da técnica vem de `src/hooks/mockup/techniquePrompts.ts` (não do banco), então a tabela não tem consumidor por design. `MockupPromptManager.tsx` agora abre com aviso (`data-testid="mockup-prompts-legado-aviso"`) e título "(legado)"; `AdminPromptsIAPage.tsx:28` deixou de descrever o painel como gerador ativo de IA. Guard: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) falha se o aviso sumir ou se alguma edge passar a ler `mockup_prompt_configs` sem atualizar o aviso.
 
 ## notificacoes-comunicacao (`dominios/notificacoes-comunicacao.md`)
 
@@ -207,6 +210,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P2 — process-queue marca como LIDA toda notificação não lida a cada 10 minutos (o 'dispatch' virou 'mark read')
+> **Status 2026-12-14:** resolvido pela PR #4562 (`f19092a947`) — `supabase/functions/process-queue/index.ts:54` documenta o invariante ("Never sets is_read: 'read' belongs to the user in the bell") e o cron voltou ao ciclo claim/confirm: `is_read` só muda pelo sino do usuário, nunca pelo processamento em lote.
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P2 — Tela de segurança lê a tabela notifications, que está sempre vazia
@@ -230,6 +234,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P1 — Tela de técnicas salva numa tabela e lista outra (linha 37)
+> **Status 2026-12-14:** resolvido pela PR #5149 (`f1460da623`) — `src/hooks/tecnicas/useTecnicaMutations.ts:26` grava em `tecnica_gravacao` (a tabela que a listagem e a precificação leem) via `toTecnicaPriceTablePatch`, e campo sem coluna de preço é recusado com `TECNICA_FIELD_NOT_PERSISTED_MESSAGE` em vez de 'salvo com sucesso'.
 - Evidência: useTecnicasList.ts:77,152,171 (tecnica_gravacao) x useTecnicaMutations.ts:22,41,59,78 (personalization_techniques).
 - Impacto: O admin vê 'salvo com sucesso' e a técnica e o preço cotado não mudam.
 
@@ -345,10 +350,12 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P1 — Kit Maker: personalização da caixa sem preço calculado vira zero no total
 - Evidência: src/pages/kit-builder/useKitBuilderQuote.ts:268-275 usa `(personRef.box.estimatedPrice ?? 0) * kitQuantity`. Os itens lançam erro (linhas 155-161). O servidor (fn_kit_quote_assert_server_price) soma coalesce(personalization_cost,0) sem recalcular.
+> **Status 2026-12-14:** resolvido — `src/pages/kit-builder/useKitBuilderQuote.ts:231-249` lança 'Preço de personalização da caixa indisponível para criação do orçamento' quando `box.estimatedPrice` não é número finito ≥ 0 (mesmo padrão dos itens): o total nunca sai com a gravação da caixa grátis.
 - Impacto: O orçamento sai com a gravação da caixa grátis, contra a regra KM2-117/119/146.
 
 ### P2 — Validade do orçamento: o builder usa 7 dias e a regra diz 30
 - Evidência: src/hooks/quotes/useQuoteBuilderState.ts:88-89 e :937 usam validityDays='7' e addDays(7). O fallback em useQuoteBuilderState.helpers.ts:516 usa 30, e os templates também (useQuoteTemplates.ts:36). regras.md §6 diz 30 dias a partir do envio. A expiração (cron daily-expire-quotes, fn_expire_overdue_quotes) segue valid_until.
+> **Status 2026-12-14:** resolvido pela PR #4537 (`a2e582d3cb`) — a validade padrão da proposta é fonte única em `src/lib/quotes/validity.ts:10` (`DEFAULT_QUOTE_VALIDITY_DAYS = 7`, RN-05) e todo ponto que precisa do número (orçamento novo, carregado sem data, modelo, kit, PDF) lê dali. Os '30 dias' de `docs/contexto/regras/manual/regras.md:125` são o prazo de expiração do orçamento **enviado sem resposta** (`fn_expire_overdue_quotes` segue `valid_until`), regra de produto distinta da validade da proposta — não é divergência de valor.
 - Impacto: Orçamentos novos expiram em 7 dias, não em 30, e o prazo muda conforme a tela de origem.
 
 ### P2 — Ciclo de vida e cancelamento do orçamento documentados não batem com o banco e o código

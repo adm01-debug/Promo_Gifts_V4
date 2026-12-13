@@ -26,6 +26,7 @@ import {
   updateQuoteStatusSafely,
   QuoteStatusTransitionError,
 } from '@/lib/quotes/status-transition';
+import { ChampionsOwnedQuoteActionError } from '@/lib/quotes/champions-ownership';
 
 type FromMock = { from: ReturnType<typeof vi.fn> };
 
@@ -133,10 +134,22 @@ describe('updateQuoteStatusSafely', () => {
 
   it('não escreve no banco quando o par é proibido', async () => {
     await expect(
-      updateQuoteStatusSafely({ quoteId: 'q-2', from: 'rejected', to: 'approved' }),
+      updateQuoteStatusSafely({ quoteId: 'q-2', from: 'draft', to: 'expired' }),
     ).rejects.toBeInstanceOf(QuoteStatusTransitionError);
     expect(from).not.toHaveBeenCalled();
   });
+
+  // Decisão do dono (13/12/2026): approved/rejected/converted só o Promo
+  // Champions grava, mesmo quando o par seria válido no mapa (sent → approved).
+  it.each(['approved', 'rejected', 'converted'] as const)(
+    'recusa gravar %s no Gifts e não toca no banco',
+    async (to) => {
+      await expect(
+        updateQuoteStatusSafely({ quoteId: 'q-c', from: 'sent', to }),
+      ).rejects.toBeInstanceOf(ChampionsOwnedQuoteActionError);
+      expect(from).not.toHaveBeenCalled();
+    },
+  );
 
   it('lê o status atual do banco quando o chamador não informa', async () => {
     from.mockReturnValueOnce(selectReturning('pending_approval'));
