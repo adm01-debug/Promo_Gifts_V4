@@ -428,3 +428,15 @@ Cada linha: item, status antigo → novo e a evidência usada.
   em producao, mas sem trigger em `quotes` (so em `kit_share_tokens`). Migration nova
   `20261223140000_webhook_quote_event_trigger.sql`, validada em Postgres 15 descartavel (created/sent, sem enfileirar
   em update sem mudanca de status). Aguarda aplicacao em producao (DDL).
+
+## Revalidacao 2026-12-13 (fila de webhooks de saida e Web Push)
+
+- **anexo A linha 361** envio/reenvio de webhooks de saida: `nao_iniciado` -> `parcial (codigo + migration)`. Medido em
+  producao que `fn_process_webhook_outbox_batch(int)` existe e o segredo `WEBHOOK_DISPATCHER_SECRET` esta no vault
+  (44 chars), mas nenhum dos 7 `cron.job` de webhook a executa. Migration nova
+  `20261223140100_webhook_outbox_cron.sql` agenda `webhook-outbox-processor` a cada 2 min por `fn_cron_safe_run`.
+  Validada em Postgres 15 descartavel: aplica limpa e e idempotente. Aguarda aplicacao em producao (DDL).
+- **anexo A linha 362** Web Push/VAPID: `parcial` -> `decisao (credencial)`. Zero tabelas `%push%`/`%subscription%` no
+  schema public e zero segredos VAPID no vault: nem a base do recurso existe. Depende de decisao do dono.
+- **anexo A linha 364** fila `webhook_outbox` desligada: `decisao` -> `parcial (codigo + migration)`, mesma causa da
+  linha 361; com a trigger da `20261223140000` o caminho evento -> outbox -> dispatcher fica fechado apos aplicar.
