@@ -145,7 +145,23 @@ test.describe("@regression /estoque — tabela sticky (toolbar + thead)", () => 
       // Métrica: tempo de scroll + nº de frames (proxy de fluidez)
       const metrics = await scroll.evaluate(async (el) => {
         const maxScroll = el.scrollHeight - el.clientHeight;
-        if (maxScroll <= 0) return { scrolled: 0, ms: 0, frames: 0, maxScroll };
+        if (maxScroll <= 0) return { scrolled: 0, ms: 0, frames: 0, baselineFrames: 0, maxScroll };
+        // Cadência de rAF do próprio ambiente, medida PARADA na mesma janela de
+        // 200ms. No runner do GitHub o headless entrega 1–3 frames mesmo sem
+        // scroll algum (localmente: 9), então sem esta régua o mínimo de frames
+        // reprova o runner, não a tabela.
+        const countIdleFrames = async () => {
+          let n = 0;
+          const tick = () => {
+            n++;
+            idle = requestAnimationFrame(tick);
+          };
+          let idle = requestAnimationFrame(tick);
+          await new Promise((r) => setTimeout(r, 200));
+          cancelAnimationFrame(idle);
+          return n;
+        };
+        const baselineFrames = await countIdleFrames();
         let frames = 0;
         const rafTick = () => {
           frames++;
@@ -161,7 +177,7 @@ test.describe("@regression /estoque — tabela sticky (toolbar + thead)", () => 
         const ms = performance.now() - t0;
         await new Promise((r) => setTimeout(r, 200));
         cancelAnimationFrame(handle);
-        return { scrolled, ms, frames, maxScroll };
+        return { scrolled, ms, frames, baselineFrames, maxScroll };
       });
       trail(vp.name, "scroll.metrics", metrics);
 
@@ -175,10 +191,22 @@ test.describe("@regression /estoque — tabela sticky (toolbar + thead)", () => 
         metrics.ms,
         `scroll demorou ${metrics.ms.toFixed(1)}ms (>${budget.maxMs}ms) em ${vp.name}`,
       ).toBeLessThanOrEqual(budget.maxMs);
-      expect(
-        metrics.frames,
-        `apenas ${metrics.frames} frames durante o scroll em ${vp.name} (mín ${budget.minFrames}) — possível jank`,
-      ).toBeGreaterThanOrEqual(budget.minFrames);
+      // `minFrames` só é exigível onde o ambiente provou entregar essa cadência
+      // parado; senão o assert mede o runner. `ms` — o sinal real de fluidez —
+      // continua valendo sempre, e a dispensa fica registrada no trail.
+      if (metrics.baselineFrames >= budget.minFrames) {
+        expect(
+          metrics.frames,
+          `apenas ${metrics.frames} frames durante o scroll em ${vp.name} (mín ${budget.minFrames}, baseline parado ${metrics.baselineFrames}) — possível jank`,
+        ).toBeGreaterThanOrEqual(budget.minFrames);
+      } else {
+        trail(vp.name, "scroll.frames.dispensado", {
+          baselineFrames: metrics.baselineFrames,
+          minFrames: budget.minFrames,
+          frames: metrics.frames,
+          motivo: "ambiente nao entrega a cadencia de rAF exigida nem parado",
+        });
+      }
 
       await expect(toolbar).toBeVisible();
       await expect(thead).toBeVisible();
