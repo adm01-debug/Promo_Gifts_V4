@@ -904,3 +904,46 @@ s\u00f3 teto, campos vazios), `useProductsManager.deactivation.test.tsx` (5, sem
 Efeito colateral declarado: 23 dos 8.098 produtos n\u00e3o t\u00eam `sale_price` (pre\u00e7o nulo). Antes apareciam
 quando s\u00f3 havia teto (pre\u00e7o 0 \u2264 teto); com o filtro no servidor deixam de aparecer em qualquer recorte de
 pre\u00e7o. S\u00e3o registros sem pre\u00e7o \u2014 mantidos no cat\u00e1logo e vis\u00edveis sem filtro de pre\u00e7o.
+
+## Busca Avan\u00e7ada: faixa de pre\u00e7o no servidor (2026-12-24)
+
+Item encerrado: **`P1 \u00b7 linha 10`** (anexo A) \u2014 "Busca Avan\u00e7ada de Pre\u00e7o corta cat\u00e1logo em 3.000".
+
+O que estava errado: a p\u00e1gina carregava no m\u00e1ximo `PRICE_SEARCH_LIMIT` (3.000) produtos por padr\u00e3o
+alfab\u00e9tico e s\u00f3 depois cortava a faixa no navegador. O teto subia para o servidor, mas o **piso n\u00e3o** quando o
+pre\u00e7o considerava personaliza\u00e7\u00e3o \u2014 nesse caso o resultado era "o que caiu nas 3.000 primeiras linhas",
+n\u00e3o "o que existe no cat\u00e1logo".
+
+O que passou a acontecer:
+
+1. `useAdvancedPriceSearch` monta `serverFilters: { sale_price: { op: 'between', value: [piso, teto] } }`
+   junto de `search` e `limit`.
+2. `ProductFilters` ganhou o campo opcional `serverFilters` (formato do motor external-db).
+3. `productService.fetchProducts` faz `Object.assign(externalFilters, filters.serverFilters)` \u2014 convive com
+   `inStock`/`categoryId` que j\u00e1 existiam.
+4. `executeRestNativeSelect` aplica os filtros **antes** de `range`, ent\u00e3o o recorte vale para o cat\u00e1logo
+   inteiro; o `limit` s\u00f3 pagina o que passou.
+
+`maxPrice`/`minPrice` continuam no objeto de filtros e no corte local \u2014 s\u00e3o o pre\u00e7o **com personaliza\u00e7\u00e3o**,
+que s\u00f3 existe no navegador. Na p\u00e1gina carregada os dois recortes coincidem com o do servidor, ent\u00e3o nada muda
+para quem j\u00e1 estava funcionando.
+
+Efeito medido no banco de produ\u00e7\u00e3o (`doufsxqlfjyuvxuezpln`, `v_products_public`):
+
+| Recorte | Produtos |
+| --- | --- |
+| Cat\u00e1logo | 8.098 |
+| At\u00e9 R$ 100 (teto padr\u00e3o da tela) | 6.322 |
+| Faixa R$ 5\u2013R$ 50 | 3.886 |
+
+A faixa R$ 5\u2013R$ 50 tem mais produtos que o limite antigo de 3.000: antes, parte dela era invis\u00edvel.
+
+Valida\u00e7\u00e3o executada: `vitest` \u2014 `useAdvancedPriceSearch.serverPriceFilter.test.tsx` (7 casos, atualizados para o
+novo contrato: teto padr\u00e3o, piso+teto no modo sem personaliza\u00e7\u00e3o, s\u00f3 teto no modo com personaliza\u00e7\u00e3o, faixa
+zero, estabilidade enquanto digita, aviso de truncamento) e `productService.test.ts` (+2: repasse de `serverFilters`
+e conviv\u00eancia com `inStock`) \u2014 **13 PASS**; `tsc --noEmit` **0 erros**; gate de lint do reposit\u00f3rio **0 erros**.
+
+D\u00edvida declarada: o recorte do servidor usa `sale_price` (pre\u00e7o base de venda). O teto continua seguro \u2014
+personaliza\u00e7\u00e3o s\u00f3 soma \u2014, mas em faixa fechada o piso do servidor \u00e9 **permissivo**: traz tamb\u00e9m itens cujo pre\u00e7o
+personalizado cai abaixo do piso, e o corte local os remove na p\u00e1gina. Nunca esconde item v\u00e1lido; pode mostrar
+"carregando mais do que exibe" quando a faixa \u00e9 estreita e o cat\u00e1logo grande.
