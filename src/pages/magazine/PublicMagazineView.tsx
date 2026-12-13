@@ -1,11 +1,9 @@
 /**
- * PublicMagazineView — /revista-publica/:token
- *
+ * PublicMagazineView — /revista-publica/:token e, via `tokenOverride`/`onPageView`,
+ * o link por cliente /r/:code (RecipientMagazineView registra a página máxima lida).
  * Melhorias 10/10 (Onda D):
- *  - Navegação por teclado (← / → / Home / End / F fullscreen / T sumário / ESC)
- *  - Swipe touch (mobile)
- *  - Fullscreen API com fallback
- *  - Deep-link `?p=N`
+ *  - Navegação por teclado (← / → / Home / End / F fullscreen / T sumário / ESC) e swipe
+ *  - Fullscreen API com fallback; deep-link `?p=N`
  *  - Sumário lateral (TOC) com miniaturas + progress bar
  *  - Anúncio aria-live em cada troca de página
  *  - Skeleton nomeado (não spinner cru)
@@ -53,9 +51,10 @@ import { usePresentationMode } from './hooks/usePresentationMode';
 import './magazine.css';
 
 const LAST_PAGE_KEY = (token: string) => `mag:last-page:${token}`;
+type Props = { tokenOverride?: string; onPageView?: (pageIndex: number) => void };
 
-export default function PublicMagazineView() {
-  const { token } = useParams<{ token: string }>();
+export default function PublicMagazineView({ tokenOverride, onPageView }: Props = {}) {
+  const { token = tokenOverride } = useParams<{ token: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const [magazine, setMagazine] = useState<Magazine | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -189,8 +188,9 @@ export default function PublicMagazineView() {
   useEffect(() => {
     if (!token || !total) return;
     const id = window.setTimeout(() => setLastPage(safeIdx), 500);
+    onPageView?.(safeIdx);
     return () => window.clearTimeout(id);
-  }, [token, safeIdx, total, setLastPage]);
+  }, [token, safeIdx, total, setLastPage, onPageView]);
 
   /* ---------------- Retomada cross-device ----------------
      O hook hidrata `lastPageIndex` da edge magazine-reader-state-read depois do

@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import { Link2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -89,7 +90,8 @@ export function QuoteApprovalLinkButton({
         toast.success('Link gerado.');
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível gerar o link.');
+      logger.error('[QuoteApprovalLinkButton] falha ao gerar link', err);
+      toast.error('Não foi possível gerar o link.');
     } finally {
       setLoading(false);
     }
