@@ -507,7 +507,16 @@ function applyFilters(query: RestQuery, filters?: Record<string, unknown>): Rest
       const opVal = (val as { value?: unknown }).value;
       if (op === 'gte') query = query.gte(col, opVal);
       else if (op === 'lte') query = query.lte(col, opVal);
-      else if (op === 'gt') query = query.gt(col, opVal);
+      else if (op === 'between') {
+        // Faixa fechada em uma única chave: `applyFilters` aceita um operador por coluna,
+        // então piso e teto da mesma coluna precisam chegar juntos. Limite ausente
+        // (null/undefined) simplesmente não vira predicado daquele lado.
+        const [lo, hi] = Array.isArray(opVal)
+          ? (opVal as [unknown, unknown])
+          : [undefined, undefined];
+        if (lo !== null && lo !== undefined) query = query.gte(col, lo);
+        if (hi !== null && hi !== undefined) query = query.lte(col, hi);
+      } else if (op === 'gt') query = query.gt(col, opVal);
       else if (op === 'lt') query = query.lt(col, opVal);
       else if (op === 'like') query = query.like(col, opVal);
       else if (op === 'ilike') query = query.ilike(col, opVal);

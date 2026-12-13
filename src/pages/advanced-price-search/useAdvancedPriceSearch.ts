@@ -33,8 +33,9 @@ export function useAdvancedPriceSearch() {
   const [committedPriceRange, setCommittedPriceRange] = useState<[number, number]>(
     DEFAULT_FILTERS.priceRange,
   );
-  const [committedPriceType, setCommittedPriceType] =
-    useState<SearchFilters['priceType']>(DEFAULT_FILTERS.priceType);
+  const [committedPriceType, setCommittedPriceType] = useState<SearchFilters['priceType']>(
+    DEFAULT_FILTERS.priceType,
+  );
 
   // FIX 2026-08-15: useProducts() sem argumento nenhum disparava paginação
   // client-side ilimitada (até 7.406 produtos, ~37 requisições sequenciais)
@@ -53,11 +54,20 @@ export function useAdvancedPriceSearch() {
     // nada v?lido. O piso s? ? seguro quando o pre?o comparado ? o pr?prio
     // `sale_price`, ou seja, no modo sem personaliza??o.
     const comparedToSalePrice = committedPriceType === 'without_personalization';
+    const serverMax = rangeMax > 0 && Number.isFinite(rangeMax) ? rangeMax : null;
+    const serverMin = comparedToSalePrice && rangeMin > 0 ? rangeMin : null;
     return {
       search: committedQuery || undefined,
       limit: PRICE_SEARCH_LIMIT,
-      maxPrice: rangeMax > 0 && Number.isFinite(rangeMax) ? rangeMax : undefined,
-      minPrice: comparedToSalePrice && rangeMin > 0 ? rangeMin : undefined,
+      maxPrice: serverMax ?? undefined,
+      minPrice: serverMin ?? undefined,
+      // `maxPrice`/`minPrice` acima continuam valendo como corte local (preço
+      // personalizado). Aqui a mesma faixa vai na consulta: sem isso o corte valia
+      // só para as PRICE_SEARCH_LIMIT linhas carregadas.
+      serverFilters:
+        serverMin !== null || serverMax !== null
+          ? { sale_price: { op: 'between', value: [serverMin, serverMax] } }
+          : undefined,
     };
   }, [committedQuery, committedPriceRange, committedPriceType]);
   const { data: products = [], isLoading: loadingProducts } = useProducts(searchFilters);
