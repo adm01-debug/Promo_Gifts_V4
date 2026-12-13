@@ -25,6 +25,14 @@
 --     fn_sync_main_category_from_pca) ficam FORA do mapa, de propósito (continuam travando). Funções que já marcavam
 --     (fn_promote_*, fn_recalcular_markup, fn_reconcile_stock_gold, fn_sm_stock_guard...) ficam como estão.
 --     Quem lê a origem (fn_products_capture_manual_edits aqui e a versão da 20261209170000) chama fn_write_source_efetiva().
+-- (2) 78 funções que escrevem em products/product_variants sem marcar a origem passam a declará-la com
+--     ALTER FUNCTION ... SET app.write_source = '<origem>' (vale só durante a chamada da função e volta ao valor
+--     anterior na saída; não mexe no corpo, por isso não conflita com a captura de corpos da #4676, que roda antes
+--     desta). ATENÇÃO: um CREATE OR REPLACE posterior de uma dessas funções, sem o SET, tira a marca. Funções de
+--     ação humana (deactivate_products, fn_approve_product_deactivation, soft_delete_product, restore_product,
+--     insert_or_update_product, fn_kit_from_ficha, classify_product_origin) e de categoria (fn_backfill_product_categories,
+--     reprocess_all_products, fn_sync_main_category_from_pca) ficam SEM marca, de propósito (continuam travando).
+--     Funções que já marcavam (fn_promote_*, fn_recalcular_markup, fn_reconcile_stock_gold, fn_sm_stock_guard...) ficam como estão.
 --
 -- (3) Recalcula locked_fields dos produtos ativos. Não existe trilha de edição humana de produto (audit_log tem
 --     0 linhas, admin_audit_log não tem recurso de produto, price_history.changed_by é sempre NULL; conferido na
@@ -106,6 +114,7 @@ CREATE OR REPLACE FUNCTION public.fn_products_capture_manual_edits()
 AS $function$
 DECLARE
   v_src text;
+  v_src text := NULLIF(btrim(current_setting('app.write_source', true)), '');
   -- GUARD (fix_version=2026-12-09_write_source_origens): origens automáticas conhecidas. Qualquer outro valor,
   -- inclusive ausente e 'ui', conta como edição humana. ANTI-REGRESSÃO: NÃO REMOVER.
   v_automaticas CONSTANT text[] := ARRAY[
@@ -137,10 +146,45 @@ BEGIN
         END IF;
       END LOOP;
     END IF;
+  IF TG_OP = 'UPDATE' AND NOT (COALESCE(v_src, 'ui') = ANY (v_automaticas)) THEN
+    FOREACH v_campo IN ARRAY v_campos LOOP
+      IF (v_old -> v_campo) IS DISTINCT FROM (v_new -> v_campo) THEN
+        IF NOT (v_campo = ANY(NEW.locked_fields)) THEN
+          NEW.locked_fields := array_append(NEW.locked_fields, v_campo);
+        END IF;
+      END IF;
+    END LOOP;
   END IF;
   RETURN NEW;
 END;
 $function$;
+
+-- ── (2) rotinas automáticas declaram a origem ───────────────────────────────
+DO $marca$
+DECLARE
+  g record; n text; r record; v_total int := 0; v_ausentes text[] := '{}';
+BEGIN
+  FOR g IN SELECT * FROM (VALUES
+    ('sync_estoque', ARRAY['fn_asia_stock_fast_sync', 'fn_import_stock_from_spot', 'fn_import_stock_xbz', 'fn_recalculate_all_stock', 'consolidate_variant_stock', 'fn_spot_direct_stock_gold', 'fn_spot_stock_fast_sync', 'fn_sync_is_stockout_all', 'fn_sync_product_stock_cache', 'fn_sync_stock_bronze_to_gold_spot', 'fn_sync_vss_to_variant', 'fn_xbz_stock_fast_sync', 'fn_xbz_stock_fast_sync_v2', 'fn_xbz_stock_fast_sync_v3', 'sincronizar_estoque_spot', 'registrar_entrada_estoque', 'registrar_saida_estoque', 'fn_sm_variant_coherence_guard']),
+    ('sync_imagem', ARRAY['fn_asia_complete_image_upload', 'fn_asia_complete_image_upload_batch', 'fn_asia_fix_multi_main_images', 'fn_asia_harvest_queue_batch', 'fn_link_cf_image', 'fn_resync_product_image_urls', 'fn_resync_product_media', 'fn_spot_relink_family_images', 'fn_xbz_harvest_image_batch', 'fn_xbz_populate_images_from_site', 'fn_sync_product_images_to_products', 'fn_sync_set_image_url', 'fn_trigger_rebuild_swatches_on_image', 'fn_asia_link_video', 'fn_sm_link_video', 'fn_spot_link_video', 'fn_xbz_link_video', 'fn_sm_populate_videos_from_site', 'fn_xbz_populate_videos_from_site', 'fn_sync_products_videos_cache']),
+    ('derivado', ARRAY['fn_auto_link_feminine_color', 'fn_auto_link_feminino', 'fn_backfill_feminine_links', 'fn_expire_novelties_with_stats', 'fn_pn_sync_products_is_new', 'fn_populate_all_products_seo', 'fn_populate_novelties_from_supplier', 'fn_propagar_atualizacao_cor', 'fn_reactivate_valid_novelties', 'fn_recalc_has_optional_packaging', 'fn_sync_all_is_new', 'fn_sync_all_product_colors', 'fn_sync_derived_product_flags', 'fn_sync_is_new_expires_at', 'fn_sync_novelty_to_product', 'fn_sync_product_colors_from_variants', 'fn_sync_product_has_sizes', 'fn_sync_product_materials_to_jsonb', 'fn_sync_product_view_count', 'fn_sync_variant_to_product', 'fn_trigger_propagate_category_min', 'fn_propagate_category_min_quantity', 'fn_trigger_rebuild_swatches_on_variant', 'fn_update_all_seo_scores', 'trg_update_is_thermal', 'fn_recalculate_all_sale_prices', 'fn_normalize_product_dimensions', 'fn_update_product_dimensions', 'fn_sync_single_product_dimensions', 'fn_link_asia_colors_from_bronze', 'fn_link_sm_colors_from_title', 'fn_reprocessar_variantes_sem_cor']),
+    ('enriquecimento', ARRAY['fn_enrich_commercial_xbz', 'fn_sm_site_promote', 'fn_asia_site_promote_to_gold', 'fn_spot_gold_enrich', 'fn_promote_packaging_to_gold', 'fn_save_ai_enrichment_results', 'fn_backfill_product_attributes_safe', 'fn_batch_populate_packing'])
+  ) AS t(origem, nomes) LOOP
+    FOREACH n IN ARRAY g.nomes LOOP
+      IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname = n AND prokind = 'f') THEN
+        v_ausentes := v_ausentes || n;     -- função que não existe neste banco: nada a marcar
+        CONTINUE;
+      END IF;
+      FOR r IN SELECT p.oid::regprocedure AS assinatura FROM pg_proc p
+                WHERE p.pronamespace = 'public'::regnamespace AND p.proname = n AND p.prokind = 'f' LOOP
+        EXECUTE format('ALTER FUNCTION %s SET app.write_source = %L', r.assinatura, g.origem);
+        v_total := v_total + 1;
+      END LOOP;
+    END LOOP;
+  END LOOP;
+  RAISE NOTICE 'write_source: % funções marcadas; ausentes neste banco: %', v_total, v_ausentes;
+END
+$marca$;
 
 -- ── (4) fn_spr_before_write: pendência de cadastro não some quando chega estoque ──
 CREATE OR REPLACE FUNCTION public.fn_spr_before_write()

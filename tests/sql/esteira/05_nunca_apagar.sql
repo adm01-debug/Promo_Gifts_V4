@@ -67,6 +67,7 @@ BEGIN
              WHERE n.nspname = 'public' AND p.prokind = 'f'
                AND p.prosrc ~* 'delete\s+from\s+(public\.)?(products|product_variants|variant_supplier_sources|product_images|product_category_assignments|supplier_products_raw|supplier_products_raw_history|produtos_padronizacao|produtos_padronizacao_variantes)\M'
                AND p.prosrc !~* 'insert\s+into\s+(public\.)?\w*(archive|arquivo)\w*') f;
+               AND p.prosrc ~* 'delete\s+from\s+(public\.)?(products|product_variants|variant_supplier_sources|product_images|product_category_assignments|supplier_products_raw|supplier_products_raw_history|produtos_padronizacao|produtos_padronizacao_variantes)\M') f;
     PERFORM pg_temp.rpt('global', '5.3 nenhuma função apaga produto, Prata ou histórico', v_n = 0,
       format('%s função(ões) com DELETE: %s', v_n, COALESCE(v_lista, 'nenhuma')));
   EXCEPTION WHEN OTHERS THEN

@@ -9,7 +9,13 @@
  * backward-compat com linhas antigas. thumbnail_url guarda o mockupUrl.
  */
 import { untypedFrom } from '@/lib/supabase-untyped';
-import { uploadLogoToStorage, downloadImageAsPdfFromUrl } from '@/lib/mockup-storage';
+import {
+  uploadLogoToStorage,
+  downloadImageAsPdfFromUrl,
+  extractMockupStoragePath,
+  resolveMockupAssetUrl,
+  signMockupAssetPaths,
+} from '@/lib/mockup-storage';
 import { toast } from 'sonner';
 import { extractMockupStoragePath } from '@/hooks/mockup/useClientMockups';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
@@ -89,6 +95,7 @@ interface MockupHistoryRow {
   technique_name: string;
   mockup_url: string;
   layout_url: string | null;
+  thumbnail_url?: string | null;
   logo_url: string | null;
   position_x: number | null;
   position_y: number | null;
@@ -165,6 +172,55 @@ export async function fetchMockupHistory(userId?: string, limit = 200): Promise<
       } satisfies GeneratedMockup;
     }),
   );
+
+  // L131: `mockup-assets` é privado — o banco guarda caminho, a leitura assina.
+  // Assina em lote (uma chamada) para não fazer N requisições por página.
+  const pathsToSign: string[] = [];
+  for (const row of rows) {
+    for (const value of [row.mockup_url, row.thumbnail_url, row.layout_url, row.logo_url]) {
+      const path = extractMockupStoragePath(value);
+      if (path) pathsToSign.push(path);
+    }
+  }
+  const signedPaths = await signMockupAssetPaths(pathsToSign);
+
+  /** Caminho/URL legada → URL assinada; falha de assinatura mantém o valor original. */
+  const resolve = (value: string | null): string | null => {
+    if (!value) return null;
+    const path = extractMockupStoragePath(value);
+    return (path && signedPaths.get(path)) || value;
+  };
+
+  return rows.map((row) => {
+    const cfg = row.area_config ?? {};
+    return {
+      id: row.id,
+      product_id: row.product_id,
+      product_name: row.product_name,
+      product_sku: row.product_sku,
+      technique_id: row.technique_id,
+      technique_name: row.technique_name,
+      mockup_url: resolve(row.mockup_url) ?? row.mockup_url,
+      layout_url: resolve(row.layout_url),
+      logo_url: resolve(row.logo_url ?? cfg.logoUrl ?? null),
+      position_x: row.position_x ?? cfg.positionX ?? null,
+      position_y: row.position_y ?? cfg.positionY ?? null,
+      logo_width_cm: row.logo_width_cm ?? cfg.logoWidth ?? null,
+      logo_height_cm: row.logo_height_cm ?? cfg.logoHeight ?? null,
+      // BUG-MISSING-COLS FIX: read logo_rotation/logo_scale from top-level columns
+      // (added migration 20260620000001), falling back to area_config for older rows.
+      logo_rotation: row.logo_rotation ?? cfg.logoRotation ?? null,
+      logo_scale: row.logo_scale ?? cfg.logoScale ?? null,
+      // BUG-CLIENT-ID FIX: client_id and client_name are now real columns
+      // (migration 20260620000001). Fall back to area_config for rows created before the migration.
+      client_id: row.client_id,
+      client_name: row.client_name ?? cfg.clientName ?? null,
+      location_name: row.area_name,
+      colors_count: cfg.colorsCount ?? null,
+      annotations: cfg.annotations ?? null,
+      created_at: row.created_at,
+    } satisfies GeneratedMockup;
+  });
 }
 
 export interface SaveMockupParams {
@@ -219,10 +275,11 @@ export async function saveMockupToDb(params: SaveMockupParams): Promise<string |
       product_sku: product.sku || null,
       technique_id: safeTechniqueId,
       technique_name: technique.name,
-      mockup_url: mockupUrl,
-      thumbnail_url: mockupUrl,
-      logo_url: logoUrl,
-      layout_url: extra?.layoutUrl || null,
+      // L131: persiste o CAMINHO no bucket, nunca a URL assinada (expira em 7 dias).
+      mockup_url: extractMockupStoragePath(mockupUrl) ?? mockupUrl,
+      thumbnail_url: extractMockupStoragePath(mockupUrl) ?? mockupUrl,
+      logo_url: extractMockupStoragePath(logoUrl) ?? logoUrl,
+      layout_url: extractMockupStoragePath(extra?.layoutUrl) ?? (extra?.layoutUrl || null),
       position_x: area.positionX,
       position_y: area.positionY,
       logo_width_cm: area.logoWidth,
@@ -460,7 +517,7 @@ export async function generateMockupApi(
   return { singleUrl: batchResults[0].url, batchResults };
 }
 
-export function downloadMockupAsPdf(
+export async function downloadMockupAsPdf(
   mockupUrl: string,
   product?: { sku?: string | null } | null,
   technique?: Pick<Technique, 'code' | 'name'> | null,
@@ -469,7 +526,10 @@ export function downloadMockupAsPdf(
   const label = technique?.code || technique?.name || 'personalizacao';
   const safeTechnique = label.replace(/[^a-zA-Z0-9]/g, '-');
   const fileName = `mockup-${safeSku}-${safeTechnique}.pdf`;
-  return downloadImageAsPdfFromUrl(mockupUrl, fileName);
+  // L131: item do histórico recém-carregado pode estar com URL assinada vencida —
+  // reemite antes de baixar (caminho/URL pública passam direto).
+  const resolved = await resolveMockupAssetUrl(mockupUrl);
+  return downloadImageAsPdfFromUrl(resolved ?? mockupUrl, fileName);
 }
 
 export interface MockupUsageReferences {
@@ -588,6 +648,25 @@ export async function deleteMockupFromDb(id: string, userId?: string): Promise<v
   if (userId) trashQuery = trashQuery.eq('user_id', userId);
   const { error } = await trashQuery;
   if (error) throw error;
+
+  // Remove both logo and composite mockup PNG from storage after successful DB
+  // delete (best-effort — storage failures must not surface to the caller).
+  // L131: aceita URL pública legada E URL assinada (`/object/sign/…?token`) — o
+  // `?` corta a query antes do regex, então o caminho sai inteiro.
+  const pathsToRemove: string[] = [];
+  for (const url of [logoUrl, mockupUrl]) {
+    const path = extractMockupStoragePath(url);
+    if (path) pathsToRemove.push(path);
+  }
+
+  if (pathsToRemove.length > 0) {
+    // BUG-MOCKUP-STORAGE-REMOVE-SILENT-FAIL FIX: storage.remove returns { data, error } — not throws.
+    const { error: storageErr } = await supabase.storage
+      .from('mockup-assets')
+      .remove(pathsToRemove);
+    if (storageErr)
+      logger.warn('[deleteMockupFromDb] Storage cleanup failed (non-fatal):', storageErr);
+  }
 }
 
 export function validateSvgLogo(logoDataUrl: string): { valid: boolean; reason?: string } {

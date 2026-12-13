@@ -451,6 +451,7 @@ export const quoteService = {
     // escritas — 0 linhas afetadas significa conflito, não sucesso.
     const { data: written, error } = await supabase
       .from('quotes') // rls-allow: UPDATE de status por id; can_access_quote valida ownership
+      .from('quotes')
       .update({ status })
       .eq('id', quoteId)
       .eq('status', fromStatus)

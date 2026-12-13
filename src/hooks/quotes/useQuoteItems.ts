@@ -158,6 +158,7 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
         idx === index
           ? { ...item, mockup_urls: Array.from(new Set(mockupUrls.filter(Boolean))) }
           : item,
+        idx === index ? { ...item, mockup_urls: Array.from(new Set(mockupUrls.filter(Boolean))) } : item,
       ),
     );
   }, []);

@@ -22,6 +22,9 @@ import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBa
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
 import { useKitMakerGuide } from '@/components/kit-builder/KitMakerGuideHost';
 import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
+import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { boxSwapImpactItems, describeBoxSwapLoss, type BoxSwapLoss } from '@/lib/kit-builder/box-swap';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
@@ -38,6 +41,9 @@ export default function KitBuilderPage() {
   const { handleSaveKit, redo, undo } = actions;
   const [tourOpen, setTourOpen] = useState(false);
   const { openGuide, guideDialog } = useKitMakerGuide();
+
+  // L355: trocar a embalagem apaga a técnica/área/preço cotados para a anterior.
+  const { handleSelectBox, confirmDialog } = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
 
   // L355: trocar a embalagem apaga a técnica/área/preço cotados para a anterior.
   const { handleSelectBox, confirmDialog } = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
@@ -246,6 +252,32 @@ export default function KitBuilderPage() {
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
       {guideDialog}
       {confirmDialog}
+      <KitMakerGuideDialog
+        open={guideOpen}
+        onOpenChange={setGuideOpen}
+        initialChapter={guideChapter}
+      />
+      <ConfirmDialog
+        open={!!boxSwap}
+        onOpenChange={(open) => {
+          if (!open) setBoxSwap(null);
+        }}
+        title="Trocar a embalagem e refazer a gravação?"
+        description="A gravação foi cotada para a embalagem atual. Ao trocar, a configuração abaixo deixa de valer para o novo item."
+        confirmLabel="Trocar e refazer"
+        cancelLabel="Manter atual"
+        variant="warning"
+        impactPreview={{
+          title: 'O que será descartado',
+          items: boxSwap ? boxSwapImpactItems(boxSwap.loss) : [],
+        }}
+        onConfirm={() => {
+          const next = boxSwap?.box;
+          setBoxSwap(null);
+          if (next) actions.selectBox(next);
+        }}
+        testId="kit-box-swap-confirm"
+      />
 
       {state.isLanding ? (
         <KitMakerLanding

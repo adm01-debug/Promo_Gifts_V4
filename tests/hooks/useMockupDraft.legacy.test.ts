@@ -11,7 +11,13 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: m.user }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: m.from } }));
-vi.mock('@/lib/mockup-storage', () => ({ uploadLogoToStorage: m.uploadLogo }));
+vi.mock('@/lib/mockup-draft-logos', async () => {
+  const actual = (await vi.importActual('@/lib/mockup-draft-logos')) as Record<string, unknown>;
+  return { ...actual, refreshMockupLogoPreviews: (values: unknown) => Promise.resolve(values) };
+});
+vi.mock('@/lib/mockup-storage', () => ({
+  extractMockupStoragePath: () => null,
+  resolveMockupAssetUrl: vi.fn(async (v) => v), uploadLogoToStorage: m.uploadLogo }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 import { useMockupDraft } from '@/hooks/mockup/useMockupDraft';
 const PENDING = 'draft-logo-pending:';
