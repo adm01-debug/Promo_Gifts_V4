@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1469,
+ "total": 1470,
  "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -16569,7 +16569,7 @@
     "QuoteApprovalLinkButton"
    ],
    "export_default": null,
-   "linhas": 130,
+   "linhas": 140,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [
@@ -16585,7 +16585,7 @@
     "QuoteApprovalLinkDialog"
    ],
    "export_default": null,
-   "linhas": 214,
+   "linhas": 226,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -16758,6 +16758,20 @@
    "orfao": true
   },
   {
+   "arquivo": "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
+   "exports": [
+    "QuoteChampionsOwnershipNotice"
+   ],
+   "export_default": null,
+   "linhas": 34,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/quotes/QuoteClientInfo.tsx",
    "exports": [
     "QuoteClientInfo"
@@ -16809,7 +16823,7 @@
     "QuoteConvertToOrderButton"
    ],
    "export_default": null,
-   "linhas": 110,
+   "linhas": 116,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useAuth",
@@ -16975,7 +16989,7 @@
     "QuoteKanbanBoard"
    ],
    "export_default": null,
-   "linhas": 432,
+   "linhas": 443,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useQuotes"
@@ -17049,7 +17063,7 @@
     "QuoteRowApproveItem"
    ],
    "export_default": null,
-   "linhas": 37,
+   "linhas": 54,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -23282,7 +23296,7 @@
     "QuoteApprovalPage"
    ],
    "export_default": "QuoteApprovalPage",
-   "linhas": 235,
+   "linhas": 283,
    "dominio": "pages/public",
    "hooks_locais": [
     "useQuotePublicPortal"

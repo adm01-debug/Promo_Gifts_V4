@@ -9996,10 +9996,12 @@
    "src/lib/quote-status-config.ts"
   ],
   "src/components/quotes/QuoteApprovalLinkButton.tsx": [
+   "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/quotes/champions-ownership.ts"
   ],
   "src/components/quotes/QuoteApprovalLinkDialog.tsx": [
    "src/components/products/share/whatsapp.ts",
@@ -10007,6 +10009,7 @@
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/hooks/common/useTransactionalEmail.ts",
+   "src/lib/quotes/champions-ownership.ts",
    "src/lib/supabase-untyped.ts",
    "src/services/quoteService.ts"
   ],
@@ -10098,6 +10101,10 @@
    "src/lib/format.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/quotes/QuoteChampionsOwnershipNotice.tsx": [
+   "src/lib/quotes/champions-ownership.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/quotes/QuoteClientInfo.tsx": [
    "src/components/quotes/QuoteApprovalLinkButton.tsx",
    "src/components/quotes/QuoteIssuerCompanySelect.tsx",
@@ -10123,11 +10130,13 @@
    "src/hooks/quotes/useQuoteConcurrencyGuard.ts"
   ],
   "src/components/quotes/QuoteConvertToOrderButton.tsx": [
+   "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
    "src/components/ui/ConfirmDialog.tsx",
    "src/components/ui/button.tsx",
    "src/contexts/AuthContext.tsx",
    "src/hooks/quotes/useQuoteLifecycle.ts",
-   "src/lib/format.ts"
+   "src/lib/format.ts",
+   "src/lib/quotes/champions-ownership.ts"
   ],
   "src/components/quotes/QuoteDiscountOverApprovalButton.tsx": [
    "src/components/ui/button.tsx"
@@ -10213,6 +10222,7 @@
    "src/components/ui/scroll-area.tsx",
    "src/hooks/quotes/index.ts",
    "src/lib/quote-status-config.ts",
+   "src/lib/quotes/champions-ownership.ts",
    "src/lib/utils.ts",
    "src/utils/currency.ts"
   ],
@@ -10252,7 +10262,8 @@
   "src/components/quotes/QuoteRowApproveItem.tsx": [
    "src/components/ui/dropdown-menu.tsx",
    "src/hooks/quotes/index.ts",
-   "src/lib/quote-status-config.ts"
+   "src/lib/quote-status-config.ts",
+   "src/lib/quotes/champions-ownership.ts"
   ],
   "src/components/quotes/QuoteSignaturePad.tsx": [
    "src/components/ui/button.tsx",
@@ -13493,10 +13504,12 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/quotes/usePublicQuoteApproval.ts": [
+   "src/lib/quotes/champions-ownership.ts",
    "src/lib/supabase-untyped.ts"
   ],
   "src/hooks/quotes/useQuoteApprovalPublic.ts": [
    "src/integrations/supabase/client.ts",
+   "src/lib/quotes/champions-ownership.ts",
    "src/lib/supabase-untyped.ts"
   ],
   "src/hooks/quotes/useQuoteBuilderCalcs.ts": [
@@ -13589,7 +13602,8 @@
    "src/types/quote.ts"
   ],
   "src/hooks/quotes/useQuotePublicPortal.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/quotes/champions-ownership.ts"
   ],
   "src/hooks/quotes/useQuoteTemplates.ts": [
    "src/contexts/AuthContext.tsx",
@@ -14791,6 +14805,9 @@
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
   ],
+  "src/lib/quotes/champions-ownership.ts": [
+   "src/lib/security/sanitize-error.ts"
+  ],
   "src/lib/quotes/personalizationSummary.ts": [
    "src/lib/customization/format-engraving-title.ts"
   ],
@@ -14800,6 +14817,7 @@
   "src/lib/quotes/status-transition.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/quote-status-config.ts",
+   "src/lib/quotes/champions-ownership.ts",
    "src/lib/telemetry/quoteStatusTelemetry.ts",
    "src/types/quote.ts"
   ],
@@ -17407,7 +17425,8 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/textarea.tsx",
    "src/hooks/quotes/useQuotePublicPortal.ts",
-   "src/lib/format.ts"
+   "src/lib/format.ts",
+   "src/lib/quotes/champions-ownership.ts"
   ],
   "src/pages/quotes/FollowUpsPage.tsx": [
    "src/components/seo/PageSEO.tsx",
@@ -18077,6 +18096,7 @@
   ],
   "src/services/quoteLifecycleService.ts": [
    "src/integrations/supabase/client.ts",
+   "src/lib/quotes/champions-ownership.ts",
    "src/lib/quotes/quote-lifecycle-errors.ts",
    "src/lib/security/sanitize-error.ts"
   ],
@@ -18093,6 +18113,7 @@
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts",
    "src/lib/quote-status-config.ts",
+   "src/lib/quotes/champions-ownership.ts",
    "src/lib/quotes/status-transition.ts",
    "src/lib/security/sanitize-message.ts",
    "src/lib/telemetry/quoteStatusTelemetry.ts",

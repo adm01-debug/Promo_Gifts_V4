@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3434,
- "arestas": 13564,
+ "nos": 3436,
+ "arestas": 13581,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 696
+   "importado_por": 697
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -97,6 +97,10 @@
    "importado_por": 83
   },
   {
+   "arquivo": "src/lib/security/sanitize-error.ts",
+   "importado_por": 80
+  },
+  {
    "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 79
   },
@@ -110,10 +114,6 @@
   },
   {
    "arquivo": "src/lib/edge/safeInvokeCall.ts",
-   "importado_por": 77
-  },
-  {
-   "arquivo": "src/lib/security/sanitize-error.ts",
    "importado_por": 77
   },
   {
@@ -134,7 +134,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/index.ts",
-   "importado_por": 59
+   "importado_por": 60
   },
   {
    "arquivo": "src/utils/image-utils.ts",
@@ -704,6 +704,11 @@
    "importado_por": 33
   },
   {
+   "modulo": "lib/security",
+   "depende_de": 5,
+   "importado_por": 31
+  },
+  {
    "modulo": "components/quotes",
    "depende_de": 27,
    "importado_por": 8
@@ -712,11 +717,6 @@
    "modulo": "hooks/ui",
    "depende_de": 8,
    "importado_por": 27
-  },
-  {
-   "modulo": "lib/security",
-   "depende_de": 5,
-   "importado_por": 30
   },
   {
    "modulo": "hooks/admin",

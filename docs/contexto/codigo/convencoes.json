@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1115)",
+   "src/components (1116)",
    "src/pages (235)",
    "recovery/src-legacy (100)"
   ],
@@ -18,13 +18,13 @@
    "src/components (89)"
   ],
   "servicos_logica": [
-   "src/lib (343)",
+   "src/lib (344)",
    "src/utils (35)",
    "src/services (25)"
   ],
   "testes": [
    "tests/ (1147)",
-   "co-localizado (__tests__) (1110)",
+   "co-localizado (__tests__) (1115)",
    "e2e/ (641)"
   ],
   "edge_functions": "supabase/functions",
@@ -43,13 +43,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (96%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (50%)",
+  "servicos": "camelCase (49%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1469)"
+  ".tsx (1470)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(orcamentos): Gifts nao aprova, recusa nem converte em pedido (#5321)",
    "fix(admin): declara painel de prompts de IA como legado (anexo B linha 62) (#5313)",
    "fix(produto): monta a barra de vistos recentemente na pagina de produto (#5315)",
    "fix(seo): marca o Gifts como noindex e tira o sitemap do robots.txt (#5310)",
-   "fix(spot): alerta de frescor do preco de gravacao passa a olhar o gold (#5318)",
-   "chore(security): trava o search_path das funcoes SECURITY DEFINER (#5309)"
+   "fix(spot): alerta de frescor do preco de gravacao passa a olhar o gold (#5318)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

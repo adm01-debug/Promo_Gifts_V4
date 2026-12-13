@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93f92737b9` · branch `main` · 2026-12-13 17:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3e208e9d38` · branch `main` · 2026-12-13 18:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2169,7 +2169,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | KNOWN_SCOPES | 'quotes:read', 'orders:read', 'crm:read', 'products:read', 'code:read', 'code:write', '*', | `src/lib/mcp/scopes.ts` |
 | ADMIN_ONLY_ROUTE_PREFIXES | '/admin/usuarios', '/admin/cadastros' | `src/lib/navigation/restricted-routes.ts` |
 | CapacityLevel | info \| ok \| warn | `src/lib/ops/capacity-forecast.ts` |
-| … +111 linhas — lista completa em `context.json` | | |
+| … +112 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -6318,7 +6318,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MAX_COMPARE_ITEMS` | `4` | `src/hooks/comparison/useComparison.ts` |
 | `REMOTE_DEBOUNCE_MS` | `800` | `src/hooks/customization/useCustomizationCollapsePrefs.ts` |
 | `FREIGHT_STALE_TIME_MS` | `10` | `src/hooks/freight/keys.ts` |
-| … +602 linhas — lista completa em `context.json` | | |
+| … +603 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7125,7 +7125,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém duplicatas | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: versions contém valor vazio/não textual | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1610 linhas — lista completa em `context.json` | |
+| … +1612 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7257,7 +7257,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 
-## K. Testes como especificação (27360 testes em 2770 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27375 testes em 2775 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7561,7 +7561,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/quotes/__tests__/getQuoteRowBadge.test.ts` | 20 | getQuoteRowBadge · draft → Rascunho roxo tracejado · pending + !synced + sem DAR → Criado (Não Sincronizado) amarelo · pending + null synced → trata como não sincronizado … |
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/hooks/quotes/__tests__/useQuoteBuilderStateHelpers.money.test.ts` | 20 | buildSimulatorQuoteItem · sem produto nao cria item · leva preco unitario e minimo do fornecedor para o item · produto sem preco entra com zero, nunca undefined … |
-| … +2470 linhas — lista completa em `context.json` | | |
+| … +2475 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8039,4 +8039,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
 | Server-side search apenas (preload de 100 empresas estourava statement_timeout no CRM). | `src/components/favorites/FavoritesClientPicker.tsx` |
 | * Filtro: mostrar apenas items com queda de preço */ | `src/components/favorites/FavoritesSortBar.tsx` |
-| … +1759 linhas — lista completa em `context.json` | |
+| … +1760 linhas — lista completa em `context.json` | |

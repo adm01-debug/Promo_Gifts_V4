@@ -15465,7 +15465,7 @@
     "useRespondPublicQuote",
     "useSignPublicQuote"
    ],
-   "linhas": 159,
+   "linhas": 162,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -15480,14 +15480,14 @@
    "usado_por_arquivos": [
     "src/pages/quotes/PublicQuoteApprovalPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteApprovalPublic.ts",
    "hooks_exportados": [
     "useQuoteApproval"
    ],
-   "linhas": 97,
+   "linhas": 100,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [
@@ -15812,7 +15812,7 @@
    "hooks_exportados": [
     "useQuotePublicPortal"
    ],
-   "linhas": 157,
+   "linhas": 162,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [
@@ -15830,7 +15830,7 @@
    "usado_por_arquivos": [
     "src/pages/public/QuoteApprovalPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/quotes/useQuotes.ts",

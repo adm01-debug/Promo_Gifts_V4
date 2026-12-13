@@ -10587,6 +10587,7 @@
     "manager",
     "menu",
     "navigation",
+    "note",
     "option",
     "presentation",
     "progressbar",
@@ -12032,6 +12033,7 @@
     "manager",
     "menu",
     "navigation",
+    "note",
     "option",
     "presentation",
     "progressbar",
@@ -14933,13 +14935,13 @@
   },
   {
    "modulo": "components/quotes",
-   "arquivos": 73,
-   "testes": 46,
-   "linhas": 14903,
+   "arquivos": 74,
+   "testes": 48,
+   "linhas": 14993,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 69,
+   "componentes": 70,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -15427,6 +15429,7 @@
     "listbox",
     "manager",
     "menu",
+    "note",
     "option",
     "progressbar",
     "radio",
@@ -24148,8 +24151,8 @@
   {
    "modulo": "hooks/quotes",
    "arquivos": 39,
-   "testes": 39,
-   "linhas": 6928,
+   "testes": 41,
+   "linhas": 6939,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26779,6 +26782,7 @@
     "log",
     "manager",
     "menu",
+    "note",
     "option",
     "presentation",
     "progressbar",
@@ -29507,9 +29511,9 @@
   },
   {
    "modulo": "lib/quotes",
-   "arquivos": 15,
-   "testes": 16,
-   "linhas": 1716,
+   "arquivos": 16,
+   "testes": 17,
+   "linhas": 1784,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -29973,6 +29977,7 @@
     "hooks/quotes",
     "pages/admin",
     "pages/products",
+    "pages/public",
     "pages/quotes",
     "services"
    ],
@@ -29983,6 +29988,7 @@
     "lib",
     "lib/customization",
     "lib/freight",
+    "lib/security",
     "lib/telemetry",
     "types"
    ],
@@ -30102,6 +30108,7 @@
     "hooks/quotes",
     "hooks/security",
     "lib/auth",
+    "lib/quotes",
     "pages/admin",
     "pages/kit-builder",
     "pages/magazine",
@@ -38164,7 +38171,7 @@
    "modulo": "pages/public",
    "arquivos": 1,
    "testes": 1,
-   "linhas": 235,
+   "linhas": 283,
    "itens_menu": [],
    "telas": [
     "/aprovar/:token"
@@ -38196,7 +38203,9 @@
     "VITE_VERCEL_GIT_COMMIT_SHA"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "note"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -38209,7 +38218,8 @@
     "components/quotes",
     "components/ui",
     "hooks/quotes",
-    "lib"
+    "lib",
+    "lib/quotes"
    ],
    "pacotes_externos": [
     "lucide-react",
@@ -38739,6 +38749,7 @@
     "listbox",
     "manager",
     "menu",
+    "note",
     "option",
     "progressbar",
     "radio",
@@ -41178,7 +41189,7 @@
    "modulo": "services",
    "arquivos": 25,
    "testes": 0,
-   "linhas": 4116,
+   "linhas": 4119,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

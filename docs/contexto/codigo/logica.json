@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 436,
+ "total": 437,
  "por_camada": {
   "api": 4,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 343,
+  "lib": 344,
   "python": 9,
   "services": 25,
   "stores": 9,
@@ -8591,6 +8591,40 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/quotes/champions-ownership.ts",
+   "camada": "lib",
+   "exports": [
+    "CHAMPIONS_CLIENT_RESPONSE_MESSAGE",
+    "CHAMPIONS_OWNED_QUOTE_STATUSES",
+    "CHAMPIONS_OWNERSHIP_DETAIL",
+    "CHAMPIONS_OWNERSHIP_MESSAGE",
+    "ChampionsOwnedQuoteActionError",
+    "assertQuoteOrderConversionInGifts",
+    "assertQuoteStatusWritableInGifts",
+    "isChampionsOwnedQuoteStatus"
+   ],
+   "export_default": null,
+   "linhas": 66,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 13,
+   "usado_por_modulos": [
+    "components/quotes",
+    "hooks/quotes",
+    "lib/quotes",
+    "pages/public",
+    "services"
+   ],
+   "coberto_por_testes": 3,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/quotes/collapsedItemsStorage.ts",
    "camada": "lib",
    "exports": [
@@ -8867,7 +8901,7 @@
     "updateQuoteStatusSafely"
    ],
    "export_default": null,
-   "linhas": 205,
+   "linhas": 207,
    "tabelas": [
     "quotes"
    ],
@@ -9414,7 +9448,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 74,
+   "usado_por": 75,
    "usado_por_modulos": [
     "components/admin",
     "components/audit",
@@ -9433,6 +9467,7 @@
     "hooks/kit-builder",
     "hooks/products",
     "hooks/quotes",
+    "lib/quotes",
     "lib/security",
     "pages/admin",
     "pages/kit-builder",
@@ -9441,7 +9476,7 @@
     "pages/system",
     "services"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 5,
    "orfao": false
   },
   {
@@ -10973,7 +11008,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 690,
+   "usado_por": 691,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -11789,7 +11824,7 @@
     "quoteLifecycleService"
    ],
    "export_default": null,
-   "linhas": 56,
+   "linhas": 59,
    "tabelas": [
     "orders"
    ],

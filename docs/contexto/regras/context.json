@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "93f92737b9e8371ec3278ce2dc0dddc261b0878c",
+  "sha": "3e208e9d383ca2d23c04983e6598827c0097a53d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-13 17:17 UTC",
-  "files_total": 12808,
-  "code_files": 10545,
-  "code_lines": 1507045
+  "generated_at": "2026-12-13 18:05 UTC",
+  "files_total": 12815,
+  "code_files": 10552,
+  "code_lines": 1507516
  },
  "version": "1.3.2",
- "facts_hash": "dde7034d0d0bc178",
+ "facts_hash": "cd82d012dec4825c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,8 +1185,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 3995,
-   ".ts": 3656,
-   ".tsx": 2402,
+   ".ts": 3659,
+   ".tsx": 2406,
    ".mjs": 469,
    ".py": 23,
    ".js": 7
@@ -160494,7 +160494,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 265
+    "deps_count": 267
    },
    {
     "path": "",
@@ -162576,7 +162576,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "/orcamentos/dashboard",
@@ -162666,7 +162666,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 170
+    "deps_count": 171
    },
    {
     "path": "/orcamentos/novo",
@@ -168156,7 +168156,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2061,
+  "components_count": 2064,
   "hooks": [
    {
     "name": "useQuoteComments",
@@ -173892,8 +173892,8 @@
   },
   {
    "module": "src/components",
-   "files": 1780,
-   "lines": 333716,
+   "files": 1783,
+   "lines": 333945,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -174254,8 +174254,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 750,
-   "lines": 122503,
+   "files": 752,
+   "lines": 122565,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -174618,8 +174618,8 @@
   },
   {
    "module": "src/lib",
-   "files": 559,
-   "lines": 81365,
+   "files": 561,
+   "lines": 81496,
    "tables": [
     "...",
     "categories",
@@ -174831,7 +174831,7 @@
   {
    "module": "src/pages",
    "files": 477,
-   "lines": 103235,
+   "lines": 103278,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -175095,7 +175095,7 @@
   {
    "module": "src/services",
    "files": 53,
-   "lines": 8582,
+   "lines": 8583,
    "tables": [
     "business_calendar",
     "freight_settings",
@@ -176145,7 +176145,7 @@
   {
    "module": "tests",
    "files": 1190,
-   "lines": 190957,
+   "lines": 190962,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -189711,6 +189711,11 @@
     "values": "'in-stock', 'low-stock', 'out-of-stock'"
    },
    {
+    "file": "src/lib/quotes/champions-ownership.ts",
+    "name": "CHAMPIONS_OWNED_QUOTE_STATUSES",
+    "values": "'approved', 'rejected', 'converted'"
+   },
+   {
     "file": "src/lib/quotes/discount-validation-messages.ts",
     "name": "DiscountValidationKind",
     "values": "exceeds_limit | idle | invalid_negative | invalid_over_100 | markup_hint | within_limit"
@@ -196065,6 +196070,14 @@
    {
     "file": "src/lib/personalization/calculators.ts",
     "msg": "Nenhuma faixa de preço encontrada para quantidade ${quantity}"
+   },
+   {
+    "file": "src/lib/quotes/champions-ownership.ts",
+    "msg": "converter em pedido"
+   },
+   {
+    "file": "src/lib/quotes/champions-ownership.ts",
+    "msg": "marcar o orçamento como "
    },
    {
     "file": "src/lib/quotes/quote-lifecycle-errors.ts",
@@ -203617,6 +203630,10 @@
    {
     "file": "src/lib/quotes/cart-product-availability.ts",
     "text": "algo que a fábrica não fornece mais — o cliente aprova e o pedido não pode ser"
+   },
+   {
+    "file": "src/lib/quotes/champions-ownership.ts",
+    "text": "* Por isso o usuário do Gifts não pode gravar `approved`, `rejected` ou"
    },
    {
     "file": "src/lib/quotes/collapsedItemsStorage.ts",
@@ -231105,6 +231122,11 @@
     "file": "src/lib/products/stock-status.ts",
     "name": "OUT_OF_STOCK_NORMALIZED",
     "value": "'out-of-stock'"
+   },
+   {
+    "file": "src/lib/quotes/champions-ownership.ts",
+    "name": "CHAMPIONS_OWNERSHIP_MESSAGE",
+    "value": "'Aprovação e pedido ficam no Promo Champions'"
    },
    {
     "file": "src/lib/quotes/collapsedItemsStorage.ts",
@@ -278622,6 +278644,18 @@
     "name": "help dialog: botão "
    },
    {
+    "file": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
+    "name": "QuoteApprovalLinkButton"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
+    "name": "mostra o aviso do Promo Champions no lugar do botão e não gera token"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
+    "name": "orçamento já fechado continua sem nada"
+   },
+   {
     "file": "src/components/quotes/__tests__/QuoteAutoSave.failureVisible.test.tsx",
     "name": "QuoteAutoSave — falha de gravação não pode ficar invisível"
    },
@@ -279111,15 +279145,11 @@
    },
    {
     "file": "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
-    "name": "aprovado + vendedor responsável: mostra o botão e converte após confirmar"
+    "name": "aprovado + vendedor responsável: mostra o aviso do Champions, sem botão"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
-    "name": "não é o vendedor nem coordenação: sem botão"
-   },
-   {
-    "file": "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
-    "name": "coordenação vê o botão do orçamento de outro vendedor"
+    "name": "coordenação também não converte no Gifts"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
@@ -279250,6 +279280,18 @@
     "name": "larguras das colunas numéricas (qtd/unitário/total) permanecem fixas para alinhamento"
    },
    {
+    "file": "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
+    "name": "QuoteKanbanBoard — status do Promo Champions"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
+    "name": "arrastar para %s mostra o aviso e não grava"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
+    "name": "as demais colunas continuam gravando (draft → pending)"
+   },
+   {
     "file": "src/components/quotes/__tests__/QuoteListCellRenderer.items.edge.test.tsx",
     "name": "renderQuoteCell — case items (edge cases)"
    },
@@ -279371,7 +279413,7 @@
    },
    {
     "file": "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
-    "name": "aprova o orçamento pelo mesmo caminho que o pai já usa para o lote"
+    "name": "mostra o aviso do Promo Champions no lugar de aprovar"
    },
    {
     "file": "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
@@ -290938,6 +290980,14 @@
     "name": "devolve lista vazia quando a RLS não libera nenhuma linha"
    },
    {
+    "file": "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
+    "name": "useRespondPublicQuote — aprovação só por e-mail corporativo"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
+    "name": "recusa %s e não chama submit_quote_response"
+   },
+   {
     "file": "src/hooks/quotes/__tests__/useQuoteBuilderCalcs.test.tsx",
     "name": "useQuoteBuilderCalcs"
    },
@@ -291484,6 +291534,14 @@
    {
     "file": "src/hooks/quotes/__tests__/useQuoteLifecycle.test.tsx",
     "name": "erro: toast de falha"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
+    "name": "signQuoteResponse — aprovação só por e-mail corporativo"
+   },
+   {
+    "file": "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
+    "name": "recusa gravar %s e não chama sign_quote_response"
    },
    {
     "file": "src/hooks/quotes/__tests__/useQuoteTemplates.test.ts",
@@ -300502,6 +300560,30 @@
     "name": "lista até 3 nomes e resume o resto"
    },
    {
+    "file": "src/lib/quotes/__tests__/champions-ownership.test.ts",
+    "name": "champions-ownership — decisão do dono 13/12/2026"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/champions-ownership.test.ts",
+    "name": "approved, rejected e converted são do Promo Champions"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/champions-ownership.test.ts",
+    "name": "%s continua sendo do Gifts"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/champions-ownership.test.ts",
+    "name": "recusa gravar status do Champions com mensagem em PT-BR"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/champions-ownership.test.ts",
+    "name": "recusa converter em pedido"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/champions-ownership.test.ts",
+    "name": "o erro passa pelo sanitizeError com a mensagem (não vira genérico)"
+   },
+   {
     "file": "src/lib/quotes/__tests__/collapsedItemsStorage.fuzz.test.ts",
     "name": "collapsedItemsStorage — fuzz/simulation suite"
    },
@@ -301184,6 +301266,10 @@
    {
     "file": "src/lib/quotes/__tests__/status-transition.test.ts",
     "name": "não escreve no banco quando o par é proibido"
+   },
+   {
+    "file": "src/lib/quotes/__tests__/status-transition.test.ts",
+    "name": "recusa gravar %s no Gifts e não toca no banco"
    },
    {
     "file": "src/lib/quotes/__tests__/status-transition.test.ts",
@@ -308855,15 +308941,11 @@
    },
    {
     "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "mostra o orçamento, os itens e as ações de aprovar/recusar"
+    "name": "mostra o orçamento e os itens, sem as ações de aprovar/recusar"
    },
    {
     "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "abre o pad de assinatura ao clicar em Aprovar"
-   },
-   {
-    "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-    "name": "abre o motivo da recusa ao clicar em Recusar"
+    "name": "orienta o cliente a responder por e-mail ao vendedor"
    },
    {
     "file": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
@@ -310751,15 +310833,11 @@
    },
    {
     "file": "src/services/__tests__/quoteLifecycleService.test.ts",
-    "name": "passa vendedor e organização e devolve o pedido"
+    "name": "recusa com erro claro e não chama a RPC"
    },
    {
     "file": "src/services/__tests__/quoteLifecycleService.test.ts",
-    "name": "omite p_organization_id quando não informado"
-   },
-   {
-    "file": "src/services/__tests__/quoteLifecycleService.test.ts",
-    "name": "erro de duplicidade vira mensagem de negócio"
+    "name": "o erro é seguro para exibir no toast (RlsDeniedError)"
    },
    {
     "file": "src/services/__tests__/quoteLifecycleService.test.ts",
@@ -310891,7 +310969,11 @@
    },
    {
     "file": "src/services/__tests__/quoteStatusTransitionTelemetry.test.ts",
-    "name": "emite quote_status_transition_blocked (not_allowed_by_config) ao tentar draft→converted"
+    "name": "emite quote_status_transition_blocked (not_allowed_by_config) ao tentar draft→expired"
+   },
+   {
+    "file": "src/services/__tests__/quoteStatusTransitionTelemetry.test.ts",
+    "name": "recusa gravar %s no Gifts sem tocar no banco"
    },
    {
     "file": "src/services/__tests__/quoteStatusTransitionTelemetry.test.ts",
@@ -321179,11 +321261,11 @@
    },
    {
     "file": "tests/components/QuotesConfigurableList.approval.test.tsx",
-    "name": "calls the authorized seller action once for %s"
+    "name": "shows the Promo Champions notice instead of approving for %s"
    },
    {
     "file": "tests/components/QuotesConfigurableList.approval.test.tsx",
-    "name": "allows an existing manager to approve another seller’s quote"
+    "name": "does not let a manager approve in Gifts either"
    },
    {
     "file": "tests/components/QuotesConfigurableList.approval.test.tsx",
@@ -533302,7 +533384,7 @@
   },
   "src/components/quotes/QuoteApprovalLinkButton.tsx": {
    "path": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-   "lines": 130,
+   "lines": 140,
    "exports": [
     "function QuoteApprovalLinkButton"
    ],
@@ -533347,7 +533429,7 @@
   },
   "src/components/quotes/QuoteApprovalLinkDialog.tsx": {
    "path": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-   "lines": 214,
+   "lines": 226,
    "exports": [
     "function QuoteApprovalLinkDialog"
    ],
@@ -533571,6 +533653,13 @@
    ],
    "doc": "QuoteCard — card resumido de orçamento para listagens e Kanban."
   },
+  "src/components/quotes/QuoteChampionsOwnershipNotice.tsx": {
+   "path": "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
+   "lines": 34,
+   "exports": [
+    "function QuoteChampionsOwnershipNotice"
+   ]
+  },
   "src/components/quotes/QuoteClientInfo.tsx": {
    "path": "src/components/quotes/QuoteClientInfo.tsx",
    "lines": 121,
@@ -533603,7 +533692,7 @@
   },
   "src/components/quotes/QuoteConvertToOrderButton.tsx": {
    "path": "src/components/quotes/QuoteConvertToOrderButton.tsx",
-   "lines": 110,
+   "lines": 116,
    "exports": [
     "function QuoteConvertToOrderButton"
    ],
@@ -533784,7 +533873,7 @@
   },
   "src/components/quotes/QuoteKanbanBoard.tsx": {
    "path": "src/components/quotes/QuoteKanbanBoard.tsx",
-   "lines": 432,
+   "lines": 443,
    "exports": [
     "function QuoteKanbanBoard"
    ],
@@ -533862,7 +533951,7 @@
   },
   "src/components/quotes/QuoteRowApproveItem.tsx": {
    "path": "src/components/quotes/QuoteRowApproveItem.tsx",
-   "lines": 37,
+   "lines": 54,
    "exports": [
     "function QuoteRowApproveItem"
    ],
@@ -534597,6 +534686,17 @@
     "help dialog: botão "
    ]
   },
+  "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx": {
+   "path": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
+   "lines": 32,
+   "is_test": true,
+   "doc": "Decisão do dono (13/12/2026): link de aprovação por clique desligado — a aprovação vale só por e-mail corporativo (RN-24) e é registrada no Champions.",
+   "tests": [
+    "QuoteApprovalLinkButton",
+    "mostra o aviso do Promo Champions no lugar do botão e não gera token",
+    "orçamento já fechado continua sem nada"
+   ]
+  },
   "src/components/quotes/__tests__/QuoteAutoSave.failureVisible.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteAutoSave.failureVisible.test.tsx",
    "lines": 103,
@@ -534922,13 +535022,12 @@
   },
   "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx": {
    "path": "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
-   "lines": 81,
+   "lines": 79,
    "is_test": true,
    "tests": [
     "QuoteConvertToOrderButton",
-    "aprovado + vendedor responsável: mostra o botão e converte após confirmar",
-    "não é o vendedor nem coordenação: sem botão",
-    "coordenação vê o botão do orçamento de outro vendedor",
+    "aprovado + vendedor responsável: mostra o aviso do Champions, sem botão",
+    "coordenação também não converte no Gifts",
     "status que não é aprovado: nada",
     "já convertido: mostra o selo do pedido, sem botão de converter"
    ]
@@ -535000,6 +535099,17 @@
     "tabelas (header e corpo) NÃO usam min-w-[...] — previne scroll horizontal",
     "container do corpo da tabela usa overflow-x-hidden (não overflow-x-auto)",
     "larguras das colunas numéricas (qtd/unitário/total) permanecem fixas para alinhamento"
+   ]
+  },
+  "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx": {
+   "path": "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "doc": "Decisão do dono (13/12/2026): Aprovado/Rejeitado/Convertido chegam do Promo Champions. Arrastar um card para essas colunas mostra o aviso e não grava.",
+   "tests": [
+    "QuoteKanbanBoard — status do Promo Champions",
+    "arrastar para %s mostra o aviso e não grava",
+    "as demais colunas continuam gravando (draft → pending)"
    ]
   },
   "src/components/quotes/__tests__/QuoteListCellRenderer.items.edge.test.tsx": {
@@ -535077,7 +535187,7 @@
   },
   "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx": {
    "path": "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
-   "lines": 109,
+   "lines": 114,
    "is_test": true,
    "rule_comments": [
     "nova: a permissão efetiva continua sendo a do banco, a mesma do caminho em",
@@ -535085,7 +535195,7 @@
    ],
    "tests": [
     "QuotesConfigurableList — aprovar da lista",
-    "aprova o orçamento pelo mesmo caminho que o pai já usa para o lote",
+    "mostra o aviso do Promo Champions no lugar de aprovar",
     "não oferece aprovar quando a transição é inválida para o status atual",
     "não oferece aprovar quando o pai não passa o handler"
    ]
@@ -556939,7 +557049,7 @@
   },
   "src/hooks/quotes/usePublicQuoteApproval.ts": {
    "path": "src/hooks/quotes/usePublicQuoteApproval.ts",
-   "lines": 159,
+   "lines": 162,
    "exports": [
     "interface PublicQuoteItem",
     "interface PublicQuoteToken",
@@ -556973,7 +557083,7 @@
   },
   "src/hooks/quotes/useQuoteApprovalPublic.ts": {
    "path": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-   "lines": 97,
+   "lines": 100,
    "exports": [
     "interface QuoteApprovalSummary",
     "function useQuoteApproval",
@@ -557493,7 +557603,7 @@
   },
   "src/hooks/quotes/useQuotePublicPortal.ts": {
    "path": "src/hooks/quotes/useQuotePublicPortal.ts",
-   "lines": 157,
+   "lines": 162,
    "exports": [
     "interface QuotePublicPortalToken",
     "interface QuotePublicPortalQuote",
@@ -558265,6 +558375,15 @@
     "devolve lista vazia quando a RLS não libera nenhuma linha"
    ]
   },
+  "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx": {
+   "path": "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
+   "lines": 29,
+   "is_test": true,
+   "tests": [
+    "useRespondPublicQuote — aprovação só por e-mail corporativo",
+    "recusa %s e não chama submit_quote_response"
+   ]
+  },
   "src/hooks/quotes/__tests__/useQuoteBuilderCalcs.test.tsx": {
    "path": "src/hooks/quotes/__tests__/useQuoteBuilderCalcs.test.tsx",
    "lines": 67,
@@ -558498,6 +558617,15 @@
     "useConvertQuoteToOrder",
     "sucesso: toast com o número do pedido",
     "erro: toast de falha"
+   ]
+  },
+  "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts": {
+   "path": "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
+   "lines": 22,
+   "is_test": true,
+   "tests": [
+    "signQuoteResponse — aprovação só por e-mail corporativo",
+    "recusa gravar %s e não chama sign_quote_response"
    ]
   },
   "src/hooks/quotes/__tests__/useQuoteTemplates.test.ts": {
@@ -572635,6 +572763,39 @@
    ],
    "doc": "cart-product-availability — guarda de produto descontinuado/inativo no caminho carrinho → orçamento. O carrinho guarda uma fotografia do produto (`product_id` TEXT + preço congelado). Se o produto for desativado depois disso, o orçamento sairia com algo que a fábrica não fornece mais — o cliente apr …"
   },
+  "src/lib/quotes/champions-ownership.ts": {
+   "path": "src/lib/quotes/champions-ownership.ts",
+   "lines": 66,
+   "exports": [
+    "const CHAMPIONS_OWNED_QUOTE_STATUSES",
+    "const CHAMPIONS_OWNERSHIP_MESSAGE",
+    "const CHAMPIONS_OWNERSHIP_DETAIL",
+    "const CHAMPIONS_CLIENT_RESPONSE_MESSAGE",
+    "class ChampionsOwnedQuoteActionError",
+    "function isChampionsOwnedQuoteStatus",
+    "function assertQuoteStatusWritableInGifts",
+    "function assertQuoteOrderConversionInGifts"
+   ],
+   "errors": [
+    "converter em pedido",
+    "marcar o orçamento como "
+   ],
+   "enums": [
+    {
+     "name": "CHAMPIONS_OWNED_QUOTE_STATUSES",
+     "values": "'approved', 'rejected', 'converted'"
+    }
+   ],
+   "params": [
+    {
+     "name": "CHAMPIONS_OWNERSHIP_MESSAGE",
+     "value": "'Aprovação e pedido ficam no Promo Champions'"
+    }
+   ],
+   "rule_comments": [
+    "* Por isso o usuário do Gifts não pode gravar `approved`, `rejected` ou"
+   ]
+  },
   "src/lib/quotes/collapsedItemsStorage.ts": {
    "path": "src/lib/quotes/collapsedItemsStorage.ts",
    "lines": 110,
@@ -572929,7 +573090,7 @@
   },
   "src/lib/quotes/status-transition.ts": {
    "path": "src/lib/quotes/status-transition.ts",
-   "lines": 205,
+   "lines": 207,
    "exports": [
     "class QuoteStatusTransitionError",
     "interface UpdateQuoteStatusInput",
@@ -573064,6 +573225,19 @@
     "falha de leitura não bloqueia a venda: devolve vazio e loga",
     "inactiveProductsMessage",
     "lista até 3 nomes e resume o resto"
+   ]
+  },
+  "src/lib/quotes/__tests__/champions-ownership.test.ts": {
+   "path": "src/lib/quotes/__tests__/champions-ownership.test.ts",
+   "lines": 50,
+   "is_test": true,
+   "tests": [
+    "champions-ownership — decisão do dono 13/12/2026",
+    "approved, rejected e converted são do Promo Champions",
+    "%s continua sendo do Gifts",
+    "recusa gravar status do Champions com mensagem em PT-BR",
+    "recusa converter em pedido",
+    "o erro passa pelo sanitizeError com a mensagem (não vira genérico)"
    ]
   },
   "src/lib/quotes/__tests__/collapsedItemsStorage.fuzz.test.ts": {
@@ -573345,7 +573519,7 @@
   },
   "src/lib/quotes/__tests__/status-transition.test.ts": {
    "path": "src/lib/quotes/__tests__/status-transition.test.ts",
-   "lines": 196,
+   "lines": 209,
    "is_test": true,
    "tests": [
     "assertQuoteStatusTransition",
@@ -573358,6 +573532,7 @@
     "trata 0 linhas afetadas como conflito (outra sessão mudou o status)",
     "escreve no banco quando o par é permitido e o status de origem é informado",
     "não escreve no banco quando o par é proibido",
+    "recusa gravar %s no Gifts e não toca no banco",
     "lê o status atual do banco quando o chamador não informa",
     "bloqueia com base no status lido do banco",
     "não envia UPDATE quando o status já é o destino",
@@ -584586,7 +584761,7 @@
   },
   "src/pages/public/QuoteApprovalPage.tsx": {
    "path": "src/pages/public/QuoteApprovalPage.tsx",
-   "lines": 235,
+   "lines": 283,
    "exports": [
     "function QuoteApprovalPage"
    ],
@@ -584598,7 +584773,7 @@
   },
   "src/pages/public/__tests__/QuoteApprovalPage.test.tsx": {
    "path": "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
-   "lines": 107,
+   "lines": 102,
    "is_test": true,
    "routes": [
     {
@@ -584610,9 +584785,8 @@
    ],
    "tests": [
     "QuoteApprovalPage — portal público /aprovar/:token",
-    "mostra o orçamento, os itens e as ações de aprovar/recusar",
-    "abre o pad de assinatura ao clicar em Aprovar",
-    "abre o motivo da recusa ao clicar em Recusar",
+    "mostra o orçamento e os itens, sem as ações de aprovar/recusar",
+    "orienta o cliente a responder por e-mail ao vendedor",
     "mostra comprovante quando o cliente já respondeu (sem ações)",
     "mostra link inválido quando o token não existe"
    ]
@@ -588419,7 +588593,7 @@
   },
   "src/services/quoteLifecycleService.ts": {
    "path": "src/services/quoteLifecycleService.ts",
-   "lines": 56,
+   "lines": 59,
    "exports": [
     "interface QuoteOrderLink",
     "const quoteLifecycleService"
@@ -589144,7 +589318,7 @@
   },
   "src/services/__tests__/quoteLifecycleService.test.ts": {
    "path": "src/services/__tests__/quoteLifecycleService.test.ts",
-   "lines": 97,
+   "lines": 83,
    "is_test": true,
    "tests": [
     "quoteLifecycleService.cancelQuote",
@@ -589152,9 +589326,8 @@
     "mapeia 42501 para mensagem PT-BR",
     "mapeia 23514 (já convertido/cancelado)",
     "quoteLifecycleService.convertQuoteToOrder",
-    "passa vendedor e organização e devolve o pedido",
-    "omite p_organization_id quando não informado",
-    "erro de duplicidade vira mensagem de negócio",
+    "recusa com erro claro e não chama a RPC",
+    "o erro é seguro para exibir no toast (RlsDeniedError)",
     "quoteLifecycleService.fetchOrderByQuote",
     "devolve o pedido ligado ao orçamento",
     "devolve null quando não há pedido",
@@ -589227,11 +589400,12 @@
   },
   "src/services/__tests__/quoteStatusTransitionTelemetry.test.ts": {
    "path": "src/services/__tests__/quoteStatusTransitionTelemetry.test.ts",
-   "lines": 183,
+   "lines": 195,
    "is_test": true,
    "tests": [
     "quoteService.updateQuoteStatus — telemetria de transições inválidas",
-    "emite quote_status_transition_blocked (not_allowed_by_config) ao tentar draft→converted",
+    "emite quote_status_transition_blocked (not_allowed_by_config) ao tentar draft→expired",
+    "recusa gravar %s no Gifts sem tocar no banco",
     "emite quote_status_transition_blocked (db_check_violation) quando o banco rejeita com 23514",
     "trata 0 linhas afetadas como conflito (CAS perdido entre leitura e escrita)",
     "NÃO emite telemetria quando a transição é válida e o banco aceita"
@@ -625800,7 +625974,7 @@
   },
   "tests/components/QuotesConfigurableList.approval.test.tsx": {
    "path": "tests/components/QuotesConfigurableList.approval.test.tsx",
-   "lines": 138,
+   "lines": 143,
    "is_test": true,
    "rule_comments": [
     "O main renomeou e reassinou a prop: a lista nao cria regra propria de",
@@ -625810,8 +625984,8 @@
    "tests": [
     "optional manual quote approval",
     "keeps all original actions and exposes no extra action when the callback is absent",
-    "calls the authorized seller action once for %s",
-    "allows an existing manager to approve another seller’s quote",
+    "shows the Promo Champions notice instead of approving for %s",
+    "does not let a manager approve in Gifts either",
     "preserves the SSOT transition restriction for %s"
    ]
   },
@@ -649539,10 +649713,45 @@
   }
  },
  "git": {
-  "sha": "93f92737b9e8371ec3278ce2dc0dddc261b0878c",
+  "sha": "3e208e9d383ca2d23c04983e6598827c0097a53d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3e208e9",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(orcamentos): Gifts nao aprova, recusa nem converte em pedido (#5321)",
+    "files": [
+     "src/components/quotes/QuoteApprovalLinkButton.tsx",
+     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
+     "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
+     "src/components/quotes/QuoteConvertToOrderButton.tsx",
+     "src/components/quotes/QuoteKanbanBoard.tsx",
+     "src/components/quotes/QuoteRowApproveItem.tsx",
+     "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
+     "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
+     "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
+     "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
+     "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
+     "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
+     "src/hooks/quotes/usePublicQuoteApproval.ts",
+     "src/hooks/quotes/useQuoteApprovalPublic.ts",
+     "src/hooks/quotes/useQuotePublicPortal.ts",
+     "src/hooks/quotes/useQuotes.ts",
+     "src/lib/quotes/__tests__/champions-ownership.test.ts",
+     "src/lib/quotes/__tests__/status-transition.test.ts",
+     "src/lib/quotes/champions-ownership.ts",
+     "src/lib/quotes/status-transition.ts",
+     "src/pages/public/QuoteApprovalPage.tsx",
+     "src/pages/public/__tests__/QuoteApprovalPage.test.tsx",
+     "src/services/__tests__/quoteLifecycleService.test.ts",
+     "src/services/__tests__/quoteStatusTransitionTelemetry.test.ts",
+     "src/services/quoteLifecycleService.ts",
+     "src/services/quoteService.ts",
+     "tests/components/QuotesConfigurableList.approval.test.tsx"
+    ]
+   },
    {
     "sha": "93f9273",
     "date": "2026-12-13",
@@ -649870,17 +650079,6 @@
      "src/main.tsx",
      "src/tests/orphan-mounts.test.ts"
     ]
-   },
-   {
-    "sha": "dd4e818",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(pages): liga a navegação por seções na ficha de produto (#5254)",
-    "files": [
-     "src/components/products/__tests__/ProductSectionNav.test.tsx",
-     "src/pages/products/ProductDetail.tsx",
-     "src/tests/orphan-mounts.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -649894,74 +650092,74 @@
    ],
    [
     "src/tests/orphan-mounts.test.ts",
-    4
-   ],
-   [
-    "src/pages/products/ProductDetail.tsx",
-    2
+    3
    ],
    [
     "tests/edge-functions/live/descriptors.ts",
     2
    ],
    [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+    "src/components/quotes/QuoteApprovalLinkButton.tsx",
     1
    ],
    [
-    "src/components/admin/MockupPromptManager.tsx",
+    "src/components/quotes/QuoteApprovalLinkDialog.tsx",
     1
    ],
    [
-    "src/pages/admin/AdminPromptsIAPage.tsx",
+    "src/components/quotes/QuoteChampionsOwnershipNotice.tsx",
     1
    ],
    [
-    "tests/admin/mockup-prompt-manager-legado.test.ts",
+    "src/components/quotes/QuoteConvertToOrderButton.tsx",
     1
    ],
    [
-    "index.html",
+    "src/components/quotes/QuoteKanbanBoard.tsx",
     1
    ],
    [
-    "public/robots.txt",
+    "src/components/quotes/QuoteRowApproveItem.tsx",
     1
    ],
    [
-    "src/components/admin/connections/SpotCustomizationStatusCard.tsx",
+    "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
     1
    ],
    [
-    "src/components/admin/connections/__tests__/OrfaosOrcamentosPaineis.test.tsx",
+    "src/components/quotes/__tests__/QuoteConvertToOrderButton.test.tsx",
     1
    ],
    [
-    "src/hooks/admin/__tests__/useWebhookOutbox.test.tsx",
+    "src/components/quotes/__tests__/QuoteKanbanBoard.champions.test.tsx",
     1
    ],
    [
-    "src/hooks/admin/useSpotCustomizationStatus.ts",
+    "src/components/quotes/__tests__/QuotesConfigurableList.approve.test.tsx",
     1
    ],
    [
-    "tests/security/secd-search-path.test.ts",
+    "src/hooks/quotes/__tests__/usePublicQuoteApproval.champions.test.tsx",
     1
    ],
    [
-    "src/components/kit-library/KitCard.tsx",
+    "src/hooks/quotes/__tests__/useQuotePublicPortal.champions.test.ts",
     1
    ],
    [
-    "src/components/admin/products/video-gallery/VideoGrid.tsx",
+    "src/hooks/quotes/usePublicQuoteApproval.ts",
     1
    ],
    [
-    "src/components/admin/suppliers-manager/SupplierBasicTab.tsx",
+    "src/hooks/quotes/useQuoteApprovalPublic.ts",
     1
    ],
    [
-    "src/components/admin/suppliers-manager/SupplierTable.tsx",
+    "src/hooks/quotes/useQuotePublicPortal.ts",
+    1
+   ],
+   [
+    "src/hooks/quotes/useQuotes.ts",
     1
    ]
   ]
