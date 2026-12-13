@@ -460,3 +460,11 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **anexo A linha 9 (orcamentos)** botao "cotar frete" no QuoteBuilder: `nao_iniciado` -> `decisao (integracao)`. Nenhuma
   integracao de transportadora no repositorio (0 ocorrencias em `src/` e `supabase/functions`); existe so o calculo
   interno de volumes/peso (`useFreightPlan`, `shippingBoxService`, `freight_settings`).
+
+## Revalidacao 2026-12-13 (fotos do catalogo e fila XBZ)
+
+- **anexo A linha 19** fila de upload XBZ: `parcial` -> `resolvido`. 18.624 linhas, 18.594 `uploaded` (99,84%); cron
+  `xbz-image-cycle` com as 5 ultimas execucoes `succeeded`. Os 27 `pending` sao de produtos inativos (filtro
+  `p.is_active=true` do `fn_xbz_dispatch_image_batch`) e os 3 `error` tem `source_url` em 404 na origem.
+- **anexo A linha 11** cobertura de imagem: permanece `pendente`, agora classificado como `dados`. 844 de 8.098 produtos
+  ativos sem foto (era 841 em 28/11); `product_images` com 73.104 linhas. Recuperar exige coleta na origem.
