@@ -388,3 +388,19 @@ describe('a hidratação de auth é medida', () => {
     expect(hook).toContain('getHydrationMetrics: hydrationMetrics.getMetrics,');
   });
 });
+
+describe('a prévia em hover do produto está montada', () => {
+  it('a linha da tabela envolve o nome com ProductHoverPreview', () => {
+    const row = ler('src/components/products/table-view/ProductTableRow.tsx');
+    expect(row).toContain("from '@/components/products/ProductHoverPreview'");
+    expect(row).toContain('<ProductHoverPreview product={product}');
+    const abre = row.indexOf('<ProductHoverPreview');
+    expect(row.indexOf('{displayName}')).toBeGreaterThan(abre);
+  });
+
+  it('o card de produto continua sem a prévia: lá o hover já abre as ações', () => {
+    const card = ler('src/components/products/ProductCard.tsx');
+    expect(card).not.toContain('ProductHoverPreview');
+    expect(card).toContain('actionsOpen');
+  });
+});
