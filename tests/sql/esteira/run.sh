@@ -51,6 +51,12 @@ expande() {
       }
       emite(dir "/" $2); next
     }
+    # Outros "\ir <caminho>.sql" (ex.: migration reexecutada pelos testes 32 e 33): caminho relativo a esta pasta.
+    /^\\ir[ \t]+[^ \t]+\.sql[ \t]*$/ {
+      f = dir "/" $2
+      if ((getline l < f) < 0) { printf "DO $ir$ BEGIN RAISE EXCEPTION %crun.sh: \\\\ir não encontrou %s%c; END $ir$;\n", 39, $2, 39; next }
+      close(f); emite(f); next
+    }
     { print }
   ' "$1"
 }

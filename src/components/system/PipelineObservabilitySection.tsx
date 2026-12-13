@@ -2,6 +2,7 @@
  * Bloco de observabilidade do pipeline em /admin/status: Medallion, raspagem por fornecedor,
  * automação do catálogo, histórico do health check, bugs conhecidos e saúde da mídia.
  */
+import { CiVitalityCard } from '@/components/system/CiVitalityCard';
 import { ImageCoverageTrendCard } from '@/components/system/ImageCoverageTrendCard';
 import { ImageQualityCard, VideoHealthCard } from '@/components/system/MediaHealthCard';
 import { PipelineHealthCards } from '@/components/system/PipelineHealthCards';
@@ -17,6 +18,8 @@ export function PipelineObservabilitySection() {
           Os dois últimos cartões existiam prontos e nenhuma tela os montava. */}
       <PipelineHealthCards />
       <PipelineHealthHistoryCard />
+      {/* Vitalidade do Actions medida FORA do Actions (cron ci-vitality-monitor). */}
+      <CiVitalityCard />
       <PipelineKnownIssuesCard />
       <PublicContractCard />
       <SentryConfigCard />
