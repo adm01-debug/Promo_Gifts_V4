@@ -1,6 +1,7 @@
 import { ProductCatalogInfoBlock } from '@/components/products/ProductCatalogInfoBlock';
 import { ProductFaqSection } from './ProductFaqSection';
 import { ProductPropertiesSection } from './ProductPropertiesSection';
+import { ProductUsageSection } from './ProductUsageSection';
 
 interface Props {
   productId: string;
@@ -9,7 +10,7 @@ interface Props {
   categoryName?: string | null;
 }
 
-/** Seções informativas da PDP (características e FAQ); cada uma some sozinha quando não há dado. */
+/** Seções informativas da PDP (características, modo de uso e FAQ); cada uma some sozinha quando não há dado. */
 export function ProductDetailExtras({ productId, categoryId, categoryName }: Props) {
   return (
     <div className="space-y-8">
@@ -22,6 +23,7 @@ export function ProductDetailExtras({ productId, categoryId, categoryName }: Pro
         categoryName={categoryName}
       />
       <ProductPropertiesSection productId={productId} />
+      <ProductUsageSection productId={productId} />
       <ProductFaqSection productId={productId} categoryId={categoryId} />
     </div>
   );

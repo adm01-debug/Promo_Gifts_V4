@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, Clock, Tag, Layers, Sparkles, FileText, Eye, Gift, BookOpen } from 'lucide-react';
+import { Heart, Clock, Layers, Sparkles, FileText, Eye, Gift, BookOpen } from 'lucide-react';
 import { ProductGallery } from '@/components/products/ProductGallery';
 import { KitComposition } from '@/components/products/KitComposition';
 import { ProductCategoryBadges } from '@/components/products/ProductCategoryBadges';
@@ -26,6 +26,8 @@ import { PriceFreshnessBadge } from '@/components/products/PriceFreshnessBadge';
 import { PriceFreshnessThresholdEditor } from '@/components/products/PriceFreshnessThresholdEditor';
 import { useProductStockSyncedAt } from '@/hooks/products/useProductStockSyncedAt';
 import { ProductStockByColor } from './ProductStockByColor';
+import { MinQuantityInfo } from './MinQuantityInfo';
+import { CloseoutBadge } from '@/components/products/CloseoutBadge';
 import { IntelligenceBadges } from '@/components/common/IntelligenceBadges';
 
 import {
@@ -103,8 +105,8 @@ export function ProductDetailHero({
   const minQuantity = product.minQuantity || 1;
   const stockInfo = getStockStatusInfo(product.stockStatus);
 
-  // P0 #44 — idade real da sincronização de estoque vinda do bronze
-  // (`last_sync_at`/`last_stock_update_at` recebem now() e não servem).
+  // P0 #44 — idade real da sincronização de estoque vinda do Ouro
+  // (`variant_supplier_sources.stock_synced_at`); `last_sync_at`/`last_stock_update_at` recebem now() e não servem.
   const stockSyncedAt = useProductStockSyncedAt(product.variations, selectedVariation?.id);
 
   const { badges: intelBadges } = useProductIntelligenceBadges(id, {
@@ -300,6 +302,7 @@ export function ProductDetailHero({
                     productId={id}
                     currentEffectiveDays={effectiveThresholdDays}
                   />
+                  <CloseoutBadge productId={id} />
                 </div>
               </div>
 
@@ -314,10 +317,7 @@ export function ProductDetailHero({
 
               {/* Compact info */}
               <div className="flex items-center gap-4 rounded-lg border border-border/20 bg-secondary/20 px-3 py-2.5">
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  <Tag className="h-3 w-3 shrink-0 text-primary" />
-                  <span className="font-medium">Mín. {minQuantity}</span>
-                </div>
+                <MinQuantityInfo product={product} variant={selectedVariation} min={minQuantity} />
                 <div className="h-3.5 w-px bg-border/40" />
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <Clock className="h-3 w-3 shrink-0 text-info" />

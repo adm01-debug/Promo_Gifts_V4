@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { getCdnUrl } from '@/utils/image-utils';
 import { ProductStickyHeader } from '@/components/products/ProductStickyHeader';
+import { ProductSectionNav } from '@/components/products/ProductSectionNav';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
 const SimilarProducts = lazyWithRetry(() =>
@@ -55,6 +56,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
+import { RecentlyViewedBar } from '@/components/products/RecentlyViewedBar';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
 import {
@@ -142,6 +144,18 @@ export default function ProductDetail() {
   );
 
   const { data: viewCount = 0 } = useProductViewCount(id);
+
+  // ProductSectionNav existia pronto (scroll-spy) e nenhuma tela o montava: a ficha
+  // do produto só podia ser percorrida rolando no braço. As abas cobrem apenas as
+  // seções cuja presença esta página conhece — SimilarProducts some quando não há
+  // semelhantes, e o componente já se esconde sozinho com menos de 2 abas.
+  const sectionTabs = useMemo(() => {
+    const tabs = [{ id: 'sec-descricao', label: 'Descrição' }];
+    if (similarItems.length > 0) tabs.push({ id: 'sec-semelhantes', label: 'Semelhantes' });
+    tabs.push({ id: 'sec-historico', label: 'Histórico' });
+    tabs.push({ id: 'sec-inteligencia', label: 'Inteligência' });
+    return tabs;
+  }, [similarItems.length]);
 
   const jsonLd = useMemo(() => {
     if (!product) return null;
@@ -367,6 +381,14 @@ export default function ProductDetail() {
       />
 
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-4 px-3 py-3 sm:px-4 sm:py-4 lg:px-6 xl:px-8">
+        {/* No desktop o ProductStickyHeader é fixed top-0 com h-14 (56px): o offset
+            garante que a barra de seções nunca fique sob ele, mesmo se --header-h
+            medir menos que isso. */}
+        <ProductSectionNav
+          tabs={sectionTabs}
+          className="md:top-[max(var(--header-h,56px),3.5rem)]"
+        />
+
         <ProductDetailHero
           product={product}
           id={id || ''}
@@ -405,7 +427,14 @@ export default function ProductDetail() {
           />
         </Suspense>
 
+        {/* Barra "Vistos recentemente": o store e o sync com o servidor ja
+            existiam (ProductDetail alimenta em :91) e a barra nunca era
+            montada — so o popover do catalogo aparecia. */}
         <div className="border-t border-border/60 pt-6 xl:pt-8">
+          <RecentlyViewedBar maxVisible={6} />
+        </div>
+
+        <div id="sec-semelhantes" className="scroll-mt-28 border-t border-border/60 pt-6 xl:pt-8">
           <Suspense
             fallback={
               <div className="flex h-48 items-center justify-center">
@@ -437,7 +466,10 @@ export default function ProductDetail() {
           </div>
         )}
 
-        <div className="grid gap-4 border-t border-border/60 pt-6 md:grid-cols-2 xl:gap-6 xl:pt-8">
+        <div
+          id="sec-historico"
+          className="grid scroll-mt-28 gap-4 border-t border-border/60 pt-6 md:grid-cols-2 xl:gap-6 xl:pt-8"
+        >
           <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
             <StockHistoryChart productId={product.id} productName={product.name} />
           </Suspense>
@@ -450,9 +482,11 @@ export default function ProductDetail() {
           </Suspense>
         </div>
 
-        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
-          <ProductIntelligence productId={product.id} productSku={product.sku} />
-        </Suspense>
+        <div id="sec-inteligencia" className="scroll-mt-28">
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <ProductIntelligence productId={product.id} productSku={product.sku} />
+          </Suspense>
+        </div>
 
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 
