@@ -182,14 +182,17 @@ export async function setOwnKitStatus(
 
 export async function setOwnKitFavorite(userId: string, id: string, value: boolean): Promise<void> {
   if (!userId) throw new Error('Não autenticado');
-  const { data, error } = await supabase
-    .from('custom_kits')
-    .update({ is_favorite: value } as never)
-    .eq('id', id)
-    .eq('user_id', userId)
-    .select('id');
-  if (error) throw error;
-  if (!data || data.length === 0) throw new Error(KIT_NAO_ENCONTRADO);
+  // RPC oficial (20261224100000_kit_collaborator_access): aceita o dono e o colaborador
+  // com permissao de edicao, mas nunca grava em nome de outra conta. Nao incrementa revision.
+  const { data, error } = await supabase.rpc('set_custom_kit_favorite', {
+    _kit_id: id,
+    _is_favorite: value,
+  });
+  if (error) {
+    if ((error as { code?: string }).code === '42501') throw new Error(KIT_NAO_ENCONTRADO);
+    throw error;
+  }
+  if (!data) throw new Error(KIT_NAO_ENCONTRADO);
 }
 
 export default function KitLibraryPage() {

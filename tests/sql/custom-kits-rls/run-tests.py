@@ -54,6 +54,14 @@ KB = '10000000-0000-0000-0000-00000000000b'
 KD = '10000000-0000-0000-0000-00000000000d'
 NEW = '10000000-0000-0000-0000-0000000000ff'
 OWN = '((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))'
+E = '00000000-0000-0000-0000-00000000000e'  # colaborador permission=edit no kit de A
+F = '00000000-0000-0000-0000-00000000000f'  # colaborador permission=view no kit de A
+G = '00000000-0000-0000-0000-000000000010'  # vendedor alheio ao kit de A
+MIGRATION = HERE.parents[2] / 'supabase/migrations/20261224100000_kit_collaborator_access.sql'
+NEW2 = '10000000-0000-0000-0000-0000000000e2'  # segundo kit do dono A (secao 7)
+SAVE_PAYLOAD = ('{"status":"draft","kit_quantity":1,"box_price":0,"items_price":0,'
+                '"personalization_price":0,"total_price":0,"volume_usage_percent":0,'
+                '"name":"%s","items_data":[],"personalization_data":{}}')
 # Snapshot of pg_policies for public.custom_kits read from production on 2026-12-01.
 LIVE_POLICIES = {
     'ck_delete_own_or_coord': ['DELETE', '{authenticated}', OWN, None],
@@ -258,6 +266,11 @@ def run_cases(psql: list[str], output: Path, fixture: Path, transport: str) -> i
     if setup.returncode:
         raise RuntimeError('Local fixture failed: ' + setup.stderr)
 
+    migration = sql(MIGRATION.read_text())
+    (output / 'migration.log').write_text(migration.stdout + migration.stderr)
+    if migration.returncode:
+        raise RuntimeError('Migration under test failed: ' + migration.stderr)
+
     # ── Fixture fidelity ────────────────────────────────────────────────────
     case('PostgreSQL 16+ is used', "SELECT current_setting('server_version_num')::int >= 160000;")
     case('Authenticated test role cannot bypass RLS',
@@ -266,8 +279,24 @@ def run_cases(psql: list[str], output: Path, fixture: Path, transport: str) -> i
          f"SELECT relrowsecurity AND NOT relforcerowsecurity FROM pg_class WHERE oid='{TABLE}'::regclass;")
     live = sql("SELECT json_object_agg(policyname, json_build_array(cmd, roles::text, qual, with_check)) "
                "FROM pg_policies WHERE schemaname='public' AND tablename='custom_kits';")
-    check('Fixture policies equal the live pg_policies snapshot',
-          json.loads(live.stdout.strip() or '{}'), LIVE_POLICIES)
+    live_policies = json.loads(live.stdout.strip() or '{}')
+    check('Owner/coordinator policies are unchanged by the collaborator migration',
+          {k: v for k, v in live_policies.items() if k in LIVE_POLICIES}, LIVE_POLICIES)
+    check('Migration adds exactly the two collaborator policies',
+          sorted(set(live_policies) - set(LIVE_POLICIES)),
+          ['ck_select_collaborator', 'ck_update_collaborator_edit'])
+    sel = live_policies.get('ck_select_collaborator') or ['', '', '', '']
+    upd = live_policies.get('ck_update_collaborator_edit') or ['', '', '', '']
+    check('ck_select_collaborator is scoped to authenticated collaborators',
+          'is_kit_collaborator' in (sel[2] or '') and sel[1] == '{authenticated}', True)
+    check('ck_update_collaborator_edit requires edit permission in USING and WITH CHECK',
+          'is_kit_editor' in (upd[2] or '') and 'is_kit_editor' in (upd[3] or ''), True)
+    check('is_kit_collaborator is SECURITY DEFINER after the migration',
+          sql("SELECT prosecdef::text FROM pg_proc "
+              "WHERE oid='public.is_kit_collaborator(uuid,uuid)'::regprocedure;").stdout.strip(), 'true')
+    check('is_kit_editor is SECURITY DEFINER',
+          sql("SELECT prosecdef::text FROM pg_proc "
+              "WHERE oid='public.is_kit_editor(uuid,uuid)'::regprocedure;").stdout.strip(), 'true')
     case('Anonymous has no table privilege',
          f"SELECT NOT has_table_privilege('anon','{TABLE}','SELECT,INSERT,UPDATE,DELETE');")
     case('Anonymous SELECT is denied', f'SELECT count(*) FROM {TABLE};', state='42501', uid='', role='anon')
@@ -362,6 +391,78 @@ def run_cases(psql: list[str], output: Path, fixture: Path, transport: str) -> i
         so.close()
         sc.close()
     case('Owner vs supervisor: last committed write wins', name_of(KA), 'supervisor')
+
+    # ?? (6) Colaborador do kit (KMC-020) ????????????????????????????????????
+    as_user(E, f"SELECT name FROM {TABLE} WHERE id='{KA}';", 'supervisor',
+            name='Edit collaborator E reads kit A')
+    as_user(E, f'SELECT count(*) FROM {TABLE};', 1,
+            name='Edit collaborator E lists only the kit shared with them')
+    as_user(E, rolled_back(f"WITH x AS (UPDATE {TABLE} SET name='E' WHERE id='{KA}' RETURNING 1) SELECT count(*) FROM x;"), 1,
+            name='Edit collaborator E updates kit A')
+    as_user(E, f"WITH x AS (DELETE FROM {TABLE} WHERE id='{KA}' RETURNING 1) SELECT count(*) FROM x;", 0,
+            name='Edit collaborator E cannot DELETE kit A')
+    as_user(E, f"UPDATE {TABLE} SET user_id='{E}' WHERE id='{KA}';", None, state='42501',
+            name='Edit collaborator E cannot take ownership of kit A (trigger guard)')
+    as_user(E, f"UPDATE {TABLE} SET user_id=NULL WHERE id='{KA}';", None, state='42501',
+            name='Edit collaborator E cannot blank the owner to be re-stamped by the sync trigger')
+    case('Kit A still belongs to A after the collaborator attempts',
+         f"SELECT user_id::text FROM {TABLE} WHERE id='{KA}';", A)
+    as_user(E, f"SELECT count(*) FROM public.kit_collaborators WHERE kit_id='{KA}';", 1,
+            name='Edit collaborator E sees only the own collaborator row, not the F invitation')
+    as_user(E, f"SELECT count(*) FROM public.kit_collaborators WHERE user_id='{F}';", 0,
+            name='Edit collaborator E cannot read the invitation row of F')
+    as_user(F, f"SELECT count(*) FROM {TABLE} WHERE id='{KA}';", 1,
+            name='View collaborator F reads kit A')
+    as_user(F, f"WITH x AS (UPDATE {TABLE} SET name='F' WHERE id='{KA}' RETURNING 1) SELECT count(*) FROM x;", 0,
+            name='View collaborator F cannot UPDATE kit A')
+    as_user(G, f"SELECT count(*) FROM {TABLE} WHERE id='{KA}';", 0,
+            name='Outsider G still cannot read kit A')
+    as_user(G, f"SELECT count(*) FROM public.kit_collaborators WHERE kit_id='{KA}';", 0,
+            name='Outsider G cannot read collaborator rows')
+    as_user(E, f"SELECT public.is_kit_collaborator('{KB}', '{B}')::text;", 'false',
+            name='is_kit_collaborator refuses to answer about another user (not dev)')
+    as_user(E, f"SELECT public.is_kit_editor('{KA}', '{E}')::text;", 'true',
+            name='is_kit_editor resolves the caller own edit grant')
+
+    # ?? (7) RPCs: salvar, fixar e favoritar com colaborador ?????????????????
+    REQ_E, REQ_F, REQ_G = (str(uuid.uuid4()) for _ in range(3))
+    save = ("SELECT (public.save_custom_kit_atomic('%s', '%s', %d, '%s'::jsonb) ->> '%s')::text;")
+    as_user(E, save % (REQ_E, KA, 0, SAVE_PAYLOAD % 'E saved', 'revision'), '1',
+            name='Edit collaborator E saves kit A through save_custom_kit_atomic (revision 1)')
+    as_user(E, save % (REQ_E, KA, 0, SAVE_PAYLOAD % 'E saved', 'name'), 'E saved',
+            name='Replay of the same request_id returns the stored kit (idempotent)')
+    as_user(E, save % (REQ_E, KA, 0, SAVE_PAYLOAD % 'E saved', 'revision'), '1',
+            name='Replay does not bump revision again')
+    as_user(F, 'SELECT public.save_custom_kit_atomic(%r, %r, 1, %r::jsonb);'
+            % (REQ_F, KA, SAVE_PAYLOAD % 'F saved'), None, state='40001',
+            name='View collaborator F cannot save kit A (40001)')
+    as_user(G, 'SELECT public.save_custom_kit_atomic(%r, %r, 1, %r::jsonb);'
+            % (REQ_G, KA, SAVE_PAYLOAD % 'G saved'), None, state='40001',
+            name='Outsider G cannot save kit A (40001)')
+    as_user(E, f"SELECT (to_jsonb(public.set_custom_kit_favorite('{KA}', true)) ->> 'is_favorite')::text;", 'true',
+            name='Edit collaborator E favorites kit A through the official RPC')
+    as_user(F, f"SELECT public.set_custom_kit_favorite('{KA}', false);", None, state='42501',
+            name='View collaborator F cannot favorite kit A (42501)')
+    as_user(G, f"SELECT public.set_custom_kit_favorite('{KA}', true);", None, state='42501',
+            name='Outsider G cannot favorite kit A (42501)')
+    as_user(A, f"SELECT (to_jsonb(public.set_custom_kit_favorite('{KA}', false)) ->> 'is_favorite')::text;", 'false',
+            name='Owner A can clear the favorite through the same RPC')
+    case('Favorite does not bump revision (an open tab stays saveable)',
+         f"SELECT revision::text FROM {TABLE} WHERE id='{KA}';", '1')
+    as_user(E, f"SELECT (to_jsonb(public.set_custom_kit_pinned('{KA}', true)) ->> 'is_pinned')::text;", 'true',
+            name='Edit collaborator E pins the shared kit')
+    as_user(A, f"INSERT INTO {TABLE}(id,name) VALUES('{NEW2}','kit A2') RETURNING id::text;", NEW2,
+            name='Owner A creates a second kit to test the pin sweep')
+    as_user(A, f"SELECT (to_jsonb(public.set_custom_kit_pinned('{NEW2}', true)) ->> 'is_pinned')::text;", 'true',
+            name='Owner A pins his own second kit')
+    case('Pin sweep is scoped to the kit owner: the shared kit is unpinned, D and B untouched',
+         f"SELECT string_agg(id::text || '=' || is_pinned::text, ',' ORDER BY id) FROM {TABLE} "
+         f"WHERE id IN ('{KA}','{NEW2}','{KB}','{KD}');",
+         f"{KA}=false,{KB}=false,{KD}=false,{NEW2}=true")
+    as_user(G, f"SELECT public.set_custom_kit_pinned('{NEW2}', true);", None, state='42501',
+            name='Outsider G cannot pin the kit of A (42501)')
+    case('Pin does not bump revision either',
+         f"SELECT revision::text FROM {TABLE} WHERE id='{NEW2}';", '0')
 
     summary = {
         'fixture': str(fixture.relative_to(HERE.parents[2])), 'productionTouched': False,

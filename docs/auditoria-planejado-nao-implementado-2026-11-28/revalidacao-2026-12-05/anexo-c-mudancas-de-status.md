@@ -1528,3 +1528,29 @@ no código). Implementado ponta a ponta em PR aberta (DDL exige aval do dono):
 - **Residual**: não há UI de revogação de marketing/cookies ainda — `listMyConsents` está pronto para alimentar a tela.
 - **NÃO VERIFICADO**: migration não aplicada em produção; `src/integrations/supabase/types.ts` só passa a
   conhecer `consent_logs`/`record_consent` depois da aplicação + `types:generate:supabase`.
+
+## Colaborador do Kit Maker: leitura, escrita e posse (2026-12-24)
+
+- **anexo-a — kit-maker — linha 75** `parcial → codigo` → `implementado → codigo`. Causa medida no banco
+  vivo (`pg_policies` de `public.custom_kits`): existiam só `ck_select/update/delete_own_or_coord` e
+  `ck_insert_self`, todas por dono ou coordenação. `kit_collaborators` e `kit_comments` já usavam
+  `is_kit_owner OR is_kit_collaborator`, mas `custom_kits` nunca aplicou o mesmo padrão — por isso o colaborador
+  `edit` não abria o kit compartilhado. A migration `20261224100000_kit_collaborator_access.sql` cria
+  `is_kit_editor`, as duas policies de colaborador, `set_custom_kit_favorite`, torna `is_kit_collaborator`
+  `SECURITY DEFINER` (o INVOKER recursava RLS: `custom_kits → kit_collaborators → is_kit_owner → custom_kits`),
+  ajusta `save_custom_kit_atomic` e `set_custom_kit_pinned` para aceitar o colaborador sempre em nome do dono
+  (o pin sweep continua escopado ao dono) e instala `trg_custom_kits_guard_owner`, que barra a troca de `user_id`
+  pelo colaborador (sem ele a policy de UPDATE deixava o colaborador virar dono do kit).
+
+- **anexo-a — kit-maker — linha 74** `parcial → codigo` → `parcial → codigo` (mais perto). A função
+  oficial de favoritar kit agora existe e a tela passou a usá-la (`KitLibraryPage.tsx:183`); o que falta é
+  só ligar a suíte SQL a um job de CI.
+
+**Verificado nesta sessão:** `python3 tests/sql/custom-kits-rls/run-tests.py` → **79/79 PASS** (Docker
+`postgres:17.6`, `--network none`, produção intocada; a suíte aplica a migration real depois da fixture);
+rollback testado em cluster descartável — aborta com `kit_collaborators` preenchido
+(`kit_collaborators has rows`), aplica limpo quando vazio e devolve as 4 policies originais com
+`is_kit_collaborator` de volta a INVOKER; migration idempotente (aplicada duas vezes, sem erro);
+`npx tsc --noEmit` → exit 0 / 0 erros; eslint limpo nos arquivos tocados; `vitest run` nos dois testes de
+favorito → 9 PASS; `check-edge-live-coverage` 115/115 e `check-contract-coverage` OK.
+**Pendente (regra 8 / dono):** PR aberta, migration não aplicada em produção.
