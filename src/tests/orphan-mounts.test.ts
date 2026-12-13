@@ -253,3 +253,14 @@ describe('o diálogo de categoria mostra cores e atributos vinculados', () => {
     );
   });
 });
+
+describe('o boot da aplicação mostra a tela de carregamento', () => {
+  it('o Suspense raiz do App usa LoadingScreen, não um retângulo vazio', () => {
+    const app = ler('src/App.tsx');
+    expect(app).toContain("import LoadingScreen from '@/components/LoadingScreen'");
+    expect(app).toContain('<Suspense fallback={<LoadingScreen />}>');
+    expect(app).not.toContain(
+      '<Suspense fallback={<div className="min-h-screen bg-[#030508]" />}>',
+    );
+  });
+});
