@@ -3360,6 +3360,11 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
 
+## 2026-12-13 — Medallion 2.2: SPOT NoReplenishment deixa de alimentar is_stockout
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220195000` | `20261220195000_medallion_2_2_desliga_noreplenishment_stockout.sql` | `594461d9a486a776d7568be2b0bd35f87906dcf4e5050503ee1ea70763faa50c` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220195000`), aprovada pelo dono (meta Medallion, 13/12/2026). Só dado de configuração (`supplier_field_mappings.is_active=false` em 1 linha); nada apagado. |
 ## 2026-12-13 — Bloco 3.1 item 5 (Medallion v3.3): policy de login_attempts avalia a função uma vez
 
 | versao | arquivo | sha256 | status |
