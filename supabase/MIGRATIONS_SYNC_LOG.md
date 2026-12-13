@@ -3343,3 +3343,8 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+## 2026-12-13 — SECURITY DEFINER: EXECUTE de authenticated fechado em 192 rotinas internas
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261213160000` | `20261213160000_revoga_execute_secd_internal_authenticated.sql` | `585924b8b9c436151a4f9073d5a3085bd6df6dad5606cac20fbea157c7b4e499` | pendente — aplicar via `db-apply-migration.yml` (`version=20261213160000`), com aprovação do dono. Revoga `EXECUTE` de `PUBLIC`/`anon`/`authenticated` em 192 funções SECURITY DEFINER internas (sem RPC, sem policy, sem uso em src/ ou supabase/functions/) e re-concede a `service_role`; registra nomes em `public.secd_execute_revoked`. Rollback em `supabase/rollbacks/20261213160000_rollback.sql`.
