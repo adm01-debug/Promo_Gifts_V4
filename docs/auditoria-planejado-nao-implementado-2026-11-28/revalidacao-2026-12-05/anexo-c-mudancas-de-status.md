@@ -520,3 +520,12 @@ Cada linha: item, status antigo → novo e a evidência usada.
   runners.
 - **orcamentos-quotes linha 16** `nao_iniciado · codigo` → `resolvido · dados`: levantamento feito em
   produção — 3 itens com personalização, 0 sem custo, 8 orçamentos, exposição de R$ 0.
+
+## Catálogo — Busca Avançada de Preço (2026-12-13)
+
+- **catalogo-produtos-medallion linha 10** `parcial · codigo` — `implementado`: a faixa de preço passou a ir no
+  filtro do servidor junto com o termo de busca, então o corte de 3.000 itens acontece depois do filtro (antes
+  acontecia antes, e uma faixa estreita podia devolver zero itens porque os baratos ficam no fim da ordenação por
+  nome). Medido em produção: 8.098 produtos ativos, 1.940 com `sale_price <= 15`. O limite virou
+  `PRICE_SEARCH_LIMIT` e a página avisa quando o recorte ainda bate no teto.
+
