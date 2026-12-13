@@ -3359,6 +3359,12 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
+
+## 2026-12-13 — webhook "Promo Champions Sync" desativado (apontava para projeto antigo)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261224220000` | `20261224220000_desativa_webhook_champions_projeto_antigo.sql` | `077153caaaf3cf68062e3feefc07e1f058031cf7334254a19970f91b3446e15a` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224220000`), autorizada pelo dono no chat em 13/12/2026. `outbound_webhooks` ba1be942… passa a `active=false` (url do projeto morto rapjswienfhkobhlamxb, porta antiga receive-quote-sync); nada é apagado. Envio oficial continua pelo edge quote-sync-promo-champions. Rollback em `supabase/rollbacks/20261224220000_rollback.sql`. |
 ## 2026-12-13 — Medallion 1.4: selo de frescor de estoque deixa de ler o Bronze
 
 | versao | arquivo | sha256 | status |
