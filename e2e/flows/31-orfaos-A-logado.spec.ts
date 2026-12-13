@@ -51,7 +51,21 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
     // HoverCardTrigger asChild aplica as classes/estado no <p> do nome
     // (ProductTableRow.tsx:274-277).
     const nome = page.locator('p.cursor-default.truncate').first();
-    await nome.hover();
+    await nome.scrollIntoViewIfNeeded({ timeout: 15_000 });
+    // O HoverCard do Radix abre no onPointerEnter do React, que o React
+    // sintetiza a partir do evento nativo 'pointerover' (que faz bubble);
+    // 'pointerenter' puro não sobe e nunca chega no listener delegado da
+    // raiz — por isso o run 49149494354 (dispatchEvent('pointerenter')) nem
+    // abriu o card. O mouse de verdade também não serve: a tabela rola na
+    // horizontal, a coluna do nome fica fora da viewport, e `hover` falha com
+    // "Element is outside of the viewport" mesmo com force (run 49147257785)
+    // ou pendura até o timeout sem force (run 49141988867).
+    await nome.dispatchEvent('pointerover', { bubbles: true, pointerType: 'mouse' });
+    await nome.dispatchEvent('mouseover', { bubbles: true });
+    if (!(await page.locator('[data-radix-popper-content-wrapper]').first().isVisible().catch(() => false))) {
+      // Fallback: mouse real, para o caso de a linha estar visível de fato.
+      await nome.hover({ force: true, timeout: 10_000 }).catch(() => undefined);
+    }
 
     // O HoverCard do ProductHoverPreview mostra preço e quantidade mínima.
     const card = page.locator('[data-radix-popper-content-wrapper]').first();
@@ -99,6 +113,25 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
     await gotoAndSettle(page, "/meus-kits");
     await expect(page).not.toHaveURL(AUTH_RE);
     await logRendered(page, "/meus-kits");
+  });
+
+  test("/meus-kits duplica um kit de verdade e abre a cópia", async ({ page }) => {
+    await gotoAndSettle(page, "/meus-kits");
+    await expect(page).not.toHaveURL(AUTH_RE);
+
+    // KitCard.tsx:294 — o único botão com este rótulo acessível é o de duplicar.
+    const duplicar = page.getByRole("button", { name: "Duplicar", exact: true });
+    const quantos = await duplicar.count();
+    test.skip(quantos === 0, "usuário do E2E não tem kit salvo em /meus-kits para duplicar");
+
+    await duplicar.first().click();
+    // onSuccess navega para a cópia com o id devolvido por save_custom_kit_atomic
+    // (KitLibraryPage.tsx:282-283). A URL com o uuid só aparece se a gravação
+    // voltou do banco, então ela é a prova da escrita, não só do clique.
+    await expect(page).toHaveURL(/\/montar-kit\?kit=[0-9a-f-]{36}/, { timeout: 60_000 });
+    console.log(
+      `[A-LOGADO] /meus-kits duplicar: ${quantos} kit(s) com botão Duplicar; cópia aberta em ${page.url()}`,
+    );
   });
 });
 
