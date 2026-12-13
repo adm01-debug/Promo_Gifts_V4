@@ -3290,3 +3290,9 @@ banco canonico: todas esperam `db-apply-migration.yml` com aprovacao do dono.
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261223120000` | `20261223120000_expira_reset_senha_status_valido.sql` | `c5d3b4e56c0981184fe08fe09f18b54f660b600c1e9bbfe3f360f370659c223b` | pendente — aplicar via `db-apply-migration.yml` (`version=20261223120000`), aprovada pelo dono no chat em 12/12/2026. `expire_stale_password_reset_requests()` passa a gravar `rejected` (aceito pelo CHECK) em vez de `expired`; rollback em `supabase/rollbacks/20261223120000_rollback.sql`. |
+
+## 2026-12-13 ? search_path das funcoes de produto/XBZ que ficaram fora da 20261223130000
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261213124000` | `20261213124000_restaura_search_path_produto_e_xbz.sql` | `2a58286bc6ab963a7c5f155b6cf1557ef1cc0ca34fd3eac0d25b07d95bf0f124` | pendente ? aplicar via `db-apply-migration.yml` (`version=20261213124000`), com aprovacao do dono. Corrige as duas funcoes que a `20261223130000` nao alcanca (`fn_update_product_search_vector()`, `fn_xbz_populate_images_from_site(uuid,boolean)`). Ensaiado em producao em 13/12 em transacao com `ROLLBACK`: com esta migration somada a `20261223130000`, `unaccent()` deixa de estar fora de `extensions` em public e `UPDATE products SET name = name` passa a completar. Rollback em `supabase/rollbacks/20261213124000_rollback.sql`. |
