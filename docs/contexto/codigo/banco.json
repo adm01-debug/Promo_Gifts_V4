@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3350,
+ "migrations": 3355,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
  "avisos": [
-  "336 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "338 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -3522,6 +3522,13 @@
    "funcao": "generate_quote_number"
   },
   {
+   "nome": "trg_dispatch_quote_webhook_event",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "quotes",
+   "funcao": "dispatch_quote_webhook_event"
+  },
+  {
    "nome": "trg_dispatch_webhook_quotes",
    "quando": "after",
    "evento": "insert or update",
@@ -4881,6 +4888,11 @@
    "nome": "webhook-logs-cleanup-daily",
    "agenda": "30 3 * * *",
    "migration": "20260419132122_f0173d5d-9d5c-4974-bf22-bfb2f22f7000.sql"
+  },
+  {
+   "nome": "webhook-outbox-processor",
+   "agenda": "*/2 * * * *",
+   "migration": "20261223140100_webhook_outbox_cron.sql"
   },
   {
    "nome": "webhook-retry-failed",
@@ -19559,7 +19571,7 @@
     "list_id->favorite_lists"
    ],
    "criada_em": "20260420123931_cfdf94d4-a89e-4f3a-bd30-2a7f43cc62df.sql",
-   "usada_no_front": 5,
+   "usada_no_front": 6,
    "usada_em_edges": [
     "favorites-watcher"
    ],
@@ -44237,7 +44249,6 @@
    "criada_em": "20250102000000_gifts_production.sql",
    "usada_no_front": 31,
    "usada_em_edges": [
-    "crm-callback-reprocess",
     "crm-db-bridge",
     "e2e-cleanup",
     "expert-chat",
@@ -44249,11 +44260,13 @@
     "quote-sync",
     "quote-sync-promo-champions",
     "rls-audit",
-    "send-scheduled-reports"
+    "send-scheduled-reports",
+    "sync-quote-bitrix"
    ],
    "triggers": [
     "audit_quotes",
     "set_quote_number",
+    "trg_dispatch_quote_webhook_event",
     "trg_dispatch_webhook_quotes",
     "trg_notify_quote_status_change",
     "trg_quotes_assert_status_transition",
@@ -47039,7 +47052,7 @@
    "usada_no_front": 3,
    "usada_em_edges": [
     "audit-suite",
-    "test-cart-concurrency"
+    "cart-concurrency"
    ],
    "triggers": [
     "trg_assign_cart_item_sort_order",
@@ -47170,9 +47183,9 @@
    "usada_no_front": 3,
    "usada_em_edges": [
     "audit-suite",
-    "test-cart-concurrency",
-    "test-cart-limit",
-    "test-cart-rls"
+    "cart-concurrency",
+    "cart-limit",
+    "cart-rls"
    ],
    "triggers": [
     "trg_enforce_seller_cart_ready_requires_items",
@@ -56414,7 +56427,7 @@
   {
    "nome": "ensure_default_favorite_list",
    "definida": true,
-   "usada_em": 2
+   "usada_em": 3
   },
   {
    "nome": "execute_role_migration_batch",
@@ -56464,7 +56477,7 @@
   {
    "nome": "fn_apply_crm_callback",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "fn_approve_product_deactivation",

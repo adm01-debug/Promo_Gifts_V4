@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `464d472300` · branch `main` · 2026-12-12 23:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93f92737b9` · branch `main` · 2026-12-13 17:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `prod_audit.product_features` | Projeção de auditoria de sinais textuais por produto. Armazena tokens, materiais, cores, flags de características e categorias atuais derivados do catálogo para análise/classificação; não substitui public.products nem suas tabelas relacionais canônicas. | 14 colunas | migration |
 | `prod_audit.test_results` | Resultados de testes de auditoria de produção. Cada linha representa um teste de um lote, com categoria, severidade, resultado, valores esperados/observados, detalhes e duração; serve como evidência de validação, não como dado operacional do catálogo. | 11 colunas | migration |
 | `product_ai_content` | [fix_version:satellite_ai_20260627] Satélite 1:1 de conteúdo gerado por AI.  Colunas: ai_title, ai_description, ai_summary, ai_version, ai_model, ai_generated_at.  Colunas extras para roadmap: key_benefits[], use_cases[], ai_keywords[].  Sincronizado por trg_sync_product_ai_content. | 13 colunas | migration |
-| … +647 linhas — lista completa em `context.json` | | | |
+| … +646 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -385,7 +385,6 @@
 | status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `confirming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/auth/SSOCallbackPage.tsx` |
 | status | valor `already_applied` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
-| status | valor `quote_not_found` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `reprocessed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `desligado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/dp-colaboradores-bridge/index.ts` |
 | status | valor `pass` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/full-op-diagnostics/index.ts`<br>`escreve:supabase/functions/full-op-diagnostics/index.ts` |
@@ -420,6 +419,7 @@
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/voice/feedbackSounds.ts` |
 | status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/sw-register.ts` |
 | status | valor `selected` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/__visual/DatePickerFieldHarness.tsx` |
+| status | valor `in_flight` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/generate-ad-image/idempotency.ts`<br>`escreve:supabase/functions/generate-ad-image/idempotency.ts` |
 | status | valor `verified` para `cf_sync_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/image-gallery/useProductImageGallery.ts`<br>`compara:src/pages/admin/AdminCloudflareImagesPage.tsx`<br>`filtra:supabase/functions/generate-blurhashes/index.ts`<br>`filtra:supabase/functions/hash-product-images/index.ts` |
 | status | valor `orphaned` para `cf_sync_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/admin/AdminCloudflareImagesPage.tsx` |
 | status | valor `string` para `enrichment_status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/kit-components/api.ts` |

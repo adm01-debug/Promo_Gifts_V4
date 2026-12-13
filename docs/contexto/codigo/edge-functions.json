@@ -100,6 +100,7 @@
   "supabase/functions/_shared/external-db-telemetry.ts",
   "supabase/functions/_shared/external-fetch.test.ts",
   "supabase/functions/_shared/external-fetch.ts",
+  "supabase/functions/_shared/freightQuoteContract.ts",
   "supabase/functions/_shared/json-parser.ts",
   "supabase/functions/_shared/kill_switch.test.ts",
   "supabase/functions/_shared/kill_switch.ts",
@@ -111,10 +112,12 @@
   "supabase/functions/_shared/retry-backoff.test.ts",
   "supabase/functions/_shared/retry-backoff.ts",
   "supabase/functions/_shared/role-rank-parity.test.ts",
+  "supabase/functions/_shared/roles.ts",
   "supabase/functions/_shared/security.ts",
   "supabase/functions/_shared/security_audit_test.ts",
   "supabase/functions/_shared/ssrf-guard.test.ts",
   "supabase/functions/_shared/ssrf-guard.ts",
+  "supabase/functions/_shared/structured-logger.test.ts",
   "supabase/functions/_shared/structured-logger.ts",
   "supabase/functions/_shared/supabase-client-adapter.ts",
   "supabase/functions/_shared/token-revocation.test.ts",
@@ -469,7 +472,7 @@
    "nome": "bulk-random-passwords",
    "entrada": "supabase/functions/bulk-random-passwords/index.ts",
    "arquivos": 1,
-   "linhas": 238,
+   "linhas": 239,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -491,6 +494,98 @@
     "cors.ts",
     "structured-logger.ts",
     "zod-validate.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
+   "nome": "cart-concurrency",
+   "entrada": "supabase/functions/cart-concurrency/index.ts",
+   "arquivos": 1,
+   "linhas": 107,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "seller_cart_items",
+    "seller_carts"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "authorize.ts",
+    "cors.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
+   "nome": "cart-limit",
+   "entrada": "supabase/functions/cart-limit/index.ts",
+   "arquivos": 1,
+   "linhas": 91,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "seller_carts"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "authorize.ts",
+    "cors.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
+   "nome": "cart-rls",
+   "entrada": "supabase/functions/cart-rls/index.ts",
+   "arquivos": 1,
+   "linhas": 133,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "seller_carts"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "authorize.ts",
+    "cors.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -637,7 +732,7 @@
    "nome": "cnpj-lookup",
    "entrada": "supabase/functions/cnpj-lookup/index.ts",
    "arquivos": 2,
-   "linhas": 205,
+   "linhas": 221,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1011,17 +1106,18 @@
    "nome": "crm-callback-reprocess",
    "entrada": "supabase/functions/crm-callback-reprocess/index.ts",
    "arquivos": 1,
-   "linhas": 194,
+   "linhas": 174,
    "verify_jwt": false,
    "metodos": [
     "POST"
    ],
    "tabelas": [
     "crm_callback_events",
-    "quotes",
     "user_roles"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "fn_apply_crm_callback"
+   ],
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1272,7 +1368,7 @@
    "nome": "elevenlabs-tts",
    "entrada": "supabase/functions/elevenlabs-tts/index.ts",
    "arquivos": 1,
-   "linhas": 136,
+   "linhas": 149,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1413,9 +1509,7 @@
     "recovery/src-legacy/src/hooks/useTechniquePricing.ts",
     "recovery/src-legacy/src/hooks/useTechniquePricingOptions.ts"
    ],
-   "chamada_por_edges": [
-    "test-contract-orchestrator"
-   ],
+   "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 13
@@ -1524,6 +1618,40 @@
    "testes": 1
   },
   {
+   "nome": "freight-quote",
+   "entrada": "supabase/functions/freight-quote/index.ts",
+   "arquivos": 1,
+   "linhas": 206,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "LOGGI_FREIGHT_QUOTE_URL",
+    "LOGGI_SERVICE_KEY"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth.ts",
+    "cors.ts",
+    "external-fetch.ts",
+    "freightQuoteContract.ts",
+    "rate-limiter.ts",
+    "request-id.ts",
+    "zod-validate.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
    "nome": "full-op-diagnostics",
    "entrada": "supabase/functions/full-op-diagnostics/index.ts",
    "arquivos": 1,
@@ -1560,8 +1688,8 @@
   {
    "nome": "generate-ad-image",
    "entrada": "supabase/functions/generate-ad-image/index.ts",
-   "arquivos": 2,
-   "linhas": 545,
+   "arquivos": 3,
+   "linhas": 695,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1586,7 +1714,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 5
+   "testes": 6
   },
   {
    "nome": "generate-ad-prompt",
@@ -3375,7 +3503,7 @@
    "nome": "send-scheduled-reports",
    "entrada": "supabase/functions/send-scheduled-reports/index.ts",
    "arquivos": 1,
-   "linhas": 204,
+   "linhas": 205,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3558,13 +3686,14 @@
    "nome": "sync-quote-bitrix",
    "entrada": "supabase/functions/sync-quote-bitrix/index.ts",
    "arquivos": 1,
-   "linhas": 223,
+   "linhas": 323,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
-    "profiles"
+    "profiles",
+    "quotes"
    ],
    "rpcs": [],
    "env": [
@@ -3589,131 +3718,6 @@
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 2
-  },
-  {
-   "nome": "test-cart-concurrency",
-   "entrada": "supabase/functions/test-cart-concurrency/index.ts",
-   "arquivos": 1,
-   "linhas": 109,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "seller_cart_items",
-    "seller_carts"
-   ],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "authorize.ts",
-    "cors.ts"
-   ],
-   "chamada_pelo_front": [],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
-   "testes": 1
-  },
-  {
-   "nome": "test-cart-limit",
-   "entrada": "supabase/functions/test-cart-limit/index.ts",
-   "arquivos": 1,
-   "linhas": 94,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "seller_carts"
-   ],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "authorize.ts",
-    "cors.ts"
-   ],
-   "chamada_pelo_front": [],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
-   "testes": 1
-  },
-  {
-   "nome": "test-cart-rls",
-   "entrada": "supabase/functions/test-cart-rls/index.ts",
-   "arquivos": 1,
-   "linhas": 140,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "seller_carts"
-   ],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "authorize.ts",
-    "cors.ts"
-   ],
-   "chamada_pelo_front": [],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
-   "testes": 1
-  },
-  {
-   "nome": "test-contract-orchestrator",
-   "entrada": "supabase/functions/test-contract-orchestrator/index.ts",
-   "arquivos": 1,
-   "linhas": 102,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [
-    "external-db-bridge",
-    "webhook-inbound"
-   ],
-   "hosts_externos": [],
-   "usa_shared": [
-    "authorize.ts",
-    "cors.ts",
-    "credentials.ts",
-    "structured-logger.ts"
-   ],
-   "chamada_pelo_front": [],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
-   "testes": 1
   },
   {
    "nome": "test-inventory-orchestrator",
@@ -3976,7 +3980,7 @@
    "nome": "webhook-dispatcher",
    "entrada": "supabase/functions/webhook-dispatcher/index.ts",
    "arquivos": 1,
-   "linhas": 483,
+   "linhas": 490,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4053,9 +4057,7 @@
    "chamada_pelo_front": [
     "src/components/admin/connections/WebhooksTab.tsx"
    ],
-   "chamada_por_edges": [
-    "test-contract-orchestrator"
-   ],
+   "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 4

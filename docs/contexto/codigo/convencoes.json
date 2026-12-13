@@ -8,24 +8,24 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1112)",
+   "src/components (1115)",
    "src/pages (235)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (450)",
+   "src/hooks (452)",
    "recovery/src-legacy (196)",
    "src/components (89)"
   ],
   "servicos_logica": [
-   "src/lib (342)",
+   "src/lib (343)",
    "src/utils (35)",
-   "src/services (24)"
+   "src/services (25)"
   ],
   "testes": [
-   "tests/ (1129)",
-   "co-localizado (__tests__) (1084)",
-   "e2e/ (638)"
+   "tests/ (1147)",
+   "co-localizado (__tests__) (1110)",
+   "e2e/ (641)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -43,13 +43,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (96%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (49%)",
+  "servicos": "camelCase (50%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1466)"
+  ".tsx (1469)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(collections-watcher): dedupe de queda de preco com escopo por colecao (#5173)",
-   "feat(status): expoe estado do monitoramento Sentry em /admin/status (#5172)",
-   "chore(docs): reclassifica orfaos de orcamento e pedido ja montados (#5171)",
-   "chore(docs): reclassifica divergencia de markup e personalizacao da caixa como implementados (#5170)",
-   "docs(auditoria): marca concorrencia do produto como implementada (PR #5168) (#5169)"
+   "fix(admin): declara painel de prompts de IA como legado (anexo B linha 62) (#5313)",
+   "fix(produto): monta a barra de vistos recentemente na pagina de produto (#5315)",
+   "fix(seo): marca o Gifts como noindex e tira o sitemap do robots.txt (#5310)",
+   "fix(spot): alerta de frescor do preco de gravacao passa a olhar o gold (#5318)",
+   "chore(security): trava o search_path das funcoes SECURITY DEFINER (#5309)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

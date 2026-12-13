@@ -1,11 +1,11 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `464d472300` · branch `main` · 2026-12-12 23:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93f92737b9` · branch `main` · 2026-12-13 17:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
 
-`admin`, `agent`, `agente`, `anon`, `assistant`, `cancelled`, `completed`, `coordenador`, `denied`, `desconhecido`, `dev`, `failed`, `granted`, `manager`, `member`, `owner`, `pending`, `perm`, `public`, `r`, `role`, `running`, `skipped`, `string`, `success`, `supervisor`, `system`, `user`, `vendedor`
+`admin`, `agent`, `agente`, `anon`, `assistant`, `cancelled`, `completed`, `coordenador`, `denied`, `desconhecido`, `dev`, `failed`, `function`, `granted`, `manager`, `member`, `owner`, `pending`, `perm`, `public`, `r`, `role`, `running`, `skipped`, `string`, `success`, `supervisor`, `system`, `user`, `vendedor`
 
 - Tabelas de perfil/permissão: `organization_members`, `permissions`, `product_group_members`, `product_similarity_group_members`, `role_migration_batches`, `role_migration_items`, `role_permissions`, `roles`, `user_roles`
 - Colunas de perfil: `ai_usage_quotas.role` (public.app_role USING role::public.app_role USING role::public.app_role NOT NULL UNIQUE), `profiles.role` (text CHECK (role IN ('admin','manager','sales','seller'))), `conversation_event_history.role` ("text" NOT NULL), `expert_messages.role` (text NOT NULL DEFAULT 'user'), `role_permissions.role` (app_role NOT NULL), `user_roles.role` (text NOT NULL), `client_contacts.role` (TEXT)
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1056 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1058 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
@@ -342,6 +342,7 @@
 - `e2e/flows/04cb-discount-approval-idempotency-db.spec.ts`
 - `e2e/flows/28-error-boundaries.spec.ts`
 - `e2e/flows/webhook-fuzzing.spec.ts`
+- `e2e/helpers/kit-quote-rest.ts`
 - `e2e/reporters/redact-secrets.ts`
 - `qa/migrations-draft/2026-06-18_security_definer_acl.sql`
 - `qa/migrations-draft/2026-06-19_reposicao_variants_summary.sql`
@@ -463,6 +464,9 @@
 - `supabase/functions/bitrix-sync/handler_characterization_test.ts`
 - `supabase/functions/bitrix-sync/index.ts`
 - `supabase/functions/bulk-random-passwords/index.ts`
+- `supabase/functions/cart-concurrency/index.ts`
+- `supabase/functions/cart-limit/index.ts`
+- `supabase/functions/cart-rls/index.ts`
 - `supabase/functions/categories-api/index.ts`
 - `supabase/functions/check-login/index.ts`
 - `supabase/functions/cleanup-notifications/index.ts`
@@ -475,11 +479,7 @@
 - `supabase/functions/connections-health-check/index.ts`
 - `supabase/functions/connections-hub-audit/index.ts`
 - `supabase/functions/crm-callback-alerts/index.ts`
-- `supabase/functions/crm-callback-reprocess/index.ts`
-- `supabase/functions/crm-db-bridge/creds_health.test.ts`
-- `supabase/functions/crm-db-bridge/index.ts`
-- `supabase/functions/crm-db-bridge/scope_integration_test.ts`
-- … +906 (lista completa em `context.json`)
+- … +908 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 294,
+ "total": 295,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -105,6 +105,15 @@
    "arquivo": "scripts/audit-debug.ts",
    "descricao": "* Audit Técnico do Sistema - Junho 2026",
    "linhas": 84,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/audit-quote-totals.sql",
+   "descricao": null,
+   "linhas": 219,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -248,7 +257,7 @@
   {
    "arquivo": "scripts/check-actions-policy.mjs",
    "descricao": "* check-actions-policy.mjs",
-   "linhas": 381,
+   "linhas": 389,
    "env": [
     "GH_TOKEN",
     "GITHUB_REPOSITORY",
@@ -1276,7 +1285,7 @@
   {
    "arquivo": "scripts/check-quote-rpc-canonical-readiness.mjs",
    "descricao": "* Bloqueia a promocao do consumidor transacional de orcamentos enquanto o",
-   "linhas": 227,
+   "linhas": 239,
    "env": [
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_PROJECT_REF",

@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (5999)",
-   "SQL (3983)",
-   "Markdown (1716)",
+   "TypeScript (6058)",
+   "SQL (3995)",
+   "Markdown (1719)",
    "JavaScript (476)",
    "JSON (164)",
-   "YAML (121)",
+   "YAML (122)",
    "Shell (29)",
-   "Python (22)"
+   "Python (23)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -44,7 +44,7 @@
  "workspaces": [],
  "package": {
   "nome": "@adm01-debug/gifts-store",
-  "versao": "1.26.0",
+  "versao": "1.27.0",
   "scripts": {
    "audit:credentials": "node scripts/audit-credentials.mjs --baseline .audit-credentials-baseline.json",
    "audit:credentials:all": "node scripts/audit-credentials.mjs",
@@ -334,6 +334,7 @@
    "test:fuzz:full": "node scripts/fuzz-testing.mjs",
    "test:fuzz:uploads": "node scripts/fuzz-edge-uploads.mjs",
    "test:kit-coverage:integration": "RUN_INTEGRATION_TESTS=1 TZ=America/Sao_Paulo vitest run src/lib/external-db/kit-coverage.integration.test.ts",
+   "test:kit-quote:postgres": "python3 tests/sql/kit-quote/run-tests.py --output-dir work/kit-quote-sql",
    "test:magazine": "TZ=America/Sao_Paulo vitest run tests/magazine/ tests/utils/tailwindRings.interaction.test.tsx src/pages/magazine/ src/services/__tests__/magazine*.test.ts src/lib/external-db/__tests__/productsCompleteness.test.ts tests/integration/magazine-service-fuzz.test.ts",
    "test:magazine:coverage": "TZ=America/Sao_Paulo vitest run tests/magazine/ tests/utils/tailwindRings.interaction.test.tsx src/pages/magazine/ src/services/__tests__/magazine*.test.ts src/lib/external-db/__tests__/productsCompleteness.test.ts tests/integration/magazine-service-fuzz.test.ts --coverage --coverage.include='src/pages/magazine/**/*.{ts,tsx}' --coverage.include='src/services/magazineService.ts' --coverage.reporter=text --coverage.reporter=json-summary --coverage.reportsDirectory=coverage/magazine --coverage.thresholds.lines=58 --coverage.thresholds.functions=51 --coverage.thresholds.branches=48 --coverage.thresholds.statements=56 && node scripts/test-magazine-coverage.mjs",
    "test:magazine:flakiness": "node scripts/magazine-flakiness-report.mjs --runs=10 --pattern=tests/magazine/,tests/utils/tailwindRings.interaction.test.tsx,src/pages/magazine/,src/services/__tests__/magazine,tests/integration/magazine-service-fuzz.test.ts",
@@ -1906,6 +1907,39 @@
     "VITE_SUPABASE_URL"
    ],
    "actions": [
+    "actions/checkout",
+    "actions/upload-artifact"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/e2e-prova-orfaos-a.yml",
+   "nome": "E2E — Prova logada das telas religadas (órfãos A)",
+   "gatilhos": [
+    "workflow_dispatch"
+   ],
+   "crons": [],
+   "branches": [],
+   "jobs": [
+    "prova-orfaos-a"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "E2E_ADMIN_EMAIL",
+    "E2E_ADMIN_PASSWORD",
+    "E2E_DEV_EMAIL",
+    "E2E_DEV_PASSWORD",
+    "E2E_USER_EMAIL",
+    "E2E_USER_PASSWORD",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL",
+    "ts"
+   ],
+   "actions": [
+    "actions/cache",
     "actions/checkout",
     "actions/upload-artifact"
    ]
@@ -3599,7 +3633,7 @@
   {
    "arquivo": "CHANGELOG.md",
    "titulo": "Changelog",
-   "linhas": 2806
+   "linhas": 3182
   },
   {
    "arquivo": "CI_PROVA_P33.md",
@@ -4458,7 +4492,7 @@
   },
   {
    "pasta": "docs/qa",
-   "arquivos_md": 14
+   "arquivos_md": 15
   },
   {
    "pasta": "docs/audits",
@@ -4593,6 +4627,10 @@
    "arquivos_md": 2
   },
   {
+   "pasta": "docs/quotes",
+   "arquivos_md": 2
+  },
+  {
    "pasta": "docs/e2e",
    "arquivos_md": 1
   },
@@ -4633,7 +4671,7 @@
    "arquivos_md": 1
   }
  ],
- "changelog_topo": "[1.26.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.25.0...gifts-store-v1.26.0) (2026-12-03)",
+ "changelog_topo": "[1.27.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.26.0...gifts-store-v1.27.0) (2026-12-13)",
  "env": {
   "declaradas_no_env_example": [
    "CONNECTIONS_AUTO_TEST_SECRET",
@@ -4713,6 +4751,8 @@
    "EXTERNAL_SUPABASE_URL",
    "IMAGE_PROXY_ALLOW_LOCALHOST",
    "IMAGE_PROXY_MAX_BYTES",
+   "LOGGI_FREIGHT_QUOTE_URL",
+   "LOGGI_SERVICE_KEY",
    "LOG_CREDENTIAL_RESOLUTION",
    "LOG_CRM_BRIDGE_VERBOSE",
    "MAGAZINE_IP_SALT",
@@ -4827,7 +4867,8 @@
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
    "outputs",
-   "test"
+   "test",
+   "ts"
   ]
  },
  "deploy": {
@@ -4877,11 +4918,11 @@
   "hosts_externos": [
    {
     "host": "doufsxqlfjyuvxuezpln.supabase.co",
-    "arquivos": 63
+    "arquivos": 64
    },
    {
     "host": "wa.me",
-    "arquivos": 25
+    "arquivos": 26
    },
    {
     "host": "www.promogifts.com.br",
@@ -4892,12 +4933,12 @@
     "arquivos": 13
    },
    {
-    "host": "test.supabase.co",
+    "host": "imagedelivery.net",
     "arquivos": 12
    },
    {
-    "host": "imagedelivery.net",
-    "arquivos": 11
+    "host": "test.supabase.co",
+    "arquivos": 12
    },
    {
     "host": "fixture.invalid",
@@ -4910,6 +4951,10 @@
    {
     "host": "edge-contract.invalid",
     "arquivos": 8
+   },
+   {
+    "host": "edge.local",
+    "arquivos": 7
    },
    {
     "host": "example.test",
@@ -4928,15 +4973,15 @@
     "arquivos": 6
    },
    {
-    "host": "edge.local",
-    "arquivos": 6
-   },
-   {
     "host": "api.resend.com",
     "arquivos": 5
    },
    {
     "host": "edge.test",
+    "arquivos": 5
+   },
+   {
+    "host": "example.supabase.co",
     "arquivos": 5
    },
    {
@@ -4964,15 +5009,15 @@
     "arquivos": 4
    },
    {
-    "host": "example.supabase.co",
-    "arquivos": 4
-   },
-   {
     "host": "metadata.google.internal",
     "arquivos": 4
    },
    {
     "host": "placeholder.supabase.co",
+    "arquivos": 4
+   },
+   {
+    "host": "proj.supabase.co",
     "arquivos": 4
    },
    {
@@ -4996,15 +5041,15 @@
     "arquivos": 3
    },
    {
+    "host": "example.invalid",
+    "arquivos": 3
+   },
+   {
     "host": "exemplo.com",
     "arquivos": 3
    },
    {
     "host": "fonts.gstatic.com",
-    "arquivos": 3
-   },
-   {
-    "host": "proj.supabase.co",
     "arquivos": 3
    },
    {
@@ -5052,7 +5097,7 @@
     "arquivos": 2
    },
    {
-    "host": "example.invalid",
+    "host": "exemplo.test",
     "arquivos": 2
    },
    {
@@ -5097,6 +5142,10 @@
    },
    {
     "host": "storage.test",
+    "arquivos": 2
+   },
+   {
+    "host": "supabase.co.evil.com",
     "arquivos": 2
    },
    {
@@ -5208,6 +5257,10 @@
     "arquivos": 1
    },
    {
+    "host": "cdn-p0.invalid",
+    "arquivos": 1
+   },
+   {
     "host": "cdn.ex",
     "arquivos": 1
    },
@@ -5268,15 +5321,15 @@
     "arquivos": 1
    },
    {
+    "host": "evil-supabase.co",
+    "arquivos": 1
+   },
+   {
     "host": "evilpromogifts.com.br",
     "arquivos": 1
    },
    {
     "host": "exemplo.invalid",
-    "arquivos": 1
-   },
-   {
-    "host": "exemplo.test",
     "arquivos": 1
    },
    {
@@ -5544,10 +5597,6 @@
     "arquivos": 1
    },
    {
-    "host": "supabase.co.evil.com",
-    "arquivos": 1
-   },
-   {
     "host": "supabase.com",
     "arquivos": 1
    },
@@ -5691,15 +5740,15 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 99
+    "ocorrencias": 100
    },
    {
     "papel": "status",
-    "ocorrencias": 89
+    "ocorrencias": 91
    },
    {
     "papel": "dev",
-    "ocorrencias": 48
+    "ocorrencias": 47
    },
    {
     "papel": "button",
@@ -5707,7 +5756,7 @@
    },
    {
     "papel": "group",
-    "ocorrencias": 37
+    "ocorrencias": 38
    },
    {
     "papel": "user",

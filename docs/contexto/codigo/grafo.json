@@ -1,36 +1,36 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3424,
- "arestas": 13509,
+ "nos": 3434,
+ "arestas": 13564,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 788
+   "importado_por": 790
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 695
+   "importado_por": 696
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 589
+   "importado_por": 590
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 577
+   "importado_por": 578
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 454
+   "importado_por": 455
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 354
+   "importado_por": 355
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 329
+   "importado_por": 330
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 275
+   "importado_por": 276
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 175
+   "importado_por": 176
   },
   {
    "arquivo": "src/components/seo/PageSEO.tsx",
@@ -62,11 +62,11 @@
   },
   {
    "arquivo": "src/hooks/products/index.ts",
-   "importado_por": 143
+   "importado_por": 144
   },
   {
    "arquivo": "src/lib/kit-builder/index.ts",
-   "importado_por": 136
+   "importado_por": 137
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 97
+   "importado_por": 98
   },
   {
    "arquivo": "src/components/ui/table.tsx",
@@ -105,16 +105,16 @@
    "importado_por": 77
   },
   {
-   "arquivo": "src/lib/security/sanitize-error.ts",
+   "arquivo": "src/integrations/supabase/types.ts",
    "importado_por": 77
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 76
+   "arquivo": "src/lib/edge/safeInvokeCall.ts",
+   "importado_por": 77
   },
   {
-   "arquivo": "src/lib/edge/safeInvokeCall.ts",
-   "importado_por": 76
+   "arquivo": "src/lib/security/sanitize-error.ts",
+   "importado_por": 77
   },
   {
    "arquivo": "src/types/magazine.ts",
@@ -134,7 +134,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/index.ts",
-   "importado_por": 58
+   "importado_por": 59
   },
   {
    "arquivo": "src/utils/image-utils.ts",
@@ -158,7 +158,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 50
+   "importado_por": 51
   },
   {
    "arquivo": "src/components/ui/dropdown-menu.tsx",
@@ -587,9 +587,7 @@
   "recovery/src-legacy/src/utils/kitPdfGenerator.ts",
   "recovery/src-legacy/src/utils/templateExport.ts",
   "src/components/BridgeStatusBanner.tsx",
-  "src/components/LoadingScreen.tsx",
   "src/components/admin/ProductPersonalizationManager.tsx",
-  "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
   "src/components/admin/connections/ConnectionErrorDetailsDialog.tsx",
   "src/components/admin/connections/ErrorDetailsDialog.tsx",
   "src/components/admin/products/kit-components/index.ts",
@@ -602,7 +600,6 @@
   "src/components/common/LoadingOverlay.tsx",
   "src/components/common/StatusTimeline.tsx",
   "src/components/common/UrgencyBadge.tsx",
-  "src/components/compare/SortableColumnWrapper.tsx",
   "src/components/dashboard/index.ts",
   "src/components/dev/DevOnlyBridgeOverlay.tsx",
   "src/components/effects/index.ts",
@@ -614,13 +611,16 @@
   "src/components/inventory/StockCategoryTreeSelect.tsx",
   "src/components/kit-builder/KitMakerGuideHost.tsx",
   "src/components/kit-builder/KitTemplates.tsx",
-  "src/components/kit-builder/SavedArtworkThumbnail.tsx",
   "src/components/kit-builder/useDimensionDrafts.ts",
   "src/components/layout/Header.types.ts",
   "src/components/layout/PageHeader.tsx",
   "src/components/layout/index.ts",
   "src/components/loading/index.ts",
-  "src/components/mobile/index.ts"
+  "src/components/mobile/index.ts",
+  "src/components/mockup/TemplatePreview.tsx",
+  "src/components/novelties/NoveltiesSection.tsx",
+  "src/components/onboarding/index.ts",
+  "src/components/personalization/ThemeCustomization.tsx"
  ],
  "modulos_mais_acoplados": [
   {
@@ -630,7 +630,7 @@
   },
   {
    "modulo": "components/ui",
-   "depende_de": 7,
+   "depende_de": 8,
    "importado_por": 76
   },
   {
@@ -650,7 +650,7 @@
   },
   {
    "modulo": "components/admin",
-   "depende_de": 47,
+   "depende_de": 48,
    "importado_por": 12
   },
   {
@@ -665,7 +665,7 @@
   },
   {
    "modulo": "components/products",
-   "depende_de": 34,
+   "depende_de": 35,
    "importado_por": 17
   },
   {
@@ -690,8 +690,18 @@
   },
   {
    "modulo": "hooks/common",
-   "depende_de": 11,
+   "depende_de": 12,
    "importado_por": 26
+  },
+  {
+   "modulo": "services",
+   "depende_de": 15,
+   "importado_por": 22
+  },
+  {
+   "modulo": "lib/edge",
+   "depende_de": 3,
+   "importado_por": 33
   },
   {
    "modulo": "components/quotes",
@@ -704,19 +714,9 @@
    "importado_por": 27
   },
   {
-   "modulo": "lib/edge",
-   "depende_de": 3,
-   "importado_por": 32
-  },
-  {
    "modulo": "lib/security",
    "depende_de": 5,
    "importado_por": 30
-  },
-  {
-   "modulo": "services",
-   "depende_de": 13,
-   "importado_por": 22
   },
   {
    "modulo": "hooks/admin",

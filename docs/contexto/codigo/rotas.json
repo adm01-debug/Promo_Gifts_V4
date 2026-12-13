@@ -5,8 +5,8 @@
   "urls": 172,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 105,
-  "lazy": 222
+  "itens_menu": 107,
+  "lazy": 223
  },
  "urls": [
   {
@@ -43,6 +43,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -137,6 +138,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -321,6 +323,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -391,6 +394,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -482,6 +486,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -647,6 +652,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -813,7 +819,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 582
+   "arquivos_puxados": 586
   },
   {
    "protegida": false,
@@ -1203,6 +1209,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -1287,6 +1294,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -1502,6 +1510,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -1583,6 +1592,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -1852,7 +1862,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 433
+   "arquivos_puxados": 435
   },
   {
    "protegida": false,
@@ -1924,6 +1934,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -2011,6 +2022,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -2242,6 +2254,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -2326,6 +2339,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -2624,7 +2638,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 527
+   "arquivos_puxados": 529
   },
   {
    "protegida": false,
@@ -2821,6 +2835,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -2840,6 +2855,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useOverlayInteractivity",
     "useProductsColorsBatch",
@@ -2868,7 +2884,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 54
   },
   {
    "protegida": false,
@@ -2884,6 +2900,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -2901,6 +2918,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useProductsColorsBatch",
     "useProfileRoles"
@@ -2920,7 +2938,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 46
+   "arquivos_puxados": 47
   },
   {
    "protegida": false,
@@ -3082,6 +3100,7 @@
     "useAttributeGroups",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBackfillAttributes",
@@ -3105,7 +3124,9 @@
     "useCategories",
     "useCategoriesByIds",
     "useCategoriesTree",
+    "useCategoryAttributes",
     "useCategoryById",
+    "useCategoryColors",
     "useCategoryCopywriting",
     "useCategoryDescendants",
     "useCategoryHealth",
@@ -3197,6 +3218,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -3211,6 +3233,7 @@
     "useFilteredTechniques",
     "useFocusTrap",
     "useFreightPlan",
+    "useFreightQuote",
     "useFreightReadinessReport",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -3401,6 +3424,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -3481,6 +3505,7 @@
     "useAttributeGroups",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBackfillAttributes",
@@ -3503,7 +3528,9 @@
     "useCategories",
     "useCategoriesByIds",
     "useCategoriesTree",
+    "useCategoryAttributes",
     "useCategoryById",
+    "useCategoryColors",
     "useCategoryCopywriting",
     "useCategoryDescendants",
     "useCategoryHealth",
@@ -3593,6 +3620,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -3606,6 +3634,7 @@
     "useFilteredTechniques",
     "useFocusTrap",
     "useFreightPlan",
+    "useFreightQuote",
     "useFreightReadinessReport",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -3775,6 +3804,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -3838,6 +3868,7 @@
     "cart_templates",
     "catalog_analytics",
     "categories",
+    "category_attributes",
     "category_commemorative_dates",
     "category_copywriting_config",
     "category_icons",
@@ -3928,6 +3959,7 @@
     "fn_super_filtro_product_ids",
     "get_ai_generation_stats",
     "get_catalog_bestseller_page",
+    "get_category_colors",
     "get_copywriting_config",
     "get_favorite_list_counts",
     "get_profile_and_roles",
@@ -3976,7 +4008,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 668
+   "arquivos_puxados": 678
   },
   {
    "protegida": true,
@@ -4015,6 +4047,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -4109,6 +4142,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -4123,6 +4157,7 @@
     "useFilteredTechniques",
     "useFocusTrap",
     "useFreightPlan",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGeoBlocking",
@@ -4288,6 +4323,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSuggestProductMaterials",
     "useSupplierComparison",
     "useSupplierDefaultLeadTime",
@@ -4362,6 +4398,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -4453,6 +4490,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -4466,6 +4504,7 @@
     "useFilteredTechniques",
     "useFocusTrap",
     "useFreightPlan",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGeoBlocking",
@@ -4615,6 +4654,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSuggestProductMaterials",
     "useSupplierComparison",
     "useSupplierDefaultLeadTime",
@@ -4796,7 +4836,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 631
+   "arquivos_puxados": 638
   },
   {
    "protegida": true,
@@ -4815,6 +4855,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCategoryReviewQueue",
@@ -4858,6 +4899,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCategoryReviewQueue",
     "useCodigosSemMapeamento",
@@ -4913,7 +4955,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -4964,11 +5006,13 @@
     "useMemo",
     "useOverlayInteractivity",
     "useState",
+    "useStorageImageUrl",
     "useTheme",
     "useXbzImageStaging"
    ],
    "hooks_locais": [
     "useOverlayInteractivity",
+    "useStorageImageUrl",
     "useTheme",
     "useXbzImageStaging"
    ],
@@ -4988,7 +5032,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 28
+   "arquivos_puxados": 29
   },
   {
    "protegida": true,
@@ -5004,6 +5048,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useColaboradorLogado",
@@ -5023,6 +5068,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useColaboradorLogado",
     "useDpColaboradores",
@@ -5048,7 +5094,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -5112,6 +5158,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -5205,6 +5252,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -5453,6 +5501,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -5543,6 +5592,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -5877,7 +5927,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 596
+   "arquivos_puxados": 599
   },
   {
    "protegida": true,
@@ -5946,6 +5996,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -6030,6 +6081,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -6246,6 +6298,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -6327,6 +6380,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -6598,7 +6652,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 446
+   "arquivos_puxados": 448
   },
   {
    "protegida": true,
@@ -6657,6 +6711,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBackendTableColumns",
     "useBackendTableRows",
@@ -6679,6 +6734,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBackendTableColumns",
     "useBackendTableRows",
@@ -6707,7 +6763,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 54
   },
   {
    "protegida": true,
@@ -6723,6 +6779,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -6747,6 +6804,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCurationColorGroups",
     "useCurationDateColors",
@@ -6782,7 +6840,7 @@
     "menu",
     "option"
    ],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 46
   },
   {
    "protegida": true,
@@ -6799,6 +6857,7 @@
    "hooks": [
     "useApproveDeactivation",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBulkRequestDeactivation",
     "useCallback",
@@ -6830,6 +6889,7 @@
    "hooks_locais": [
     "useApproveDeactivation",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBulkRequestDeactivation",
     "useDeactivationRequests",
@@ -6873,7 +6933,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 55
+   "arquivos_puxados": 56
   },
   {
    "protegida": true,
@@ -6913,6 +6973,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBackendDiagnostic",
     "useCallback",
@@ -6929,6 +6990,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBackendDiagnostic",
     "useProductsColorsBatch",
@@ -6947,7 +7009,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -6999,6 +7061,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -7022,6 +7085,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useLinkPackaging",
     "useOverlayInteractivity",
@@ -7053,7 +7117,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 53
   },
   {
    "protegida": true,
@@ -7188,6 +7252,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -7272,6 +7337,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -7487,6 +7553,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -7568,6 +7635,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -7837,7 +7905,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 435
+   "arquivos_puxados": 437
   },
   {
    "protegida": true,
@@ -7875,6 +7943,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -7959,6 +8028,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -8186,6 +8256,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -8267,6 +8338,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -8550,7 +8622,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 441
+   "arquivos_puxados": 443
   },
   {
    "protegida": true,
@@ -8607,6 +8679,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
@@ -8616,6 +8689,7 @@
     "useDimensionCoverage",
     "useEffect",
     "useFreightPlan",
+    "useFreightQuote",
     "useFreightSettings",
     "useId",
     "useKitFreightPlan",
@@ -8640,12 +8714,14 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBusinessCalendarMutations",
     "useBusinessCalendarYear",
     "useDeletedShippingBoxes",
     "useDimensionCoverage",
     "useFreightPlan",
+    "useFreightQuote",
     "useFreightSettings",
     "useKitFreightPlan",
     "useOverlayInteractivity",
@@ -8688,7 +8764,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 104
+   "arquivos_puxados": 108
   },
   {
    "protegida": true,
@@ -8827,6 +8903,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -8886,6 +8963,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCustomKitPersistence",
     "useCustomKitsRealtime",
@@ -8963,7 +9041,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 117
+   "arquivos_puxados": 119
   },
   {
    "protegida": false,
@@ -9017,6 +9095,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -9033,6 +9112,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useProductsColorsBatch",
     "useProfileRoles"
@@ -9053,7 +9133,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 40
+   "arquivos_puxados": 41
   },
   {
    "protegida": true,
@@ -9070,6 +9150,7 @@
    "hooks": [
     "useAccessSecurity",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -9094,6 +9175,7 @@
    "hooks_locais": [
     "useAccessSecurity",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useLoginAttemptStats",
     "useLoginAttempts",
@@ -9128,7 +9210,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 53
   },
   {
    "protegida": true,
@@ -9279,6 +9361,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -9322,6 +9405,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -9379,7 +9463,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 71
+   "arquivos_puxados": 72
   },
   {
    "protegida": false,
@@ -9551,6 +9635,7 @@
    "hooks": [
     "useAjustarCreditoMockup",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -9578,6 +9663,7 @@
    "hooks_locais": [
     "useAjustarCreditoMockup",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDefinirLimitesMockup",
     "useMockupCreditosPainel",
@@ -9610,12 +9696,13 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "alert",
     "alertdialog",
     "dialog",
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 57
+   "arquivos_puxados": 59
   },
   {
    "protegida": false,
@@ -9634,6 +9721,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -9667,6 +9755,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCustomKitPersistence",
     "useDevAccessAudit",
@@ -9710,7 +9799,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 75
+   "arquivos_puxados": 77
   },
   {
    "protegida": false,
@@ -9751,6 +9840,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -9792,6 +9882,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -9848,7 +9939,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 64
+   "arquivos_puxados": 65
   },
   {
    "protegida": true,
@@ -9864,6 +9955,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -9881,6 +9973,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useOverlayInteractivity",
     "useProductsColorsBatch",
@@ -9909,7 +10002,7 @@
     "menu",
     "public"
    ],
-   "arquivos_puxados": 45
+   "arquivos_puxados": 46
   },
   {
    "protegida": true,
@@ -9965,6 +10058,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -10006,6 +10100,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -10063,7 +10158,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 66
+   "arquivos_puxados": 67
   },
   {
    "protegida": false,
@@ -10079,6 +10174,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -10122,6 +10218,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -10179,7 +10276,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 70
+   "arquivos_puxados": 71
   },
   {
    "protegida": true,
@@ -10276,6 +10373,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -10344,6 +10442,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -10437,7 +10536,7 @@
     "separator",
     "supervisor"
    ],
-   "arquivos_puxados": 130
+   "arquivos_puxados": 132
   },
   {
    "protegida": true,
@@ -10455,6 +10554,7 @@
     "useAnonAccessAudit",
     "useAnonExposureAudit",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBlockedAccessLog",
     "useCallback",
@@ -10503,6 +10603,7 @@
     "useAnonAccessAudit",
     "useAnonExposureAudit",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBlockedAccessLog",
     "useCloudStatus",
@@ -10572,7 +10673,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 93
   },
   {
    "protegida": true,
@@ -10589,6 +10690,7 @@
    "hooks": [
     "useAccessSecurity",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoRevocations",
     "useCallback",
@@ -10622,6 +10724,7 @@
    "hooks_locais": [
     "useAccessSecurity",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoRevocations",
     "useCanGrantMcpFull",
@@ -10674,7 +10777,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 94
+   "arquivos_puxados": 95
   },
   {
    "protegida": false,
@@ -10691,6 +10794,7 @@
    "hooks": [
     "useAccessSecurity",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -10714,6 +10818,7 @@
    "hooks_locais": [
     "useAccessSecurity",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDevChallenge",
     "useLoginAttemptStats",
@@ -10751,7 +10856,7 @@
     "menu",
     "supervisor"
    ],
-   "arquivos_puxados": 56
+   "arquivos_puxados": 57
   },
   {
    "protegida": true,
@@ -10770,6 +10875,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -10803,6 +10909,7 @@
     "useAllowedIPs",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCustomKitPersistence",
     "useDevAccessAudit",
@@ -10847,7 +10954,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 82
   },
   {
    "protegida": true,
@@ -10903,6 +11010,7 @@
    "hooks": [
     "useAdminSessions",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -10924,6 +11032,7 @@
    "hooks_locais": [
     "useAdminSessions",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useOverlayInteractivity",
     "useProductsColorsBatch",
@@ -10949,7 +11058,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 45
   },
   {
    "protegida": false,
@@ -10965,10 +11074,27 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
+    "useAutomationStats",
     "useCallback",
     "useContext",
+    "useCrmCompanies",
     "useEffect",
+    "useExternalCategories",
+    "useExternalClientContacts",
+    "useExternalCollections",
+    "useExternalColorGroups",
+    "useExternalColorVariations",
+    "useExternalCompanies",
+    "useExternalMaterialGroups",
+    "useExternalMaterialTypes",
+    "useExternalOrganizations",
+    "useExternalProducts",
+    "useExternalRamosAtividade",
+    "useExternalRamosAtividadeFilho",
+    "useExternalSuppliers",
+    "useExternalTechniques",
     "useImageCoverageTrend",
     "useImageQualityReport",
     "useLocation",
@@ -10983,12 +11109,31 @@
     "useQuery",
     "useRef",
     "useState",
+    "useSupplierPipelineHealth",
+    "useSuppliers",
     "useTheme",
     "useVideoHealth"
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
+    "useAutomationStats",
+    "useCrmCompanies",
+    "useExternalCategories",
+    "useExternalClientContacts",
+    "useExternalCollections",
+    "useExternalColorGroups",
+    "useExternalColorVariations",
+    "useExternalCompanies",
+    "useExternalMaterialGroups",
+    "useExternalMaterialTypes",
+    "useExternalOrganizations",
+    "useExternalProducts",
+    "useExternalRamosAtividade",
+    "useExternalRamosAtividadeFilho",
+    "useExternalSuppliers",
+    "useExternalTechniques",
     "useImageCoverageTrend",
     "useImageQualityReport",
     "useMedallionHealth",
@@ -10998,22 +11143,30 @@
     "useProductsColorsBatch",
     "useProfileRoles",
     "usePublicContract",
+    "useSupplierPipelineHealth",
+    "useSuppliers",
     "useTheme",
     "useVideoHealth"
    ],
    "tabelas": [
+    "categories",
+    "kill_switch_hits",
     "login_attempts",
     "profiles",
     "qa_image_coverage_log",
     "system_kill_switches",
+    "system_settings",
     "user_roles"
    ],
    "rpcs": [
     "check_image_quality_report",
     "check_video_health",
     "fn_admin_sync_external_connections",
+    "fn_should_apply_kill_switch",
+    "get_automation_stats",
     "get_profile_and_roles",
-    "log_user_logout"
+    "log_user_logout",
+    "record_platform_failure"
    ],
    "edges": [],
    "canais_realtime": [],
@@ -11025,7 +11178,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 66
+   "arquivos_puxados": 89
   },
   {
    "protegida": false,
@@ -11041,6 +11194,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -11081,6 +11235,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -11135,7 +11290,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 63
+   "arquivos_puxados": 64
   },
   {
    "protegida": true,
@@ -11209,6 +11364,7 @@
    "hooks": [
     "useAppHealth",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -11243,6 +11399,7 @@
    "hooks_locais": [
     "useAppHealth",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDevGate",
     "useErrorCounters",
@@ -11300,7 +11457,7 @@
     "menu",
     "region"
    ],
-   "arquivos_puxados": 117
+   "arquivos_puxados": 118
   },
   {
    "protegida": true,
@@ -11418,6 +11575,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -11511,6 +11669,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -11759,6 +11918,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -11849,6 +12009,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -12172,7 +12333,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 579
+   "arquivos_puxados": 582
   },
   {
    "protegida": true,
@@ -12188,6 +12349,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvatarUrl",
     "useCallback",
@@ -12205,6 +12367,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvatarUrl",
     "useOverlayInteractivity",
@@ -12233,7 +12396,7 @@
     "menu",
     "vendedor"
    ],
-   "arquivos_puxados": 51
+   "arquivos_puxados": 52
   },
   {
    "protegida": true,
@@ -12320,6 +12483,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -12407,6 +12571,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -12624,6 +12789,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -12708,6 +12874,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -12980,7 +13147,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 440
+   "arquivos_puxados": 442
   },
   {
    "protegida": true,
@@ -13016,6 +13183,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -13100,6 +13268,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -13316,6 +13485,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -13397,6 +13567,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -13668,7 +13839,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 436
+   "arquivos_puxados": 438
   },
   {
    "protegida": true,
@@ -13901,6 +14072,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -13925,6 +14097,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDevGate",
     "useIPValidation",
@@ -13952,7 +14125,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 61
+   "arquivos_puxados": 63
   },
   {
    "protegida": false,
@@ -13968,6 +14141,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -13986,6 +14160,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDeviceDetection",
     "useIPValidation",
@@ -14008,7 +14183,7 @@
    "papeis": [
     "status"
    ],
-   "arquivos_puxados": 44
+   "arquivos_puxados": 46
   },
   {
    "protegida": false,
@@ -14045,6 +14220,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -14129,6 +14305,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -14345,6 +14522,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -14426,6 +14604,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -14695,7 +14874,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 437
+   "arquivos_puxados": 439
   },
   {
    "protegida": false,
@@ -14815,6 +14994,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -14900,6 +15080,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -15118,6 +15299,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -15200,6 +15382,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -15475,7 +15658,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 455
+   "arquivos_puxados": 457
   },
   {
    "protegida": false,
@@ -15511,6 +15694,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -15596,6 +15780,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -15819,6 +16004,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -15901,6 +16087,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -16178,7 +16365,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 466
+   "arquivos_puxados": 468
   },
   {
    "protegida": false,
@@ -16214,6 +16401,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -16299,6 +16487,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -16454,6 +16643,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -16517,6 +16707,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -16599,6 +16790,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -16736,6 +16928,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -16872,7 +17065,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 452
+   "arquivos_puxados": 455
   },
   {
    "protegida": false,
@@ -16920,6 +17113,7 @@
     "useSegmentosCompletos",
     "useSegmentosPorRamo",
     "useState",
+    "useStorageImageUrl",
     "useToggleRamoAtividade",
     "useToggleSegmento",
     "useUpdateRamoAtividade",
@@ -16949,6 +17143,7 @@
     "useSegmentos",
     "useSegmentosCompletos",
     "useSegmentosPorRamo",
+    "useStorageImageUrl",
     "useToggleRamoAtividade",
     "useToggleSegmento",
     "useUpdateRamoAtividade",
@@ -16969,7 +17164,7 @@
     "alert",
     "region"
    ],
-   "arquivos_puxados": 58
+   "arquivos_puxados": 59
   },
   {
    "protegida": false,
@@ -17005,6 +17200,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useB2bCollectionBySlug",
@@ -17100,6 +17296,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -17252,6 +17449,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -17315,6 +17513,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useB2bCollectionBySlug",
@@ -17407,6 +17606,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -17542,6 +17742,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -17684,7 +17885,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 460
+   "arquivos_puxados": 463
   },
   {
    "protegida": false,
@@ -17720,6 +17921,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -17814,6 +18016,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -17992,6 +18195,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -18058,6 +18262,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -18149,6 +18354,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -18305,6 +18511,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -18458,7 +18665,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 533
+   "arquivos_puxados": 537
   },
   {
    "protegida": false,
@@ -18474,6 +18681,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useB2bCollectionBySlug",
     "useB2bCollectionMutations",
@@ -18497,6 +18705,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useB2bCollectionBySlug",
     "useB2bCollectionMutations",
@@ -18525,7 +18734,7 @@
     "listbox",
     "option"
    ],
-   "arquivos_puxados": 39
+   "arquivos_puxados": 40
   },
   {
    "protegida": false,
@@ -18585,6 +18794,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -18675,6 +18885,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -18818,9 +19029,12 @@
     "useSegmentosCompletos",
     "useSegmentosPorRamo",
     "useSellerCarts",
+    "useSensor",
+    "useSensors",
     "useSimilarProducts",
     "useSimulation",
     "useSimulatorPreferences",
+    "useSortable",
     "useSparklineData",
     "useSparklineDataByVariant",
     "useSpeechRecognition",
@@ -18829,6 +19043,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -18892,6 +19107,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -18979,6 +19195,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -19116,6 +19333,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -19257,7 +19475,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 470
+   "arquivos_puxados": 474
   },
   {
    "protegida": false,
@@ -19317,6 +19535,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -19403,6 +19622,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -19636,6 +19856,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -19719,6 +19940,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -20019,7 +20241,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 542
+   "arquivos_puxados": 544
   },
   {
    "protegida": false,
@@ -20037,9 +20259,12 @@
     "useCallback",
     "useEffect",
     "useMemo",
-    "useState"
+    "useState",
+    "useStorageImageUrl"
    ],
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useStorageImageUrl"
+   ],
    "tabelas": [],
    "rpcs": [],
    "edges": [
@@ -20048,7 +20273,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 8
+   "arquivos_puxados": 17
   },
   {
    "protegida": false,
@@ -20087,6 +20312,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -20175,6 +20401,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -20400,6 +20627,7 @@
     "useAriaLive",
     "useAuditLog",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -20485,6 +20713,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -20768,7 +20997,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 466
+   "arquivos_puxados": 469
   },
   {
    "protegida": false,
@@ -20804,6 +21033,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -20902,6 +21132,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -21086,6 +21317,7 @@
     "useStockSelection",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -21159,6 +21391,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -21252,6 +21485,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -21417,6 +21651,7 @@
     "useStockSelection",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -21585,7 +21820,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 567
+   "arquivos_puxados": 570
   },
   {
    "protegida": false,
@@ -21621,6 +21856,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -21705,6 +21941,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -21920,6 +22157,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -22001,6 +22239,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -22270,7 +22509,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 433
+   "arquivos_puxados": 435
   },
   {
    "protegida": false,
@@ -22306,6 +22545,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -22400,6 +22640,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -22576,6 +22817,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -22642,6 +22884,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -22733,6 +22976,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -22890,6 +23134,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -23045,7 +23290,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 540
+   "arquivos_puxados": 544
   },
   {
    "protegida": false,
@@ -23081,6 +23326,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBICategoryFocus",
@@ -23176,6 +23422,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -23395,6 +23642,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBICategoryFocus",
@@ -23487,6 +23735,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -23768,7 +24017,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 482
+   "arquivos_puxados": 484
   },
   {
    "protegida": false,
@@ -23804,6 +24053,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -23895,6 +24145,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -24112,6 +24363,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -24200,6 +24452,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -24476,7 +24729,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 445
+   "arquivos_puxados": 447
   },
   {
    "protegida": false,
@@ -24537,6 +24790,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -24631,6 +24885,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -24816,6 +25071,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -24884,6 +25140,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -24975,6 +25232,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -25141,6 +25399,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -25305,7 +25564,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 572
+   "arquivos_puxados": 576
   },
   {
    "protegida": false,
@@ -25396,6 +25655,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -25485,6 +25745,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -25720,6 +25981,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -25806,6 +26068,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -26099,7 +26362,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 485
+   "arquivos_puxados": 487
   },
   {
    "protegida": false,
@@ -26137,6 +26400,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -26161,6 +26425,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useDevGate",
     "useIPValidation",
@@ -26188,7 +26453,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 61
+   "arquivos_puxados": 63
   },
   {
    "protegida": false,
@@ -26206,6 +26471,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBluePremiumTheme",
     "useCallback",
@@ -26249,6 +26515,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBluePremiumTheme",
     "useCloudStatus",
@@ -26329,7 +26596,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 98
+   "arquivos_puxados": 99
   },
   {
    "protegida": false,
@@ -26347,6 +26614,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBluePremiumTheme",
     "useCallback",
@@ -26421,6 +26689,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBluePremiumTheme",
     "useCategoriasTecnicas",
@@ -26525,7 +26794,7 @@
     "spinbutton",
     "status"
    ],
-   "arquivos_puxados": 205
+   "arquivos_puxados": 206
   },
   {
    "protegida": false,
@@ -26645,6 +26914,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBluePremiumTheme",
     "useCallback",
@@ -26669,6 +26939,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useBluePremiumTheme",
     "useFavoriteTemplate",
@@ -26720,7 +26991,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 81
+   "arquivos_puxados": 82
   },
   {
    "protegida": false,
@@ -26756,6 +27027,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -26840,6 +27112,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -27055,6 +27328,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -27136,6 +27410,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -27411,7 +27686,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 456
+   "arquivos_puxados": 458
   },
   {
    "protegida": false,
@@ -27447,6 +27722,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -27531,6 +27807,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -27746,6 +28023,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -27827,6 +28105,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -28096,7 +28375,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 438
+   "arquivos_puxados": 440
   },
   {
    "protegida": false,
@@ -28112,6 +28391,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useContext",
@@ -28159,6 +28439,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCustomKitPersistence",
     "useCustomKitsRealtime",
@@ -28224,7 +28505,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 118
+   "arquivos_puxados": 119
   },
   {
    "protegida": false,
@@ -28285,6 +28566,7 @@
     "useAreaSize",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -28370,6 +28652,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -28597,6 +28880,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -28678,6 +28962,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -28966,7 +29251,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 491
+   "arquivos_puxados": 493
   },
   {
    "protegida": false,
@@ -29002,6 +29287,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -29086,6 +29372,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -29301,6 +29588,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -29382,6 +29670,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -29651,7 +29940,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 436
+   "arquivos_puxados": 438
   },
   {
    "protegida": false,
@@ -29709,6 +29998,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -29803,6 +30093,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -29977,6 +30268,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -30043,6 +30335,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -30134,6 +30427,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -30289,6 +30583,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -30444,7 +30739,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 528
+   "arquivos_puxados": 531
   },
   {
    "protegida": false,
@@ -30480,6 +30775,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -30577,6 +30873,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -30592,6 +30889,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -30851,6 +31149,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -30945,6 +31244,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -30959,6 +31259,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -31303,7 +31604,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 696
+   "arquivos_puxados": 701
   },
   {
    "protegida": false,
@@ -31341,6 +31642,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -31432,6 +31734,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -31447,6 +31750,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -31676,6 +31980,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -31764,6 +32069,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -31778,6 +32084,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -32085,7 +32392,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 597
+   "arquivos_puxados": 602
   },
   {
    "protegida": false,
@@ -32123,6 +32430,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -32217,6 +32525,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -32232,6 +32541,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -32480,6 +32790,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -32571,6 +32882,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -32585,6 +32897,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -32911,7 +33224,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 615
+   "arquivos_puxados": 620
   },
   {
    "protegida": false,
@@ -32947,6 +33260,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -33034,6 +33348,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -33265,6 +33580,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -33348,6 +33664,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -33644,7 +33961,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 521
   },
   {
    "protegida": false,
@@ -33713,6 +34030,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -33799,6 +34117,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -34032,6 +34351,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -34115,6 +34435,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -34410,7 +34731,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 516
+   "arquivos_puxados": 518
   },
   {
    "protegida": false,
@@ -34446,6 +34767,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -34543,6 +34865,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -34558,6 +34881,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -34817,6 +35141,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -34911,6 +35236,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -34925,6 +35251,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -35269,7 +35596,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 696
+   "arquivos_puxados": 701
   },
   {
    "protegida": false,
@@ -35305,6 +35632,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -35399,6 +35727,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -35414,6 +35743,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -35662,6 +35992,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -35753,6 +36084,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -35767,6 +36099,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -36093,7 +36426,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 615
+   "arquivos_puxados": 620
   },
   {
    "protegida": false,
@@ -36109,6 +36442,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -36153,6 +36487,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -36211,7 +36546,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 89
+   "arquivos_puxados": 90
   },
   {
    "protegida": false,
@@ -36360,6 +36695,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -36451,6 +36787,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -36595,6 +36932,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useReducer",
     "useRef",
@@ -36643,6 +36981,7 @@
     "useStockFreshness",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -36712,6 +37051,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -36800,6 +37140,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -36930,6 +37271,7 @@
     "useRecentProducts",
     "useRecentlyViewed",
     "useRecentlyViewedStore",
+    "useRecentlyViewedSync",
     "useReducedMotion",
     "useRelatedProducts",
     "useReplenishmentCount",
@@ -36973,6 +37315,7 @@
     "useStockFreshness",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -37140,7 +37483,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 585
+   "arquivos_puxados": 591
   },
   {
    "protegida": false,
@@ -37176,6 +37519,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -37270,6 +37614,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -37455,6 +37800,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -37523,6 +37869,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -37614,6 +37961,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -37780,6 +38128,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -37944,7 +38293,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 572
+   "arquivos_puxados": 576
   },
   {
    "protegida": false,
@@ -37960,6 +38309,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCloudStatus",
@@ -38003,6 +38353,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCloudStatus",
     "useCountUp",
@@ -38060,7 +38411,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": false,
@@ -38096,6 +38447,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -38180,6 +38532,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -38332,6 +38685,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -38395,6 +38749,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -38476,6 +38831,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -38611,6 +38967,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -38747,7 +39104,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 434
+   "arquivos_puxados": 437
   },
   {
    "protegida": false,
@@ -38783,6 +39140,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -38878,6 +39236,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -39053,6 +39412,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -39120,6 +39480,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -39212,6 +39573,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -39368,6 +39730,7 @@
     "useStockDailySummary",
     "useStockVelocity",
     "useStockVelocityPrefetch",
+    "useStorageImageUrl",
     "useSupplierComparison",
     "useSupplierFiscalData",
     "useSupplierNames",
@@ -39526,7 +39889,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 537
+   "arquivos_puxados": 540
   },
   {
    "protegida": false,
@@ -39592,7 +39955,7 @@
     "useCallback",
     "useDeferredValue",
     "useEffect",
-    "useMagazineBookmarks",
+    "useMagazineReaderState",
     "useMemo",
     "useOverlayInteractivity",
     "usePageZoom",
@@ -39602,7 +39965,7 @@
     "useState"
    ],
    "hooks_locais": [
-    "useMagazineBookmarks",
+    "useMagazineReaderState",
     "useOverlayInteractivity",
     "usePageZoom",
     "usePresentationMode"
@@ -39681,6 +40044,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCallback",
     "useCategoriasTecnicas",
@@ -39760,6 +40124,7 @@
    ],
    "hooks_locais": [
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useCategoriasTecnicas",
     "useCrmCompanies",
@@ -39851,7 +40216,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 187
+   "arquivos_puxados": 188
   },
   {
    "protegida": false,
@@ -39887,6 +40252,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -39974,6 +40340,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -39989,6 +40356,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -40210,6 +40578,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAutoSaveQuote",
     "useAvailableSizes",
@@ -40294,6 +40663,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -40308,6 +40678,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
     "useGlobalErrorCatcher",
@@ -40500,6 +40871,7 @@
     "ai_usage_logs",
     "ai_usage_quotas",
     "art_file_attachments",
+    "business_calendar",
     "cart_templates",
     "catalog_analytics",
     "categories",
@@ -40598,7 +40970,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 540
+   "arquivos_puxados": 547
   },
   {
    "protegida": false,
@@ -40634,6 +41006,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -40718,6 +41091,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -40933,6 +41307,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -41014,6 +41389,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -41283,7 +41659,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 457
+   "arquivos_puxados": 459
   },
   {
    "protegida": false,
@@ -41319,6 +41695,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -41407,6 +41784,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -41639,6 +42017,7 @@
     "useAppBootstrap",
     "useAriaLive",
     "useAuth",
+    "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvailableSizes",
     "useBadgeVisibilityStore",
@@ -41724,6 +42103,7 @@
     "useExternalTechniques",
     "useExternalVariantStock",
     "useFaixasPrecoOficial",
+    "useFavoriteBulkAdd",
     "useFavoriteListItems",
     "useFavoriteLists",
     "useFavoritePicker",
@@ -42019,7 +42399,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 473
+   "arquivos_puxados": 475
   },
   {
    "protegida": false,
@@ -42413,6 +42793,15 @@
    "resolve_para": "src/pages/admin/AdminSegurancaAcessoPage.tsx"
   },
   {
+   "rotulo": "Acessos Negados",
+   "destino": "/admin/rls-denials",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/admin/RlsDenialsAdminPage.tsx"
+  },
+  {
    "rotulo": "AI Router",
    "destino": "ai-router",
    "grupo": null,
@@ -42447,6 +42836,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/adminGroup.ts",
    "resolve_para": "src/components/audit/AuditReport.tsx"
+  },
+  {
+   "rotulo": "Auditoria de Propriedade",
+   "destino": "/admin/auditoria-propriedade",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/admin/OwnershipAuditAdminPage.tsx"
   },
   {
    "rotulo": "Auditoria RBAC",
@@ -43393,6 +43791,7 @@
   "AdminVideoVariantsPage": "src/pages/admin/AdminVideoVariantsPage.tsx",
   "AdminWorkflowsPage": "src/pages/admin/AdminWorkflowsPage.tsx",
   "AdvancedPriceSearchPage": "src/pages/tools/AdvancedPriceSearchPage.tsx",
+  "App": "src/App.tsx",
   "AppHealthDashboard": "src/components/admin/telemetry/AppHealthDashboard.tsx",
   "AppProviders": "src/components/providers/AppProviders.tsx",
   "AttributesManager": "src/components/admin/attributes-manager/index.ts",
