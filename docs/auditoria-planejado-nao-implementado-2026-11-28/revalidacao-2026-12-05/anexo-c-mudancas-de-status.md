@@ -1129,3 +1129,23 @@ projeto). O helper `src/lib/storage/signed-url.ts` (`parseStorageUrl`) foi escri
 tipo de URL, tem teste (`src/lib/storage/__tests__/signed-url.test.tsx`) e **nao e importado por nenhum
 consumidor** — trabalho parcial de outro agente que ainda precisa ser ligado. Fica aguardando decisao do dono
 entre tornar os dois buckets publicos (migration) ou assinar as URLs na leitura (codigo).
+
+## URLs de bucket privado passam a ser assinadas antes de renderizar (13/12/2026)
+
+O helper `useStorageImageUrl` (`src/lib/storage/signed-url.ts`) existia desde antes com cache de 6h,
+deduplicacao de requisicoes em voo e fallback para a URL original, mas **nenhum componente o importava** —
+trabalho parcial de outro agente parado no papel.
+
+Ligado agora em:
+
+- `src/components/storage/StorageImage.tsx` (novo) — `<img>` que assina antes de renderizar; usado no logo do
+  fornecedor (`SupplierTable.tsx`, `SupplierBasicTab.tsx`) e na miniatura do video (`VideoGrid.tsx`);
+- `src/components/ui/OptimizedImage.tsx` — a `src` de bucket do Storage passa pelo mesmo hook, o que cobre as
+  galerias de produto e o catalogo de uma vez.
+
+Motivo: o Storage recusa `/object/public/<bucket>/...` quando a flag do bucket e privada
+(`http=400 NoSuchBucket`, medido com a chave publica em 13/12), e `supplier-logos` e `product-videos` sao
+privados. URL externa (fornecedor, YouTube, `data:`) atravessa intacta porque `parseStorageUrl` devolve `null`.
+
+Verificacao: `tsc -p tsconfig.app.json` 0 erros; `OptimizedImage` 15 testes + `signed-url` 6 testes + novo
+`StorageImage` 3 testes + `videoValidation` 5 testes, todos passando.
