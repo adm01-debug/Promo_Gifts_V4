@@ -371,3 +371,18 @@ Cada linha: item, status antigo → novo e a evidência usada.
   confirmados `nao_iniciado`. Nao existe edge `freight-quote` em `supabase/functions` e nenhuma ocorrencia de
   "cotar frete" em `src`; o que existe hoje e `src/components/freight-plan/*` (plano, mix e prazo de producao),
   que nao cota preco. Depende de credencial de transportadora, entao fica para o dono escolher o provedor.
+
+## Revalidacao 2026-12-13 (suites P0, CSP e timeout de webhook)
+
+- **anexo A linha 190** `tests/p0/webhooks-resilience.test.ts` (9 testes P0 em skip/todo): `parcial` -> `resolvido`.
+  Hoje sao 25 casos ativos + 1 todo e rodam verdes (`npx vitest run tests/p0/webhooks-resilience.test.ts` ->
+  25 passed, 1 todo), incluindo idempotencia, HMAC e o handler real de `sync-quote-bitrix`.
+- **anexo A linha 205** `tests/p0/external-integrations.test.ts` (8 testes P0): `nao_iniciado` -> `resolvido`.
+  O arquivo hoje e `tests/p0/external-integrations.test.tsx`, com 12 casos ativos (external-db-bridge, cnpj-lookup,
+  elevenlabs-tts, PriceFreshnessBadge, GalleryVideoPlayer) e roda verde.
+- **anexo A linha 228** CSP liberando `cdn.gpteng.co`: `nao_iniciado` -> `parcial`. `vercel.json` nao cita mais o
+  CDN, entao a CSP nao libera; ainda existem 5 pastas `supabase/functions/test-*` no repositorio.
+- **anexo A linha 229** fetches externos sem timeout: `nao_iniciado` -> `resolvido`. As duas entregas de
+  `webhook-dispatcher` agora usam `AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS)` de 10s
+  (`supabase/functions/webhook-dispatcher/index.ts:39,196,374`), com guarda em
+  `tests/p0/webhook-dispatcher-timeout.test.ts`; as edges com interface ja usavam `fetchWithBreaker`.
