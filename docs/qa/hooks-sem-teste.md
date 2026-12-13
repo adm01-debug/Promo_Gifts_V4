@@ -27,12 +27,12 @@ item "P1 - linha 18 - docs/qa/hooks-sem-teste.md + testes dos hooks do dinheiro"
 | `useQuoteTemplates.ts` | `useQuoteTemplates.test.ts` |
 | `useQuoteVersions.ts` | `useQuoteVersions.test.ts` |
 | `useQuotes.ts` | `useQuotes.test.ts`, `.deleteNoToast.regression.test.tsx` |
+| `discountApprovalResponder.ts` | `discountApprovalResponder.test.ts` (7 casos): sem usuario, versao ausente, aprovacao/rejeicao pela RPC, 40001, 23514 e erro desconhecido. |
 
 ## Sem teste direto
 
 | Arquivo | Risco |
 | --- | --- |
-| `discountApprovalResponder.ts` | Fluxo financeiro de aprovacao de desconto; hoje so coberto de forma indireta por `discountApprovalFlow.test.ts`. Candidato a teste proprio com client mockado. |
 | `quoteTemplateItemGuard.ts` | Guard de item de template; sem teste direto. |
 | `restoredDraftBase.ts` | Base do rascunho restaurado; sem teste direto. |
 | `useQuoteBuilderState.helpers.ts` | Conversao de item/produto (inclui `min_quantity`) usada pelo builder; exercitada indiretamente pelos testes do `useQuoteBuilderState`. |
