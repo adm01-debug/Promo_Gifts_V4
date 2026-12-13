@@ -1,11 +1,9 @@
 /**
- * test-cart-concurrency — Edge function de CI para validar o constraint unique_cart_item_variant.
+ * cart-concurrency — utilitario de diagnostico (role dev), nao uma edge de teste.
  *
- * Simula 10 INSERTs simultâneos do MESMO item (mesmo product_id + color_name) e verifica
- * que o constraint UNIQUE NULLS NOT DISTINCT os colapsa para apenas 1 linha.
- *
- * IMPORTANTE: cria usuário temporário via auth.admin para satisfazer a FK
- *   seller_carts.seller_id → auth.users(id). Cleanup via deleteUser (CASCADE).
+ * Renomeado de `test-*` em 2026-12-13: o padrao `test-*` em supabase/functions/
+ * confundia com suite de teste (item 4 de edge-functions na auditoria) — estas
+ * funcoes nao tem assertion, so executam uma acao e devolvem contadores.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
