@@ -440,3 +440,10 @@ Cada linha: item, status antigo → novo e a evidência usada.
   schema public e zero segredos VAPID no vault: nem a base do recurso existe. Depende de decisao do dono.
 - **anexo A linha 364** fila `webhook_outbox` desligada: `decisao` -> `parcial (codigo + migration)`, mesma causa da
   linha 361; com a trigger da `20261223140000` o caminho evento -> outbox -> dispatcher fica fechado apos aplicar.
+
+## Revalidacao 2026-12-13 (reprocessamento de callback do CRM)
+
+- **anexo A linha 29** `crm-callback-reprocess` com logica duplicada: `nao_iniciado` -> `resolvido`. A copia local
+  `buildQuoteUpdates` divergia da RPC `fn_apply_crm_callback` (em `sent_to_client` sobrescrevia `sent_at`, que o banco
+  preserva). A edge agora chama a RPC, igual a `receive-crm-callback`. Guarda em
+  `tests/security/crm-callback-mapeamento-unico.test.ts` (3 casos verdes).
