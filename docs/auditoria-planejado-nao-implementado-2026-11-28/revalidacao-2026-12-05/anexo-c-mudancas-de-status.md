@@ -810,3 +810,26 @@ Suíte completa medida antes/depois em worktree isolado (`2251` arquivos, `37581
   percurso caixa-primeiro existe (`e2e/flows/06c-kit-box-first-quote.spec.ts` + `e2e/helpers/kit-quote-rest.ts`)
   e a camada que roda sempre soma 15 casos verdes (`wizard-navigation.test.ts` 10,
   `WizardSteps.flow.test.tsx` 5). Continua `parcial` porque a execucao autenticada e opt-in e nunca rodou.
+
+## Alçada de desconto: server-side confirmado no banco vivo (2026-12-24)
+
+- **anexo-a — orcamentos-quotes — linha 1**: `parcial → codigo` → `resolvido → codigo`.
+- **anexo-a — Reconferência dos 204 itens — P0 linha 56**: `implementado_errado → codigo` →
+  `resolvido → codigo`.
+- **anexo-a — Efeito real dos commits mergeados — P1 linha 0**: `implementado_errado → codigo` →
+  `resolvido → codigo`.
+
+Causa da dúvida: o catálogo olhava o `front` (`DiscountApprovalQueue`, aviso de alçada na tela) e o arquivo
+de migration, não o efeito no banco. Medido agora em produção, só com `SELECT`:
+
+- `pg_get_functiondef` de `fn_quotes_validate_discount`, `request_discount_approval_transactional` e
+  `assert_quote_discount_integrity` → as três chamam `quote_discount_approval_threshold(_seller_id)`.
+- `quote_discount_approval_threshold` devolve `approval_required_above` apenas quando ele é **estritamente maior**
+  que `max_discount_percent` (evita criar exigência nova onde o teto da coluna já governa).
+- `fn_quotes_validate_discount_amount()` lê `approval_required_above_amount` e levanta exceção quando o
+  desconto em reais passa da alçada sem `discount_approval_requests` aprovada para o `quote_id`.
+- `pg_trigger` → `trg_quotes_validate_discount_amount` em `public.quotes` com `tgenabled='O'` (ativo).
+- `information_schema.columns` de `seller_discount_limits` → `approval_required_above` e
+  `approval_required_above_amount` presentes.
+
+**O que continua aberto (dono):** nada em código. A tela que grava a alçada em reais já está no repositório (`src/pages/admin/SellerDiscountLimitsAdminPage.tsx` e `SellerDiscountLimitRow.tsx`, com `SellerDiscountLimitsAdminPage.approvalAbove.test.tsx`) e a coluna já existe em produção; falta só confirmar que o deploy da Vercel publicou essa versão — depende de token do projeto Vercel, que não tenho.
