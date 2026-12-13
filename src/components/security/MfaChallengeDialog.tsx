@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { mfaErrorTitle, safeMfaCall } from '@/lib/auth/safeMfaCall';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -54,8 +55,17 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
       return;
     }
     (async () => {
-      const { data } = await supabase.auth.mfa.listFactors();
-      const verifiedFactor = data?.totp?.find((f) => f.status === 'verified');
+      // Antes: um erro de rede aqui deixava factorId nulo e o diálogo travado
+      // sem explicação. safeMfaCall dá timeout, retry e mensagem.
+      const res = await safeMfaCall(() => supabase.auth.mfa.listFactors(), {
+        op: 'mfaListFactors',
+      });
+      if (res.kind === 'err') {
+        toast.error(mfaErrorTitle(res.errorKind), { description: res.userMessage });
+        setFactorId(null);
+        return;
+      }
+      const verifiedFactor = res.data?.totp?.find((f) => f.status === 'verified');
       setFactorId(verifiedFactor?.id ?? null);
     })();
   }, [open]);
@@ -66,14 +76,42 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
     inFlightRef.current = true;
     setLoading(true);
     try {
-      const { data: challenge, error: cErr } = await supabase.auth.mfa.challenge({ factorId });
-      if (cErr) throw cErr;
-      const { error: vErr } = await supabase.auth.mfa.verify({
-        factorId,
-        challengeId: challenge.id,
-        code,
+      const challengeRes = await safeMfaCall(() => supabase.auth.mfa.challenge({ factorId }), {
+        op: 'mfaChallenge',
       });
-      if (vErr) throw vErr;
+      if (challengeRes.kind === 'err') {
+        inFlightRef.current = false;
+        toast.error(mfaErrorTitle(challengeRes.errorKind), {
+          description: challengeRes.userMessage,
+        });
+        setCode('');
+        return;
+      }
+      if (!challengeRes.data) {
+        inFlightRef.current = false;
+        toast.error('Falha na verificação', { description: 'Tente novamente em instantes.' });
+        setCode('');
+        return;
+      }
+      // verify NUNCA retenta: reenviar o mesmo código queima o OTP (422) e pode
+      // bloquear o fator. maxRetries: 1 = uma única tentativa, sem retry.
+      // extraído do objeto: o TS não mantém o estreitamento de `.data` dentro do closure
+      const challengeId = challengeRes.data.id;
+      const verifyRes = await safeMfaCall(
+        () =>
+          supabase.auth.mfa.verify({
+            factorId,
+            challengeId,
+            code,
+          }),
+        { op: 'mfaVerify', maxRetries: 1 },
+      );
+      if (verifyRes.kind === 'err') {
+        inFlightRef.current = false;
+        toast.error(mfaErrorTitle(verifyRes.errorKind), { description: verifyRes.userMessage });
+        setCode('');
+        return;
+      }
       setVerified(true); // trava a UI; inFlightRef permanece travado ate o dialog fechar
       // Sessão elevada com sucesso — remove flag "dispensado" para não
       // impactar navegações admin subsequentes.
@@ -81,9 +119,11 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
       await refreshAAL();
       toast.success('Acesso administrativo liberado');
     } catch {
+      // safeMfaCall não lança: aqui só chega exceção inesperada (clearDismissed,
+      // refreshAAL). Não afirmar "código inválido" sem saber que foi isso.
       inFlightRef.current = false; // libera para nova tentativa
-      toast.error('Código inválido', {
-        description: 'Tente novamente',
+      toast.error('Falha na verificação', {
+        description: 'Tente novamente em instantes.',
       });
       setCode('');
     } finally {
@@ -150,8 +190,6 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
       navigate('/', { replace: true });
     }
   }
-
-
 
   return (
     <Dialog

@@ -321,3 +321,35 @@ describe('as miniaturas de arte salva do kit continuam com URL assinada', () => 
     expect(thumb).toContain('useSignedPersonalizationImageUrl(url)');
   });
 });
+
+describe('os diálogos de MFA passam pelo wrapper resiliente', () => {
+  it('MfaChallengeDialog usa safeMfaCall em listFactors, challenge e verify', () => {
+    const tela = ler('src/components/security/MfaChallengeDialog.tsx');
+    expect(tela).toContain("import { mfaErrorTitle, safeMfaCall } from '@/lib/auth/safeMfaCall'");
+    expect(tela).toContain("op: 'mfaListFactors'");
+    expect(tela).toContain("op: 'mfaChallenge'");
+    expect(tela).toContain("{ op: 'mfaVerify', maxRetries: 1 }");
+    // nenhum toast afirma "Código inválido" sem o wrapper ter classificado o erro
+    expect(tela).not.toContain("toast.error('Código inválido'");
+  });
+
+  it('MfaEnrollmentDialog usa safeMfaCall em enroll, challenge e verify', () => {
+    const tela = ler('src/components/security/MfaEnrollmentDialog.tsx');
+    expect(tela).toContain("import { mfaErrorTitle, safeMfaCall } from '@/lib/auth/safeMfaCall'");
+    expect(tela).toContain("op: 'mfaEnroll'");
+    expect(tela).toContain("op: 'mfaChallenge'");
+    expect(tela).toContain("{ op: 'mfaVerify', maxRetries: 1 }");
+  });
+
+  it('verify nunca retenta: maxRetries 1 nos dois diálogos', () => {
+    for (const f of [
+      'src/components/security/MfaChallengeDialog.tsx',
+      'src/components/security/MfaEnrollmentDialog.tsx',
+    ]) {
+      const tela = ler(f);
+      const verifyOps = tela.match(/op: 'mfaVerify'[^}]*/g) ?? [];
+      expect(verifyOps.length).toBeGreaterThan(0);
+      for (const op of verifyOps) expect(op).toContain('maxRetries: 1');
+    }
+  });
+});
