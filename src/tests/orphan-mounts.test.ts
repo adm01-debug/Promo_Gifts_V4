@@ -373,3 +373,18 @@ describe('a guarda de RLS roda no boot', () => {
     expect(val).toContain("log.error('rls_validator_exception'");
   });
 });
+
+describe('a hidratação de auth é medida', () => {
+  it('useProfileRoles registra cada busca no useAuthHydrationMetrics', () => {
+    const hook = ler('src/hooks/auth/useProfileRoles.ts');
+    expect(hook).toContain(
+      "import { useAuthHydrationMetrics } from '@/hooks/auth/useAuthHydrationMetrics'",
+    );
+    expect(hook).toContain('const hydrationMetrics = useAuthHydrationMetrics();');
+    expect(hook).toContain('metrics.recordHydration(');
+    // o ciclo fecha: p95 lento sai na telemetria e o signOut zera as amostras
+    expect(hook).toContain("log.warn('hydration_slow'");
+    expect(hook).toContain('hydrationMetricsRef.current.resetMetrics();');
+    expect(hook).toContain('getHydrationMetrics: hydrationMetrics.getMetrics,');
+  });
+});
