@@ -545,3 +545,14 @@ Cada linha: item, status antigo → novo e a evidência usada.
   recorte da migration + marcadores do contrato); falta apenas gravar a versão da regra no orçamento.
 - Harness: `tests/sql/kit-quote/run-tests.py`, casos em `fixture.sql` e `assert.sql`; script
   `npm run test:kit-quote:postgres`.
+## Kit Maker — concorrência real no orçamento (2026-12-13)
+
+- **testes-qa-e2e linha 12** `nao_iniciado · codigo` → `resolvido · codigo`: o harness
+  `tests/sql/kit-quote` passou a abrir **duas conexões simultâneas** na mesma `request_id`. O segundo cliente
+  fica bloqueado no `pg_advisory_xact_lock` da função até o primeiro commitar (espera medida ≥1s), depois
+  recebe **o mesmo** orçamento. Contagem antes/depois: +1 em `quotes`, +1 em `kit_quote_requests` — duplo clique
+  em "Criar Orçamento" não cria dois pedidos.
+- **testes-qa-e2e linha 16** `parcial · codigo` → `resolvido · codigo`: os casos de repetição, rollback e
+  concorrência que faltavam agora existem e rodam em PostgreSQL descartável.
+- O runner também falha se o corpo aplicado divergir do recorte da migration (md5 de `prosrc`) ou se algum dos
+  seis marcadores do contrato de revalidação desaparecer, então a suíte trava a paridade TS↔SQL junto.
