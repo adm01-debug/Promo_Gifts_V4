@@ -154,6 +154,8 @@ export interface Product {
    */
   color_swatches?: ColorSwatch[] | null;
   has_colors?: boolean | null;
+  /** Medallion 4.3: produto tem ao menos um vídeo (v_products_public.has_video). */
+  hasVideo?: boolean | null;
 
   /**
    * FAN-OUT DE COR: quando o filtro de cor está ativo, um produto pode aparecer

@@ -125,6 +125,8 @@ export function mapLightweightToProduct(
     // Habilita ColorSwatchPicker quando useColorSwatchesV2=true e o array não estiver vazio.
     color_swatches: (p.color_swatches as ColorSwatch[] | null | undefined) ?? undefined,
     has_colors: p.has_colors ?? null,
+    // Medallion 4.3: selo de vídeo no card. Ausente no SELECT anônimo (grant por coluna).
+    hasVideo: p.has_video === true,
   };
 }
 
@@ -181,6 +183,20 @@ export const PRODUCT_SELECT_LIGHTWEIGHT =
   // COLOR SWATCHES V2 (2026-06-22): JSONB pré-computado para ColorSwatchPicker.
   // v_products_public atualizada para incluir estes campos. 7.153 produtos.
   'color_swatches, has_colors';
+/**
+ * `has_video` só é legível por usuário autenticado: a v_products_public tem grant
+ * por coluna e `anon` recebe 42501 se a coluna entrar no SELECT. Por isso o campo
+ * entra apenas quando existe sessão — visitante anônimo segue com o SELECT atual.
+ */
+async function selectLightweight(): Promise<string> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session ? `${PRODUCT_SELECT_LIGHTWEIGHT}, has_video` : PRODUCT_SELECT_LIGHTWEIGHT;
+  } catch {
+    return PRODUCT_SELECT_LIGHTWEIGHT;
+  }
+}
+
 // FIX 2026-06-14 (catalog-search-audit): incluídos supplier_reference e short_description.
 // Antes ausentes no SELECT -> mapLightweightToProduct gravava supplier_reference=null e
 // description='' em TODO produto da grade, neutralizando o re-rank/substring client-side por
@@ -322,10 +338,12 @@ async function fetchCatalogPage(
   const isFirstLoad = offset === 0;
   const pagesToFetch = isFirstLoad ? CATALOG_BATCH_PAGES : 1;
 
+  const lightweightSelect = await selectLightweight();
+
   const batchQueries = Array.from({ length: pagesToFetch }, (_, i) => ({
     table: 'products',
     operation: 'select' as const,
-    select: PRODUCT_SELECT_LIGHTWEIGHT,
+    select: lightweightSelect,
     filters,
     orderBy,
     secondaryOrderBy,
@@ -344,7 +362,7 @@ async function fetchCatalogPage(
       dbInvoke<LightweightProduct>({
         table: 'products',
         operation: 'select',
-        select: PRODUCT_SELECT_LIGHTWEIGHT,
+        select: lightweightSelect,
         filters,
         orderBy,
         secondaryOrderBy,
