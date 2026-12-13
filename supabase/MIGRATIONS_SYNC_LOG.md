@@ -3353,3 +3353,9 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+
+## 2026-12-13 — crons de kit voltam ao fn_cron_safe_run
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211012000` | `20261211012000_reembrulha_crons_kit_ficha.sql` | `56eb1cf786b00cbf5f553e4442429d8a2537899b0e31a60f17f99768915fd441` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211012000`). Reembrulha kit-ficha-promote/parse-site/fetch (recriados sem wrapper em 12/12 ~16:00 UTC), chaves 9260283–9260285. Rollback em `supabase/rollbacks/20261211012000_rollback.sql`. |
