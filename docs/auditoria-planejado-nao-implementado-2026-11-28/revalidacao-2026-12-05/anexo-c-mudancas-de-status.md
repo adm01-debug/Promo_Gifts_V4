@@ -506,3 +506,8 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `refetchOnWindowFocus` (`query-config.ts:275`) escondem.
 - **Linha 56** `parcial`: o servidor revalida preço em `fn_kit_quote_assert_server_price`, mas não há
   teste de paridade TS↔SQL nem versão da regra gravada no orçamento.
+
+- **Correção da linha 35 (2026-12-24)**: a reclassificação anterior dizia que a queda de estoque
+  durante a revisão ficava escondida pelo cache de 60s. Não fica: `useKitBuilderQuote.ts:381-391`
+  refaz a checagem ao vivo no clique de criar orçamento e aborta em `unavailable`/`unknown`. O item
+  passa a `implementado`; o cache só afeta o painel de resumo.
