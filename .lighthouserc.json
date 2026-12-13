@@ -13,7 +13,8 @@
           "uses-http2",
           "redirects-http",
           "is-on-https",
-          "uses-long-cache-ttl"
+          "uses-long-cache-ttl",
+          "is-crawlable"
         ]
       }
     },
@@ -31,6 +32,7 @@
             "is-on-https": "off",
             "redirects-http": "off",
             "uses-long-cache-ttl": "off",
+            "is-crawlable": "off",
             "color-contrast": ["warn", { "minScore": 0.9 }]
           }
         },
@@ -46,6 +48,7 @@
             "is-on-https": "off",
             "redirects-http": "off",
             "uses-long-cache-ttl": "off",
+            "is-crawlable": "off",
             "color-contrast": ["warn", { "minScore": 0.9 }]
           }
         }

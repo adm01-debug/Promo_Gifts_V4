@@ -2,7 +2,7 @@
  * useProductStockSyncedAt (P0 #44)
  *
  * Resolve a data de sincronização de estoque exibida na página do produto:
- * a da variação selecionada; se ela não tiver âncora no bronze, a mais recente
+ * a da variação selecionada; se ela não tiver carimbo de estoque no Ouro, a mais recente
  * disponível entre as variações (para não esconder o badge por causa de uma cor
  * sem mapeamento); `null` quando nenhuma variação tem âncora.
  *
