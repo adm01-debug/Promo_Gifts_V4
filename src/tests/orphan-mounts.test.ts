@@ -353,3 +353,23 @@ describe('os diálogos de MFA passam pelo wrapper resiliente', () => {
     }
   });
 });
+
+describe('a guarda de RLS roda no boot', () => {
+  it('AppBootstrap chama validateRLSPolicies depois de confirmar a sessão', () => {
+    const boot = ler('src/components/providers/AppBootstrap.tsx');
+    expect(boot).toContain("import { validateRLSPolicies } from '@/lib/supabase/rls-validator'");
+    expect(boot).toContain('void validateRLSPolicies();');
+    // só com sessão: sem ela o validador devolve "deferred" e o boot segue
+    const posSessao = boot.indexOf('void validateRLSPolicies();');
+    const guarda = boot.indexOf('if (!sessionData?.session) return;');
+    expect(guarda).toBeGreaterThan(-1);
+    expect(posSessao).toBeGreaterThan(guarda);
+  });
+
+  it('o validador não derruba o boot e loga o resultado', () => {
+    const val = ler('src/lib/supabase/rls-validator.ts');
+    expect(val).toContain("log.info('rls_validation_ok'");
+    expect(val).toContain("log.error('rls_validation_failed'");
+    expect(val).toContain("log.error('rls_validator_exception'");
+  });
+});
