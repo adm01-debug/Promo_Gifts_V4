@@ -52,13 +52,16 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
     // (ProductTableRow.tsx:274-277).
     const nome = page.locator('p.cursor-default.truncate').first();
     await nome.scrollIntoViewIfNeeded({ timeout: 15_000 });
-    // O HoverCard do Radix abre no pointerenter. O mouse de verdade não serve
-    // aqui: a tabela rola na horizontal e a coluna do nome fica fora da
-    // viewport, então `hover` falha com "Element is outside of the viewport"
-    // mesmo com force (run 49147257785) e sem force fica pendurado até o
-    // timeout do teste (run 49141988867). dispatchEvent não exige viewport.
-    await nome.dispatchEvent('pointerenter');
-    await nome.dispatchEvent('mouseover');
+    // O HoverCard do Radix abre no onPointerEnter do React, que o React
+    // sintetiza a partir do evento nativo 'pointerover' (que faz bubble);
+    // 'pointerenter' puro não sobe e nunca chega no listener delegado da
+    // raiz — por isso o run 49149494354 (dispatchEvent('pointerenter')) nem
+    // abriu o card. O mouse de verdade também não serve: a tabela rola na
+    // horizontal, a coluna do nome fica fora da viewport, e `hover` falha com
+    // "Element is outside of the viewport" mesmo com force (run 49147257785)
+    // ou pendura até o timeout sem force (run 49141988867).
+    await nome.dispatchEvent('pointerover', { bubbles: true, pointerType: 'mouse' });
+    await nome.dispatchEvent('mouseover', { bubbles: true });
     if (!(await page.locator('[data-radix-popper-content-wrapper]').first().isVisible().catch(() => false))) {
       // Fallback: mouse real, para o caso de a linha estar visível de fato.
       await nome.hover({ force: true, timeout: 10_000 }).catch(() => undefined);
