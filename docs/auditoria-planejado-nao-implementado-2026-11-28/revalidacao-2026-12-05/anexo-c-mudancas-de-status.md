@@ -342,3 +342,10 @@ Cada linha: item, status antigo → novo e a evidência usada.
   herda os valores da linha `custom_kits` lida (RLS do dono), nao de input do usuario; o "preco vindo do navegador"
   do catalogo original nao se aplica a este fluxo. O que falta e RPC de duplicacao (nao existe em producao:
   `pg_proc` so tem `magazine_duplicate_atomic` e `magazine_duplicate_v2`), item de migration.
+
+## Revalidacao 2026-12-13 (anexo B: transformers, toque de 44px, painel de seguranca)
+
+- **anexo B Linhas 15/50/84** transformer lendo `products.allowed_variant_ids`: `implementado_errado` -> `resolvido`
+  (`product_kit_components.allowed_variant_ids` via `allowed-variants.ts`).
+- **anexo B linha 16 (ui)** toque de 44px sobreposto no Kit Maker: `implementado_errado` -> `resolvido` (PR #4908).
+- **anexo B (notificacoes)** painel de seguranca lendo `notifications`: `implementado_errado` -> `resolvido` (PR #4984).
