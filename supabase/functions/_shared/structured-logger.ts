@@ -29,6 +29,7 @@
  */
 
 import { REQUEST_ID_HEADER } from "./request-id.ts";
+import { isSensitiveLogKey, maskLogText, safeErrorFields } from "./log-safety.ts";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -55,16 +56,39 @@ export interface StructuredLogger {
   child: (extra: Record<string, unknown>) => StructuredLogger;
 }
 
+/**
+ * Redação de PII/segredos na borda do log: nenhum campo sai cru.
+ * Chaves sensíveis viram `[redacted]`; strings passam por `maskLogText`
+ * (e-mail, CPF, telefone, JWT, bearer e ref do Supabase são mascarados).
+ */
+function maskLogValue(key: string, value: unknown, depth = 0): unknown {
+  if (isSensitiveLogKey(key)) return "[redacted]";
+  if (typeof value === "string") return maskLogText(value);
+  if (value === null || typeof value === "number" || typeof value === "boolean") return value;
+  if (Array.isArray(value)) return value.slice(0, 50).map((v) => maskLogValue(key, v, depth + 1));
+  if (typeof value === "object") {
+    if (depth >= 3) return "[objeto:profundo]";
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = maskLogValue(k, v, depth + 1);
+    }
+    return out;
+  }
+  return value;
+}
+
 function serializeError(value: unknown): Record<string, unknown> {
   if (value instanceof Error) {
+    const safe = safeErrorFields(value);
     return {
-      name: value.name,
-      message: value.message,
-      stack: value.stack?.split("\n").slice(0, 5).join("\n"),
+      ...safe,
+      stack: value.stack
+        ? value.stack.split("\n").slice(0, 5).map((line) => maskLogText(line, 400)).join("\n")
+        : undefined,
     };
   }
-  if (value && typeof value === "object") return value as Record<string, unknown>;
-  return { value: String(value) };
+  if (value && typeof value === "object") return safeErrorFields(value);
+  return { value: maskLogText(String(value)) };
 }
 
 function emit(
@@ -83,11 +107,13 @@ function emit(
     request_id: requestId,
     event,
     elapsed_ms: Date.now() - startedAt,
-    ...base,
   };
+  for (const [k, v] of Object.entries(base)) {
+    line[k] = maskLogValue(k, v);
+  }
   if (fields) {
     for (const [k, v] of Object.entries(fields)) {
-      line[k] = k === "err" || k === "error" ? serializeError(v) : v;
+      line[k] = k === "err" || k === "error" ? serializeError(v) : maskLogValue(k, v);
     }
   }
   const out = JSON.stringify(line);

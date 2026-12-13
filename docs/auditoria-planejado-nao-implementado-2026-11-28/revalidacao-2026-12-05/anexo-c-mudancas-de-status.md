@@ -1015,3 +1015,20 @@ têm `public = false`. O que faltava era provar que a *policy* também não abre
 O código já usa URL assinada (`src/lib/mockup-storage.ts:58`, `createSignedUrls`) e o capture offscreen
 carrega a trava comentada (`src/components/mockup/approval/OffscreenLayoutCapture.tsx:135`). Nada a
 implementar: era item de medição, e a medição fecha.
+
+## Revalidação 13/12 — redação de PII no logger de edge (anexo A linha 52)
+
+`createStructuredLogger` passou a mascarar tudo o que emite. Antes, `emit()` copiava `base` e `fields`
+crus e `serializeError()` devolvia `message` intacta — qualquer edge que logasse `{ err }` com um
+e-mail na mensagem gravava o e-mail no Logflare.
+
+Regras aplicadas na borda do log (`_shared/log-safety.ts`):
+
+- chave sensível (`token`, `authorization`, `apikey`, `secret`, `password`...) → `[redacted]`;
+- e-mail → `[masked:email]`; CPF → `[masked:cpf]`; telefone BR → `[masked:phone]`;
+- JWT, `Bearer`, segredo em query string e ref do Supabase → `[masked]`/`[masked-ref]`;
+- objeto aninhado desce até 3 níveis (além disso vira `[objeto:profundo]`, nunca cru);
+- `err` mantém `name`/`code`/`status` e mascara `message`/`stack`.
+
+Guardas: `_shared/structured-logger.test.ts` (10 testes) e suíte `_shared` inteira 147/147.
+Gap remanescente medido: 110 chamadas de `console.*` direto em 68 edges, que não usam o logger.
