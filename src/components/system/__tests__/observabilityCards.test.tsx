@@ -41,7 +41,9 @@ vi.mock('@/hooks/admin/usePipelineKnownIssues', () => ({
 vi.mock('@/hooks/admin/usePipelineHealthHistory', () => ({
   usePipelineHealthHistory: () => h.state.history,
 }));
+vi.mock('@/hooks/admin/useCiVitality', () => ({ useCiVitality: () => h.state.vitality }));
 
+import { CiVitalityCard } from '../CiVitalityCard';
 import { ImageCoverageTrendCard } from '../ImageCoverageTrendCard';
 import { ImageQualityCard, VideoHealthCard } from '../MediaHealthCard';
 import { PipelineHealthHistoryCard } from '../PipelineHealthHistoryCard';
@@ -263,5 +265,91 @@ describe('PipelineHealthHistoryCard', () => {
     h.state.history = q({ data: [] });
     render(<PipelineHealthHistoryCard />);
     expect(screen.getByText('Nenhuma verificação registrada ainda.')).toBeInTheDocument();
+  });
+});
+
+describe('CiVitalityCard', () => {
+  it('loading mostra skeleton', () => {
+    h.state.vitality = q({ isLoading: true });
+    render(<CiVitalityCard />);
+    expect(screen.getByTestId('ci-vitality-loading')).toBeInTheDocument();
+  });
+
+  it('erro mostra a mensagem da RPC e Tentar de novo refaz a consulta', () => {
+    const refetch = vi.fn();
+    h.state.vitality = q({ isError: true, error: new Error('rpc falhou'), refetch });
+    render(<CiVitalityCard />);
+    expect(screen.getByRole('alert')).toHaveTextContent('rpc falhou');
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it('sem snapshot avisa que o cron pode nao estar agendado', () => {
+    h.state.vitality = q({ data: { snapshots: [], alerts: [] } });
+    render(<CiVitalityCard />);
+    expect(screen.getByText(/ainda n\u00e3o registrou nenhuma verifica\u00e7\u00e3o/)).toBeInTheDocument();
+  });
+
+  it('fila travada: selo, alerta aberto, workflows sem sucesso e metricas', () => {
+    h.state.vitality = q({
+      data: {
+        snapshots: [
+          {
+            id: 's1',
+            checked_at: '2026-12-13T12:00:00Z',
+            verdict: 'fila_travada',
+            reason: '3 run(s) em fila ha mais de 2h',
+            runs_total: 30,
+            runs_em_fila: 3,
+            runs_fila_antiga: 3,
+            runs_startup_failure: 0,
+            horas_sem_sucesso: 0.5,
+            workflows_sem_sucesso: [{ workflow: 'P0 Suites', horas_sem_sucesso: 7.5 }],
+          },
+        ],
+        alerts: [
+          {
+            id: 'a1',
+            verdict: 'fila_travada',
+            reason: '3 run(s) em fila ha mais de 2h',
+            aberto_em: '2026-12-13T12:00:00Z',
+            resolvido_em: null,
+          },
+        ],
+      },
+    });
+    render(<CiVitalityCard />);
+    expect(screen.getAllByText('Fila travada').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Alertas abertos')).toBeInTheDocument();
+    expect(screen.getByText('P0 Suites')).toBeInTheDocument();
+    expect(screen.getByText('7.5 h')).toBeInTheDocument();
+    expect(screen.getByText('menos de 1 h')).toBeInTheDocument();
+    expect(screen.getAllByText(/em fila ha mais de 2h/).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('CI saudavel nao mostra alertas nem workflows travados', () => {
+    h.state.vitality = q({
+      data: {
+        snapshots: [
+          {
+            id: 's1',
+            checked_at: '2026-12-13T12:00:00Z',
+            verdict: 'ok',
+            reason: 'ultima conclusao success ha 0.2h',
+            runs_total: 30,
+            runs_em_fila: 1,
+            runs_fila_antiga: 0,
+            runs_startup_failure: 0,
+            horas_sem_sucesso: 0.2,
+            workflows_sem_sucesso: [],
+          },
+        ],
+        alerts: [],
+      },
+    });
+    render(<CiVitalityCard />);
+    expect(screen.getAllByText('CI saud\u00e1vel').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText('Alertas abertos')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Workflows sem sucesso/)).not.toBeInTheDocument();
   });
 });

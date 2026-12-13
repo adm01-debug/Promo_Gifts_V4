@@ -219,6 +219,28 @@ Deno.serve(async (req: Request) => {
       // Não é fatal: perfil já foi anonimizado; loga e segue.
       log.warn("login_attempts_wipe_failed", { error: attemptsErr.message });
     }
+    // 2b) Consentimentos (LGPD, art. 18 VI): o direito de eliminacao inclui a base
+    //     legal registrada em consent_logs. A tabela e append-only por trigger e so
+    //     permite DELETE para service_role (esta edge). Falha aqui tambem e log, nao
+    //     aborto: o perfil ja esta anonimizado e o expurgo pode ser repetido.
+    let consentsPurged = 0;
+    let consentsErr: { message: string } | null = null;
+    try {
+      const { error: consentErr, count } = await supabaseAdmin
+        .from("consent_logs")
+        .delete({ count: "exact" })
+        .eq("user_id", userId);
+      if (consentErr) {
+        consentsErr = consentErr;
+      } else {
+        consentsPurged = count ?? 0;
+      }
+    } catch (consentThrow) {
+      consentsErr = { message: String(consentThrow) };
+    }
+    if (consentsErr) {
+      log.warn("consent_logs_wipe_failed", { error: consentsErr.message });
+    }
 
     // 3) Desativa o perfil ANTES do passo irreversível. Se a flag falhar
     //    aqui, a conta está íntegra (login vivo, is_active true) e o
@@ -405,6 +427,7 @@ Deno.serve(async (req: Request) => {
     log.info("user_anonymized", {
       userId,
       loginAttemptsWiped: attemptsWiped,
+      consentsPurged,
       deactivated,
       sessionsWiped,
     });
@@ -419,6 +442,7 @@ Deno.serve(async (req: Request) => {
         // chegar aqui `deactivated` é sempre true (não há pendência).
         deactivated,
         login_attempts: attemptsErr ? "failed" : (attemptsWiped),
+        consents: consentsErr ? "failed" : consentsPurged,
         sessions: sessionsWiped ? "revoked" : "partial",
       },
     });

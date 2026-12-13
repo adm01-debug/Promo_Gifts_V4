@@ -22,7 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { buildPublicCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
-import { constantTimeEqual } from "../_shared/dispatcher-auth.ts";
+import { authorizeCron, constantTimeEqual } from "../_shared/dispatcher-auth.ts";
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from "../_shared/external-fetch.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
 
@@ -111,11 +111,27 @@ Deno.serve(async (req) => {
   // A chamada canônica vem do pg_cron com a service role no Bearer (ver
   // docs/sql/crm_callback_alerts_cron.sql). Antes este endpoint verify_jwt=false
   // aceitava qualquer caller e expunha volumetria do CRM/disparava Sentry.
+  // 2026-12-24: o pg_cron não tem como ler a service role (não existe
+  // `SUPABASE_SERVICE_ROLE_KEY` no vault), então o job `crm_callback_alerts`
+  // da migration `20261224120000_cron_crm_callback_alerts.sql` autentica por
+  // `x-cron-secret` = vault `CRON_SECRET`, o padrão vigente dos crons do
+  // projeto. O Bearer service_role continua aceito para chamada manual.
+  const cronSecret = req.headers.get("x-cron-secret") ?? "";
+  const cronOk = cronSecret
+    ? (
+        await authorizeCron(req, {
+          corsHeaders: CORS,
+          secretEnvName: "CRON_SECRET",
+          headerName: "x-cron-secret",
+        })
+      ).ok
+    : false;
+
   const authHeader = req.headers.get("Authorization") ?? "";
   const bearer = authHeader.toLowerCase().startsWith("bearer ")
     ? authHeader.slice(7).trim()
     : "";
-  if (!bearer || !constantTimeEqual(bearer, svc)) {
+  if (!cronOk && (!bearer || !constantTimeEqual(bearer, svc))) {
     log.warn("crm_alerts_unauthorized");
     return log.respond(json(401, { error: "unauthorized" }));
   }
