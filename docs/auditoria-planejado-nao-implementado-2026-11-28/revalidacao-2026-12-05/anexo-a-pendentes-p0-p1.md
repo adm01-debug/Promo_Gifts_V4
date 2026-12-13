@@ -248,6 +248,7 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 5 · implementado · codigo** — Biblioteca de prazo de producao (Bloco H) sem consumidor. Feito: cartao de prazo de producao consumido em `QuoteViewPage.tsx:54`, `QuoteBuilderPage.tsx:25` e `KitSummary.tsx:307` (`ProductionLeadTimeCard`).
 - **P1 · linha 7 · parcial · decisao** — Frete real por CEP: motor de cálculo construído, mas nunca ligado a uma transportadora real. Falta: O dono precisa escolher o provedor de cotação de frete; depois disso, falta a função que cota por CEP e a ligação dela com a tela.
 - **P1 · linha 9 · parcial · codigo** — Preços de personalização e tabelas de customização da SPOT sem sincronização semanal agendada. Falta: Falta um job semanal que puxe da SPOT as tabelas de personalização, paradas em 23/06/2026 (327 linhas).
+  > **Status 2026-12-13:** fechado nas duas metades. Coleta do bronze: PR #5258 (`20261213140000_spot_customization_weekly_sync.sql`, aguarda aval). Promocao bronze -> gold: `20261223170000_cron_spot_customization_promote.sql` agenda `spot-cust-promote-daily` (06:00 UTC, advisory lock 4402) sobre `fn_promote_customization_to_gold`, que existia em producao desde junho e **nenhum** cron executava. Execucao medida em transacao com ROLLBACK: 5,8s, 1219 produtos, 33159 registros, skipped 0 (4607 precos faltando na gold). O lote e marcado `processed` sem tocar `updated_at`, preservando o alerta de bronze parado.
 
 ## infra-deploy-observabilidade (`dominios/infra-deploy-observabilidade.md`)
 

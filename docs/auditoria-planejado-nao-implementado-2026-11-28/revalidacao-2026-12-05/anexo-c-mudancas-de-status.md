@@ -1167,3 +1167,29 @@ quebra o teste.
 `tests/security/secd-search-path.test.ts`: 5 testes (leitor sintetico, correcao por `alter function`,
 >100 funcoes cobertas, nenhuma violacao fora da lista, lista sem entrada morta). Verificado: vitest 5/5 e
 `tsc -p tsconfig.app.json` 0 erros.
+
+## 2026-12-13 — segunda metade do pipeline do preco de gravacao da Spot (anexo A linha 9)
+
+`fn_promote_customization_to_gold` existe em producao, e idempotente (`ON CONFLICT DO UPDATE`
+em `product_customization_prices`) e **nenhum** `cron.job` a executava. Medido em 13/12/2026:
+
+| Objeto | Estado |
+|---|---|
+| `supplier_customization_raw` | 327 linhas, todas `pending`, `processed_at` NULL |
+| `supplier_products_raw` | 3.979 linhas do fornecedor, atualizadas no mesmo dia |
+| `product_customization_prices` | 28.449 linhas, `max(updated_at)` = **2026-06-13** |
+| `cron.job` | nenhum job com `promote`/`customization` no comando |
+
+Execucao medida em transacao com `ROLLBACK`: **5,8 s**, `products_processed` 1.219,
+`records_inserted_or_updated` 33.159, `skipped` 0 — ou seja **4.607 precos por produto
+faltando na gold**. O preco de personalizacao usado na cotacao estava congelado ha seis meses
+enquanto o catalogo do fornecedor era atualizado de hora em hora.
+
+`supabase/migrations/20261223170000_cron_spot_customization_promote.sql` cria
+`fn_spot_customization_promote_tick()` (promove, marca o lote como `processed`, registra em
+`spot_stock_collect_log` fase `cust_promote`) e agenda `spot-cust-promote-daily` as 06:00 UTC
+via `fn_cron_safe_run(4402, ...)`. `updated_at` **nao** e tocado, para nao apagar o alerta de
+bronze parado (`raw_age_days` -> `isSpotCustomizationStale`).
+
+Nao aplicado em producao — DDL/cron aguardam aval (regra 8). A coleta do bronze continua na
+PR #5258 (`20261213140000_spot_customization_weekly_sync.sql`), tambem retida.
