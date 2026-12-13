@@ -3371,6 +3371,11 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+## 2026-12-13 — cron reconcile-category-products-count volta a rodar (chave de lock)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261224210000` | `20261224210000_cron_reconcile_categoria_chave_de_lock.sql` | `b2f66810dd8765f49a3609eab16ad390d16cce3ffc317eb133258ce795ad08ca` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224210000`), autorizada pelo dono no chat em 13/12/2026. jobid 587 falhava 96/96 em 24h com "p_key nulo": a 20261207013000 (aplicada em 12/12, depois da 20261220120000) recriou o job com NULL::bigint. Troca só a chave para 9267001, por jobname, com trava de deriva. Rollback em `supabase/rollbacks/20261224210000_rollback.sql`. |
 ## 2026-12-13 — SECURITY DEFINER: EXECUTE de authenticated fechado em 192 rotinas internas
 
 | versao | arquivo | sha256 | status |
