@@ -494,3 +494,15 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **Anexo A, kit-maker linha 49**: `parcial` → `implementado`. Novo teste
   `kitParidadeTelaPdf.test.tsx` prova que o total do resumo comercial e o do PDF são o mesmo número.
   O rótulo de parcelas em si depende de decisão comercial (não há regra de parcelamento no orçamento).
+
+## Kit Maker — revalidação das linhas 33, 35 e 56 (2026-12-24)
+
+- **Linha 33** `parcial · codigo` → `parcial · dados`: a técnica por componente já é consultada
+  (`PersonalizationConfig.tsx:277` → `print_area_techniques`) com 5 testes; o que falta é a dimensão
+  por variante, que não existe no cadastro (`print_area_techniques` = 31.734 linhas / 4.400 produtos,
+  sem coluna de variante).
+- **Linha 35** `parcial`: paginação e estoque agregado já têm 3 testes; a lacuna real é a queda de
+  estoque durante a revisão, que o cache de 60s (`useKitStockValidation.ts:314`) e a ausência de
+  `refetchOnWindowFocus` (`query-config.ts:275`) escondem.
+- **Linha 56** `parcial`: o servidor revalida preço em `fn_kit_quote_assert_server_price`, mas não há
+  teste de paridade TS↔SQL nem versão da regra gravada no orçamento.
