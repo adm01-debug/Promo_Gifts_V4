@@ -456,3 +456,7 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **anexo A linha 21 e 23 (testes)** skips de E2E: `parcial` -> `decisao (ambiente)`. Recontados 23 `test.skip(` em
   `e2e/`, sendo 21 condicionais de ambiente e so 2 incondicionais legítimos (`smoke.spec.ts:29` sem credencial e
   `visual/preview-button.spec.ts:112` harness sem `quote-timeline`).
+
+- **anexo A linha 9 (orcamentos)** botao "cotar frete" no QuoteBuilder: `nao_iniciado` -> `decisao (integracao)`. Nenhuma
+  integracao de transportadora no repositorio (0 ocorrencias em `src/` e `supabase/functions`); existe so o calculo
+  interno de volumes/peso (`useFreightPlan`, `shippingBoxService`, `freight_settings`).
