@@ -30,6 +30,17 @@ CREATE FUNCTION pg_temp.estado() RETURNS text LANGUAGE sql AS $f$
                         WHERE pr.supplier_id = '00000000-0000-0000-0000-0000000000b1'), ''))
 $f$;
 
+-- Estado "original": igual ao estado(), sem as VSS que o backfill CRIOU (o rollback não as remove: nada de DELETE em dado de produto)
+CREATE FUNCTION pg_temp.estado_orig() RETURNS text LANGUAGE plpgsql AS $f$
+DECLARE r text;
+BEGIN
+  SELECT md5(COALESCE((SELECT string_agg((to_jsonb(v) - 'updated_at')::text, '|' ORDER BY v.id) FROM public.variant_supplier_sources v
+                        WHERE v.supplier_id = '00000000-0000-0000-0000-0000000000b1'
+                          AND v.id NOT IN (SELECT b.id FROM public._bkp_pvp_vss_20261213 b WHERE b.bkp_op = 'insert')), '')) || '#' || split_part(pg_temp.estado(), '#', 2) || '#' || split_part(pg_temp.estado(), '#', 3)
+    INTO r;
+  RETURN r;
+END $f$;
+
 -- ---------------------------------------------------------------- fixture
 INSERT INTO public.organizations (id, name, slug) VALUES ('00000000-0000-0000-0000-0000000000a1', 'ZZ Org 1.1', 'zz-org-1-1');
 INSERT INTO public.suppliers (id, name, code) VALUES ('00000000-0000-0000-0000-0000000000b1', 'ZZ Fornecedor 1.1', 'ZZ11');
@@ -212,11 +223,31 @@ SELECT pg_temp.t('2.4', md5(pg_get_functiondef('public.fn_promote_variants_of_pa
 SELECT pg_temp.t('3.1', md5(pg_get_functiondef('public.fn_promote_variants_of_parent(uuid,text)'::regprocedure)) = 'f00869f0b5dc1a265805483aa877101e', 'rollback: md5 da função volta ao corpo anterior');
 SELECT pg_temp.t('3.2', (SELECT proacl::text FROM pg_proc WHERE oid = 'public.fn_promote_variants_of_parent(uuid,text)'::regprocedure) = (SELECT acl FROM _s0)
                     AND (SELECT proconfig::text FROM pg_proc WHERE oid = 'public.fn_promote_variants_of_parent(uuid,text)'::regprocedure) = (SELECT cfg FROM _s0), 'rollback: ACL e proconfig idênticos');
-SELECT pg_temp.t('3.3', pg_temp.estado() = (SELECT h FROM _s0), 'rollback: VSS, product_variants e swatches idênticos ao estado antes da migration (hashes ' || pg_temp.estado() || ' x ' || (SELECT h FROM _s0) || ')');
-SELECT pg_temp.t('3.4', (SELECT count(*) FROM public._bkp_pvp_vss_20261213) = 2, 'rollback: tabelas de backup preservadas');
+-- "Rollback idêntico" = função/ACL/proconfig idênticos + linhas ATUALIZADAS devolvidas; as VSS criadas pelo backfill PERMANECEM
+SELECT pg_temp.t('3.3', pg_temp.estado_orig() = (SELECT h FROM _s0), 'rollback: VSS pré-existentes, product_variants e swatches idênticos ao estado antes da migration (hashes ' || pg_temp.estado_orig() || ' x ' || (SELECT h FROM _s0) || ')');
+SELECT pg_temp.t('3.4', (SELECT count(*) FROM public._bkp_pvp_vss_20261213) = 2 AND (SELECT count(*) FROM public._bkp_pvp_pv_20261213) = 2 AND (SELECT count(*) FROM public._bkp_pvp_products_20261213) = 1,
+                 'rollback: tabelas de backup preservadas');
+SELECT pg_temp.t('3.5', (SELECT count(*) FROM public.variant_supplier_sources WHERE variant_id = '00000000-0000-0000-0000-00000000e002') = 1
+                    AND (SELECT count(*) FROM public._bkp_pvp_vss_20261213 b JOIN public.variant_supplier_sources v ON v.id = b.id WHERE b.bkp_op = 'insert') = 1,
+                 'rollback: a VSS criada pelo backfill (A-2) PERMANECE (nada de DELETE), uma só, e a consulta do cabeçalho do rollback a lista');
+CREATE TEMP TABLE _s2 AS SELECT pg_temp.estado() AS h, (SELECT count(*) FROM public.variant_supplier_sources) AS n_vss;
+
+-- rollback 2x: nada muda
+\i :rb
+SELECT pg_temp.t('3.6', md5(pg_get_functiondef('public.fn_promote_variants_of_parent(uuid,text)'::regprocedure)) = 'f00869f0b5dc1a265805483aa877101e'
+                    AND (SELECT h FROM _s2) = pg_temp.estado() AND (SELECT n_vss FROM _s2) = (SELECT count(*) FROM public.variant_supplier_sources)
+                    AND pg_temp.estado_orig() = (SELECT h FROM _s0),
+                 'rollback 2x: função, VSS (inclusive a criada), product_variants e swatches sem mudança');
 
 -- ============================================================================================ 3. função nova (a migration volta a valer)
 \i :mig
+SELECT pg_temp.t('3.7', (SELECT h FROM _s1) = pg_temp.estado()
+                    AND (SELECT count(*) FROM public.variant_supplier_sources WHERE variant_id = '00000000-0000-0000-0000-00000000e002') = 1
+                    AND (SELECT n_vss FROM _s2) = (SELECT count(*) FROM public.variant_supplier_sources)
+                    AND (SELECT n1 = (SELECT count(*) FROM public._bkp_pvp_vss_20261213) AND n2 = (SELECT count(*) FROM public._bkp_pvp_pv_20261213)
+                                AND n3 = (SELECT count(*) FROM public._bkp_pvp_products_20261213) FROM _s1)
+                    AND md5(pg_get_functiondef('public.fn_promote_variants_of_parent(uuid,text)'::regprocedure)) = '6c85c3952bc9113663dbe85149488ace',
+                 'reaplicar após rollback: mesmo estado da 1ª aplicação, sem VSS duplicada e sem backup novo');
 SAVEPOINT s_novo;
 SELECT public.fn_promote_variants_of_parent('00000000-0000-0000-0000-0000000000b1', 'PA') AS ret \gset
 SELECT pg_temp.t('4.1', (:'ret'::jsonb->>'success')::boolean AND (:'ret'::jsonb->>'colisoes_sku')::int = 1 AND (:'ret'::jsonb->>'variantes_promovidas')::int = 2,

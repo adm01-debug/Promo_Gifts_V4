@@ -1,8 +1,10 @@
 -- Rollback: 20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku
 -- 1) devolve public.fn_promote_variants_of_parent(uuid,text) ao corpo anterior (md5 f00869f0b5dc1a265805483aa877101e); dono, ACL e search_path não mudam.
--- 2) devolve a variant_supplier_sources as colunas que o backfill preencheu (e price_updated_at), a partir de public._bkp_pvp_vss_20261213 (linhas bkp_op='update'; updated_at é regravado pelo gatilho e não volta);
---    as linhas que o backfill CRIOU (bkp_op='insert') são removidas, só se a fonte ainda estiver com source='silver' (a rotina de estoque troca para 'silver_spot' etc.); o gatilho
---    trg_arquivo_variant_supplier_sources guarda cada linha removida no arquivo (nada se perde).
+-- 2) devolve a variant_supplier_sources as colunas que o backfill preencheu (e price_updated_at), a partir de public._bkp_pvp_vss_20261213 (linhas bkp_op='update';
+--    updated_at é regravado pelo gatilho e não volta). Só grava onde o valor difere do backup (2ª execução = 0 linhas).
+--    As VSS CRIADAS pelo backfill (bkp_op='insert') NÃO são removidas: são dado válido vindo da Prata e nada de DELETE em dado de produto,
+--    nem em rollback. Para listá-las:
+--      SELECT b.id, b.variant_id, b.supplier_id, b.bkp_at FROM public._bkp_pvp_vss_20261213 b WHERE b.bkp_op = 'insert';
 --    LIMITE: as colunas restauradas voltam ao valor do backup mesmo se a rotina de estoque as tiver regravado depois do apply
 --    (janelas next_*); rodar o rollback logo depois do apply.
 -- 3) devolve a product_variants as janelas next_* de public._bkp_pvp_pv_20261213; trg_zzz_sync_next_entry_cols refaz next_entry_*.
@@ -137,7 +139,7 @@ DO $dados$
 DECLARE
   v_prev_src text := current_setting('app.write_source', true);
   v_prev_bulk text := current_setting('app.bulk_import_mode', true);
-  v_n_upd int := 0; v_n_del int := 0; v_n_pv int := 0; v_n_sw int := 0;
+  v_n_upd int := 0; v_n_pv int := 0; v_n_sw int := 0;
 BEGIN
   IF to_regclass('public._bkp_pvp_vss_20261213') IS NULL THEN
     RAISE NOTICE 'rollback 1.1: tabelas de backup não existem; só a função foi revertida';
@@ -171,7 +173,30 @@ BEGIN
        next_date_5 = b.next_date_5,
        next_date_6 = b.next_date_6
     FROM public._bkp_pvp_vss_20261213 b
-   WHERE b.id = v.id AND b.bkp_op = 'update';
+   WHERE b.id = v.id AND b.bkp_op = 'update'
+     AND (v.cost_price IS DISTINCT FROM b.cost_price
+        OR v.supplier_thumbnail IS DISTINCT FROM b.supplier_thumbnail
+        OR v.supplier_images IS DISTINCT FROM b.supplier_images
+        OR v.supplier_videos IS DISTINCT FROM b.supplier_videos
+        OR v.sale_multiplier IS DISTINCT FROM b.sale_multiplier
+        OR v.cost_price_2 IS DISTINCT FROM b.cost_price_2
+        OR v.min_qty_1 IS DISTINCT FROM b.min_qty_1
+        OR v.min_qty_2 IS DISTINCT FROM b.min_qty_2
+        OR v.min_qty_3 IS DISTINCT FROM b.min_qty_3
+        OR v.min_qty_4 IS DISTINCT FROM b.min_qty_4
+        OR v.min_qty_5 IS DISTINCT FROM b.min_qty_5
+        OR v.next_quantity_1 IS DISTINCT FROM b.next_quantity_1
+        OR v.next_quantity_2 IS DISTINCT FROM b.next_quantity_2
+        OR v.next_quantity_3 IS DISTINCT FROM b.next_quantity_3
+        OR v.next_quantity_4 IS DISTINCT FROM b.next_quantity_4
+        OR v.next_quantity_5 IS DISTINCT FROM b.next_quantity_5
+        OR v.next_quantity_6 IS DISTINCT FROM b.next_quantity_6
+        OR v.next_date_1 IS DISTINCT FROM b.next_date_1
+        OR v.next_date_2 IS DISTINCT FROM b.next_date_2
+        OR v.next_date_3 IS DISTINCT FROM b.next_date_3
+        OR v.next_date_4 IS DISTINCT FROM b.next_date_4
+        OR v.next_date_5 IS DISTINCT FROM b.next_date_5
+        OR v.next_date_6 IS DISTINCT FROM b.next_date_6);
   GET DIAGNOSTICS v_n_upd = ROW_COUNT;
 
   -- price_updated_at: o gatilho trg_track_price_updated_vss o regrava (now()) quando cost_price_2 muda; 2º UPDATE, sem tocar nas colunas de preço, devolve o carimbo
@@ -179,11 +204,6 @@ BEGIN
      SET price_updated_at = b.price_updated_at
     FROM public._bkp_pvp_vss_20261213 b
    WHERE b.id = v.id AND b.bkp_op = 'update' AND v.price_updated_at IS DISTINCT FROM b.price_updated_at;
-
-  DELETE FROM public.variant_supplier_sources v
-   USING public._bkp_pvp_vss_20261213 b
-   WHERE b.id = v.id AND b.bkp_op = 'insert' AND v.source = 'silver';
-  GET DIAGNOSTICS v_n_del = ROW_COUNT;
 
   UPDATE public.product_variants pv
      SET next_quantity_1 = b.next_quantity_1,
@@ -199,14 +219,26 @@ BEGIN
        next_date_5 = b.next_date_5,
        next_date_6 = b.next_date_6
     FROM public._bkp_pvp_pv_20261213 b
-   WHERE b.id = pv.id;
+   WHERE b.id = pv.id
+     AND (pv.next_quantity_1 IS DISTINCT FROM b.next_quantity_1
+        OR pv.next_quantity_2 IS DISTINCT FROM b.next_quantity_2
+        OR pv.next_quantity_3 IS DISTINCT FROM b.next_quantity_3
+        OR pv.next_quantity_4 IS DISTINCT FROM b.next_quantity_4
+        OR pv.next_quantity_5 IS DISTINCT FROM b.next_quantity_5
+        OR pv.next_quantity_6 IS DISTINCT FROM b.next_quantity_6
+        OR pv.next_date_1 IS DISTINCT FROM b.next_date_1
+        OR pv.next_date_2 IS DISTINCT FROM b.next_date_2
+        OR pv.next_date_3 IS DISTINCT FROM b.next_date_3
+        OR pv.next_date_4 IS DISTINCT FROM b.next_date_4
+        OR pv.next_date_5 IS DISTINCT FROM b.next_date_5
+        OR pv.next_date_6 IS DISTINCT FROM b.next_date_6);
   GET DIAGNOSTICS v_n_pv = ROW_COUNT;
 
-  UPDATE public.products p SET color_swatches = b.color_swatches FROM public._bkp_pvp_products_20261213 b WHERE b.id = p.id;
+  UPDATE public.products p SET color_swatches = b.color_swatches FROM public._bkp_pvp_products_20261213 b WHERE b.id = p.id AND p.color_swatches IS DISTINCT FROM b.color_swatches;
   GET DIAGNOSTICS v_n_sw = ROW_COUNT;
 
   PERFORM set_config('app.write_source', COALESCE(v_prev_src, ''), true);
   PERFORM set_config('app.bulk_import_mode', COALESCE(v_prev_bulk, ''), true);
-  RAISE NOTICE 'rollback 1.1: vss_restauradas=%, vss_removidas=%, product_variants_restauradas=%, swatches_restaurados=%', v_n_upd, v_n_del, v_n_pv, v_n_sw;
+  RAISE NOTICE 'rollback 1.1: vss_restauradas=%, product_variants_restauradas=%, swatches_restaurados=% (VSS criadas pelo backfill permanecem)', v_n_upd, v_n_pv, v_n_sw;
 END
 $dados$;
