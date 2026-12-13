@@ -349,3 +349,25 @@ Cada linha: item, status antigo → novo e a evidência usada.
   (`product_kit_components.allowed_variant_ids` via `allowed-variants.ts`).
 - **anexo B linha 16 (ui)** toque de 44px sobreposto no Kit Maker: `implementado_errado` -> `resolvido` (PR #4908).
 - **anexo B (notificacoes)** painel de seguranca lendo `notifications`: `implementado_errado` -> `resolvido` (PR #4984).
+
+## Revalidacao 2026-12-13 (alcada no banco, cron de notificacao, bucket de mockup)
+
+- **anexo A linha 34** Reforco da alcada no banco: `nao_iniciado` -> `resolvido` no percentual. Producao tem
+  `fn_quotes_validate_discount_amount` e `quote_discount_approval_threshold` lendo `approval_required_above`
+  (migration `20261206030000_alcada_maxima_desconto_no_servidor.sql` aplicada). O recorte por valor em reais
+  continua pendente e depende de `20261221100000_alcada_desconto_por_valor.sql`, ainda retida.
+- **process-queue forcando todas as notificacoes como lidas**: `implementado_errado` -> `resolvido` (PR #4562,
+  `f19092a947`). O handler atual confirma entrega via `confirm_notifications_dispatched`
+  (`supabase/functions/process-queue/index.ts:54-62`) e nunca escreve `is_read`; o "lido" agora e do usuario no
+  sino.
+- **anexo A linha 29 / storage** mockup gravando em bucket publico `mockup-assets`: `implementado_errado` ->
+  `resolvido`. `storage.buckets` em producao tem `mockup-assets` com `public = false`, e
+  `src/lib/mockup-storage.ts:13` centraliza o bucket com URLs assinadas (`createSignedUrls`, linha 58);
+  `QuoteItemMockups.tsx:4` documenta que o item guarda o caminho, nao a URL crua.
+
+## Correcao de escopo 2026-12-13 (cotacao de frete)
+
+- **anexo A linhas 406 e 230** "Botao cotar frete no QuoteBuilder" e "lado Loggi do POST /freight-quote":
+  confirmados `nao_iniciado`. Nao existe edge `freight-quote` em `supabase/functions` e nenhuma ocorrencia de
+  "cotar frete" em `src`; o que existe hoje e `src/components/freight-plan/*` (plano, mix e prazo de producao),
+  que nao cota preco. Depende de credencial de transportadora, entao fica para o dono escolher o provedor.
