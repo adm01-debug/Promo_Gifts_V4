@@ -200,7 +200,7 @@ AS $function$
 $function$;
 
 -- ── 1. Tabelas ──────────────────────────────────────────────────────────────
-CREATE TABLE public.magazine_recipient_links (
+CREATE TABLE IF NOT EXISTS public.magazine_recipient_links (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   magazine_id      uuid NOT NULL REFERENCES public.magazines(id) ON DELETE RESTRICT,
   owner_id         uuid NOT NULL,
@@ -228,13 +228,13 @@ CREATE TABLE public.magazine_recipient_links (
 COMMENT ON TABLE public.magazine_recipient_links IS
   'Link da revista por destinatário (contato do CRM Singu). Escrita só via RPC magazine_recipient_link_create/_revoke.';
 
-CREATE UNIQUE INDEX magazine_recipient_links_one_active_per_contact
+CREATE UNIQUE INDEX IF NOT EXISTS magazine_recipient_links_one_active_per_contact
   ON public.magazine_recipient_links (magazine_id, crm_contact_id)
   WHERE crm_contact_id IS NOT NULL AND revoked_at IS NULL;
-CREATE INDEX magazine_recipient_links_magazine_idx ON public.magazine_recipient_links (magazine_id, created_at DESC);
-CREATE INDEX magazine_recipient_links_owner_idx ON public.magazine_recipient_links (owner_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS magazine_recipient_links_magazine_idx ON public.magazine_recipient_links (magazine_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS magazine_recipient_links_owner_idx ON public.magazine_recipient_links (owner_id, created_at DESC);
 
-CREATE TABLE public.magazine_recipient_opens (
+CREATE TABLE IF NOT EXISTS public.magazine_recipient_opens (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   link_id         uuid NOT NULL REFERENCES public.magazine_recipient_links(id) ON DELETE RESTRICT,
   magazine_id     uuid NOT NULL,
@@ -254,10 +254,10 @@ CREATE TABLE public.magazine_recipient_opens (
 );
 COMMENT ON TABLE public.magazine_recipient_opens IS
   'Cada abertura de um link por destinatário (recarga do mesmo aparelho em até 30 min conta como a mesma abertura). Escrita só via RPC.';
-CREATE INDEX magazine_recipient_opens_link_idx ON public.magazine_recipient_opens (link_id, opened_at DESC);
-CREATE INDEX magazine_recipient_opens_magazine_idx ON public.magazine_recipient_opens (magazine_id, opened_at DESC);
+CREATE INDEX IF NOT EXISTS magazine_recipient_opens_link_idx ON public.magazine_recipient_opens (link_id, opened_at DESC);
+CREATE INDEX IF NOT EXISTS magazine_recipient_opens_magazine_idx ON public.magazine_recipient_opens (magazine_id, opened_at DESC);
 
-CREATE TABLE public.magazine_recipient_open_network (
+CREATE TABLE IF NOT EXISTS public.magazine_recipient_open_network (
   open_id     uuid PRIMARY KEY REFERENCES public.magazine_recipient_opens(id) ON DELETE RESTRICT,
   ip          text,
   user_agent  text,
@@ -279,6 +279,7 @@ GRANT ALL ON public.magazine_recipient_links, public.magazine_recipient_opens,
              public.magazine_recipient_open_network TO service_role;
 
 -- Quem vê o link: admin, quem gerou o link e o dono da revista.
+DROP POLICY IF EXISTS magazine_recipient_links_read ON public.magazine_recipient_links;
 CREATE POLICY magazine_recipient_links_read ON public.magazine_recipient_links
   FOR SELECT TO authenticated
   USING (
@@ -287,9 +288,11 @@ CREATE POLICY magazine_recipient_links_read ON public.magazine_recipient_links
     OR EXISTS (SELECT 1 FROM public.magazines m
                WHERE m.id = magazine_recipient_links.magazine_id AND m.owner_id = (SELECT auth.uid()))
   );
+DROP POLICY IF EXISTS magazine_recipient_links_service_all ON public.magazine_recipient_links;
 CREATE POLICY magazine_recipient_links_service_all ON public.magazine_recipient_links
   FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS magazine_recipient_opens_read ON public.magazine_recipient_opens;
 CREATE POLICY magazine_recipient_opens_read ON public.magazine_recipient_opens
   FOR SELECT TO authenticated
   USING (
@@ -299,12 +302,15 @@ CREATE POLICY magazine_recipient_opens_read ON public.magazine_recipient_opens
                WHERE l.id = magazine_recipient_opens.link_id
                  AND (l.owner_id = (SELECT auth.uid()) OR m.owner_id = (SELECT auth.uid())))
   );
+DROP POLICY IF EXISTS magazine_recipient_opens_service_all ON public.magazine_recipient_opens;
 CREATE POLICY magazine_recipient_opens_service_all ON public.magazine_recipient_opens
   FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS magazine_recipient_open_network_admin_read ON public.magazine_recipient_open_network;
 CREATE POLICY magazine_recipient_open_network_admin_read ON public.magazine_recipient_open_network
   FOR SELECT TO authenticated
   USING (public.has_role((SELECT auth.uid()), 'admin'::public.app_role));
+DROP POLICY IF EXISTS magazine_recipient_open_network_service_all ON public.magazine_recipient_open_network;
 CREATE POLICY magazine_recipient_open_network_service_all ON public.magazine_recipient_open_network
   FOR ALL TO service_role USING (true) WITH CHECK (true);
 
