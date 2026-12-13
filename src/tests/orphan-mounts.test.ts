@@ -71,9 +71,7 @@ describe('portal público de aprovação de orçamento continua ligado', () => {
     expect(rotas).toContain('path="/aprovar/:token"');
     expect(rotas).toContain('<QuoteApprovalPage />');
     // O portal só existe se o link público for emitido do orçamento.
-    expect(ler('src/routes/lazy-pages.ts')).toContain(
-      "import('@/pages/public/QuoteApprovalPage')",
-    );
+    expect(ler('src/routes/lazy-pages.ts')).toContain("import('@/pages/public/QuoteApprovalPage')");
   });
 
   it('a página usa o card de aprovação e o pad de assinatura', () => {
@@ -184,5 +182,32 @@ describe('ações da linha de estoque continuam ligadas', () => {
     ]) {
       expect(barra).toContain(acao);
     }
+  });
+});
+
+describe('os cartões de saúde por fornecedor continuam montados em /admin/status', () => {
+  it('a seção de observabilidade monta PipelineHealthCards', () => {
+    const secao = ler('src/components/system/PipelineObservabilitySection.tsx');
+    expect(secao).toContain(
+      "import { PipelineHealthCards } from '@/components/system/PipelineHealthCards'",
+    );
+    expect(secao).toContain('<PipelineHealthCards />');
+
+    const pagina = ler('src/pages/system/SystemStatusPage.tsx');
+    expect(pagina).toContain('<PipelineObservabilitySection />');
+  });
+
+  it('o barril de cartões cobre Medallion, raspagem por fornecedor e automação', () => {
+    const barril = ler('src/components/system/PipelineHealthCards.tsx');
+    for (const cartao of ['MedallionPipelineCard', 'SupplierPipelineCard', 'AutomationStatsCard']) {
+      expect(barril).toContain(`<${cartao} />`);
+    }
+
+    expect(ler('src/components/system/SupplierPipelineCard.tsx')).toContain(
+      'useSupplierPipelineHealth()',
+    );
+    expect(ler('src/components/system/AutomationStatsCard.tsx')).toContain(
+      'useAutomationStats(supplierId)',
+    );
   });
 });
