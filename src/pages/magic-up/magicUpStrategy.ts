@@ -42,6 +42,8 @@ export type MagicUpBatchVariant = {
 export type MagicUpGenerationResult = {
   ok: boolean;
   error?: string;
+  /** `true` quando o usuario cancelou a geracao paga antes da imagem chegar. */
+  canceled?: boolean;
 };
 
 export type MagicUpQualityScore = {
