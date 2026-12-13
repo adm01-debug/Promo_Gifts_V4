@@ -1,0 +1,491 @@
+-- =============================================================================
+-- Restaura o search_path de 383 funções de public achatado para `public` em 12/12/2026.
+-- Rollback: supabase/rollbacks/20261223130000_rollback.sql
+--
+--
+-- CAUSA: as migrations 20260527193640 e 20260529192405 (Lovable, maio/2026) fazem um
+-- loop `ALTER FUNCTION ... SET search_path = public` em TODAS as funções de public
+-- (a segunda, nas SECURITY DEFINER). Ficaram meses fora do banco e foram aplicadas
+-- em produção em 2026-12-12 para zerar o gap repo×ledger (recibo
+-- "psql-direto-pooler-apply_wt2" na branch copilot/feat-lote3-backend-261212-1655,
+-- PR #5139). O loop sobrescreveu o search_path que cada função tinha.
+--
+-- ESTADO ANTERIOR (fonte): retrato de produção de 2026-12-11 13:09 UTC
+-- (branch contexto, docs/contexto/supabase/snapshot.json, db.functions[].config):
+-- 383 funções de public tinham search_path diferente de `public`
+-- (161 `public, extensions`; 66 `public, pg_temp`; 45 `pg_catalog, public`;
+-- vault/net/archive/analytics/classification_audit/cron/auth em outras).
+--
+-- EFEITO MEDIDO (sinais em produção, não suposição):
+--   * Gate 2.5 (scripts/check-quote-rpc-canonical-readiness.mjs, ao vivo) passou a
+--     acusar `increment_quote_version(): search_path divergente`
+--     (era `pg_catalog, public`; agora `public`) em toda PR.
+--   * A própria 20261212180000 registra que, em 12/12, 64 das funções que chamam
+--     unaccent() estavam com search_path `public` (em 11/12 eram `public, extensions`).
+-- Funções que chamam objeto de outro schema SEM qualificar e quebram com `public`
+-- (corpo do retrato de 11/12): digest() em fn_ingest_asia_product,
+-- upsert_supplier_stock_raw e upsert_supplier_customization_raw (ingestão de
+-- fornecedor); similarity()/word_similarity() em search_products_semantic,
+-- search_records_rerank, fn_global_search, fn_super_filtro e
+-- search_products_fulltext (busca); analytics.* em fn_product_market_intelligence e
+-- fn_assert_public_contract; vault.* em fn_sm_pipeline_health e vault_set_secret.
+--
+-- CORREÇÃO: para cada função da lista, SÓ se o search_path atual for exatamente
+-- `public` (ou seja, foi achatada e ninguém mexeu depois), volta ao valor de 11/12.
+-- Quatro funções redefinidas por migrations recentes recebem também os schemas que
+-- a definição nova declara (união, sem remover nada): fn_asia_harvest_queue_batch,
+-- fn_asia_run_image_cycle, fn_process_webhook_outbox_batch,
+-- fn_spot_stock_collect_harvest. Só ALTER FUNCTION ... SET search_path: nenhum corpo,
+-- dono, grant ou SECURITY muda. Função que não existe mais ou que já tem outro
+-- search_path é ignorada (contada no NOTICE).
+--
+-- Idempotente.
+-- =============================================================================
+
+DO $restore$
+DECLARE
+  r record;
+  v_oid oid;
+  v_restored int := 0;
+  v_skipped_missing int := 0;
+  v_skipped_changed int := 0;
+BEGIN
+  FOR r IN
+    SELECT * FROM (VALUES
+    ('admin_active_sessions', '', 'pg_catalog'),
+    ('admin_execute_role_migration_batch', '_label text, _reason text, _items jsonb, _dry_run boolean', 'pg_catalog'),
+    ('admin_revoke_user_sessions', '_user_id uuid', 'pg_catalog'),
+    ('audit_security_definer_acl', '', 'public, pg_catalog'),
+    ('audit_user_role_changes', '', 'public, pg_temp'),
+    ('calculate_mockup_job_estimated_cost', '', 'pg_catalog, public'),
+    ('check_hardening_status', '', ''''''),
+    ('check_login_rate_limit', '_email text, _ip text', 'pg_catalog, public, extensions'),
+    ('claim_next_optimization', '', 'pg_catalog'),
+    ('classify_balde_gelo', 'product_name text', 'public, extensions'),
+    ('classify_bolsa_termica', 'product_name text', 'public, extensions'),
+    ('classify_bone', 'product_name text', 'public, extensions'),
+    ('classify_bowl', 'product_name text', 'public, extensions'),
+    ('classify_camiseta', 'product_name text', 'public, extensions'),
+    ('classify_caneca', 'product_name text', 'public, extensions'),
+    ('classify_chaveiro', 'product_name text', 'public, extensions'),
+    ('classify_copo', 'product_name text', 'public, extensions'),
+    ('classify_coqueteleira', 'product_name text', 'public, extensions'),
+    ('classify_espelho', 'product_name text', 'public, extensions'),
+    ('classify_fone_ouvido', 'product_name text', 'public, extensions'),
+    ('classify_guarda_chuva', 'product_name text', 'public, extensions'),
+    ('classify_headphone', 'p_product_name text', 'public, extensions'),
+    ('classify_kit_banho', 'product_name text', 'public, extensions'),
+    ('classify_kit_churrasco', 'product_name text', 'public, extensions'),
+    ('classify_kit_executivo', 'product_name text', 'public, extensions'),
+    ('classify_kit_ferramentas', 'product_name text', 'public, extensions'),
+    ('classify_kit_queijo', 'product_name text', 'public, extensions'),
+    ('classify_kit_vinho', 'product_name text', 'public, extensions'),
+    ('classify_lanterna', 'product_name text', 'public, extensions'),
+    ('classify_marmita', 'product_name text', 'public, extensions'),
+    ('classify_massageador', 'product_name text', 'public, extensions'),
+    ('classify_mochila', 'product_name text', 'public, extensions'),
+    ('classify_necessaire', 'product_name text', 'public, extensions'),
+    ('classify_oculos', 'product_name text', 'public, extensions'),
+    ('classify_pasta', 'product_name text', 'public, extensions'),
+    ('classify_pen', 'product_name text', 'public, extensions'),
+    ('classify_pendrive', 'p_product_name text', 'public, extensions'),
+    ('classify_petisqueira', 'product_name text', 'public, extensions'),
+    ('classify_porta_caneta', 'product_name text', 'public, extensions'),
+    ('classify_porta_copo', 'product_name text', 'public, extensions'),
+    ('classify_porta_garrafa', 'product_name text', 'public, extensions'),
+    ('classify_porta_retrato', 'product_name text', 'public, extensions'),
+    ('classify_porta_whisky', 'product_name text', 'public, extensions'),
+    ('classify_powerbank', 'p_product_name text', 'public, extensions'),
+    ('classify_product_universal', 'product_name text', 'public, extensions'),
+    ('classify_regua', 'product_name text', 'public, extensions'),
+    ('classify_relogio', 'product_name text', 'public, extensions'),
+    ('classify_sacochila', 'product_name text', 'public, extensions'),
+    ('classify_sacola', 'product_name text', 'public, extensions'),
+    ('classify_speaker', 'p_product_name text', 'public, extensions'),
+    ('classify_squeeze', 'product_name text', 'public, extensions'),
+    ('classify_tabua', 'product_name text', 'public, extensions'),
+    ('classify_taca', 'product_name text', 'public, extensions'),
+    ('classify_tech_product', 'p_product_name text', 'public, extensions'),
+    ('classify_tulipa', 'product_name text', 'public, extensions'),
+    ('classify_umidificador', 'product_name text', 'public, extensions'),
+    ('classify_xicara', 'product_name text', 'public, extensions'),
+    ('cleanup_old_telemetry', '', 'public, pg_temp'),
+    ('complete_optimization', '_id uuid, _status text, _notes text, _guardrail_status text, _result jsonb, _error text', 'pg_catalog'),
+    ('confirm_notifications_dispatched', 'p_ids uuid[]', 'pg_catalog, public, pg_temp'),
+    ('create_kit_quote_transactional', '_request_id uuid, _quote jsonb, _items jsonb', 'pg_catalog, public'),
+    ('create_material_with_equivalence', 'p_supplier_id uuid, p_material_key text, p_material_name text, p_material_group text, p_force_type_slug text', 'public, extensions'),
+    ('current_user_role', '', 'pg_catalog, public'),
+    ('deactivate_products', 'ids uuid[]', 'public, pg_temp'),
+    ('dispatch_quote_webhook_event', '', 'public, extensions'),
+    ('enforce_quote_comment_mutation', '', ''''''),
+    ('enforce_user_id_owner', '', 'public, pg_temp'),
+    ('enqueue_optimization', '_title text, _description text, _category text, _priority integer', 'pg_catalog'),
+    ('ensure_default_favorite_list', '_user_id uuid', 'public, extensions'),
+    ('execute_role_migration_batch', '_label text, _reason text, _items jsonb, _dry_run boolean', 'public, archive'),
+    ('extract_product_material', 'product_name text, product_description text', 'public, extensions'),
+    ('fn_admin_classification_apply', '_dry_run boolean, _min_matches integer', 'public, classification_audit'),
+    ('fn_admin_classification_suggestions', '_search text, _somente_gaps boolean, _min_matches integer, _limit integer', 'public, classification_audit'),
+    ('fn_admin_classification_summary', '', 'public, classification_audit'),
+    ('fn_admin_list_publication_holds', 'p_only_open boolean, p_limit integer', 'public, pg_temp'),
+    ('fn_admin_run_smoke_tests', '', 'pg_catalog'),
+    ('fn_admin_smoke_tests_dashboard', '', 'pg_catalog'),
+    ('fn_admin_sync_external_connections', '', 'pg_catalog'),
+    ('fn_ai_quota_summary', '', 'public, auth'),
+    ('fn_alerta_estoque_spot_parado', 'p_horas numeric', 'public, pg_temp'),
+    ('fn_analyze_dictionaries', '', 'pg_catalog, public'),
+    ('fn_anon_catalog_grant_audit_run', '', 'pg_catalog, public'),
+    ('fn_apply_kit_print_library', 'p_kit_component_id uuid', 'public, pg_temp'),
+    ('fn_apply_print_profiles', 'p_limit integer, p_dry_run boolean', 'public, pg_temp'),
+    ('fn_approve_product_deactivation', 'p_request_id uuid, p_notes text', 'public, pg_temp'),
+    ('fn_archive_deleted_product_row', '', 'public, pg_temp'),
+    ('fn_asia_dispatch_queue_batch', 'p_limit integer', 'public, net'),
+    ('fn_asia_enrich_parent', 'p_supplier_id uuid, p_parent_reference text', 'public, extensions'),
+    ('fn_asia_harvest_queue_batch', '', 'public, net'),
+    ('fn_asia_ingest_all_pages', 'p_por_pagina integer', 'public, extensions'),
+    ('fn_asia_legacy_dispatch_batch', 'p_limit integer', 'public, net, archive'),
+    ('fn_asia_legacy_harvest_batch', '', 'public, net, archive'),
+    ('fn_asia_legacy_run_cycle', 'p_limit integer', 'public, net, archive'),
+    ('fn_asia_recover_stale_queue', '', 'public, pg_temp'),
+    ('fn_asia_run_image_cycle', 'p_limit integer, p_wait_seconds integer', 'public, pg_temp, net'),
+    ('fn_asia_site_promote_to_gold', 'p_limit integer, p_only_new boolean', 'public, pg_temp'),
+    ('fn_asia_wp_to_canonical', 'p_wp jsonb', 'public, extensions'),
+    ('fn_assert_public_contract', '', 'public, analytics'),
+    ('fn_auto_link_commemorative_dates', 'p_product_id uuid', 'public, extensions'),
+    ('fn_auto_revoke_secdef_public_execute', '', 'public, pg_catalog'),
+    ('fn_autolink_canonical_on_content_hash', '', 'pg_catalog, public'),
+    ('fn_block_products_delete', '', 'public, pg_temp'),
+    ('fn_category_print_template_category', 'p_category_id uuid', 'public, pg_temp'),
+    ('fn_category_template_for_product', 'p_product_id uuid, p_model_category uuid', 'public, pg_temp'),
+    ('fn_cf_collect_sm_legacy_dispatch', 'p_start_page integer, p_end_page integer', 'public, net'),
+    ('fn_cf_collect_sm_legacy_harvest', 'p_first_id bigint, p_last_id bigint', 'public, net, archive'),
+    ('fn_cf_recon_collect', '', 'public, net'),
+    ('fn_cf_recon_dispatch', 'p_batch integer', 'public, net, vault'),
+    ('fn_cf_sm_legacy_insert_batch', 'p_rows jsonb', 'public, archive'),
+    ('fn_circumference_to_diameter', 'p_circumference numeric', 'public, extensions'),
+    ('fn_compute_and_record_drift', 'p_lovable_signatures jsonb', 'pg_catalog, public'),
+    ('fn_cron_guard', 'p_key bigint, p_sql text', 'public, extensions'),
+    ('fn_cron_safe_run', 'p_key bigint, p_sql text, p_timeout_ms integer, p_job_label text', 'pg_catalog, public, pg_temp'),
+    ('fn_custom_kits_sync_user_id', '', 'pg_catalog, public'),
+    ('fn_decompose_kit_from_ficha', 'p_sku text, p_dry boolean', 'public, extensions'),
+    ('fn_definir_categoria_produto', 'p_product_id uuid, p_category_id uuid', 'public, pg_temp'),
+    ('fn_depara_categoria', 'p_supplier_id uuid, p_raw jsonb, p_pad jsonb', 'public, pg_temp'),
+    ('fn_depara_cobertura', 'p_dias integer', 'public, pg_temp'),
+    ('fn_depara_codigos', 'p_supplier_id uuid, p_raw jsonb, p_pad jsonb', 'public, pg_temp'),
+    ('fn_depara_codigos_sem_mapeamento', 'p_dias integer, p_fornecedor uuid', 'public, pg_temp'),
+    ('fn_derive_parent_ref', 'p_supplier_id uuid, p_variant_ref text, p_raw jsonb', 'public, extensions'),
+    ('fn_derive_similarity_pairs_on_insert', '', 'public, extensions'),
+    ('fn_dev_medallion_health', '', 'public, pg_catalog'),
+    ('fn_dev_ops_infra_telemetry', '_days integer, _top integer', 'public, pg_catalog'),
+    ('fn_dryrun_standardize_supplier', 'p_supplier_id uuid, p_limit integer', 'public, extensions'),
+    ('fn_ema_coverage_stats', '', 'public, pg_catalog'),
+    ('fn_enrich_commercial_xbz', 'p_commercial jsonb', 'public, extensions'),
+    ('fn_enrich_padronizacao', 'p_id uuid', 'public, extensions'),
+    ('fn_expire_overdue_quotes', '', 'public, extensions'),
+    ('fn_extract_color_from_name', 'p_name text', 'public, extensions'),
+    ('fn_extract_keywords_from_name', 'p_name text', 'public, extensions'),
+    ('fn_extract_material_from_name', 'p_name text', 'public, extensions'),
+    ('fn_fetch_xbz_ficha', 'p_product_sku text, p_force boolean', 'public, extensions'),
+    ('fn_fix_mojibake', 'p text', 'public, extensions'),
+    ('fn_generate_market_insights_cache', 'p_user_id uuid, p_days integer, p_category_id uuid, p_supplier_id uuid, p_product_id uuid', 'public, analytics'),
+    ('fn_generated_mockups_guard_approval', '', 'public, pg_temp'),
+    ('fn_get_all_leaf_categories', '', 'public, internal'),
+    ('fn_get_asia_api_key', '', 'public, vault'),
+    ('fn_get_asia_secret_key', '', 'public, vault'),
+    ('fn_get_customization_price', 'p_area_id uuid, p_quantidade integer, p_num_cores integer, p_largura_cm numeric, p_altura_cm numeric, p_num_pontos integer', 'public, pg_temp'),
+    ('fn_get_product_customization_options', 'p_product_id uuid', 'public, pg_temp'),
+    ('fn_get_repressed_demand', 'p_user_id uuid, p_days integer, p_limit integer', 'public, extensions'),
+    ('fn_get_rupture_alerts', '', 'public, pg_catalog'),
+    ('fn_get_spot_access_key', '', 'vault, public'),
+    ('fn_get_supplier_reliability', '', 'public, pg_catalog'),
+    ('fn_global_search', 'p_term text, p_limit integer, p_types text[]', 'pg_catalog, public, extensions'),
+    ('fn_handle_canonical_root_soft_delete', '', 'pg_catalog, public'),
+    ('fn_handle_image_restoration', '', 'pg_catalog, public'),
+    ('fn_image_freshness_watchdog', 'p_days integer', 'public, pg_temp'),
+    ('fn_image_pipeline_freshness', 'p_days integer', 'public, pg_temp'),
+    ('fn_import_stock_xbz', 'p_parent_reference text', 'public, extensions'),
+    ('fn_index_usage_report', '', 'public, pg_catalog'),
+    ('fn_ingest_asia_api_batch', 'p_produtos jsonb', 'public, extensions'),
+    ('fn_ingest_asia_page', 'p_produtos jsonb', 'public, extensions'),
+    ('fn_ingest_asia_product', 'p_prod jsonb', 'public, extensions'),
+    ('fn_insights_cache_count', 'p_function_name text, p_since timestamp with time zone', 'pg_catalog, public'),
+    ('fn_kit_component_inherit_personalization', '', 'pg_catalog, public'),
+    ('fn_kit_component_library_techniques', 'p_kit_component_id uuid', 'public, pg_temp'),
+    ('fn_kit_from_ficha', 'p_sku text, p_dry boolean', 'public, extensions'),
+    ('fn_kit_print_area_normalizar_eixos', '', 'pg_catalog, public'),
+    ('fn_kit_quote_assert_server_price', '_quote jsonb, _items jsonb', 'pg_catalog, public'),
+    ('fn_log_price_change', '', 'pg_catalog, public, pg_temp'),
+    ('fn_log_search_analytics', 'p_search_term text, p_results_count integer, p_search_context text, p_debounce_seconds integer', 'public, extensions'),
+    ('fn_map_role_enum_to_profile', 'p_enum text', ''''''),
+    ('fn_market_intelligence_macro', 'p_days integer, p_supplier_id uuid', ''''''),
+    ('fn_master_classify_product', 'p_name text, p_product_id uuid', 'public, extensions'),
+    ('fn_match_supplier_color', 'p_supplier_id uuid, p_code text, p_api_id text, p_name text, p_hex text', 'public, extensions'),
+    ('fn_norm_piece_label', 'p text', 'public, extensions'),
+    ('fn_normalize_packing_type', 'p_raw text', 'public, extensions'),
+    ('fn_normalize_silver_all', '', 'public, extensions'),
+    ('fn_notify_champions_on_quote_status', '', 'public, extensions, vault, net'),
+    ('fn_order_items_calc_subtotal', '', 'pg_catalog, public'),
+    ('fn_orders_sync_seller', '', 'pg_catalog, public'),
+    ('fn_pad_categoria_escolha_humana', '', 'public, pg_temp'),
+    ('fn_pad_material_escolha_humana', '', 'public, pg_temp'),
+    ('fn_pad_sync_status', '', 'public, extensions'),
+    ('fn_pad_tecnica_escolha_humana', '', 'public, pg_temp'),
+    ('fn_padronizacao_decidir_categoria', 'p_id uuid', 'public, pg_temp'),
+    ('fn_padronizacao_decidir_material', 'p_id uuid', 'public, pg_temp'),
+    ('fn_padronizacao_decidir_tecnica', 'p_id uuid', 'public, pg_temp'),
+    ('fn_padvar_sync', '', 'public, pg_temp'),
+    ('fn_parse_sm_site_markdown', 'p_md text, p_source_url text', 'public, extensions'),
+    ('fn_parse_xbz_site_html', 'p_html text, p_codigo text, p_url text', 'public, extensions'),
+    ('fn_pdr_exige_aprovador_humano', '', 'public, pg_temp'),
+    ('fn_pipeline_health_monitor', '', 'public, extensions'),
+    ('fn_pipeline_promote_tick', 'p_batch integer', 'public, extensions'),
+    ('fn_prevent_canonical_chain', '', 'pg_catalog, public'),
+    ('fn_process_all_staged_products', 'p_supplier_id uuid, p_limit integer', 'public, extensions'),
+    ('fn_process_asia_stock_pending', 'p_limit integer', 'public, extensions'),
+    ('fn_process_staged_product', 'p_staging_id uuid', 'public, extensions'),
+    ('fn_process_staging_batch', 'p_batch_id uuid, p_supplier_id uuid', 'public, extensions'),
+    ('fn_process_webhook_outbox_batch', '_batch_size integer', 'public, extensions, net, vault'),
+    ('fn_product_active_for_rls', 'p_id uuid', 'pg_catalog, public, extensions'),
+    ('fn_product_body_material', 'p_product_id uuid', 'public, pg_temp'),
+    ('fn_product_data_archive_imutavel', '', 'public, pg_temp'),
+    ('fn_product_edit_audit_somente_insercao', '', 'public, pg_temp'),
+    ('fn_product_images_health_check', '', 'pg_catalog, public'),
+    ('fn_product_market_intelligence', 'p_product_id uuid, p_days integer', 'pg_catalog, public, analytics'),
+    ('fn_product_print_attributes_sync', 'p_product_id uuid', 'public, pg_temp'),
+    ('fn_product_publication_hold_on_insert', '', 'public, pg_temp'),
+    ('fn_product_publication_missing', 'p_product_id uuid, p_primary_image_url text, p_images jsonb, p_sale_price numeric, p_cost_price numeric', 'public, pg_temp'),
+    ('fn_product_publication_release', '', 'public, pg_temp'),
+    ('fn_products_by_technique', 'p_tecnicas text[]', 'public, pg_temp'),
+    ('fn_products_capture_manual_edits', '', 'public, pg_temp'),
+    ('fn_products_vincular_padronizacao', '', 'public, pg_temp'),
+    ('fn_produtos_categoria_a_revisar', 'p_fornecedor uuid, p_busca text, p_limite integer, p_offset integer', 'public, pg_temp'),
+    ('fn_profiles_guard_privileged_columns', '', 'pg_catalog, public'),
+    ('fn_promote_kit_ficha_staging', 'p_only_sku text', 'public, extensions'),
+    ('fn_promote_padronizacao', 'p_id uuid', 'public, pg_temp'),
+    ('fn_promote_variants_of_parent', 'p_supplier_id uuid, p_parent_reference text', 'public, extensions'),
+    ('fn_purge_spr_history', 'p_keep_days integer', 'public, pg_temp'),
+    ('fn_qa_check_image_coverage', '', 'pg_catalog, public'),
+    ('fn_qa_scan_imageless_products', '', 'pg_catalog, public'),
+    ('fn_quote_assert_personalization_price', '_items jsonb', 'pg_catalog, public, pg_temp'),
+    ('fn_quote_assert_server_price', '_items jsonb', 'pg_catalog, public, pg_temp'),
+    ('fn_quote_items_calc_subtotal', '', 'pg_catalog, public'),
+    ('fn_quotes_block_delete_protected', '', 'public, pg_temp'),
+    ('fn_quotes_calc_real_values', '', 'pg_catalog, public'),
+    ('fn_quotes_enforce_immutability', '', 'public, pg_temp'),
+    ('fn_quotes_sync_seller', '', 'pg_catalog, public'),
+    ('fn_recalcular_markup', 'p_nivel text, p_id uuid', 'public, extensions'),
+    ('fn_refresh_media_health', '', 'pg_catalog, public, analytics'),
+    ('fn_refresh_supplier_sync_telemetry', 'p_supplier_id uuid', 'public, extensions'),
+    ('fn_remove_orphan_color_links', 'p_product_id uuid, p_old_color_id uuid', 'public, pg_temp'),
+    ('fn_remove_similarity_pairs_on_delete', '', 'public, extensions'),
+    ('fn_repair_canonical_chains', 'p_max_iterations integer', 'pg_catalog, public'),
+    ('fn_request_product_deactivation', 'p_product_id uuid, p_reason text, p_reason_code text, p_notes text', 'public, pg_temp'),
+    ('fn_reset_is_shared_on_canonical_null', '', 'pg_catalog, public'),
+    ('fn_resync_product_physical_all', '', 'public, pg_catalog'),
+    ('fn_revoke_sessions_on_deactivate', '_user_id uuid', 'pg_catalog, public, pg_temp'),
+    ('fn_run_pipeline_health_check', '', 'public, extensions'),
+    ('fn_ruptura_forecast_7_15_30', '', 'public, pg_catalog'),
+    ('fn_safe_bool', 'p text', 'public, extensions'),
+    ('fn_sanitize_text', 'p text', 'public, extensions'),
+    ('fn_set_markup', 'p_nivel text, p_id uuid, p_markup numeric, p_descricao text', 'public, extensions'),
+    ('fn_set_product_as_new', '', 'public, extensions'),
+    ('fn_set_updated_at_aeq', '', 'public, extensions'),
+    ('fn_set_updated_at_pa', '', 'public, extensions'),
+    ('fn_should_apply_kill_switch', 'p_switch_name text, p_bucket_key text', 'public, pg_catalog'),
+    ('fn_silver_set_updated_at', '', 'public, extensions'),
+    ('fn_site_flag_divergent', 'p_supplier uuid', 'public, extensions'),
+    ('fn_site_to_silver_all', 'p_supplier uuid, p_limit integer', 'public, extensions'),
+    ('fn_slugify', 'p_text text', 'public, extensions'),
+    ('fn_sm_category_collect', 'p_max integer', 'public, net'),
+    ('fn_sm_category_enqueue', 'p_limit integer, p_jina_key text', 'public, vault, net'),
+    ('fn_sm_category_set_updated', '', 'public, extensions'),
+    ('fn_sm_pipeline_health', '', 'public, vault'),
+    ('fn_sm_session_check', '', 'public, vault'),
+    ('fn_sm_site_collect', 'p_max integer', 'public, net, extensions'),
+    ('fn_sm_site_enqueue', 'p_limit integer, p_stale_days integer, p_jina_key text, p_with_auth boolean', 'public, vault, extensions, net'),
+    ('fn_sm_site_promote', 'p_limit integer', 'public, extensions'),
+    ('fn_sm_site_tick', 'p_enqueue integer, p_collect integer, p_stale_days integer, p_with_auth boolean', 'public, net, vault, extensions'),
+    ('fn_sm_url_discover_collect', 'p_max integer', 'public, net'),
+    ('fn_sm_url_discover_via_search', 'p_limit integer, p_jina_key text', 'public, vault, extensions, net'),
+    ('fn_sm_url_map_build', '', 'public, vault, extensions'),
+    ('fn_sm_url_map_set_updated', '', 'public, extensions'),
+    ('fn_spot_batch_to_silver', 'p_batch_size integer', 'public, extensions'),
+    ('fn_spot_customization_prices_to_gold', 'p_supplier_id uuid, p_parent_ref text', 'public, extensions'),
+    ('fn_spot_fix_materials', 'p_supplier_id uuid, p_parent_ref text', 'public, extensions'),
+    ('fn_spot_gold_enrich', 'p_supplier_id uuid, p_parent_ref text', 'public, extensions'),
+    ('fn_spot_print_positions', 'p_supplier_id uuid, p_parent_ref text', 'public, extensions'),
+    ('fn_spot_process_batch', 'p_limit integer, p_offset integer', 'public, extensions'),
+    ('fn_spot_process_ref', 'p_parent_ref text', 'public, extensions'),
+    ('fn_spot_reconcile_variant_to_legacy', 'p_supplier_id uuid, p_parent_ref text', 'public, extensions'),
+    ('fn_spot_silver_enrich', 'p_supplier_id uuid, p_parent_ref text', 'public, extensions'),
+    ('fn_spot_split_list', 'p text', 'public, extensions'),
+    ('fn_spot_stock_collect_dispatch', '', 'pg_catalog, public, net, vault, pg_temp'),
+    ('fn_spot_stock_collect_harvest', '', 'pg_catalog, public, net, vault, pg_temp'),
+    ('fn_spot_stock_fast_sync', '', 'public, pg_temp'),
+    ('fn_spot_to_silver', 'p_bronze_id uuid', 'public, extensions'),
+    ('fn_spot_variant_repl_enrich', 'p_supplier_id uuid, p_parent_ref text', 'public, extensions'),
+    ('fn_spr_history_purge', 'p_keep_months integer', 'public, pg_temp'),
+    ('fn_spr_normalize_keys', '', 'public, extensions'),
+    ('fn_standardize_asia_variacoes', 'p_raw_id uuid', 'public, extensions'),
+    ('fn_standardize_parent', 'p_supplier_id uuid, p_parent_reference text', 'public, extensions'),
+    ('fn_standardize_raw', 'p_raw_id uuid, p_override_reference text', 'public, extensions'),
+    ('fn_standardize_supplier', 'p_supplier_id uuid, p_limit integer', 'public, pg_temp'),
+    ('fn_standardize_variant', 'p_raw_id uuid', 'public, extensions'),
+    ('fn_super_filtro', 'p_search_term text, p_category_slug text, p_category_id uuid, p_brands text[], p_only_in_stock boolean, p_min_price numeric, p_max_price numeric, p_target_audiences text[], p_is_kit boolean, p_is_textil boolean, p_is_thermal boolean, p_has_gift_box boolean, p_material_groups text[], p_technique_groups text[], p_color_groups text[], p_date_slugs text[], p_endomarketing boolean, p_limit integer, p_offset integer, p_sort text', 'pg_catalog, public, extensions'),
+    ('fn_super_filtro_facets', 'p_search_term text, p_category_slug text, p_category_id uuid, p_brands text[], p_only_in_stock boolean, p_min_price numeric, p_max_price numeric, p_target_audiences text[], p_is_kit boolean, p_is_textil boolean, p_is_thermal boolean, p_has_gift_box boolean, p_material_groups text[], p_technique_groups text[], p_color_groups text[], p_date_slugs text[], p_endomarketing boolean', 'pg_catalog, public, extensions'),
+    ('fn_super_filtro_price_range', 'p_brands text[], p_category_slug text, p_target_audiences text[], p_is_textil boolean, p_is_thermal boolean, p_only_in_stock boolean', 'pg_catalog, public, extensions'),
+    ('fn_supplier_freshness_check', '', 'public, pg_temp'),
+    ('fn_supplier_risk_breakdown', 'p_preferred_only boolean', 'public, pg_catalog'),
+    ('fn_sync_dispatcher_log_from_net', '', 'public, net, extensions'),
+    ('fn_sync_novelty_expires_at', '', 'public, extensions'),
+    ('fn_sync_product_ai_on_change', '', 'pg_catalog, public'),
+    ('fn_sync_product_deactivation_to_similarity', '', 'public, extensions'),
+    ('fn_sync_product_fiscal_on_change', '', 'pg_catalog, public'),
+    ('fn_sync_product_physical_from_products', 'p_product_id uuid', 'public, pg_catalog'),
+    ('fn_sync_product_seo_on_change', '', 'pg_catalog, public'),
+    ('fn_sync_product_supply_on_change', '', 'pg_catalog, public'),
+    ('fn_sync_profile_role_from_user_roles', 'p_user_id uuid', ''''''),
+    ('fn_sync_workspace_notifications_search_vector', '', 'public, extensions'),
+    ('fn_test_guc_visibility', '', 'public, extensions'),
+    ('fn_toggle_group_similarity_pairs', '', 'public, extensions'),
+    ('fn_trigger_set_has_gift_box', '', 'public, extensions'),
+    ('fn_trigger_sync_product_status_fields', '', 'public, extensions'),
+    ('fn_trigger_track_price_updated_products', '', 'pg_catalog, public'),
+    ('fn_trigger_track_price_updated_vss', '', 'pg_catalog, public'),
+    ('fn_update_ptm_timestamp', '', 'public, extensions'),
+    ('fn_update_updated_at', '', 'public, extensions'),
+    ('fn_variant_sparkline', 'p_variant_id uuid, p_days integer', 'public, pg_catalog'),
+    ('fn_variant_stock_freshness', 'p_variant_ids uuid[]', 'public, pg_temp'),
+    ('fn_vss_last_synced_at_honesto', '', 'public, pg_temp'),
+    ('fn_whatif_scenario', 'p_delta_units_per_sku numeric, p_nivel_filter text, p_supplier_id uuid', 'public, pg_catalog'),
+    ('fn_xbz_batch_to_silver', 'p_batch_size integer', 'public, extensions'),
+    ('fn_xbz_derivar_campos_editoriais', '', 'public, extensions'),
+    ('fn_xbz_dispatch_image_batch', 'p_limit integer', 'public, net'),
+    ('fn_xbz_enrich_from_site', '', 'public, extensions'),
+    ('fn_xbz_extract_min_quantity', 'p_raw_data jsonb', 'public, extensions'),
+    ('fn_xbz_ficha_run_batch', 'p_limit integer', 'public, extensions'),
+    ('fn_xbz_harvest_image_batch', '', 'public, net'),
+    ('fn_xbz_propagate_site_to_silver', '', 'public, extensions'),
+    ('fn_xbz_recover_stale', '', 'public, pg_temp'),
+    ('fn_xbz_run_image_cycle', 'p_limit integer, p_wait_seconds integer', 'public, pg_temp'),
+    ('fn_xbz_site_collect', 'p_max integer', 'public, extensions'),
+    ('fn_xbz_site_enqueue', 'p_limit integer, p_stale_days integer, p_api_key text', 'public, vault, extensions'),
+    ('fn_xbz_site_tick', 'p_enqueue integer, p_collect integer, p_stale_days integer, p_api_key text', 'public, extensions'),
+    ('fn_xbz_to_silver', 'p_bronze_id uuid', 'public, extensions'),
+    ('generate_image_alt_text', 'p_product_name text, p_image_type text, p_color_name text, p_display_order integer', 'public, extensions'),
+    ('generate_mockup_approval_token', '', 'pg_catalog, public'),
+    ('get_catalog_bestseller_page', 'p_sort text, p_limit integer, p_offset integer', 'pg_catalog, public, extensions'),
+    ('get_connections_auto_test_interval', '', 'public, cron'),
+    ('get_edge_function_secret', '_name text', 'vault, public'),
+    ('get_edge_functions_base_url', '', 'public, vault'),
+    ('get_quote_token_by_value', '_token text', ''''''),
+    ('get_quote_token_public', '_token text', 'pg_catalog'),
+    ('get_sitemap_public', 'p_limit integer, p_offset integer', 'public, pg_catalog'),
+    ('get_vault_secret', 'p_name text', 'public, vault'),
+    ('guard_freight_settings_row', '', 'pg_catalog, pg_temp'),
+    ('guard_shipping_boxes_row', '', 'pg_catalog, pg_temp'),
+    ('increment_discount_approval_version', '', 'public, pg_temp'),
+    ('increment_mockup_template_usage', '', 'pg_catalog, public'),
+    ('increment_quote_version', '', 'pg_catalog, public'),
+    ('increment_row_version', '', 'pg_catalog, public'),
+    ('increment_seller_cart_version', '', 'public, pg_temp'),
+    ('is_manager_or_admin', '', 'public, pg_temp'),
+    ('limpar_nome_produto_spot', 'p_name text', 'public, extensions'),
+    ('magazine_ensure_view_event_partitions', '_months_ahead integer', 'public, extensions'),
+    ('magazine_guard_and_version_v2', '', 'public, extensions'),
+    ('magazine_import_local_v2', 'p_idempotency_key text, p_payload jsonb', 'public, extensions'),
+    ('magazine_page_order_remove_items_v2', 'p_page_order jsonb, p_item_ids uuid[]', 'public, pg_temp'),
+    ('mcp_kv_check_secret', 'p_secret text', 'pg_catalog, vault, extensions, public'),
+    ('process_notifications_queue', 'p_limit integer', 'pg_catalog, public, pg_temp'),
+    ('products_search_vector_update', '', 'public, extensions'),
+    ('reconcile_cf_image_status', 'p_cf_id text, p_exists boolean', 'pg_catalog, public'),
+    ('refresh_all_materialized_views', '', 'public, analytics'),
+    ('refresh_materialized_views', '', 'pg_catalog, public, analytics'),
+    ('registrar_entrada_estoque', 'p_variant_sku character varying, p_quantity integer, p_unit_cost numeric, p_supplier_name character varying, p_document_number character varying, p_notes text, p_user_id uuid', 'public, archive'),
+    ('registrar_saida_estoque', 'p_variant_sku character varying, p_quantity integer, p_movement_type character varying, p_document_number character varying, p_notes text, p_user_id uuid, p_allow_negative boolean', 'public, archive'),
+    ('request_password_reset', 'p_email text', 'pg_catalog'),
+    ('reset_optimization_queue', '_only_running boolean', 'pg_catalog, pg_temp'),
+    ('restore_collection_item_from_trash', '_item_id uuid', 'public, archive'),
+    ('restore_favorite_from_trash', '_trash_id uuid, _user_id uuid, _fallback_list_id uuid', 'public, extensions'),
+    ('rpc_sales_assistant_candidates', 'p_ramo_pai_id uuid, p_color_group_ids uuid[], p_price_min numeric, p_price_max numeric, p_limit integer, p_max_per_category integer, p_min_score integer', ''''''),
+    ('save_custom_kit_atomic', 'p_request_id uuid, p_kit_id uuid, p_expected_revision integer, p_payload jsonb', 'pg_catalog, public'),
+    ('search_products_fulltext', 'p_search_term text, p_limit integer, p_offset integer, p_category_slug text, p_only_in_stock boolean, p_min_price numeric, p_max_price numeric', 'public, extensions'),
+    ('search_products_semantic', '_query text, _products jsonb, _limit integer', 'public, extensions'),
+    ('search_records_rerank', '_query text, _candidates jsonb', 'public, extensions'),
+    ('search_suggestions', 'p_partial_term character varying, p_limit integer', 'public, extensions'),
+    ('set_connections_auto_test_interval', 'minutes integer', 'public, cron'),
+    ('set_custom_kit_pinned', '_kit_id uuid, _is_pinned boolean', 'pg_catalog, public'),
+    ('set_magic_up_updated_at', '', 'public, pg_temp'),
+    ('set_mockup_approval_token', '', 'pg_catalog, public'),
+    ('snapshot_hardening_status', '', 'public, extensions'),
+    ('standardize_product_name', 'name text', 'pg_catalog, public'),
+    ('submit_quote_response', '_token text, _response text, _response_notes text', ''''''),
+    ('sync_user_org_to_org_members', '', ''''''),
+    ('tg_integration_credentials_derive', '', 'pg_catalog, public'),
+    ('tg_ip_access_control_set_updated_at', '', 'pg_catalog, public'),
+    ('tg_magazines_on_publish', '', 'public, extensions'),
+    ('tg_set_updated_at', '', 'pg_catalog, public'),
+    ('touch_seller_cart_on_item_change', '', 'pg_catalog, public, pg_temp'),
+    ('trg_product_images_seo_autofill', '', 'public, extensions'),
+    ('trg_product_print_attributes_sync', '', 'public, pg_temp'),
+    ('trg_user_roles_sync_profile_role', '', ''''''),
+    ('update_mockup_job_progress', '', 'pg_catalog, public'),
+    ('upsert_supplier_customization_raw', 'p_supplier_id uuid, p_table_code_option text, p_raw_data jsonb, p_table_code text, p_customization_type text, p_import_batch_id uuid', 'public, extensions'),
+    ('upsert_supplier_stock_raw', 'p_supplier_id uuid, p_supplier_reference text, p_stock_data jsonb, p_import_batch_id uuid', 'public, extensions'),
+    ('vault_delete_secret', 'p_name text', 'public, vault'),
+    ('vault_get_secret', 'p_name text', 'public, vault'),
+    ('vault_list_secret_names', '', 'public, vault'),
+    ('vault_set_secret', 'p_name text, p_value text, p_description text', 'public, vault, extensions')
+    ) AS t(fn_name, fn_args, sp)
+  LOOP
+    SELECT p.oid INTO v_oid
+      FROM pg_catalog.pg_proc p
+      JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'public'
+       AND p.proname = r.fn_name
+       AND pg_catalog.pg_get_function_identity_arguments(p.oid) = r.fn_args;
+
+    IF v_oid IS NULL THEN
+      v_skipped_missing := v_skipped_missing + 1;
+      CONTINUE;
+    END IF;
+
+    IF (SELECT p.proconfig FROM pg_catalog.pg_proc p WHERE p.oid = v_oid)
+       IS DISTINCT FROM ARRAY['search_path=public'] THEN
+      v_skipped_changed := v_skipped_changed + 1;
+      CONTINUE;
+    END IF;
+
+    EXECUTE format('ALTER FUNCTION %s SET search_path TO %s', v_oid::regprocedure, r.sp);
+    v_restored := v_restored + 1;
+  END LOOP;
+
+  RAISE NOTICE 'search_path restaurado: %, ignoradas (não existem): %, ignoradas (search_path já diferente de public): %',
+    v_restored, v_skipped_missing, v_skipped_changed;
+END
+$restore$;
+
+-- Pós-check fail-closed: as funções que comprovadamente quebram com `public`
+-- e a que o Gate 2.5 cobra não podem continuar com search_path `public`.
+DO $check$
+DECLARE
+  v_bad text;
+BEGIN
+  SELECT string_agg(p.oid::regprocedure::text, ', ')
+    INTO v_bad
+    FROM pg_catalog.pg_proc p
+    JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+   WHERE n.nspname = 'public'
+     AND p.proname IN (
+       'increment_quote_version',
+       'fn_ingest_asia_product', 'upsert_supplier_stock_raw', 'upsert_supplier_customization_raw',
+       'search_products_semantic', 'search_records_rerank', 'fn_global_search',
+       'fn_super_filtro', 'search_products_fulltext',
+       'fn_product_market_intelligence', 'fn_assert_public_contract',
+       'fn_sm_pipeline_health', 'vault_set_secret'
+     )
+     AND p.proconfig IS NOT DISTINCT FROM ARRAY['search_path=public'];
+  IF v_bad IS NOT NULL THEN
+    RAISE EXCEPTION 'pós-check: continuam com search_path=public: %', v_bad;
+  END IF;
+END
+$check$;

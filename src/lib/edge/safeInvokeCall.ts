@@ -17,7 +17,12 @@
  *   if (r.kind === 'ok') { ... r.data ... } else { toast.error(r.userMessage); }
  *   console.log('correlation:', r.requestId);
  */
-import { safeAuthCall, type SafeAuthResult } from '@/lib/auth/safeAuthCall';
+import {
+  safeAuthCall,
+  type SafeAuthErr,
+  type SafeAuthOk,
+  type SafeAuthResult,
+} from '@/lib/auth/safeAuthCall';
 import { supabase } from '@/integrations/supabase/client';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { newRequestId, REQUEST_ID_HEADER } from '@/lib/telemetry/requestId';
@@ -36,10 +41,14 @@ export function newIdempotencyKey(): string {
 }
 
 export type EdgeErrorKind =
-  'client' | 'credential' | 'network' | 'ratelimit' | 'server' | 'timeout' | 'unknown';
+  'client' | 'contract' | 'credential' | 'network' | 'ratelimit' | 'server' | 'timeout' | 'unknown';
 
-/** Resultado estendido: mantém shape do safeAuthCall + requestId de correlação. */
-export type SafeInvokeResult<T> = SafeAuthResult<T> & { requestId: string };
+/** Resultado estendido: mantém shape do safeAuthCall + requestId de correlação.
+ * O erro alarga `errorKind` para incluir `contract` (violação do schema de
+ * resposta), que é decisão desta camada e não do safeAuthCall. */
+export type SafeInvokeResult<T> =
+  | (Omit<SafeAuthErr, 'errorKind'> & { errorKind: EdgeErrorKind; requestId: string })
+  | (SafeAuthOk<T> & { requestId: string });
 
 export interface InvokeOptions {
   op?: string;
@@ -58,6 +67,10 @@ export interface InvokeOptions {
    * Gere com `newIdempotencyKey()` no início da intenção do usuário e reuse
    * em retries/refetches da MESMA operação. */
   idempotencyKey?: string;
+  /** Valida o corpo da resposta em runtime (ex.: `zodValidator(schema)`).
+   * Se lançar, o resultado vira erro `contract` em vez de entregar dado com
+   * formato inesperado para a tela. Roda depois dos retries de rede. */
+  validate?: (data: unknown) => unknown;
 }
 
 interface NormalizedError {
@@ -178,6 +191,7 @@ export async function invokeEdgeSafe<T = unknown>(
     isDev,
     requestId: providedRequestId,
     idempotencyKey,
+    validate,
   } = options;
 
   // Request-id por chamada — reaproveita se o caller já fornecer (via option
@@ -283,7 +297,44 @@ export async function invokeEdgeSafe<T = unknown>(
     }
   }
 
-  return { ...inner, requestId } as SafeInvokeResult<T>;
+  // Validação de contrato do corpo: uma edge que mudasse o formato entregava
+  // dado errado para a tela em silêncio. Roda depois dos retries de rede —
+  // formato inesperado não é transitório, retentar não resolve.
+  let outcome: SafeAuthResult<T> | (Omit<SafeAuthErr, 'errorKind'> & { errorKind: EdgeErrorKind }) =
+    inner;
+  if (inner.kind === 'ok' && validate) {
+    try {
+      outcome = { ...inner, data: validate(inner.data) as T };
+    } catch (err) {
+      const violation = err instanceof Error ? err.message : String(err);
+      edgeLog.error('edge_invoke_contract_violation', {
+        fn: fnName,
+        request_id: requestId,
+        latency_ms: latencyMs,
+        violation: violation.slice(0, 200),
+      });
+      recordInvokeEvent({
+        ts: Date.now(),
+        kind: 'failed',
+        fn: fnName,
+        requestId,
+        latencyMs,
+        errorKind: 'contract',
+        attempts: inner.attempts,
+      });
+      outcome = {
+        kind: 'err',
+        errorKind: 'contract',
+        userMessage:
+          'O servidor respondeu em um formato inesperado. Atualize a página e tente novamente.',
+        raw: err,
+        attempts: inner.attempts,
+        elapsedMs: inner.elapsedMs,
+      };
+    }
+  }
+
+  return { ...outcome, requestId } as SafeInvokeResult<T>;
 }
 
 export interface InvokeCompatError {

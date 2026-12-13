@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import {
   SEO_PAGE_SIZE,
   SEO_STATUS_LABEL,
@@ -132,7 +133,7 @@ export default function AdminSeoCatalogoPage() {
         );
       },
       onError: (e: unknown) => {
-        toast.error(e instanceof Error ? e.message : 'Não foi possível recalcular.');
+        toast.error('Não foi possível recalcular.', { description: sanitizeError(e) });
       },
     });
   }
@@ -168,7 +169,7 @@ export default function AdminSeoCatalogoPage() {
             <CardContent className="py-4 text-sm">
               <p className="font-medium text-destructive">Não foi possível ler o estado de SEO.</p>
               <p className="mt-1 text-muted-foreground">
-                {erro instanceof Error ? erro.message : 'Erro desconhecido.'} As funções de leitura
+                {sanitizeError(erro)} As funções de leitura
                 entram em produção com a migration <code>20261206163000_fix_seo_score_e_rpcs</code>.
               </p>
             </CardContent>

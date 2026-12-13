@@ -362,4 +362,82 @@ describe('safeInvokeCall — Onda 20 telemetria', () => {
       expect(terminal).toBeTruthy();
     }
   });
+
+  describe('validate ? contrato de resposta (P1 linha 3)', () => {
+    it('corpo válido passa pelo validador e é devolvido', async () => {
+      mockInvoke.mockResolvedValue({ data: { foo: 1 }, error: null });
+      const seen: unknown[] = [];
+      const r = await invokeEdgeSafe<{ foo: number }>('fn', {
+        body: {},
+        validate: (raw) => {
+          seen.push(raw);
+          return raw as { foo: number };
+        },
+      });
+      expect(r.kind).toBe('ok');
+      if (r.kind === 'ok') expect(r.data).toEqual({ foo: 1 });
+      expect(seen).toEqual([{ foo: 1 }]);
+    });
+
+    it('corpo inválido vira err/contract sem retentar', async () => {
+      mockInvoke.mockResolvedValue({ data: { foo: 'texto' }, error: null });
+      const r = await invokeEdgeSafe('fn', {
+        body: {},
+        validate: () => {
+          throw new Error('foo: Expected number');
+        },
+      });
+      expect(r.kind).toBe('err');
+      if (r.kind === 'err') {
+        expect(r.errorKind).toBe('contract');
+        expect(r.userMessage).toContain('formato inesperado');
+        expect((r.raw as Error).message).toBe('foo: Expected number');
+      }
+      // formato inesperado não é transitório: uma única chamada HTTP
+      expect(mockInvoke).toHaveBeenCalledTimes(1);
+    });
+
+    it('registra edge_invoke_contract_violation e evento failed/contract', async () => {
+      mockInvoke.mockResolvedValue({ data: { foo: 'texto' }, error: null });
+      const r = await invokeEdgeSafe('fn', {
+        body: {},
+        validate: () => {
+          throw new Error('foo: Expected number');
+        },
+      });
+      const violation = findLoggerEvent('edge.invoke', 'edge_invoke_contract_violation');
+      expect(violation).toBeTruthy();
+      expect(violation?.fields.request_id).toBe(r.requestId);
+      expect(violation?.fields.fn).toBe('fn');
+    });
+
+    it('erro de rede continua err/network, validador nem roda', async () => {
+      mockInvoke.mockRejectedValue(new TypeError('Failed to fetch'));
+      const validator = vi.fn(() => ({ ok: true }));
+      const r = await invokeEdgeSafe('fn', { maxRetries: 1, validate: validator });
+      expect(r.kind).toBe('err');
+      if (r.kind === 'err') expect(r.errorKind).toBe('network');
+      expect(validator).not.toHaveBeenCalled();
+    });
+
+    it('sem validate ? data original intacta (retrocompatível)', async () => {
+      mockInvoke.mockResolvedValue({ data: { foo: 'livre' }, error: null });
+      const r = await invokeEdgeSafe<{ foo: string }>('fn', { body: {} });
+      expect(r.kind).toBe('ok');
+      if (r.kind === 'ok') expect(r.data).toEqual({ foo: 'livre' });
+    });
+
+    it('invokeEdge propaga o contrato violado como erro de UI', async () => {
+      mockInvoke.mockResolvedValue({ data: { allowed: 'sim' }, error: null });
+      const r = await invokeEdge('validate-access', {
+        body: {},
+        validate: () => {
+          throw new Error('allowed: Expected boolean');
+        },
+      });
+      expect(r.data).toBeNull();
+      expect(r.error?.name).toBe('contract');
+      expect(r.error?.message).toContain('formato inesperado');
+    });
+  });
 });

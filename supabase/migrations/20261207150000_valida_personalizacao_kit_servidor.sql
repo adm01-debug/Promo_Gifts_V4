@@ -138,13 +138,23 @@ BEGIN
         _width := nullif(_pers->>'width_cm', '')::numeric;
         _height := nullif(_pers->>'height_cm', '')::numeric;
 
+        -- 6o argumento de fn_get_customization_price e p_num_pontos: contagem de
+        -- PONTOS DE BORDADO (baseline 20261210160000_baseline_schema.sql:27631;
+        -- src/lib/external-db/rpc-native.ts:36 "stitch count (embroidery),
+        -- default 0"), nao numero de posicoes. Passar positions_count ali fazia
+        -- o servidor precificar com 1 ponto de bordado enquanto a tela
+        -- precificava com 0 — src/hooks/simulation/useCustomizationPrice.ts:44-55
+        -- monta o payload com p_area_id, p_quantidade, p_num_cores e, so quando
+        -- > 0, p_largura_cm/p_altura_cm; nunca manda p_num_pontos. O payload do
+        -- kit tambem nao carrega contagem de pontos (positions_count vale 1 por
+        -- padrao: src/hooks/quotes/quoteHelpers.ts:312). Omitir o argumento usa
+        -- o default 0 e faz servidor e tela calcularem o mesmo preco.
         _price := public.fn_get_customization_price(
           _technique_id,
           _pers_qty,
           _colors,
           _width,
-          _height,
-          nullif(_pers->>'positions_count', '')::integer
+          _height
         );
 
         IF coalesce((_price->>'success')::boolean, false) IS NOT TRUE THEN

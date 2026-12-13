@@ -594,6 +594,7 @@ export function useKitBuilderPageState() {
       lastSavedAt,
       autoSaveError,
       isConflictError,
+      retryLastSave,
       pricing,
       priceRefresh,
     },

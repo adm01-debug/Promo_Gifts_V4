@@ -319,3 +319,70 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **linha 0** Drill trimestral de recuperação de desastre (Q4/2026) não executado (issue #2584): `novo` → `nao_iniciado`. docs/DISASTER_RECOVERY.md:76 exige 'Teste de restore pelo menos 1×/trimestre'; issue #2584 aberta pelo dr-drill-reminder em 2026-10-26, sem comentário e sem registro de execução; o doc foi atualizado pela última vez em 2026-10-02 (linha 3). A auditoria só tem itens vizinhos (PITR não verificável, RTO, rollback não cronometrado), não o drill do trimestre. P2
 - **linha 0** 2 RPCs do pipeline de fornecedores acima do SLO de 500 ms (issue #4274): `novo` → `nao_iniciado`. pg_stat_statements hoje: fn_spot_direct_prices_gold com 256 chamadas, média de 10.573 ms (dp 1.650); fn_process_raw_v2 com 10 chamadas, média de 15.754 ms. Chamadas via PostgREST, sem chamador em src/ nem em supabase/functions (grep vazio) e sem cron.job (SELECT vazio), ou seja, vêm de fora (n8n). A auditoria só tem a linha 471 ('rodar pgss-slo-check'), não a correção. P3
 - **linha 0** Gerador de lints (branch contexto) marca como ALTA uma view que já tem security_invoker: `novo` → `implementado_errado`. Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+
+## Revalidacao 2026-12-13 (deploys de edge e provas ao vivo em producao)
+
+- **linha 33** Desativar usuario nao derruba sessoes: `implementado_errado` -> `resolvido`. A edge `manage-users` revoga via `fn_revoke_sessions_on_deactivate` e agora devolve `sessions_revoked`; a UI passou a avisar quando a revogacao falha (antes mostrava "atualizado com sucesso"). Prova ao vivo em producao com `BEGIN ... ROLLBACK`: caller admin, alvo com 18 sessoes -> `{"revoked": true, "sessions_found": 18}` e 18 refresh tokens `revoked`; ROLLBACK restaurou tudo. `manage-users` v285 deployada em 2026-12-13 01:14 UTC.
+- **linha 24** S14 dois editores salvam a mesma revisao (Kit Maker): `implementado`. `save_custom_kit_atomic` trava por `revision` e deduplica por `request_id`. Prova ao vivo com `BEGIN ... ROLLBACK`: editor A salva rev 0 -> rev 1; editor B salva com rev 0 antiga -> erro `Kit was changed or is no longer accessible` (40001) e o kit segue em rev 1; mesmo `request_id` reenviado devolve o mesmo kit (1 linha em `custom_kits`, 1 em `kit_save_requests`).
+- **anexo B linha 7 / 143 / 301 / 304 / 307** Edges mergeadas e nao publicadas: `resolvido`. 18 edges desatualizadas deployadas em 2026-12-13 01:13-01:15 UTC (sync-quote-bitrix v295 com o dedupe de deal do Bitrix, manage-users v285, step-up-verify v290, bitrix-sync v282, webhook-dispatcher v318, process-queue v314, kit-ai-builder v305, entre outras).
+- **anexo B linha 65** `get_app_health_summary` lendo `app_vitals` inexistente: `resolvido`. A tabela existe em producao e a RPC responde `jsonb` com claims de admin.
+
+## Revalidacao 2026-12-13 (favoritar fora do catalogo)
+
+- **anexo B linha 93** Favoritar pelo card ignora as listas do servidor: `implementado_errado` -> `resolvido`. Alem do `onFavoriteAdd` do catalogo, `useEntitySelectionMode`/`useFiltersSelectionMode` (favoritar selecionados) e `ProductQuickActionsFAB` (cards leves de novidades/reposicao e QuickView) gravavam apenas no localStorage. Agora usam `useFavoriteBulkAdd`, que grava em `favorite_items` na lista padrao (`ensure_default_favorite_list`) com `onConflict: list_id,product_id,variant_id` e mantem o store local como estado visual; a UI avisa quando a nuvem falha. Prova em producao com `BEGIN ... ROLLBACK` sob `SET LOCAL ROLE authenticated` e claims de usuario real: a RPC devolveu a lista padrao e o INSERT passou pela RLS `fi_insert_own` (1 linha; ROLLBACK).
+
+## Revalidacao 2026-12-13 (testes dos hooks de dinheiro e MOQ do orcamento)
+
+- **anexo A linha 18** Docs de QA dos hooks sem teste: `nao_iniciado` -> `implementado`. `docs/qa/hooks-sem-teste.md` inventaria os arquivos de `src/hooks/quotes` e a cobertura; entraram `__tests__/stalePriceGuard.test.ts`, `__tests__/discountApprovalGuard.test.ts` e `__tests__/useQuoteBuilderCalcs.test.tsx` (17 casos). `npx vitest run src/hooks/quotes` -> 34 arquivos, 327 testes verdes; `tsc` e `eslint` limpos.
+- **anexo A linha 0 (MOQ no orcamento comum)** `parcial` -> `implementado`. Cliente bloqueia no envio nao-rascunho (`findItemsBelowMinQuantity`, `src/lib/validations/quoteSchema.ts:138`, com teste) e o servidor tem `trg_quote_items_assert_moq` (migration `20261210003000`). Prova ao vivo em producao com `BEGIN ... ROLLBACK`: qty 10 (minimo 10) inseriu; qty 1 falhou com `23514` e a mensagem `Quantidade 1 abaixo da quantidade minima de venda (10)`. Residual: o trigger e BEFORE INSERT only, entao UPDATE de item existente nao e revalidado no servidor (a edicao passa pelo mesmo `handleSave`, que valida no cliente).
+
+## Revalidacao 2026-12-13 (duplicar kit no Kit Maker)
+
+- **anexo A linha 60** Kit Maker: duplicar kit direto na tabela: `parcial/codigo` -> `parcial/decisao`. O payload
+  herda os valores da linha `custom_kits` lida (RLS do dono), nao de input do usuario; o "preco vindo do navegador"
+  do catalogo original nao se aplica a este fluxo. O que falta e RPC de duplicacao (nao existe em producao:
+  `pg_proc` so tem `magazine_duplicate_atomic` e `magazine_duplicate_v2`), item de migration.
+
+## Revalidacao 2026-12-13 (anexo B: transformers, toque de 44px, painel de seguranca)
+
+- **anexo B Linhas 15/50/84** transformer lendo `products.allowed_variant_ids`: `implementado_errado` -> `resolvido`
+  (`product_kit_components.allowed_variant_ids` via `allowed-variants.ts`).
+- **anexo B linha 16 (ui)** toque de 44px sobreposto no Kit Maker: `implementado_errado` -> `resolvido` (PR #4908).
+- **anexo B (notificacoes)** painel de seguranca lendo `notifications`: `implementado_errado` -> `resolvido` (PR #4984).
+
+## Revalidacao 2026-12-13 (alcada no banco, cron de notificacao, bucket de mockup)
+
+- **anexo A linha 34** Reforco da alcada no banco: `nao_iniciado` -> `resolvido` no percentual. Producao tem
+  `fn_quotes_validate_discount_amount` e `quote_discount_approval_threshold` lendo `approval_required_above`
+  (migration `20261206030000_alcada_maxima_desconto_no_servidor.sql` aplicada). O recorte por valor em reais
+  continua pendente e depende de `20261221100000_alcada_desconto_por_valor.sql`, ainda retida.
+- **process-queue forcando todas as notificacoes como lidas**: `implementado_errado` -> `resolvido` (PR #4562,
+  `f19092a947`). O handler atual confirma entrega via `confirm_notifications_dispatched`
+  (`supabase/functions/process-queue/index.ts:54-62`) e nunca escreve `is_read`; o "lido" agora e do usuario no
+  sino.
+- **anexo A linha 29 / storage** mockup gravando em bucket publico `mockup-assets`: `implementado_errado` ->
+  `resolvido`. `storage.buckets` em producao tem `mockup-assets` com `public = false`, e
+  `src/lib/mockup-storage.ts:13` centraliza o bucket com URLs assinadas (`createSignedUrls`, linha 58);
+  `QuoteItemMockups.tsx:4` documenta que o item guarda o caminho, nao a URL crua.
+
+## Correcao de escopo 2026-12-13 (cotacao de frete)
+
+- **anexo A linhas 406 e 230** "Botao cotar frete no QuoteBuilder" e "lado Loggi do POST /freight-quote":
+  confirmados `nao_iniciado`. Nao existe edge `freight-quote` em `supabase/functions` e nenhuma ocorrencia de
+  "cotar frete" em `src`; o que existe hoje e `src/components/freight-plan/*` (plano, mix e prazo de producao),
+  que nao cota preco. Depende de credencial de transportadora, entao fica para o dono escolher o provedor.
+
+## Revalidacao 2026-12-13 (suites P0, CSP e timeout de webhook)
+
+- **anexo A linha 190** `tests/p0/webhooks-resilience.test.ts` (9 testes P0 em skip/todo): `parcial` -> `resolvido`.
+  Hoje sao 25 casos ativos + 1 todo e rodam verdes (`npx vitest run tests/p0/webhooks-resilience.test.ts` ->
+  25 passed, 1 todo), incluindo idempotencia, HMAC e o handler real de `sync-quote-bitrix`.
+- **anexo A linha 205** `tests/p0/external-integrations.test.ts` (8 testes P0): `nao_iniciado` -> `resolvido`.
+  O arquivo hoje e `tests/p0/external-integrations.test.tsx`, com 12 casos ativos (external-db-bridge, cnpj-lookup,
+  elevenlabs-tts, PriceFreshnessBadge, GalleryVideoPlayer) e roda verde.
+- **anexo A linha 228** CSP liberando `cdn.gpteng.co`: `nao_iniciado` -> `parcial`. `vercel.json` nao cita mais o
+  CDN, entao a CSP nao libera; ainda existem 5 pastas `supabase/functions/test-*` no repositorio.
+- **anexo A linha 229** fetches externos sem timeout: `nao_iniciado` -> `resolvido`. As duas entregas de
+  `webhook-dispatcher` agora usam `AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS)` de 10s
+  (`supabase/functions/webhook-dispatcher/index.ts:39,196,374`), com guarda em
+  `tests/p0/webhook-dispatcher-timeout.test.ts`; as edges com interface ja usavam `fetchWithBreaker`.

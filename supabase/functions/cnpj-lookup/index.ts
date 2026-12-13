@@ -91,9 +91,25 @@ Deno.serve(async (req) => {
       });
     }
 
-    const response = await fetchWithBreaker('cnpja', `https://api.cnpja.com/office/${cnpjDigits}`, {
-      headers: { Authorization: apiKey },
-    });
+    // Consulta interativa (formulario de cadastro): 10s e o teto que o vendedor
+    // espera. Sem `signal` do chamador o fetchWithBreaker usa os 15s do servico e
+    // repete o timeout mais 2x ? um upstream pendurado segurava o form por ~46s.
+    let response: Response;
+    try {
+      response = await fetchWithBreaker('cnpja', `https://api.cnpja.com/office/${cnpjDigits}`, {
+        headers: { Authorization: apiKey },
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch (fetchErr) {
+      const name = (fetchErr as Error)?.name;
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        return new Response(
+          JSON.stringify({ error: 'Consulta de CNPJ demorou demais (10s). Tente novamente.' }),
+          { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      throw fetchErr;
+    }
 
     if (!response.ok) {
       // BUG-A06 FIX: Read AND use the error body instead of silently discarding it.

@@ -117,6 +117,14 @@ export interface KitItemPersonalization {
   positionCode?: string;
   /** Human-readable application area. Kept separately from `position` for legacy snapshots. */
   positionName?: string;
+  /**
+   * Posição da arte na face do produto, em % (0–100), como a edge `generate-mockup`
+   * consome (`positionX`/`positionY`). Sem valor, a arte fica no centro (50/50).
+   * Antes o mockup aprovava sempre no centro, ignorando o local escolhido pelo
+   * vendedor; agora a posição escolhida vai no payload e no registro do mockup.
+   */
+  artPositionX?: number;
+  artPositionY?: number;
   /** @deprecated Legacy display-only area name; use positionCode/positionName for new writes. */
   position?: string;
   /**
@@ -226,6 +234,7 @@ export type KitValidationCode =
   | 'item_dimensions_unknown'
   | 'item_incompatible'
   | 'items_missing'
+  | 'kit_name_missing'
   | 'personalization_dimension_exceeded'
   | 'personalization_incomplete'
   | 'personalization_price_pending'

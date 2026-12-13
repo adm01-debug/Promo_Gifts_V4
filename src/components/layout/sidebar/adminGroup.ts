@@ -1,21 +1,17 @@
 import {
   Activity,
   BarChart3,
+  BellRing,
   Boxes,
   Briefcase,
   CalendarClock,
   CalendarHeart,
-  ClipboardCheck,
   Cloud,
   Database,
   DollarSign,
   FolderOpen,
   Gauge,
-  ImageOff,
   ImagePlus,
-  Package,
-  PackageX,
-  Palette,
   Percent,
   Plug,
   Receipt,
@@ -33,6 +29,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import type { NavGroup } from './SidebarNavGroup';
+import { cadastrosNavItems } from './cadastros-nav-items';
 
 /**
  * Grupo "Admin" do menu lateral.
@@ -54,6 +51,20 @@ export const adminGroup: NavGroup = {
       badgeKey: 'pending-discount-approvals',
       adminOnly: true,
       tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
+    },
+    {
+      icon: BellRing,
+      label: 'Alertas do Sistema',
+      href: '/admin/alertas',
+      adminOnly: true,
+      tooltip: 'Veja o que o sistema já detectou de errado no catálogo e nos fornecedores.',
+    },
+    {
+      icon: Gauge,
+      label: 'Experiência do usuário',
+      href: '/admin/experiencia-usuario',
+      adminOnly: true,
+      tooltip: 'Veja os erros e as páginas lentas que seus clientes enfrentam no site.',
     },
     {
       icon: Briefcase,
@@ -133,63 +144,7 @@ export const adminGroup: NavGroup = {
       href: '/admin/cadastros',
       adminOnly: true,
       tooltip: 'Mantenha produtos, fornecedores e gravações sempre atualizados.',
-      children: [
-        {
-          icon: Package,
-          label: 'Produtos',
-          href: '/admin/cadastros?tab=products',
-          tooltip: 'Cadastre e edite os produtos que aparecem no catálogo de vendas.',
-        },
-        {
-          icon: Truck,
-          label: 'Fornecedores',
-          href: '/admin/cadastros?tab=suppliers',
-          tooltip: 'Gerencie seus parceiros e prazos para prometer entregas com confiança.',
-        },
-        {
-          icon: Palette,
-          label: 'Gravação',
-          href: '/admin/cadastros?tab=personalizacao',
-          tooltip: 'Configure técnicas e cores de gravação para precificar a personalização.',
-        },
-        {
-          icon: ImageOff,
-          label: 'Produtos sem foto',
-          href: '/admin/produtos-sem-foto',
-          tooltip: 'Veja os produtos que estão à venda sem nenhuma imagem e corrija.',
-        },
-        {
-          icon: FolderOpen,
-          label: 'Categoria a revisar',
-          href: '/admin/categoria-a-revisar',
-          tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
-        },
-        {
-          icon: Boxes,
-          label: 'Caixas de transporte',
-          href: '/admin/cadastros?tab=caixas',
-          tooltip: 'Cadastre as caixas de envio para o sistema calcular volumes e frete.',
-        },
-        {
-          icon: Database,
-          label: 'Dados do backend',
-          href: '/admin/dados-backend',
-          tooltip:
-            'Consulte as tabelas de apoio do banco: cadastros, pipeline, segurança e catálogo.',
-        },
-        {
-          icon: ClipboardCheck,
-          label: 'Qualidade',
-          href: '/admin/cadastros?tab=qualidade',
-          tooltip: 'Veja quanto do catálogo está com foto, medida, peso e NCM preenchidos.',
-        },
-        {
-          icon: PackageX,
-          label: 'Descontinuados',
-          href: '/admin/descontinuados',
-          tooltip: 'Veja o que está sem estoque e retire do catálogo com aprovação.',
-        },
-      ],
+      children: cadastrosNavItems,
     },
     {
       icon: Truck,
@@ -341,43 +296,14 @@ export const adminGroup: NavGroup = {
       adminOnly: true,
       tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
     },
-    // Cinco telas que perderam o item de menu em merges "main wins" depois de
-    // mergeadas (#4756, #4758, #4759, #4761, #4497): a pagina existia e nao
-    // havia como chegar nela.
+    // Mesmo caso do painel de cobertura de testes: a rota /ferramentas/cobertura
+    // existia desde antes e nao havia item de menu para chegar nela.
     {
-      icon: TrendingUp,
-      label: 'SEO do catálogo',
-      href: '/admin/seo-catalogo',
-      adminOnly: true,
-      tooltip: 'Veja a nota de SEO de cada produto e o que falta para ele aparecer na busca.',
-    },
-    {
-      icon: ShoppingCart,
-      label: 'Plano de Compra (Ruptura)',
-      href: '/admin/plano-compra-ruptura',
-      adminOnly: true,
-      tooltip: 'Veja quanto investir em cada fornecedor para fechar a falta de estoque.',
-    },
-    {
-      icon: Star,
-      label: 'Esteira de Novidades',
-      href: '/admin/novidades-pipeline',
-      adminOnly: true,
-      tooltip: 'Escolha quais lançamentos dos fornecedores aparecem como novidade na loja.',
-    },
-    {
-      icon: Receipt,
-      label: 'Saúde Fiscal',
-      href: '/admin/saude-fiscal',
-      adminOnly: true,
-      tooltip: 'Veja quais produtos não podem ser faturados por falta de código fiscal.',
-    },
-    {
-      icon: ImagePlus,
-      label: 'Fila de imagens Asia',
-      href: '/admin/fila-imagens-asia',
-      adminOnly: true,
-      tooltip: 'Veja quais produtos ainda dependem da foto hospedada no fornecedor.',
+      icon: Gauge,
+      label: 'Cobertura por rota',
+      href: '/ferramentas/cobertura',
+      devOnly: true,
+      tooltip: 'Importe o relatório de cobertura do CI e veja quais módulos estão abaixo do limiar.',
     },
     {
       icon: BarChart3,

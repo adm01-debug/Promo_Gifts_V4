@@ -1,6 +1,8 @@
 import { logger } from '@/lib/logger';
 import { useState, useCallback } from 'react';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { zodValidator } from '@/lib/edge/zodValidator';
+import { z } from 'zod';
 
 export interface IPValidationResult {
   isAllowed: boolean;
@@ -10,6 +12,17 @@ export interface IPValidationResult {
   reason?: string;
   details?: Record<string, unknown>;
 }
+
+/**
+ * Contrato de resposta de `validate-access` (supabase/functions/validate-access).
+ * Sem isso, uma mudanca de formato na edge entrava na decisao de liberar ou
+ * bloquear acesso a partir de campo undefined.
+ */
+const validateAccessResponseSchema = z.object({
+  allowed: z.boolean(),
+  reason: z.string(),
+  details: z.record(z.string(), z.unknown()).optional(),
+});
 
 export function useIPValidation() {
   const [isValidating, setIsValidating] = useState(false);
@@ -89,12 +102,16 @@ export function useIPValidation() {
         }
 
         // Chamar edge function validate-access
-        const { data, error } = await invokeEdge('validate-access', {
-          body: {
-            ip: currentIP,
-            userAgent: navigator.userAgent,
+        const { data, error } = await invokeEdge<z.output<typeof validateAccessResponseSchema>>(
+          'validate-access',
+          {
+            body: {
+              ip: currentIP,
+              userAgent: navigator.userAgent,
+            },
+            validate: zodValidator(validateAccessResponseSchema),
           },
-        });
+        );
 
         if (error) {
           logger.error('Error calling validate-access:', error);
@@ -111,11 +128,7 @@ export function useIPValidation() {
           return { isAllowed: true, currentIP, hasRestrictions: false };
         }
 
-        const result = data as {
-          allowed: boolean;
-          reason: string;
-          details?: Record<string, unknown>;
-        };
+        const result = data;
 
         if (!result.allowed) {
           let errorMsg = 'Acesso negado';

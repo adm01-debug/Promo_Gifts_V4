@@ -27,17 +27,12 @@ SELECT
     FROM   public.tabela_preco_gravacao_oficial_faixa f
     WHERE  f.tabela_preco_gravacao_id = tpg.id
   )                                                               AS minimo_unidades,
-  COALESCE(pt.estimated_days, 0)                                  AS prazo_dias_uteis
+  0                                                               AS prazo_dias_uteis
 FROM       public.print_area_techniques pat
 JOIN       public.products p
         ON p.id = pat.product_id
 JOIN       public.tabela_preco_gravacao_oficial tpg
         ON tpg.id = pat.tabela_preco_id
-LEFT JOIN  public.personalization_technique_mappings ptm
-        ON ptm.tecnica_gravacao_codigo = tpg.codigo_tabela
-       AND ptm.is_primary = true
-LEFT JOIN  public.personalization_techniques pt
-        ON pt.id = ptm.personalization_tech_id
 WHERE pat.is_active = true
   AND tpg.ativo     = true;
 

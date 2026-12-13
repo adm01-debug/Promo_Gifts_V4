@@ -418,26 +418,45 @@ export default function AdminProductFormPage() {
 
       let savedProductData = productData;
 
+      // Guarda de concorrência: o UPDATE só aplica se o updated_at lido no início da
+      // edição ainda for o atual. 0 linhas afetadas = outra pessoa salvou o produto
+      // durante a edição; sem isso o último que salvar apaga o trabalho do outro.
+      const baselineUpdatedAt = product?.updated_at ?? null;
+      const concurrencyScope = baselineUpdatedAt
+        ? { filters: { updated_at: baselineUpdatedAt } }
+        : {};
+      let updatedRecord: PromobrindProduct | null = null;
+
       if (isEdit && product) {
         try {
-          await dbInvokeSingle<PromobrindProduct>({
+          updatedRecord = await dbInvokeSingle<PromobrindProduct>({
             table: 'products',
             operation: 'update',
             id: product.id,
             data: productData,
+            ...concurrencyScope,
           });
         } catch (error) {
           if (!isMissingPriceFreshnessThresholdColumn(error)) throw error;
           savedProductData = withoutPriceFreshnessThreshold(productData);
-          await dbInvokeSingle<PromobrindProduct>({
+          updatedRecord = await dbInvokeSingle<PromobrindProduct>({
             table: 'products',
             operation: 'update',
             id: product.id,
             data: savedProductData,
+            ...concurrencyScope,
           });
           toast.warning(
             'Produto salvo. A validade do preço usará 60 dias até a coluna existir no banco.',
           );
+        }
+
+        if (baselineUpdatedAt && !updatedRecord) {
+          toast.error(
+            'Este produto foi alterado por outra pessoa enquanto você editava. Recarregue a página para ver a versão atual e salve novamente.',
+            { duration: 8000 },
+          );
+          return false;
         }
 
         const { oldFields, newFields } = getChangedFields(

@@ -157,10 +157,39 @@ export function scrubBeforeSend(event: SentryNS.ErrorEvent): SentryNS.ErrorEvent
   return event;
 }
 
+export interface SentryConfigStatus {
+  /** `true` quando o DSN existe e tem formato aceito pelo SDK. */
+  configured: boolean;
+  /** Por que o monitoramento está desligado. `null` quando configurado. */
+  reason: 'invalid' | 'missing' | null;
+}
+
+/**
+ * Estado da configuração do Sentry, legível pela UI.
+ *
+ * Sem isso, um DSN removido da Vercel desligava o monitoramento em produção
+ * sem nenhum sinal na tela: o próprio app informa o estado em /admin/status.
+ */
+export function getSentryConfigStatus(): SentryConfigStatus {
+  const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+  if (!dsn) return { configured: false, reason: 'missing' };
+  if (!isValidSentryDsn(dsn)) return { configured: false, reason: 'invalid' };
+  return { configured: true, reason: null };
+}
+
 function shouldLoadSentry(): boolean {
   const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
-  if (!dsn) return false;
-  if (!isValidSentryDsn(dsn)) {
+  const status = getSentryConfigStatus();
+  if (!dsn) {
+    // Produção sem DSN = monitoramento cego. Antes isso era silencioso.
+    if (import.meta.env.PROD) {
+      logger.error(
+        '[sentry] VITE_SENTRY_DSN ausente em produção — erros do app não serão monitorados.',
+      );
+    }
+    return false;
+  }
+  if (!status.configured) {
     if (import.meta.env.DEV) {
       logger.warn(
         '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' +

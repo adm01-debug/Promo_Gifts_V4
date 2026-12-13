@@ -196,26 +196,10 @@ interface AttemptOutcome {
 export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResult> {
   const t0 = Date.now();
 
-  // 1) Quota check
-  if (!opts.skipQuota) {
-    const quota = await acquireAiQuota(opts.userId, opts.functionName, "router-pending");
-    if (!quota.allowed) {
-      // BUG-A11 FIX: await logDecision only on error paths (ensures log exists before throwing)
-      await logDecision({
-        functionName: opts.functionName,
-        userId: opts.userId,
-        outcomes: [],
-        finalModelId: null,
-        finalProviderId: null,
-        outcome: "quota_blocked",
-        durationMs: Date.now() - t0,
-        requestId: opts.requestId,
-      });
-      throw new QuotaExceededError(quota);
-    }
-  }
-
-  // 2) Routing
+  // 1) Routing. Roda ANTES da quota: sem routing a chamada nao pode acontecer,
+  // entao reservar cota primeiro so deixava reserva 'router-pending' orfa em
+  // ai_usage_logs (47 linhas em producao ate 03/12) e travava
+  // ai_usage_quotas FOR UPDATE sem nenhum uso de IA.
   const routing = await getRouting(opts.functionName);
   if (!routing) {
     await logDecision({
@@ -234,6 +218,25 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
       `Configure em /admin/conexoes > AI Models > Routing e ative a função.`,
       { retryable: false, errorKind: "client" },
     );
+  }
+
+  // 2) Quota check ? so depois de saber que existe routing.
+  if (!opts.skipQuota) {
+    const quota = await acquireAiQuota(opts.userId, opts.functionName, "router-pending");
+    if (!quota.allowed) {
+      // BUG-A11 FIX: await logDecision only on error paths (ensures log exists before throwing)
+      await logDecision({
+        functionName: opts.functionName,
+        userId: opts.userId,
+        outcomes: [],
+        finalModelId: null,
+        finalProviderId: null,
+        outcome: "quota_blocked",
+        durationMs: Date.now() - t0,
+        requestId: opts.requestId,
+      });
+      throw new QuotaExceededError(quota);
+    }
   }
 
   // 3) Build candidate list
