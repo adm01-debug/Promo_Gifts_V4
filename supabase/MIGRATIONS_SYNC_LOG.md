@@ -3290,3 +3290,27 @@ banco canonico: todas esperam `db-apply-migration.yml` com aprovacao do dono.
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261223120000` | `20261223120000_expira_reset_senha_status_valido.sql` | `c5d3b4e56c0981184fe08fe09f18b54f660b600c1e9bbfe3f360f370659c223b` | pendente — aplicar via `db-apply-migration.yml` (`version=20261223120000`), aprovada pelo dono no chat em 12/12/2026. `expire_stale_password_reset_requests()` passa a gravar `rejected` (aceito pelo CHECK) em vez de `expired`; rollback em `supabase/rollbacks/20261223120000_rollback.sql`. |
+
+## 2026-12-13 ? search_path restaurado em producao (bug que derrubou busca e escrita de produto)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261223130000` | `20261223130000_restaura_search_path_achatado_12_12.sql` | `ff462fe8e18f715acacd199e0c86d3a22d23ff187332acc5a33b1e099f0d3928` | aplicar via `db-apply-migration.yml` (`version=20261223130000`). Restaura o `search_path` de 383 funcoes de `public` achatadas em 12/12 pelas `20260527193640` e `20260529192405`. Sem isso, toda funcao que chama `unaccent()`/`similarity()`/`digest()`/`vault.*` sem qualificar estoura. Rollback em `supabase/rollbacks/20261223130000_rollback.sql`. |
+| `20261213124000` | `20261213124000_restaura_search_path_produto_e_xbz.sql` | `2a58286bc6ab963a7c5f155b6cf1557ef1cc0ca34fd3eac0d25b07d95bf0f124` | aplicar via `db-apply-migration.yml` (`version=20261213124000`), depois da anterior. Corrige as duas funcoes que nao estao no retrato de 11/12: `fn_update_product_search_vector()` e `fn_xbz_populate_images_from_site(uuid,boolean)` (preserva `statement_timeout=300s`). Rollback em `supabase/rollbacks/20261213124000_rollback.sql`. |
+
+**Efeito medido em producao em 2026-12-13, em transacao com `ROLLBACK`:**
+
+```
+search_products_fulltext('caneca',5,0,null,false,null,null)
+  ERROR: function unaccent(text) does not exist
+fn_global_search('caneca',5,null)
+  ERROR: function unaccent(text) does not exist
+UPDATE public.products SET name = name WHERE id IN (...)
+  ERROR: function unaccent(text) does not exist
+  CONTEXT: PL/pgSQL function products_search_vector_update() line 3
+```
+
+Busca do catalogo, cadastro, edicao e sincronizacao de produto estavam bloqueados.
+Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar fora de
+`extensions` em `public` (66 -> 0), `search_products_fulltext('caneca')` e
+`fn_super_filtro('caneca', ...)` retornam 5 linhas e o `UPDATE` em `products` completa.
