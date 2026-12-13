@@ -20,6 +20,14 @@ import { healthSchema, materialsGroupsSchema } from './_schemas';
 
 type Descriptor = Omit<LiveSuiteDescriptor, 'fn'>;
 
+// Body base da cotacao de frete, usada pelo descritor e pelos casos invalidos.
+const FREIGHT_VOLUME_BASE = {
+  origin_cep: '01310-100',
+  destination_cep: '04538-133',
+  declared_value_brl: 150,
+  volumes: [{ height_cm: 10, width_cm: 20, length_cm: 30, weight_g: 500 }],
+} as const;
+
 export const DESCRIPTORS: Record<string, Descriptor> = {
   // ---------------- Públicas (read-only / catálogo / health) ----------------
   'health-check': {
@@ -247,6 +255,24 @@ export const DESCRIPTORS: Record<string, Descriptor> = {
     invalidInputs: [
       { label: 'imageBase64 muito curta', body: { imageBase64: 'abc' } },
       { label: 'sem imageBase64', body: {} },
+    ],
+  },
+  'freight-quote': {
+    // Cotacao de frete do vendedor. O body do happy-path chama a Loggi de
+    // verdade (custo + CEP real), por isso nao ha happyPath: o valor da suite
+    // LIVE aqui e CORS, fronteira de auth (JWT valido + rate limit) e o
+    // contrato de erro para body malformado.
+    validBody: {
+      origin_cep: '01310-100',
+      destination_cep: '04538-133',
+      declared_value_brl: 150,
+      volumes: [{ height_cm: 10, width_cm: 20, length_cm: 30, weight_g: 500 }],
+    },
+    invalidInputs: [
+      { label: 'CEP de origem sem hifen', body: { ...FREIGHT_VOLUME_BASE, origin_cep: '01310100' } },
+      { label: 'volumes vazio', body: { ...FREIGHT_VOLUME_BASE, volumes: [] } },
+      { label: 'declared_value_brl zero', body: { ...FREIGHT_VOLUME_BASE, declared_value_brl: 0 } },
+      { label: 'ready_date fora do formato', body: { ...FREIGHT_VOLUME_BASE, ready_date: '10/12/2026' } },
     ],
   },
   "anonymize-user": {
