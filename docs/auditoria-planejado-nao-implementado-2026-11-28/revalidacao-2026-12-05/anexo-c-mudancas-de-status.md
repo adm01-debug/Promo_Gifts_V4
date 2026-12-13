@@ -1149,3 +1149,21 @@ privados. URL externa (fornecedor, YouTube, `data:`) atravessa intacta porque `p
 
 Verificacao: `tsc -p tsconfig.app.json` 0 erros; `OptimizedImage` 15 testes + `signed-url` 6 testes + novo
 `StorageImage` 3 testes + `videoValidation` 5 testes, todos passando.
+
+## Auditoria de `search_path` das funcoes `SECURITY DEFINER` (2026-12-13)
+
+Anexo A linha 59 (auditoria das funcoes/views `SECURITY DEFINER`, `parcial - codigo`) fechado por medicao,
+nao por reescrita: `select count(*) from pg_proc ... where prosecdef` no schema `public` devolveu **707**
+funcoes `SECURITY DEFINER` e **0** sem `search_path` em `pg_proc.proconfig`. A divida nao existe no banco.
+
+O que faltava era a trava no repositorio, para a divida nao voltar: o historico tem 17 funcoes cujo
+`create function` nao declara `set search_path` no cabecalho (elas funcionam por `ALTER FUNCTION`
+posterior — o loop `ALTER FUNCTION ... SET search_path = public` de 20260527/20260529, aplicado em
+producao em 2026-12-12, e a restauracao de `20261223130000_restaura_search_path_achatado_12_12.sql`).
+Por isso a trava le a **versao final** de cada funcao (redefinicao e `alter function` contam como
+correcao) e trata as 17 medidas como lista fechada com o `proconfig` real; nome novo sem `search_path`
+quebra o teste.
+
+`tests/security/secd-search-path.test.ts`: 5 testes (leitor sintetico, correcao por `alter function`,
+>100 funcoes cobertas, nenhuma violacao fora da lista, lista sem entrada morta). Verificado: vitest 5/5 e
+`tsc -p tsconfig.app.json` 0 erros.
