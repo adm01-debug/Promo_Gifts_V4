@@ -85,7 +85,8 @@ describe('useProductVariantsWithStock Integration (Mock)', () => {
 
     expect(variant.next_quantity_1).toBe(50);
     expect(variant.next_quantity_2).toBe(100);
-    expect(variant.next_quantity_3).toBe(0);
+    // Medallion 4.3: posição sem previsão válida (data nula ou quantidade 0) fica vazia
+    expect(variant.next_quantity_3).toBe(null);
   });
 
   it('deve lidar com variant_supplier_sources vazio sem quebrar', async () => {
@@ -165,11 +166,13 @@ describe('useProductVariantsWithStock Integration (Mock)', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const variant = result.current.data![0];
+    // Medallion 4.3: as previsões são juntadas (todas as fontes) e compactadas por data,
+    // então o buraco da posição 2 não aparece mais.
     expect(variant.next_date_1).toBe('2026-06-10');
     expect(variant.next_quantity_1).toBe(50);
-    expect(variant.next_date_2).toBe(null);
-    expect(variant.next_quantity_2).toBe(null);
-    expect(variant.next_date_3).toBe('2026-08-20');
-    expect(variant.next_quantity_3).toBe(80);
+    expect(variant.next_date_2).toBe('2026-08-20');
+    expect(variant.next_quantity_2).toBe(80);
+    expect(variant.next_date_3).toBe(null);
+    expect(variant.next_quantity_3).toBe(null);
   });
 });
