@@ -116,6 +116,14 @@ BEGIN
     v_state := public.fn_cron_safe_run(9267999::bigint, 'SELECT 1', 1000, 'teste-chave');
     INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
       VALUES ('global', '20.4b fn_cron_safe_run(chave) executa', CASE WHEN v_state LIKE '%OK%' THEN 'PASS' ELSE 'FAIL' END, left(v_state, 200));
+    -- 20.4c executor de SQL arbitrário como postgres: nem anon nem authenticated (20261224200000)
+    INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
+      VALUES ('global', '20.4c fn_cron_safe_run fechada para anon/authenticated',
+              CASE WHEN NOT has_function_privilege('authenticated', 'public.fn_cron_safe_run(bigint,text,integer,text)'::regprocedure, 'EXECUTE')
+                    AND NOT has_function_privilege('anon', 'public.fn_cron_safe_run(bigint,text,integer,text)'::regprocedure, 'EXECUTE')
+                   THEN 'PASS' ELSE 'FAIL' END,
+              'authenticated=' || has_function_privilege('authenticated', 'public.fn_cron_safe_run(bigint,text,integer,text)'::regprocedure, 'EXECUTE')::text
+              || ' anon=' || has_function_privilege('anon', 'public.fn_cron_safe_run(bigint,text,integer,text)'::regprocedure, 'EXECUTE')::text);
   END IF;
 
   IF to_regclass('cron.job') IS NULL THEN
