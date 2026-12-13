@@ -6,10 +6,11 @@
  *
  * Itera também os chips do topo.
  *
- * No banco canônico todos os 14 badges são alcançáveis: `cancelled` é aceito
+ * No banco canônico 11 dos 14 badges são semeáveis: `cancelled` é aceito
  * pelo CHECK `valid_quote_status` e inserido normalmente — o seed resolve
- * `organization_id` para satisfazer a RLS de `quotes`. `perTarget` continua
- * disponível para diagnosticar qualquer alvo que eventualmente falhe.
+ * `organization_id` para satisfazer a RLS de `quotes`. `quote_approved`,
+ * `quote_rejected` e `converted` são status do Promo Champions que o banco recusa
+ * gravar pelo Gifts (migration 20261224190000) e ficam fora da iteração.
  */
 import { test, expect, requireLiveDatabaseAuth } from '../fixtures/test-base';
 import { gotoAndSettle } from '../helpers/nav';
@@ -37,11 +38,11 @@ test.describe('A11y: tooltips de status (aria-describedby + teclado)', () => {
     });
 
     const unreachable = seed.perTarget.filter((t) => !t.seeded).map((t) => t.badge_key);
-    // Sanity: no BD canônico todos os 14 são semeáveis (cancelled liberado).
-    expect(unreachable.sort()).toEqual([]);
+    // Sanity: só os 3 status do Promo Champions ficam sem seed (20261224190000).
+    expect(unreachable.sort()).toEqual(['converted', 'quote_approved', 'quote_rejected']);
 
-    const reachable = [...ALL_BADGE_KEYS];
-    expect(reachable).toHaveLength(14);
+    const reachable = ALL_BADGE_KEYS.filter((key) => !unreachable.includes(key));
+    expect(reachable).toHaveLength(11);
 
     for (const key of reachable) {
       const badge = page.locator(Sel.quotesList.statusBadge(key)).first();
