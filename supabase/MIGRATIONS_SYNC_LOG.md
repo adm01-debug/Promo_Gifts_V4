@@ -3343,3 +3343,8 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+## 2026-12-13 — credenciais de fornecedores saem do texto puro e vão para o Vault
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261213140500` | `20261213140500_supplier_credentials_para_vault.sql` | `4bc6172f63857c5e30ef78772228ec76d69debd0d65a10432801a6b97a479410` | pendente — aplicar via `db-apply-migration.yml` (`version=20261213140500`), com aprovação do dono. Copia `suppliers.api_credentials` (3 fornecedores com credencial) para `vault.secrets`, troca o valor da coluna por `{"vault_ref": ...}` e instala `suppliers_api_credentials_guard_trg` recusando `password`/`token`/`secret`/`api_key`/`credential` em qualquer nível do JSON. Rollback em `supabase/rollbacks/20261213140500_rollback.sql`.
