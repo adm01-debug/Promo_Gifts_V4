@@ -27,6 +27,7 @@ import { PriceFreshnessThresholdEditor } from '@/components/products/PriceFreshn
 import { useProductStockSyncedAt } from '@/hooks/products/useProductStockSyncedAt';
 import { ProductStockByColor } from './ProductStockByColor';
 import { MinQuantityInfo } from './MinQuantityInfo';
+import { CloseoutBadge } from '@/components/products/CloseoutBadge';
 import { IntelligenceBadges } from '@/components/common/IntelligenceBadges';
 
 import {
@@ -301,6 +302,7 @@ export function ProductDetailHero({
                     productId={id}
                     currentEffectiveDays={effectiveThresholdDays}
                   />
+                  <CloseoutBadge productId={id} />
                 </div>
               </div>
 
