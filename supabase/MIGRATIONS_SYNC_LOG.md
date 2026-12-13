@@ -3418,6 +3418,11 @@ Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captur
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
 
+## 2026-12-13 — F2.3: status da Prata com validação; enriquecer a Prata promovida reabre a promoção
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211030000` | `20261211030000_f23_prata_valida_e_reabre.sql` | `54b038c088799147384281919a9d645214dd611c5fdbd38afaee5df880cd1daa` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211030000`), só com aprovação do dono (DDL em produção). Gatilho BEFORE UPDATE `trg_zz_pad_f23_valida_e_reabre` em `produtos_padronizacao`: Prata `promoted` cujo campo de conteúdo que o Ouro consome mudou volta a `standardized` (a promoção normal do cron leva ao Ouro e devolve `promoted`); registra faltas objetivas em `validation_errors` (só registra, não bloqueia). 4 funções `fn_f23_*` (REVOKE de PUBLIC/anon/authenticated, GRANT service_role). Nenhuma função da esteira é redefinida e nenhuma Prata é reaberta na aplicação; no fim roda a validação em lote (só grava `validation_errors`, sem mudar status nem `updated_at`). Rollback em `supabase/rollbacks/20261211030000_rollback.sql`. |
 ## 2026-12-13 — crons de kit voltam ao fn_cron_safe_run
 
 | versao | arquivo | sha256 | status |
