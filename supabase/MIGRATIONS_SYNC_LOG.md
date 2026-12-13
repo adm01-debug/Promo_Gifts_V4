@@ -3334,6 +3334,14 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 |---|---|---|---|
 | `20261224200000` | `20261224200000_fn_cron_safe_run_sem_authenticated.sql` | `3a9c459e35842ccaa827814b7488c76ee57677546350775047e8d90ae34bfecd` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224200000`), aprovada pelo dono no chat em 13/12/2026. REVOKE EXECUTE de PUBLIC/anon/authenticated em `fn_cron_safe_run(bigint,text,integer,text)` (SECURITY DEFINER, dono postgres, roda `EXECUTE p_sql`); service_role mantém, crons rodam como postgres. Rollback em `supabase/rollbacks/20261224200000_rollback.sql`. |
 
+## 2026-12-13 — arquivos de 2 migrations já aplicadas em produção voltam ao repositório (destrava o E40)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261212170000` | `20261212170000_gatilhos_updated_at_restantes.sql` | `8ec209dc5a71a6a66f0be9ad98b7b676132a244fc920bfbc047312b2d7d20fcf` | aplicada em produção em 2026-12-12 fora do workflow (ledger de produção: `name=gatilhos_updated_at_restantes.sql`, `created_by=copilot`, sem `statements`). O arquivo só confere que as funções genéricas de `updated_at` existem (no-op). NÃO reaplicar; recuperado da #5251 (branch de origem sem dono localizado). |
+| `20261212180000` | `20261212180000_unaccent_fora_do_search_path.sql` | `d27afc48072647a0bb8205f1b49c6a3b7526d019530b71b345ee300e802fc19c` | aplicada em produção em 2026-12-12 fora do workflow (ledger de produção: `name=unaccent_fora_do_search_path.sql`, `created_by=copilot`, sem `statements`). Efeito conferido em 2026-12-13, leitura em transação `READ ONLY`: 66 funções de `public` usam `unaccent()` e 0 estão sem `extensions` no `search_path`. NÃO reaplicar; idempotente se reexecutada. |
+
+Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migration por `remote_only` = 20261212170000 e 20261212180000 (aplicadas em produção, sem arquivo na main).
 ## 2026-12-13 — revista: link por cliente com registro de quem abriu, quantas vezes e de onde
 
 | versao | arquivo | sha256 | status |
