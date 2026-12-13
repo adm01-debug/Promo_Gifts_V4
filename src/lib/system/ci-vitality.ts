@@ -18,7 +18,7 @@ export const CI_VERDICTS: readonly CiVerdict[] = [
 ];
 
 export function isCiVerdict(value: unknown): value is CiVerdict {
-  return typeof value === 'string' && (CI_VERDICTS as readonly string[]).includes(value);
+  return typeof value === 'string' && CI_VERDICTS.some((verdict) => verdict === value);
 }
 
 export const CI_VERDICT_LABEL: Record<CiVerdict, string> = {
@@ -60,8 +60,12 @@ export interface CiVitalityData {
   alerts: CiVitalityAlert[];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object';
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  return isRecord(value) ? value : {};
 }
 
 function numero(value: unknown): number {

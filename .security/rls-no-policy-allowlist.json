@@ -201,6 +201,12 @@
       "cron_job": null
     },
     {
+      "table": "public._bkp_f24_backfill_prata_20261211",
+      "reason": "Deny-all intencional. Cópia de segurança célula a célula (valor de antes e de depois) do backfill Ouro -> Prata da migration 20261211020000 (F2.4), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). O desfazer (fn_f24_desfaz_backfill, rollback supabase/rollbacks/20261211020000_rollback.sql) só marca desfeito_em, não apaga linha. Nenhum consumidor em src/ ou supabase/functions/. Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
       "table": "public._bkp_material_auto2802_20261206",
       "reason": "Deny-all intencional. Cópia de segurança do estado anterior de dado de produto, criada pela migration 20261206175900 (aplicada direto em produção em 10/12/2026, ledger created_by='claude-direto-dono-20261210', recibo na PR #4895), cumprindo a regra do dono de guardar cópia antes de mudar dado de produto (R3c). Nenhum consumidor em src/ ou supabase/functions/ (git grep em 10/12/2026). Leitura só por service_role/postgres para auditoria ou reversão. Não apagar: regra do dono 'nunca apagar dados de produto'.",
       "secdef_fn": null,
