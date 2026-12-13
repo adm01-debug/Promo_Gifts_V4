@@ -612,3 +612,20 @@ Cada linha: item, status antigo → novo e a evidência usada.
   o total está certo, a identidade `total = subtotal − desconto + frete` não.
 - **Pendência aberta, fora deste PR**: alinhar `fn_quotes_recalc_subtotal_from_items` à regra linha a linha. É
   migration em banco de produção (regra 8), então vai em PR própria para decisão do dono.
+
+## Allowlist de destino do webhook e guarda SSRF (2026-12-13)
+
+- **edge-functions (SSRF / `validateExternalUrl`)** `resolvido · codigo` ganhou prova: até 13/12 não existia
+  **nenhum** teste de `supabase/functions/_shared/url-allowlist.ts` — grep por `validateExternalUrl` em `tests/` e
+  `src/` voltava vazio —, então a guarda podia ser afrouxada sem ninguém ver. O novo
+  `tests/p0/webhook-dispatcher-allowlist.test.ts` (10 casos, 10/10 PASS) roda a função real, que é TS puro e
+  importável pelo vitest, e fixa: host fora da lista recusado, `127.0.0.1`/`localhost` recusados,
+  `169.254.169.254` (metadata cloud) recusado, protocolo fora de http/https recusado, URL vazia/malformada
+  recusada, host exato e sufixo `supabase.co` aceitos, e `evil-supabase.co` / `supabase.co.evil.com` recusados
+  (o sufixo casa em `host === suffix` ou `host.endsWith('.' + suffix)`, não em `endsWith(suffix)`).
+- O mesmo arquivo trava o **contrato do handler** `supabase/functions/webhook-dispatcher/index.ts`: a checagem
+  `validateExternalUrl(hook.url)` acontece antes do `fetch(hook.url` (comparação de índice no fonte, sem
+  comentários) e o ramo `if (!_allowlistCheck.ok)` grava `allowlist_blocked` em `webhook_deliveries` e sai com
+  `break`, sem passar por `attempt + 1` — destino bloqueado não entra em retry.
+- Nenhuma mudança de código de produção: a allowlist já estava em enforce desde 2026-11-28; o que faltava era a
+  guarda de regressão.
