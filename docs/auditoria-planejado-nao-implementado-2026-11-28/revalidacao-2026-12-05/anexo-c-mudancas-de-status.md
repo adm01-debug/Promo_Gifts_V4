@@ -1264,3 +1264,31 @@ Tambem medido e **nao** alterado: `v_compras_precos_variante` devolve 0 linha pa
 porque a base `vw_variant_sale_prices` e `security_invoker = on` e a RLS filtra tudo — a view tem
 28814 linhas como superusuario e nao tem consumidor no `src/` (so `v_compras_catalogo` e usada, por
 `useCostPriceFreshness`). Fica registrado como codigo morto, nao como bug.
+
+## 2026-12-13 — Credenciais de fornecedores saem do texto puro e vão para o Vault (anexo A linha 30, P1)
+
+`public.suppliers.api_credentials` carregava senha e token de integração em texto puro. Medido em produção:
+5 fornecedores, 3 com credencial preenchida — XBZ Brindes (`auth_method`, `client_code`, `sync_config`,
+`clientes_rate_limit`), Asia Import e Só Marcas (`password`, `username`, `token_base64`, `default_state`).
+
+A migration `20261107180000` só revogou o `SELECT` da coluna para `anon`/`authenticated`; o valor continuava
+legível por `postgres`/`service_role`, entrava em dump e backup, e qualquer `UPDATE` de `authenticated` podia
+gravar um segredo novo ali.
+
+`20261213140500_supplier_credentials_para_vault.sql` faz três coisas: copia cada JSON para `vault.secrets`
+como `supplier_credentials_<slug>_<id8>` (criptografado em repouso), troca o valor da coluna por
+`{"vault_ref": ..., "migrated_at": ...}` e instala `suppliers_api_credentials_guard_trg`, que recusa
+`password`, `token`, `secret`, `api_key`, `credential` e correlatos em qualquer nível do JSON.
+
+Prova executada em produção dentro de transação revertida: 3/3 valores do Vault idênticos ao original
+(`decrypted_secret::jsonb = api_credentials`), guarda bloqueia `{"password":"x"}` com `ERRCODE 23514` e
+aceita `{"vault_ref": ...}`; rollback devolve 5/5 linhas idênticas ao original, apaga os 3 segredos e a
+guarda (é preciso removê-la antes de restaurar, senão ela barra o próprio rollback — corrigido).
+
+Nenhum consumidor de código lê `api_credentials`: o front usa `v_suppliers_public` (sem a coluna) e as
+integrações leem do Vault. Nenhuma função SQL e nenhuma view usam a coluna (medido em `pg_proc` e
+`information_schema.view_column_usage`) — por isso a troca por referência não quebra nada.
+
+Fora do escopo (registrado): `integration_credentials.secret_value` (21 linhas, todas com `secret_name`
+também) ainda tem valor literal em 12 linhas e é lido de verdade por `_shared/credentials.ts:444` e
+`webhook-inbound/index.ts:240` — migrar essa tabela exige trocar o resolvedor de credenciais das edges.
