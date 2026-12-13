@@ -14,6 +14,7 @@ import { RootInteractivityGuard } from '@/components/system/RootInteractivityGua
 import { RouteScrollReset } from '@/components/common/RouteScrollReset';
 import { EnhancedErrorBoundary } from '@/components/errors/EnhancedErrorBoundary';
 import { ThemeInitializer } from '@/components/ThemeInitializer';
+import LoadingScreen from '@/components/LoadingScreen';
 import { useAppBootstrap } from '@/hooks/common/useAppBootstrap';
 import { AppRoutes } from '@/routes/AppRoutes';
 import { RoutePrefetcher } from '@/routes/RoutePrefetcher';
@@ -84,7 +85,9 @@ const App = () => {
       <ThemeProvider>
         <div className="fixed inset-0 z-[-10] bg-[#030508]" />
         <ThemeInitializer />
-        <Suspense fallback={<div className="min-h-screen bg-[#030508]" />}>
+        {/* LoadingScreen existia pronto, com teste, e nenhuma tela o usava: o boot
+            mostrava uma tela preta sem nenhum sinal de que algo estava carregando. */}
+        <Suspense fallback={<LoadingScreen />}>
           <AccessibilityProvider>
             <AriaLiveProvider>
               <TooltipProvider delayDuration={400} skipDelayDuration={200} disableHoverableContent>

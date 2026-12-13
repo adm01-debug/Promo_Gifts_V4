@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { isSupabaseLighthousePlaceholder } from '@/lib/env/supabase-placeholder';
+import { validateRLSPolicies } from '@/lib/supabase/rls-validator';
 
 import { logger } from '@/lib/logger';
 /**
@@ -19,6 +20,13 @@ export function AppBootstrap({ children }: { children: ReactNode }) {
         // só gera 42501 no log do banco e deixa maintenanceMode em false de qualquer forma.
         const { data: sessionData } = await supabase.auth.getSession();
         if (!sessionData?.session) return;
+
+        // Guarda de RLS no boot: 4 HEAD selects nas tabelas críticas
+        // (profiles, organizations, workspace_notifications,
+        // discount_approval_requests). O validador existia pronto e ninguém o
+        // chamava. Ele nunca lança e nunca bloqueia o boot — só loga
+        // rls_validation_ok / rls_validation_failed na telemetria.
+        void validateRLSPolicies();
 
         const { data, error } = await supabase
           .from('system_settings')

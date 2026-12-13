@@ -1,9 +1,10 @@
 /**
  * crm-callback-reprocess
  * --------------------------------------------------------------
- * Reprocessa dead-letters da tabela `crm_callback_events` re-executando
- * o mapeamento `buildQuoteUpdates` contra `public.quotes`. Idempotente:
- * se `result='applied'` já foi setado, retorna `already_applied`.
+ * Reprocessa dead-letters da tabela `crm_callback_events` reaplicando os
+ * eventos via RPC `public.fn_apply_crm_callback` (mesma SSOT usada por
+ * `receive-crm-callback`), em vez de uma cópia local do mapeamento.
+ * Idempotente: se `result='applied'` já foi setado, retorna `already_applied`.
  *
  * Modos:
  *   - single:  { event_id: UUID }
@@ -36,40 +37,6 @@ function json(status: number, body: unknown) {
     status,
     headers: { ...CORS, "content-type": "application/json" },
   });
-}
-
-function buildQuoteUpdates(row: any): Record<string, unknown> {
-  const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  const p = (row.payload ?? {}) as Record<string, any>;
-  switch (row.event_type) {
-    case "approved":
-      patch.status = "approved";
-      patch.approved_at = row.occurred_at;
-      patch.client_response = "approved";
-      patch.client_response_at = row.occurred_at;
-      if (p.approved_by) patch.approved_by_client_name = p.approved_by;
-      break;
-    case "rejected":
-      patch.status = "rejected";
-      patch.client_response = "rejected";
-      patch.client_response_at = row.occurred_at;
-      if (p.rejection_reason) patch.client_feedback = p.rejection_reason;
-      break;
-    case "order_created":
-      patch.status = "converted";
-      patch.converted_at = row.occurred_at;
-      if (p.order_id) patch.converted_to_order_id = p.order_id;
-      if (p.order_number) patch.conversion_notes = `Pedido criado no CRM: ${p.order_number}`;
-      break;
-    case "sent_to_client":
-      patch.last_sent_at = row.occurred_at;
-      patch.sent_at = row.occurred_at;
-      break;
-    case "expired":
-      patch.status = "expired";
-      break;
-  }
-  return patch;
 }
 
 Deno.serve(async (req) => {
@@ -160,8 +127,16 @@ Deno.serve(async (req) => {
       results.push({ id: row.id, status: "already_applied" });
       continue;
     }
-    const updates = buildQuoteUpdates(row);
-    const upd = await admin.from("quotes").update(updates).eq("id", row.external_quote_id).select("id");
+    const payload = (row.payload ?? {}) as Record<string, unknown>;
+    const upd = await admin.rpc("fn_apply_crm_callback", {
+      p_quote_id: row.external_quote_id,
+      p_event_type: row.event_type,
+      p_occurred_at: row.occurred_at,
+      p_approved_by: (payload.approved_by as string | undefined) ?? null,
+      p_rejection_reason: (payload.rejection_reason as string | undefined) ?? null,
+      p_order_id: (payload.order_id as string | undefined) ?? null,
+      p_order_number: (payload.order_number as string | undefined) ?? null,
+    });
     if (upd.error) {
       await admin
         .from("crm_callback_events")
@@ -171,12 +146,17 @@ Deno.serve(async (req) => {
       failed++;
       continue;
     }
-    if ((upd.data?.length ?? 0) === 0) {
+    const rpcResult = (Array.isArray(upd.data) ? upd.data[0] : null) as
+      | { applied?: boolean; detail?: string }
+      | null;
+    if (!rpcResult?.applied) {
+      const detail = rpcResult?.detail ?? "quote_not_found";
+      const status = detail === "quote_not_found" ? "quote_not_found" : "failed";
       await admin
         .from("crm_callback_events")
-        .update({ result: "error", error_message: "quote_not_found" })
+        .update({ result: "error", error_message: detail })
         .eq("id", row.id);
-      results.push({ id: row.id, status: "quote_not_found" });
+      results.push({ id: row.id, status, error: detail });
       failed++;
       continue;
     }

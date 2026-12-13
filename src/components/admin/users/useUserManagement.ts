@@ -211,10 +211,9 @@ export function useUserManagement() {
       // A edge devolve `sessions_revoked` ao desativar. Se veio `false`, o
       // perfil ficou inativo mas o refresh token segue valendo: sem este aviso
       // o admin lê "atualizado com sucesso" e o desligado continua operando.
-      if (form.is_active === false && data?.sessions_revoked === false) {
+      if (!form.is_active && data?.sessions_revoked === false) {
         toast.warning('Usuário desativado, mas as sessões abertas seguem válidas', {
-          description:
-            'Encerre as sessões em Administração → Sessões para cortar o acesso agora.',
+          description: 'Encerre as sessões em Administração → Sessões para cortar o acesso agora.',
         });
       } else {
         toast.success('Usuário atualizado com sucesso');
@@ -283,7 +282,9 @@ export function useUserManagement() {
       // BUG-AVATAR-REMOVE-SILENT-FAIL FIX: bare await swallowed RLS errors.
       const { data: removeData, error: invokeErr } = await supabase.functions.invoke(
         'manage-users',
-        { body: { action: 'update_profile', user_id: userId, avatar_url: null, avatar_path: null } },
+        {
+          body: { action: 'update_profile', user_id: userId, avatar_url: null, avatar_path: null },
+        },
       );
       const removeErr = invokeErr ?? (removeData?.error ? new Error(removeData.error) : null);
       if (removeErr) {
@@ -291,9 +292,9 @@ export function useUserManagement() {
         toast.error('Erro ao remover foto');
         return false;
       }
-      setUsers((prev) => prev.map((u) =>
-          u.user_id === userId ? { ...u, avatar_url: null, avatar_path: null } : u,
-        ));
+      setUsers((prev) =>
+        prev.map((u) => (u.user_id === userId ? { ...u, avatar_url: null, avatar_path: null } : u)),
+      );
       toast.success('Foto removida');
       return true;
     } catch {
