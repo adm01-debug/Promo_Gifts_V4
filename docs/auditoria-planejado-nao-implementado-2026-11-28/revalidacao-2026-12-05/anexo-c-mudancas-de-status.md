@@ -1235,3 +1235,62 @@ provou que outro agente ja tinha concluido:
    em `src/hooks/admin/useWorkflows.ts` (grava em `ai_workflows` linhas 93/116/131/160, lista execucoes em
    `ai_workflow_runs` linha 179, executa pela edge `run-workflow` linha 254). Producao: `ai_workflows` e
    `ai_workflow_runs` existem, ambas com 0 linhas — nenhum workflow criado ainda.
+
+## `anon` lia a composicao de produto de todos os tenants (2026-12-13)
+
+Anexo A linhas 41/51 (`Views SECURITY DEFINER`) pediam "converter ou justificar" as views que ignoram
+a RLS. Medido em producao em 2026-12-13: das 201 views de `public`, **23** rodam como dono (o resto ja
+esta `security_invoker = on`). A maioria tem justificativa: as `*_public` existem para o catalogo
+anonimo e foram desenhadas sem coluna sensivel; `mv_stock_velocity` alimenta "esgotado" na vitrine
+(`ProductGrid`, `VirtualizedProductGrid`); `v_compras_catalogo` **ja** e `security_invoker = on`.
+
+O caso sem justificativa era `public.mv_product_compositions` (wrapper DEFINER sobre
+`analytics.mv_product_compositions`) com `SELECT` para `anon`. Testado com a sessao `anon` (so a anon
+key, que vai no bundle): **8537 linhas** com `organization_id`, `product_name`, `total_materials` e
+`materials_detail` de todas as organizacoes. Nenhuma rota publica consome essa view — o catalogo usa
+`v_product_compositions_public`, que nao expoe `organization_id`.
+
+`20261223200000_revoke_anon_composicoes_produto.sql` revoga o `SELECT` de `anon` e reafirma
+`authenticated`/`service_role`. O wrapper continua DEFINER de proposito: o incidente de 2026-07-17
+(403 em massa no PostgREST, registrado em `src/lib/db-retry.ts`) veio exatamente de converter wrapper
+de `analytics` para `security_invoker = true`; aqui o controle e o `GRANT`.
+
+Verificado em producao (`BEGIN ... ROLLBACK`): `anon` -> *permission denied*; `authenticated` ->
+8537 linhas (sem regressao); rollback devolve `anon=r`. Guarda: `tests/rls/anon-sem-composicoes.test.ts`
+(5 casos, inclui varredura de migrations posteriores que tentem devolver o grant). `eslint` exit 0;
+`check-migration-filename-contract` e `check-migration-path-references` exit 0.
+
+Tambem medido e **nao** alterado: `v_compras_precos_variante` devolve 0 linha para `authenticated`
+porque a base `vw_variant_sale_prices` e `security_invoker = on` e a RLS filtra tudo — a view tem
+28814 linhas como superusuario e nao tem consumidor no `src/` (so `v_compras_catalogo` e usada, por
+`useCostPriceFreshness`). Fica registrado como codigo morto, nao como bug.
+## Colaborador do kit passa a abrir e editar o kit (KMC-020, 2026-12-13)
+
+Anexo A linha 75 (`Propriedade e isolamento (KMC-020)`) apontava como falta "testar o colaborador do kit".
+Testado contra producao com dois vendedores reais: **o colaborador nao conseguia abrir o kit**.
+
+Kit do vendedor A, colaborador B com `permission = 'edit'` em `kit_collaborators`. Sessao de B
+(`role authenticated` + claims):
+`SELECT custom_kits` = **0 linhas**, `UPDATE` = **0 linhas**, `DELETE` = **0 linhas**, mas
+`SELECT kit_collaborators` = 1 linha. Ou seja B via a lista de convidados, podia comentar
+(`kit_comments` aceita `is_kit_collaborator`), e nao abria o kit: o convite nao entregava nada.
+
+Causa: a RLS de `custom_kits` so conhece dono e coordenador+ (`ck_select_own_or_coord`,
+`ck_update_own_or_coord`) e as policies de `kit_variants` so conhecem o dono do kit.
+`is_kit_collaborator` existia desde sempre, mas era usada **apenas** em `kit_comments` (2 policies).
+
+`20261223190000_kit_colaborador_ve_e_edita.sql`: cria `is_kit_viewer` e `is_kit_editor`
+(`SECURITY DEFINER` + `set search_path = public` para nao reentrar na RLS de `custom_kits`, que agora
+consulta `kit_collaborators`, e `kit_collaborators` consulta `custom_kits` via `is_kit_owner` - recursao
+infinita de policy). Colaborador le em qualquer permissao; grava so com `permission = 'edit'`;
+`DELETE` do kit continua em `ck_delete_own_or_coord` (colaborador nao apaga kit alheio) e
+`Owner can delete variants` nao foi tocada.
+
+Matriz medida na mesma transacao (producao, `BEGIN ... ROLLBACK`): A dono le/escreve; B `edit` le kit e
+variante e grava nos dois (DELETE 0); C `view` le kit e variante e nao grava (UPDATE 0 nos dois);
+D vendedor sem convite nao ve o kit (0). Rollback reaplicado devolve exatamente os nomes antigos
+(`ck_select_own_or_coord`, `ck_update_own_or_coord`, `Owner can view/insert/update variants`) e remove
+os helpers.
+
+Guarda: `tests/rls/kit-colaborador-access.test.ts` (7 casos). Verificado: `tests/rls` verde, `eslint`
+exit 0, `tsc -p tsconfig.app.json` 0 erros.
