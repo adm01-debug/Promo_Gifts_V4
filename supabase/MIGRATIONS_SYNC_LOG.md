@@ -3314,3 +3314,9 @@ Busca do catalogo, cadastro, edicao e sincronizacao de produto estavam bloqueado
 Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar fora de
 `extensions` em `public` (66 -> 0), `search_products_fulltext('caneca')` e
 `fn_super_filtro('caneca', ...)` retornam 5 linhas e o `UPDATE` em `products` completa.
+
+## 2026-12-13 — Medallion 1.4: selo de frescor de estoque deixa de ler o Bronze
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220192000` | `20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql` | `af9f5ef1daf3a6e0ef78d9289ef5103e54616edbb887ee051615ebe24efd41fc` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220192000`), com aprovacao do dono, **depois** de 20261220100000 (0.2) e 20261220130000 (0.1) (a propria migration aborta se faltarem). `fn_variant_stock_freshness(uuid[])` passa a ler `variant_supplier_sources.stock_synced_at` (Ouro); backfill idempotente do carimbo a partir do Bronze (XBZ e SOMARCAS excluidos = "desconhecido") com backup em `public._bkp_vss_stock_synced_at_20261213`. Rollback em `supabase/rollbacks/20261220192000_rollback.sql`. |
