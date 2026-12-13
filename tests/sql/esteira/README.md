@@ -39,6 +39,7 @@ cron (`fn_standardize_supplier` + `fn_promote_supplier`).
 | `06_desativacao.sql` | Fornecedor inativo/ausente não desativa produto; o cron "fantasmas" só cria pedido; aprovar sem pessoa é recusado |
 | `07_idempotencia.sql` | Promover duas vezes (e reabrir o Bronze) dá o mesmo Ouro, sem duplicar |
 | `08_invariantes.sql` | Consultas que devem dar 0 linhas: ativo sem `padronizacao_id`, principal da PCA divergente, sem principal, categoria inativa, produto em "Outros", `locked_fields` sem edição humana |
+| `37_f24b_sm_site_promote_pela_prata.sql` | F2.4 parte 2: `fn_sm_site_promote` (Só Marcas) grava a Prata do site e alimenta o Ouro por ela; Ouro final igual ao da função antiga (cópia em `pg_temp`), fill-only, idempotência, ACL. Precisa de `APLICAR=supabase/migrations/20261211040000_f24b_sm_site_promote_pela_prata.sql` (sem ela: SKIP) |
 
 `_lib.sql` é a biblioteca (funções em `pg_temp`, fixture e funções de captura do estado do Ouro); `_fim.sql` imprime o
 resultado. Os dois são expandidos por `run.sh`, porque o psql roda dentro do container e não enxerga esta pasta.
