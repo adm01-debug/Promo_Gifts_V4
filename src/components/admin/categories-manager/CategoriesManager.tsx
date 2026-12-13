@@ -29,6 +29,7 @@ import {
   getDescendantIds,
   updateCategory,
 } from './categoryMutations';
+import { CategoryCatalogDetails } from './CategoryCatalogDetails';
 import { CategoryHealthPanel } from './CategoryHealthPanel';
 
 const ROOT = '__none__';
@@ -240,6 +241,12 @@ export function CategoriesManager() {
                 </SelectContent>
               </Select>
             </div>
+            {/* Cores e atributos vinculados à categoria (somente leitura): o painel
+                existia pronto e nenhuma tela o montava. */}
+            {editing && (
+              <CategoryCatalogDetails categoryId={editing.id} categorySlug={editing.slug} />
+            )}
+
             <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"

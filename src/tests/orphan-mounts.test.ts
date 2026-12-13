@@ -233,3 +233,23 @@ describe('a revista pública usa o estado de leitor que sincroniza entre aparelh
     expect(hook).not.toContain('@/integrations/supabase/client');
   });
 });
+
+describe('o diálogo de categoria mostra cores e atributos vinculados', () => {
+  it('CategoriesManager monta CategoryCatalogDetails com id e slug da categoria', () => {
+    const tela = ler('src/components/admin/categories-manager/CategoriesManager.tsx');
+    expect(tela).toContain("import { CategoryCatalogDetails } from './CategoryCatalogDetails'");
+    expect(tela).toContain(
+      '<CategoryCatalogDetails categoryId={editing.id} categorySlug={editing.slug} />',
+    );
+  });
+
+  it('o painel lê a paleta e os atributos pelos hooks de catálogo', () => {
+    const painel = ler('src/components/admin/categories-manager/CategoryCatalogDetails.tsx');
+    expect(painel).toContain('useCategoryColors(categorySlug)');
+    expect(painel).toContain('useCategoryAttributes(categoryId)');
+    expect(ler('src/hooks/products/useCategoryColors.ts')).toContain("rpc('get_category_colors'");
+    expect(ler('src/hooks/products/useCategoryAttributes.ts')).toContain(
+      "from('category_attributes')",
+    );
+  });
+});
