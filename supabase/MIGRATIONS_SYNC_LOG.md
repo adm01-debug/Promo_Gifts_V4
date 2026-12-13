@@ -3425,6 +3425,11 @@ Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captur
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
 
+## 2026-12-13 — F2.4 parte 2: Só Marcas (fn_sm_site_promote) passa pela Prata do site
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211040000` | `20261211040000_f24b_sm_site_promote_pela_prata.sql` | `c0f2c2a666dd0e8e101c6dbed1db352e8a1843710fb2942ef6f2c438f067f8f4` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211040000`) SÓ com aprovação do dono (DDL: 4 colunas aditivas em `produtos_site_padronizacao`; função de rotina viva, crons 276/264). Trava de deriva: aborta se o md5 de `fn_sm_site_promote(integer)` não for `f99158b7a010f9ba67e7b0b1f77076ec` (produção em 13/12). `fn_sm_site_promote` grava a Prata do site e alimenta o Ouro (faixa de preço, caixa master, NCM, IPI) lendo a Prata; mídia/URL seguem direto (exceção formal); REVOKE de EXECUTE de PUBLIC/anon/authenticated. Sem backfill do `site_data` já existente. Rollback em `supabase/rollbacks/20261211040000_rollback.sql` (devolve o corpo exato; colunas, linhas da Prata e o REVOKE ficam). Sem dependência de ordem com 20261211020000 e 20261211030000 (não tocam esta tabela/função). Teste: `tests/sql/esteira/37_f24b_sm_site_promote_pela_prata.sql` (9 PASS na cópia). |
 ## 2026-12-13 — F3c: recálculo das travas de locked_fields (função pronta, sem execução)
 
 | versao | arquivo | sha256 | status |

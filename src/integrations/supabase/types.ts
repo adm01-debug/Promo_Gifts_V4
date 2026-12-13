@@ -34908,6 +34908,7 @@ export type Database = {
         Row: {
           availability: string | null
           brand: string | null
+          caixa_master: Json | null
           categories: Json | null
           circumference_cm: number | null
           colors: Json | null
@@ -34926,11 +34927,14 @@ export type Database = {
           height_cm: number | null
           id: string
           images: Json | null
+          ipi_rate: number | null
           is_active: boolean
           is_on_sale: boolean | null
           min_quantity: number | null
           moq: number | null
           name: string | null
+          ncm_code: string | null
+          price_tiers: Json | null
           primary_image_url: string | null
           product_id: string | null
           promoted_at: string | null
@@ -34961,6 +34965,7 @@ export type Database = {
         Insert: {
           availability?: string | null
           brand?: string | null
+          caixa_master?: Json | null
           categories?: Json | null
           circumference_cm?: number | null
           colors?: Json | null
@@ -34979,11 +34984,14 @@ export type Database = {
           height_cm?: number | null
           id?: string
           images?: Json | null
+          ipi_rate?: number | null
           is_active?: boolean
           is_on_sale?: boolean | null
           min_quantity?: number | null
           moq?: number | null
           name?: string | null
+          ncm_code?: string | null
+          price_tiers?: Json | null
           primary_image_url?: string | null
           product_id?: string | null
           promoted_at?: string | null
@@ -35014,6 +35022,7 @@ export type Database = {
         Update: {
           availability?: string | null
           brand?: string | null
+          caixa_master?: Json | null
           categories?: Json | null
           circumference_cm?: number | null
           colors?: Json | null
@@ -35032,11 +35041,14 @@ export type Database = {
           height_cm?: number | null
           id?: string
           images?: Json | null
+          ipi_rate?: number | null
           is_active?: boolean
           is_on_sale?: boolean | null
           min_quantity?: number | null
           moq?: number | null
           name?: string | null
+          ncm_code?: string | null
+          price_tiers?: Json | null
           primary_image_url?: string | null
           product_id?: string | null
           promoted_at?: string | null
