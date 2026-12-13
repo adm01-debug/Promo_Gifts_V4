@@ -208,7 +208,17 @@ export function useUserManagement() {
             : u,
         ),
       );
-      toast.success('Usuário atualizado com sucesso');
+      // A edge devolve `sessions_revoked` ao desativar. Se veio `false`, o
+      // perfil ficou inativo mas o refresh token segue valendo: sem este aviso
+      // o admin lê "atualizado com sucesso" e o desligado continua operando.
+      if (form.is_active === false && data?.sessions_revoked === false) {
+        toast.warning('Usuário desativado, mas as sessões abertas seguem válidas', {
+          description:
+            'Encerre as sessões em Administração → Sessões para cortar o acesso agora.',
+        });
+      } else {
+        toast.success('Usuário atualizado com sucesso');
+      }
       return true;
     } catch (error: unknown) {
       logger.error('Error updating user:', error);
