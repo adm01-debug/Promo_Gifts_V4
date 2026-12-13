@@ -1084,3 +1084,23 @@ limpo nos 3 arquivos; `dispatcher-auth.test.ts` 13/13; `tests/security/edge-auth
 Achado colateral (não corrigido aqui, anotado para análise separada): `is_supervisor_or_above()` não inclui
 `coordenador` enquanto `is_coord_or_above()` existe com nome que sugere o contrário — ou o nome da função está errado
 ou falta `coordenador` no conjunto. É decisão de negócio sobre alçada, não bug de código.
+
+## Schema `net` (pg_net) e schemas internos: exposicao medida e travada (13/12/2026)
+
+Item P1 "Schema net.* acessivel a anon/PUBLIC" (anexo A linha 47). Medido contra producao:
+
+- `has_schema_privilege('anon','net','USAGE')` = true, idem `authenticated`;
+- `net._http_response` e `net.http_request_queue` com ACL `supabase_admin=arwdDxtm | =arwdDxtm` — PUBLIC com tudo;
+- owner do schema = `supabase_admin`; `postgres` e membro de `anon` **e** de `authenticated`, e nao tem grant option
+  sobre o ACL: `REVOKE ... FROM PUBLIC` roda, emite "no privileges could be revoked" e a ACL fica identica.
+
+**Nao ha exposicao real hoje.** Request com a chave publica do projeto e `Accept-Profile: net` devolve `PGRST106` com a
+lista fechada de schemas expostos pelo PostgREST: `public, graphql_public, graphql, cron, pgmq, supabase_functions, api`.
+Os demais candidatos internos tambem estao barrados: `cron` responde 401 "permission denied for schema cron" (anon sem
+USAGE apesar de `has_table_privilege` dizer sim) e `supabase_functions.http_request` e trigger function com `RETURNS
+trigger`, portanto nao chamavel por RPC apesar de `anon_exec=true`.
+
+Correcao definitiva (fechar o grant) exige o papel `supabase_admin`. O que o repositorio passa a garantir e a trava
+contra regressao: `tests/security/internal-schema-exposure.test.ts` varre todas as migrations e falha se alguma conceder
+schema ou objeto de `net`, `cron`, `vault`, `pgbouncer`, `repack` ou `pgsodium` para anon/authenticated/PUBLIC — os
+grants legitimas (ex.: `GRANT USAGE ON SCHEMA vault TO postgres, service_role`) continuam permitidos.
