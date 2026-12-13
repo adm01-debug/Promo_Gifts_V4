@@ -646,3 +646,28 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **testes-qa-e2e linhas 5 e 7** seguem `parcial · dono`: o spec E2E do percurso caixa-primeiro existe e está
   listado, mas a execução real continua opt-in (`E2E_ALLOW_PROD_KIT_QUOTE=1`) porque não há credencial de usuário
   E2E nem staging — nenhum spec autenticado pode rodar hoje. `não verificado`: o teste E2E **não foi executado**.
+
+## Cotação de frete com a transportadora — lado Loggi (2026-12-13)
+
+- **edge-functions linha 6** `nao_iniciado — codigo` → `parcial — codigo`: o contrato estava escrito
+  (`docs/frete/contrato-cotacao-loggi.md`, `src/lib/freight/quoteContract.ts`) e o ranking também
+  (`src/lib/freight/rankQuotes.ts`), mas nada os chamava — `buildQuoteRequest` e `rankQuotes` só apareciam em
+  testes. Agora o caminho existe ponta a ponta:
+  - `supabase/functions/_shared/freightQuoteContract.ts` valida a resposta da transportadora (opção, preço
+    positivo, prazo inteiro, data que existe no calendário) e traduz falha dela para o erro do contrato
+    (timeout -> 504, 429 -> 429, resto -> 502);
+  - `supabase/functions/freight-quote/index.ts` é a edge: exige JWT, aplica rate limit de 60/min por usuário,
+    manda a `x-service-key` **só** do ambiente para o servidor da transportadora e devolve 200/400/429/502/504
+    do contrato com `X-Request-Id`. Sem as variáveis `LOGGI_FREIGHT_QUOTE_URL`/`LOGGI_SERVICE_KEY` responde 502
+    `carrier_error` (a tela continua funcionando com frete digitado à mão, sem vazar segredo);
+  - `src/services/freightQuoteService.ts` chama a edge com `zodValidator(quoteResponseSchema)` e traduz o status
+    em motivo (`invalid_request`, `unauthorized`, `rate_limited`, `carrier_error`, `carrier_timeout`, `network`);
+  - `src/hooks/freight/useFreightQuote.ts` monta o pedido pelos volumes do plano, cota e ranqueia com os
+    feriados de `business_calendar` (feriado que não carrega não impede — cota com lista vazia);
+  - `src/components/freight-plan/FreightQuotePanel.tsx` é o painel em `/simulador-frete` (CEPs, valor
+    declarado, data de prontidão, data pedida; tabela com recomendada/mais barata/mais rápida e chegada).
+- Testes: `tests/edge-functions/freight-quote-contrato.test.ts` (14), `tests/services/freightQuoteService.test.ts`
+  (9), `tests/hooks/freight/useFreightQuote.test.tsx` (8) — **31/31 PASS**, eslint e `tsc --noEmit` limpos.
+- Ainda falta (dono): credencial da Loggi e deploy da edge. `não verificado`: o handler em si nunca rodou em
+  Deno com a transportadora real; `deno check` não roda neste checkout (resolução de `npm:@supabase/supabase-js`
+  no `node_modules` compartilhado), então a edge está coberta por teste do contrato + leitura do fonte.

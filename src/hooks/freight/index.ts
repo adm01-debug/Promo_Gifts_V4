@@ -8,3 +8,4 @@ export * from '@/hooks/freight/useProductMeasures';
 export * from '@/hooks/freight/useBusinessCalendar';
 export * from '@/hooks/freight/useProductionLeadTime';
 export * from '@/hooks/freight/usePriceTableBands';
+export * from '@/hooks/freight/useFreightQuote';
