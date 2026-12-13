@@ -1591,3 +1591,36 @@ voltar. Rollback em `supabase/rollbacks/20261224160000_rollback.sql`.
 Validação desta rodada: `tests/db/rls-tautologia-atributos.test.ts` — **7/7 verdes**; transação com
 `ROLLBACK` contra produção → 0 policies auto-referentes dentro da transação, 8 depois do rollback; leitura
 como `authenticated` preservada (46 definições e 8 grupos). Nada aplicado em produção (regra 8).
+
+## 2026-12-13 — `consent_logs` (LGPD): registro do aceite dos termos + gate no app
+
+O anexo A (linha 37) dizia `nao_iniciado`: nao existia registro de quem aceitou os Termos de Uso ou a
+Politica de Privacidade, quando nem em qual versao. Medido antes de agir: **zero** ocorrencias de
+`consent_log` no repositorio e **zero** de `consent` em `src`; as paginas publicas existiam
+(`src/routes/public-routes.tsx:57-58`) mas ninguem provava o aceite.
+
+Implementado ponta a ponta:
+
+- `supabase/migrations/20261223160000_consent_logs_lgpd.sql` — tabela `public.consent_logs`
+  (`user_id` FK `auth.users` on delete cascade, `kind` com check `terms|privacy|marketing`, `version`
+  com check `^\d{4}-\d{2}-\d{2}$`, `accepted_at`, `ip_address`, `user_agent`, `metadata`), indice unico
+  `(user_id, kind, version)` e indice de leitura `(user_id, kind, accepted_at desc)`. RLS ligada:
+  `select` para o dono ou `is_supervisor_or_above()`, `insert` so com `user_id = auth.uid()`; **sem**
+  policy de UPDATE/DELETE (log imutavel) e `revoke all ... from anon`. Rollback em
+  `supabase/rollbacks/20261223160000_rollback.sql`.
+- `src/lib/legal/consent.ts` — `CONSENT_VERSIONS` (`2026-05-16`, a data publicada no rodape das duas
+  paginas), `missingConsents()`, `fetchAcceptedConsents()` (propaga erro) e `recordConsent()`
+  (idempotente: trata `23505` como sucesso).
+- `src/hooks/legal/useConsentGate.ts` — react-query por usuario com `retry: false`; **fail-open**:
+  `mustAccept` so fica `true` quando a leitura teve sucesso e falta aceite da versao vigente.
+- `src/components/legal/ConsentGate.tsx` — modal nao fechavel (Esc, clique fora e interacao externa
+  bloqueados), checkbox de ciencia + links para `/termos` e `/privacidade`, botao "Aceitar e continuar".
+- `src/components/layout/MainLayout.tsx` — `<ConsentGate />` montado no layout autenticado.
+
+Verificado: `tests/components/legal/ConsentGate.test.tsx` 4/4 (nao renderiza com aceite em dia; bloqueia
+sem checkbox; registra ao confirmar; `missingConsents` ignora versao vigente e cobra a atrasada),
+`tsc -p tsconfig.app.json` 0 erros e eslint sem erro nos arquivos novos.
+
+RESSALVA: a migration **nao foi aplicada** em producao (DDL, regra 8 — PR aberta aguardando aval do dono).
+Como o gate e fail-open, o app continua funcionando sem a tabela; no dia em que a migration entrar, o
+aceite passa a ser cobrado e registrado.

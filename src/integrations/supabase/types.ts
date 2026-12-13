@@ -6102,6 +6102,50 @@ export type Database = {
         }
         Relationships: []
       }
+      consent_logs: {
+        Row: {
+          accepted_at: string
+          created_at: string
+          id: string
+          ip_address: unknown | null
+          kind: string
+          metadata: Json
+          user_agent: string | null
+          user_id: string
+          version: string
+        }
+        Insert: {
+          accepted_at?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          kind: string
+          metadata?: Json
+          user_agent?: string | null
+          user_id: string
+          version: string
+        }
+        Update: {
+          accepted_at?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          kind?: string
+          metadata?: Json
+          user_agent?: string | null
+          user_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       connection_test_history: {
         Row: {
           attempts: number
