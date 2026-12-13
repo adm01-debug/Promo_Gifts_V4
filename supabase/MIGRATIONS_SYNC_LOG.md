@@ -3326,3 +3326,8 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261223180000` | `20261223180000_revista_link_por_cliente.sql` | `67683eb5a221d2350384b6537b484d91955c7aae9eec24a3b60438c7e5ca61f9` | pendente — aplicar via `db-apply-migration.yml` (`version=20261223180000`), aprovada pelo dono no chat em 13/12/2026 (plano da revista com o nome do cliente). Tabelas magazine_recipient_links/opens/open_network com RLS, RPCs magazine_recipient_* (open/progress para anon; create/revoke para authenticated) e whitelist das 2 RPCs públicas em fn_auto_revoke_secdef_public_execute e audit_security_definer_acl (base = definição viva conferida em 13/12). Rollback em `supabase/rollbacks/20261223180000_rollback.sql`. |
+## 2026-12-13 — status oficial do orçamento (aprovado/recusado/convertido) só pelo retorno do Champions
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
