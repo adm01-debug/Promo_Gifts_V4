@@ -33,6 +33,11 @@ const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 // Circuit breaker: 5 falhas consecutivas → desativa o webhook
 const CIRCUIT_BREAKER_THRESHOLD = 5;
 
+// E091 / item 229 do catalogo: fetch de webhook sem timeout pendurava a
+// entrega ate o runtime matar a funcao, e o breaker nunca registrava a falha.
+// Alinhado ao default de `_shared/external-fetch.ts` (10s).
+const WEBHOOK_FETCH_TIMEOUT_MS = 10_000;
+
 async function hmacSign(payload: string, secret: string): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -187,7 +192,8 @@ Deno.serve(async (req) => {
       }
       const start = Date.now();
       try {
-        const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson });
+        const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
+          signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
         const respText = (await res.text()).slice(0, 4000);
         return new Response(JSON.stringify({
           ok: true,
@@ -364,7 +370,8 @@ Deno.serve(async (req) => {
           }
 
           const fetchStartedAt = performance.now();
-          const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson });
+          const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
+            signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
           const respText = (await res.text()).slice(0, 4000);
           metricRecorded = true;
           await track({

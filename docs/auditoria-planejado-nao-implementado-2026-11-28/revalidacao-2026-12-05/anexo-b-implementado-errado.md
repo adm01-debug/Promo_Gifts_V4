@@ -91,6 +91,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 - Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ### P1 — Favoritar pelo card ignora as listas do servidor (linha 12)
+> **Status 2026-12-13:** resolvido. O card do catalogo ja usava `onFavoriteAdd`; os caminhos restantes (favoritar selecionados em /filtros e novidades/reposicao, e o FAB de acoes rapidas dos cards leves) agora gravam em `favorite_items` na lista padrao via `useFavoriteBulkAdd` (`src/hooks/favorites/useFavoriteBulkAdd.ts`). Ver anexo C.
 - Evidência: src/components/products/ProductCard.tsx:356,407 -> src/stores/useFavoritesStore.ts:41,64 só localStorage
 - Impacto: O favorito não aparece em outro aparelho e some quando o navegador é limpo, contra o plano de listas remotas.
 
@@ -176,6 +177,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P1 — Linhas 15/50/84 — transformer lê coluna products.allowed_variant_ids que não existe (status mantido parcial)
 - Evidência: information_schema.columns products.allowed_variant_ids = 0 (SQL 2026-12-05); useKitBuilderTransformers.ts:162-163 lê product.allowed_variant_ids, que fica sempre undefined.
+> **Status 2026-12-13:** `resolvido`. `useKitBuilderTransformers.ts` nao le mais `products.allowed_variant_ids`; a restricao vive em `product_kit_components.allowed_variant_ids` e e lida por `src/lib/kit-builder/allowed-variants.ts:31-48` (`select: component_product_id, allowed_variant_ids`), com testes em `src/lib/kit-builder/__tests__/allowed-variants.test.ts` e consumo em `SelectedItemsBadges.tsx:139-148`.
 - Impacto: A restrição de variantes elegíveis nunca tem efeito; kit pode ser orçado sem cor/tamanho definidos.
 
 ### P2 — Linha 72 — migration 20260604000005_admin_rls_kit_write_policies.sql no repo sem efeito em produção
@@ -189,6 +191,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P1 — Compartilhar criativo do Magic Up no WhatsApp não leva o criativo (linha 10)
 - Evidência: src/hooks/intelligence/magicUpShare.ts:50-52 devolve https://wa.me/?text=<texto> sem imageUrl; chamado em useMagicUpGeneration.ts:482.
+> **Status 2026-12-13:** `resolvido` para o caso em que o cliente recebe o criativo. `handleShare` (src/hooks/intelligence/useMagicUpGeneration.ts) agora usa a Web Share API com o arquivo da imagem (`navigator.canShare({ files })` -> `navigator.share({ files, text })`), nome derivado de produto+cenario por `magicUpShareFileName`; `wa.me/?text=` continua como fallback no desktop, onde antes era o unico caminho. Testes: `src/hooks/intelligence/__tests__/magicUpShare.test.ts` (4 casos).
 - Impacto: O cliente recebe só um texto descritivo, sem a imagem que deveria aprovar.
 
 ### P1 — Tela /admin/workflows exposta sem persistir nem executar (linhas 17 e 65)
@@ -208,6 +211,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P2 — Tela de segurança lê a tabela notifications, que está sempre vazia
 - Evidência: src/components/security/useSecurityData.ts:114 .from('notifications'); SQL: notifications=0 e workspace_notifications=4234.
+> **Status 2026-12-13:** `resolvido` pela PR #4984 (`1deb2facec`). `src/components/security/useSecurityData.ts:114-120` le `workspace_notifications` filtrando `type = security`; a tabela tem 2.099 linhas desse tipo em producao (SQL 2026-12-13).
 - Impacto: O bloco de notificações do painel de segurança nunca exibe nenhum registro, então o admin acha que não há eventos.
 
 ### P2 — cleanup_webhook_logs apaga por uma coluna que não existe (inbound_webhook_events.received_at)
@@ -285,6 +289,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 
 ### P2 — Correção de área de toque de 44px no Kit Maker criou áreas de toque sobrepostas (linha 16)
 - Evidência: src/components/ui/button.tsx:40 size=icon = 'h-11 w-11 min-h-[44px] min-w-[44px]' (igual em 110dc341f); src/lib/utils.ts:5 twMerge não remove min-h/min-w quando chega h-5 w-5, então os botões já tinham 44x44. O PR #4259 acrescentou 'relative ... before:absolute before:inset-[-12px]' em SelectedItemsBadges.tsx:142,155,166, com os 3 botões lado a lado em 'flex gap-0.5' (:138). O pseudo-elemento do botão seguinte cobre cerca de 10px da borda direita do anterior. Conclusão tirada da leitura do código; não foi testado no navegador.
+> **Status 2026-12-13:** `resolvido` pelo resgate da PR #4908 (`6bb63418f6`): a expansao `before:inset-[-12px]` virou `before:inset-[-1px]`, limitada a metade do gap de 2px, com o motivo escrito no comentario em `src/components/kit-builder/SelectedItemsBadges.tsx:148-151`. Os botoes ja tinham 44x44 por `size="icon"` (`src/components/ui/button.tsx:40`).
 - Impacto: No celular, quem toca na parte direita do '−' aumenta a quantidade, e quem toca na parte direita do '+' remove o item do kit sem querer. A auditoria original também estava errada: os botões já tinham 44px. O certo é retirar o pseudo-elemento (inset -12px) e manter só a <caption>.
 
 ## Reconferência dos 204 itens dados como resolvidos
