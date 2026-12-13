@@ -2,7 +2,7 @@
 -- Rollback: supabase/rollbacks/20261220170000_rollback.sql
 --
 -- Bloco 2.4a do plano Medallion v3.3 (proteção de fornecedor manual, ex.: 88 Brindes).
--- Depende da #4910 (traz 20261209090000, ja aplicada em producao); rebase na main depois do merge dela.
+-- Depende da 20261209090000 (#4910, ja mergeada e aplicada em producao); estado vivo conferido contra a main de 13/12/2026.
 --
 -- Causa (leitura do codigo vivo de 10/12/2026):
 --   1. fn_bronze_mark_absent(text, uuid) marca status='skipped' em TODA linha de supplier_products_raw do
