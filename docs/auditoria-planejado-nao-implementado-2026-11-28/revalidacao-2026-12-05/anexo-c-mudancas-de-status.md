@@ -529,3 +529,180 @@ Cada linha: item, status antigo → novo e a evidência usada.
   nome). Medido em produção: 8.098 produtos ativos, 1.940 com `sale_price <= 15`. O limite virou
   `PRICE_SEARCH_LIMIT` e a página avisa quando o recorte ainda bate no teto.
 
+
+## Kit Maker — orçamento com harness de banco (2026-12-13)
+
+- **kit-maker linha 33** `parcial · codigo` → `implementado · codigo`: cada componente do kit já tem seu card de
+  personalização consultando a RPC por `productId` do item (`PersonalizationConfig.tsx:266`, targets em
+  `:1340-1355`, card em `:1533`), então as técnicas vêm por produto e por componente. Por variante não existe
+  no modelo: `print_area_techniques` é indexada por produto + área e nenhuma tabela do catálogo publica técnica
+  por variante — conferido nas colunas da tabela em produção em 2026-12-13. Depende de dado do fornecedor.
+- **kit-maker linha 36** segue `parcial · codigo`, mas a parte de lote/estoque/encaixe deixou de ser
+  "não testada": novo harness `tests/sql/kit-quote` (16 casos, 4/4 verificações PASS) roda a
+  `create_kit_quote_transactional` real extraída da migration. O que falta e não depende de código é a cotação de
+  frete por CEP — não há integração de frete no projeto.
+- **kit-maker linha 56** segue `parcial · codigo` com a paridade TS↔SQL agora testada (md5 de `prosrc` contra o
+  recorte da migration + marcadores do contrato); falta apenas gravar a versão da regra no orçamento.
+- Harness: `tests/sql/kit-quote/run-tests.py`, casos em `fixture.sql` e `assert.sql`; script
+  `npm run test:kit-quote:postgres`.
+## Kit Maker — concorrência real no orçamento (2026-12-13)
+
+- **testes-qa-e2e linha 12** `nao_iniciado · codigo` → `resolvido · codigo`: o harness
+  `tests/sql/kit-quote` passou a abrir **duas conexões simultâneas** na mesma `request_id`. O segundo cliente
+  fica bloqueado no `pg_advisory_xact_lock` da função até o primeiro commitar (espera medida ≥1s), depois
+  recebe **o mesmo** orçamento. Contagem antes/depois: +1 em `quotes`, +1 em `kit_quote_requests` — duplo clique
+  em "Criar Orçamento" não cria dois pedidos.
+- **testes-qa-e2e linha 16** `parcial · codigo` → `resolvido · codigo`: os casos de repetição, rollback e
+  concorrência que faltavam agora existem e rodam em PostgreSQL descartável.
+- O runner também falha se o corpo aplicado divergir do recorte da migration (md5 de `prosrc`) ou se algum dos
+  seis marcadores do contrato de revalidação desaparecer, então a suíte trava a paridade TS↔SQL junto.
+
+## Rotas admin e técnicas — guarda de papel (2026-12-13)
+
+- **testes-qa-e2e linha 13** `nao_iniciado · codigo` -> `resolvido · codigo`: novo
+  `src/routes/admin-routes.guard-contract.test.ts` (7 casos, 7/7 PASS) faz o inventário do roteador a partir do
+  próprio arquivo-fonte e exige que toda `<Route path="/admin...">` esteja dentro de `<AdminRoute />` ou
+  `<DevRoute />`, que `<DevRoute />` só contenha caminhos `devOnly` da SSOT `src/lib/navigation/restricted-routes.ts`
+  e que `<AdminRoute />` não contenha nenhum. Também fixa o mínimo de papel de cada guarda: `AdminRoute` exige
+  `canManage` e segundo fator (`hasMFA` + `currentAAL === 'aal2'`), `DevRoute` exige `isDev` e segundo fator.
+- **Divergência encontrada e corrigida**: dez telas já montadas sob `<DevRoute />` não constavam em
+  `DEV_ONLY_ROUTE_PREFIXES` (`/admin/badges-inteligencia`, `/admin/ema-health`, `/admin/v4-callbacks`,
+  `/admin/design-tokens`, `/admin/client-performance`, `/admin/external-db`, `/admin/consumo-ia`,
+  `/admin/storage-test`, `/admin/cloudflare-images`, `/external-db-test`). O sidebar e o breadcrumb as tratavam
+  como admin comum, então o gestor via o link e caía em `DevAccessDeniedPage`. A lista passou a refletir o
+  roteador — defesa em profundidade coerente com a autorização real.
+- **Verificação negativa**: removendo um prefixo da lista, o teste falha (comprovado), então a regressão não
+  volta silenciosamente. `/tendencias` fica registrada como a única tela pública fora de guarda, de propósito.
+
+## Hooks de dinheiro do orçamento e do kit (2026-12-13)
+
+- **testes-qa-e2e linha 18** `nao_iniciado · codigo` -> `resolvido · codigo`: `docs/qa/hooks-sem-teste.md`
+  catalogou os 39 arquivos de `src/hooks/quotes/` contra os testes; os que faltavam de dinheiro ganharam teste
+  direto. Fechamento desta rodada: `useQuoteBuilderState.helpers.ts` (único helper grande exercitado só de forma
+  indireta) agora tem `src/hooks/quotes/__tests__/useQuoteBuilderStateHelpers.money.test.ts` — 17 casos,
+  17/17 PASS, cobrindo preço unitário, mínimo do fornecedor, área em cm² da personalização, os três pre-fills
+  (carrinho, coleção, URL) e a restauração de desconto/frete/prazo ao abrir um orçamento salvo.
+- **Bug de dinheiro encontrado pelo teste e corrigido**: `buildUrlParamQuoteItem` e `parseUrlItemsParam` faziam
+  `Math.max(1, parseInt(...))` sem validar o número. Com `min_quantity=abc` na URL ou `quantity: "tres"` no JSON
+  do link, `quantity` virava `NaN` e contaminava o total do orçamento. Agora quantidade não numérica cai para 1
+  (`Number.isFinite`). Verificação negativa: revertendo o fix, os 2 casos falham (reproduzido).
+- **Hooks de kit e markup**: `useKitPriceValidation`, `useKitCatalogPriceRefresh`, `useKitMinQuantityValidation`
+  e `quoteMarkup` já tinham teste (`tests/hooks/`, `src/hooks/quotes/__tests__/`); nada pendente ali.
+## Fórmulas das RPCs de orçamento e relatório de total divergente (2026-12-13)
+
+- **orcamentos-quotes linha 23** `nao_iniciado · codigo` -> `resolvido · docs`: `docs/quotes/rpcs-transacionais-formulas.md`
+  registra, a partir de `pg_proc.prosrc` em produção (não do texto das migrations), a fórmula canônica do total
+  (`quoteHelpers.ts:62-120`), as regras que a acompanham (desconto percentual tem prioridade, frete só em `fob_pre`,
+  markup acima de 50 recusado, `NaN` levanta erro), tabela de todos os triggers que recalculam valores em `quotes` e a
+  responsabilidade de cada RPC transacional: `update_quote_transactional` **não recalcula** (grava o número do
+  navegador, com CAS por `_expected_version`), `update_quote_with_discount_approval_transactional` delega e pede
+  aprovação, `respond_discount_approval_transactional` exige `_expected_version` e é idempotente em retry,
+  `create_kit_quote_transactional` é o único que recalcula o total no servidor e `convert_quote_to_order` herda o
+  que o cliente aprovou.
+- **orcamentos-quotes linha 24** `nao_iniciado · codigo` -> `resolvido · dados`: `scripts/audit-quote-totals.sql`
+  (somente leitura, 6 relatórios) mede no banco real quantos orçamentos têm total divergente —
+  `docs/quotes/relatorio-total-divergente.md`. Resultado de 2026-12-13: 8 orçamentos / 15 itens, **4 com `subtotal`
+  fora da regra atual**, **2 com `total` divergente** (−R$ 0,25 e −R$ 0,12), **0 enviados ao cliente** (nenhum em
+  `sent_to_client`/`approved`/`converted`, `sent_at`/`viewed_at` nulos, `view_count` 0), exposição **R$ 0,37**.
+  Personalização e desconto derivado: 0 divergências.
+- **Duas causas distintas, nenhuma de dados legados apenas**: (a) o trigger `trg_quotes_recalc_from_items`
+  (`fn_quotes_recalc_subtotal_from_items`) recalcula `subtotal` pelo caminho **agregado** e sobrescreve o valor
+  linha a linha do builder — é regra viva, volta a divergir em qualquer orçamento com markup e linha fracionada;
+  (b) em `5c90b223` e `fc8abad5` (janeiro/2026) o `subtotal` ficou no custo real enquanto o `total` recebeu markup —
+  o total está certo, a identidade `total = subtotal − desconto + frete` não.
+- **Pendência aberta, fora deste PR**: alinhar `fn_quotes_recalc_subtotal_from_items` à regra linha a linha. É
+  migration em banco de produção (regra 8), então vai em PR própria para decisão do dono.
+
+## Allowlist de destino do webhook e guarda SSRF (2026-12-13)
+
+- **edge-functions (SSRF / `validateExternalUrl`)** `resolvido · codigo` ganhou prova: até 13/12 não existia
+  **nenhum** teste de `supabase/functions/_shared/url-allowlist.ts` — grep por `validateExternalUrl` em `tests/` e
+  `src/` voltava vazio —, então a guarda podia ser afrouxada sem ninguém ver. O novo
+  `tests/p0/webhook-dispatcher-allowlist.test.ts` (10 casos, 10/10 PASS) roda a função real, que é TS puro e
+  importável pelo vitest, e fixa: host fora da lista recusado, `127.0.0.1`/`localhost` recusados,
+  `169.254.169.254` (metadata cloud) recusado, protocolo fora de http/https recusado, URL vazia/malformada
+  recusada, host exato e sufixo `supabase.co` aceitos, e `evil-supabase.co` / `supabase.co.evil.com` recusados
+  (o sufixo casa em `host === suffix` ou `host.endsWith('.' + suffix)`, não em `endsWith(suffix)`).
+- O mesmo arquivo trava o **contrato do handler** `supabase/functions/webhook-dispatcher/index.ts`: a checagem
+  `validateExternalUrl(hook.url)` acontece antes do `fetch(hook.url` (comparação de índice no fonte, sem
+  comentários) e o ramo `if (!_allowlistCheck.ok)` grava `allowlist_blocked` em `webhook_deliveries` e sai com
+  `break`, sem passar por `attempt + 1` — destino bloqueado não entra em retry.
+- Nenhuma mudança de código de produção: a allowlist já estava em enforce desde 2026-11-28; o que faltava era a
+  guarda de regressão.
+
+## Kit Maker — percurso caixa-primeiro (2026-12-13)
+
+- **testes-qa-e2e linha 11** `nao_iniciado · codigo` · `parcial · codigo`: o percurso "Começar pela
+  caixa" (`KitMakerLanding.tsx:331-356`) passou a ter cobertura em duas camadas. **Vitest (roda sempre):**
+  `src/hooks/kit-builder/__tests__/wizard-navigation.test.ts` (10 casos) prova que `getWizardSteps('box-first')`
+  começa em `box` e `getWizardSteps('items-first')` troca só os dois primeiros passos (nenhum passo some), e que
+  `canGoToStep`/`canAdvanceFromStep` respeitam a ordem invertida; `src/components/kit-builder/__tests__
+  /WizardSteps.flow.test.tsx` (5 casos) prova a trilha visual — ordem por fluxo, exatamente um `aria-current="step"`
+  e só passo concluído/atual clicável. Total **15/15 PASS** e lint limpo. Verificação negativa: removendo a
+  inversão de `WizardSteps.tsx:52` o teste de `items-first` falha. **E2E:** novo
+  `e2e/flows/06c-kit-box-first-quote.spec.ts` faz o percurso pela caixa (caixa · itens · personalização · resumo ?
+  "Criar Orçamento") e valida ledger, linhas e total via PostgREST com o JWT do vendedor; a leitura comum saiu para
+  `e2e/helpers/kit-quote-rest.ts`, reaproveitável pelo 06b.
+- **testes-qa-e2e linhas 5 e 7** seguem `parcial · dono`: o spec E2E do percurso caixa-primeiro existe e está
+  listado, mas a execução real continua opt-in (`E2E_ALLOW_PROD_KIT_QUOTE=1`) porque não há credencial de usuário
+  E2E nem staging — nenhum spec autenticado pode rodar hoje. `não verificado`: o teste E2E **não foi executado**.
+
+## Cotação de frete com a transportadora — lado Loggi (2026-12-13)
+
+- **edge-functions linha 6** `nao_iniciado — codigo` → `parcial — codigo`: o contrato estava escrito
+  (`docs/frete/contrato-cotacao-loggi.md`, `src/lib/freight/quoteContract.ts`) e o ranking também
+  (`src/lib/freight/rankQuotes.ts`), mas nada os chamava — `buildQuoteRequest` e `rankQuotes` só apareciam em
+  testes. Agora o caminho existe ponta a ponta:
+  - `supabase/functions/_shared/freightQuoteContract.ts` valida a resposta da transportadora (opção, preço
+    positivo, prazo inteiro, data que existe no calendário) e traduz falha dela para o erro do contrato
+    (timeout -> 504, 429 -> 429, resto -> 502);
+  - `supabase/functions/freight-quote/index.ts` é a edge: exige JWT, aplica rate limit de 60/min por usuário,
+    manda a `x-service-key` **só** do ambiente para o servidor da transportadora e devolve 200/400/429/502/504
+    do contrato com `X-Request-Id`. Sem as variáveis `LOGGI_FREIGHT_QUOTE_URL`/`LOGGI_SERVICE_KEY` responde 502
+    `carrier_error` (a tela continua funcionando com frete digitado à mão, sem vazar segredo);
+  - `src/services/freightQuoteService.ts` chama a edge com `zodValidator(quoteResponseSchema)` e traduz o status
+    em motivo (`invalid_request`, `unauthorized`, `rate_limited`, `carrier_error`, `carrier_timeout`, `network`);
+  - `src/hooks/freight/useFreightQuote.ts` monta o pedido pelos volumes do plano, cota e ranqueia com os
+    feriados de `business_calendar` (feriado que não carrega não impede — cota com lista vazia);
+  - `src/components/freight-plan/FreightQuotePanel.tsx` é o painel em `/simulador-frete` (CEPs, valor
+    declarado, data de prontidão, data pedida; tabela com recomendada/mais barata/mais rápida e chegada).
+- Testes: `tests/edge-functions/freight-quote-contrato.test.ts` (14), `tests/services/freightQuoteService.test.ts`
+  (9), `tests/hooks/freight/useFreightQuote.test.tsx` (8) — **31/31 PASS**, eslint e `tsc --noEmit` limpos.
+- Ainda falta (dono): credencial da Loggi e deploy da edge. `não verificado`: o handler em si nunca rodou em
+  Deno com a transportadora real; `deno check` não roda neste checkout (resolução de `npm:@supabase/supabase-js`
+  no `node_modules` compartilhado), então a edge está coberta por teste do contrato + leitura do fonte.
+## Geração paga do Magic Up — idempotência e cancelamento (2026-12-14)
+
+Item 348 do `anexo-a` (mockup linha 5) sai de `nao_iniciado` para `implementado`.
+
+- **Causa**: `invokeEdge` repete a requisição em falha de rede/timeout (`maxRetries` 2). Em `generate-ad-image`
+  não havia idempotência, então uma imagem já gerada e cobrada podia ser gerada de novo pelo retry do mesmo
+  clique; e não existia forma de cancelar uma geração em andamento.
+- **Edge** `supabase/functions/generate-ad-image/index.ts` + `idempotency.ts` (novo): reserva por
+  `(usuário, Idempotency-Key)` com TTL de 5 min e teto de 32 chaves; segunda requisição durante a geração
+  recebe `409 generation_in_progress`; retry depois do sucesso recebe o mesmo corpo com
+  `Idempotency-Replayed: true`; falha do provedor libera a chave.
+- **Hook** `src/hooks/intelligence/useMagicUpGeneration.ts`: `idempotencyKey` + `signal`, `cancelGeneration`,
+  trava de clique duplo; cancelamento devolve `{ ok: false, canceled: true }` sem toast de erro; a fila do lote
+  (`useMagicUpState`) interrompe nas variações seguintes.
+- **Guard** `src/lib/auth/safeAuthCall.ts`: `if (signal?.aborted) break;` — cancelar não pode ser retentado.
+- **UI**: `MagicUpConfigPanel` ganhou "Cancelar geração" (`data-testid="magic-up-cancel"`).
+- **Verificado**: 23 testes novos PASS + 63 na suíte vizinha (logo, score-timeout, safeAuthCall), eslint limpo,
+  `tsc --noEmit` 0 erros.
+- **Residual**: a guarda vive na memória do isolate — duas instâncias simultâneas da edge ainda podem gerar a
+  mesma key. Dedupe durável exige tabela e trigger (DDL ⇒ PR aberta para aval do dono).
+- **NÃO VERIFICADO**: deploy da edge e comportamento com o provedor real (sem runner de CI e sem token da Vercel).
+## Revalidação de 3 itens de banco contra o estado vivo (2026-12-14)
+
+Medição direta no Postgres de produção (`pg_proc`, `pg_trigger`, `storage.buckets`) — os três itens já
+estavam resolvidos no banco e só o catálogo estava desatualizado:
+
+- **linha 36** `touch_seller_cart_on_item_change`: `prosecdef = true`, `proconfig = search_path=pg_catalog,
+  public, pg_temp`, ligada a `trg_touch_seller_cart_on_item_change` (3 eventos em `seller_cart_items`).
+  → `implementado`.
+- **linha 38** MOQ em `quote_items`: `trg_quote_items_assert_moq` + `fn_quote_items_assert_moq()` (migration
+  `20261210003000`) comparam `quantity` com `vw_products_min_quantity.effective_min_quantity`, ERRCODE 23514,
+  pulando kit e item sem produto. → `implementado` (lacuna consciente: só INSERT, por contrato de teste).
+- **linha 37** buckets privados: `storage.buckets.public = false` nos 11 buckets; o helper
+  `is_coordinator_or_above` não existe (policies comparam papel inline). → `parcial`: falta só o refactor
+  de centralização, que é DDL e não muda segurança.

@@ -13,7 +13,7 @@ describe("suíte live de edge — contratos determinísticos", () => {
   });
 
   it("funções destrutivas tolerantes a corpo inválido nunca recebem JWT no teste de input inválido", () => {
-    for (const fn of ["test-cart-concurrency", "test-cart-limit", "test-cart-rls"]) {
+    for (const fn of ["cart-concurrency", "cart-limit", "cart-rls"]) {
       expect(isDestructive(fn)).toBe(true);
       expect(LENIENT_BODY.has(fn)).toBe(true);
     }
@@ -21,7 +21,7 @@ describe("suíte live de edge — contratos determinísticos", () => {
 
   it("sem JWT só protege se o gateway barrar anon: toda LENIENT_BODY é tier reject", () => {
     for (const fn of LENIENT_BODY) expect(expectedAnonStatuses(fn).mode, fn).toBe("reject");
-    for (const fn of ["test-contract-orchestrator", "github-credentials-test"]) expect(LENIENT_BODY.has(fn)).toBe(true);
+    for (const fn of ["contract-check", "github-credentials-test"]) expect(LENIENT_BODY.has(fn)).toBe(true);
   });
 
   it("mcp-keys-* validam o corpo de verdade: continuam testadas autenticadas", () => {

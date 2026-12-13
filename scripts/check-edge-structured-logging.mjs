@@ -50,12 +50,12 @@ const LEGACY_ALLOWLIST = new Set([
   "trends-insights","validate-access","verify-email","visual-search",
   "voice-agent","webhook-dispatcher","webhook-inbound",
   // ── Test CI edges (Lovable, não-produção, 2026-06-19) — logger overhead desnecessário ──
-  'test-cart-concurrency',
-  'test-cart-limit',
-  'test-cart-rls',
+  'cart-concurrency',
+  'cart-limit',
+  'cart-rls',
 ]);
 
-const SNAPSHOT_SIZE = 81; // +3: test-cart-concurrency/limit/rls (CI test edges, Lovable 2026-06-19)
+const SNAPSHOT_SIZE = 81; // +3: cart-concurrency/limit/rls (utilitarios de dev, Lovable 2026-06-19)
 
 function listEdgeFunctions() {
   let entries;

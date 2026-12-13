@@ -31,12 +31,12 @@ item "P1 - linha 18 - docs/qa/hooks-sem-teste.md + testes dos hooks do dinheiro"
 | `quoteTemplateItemGuard.ts` | `quoteTemplateItemGuard.test.ts` (novo, 13/12): item minimo, campos opcionais tipados, personalizacoes e posicao do item reprovado. |
 | `restoredDraftBase.ts` | `restoredDraftBase.test.ts` (novo, 13/12): mescla tela-vence/rascunho-sobrevive, esquecer base e chave `new`. |
 | `useQuoteBuilderState.validity.ts` | `useQuoteBuilderStateValidity.test.ts` (novo, 13/12): presets, fora de preset, passado e data invalida. |
+| `useQuoteBuilderState.helpers.ts` | `useQuoteBuilderStateHelpers.money.test.ts` (novo, 13/12): preço unitário, mínimo do fornecedor, área em cm² da personalização, pre-fill de carrinho/coleção/URL e restauração de desconto/frete ao abrir orçamento. |
 
 ## Sem teste direto
 
 | Arquivo | Risco |
 | --- | --- |
-| `useQuoteBuilderState.helpers.ts` | Conversao de item/produto (inclui `min_quantity`) usada pelo builder; exercitada indiretamente pelos testes do `useQuoteBuilderState`. |
 | `useQuoteDeliveryHandlers.ts` | Handlers de entrega do builder; exercitados indiretamente. |
 | `useFreightPlanOptions.ts` | Opcoes de frete; coberto por `tests/unit/freight-*`. |
 | `useQuoteApprovalPublic.ts`, `usePublicQuoteApproval.ts`, `useQuotePublicPortal.ts` | Portal publico do cliente; coberto por e2e/edge, sem teste de unidade. |

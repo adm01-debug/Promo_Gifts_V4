@@ -1313,7 +1313,7 @@ export const NO_BODY_EXEMPT: ReadonlySet<string> = new Set<string>([
   "secure-upload",
   "send-digest",
   "send-scheduled-reports",
-  "test-contract-orchestrator",
+  "contract-check",
   "test-inventory-orchestrator",
   "rate-limit-check",
   "magazine-reader-state-read",

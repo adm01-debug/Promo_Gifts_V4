@@ -84,6 +84,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "process-scheduled-reports": { category: "authenticated", rationale: "Processamento dos relatórios agendados" },
   "process-queue": { category: "authenticated", rationale: "Fila de jobs do user" },
   "webhook-dispatcher": { category: "authenticated", rationale: "Dispatcher de webhooks com autenticação" },
+  "freight-quote": { category: "authenticated", rationale: "Cotacao de frete do vendedor: JWT valido + rate limit 60/min; a x-service-key da Loggi fica so no servidor" },
   "connections-hub-audit": { category: "authenticated", rationale: "Auditoria de conexões do user" },
   "connections-auto-test": { category: "authenticated", rationale: "Teste automático de conexões do user" },
   "connections-health-check": { category: "authenticated", rationale: "Health check das conexões do user" },
@@ -161,7 +162,6 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "mcp-keys-revoke": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
   "mcp-keys-rotate": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
   "mcp-keys-update": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
-  "test-contract-orchestrator": { category: "dev", rationale: "Teste de contratos — authorize(dev), sem provisionamento de webhook em runtime (E026)" },
   "test-inventory-orchestrator": { category: "dev", rationale: "Teste de inventario — authorize(dev), oráculo fechado (E027)" },
   "load-test": { category: "dev", rationale: "Load testing utility — sem auth no caller; uso dev/CI only", enforcedBy: "custom" },
 
@@ -187,8 +187,8 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },
   "dp-colaboradores-bridge": { category: "authenticated", rationale: "Lista reduzida de colaboradores do Departamento Pessoal (promo_colaboradores_publicos, sem CPF/salário/banco): exige Bearer e valida com auth.getUser() antes de usar a chave do DP", enforcedBy: "custom" },
 
-  // ---------------- Test CI edges (não-produção, Lovable 2026-06-19) ----------------
-  "test-cart-concurrency": { category: "dev", rationale: "Teste CI de concorrência de carrinho — authorize(dev) + senha aleatória (E024)" },
-  "test-cart-limit": { category: "dev", rationale: "Teste CI de limite de carrinho — authorize(dev) + senha aleatória (E024)" },
-  "test-cart-rls": { category: "dev", rationale: "Teste CI de RLS de carrinho — authorize(dev) + senha aleatória (E025)" },
+  // ---------------- Utilitarios de diagnostico (dev/CI, Lovable 2026-06-19; renomeados de test-* em 2026-12-13) ----------------
+  "cart-concurrency": { category: "dev", rationale: "Diagnostico de concorrencia de carrinho — authorize(dev) + senha aleatoria (E024)" },
+  "cart-limit": { category: "dev", rationale: "Diagnostico do limite de carrinho — authorize(dev) + senha aleatoria (E024)" },
+  "cart-rls": { category: "dev", rationale: "Diagnostico de RLS de carrinho — authorize(dev) + senha aleatoria (E025)" },
 };
