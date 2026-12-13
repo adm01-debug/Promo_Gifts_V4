@@ -448,3 +448,21 @@ describe('as colunas da comparação podem ser reordenadas', () => {
     expect(store).toContain('export function compareItemKey');
   });
 });
+
+describe('o splash de carregamento continua cobrindo o boot', () => {
+  it('main.tsx carrega App sob demanda com LoadingScreen no fallback', () => {
+    // O <Suspense fallback={<LoadingScreen />}> de App.tsx:90 nunca dispara:
+    // todo boundary sob ele é coberto por um interno (App.tsx:58,67,76 com
+    // fallback={null} e AppRoutes.tsx:88 com os esqueletos por rota). Provado em
+    // navegador real: atrasando o chunk da rota, o app-shell ou os CloudStatus*,
+    // o splash não aparecia em nenhum dos três casos. Com App sob demanda, o
+    // splash cobre o download do próprio chunk do App — o trecho que ficava em
+    // tela preta no primeiro acesso. Se o import voltar a ser estático, nada
+    // suspende aqui e a tela preta volta.
+    const main = ler('src/main.tsx');
+    expect(main).toContain("lazy(() => import('./App.tsx'))");
+    expect(main).toContain("import LoadingScreen from '@/components/LoadingScreen'");
+    expect(main).toContain('<Suspense fallback={<LoadingScreen />}>');
+    expect(main).not.toContain("import App from './App.tsx'");
+  });
+});
