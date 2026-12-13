@@ -288,3 +288,20 @@ describe('as visões Kanban e Dashboard de orçamentos continuam alcançáveis',
     expect(kanban).toContain('<QuoteKanbanBoard');
   });
 });
+
+describe('duplicar kit continua passando pela validação do servidor', () => {
+  it('a biblioteca de kits duplica pela RPC canônica, não por insert direto', () => {
+    // O botão "Duplicar" gravava total_price/items_price/box_price na tabela
+    // por insert direto, sem nenhuma conferência de preço ou composição. O
+    // helper que usa `save_custom_kit_atomic` já existia pronto, com testes, e
+    // nunca havia sido ligado. Se o insert direto voltar, o preço de um kit
+    // duplicado volta a entrar no banco sem validação.
+    const pagina = ler('src/pages/kit-builder/KitLibraryPage.tsx');
+    expect(pagina).toContain("from '@/lib/kit-library/duplicateCustomKit'");
+    expect(pagina).toContain('duplicateCustomKit(kit, newRequestId())');
+    expect(pagina).not.toContain('buildCustomKitInsert');
+
+    const helper = ler('src/lib/kit-library/duplicateCustomKit.ts');
+    expect(helper).toContain("supabase.rpc('save_custom_kit_atomic'");
+  });
+});
