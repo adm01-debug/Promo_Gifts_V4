@@ -19,7 +19,8 @@ import { useFreightQuote, type RankedQuotes } from '@/hooks/freight/useFreightQu
 import type { FreightPlan } from '@/lib/freight';
 
 export interface FreightQuotePanelProps {
-  plan: FreightPlan;
+  // `null` = o motor ainda não tem plano (sem itens, medidas ou configurações).
+  plan: FreightPlan | null;
 }
 
 const CEP_RE = /^\d{5}-\d{3}$/;
@@ -65,9 +66,11 @@ export function FreightQuotePanel({ plan }: FreightQuotePanelProps) {
 
   const cepsValidos = CEP_RE.test(origem) && CEP_RE.test(destino);
   const cotando = state.kind === 'quoting';
-  const podeCotar = plan.status === 'ok' && cepsValidos && valor.trim().length > 0 && !cotando;
+  const podeCotar =
+    plan !== null && plan.status === 'ok' && cepsValidos && valor.trim().length > 0 && !cotando;
 
   const cotar = () => {
+    if (plan === null) return;
     void quoteFreight({
       plan,
       params: {
@@ -165,13 +168,15 @@ export function FreightQuotePanel({ plan }: FreightQuotePanelProps) {
           Cotar frete
         </Button>
 
-        {plan.status !== 'ok' ? (
+        {plan?.status !== 'ok' ? (
           <p className="text-xs text-muted-foreground" data-testid="freight-quote-plan-blocked">
-            Complete as medidas dos produtos para liberar a cotação.
+            {plan === null
+              ? 'Adicione produtos com medidas para montar o plano de volumes e liberar a cotação.'
+              : 'Complete as medidas dos produtos para liberar a cotação.'}
           </p>
         ) : null}
 
-        {!cepsValidos && plan.status === 'ok' ? (
+        {!cepsValidos && plan?.status === 'ok' ? (
           <p className="text-xs text-muted-foreground" data-testid="freight-quote-cep-hint">
             Informe o CEP de origem e o de destino no formato 00000-000.
           </p>
