@@ -1450,3 +1450,27 @@ também) ainda tem valor literal em 12 linhas e é lido de verdade por `_shared/
 **Validaçãõõ desta rodada:** `deno test` 8/8 em `_shared/ci-vitality.test.ts`; `deno check` exit 0 na edge; `check-edge-authorization` 117/117 com a entrada `service`/`custom`; `cors-snapshot.json` regenerado; migration aplicada em transação revertida (veredito inválido barrado pelo CHECK, anon barrado com 42501, alerta duplicado barrado pelo índice único parcial, dois cron jobs agendados, secret criado no Vault, zero resíduo depois do ROLLBACK). Nada foi aplicado em produçãõo.
 
 
+
+## Matriz RBAC_ROUTES com gate de CI (13/12/2026)
+
+A matriz de rotas de `/admin/rbac-routes` existia só como documentação: nenhum script, teste ou workflow a
+comparava com o roteador real. Na primeira medição o roteador tinha 79 rotas que a matriz não citava — todas
+essas apareciam como "não mapeadas" na tela de governança de acesso.
+
+O que passou a existir:
+
+- `scripts/check-rbac-route-matrix.mjs` — lê os 6 arquivos de `src/routes/`, herda o guard de cada bloco
+  (`<AdminRoute />`, `<DevRoute />`, `<ProtectedRoute />`) e exige entrada correspondente na matriz. O leitor de
+  JSX foi escrito à mão porque o `>` de `element={<AdminRoute />}` quebrava a regex e fazia toda rota de admin
+  parecer protegida por `ProtectedRoute` (94 divergências falsas). Ignora o harness (`/__visual`, `/__test`,
+  `/debug`) e o catch-all `*`, mas não a raiz `/`.
+- `tests/security/rbac-route-matrix.test.ts` — 10 testes: as 5 regras do gate, o leitor (guard com `>` dentro de
+  chaves, path com aspas simples, normalização de barra) e um teste que roda contra o código real.
+- `.github/workflows/deploy-gates.yml` — "Gate 1.12.1", no mesmo passo bloqueante dos gates de contrato.
+
+Correções que o gate forçou na matriz: `/approve/:token` → `/aprovar/:token` (nome real), `/status` →
+`/admin/status` com guard `DevRoute`/papel `dev`/MFA AAL2, e saída de `/proposta/:token`, `/kit/:token` e
+`/dossie/:token`, removidas de propósito pela decisão 010/011 em 07/05/2026 (portais públicos por link sem login
+deixaram de existir). 79 rotas foram classificadas com rótulo PT-BR, papel e exigência de MFA conforme o guard.
+
+Resultado: 181 inconsistências → 0, com `rotas no roteador: 158 | entradas na matriz: 148`.
