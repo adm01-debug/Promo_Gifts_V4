@@ -13,6 +13,10 @@ import { useProductsByMetadata } from '@/hooks/products/useProductsByMetadata';
 import { useProductsBySize } from '@/hooks/products/useProductsBySize';
 import { useProductsByTechnique } from '@/hooks/products/useProductsByTechnique';
 import { useProductsCatalog } from '@/hooks/products/useProductsLightweight';
+import {
+  catalogNeedsFullScan,
+  useCatalogFullScanPrefetch,
+} from '@/hooks/products/useCatalogFullScanPrefetch';
 import { useSupplierSalesRanking } from '@/hooks/products/useSupplierSalesRanking';
 import type { Product } from '@/types/product-catalog';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -283,41 +287,6 @@ export function useCatalogState() {
 
   const totalEstimate = catalogData?.pages?.[0]?.totalEstimate ?? null;
 
-  // BUG-CS-03 FIX: Guard against multiple simultaneous prefetch calls.
-  // Original enqueued a new requestIdleCallback every time hasNextPage changed,
-  // causing duplicated fetchNextPage calls.
-  const prefetchScheduledRef = useRef(false);
-
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && !prefetchScheduledRef.current) {
-      prefetchScheduledRef.current = true;
-      if ('requestIdleCallback' in window) {
-        // BUG-CS-04 FIX (2026-06-21): capturar handle para cancelar no cleanup.
-        // Sem isto, se o componente desmontar enquanto o callback está pendente,
-        // fetchNextPage() é chamado após desmontagem. React-query tolera, mas
-        // cancelar é mais correto e evita trabalho desnecessário.
-        const idleHandle = window.requestIdleCallback(() => {
-          fetchNextPage().finally(() => {
-            prefetchScheduledRef.current = false;
-          });
-        });
-        return () => {
-          window.cancelIdleCallback(idleHandle);
-          prefetchScheduledRef.current = false;
-        };
-      }
-      const prefetchTimer = setTimeout(() => {
-        fetchNextPage().finally(() => {
-          prefetchScheduledRef.current = false;
-        });
-      }, 1000);
-      return () => {
-        clearTimeout(prefetchTimer);
-        prefetchScheduledRef.current = false;
-      };
-    }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
   useEffect(() => {
     if (realProducts.length > 0) registerProducts(realProducts);
   }, [realProducts, registerProducts]);
@@ -470,6 +439,27 @@ export function useCatalogState() {
   }, [filters, sortBy, debouncedSearch]);
 
   const activeFiltersCount = useMemo(() => countActiveFilters(filters), [filters]);
+
+  // Perf (Medallion 4.1): sem filtro/busca e com ordem do servidor, a próxima
+  // página só vem pelo loadMore (scroll). O prefetch total fica só para o que
+  // é cruzado no cliente — senão produto filtrado de página não baixada some.
+  useCatalogFullScanPrefetch({
+    enabled: catalogNeedsFullScan({
+      hasClientSideFilter:
+        activeFiltersCount > 0 ||
+        hasCategoryFilter ||
+        hasColorFilter ||
+        hasMaterialFilter ||
+        hasMetadataFilter ||
+        hasSizeFilter ||
+        hasTechniqueFilter,
+      search: debouncedSearch,
+      sortBy,
+    }),
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  });
 
   const debouncedSearchQuery = debouncedSearch;
   const { results: fuzzySearchResults, hasSearch: hasFuzzySearch } = useProductFuzzySearch(

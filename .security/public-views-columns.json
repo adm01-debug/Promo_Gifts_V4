@@ -226,7 +226,8 @@
         "cfop",
         "csosn",
         "cest",
-        "tax_regime"
+        "tax_regime",
+        "has_video"
       ],
       "masked_null": [
         "cost_price",

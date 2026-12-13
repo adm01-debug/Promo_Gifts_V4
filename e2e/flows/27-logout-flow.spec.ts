@@ -25,6 +25,15 @@ test.describe('Logout Flow @smoke', () => {
     await userMenuTrigger.click();
 
     // 3. Clicar em Sair
+    // O app encerra a sessão com scope 'global' (authService.signOut), o que revoga TODAS as sessões do
+    // usuário de teste: derrubava os testes que rodam em paralelo (ex.: smoke "01 · Dashboard inicial"
+    // caía em /login) e as rodadas de outras PRs. Aqui só esta sessão é encerrada; o fluxo de UI testado
+    // (redirecionamento, toast, rota protegida bloqueada) é o mesmo.
+    await page.route('**/auth/v1/logout**', (route) => {
+      const url = new URL(route.request().url());
+      url.searchParams.set('scope', 'local');
+      return route.continue({ url: url.toString() });
+    });
     const signOutBtn = page.locator('role=menuitem[name="Sair"], text=Sair');
     await signOutBtn.click();
 

@@ -60,17 +60,17 @@ BEGIN
   PERFORM set_config('app.write_source', 'pipeline', true);
 
   FOR r IN SELECT * FROM (VALUES
-      ('3e000000-0000-0000-0000-000000000b01'::uuid, '14844-CRU',          '14844-CRU',          'BEGE'),
-      ('3e000000-0000-0000-0000-000000000b02'::uuid, 'P@14979-CRU/AZM',    'P@14979-CRU/AZM',    'AZUL'),
-      ('3e000000-0000-0000-0000-000000000b03'::uuid, '12191-CAIXINHA-BRI', '12191-CAIXINHA-BRI', 'PRATA'),
-      ('3e000000-0000-0000-0000-000000000b04'::uuid, 'P@14979-CRU/PRE',    'P@14979-CRU/PRE',    'PRETO'),
+      ('3e000000-0000-0000-0000-000000000b01'::uuid, 'ZZ32-14844-CRU',          '14844-CRU',          'BEGE'),
+      ('3e000000-0000-0000-0000-000000000b02'::uuid, 'ZZ32-P@14979-CRU/AZM',    'P@14979-CRU/AZM',    'AZUL'),
+      ('3e000000-0000-0000-0000-000000000b03'::uuid, 'ZZ32-12191-CAIXINHA-BRI', '12191-CAIXINHA-BRI', 'PRATA'),
+      ('3e000000-0000-0000-0000-000000000b04'::uuid, 'ZZ32-P@14979-CRU/PRE',    'P@14979-CRU/PRE',    'PRETO'),
       ('3e000000-0000-0000-0000-000000000b05'::uuid, 'ZZ32-ERRO',         'ZZ32-ERRO',          'PRETO')
     ) AS t(id, ref, cc, sec)
   LOOP
     -- 1) carga boa: Prata grava COR VELHA ZZ32 com color_id
     INSERT INTO public.supplier_products_raw(id, supplier_id, supplier_reference, supplier_sku, raw_data, stock_data, content_hash)
     VALUES (r.id, v_xbz, r.ref, r.ref,
-            jsonb_build_object('CodigoComposto', r.cc, 'CorWebPrincipal', 'COR VELHA ZZ32', 'CorWebPrincipalId', '9', 'PrecoVenda', 5), '{"Quantity":4}', 'h');
+            jsonb_build_object('CodigoComposto', r.cc, 'CorWebPrincipal', 'COR VELHA ZZ32', 'CorWebPrincipalId', '999732', 'PrecoVenda', 5), '{"Quantity":4}', 'h');
     PERFORM public.fn_standardize_variant(r.id);
     -- 2) o raw passa a ter o dado defeituoso da API e trava por quarentena (attempts 4 + erro => 5 => quarantined), com product_id
     UPDATE public.supplier_products_raw
@@ -117,13 +117,12 @@ DECLARE
 BEGIN
   SELECT count(*) INTO v_ok FROM public.produtos_padronizacao_variantes pv
    WHERE pv.supplier_id = v_xbz
-     AND ((pv.variant_reference = '14844-CRU'          AND pv.color_name = 'BEGE')
-       OR (pv.variant_reference = 'P@14979-CRU/AZM'    AND pv.color_name = 'AZUL')
-       OR (pv.variant_reference = '12191-CAIXINHA-BRI' AND pv.color_name = 'PRATA')
-       OR (pv.variant_reference = 'P@14979-CRU/PRE'    AND pv.color_name = 'PRETO'))
+     AND pv.variant_reference IN ('ZZ32-14844-CRU','ZZ32-P@14979-CRU/AZM','ZZ32-12191-CAIXINHA-BRI','ZZ32-P@14979-CRU/PRE')
+     -- cor nova preenchida no lugar da velha; o nome final segue o de-para de supplier_colors (ex.: BEGE -> BEGE NUDE)
+     AND NULLIF(btrim(pv.color_name), '') IS NOT NULL AND pv.color_name <> 'COR VELHA ZZ32'
      AND pv.color_id IS NOT NULL;
   SELECT string_agg(variant_reference || '=' || COALESCE(color_name, 'NULL'), ', ' ORDER BY variant_reference) INTO v_det
-    FROM public.produtos_padronizacao_variantes WHERE supplier_id = v_xbz AND variant_reference IN ('14844-CRU','P@14979-CRU/AZM','12191-CAIXINHA-BRI','P@14979-CRU/PRE');
+    FROM public.produtos_padronizacao_variantes WHERE supplier_id = v_xbz AND variant_reference IN ('ZZ32-14844-CRU','ZZ32-P@14979-CRU/AZM','ZZ32-12191-CAIXINHA-BRI','ZZ32-P@14979-CRU/PRE');
   PERFORM pg_temp.rpt('32.7 raw quarantined + product_id: Prata fica com a cor nova (color_name e color_id preenchidos)', v_ok = 4, format('%s de 4 ok; %s', v_ok, v_det));
   SELECT status::text INTO v_st1 FROM public.supplier_products_raw WHERE id = '3e000000-0000-0000-0000-000000000b01';
   PERFORM pg_temp.rpt('32.8 raws com product_id saem da quarentena (processed pelo gatilho, Prata já refeita)', v_st1 = 'processed', 'status=' || v_st1);
