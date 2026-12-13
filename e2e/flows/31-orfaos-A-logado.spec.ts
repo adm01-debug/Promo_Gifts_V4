@@ -102,40 +102,64 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
   });
 });
 
+/**
+ * Abre a rota protegida e afirma o título da própria página. O AdminRoute só
+ * renderiza os filhos para gestor COM fator de MFA em AAL2
+ * (AdminRoute.tsx:75 `if (!hasMFA)` → dialog de enrollment; :92 → challenge);
+ * o DevRoute faz o mesmo para `dev` (DevRoute.tsx:127,140). Quando a
+ * credencial do E2E não chega lá, o teste é pulado com o motivo — mesmo padrão
+ * de e2e/routes/admin/frete.spec.ts:62-78 e cadastros-caixas.spec.ts.
+ */
+async function abreOuPula(
+  page: import("@playwright/test").Page,
+  rota: string,
+  testid: string,
+) {
+  await gotoAndSettle(page, rota);
+  await expect(page).not.toHaveURL(AUTH_RE);
+  await logRendered(page, rota);
+
+  const titulo = page.locator(`[data-testid="${testid}"]`);
+  const abriu = await titulo.waitFor({ state: "visible", timeout: 30_000 }).then(
+    () => true,
+    () => false,
+  );
+  if (!abriu) {
+    const negado = await page
+      .getByTestId("app-access-denied")
+      .isVisible()
+      .catch(() => false);
+    const dialogMfa = await page.getByRole("dialog").first().isVisible().catch(() => false);
+    const semDev = await page
+      .getByText(/acesso restrito|acesso negado/i)
+      .first()
+      .isVisible()
+      .catch(() => false);
+    test.skip(
+      negado || dialogMfa || semDev,
+      `credencial do E2E sem MFA/papel exigido pelo guard: ${rota} não abre`,
+    );
+  }
+  // Ancorado no testid da própria página: um regex de texto livre casaria o
+  // rótulo do menu lateral (adminGroup.ts:94,102), montado em toda rota.
+  await expect(titulo).toBeVisible();
+}
+
 test.describe("Órfãos A — telas admin (logado como admin, produção)", () => {
   test.beforeEach(async ({ page }) => {
     await loginAs(page, "admin");
   });
 
   test("/admin/rls-denials renderiza o painel de negações", async ({ page }) => {
-    await gotoAndSettle(page, "/admin/rls-denials");
-    await expect(page).not.toHaveURL(AUTH_RE);
-    await logRendered(page, "/admin/rls-denials");
-    // Ancorado no título da própria página: um regex de texto livre casaria o
-    // rótulo do menu lateral ('Acessos Negados', adminGroup.ts:94), que está
-    // montado em toda rota — verde sem a tela ter renderizado.
-    await expect(page.locator('[data-testid="page-title-rls-denials"]')).toBeVisible({
-      timeout: 30_000,
-    });
+    await abreOuPula(page, "/admin/rls-denials", "page-title-rls-denials");
   });
 
   test("/admin/auditoria-propriedade renderiza o relatório de propriedade", async ({ page }) => {
-    await gotoAndSettle(page, "/admin/auditoria-propriedade");
-    await expect(page).not.toHaveURL(AUTH_RE);
-    await logRendered(page, "/admin/auditoria-propriedade");
-    // Mesmo motivo: 'Auditoria de Propriedade' é rótulo do menu (adminGroup.ts:102).
-    await expect(page.locator('[data-testid="page-title-ownership-audit"]')).toBeVisible({
-      timeout: 30_000,
-    });
+    await abreOuPula(page, "/admin/auditoria-propriedade", "page-title-ownership-audit");
   });
 
   test("/admin/cadastros renderiza o catálogo de categorias", async ({ page }) => {
-    await gotoAndSettle(page, "/admin/cadastros");
-    await expect(page).not.toHaveURL(AUTH_RE);
-    await logRendered(page, "/admin/cadastros");
-    await expect(page.locator('[data-testid="page-title-cadastros"]')).toBeVisible({
-      timeout: 30_000,
-    });
+    await abreOuPula(page, "/admin/cadastros", "page-title-cadastros");
   });
 });
 
@@ -149,11 +173,6 @@ test.describe("Órfãos A — /admin/status (logado como dev, produção)", () =
   });
 
   test("/admin/status renderiza os cartões de pipeline", async ({ page }) => {
-    await gotoAndSettle(page, "/admin/status");
-    await expect(page).not.toHaveURL(AUTH_RE);
-    await logRendered(page, "/admin/status");
-    await expect(page.locator('[data-testid="page-title-status"]')).toBeVisible({
-      timeout: 30_000,
-    });
+    await abreOuPula(page, "/admin/status", "page-title-status");
   });
 });
