@@ -413,3 +413,11 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `tests/security/edge-authz-inventory.test.ts` (2 casos) cobre as 116 pastas de `supabase/functions`: toda categoria
   diferente de `public` precisa de primitiva de auth reconhecida no `index.ts`, e toda edge precisa estar no manifesto.
   Rodado: 2/2 verde; `tsc -p tsconfig.app.json` 0 erros; eslint 0 problemas.
+
+## Revalidacao 2026-12-13 (relatorio agendado e artefatos da raiz)
+
+- **anexo A linha 363** relatorio agendado: `parcial` -> `resolvido`. `send-scheduled-reports` passou a lancar erro
+  quando o provider nao esta configurado, em vez de marcar `last_sent_at`/`sent`. Teste novo
+  `tests/p0/scheduled-reports-nao-falso-enviado.test.ts` (2 casos verdes).
+- **anexo A linha 410** artefatos mortos: `resolvido` — scripts removidos na PR #5003 (`d2c7b80d2c`) e
+  `src/pages/products/ProductMatchPage.tsx` sem mock/`import.meta.env.DEV`.
