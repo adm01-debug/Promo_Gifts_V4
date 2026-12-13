@@ -1484,3 +1484,21 @@ Resultado: 181 inconsistências → 0, com `rotas no roteador: 158 | entradas na
 
 
 
+## Estoque/Fornecedores — SPOT: coleta semanal do feed de personalizacao (2026-12-13)
+
+Item reclassificado: **`estoque-fornecedores-frete` linha 9 · parcial · codigo -> implementado (PR aberta)**.
+
+Evidencia coletada antes da implementacao:
+
+- `supplier_customization_raw`: 327 linhas, `max(updated_at)` = `2026-06-23 07:03:24`.
+- Nenhum `cron.job` de customizacao SPOT (os ativos sao stock/alerta/imagens).
+- `upsert_supplier_customization_raw` em producao nao lista `content_hash` no INSERT, mas a coluna
+  e `NOT NULL` sem default -> `23502` em qualquer linha nova; nas existentes o `ON CONFLICT`
+  compara um hash que nunca e atualizado, reabrindo o item sempre.
+- API validada ao vivo: `AuthenticateClient` (200 + `Token`) e `customizationtables?lang=PT`
+  (200, `Count=299`).
+
+Entregue em `20261213140000_spot_customization_weekly_sync.sql` (+ rollback): upsert corrigido,
+`fn_spot_customization_ingest`, `fn_spot_customization_sync_tick`, cron `spot-cust-weekly-sync`
+via `fn_cron_safe_run(311213, ...)`. Harness `tests/sql/spot-customization-ingest` (16 assercoes,
+`PASS`) e doc `medallion/fornecedores/SPOT/COLETA_CUSTOMIZATION_TABLES.md`.
