@@ -573,3 +573,18 @@ Cada linha: item, status antigo → novo e a evidência usada.
   roteador — defesa em profundidade coerente com a autorização real.
 - **Verificação negativa**: removendo um prefixo da lista, o teste falha (comprovado), então a regressão não
   volta silenciosamente. `/tendencias` fica registrada como a única tela pública fora de guarda, de propósito.
+
+## Hooks de dinheiro do orçamento e do kit (2026-12-13)
+
+- **testes-qa-e2e linha 18** `nao_iniciado · codigo` -> `resolvido · codigo`: `docs/qa/hooks-sem-teste.md`
+  catalogou os 39 arquivos de `src/hooks/quotes/` contra os testes; os que faltavam de dinheiro ganharam teste
+  direto. Fechamento desta rodada: `useQuoteBuilderState.helpers.ts` (único helper grande exercitado só de forma
+  indireta) agora tem `src/hooks/quotes/__tests__/useQuoteBuilderStateHelpers.money.test.ts` — 17 casos,
+  17/17 PASS, cobrindo preço unitário, mínimo do fornecedor, área em cm² da personalização, os três pre-fills
+  (carrinho, coleção, URL) e a restauração de desconto/frete/prazo ao abrir um orçamento salvo.
+- **Bug de dinheiro encontrado pelo teste e corrigido**: `buildUrlParamQuoteItem` e `parseUrlItemsParam` faziam
+  `Math.max(1, parseInt(...))` sem validar o número. Com `min_quantity=abc` na URL ou `quantity: "tres"` no JSON
+  do link, `quantity` virava `NaN` e contaminava o total do orçamento. Agora quantidade não numérica cai para 1
+  (`Number.isFinite`). Verificação negativa: revertendo o fix, os 2 casos falham (reproduzido).
+- **Hooks de kit e markup**: `useKitPriceValidation`, `useKitCatalogPriceRefresh`, `useKitMinQuantityValidation`
+  e `quoteMarkup` já tinham teste (`tests/hooks/`, `src/hooks/quotes/__tests__/`); nada pendente ali.
