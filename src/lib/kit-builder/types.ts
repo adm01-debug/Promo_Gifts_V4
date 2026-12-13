@@ -101,6 +101,12 @@ export interface KitItem {
   personalizationNotes?: string;
   // Variantes permitidas para troca
   allowedVariantIds?: string[];
+  /**
+   * The product itself has colour/size variants in the catalog (`products.colors`).
+   * Used to offer the variant selector when the composition carries no
+   * `allowed_variant_ids`, which is the normal case in production.
+   */
+  hasVariantOptions?: boolean;
   // Personalização configurada
   personalization?: KitItemPersonalization;
 }
