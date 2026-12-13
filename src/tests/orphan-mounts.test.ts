@@ -321,3 +321,35 @@ describe('as miniaturas de arte salva do kit continuam com URL assinada', () => 
     expect(thumb).toContain('useSignedPersonalizationImageUrl(url)');
   });
 });
+
+describe('os diálogos de MFA usam o wrapper resiliente', () => {
+  it('safeMfaCall expõe o título de toast por tipo de erro', () => {
+    const lib = ler('src/lib/auth/safeMfaCall.ts');
+    expect(lib).toContain('export function mfaErrorTitle');
+    for (const k of ['expired_challenge', 'factor_locked', 'invalid_code', 'ratelimit']) {
+      expect(lib).toContain(k);
+    }
+  });
+
+  it('os dois diálogos chamam o MFA por safeMfaCall, não pelo SDK cru', () => {
+    for (const f of [
+      'src/components/security/MfaChallengeDialog.tsx',
+      'src/components/security/MfaEnrollmentDialog.tsx',
+    ]) {
+      const src = ler(f);
+      expect(src).toContain("from '@/lib/auth/safeMfaCall'");
+      expect(src).toContain("op: 'mfaChallenge'");
+      expect(src).toContain("op: 'mfaVerify'");
+      expect(src).toContain('mfaErrorTitle(');
+    }
+  });
+
+  it('verify nunca retenta: maxRetries 1 nos dois diálogos', () => {
+    for (const f of [
+      'src/components/security/MfaChallengeDialog.tsx',
+      'src/components/security/MfaEnrollmentDialog.tsx',
+    ]) {
+      expect(ler(f)).toContain("op: 'mfaVerify', maxRetries: 1");
+    }
+  });
+});

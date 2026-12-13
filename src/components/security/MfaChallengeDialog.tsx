@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { markDismissed, clearDismissed } from '@/lib/security/mfaChallengeDismissal';
+import { mfaErrorTitle, safeMfaCall } from '@/lib/auth/safeMfaCall';
 import {
   trackMfaGoBack,
   inferGoBackOrigin,
@@ -54,8 +55,14 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
       return;
     }
     (async () => {
-      const { data } = await supabase.auth.mfa.listFactors();
-      const verifiedFactor = data?.totp?.find((f) => f.status === 'verified');
+      const res = await safeMfaCall(() => supabase.auth.mfa.listFactors(), {
+        op: 'mfaListFactors',
+      });
+      if (res.kind === 'err') {
+        setFactorId(null);
+        return;
+      }
+      const verifiedFactor = res.data?.totp?.find((f) => f.status === 'verified');
       setFactorId(verifiedFactor?.id ?? null);
     })();
   }, [open]);
@@ -66,14 +73,40 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
     inFlightRef.current = true;
     setLoading(true);
     try {
-      const { data: challenge, error: cErr } = await supabase.auth.mfa.challenge({ factorId });
-      if (cErr) throw cErr;
-      const { error: vErr } = await supabase.auth.mfa.verify({
-        factorId,
-        challengeId: challenge.id,
-        code,
+      // safeMfaCall dá timeout, retry em falha de rede/servidor e um tipo de erro
+      // específico (código inválido, expirado, fator bloqueado) em vez do "Código
+      // inválido" genérico que o catch mostrava para qualquer falha, inclusive queda
+      // de rede. O verify roda com maxRetries: 1 — uma única tentativa — porque
+      // reenviar o mesmo OTP conta como tentativa errada e bloqueia o fator.
+      const challengeRes = await safeMfaCall(() => supabase.auth.mfa.challenge({ factorId }), {
+        op: 'mfaChallenge',
       });
-      if (vErr) throw vErr;
+      if (challengeRes.kind === 'err') {
+        inFlightRef.current = false;
+        toast.error(mfaErrorTitle(challengeRes.errorKind), {
+          description: challengeRes.userMessage,
+        });
+        setCode('');
+        return;
+      }
+      if (!challengeRes.data) {
+        inFlightRef.current = false;
+        toast.error('Falha na verificação', { description: 'Tente novamente' });
+        setCode('');
+        return;
+      }
+      const challengeId = challengeRes.data.id;
+
+      const verifyRes = await safeMfaCall(
+        () => supabase.auth.mfa.verify({ factorId, challengeId, code }),
+        { op: 'mfaVerify', maxRetries: 1 },
+      );
+      if (verifyRes.kind === 'err') {
+        inFlightRef.current = false;
+        toast.error(mfaErrorTitle(verifyRes.errorKind), { description: verifyRes.userMessage });
+        setCode('');
+        return;
+      }
       setVerified(true); // trava a UI; inFlightRef permanece travado ate o dialog fechar
       // Sessão elevada com sucesso — remove flag "dispensado" para não
       // impactar navegações admin subsequentes.
@@ -82,7 +115,7 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
       toast.success('Acesso administrativo liberado');
     } catch {
       inFlightRef.current = false; // libera para nova tentativa
-      toast.error('Código inválido', {
+      toast.error('Falha na verificação', {
         description: 'Tente novamente',
       });
       setCode('');
@@ -150,8 +183,6 @@ export function MfaChallengeDialog({ open }: MfaChallengeDialogProps) {
       navigate('/', { replace: true });
     }
   }
-
-
 
   return (
     <Dialog

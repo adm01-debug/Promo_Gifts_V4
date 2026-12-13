@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { mfaErrorTitle, safeMfaCall } from '@/lib/auth/safeMfaCall';
 
 interface MfaEnrollmentDialogProps {
   open: boolean;
@@ -59,7 +60,10 @@ export function MfaEnrollmentDialog({
       // Limpa fatores não-verificados anteriores para evitar erro "factor already exists".
       // O SDK tipa totp como status:"verified", mas fatores "unverified" aparecem em
       // runtime (enroll interrompido) — cast para detectá-los e limpá-los.
-      const { data: existing } = await supabase.auth.mfa.listFactors();
+      const existingRes = await safeMfaCall(() => supabase.auth.mfa.listFactors(), {
+        op: 'mfaListFactors',
+      });
+      const existing = existingRes.kind === 'ok' ? existingRes.data : null;
       const staleFactors =
         existing?.all?.filter(
           (f) => f.factor_type === 'totp' && (f.status as string) === 'unverified',
@@ -67,17 +71,31 @@ export function MfaEnrollmentDialog({
       // BUG-MFA-UNENROLL-SILENT-FAIL FIX: mfa.unenroll returns { data, error } — not throws.
       for (const stale of staleFactors) {
         const { error: unenrollErr } = await supabase.auth.mfa.unenroll({ factorId: stale.id });
-        if (unenrollErr) logger.warn('[MfaEnrollmentDialog] unenroll stale factor failed:', unenrollErr);
+        if (unenrollErr)
+          logger.warn('[MfaEnrollmentDialog] unenroll stale factor failed:', unenrollErr);
       }
 
-      const { data, error } = await supabase.auth.mfa.enroll({
-        factorType: 'totp',
-        friendlyName: `Promo Gifts Admin · ${new Date().toLocaleDateString('pt-BR')}`,
-      });
-      if (error) throw error;
-      setFactorId(data.id);
-      setQrCode(data.totp.qr_code);
-      setSecret(data.totp.secret);
+      const enrollRes = await safeMfaCall(
+        () =>
+          supabase.auth.mfa.enroll({
+            factorType: 'totp',
+            friendlyName: `Promo Gifts Admin · ${new Date().toLocaleDateString('pt-BR')}`,
+          }),
+        { op: 'mfaEnroll' },
+      );
+      if (enrollRes.kind === 'err') {
+        toast.error(mfaErrorTitle(enrollRes.errorKind), { description: enrollRes.userMessage });
+        return;
+      }
+      if (!enrollRes.data) {
+        toast.error('Falha ao iniciar MFA', {
+          description: 'Não foi possível configurar o autenticador.',
+        });
+        return;
+      }
+      setFactorId(enrollRes.data.id);
+      setQrCode(enrollRes.data.totp.qr_code);
+      setSecret(enrollRes.data.totp.secret);
       setStep('qr');
     } catch {
       toast.error('Falha ao iniciar MFA', {
@@ -92,16 +110,34 @@ export function MfaEnrollmentDialog({
     if (!factorId || code.length !== 6) return;
     setLoading(true);
     try {
-      const { data: challenge, error: challengeErr } = await supabase.auth.mfa.challenge({
-        factorId,
+      // maxRetries: 1 no verify — reenviar o mesmo OTP conta como tentativa errada
+      // e bloqueia o fator; o challenge pode retentar porque é idempotente.
+      const challengeRes = await safeMfaCall(() => supabase.auth.mfa.challenge({ factorId }), {
+        op: 'mfaChallenge',
       });
-      if (challengeErr) throw challengeErr;
-      const { error: verifyErr } = await supabase.auth.mfa.verify({
-        factorId,
-        challengeId: challenge.id,
-        code,
-      });
-      if (verifyErr) throw verifyErr;
+      if (challengeRes.kind === 'err') {
+        toast.error(mfaErrorTitle(challengeRes.errorKind), {
+          description: challengeRes.userMessage,
+        });
+        setCode('');
+        return;
+      }
+      if (!challengeRes.data) {
+        toast.error('Falha na verificação', { description: 'Tente novamente.' });
+        setCode('');
+        return;
+      }
+      const challengeId = challengeRes.data.id;
+
+      const verifyRes = await safeMfaCall(
+        () => supabase.auth.mfa.verify({ factorId, challengeId, code }),
+        { op: 'mfaVerify', maxRetries: 1 },
+      );
+      if (verifyRes.kind === 'err') {
+        toast.error(mfaErrorTitle(verifyRes.errorKind), { description: verifyRes.userMessage });
+        setCode('');
+        return;
+      }
 
       toast.success('MFA ativado com sucesso!', {
         description: 'A partir de agora seu acesso administrativo está protegido.',
@@ -110,8 +146,8 @@ export function MfaEnrollmentDialog({
       onOpenChange(false);
       navigate('/admin', { replace: true });
     } catch {
-      toast.error('Código inválido', {
-        description: 'O código informado não confere. Tente novamente.',
+      toast.error('Falha na verificação', {
+        description: 'Não foi possível concluir a verificação. Tente novamente.',
       });
       setCode('');
     } finally {
@@ -177,7 +213,14 @@ export function MfaEnrollmentDialog({
               Escaneie o QR code no seu app autenticador:
             </p>
             <div className="flex justify-center rounded-lg border bg-white p-4">
-              <img src={qrCode} alt="QR code MFA" className="h-48 w-48" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              <img
+                src={qrCode}
+                alt="QR code MFA"
+                className="h-48 w-48"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                }}
+              />
             </div>
             {secret && (
               <div className="text-center text-xs text-muted-foreground">
