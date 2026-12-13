@@ -1264,3 +1264,30 @@ Tambem medido e **nao** alterado: `v_compras_precos_variante` devolve 0 linha pa
 porque a base `vw_variant_sale_prices` e `security_invoker = on` e a RLS filtra tudo — a view tem
 28814 linhas como superusuario e nao tem consumidor no `src/` (so `v_compras_catalogo` e usada, por
 `useCostPriceFreshness`). Fica registrado como codigo morto, nao como bug.
+
+## 2026-12-13 — SECURITY DEFINER: EXECUTE de `authenticated` fechado em 192 rotinas internas (anexo A linha 72, P1)
+
+No Postgres, função nova nasce com `EXECUTE` para `PUBLIC`; `anon` e `authenticated` herdam. Os quatro gates do repo
+cobriam `search_path`, hardening de migration nova, drift de `anon` e auditoria live de `proconfig` — **nenhum olhava
+para `authenticated`**.
+
+Medição em produção (`doufsxqlfjyuvxuezpln`, 13/12): 707 funções SECURITY DEFINER em `public`; 691 executáveis por
+`authenticated`; 5 por `anon` (todos intencionais: `fn_super_filtro*`, `check_login_rate_limit`, `submit_quote_response`
+por token); 0 sem `search_path`. Cruzando com o código: 329 escrevem sem checar `auth.uid()`/papel, 298 não têm
+nenhum `.rpc()` no repo, 276 também não aparecem em `src/` nem em `supabase/functions/` (ignorando `types.ts` gerado).
+Das 276, 83 são chamadas por função SECURITY INVOKER ou por view e ficaram de fora — revogar quebraria trigger/leitura.
+
+`20261213160000_revoga_execute_secd_internal_authenticated.sql` revoga `EXECUTE` de `PUBLIC`, `anon` e `authenticated` nas
+**192 restantes (193 funções — uma tem duas assinaturas)** e re-concede a `service_role`. Cada nome fica registrado em
+`public.secd_execute_revoked` (RLS on, sem policy, `service_role` lê) para auditoria e rollback.
+
+Garantias verificadas antes de revogar: **0** das 192 aparece em `pg_policies` (policy roda como o usuário atual); as 68
+usadas por `pg_cron` rodam como `postgres`; as 119 chamadas por outras SECURITY DEFINER rodam como o owner.
+
+Prova (produção, transação revertida): funções executáveis por `authenticated` 691 → **498**; 0 ainda em `anon`;
+0 sem `service_role`; `fn_super_filtro` e as RPCs do app (`check_edge_rate_limit`, `fn_apply_crm_callback`,
+`fn_check_login_allowed`) mantêm `EXECUTE`; rollback re-concede 193 funções e remove a tabela. Guarda:
+`tests/db/secd-revoke-guard.test.ts` (6 testes).
+
+Aplicação em produção pendente (regra 8).
+
