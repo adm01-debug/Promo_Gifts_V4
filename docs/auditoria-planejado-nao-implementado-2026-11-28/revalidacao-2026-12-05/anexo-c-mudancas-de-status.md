@@ -692,3 +692,17 @@ Item 348 do `anexo-a` (mockup linha 5) sai de `nao_iniciado` para `implementado`
 - **Residual**: a guarda vive na memória do isolate — duas instâncias simultâneas da edge ainda podem gerar a
   mesma key. Dedupe durável exige tabela e trigger (DDL ⇒ PR aberta para aval do dono).
 - **NÃO VERIFICADO**: deploy da edge e comportamento com o provedor real (sem runner de CI e sem token da Vercel).
+## Revalidação de 3 itens de banco contra o estado vivo (2026-12-14)
+
+Medição direta no Postgres de produção (`pg_proc`, `pg_trigger`, `storage.buckets`) — os três itens já
+estavam resolvidos no banco e só o catálogo estava desatualizado:
+
+- **linha 36** `touch_seller_cart_on_item_change`: `prosecdef = true`, `proconfig = search_path=pg_catalog,
+  public, pg_temp`, ligada a `trg_touch_seller_cart_on_item_change` (3 eventos em `seller_cart_items`).
+  → `implementado`.
+- **linha 38** MOQ em `quote_items`: `trg_quote_items_assert_moq` + `fn_quote_items_assert_moq()` (migration
+  `20261210003000`) comparam `quantity` com `vw_products_min_quantity.effective_min_quantity`, ERRCODE 23514,
+  pulando kit e item sem produto. → `implementado` (lacuna consciente: só INSERT, por contrato de teste).
+- **linha 37** buckets privados: `storage.buckets.public = false` nos 11 buckets; o helper
+  `is_coordinator_or_above` não existe (policies comparam papel inline). → `parcial`: falta só o refactor
+  de centralização, que é DDL e não muda segurança.
