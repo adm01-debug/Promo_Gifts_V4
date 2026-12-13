@@ -1474,3 +1474,196 @@ Correções que o gate forçou na matriz: `/approve/:token` → `/aprovar/:token
 deixaram de existir). 79 rotas foram classificadas com rótulo PT-BR, papel e exigência de MFA conforme o guard.
 
 Resultado: 181 inconsistências → 0, com `rotas no roteador: 158 | entradas na matriz: 148`.
+
+
+
+
+
+
+
+
+
+
+## Estoque/Fornecedores — SPOT: coleta semanal do feed de personalizacao (2026-12-13)
+
+Item reclassificado: **`estoque-fornecedores-frete` linha 9 · parcial · codigo -> implementado (PR aberta)**.
+
+Evidencia coletada antes da implementacao:
+
+- `supplier_customization_raw`: 327 linhas, `max(updated_at)` = `2026-06-23 07:03:24`.
+- Nenhum `cron.job` de customizacao SPOT (os ativos sao stock/alerta/imagens).
+- `upsert_supplier_customization_raw` em producao nao lista `content_hash` no INSERT, mas a coluna
+  e `NOT NULL` sem default -> `23502` em qualquer linha nova; nas existentes o `ON CONFLICT`
+  compara um hash que nunca e atualizado, reabrindo o item sempre.
+- API validada ao vivo: `AuthenticateClient` (200 + `Token`) e `customizationtables?lang=PT`
+  (200, `Count=299`).
+
+Entregue em `20261213140000_spot_customization_weekly_sync.sql` (+ rollback): upsert corrigido,
+`fn_spot_customization_ingest`, `fn_spot_customization_sync_tick`, cron `spot-cust-weekly-sync`
+via `fn_cron_safe_run(311213, ...)`. Harness `tests/sql/spot-customization-ingest` (16 assercoes,
+`PASS`) e doc `medallion/fornecedores/SPOT/COLETA_CUSTOMIZATION_TABLES.md`.
+
+## Registro de consentimento LGPD — tabela `consent_logs` (2026-12-14)
+
+`docs/LGPD.md` já declarava `consent_logs` como fonte dos consentimentos e dizia que `anonymize-user` a
+expurgava, mas a tabela nunca existiu (`SELECT to_regclass('public.consent_logs')` -> `null`, 0 ocorrências
+no código). Implementado ponta a ponta em PR aberta (DDL exige aval do dono):
+
+- **Migration** `supabase/migrations/20261214120000_create_consent_logs.sql`: tabela append-only (revogação
+  é linha nova com `granted = false`), `GRANT SELECT` para `authenticated` + CRUD limitado para `service_role`,
+  RLS ligada, policies `consent_logs_select_own` (`user_id = auth.uid()`) e `consent_logs_select_admin`
+  (`public.is_admin()`), trigger `trg_consent_logs_append_only` (UPDATE sempre 23514; DELETE só por
+  `postgres`/`service_role`/`supabase_admin`) e RPC `record_consent(kind, version, granted, source)`
+  `SECURITY DEFINER` com `search_path = public`, que tira o `user_id` de `auth.uid()` (42501 sem sessão).
+  Rollback em `supabase/rollbacks/20261214120000_rollback.sql`.
+- **App** `src/services/consentService.ts`: único caminho de escrita (`TERMS_VERSION = '2026-12-14'`),
+  `recordTermsConsent()` chamado no login (`src/pages/auth/postLoginGuards.ts`, fire-and-forget dentro de
+  `ensureIPAllowed`) e `listMyConsents()` para o histórico.
+- **LGPD no expurgo**: `supabase/functions/anonymize-user/index.ts` apaga `consent_logs` do usuário no bloco 2b
+  e devolve `wiped.consents` na resposta — o documento deixa de estar à frente do código.
+- **Verificado**: `tests/contracts/consent-logs-migration.test.ts` (9) + `src/services/__tests__/consentService.test.ts` (8)
+  = **17/17 PASS**; eslint limpo; `tsc --noEmit` 0 erros; gates de migration offline passaram
+  (`check:migration-filename-contract`, `check:migration-receipts`, `check:migration-refs`, `ssot:schema:check`,
+  `preflight-migration-apply --version=20261214120000`); recibo `pendente` gravado em `supabase/MIGRATIONS_SYNC_LOG.md`.
+- **Residual**: não há UI de revogação de marketing/cookies ainda — `listMyConsents` está pronto para alimentar a tela.
+- **NÃO VERIFICADO**: migration não aplicada em produção; `src/integrations/supabase/types.ts` só passa a
+  conhecer `consent_logs`/`record_consent` depois da aplicação + `types:generate:supabase`.
+
+## Colaborador do Kit Maker: leitura, escrita e posse (2026-12-24)
+
+- **anexo-a — kit-maker — linha 75** `parcial → codigo` → `implementado → codigo`. Causa medida no banco
+  vivo (`pg_policies` de `public.custom_kits`): existiam só `ck_select/update/delete_own_or_coord` e
+  `ck_insert_self`, todas por dono ou coordenação. `kit_collaborators` e `kit_comments` já usavam
+  `is_kit_owner OR is_kit_collaborator`, mas `custom_kits` nunca aplicou o mesmo padrão — por isso o colaborador
+  `edit` não abria o kit compartilhado. A migration `20261224100000_kit_collaborator_access.sql` cria
+  `is_kit_editor`, as duas policies de colaborador, `set_custom_kit_favorite`, torna `is_kit_collaborator`
+  `SECURITY DEFINER` (o INVOKER recursava RLS: `custom_kits → kit_collaborators → is_kit_owner → custom_kits`),
+  ajusta `save_custom_kit_atomic` e `set_custom_kit_pinned` para aceitar o colaborador sempre em nome do dono
+  (o pin sweep continua escopado ao dono) e instala `trg_custom_kits_guard_owner`, que barra a troca de `user_id`
+  pelo colaborador (sem ele a policy de UPDATE deixava o colaborador virar dono do kit).
+
+- **anexo-a — kit-maker — linha 74** `parcial → codigo` → `parcial → codigo` (mais perto). A função
+  oficial de favoritar kit agora existe e a tela passou a usá-la (`KitLibraryPage.tsx:183`); o que falta é
+  só ligar a suíte SQL a um job de CI.
+
+**Verificado nesta sessão:** `python3 tests/sql/custom-kits-rls/run-tests.py` → **79/79 PASS** (Docker
+`postgres:17.6`, `--network none`, produção intocada; a suíte aplica a migration real depois da fixture);
+rollback testado em cluster descartável — aborta com `kit_collaborators` preenchido
+(`kit_collaborators has rows`), aplica limpo quando vazio e devolve as 4 policies originais com
+`is_kit_collaborator` de volta a INVOKER; migration idempotente (aplicada duas vezes, sem erro);
+`npx tsc --noEmit` → exit 0 / 0 erros; eslint limpo nos arquivos tocados; `vitest run` nos dois testes de
+favorito → 9 PASS; `check-edge-live-coverage` 115/115 e `check-contract-coverage` OK.
+**Pendente (regra 8 / dono):** PR aberta, migration não aplicada em produção.
+
+## Varredura de descontinuados da SPOT agendada (2026-12-13)
+
+- **Item**: anexo A, bloco de estoque/fornecedores — “Produtos descontinuados na SPOT continuam ativos no catálogo”
+  (`P1 · linha 13` de `estoque-fornecedores-frete.md`).
+- **Status**: `orfao` → `parcial · codigo + migration`.
+- **Causa medida**: `fn_admin_spot_removed_sweep` e `fn_mark_removed_from_spot` existem, têm janela de 72h sobre
+  `last_synced_at` e cobertura mínima de 80%, mas **nenhum cron as chama** e o `dry_run` padrão é `true`
+  — a varredura só acontece se um admin clicar em “aplicar” em `AdminDescontinuadosPage`.
+- **Números de 2026-12-13**: 3.665 SKUs ativos, 0 marcados como removidos, último stock sync 03:25 UTC,
+  dry-run com janela de 72h = 197 SKUs a remover, cobertura 94,6%.
+- **Implementado**: `20261224130000_cron_spot_removed_sweep.sql` — nova função
+  `fn_spot_removed_sweep_scheduled(p_dry_run default false, p_window_hours default 72)` (SECURITY DEFINER,
+  `REVOKE` de `anon`/`authenticated`, `GRANT` para `service_role`) + job `spot-removed-sweep` diário às 04:45,
+  com `RAISE EXCEPTION` quando falta pg_cron, a função de marcação ou o fornecedor.
+- **Validação**: transação `BEGIN`/`ROLLBACK` contra produção — job criado, execução real marcou 197,
+  log em `product_sync_logs` (`success`, 3.468 processados / 197 atualizados), 0 resíduo após rollback.
+- **Guarda**: `tests/db/spot-removed-sweep-cron.test.ts`, 8/8 verdes.
+- **Pendência**: aplicar a migration em produção (PR aberta por regra 8).
+
+## Correção da tautologia de RLS em atributos de catálogo (2026-12-13)
+
+**`P1 · 15`, `P1 · 16` e o item de tautologia → `parcial · migration`.** Medido em produção:
+`attribute_definitions` e `attribute_groups` têm as 8 policies com
+`organization_id IN (SELECT <tabela>.organization_id FROM profiles ...)`, que é `X IN (X)` — sempre
+verdadeiro para quem tem perfil. `material_variations` já estava correta. As duas migrations que
+tentaram corrigir (20261130011644 e 20261206111500) constam como aplicadas em
+`supabase_migrations.schema_migrations`, mas o texto antigo voltou ao banco.
+
+Migration `20261224160000_corrige_tautologia_rls_atributos.sql` reescreve as 8 policies com o escopo
+real (`SELECT pr.organization_id FROM profiles pr WHERE pr.id = auth.uid()`), mantém
+`is_org_owner_or_admin(organization_id)` no UPDATE e adiciona guarda que aborta se a auto-referência
+voltar. Rollback em `supabase/rollbacks/20261224160000_rollback.sql`.
+
+Validação desta rodada: `tests/db/rls-tautologia-atributos.test.ts` — **7/7 verdes**; transação com
+`ROLLBACK` contra produção → 0 policies auto-referentes dentro da transação, 8 depois do rollback; leitura
+como `authenticated` preservada (46 definições e 8 grupos). Nada aplicado em produção (regra 8).
+
+## 2026-12-13 — `consent_logs` (LGPD): registro do aceite dos termos + gate no app
+
+O anexo A (linha 37) dizia `nao_iniciado`: nao existia registro de quem aceitou os Termos de Uso ou a
+Politica de Privacidade, quando nem em qual versao. Medido antes de agir: **zero** ocorrencias de
+`consent_log` no repositorio e **zero** de `consent` em `src`; as paginas publicas existiam
+(`src/routes/public-routes.tsx:57-58`) mas ninguem provava o aceite.
+
+Implementado ponta a ponta:
+
+- `supabase/migrations/20261223160000_consent_logs_lgpd.sql` — tabela `public.consent_logs`
+  (`user_id` FK `auth.users` on delete cascade, `kind` com check `terms|privacy|marketing`, `version`
+  com check `^\d{4}-\d{2}-\d{2}$`, `accepted_at`, `ip_address`, `user_agent`, `metadata`), indice unico
+  `(user_id, kind, version)` e indice de leitura `(user_id, kind, accepted_at desc)`. RLS ligada:
+  `select` para o dono ou `is_supervisor_or_above()`, `insert` so com `user_id = auth.uid()`; **sem**
+  policy de UPDATE/DELETE (log imutavel) e `revoke all ... from anon`. Rollback em
+  `supabase/rollbacks/20261223160000_rollback.sql`.
+- `src/lib/legal/consent.ts` — `CONSENT_VERSIONS` (`2026-05-16`, a data publicada no rodape das duas
+  paginas), `missingConsents()`, `fetchAcceptedConsents()` (propaga erro) e `recordConsent()`
+  (idempotente: trata `23505` como sucesso).
+- `src/hooks/legal/useConsentGate.ts` — react-query por usuario com `retry: false`; **fail-open**:
+  `mustAccept` so fica `true` quando a leitura teve sucesso e falta aceite da versao vigente.
+- `src/components/legal/ConsentGate.tsx` — modal nao fechavel (Esc, clique fora e interacao externa
+  bloqueados), checkbox de ciencia + links para `/termos` e `/privacidade`, botao "Aceitar e continuar".
+- `src/components/layout/MainLayout.tsx` — `<ConsentGate />` montado no layout autenticado.
+
+Verificado: `tests/components/legal/ConsentGate.test.tsx` 4/4 (nao renderiza com aceite em dia; bloqueia
+sem checkbox; registra ao confirmar; `missingConsents` ignora versao vigente e cobra a atrasada),
+`tsc -p tsconfig.app.json` 0 erros e eslint sem erro nos arquivos novos.
+
+RESSALVA: a migration **nao foi aplicada** em producao (DDL, regra 8 — PR aberta aguardando aval do dono).
+Como o gate e fail-open, o app continua funcionando sem a tabela; no dia em que a migration entrar, o
+aceite passa a ser cobrado e registrado.
+## 2026-12-13 — webhooks de saída: pedido e desconto (anexo A linha 11)
+
+Medição antes de mexer (produção, projeto `doufsxqlfjyuvxuezpln`):
+
+- `pg_proc` de `dispatch_quote_webhook_event`: 49 linhas de corpo, só `quote.created` / `quote.<status>`, grava em `webhook_outbox`. Nenhuma menção a `orders` ou `discount_approval_requests` — a versão multi-tabela de `20260514112149_edge_function_secrets_callers_hardening.sql` foi sobrescrita pela de `20260419130037`.
+- `pg_trigger` em `public.quotes`: 15 triggers, nenhuma de webhook. Em `public.orders`: 5, nenhuma. Em `public.discount_approval_requests`: 12, nenhuma.
+- `public.webhook_outbox`: **0 linhas** em qualquer evento.
+- `public.outbound_webhooks`: 1 endpoint ativo (`Promo Champions Sync`) inscrito em `quote.sent, quote.approved, quote.rejected`.
+- `webhook-dispatcher` (489 linhas) é genérico: casa `outbound_webhooks.events` por `contains`, sem allowlist de nome de evento.
+- `fn_process_webhook_outbox_batch` existe, mas nenhum cron com nome `webhook-outbox` está agendado em `cron.job`.
+
+Decisão: manter o modelo de **outbox** (assíncrono, já previsto por `20261223140000` e `20261223140100`, ambas em `main`) em vez do `http_post` síncrono de 14/05, que segurava a transação do pedido por até 5s.
+
+Entregue em `20261223150000_webhooks_quote_order_discount.sql`: função multi-tabela (três ramos + filtro de assinatura + `EXCEPTION WHEN OTHERS`) e as três triggers. Rollback em `supabase/rollbacks/20261223150000_rollback.sql` restaura o corpo que está em produção hoje.
+
+Verificação: aplicada e exercitada em Postgres 15 descartável (`docker run postgres:15-alpine`) com tabelas mínimas — 9 asserções cobertas por `tests/db/webhooks-multi-tabela-guard.test.ts` (9/9 verde), incluindo o caso "última definição da função no repositório vence", que impede uma migration nova de apagar os ramos de pedido/desconto em silêncio.
+
+**Ressalva (regra 8)**: sem aplicação em produção. As três migrations (`140000`, `140100`, `150000`) estão no repositório e nenhuma rodou; até rodarem, `webhook_outbox` continua vazia e nada é entregue.
+## 2026-12-13 — segunda metade do pipeline do preco de gravacao da Spot (anexo A linha 9)
+
+`fn_promote_customization_to_gold` existe em producao, e idempotente (`ON CONFLICT DO UPDATE`
+em `product_customization_prices`) e **nenhum** `cron.job` a executava. Medido em 13/12/2026:
+
+| Objeto | Estado |
+|---|---|
+| `supplier_customization_raw` | 327 linhas, todas `pending`, `processed_at` NULL |
+| `supplier_products_raw` | 3.979 linhas do fornecedor, atualizadas no mesmo dia |
+| `product_customization_prices` | 28.449 linhas, `max(updated_at)` = **2026-06-13** |
+| `cron.job` | nenhum job com `promote`/`customization` no comando |
+
+Execucao medida em transacao com `ROLLBACK`: **5,8 s**, `products_processed` 1.219,
+`records_inserted_or_updated` 33.159, `skipped` 0 — ou seja **4.607 precos por produto
+faltando na gold**. O preco de personalizacao usado na cotacao estava congelado ha seis meses
+enquanto o catalogo do fornecedor era atualizado de hora em hora.
+
+`supabase/migrations/20261223170000_cron_spot_customization_promote.sql` cria
+`fn_spot_customization_promote_tick()` (promove, marca o lote como `processed`, registra em
+`spot_stock_collect_log` fase `cust_promote`) e agenda `spot-cust-promote-daily` as 06:00 UTC
+via `fn_cron_safe_run(4402, ...)`. `updated_at` **nao** e tocado, para nao apagar o alerta de
+bronze parado (`raw_age_days` -> `isSpotCustomizationStale`).
+
+Nao aplicado em producao — DDL/cron aguardam aval (regra 8). A coleta do bronze continua na
+PR #5258 (`20261213140000_spot_customization_weekly_sync.sql`), tambem retida.

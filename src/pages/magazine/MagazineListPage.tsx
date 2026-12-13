@@ -69,6 +69,10 @@ import { MagazineCardThumbnail } from './components/MagazineCardThumbnail';
 import { useMagazineGoldImport } from './hooks/useMagazineGoldImport';
 import { useBluePremiumTheme } from './hooks/useBluePremiumTheme';
 import { MagazineStatsCards } from './components/MagazineStatsCards';
+import {
+  MagazinePublishedMenuItems,
+  useMagazineRecipientDialogs,
+} from './components/MagazineRecipientActions';
 import { getTemplate } from './components/templates/TemplateRegistry';
 import {
   PG_BTN,
@@ -144,6 +148,7 @@ export default function MagazineListPage() {
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [view, setView] = useState<ViewMode>('grid');
   const [pendingDelete, setPendingDelete] = useState<Magazine | null>(null);
+  const recipients = useMagazineRecipientDialogs(magazines);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const loadSequence = useRef(0);
@@ -564,7 +569,8 @@ export default function MagazineListPage() {
                     </div>
                     <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted-foreground">
                       <Package className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                      {itemCounts[m.id] ?? m.items?.length ?? 0} produtos · {getTemplate(m.templateId).name}
+                      {itemCounts[m.id] ?? m.items?.length ?? 0} produtos ·{' '}
+                      {getTemplate(m.templateId).name}
                     </p>
                     <div className="mt-2 flex items-center gap-3">
                       <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -599,17 +605,11 @@ export default function MagazineListPage() {
                           <DropdownMenuItem onClick={() => handleDuplicate(m)}>
                             <Copy className="mr-2 h-3.5 w-3.5" /> Duplicar
                           </DropdownMenuItem>
-                          {m.status === 'published' && m.publicToken && (
-                            <DropdownMenuItem asChild>
-                              <a
-                                href={`/revista-publica/${m.publicToken}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                <ExternalLink className="mr-2 h-3.5 w-3.5" /> Ver pública
-                              </a>
-                            </DropdownMenuItem>
-                          )}
+                          <MagazinePublishedMenuItems
+                            magazine={m}
+                            onSend={recipients.openSend}
+                            onWho={recipients.openWho}
+                          />
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
@@ -737,17 +737,11 @@ export default function MagazineListPage() {
                     <DropdownMenuItem onClick={() => handleDuplicate(m)}>
                       <Copy className="mr-2 h-3.5 w-3.5" /> Duplicar
                     </DropdownMenuItem>
-                    {m.status === 'published' && m.publicToken && (
-                      <DropdownMenuItem asChild>
-                        <a
-                          href={`/revista-publica/${m.publicToken}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <ExternalLink className="mr-2 h-3.5 w-3.5" /> Ver pública
-                        </a>
-                      </DropdownMenuItem>
-                    )}
+                    <MagazinePublishedMenuItems
+                      magazine={m}
+                      onSend={recipients.openSend}
+                      onWho={recipients.openWho}
+                    />
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       className="text-destructive focus:text-destructive"
@@ -803,6 +797,7 @@ export default function MagazineListPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {recipients.dialogs}
     </>
   );
 }

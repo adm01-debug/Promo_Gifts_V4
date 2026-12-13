@@ -6102,6 +6102,50 @@ export type Database = {
         }
         Relationships: []
       }
+      consent_logs: {
+        Row: {
+          accepted_at: string
+          created_at: string
+          id: string
+          ip_address: unknown | null
+          kind: string
+          metadata: Json
+          user_agent: string | null
+          user_id: string
+          version: string
+        }
+        Insert: {
+          accepted_at?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          kind: string
+          metadata?: Json
+          user_agent?: string | null
+          user_id: string
+          version: string
+        }
+        Update: {
+          accepted_at?: string
+          created_at?: string
+          id?: string
+          ip_address?: unknown | null
+          kind?: string
+          metadata?: Json
+          user_agent?: string | null
+          user_id?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       connection_test_history: {
         Row: {
           attempts: number
@@ -65353,6 +65397,42 @@ export type Database = {
       set_connections_auto_test_interval: {
         Args: { minutes: number }
         Returns: number
+      }
+      set_custom_kit_favorite: {
+        Args: { _is_favorite: boolean; _kit_id: string }
+        Returns: {
+          box_data: Json | null
+          box_price: number | null
+          color: string | null
+          created_at: string | null
+          description: string | null
+          icon: string | null
+          id: string
+          is_favorite: boolean
+          is_pinned: boolean
+          items_data: Json | null
+          items_price: number | null
+          kit_quantity: number | null
+          kit_type: string | null
+          last_used_at: string | null
+          name: string | null
+          organization_id: string
+          personalization_data: Json | null
+          personalization_price: number | null
+          revision: number
+          status: string | null
+          tag: string | null
+          total_price: number | null
+          updated_at: string | null
+          user_id: string | null
+          volume_usage_percent: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "custom_kits"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       set_custom_kit_pinned: {
         Args: { _is_pinned: boolean; _kit_id: string }
