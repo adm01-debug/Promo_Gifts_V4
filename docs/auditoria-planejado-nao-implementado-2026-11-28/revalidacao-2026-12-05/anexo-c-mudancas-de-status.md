@@ -485,7 +485,7 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **anexo A linha 82** `bulk-random-passwords`: `parcial` -> `resolvido`. Exige `requireAal2` e audita apply e dry_run.
 - **anexo A linha 85** teste de papel admin: `parcial` -> `resolvido`. `it.skip` removido, mock no contrato atual.
 
-## Kit Maker — P0 do custo de personalização e paridade tela/PDF (2026-12-24)
+## Kit Maker — P0 do custo de personalização e paridade tela/PDF (2026-12-13)
 
 - **Anexo A, kit-maker linha 4 (P0)**: `parcial` → `implementado`. O total do kit não fecha
   silenciosamente em R$ 0: `price-calculator.ts:47-52,164` sinaliza, `useKitBuilderQuote.ts:175`
@@ -495,7 +495,7 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `kitParidadeTelaPdf.test.tsx` prova que o total do resumo comercial e o do PDF são o mesmo número.
   O rótulo de parcelas em si depende de decisão comercial (não há regra de parcelamento no orçamento).
 
-## Kit Maker — revalidação das linhas 33, 35 e 56 (2026-12-24)
+## Kit Maker — revalidação das linhas 33, 35 e 56 (2026-12-13)
 
 - **Linha 33** `parcial · codigo` → `parcial · dados`: a técnica por componente já é consultada
   (`PersonalizationConfig.tsx:277` → `print_area_techniques`) com 5 testes; o que falta é a dimensão
@@ -507,12 +507,12 @@ Cada linha: item, status antigo → novo e a evidência usada.
 - **Linha 56** `parcial`: o servidor revalida preço em `fn_kit_quote_assert_server_price`, mas não há
   teste de paridade TS↔SQL nem versão da regra gravada no orçamento.
 
-- **Correção da linha 35 (2026-12-24)**: a reclassificação anterior dizia que a queda de estoque
+- **Correção da linha 35 (2026-12-13)**: a reclassificação anterior dizia que a queda de estoque
   durante a revisão ficava escondida pelo cache de 60s. Não fica: `useKitBuilderQuote.ts:381-391`
   refaz a checagem ao vivo no clique de criar orçamento e aborta em `unavailable`/`unknown`. O item
   passa a `implementado`; o cache só afeta o painel de resumo.
 
-## Revista e orçamentos — linhas 4 e 16 (2026-12-24)
+## Revista e orçamentos — linhas 4 e 16 (2026-12-13)
 
 - **magazine-revista linha 4** `parcial · codigo` → `implementado`: publicar (8 contratos), despublicar e
   arquivar (máquina de estados + RPC forward-only) e duplicar (3 casos) têm teste automatizado. A ressalva
@@ -811,7 +811,7 @@ Suíte completa medida antes/depois em worktree isolado (`2251` arquivos, `37581
   e a camada que roda sempre soma 15 casos verdes (`wizard-navigation.test.ts` 10,
   `WizardSteps.flow.test.tsx` 5). Continua `parcial` porque a execucao autenticada e opt-in e nunca rodou.
 
-## Alçada de desconto: server-side confirmado no banco vivo (2026-12-24)
+## Alçada de desconto: server-side confirmado no banco vivo (2026-12-13)
 
 - **anexo-a — orcamentos-quotes — linha 1**: `parcial → codigo` → `resolvido → codigo`.
 - **anexo-a — Reconferência dos 204 itens — P0 linha 56**: `implementado_errado → codigo` →
@@ -834,7 +834,7 @@ de migration, não o efeito no banco. Medido agora em produção, só com `SELEC
 
 **O que continua aberto (dono):** nada em código. A tela que grava a alçada em reais já está no repositório (`src/pages/admin/SellerDiscountLimitsAdminPage.tsx` e `SellerDiscountLimitRow.tsx`, com `SellerDiscountLimitsAdminPage.approvalAbove.test.tsx`) e a coluna já existe em produção; falta só confirmar que o deploy da Vercel publicou essa versão — depende de token do projeto Vercel, que não tenho.
 
-## Preço do orçamento validado no servidor (2026-12-24)
+## Preço do orçamento validado no servidor (2026-12-13)
 
 - **anexo-a — Reconferência dos 204 itens — P0 linha 61**: `implementado_errado → codigo` →
   `resolvido → codigo`.
@@ -868,7 +868,7 @@ orçamento **normal** não existe suíte SQL equivalente (`tests/sql` tem alçad
 mas nada que exercite `fn_quote_assert_server_price`); a prova desse caminho é leitura de `pg_proc` —
 NÃO VERIFICADO por execução.
 
-## Filtros de pre\u00e7o e kit do admin consultam o cat\u00e1logo inteiro (2026-12-24)
+## Filtros de pre\u00e7o e kit do admin consultam o cat\u00e1logo inteiro (2026-12-13)
 
 Item encerrado: **`P1 \u00b7 linha 4`** (anexo A) \u2014 "filtro pre\u00e7o/kit s\u00f3 na p\u00e1gina carregada".
 
@@ -905,7 +905,7 @@ Efeito colateral declarado: 23 dos 8.098 produtos n\u00e3o t\u00eam `sale_price`
 quando s\u00f3 havia teto (pre\u00e7o 0 \u2264 teto); com o filtro no servidor deixam de aparecer em qualquer recorte de
 pre\u00e7o. S\u00e3o registros sem pre\u00e7o \u2014 mantidos no cat\u00e1logo e vis\u00edveis sem filtro de pre\u00e7o.
 
-## Busca Avan\u00e7ada: faixa de pre\u00e7o no servidor (2026-12-24)
+## Busca Avan\u00e7ada: faixa de pre\u00e7o no servidor (2026-12-13)
 
 Item encerrado: **`P1 \u00b7 linha 10`** (anexo A) \u2014 "Busca Avan\u00e7ada de Pre\u00e7o corta cat\u00e1logo em 3.000".
 
@@ -948,7 +948,7 @@ personaliza\u00e7\u00e3o s\u00f3 soma \u2014, mas em faixa fechada o piso do ser
 personalizado cai abaixo do piso, e o corte local os remove na p\u00e1gina. Nunca esconde item v\u00e1lido; pode mostrar
 "carregando mais do que exibe" quando a faixa \u00e9 estreita e o cat\u00e1logo grande.
 
-## Autenticação e dispositivo: três itens revalidados (2026-12-24)
+## Autenticação e dispositivo: três itens revalidados (2026-12-13)
 
 Anexo A, linhas 73 (`P1 · 81`), 75 (`P1 · 84`) e 77 (`P1 · 87`) estavam como `implementado_errado`/`orfao`
 com a evidência técnica omitida. Reconstruí a causa lendo o código e medindo o banco de produção.
