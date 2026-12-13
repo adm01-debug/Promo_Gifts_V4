@@ -403,7 +403,7 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 50 · implementado · codigo** — Badge 'Visualizado' lê tabela nunca alimentada. Feito: abrir o link publico registra a visualizacao (`src/pages/quotes/PublicQuoteApprovalPage.tsx:29` -> `mark_quote_viewed` em `usePublicQuoteApproval.ts:105`; RPC na migration `20261222140000_public_quote_portal.sql:168`), alimentando o badge e o funil.
 - **P1 · linha 51 · nao_verificavel · nao_verificavel** — Prova round-trip/E2E de orçamento com variante. Falta: Ninguém provou contra o banco real que a variante do produto é gravada e relida no orçamento (checkbox :30 aberto, 0 specs E2E).
 - **P1 · linha 8 · nao_iniciado · decisao** — Aprovação pública de orçamento por link/token. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
-- **P1 · linha 9 · nao_iniciado · codigo** — Botão 'cotar frete' no QuoteBuilder. Falta: O frete continua digitado à mão no orçamento (QuoteBuilderPage shipping-cost-input), sem cotação automática.
+- **P1 · linha 9 · decisao · integracao** · Botão 'cotar frete' no QuoteBuilder. Confirmado em 13/12: o frete do orçamento é só a modalidade (`SelectItem` cif / fob / fob_pre) + `shipping-cost-input` digitado à mão. Não existe **nenhuma** integração de transportadora no repositório: 0 ocorrências de cotação/Melhor Envio/Rodonaves em `src/` ou em `supabase/functions` (`freightSettings*` e `useFreightPlan` são cálculo interno de volume/peso). O que existe pronto é a base: plano de volumes, caixas e CEP. Cotação real exige contrato/credencial de transportadora — decisão do dono.
 
 ## outro (`dominios/outro.md`)
 
