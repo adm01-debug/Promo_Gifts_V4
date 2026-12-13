@@ -48,13 +48,14 @@ Deno.serve(async (req: Request) => {
         // Generate report data
         const reportData = await generateReportData(supabase, report);
 
-        // Send email via Resend (if key available) or log
+        // Send email via Resend. Sem provider o e-mail nao sai, entao NAO pode
+        // marcar como enviado: o relatorio fica due e o cron reporta o erro.
         if (resendKey) {
           await sendEmailViaResend(resendKey, report.email_to, report.report_name, reportData);
         } else {
-          console.log("[send-scheduled-reports] Email provider not configured; report send skipped", {
-            reportId: report.id,
-          });
+          throw new Error(
+            "Email provider not configured (RESEND_API_KEY): report not sent",
+          );
         }
 
         // Calculate next run

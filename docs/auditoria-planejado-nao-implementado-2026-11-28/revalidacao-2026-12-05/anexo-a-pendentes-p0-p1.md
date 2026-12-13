@@ -360,7 +360,7 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 - **P1 · linha 3 · implementado · codigo** — collections-watcher dedupe por data. Feito [PR #5173]: incidentKey = collections_drop:<collectionId> (buildIncidentKey, index.ts:20-27); quedas agrupadas por coleção com action_url por coleção (index.ts:113-140); janela de 24h mantida em alreadyNotified. Contrato textual com 7 asserções novas.
 - **P1 · linha 5 · parcial · codigo** — Envio e reenvio de webhooks de saída nunca rodam de fato (sem cron ligado). Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 - **P1 · linha 6 · parcial · codigo** — Notificação push no navegador (Web Push/VAPID) não funciona de verdade. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
-- **P1 · linha 7 · parcial · codigo** — Relatórios agendados marcados como 'enviados' mesmo quando o e-mail não sai. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
+- **P1 · linha 7 · resolvido · codigo** · Relatórios agendados marcados como 'enviados' mesmo quando o e-mail não sai. Resolvido em 13/12: `send-scheduled-reports/index.ts` só atualiza `last_sent_at` depois de `sendEmailViaResend` com sucesso; sem `RESEND_API_KEY` agora lança `Email provider not configured (RESEND_API_KEY): report not sent`, cai no catch e grava `status: "error"` sem avançar o ciclo. Guarda: `tests/p0/scheduled-reports-nao-falso-enviado.test.ts` (2 casos verdes). `process-scheduled-reports` já estava correto (lança erro se a chave falta, linha 99). Hoje `scheduled_reports` tem 0 linhas, então nenhum histórico foi corrompido.
 - **P1 · linha 8 · orfao · decisao** — Fila webhook_outbox e seu cron ficaram desligados e nunca rodaram. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
 ## orcamentos-quotes (`dominios/orcamentos-quotes.md`)
@@ -407,7 +407,7 @@ Gerado a partir do retorno dos 30 agentes da revalidação. Base: `main` 1e05da7
 
 ## outro (`dominios/outro.md`)
 
-- **P1 · linha 1 · parcial · codigo** — Artefatos mortos na raiz e mock no caminho de produção (ProductMatchPage). Falta: O cliente já não vê produto inventado: o mock só aparece em desenvolvimento, pela guarda em ProductMatchPage.tsx:52. Falta apagar os 2 scripts mortos da raiz (test-hooks-safety.mjs e test-magazine-fix.mjs), que continuam lá, e tirar o mock do código da tela.
+- **P1 · linha 1 · resolvido · codigo** · Artefatos mortos na raiz e mock no caminho de produção (ProductMatchPage). Resolvido em 13/12: os dois scripts (`test-hooks-safety.mjs`, `test-magazine-fix.mjs`) foram removidos na PR #5003 (`d2c7b80d2c`) e `src/pages/products/ProductMatchPage.tsx` não tem mais nenhuma ocorrência de mock ou `import.meta.env.DEV`.
 - **P1 · linha 2 · implementado_errado · decisao** — Editor de Workflows de IA (/admin/workflows) sem persistência. Falta: O dono precisa decidir entre construir de verdade (tabela, salvar e executar) e tirar a tela e o menu do ar. Hoje a tela mostra 'Ativo', mas não salva nem executa nada.
 - **P1 · linha 3 · nao_verificavel · nao_verificavel** — Ingestão n8n de imagens (SPOT/Só Marcas), rotação da service_role e Error Workflow global. Falta: Evidência técnica omitida (repositório público); versão completa entregue ao dono em privado.
 
