@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Building2, Pencil, Trash2, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import type { Supplier } from './types';
+import { StorageImage } from '@/components/storage/StorageImage';
 
 interface SupplierTableProps {
   suppliers: Supplier[];
@@ -77,7 +78,7 @@ export function SupplierTable({
                   <TableCell>
                     <div className="flex items-center gap-2.5">
                       {supplier.logo_url ? (
-                        <img
+                        <StorageImage
                           src={supplier.logo_url}
                           alt="Logo do fornecedor"
                           className="h-8 w-8 shrink-0 rounded border border-border bg-muted object-contain"
