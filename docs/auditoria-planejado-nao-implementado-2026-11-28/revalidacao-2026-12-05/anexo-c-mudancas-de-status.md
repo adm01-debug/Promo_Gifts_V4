@@ -1167,3 +1167,23 @@ quebra o teste.
 `tests/security/secd-search-path.test.ts`: 5 testes (leitor sintetico, correcao por `alter function`,
 >100 funcoes cobertas, nenhuma violacao fora da lista, lista sem entrada morta). Verificado: vitest 5/5 e
 `tsc -p tsconfig.app.json` 0 erros.
+
+## Alerta de preco de gravacao passa a olhar o gold, nao so o bronze (2026-12-13)
+
+`isSpotCustomizationStale` (`src/hooks/admin/useSpotCustomizationStatus.ts`) media so `raw_age_days`, que vem
+de `max(updated_at)` em `supplier_customization_raw` - o **bronze**. Com o coletor rodando, o bronze fica
+fresco todos os dias **mesmo quando a promocao para `product_customization_prices` (o gold) falha**, e o card
+`SpotCustomizationStatusCard` aparecia verde com o preco de gravacao congelado. Foi exatamente o estado de
+junho a dezembro/2026: 327 linhas de bronze coletadas, `prices_last_updated_at` em 2026-06-13 e o card sem
+nenhum aviso.
+
+Agora `isSpotCustomizationStale` soma duas condicoes: bronze parado (`isSpotBronzeStale`, regra antiga
+preservada) **ou** gold parado (`idadeEmDias(prices_last_updated_at) > SPOT_CUSTOMIZATION_STALE_DAYS`).
+`prices_last_updated_at` e opcional no tipo para nao quebrar chamadas parciais - ausente = semantica antiga.
+A mensagem do card ramifica: "Ultimo lote ha N dias" (bronze) vs "Bronze em dia, mas os precos por produto
+(gold) estao parados ha N dias - a promocao nao esta rodando".
+
+Nao toca no `updated_at` do bronze: e o campo que alimenta o proprio alerta de bronze parado.
+
+Verificacao: `OrfaosOrcamentosPaineis.test.tsx` + `useWebhookOutbox.test.tsx` 18/18, `eslint` exit 0,
+`tsc -p tsconfig.app.json` 0 erros.
