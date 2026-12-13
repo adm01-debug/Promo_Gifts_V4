@@ -388,3 +388,19 @@ describe('a hidratação de auth é medida', () => {
     expect(hook).toContain('getHydrationMetrics: hydrationMetrics.getMetrics,');
   });
 });
+
+describe('as colunas da comparação podem ser reordenadas', () => {
+  it('ComparePage monta SortableColumnWrapper ligado à store', () => {
+    const page = ler('src/pages/products/ComparePage.tsx');
+    expect(page).toContain("from '@/components/compare/SortableColumnWrapper'");
+    expect(page).toContain('<SortableColumnWrapper');
+    expect(page).toContain('onReorder={reorderCompare}');
+    expect(page).toContain('ids={compareKeys}');
+  });
+
+  it('a store tem a ação de reordenar e persiste a ordem', () => {
+    const store = ler('src/stores/useComparisonStore.ts');
+    expect(store).toContain('reorderCompare:');
+    expect(store).toContain('export function compareItemKey');
+  });
+});
