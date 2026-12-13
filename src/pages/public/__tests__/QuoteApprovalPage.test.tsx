@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const portalState = {
@@ -59,32 +59,26 @@ describe('QuoteApprovalPage — portal público /aprovar/:token', () => {
     portalState.reload.mockClear();
   });
 
-  it('mostra o orçamento, os itens e as ações de aprovar/recusar', () => {
+  // Decisão do dono (13/12/2026): aprovar/recusar por clique não vale (RN-24:
+  // só por e-mail corporativo, registrado no Promo Champions). O portal só mostra.
+  it('mostra o orçamento e os itens, sem as ações de aprovar/recusar', () => {
     portalState.data = fixture;
     renderPage();
 
     expect(screen.getAllByText(/ORC-2026-0042/).length).toBeGreaterThan(0);
     expect(screen.getByText('Caneca')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Aprovar/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Recusar/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Aprovar/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Recusar/i })).not.toBeInTheDocument();
   });
 
-  it('abre o pad de assinatura ao clicar em Aprovar', () => {
+  it('orienta o cliente a responder por e-mail ao vendedor', () => {
     portalState.data = fixture;
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: /Aprovar/i }));
-    expect(screen.getAllByText(/Assinatura/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /Voltar/i })).toBeInTheDocument();
-  });
-
-  it('abre o motivo da recusa ao clicar em Recusar', () => {
-    portalState.data = fixture;
-    renderPage();
-
-    fireEvent.click(screen.getByRole('button', { name: /Recusar/i }));
-    expect(screen.getByPlaceholderText(/motivo da recusa/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Confirmar recusa/i })).toBeInTheDocument();
+    expect(screen.getByTestId('quote-approval-email-only')).toHaveTextContent(
+      /responda por e-mail ao seu vendedor/i,
+    );
+    expect(screen.queryByPlaceholderText(/motivo da recusa/i)).not.toBeInTheDocument();
   });
 
   it('mostra comprovante quando o cliente já respondeu (sem ações)', () => {
@@ -96,6 +90,7 @@ describe('QuoteApprovalPage — portal público /aprovar/:token', () => {
 
     expect(screen.getAllByText(/Orçamento aprovado/i).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /^Aprovar$/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('quote-approval-email-only')).not.toBeInTheDocument();
   });
 
   it('mostra link inválido quando o token não existe', () => {

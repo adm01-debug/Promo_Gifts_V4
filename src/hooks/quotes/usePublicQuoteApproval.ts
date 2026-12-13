@@ -14,6 +14,7 @@
 import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { untypedRpc } from '@/lib/supabase-untyped';
+import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 
 export interface PublicQuoteItem {
   id: string;
@@ -145,6 +146,8 @@ export function useRespondPublicQuote(token: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { response: 'approved' | 'rejected'; notes?: string }) => {
+      // Decisão do dono (13/12/2026): resposta por clique desligada (RN-24).
+      assertQuoteStatusWritableInGifts(input.response);
       const { data, error } = await untypedRpc('submit_quote_response', {
         _token: token,
         _response: input.response,
