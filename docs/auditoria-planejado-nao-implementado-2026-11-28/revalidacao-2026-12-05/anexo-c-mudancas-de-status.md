@@ -1104,3 +1104,15 @@ Correcao definitiva (fechar o grant) exige o papel `supabase_admin`. O que o rep
 contra regressao: `tests/security/internal-schema-exposure.test.ts` varre todas as migrations e falha se alguma conceder
 schema ou objeto de `net`, `cron`, `vault`, `pgbouncer`, `repack` ou `pgsodium` para anon/authenticated/PUBLIC — os
 grants legitimas (ex.: `GRANT USAGE ON SCHEMA vault TO postgres, service_role`) continuam permitidos.
+
+## Barril do motor de frete completado: typecheck volta a zero erro (13/12/2026)
+
+Trabalho parcial herdado: `quoteContract.ts` e `rankQuotes.ts` definiam `QuoteRequest`, `QuoteResponse`,
+`QuoteRequestParams`, `RankQuotesResult`, `RankedQuote`, `QuoteOption`, `QuoteVolume`, `QuoteError`,
+`RankQuotesParams`, `BuildQuoteRequestResult`, mas o barril `src/lib/freight/index.ts` reexportava apenas as
+funcoes. Quatro importacoes de tipo (`src/hooks/freight/useFreightQuote.ts:23-24`,
+`src/services/freightQuoteService.ts:18-19`) ficavam sem export e o tipo de `state.ranking.ranked` degradava
+para `any`, gerando mais 3 erros de `implicit any` em `src/components/freight-plan/FreightQuotePanel.tsx:216`.
+
+Medido em `main` antes: **7 erros** `tsc -p tsconfig.app.json`. Depois de completar o barril: **0 erros**. Os
+1206 testes de frete (`src/lib/freight/__tests__` + `tests/unit/freight-quest`) continuam passando.
