@@ -75,6 +75,8 @@ export interface Product {
   packingType?: string | null;
   packingClassification?: string | null;
   hasCommercialPackaging?: boolean | null;
+  /** Medallion 4.3: produto tem vídeo (v_products_public.has_video); selo no card. */
+  hasVideo?: boolean | null;
   /** BUG-15c: adicionado para suportar filtro hasPersonalization no Super Filtro e Catálogo.
    *  Mapeado do campo has_personalization na DB (via product mapper). */
   hasPersonalization?: boolean | null;

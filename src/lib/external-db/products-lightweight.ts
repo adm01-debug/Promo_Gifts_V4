@@ -82,6 +82,8 @@ export interface LightweightProduct {
    */
   color_swatches?: unknown[] | null;
   has_colors?: boolean | null;
+  /** Medallion 4.3 (migration 20261220195500): videos é array não vazio. */
+  has_video?: boolean | null;
 }
 
 async function fetchPage(params: {

@@ -125,6 +125,7 @@ export function mapLightweightToProduct(
     // Habilita ColorSwatchPicker quando useColorSwatchesV2=true e o array não estiver vazio.
     color_swatches: (p.color_swatches as ColorSwatch[] | null | undefined) ?? undefined,
     has_colors: p.has_colors ?? null,
+    hasVideo: p.has_video === true,
   };
 }
 
@@ -180,7 +181,9 @@ export const PRODUCT_SELECT_LIGHTWEIGHT =
   'leaf_category_id, leaf_category_name, leaf_category_level, ' +
   // COLOR SWATCHES V2 (2026-06-22): JSONB pré-computado para ColorSwatchPicker.
   // v_products_public atualizada para incluir estes campos. 7.153 produtos.
-  'color_swatches, has_colors';
+  'color_swatches, has_colors, ' +
+  // Medallion 4.3: selo de vídeo no card sem trazer o array videos (migration 20261220195500).
+  'has_video';
 // FIX 2026-06-14 (catalog-search-audit): incluídos supplier_reference e short_description.
 // Antes ausentes no SELECT -> mapLightweightToProduct gravava supplier_reference=null e
 // description='' em TODO produto da grade, neutralizando o re-rank/substring client-side por
