@@ -386,3 +386,14 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `webhook-dispatcher` agora usam `AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS)` de 10s
   (`supabase/functions/webhook-dispatcher/index.ts:39,196,374`), com guarda em
   `tests/p0/webhook-dispatcher-timeout.test.ts`; as edges com interface ja usavam `fetchWithBreaker`.
+
+## Revalidacao 2026-12-13 (alertas, rollback de edge, bitrix e XBZ images)
+
+- **anexo A linhas 358/359** alertas de uptime/CI para o dono: `nao_iniciado` -> `parcial`. Existe Slack na falha do
+  `prod-health` (`.github/workflows/prod-health.yml:161-173`) e crons de saude de dados (`pipeline-health-check-4h`,
+  `spot-health-check-daily`, `color-health-daily`), mas nao ha monitor de uptime nem canal WhatsApp/e-mail ao dono.
+- **anexo A linha 232** rollback de edge function: confirmado `nao_iniciado` — nenhum workflow de rollback existe.
+- **anexo B (P3)** `bitrix-sync` `get_sync_logs`: confirmado, e pior que o relatado — `sync_logs`, `bitrix_sync_logs`,
+  `bitrix_clients` e `bitrix_deals` nao existem em producao (42P01). Fica bloqueado na decisao do CRM oficial.
+- **anexo B (P3)** `xbz-image-uploader`: `implementado_errado` -> `obsoleto`. Esqueleto `not_implemented`, tabela
+  inexistente, sem cron chamando; o pipeline real e o cron 327 `xbz-image-cycle` -> `fn_xbz_run_image_cycle(50, 0)`.
