@@ -33,6 +33,9 @@ vi.mock('@/integrations/supabase/client', () => {
         signOut: vi.fn().mockResolvedValue({}),
       },
       from: mockFrom,
+      // useProfileRoles carrega perfil+papeis via RPC (nao mais supabase.from).
+      // Default: erro, para preservar o caso "fetch falha" do arquivo.
+      rpc: vi.fn().mockResolvedValue({ data: null, error: { message: 'not found' } }),
     },
     SUPABASE_URL: 'https://doufsxqlfjyuvxuezpln.supabase.co',
     SUPABASE_PUBLISHABLE_KEY: 'mock-anon-key',
@@ -68,6 +71,9 @@ describe('AuthContext', () => {
     vi.clearAllMocks();
     (globalThis as any).__authCb = null;
     vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: null } } as any);
+    // clearAllMocks limpa chamadas mas nao a implementacao: repoe o default do RPC
+    // de perfil+papeis para cada caso nao vazar roles do teste anterior.
+    vi.mocked(supabase.rpc).mockResolvedValue({ data: null, error: { message: 'not found' } } as any);
   });
 
   it('uses a safe fallback (no throw) when useAuth is called outside AuthProvider', () => {
@@ -141,49 +147,15 @@ describe('AuthContext', () => {
     expect(supabase.auth.getSession).toHaveBeenCalledTimes(1);
   });
 
-  // QA: AuthContext.fetchUserData migrou para authService.fetchProfile/queryRoles
-  // (não mais supabase.from direto). O setup deste teste mocka supabase.from
-  // assumindo a arquitetura antiga e nunca dispara o estado autenticado.
-  // Skip até refatorar para mockar @/services/authService — feito no test
-  // src/contexts/AuthContext.test.tsx que já cobre signOut.
-  it.skip('authenticates and loads admin role', async () => {
+  // AuthContext.fetchUserData delega o carregamento de perfil/papeis a
+  // useProfileRoles -> supabase.rpc('get_profile_and_roles'). Este caso mocka o
+  // contrato atual (nao mais supabase.from, como na versao antiga do teste) e
+  // cobre o caminho de papel admin, que ficou sem cobertura desde a migracao.
+  it('authenticates and loads admin role', async () => {
     const mockUser = { id: 'user-1', email: 'admin@test.com' };
     const mockSession = { user: mockUser };
 
-    vi.mocked(supabase.from).mockImplementation((table: string) => {
-      if (table === 'profiles') {
-        return {
-          select: vi.fn().mockReturnThis(),
-          eq: vi.fn().mockReturnThis(),
-          single: vi.fn().mockResolvedValue({
-            data: { id: 'p1', user_id: 'user-1', email: 'admin@test.com', full_name: 'Admin' },
-            error: null,
-          }),
-          update: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              then: vi.fn((cb?: any) => {
-                cb?.({ error: null });
-                return Promise.resolve({ error: null });
-              }),
-            }),
-          }),
-        } as any;
-      }
-      if (table === 'user_roles') {
-        // AuthContext.fetchUserData faz select("role").eq("user_id", userId) e
-        // await direto na chain (sem .single()) — então `eq` precisa retornar
-        // a Promise final com { data: [...], error: null }.
-        return {
-          select: vi.fn().mockReturnThis(),
-          eq: vi.fn().mockResolvedValue({ data: [{ role: 'admin' }], error: null }),
-        } as any;
-      }
-      return {
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockResolvedValue({ data: [], error: null }),
-        single: vi.fn().mockResolvedValue({ data: null, error: null }),
-      } as any;
-    });
+    vi.mocked(supabase.rpc).mockResolvedValue({ data: { roles: ['admin'] }, error: null } as any);
 
     vi.mocked(supabase.auth.getSession).mockResolvedValue({
       data: { session: mockSession },
@@ -197,7 +169,6 @@ describe('AuthContext', () => {
       );
     });
 
-    // Trigger auth state
     await act(async () => {
       const cb = (globalThis as any).__authCb;
       cb?.('SIGNED_IN', mockSession);
@@ -208,14 +179,11 @@ describe('AuthContext', () => {
       () => {
         expect(screen.getByTestId('loading').textContent).toBe('false');
         expect(screen.getByTestId('authenticated').textContent).toBe('true');
+        expect(screen.getByTestId('isAdmin').textContent).toBe('true');
+        expect(screen.getByTestId('canManage').textContent).toBe('true');
       },
       { timeout: 3000 },
     );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('isAdmin').textContent).toBe('true');
-      expect(screen.getByTestId('canManage').textContent).toBe('true');
-    });
   });
 
   it('mantém role indeterminada quando fetch falha (sem fallback "vendedor")', async () => {
