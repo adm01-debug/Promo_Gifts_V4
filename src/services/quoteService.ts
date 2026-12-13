@@ -25,6 +25,8 @@ import { sanitizeQuoteStatus } from './quoteService.status';
 import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
 import { logger } from '@/lib/logger';
+import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+const log = createClientLogger('quotes_service');
 
 const EMAIL_STATUS_MAP: Partial<Record<QuoteStatus, EmailEventType>> = {
   sent: 'quote_sent',
@@ -254,8 +256,8 @@ export const quoteService = {
         org_id: orgId,
         trigger_strategy: 'max_plus_one_no_lock', // SSOT: docs/QUOTE_NUMBERING.md
       });
-    } catch {
-      // logging nunca pode quebrar a criação
+    } catch (err) {
+      log.warn('quote_numbering_telemetry_failed', { error: err instanceof Error ? err.message : String(err) }); // nunca quebra a criação
     }
 
     return { ...(created as Quote), items: validItems } as Quote;
