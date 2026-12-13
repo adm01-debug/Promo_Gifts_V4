@@ -8,7 +8,7 @@
  * faz login real e afirma o conteúdo de cada tela, imprimindo no log o texto
  * efetivamente renderizado (evidência de runtime, não de código).
  *
- * Roda apenas por workflow_dispatch (job `prova-orfaos-A`), com
+ * Roda apenas por workflow_dispatch (job `prova-orfaos-a`), com
  * E2E_BASE_URL apontando para a produção.
  */
 import { expect } from "@playwright/test";
@@ -62,9 +62,18 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
   });
 
   test("/produto/:id monta ProductSectionNav", async ({ page }) => {
-    await gotoAndSettle(page, "/produto/97450cbb-e6a3-44d4-ab32-e255d29fb250");
+    // O id vem do catálogo em runtime: fixar um UUID de produção deixa o teste
+    // à mercê de o produto ser desativado. ProductTableRow.tsx:254 expõe o id
+    // na própria miniatura.
+    await gotoAndSettle(page, "/produtos?viewMode=table");
+    const primeira = page.locator('[data-testid="product-table-row-thumb"]').first();
+    await primeira.waitFor({ state: "visible", timeout: 30_000 });
+    const id = await primeira.getAttribute("data-product-id");
+    expect(id, "a visão de tabela não expôs data-product-id").toBeTruthy();
+
+    await gotoAndSettle(page, `/produto/${id}`);
     await expect(page).not.toHaveURL(AUTH_RE);
-    await logRendered(page, "/produto/97450cbb-e6a3-44d4-ab32-e255d29fb250");
+    await logRendered(page, `/produto/${id}`);
     // ProductSectionNav:70 rola até a seção clicada; os rótulos vêm das seções.
     await expect(page.getByText(/Descri[çc][ãa]o/i).first()).toBeVisible({ timeout: 20_000 });
   });
@@ -75,9 +84,11 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
     await logRendered(page, "/comparar");
   });
 
-  test("/kit-builder monta a tela do montador", async ({ page }) => {
+  test("/kit-builder redireciona para /montar-kit e monta o montador", async ({ page }) => {
+    // tools-routes.tsx:57-59: /kit-builder é só <Navigate to="/montar-kit" replace />.
     await gotoAndSettle(page, "/kit-builder");
     await expect(page).not.toHaveURL(AUTH_RE);
+    await expect(page).toHaveURL(/\/montar-kit(\?|#|$)/);
     await expect(page.locator('[data-testid="kit-builder-container"]')).toBeVisible({
       timeout: 30_000,
     });
@@ -100,27 +111,49 @@ test.describe("Órfãos A — telas admin (logado como admin, produção)", () =
     await gotoAndSettle(page, "/admin/rls-denials");
     await expect(page).not.toHaveURL(AUTH_RE);
     await logRendered(page, "/admin/rls-denials");
-    await expect(page.getByText(/nega[çc]/i).first()).toBeVisible({ timeout: 30_000 });
+    // Ancorado no título da própria página: um regex de texto livre casaria o
+    // rótulo do menu lateral ('Acessos Negados', adminGroup.ts:94), que está
+    // montado em toda rota — verde sem a tela ter renderizado.
+    await expect(page.locator('[data-testid="page-title-rls-denials"]')).toBeVisible({
+      timeout: 30_000,
+    });
   });
 
   test("/admin/auditoria-propriedade renderiza o relatório de propriedade", async ({ page }) => {
     await gotoAndSettle(page, "/admin/auditoria-propriedade");
     await expect(page).not.toHaveURL(AUTH_RE);
     await logRendered(page, "/admin/auditoria-propriedade");
-    await expect(page.getByText(/Tabelas escaneadas|propriedade/i).first()).toBeVisible({
+    // Mesmo motivo: 'Auditoria de Propriedade' é rótulo do menu (adminGroup.ts:102).
+    await expect(page.locator('[data-testid="page-title-ownership-audit"]')).toBeVisible({
       timeout: 30_000,
     });
-  });
-
-  test("/admin/status renderiza os cartões de pipeline", async ({ page }) => {
-    await gotoAndSettle(page, "/admin/status");
-    await expect(page).not.toHaveURL(AUTH_RE);
-    await logRendered(page, "/admin/status");
   });
 
   test("/admin/cadastros renderiza o catálogo de categorias", async ({ page }) => {
     await gotoAndSettle(page, "/admin/cadastros");
     await expect(page).not.toHaveURL(AUTH_RE);
     await logRendered(page, "/admin/cadastros");
+    await expect(page.locator('[data-testid="page-title-cadastros"]')).toBeVisible({
+      timeout: 30_000,
+    });
+  });
+});
+
+// /admin/status está dentro do bloco <DevRoute> (admin-routes.tsx:171-206), que
+// só deixa passar o papel `dev` (DevRoute.tsx:38,172-181) e, quando reprova,
+// renderiza DevAccessDeniedPage SEM trocar a URL. Com credencial de admin o
+// teste ficaria verde mostrando a tela de acesso negado.
+test.describe("Órfãos A — /admin/status (logado como dev, produção)", () => {
+  test.beforeEach(async ({ page }) => {
+    await loginAs(page, "dev");
+  });
+
+  test("/admin/status renderiza os cartões de pipeline", async ({ page }) => {
+    await gotoAndSettle(page, "/admin/status");
+    await expect(page).not.toHaveURL(AUTH_RE);
+    await logRendered(page, "/admin/status");
+    await expect(page.locator('[data-testid="page-title-status"]')).toBeVisible({
+      timeout: 30_000,
+    });
   });
 });
