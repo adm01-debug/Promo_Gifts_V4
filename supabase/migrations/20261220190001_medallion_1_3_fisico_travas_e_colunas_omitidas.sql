@@ -719,6 +719,7 @@ DO $m13_pos$
 DECLARE
   r record;
   v_md5 text;
+  v_def text;
 BEGIN
   FOR r IN SELECT e.nome, e.assinatura, e.proowner, e.proacl, e.proconfig, p.proowner AS dono_d, p.proacl AS acl_d, p.proconfig AS cfg_d
              FROM _m13_estado e JOIN pg_proc p ON p.oid = e.assinatura::regprocedure LOOP
@@ -746,11 +747,12 @@ BEGIN
   SELECT md5(pg_get_functiondef(p.oid)) INTO v_md5 FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'fn_promote_padronizacao' AND pg_get_function_identity_arguments(p.oid) = 'p_id uuid';
   -- 2026-12-13: a checagem por md5 exato ficou impossivel (o corpo vivo ja nao era nenhum dos
   -- revisados). O pos-check passa a exigir os recursos que a 1.3 instala, que e o que importa.
-  IF position('fn_padronizacao_decidir_categoria' IN pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure)) = 0
-     OR position('fn_padronizacao_decidir_tecnica' IN pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure)) = 0
-     OR position('fn_padronizacao_decidir_material' IN pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure)) = 0
-     OR position('sync_status = ''synced''' IN pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure)) = 0
-     OR position('padronizacao_id' IN pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure)) = 0 THEN
+  v_def := pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure);
+  IF position('fn_padronizacao_decidir_categoria' IN v_def) = 0
+     OR position('fn_padronizacao_decidir_tecnica' IN v_def) = 0
+     OR position('fn_padronizacao_decidir_material' IN v_def) = 0
+     OR v_def !~ 'sync_status[[:space:]]*=[[:space:]]*''synced'''
+     OR position('padronizacao_id' IN v_def) = 0 THEN
     RAISE EXCEPTION 'MEDALLION-1.3: fn_promote_padronizacao apos a migration nao tem F2.2/1.3 (md5 %)', v_md5;
   END IF;
   SELECT md5(pg_get_triggerdef(t.oid)) INTO v_md5 FROM pg_trigger t
