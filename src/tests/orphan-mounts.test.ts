@@ -321,3 +321,27 @@ describe('as miniaturas de arte salva do kit continuam com URL assinada', () => 
     expect(thumb).toContain('useSignedPersonalizationImageUrl(url)');
   });
 });
+
+describe('o boot valida as políticas de RLS das tabelas críticas', () => {
+  it('AppBootstrap chama validateRLSPolicies depois de confirmar a sessão', () => {
+    const boot = ler('src/components/providers/AppBootstrap.tsx');
+    expect(boot).toContain("from '@/lib/supabase/rls-validator'");
+    expect(boot).toContain('void validateRLSPolicies();');
+    const posSessao = boot.indexOf('if (!sessionData?.session) return;');
+    expect(posSessao).toBeGreaterThan(-1);
+    expect(boot.indexOf('void validateRLSPolicies();')).toBeGreaterThan(posSessao);
+  });
+
+  it('o validador cobre as quatro tabelas críticas e nunca lança', () => {
+    const v = ler('src/lib/supabase/rls-validator.ts');
+    for (const t of [
+      'profiles',
+      'organizations',
+      'workspace_notifications',
+      'discount_approval_requests',
+    ]) {
+      expect(v).toContain(t);
+    }
+    expect(v).toContain('rls_validation_failed');
+  });
+});

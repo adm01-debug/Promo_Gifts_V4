@@ -4,6 +4,7 @@ import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { isSupabaseLighthousePlaceholder } from '@/lib/env/supabase-placeholder';
 
 import { logger } from '@/lib/logger';
+import { validateRLSPolicies } from '@/lib/supabase/rls-validator';
 /**
  * AppBootstrap — shell global com fallback de manutenção sem bloquear o boot público.
  */
@@ -19,6 +20,13 @@ export function AppBootstrap({ children }: { children: ReactNode }) {
         // só gera 42501 no log do banco e deixa maintenanceMode em false de qualquer forma.
         const { data: sessionData } = await supabase.auth.getSession();
         if (!sessionData?.session) return;
+
+        // rls-validator existia pronto e nenhuma tela o chamava: as 4 tabelas críticas
+        // (profiles, organizations, workspace_notifications, discount_approval_requests)
+        // ficavam sem nenhuma verificação de RLS no boot. A função nunca lança e só
+        // escreve no log estruturado (rls_validation_ok / rls_validation_failed), então
+        // não atrasa nem bloqueia o boot do usuário logado.
+        void validateRLSPolicies();
 
         const { data, error } = await supabase
           .from('system_settings')
