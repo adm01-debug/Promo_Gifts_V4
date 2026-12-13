@@ -3314,3 +3314,9 @@ Busca do catalogo, cadastro, edicao e sincronizacao de produto estavam bloqueado
 Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar fora de
 `extensions` em `public` (66 -> 0), `search_products_fulltext('caneca')` e
 `fn_super_filtro('caneca', ...)` retornam 5 linhas e o `UPDATE` em `products` completa.
+
+## 2026-12-13 — Bloco 1.5 do plano Medallion: ingestão e estoque da Asia por Bronze → Prata → Ouro
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220193000` | `20261220193000_medallion_1_5_ingestao_asia_fast_sync_bronze_prata_ouro.sql` | `fb1d8438d0511c504db207a1bc57db538b5ee6357aa3f1995d146dea392b06ec` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220193000`), com aprovação do dono, depois de `20261220130000` (usa `fn_spot_safe_date`). `fn_ingest_asia_product`: `ON CONFLICT (supplier_id, supplier_reference)` (constraint `uq_supplier_product_raw`; `uq_spr_supplier_sku` NÃO é dropada). `fn_asia_stock_fast_sync(jsonb)` reescrita set-based Bronze → Prata → Ouro (`variant_supplier_sources` com SP em `stock_main_warehouse` e SC em `stock_other_warehouses`, `product_variants`, `color_swatches` só dos produtos alterados), sem `organization_id` fixo; 2ª execução = 0 linhas. Trava de deriva por md5 (4fc62f17…/af8f2140… e 046c321c…), ACL de anon/authenticated revogada (idempotente). Rollback em `supabase/rollbacks/20261220193000_rollback.sql`. A edge function `asia-ingestion` (`source_channel` `edge_function`) sai na mesma PR e só vai ao ar pelo `deploy-edge-functions.yml`. |
