@@ -51,7 +51,18 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
     // HoverCardTrigger asChild aplica as classes/estado no <p> do nome
     // (ProductTableRow.tsx:274-277).
     const nome = page.locator('p.cursor-default.truncate').first();
-    await nome.hover();
+    await nome.scrollIntoViewIfNeeded({ timeout: 15_000 });
+    // force: true pula a checagem de actionability — o cabeçalho fixo e o
+    // nprogress desta tela deixam o elemento "instável" e o hover sem force
+    // fica pendurado até o timeout do teste (run 49141988867).
+    await nome.hover({ force: true, timeout: 20_000 });
+    if (!(await page.locator('[data-radix-popper-content-wrapper]').first().isVisible().catch(() => false))) {
+      // Radix abre no pointerenter: move o mouse de fato sobre a caixa do nome.
+      const caixa = await nome.boundingBox();
+      if (caixa) {
+        await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2, { steps: 8 });
+      }
+    }
 
     // O HoverCard do ProductHoverPreview mostra preço e quantidade mínima.
     const card = page.locator('[data-radix-popper-content-wrapper]').first();
