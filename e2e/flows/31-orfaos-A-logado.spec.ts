@@ -111,6 +111,25 @@ test.describe("Órfãos A — telas de usuário (logado, produção)", () => {
     await expect(page).not.toHaveURL(AUTH_RE);
     await logRendered(page, "/meus-kits");
   });
+
+  test("/meus-kits duplica um kit de verdade e abre a cópia", async ({ page }) => {
+    await gotoAndSettle(page, "/meus-kits");
+    await expect(page).not.toHaveURL(AUTH_RE);
+
+    // KitCard.tsx:294 — o único botão com este rótulo acessível é o de duplicar.
+    const duplicar = page.getByRole("button", { name: "Duplicar", exact: true });
+    const quantos = await duplicar.count();
+    test.skip(quantos === 0, "usuário do E2E não tem kit salvo em /meus-kits para duplicar");
+
+    await duplicar.first().click();
+    // onSuccess navega para a cópia com o id devolvido por save_custom_kit_atomic
+    // (KitLibraryPage.tsx:282-283). A URL com o uuid só aparece se a gravação
+    // voltou do banco, então ela é a prova da escrita, não só do clique.
+    await expect(page).toHaveURL(/\/montar-kit\?kit=[0-9a-f-]{36}/, { timeout: 60_000 });
+    console.log(
+      `[A-LOGADO] /meus-kits duplicar: ${quantos} kit(s) com botão Duplicar; cópia aberta em ${page.url()}`,
+    );
+  });
 });
 
 /**
