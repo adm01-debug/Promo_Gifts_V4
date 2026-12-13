@@ -588,3 +588,27 @@ Cada linha: item, status antigo → novo e a evidência usada.
   (`Number.isFinite`). Verificação negativa: revertendo o fix, os 2 casos falham (reproduzido).
 - **Hooks de kit e markup**: `useKitPriceValidation`, `useKitCatalogPriceRefresh`, `useKitMinQuantityValidation`
   e `quoteMarkup` já tinham teste (`tests/hooks/`, `src/hooks/quotes/__tests__/`); nada pendente ali.
+## Fórmulas das RPCs de orçamento e relatório de total divergente (2026-12-13)
+
+- **orcamentos-quotes linha 23** `nao_iniciado · codigo` -> `resolvido · docs`: `docs/quotes/rpcs-transacionais-formulas.md`
+  registra, a partir de `pg_proc.prosrc` em produção (não do texto das migrations), a fórmula canônica do total
+  (`quoteHelpers.ts:62-120`), as regras que a acompanham (desconto percentual tem prioridade, frete só em `fob_pre`,
+  markup acima de 50 recusado, `NaN` levanta erro), tabela de todos os triggers que recalculam valores em `quotes` e a
+  responsabilidade de cada RPC transacional: `update_quote_transactional` **não recalcula** (grava o número do
+  navegador, com CAS por `_expected_version`), `update_quote_with_discount_approval_transactional` delega e pede
+  aprovação, `respond_discount_approval_transactional` exige `_expected_version` e é idempotente em retry,
+  `create_kit_quote_transactional` é o único que recalcula o total no servidor e `convert_quote_to_order` herda o
+  que o cliente aprovou.
+- **orcamentos-quotes linha 24** `nao_iniciado · codigo` -> `resolvido · dados`: `scripts/audit-quote-totals.sql`
+  (somente leitura, 6 relatórios) mede no banco real quantos orçamentos têm total divergente —
+  `docs/quotes/relatorio-total-divergente.md`. Resultado de 2026-12-13: 8 orçamentos / 15 itens, **4 com `subtotal`
+  fora da regra atual**, **2 com `total` divergente** (−R$ 0,25 e −R$ 0,12), **0 enviados ao cliente** (nenhum em
+  `sent_to_client`/`approved`/`converted`, `sent_at`/`viewed_at` nulos, `view_count` 0), exposição **R$ 0,37**.
+  Personalização e desconto derivado: 0 divergências.
+- **Duas causas distintas, nenhuma de dados legados apenas**: (a) o trigger `trg_quotes_recalc_from_items`
+  (`fn_quotes_recalc_subtotal_from_items`) recalcula `subtotal` pelo caminho **agregado** e sobrescreve o valor
+  linha a linha do builder — é regra viva, volta a divergir em qualquer orçamento com markup e linha fracionada;
+  (b) em `5c90b223` e `fc8abad5` (janeiro/2026) o `subtotal` ficou no custo real enquanto o `total` recebeu markup —
+  o total está certo, a identidade `total = subtotal − desconto + frete` não.
+- **Pendência aberta, fora deste PR**: alinhar `fn_quotes_recalc_subtotal_from_items` à regra linha a linha. É
+  migration em banco de produção (regra 8), então vai em PR própria para decisão do dono.
