@@ -489,3 +489,17 @@ describe('o splash de carregamento continua cobrindo o boot', () => {
     expect(main).not.toContain("import App from './App.tsx'");
   });
 });
+
+describe('a barra de vistos recentemente deixa de ser orfa', () => {
+  it('a pagina de produto monta RecentlyViewedBar', () => {
+    // Barra (149 linhas) e sync com o servidor existiam desde antes do popover,
+    // mas so RecentViewedPopover era montado (CatalogHeader, FiltersPage). Quem
+    // abria um produto nao tinha atalho para voltar ao que acabou de ver, e o
+    // unico consumidor do store na pagina era o proprio alimentador.
+    const pagina = ler('src/pages/products/ProductDetail.tsx');
+    expect(pagina).toContain("from '@/components/products/RecentlyViewedBar'");
+    expect(pagina).toContain('<RecentlyViewedBar');
+    // O alimentador continua sendo a propria pagina de produto.
+    expect(pagina).toContain('addToRecentlyViewed(product.id)');
+  });
+});
