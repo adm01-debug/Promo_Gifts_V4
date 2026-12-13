@@ -264,3 +264,27 @@ describe('o boot da aplicação mostra a tela de carregamento', () => {
     );
   });
 });
+
+describe('as visões Kanban e Dashboard de orçamentos continuam alcançáveis', () => {
+  it('a lista de orçamentos leva ao Kanban', () => {
+    // A rota `/orcamentos/kanban` existia (quote-routes.tsx:27), a página tinha
+    // o seletor de volta para Lista e Dashboard e `routePrefetch.ts` já a
+    // pré-carregava — mas nenhum botão, link ou item de menu chegava até ela.
+    // Com isso `/orcamentos/dashboard`, que só é alcançado pelo Kanban, também
+    // ficava inacessível. Se o botão sair, as duas telas se perdem de novo.
+    const lista = ler('src/pages/quotes/QuotesListPage.tsx');
+    expect(lista).toContain("navigate('/orcamentos/kanban')");
+    expect(lista).toContain('data-testid="quotes-kanban-button"');
+
+    const rotas = ler('src/routes/quote-routes.tsx');
+    expect(rotas).toContain('path="/orcamentos/kanban"');
+    expect(rotas).toContain('<QuotesKanbanPage />');
+  });
+
+  it('o Kanban continua oferecendo a volta para Lista e Dashboard', () => {
+    const kanban = ler('src/pages/quotes/QuotesKanbanPage.tsx');
+    expect(kanban).toContain("navigate('/orcamentos')");
+    expect(kanban).toContain("navigate('/orcamentos/dashboard')");
+    expect(kanban).toContain('<QuoteKanbanBoard');
+  });
+});
