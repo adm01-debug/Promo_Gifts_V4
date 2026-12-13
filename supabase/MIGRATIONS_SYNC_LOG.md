@@ -3359,6 +3359,11 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
+## 2026-12-13 — Medallion 1.1: fn_promote_variants_of_parent (campos perdidos Prata -> Ouro, colisão de SKU, VSS sempre)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220191000` | `20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql` | `c0fb9db9524af040dff0e4a8d7fe0e6dcbd5643ad3803a7a8d094fe8b551f00d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220191000`), com aprovacao do dono, depois da 20261220160000 (1.2) e da 20261220120000 (0.4). Redefine `fn_promote_variants_of_parent` (trava de deriva por md5; dono, ACL e search_path preservados), propaga supplier_thumbnail, imagens, videos, multiplicador, cost_price_2, min_qty_1..5 e janelas next_* da Prata para a VSS (e janelas para product_variants), cria a VSS de toda variante e recusa colisao de SKU entre produtos sem derrubar o lote. Backfill idempotente na mesma migration (so preenche lacuna) com backup em `_bkp_pvp_*_20261213`. Rollback em `supabase/rollbacks/20261220191000_rollback.sql` (restaura a funcao e os valores dos UPDATEs a partir do backup; as VSS criadas pelo backfill permanecem, sem DELETE; listar com `_bkp_pvp_vss_20261213` onde `bkp_op = 'insert'`). Teste em `tests/sql/medallion-1-1/`. |
 
 ## 2026-12-13 — Bloco 3.2: refresh das MVs separado em leve (catálogo) e pesado (analytics)
 
