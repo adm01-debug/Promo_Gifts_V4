@@ -1,7 +1,7 @@
 -- Rollback de 20261220170000_fornecedor_manual_protegido_bronze_e_frescor
 -- Devolve fn_bronze_mark_absent (md5 4b2236794dbf93718ebb1da7f2a6e22f) e v_supplier_freshness
--- (filtro so sync_enabled = true) ao estado de 10/12/2026. Owner/COMMENT preservados; o GRANT de EXECUTE a anon
--- que a migration removeu e devolvido (restaura o ACL exato anterior; reaplicar a migration tira de novo).
+-- (filtro so sync_enabled = true) ao estado de 10/12/2026. Owner/COMMENT preservados. NAO devolve EXECUTE a anon:
+-- em producao o ACL lido em 10/12 ja era {postgres=X,service_role=X} (sem anon); o REVOKE da migration e no-op la.
 
 CREATE OR REPLACE FUNCTION public.fn_bronze_mark_absent(p_supplier_code text, p_run_id uuid)
  RETURNS integer
@@ -19,7 +19,6 @@ begin
   get diagnostics v_n = row_count;
   return v_n;
 end $function$;
-GRANT EXECUTE ON FUNCTION public.fn_bronze_mark_absent(text, uuid) TO anon;
 
 CREATE OR REPLACE VIEW public.v_supplier_freshness
 WITH (security_invoker = true) AS
