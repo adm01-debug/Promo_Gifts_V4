@@ -13,8 +13,9 @@
  *  - Web Share API quando disponível, com fallback copiar link
  *  - Botão "Página X de N" clicável (abre TOC)
  *
- * v1: lê do localStorage (mesmo browser). A leitura cross-device chega
- * quando a migração Gold for aprovada.
+ * Marcadores e última página: localStorage-first, com sync best-effort nas edges
+ * magazine-reader-state-read/-write (useMagazineReaderState). A tabela
+ * magazine_reader_state já existe com RLS; o client nunca fala com ela direto.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -46,7 +47,7 @@ import { MagazinePageRenderer } from './components/MagazinePageRenderer';
 import { PublicMagazineToc } from './components/PublicMagazineToc';
 import { MagazineMiniMap } from './components/MagazineMiniMap';
 import { KeyboardHelpOverlay } from './components/KeyboardHelpOverlay';
-import { useMagazineBookmarks } from './hooks/useMagazineBookmarks';
+import { useMagazineReaderState } from './hooks/useMagazineReaderState';
 import { usePageZoom } from './hooks/usePageZoom';
 import { usePresentationMode } from './hooks/usePresentationMode';
 import './magazine.css';
@@ -78,7 +79,9 @@ export default function PublicMagazineView() {
   const [direction, setDirection] = useState<-1 | 1>(1);
   const rootRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
-  const { toggle: toggleBookmark, has: hasBookmark, bookmarks } = useMagazineBookmarks(token);
+  const { toggleBookmark, hasBookmark, bookmarks, lastPageIndex, setLastPage } =
+    useMagazineReaderState(token);
+  const resumedRef = useRef(false);
 
   /* ---------------- Load ---------------- */
   useEffect(() => {
@@ -185,15 +188,21 @@ export default function PublicMagazineView() {
   /* ---------------- Persistência da última página lida (N: debounce 500ms) ---------------- */
   useEffect(() => {
     if (!token || !total) return;
-    const id = window.setTimeout(() => {
-      try {
-        localStorage.setItem(LAST_PAGE_KEY(token), String(safeIdx));
-      } catch {
-        /* localStorage cheio/desabilitado — silencioso */
-      }
-    }, 500);
+    const id = window.setTimeout(() => setLastPage(safeIdx), 500);
     return () => window.clearTimeout(id);
-  }, [token, safeIdx, total]);
+  }, [token, safeIdx, total, setLastPage]);
+
+  /* ---------------- Retomada cross-device ----------------
+     O hook hidrata `lastPageIndex` da edge magazine-reader-state-read depois do
+     primeiro render, então a página aberta em outro aparelho só chega aqui. Só
+     salta se o leitor ainda está na capa e não pediu página pela URL. */
+  useEffect(() => {
+    if (resumedRef.current || !total) return;
+    if (searchParams.get('p')) return;
+    if (pageIdx !== 0 || lastPageIndex <= 0) return;
+    resumedRef.current = true;
+    setPageIdx(Math.min(lastPageIndex, total - 1));
+  }, [lastPageIndex, total, pageIdx, searchParams]);
 
   /* ---------------- Zoom por página ---------------- */
   const zoom = usePageZoom(safeIdx);
@@ -225,16 +234,33 @@ export default function PublicMagazineView() {
         t instanceof HTMLInputElement ||
         t instanceof HTMLTextAreaElement ||
         t instanceof HTMLSelectElement
-      ) return;
+      )
+        return;
       // C2: Space em botão focado é ação nativa — não avança página também
       if (e.key === ' ' && t instanceof HTMLButtonElement) return;
 
       // ESC com precedência
       if (e.key === 'Escape') {
-        if (tocOpen) { e.preventDefault(); setTocOpen(false); return; }
-        if (helpOpen) { e.preventDefault(); setHelpOpen(false); return; }
-        if (zoom.state.scale === 2) { e.preventDefault(); zoom.reset(); return; }
-        if (presentation.active) { e.preventDefault(); presentation.stop(); return; }
+        if (tocOpen) {
+          e.preventDefault();
+          setTocOpen(false);
+          return;
+        }
+        if (helpOpen) {
+          e.preventDefault();
+          setHelpOpen(false);
+          return;
+        }
+        if (zoom.state.scale === 2) {
+          e.preventDefault();
+          zoom.reset();
+          return;
+        }
+        if (presentation.active) {
+          e.preventDefault();
+          presentation.stop();
+          return;
+        }
         return;
       }
 
@@ -286,22 +312,26 @@ export default function PublicMagazineView() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  // Intentional: sub-field deps are more granular than the full objects.
-  // zoom/presentation return new object refs each render — adding them as objects
-  // would cause the listener to be removed/added on every render (loop).
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Intentional: sub-field deps are more granular than the full objects.
+    // zoom/presentation return new object refs each render — adding them as objects
+    // would cause the listener to be removed/added on every render (loop).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
-    prev, next, go, toggleFullscreen, total, toggleBookmark, safeIdx,
-    tocOpen, helpOpen,
-    zoom.state.scale, zoom.reset,
-    presentation.active, presentation.toggle, presentation.stop,
+    prev,
+    next,
+    go,
+    toggleFullscreen,
+    total,
+    toggleBookmark,
+    safeIdx,
+    tocOpen,
+    helpOpen,
+    zoom.state.scale,
+    zoom.reset,
+    presentation.active,
+    presentation.toggle,
+    presentation.stop,
   ]);
-
-
-
-
-
-
 
   /* ---------------- Swipe (desabilitado quando zoom ativo) ---------------- */
   const onTouchStart = (e: React.TouchEvent) => {
@@ -370,10 +400,12 @@ export default function PublicMagazineView() {
     );
   }
 
-  
-
   return (
-    <div ref={rootRef} className="min-h-screen bg-neutral-950 py-6 focus:outline-none" tabIndex={-1}>
+    <div
+      ref={rootRef}
+      className="min-h-screen bg-neutral-950 py-6 focus:outline-none"
+      tabIndex={-1}
+    >
       {/* Anúncio para leitores de tela */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         Página {safeIdx + 1} de {total}
@@ -394,7 +426,9 @@ export default function PublicMagazineView() {
             variant="secondary"
             size="sm"
             onClick={() => toggleBookmark(safeIdx)}
-            aria-label={hasBookmark(safeIdx) ? 'Remover marcador desta página (B)' : 'Marcar esta página (B)'}
+            aria-label={
+              hasBookmark(safeIdx) ? 'Remover marcador desta página (B)' : 'Marcar esta página (B)'
+            }
             title={hasBookmark(safeIdx) ? 'Remover marcador (B)' : 'Marcar página (B)'}
             aria-pressed={hasBookmark(safeIdx)}
           >
@@ -466,7 +500,12 @@ export default function PublicMagazineView() {
           <Button variant="secondary" size="sm" onClick={openPrint} aria-label="Baixar PDF">
             <Printer className="mr-2 h-4 w-4" /> Baixar PDF
           </Button>
-          <Button variant="secondary" size="sm" onClick={openWhatsApp} aria-label="Compartilhar no WhatsApp">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={openWhatsApp}
+            aria-label="Compartilhar no WhatsApp"
+          >
             <MessageCircle className="mr-2 h-4 w-4" /> WhatsApp
           </Button>
           {typeof navigator !== 'undefined' && 'share' in navigator ? (
@@ -491,12 +530,7 @@ export default function PublicMagazineView() {
           const p = pages[idx];
           if (!p) return null;
           return (
-            <MagazinePageRenderer
-              magazine={magazine}
-              page={p}
-              totalPages={total}
-              fitContainer
-            />
+            <MagazinePageRenderer magazine={magazine} page={p} totalPages={total} fitContainer />
           );
         }}
       />

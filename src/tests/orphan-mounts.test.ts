@@ -211,3 +211,56 @@ describe('os cartões de saúde por fornecedor continuam montados em /admin/stat
     );
   });
 });
+
+describe('a revista pública usa o estado de leitor que sincroniza entre aparelhos', () => {
+  it('PublicMagazineView consome useMagazineReaderState, não o hook só-local', () => {
+    const tela = ler('src/pages/magazine/PublicMagazineView.tsx');
+    expect(tela).toContain(
+      "import { useMagazineReaderState } from './hooks/useMagazineReaderState'",
+    );
+    expect(tela).toContain('useMagazineReaderState(token)');
+    expect(tela).not.toContain('useMagazineBookmarks');
+    // a última página passa pelo hook (que grava local e sincroniza), não por localStorage.setItem
+    expect(tela).toContain('setLastPage(safeIdx)');
+    expect(tela).toContain('setPageIdx(Math.min(lastPageIndex, total - 1))');
+  });
+
+  it('o hook fala com as edges e não com a tabela magazine_reader_state', () => {
+    const hook = ler('src/pages/magazine/hooks/useMagazineReaderState.ts');
+    expect(hook).toContain('magazine-reader-state-read');
+    expect(hook).toContain('magazine-reader-state-write');
+    // sem import do client: a tabela magazine_reader_state só é tocada pelas edges
+    expect(hook).not.toContain('@/integrations/supabase/client');
+  });
+});
+
+describe('o diálogo de categoria mostra cores e atributos vinculados', () => {
+  it('CategoriesManager monta CategoryCatalogDetails com id e slug da categoria', () => {
+    const tela = ler('src/components/admin/categories-manager/CategoriesManager.tsx');
+    expect(tela).toContain("import { CategoryCatalogDetails } from './CategoryCatalogDetails'");
+    expect(tela).toContain(
+      '<CategoryCatalogDetails categoryId={editing.id} categorySlug={editing.slug} />',
+    );
+  });
+
+  it('o painel lê a paleta e os atributos pelos hooks de catálogo', () => {
+    const painel = ler('src/components/admin/categories-manager/CategoryCatalogDetails.tsx');
+    expect(painel).toContain('useCategoryColors(categorySlug)');
+    expect(painel).toContain('useCategoryAttributes(categoryId)');
+    expect(ler('src/hooks/products/useCategoryColors.ts')).toContain("rpc('get_category_colors'");
+    expect(ler('src/hooks/products/useCategoryAttributes.ts')).toContain(
+      "from('category_attributes')",
+    );
+  });
+});
+
+describe('o boot da aplicação mostra a tela de carregamento', () => {
+  it('o Suspense raiz do App usa LoadingScreen, não um retângulo vazio', () => {
+    const app = ler('src/App.tsx');
+    expect(app).toContain("import LoadingScreen from '@/components/LoadingScreen'");
+    expect(app).toContain('<Suspense fallback={<LoadingScreen />}>');
+    expect(app).not.toContain(
+      '<Suspense fallback={<div className="min-h-screen bg-[#030508]" />}>',
+    );
+  });
+});
