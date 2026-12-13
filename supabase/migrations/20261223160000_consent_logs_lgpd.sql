@@ -19,7 +19,7 @@
 --
 -- Quem le: o dono, e supervisor ou acima (auditoria/compliance). anon nao tem grant algum.
 --
--- Rollback: supabase/rollbacks/20261223150000_rollback.sql
+-- Rollback: supabase/rollbacks/20261223160000_rollback.sql
 -- =============================================================================
 
 create table if not exists public.consent_logs (

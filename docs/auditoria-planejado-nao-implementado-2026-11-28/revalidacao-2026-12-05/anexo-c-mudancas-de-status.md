@@ -1177,13 +1177,13 @@ Politica de Privacidade, quando nem em qual versao. Medido antes de agir: **zero
 
 Implementado ponta a ponta:
 
-- `supabase/migrations/20261223150000_consent_logs_lgpd.sql` — tabela `public.consent_logs`
+- `supabase/migrations/20261223160000_consent_logs_lgpd.sql` — tabela `public.consent_logs`
   (`user_id` FK `auth.users` on delete cascade, `kind` com check `terms|privacy|marketing`, `version`
   com check `^\d{4}-\d{2}-\d{2}$`, `accepted_at`, `ip_address`, `user_agent`, `metadata`), indice unico
   `(user_id, kind, version)` e indice de leitura `(user_id, kind, accepted_at desc)`. RLS ligada:
   `select` para o dono ou `is_supervisor_or_above()`, `insert` so com `user_id = auth.uid()`; **sem**
   policy de UPDATE/DELETE (log imutavel) e `revoke all ... from anon`. Rollback em
-  `supabase/rollbacks/20261223150000_rollback.sql`.
+  `supabase/rollbacks/20261223160000_rollback.sql`.
 - `src/lib/legal/consent.ts` — `CONSENT_VERSIONS` (`2026-05-16`, a data publicada no rodape das duas
   paginas), `missingConsents()`, `fetchAcceptedConsents()` (propaga erro) e `recordConsent()`
   (idempotente: trata `23505` como sucesso).
