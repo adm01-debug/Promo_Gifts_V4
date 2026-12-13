@@ -1294,3 +1294,70 @@ os helpers.
 
 Guarda: `tests/rls/kit-colaborador-access.test.ts` (7 casos). Verificado: `tests/rls` verde, `eslint`
 exit 0, `tsc -p tsconfig.app.json` 0 erros.
+
+## Kit Maker — P0 do custo de personalização e paridade tela/PDF (2026-12-24)
+
+- **Anexo A, kit-maker linha 4 (P0)**: `parcial` → `implementado`. O total do kit não fecha
+  silenciosamente em R$ 0: `price-calculator.ts:47-52,164` sinaliza, `useKitBuilderQuote.ts:175`
+  bloqueia a criação do orçamento, a tela mostra "Preço pendente" e o PDF omite o total. Coberto por
+  `subtotal-personalization.test.ts:80-107` e `kitPdfGenerator.test.ts:200`.
+- **Anexo A, kit-maker linha 49**: `parcial` → `implementado`. Novo teste
+  `kitParidadeTelaPdf.test.tsx` prova que o total do resumo comercial e o do PDF são o mesmo número.
+  O rótulo de parcelas em si depende de decisão comercial (não há regra de parcelamento no orçamento).
+
+
+## Kit Maker — revalidação das linhas 33, 35 e 56 (2026-12-24)
+
+- **Linha 33** `parcial · codigo` → `parcial · dados`: a técnica por componente já é consultada
+  (`PersonalizationConfig.tsx:277` → `print_area_techniques`) com 5 testes; o que falta é a dimensão
+  por variante, que não existe no cadastro (`print_area_techniques` = 31.734 linhas / 4.400 produtos,
+  sem coluna de variante).
+- **Linha 35** `parcial`: paginação e estoque agregado já têm 3 testes; a lacuna real é a queda de
+  estoque durante a revisão, que o cache de 60s (`useKitStockValidation.ts:314`) e a ausência de
+  `refetchOnWindowFocus` (`query-config.ts:275`) escondem.
+- **Linha 56** `parcial`: o servidor revalida preço em `fn_kit_quote_assert_server_price`, mas não há
+  teste de paridade TS↔SQL nem versão da regra gravada no orçamento.
+
+- **Correção da linha 35 (2026-12-24)**: a reclassificação anterior dizia que a queda de estoque
+  durante a revisão ficava escondida pelo cache de 60s. Não fica: `useKitBuilderQuote.ts:381-391`
+  refaz a checagem ao vivo no clique de criar orçamento e aborta em `unavailable`/`unknown`. O item
+  passa a `implementado`; o cache só afeta o painel de resumo.
+
+
+## Revista e orçamentos — linhas 4 e 16 (2026-12-24)
+
+- **magazine-revista linha 4** `parcial · codigo` → `implementado`: publicar (8 contratos), despublicar e
+  arquivar (máquina de estados + RPC forward-only) e duplicar (3 casos) têm teste automatizado. A ressalva
+  que sobra é externa ao código: nenhum teste roda no GitHub Actions porque o repositório está com 0
+  runners.
+- **orcamentos-quotes linha 16** `nao_iniciado · codigo` → `resolvido · dados`: levantamento feito em
+  produção — 3 itens com personalização, 0 sem custo, 8 orçamentos, exposição de R$ 0.
+
+
+## Kit Maker — paridade TS×SQL da regra de encaixe (2026-12-13)
+
+**Item:** `anexo-a` · kit-maker · linha 56 (aparece em duas seções; ambas atualizadas).
+**Status:** `parcial · codigo` → `parcial · codigo`, com a pendência de teste de paridade fechada.
+
+**Divergência real encontrada (não era só falta de teste).** O editor
+(`src/lib/kit-builder/volume-calculator.ts`) valida com `PACKING_EFFICIENCY = 0.75` e exige que o item
+caiba nas dimensões internas em alguma orientação (`canFitInSpace`, dims ordenadas);
+`fn_check_item_fits` comparava com o **volume cheio** e ignorava orientação. Resultado: um item
+30×2×2 cm numa caixa 20×20×20 era recusado no editor e **aprovado** pelo servidor.
+
+**Correção.** `supabase/migrations/20261213130000_kit_fit_parity_packing_efficiency.sql`
+(rollback em `supabase/rollbacks/20261213130000_rollback.sql`) reescreve `fn_check_item_fits` com a regra
+canônica: `fits`, `available_volume` e `percentage_used` sobre a capacidade útil (volume interno
+× 0,75), `packaging_volume` devolve a capacidade útil — é o campo que
+`create_kit_quote_transactional` e `useKitFitsValidation` usam como limite, então os três
+consumidores passam a concordar sem tocar no front — e caixa/produto sem dimensões devolve
+`fits = NULL` em vez de um bloqueio inventado (mesma semântica de `confidence: 'unknown'` no TS).
+
+**Prova.** `tests/sql/kit-fit-parity/` (fixture + assert + `run-tests.py`, container `postgres:17.6`
+descartável, `--network none`): 7 asserções **PASS** em 2026-12-13, incluindo o caso da
+orientação e o de volume cheio que passa de 0,75. Os mesmos 7 cenários em
+`src/lib/kit-builder/__tests__/volume-calculator.parity.test.ts` (7/7 verde) fecham o lado TS. Regressão
+do bloco Kit: 49 arquivos / 325 testes verdes.
+
+**Pendente.** A migration é DDL em produção → regra 8: vai em PR aberta, aguardando o dono.
+O orçamento ainda não grava qual versão da regra o aprovou.
