@@ -159,6 +159,7 @@ Estes segredos são injetados automaticamente pelo Supabase em toda edge functio
 | `SUPABASE_URL` | Supabase Auto | 81+ funções (praticamente todas) |
 | `SUPABASE_ANON_KEY` | Supabase Auto | 32+ funções via `_shared/credentials.ts` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase Auto | 73+ funções via `_shared/credentials.ts` |
+| `CI_VITALITY_REPO` | Config (opcional; padrão `adm01-debug/Promo_Gifts_V4`) | ci-vitality-monitor/index.ts |
 | `SUPABASE_DB_URL` | Supabase Auto | `cnpj-lookup`, `tests/` |
 
 ### Segredos de serviços externos

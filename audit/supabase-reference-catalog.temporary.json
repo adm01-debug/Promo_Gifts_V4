@@ -1127,6 +1127,30 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC criada pela migration supabase/migrations/20261222130000_quote_public_approval_portal.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_dev_ci_vitality",
+      "file": "src/hooks/admin/useCiVitality.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "Criada pela migration supabase/migrations/20261224170000_ci_vitality_monitor.sql (PR #5371), ainda nao aplicada no canonico via db-apply-migration.yml (conferido via pg_catalog em 2026-12-13: objeto ausente). Remover esta excecao e registrar em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "relation",
+      "name": "ci_vitality_snapshots",
+      "file": "supabase/functions/ci-vitality-monitor/index.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "Criada pela migration supabase/migrations/20261224170000_ci_vitality_monitor.sql (PR #5371), ainda nao aplicada no canonico via db-apply-migration.yml (conferido via pg_catalog em 2026-12-13: objeto ausente). Remover esta excecao e registrar em relations so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "relation",
+      "name": "ci_vitality_alerts",
+      "file": "supabase/functions/ci-vitality-monitor/index.ts",
+      "occurrences": 4,
+      "stage": 103,
+      "reason": "Criada pela migration supabase/migrations/20261224170000_ci_vitality_monitor.sql (PR #5371), ainda nao aplicada no canonico via db-apply-migration.yml (conferido via pg_catalog em 2026-12-13: objeto ausente). Remover esta excecao e registrar em relations so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
