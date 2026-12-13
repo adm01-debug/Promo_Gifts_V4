@@ -188,6 +188,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ### P1 — Assistente de IA do mockup (Matheus) montado em produção sem nenhuma chamada de IA (linhas 9 e 38)
 - Evidência: MockupGenerator.tsx:556 renderiza AIMockupAssistant; AIMockupAssistant.tsx:94 freeTextEnabled=import.meta.env.DEV, :113 setTimeout, :120 ASSISTANT_UNAVAILABLE_MSG; grep invoke/fetch( -> 0; SQL ai_usage_logs ilike '%mockup%' = 0.
 - Impacto: O vendedor vê um assistente de IA que nunca responde de verdade; a edge mockup-assistant existe e nunca foi chamada.
+> **Status 2026-12-13:** `resolvido` pela PR #4788 (`db835ce8d0`). `src/components/ai/AIMockupAssistant.tsx` chama a edge `mockup-assistant` via `invokeEdge` (linhas 105-140), enviando as ultimas 10 mensagens em `history` e `context` (produto/tecnica/logo); `freeTextEnabled`, `setTimeout` e o fallback fixo nao existem mais. Medido em producao: a edge responde `401 UNAUTHORIZED_NO_AUTH_HEADER` sem token (esta publicada) e `ai_usage_logs` nao tem nenhuma linha `mockup-assistant` — ainda sem uso real, o que e adocao, nao fiaacao quebrada.
 
 ### P1 — Compartilhar criativo do Magic Up no WhatsApp não leva o criativo (linha 10)
 - Evidência: src/hooks/intelligence/magicUpShare.ts:50-52 devolve https://wa.me/?text=<texto> sem imageUrl; chamado em useMagicUpGeneration.ts:482.
@@ -200,6 +201,8 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ### P2 — Gerenciador de prompts de IA grava em tabela que nenhuma edge lê (linha 62)
 - Evidência: AdminPromptsIAPage.tsx:32 monta MockupPromptManager; grep mockup_prompt_configs em supabase/functions -> 0; SQL count mockup_prompt_configs = 0.
 - Impacto: Admin acha que está ajustando os prompts da geração de mockup, mas a mudança não tem efeito nenhum.
+> **Status 2026-12-13:** `resolvido`. `src/pages/admin/AdminWorkflowsPage.tsx:28` monta `WorkflowCanvas`, que delega toda a persistencia a `src/hooks/admin/useWorkflows.ts`: grava em `ai_workflows` (linhas 93, 116, 131, 160), lista execucoes em `ai_workflow_runs` (179) e executa pela edge `run-workflow` (254). Em producao as duas tabelas existem e estao com 0 linhas: nenhum workflow foi criado ainda — nao falta persistencia nem execucao.
+> **Status 2026-12-13:** `resolvido como legado declarado`. A geração de mockup não usa IA desde a remoção da rota "nano-banana": `supabase/functions/generate-mockup/index.ts:22-26` documenta o compositor determinístico e o texto da técnica vem de `src/hooks/mockup/techniquePrompts.ts` (não do banco), então a tabela não tem consumidor por design. `MockupPromptManager.tsx` agora abre com aviso (`data-testid="mockup-prompts-legado-aviso"`) e título "(legado)"; `AdminPromptsIAPage.tsx:28` deixou de descrever o painel como gerador ativo de IA. Guard: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) falha se o aviso sumir ou se alguma edge passar a ler `mockup_prompt_configs` sem atualizar o aviso.
 
 ## notificacoes-comunicacao (`dominios/notificacoes-comunicacao.md`)
 
