@@ -84,6 +84,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "process-scheduled-reports": { category: "authenticated", rationale: "Processamento dos relatórios agendados" },
   "process-queue": { category: "authenticated", rationale: "Fila de jobs do user" },
   "webhook-dispatcher": { category: "authenticated", rationale: "Dispatcher de webhooks com autenticação" },
+  "freight-quote": { category: "authenticated", rationale: "Cotacao de frete do vendedor: JWT valido + rate limit 60/min; a x-service-key da Loggi fica so no servidor" },
   "connections-hub-audit": { category: "authenticated", rationale: "Auditoria de conexões do user" },
   "connections-auto-test": { category: "authenticated", rationale: "Teste automático de conexões do user" },
   "connections-health-check": { category: "authenticated", rationale: "Health check das conexões do user" },

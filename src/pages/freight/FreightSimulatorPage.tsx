@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { QuoteBuilderProductSearch } from '@/components/quotes/QuoteBuilderProductSearch';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import { FreightQuotePanel } from '@/components/freight-plan/FreightQuotePanel';
 import { MixModeSelector, type MixModeProduct } from '@/components/freight-plan/MixModeSelector';
 import { useFreightPlan, type FreightPlanLine } from '@/hooks/freight/useFreightPlan';
 import { useDebounce } from '@/hooks/common';
@@ -376,6 +377,8 @@ export default function FreightSimulatorPage() {
                   products={productRows}
                   unavailable={unavailable}
                 />
+
+                <FreightQuotePanel plan={plan} />
 
                 <Button
                   className="w-full"
