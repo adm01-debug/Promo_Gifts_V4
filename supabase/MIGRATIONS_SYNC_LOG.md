@@ -3318,12 +3318,30 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 `extensions` em `public` (66 -> 0), `search_products_fulltext('caneca')` e
 `fn_super_filtro('caneca', ...)` retornam 5 linhas e o `UPDATE` em `products` completa.
 
+## 2026-12-13 — Bloco 1.5 do plano Medallion: ingestão e estoque da Asia por Bronze → Prata → Ouro
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220193000` | `20261220193000_medallion_1_5_ingestao_asia_fast_sync_bronze_prata_ouro.sql` | `fb1d8438d0511c504db207a1bc57db538b5ee6357aa3f1995d146dea392b06ec` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220193000`), com aprovação do dono, depois de `20261220130000` (usa `fn_spot_safe_date`). `fn_ingest_asia_product`: `ON CONFLICT (supplier_id, supplier_reference)` (constraint `uq_supplier_product_raw`; `uq_spr_supplier_sku` NÃO é dropada). `fn_asia_stock_fast_sync(jsonb)` reescrita set-based Bronze → Prata → Ouro (`variant_supplier_sources` com SP em `stock_main_warehouse` e SC em `stock_other_warehouses`, `product_variants`, `color_swatches` só dos produtos alterados), sem `organization_id` fixo; 2ª execução = 0 linhas. Trava de deriva por md5 (4fc62f17…/af8f2140… e 046c321c…), ACL de anon/authenticated revogada (idempotente). Rollback em `supabase/rollbacks/20261220193000_rollback.sql`. A edge function `asia-ingestion` (`source_channel` `edge_function`) sai na mesma PR e só vai ao ar pelo `deploy-edge-functions.yml`. |
+## 2026-12-13 — Medallion 1.4: selo de frescor de estoque deixa de ler o Bronze
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220192000` | `20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql` | `af9f5ef1daf3a6e0ef78d9289ef5103e54616edbb887ee051615ebe24efd41fc` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220192000`), com aprovacao do dono, **depois** de 20261220100000 (0.2) e 20261220130000 (0.1) (a propria migration aborta se faltarem). `fn_variant_stock_freshness(uuid[])` passa a ler `variant_supplier_sources.stock_synced_at` (Ouro); backfill idempotente do carimbo a partir do Bronze (XBZ e SOMARCAS excluidos = "desconhecido") com backup em `public._bkp_vss_stock_synced_at_20261213`. Rollback em `supabase/rollbacks/20261220192000_rollback.sql`. |
 ## 2026-12-13 — fn_cron_safe_run fechada para usuário logado (SQL arbitrário como postgres)
 
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224200000` | `20261224200000_fn_cron_safe_run_sem_authenticated.sql` | `3a9c459e35842ccaa827814b7488c76ee57677546350775047e8d90ae34bfecd` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224200000`), aprovada pelo dono no chat em 13/12/2026. REVOKE EXECUTE de PUBLIC/anon/authenticated em `fn_cron_safe_run(bigint,text,integer,text)` (SECURITY DEFINER, dono postgres, roda `EXECUTE p_sql`); service_role mantém, crons rodam como postgres. Rollback em `supabase/rollbacks/20261224200000_rollback.sql`. |
 
+## 2026-12-13 — arquivos de 2 migrations já aplicadas em produção voltam ao repositório (destrava o E40)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261212170000` | `20261212170000_gatilhos_updated_at_restantes.sql` | `8ec209dc5a71a6a66f0be9ad98b7b676132a244fc920bfbc047312b2d7d20fcf` | aplicada em produção em 2026-12-12 fora do workflow (ledger de produção: `name=gatilhos_updated_at_restantes.sql`, `created_by=copilot`, sem `statements`). O arquivo só confere que as funções genéricas de `updated_at` existem (no-op). NÃO reaplicar; recuperado da #5251 (branch de origem sem dono localizado). |
+| `20261212180000` | `20261212180000_unaccent_fora_do_search_path.sql` | `d27afc48072647a0bb8205f1b49c6a3b7526d019530b71b345ee300e802fc19c` | aplicada em produção em 2026-12-12 fora do workflow (ledger de produção: `name=unaccent_fora_do_search_path.sql`, `created_by=copilot`, sem `statements`). Efeito conferido em 2026-12-13, leitura em transação `READ ONLY`: 66 funções de `public` usam `unaccent()` e 0 estão sem `extensions` no `search_path`. NÃO reaplicar; idempotente se reexecutada. |
+
+Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migration por `remote_only` = 20261212170000 e 20261212180000 (aplicadas em produção, sem arquivo na main).
 ## 2026-12-13 — revista: link por cliente com registro de quem abriu, quantas vezes e de onde
 
 | versao | arquivo | sha256 | status |
@@ -3334,6 +3352,11 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224190000` | `20261224190000_trava_status_champions_em_quotes.sql` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224190000`), aprovada pelo dono no chat em 13/12/2026. Gatilho `trg_quotes_block_champions_owned_status` recusa approved/rejected/converted fora de `fn_apply_crm_callback` (flag local + papel fora de anon/authenticated); matriz de transições libera draft/sent→approved/rejected só no retorno; REVOKE EXECUTE de anon/authenticated em convert_quote_to_order, sign_quote_response, submit_quote_response, create_quote_approval_link e fn_apply_crm_callback. Rollback em `supabase/rollbacks/20261224190000_rollback.sql`. |
+## 2026-12-13 — Bloco 1.5 do plano Medallion: ingestão e estoque da Asia por Bronze → Prata → Ouro
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261220193000` | `20261220193000_medallion_1_5_ingestao_asia_fast_sync_bronze_prata_ouro.sql` | `fb1d8438d0511c504db207a1bc57db538b5ee6357aa3f1995d146dea392b06ec` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220193000`), com aprovação do dono, depois de `20261220130000` (usa `fn_spot_safe_date`). `fn_ingest_asia_product`: `ON CONFLICT (supplier_id, supplier_reference)` (constraint `uq_supplier_product_raw`; `uq_spr_supplier_sku` NÃO é dropada). `fn_asia_stock_fast_sync(jsonb)` reescrita set-based Bronze → Prata → Ouro (`variant_supplier_sources` com SP em `stock_main_warehouse` e SC em `stock_other_warehouses`, `product_variants`, `color_swatches` só dos produtos alterados), sem `organization_id` fixo; 2ª execução = 0 linhas. Trava de deriva por md5 (4fc62f17…/af8f2140… e 046c321c…), ACL de anon/authenticated revogada (idempotente). Rollback em `supabase/rollbacks/20261220193000_rollback.sql`. A edge function `asia-ingestion` (`source_channel` `edge_function`) sai na mesma PR e só vai ao ar pelo `deploy-edge-functions.yml`. |
 ## 2026-12-13 — gravação de estoque (stock_snapshots) volta a funcionar
 
 | versao | arquivo | sha256 | status |
@@ -3348,3 +3371,8 @@ Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captur
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261213160000` | `20261213160000_revoga_execute_secd_internal_authenticated.sql` | `585924b8b9c436151a4f9073d5a3085bd6df6dad5606cac20fbea157c7b4e499` | pendente — aplicar via `db-apply-migration.yml` (`version=20261213160000`), com aprovação do dono. Revoga `EXECUTE` de `PUBLIC`/`anon`/`authenticated` em 192 funções SECURITY DEFINER internas (sem RPC, sem policy, sem uso em src/ ou supabase/functions/) e re-concede a `service_role`; registra nomes em `public.secd_execute_revoked`. Rollback em `supabase/rollbacks/20261213160000_rollback.sql`.
+## 2026-12-13 — credenciais de fornecedores saem do texto puro e vão para o Vault
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261213140500` | `20261213140500_supplier_credentials_para_vault.sql` | `4bc6172f63857c5e30ef78772228ec76d69debd0d65a10432801a6b97a479410` | pendente — aplicar via `db-apply-migration.yml` (`version=20261213140500`), com aprovação do dono. Copia `suppliers.api_credentials` (3 fornecedores com credencial) para `vault.secrets`, troca o valor da coluna por `{"vault_ref": ...}` e instala `suppliers_api_credentials_guard_trg` recusando `password`/`token`/`secret`/`api_key`/`credential` em qualquer nível do JSON. Rollback em `supabase/rollbacks/20261213140500_rollback.sql`.
