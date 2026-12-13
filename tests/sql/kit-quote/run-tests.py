@@ -201,6 +201,57 @@ def run_cases(psql: list[str], output: Path, transport: str) -> int:
            digest.stdout.strip() == hashlib.md5(body.encode()).hexdigest(),
            got=digest.stdout.strip(), expected=hashlib.md5(body.encode()).hexdigest())
 
+    # -----------------------------------------------------------------
+    # Concorrencia real: dois clientes com a MESMA request id e payload.
+    # Sao duas conexoes distintas; o pg_advisory_xact_lock da funcao tem de
+    # serializar, e o segundo tem de receber o mesmo orcamento sem criar linha.
+    # -----------------------------------------------------------------
+    sql("UPDATE harness.server_state SET server_total = 100, price_error = NULL;")
+    actor = '00000000-0000-0000-0000-0000000000f1'
+    request = '00000000-0000-0000-0000-0000000000e1'
+    itens = ("jsonb_build_array(harness.item_ok('00000000-0000-0000-0000-0000000000b1', 2, 0), "
+             "harness.item_ok('00000000-0000-0000-0000-0000000000a1', 4, 1))")
+    chamada = (f"SELECT (public.create_kit_quote_transactional('{request}'::uuid, "
+               f"harness.quote_payload(100), {itens})).id;")
+    cabecalho = f"SELECT set_config('harness.actor_id', '{actor}', false);"
+
+    antes = sql("SELECT (SELECT count(*) FROM public.quotes) || '/' || (SELECT count(*) FROM public.kit_quote_requests);")
+    antes_txt = antes.stdout.strip()
+
+    primeiro = subprocess.Popen(psql + ['-v', 'ON_ERROR_STOP=1'], env=ENV, text=True,
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    primeiro.stdin.write(f"BEGIN;\n{cabecalho}\n{chamada}\nSELECT pg_sleep(2);\nCOMMIT;\n")
+    primeiro.stdin.close()
+    primeiro.stdin = None  # communicate() nao deve tentar reflush
+    time.sleep(0.8)
+
+    inicio = time.monotonic()
+    segundo = subprocess.run(psql + ['-v', 'ON_ERROR_STOP=1'], env=ENV, text=True, capture_output=True,
+                             input=f"{cabecalho}\n{chamada}\n")
+    esperou = time.monotonic() - inicio
+
+    saida_a, erro_a = primeiro.communicate(timeout=120)
+    transcript.append('concorrencia A\n' + saida_a + erro_a)
+    transcript.append('concorrencia B\n' + segundo.stdout + segundo.stderr)
+
+    def uuid_da(txt: str) -> str:
+        achados = [l.strip() for l in txt.splitlines()
+                   if len(l.strip()) == 36 and l.strip().count('-') == 4]
+        return achados[-1] if achados else ''
+
+    id_a, id_b = uuid_da(saida_a), uuid_da(segundo.stdout)
+    record('concorrencia: o segundo cliente espera o lock transacional',
+           esperou >= 1.0, esperouSegundos=round(esperou, 2))
+    record('concorrencia: os dois clientes recebem o mesmo orcamento',
+           bool(id_a) and id_a == id_b, idPrimeiro=id_a, idSegundo=id_b,
+           erroA=erro_a.strip()[-300:], erroB=segundo.stderr.strip()[-300:])
+    depois = sql("SELECT (SELECT count(*) FROM public.quotes) || '/' || (SELECT count(*) FROM public.kit_quote_requests);")
+    record('concorrencia: apenas um orcamento e um pedido gravados',
+           antes_txt.split('/')[0].isdigit() and depois.stdout.strip().split('/')[0].isdigit()
+           and int(depois.stdout.strip().split('/')[0]) - int(antes_txt.split('/')[0]) == 1
+           and int(depois.stdout.strip().split('/')[1]) - int(antes_txt.split('/')[1]) == 1,
+           antes=antes_txt, depois=depois.stdout.strip())
+
     ok = all(r['passed'] for r in results)
     summary = {'ok': ok, 'transport': transport, 'migration': MIGRATION.name,
                'cases': results, 'total': len(results), 'failed': [r['case'] for r in results if not r['passed']]}
