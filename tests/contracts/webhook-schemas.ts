@@ -578,6 +578,9 @@ export const SyncQuoteBitrixSchemaV1 = z.object({
   shippingType: z.string().max(50).optional(),
   shippingCost: nonNegativeNumber.optional(),
   sellerEmail: emailSchema.optional(),
+  // Aditivo (2026-12-13): reenvio deliberado do deal, ignorando a janela de
+  // deduplicacao de 10 min mantida em quotes.synced_at. Opcional => v1 segue valido.
+  forceResend: z.boolean().optional(),
 });
 
 // ===========================================================================
