@@ -1667,3 +1667,23 @@ bronze parado (`raw_age_days` -> `isSpotCustomizationStale`).
 
 Nao aplicado em producao — DDL/cron aguardam aval (regra 8). A coleta do bronze continua na
 PR #5258 (`20261213140000_spot_customization_weekly_sync.sql`), tambem retida.
+
+## Estoque/Fornecedores ? SPOT: cat?logo di?rio e desativa??o por aus?ncia (2026-12-13)
+
+- **estoque-fornecedores-frete linha 13** `orfao ? codigo` ? `resolvido ? codigo`: a desativa??o de produto descontinuado
+  passou a ser derivada do feed. O endpoint `CanceledProducts` da SPOT responde HTTP 200 com
+  `{"CanceledProducts":null,"Count":0,"ErrorCode":2}` em todas as varia??es testadas (`lang`, `date`, `sinceDate`,
+  `UpdateDate`) e o singular devolve HTML, ent?o cancelado n?o tem sinal direto: o produto ativo deixa de aparecer no
+  `OptionalsComplete` e em `stocks`. `fn_spot_catalog_deactivate_absent` desativa com trava de sanidade (`min_ratio`
+  0,9 ? feed menor que 90% da base n?o muda nada) e grava cada movimento em `spot_catalog_absent_log`, o que torna a
+  decis?o revers?vel: produto que volta ao feed ? reativado automaticamente. Medido hoje: 1.279 refer?ncias no feed
+  contra 1.233 produtos na base, 83 delas ativas sem correspond?ncia no feed.
+- **estoque-fornecedores-frete linha 14** `abandonado ? codigo` ? `resolvido ? codigo`: `fn_spot_catalog_collect_sync`
+  fecha o ciclo Bronze ? Prata ? Ouro que estava parado desde 26/06/2026. A causa foi medida: `max(processed_at)` em
+  `supplier_products_raw` era 26/06/2026 enquanto 3.671 linhas tinham `updated_at` posterior ? data de processamento,
+  e nenhum `cron.job` chamava `fn_spot_process_batch`/`fn_spot_process_ref`. O coletor autentica, baixa o
+  `OptionalsComplete` (31.163.307 bytes / 3.776 SKUs / 1.279 refer?ncias, validado ao vivo), ingere por
+  `fn_ingest_bronze_batch`, promove os pendentes e marca o raw como `processed` ? sem esse ?ltimo passo o lote
+  reprocessaria as mesmas refer?ncias todo dia. Cron `spot-catalog-daily-sync` de hora em hora com guard de frescor de
+  20 h respeita a cota de 22 leituras/dia do feed.
+
