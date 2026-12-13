@@ -17,7 +17,7 @@
 -- Retenção: estas tabelas NÃO entram em magazine_cleanup_all (decisão do dono: histórico de
 -- aberturas é permanente). FKs com ON DELETE RESTRICT pelo mesmo motivo.
 --
--- Rollback: supabase/rollbacks/20261223150000_rollback.sql
+-- Rollback: supabase/rollbacks/20261223180000_rollback.sql
 
 -- ── 0. Whitelist das RPCs públicas (antes de criá-las) ─────────────────────
 CREATE OR REPLACE FUNCTION public.fn_auto_revoke_secdef_public_execute()

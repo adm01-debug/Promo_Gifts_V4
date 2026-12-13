@@ -1,4 +1,4 @@
--- Rollback de 20261223150000_revista_link_por_cliente.sql
+-- Rollback de 20261223180000_revista_link_por_cliente.sql
 --
 -- ATENÇÃO: apaga as tabelas de links por cliente e o histórico de aberturas. O dono decidiu que esse
 -- histórico é permanente — antes de rodar, exporte as três tabelas (pg_dump -t) e guarde a cópia.
