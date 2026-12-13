@@ -511,3 +511,12 @@ Cada linha: item, status antigo → novo e a evidência usada.
   durante a revisão ficava escondida pelo cache de 60s. Não fica: `useKitBuilderQuote.ts:381-391`
   refaz a checagem ao vivo no clique de criar orçamento e aborta em `unavailable`/`unknown`. O item
   passa a `implementado`; o cache só afeta o painel de resumo.
+
+## Revista e orçamentos — linhas 4 e 16 (2026-12-24)
+
+- **magazine-revista linha 4** `parcial · codigo` → `implementado`: publicar (8 contratos), despublicar e
+  arquivar (máquina de estados + RPC forward-only) e duplicar (3 casos) têm teste automatizado. A ressalva
+  que sobra é externa ao código: nenhum teste roda no GitHub Actions porque o repositório está com 0
+  runners.
+- **orcamentos-quotes linha 16** `nao_iniciado · codigo` → `resolvido · dados`: levantamento feito em
+  produção — 3 itens com personalização, 0 sem custo, 8 orçamentos, exposição de R$ 0.
