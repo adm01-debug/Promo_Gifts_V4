@@ -3353,3 +3353,8 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+## 2026-12-13 — F4e: o expurgo diário de stock_snapshots arquiva em vez de apagar
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211050000` | `20261211050000_f4e_purge_stock_snapshots_arquiva_em_vez_de_apagar.sql` | `d3fdf175d0f0773b144fbb838e90febc0d777c8e7573a3aa7f4419142d0f9ea5` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211050000`), com aprovacao do dono (DDL). Cria `public.stock_snapshots_archive` (RLS, leitura so admin/service_role, sem anon) e troca o corpo de `fn_purge_old_stock_snapshots(integer,integer)` (cron 272): em vez de DELETE, MOVE as linhas vencidas para o arquivo em lotes, na mesma transacao, com conferencia de contagem (RAISE se divergir) e orcamento de 40 s. Trava de deriva: exige md5 do corpo vivo = `7c39c89cf10295cb1156b3b51acb51a0` (lido em producao em 13/12/2026). Retorno jsonb mantem `deletados` e traz `arquivados`/`parcial`. Rollback em `supabase/rollbacks/20261211050000_rollback.sql` (nao apaga a tabela de arquivo). Teste: `tests/sql/esteira/38_f4e_purge_arquiva_snapshots.sql`. |
