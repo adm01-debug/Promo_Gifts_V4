@@ -1236,6 +1236,34 @@ provou que outro agente ja tinha concluido:
    `ai_workflow_runs` linha 179, executa pela edge `run-workflow` linha 254). Producao: `ai_workflows` e
    `ai_workflow_runs` existem, ambas com 0 linhas — nenhum workflow criado ainda.
 
+## `anon` lia a composicao de produto de todos os tenants (2026-12-13)
+
+Anexo A linhas 41/51 (`Views SECURITY DEFINER`) pediam "converter ou justificar" as views que ignoram
+a RLS. Medido em producao em 2026-12-13: das 201 views de `public`, **23** rodam como dono (o resto ja
+esta `security_invoker = on`). A maioria tem justificativa: as `*_public` existem para o catalogo
+anonimo e foram desenhadas sem coluna sensivel; `mv_stock_velocity` alimenta "esgotado" na vitrine
+(`ProductGrid`, `VirtualizedProductGrid`); `v_compras_catalogo` **ja** e `security_invoker = on`.
+
+O caso sem justificativa era `public.mv_product_compositions` (wrapper DEFINER sobre
+`analytics.mv_product_compositions`) com `SELECT` para `anon`. Testado com a sessao `anon` (so a anon
+key, que vai no bundle): **8537 linhas** com `organization_id`, `product_name`, `total_materials` e
+`materials_detail` de todas as organizacoes. Nenhuma rota publica consome essa view — o catalogo usa
+`v_product_compositions_public`, que nao expoe `organization_id`.
+
+`20261223200000_revoke_anon_composicoes_produto.sql` revoga o `SELECT` de `anon` e reafirma
+`authenticated`/`service_role`. O wrapper continua DEFINER de proposito: o incidente de 2026-07-17
+(403 em massa no PostgREST, registrado em `src/lib/db-retry.ts`) veio exatamente de converter wrapper
+de `analytics` para `security_invoker = true`; aqui o controle e o `GRANT`.
+
+Verificado em producao (`BEGIN ... ROLLBACK`): `anon` -> *permission denied*; `authenticated` ->
+8537 linhas (sem regressao); rollback devolve `anon=r`. Guarda: `tests/rls/anon-sem-composicoes.test.ts`
+(5 casos, inclui varredura de migrations posteriores que tentem devolver o grant). `eslint` exit 0;
+`check-migration-filename-contract` e `check-migration-path-references` exit 0.
+
+Tambem medido e **nao** alterado: `v_compras_precos_variante` devolve 0 linha para `authenticated`
+porque a base `vw_variant_sale_prices` e `security_invoker = on` e a RLS filtra tudo — a view tem
+28814 linhas como superusuario e nao tem consumidor no `src/` (so `v_compras_catalogo` e usada, por
+`useCostPriceFreshness`). Fica registrado como codigo morto, nao como bug.
 ## Colaborador do kit passa a abrir e editar o kit (KMC-020, 2026-12-13)
 
 Anexo A linha 75 (`Propriedade e isolamento (KMC-020)`) apontava como falta "testar o colaborador do kit".
