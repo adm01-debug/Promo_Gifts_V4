@@ -3324,6 +3324,11 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 |---|---|---|---|
 | `20261224200000` | `20261224200000_fn_cron_safe_run_sem_authenticated.sql` | `3a9c459e35842ccaa827814b7488c76ee57677546350775047e8d90ae34bfecd` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224200000`), aprovada pelo dono no chat em 13/12/2026. REVOKE EXECUTE de PUBLIC/anon/authenticated em `fn_cron_safe_run(bigint,text,integer,text)` (SECURITY DEFINER, dono postgres, roda `EXECUTE p_sql`); service_role mantém, crons rodam como postgres. Rollback em `supabase/rollbacks/20261224200000_rollback.sql`. |
 
+## 2026-12-13 — revista: link por cliente com registro de quem abriu, quantas vezes e de onde
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261223180000` | `20261223180000_revista_link_por_cliente.sql` | `67683eb5a221d2350384b6537b484d91955c7aae9eec24a3b60438c7e5ca61f9` | pendente — aplicar via `db-apply-migration.yml` (`version=20261223180000`), aprovada pelo dono no chat em 13/12/2026 (plano da revista com o nome do cliente). Tabelas magazine_recipient_links/opens/open_network com RLS, RPCs magazine_recipient_* (open/progress para anon; create/revoke para authenticated) e whitelist das 2 RPCs públicas em fn_auto_revoke_secdef_public_execute e audit_security_definer_acl (base = definição viva conferida em 13/12). Rollback em `supabase/rollbacks/20261223180000_rollback.sql`. |
 ## 2026-12-13 — status oficial do orçamento (aprovado/recusado/convertido) só pelo retorno do Champions
 
 | versao | arquivo | sha256 | status |
