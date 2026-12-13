@@ -321,3 +321,14 @@ describe('as miniaturas de arte salva do kit continuam com URL assinada', () => 
     expect(thumb).toContain('useSignedPersonalizationImageUrl(url)');
   });
 });
+
+describe('as métricas de hidratação do login são alimentadas', () => {
+  it('useProfileRoles registra cada tentativa e alerta quando o p95 passa do limite', () => {
+    const hook = ler('src/hooks/auth/useProfileRoles.ts');
+    expect(hook).toContain("from '@/hooks/auth/useAuthHydrationMetrics'");
+    expect(hook).toContain('metrics.recordHydration(');
+    expect(hook).toContain("log.warn('hydration_slow'");
+    expect(hook).toContain('hydrationMetricsRef.current.resetMetrics();');
+    expect(hook).toContain('getHydrationMetrics:');
+  });
+});

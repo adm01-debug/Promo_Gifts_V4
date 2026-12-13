@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { type AppRole, type Profile } from '@/contexts/AuthContext';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+import { useAuthHydrationMetrics } from '@/hooks/auth/useAuthHydrationMetrics';
 import type { PostgrestError } from '@supabase/supabase-js';
 
 // AUTH-HYDRATION-FIX v2.2 (2026-07-14):
@@ -76,6 +77,13 @@ export function useProfileRoles() {
   const fetchAttemptsRef = useRef(0);
   const fetchUserDataRef = useRef<((userId: string) => Promise<void>) | null>(null);
 
+  // useAuthHydrationMetrics existia pronto ("USO: importar no useProfileRoles") e
+  // nenhum arquivo o chamava. Guardado em ref para não entrar nas deps [] dos
+  // useCallback abaixo, que dependem de identidade estável.
+  const hydrationMetrics = useAuthHydrationMetrics();
+  const hydrationMetricsRef = useRef(hydrationMetrics);
+  hydrationMetricsRef.current = hydrationMetrics;
+
   const fetchUserData = useCallback(async (userId: string) => {
     // BUG-FIX v2: verifica ANTES de criar Promise para não vazar Promise órfã.
     // Na versão anterior: Promise criada antes do check → resolvePromise()
@@ -100,6 +108,7 @@ export function useProfileRoles() {
     const doFetch = async () => {
       log.info('start', { userId });
       let succeeded = false;
+      const startedAt = Date.now();
       try {
         // BUG-FIX v2: cliente inicializado ANTES do withTimeout para que a
         // inicialização lazy do singleton não consuma o budget do timer.
@@ -157,6 +166,21 @@ export function useProfileRoles() {
           log.error('exception', { userId, error });
         }
       } finally {
+        // Mede toda tentativa, inclusive as supersedidas: latência real sentida
+        // pelo usuário até a UI ser liberada.
+        const metrics = hydrationMetricsRef.current;
+        metrics.recordHydration(Date.now() - startedAt, succeeded, fetchAttemptsRef.current > 0);
+        const snapshot = metrics.getMetrics();
+        if (snapshot.isSlowHydration) {
+          log.warn('hydration_slow', {
+            p95Ms: snapshot.p95Ms,
+            avgSuccessMs: snapshot.avgSuccessMs,
+            failureRate: snapshot.failureRate,
+            totalFetches: snapshot.totalFetches,
+            totalRetries: snapshot.totalRetries,
+          });
+        }
+
         // A geração atual é a única que pode modificar o estado compartilhado.
         // Buscas supersedidas não devem zerar o handle nem flipar flags.
         if (fetchGenerationRef.current === myGeneration) {
@@ -197,6 +221,7 @@ export function useProfileRoles() {
       retryTimerRef.current = null;
     }
     fetchAttemptsRef.current = 0;
+    hydrationMetricsRef.current.resetMetrics();
     setProfile(null);
     setUserRoles([]);
     setIsLoading(false);
@@ -227,6 +252,7 @@ export function useProfileRoles() {
     setRolesLoaded,
     fetchUserData,
     clearProfileRoles,
+    getHydrationMetrics: hydrationMetrics.getMetrics,
     fetchPromiseRef,
   };
 }
