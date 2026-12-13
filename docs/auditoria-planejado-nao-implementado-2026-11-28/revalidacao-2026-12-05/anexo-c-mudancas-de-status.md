@@ -706,3 +706,29 @@ estavam resolvidos no banco e só o catálogo estava desatualizado:
 - **linha 37** buckets privados: `storage.buckets.public = false` nos 11 buckets; o helper
   `is_coordinator_or_above` não existe (policies comparam papel inline). → `parcial`: falta só o refactor
   de centralização, que é DDL e não muda segurança.
+
+## Registro de consentimento LGPD — tabela `consent_logs` (2026-12-14)
+
+`docs/LGPD.md` já declarava `consent_logs` como fonte dos consentimentos e dizia que `anonymize-user` a
+expurgava, mas a tabela nunca existiu (`SELECT to_regclass('public.consent_logs')` -> `null`, 0 ocorrências
+no código). Implementado ponta a ponta em PR aberta (DDL exige aval do dono):
+
+- **Migration** `supabase/migrations/20261214120000_create_consent_logs.sql`: tabela append-only (revogação
+  é linha nova com `granted = false`), `GRANT SELECT` para `authenticated` + CRUD limitado para `service_role`,
+  RLS ligada, policies `consent_logs_select_own` (`user_id = auth.uid()`) e `consent_logs_select_admin`
+  (`public.is_admin()`), trigger `trg_consent_logs_append_only` (UPDATE sempre 23514; DELETE só por
+  `postgres`/`service_role`/`supabase_admin`) e RPC `record_consent(kind, version, granted, source)`
+  `SECURITY DEFINER` com `search_path = public`, que tira o `user_id` de `auth.uid()` (42501 sem sessão).
+  Rollback em `supabase/rollbacks/20261214120000_rollback.sql`.
+- **App** `src/services/consentService.ts`: único caminho de escrita (`TERMS_VERSION = '2026-12-14'`),
+  `recordTermsConsent()` chamado no login (`src/pages/auth/postLoginGuards.ts`, fire-and-forget dentro de
+  `ensureIPAllowed`) e `listMyConsents()` para o histórico.
+- **LGPD no expurgo**: `supabase/functions/anonymize-user/index.ts` apaga `consent_logs` do usuário no bloco 2b
+  e devolve `wiped.consents` na resposta — o documento deixa de estar à frente do código.
+- **Verificado**: `tests/contracts/consent-logs-migration.test.ts` (9) + `src/services/__tests__/consentService.test.ts` (8)
+  = **17/17 PASS**; eslint limpo; `tsc --noEmit` 0 erros; gates de migration offline passaram
+  (`check:migration-filename-contract`, `check:migration-receipts`, `check:migration-refs`, `ssot:schema:check`,
+  `preflight-migration-apply --version=20261214120000`); recibo `pendente` gravado em `supabase/MIGRATIONS_SYNC_LOG.md`.
+- **Residual**: não há UI de revogação de marketing/cookies ainda — `listMyConsents` está pronto para alimentar a tela.
+- **NÃO VERIFICADO**: migration não aplicada em produção; `src/integrations/supabase/types.ts` só passa a
+  conhecer `consent_logs`/`record_consent` depois da aplicação + `types:generate:supabase`.

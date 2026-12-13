@@ -3314,3 +3314,9 @@ Busca do catalogo, cadastro, edicao e sincronizacao de produto estavam bloqueado
 Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar fora de
 `extensions` em `public` (66 -> 0), `search_products_fulltext('caneca')` e
 `fn_super_filtro('caneca', ...)` retornam 5 linhas e o `UPDATE` em `products` completa.
+
+## 2026-12-14 — registro de consentimento LGPD (tabela `consent_logs`)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261214120000` | `20261214120000_create_consent_logs.sql` | `6f963f05094565b1317dec60271b83d26ac5626121ab5be5d1a37905b7704f6e` | pendente — aplicar via `db-apply-migration.yml` (`version=20261214120000`), aguardando aval do dono (DDL). Cria `public.consent_logs` append-only com RLS própria+admin, trigger de bloqueio de UPDATE/DELETE e RPC `record_consent` SECURITY DEFINER com `auth.uid()`. Rollback em `supabase/rollbacks/20261214120000_rollback.sql`. |
