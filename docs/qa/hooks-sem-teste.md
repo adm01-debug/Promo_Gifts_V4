@@ -28,15 +28,15 @@ item "P1 - linha 18 - docs/qa/hooks-sem-teste.md + testes dos hooks do dinheiro"
 | `useQuoteVersions.ts` | `useQuoteVersions.test.ts` |
 | `useQuotes.ts` | `useQuotes.test.ts`, `.deleteNoToast.regression.test.tsx` |
 | `discountApprovalResponder.ts` | `discountApprovalResponder.test.ts` (7 casos): sem usuario, versao ausente, aprovacao/rejeicao pela RPC, 40001, 23514 e erro desconhecido. |
+| `quoteTemplateItemGuard.ts` | `quoteTemplateItemGuard.test.ts` (novo, 13/12): item minimo, campos opcionais tipados, personalizacoes e posicao do item reprovado. |
+| `restoredDraftBase.ts` | `restoredDraftBase.test.ts` (novo, 13/12): mescla tela-vence/rascunho-sobrevive, esquecer base e chave `new`. |
+| `useQuoteBuilderState.validity.ts` | `useQuoteBuilderStateValidity.test.ts` (novo, 13/12): presets, fora de preset, passado e data invalida. |
 
 ## Sem teste direto
 
 | Arquivo | Risco |
 | --- | --- |
-| `quoteTemplateItemGuard.ts` | Guard de item de template; sem teste direto. |
-| `restoredDraftBase.ts` | Base do rascunho restaurado; sem teste direto. |
 | `useQuoteBuilderState.helpers.ts` | Conversao de item/produto (inclui `min_quantity`) usada pelo builder; exercitada indiretamente pelos testes do `useQuoteBuilderState`. |
-| `useQuoteBuilderState.validity.ts` | Sincronizacao de validade com presets (funcao pura); sem teste direto. |
 | `useQuoteDeliveryHandlers.ts` | Handlers de entrega do builder; exercitados indiretamente. |
 | `useFreightPlanOptions.ts` | Opcoes de frete; coberto por `tests/unit/freight-*`. |
 | `useQuoteApprovalPublic.ts`, `usePublicQuoteApproval.ts`, `useQuotePublicPortal.ts` | Portal publico do cliente; coberto por e2e/edge, sem teste de unidade. |
