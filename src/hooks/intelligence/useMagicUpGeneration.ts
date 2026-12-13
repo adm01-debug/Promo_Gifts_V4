@@ -14,7 +14,7 @@ import {
   type SelectedClient,
   type ProductColor,
 } from '@/hooks/intelligence/useMagicUpState';
-import { prepareMagicUpShare } from '@/hooks/intelligence/magicUpShare';
+import { magicUpShareFileName, prepareMagicUpShare } from '@/hooks/intelligence/magicUpShare';
 import type { ScenePrompt } from '@/components/magic-up/PromptBank';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';
 import {
@@ -492,11 +492,36 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
     [currentVariation, deps.selectedProduct],
   );
 
-  const handleShare = useCallback(() => {
+  const handleShare = useCallback(async () => {
     const share = prepareMagicUpShare(deps, currentVariation?.imageUrl ?? null);
     if (!share.ok) {
       toast.error(share.reason);
       return;
+    }
+    // `wa.me/?text=` so leva texto: o cliente recebe o nome do criativo, nao o
+    // criativo. Quando o navegador sabe compartilhar arquivo (celular), o JPEG
+    // vai junto; no desktop o link de texto continua sendo o fallback.
+    const imageUrl = currentVariation?.imageUrl;
+    if (imageUrl && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        const response = await fetch(imageUrl);
+        if (response.ok) {
+          const blob = await response.blob();
+          const file = new File([blob], magicUpShareFileName(deps), {
+            type: blob.type || 'image/png',
+          });
+          const canShareFiles =
+            typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+          if (canShareFiles) {
+            await navigator.share({ files: [file], text: share.text });
+            return;
+          }
+        }
+      } catch (error) {
+        // Cancelar o menu de compartilhamento nao e erro: nao abrir o wa.me por cima.
+        if (error instanceof Error && error.name === 'AbortError') return;
+        logger.warn('Magic Up share: arquivo indisponivel, caindo no link de texto', error);
+      }
     }
     window.open(share.url, '_blank');
   }, [currentVariation, deps]);
