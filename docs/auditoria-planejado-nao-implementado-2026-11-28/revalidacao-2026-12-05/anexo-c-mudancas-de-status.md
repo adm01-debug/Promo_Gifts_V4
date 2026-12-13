@@ -397,3 +397,12 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `bitrix_clients` e `bitrix_deals` nao existem em producao (42P01). Fica bloqueado na decisao do CRM oficial.
 - **anexo B (P3)** `xbz-image-uploader`: `implementado_errado` -> `obsoleto`. Esqueleto `not_implemented`, tabela
   inexistente, sem cron chamando; o pipeline real e o cron 327 `xbz-image-cycle` -> `fn_xbz_run_image_cycle(50, 0)`.
+
+## Revalidacao 2026-12-13 (storage, Magic Up e midia XBZ)
+
+- **anexo A linha 339** midia XBZ: `parcial` -> `resolvido`. `xbz_gallery_staging` tem 18.624 linhas, 18.594 com
+  `cloudflare_image_id`; cron 327 `xbz-image-cycle` roda `fn_xbz_run_image_cycle(50, 0)` a cada 15min.
+- **anexo A linha 349** Magic Up em base64: `resolvido` — nenhuma coluna `%base64%` no banco, nenhuma tabela
+  `magic_up_creatives`.
+- **anexo A linhas 350/372/380** buckets: `resolvido` — 11 buckets em producao, todos `public = false`
+  (`mockup-assets`, `mockup-art-files`, `art-files`); URLs assinadas em `src/lib/mockup-storage.ts:58`.
