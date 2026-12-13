@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { feedback } from '@/lib/feedback';
 import { showUndoToast, showErrorToast } from '@/utils/undoToast';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoriteBulkAdd } from '@/hooks/favorites/useFavoriteBulkAdd';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import { useSellerCartContext } from '@/contexts/SellerCartContext';
 import { useProduct } from '@/hooks/products/useProducts';
@@ -78,8 +79,7 @@ export const ProductQuickActionsFAB = memo(
     const [shareVariant, setShareVariant] = useState<ShareVariant>(null);
 
     // Favoritos & comparação
-    const addFavorite = useFavoritesStore((s) => s.addFavorite);
-    const removeFavorite = useFavoritesStore((s) => s.removeFavorite);
+    const { addMany: addFavoritesMany, removeAll: removeFavoritesAll } = useFavoriteBulkAdd();
     const isFavorited = useFavoritesStore((s) => s.isFavorite(productId));
     const addToCompare = useComparisonStore((s) => s.addToCompare);
     const removeFromCompare = useComparisonStore((s) => s.removeFromCompare);
@@ -102,17 +102,23 @@ export const ProductQuickActionsFAB = memo(
         e.stopPropagation();
         setActionsOpen(false);
         if (isFavorited) {
-          removeFavorite(productId);
-          showUndoToast({
-            title: `"${productName}" removido dos favoritos`,
-            onUndo: () => addFavorite(productId),
+          void removeFavoritesAll([productId]).then((result) => {
+            showUndoToast({
+              title: `"${productName}" removido dos favoritos`,
+              onUndo: () => {
+                void addFavoritesMany([{ productId, priceAtSave: productPrice ?? null }]);
+              },
+            });
+            if (result.error) {
+              toast.warning('A remocao vale so neste navegador - a nuvem nao foi atualizada');
+            }
           });
         } else {
           setVariantPickerMode('favorite');
           setVariantPickerOpen(true);
         }
       },
-      [isFavorited, productId, productName, addFavorite, removeFavorite],
+      [isFavorited, productId, productName, productPrice, addFavoritesMany, removeFavoritesAll],
     );
 
     const handleCompare = useCallback(
@@ -146,11 +152,19 @@ export const ProductQuickActionsFAB = memo(
           : undefined;
 
         if (variantPickerMode === 'favorite') {
-          addFavorite(productId, variantInfo);
-          feedback.light();
-          toast.success(
-            `"${productName}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
-          );
+          void addFavoritesMany([
+            { productId, variant: variantInfo, priceAtSave: productPrice ?? null },
+          ]).then((result) => {
+            feedback.light();
+            toast.success(
+              `"${productName}" favoritado${variant?.color_name ? ` — ${variant.color_name}` : ''}`,
+            );
+            if (result.error) {
+              toast.warning(
+                'Favorito salvo so neste navegador - a sincronizacao com a nuvem falhou',
+              );
+            }
+          });
         } else if (variantPickerMode === 'compare') {
           const ok = addToCompare(productId, variantInfo);
           if (!ok) {
@@ -189,7 +203,15 @@ export const ProductQuickActionsFAB = memo(
           setShareDialogOpen(true);
         }
       },
-      [variantPickerMode, productId, productName, addFavorite, addToCompare, carts],
+      [
+        variantPickerMode,
+        productId,
+        productName,
+        productPrice,
+        addFavoritesMany,
+        addToCompare,
+        carts,
+      ],
     );
 
     return (
@@ -306,7 +328,18 @@ export const ProductQuickActionsFAB = memo(
             open={quickViewOpen}
             onOpenChange={setQuickViewOpen}
             isFavorited={isFavorited}
-            onToggleFavorite={(pid) => (isFavorited ? removeFavorite(pid) : addFavorite(pid))}
+            onToggleFavorite={(pid) => {
+              if (isFavorited) {
+                void removeFavoritesAll([pid]);
+              } else {
+                void addFavoritesMany([
+                  {
+                    productId: pid,
+                    priceAtSave: fullProduct?.sale_price ?? fullProduct?.price ?? null,
+                  },
+                ]);
+              }
+            }}
             isInCompare={isInCompare}
             onToggleCompare={(pid) => (isInCompare ? removeFromCompare(pid) : addToCompare(pid))}
           />
