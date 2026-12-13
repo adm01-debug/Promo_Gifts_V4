@@ -3376,6 +3376,11 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+## 2026-12-13 — alerta da SPOT passa a medir o estoque gravado no Ouro
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211010000` | `20261211010000_alerta_spot_mede_estoque_no_ouro.sql` | `4440e8e040202e55cc1d9e6f955450517b19a1ae53b39dace19eccd882cea4cf` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211010000`), com aprovacao do dono. Redefine `fn_alerta_estoque_spot_parado(numeric)` para decidir por `max(variant_supplier_sources.last_synced_at)` da SPOT. Rollback em `supabase/rollbacks/20261211010000_rollback.sql`. |
 ## 2026-12-13 — cron reconcile-category-products-count volta a rodar (chave de lock)
 
 | versao | arquivo | sha256 | status |
