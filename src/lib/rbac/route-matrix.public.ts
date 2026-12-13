@@ -35,6 +35,14 @@ export const RBAC_PUBLIC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+    path: '/r/:code',
+    label: 'Revista por cliente (link rastreado)',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
     path: '/kit/:token',
     label: 'Kit público',
     guard: 'public',
