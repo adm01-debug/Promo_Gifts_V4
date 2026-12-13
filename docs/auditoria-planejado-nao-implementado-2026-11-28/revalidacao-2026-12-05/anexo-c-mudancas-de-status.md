@@ -988,3 +988,15 @@ sem prova: Management API e CLI respondem 403 com o token disponível, e o dispa
 
 Validação desta rodada: nenhuma alteração de código — só medição em produção
 (consultas ao catálogo `pg_proc`/`pg_trigger` e transação revertida).
+
+## Revalidação 13/12 — workflows de IA e alçada de desconto por valor
+
+**Workflows de IA (`/admin/workflows`) → `resolvido`.** A tela deixou de ser maquete: `useWorkflows`
+grava em `ai_workflows`, executa pela edge `run-workflow` (autorização `supervisor`, chamada real de LLM)
+e mostra histórico de `ai_workflow_runs`. As duas tabelas existem em produção com RLS. Zero workflows
+salvos até agora — nada foi perdido, o recurso apenas ainda não foi usado.
+
+**Alçada de desconto por valor → `parcial · configuração`.** O enforcement é do banco
+(`fn_quotes_validate_discount_amount`), não do front. O bloqueio real é de dado: os 86 vendedores estão
+com `approval_required_above_amount` NULL e, com threshold nulo, a função libera qualquer desconto.
+Definir o valor por vendedor é decisão de negócio do dono (a tela de configuração já existe).
