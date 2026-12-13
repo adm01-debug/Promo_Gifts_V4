@@ -5,7 +5,7 @@
 -- sem statements), mas o efeito não está no banco. Evidência por função em
 -- ~/projetos/_tmp/claude/medallion/drift1312/RELATORIO.md (md5 de prosrc e de pg_get_functiondef).
 --
--- O QUE FAZ: para cada função, aceita só dois estados — o antigo medido em produção ou o da cadeia
+-- O QUE FAZIA (1ª versão, nunca aplicada): para cada função, aceitava só dois estados — o antigo medido em produção ou o da cadeia
 -- (idempotente) — e grava o corpo da cadeia exatamente como pg_get_functiondef o devolve numa cópia com a
 -- cadeia completa (baseline + migrations até 20261223140100). CREATE OR REPLACE preserva dono e ACL.
 -- Nenhuma tabela, coluna, cron ou GRANT muda. Nenhum dado é tocado.
@@ -20,364 +20,34 @@
 -- Fora do escopo: fn_resolve_supplier_arrivals (PR #5336, sessão BSG); fn_capture_supplier_promise e
 -- fn_expire_pending_promises (diferença só de forma, conferida pela sessão BSG).
 
-DO $guarda$
+-- REVISÃO 13/12/2026 ~21h UTC (antes de qualquer aplicação desta versão): entre a primeira
+-- versão e agora, a produção mudou por fora do workflow (sessão Copilot reaplicou migrations):
+--   * fn_xbz_stock_fast_sync_v3 já está no corpo da cadeia (17cbe13b…);
+--   * fn_promote_padronizacao está no corpo pós-20261220190001 (9c4f0c22…), MAIS NOVO que a cadeia
+--     usada aqui (b385d5ed…) — regravá-la desfaria a 1.3;
+--   * as outras 4 seguem no corpo antigo.
+-- Por isso esta versão NÃO grava nenhuma função por padrão: para cada uma, grava o corpo da cadeia
+-- só se o corpo vivo for exatamente o antigo medido; se já estiver na cadeia (ou, no caso de
+-- xbz/promote, num estado conhecido mais novo), não toca; qualquer outro estado aborta tudo.
+-- fn_xbz_stock_fast_sync_v3 e fn_promote_padronizacao NUNCA são gravadas aqui (só conferidas).
+
+DO $restaura$
 DECLARE
   v_md5 text;
 BEGIN
   PERFORM pg_advisory_xact_lock(9260101);
   v_md5 := md5(pg_get_functiondef('public.fn_xbz_stock_fast_sync_v3(uuid)'::regprocedure));
-  IF v_md5 NOT IN ('b684b2cd3dcf47da7956c703c0945c53', '17cbe13b24aa71fdabb8d000739e9842') THEN
-    RAISE EXCEPTION 'deriva: fn_xbz_stock_fast_sync_v3 vivo tem md5 % (esperado b684b2cd3dcf47da7956c703c0945c53 antigo ou 17cbe13b24aa71fdabb8d000739e9842 cadeia)', v_md5;
+  IF v_md5 NOT IN ('17cbe13b24aa71fdabb8d000739e9842') THEN
+    RAISE EXCEPTION 'deriva: public.fn_xbz_stock_fast_sync_v3(uuid) vivo tem md5 % (esperado um de: 17cbe13b24aa71fdabb8d000739e9842); esta migration não a grava, só confere', v_md5;
   END IF;
   v_md5 := md5(pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure));
-  IF v_md5 NOT IN ('71c1a961b681a1b00a5b34fd0e46ed58', 'b385d5edfbc04775a0b68363d5f4ea25') THEN
-    RAISE EXCEPTION 'deriva: fn_promote_padronizacao vivo tem md5 % (esperado 71c1a961b681a1b00a5b34fd0e46ed58 antigo ou b385d5edfbc04775a0b68363d5f4ea25 cadeia)', v_md5;
+  IF v_md5 NOT IN ('b385d5edfbc04775a0b68363d5f4ea25', '9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8') THEN
+    RAISE EXCEPTION 'deriva: public.fn_promote_padronizacao(uuid) vivo tem md5 % (esperado um de: b385d5edfbc04775a0b68363d5f4ea25, 9c4f0c22d1680ae82377bd508a08a9cd, 5cd9066684bf0de524e61cd14ed1c6d8); esta migration não a grava, só confere', v_md5;
   END IF;
+  -- fn_import_stock_from_spot
   v_md5 := md5(pg_get_functiondef('public.fn_import_stock_from_spot(jsonb)'::regprocedure));
-  IF v_md5 NOT IN ('114453eab7466c2712bf0bf1c77baf3b', 'a6ff14b670f111763d51a8398034ab17') THEN
-    RAISE EXCEPTION 'deriva: fn_import_stock_from_spot vivo tem md5 % (esperado 114453eab7466c2712bf0bf1c77baf3b antigo ou a6ff14b670f111763d51a8398034ab17 cadeia)', v_md5;
-  END IF;
-  v_md5 := md5(pg_get_functiondef('public.fn_spot_direct_prices_gold(jsonb)'::regprocedure));
-  IF v_md5 NOT IN ('f00dd4b7e92ce8c29be72a090b18bbc5', 'fa1b48930e634dfcaab73b253c017677') THEN
-    RAISE EXCEPTION 'deriva: fn_spot_direct_prices_gold vivo tem md5 % (esperado f00dd4b7e92ce8c29be72a090b18bbc5 antigo ou fa1b48930e634dfcaab73b253c017677 cadeia)', v_md5;
-  END IF;
-  v_md5 := md5(pg_get_functiondef('public.fn_asia_recover_stale_queue()'::regprocedure));
-  IF v_md5 NOT IN ('2c35e6778a8c94ba58d0fdd8d40b5090', '1b698c07cc20682300ac149d0d83eee1') THEN
-    RAISE EXCEPTION 'deriva: fn_asia_recover_stale_queue vivo tem md5 % (esperado 2c35e6778a8c94ba58d0fdd8d40b5090 antigo ou 1b698c07cc20682300ac149d0d83eee1 cadeia)', v_md5;
-  END IF;
-  v_md5 := md5(pg_get_functiondef('public.fn_asia_run_image_cycle(integer,integer)'::regprocedure));
-  IF v_md5 NOT IN ('5ad8ada3a0a48653e12378703d0dca94', '0787d6b2730054d1fbae78b08b12ac12') THEN
-    RAISE EXCEPTION 'deriva: fn_asia_run_image_cycle vivo tem md5 % (esperado 5ad8ada3a0a48653e12378703d0dca94 antigo ou 0787d6b2730054d1fbae78b08b12ac12 cadeia)', v_md5;
-  END IF;
-END
-$guarda$;
-
--- fn_xbz_stock_fast_sync_v3
-CREATE OR REPLACE FUNCTION public.fn_xbz_stock_fast_sync_v3(p_supplier_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public', 'pg_temp'
- SET statement_timeout TO '300s'
-AS $function$
-DECLARE
-  v_silver_updated   int := 0;
-  v_vss_updated      int := 0;
-  v_variants_updated int := 0;
-  v_bronze_closed    int := 0;
-  v_swatches         int := 0;
-  v_changed_products uuid[] := '{}';
-  v_prev_bulk        text := current_setting('app.bulk_import_mode', true);
-  v_prev_src         text := current_setting('app.write_source', true);
-  v_t0               timestamptz := clock_timestamp();
-BEGIN
-  -- Uma execução por vez (o cron já tem a trava dele; esta cobre chamada manual em paralelo).
-  IF NOT pg_try_advisory_xact_lock(hashtextextended('fn_xbz_stock_fast_sync_v3', 0)) THEN
-    RETURN jsonb_build_object('success', true, 'skipped', 'lock_ocupado', 'ts', now());
-  END IF;
-
-  -- Escrita do pipeline: não cria trava falsa em products.locked_fields (fn_products_capture_manual_edits)
-  -- e liga o modo em lote (os gatilhos por linha de swatches pulam; o rebuild é feito no passo 4).
-  PERFORM set_config('app.write_source', 'pipeline', true);
-  PERFORM set_config('app.bulk_import_mode', 'true', true);
-
-  -- PASSO 1: Bronze (stock_data.Quantity) -> Prata (produtos_padronizacao_variantes).
-  -- Quantity ausente, JSON null, vazio ou não numérico: a linha fica de fora (nunca zera estoque).
-  WITH src AS (
-    SELECT spr.supplier_reference::text AS ref,
-           LEAST(GREATEST(round(q.qty), 0), 2000000000)::int AS qty,
-           CASE WHEN p.preco > 0 AND p.preco <= 999999.9999 THEN p.preco END AS preco
-      FROM public.supplier_products_raw spr
-      CROSS JOIN LATERAL (
-        SELECT CASE
-                 WHEN jsonb_typeof(spr.stock_data->'Quantity') = 'number' THEN (spr.stock_data->>'Quantity')::numeric
-                 WHEN spr.stock_data->>'Quantity' ~ '^\s*[0-9]+\s*$'      THEN btrim(spr.stock_data->>'Quantity')::numeric
-               END AS qty
-      ) q
-      CROSS JOIN LATERAL (
-        SELECT CASE
-                 WHEN jsonb_typeof(spr.raw_data->'PrecoVenda') = 'number' THEN (spr.raw_data->>'PrecoVenda')::numeric
-                 WHEN spr.raw_data->>'PrecoVenda' ~ '^\s*[0-9]+(\.[0-9]+)?\s*$' THEN btrim(spr.raw_data->>'PrecoVenda')::numeric
-               END AS preco
-      ) p
-     WHERE spr.supplier_id = p_supplier_id
-       AND q.qty IS NOT NULL
-  )
-  UPDATE public.produtos_padronizacao_variantes ppv
-     SET stock_quantity  = src.qty,
-         cost_price      = COALESCE(src.preco, ppv.cost_price),
-         stock_synced_at = now()
-    FROM src
-   WHERE ppv.supplier_id       = p_supplier_id
-     AND ppv.variant_reference = src.ref
-     AND (ppv.stock_quantity IS DISTINCT FROM src.qty
-          OR ppv.stock_synced_at IS NULL
-          OR (src.preco IS NOT NULL AND ppv.cost_price IS DISTINCT FROM src.preco));
-  GET DIAGNOSTICS v_silver_updated = ROW_COUNT;
-
-  -- PASSO 2: Prata -> Ouro variant_supplier_sources (só variante ativa; custo nunca apagado por feed sem preço).
-  WITH silver AS (
-    SELECT DISTINCT ON (ppv.variant_id)
-           ppv.variant_id,
-           GREATEST(ppv.stock_quantity, 0) AS qty,
-           CASE WHEN ppv.cost_price > 0 AND ppv.cost_price <= 999999.9999 THEN round(ppv.cost_price, 4) END AS cost
-      FROM public.produtos_padronizacao_variantes ppv
-     WHERE ppv.supplier_id = p_supplier_id
-       AND ppv.variant_id IS NOT NULL
-       AND ppv.stock_quantity IS NOT NULL
-     ORDER BY ppv.variant_id, ppv.updated_at DESC, ppv.id
-  )
-  UPDATE public.variant_supplier_sources vss
-     SET quantity             = s.qty,
-         stock_main_warehouse = s.qty,
-         cost_price           = COALESCE(NULLIF(s.cost, 0), vss.cost_price),
-         stock_synced_at      = now(),
-         last_synced_at       = now()
-    FROM silver s
-    JOIN public.product_variants pv ON pv.id = s.variant_id AND pv.is_active = true
-   WHERE vss.variant_id  = s.variant_id
-     AND vss.supplier_id = p_supplier_id
-     AND (vss.quantity IS DISTINCT FROM s.qty
-          OR vss.stock_main_warehouse IS DISTINCT FROM s.qty
-          OR vss.stock_synced_at IS NULL
-          OR COALESCE(NULLIF(s.cost, 0), vss.cost_price) IS DISTINCT FROM vss.cost_price);
-  GET DIAGNOSTICS v_vss_updated = ROW_COUNT;
-
-  -- PASSO 3: Prata -> Ouro product_variants (só variante ativa) e guarda os produtos que mudaram.
-  WITH silver AS (
-    SELECT DISTINCT ON (ppv.variant_id)
-           ppv.variant_id,
-           GREATEST(ppv.stock_quantity, 0) AS qty
-      FROM public.produtos_padronizacao_variantes ppv
-     WHERE ppv.supplier_id = p_supplier_id
-       AND ppv.variant_id IS NOT NULL
-       AND ppv.stock_quantity IS NOT NULL
-     ORDER BY ppv.variant_id, ppv.updated_at DESC, ppv.id
-  ),
-  upd AS (
-    UPDATE public.product_variants pv
-       SET stock_quantity        = s.qty,
-           last_sync_at          = now(),
-           last_sync_supplier_id = p_supplier_id
-      FROM silver s
-     WHERE pv.id = s.variant_id
-       AND pv.is_active = true
-       AND pv.stock_quantity IS DISTINCT FROM s.qty
-    RETURNING pv.product_id
-  )
-  SELECT count(*), COALESCE(array_agg(DISTINCT product_id), '{}'::uuid[])
-    INTO v_variants_updated, v_changed_products
-    FROM upd;
-
-  -- PASSO 4a: fecha o estoque pendente no Bronze das linhas que já têm Prata e Quantity válida e carimba
-  -- stock_synced_at/stock_processed_at (como fn_import_stock_xbz). Só linhas pendentes são carimbadas.
-  UPDATE public.supplier_products_raw spr
-     SET stock_status       = 'processed'::public.supplier_raw_status,
-         stock_synced_at    = now(),
-         stock_processed_at = now()
-   WHERE spr.supplier_id  = p_supplier_id
-     AND spr.stock_status IN ('pending'::public.supplier_raw_status, 'processing'::public.supplier_raw_status, 'failed'::public.supplier_raw_status)
-     AND (jsonb_typeof(spr.stock_data->'Quantity') = 'number' OR spr.stock_data->>'Quantity' ~ '^\s*[0-9]+\s*$')
-     AND EXISTS (SELECT 1
-                   FROM public.produtos_padronizacao_variantes ppv
-                  WHERE ppv.supplier_id       = spr.supplier_id
-                    AND ppv.variant_reference = spr.supplier_reference);
-  GET DIAGNOSTICS v_bronze_closed = ROW_COUNT;
-
-  -- PASSO 4b: bulk_import_mode desliga o gatilho por linha de swatches; refaz só os produtos alterados.
-  -- fn_rebuild_color_swatches retorna jsonb (PERFORM seria no-op silencioso).
-  IF cardinality(v_changed_products) > 0 THEN
-    UPDATE public.products p
-       SET color_swatches = s.sw
-      FROM (SELECT x.id, public.fn_rebuild_color_swatches(x.id) AS sw
-              FROM unnest(v_changed_products) AS x(id)) s
-     WHERE p.id = s.id
-       AND p.color_swatches IS DISTINCT FROM s.sw;
-    GET DIAGNOSTICS v_swatches = ROW_COUNT;
-  END IF;
-
-  -- devolve o contexto da transação como estava
-  PERFORM set_config('app.bulk_import_mode', COALESCE(v_prev_bulk, ''), true);
-  PERFORM set_config('app.write_source', COALESCE(v_prev_src, ''), true);
-
-  RETURN jsonb_build_object(
-    'success',          true,
-    'silver_updated',   v_silver_updated,
-    'vss_updated',      v_vss_updated,
-    'variants_updated', v_variants_updated,
-    'bronze_closed',    v_bronze_closed,
-    'swatches_rebuilt', v_swatches,
-    'segundos',         round(extract(epoch FROM clock_timestamp() - v_t0)::numeric, 2),
-    'ts',               now()
-  );
-END;
-$function$;
-
--- fn_promote_padronizacao
-CREATE OR REPLACE FUNCTION public.fn_promote_padronizacao(p_id uuid)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-DECLARE
-  s        public.produtos_padronizacao%ROWTYPE;
-  v_pid    uuid;
-  v_org    uuid;
-  v_locked text[];
-  v_is_new boolean := false;
-  v_cat_id   uuid    := NULL;
-  v_existing_cat uuid := NULL;
-  v_min_qty  integer := NULL;
-  v_display_name text;
-  v_tec          text    := NULL;
-  v_mat_ids      uuid[]  := NULL;
-  v_mat_origem   text    := NULL;
-BEGIN
-  SELECT * INTO s FROM public.produtos_padronizacao WHERE id = p_id FOR UPDATE;
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('success', false, 'error', 'padronizacao_nao_encontrada', 'id', p_id);
-  END IF;
-  IF s.status <> 'standardized' THEN
-    RETURN jsonb_build_object('success', false, 'error', 'status_invalido', 'status', s.status);
-  END IF;
-
-  PERFORM set_config('app.write_source',     'pipeline', true);
-  PERFORM set_config('app.bulk_import_mode', 'true',     true);
-
-  v_display_name := public.fn_display_product_name(s.name);
-
-  -- Categoria: quem decide e a Prata. fn_padronizacao_decidir_categoria grava o destino, a origem
-  -- (depara | humano | regra) e a data em produtos_padronizacao; a promocao so COPIA o que esta la.
-  -- Roda ANTES de ler/criar o produto: as regras olham a categoria que o produto tem hoje (novo = sem).
-  PERFORM public.fn_padronizacao_decidir_categoria(p_id);
-  SELECT categoria_id INTO v_cat_id FROM public.produtos_padronizacao WHERE id = p_id;
-
-  -- Tecnica de gravacao (F2.2): a Prata guarda o codigo Promo decidido (tecnicas_gravacao) e a origem
-  -- (humano | depara | fornecedor); a promocao so COPIA. Sem codigo decidido, o texto do fornecedor segue
-  -- como antes. Travado no produto continua valendo a regra do produto (abaixo).
-  PERFORM public.fn_padronizacao_decidir_tecnica(p_id);
-  SELECT tecnica_codigo INTO v_tec FROM public.produtos_padronizacao WHERE id = p_id;
-
-  SELECT id, locked_fields, category_id INTO v_pid, v_locked, v_existing_cat
-  FROM public.products
-  WHERE supplier_id = s.supplier_id AND supplier_reference = s.supplier_reference;
-
-  IF v_pid IS NULL THEN
-    v_is_new := true;
-    SELECT organization_id INTO v_org FROM public.suppliers WHERE id = s.supplier_id;
-    INSERT INTO public.products (organization_id, supplier_id, supplier_reference, sku, name, is_active, product_type, category_id, padronizacao_id)
-    VALUES (v_org, s.supplier_id, s.supplier_reference,
-            COALESCE(s.supplier_reference, s.name),
-            COALESCE(v_display_name, s.name, 'Produto ' || s.supplier_reference),
-            true, 'product', 'c0000000-0000-0000-0000-000000000000', p_id)
-    RETURNING id, locked_fields INTO v_pid, v_locked;
-  END IF;
-
-  v_locked := COALESCE(v_locked, '{}');
-
-  -- Categoria travada no produto (escolha humana) nunca e sobrescrita: nao copia a da Prata.
-  IF 'category_id' = ANY(v_locked) THEN
-    v_cat_id := NULL;
-  END IF;
-
-  IF s.min_quantity IS NOT NULL THEN
-    SELECT GREATEST(s.min_quantity, COALESCE(c.min_order_quantity, 1))
-    INTO v_min_qty
-    FROM public.categories c
-    WHERE c.id = COALESCE(v_cat_id,
-        (SELECT category_id FROM public.products WHERE id = v_pid));
-    v_min_qty := COALESCE(v_min_qty, s.min_quantity);
-  END IF;
-
-  UPDATE public.products p SET
-    sku                = COALESCE(p.sku, s.supplier_reference, s.name),
-    name               = CASE WHEN 'name'               = ANY(v_locked) THEN p.name               ELSE COALESCE(v_display_name, s.name, p.name)           END,
-    description        = CASE WHEN 'description'        = ANY(v_locked) THEN p.description        ELSE COALESCE(s.description,        p.description)        END,
-    short_description  = CASE WHEN 'short_description'  = ANY(v_locked) THEN p.short_description  ELSE COALESCE(s.short_description,  p.short_description)  END,
-    cost_price         = CASE WHEN 'cost_price'         = ANY(v_locked) THEN p.cost_price         ELSE COALESCE(NULLIF(s.cost_price,      0), p.cost_price)      END,
-    suggested_price    = CASE WHEN 'suggested_price'    = ANY(v_locked) THEN p.suggested_price    ELSE COALESCE(NULLIF(s.suggested_price, 0), p.suggested_price) END,
-    stock_quantity     = CASE WHEN 'stock_quantity'     = ANY(v_locked) THEN p.stock_quantity     ELSE COALESCE(s.stock_quantity,     p.stock_quantity)     END,
-    min_quantity       = CASE WHEN 'min_quantity'       = ANY(v_locked) THEN p.min_quantity
-                              WHEN v_min_qty IS NOT NULL                THEN v_min_qty
-                              ELSE COALESCE(s.min_quantity, p.min_quantity)              END,
-    primary_image_url  = CASE
-      WHEN 'primary_image_url' = ANY(v_locked)        THEN p.primary_image_url
-      WHEN p.primary_image_url LIKE '%imagedelivery%' THEN p.primary_image_url
-      ELSE COALESCE(s.primary_image_url, p.primary_image_url)
-    END,
-    images             = CASE WHEN 'images'             = ANY(v_locked) THEN p.images             ELSE COALESCE(s.images,             p.images)             END,
-    ncm_code           = CASE WHEN 'ncm_code'           = ANY(v_locked) THEN p.ncm_code           ELSE COALESCE(NULLIF(s.ncm_code,'00000000'), p.ncm_code)  END,
-    weight_g           = CASE WHEN 'weight_g'           = ANY(v_locked) THEN p.weight_g           ELSE COALESCE(NULLIF(s.weight_g,   0), p.weight_g)   END,
-    height_cm          = CASE WHEN 'height_cm'          = ANY(v_locked) THEN p.height_cm          ELSE COALESCE(NULLIF(s.height_cm,  0), p.height_cm)  END,
-    width_cm           = CASE WHEN 'width_cm'           = ANY(v_locked) THEN p.width_cm           ELSE COALESCE(NULLIF(s.width_cm,   0), p.width_cm)   END,
-    length_cm          = CASE WHEN 'length_cm'          = ANY(v_locked) THEN p.length_cm          ELSE COALESCE(NULLIF(s.length_cm,  0), p.length_cm)  END,
-    circumference_cm   = CASE WHEN 'circumference_cm'   = ANY(v_locked) THEN p.circumference_cm   ELSE COALESCE(NULLIF(s.circumference_cm, 0), p.circumference_cm) END,
-    diameter_cm        = CASE WHEN 'diameter_cm'        = ANY(v_locked) THEN p.diameter_cm        ELSE COALESCE(NULLIF(s.diameter_cm, 0), p.diameter_cm) END,
-    dimensions_display = CASE WHEN 'dimensions_display' = ANY(v_locked) THEN p.dimensions_display ELSE COALESCE(s.dimensions_display, p.dimensions_display) END,
-    box_length_cm      = CASE WHEN 'box_length_cm'      = ANY(v_locked) THEN p.box_length_cm      ELSE COALESCE(s.box_length_cm,      p.box_length_cm)      END,
-    box_width_cm       = CASE WHEN 'box_width_cm'       = ANY(v_locked) THEN p.box_width_cm       ELSE COALESCE(s.box_width_cm,       p.box_width_cm)       END,
-    box_height_cm      = CASE WHEN 'box_height_cm'      = ANY(v_locked) THEN p.box_height_cm      ELSE COALESCE(s.box_height_cm,      p.box_height_cm)      END,
-    box_weight_kg      = CASE WHEN 'box_weight_kg'      = ANY(v_locked) THEN p.box_weight_kg      ELSE COALESCE(s.box_weight_kg,      p.box_weight_kg)      END,
-    box_volume_cm3     = CASE WHEN 'box_volume_cm3'     = ANY(v_locked) THEN p.box_volume_cm3     ELSE COALESCE(s.box_volume_cm3,     p.box_volume_cm3)     END,
-    box_quantity       = CASE WHEN 'box_quantity'       = ANY(v_locked) THEN p.box_quantity       ELSE COALESCE(s.box_quantity,       p.box_quantity)       END,
-    box_inner_quantity = CASE WHEN 'box_inner_quantity' = ANY(v_locked) THEN p.box_inner_quantity ELSE COALESCE(s.box_inner_quantity, p.box_inner_quantity) END,
-    brand              = CASE WHEN 'brand'              = ANY(v_locked) THEN p.brand              ELSE COALESCE(s.brand,              p.brand)              END,
-    packing_type       = CASE WHEN 'packing_type'       = ANY(v_locked) THEN p.packing_type       ELSE COALESCE(s.packing_type,       p.packing_type)       END,
-    repacking_type     = CASE WHEN 'repacking_type'     = ANY(v_locked) THEN p.repacking_type     ELSE COALESCE(s.repacking_type,     p.repacking_type)     END,
-    capacities         = CASE WHEN 'capacities'         = ANY(v_locked) THEN p.capacities         ELSE COALESCE(s.capacities,         p.capacities)         END,
-    capacity_ml        = CASE WHEN 'capacity_ml'        = ANY(v_locked) THEN p.capacity_ml        ELSE COALESCE(NULLIF(s.capacity_ml, 0), p.capacity_ml) END,
-    ipi_rate           = CASE WHEN 'ipi_rate'           = ANY(v_locked) THEN p.ipi_rate           ELSE COALESCE(s.ipi_rate,           p.ipi_rate)           END,
-    engraving_type     = CASE WHEN 'engraving_type'     = ANY(v_locked) THEN p.engraving_type     ELSE COALESCE(v_tec, s.engraving_type, p.engraving_type) END,
-    colors             = CASE WHEN 'colors'             = ANY(v_locked) THEN p.colors             ELSE COALESCE(s.colors,             p.colors)             END,
-    combined_sizes     = CASE WHEN 'combined_sizes'     = ANY(v_locked) THEN p.combined_sizes     ELSE COALESCE(s.combined_sizes,     p.combined_sizes)     END,
-    box_image          = CASE WHEN 'box_image'          = ANY(v_locked) THEN p.box_image          ELSE COALESCE(s.box_image,          p.box_image)          END,
-    is_textil          = CASE WHEN 'is_textil'          = ANY(v_locked) THEN p.is_textil          ELSE COALESCE(s.is_textil,          p.is_textil)          END,
-    category_id        = CASE WHEN 'category_id'        = ANY(v_locked) THEN p.category_id        ELSE COALESCE(v_cat_id, v_existing_cat, p.category_id)     END,
-    padronizacao_id    = p_id,
-    updated_at         = now()
-  WHERE p.id = v_pid;
-
-  INSERT INTO public.product_physical (product_id, weight_g, height_cm, width_cm, length_cm, diameter_cm, circumference_cm, capacity_ml)
-  VALUES (v_pid, NULLIF(s.weight_g,0), NULLIF(s.height_cm,0), NULLIF(s.width_cm,0), NULLIF(s.length_cm,0), NULLIF(s.diameter_cm,0), NULLIF(s.circumference_cm,0), NULLIF(s.capacity_ml,0))
-  ON CONFLICT (product_id) DO UPDATE SET
-    weight_g         = COALESCE(public.product_physical.weight_g,         EXCLUDED.weight_g),
-    height_cm        = COALESCE(public.product_physical.height_cm,        EXCLUDED.height_cm),
-    width_cm         = COALESCE(public.product_physical.width_cm,         EXCLUDED.width_cm),
-    length_cm        = COALESCE(public.product_physical.length_cm,        EXCLUDED.length_cm),
-    diameter_cm      = COALESCE(public.product_physical.diameter_cm,      EXCLUDED.diameter_cm),
-    circumference_cm = COALESCE(public.product_physical.circumference_cm, EXCLUDED.circumference_cm),
-    capacity_ml      = COALESCE(public.product_physical.capacity_ml,      EXCLUDED.capacity_ml),
-    updated_at       = now();
-
-  -- Material (F2.2, F4b): a Prata guarda os tipos de material decididos (material_type_ids) e a origem. Os
-  -- extratores do Ouro continuam sendo quem liga o material do produto; daqui vai para product_materials a
-  -- ESCOLHA HUMANA feita na Prata (origem humano, so o que ainda falta) e o de-para (origem depara) SO quando
-  -- o produto nao tem nenhum material no Ouro. Nunca troca nem tira vinculo que ja existe, e material
-  -- travado no produto (locked_fields) nao e tocado.
-  PERFORM public.fn_padronizacao_decidir_material(p_id);
-  SELECT material_type_ids, material_origem INTO v_mat_ids, v_mat_origem
-    FROM public.produtos_padronizacao WHERE id = p_id;
-  IF v_mat_ids IS NOT NULL AND NOT ('materials' = ANY(v_locked))
-     AND (v_mat_origem = 'humano'
-          OR (v_mat_origem = 'depara'
-              AND NOT EXISTS (SELECT 1 FROM public.product_materials pm WHERE pm.product_id = v_pid))) THEN
-    INSERT INTO public.product_materials (organization_id, product_id, material_id, part, sort_order, is_active)
-    SELECT p.organization_id, v_pid, u.mid, 'corpo', u.ord::integer, true
-      FROM unnest(v_mat_ids) WITH ORDINALITY AS u(mid, ord)
-      JOIN public.products p ON p.id = v_pid
-    ON CONFLICT (product_id, material_id) DO NOTHING;
-  END IF;
-
-  UPDATE public.produtos_padronizacao SET status = 'promoted', product_id = v_pid, updated_at = now()
-  WHERE id = p_id;
-
-  RETURN jsonb_build_object('success', true, 'created', v_is_new, 'product_id', v_pid);
-END;
-$function$;
-
--- fn_import_stock_from_spot
-CREATE OR REPLACE FUNCTION public.fn_import_stock_from_spot(p_stocks jsonb)
+  IF v_md5 = '114453eab7466c2712bf0bf1c77baf3b' THEN
+    EXECUTE $def_fn_import_stock_from_spot$CREATE OR REPLACE FUNCTION public.fn_import_stock_from_spot(p_stocks jsonb)
  RETURNS TABLE(total_processed integer, total_updated integer, total_created integer, total_skipped integer, total_errors integer, details jsonb)
  LANGUAGE plpgsql
  SET search_path TO 'pg_catalog', 'public', 'pg_temp'
@@ -397,10 +67,18 @@ BEGIN
     0,
     jsonb_build_object('ingest', v_ing, 'sync', v_sync, 'fluxo', 'bronze_prata_ouro');
 END;
-$function$;
-
--- fn_spot_direct_prices_gold
-CREATE OR REPLACE FUNCTION public.fn_spot_direct_prices_gold(p_items jsonb)
+$function$
+$def_fn_import_stock_from_spot$;
+    RAISE NOTICE 'restaurada: fn_import_stock_from_spot';
+  ELSIF v_md5 = 'a6ff14b670f111763d51a8398034ab17' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_import_stock_from_spot';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_import_stock_from_spot(jsonb) vivo tem md5 % (esperado 114453eab7466c2712bf0bf1c77baf3b antigo ou a6ff14b670f111763d51a8398034ab17 cadeia)', v_md5;
+  END IF;
+  -- fn_spot_direct_prices_gold
+  v_md5 := md5(pg_get_functiondef('public.fn_spot_direct_prices_gold(jsonb)'::regprocedure));
+  IF v_md5 = 'f00dd4b7e92ce8c29be72a090b18bbc5' THEN
+    EXECUTE $def_fn_spot_direct_prices_gold$CREATE OR REPLACE FUNCTION public.fn_spot_direct_prices_gold(p_items jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -566,10 +244,18 @@ BEGIN
     'updated_at',    now()
   );
 END;
-$function$;
-
--- fn_asia_recover_stale_queue
-CREATE OR REPLACE FUNCTION public.fn_asia_recover_stale_queue()
+$function$
+$def_fn_spot_direct_prices_gold$;
+    RAISE NOTICE 'restaurada: fn_spot_direct_prices_gold';
+  ELSIF v_md5 = 'fa1b48930e634dfcaab73b253c017677' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_spot_direct_prices_gold';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_spot_direct_prices_gold(jsonb) vivo tem md5 % (esperado f00dd4b7e92ce8c29be72a090b18bbc5 antigo ou fa1b48930e634dfcaab73b253c017677 cadeia)', v_md5;
+  END IF;
+  -- fn_asia_recover_stale_queue
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_recover_stale_queue()'::regprocedure));
+  IF v_md5 = '2c35e6778a8c94ba58d0fdd8d40b5090' THEN
+    EXECUTE $def_fn_asia_recover_stale_queue$CREATE OR REPLACE FUNCTION public.fn_asia_recover_stale_queue()
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -621,10 +307,18 @@ BEGIN
   RETURN jsonb_build_object('queue_recovered', v_recovered, 'errors_retried', v_retried,
                             'quarantined', v_quarantined, 'mapping_stale', v_mapping_stale);
 END;
-$function$;
-
--- fn_asia_run_image_cycle
-CREATE OR REPLACE FUNCTION public.fn_asia_run_image_cycle(p_limit integer DEFAULT 20, p_wait_seconds integer DEFAULT 60)
+$function$
+$def_fn_asia_recover_stale_queue$;
+    RAISE NOTICE 'restaurada: fn_asia_recover_stale_queue';
+  ELSIF v_md5 = '1b698c07cc20682300ac149d0d83eee1' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_asia_recover_stale_queue';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_asia_recover_stale_queue() vivo tem md5 % (esperado 2c35e6778a8c94ba58d0fdd8d40b5090 antigo ou 1b698c07cc20682300ac149d0d83eee1 cadeia)', v_md5;
+  END IF;
+  -- fn_asia_run_image_cycle
+  v_md5 := md5(pg_get_functiondef('public.fn_asia_run_image_cycle(integer,integer)'::regprocedure));
+  IF v_md5 = '5ad8ada3a0a48653e12378703d0dca94' THEN
+    EXECUTE $def_fn_asia_run_image_cycle$CREATE OR REPLACE FUNCTION public.fn_asia_run_image_cycle(p_limit integer DEFAULT 20, p_wait_seconds integer DEFAULT 60)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -653,19 +347,28 @@ BEGIN
     'harvest', v_harvest, 'stale', v_stale,
     'pending_queue', (SELECT COUNT(*) FROM public.asia_image_import_queue WHERE status = 'pending'));
 END;
-$function$;
+$function$
+$def_fn_asia_run_image_cycle$;
+    RAISE NOTICE 'restaurada: fn_asia_run_image_cycle';
+  ELSIF v_md5 = '0787d6b2730054d1fbae78b08b12ac12' THEN
+    RAISE NOTICE 'já no corpo da cadeia, não tocada: fn_asia_run_image_cycle';
+  ELSE
+    RAISE EXCEPTION 'deriva: public.fn_asia_run_image_cycle(integer,integer) vivo tem md5 % (esperado 5ad8ada3a0a48653e12378703d0dca94 antigo ou 0787d6b2730054d1fbae78b08b12ac12 cadeia)', v_md5;
+  END IF;
+END
+$restaura$;
 
 DO $pos$
 DECLARE
   v_md5 text;
 BEGIN
   v_md5 := md5(pg_get_functiondef('public.fn_xbz_stock_fast_sync_v3(uuid)'::regprocedure));
-  IF v_md5 <> '17cbe13b24aa71fdabb8d000739e9842' THEN
-    RAISE EXCEPTION 'pos-check: fn_xbz_stock_fast_sync_v3 ficou com md5 % (esperado 17cbe13b24aa71fdabb8d000739e9842)', v_md5;
+  IF v_md5 NOT IN ('17cbe13b24aa71fdabb8d000739e9842') THEN
+    RAISE EXCEPTION 'pos-check: public.fn_xbz_stock_fast_sync_v3(uuid) com md5 %', v_md5;
   END IF;
   v_md5 := md5(pg_get_functiondef('public.fn_promote_padronizacao(uuid)'::regprocedure));
-  IF v_md5 <> 'b385d5edfbc04775a0b68363d5f4ea25' THEN
-    RAISE EXCEPTION 'pos-check: fn_promote_padronizacao ficou com md5 % (esperado b385d5edfbc04775a0b68363d5f4ea25)', v_md5;
+  IF v_md5 NOT IN ('b385d5edfbc04775a0b68363d5f4ea25', '9c4f0c22d1680ae82377bd508a08a9cd', '5cd9066684bf0de524e61cd14ed1c6d8') THEN
+    RAISE EXCEPTION 'pos-check: public.fn_promote_padronizacao(uuid) com md5 %', v_md5;
   END IF;
   v_md5 := md5(pg_get_functiondef('public.fn_import_stock_from_spot(jsonb)'::regprocedure));
   IF v_md5 <> 'a6ff14b670f111763d51a8398034ab17' THEN
@@ -683,6 +386,6 @@ BEGIN
   IF v_md5 <> '0787d6b2730054d1fbae78b08b12ac12' THEN
     RAISE EXCEPTION 'pos-check: fn_asia_run_image_cycle ficou com md5 % (esperado 0787d6b2730054d1fbae78b08b12ac12)', v_md5;
   END IF;
-  RAISE NOTICE 'medallion restaura 6: corpos da cadeia gravados';
+  RAISE NOTICE 'medallion restaura: as 4 regredidas no corpo da cadeia; xbz e promote conferidas sem regravar';
 END
 $pos$;
