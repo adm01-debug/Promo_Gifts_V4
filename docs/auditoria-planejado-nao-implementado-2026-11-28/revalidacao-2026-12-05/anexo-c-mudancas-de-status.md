@@ -810,3 +810,31 @@ Suíte completa medida antes/depois em worktree isolado (`2251` arquivos, `37581
   percurso caixa-primeiro existe (`e2e/flows/06c-kit-box-first-quote.spec.ts` + `e2e/helpers/kit-quote-rest.ts`)
   e a camada que roda sempre soma 15 casos verdes (`wizard-navigation.test.ts` 10,
   `WizardSteps.flow.test.tsx` 5). Continua `parcial` porque a execucao autenticada e opt-in e nunca rodou.
+
+## Kit Maker — paridade TS×SQL da regra de encaixe (2026-12-13)
+
+**Item:** `anexo-a` · kit-maker · linha 56 (aparece em duas seções; ambas atualizadas).
+**Status:** `parcial · codigo` → `parcial · codigo`, com a pendência de teste de paridade fechada.
+
+**Divergência real encontrada (não era só falta de teste).** O editor
+(`src/lib/kit-builder/volume-calculator.ts`) valida com `PACKING_EFFICIENCY = 0.75` e exige que o item
+caiba nas dimensões internas em alguma orientação (`canFitInSpace`, dims ordenadas);
+`fn_check_item_fits` comparava com o **volume cheio** e ignorava orientação. Resultado: um item
+30×2×2 cm numa caixa 20×20×20 era recusado no editor e **aprovado** pelo servidor.
+
+**Correção.** `supabase/migrations/20261213130000_kit_fit_parity_packing_efficiency.sql`
+(rollback em `supabase/rollbacks/20261213130000_rollback.sql`) reescreve `fn_check_item_fits` com a regra
+canônica: `fits`, `available_volume` e `percentage_used` sobre a capacidade útil (volume interno
+× 0,75), `packaging_volume` devolve a capacidade útil — é o campo que
+`create_kit_quote_transactional` e `useKitFitsValidation` usam como limite, então os três
+consumidores passam a concordar sem tocar no front — e caixa/produto sem dimensões devolve
+`fits = NULL` em vez de um bloqueio inventado (mesma semântica de `confidence: 'unknown'` no TS).
+
+**Prova.** `tests/sql/kit-fit-parity/` (fixture + assert + `run-tests.py`, container `postgres:17.6`
+descartável, `--network none`): 7 asserções **PASS** em 2026-12-13, incluindo o caso da
+orientação e o de volume cheio que passa de 0,75. Os mesmos 7 cenários em
+`src/lib/kit-builder/__tests__/volume-calculator.parity.test.ts` (7/7 verde) fecham o lado TS. Regressão
+do bloco Kit: 49 arquivos / 325 testes verdes.
+
+**Pendente.** A migration é DDL em produção → regra 8: vai em PR aberta, aguardando o dono.
+O orçamento ainda não grava qual versão da regra o aprovou.
