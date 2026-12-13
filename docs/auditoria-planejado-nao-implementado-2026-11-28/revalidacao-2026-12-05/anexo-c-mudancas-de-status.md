@@ -1187,3 +1187,15 @@ Nao toca no `updated_at` do bronze: e o campo que alimenta o proprio alerta de b
 
 Verificacao: `OrfaosOrcamentosPaineis.test.tsx` + `useWebhookOutbox.test.tsx` 18/18, `eslint` exit 0,
 `tsc -p tsconfig.app.json` 0 erros.
+
+## 2026-12-13 — barra de "vistos recentemente" montada na pagina de produto
+
+Achado desta sessao (nao constava no catalogo): `src/components/products/RecentlyViewedBar.tsx`
+(149 linhas) nunca era importado por nenhuma pagina. O estado e a sincronizacao com o servidor
+existiam — `useRecentlyViewedStore` + `useRecentlyViewedSync`, alimentados por
+`ProductDetail.tsx:215` (`addToRecentlyViewed`) — e o unico consumidor visual do store era
+`RecentlyViewedPopover`, montado em `CatalogHeader.tsx:188` e `FiltersPage.tsx:344`.
+
+Efeito: quem abria um produto gravava o item, mas nao tinha nenhum atalho na propria pagina para
+voltar ao que viu antes. A barra e agora montada em `ProductDetail.tsx` logo acima da secao de
+produtos semelhantes, com guarda em `src/tests/orphan-mounts.test.ts`.
