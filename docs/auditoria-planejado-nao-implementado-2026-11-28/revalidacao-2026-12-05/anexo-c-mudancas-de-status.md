@@ -1235,3 +1235,34 @@ provou que outro agente ja tinha concluido:
    em `src/hooks/admin/useWorkflows.ts` (grava em `ai_workflows` linhas 93/116/131/160, lista execucoes em
    `ai_workflow_runs` linha 179, executa pela edge `run-workflow` linha 254). Producao: `ai_workflows` e
    `ai_workflow_runs` existem, ambas com 0 linhas — nenhum workflow criado ainda.
+
+## Colaborador do kit passa a abrir e editar o kit (KMC-020, 2026-12-13)
+
+Anexo A linha 75 (`Propriedade e isolamento (KMC-020)`) apontava como falta "testar o colaborador do kit".
+Testado contra producao com dois vendedores reais: **o colaborador nao conseguia abrir o kit**.
+
+Kit do vendedor A, colaborador B com `permission = 'edit'` em `kit_collaborators`. Sessao de B
+(`role authenticated` + claims):
+`SELECT custom_kits` = **0 linhas**, `UPDATE` = **0 linhas**, `DELETE` = **0 linhas**, mas
+`SELECT kit_collaborators` = 1 linha. Ou seja B via a lista de convidados, podia comentar
+(`kit_comments` aceita `is_kit_collaborator`), e nao abria o kit: o convite nao entregava nada.
+
+Causa: a RLS de `custom_kits` so conhece dono e coordenador+ (`ck_select_own_or_coord`,
+`ck_update_own_or_coord`) e as policies de `kit_variants` so conhecem o dono do kit.
+`is_kit_collaborator` existia desde sempre, mas era usada **apenas** em `kit_comments` (2 policies).
+
+`20261223190000_kit_colaborador_ve_e_edita.sql`: cria `is_kit_viewer` e `is_kit_editor`
+(`SECURITY DEFINER` + `set search_path = public` para nao reentrar na RLS de `custom_kits`, que agora
+consulta `kit_collaborators`, e `kit_collaborators` consulta `custom_kits` via `is_kit_owner` - recursao
+infinita de policy). Colaborador le em qualquer permissao; grava so com `permission = 'edit'`;
+`DELETE` do kit continua em `ck_delete_own_or_coord` (colaborador nao apaga kit alheio) e
+`Owner can delete variants` nao foi tocada.
+
+Matriz medida na mesma transacao (producao, `BEGIN ... ROLLBACK`): A dono le/escreve; B `edit` le kit e
+variante e grava nos dois (DELETE 0); C `view` le kit e variante e nao grava (UPDATE 0 nos dois);
+D vendedor sem convite nao ve o kit (0). Rollback reaplicado devolve exatamente os nomes antigos
+(`ck_select_own_or_coord`, `ck_update_own_or_coord`, `Owner can view/insert/update variants`) e remove
+os helpers.
+
+Guarda: `tests/rls/kit-colaborador-access.test.ts` (7 casos). Verificado: `tests/rls` verde, `eslint`
+exit 0, `tsc -p tsconfig.app.json` 0 erros.
