@@ -17,7 +17,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Loader2, Plus, Brain, Sparkles } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Loader2, Plus, Brain, Sparkles, TriangleAlert } from 'lucide-react';
 
 import { PromptEditor, type PromptConfig } from './mockup-prompts/PromptEditor';
 import {
@@ -266,15 +267,35 @@ export function MockupPromptManager() {
 
   return (
     <div className="space-y-6">
+      {/*
+        AUDIT 2026-12-13: gerar mockup NÃO usa IA desde que a rota "nano-banana"
+        foi removida (supabase/functions/generate-mockup/index.ts:22-26 é um
+        compositor determinístico de canvas). Nenhuma edge nem o front leem
+        mockup_prompt_configs — quem desenha a arte é
+        src/hooks/mockup/techniquePrompts.ts. O aviso evita que o admin edite um
+        texto achando que muda o resultado.
+      */}
+      <Alert data-testid="mockup-prompts-legado-aviso" className="border-amber-500/40 bg-amber-500/5">
+        <TriangleAlert className="h-4 w-4 text-amber-600" />
+        <AlertTitle>Estes prompts não são usados na geração atual</AlertTitle>
+        <AlertDescription>
+          O mockup é montado por um compositor determinístico (sem IA): o resultado visual vem da
+          geometria real do produto + logo. O texto da gravação vem do cadastro da técnica
+          (<code className="mx-1">techniquePrompts</code>). O que você editar aqui fica registrado
+          no histórico, mas não altera a imagem gerada.
+        </AlertDescription>
+      </Alert>
+
       <Card className="border-border/50">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Brain className="h-6 w-6 text-primary" />
               <div>
-                <CardTitle>Gestão de Prompts - Gerador de Mockups</CardTitle>
+                <CardTitle>Prompts do Gerador de Mockups (legado)</CardTitle>
                 <CardDescription>
-                  Edite os prompts enviados para a IA, selecione o modelo e acompanhe versões
+                  Textos do período em que a geração usava IA. Mantidos para consulta e auditoria
+                  das versões anteriores.
                 </CardDescription>
               </div>
             </div>

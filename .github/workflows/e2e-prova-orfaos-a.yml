@@ -1,0 +1,84 @@
+name: E2E — Prova logada das telas religadas (órfãos A)
+
+# POR QUE ESTE WORKFLOW EXISTE
+#
+# As 11 rotas que montam os arquivos reclassificados como "feature perdida"
+# foram medidas sem sessão: todas responderam HTTP 200 e terminaram em /auth,
+# então o conteúdo das telas protegidas nunca renderizou contra o banco de
+# produção. Nenhum workflow existente abre essas telas logado:
+#
+#   - e2e-critical-flows.yml  -> só /produtos e /kit-builder, e contra o Vite local
+#   - e2e-flows.yml           -> tem o spec de rotas admin, mas está DESABILITADO
+#
+# Este workflow roda o spec e2e/flows/31-orfaos-A-logado.spec.ts com
+# E2E_BASE_URL na produção (www.promogifts.com.br) e login real pelos secrets
+# E2E_USER_* / E2E_ADMIN_* / E2E_DEV_*, imprimindo no log o texto renderizado
+# de cada tela.
+#
+# Só workflow_dispatch: não entra em PR nem em push, para não consumir
+# orçamento de CI a cada commit.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: e2e-prova-orfaos-a-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  prova-orfaos-a:
+    name: Telas A logadas (produção)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      E2E_BASE_URL: https://www.promogifts.com.br
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # E32
+
+      - name: Setup Node CI
+        uses: ./.github/actions/setup-node-ci
+
+      - name: Cache Playwright browsers
+        id: cache-playwright
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Browsers
+        if: steps.cache-playwright.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Telas A logadas em produção
+        env:
+          E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
+          E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
+          E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+          # /admin/status esta' sob DevRoute: exige o papel dev.
+          E2E_DEV_EMAIL: ${{ secrets.E2E_DEV_EMAIL }}
+          E2E_DEV_PASSWORD: ${{ secrets.E2E_DEV_PASSWORD }}
+        # Sem --reporter: um override de CLI SUBSTITUI a lista inteira do config
+        # (playwright/lib/common/index.js:544, takeFirst), o que derrubaria o
+        # reporter obrigatorio ./e2e/reporters/redact-secrets.ts — e este repo e
+        # publico (playwright.config.ts:50-61).
+        run: npx playwright test --project=chromium-public e2e/flows/31-orfaos-A-logado.spec.ts
+
+      - name: Upload do relatório
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-prova-orfaos-a-report
+          path: playwright-report/
+          retention-days: 14
