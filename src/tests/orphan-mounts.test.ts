@@ -186,3 +186,19 @@ describe('ações da linha de estoque continuam ligadas', () => {
     }
   });
 });
+
+describe('as miniaturas de arte salva do kit continuam com URL assinada', () => {
+  it('o carrossel de artes usa o thumbnail que assina a URL, não <img src> cru', () => {
+    // `personalization-images` é bucket privado (public=false no banco) e o
+    // endpoint /object/public/ devolve 404 incondicional
+    // (useSignedPersonalizationImageUrl.ts:9-17). O <img src={url}> cru que
+    // estava aqui nunca mostrava a miniatura; o componente que assina já
+    // existia pronto e não era usado por ninguém.
+    const config = ler('src/components/kit-builder/PersonalizationConfig.tsx');
+    expect(config).toContain("from '@/components/kit-builder/SavedArtworkThumbnail'");
+    expect(config).toContain('<SavedArtworkThumbnail');
+
+    const thumb = ler('src/components/kit-builder/SavedArtworkThumbnail.tsx');
+    expect(thumb).toContain('useSignedPersonalizationImageUrl(url)');
+  });
+});
