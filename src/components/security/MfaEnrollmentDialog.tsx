@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, ShieldCheck, Smartphone } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { mfaErrorTitle, safeMfaCall } from '@/lib/auth/safeMfaCall';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -67,17 +68,31 @@ export function MfaEnrollmentDialog({
       // BUG-MFA-UNENROLL-SILENT-FAIL FIX: mfa.unenroll returns { data, error } — not throws.
       for (const stale of staleFactors) {
         const { error: unenrollErr } = await supabase.auth.mfa.unenroll({ factorId: stale.id });
-        if (unenrollErr) logger.warn('[MfaEnrollmentDialog] unenroll stale factor failed:', unenrollErr);
+        if (unenrollErr)
+          logger.warn('[MfaEnrollmentDialog] unenroll stale factor failed:', unenrollErr);
       }
 
-      const { data, error } = await supabase.auth.mfa.enroll({
-        factorType: 'totp',
-        friendlyName: `Promo Gifts Admin · ${new Date().toLocaleDateString('pt-BR')}`,
-      });
-      if (error) throw error;
-      setFactorId(data.id);
-      setQrCode(data.totp.qr_code);
-      setSecret(data.totp.secret);
+      const enrollRes = await safeMfaCall(
+        () =>
+          supabase.auth.mfa.enroll({
+            factorType: 'totp',
+            friendlyName: `Promo Gifts Admin · ${new Date().toLocaleDateString('pt-BR')}`,
+          }),
+        { op: 'mfaEnroll' },
+      );
+      if (enrollRes.kind === 'err') {
+        toast.error(mfaErrorTitle(enrollRes.errorKind), { description: enrollRes.userMessage });
+        return;
+      }
+      if (!enrollRes.data) {
+        toast.error('Falha ao iniciar MFA', {
+          description: 'Não foi possível configurar o autenticador.',
+        });
+        return;
+      }
+      setFactorId(enrollRes.data.id);
+      setQrCode(enrollRes.data.totp.qr_code);
+      setSecret(enrollRes.data.totp.secret);
       setStep('qr');
     } catch {
       toast.error('Falha ao iniciar MFA', {
@@ -92,16 +107,36 @@ export function MfaEnrollmentDialog({
     if (!factorId || code.length !== 6) return;
     setLoading(true);
     try {
-      const { data: challenge, error: challengeErr } = await supabase.auth.mfa.challenge({
-        factorId,
+      const challengeRes = await safeMfaCall(() => supabase.auth.mfa.challenge({ factorId }), {
+        op: 'mfaChallenge',
       });
-      if (challengeErr) throw challengeErr;
-      const { error: verifyErr } = await supabase.auth.mfa.verify({
-        factorId,
-        challengeId: challenge.id,
-        code,
-      });
-      if (verifyErr) throw verifyErr;
+      if (challengeRes.kind === 'err') {
+        toast.error(mfaErrorTitle(challengeRes.errorKind), {
+          description: challengeRes.userMessage,
+        });
+        return;
+      }
+      if (!challengeRes.data) {
+        toast.error('Falha na verificação', { description: 'Tente novamente em instantes.' });
+        return;
+      }
+      // verify NUNCA retenta: reenviar o mesmo código queima o OTP (422).
+      // extraído do objeto: o TS não mantém o estreitamento de `.data` dentro do closure
+      const challengeId = challengeRes.data.id;
+      const verifyRes = await safeMfaCall(
+        () =>
+          supabase.auth.mfa.verify({
+            factorId,
+            challengeId,
+            code,
+          }),
+        { op: 'mfaVerify', maxRetries: 1 },
+      );
+      if (verifyRes.kind === 'err') {
+        toast.error(mfaErrorTitle(verifyRes.errorKind), { description: verifyRes.userMessage });
+        setCode('');
+        return;
+      }
 
       toast.success('MFA ativado com sucesso!', {
         description: 'A partir de agora seu acesso administrativo está protegido.',
@@ -177,7 +212,14 @@ export function MfaEnrollmentDialog({
               Escaneie o QR code no seu app autenticador:
             </p>
             <div className="flex justify-center rounded-lg border bg-white p-4">
-              <img src={qrCode} alt="QR code MFA" className="h-48 w-48" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              <img
+                src={qrCode}
+                alt="QR code MFA"
+                className="h-48 w-48"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                }}
+              />
             </div>
             {secret && (
               <div className="text-center text-xs text-muted-foreground">
