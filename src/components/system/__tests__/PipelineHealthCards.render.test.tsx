@@ -17,6 +17,7 @@ const vazio = {
 };
 
 vi.mock('@/hooks/admin/useMedallionHealth', () => ({ useMedallionHealth: () => vazio }));
+vi.mock('@/hooks/admin/useFunilProdutos', () => ({ useFunilProdutos: () => vazio }));
 vi.mock('@/hooks/admin/useSupplierPipelineHealth', () => ({
   useSupplierPipelineHealth: () => vazio,
 }));
@@ -25,15 +26,16 @@ vi.mock('@/hooks/admin/useAutomationStats', () => ({ useAutomationStats: () => v
 afterEach(cleanup);
 
 describe('PipelineHealthCards', () => {
-  it('monta os três cartões de pipeline', () => {
+  it('monta os cartões de pipeline', () => {
     render(<PipelineHealthCards />);
     expect(screen.getByText(/Pipeline Medalhão/)).toBeTruthy();
+    expect(screen.getByText(/Funil de produtos por fornecedor/)).toBeTruthy();
     expect(screen.getByText(/Saúde por fornecedor/)).toBeTruthy();
     expect(screen.getByText(/Automação do catálogo/)).toBeTruthy();
   });
 
   it('cada cartão oferece o botão de atualizar', () => {
     render(<PipelineHealthCards />);
-    expect(screen.getAllByRole('button', { name: /Atualizar/ }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole('button', { name: /Atualizar/ }).length).toBeGreaterThanOrEqual(3);
   });
 });
