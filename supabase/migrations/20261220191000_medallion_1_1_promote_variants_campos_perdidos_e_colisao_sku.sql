@@ -467,7 +467,7 @@ END
 $acl__bkp_pvp_products_20261213$;
 
 -- ---------------------------------------------------------------------------------------------------------------
--- 4. Backfill set-based e idempotente (só preenche lacuna; nunca sobrescreve dado válido; nunca DELETE)
+-- 4. Backfill set-based e idempotente (só preenche lacuna; nunca sobrescreve dado válido; nunca apaga linha)
 -- ---------------------------------------------------------------------------------------------------------------
 DO $backfill$
 DECLARE
