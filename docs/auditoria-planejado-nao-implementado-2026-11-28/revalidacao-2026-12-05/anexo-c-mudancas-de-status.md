@@ -1361,3 +1361,24 @@ do bloco Kit: 49 arquivos / 325 testes verdes.
 
 **Pendente.** A migration é DDL em produção → regra 8: vai em PR aberta, aguardando o dono.
 O orçamento ainda não grava qual versão da regra o aprovou.
+
+## Alerta de falha do CRM: edge existia, cron nunca agendado (2026-12-13)
+
+Item `P1 · 13` de `clientes-crm-integracoes.md` (`orfao`). A edge `crm-callback-alerts` foi escrita em 05/12 e o SQL
+manual de agendamento (`docs/sql/crm_callback_alerts_cron.sql`) nunca foi aplicado: em 13/12 não havia job em
+`cron.job` nem chave de limiar em `system_settings`. No período, `crm_callback_events` acumulou 111 eventos, **62 de
+erro (56%)**, sem nenhum alerta ao time.
+
+Dois ajustes, no mesmo PR (aberto por conter migration — regra 8):
+
+1. `supabase/functions/crm-callback-alerts/index.ts` passou a autenticar também por `x-cron-secret` = vault
+   `CRON_SECRET` (o padrão dos 14 jobs que já usam esse segredo). O motivo: o SQL original pedia a service role no
+   Bearer, mas `SUPABASE_SERVICE_ROLE_KEY` **não existe no vault** do projeto, logo o cron jamais conseguiria
+   autenticar. O Bearer service_role continua aceito para chamada manual, e sem nenhum dos dois a edge segue 401.
+2. `supabase/migrations/20261224120000_cron_crm_callback_alerts.sql`: cria a chave `crm_callback_alerts` com os
+   limiares padrão e agenda o job `crm_callback_alerts` de minuto em minuto via `net.http_post` +
+   `get_edge_functions_base_url()`. É fail-loud: falta de pg_cron, pg_net, base URL ou segredo levanta exceção —
+   aviso silencioso foi exatamente o que manteve o alerta órfão.
+
+Validação: migration rodada em `BEGIN … ROLLBACK` no banco canônico (job e chave criados, 0 resíduo);
+`deno test supabase/functions/tests/crm-callback-alerts-cron_test.ts` → 5/5 verdes.
