@@ -31,12 +31,19 @@ COMMENT ON COLUMN public.generated_mockups.layout_asset_path IS
 COMMENT ON COLUMN public.generated_mockups.logo_asset_path IS
   'Caminho do logo aplicado dentro do bucket mockup-assets.';
 
-COMMENT ON COLUMN public.mockups.asset_path IS
-  'Caminho do mockup dentro do bucket mockup-assets (sem URL). Preferir este campo a mockup_url: a URL é assinada na leitura.';
-COMMENT ON COLUMN public.mockups.layout_asset_path IS
-  'Caminho do layout dentro do bucket mockup-assets.';
-COMMENT ON COLUMN public.mockups.logo_asset_path IS
-  'Caminho do logo aplicado dentro do bucket mockup-assets.';
+-- `mockups` é legada e pode não existir (ALTER TABLE IF EXISTS acima): comentário só se existir.
+DO $mk_comment$
+BEGIN
+  IF to_regclass('public.mockups') IS NOT NULL THEN
+    COMMENT ON COLUMN public.mockups.asset_path IS
+      'Caminho do mockup dentro do bucket mockup-assets (sem URL). Preferir este campo a mockup_url: a URL é assinada na leitura.';
+    COMMENT ON COLUMN public.mockups.layout_asset_path IS
+      'Caminho do layout dentro do bucket mockup-assets.';
+    COMMENT ON COLUMN public.mockups.logo_asset_path IS
+      'Caminho do logo aplicado dentro do bucket mockup-assets.';
+  END IF;
+END
+$mk_comment$;
 
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS avatar_path text;
@@ -60,20 +67,26 @@ UPDATE public.generated_mockups
  WHERE logo_asset_path IS NULL
    AND logo_url LIKE '%/object/public/mockup-assets/%';
 
-UPDATE public.mockups
-   SET asset_path = split_part(mockup_url, '/object/public/mockup-assets/', 2)
- WHERE asset_path IS NULL
-   AND mockup_url LIKE '%/object/public/mockup-assets/%';
+DO $mk_backfill$
+BEGIN
+  IF to_regclass('public.mockups') IS NOT NULL THEN
+    UPDATE public.mockups
+       SET asset_path = split_part(mockup_url, '/object/public/mockup-assets/', 2)
+     WHERE asset_path IS NULL
+       AND mockup_url LIKE '%/object/public/mockup-assets/%';
 
-UPDATE public.mockups
-   SET layout_asset_path = split_part(layout_url, '/object/public/mockup-assets/', 2)
- WHERE layout_asset_path IS NULL
-   AND layout_url LIKE '%/object/public/mockup-assets/%';
+    UPDATE public.mockups
+       SET layout_asset_path = split_part(layout_url, '/object/public/mockup-assets/', 2)
+     WHERE layout_asset_path IS NULL
+       AND layout_url LIKE '%/object/public/mockup-assets/%';
 
-UPDATE public.mockups
-   SET logo_asset_path = split_part(logo_url, '/object/public/mockup-assets/', 2)
- WHERE logo_asset_path IS NULL
-   AND logo_url LIKE '%/object/public/mockup-assets/%';
+    UPDATE public.mockups
+       SET logo_asset_path = split_part(logo_url, '/object/public/mockup-assets/', 2)
+     WHERE logo_asset_path IS NULL
+       AND logo_url LIKE '%/object/public/mockup-assets/%';
+  END IF;
+END
+$mk_backfill$;
 
 UPDATE public.profiles
    SET avatar_path = split_part(avatar_url, '/object/public/avatars/', 2)
