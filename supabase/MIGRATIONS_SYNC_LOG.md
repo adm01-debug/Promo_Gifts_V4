@@ -3353,3 +3353,9 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
 `fn_spot_stock_fast_sync: record "new" has no field "source_id"`.
+
+## 2026-12-13 — categoria de 38 produtos (invariantes 8.2 a 8.5)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261211011000` | `20261211011000_corrige_categoria_38_produtos.sql` | `21ba44408aabf1efc9d5d1fcfe47593fcd74ab169df81d6b0c77a92e5f892fbc` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211011000`). Só dados: 34 produtos em subcategoria final ativa e 4 vínculos com categoria desativada arquivados em `product_data_archive` pelo gatilho. Rollback em `supabase/rollbacks/20261211011000_rollback.sql`. |
