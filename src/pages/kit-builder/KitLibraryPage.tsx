@@ -41,8 +41,9 @@ import {
   type KitTemplateRow,
 } from '@/hooks/kit-builder';
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
-import { buildCustomKitInsert } from '@/lib/kit-library/buildCustomKitInsert';
+import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
 import { sanitizeError } from '@/lib/security/sanitize-error';
+import { newRequestId } from '@/lib/telemetry/requestId';
 import { cn } from '@/lib/utils';
 
 // 'ready' e não 'published'/'shared': getPersistedKitStatus
@@ -266,22 +267,14 @@ export default function KitLibraryPage() {
   });
 
   const duplicateMutation = useMutation({
+    // A cópia vai pelo caminho canônico `save_custom_kit_atomic`
+    // (src/lib/kit-library/duplicateCustomKit.ts), que confere quantidade,
+    // preços e o formato de items_data/personalization_data no servidor. O
+    // insert direto que havia aqui copiava total_price/items_price/box_price
+    // para a tabela sem nenhuma conferência.
     mutationFn: async (kit: CustomKitRow) => {
       if (!user?.id) throw new Error('Não autenticado');
-      const payload = buildCustomKitInsert(kit, {
-        user_id: user.id,
-        name: `${kit.name} (cópia)`,
-        status: 'draft',
-        is_pinned: false,
-        last_used_at: null,
-      });
-      const { data, error } = await supabase
-        .from('custom_kits')
-        .insert(payload as never)
-        .select('id')
-        .single();
-      if (error) throw error;
-      return (data as { id: string }).id;
+      return duplicateCustomKit(kit, newRequestId());
     },
     onSuccess: (newId) => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
