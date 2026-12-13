@@ -1000,3 +1000,18 @@ salvos até agora — nada foi perdido, o recurso apenas ainda não foi usado.
 (`fn_quotes_validate_discount_amount`), não do front. O bloqueio real é de dado: os 86 vendedores estão
 com `approval_required_above_amount` NULL e, com threshold nulo, a função libera qualquer desconto.
 Definir o valor por vendedor é decisão de negócio do dono (a tela de configuração já existe).
+
+## Revalidação 13/12 — buckets públicos (linhas 24 e 94 do anexo A)
+
+**`mockup-assets` e `avatars` — `resolvido · banco`.** Medi `storage.buckets` em produção: os 11 buckets
+têm `public = false`. O que faltava era provar que a *policy* também não abre caminho, e ela não abre:
+
+- `mockup-assets`: SELECT por pasta do dono ou admin (`mockup_assets_owner_select`); INSERT/UPDATE/DELETE
+  com `with_check`/`qual` comparando `storage.foldername(name)[1]` a `auth.uid()`;
+- `avatars`: SELECT por dono ou admin; INSERT/UPDATE/DELETE por `owner`;
+- a policy `Users can upload their own mockup assets` está declarada para o papel `public`, mas o
+  `with_check` exige `auth.uid()` — sem JWT o `auth.uid()` é nulo, então `anon` não grava.
+
+O código já usa URL assinada (`src/lib/mockup-storage.ts:58`, `createSignedUrls`) e o capture offscreen
+carrega a trava comentada (`src/components/mockup/approval/OffscreenLayoutCapture.tsx:135`). Nada a
+implementar: era item de medição, e a medição fecha.
