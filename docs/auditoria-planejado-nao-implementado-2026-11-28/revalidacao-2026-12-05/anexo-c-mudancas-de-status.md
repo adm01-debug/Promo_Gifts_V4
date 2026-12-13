@@ -988,3 +988,21 @@ sem prova: Management API e CLI respondem 403 com o token disponível, e o dispa
 
 Validação desta rodada: nenhuma alteração de código — só medição em produção
 (consultas ao catálogo `pg_proc`/`pg_trigger` e transação revertida).
+
+## Correção da tautologia de RLS em atributos de catálogo (2026-12-13)
+
+**`P1 · 15`, `P1 · 16` e o item de tautologia → `parcial · migration`.** Medido em produção:
+`attribute_definitions` e `attribute_groups` têm as 8 policies com
+`organization_id IN (SELECT <tabela>.organization_id FROM profiles ...)`, que é `X IN (X)` — sempre
+verdadeiro para quem tem perfil. `material_variations` já estava correta. As duas migrations que
+tentaram corrigir (20261130011644 e 20261206111500) constam como aplicadas em
+`supabase_migrations.schema_migrations`, mas o texto antigo voltou ao banco.
+
+Migration `20261224160000_corrige_tautologia_rls_atributos.sql` reescreve as 8 policies com o escopo
+real (`SELECT pr.organization_id FROM profiles pr WHERE pr.id = auth.uid()`), mantém
+`is_org_owner_or_admin(organization_id)` no UPDATE e adiciona guarda que aborta se a auto-referência
+voltar. Rollback em `supabase/rollbacks/20261224160000_rollback.sql`.
+
+Validação desta rodada: `tests/db/rls-tautologia-atributos.test.ts` — **7/7 verdes**; transação com
+`ROLLBACK` contra produção → 0 policies auto-referentes dentro da transação, 8 depois do rollback; leitura
+como `authenticated` preservada (46 definições e 8 grupos). Nada aplicado em produção (regra 8).
