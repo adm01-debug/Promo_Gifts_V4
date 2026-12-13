@@ -1,8 +1,9 @@
 -- Rollback de 20261209160000_write_source_travas_e_pendencia_estoque
 -- Devolve: (a) o locked_fields dos produtos liberados (união do valor antigo com o atual, para não perder
--- trava criada depois); (b) o gatilho de captura (só 'pipeline' é automático); (c) as 78 funções sem a marca
--- de origem; (d) fn_spr_before_write da 20261209080000. A tabela public._bkp_locked_fields_20261209 FICA
--- (nada se apaga).
+-- trava criada depois); (b) o gatilho de captura (só 'pipeline' é automático); (c) remove a função auxiliar
+-- fn_write_source_efetiva (mapa função -> origem; só existe depois do gatilho voltar ao original); (d) fn_spr_before_write
+-- da 20261209080000. A tabela public._bkp_locked_fields_20261209 FICA (nada se apaga). Desfazer ANTES a
+-- 20261209170000 (o gatilho dela também chama fn_write_source_efetiva).
 
 SELECT set_config('app.write_source', 'migration', true);
 UPDATE public.products p
@@ -16,20 +17,6 @@ UPDATE public.products p
  WHERE p.id = b.product_id;
 
 SELECT set_config('app.write_source', '', true);
-
-DO $desmarca$
-DECLARE n text; r record;
-BEGIN
-  FOREACH n IN ARRAY ARRAY[
-    'fn_asia_stock_fast_sync', 'fn_import_stock_from_spot', 'fn_import_stock_xbz', 'fn_recalculate_all_stock', 'consolidate_variant_stock', 'fn_spot_direct_stock_gold', 'fn_spot_stock_fast_sync', 'fn_sync_is_stockout_all', 'fn_sync_product_stock_cache', 'fn_sync_stock_bronze_to_gold_spot', 'fn_sync_vss_to_variant', 'fn_xbz_stock_fast_sync', 'fn_xbz_stock_fast_sync_v2', 'fn_xbz_stock_fast_sync_v3', 'sincronizar_estoque_spot', 'registrar_entrada_estoque', 'registrar_saida_estoque', 'fn_sm_variant_coherence_guard', 'fn_asia_complete_image_upload', 'fn_asia_complete_image_upload_batch', 'fn_asia_fix_multi_main_images', 'fn_asia_harvest_queue_batch', 'fn_link_cf_image', 'fn_resync_product_image_urls', 'fn_resync_product_media', 'fn_spot_relink_family_images', 'fn_xbz_harvest_image_batch', 'fn_xbz_populate_images_from_site', 'fn_sync_product_images_to_products', 'fn_sync_set_image_url', 'fn_trigger_rebuild_swatches_on_image', 'fn_asia_link_video', 'fn_sm_link_video', 'fn_spot_link_video', 'fn_xbz_link_video', 'fn_sm_populate_videos_from_site', 'fn_xbz_populate_videos_from_site', 'fn_sync_products_videos_cache', 'fn_auto_link_feminine_color', 'fn_auto_link_feminino', 'fn_backfill_feminine_links', 'fn_expire_novelties_with_stats', 'fn_pn_sync_products_is_new', 'fn_populate_all_products_seo', 'fn_populate_novelties_from_supplier', 'fn_propagar_atualizacao_cor', 'fn_reactivate_valid_novelties', 'fn_recalc_has_optional_packaging', 'fn_sync_all_is_new', 'fn_sync_all_product_colors', 'fn_sync_derived_product_flags', 'fn_sync_is_new_expires_at', 'fn_sync_novelty_to_product', 'fn_sync_product_colors_from_variants', 'fn_sync_product_has_sizes', 'fn_sync_product_materials_to_jsonb', 'fn_sync_product_view_count', 'fn_sync_variant_to_product', 'fn_trigger_propagate_category_min', 'fn_propagate_category_min_quantity', 'fn_trigger_rebuild_swatches_on_variant', 'fn_update_all_seo_scores', 'trg_update_is_thermal', 'fn_recalculate_all_sale_prices', 'fn_normalize_product_dimensions', 'fn_update_product_dimensions', 'fn_sync_single_product_dimensions', 'fn_link_asia_colors_from_bronze', 'fn_link_sm_colors_from_title', 'fn_reprocessar_variantes_sem_cor', 'fn_enrich_commercial_xbz', 'fn_sm_site_promote', 'fn_asia_site_promote_to_gold', 'fn_spot_gold_enrich', 'fn_promote_packaging_to_gold', 'fn_save_ai_enrichment_results', 'fn_backfill_product_attributes_safe', 'fn_batch_populate_packing'
-  ] LOOP
-    FOR r IN SELECT p.oid::regprocedure AS assinatura FROM pg_proc p
-              WHERE p.pronamespace = 'public'::regnamespace AND p.proname = n AND p.prokind = 'f' LOOP
-      EXECUTE format('ALTER FUNCTION %s RESET app.write_source', r.assinatura);
-    END LOOP;
-  END LOOP;
-END
-$desmarca$;
 
 CREATE OR REPLACE FUNCTION public.fn_products_capture_manual_edits()
  RETURNS trigger
@@ -62,6 +49,9 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+-- A função auxiliar só era usada pelo gatilho acima (já devolvido ao original).
+DROP FUNCTION IF EXISTS public.fn_write_source_efetiva();
 
 CREATE OR REPLACE FUNCTION public.fn_spr_before_write()
  RETURNS trigger
