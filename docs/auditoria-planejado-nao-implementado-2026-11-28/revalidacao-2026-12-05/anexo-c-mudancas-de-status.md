@@ -706,3 +706,46 @@ estavam resolvidos no banco e só o catálogo estava desatualizado:
 - **linha 37** buckets privados: `storage.buckets.public = false` nos 11 buckets; o helper
   `is_coordinator_or_above` não existe (policies comparam papel inline). → `parcial`: falta só o refactor
   de centralização, que é DDL e não muda segurança.
+
+## Revalidação de 5 itens (1 gate + 4 telas) contra o código vivo (2026-12-14)
+
+Leitura do código atual (não de relatório): os cinco itens já estavam resolvidos por merges
+anteriores e o catálogo continuava apontando-os como pendentes.
+
+- **anexo A linha 91** gate de `_backup_` em migration destrutiva — `scripts/preflight-migration-apply.mjs:369`
+  (`detectDestructiveWithoutBackup()`) exige `_backup_<tabela>_<data>` no mesmo arquivo, com opt-out explícito
+  (`-- destructive: no-backup-needed` + `-- justification:`). → `implementado`.
+- **anexo B** `process-queue` marcava tudo como lido — PR #4562 (`f19092a947`); o invariante está documentado
+  em `supabase/functions/process-queue/index.ts:54`. → `resolvido`.
+- **anexo B** tela de técnicas salvava numa tabela e listava outra — PR #5149 (`f1460da623`);
+  `src/hooks/tecnicas/useTecnicaMutations.ts:26` escreve em `tecnica_gravacao` via `toTecnicaPriceTablePatch`. → `resolvido`.
+- **anexo B** caixa do Kit Maker sem preço virava zero — `src/pages/kit-builder/useKitBuilderQuote.ts:231-249`
+  lança erro quando `box.estimatedPrice` não é finito ≥ 0. → `resolvido`.
+- **anexo B** validade 7 vs 30 dias — não era bug: `src/lib/quotes/validity.ts:10` fixa a validade da proposta
+  em 7 dias (RN-05, PR #4537 `a2e582d3cb`); os 30 dias de `regras.md:125` são a expiração do orçamento
+  **enviado sem resposta**, outra regra de produto. → `resolvido (reclassificado)`.
+
+Anexo A linha 12 (views com privilégio elevado): medição em produção baixou de 15 para **7** views sem
+`security_invoker` — `v_compras_precos_variante`, `v_site_price_bands`, `v_site_product_techniques`,
+`v_system_health_dashboard`, `vw_ai_enrichment_status`, `vw_products_min_quantity`, `vw_system_health_quick`;
+a primeira é deliberada (`20261122180000_restore_definer_views_p06_e_compras.sql:62`), as outras 6 seguem pendentes.
+
+## Suíte de testes fechada em verde (2026-12-14)
+
+Suíte completa medida antes/depois em worktree isolado (`2251` arquivos, `37581` testes):
+
+- **Antes**: `Test Files 5 failed | 2116 passed`, `Tests 7 failed | 36405 passed`.
+- **Depois**: nenhuma falha — ver a PR desta rodada para o resultado final impresso.
+- **Causas corrigidas (todas herdadas da `main`, nenhuma regressão introduzida):**
+  1. `src/components/freight-plan/FreightQuotePanel.tsx:22` tipava `plan: FreightPlan`, mas `useFreightPlan`
+     devolve `FreightPlan | null` — `plan.status` estourava com plano nulo (regressão do PR #5272,
+     3 testes de `FreightSimulatorPage`). Agora aceita `null` e explica o bloqueio ("Adicione produtos com medidas...").
+  2. `tests/scripts/quotes-contract-gates.test.mjs` e `check-edge-live-coverage.test.mjs`: a edge `freight-quote`
+     não estava no registro `CONTRACTS` nem tinha teste LIVE. Contrato `FreightQuoteSchemaV1` +
+     descritor LIVE adicionados (sem happy-path: chama a Loggi de verdade).
+  3. `tests/edge-functions/integration/crm-callback-reprocess-and-alerts.test.ts` exigia `case "<event_type>"`
+     na edge; o mapeamento migrou para a RPC `fn_apply_crm_callback` (SSOT). O teste passou a exigir o repasse
+     (`p_event_type: row.event_type`) e a **ausência** de `case` local — e a tabela de severidade, que estava
+     declarada mas sem nenhuma asserção (9 expectativas comentadas, 6 erradas), agora valida os 10 casos.
+  4. `src/components/cart/__tests__/CartLimitExhaustive.test.tsx` lia `supabase/functions/test-cart-limit/index.ts`
+     (inexistente): a função real é `cart-limit/index.ts:14`; o fuzz de 200 montagens ganhou timeout explícito.
