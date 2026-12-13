@@ -666,6 +666,14 @@
     },
     {
       "kind": "rpc",
+      "name": "fn_dev_funil_produtos",
+      "file": "src/hooks/admin/useFunilProdutos.ts",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "RPC nova criada pela migration supabase/migrations/20261211070000_f4d_fn_dev_funil_produtos.sql (F4d do plano BSG: funil Bronze/Prata/Ouro por fornecedor; SECURITY DEFINER, so papel dev, leitura pura). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
+    },
+    {
+      "kind": "rpc",
       "name": "fn_insights_cache_count",
       "file": "src/pages/admin/ai-usage/MarketIntelInsightsUsagePanel.tsx",
       "occurrences": 1,

@@ -3349,6 +3349,7 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261211000000` | `20261211000000_restaura_fn_resolve_supplier_arrivals.sql` | `aefbeb155ec3406464eed885af0a473e9882e0806d7fa02e427e03600aee0fb2` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211000000`), com aprovacao do dono. Devolve o corpo de 10/12 da `fn_resolve_supplier_arrivals` (gatilho `trg_resolve_supplier_arrivals` em `stock_snapshots`). Rollback em `supabase/rollbacks/20261211000000_rollback.sql`. |
+| `20261211070000` | `20261211070000_f4d_fn_dev_funil_produtos.sql` | `dc5b9b4e16c1f570dfe23879d98ccd84e1187cf3e19a84f1f15aafa88a7b5cb4` | pendente — aplicar via `db-apply-migration.yml` (`version=20261211070000`), com aprovacao do dono (DDL). F4d do plano BSG: RPC de leitura `fn_dev_funil_produtos()` (so papel dev, SECURITY DEFINER, sem escrita) com o funil Bronze/Prata/Ouro por fornecedor para o card em /admin/status. Rollback em `supabase/rollbacks/20261211070000_rollback.sql`. |
 
 Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captured_at` =
 2026-12-12 14:44:56 UTC; o import da SPOT falha em todas as rodadas de 13/12 com
