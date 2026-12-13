@@ -12,11 +12,7 @@ import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 const log = createClientLogger('quote_status_transition');
 
 export type InvalidTransitionReason =
-  // CAS perdido: o status mudou entre a leitura e a escrita (duas sessões).
-  | 'concurrent_change'
-  | 'db_check_violation'
-  | 'not_allowed_by_config'
-  | 'out_of_enum';
+  'db_check_violation' | 'not_allowed_by_config' | 'out_of_enum';
 
 export type InvalidTransitionSource = 'db' | 'service' | 'ui';
 

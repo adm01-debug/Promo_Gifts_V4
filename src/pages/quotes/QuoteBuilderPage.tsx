@@ -798,9 +798,6 @@ export default function QuoteBuilderPage() {
         }
         onConfirmPrice={s.confirmItemPrice}
         onPersonalizationsChange={s.handlePersonalizationsChange}
-        onMockupUrlsChange={s.handleMockupUrlsChange}
-        clientId={s.clientId}
-        clientName={s.companyInfo?.name ?? null}
         formatCurrency={s.formatCurrency}
         onAddProduct={() => s.setProductSearchOpen(true)}
         hasUnsavedChanges={hasUnsavedChanges}

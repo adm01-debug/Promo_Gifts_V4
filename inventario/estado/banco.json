@@ -1,16 +1,5 @@
 {
-  "alertas": [
-    {
-      "detalhe": [
-        "cleanup-log-tables-weekly (100% em 7d)",
-        "expire-stale-password-reset-requests (42.9% em 7d)",
-        "refresh-all-materialized-views (14.3% em 7d)",
-        "spot-stock-collect-harvest (37.2% em 7d)",
-        "spot-stock-fast-sync (85.7% em 7d)"
-      ],
-      "tipo": "cron_falhando"
-    }
-  ],
+  "alertas": [],
   "cron": {
     "config": {
       "cron.max_running_jobs": "32",
@@ -19,9 +8,9 @@
     },
     "historico": {
       "bytes": 82124800,
-      "linhas": 37068,
-      "mais_antigo": "2026-11-22T04:01:00Z",
-      "mais_de_7_dias": 20372
+      "linhas": 38821,
+      "mais_antigo": "2026-11-15T04:01:00Z",
+      "mais_de_7_dias": 22219
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -49,7 +38,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -103,7 +92,7 @@
         "chama": [
           "public.fn_analyze_dictionaries"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -130,7 +119,7 @@
           "public.xbz_gallery_staging",
           "public.xbz_upload_mapping"
         ],
-        "duracao_max_s_7d": 8,
+        "duracao_max_s_7d": 9,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -203,7 +192,7 @@
           "public.fn_asia_run_image_cycle",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 61,
+        "duracao_max_s_7d": 60,
         "edges": [],
         "execucoes_24h": 8,
         "execucoes_7d": 56,
@@ -240,7 +229,7 @@
           "public.auto_block_extreme_offenders",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 11,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 96,
         "execucoes_7d": 672,
@@ -280,17 +269,17 @@
         "chama": [
           "public.fn_backfill_queue_reap_stuck"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 96,
         "execucoes_7d": 672,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "backfill-queue-reap-stuck",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.1,
-        "ultima_falha": "2026-12-06T10:02:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "0 2 * * 0",
@@ -390,17 +379,17 @@
           "public.cron_job_run_details_archive",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": null,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "cleanup-log-tables-weekly",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 100,
-        "ultima_falha": "2026-12-06T03:07:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "10 3 * * *",
@@ -562,7 +551,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -602,7 +591,7 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [
           "connections-auto-test"
         ],
@@ -698,17 +687,17 @@
         "chama": [
           "public.fn_alert_dispatcher_failures"
         ],
-        "duracao_max_s_7d": 6,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 96,
         "execucoes_7d": 672,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "dispatcher-failure-alert",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.1,
-        "ultima_falha": "2026-12-06T10:20:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "0 3 * * 0",
@@ -752,7 +741,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -775,13 +764,13 @@
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
-        "falhas_24h": 1,
-        "falhas_7d": 3,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
         "nome": "expire-stale-password-reset-requests",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 42.9,
-        "ultima_falha": "2026-12-07T06:07:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "11 4 * * *",
@@ -808,7 +797,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 20,
+        "duracao_max_s_7d": 27,
         "edges": [],
         "execucoes_24h": 48,
         "execucoes_7d": 336,
@@ -934,12 +923,12 @@
         "execucoes_24h": 48,
         "execucoes_7d": 336,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "kit-component-auto-approve",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.3,
-        "ultima_falha": "2026-12-06T07:56:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "46 * * * *",
@@ -965,7 +954,7 @@
         "chama": [
           "public.fn_refresh_kit_component_variant_skus"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 4,
         "execucoes_7d": 28,
@@ -983,7 +972,7 @@
         "chama": [
           "public.fn_enrich_kits_daily"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -1001,7 +990,7 @@
         "chama": [
           "public.fn_xbz_ficha_run_batch"
         ],
-        "duracao_max_s_7d": 12,
+        "duracao_max_s_7d": 9,
         "edges": [],
         "execucoes_24h": 3,
         "execucoes_7d": 21,
@@ -1019,7 +1008,7 @@
         "chama": [
           "public.fn_parse_xbz_ficha_site_batch"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 6,
         "edges": [],
         "execucoes_24h": 8,
         "execucoes_7d": 56,
@@ -1040,7 +1029,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 168,
+        "execucoes_7d": 167,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-ficha-promote",
@@ -1073,7 +1062,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 2,
         "execucoes_7d": 14,
@@ -1127,7 +1116,7 @@
         "chama": [
           "public.magazine_rollup_view_counts"
         ],
-        "duracao_max_s_7d": 9,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -1145,7 +1134,7 @@
         "chama": [
           "public.fn_snapshot_medallion_coverage"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -1164,17 +1153,17 @@
           "public.fn_cron_safe_run",
           "public.fn_pipeline_promote_tick"
         ],
-        "duracao_max_s_7d": 9,
+        "duracao_max_s_7d": 47,
         "edges": [],
         "execucoes_24h": 48,
         "execucoes_7d": 336,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "medallion-promote-tick",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.3,
-        "ultima_falha": "2026-12-06T10:06:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "* * * * *",
@@ -1200,7 +1189,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -1234,17 +1223,17 @@
         "chama": [
           "public.fn_sync_product_novelties"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 12,
         "execucoes_7d": 84,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "novelties-sync-bihourly",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 1.2,
-        "ultima_falha": "2026-12-06T10:20:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "0 6 * * 1",
@@ -1325,7 +1314,7 @@
         "chama": [
           "public.fn_run_pipeline_health_check"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 6,
         "execucoes_7d": 42,
@@ -1344,17 +1333,17 @@
           "public.fn_pipeline_health",
           "public.pipeline_run_log"
         ],
-        "duracao_max_s_7d": 26,
+        "duracao_max_s_7d": 9,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 167,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "pipeline-health-hourly",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.6,
-        "ultima_falha": "2026-11-30T22:15:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "14,29,44,59 * * * *",
@@ -1363,7 +1352,7 @@
           "public.fn_apply_print_profiles",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 96,
         "execucoes_7d": 672,
@@ -1435,7 +1424,7 @@
           "public.fn_cron_safe_run",
           "public.process_pending_batches"
         ],
-        "duracao_max_s_7d": 9,
+        "duracao_max_s_7d": 8,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -1454,7 +1443,7 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 0,
         "edges": [
           "process-queue"
         ],
@@ -1475,7 +1464,7 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 1,
         "edges": [
           "process-scheduled-reports"
         ],
@@ -1532,7 +1521,7 @@
           "public.fn_cron_safe_run",
           "public.fn_purge_expired_restock_dates"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -1551,10 +1540,10 @@
           "public.fn_cron_safe_run",
           "public.purge_expired_security_data"
         ],
-        "duracao_max_s_7d": 26,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 671,
+        "execucoes_7d": 672,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "purge-expired-security",
@@ -1642,7 +1631,7 @@
           "public.fn_cron_safe_run",
           "public.fn_qa_check_image_coverage"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -1660,7 +1649,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 48,
         "execucoes_7d": 336,
@@ -1700,17 +1689,17 @@
           "public.fn_cron_safe_run",
           "public.fn_reconcile_category_products_count"
         ],
-        "duracao_max_s_7d": 15,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 96,
         "execucoes_7d": 672,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "reconcile-category-products-count",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.1,
-        "ultima_falha": "2026-12-06T10:20:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "10 5 * * *",
@@ -1718,7 +1707,7 @@
         "chama": [
           "public.fn_reconcile_stock_gold"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -1737,17 +1726,17 @@
           "public.fn_cron_safe_run",
           "public.refresh_all_materialized_views"
         ],
-        "duracao_max_s_7d": 591,
+        "duracao_max_s_7d": 601,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "refresh-all-materialized-views",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 14.3,
-        "ultima_falha": "2026-12-06T09:38:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "30 */6 * * *",
@@ -1826,7 +1815,7 @@
           "public.fn_cron_safe_run",
           "public.mv_ema_kpi_by_level"
         ],
-        "duracao_max_s_7d": 14,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -1845,7 +1834,7 @@
           "public.fn_cron_safe_run",
           "public.mv_product_images_audit"
         ],
-        "duracao_max_s_7d": 31,
+        "duracao_max_s_7d": 19,
         "edges": [],
         "execucoes_24h": 4,
         "execucoes_7d": 28,
@@ -1864,7 +1853,7 @@
           "internal.mv_product_leaf_category",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 6,
         "execucoes_7d": 42,
@@ -1883,7 +1872,7 @@
           "public.fn_cron_safe_run",
           "public.mv_stock_rupture_alert"
         ],
-        "duracao_max_s_7d": 28,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -1902,7 +1891,7 @@
           "public.fn_cron_safe_run",
           "public.mv_supplier_reliability"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -1920,7 +1909,7 @@
         "chama": [
           "public.fn_reposicao_backfill_today"
         ],
-        "duracao_max_s_7d": 44,
+        "duracao_max_s_7d": 48,
         "edges": [],
         "execucoes_24h": 6,
         "execucoes_7d": 42,
@@ -1936,7 +1925,7 @@
         "agenda": "0 3 * * 0",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -1972,7 +1961,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sync_local_drift_to_schema_drift_log"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 4,
         "execucoes_7d": 28,
@@ -2012,7 +2001,7 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [
           "send-scheduled-reports"
         ],
@@ -2032,7 +2021,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 8,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2048,7 +2037,7 @@
         "agenda": "30 5 * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2091,12 +2080,12 @@
         "execucoes_24h": 32,
         "execucoes_7d": 224,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "sm-category-enqueue",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.4,
-        "ultima_falha": "2026-12-06T07:56:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "7 8 * * *",
@@ -2143,7 +2132,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_site_tick"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2162,7 +2151,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_stock_guard"
         ],
-        "duracao_max_s_7d": 17,
+        "duracao_max_s_7d": 16,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2200,7 +2189,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_url_discover_via_search"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 48,
         "execucoes_7d": 336,
@@ -2237,7 +2226,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_variant_coherence_guard"
         ],
-        "duracao_max_s_7d": 10,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2255,10 +2244,10 @@
         "chama": [
           "public.fn_run_and_persist_smoke_tests"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": null,
         "edges": [],
         "execucoes_24h": 0,
-        "execucoes_7d": 1,
+        "execucoes_7d": 0,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "smoke_tests_monthly",
@@ -2273,7 +2262,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2291,7 +2280,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 16,
         "execucoes_7d": 112,
@@ -2304,19 +2293,19 @@
         "ultima_falha": null
       },
       {
-        "agenda": "5 * * * *",
+        "agenda": "40 * * * *",
         "ativo": true,
         "chama": [
           "public.fn_cron_safe_run",
-          "public.fn_spot_stock_collect_dispatch"
+          "public.fn_spot_stock_fast_sync"
         ],
-        "duracao_max_s_7d": 9,
+        "duracao_max_s_7d": 13,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 43,
+        "execucoes_7d": 167,
         "falhas_24h": 0,
         "falhas_7d": 0,
-        "nome": "spot-stock-collect-dispatch",
+        "nome": "spot-stock-fast-sync",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0,
@@ -2326,47 +2315,9 @@
         "agenda": "25 * * * *",
         "ativo": true,
         "chama": [
-          "public.fn_cron_safe_run",
-          "public.fn_spot_stock_collect_harvest"
-        ],
-        "duracao_max_s_7d": 0,
-        "edges": [],
-        "execucoes_24h": 24,
-        "execucoes_7d": 43,
-        "falhas_24h": 9,
-        "falhas_7d": 16,
-        "nome": "spot-stock-collect-harvest",
-        "startup_timeout_7d": 0,
-        "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 37.2,
-        "ultima_falha": "2026-12-07T18:25:00Z"
-      },
-      {
-        "agenda": "40 * * * *",
-        "ativo": true,
-        "chama": [
-          "public.fn_cron_safe_run",
-          "public.fn_spot_stock_fast_sync"
-        ],
-        "duracao_max_s_7d": 20,
-        "edges": [],
-        "execucoes_24h": 24,
-        "execucoes_7d": 168,
-        "falhas_24h": 24,
-        "falhas_7d": 144,
-        "nome": "spot-stock-fast-sync",
-        "startup_timeout_7d": 0,
-        "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 85.7,
-        "ultima_falha": "2026-12-07T18:40:00Z"
-      },
-      {
-        "agenda": "25 * * * *",
-        "ativo": true,
-        "chama": [
           "public.fn_spr_requeue_failed"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2384,7 +2335,7 @@
         "chama": [
           "public.fn_aggregate_stock_daily"
         ],
-        "duracao_max_s_7d": 23,
+        "duracao_max_s_7d": 28,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2421,7 +2372,7 @@
         "chama": [
           "public.fn_aggregate_stock_daily"
         ],
-        "duracao_max_s_7d": 20,
+        "duracao_max_s_7d": 22,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2442,7 +2393,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 7,
+        "execucoes_7d": 5,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "supplier-history-default-partition-alert",
@@ -2461,7 +2412,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 7,
+        "execucoes_7d": 5,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "supplier-history-partition-maintenance",
@@ -2493,7 +2444,7 @@
         "agenda": "10 3 * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2509,7 +2460,7 @@
         "agenda": "10 3 * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2528,10 +2479,10 @@
           "public.fn_cron_safe_run",
           "public.fn_sync_is_stockout_all"
         ],
-        "duracao_max_s_7d": 11,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 671,
+        "execucoes_7d": 672,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sync-is-stockout-universal",
@@ -2546,7 +2497,7 @@
         "chama": [
           "public.fn_refresh_supplier_sync_timestamps"
         ],
-        "duracao_max_s_7d": 11,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2567,7 +2518,7 @@
         "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 7,
+        "execucoes_7d": 5,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "table-size-history-daily",
@@ -2603,7 +2554,7 @@
           "public.user_search_history",
           "public.video_validation_log"
         ],
-        "duracao_max_s_7d": 37,
+        "duracao_max_s_7d": 33,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -2660,7 +2611,7 @@
         "chama": [
           "public.products"
         ],
-        "duracao_max_s_7d": 6,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -2696,7 +2647,7 @@
         "chama": [
           "public.stock_snapshots"
         ],
-        "duracao_max_s_7d": 6,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -2752,7 +2703,7 @@
         "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 7,
+        "execucoes_7d": 5,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "wraparound-toast-sequence-monitor",
@@ -2768,17 +2719,17 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_enrich_gold_extractors"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 16,
         "execucoes_7d": 112,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "xbz-enrich-gold-extractors",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.9,
-        "ultima_falha": "2026-12-06T07:56:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "1,31 1-8 * * *",
@@ -2787,7 +2738,7 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_site_tick"
         ],
-        "duracao_max_s_7d": 50,
+        "duracao_max_s_7d": 10,
         "edges": [],
         "execucoes_24h": 16,
         "execucoes_7d": 112,
@@ -2806,7 +2757,7 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_stock_fast_sync_v3"
         ],
-        "duracao_max_s_7d": 33,
+        "duracao_max_s_7d": 26,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2827,674 +2778,674 @@
         "slug": "ai-recommendations",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 314
+        "versao": 311
       },
       {
         "slug": "analyze-logo-colors",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 274
+        "versao": 272
       },
       {
         "slug": "anonymize-user",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 29
+        "versao": 28
       },
       {
         "slug": "asia-ingestion",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 141
+        "versao": 140
       },
       {
         "slug": "audit-suite",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 149
+        "versao": 148
       },
       {
         "slug": "backfill-image-dimensions",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 140
+        "versao": 139
       },
       {
         "slug": "bi-copilot",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 277
+        "versao": 274
       },
       {
         "slug": "bitrix-sync",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 281
+        "versao": 278
       },
       {
         "slug": "block-ip-temporarily",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 303
+        "versao": 302
       },
       {
         "slug": "bulk-random-passwords",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 244
+        "versao": 243
       },
       {
         "slug": "categories-api",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 296
+        "versao": 294
       },
       {
         "slug": "check-login",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 145
+        "versao": 144
       },
       {
         "slug": "cleanup-notifications",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 327
+        "versao": 325
       },
       {
         "slug": "cleanup-novelties",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 319
+        "versao": 317
       },
       {
         "slug": "cnpj-lookup",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 287
+        "versao": 284
       },
       {
         "slug": "collections-watcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 314
+        "versao": 313
       },
       {
         "slug": "commemorative-dates",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 299
+        "versao": 298
       },
       {
         "slug": "comparison-ai-advisor",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 290
       },
       {
         "slug": "comparison-price-watcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 303
+        "versao": 302
       },
       {
         "slug": "connection-tester",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 294
+        "versao": 293
       },
       {
         "slug": "connections-auto-test",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 311
+        "versao": 310
       },
       {
         "slug": "connections-health-check",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 325
+        "versao": 324
       },
       {
         "slug": "connections-hub-audit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 286
+        "versao": 285
       },
       {
         "slug": "cors-audit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 284
+        "versao": 283
       },
       {
         "slug": "crm-callback-alerts",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 89
+        "versao": 87
       },
       {
         "slug": "crm-callback-reprocess",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 87
+        "versao": 86
       },
       {
         "slug": "crm-db-bridge",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 318
+        "versao": 316
       },
       {
         "slug": "detect-new-device",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 291
+        "versao": 290
       },
       {
         "slug": "dropbox-list",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 303
+        "versao": 301
       },
       {
         "slug": "e2e-cleanup",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 313
+        "versao": 312
       },
       {
         "slug": "elevenlabs-scribe-token",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 291
       },
       {
         "slug": "elevenlabs-tts",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 287
+        "versao": 285
       },
       {
         "slug": "ema-pipeline-health",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 33
+        "versao": 32
       },
       {
         "slug": "expert-chat",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 277
+        "versao": 274
       },
       {
         "slug": "external-db-bridge",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 304
+        "versao": 303
       },
       {
         "slug": "external-db-inspect",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 302
+        "versao": 301
       },
       {
         "slug": "favorites-watcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 323
+        "versao": 322
       },
       {
         "slug": "force-global-logout",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 292
+        "versao": 291
       },
       {
         "slug": "full-op-diagnostics",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 278
+        "versao": 277
       },
       {
         "slug": "generate-ad-image",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 303
+        "versao": 302
       },
       {
         "slug": "generate-ad-prompt",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 292
       },
       {
         "slug": "generate-blurhashes",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 131
+        "versao": 130
       },
       {
         "slug": "generate-mockup",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 283
+        "versao": 282
       },
       {
         "slug": "generate-product-seo",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 290
+        "versao": 288
       },
       {
         "slug": "get-visitor-info",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 291
+        "versao": 289
       },
       {
         "slug": "github-credentials-test",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 292
       },
       {
         "slug": "hash-product-images",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 131
+        "versao": 130
       },
       {
         "slug": "health-check",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 292
+        "versao": 291
       },
       {
         "slug": "image-proxy",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 305
+        "versao": 303
       },
       {
         "slug": "intelligence-substitute-applied",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 43
+        "versao": 42
       },
       {
         "slug": "kit-ai-builder",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 304
+        "versao": 301
       },
       {
         "slug": "kit-identity-suggest",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 281
+        "versao": 279
       },
       {
         "slug": "load-test",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 197
+        "versao": 196
       },
       {
         "slug": "log-login-attempt",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 292
+        "versao": 291
       },
       {
         "slug": "magazine-import-local",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 57
+        "versao": 56
       },
       {
         "slug": "magazine-public-react",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 54
+        "versao": 53
       },
       {
         "slug": "magazine-public-view",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 56
+        "versao": 55
       },
       {
         "slug": "magazine-reader-state-read",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 60
+        "versao": 59
       },
       {
         "slug": "magazine-reader-state-write",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 55
+        "versao": 54
       },
       {
         "slug": "magic-up-score",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 286
+        "versao": 285
       },
       {
         "slug": "manage-users",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 284
+        "versao": 283
       },
       {
         "slug": "market-intelligence-insights",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 293
       },
       {
         "slug": "materials-api",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 292
+        "versao": 291
       },
       {
         "slug": "mcp-keys-issue",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 291
+        "versao": 290
       },
       {
         "slug": "mcp-keys-revoke",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 292
       },
       {
         "slug": "mcp-keys-rotate",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 287
+        "versao": 286
       },
       {
         "slug": "mcp-keys-update",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 294
       },
       {
         "slug": "mcp-query",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 25
+        "versao": 24
       },
       {
         "slug": "mcp-server",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 317
+        "versao": 315
       },
       {
         "slug": "migrate-helper",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 32
+        "versao": 31
       },
       {
         "slug": "mockup-assistant",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 7
+        "versao": 5
       },
       {
         "slug": "ownership-audit",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 310
+        "versao": 309
       },
       {
         "slug": "ownership-repair",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 292
+        "versao": 291
       },
       {
         "slug": "process-queue",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 313
+        "versao": 312
       },
       {
         "slug": "process-scheduled-reports",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 319
+        "versao": 318
       },
       {
         "slug": "product-visual-search",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 34
+        "versao": 33
       },
       {
         "slug": "product-webhook",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 282
+        "versao": 281
       },
       {
         "slug": "quote-followup-reminders",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 311
+        "versao": 310
       },
       {
         "slug": "quote-sync",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 283
+        "versao": 281
       },
       {
         "slug": "quote-sync-promo-champions",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 78
+        "versao": 77
       },
       {
         "slug": "rate-limit-check",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 288
+        "versao": 287
       },
       {
         "slug": "receive-crm-callback",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 90
+        "versao": 88
       },
       {
         "slug": "rls-audit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 288
+        "versao": 287
       },
       {
         "slug": "rls-integration-tests",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 284
+        "versao": 283
       },
       {
         "slug": "rls-matrix-export",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 277
+        "versao": 276
       },
       {
         "slug": "secrets-manager",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 299
+        "versao": 298
       },
       {
         "slug": "secure-upload",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 294
       },
       {
         "slug": "semantic-search",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 285
+        "versao": 284
       },
       {
         "slug": "send-digest",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 308
+        "versao": 307
       },
       {
         "slug": "send-notification",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 319
+        "versao": 318
       },
       {
         "slug": "send-scheduled-reports",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 313
+        "versao": 312
       },
       {
         "slug": "send-transactional-email",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 289
+        "versao": 287
       },
       {
         "slug": "simulation-orchestrator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 223
+        "versao": 222
       },
       {
         "slug": "step-up-verify",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 289
+        "versao": 288
       },
       {
         "slug": "sync-external-db",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 264
+        "versao": 263
       },
       {
         "slug": "sync-quote-bitrix",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 294
+        "versao": 292
       },
       {
         "slug": "test-cart-concurrency",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 130
+        "versao": 129
       },
       {
         "slug": "test-cart-limit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 132
+        "versao": 131
       },
       {
         "slug": "test-cart-rls",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 128
+        "versao": 127
       },
       {
         "slug": "test-contract-orchestrator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 241
+        "versao": 240
       },
       {
         "slug": "test-inventory-orchestrator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 236
+        "versao": 235
       },
       {
         "slug": "trends-insights",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 292
+        "versao": 291
       },
       {
         "slug": "validate-access",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 296
+        "versao": 295
       },
       {
         "slug": "verify-2fa-token",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 202
+        "versao": 201
       },
       {
         "slug": "verify-email",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 286
+        "versao": 285
       },
       {
         "slug": "visual-search",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 287
+        "versao": 286
       },
       {
         "slug": "voice-agent",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 291
+        "versao": 290
       },
       {
         "slug": "webhook-dispatcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 317
+        "versao": 316
       },
       {
         "slug": "webhook-inbound",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 314
+        "versao": 312
       },
       {
         "slug": "word-magic",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 139
+        "versao": 136
       },
       {
         "slug": "xbz-image-uploader",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 14
+        "versao": 13
       }
     ],
     "publicadas_sem_codigo_no_repo": []
   },
   "fonte": "scripts/inventario/banco.sql + acesso a tabelas em src/ e supabase/functions/ + edge functions publicadas (scripts/inventario/gerar-banco.mjs)",
   "format_version": 1,
-  "medido_em": "2026-12-07T18:51:52Z",
+  "medido_em": "2026-11-30T12:47:33Z",
   "objetos": {
     "funcoes_security_definer": [
       "admin_active_sessions",
@@ -3676,7 +3627,6 @@
       "fn_fetch_xbz_ficha",
       "fn_generate_market_insights_cache",
       "fn_generate_trends_insights",
-      "fn_generated_mockups_guard_approval",
       "fn_get_all_leaf_categories",
       "fn_get_asia_api_key",
       "fn_get_asia_product_dims_for_kit",
@@ -3739,7 +3689,6 @@
       "fn_link_cf_image",
       "fn_link_sm_colors_from_title",
       "fn_list_deactivation_requests",
-      "fn_log_price_change",
       "fn_log_search_analytics",
       "fn_match_canonical_color",
       "fn_notebook_specs_health",
@@ -3789,8 +3738,6 @@
       "fn_qa_check_image_coverage",
       "fn_qa_scan_imageless_products",
       "fn_qip_propagate_to_quote_items",
-      "fn_quote_assert_personalization_price",
-      "fn_quote_assert_server_price",
       "fn_quote_children_enforce_parent_immutability",
       "fn_quotes_enforce_immutability",
       "fn_quotes_recalc_subtotal_from_items",
@@ -3815,7 +3762,6 @@
       "fn_resync_product_image_urls",
       "fn_resync_product_media",
       "fn_resync_product_physical_all",
-      "fn_revoke_sessions_on_deactivate",
       "fn_revoke_truncate_public",
       "fn_revoke_view_write_grants_on_create",
       "fn_rpc_exists",
@@ -3873,8 +3819,6 @@
       "fn_spot_reconcile_variant_to_legacy",
       "fn_spot_relink_family_images",
       "fn_spot_silver_enrich",
-      "fn_spot_stock_collect_dispatch",
-      "fn_spot_stock_collect_harvest",
       "fn_spot_stock_fast_sync",
       "fn_spot_variant_repl_enrich",
       "fn_spot_vimeo_daily_sync",
@@ -3942,7 +3886,6 @@
       "fn_vacuum_high_dead_tuples",
       "fn_validate_member_supplier",
       "fn_variant_sparkline",
-      "fn_variant_stock_freshness",
       "fn_verify_anon_catalog_grants",
       "fn_video_link",
       "fn_video_link_to_products",
@@ -4089,7 +4032,6 @@
       "tg_ip_access_control_set_updated_at",
       "tg_magazines_on_publish",
       "tg_reader_state_validate",
-      "touch_seller_cart_on_item_change",
       "trg_auto_revoke_mcp_on_role_loss",
       "trg_fn_update_tag_usage_count",
       "trg_user_roles_sync_profile_role",
@@ -4105,18 +4047,18 @@
       "zapp_catalog_stats"
     ],
     "mviews": [
-      "public.mv_product_images_audit",
       "internal.mv_product_leaf_category",
       "analytics.categories_tree_visual",
-      "analytics.mv_product_compositions",
       "analytics.mv_product_cards",
+      "analytics.mv_product_compositions",
       "analytics.mv_media_health",
       "analytics.mv_product_intelligence",
       "analytics.mv_material_group_stats",
       "analytics.mv_stock_velocity",
-      "public.mv_ema_kpi_by_level",
       "public.mv_stock_rupture_alert",
-      "public.mv_supplier_reliability"
+      "public.mv_ema_kpi_by_level",
+      "public.mv_supplier_reliability",
+      "public.mv_product_images_audit"
     ],
     "views": [
       "cf_recon.v_health_dashboard",
@@ -4133,79 +4075,17 @@
       "prod_audit.v_category_suggestions_review",
       "classification_audit.v_kits_para_revisao",
       "supplier_stricker.v_stock_by_product",
-      "public.v_slow_queries_analysis",
-      "public.v_compras_precos_faixa",
-      "public.v_products_without_images",
-      "public.vw_asia_products_by_tag",
-      "public.v_personalization_techniques_public",
-      "public.v_price_history_safe",
-      "public.vw_property_statistics",
-      "public.vw_somarcas_materials",
-      "public.categories_tree_visual",
-      "public.v_color_coverage_monitor",
-      "public.v_enrichment_stats",
-      "public.v_color_nuances_public",
-      "public.v_dimensions_source_divergence",
-      "public.products_with_materials",
-      "public.category_icons",
-      "public.mv_product_intelligence",
-      "public.vw_supplier_color_mappings",
-      "public.v_kit_component_print_areas_public",
-      "public.vw_ai_enrichment_status",
-      "public.vw_asia_products_promo",
-      "public.vw_component_types_usage",
-      "public.vw_category_commemorative_dates",
-      "public.v_kit_component_complete",
-      "public.v_products_with_tags",
-      "public.v_videos_with_urls",
-      "public.v_suppliers_public",
-      "public.v_xbz_ficha_parse_queue",
-      "public.vw_product_images_health",
-      "public.vw_products_pending_variants",
-      "public.vw_color_coverage",
-      "public.v_system_alerts",
-      "public.vw_asia_products_by_color",
-      "public.v_media_stats",
-      "public.vw_product_images_variant_gap",
-      "public.vw_products_min_quantity",
-      "public.v_products_without_video",
-      "public.materials_complete",
-      "public.vw_product_novelties_active",
-      "public.v_product_videos_cdn",
-      "public.ai_insights_cache",
-      "public.vw_material_health",
-      "public.vw_asia_products_pending",
-      "public.v_kill_switch_hits_summary",
-      "public.v_products_images_summary",
-      "public.vw_products_commercial_packing",
-      "public.vw_spot_color_separator_reference",
-      "public.vw_somarcas_stats",
-      "public.v_variants_with_commemorative_dates",
-      "public.vw_thermal_products",
-      "public.vw_active_products_missing_gold_images",
-      "public.v_product_tokens",
-      "public.v_gravacao_cobertura",
-      "public.v_product_image_hash_duplicates",
-      "public.v_products_dimensions_audit",
-      "public.v_products_kit_builder",
-      "public.v_image_quality_stats",
-      "public.vw_qa_products_missing_images",
-      "public.vw_images_pending_dimensions",
-      "public.v_blurhash_summary",
-      "public.v_catalog_stats",
-      "public.v_products_missing_primary_image",
-      "public.v_product_videos_ready",
-      "public.v_pipeline_next_step",
-      "public.v_product_active_badge",
-      "public.vw_product_packaging_options",
-      "public.vw_spot_image_coverage",
       "public.v_print_area_techniques_public",
       "public.mv_stock_velocity",
       "public.v_product_tags_public",
       "public.v_video_dashboard",
       "public.v_blurhash_coverage",
-      "public.mv_material_group_stats",
       "public.vw_xbz_products_by_color",
+      "public.v_products_with_tags",
+      "public.v_videos_with_urls",
+      "public.v_suppliers_public",
+      "public.v_xbz_ficha_parse_queue",
+      "public.vw_product_images_health",
       "public.v_kit_component_identity_health",
       "public.vw_product_commemorative_dates",
       "public.v_product_images_cdn",
@@ -4215,30 +4095,49 @@
       "public.v_kit_pipeline_health",
       "public.v_webhook_delivery_stats",
       "public.v_tags_public",
+      "public.vw_color_mapping",
       "public.v_connection_health",
       "public.v_products_public_test",
       "public.vw_asia_products_stats",
+      "public.vw_supplier_color_mappings",
+      "public.v_kit_component_print_areas_public",
       "public.vw_rupture_gap_purchase",
       "public.v_variant_sale_prices_public",
       "public.v_kit_ficha_pipeline_health",
+      "public.vw_ai_enrichment_status",
       "public.v_smoke_tests_latest_run",
       "public.v_kit_with_components",
       "public.vw_products_with_properties",
       "public.vw_spot_color_health",
+      "public.vw_asia_products_promo",
+      "public.vw_component_types_usage",
+      "public.vw_category_commemorative_dates",
       "public.v_category_keywords",
       "public.vw_category_completeness",
       "public.vw_somarcas_pending",
       "public.vw_sitemap_products",
       "public.vw_sitemap_categories",
       "public.vw_asia_products_low_stock",
+      "public.v_price_history_safe",
       "public.vw_products_seo_status",
       "public.vw_novelty_health",
       "public.vw_supplier_mapping_statistics",
+      "public.v_cf_image_remediation",
       "public.somarcas_catalogo_publico",
+      "public.v_kit_component_complete",
+      "public.vw_products_pending_variants",
+      "public.vw_color_coverage",
       "public.vw_packaging_suppliers",
       "public.vw_product_all_packaging_options",
+      "public.v_system_alerts",
+      "public.v_slow_queries_analysis",
+      "public.vw_asia_products_by_color",
+      "public.vw_product_images_variant_gap",
+      "public.vw_products_min_quantity",
       "public.v_ai_function_routing_effective",
       "public.vw_image_type_coherence",
+      "public.v_products_without_video",
+      "public.materials_complete",
       "public.v_stock_velocity_safe",
       "public.v_audit_cobertura_tecnicas",
       "public.v_performance_dashboard",
@@ -4251,29 +4150,94 @@
       "public.vw_product_notebook_complete",
       "public.v_product_properties_public",
       "public.vw_produtos_sem_ncm",
+      "public.v_product_videos_cdn",
+      "public.ai_insights_cache",
+      "public.vw_material_health",
+      "public.vw_asia_products_pending",
+      "public.v_kill_switch_hits_summary",
+      "public.v_media_stats",
+      "public.vw_product_novelties_active",
+      "public.v_products_images_summary",
+      "public.vw_products_commercial_packing",
       "public.v_my_markup_config",
+      "public.vw_spot_color_separator_reference",
+      "public.vw_somarcas_stats",
       "public.vw_medallion_coverage",
       "public.vw_media_stats_by_type",
       "public.v_video_validation_recent",
       "public.v_top_patterns",
       "public.v_kit_max_quantity",
+      "public.v_kit_enrichment_dashboard",
       "public.v_audit_paradoxos_gravacao",
       "public.vw_orphan_active_variants",
       "public.vw_packagings_catalog",
+      "public.v_variants_with_commemorative_dates",
+      "public.vw_products_by_date",
+      "public.vw_somarcas_sync_status",
+      "public.vw_supplier_field_mappings_summary",
+      "public.v_products_without_images",
+      "public.categories_tree_visual",
+      "public.vw_thermal_products",
+      "public.vw_active_products_missing_gold_images",
+      "public.v_product_tokens",
+      "public.v_gravacao_cobertura",
+      "public.v_product_image_hash_duplicates",
+      "public.v_products_dimensions_audit",
+      "public.v_products_kit_builder",
+      "public.v_color_coverage_monitor",
+      "public.v_image_quality_stats",
+      "public.vw_qa_products_missing_images",
+      "public.vw_images_pending_dimensions",
+      "public.vw_system_health_quick",
+      "public.v_products_ai_coverage",
+      "public.v_blurhash_summary",
+      "public.v_catalog_stats",
+      "public.v_products_missing_primary_image",
+      "public.vw_products_by_property_category",
       "public.vw_stock_quantity_outliers",
+      "public.v_enrichment_stats",
+      "public.v_product_videos_ready",
+      "public.v_pipeline_next_step",
+      "public.v_product_active_badge",
+      "public.v_color_nuances_public",
+      "public.v_dimensions_source_divergence",
+      "public.products_with_materials",
+      "public.category_icons",
+      "public.vw_product_packaging_options",
+      "public.vw_spot_image_coverage",
       "public.v_products_pending_images",
       "public.v_commemorative_dates_with_colors",
       "public.v_quote_seller_kpis",
       "public.v_kit_component_media_public",
       "public.v_product_compositions_public",
       "public.v_tabela_preco_gravacao_oficial_public",
+      "public.v_super_filtro_options",
       "public.v_media_statistics",
       "public.vw_classify_functions_status",
+      "public.mv_material_group_stats",
+      "public.vw_image_type_dropblockers",
+      "public.vw_ai_history_stats",
+      "public.vw_category_mapping_gaps",
+      "public.vw_products_packaging_info",
+      "public.vw_sitemap_all",
+      "public.vw_duplicate_images",
+      "public.vw_somarcas_materials",
+      "public.mv_product_intelligence",
+      "public.vw_novelties_home_highlights",
+      "public.v_commemorative_dates_calendar",
+      "public.vw_source_channel_coverage",
       "public.vw_xbz_products_by_category",
       "public.vw_asia_products_errors",
       "public.vw_spot_cf_health",
       "public.vw_product_availability",
       "public.vw_variant_sale_prices",
+      "public.v_crm_callback_health",
+      "public.v_kit_completeness_by_supplier",
+      "public.v_system_health_dashboard",
+      "public.v_product_images_quality_gap",
+      "public.vw_xbz_produtos_sem_imagem",
+      "public.v_unmapped_images",
+      "public.vw_supplier_category_coverage",
       "public.bi_quotes_summary",
       "public.v_monthly_costs",
       "public.v_site_products_public",
@@ -4284,51 +4248,29 @@
       "public.vw_product_color_category_links",
       "public.vw_xbz_scraping_status",
       "public.v_cf_drift_dashboard",
+      "public.v_compras_precos_variante",
       "public.vw_products_ai_status",
       "public.vw_category_variation_types",
       "public.vw_rupture_confidence_audit",
       "public.vw_super_filtro_health",
-      "public.v_kit_enrichment_dashboard",
-      "public.vw_ai_history_stats",
-      "public.vw_category_mapping_gaps",
-      "public.vw_products_packaging_info",
-      "public.vw_sitemap_all",
-      "public.vw_duplicate_images",
-      "public.vw_color_mapping",
-      "public.v_commemorative_dates_calendar",
-      "public.vw_source_channel_coverage",
-      "public.v_crm_callback_health",
+      "public.v_compras_catalogo",
+      "public.v_compras_precos_faixa",
       "public.mv_media_health",
       "public.v_needs_enrichment",
       "public.v_products_public",
       "public.vw_supplier_products_raw_status",
-      "public.vw_novelties_home_highlights",
-      "public.v_cf_image_remediation",
-      "public.vw_image_type_dropblockers",
-      "public.v_compras_catalogo",
-      "public.v_product_images_quality_gap",
-      "public.v_kit_completeness_by_supplier",
-      "public.vw_category_accessories",
-      "public.vw_spot_price_alerts",
-      "public.vw_asia_products_by_category",
-      "public.v_super_filtro_options",
-      "public.vw_system_health_quick",
-      "public.v_products_ai_coverage",
-      "public.vw_products_by_date",
-      "public.vw_somarcas_sync_status",
-      "public.vw_supplier_field_mappings_summary",
-      "public.vw_products_by_property_category",
-      "public.v_system_health_dashboard",
-      "public.vw_supplier_category_coverage",
-      "public.v_compras_precos_variante",
+      "public.vw_asia_products_by_tag",
+      "public.v_personalization_techniques_public",
+      "public.vw_property_statistics",
       "public.mv_product_compositions",
       "public.mv_product_cards",
       "public.vw_packaging_health",
-      "public.vw_xbz_products_stats",
       "public.v_products_complete",
       "public.vw_category_target_audiences",
-      "public.v_unmapped_images",
-      "public.vw_xbz_produtos_sem_imagem"
+      "public.vw_spot_price_alerts",
+      "public.vw_xbz_products_stats",
+      "public.vw_category_accessories",
+      "public.vw_asia_products_by_category"
     ]
   },
   "outros_schemas": [
@@ -4387,13 +4329,13 @@
       "rls": true
     },
     {
-      "linhas_estimadas": 4596,
+      "linhas_estimadas": 2094,
       "nome": "ops.table_size_history",
       "policies": 0,
       "rls": true
     },
     {
-      "linhas_estimadas": 210,
+      "linhas_estimadas": 68,
       "nome": "ops.wraparound_monitor_log",
       "policies": 0,
       "rls": true
@@ -4532,8 +4474,8 @@
     }
   ],
   "resumo": {
-    "cron_ativos": 143,
-    "cron_jobs": 149,
+    "cron_ativos": 141,
+    "cron_jobs": 147,
     "extensoes": [
       "http",
       "hypopg",
@@ -4554,29 +4496,29 @@
       "uuid-ossp",
       "wrappers"
     ],
-    "funcoes_public": 1380,
-    "funcoes_security_definer": 608,
-    "ledger_registros": 3093,
-    "ledger_versao_max": "20261205160000",
+    "funcoes_public": 1370,
+    "funcoes_security_definer": 599,
+    "ledger_registros": 3049,
+    "ledger_versao_max": "20261129030000",
     "max_connections": 90,
-    "policies": 991,
+    "policies": 1005,
     "postgres": "17.6",
-    "tabelas_public": 408,
+    "tabelas_public": 418,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 5926128787,
-    "triggers_public": 422,
+    "tamanho_bytes": 5829987475,
+    "triggers_public": 416,
     "views_public": 200
   },
   "tabelas": [
     {
-      "bytes": 270336,
+      "bytes": 925696,
       "citada_no_banco": false,
-      "linhas": 306,
+      "linhas": 6610,
       "linhas_exatas": true,
-      "nome": "_bkp_categoria_20261205",
+      "nome": "_archive_product_ai_20260626",
       "particao": false,
       "particionada": false,
-      "policies": 0,
+      "policies": 1,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -4586,14 +4528,133 @@
       }
     },
     {
-      "bytes": 425984,
+      "bytes": 4988928,
       "citada_no_banco": false,
-      "linhas": 3811,
+      "linhas": 6610,
       "linhas_exatas": true,
-      "nome": "_bkp_kit_material_20261205",
+      "nome": "_archive_product_seo_20260626",
       "particao": false,
       "particionada": false,
-      "policies": 0,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 4292608,
+      "citada_no_banco": false,
+      "linhas": 31157,
+      "linhas_exatas": true,
+      "nome": "_archive_supplier_price_tiers_20260626",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 925696,
+      "citada_no_banco": false,
+      "linhas": 4058,
+      "linhas_exatas": true,
+      "nome": "_bkp_kcvs_pre_normalize_20260624",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 106496,
+      "citada_no_banco": false,
+      "linhas": 446,
+      "linhas_exatas": true,
+      "nome": "_bkp_kit_color_from_name_20260624",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 188416,
+      "citada_no_banco": true,
+      "linhas": 962,
+      "linhas_exatas": true,
+      "nome": "_bkp_kit_dims_20260619",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 146,
+      "linhas_exatas": true,
+      "nome": "_bkp_kit_packing_type_20260624",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": false,
+      "linhas": 292,
+      "linhas_exatas": true,
+      "nome": "_bkp_kit_pkg_material_20260624",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": true,
+      "linhas": 53,
+      "linhas_exatas": true,
+      "nome": "_bkp_orphan_active_variants_20260619",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -4654,9 +4715,9 @@
       }
     },
     {
-      "bytes": 15982592,
+      "bytes": 15917056,
       "citada_no_banco": true,
-      "linhas": 21133,
+      "linhas": 21087,
       "linhas_exatas": true,
       "nome": "admin_audit_log",
       "particao": false,
@@ -4690,7 +4751,7 @@
     {
       "bytes": 3465216,
       "citada_no_banco": true,
-      "linhas": 8014,
+      "linhas": 7951,
       "linhas_exatas": true,
       "nome": "ai_enrichment_queue",
       "particao": false,
@@ -4758,7 +4819,7 @@
     {
       "bytes": 237568,
       "citada_no_banco": true,
-      "linhas": 168,
+      "linhas": 161,
       "linhas_exatas": true,
       "nome": "ai_routing_decisions",
       "particao": false,
@@ -4792,7 +4853,7 @@
     {
       "bytes": 229376,
       "citada_no_banco": true,
-      "linhas": 180,
+      "linhas": 173,
       "linhas_exatas": true,
       "nome": "ai_usage_logs",
       "particao": false,
@@ -4843,7 +4904,7 @@
     {
       "bytes": 319488,
       "citada_no_banco": true,
-      "linhas": 566,
+      "linhas": 537,
       "linhas_exatas": true,
       "nome": "anon_catalog_grant_audit_log",
       "particao": false,
@@ -4860,7 +4921,7 @@
     {
       "bytes": 147456,
       "citada_no_banco": true,
-      "linhas": 7,
+      "linhas": 0,
       "linhas_exatas": true,
       "nome": "anon_insert_rate",
       "particao": false,
@@ -4894,7 +4955,7 @@
     {
       "bytes": 1556480,
       "citada_no_banco": true,
-      "linhas": 61,
+      "linhas": 58,
       "linhas_exatas": true,
       "nome": "asia_image_import_queue",
       "particao": false,
@@ -4909,9 +4970,9 @@
       }
     },
     {
-      "bytes": 5210112,
+      "bytes": 5070848,
       "citada_no_banco": true,
-      "linhas": 21235,
+      "linhas": 20773,
       "linhas_exatas": true,
       "nome": "asia_upload_mapping",
       "particao": false,
@@ -4996,7 +5057,7 @@
     {
       "bytes": 2777088,
       "citada_no_banco": true,
-      "linhas": 1064,
+      "linhas": 1063,
       "linhas_exatas": true,
       "nome": "audit_log_gravacao",
       "particao": false,
@@ -5028,9 +5089,9 @@
       }
     },
     {
-      "bytes": 3399680,
+      "bytes": 3391488,
       "citada_no_banco": true,
-      "linhas": 6655,
+      "linhas": 6541,
       "linhas_exatas": true,
       "nome": "b2b_collection_products",
       "particao": false,
@@ -5056,6 +5117,23 @@
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 7438336,
+      "citada_no_banco": false,
+      "linhas": 63626,
+      "linhas_exatas": true,
+      "nome": "backup_produto_ramo_atividade_20260625",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
         "src": 0
@@ -5096,9 +5174,9 @@
       }
     },
     {
-      "bytes": 125624320,
+      "bytes": 124788736,
       "citada_no_banco": true,
-      "linhas": 124084,
+      "linhas": 125401,
       "linhas_exatas": true,
       "nome": "bot_detection_log",
       "particao": false,
@@ -5164,7 +5242,7 @@
       }
     },
     {
-      "bytes": 3121152,
+      "bytes": 2400256,
       "citada_no_banco": true,
       "linhas": 478,
       "linhas_exatas": true,
@@ -5177,7 +5255,7 @@
       "triggers": 11,
       "uso_no_codigo": {
         "edges": 10,
-        "src": 12
+        "src": 11
       }
     },
     {
@@ -5379,6 +5457,23 @@
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 8,
+      "linhas_exatas": true,
+      "nome": "cnpj_backfill_audit",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
         "src": 0
@@ -5822,7 +5917,7 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 11,
+        "edges": 9,
         "src": 1
       }
     },
@@ -5878,9 +5973,9 @@
       }
     },
     {
-      "bytes": 155648,
+      "bytes": 114688,
       "citada_no_banco": true,
-      "linhas": 32,
+      "linhas": 23,
       "linhas_exatas": true,
       "nome": "custom_kits",
       "particao": false,
@@ -5929,9 +6024,9 @@
       }
     },
     {
-      "bytes": 49152,
+      "bytes": 24576,
       "citada_no_banco": false,
-      "linhas": 15,
+      "linhas": 0,
       "linhas_exatas": true,
       "nome": "device_login_notifications",
       "particao": false,
@@ -6015,6 +6110,40 @@
     },
     {
       "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 22,
+      "linhas_exatas": true,
+      "nome": "eco_backfill_log_20260625",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 2,
+      "linhas_exatas": true,
+      "nome": "eco_date_reconcile_log_20260626",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
       "citada_no_banco": true,
       "linhas": 7,
       "linhas_exatas": true,
@@ -6048,7 +6177,7 @@
       }
     },
     {
-      "bytes": 212992,
+      "bytes": 221184,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -6320,9 +6449,9 @@
       }
     },
     {
-      "bytes": 99778560,
+      "bytes": 93511680,
       "citada_no_banco": true,
-      "linhas": 139393,
+      "linhas": 132990,
       "linhas_exatas": true,
       "nome": "frontend_telemetry",
       "particao": false,
@@ -6337,7 +6466,7 @@
       }
     },
     {
-      "bytes": 1966080,
+      "bytes": 1949696,
       "citada_no_banco": false,
       "linhas": 1,
       "linhas_exatas": true,
@@ -6347,7 +6476,7 @@
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 3,
+      "triggers": 2,
       "uso_no_codigo": {
         "edges": 1,
         "src": 9
@@ -6509,7 +6638,7 @@
     {
       "bytes": 73728,
       "citada_no_banco": true,
-      "linhas": 103,
+      "linhas": 102,
       "linhas_exatas": true,
       "nome": "ingestion_run_log",
       "particao": false,
@@ -6543,7 +6672,7 @@
     {
       "bytes": 172032,
       "citada_no_banco": true,
-      "linhas": 16,
+      "linhas": 29,
       "linhas_exatas": true,
       "nome": "ip_access_control",
       "particao": false,
@@ -6660,7 +6789,7 @@
       }
     },
     {
-      "bytes": 5242880,
+      "bytes": 4694016,
       "citada_no_banco": true,
       "linhas": 6819,
       "linhas_exatas": true,
@@ -6764,7 +6893,7 @@
     {
       "bytes": 57344,
       "citada_no_banco": true,
-      "linhas": 12,
+      "linhas": 3,
       "linhas_exatas": true,
       "nome": "kit_save_requests",
       "particao": false,
@@ -6847,9 +6976,9 @@
       }
     },
     {
-      "bytes": 54255616,
+      "bytes": 49364992,
       "citada_no_banco": true,
-      "linhas": 54191,
+      "linhas": 49933,
       "linhas_exatas": true,
       "nome": "login_attempts",
       "particao": false,
@@ -6881,9 +7010,9 @@
       }
     },
     {
-      "bytes": 4734976,
+      "bytes": 3710976,
       "citada_no_banco": true,
-      "linhas": 2071,
+      "linhas": 1608,
       "linhas_exatas": true,
       "nome": "magazine_items",
       "particao": false,
@@ -6917,7 +7046,7 @@
     {
       "bytes": 0,
       "citada_no_banco": true,
-      "linhas": 2000,
+      "linhas": 1537,
       "linhas_exatas": true,
       "nome": "magazine_public_view_events",
       "particao": false,
@@ -7000,9 +7129,9 @@
       }
     },
     {
-      "bytes": 868352,
+      "bytes": 860160,
       "citada_no_banco": false,
-      "linhas": 1565,
+      "linhas": 1536,
       "linhas_exatas": true,
       "nome": "magazine_public_view_events_2026_11",
       "particao": true,
@@ -7017,9 +7146,9 @@
       }
     },
     {
-      "bytes": 327680,
+      "bytes": 32768,
       "citada_no_banco": false,
-      "linhas": 434,
+      "linhas": 0,
       "linhas_exatas": true,
       "nome": "magazine_public_view_events_2026_12",
       "particao": true,
@@ -7056,23 +7185,6 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "magazine_public_view_events_2027_02",
-      "particao": true,
-      "particionada": false,
-      "policies": 2,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 0,
-      "uso_no_codigo": {
-        "edges": 0,
-        "src": 0
-      }
-    },
-    {
-      "bytes": 32768,
-      "citada_no_banco": false,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "magazine_public_view_events_2027_03",
       "particao": true,
       "particionada": false,
       "policies": 2,
@@ -7170,14 +7282,14 @@
       }
     },
     {
-      "bytes": 2408448,
+      "bytes": 1892352,
       "citada_no_banco": true,
-      "linhas": 2468,
+      "linhas": 2005,
       "linhas_exatas": true,
       "nome": "magazines",
       "particao": false,
       "particionada": false,
-      "policies": 1,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
@@ -7340,6 +7452,23 @@
       }
     },
     {
+      "bytes": 32768,
+      "citada_no_banco": false,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "material_reconcile_log_20260626",
+      "particao": false,
+      "particionada": false,
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
       "bytes": 114688,
       "citada_no_banco": true,
       "linhas": 94,
@@ -7476,9 +7605,9 @@
       }
     },
     {
-      "bytes": 294912,
+      "bytes": 286720,
       "citada_no_banco": true,
-      "linhas": 1750,
+      "linhas": 1680,
       "linhas_exatas": true,
       "nome": "medallion_coverage_snapshots",
       "particao": false,
@@ -7500,7 +7629,7 @@
       "nome": "mockup_approval_links",
       "particao": false,
       "particionada": false,
-      "policies": 4,
+      "policies": 5,
       "rls": true,
       "rls_forcado": false,
       "triggers": 2,
@@ -7544,7 +7673,7 @@
       }
     },
     {
-      "bytes": 229376,
+      "bytes": 106496,
       "citada_no_banco": false,
       "linhas": 3,
       "linhas_exatas": true,
@@ -7631,7 +7760,7 @@
     {
       "bytes": 106496,
       "citada_no_banco": true,
-      "linhas": 69,
+      "linhas": 68,
       "linhas_exatas": true,
       "nome": "navigation_analytics",
       "particao": false,
@@ -7833,9 +7962,9 @@
       }
     },
     {
-      "bytes": 122880,
+      "bytes": 73728,
       "citada_no_banco": true,
-      "linhas": 90,
+      "linhas": 18,
       "linhas_exatas": true,
       "nome": "organization_members",
       "particao": false,
@@ -8141,7 +8270,7 @@
     {
       "bytes": 180224,
       "citada_no_banco": true,
-      "linhas": 42,
+      "linhas": 43,
       "linhas_exatas": true,
       "nome": "pipeline_health_log",
       "particao": false,
@@ -8173,9 +8302,9 @@
       }
     },
     {
-      "bytes": 3727360,
+      "bytes": 6766592,
       "citada_no_banco": true,
-      "linhas": 2241,
+      "linhas": 2138,
       "linhas_exatas": true,
       "nome": "pipeline_run_log",
       "particao": false,
@@ -8190,14 +8319,14 @@
       }
     },
     {
-      "bytes": 409600,
+      "bytes": 229376,
       "citada_no_banco": true,
-      "linhas": 636,
+      "linhas": 212,
       "linhas_exatas": true,
       "nome": "price_history",
       "particao": false,
       "particionada": false,
-      "policies": 2,
+      "policies": 1,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -8207,9 +8336,9 @@
       }
     },
     {
-      "bytes": 10362880,
+      "bytes": 10264576,
       "citada_no_banco": true,
-      "linhas": 25428,
+      "linhas": 25287,
       "linhas_exatas": true,
       "nome": "print_area_techniques",
       "particao": false,
@@ -8226,7 +8355,7 @@
     {
       "bytes": 11485184,
       "citada_no_banco": true,
-      "linhas": 8050,
+      "linhas": 7987,
       "linhas_exatas": true,
       "nome": "product_ai_content",
       "particao": false,
@@ -8292,9 +8421,9 @@
       }
     },
     {
-      "bytes": 10731520,
+      "bytes": 10657792,
       "citada_no_banco": true,
-      "linhas": 34785,
+      "linhas": 34342,
       "linhas_exatas": true,
       "nome": "product_category_assignments",
       "particao": false,
@@ -8311,7 +8440,7 @@
     {
       "bytes": 7897088,
       "citada_no_banco": true,
-      "linhas": 35206,
+      "linhas": 35185,
       "linhas_exatas": true,
       "nome": "product_commemorative_dates",
       "particao": false,
@@ -8462,9 +8591,9 @@
       }
     },
     {
-      "bytes": 1998848,
+      "bytes": 1982464,
       "citada_no_banco": true,
-      "linhas": 8460,
+      "linhas": 8397,
       "linhas_exatas": true,
       "nome": "product_fiscal",
       "particao": false,
@@ -8583,7 +8712,7 @@
     {
       "bytes": 1032192,
       "citada_no_banco": true,
-      "linhas": 1316,
+      "linhas": 1290,
       "linhas_exatas": true,
       "nome": "product_included_packagings",
       "particao": false,
@@ -8598,7 +8727,7 @@
       }
     },
     {
-      "bytes": 5709824,
+      "bytes": 5521408,
       "citada_no_banco": true,
       "linhas": 3552,
       "linhas_exatas": true,
@@ -8615,9 +8744,9 @@
       }
     },
     {
-      "bytes": 5128192,
+      "bytes": 5111808,
       "citada_no_banco": true,
-      "linhas": 14318,
+      "linhas": 14219,
       "linhas_exatas": true,
       "nome": "product_materials",
       "particao": false,
@@ -8634,7 +8763,7 @@
     {
       "bytes": 557056,
       "citada_no_banco": true,
-      "linhas": 1157,
+      "linhas": 1100,
       "linhas_exatas": true,
       "nome": "product_notebook_features",
       "particao": false,
@@ -8651,7 +8780,7 @@
     {
       "bytes": 598016,
       "citada_no_banco": true,
-      "linhas": 896,
+      "linhas": 877,
       "linhas_exatas": true,
       "nome": "product_notebook_specs",
       "particao": false,
@@ -8666,9 +8795,9 @@
       }
     },
     {
-      "bytes": 5881856,
+      "bytes": 5873664,
       "citada_no_banco": true,
-      "linhas": 2338,
+      "linhas": 2279,
       "linhas_exatas": true,
       "nome": "product_novelties",
       "particao": false,
@@ -8736,7 +8865,7 @@
     {
       "bytes": 2506752,
       "citada_no_banco": true,
-      "linhas": 8379,
+      "linhas": 8316,
       "linhas_exatas": true,
       "nome": "product_physical",
       "particao": false,
@@ -8787,7 +8916,7 @@
     {
       "bytes": 20594688,
       "citada_no_banco": true,
-      "linhas": 34191,
+      "linhas": 34182,
       "linhas_exatas": true,
       "nome": "product_properties",
       "particao": false,
@@ -8804,7 +8933,7 @@
     {
       "bytes": 966656,
       "citada_no_banco": true,
-      "linhas": 578,
+      "linhas": 557,
       "linhas_exatas": true,
       "nome": "product_qa_image_alerts",
       "particao": false,
@@ -8815,7 +8944,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 2
+        "src": 0
       }
     },
     {
@@ -8855,7 +8984,7 @@
     {
       "bytes": 27123712,
       "citada_no_banco": true,
-      "linhas": 8481,
+      "linhas": 8418,
       "linhas_exatas": true,
       "nome": "product_seo",
       "particao": false,
@@ -8904,9 +9033,9 @@
       }
     },
     {
-      "bytes": 2007040,
+      "bytes": 1982464,
       "citada_no_banco": true,
-      "linhas": 8481,
+      "linhas": 8418,
       "linhas_exatas": true,
       "nome": "product_supply",
       "particao": false,
@@ -8938,9 +9067,9 @@
       }
     },
     {
-      "bytes": 11698176,
+      "bytes": 11689984,
       "citada_no_banco": true,
-      "linhas": 51011,
+      "linhas": 51000,
       "linhas_exatas": true,
       "nome": "product_tags",
       "particao": false,
@@ -8974,7 +9103,7 @@
     {
       "bytes": 36749312,
       "citada_no_banco": true,
-      "linhas": 21178,
+      "linhas": 21046,
       "linhas_exatas": true,
       "nome": "product_variants",
       "particao": false,
@@ -9008,7 +9137,7 @@
     {
       "bytes": 1171456,
       "citada_no_banco": true,
-      "linhas": 3386,
+      "linhas": 3378,
       "linhas_exatas": true,
       "nome": "product_views",
       "particao": false,
@@ -9023,9 +9152,9 @@
       }
     },
     {
-      "bytes": 189104128,
+      "bytes": 188702720,
       "citada_no_banco": true,
-      "linhas": 8481,
+      "linhas": 8418,
       "linhas_exatas": true,
       "nome": "products",
       "particao": false,
@@ -9033,7 +9162,7 @@
       "policies": 5,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 44,
+      "triggers": 43,
       "uso_no_codigo": {
         "edges": 23,
         "src": 45
@@ -9057,9 +9186,9 @@
       }
     },
     {
-      "bytes": 28377088,
+      "bytes": 28352512,
       "citada_no_banco": true,
-      "linhas": 8475,
+      "linhas": 8412,
       "linhas_exatas": true,
       "nome": "produtos_padronizacao",
       "particao": false,
@@ -9074,9 +9203,9 @@
       }
     },
     {
-      "bytes": 43991040,
+      "bytes": 43933696,
       "citada_no_banco": true,
-      "linhas": 21093,
+      "linhas": 20961,
       "linhas_exatas": true,
       "nome": "produtos_padronizacao_variantes",
       "particao": false,
@@ -9176,9 +9305,9 @@
       }
     },
     {
-      "bytes": 4259840,
+      "bytes": 4079616,
       "citada_no_banco": true,
-      "linhas": 4091,
+      "linhas": 3916,
       "linhas_exatas": true,
       "nome": "qa_image_coverage_log",
       "particao": false,
@@ -9305,7 +9434,7 @@
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 8,
+      "triggers": 7,
       "uso_no_codigo": {
         "edges": 3,
         "src": 19
@@ -9356,7 +9485,7 @@
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 13,
+      "triggers": 12,
       "uso_no_codigo": {
         "edges": 43,
         "src": 39
@@ -9416,7 +9545,7 @@
     {
       "bytes": 4194304,
       "citada_no_banco": true,
-      "linhas": 18618,
+      "linhas": 18612,
       "linhas_exatas": true,
       "nome": "request_rate_limits",
       "particao": false,
@@ -9618,9 +9747,9 @@
       }
     },
     {
-      "bytes": 3325952,
+      "bytes": 3096576,
       "citada_no_banco": true,
-      "linhas": 691,
+      "linhas": 662,
       "linhas_exatas": true,
       "nome": "schema_drift_log",
       "particao": false,
@@ -9669,9 +9798,9 @@
       }
     },
     {
-      "bytes": 3424256,
+      "bytes": 3194880,
       "citada_no_banco": true,
-      "linhas": 668,
+      "linhas": 639,
       "linhas_exatas": true,
       "nome": "schema_signature_drift_log",
       "particao": false,
@@ -9699,7 +9828,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 7
+        "src": 8
       }
     },
     {
@@ -9737,9 +9866,9 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 16384,
       "citada_no_banco": true,
-      "linhas": 1,
+      "linhas": 0,
       "linhas_exatas": true,
       "nome": "security_settings",
       "particao": false,
@@ -9892,7 +10021,7 @@
     {
       "bytes": 860160,
       "citada_no_banco": true,
-      "linhas": 1514,
+      "linhas": 1478,
       "linhas_exatas": true,
       "nome": "sm_site_url_map",
       "particao": false,
@@ -9926,7 +10055,7 @@
     {
       "bytes": 139264,
       "citada_no_banco": true,
-      "linhas": 464,
+      "linhas": 426,
       "linhas_exatas": true,
       "nome": "smoke_test_runs",
       "particao": false,
@@ -9943,26 +10072,9 @@
     {
       "bytes": 73728,
       "citada_no_banco": true,
-      "linhas": 183,
+      "linhas": 176,
       "linhas_exatas": true,
       "nome": "spot_health_log",
-      "particao": false,
-      "particionada": false,
-      "policies": 1,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 0,
-      "uso_no_codigo": {
-        "edges": 0,
-        "src": 0
-      }
-    },
-    {
-      "bytes": 81920,
-      "citada_no_banco": true,
-      "linhas": 70,
-      "linhas_exatas": true,
-      "nome": "spot_stock_collect_log",
       "particao": false,
       "particionada": false,
       "policies": 1,
@@ -10043,9 +10155,9 @@
       }
     },
     {
-      "bytes": 1406189568,
+      "bytes": 1340743680,
       "citada_no_banco": true,
-      "linhas": 3547181,
+      "linhas": 3400873,
       "linhas_exatas": false,
       "nome": "stock_daily_summary",
       "particao": false,
@@ -10077,9 +10189,9 @@
       }
     },
     {
-      "bytes": 832004096,
+      "bytes": 831209472,
       "citada_no_banco": true,
-      "linhas": 172064,
+      "linhas": 159270,
       "linhas_exatas": true,
       "nome": "stock_snapshots",
       "particao": false,
@@ -10179,9 +10291,9 @@
       }
     },
     {
-      "bytes": 162422784,
+      "bytes": 159662080,
       "citada_no_banco": true,
-      "linhas": 46879,
+      "linhas": 46582,
       "linhas_exatas": true,
       "nome": "supplier_customization_options_raw",
       "particao": false,
@@ -10249,7 +10361,7 @@
     {
       "bytes": 9781248,
       "citada_no_banco": true,
-      "linhas": 1013,
+      "linhas": 977,
       "linhas_exatas": true,
       "nome": "supplier_import_batches",
       "particao": false,
@@ -10298,9 +10410,9 @@
       }
     },
     {
-      "bytes": 392241152,
+      "bytes": 390152192,
       "citada_no_banco": true,
-      "linhas": 21130,
+      "linhas": 20998,
       "linhas_exatas": true,
       "nome": "supplier_products_raw",
       "particao": false,
@@ -10317,7 +10429,7 @@
     {
       "bytes": 0,
       "citada_no_banco": true,
-      "linhas": 892448,
+      "linhas": 1413361,
       "linhas_exatas": false,
       "nome": "supplier_products_raw_history",
       "particao": false,
@@ -10351,7 +10463,7 @@
     {
       "bytes": 738852864,
       "citada_no_banco": false,
-      "linhas": 496007,
+      "linhas": 496139,
       "linhas_exatas": false,
       "nome": "supplier_products_raw_history_p2026_09",
       "particao": true,
@@ -10368,7 +10480,7 @@
     {
       "bytes": 525950976,
       "citada_no_banco": false,
-      "linhas": 348624,
+      "linhas": 348788,
       "linhas_exatas": false,
       "nome": "supplier_products_raw_history_p2026_10",
       "particao": true,
@@ -10400,9 +10512,9 @@
       }
     },
     {
-      "bytes": 19652608,
+      "bytes": 16384,
       "citada_no_banco": false,
-      "linhas": 11581,
+      "linhas": 0,
       "linhas_exatas": true,
       "nome": "supplier_products_raw_history_p2026_12",
       "particao": true,
@@ -10638,9 +10750,9 @@
       }
     },
     {
-      "bytes": 9371648,
+      "bytes": 9068544,
       "citada_no_banco": true,
-      "linhas": 25043,
+      "linhas": 21800,
       "linhas_exatas": true,
       "nome": "supplier_replenishment_events",
       "particao": false,
@@ -10770,7 +10882,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 2,
-        "src": 25
+        "src": 24
       }
     },
     {
@@ -10912,7 +11024,7 @@
     {
       "bytes": 40960,
       "citada_no_banco": true,
-      "linhas": 17,
+      "linhas": 16,
       "linhas_exatas": true,
       "nome": "tecnicas_gravacao",
       "particao": false,
@@ -11029,9 +11141,9 @@
       }
     },
     {
-      "bytes": 49152,
+      "bytes": 24576,
       "citada_no_banco": false,
-      "linhas": 2,
+      "linhas": 0,
       "linhas_exatas": true,
       "nome": "user_known_devices",
       "particao": false,
@@ -11080,9 +11192,9 @@
       }
     },
     {
-      "bytes": 114688,
+      "bytes": 73728,
       "citada_no_banco": true,
-      "linhas": 90,
+      "linhas": 18,
       "linhas_exatas": true,
       "nome": "user_organizations",
       "particao": false,
@@ -11124,7 +11236,7 @@
       "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 4,
+      "triggers": 2,
       "uso_no_codigo": {
         "edges": 21,
         "src": 6
@@ -11182,9 +11294,9 @@
       }
     },
     {
-      "bytes": 69615616,
+      "bytes": 69492736,
       "citada_no_banco": true,
-      "linhas": 21125,
+      "linhas": 20993,
       "linhas_exatas": true,
       "nome": "variant_supplier_sources",
       "particao": false,
@@ -11405,7 +11517,7 @@
     {
       "bytes": 155648,
       "citada_no_banco": true,
-      "linhas": 2,
+      "linhas": 3,
       "linhas_exatas": true,
       "nome": "webhook_dispatcher_log",
       "particao": false,
@@ -11454,9 +11566,9 @@
       }
     },
     {
-      "bytes": 10207232,
+      "bytes": 3481600,
       "citada_no_banco": true,
-      "linhas": 4249,
+      "linhas": 4235,
       "linhas_exatas": true,
       "nome": "workspace_notifications",
       "particao": false,

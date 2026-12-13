@@ -79,14 +79,7 @@ function setupInsertSuccess() {
   const insertMaybeSingle = vi.fn().mockResolvedValue({ data: null, error: null });
   const insertSelect = vi.fn().mockReturnValue({ maybeSingle: insertMaybeSingle });
   mockInsert.mockReturnValue({ select: insertSelect });
-  // CAS no status: update -> eq(id) -> eq(status) -> select('id'); 1 linha casa.
-  mockUpdate.mockReturnValue({
-    eq: vi.fn().mockReturnValue({
-      eq: vi.fn().mockReturnValue({
-        select: vi.fn().mockResolvedValue({ data: [{ id: 'quote-1' }], error: null }),
-      }),
-    }),
-  });
+  mockUpdate.mockReturnValue({ eq: vi.fn().mockReturnValue({ error: null }) });
   // requestApproval's dedup guard chains TWO .eq() calls before .maybeSingle():
   //   .select('id').eq('quote_id', ...).eq('status', 'pending').maybeSingle()
   // Other selects (quotes ctx, profiles) use a single .eq().maybeSingle() pattern.
@@ -185,14 +178,7 @@ describe('requestApproval', () => {
       }
       if (table === 'quotes') {
         return {
-          // CAS no status: update -> eq(id) -> eq(status) -> select('id'); 1 linha casa.
-          update: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                select: vi.fn().mockResolvedValue({ data: [{ id: 'quote-1' }], error: null }),
-              }),
-            }),
-          }),
+          update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
               maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
@@ -254,14 +240,7 @@ describe('requestApproval', () => {
       }
       if (table === 'quotes') {
         return {
-          // CAS no status: update -> eq(id) -> eq(status) -> select('id'); 1 linha casa.
-          update: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                select: vi.fn().mockResolvedValue({ data: [{ id: 'quote-1' }], error: null }),
-              }),
-            }),
-          }),
+          update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
               maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
@@ -338,14 +317,7 @@ describe('respondToApproval', () => {
       }
       if (table === 'quotes') {
         return {
-          // CAS no status: update -> eq(id) -> eq(status) -> select('id'); 1 linha casa.
-          update: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                select: vi.fn().mockResolvedValue({ data: [{ id: 'quote-1' }], error: null }),
-              }),
-            }),
-          }),
+          update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
         } as never;
       }
       // quote_history, workspace_notifications
@@ -396,14 +368,7 @@ describe('respondToApproval', () => {
       }
       if (table === 'quotes') {
         return {
-          // CAS no status: update -> eq(id) -> eq(status) -> select('id'); 1 linha casa.
-          update: vi.fn().mockReturnValue({
-            eq: vi.fn().mockReturnValue({
-              eq: vi.fn().mockReturnValue({
-                select: vi.fn().mockResolvedValue({ data: [{ id: 'quote-1' }], error: null }),
-              }),
-            }),
-          }),
+          update: vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) }),
         } as never;
       }
       if (table === 'quote_history') {
