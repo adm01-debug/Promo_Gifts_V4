@@ -484,3 +484,13 @@ Cada linha: item, status antigo → novo e a evidência usada.
   (AdminRoute/DevRoute com enrolamento e desafio; `mfaRequired` quando supervisor+ e AAL diferente de aal2).
 - **anexo A linha 82** `bulk-random-passwords`: `parcial` -> `resolvido`. Exige `requireAal2` e audita apply e dry_run.
 - **anexo A linha 85** teste de papel admin: `parcial` -> `resolvido`. `it.skip` removido, mock no contrato atual.
+
+## Kit Maker — P0 do custo de personalização e paridade tela/PDF (2026-12-24)
+
+- **Anexo A, kit-maker linha 4 (P0)**: `parcial` → `implementado`. O total do kit não fecha
+  silenciosamente em R$ 0: `price-calculator.ts:47-52,164` sinaliza, `useKitBuilderQuote.ts:175`
+  bloqueia a criação do orçamento, a tela mostra "Preço pendente" e o PDF omite o total. Coberto por
+  `subtotal-personalization.test.ts:80-107` e `kitPdfGenerator.test.ts:200`.
+- **Anexo A, kit-maker linha 49**: `parcial` → `implementado`. Novo teste
+  `kitParidadeTelaPdf.test.tsx` prova que o total do resumo comercial e o do PDF são o mesmo número.
+  O rótulo de parcelas em si depende de decisão comercial (não há regra de parcelamento no orçamento).
