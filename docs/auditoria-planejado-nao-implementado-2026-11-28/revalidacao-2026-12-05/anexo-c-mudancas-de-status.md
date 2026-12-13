@@ -731,6 +731,40 @@ Anexo A linha 12 (views com privilégio elevado): medição em produção baixou
 a primeira é deliberada (`20261122180000_restore_definer_views_p06_e_compras.sql:62`), as outras 6 seguem pendentes.
 
 ## Suíte de testes fechada em verde (2026-12-14)
+- **Depois**: `Test Files 2121 passed | 131 skipped (2252)`, `Tests 36417 passed | 1 expected fail | 1172 skipped | 8 todo (37598)`, **0 falhas, 0 erros, exit 0** (suíte completa, `--maxWorkers=6`, 725s). Commit mergeado: PR #5277 (`dfc964d888`).
+- **Causas corrigidas (todas herdadas da `main`, nenhuma regressão introduzida):**
+  1. `src/components/freight-plan/FreightQuotePanel.tsx:22` tipava `plan: FreightPlan`, mas `useFreightPlan`
+     devolve `FreightPlan | null` — `plan.status` estourava com plano nulo (regressão do PR #5272,
+     3 testes de `FreightSimulatorPage`). Agora aceita `null` e explica o bloqueio ("Adicione produtos com medidas...").
+  2. `tests/scripts/quotes-contract-gates.test.mjs` e `check-edge-live-coverage.test.mjs`: a edge `freight-quote`
+     não estava no registro `CONTRACTS` nem tinha teste LIVE. Contrato `FreightQuoteSchemaV1` +
+     descritor LIVE adicionados (sem happy-path: chama a Loggi de verdade).
+  3. `tests/edge-functions/integration/crm-callback-reprocess-and-alerts.test.ts` exigia `case "<event_type>"`
+     na edge; o mapeamento migrou para a RPC `fn_apply_crm_callback` (SSOT). O teste passou a exigir o repasse
+     (`p_event_type: row.event_type`) e a **ausência** de `case` local — e a tabela de severidade, que estava
+     declarada mas sem nenhuma asserção (9 expectativas comentadas, 6 erradas), agora valida os 10 casos.
+  4. `src/components/cart/__tests__/CartLimitExhaustive.test.tsx` lia `supabase/functions/test-cart-limit/index.ts`
+     (inexistente): a função real é `cart-limit/index.ts:14`; o fuzz de 200 montagens ganhou timeout explícito.
+  5. `src/components/quotes/QuoteVersionCompare.tsx:166` chamava `setLoading(false)` **depois do unmount**
+     (`loadDetails` é assíncrono e o efeito roda a cada troca de versão). No navegador é warning descartado;
+     em teste virava unhandled rejection e o vitest saía com código 1 mesmo com todos os testes verdes.
+     Guarda `mountedRef` protege os três setters e os dois `toast`.
+  6. `scripts/check-actions-policy.mjs` executava o gate no **import**: `main()` rodava no topo do módulo, então
+     `tests/scripts/check-actions-policy.test.mjs` disparava o gate real e chamava `process.exit(2)` no meio do
+     vitest. Adicionada guarda `invokedAsCli` (comparação `process.argv[1]` × `import.meta.url`); CLI inalterado.
+  7. Corridas de teste: prefetch de `QuotesConfigurableList.tsx:50-51` (`void import()` no hover) rejeitava com
+     o ambiente já destruído — as páginas são mockadas no teste de seleção; e a rota lazy
+     `/orcamentos/templates` (`lazy-pages.ts:68`) estourava o timeout do `findBy*` em cache frio — resolvido com
+     pré-import em `beforeAll` (60s).
+- **Armadilha registrada**: constante declarada **depois** de `export const DESCRIPTORS` que a referencia
+  (`FREIGHT_VOLUME_BASE`) gera TDZ (`ReferenceError: Cannot access ... before initialization`) na importação e
+  derruba **todas** as 115 suítes LIVE de uma vez. Constantes auxiliares sempre **antes** do objeto que as usa.
+- **Gates de cobertura**: `check-contract-coverage.mjs` e `check-edge-live-coverage.mjs` (115/115) passaram a sair
+  com exit 0 — estavam vermelhos na `main` antes desta rodada.
+- **Observação**: os workflows ativos continuam rodando subconjuntos fixos (`deploy-gates.yml:544` ~70 arquivos,
+  `nightly-full.yml:73` 3 arquivos, `static-checks.yml:160` 4 arquivos) e `ci.yml` segue `disabled_manually`, então
+  nenhum check do GitHub executa a suíte completa — a verificação foi feita localmente em worktree limpo a partir
+  de `origin/main`. Travar isso na CI continua pendente (`.github/workflows`, regra 8).
 
 Suíte completa medida antes/depois em worktree isolado (`2251` arquivos, `37581` testes):
 
