@@ -1032,3 +1032,23 @@ Regras aplicadas na borda do log (`_shared/log-safety.ts`):
 
 Guardas: `_shared/structured-logger.test.ts` (10 testes) e suíte `_shared` inteira 147/147.
 Gap remanescente medido: 110 chamadas de `console.*` direto em 68 edges, que não usam o logger.
+
+## Revalidação 13/12 — suite 2x2 de isolamento (anexo A linha 47)
+
+`tests/sql/isolamento-2x2.sql` é a primeira prova executável de isolamento do projeto. Antes existiam
+documentos afirmando que o RLS separava usuários; nenhum teste exercitava duas identidades ao mesmo tempo.
+
+Como funciona: a suíte abre `BEGIN`, cria 2 usuários (`auth.users`) e 3 organizações sintéticas, semeia
+favoritos/preferências/notificações/vínculos de cada usuário, assume `role authenticated` com o
+`request.jwt.claims` de cada um e mede o que cada identidade vê e consegue alterar. Resultado (13/12,
+produção, transação revertida): **15/15 cenários OK**.
+
+Cobertura por cenário: leitura do próprio registro, invisibilidade do registro alheio, `UPDATE` e `DELETE`
+da linha alheia afetando 0 linhas, e vínculo de organização de terceiro invisível.
+
+Guarda: `tests/db/isolamento-2x2-guard.test.ts` (5 testes) impede que a suíte perca tabela do escopo, o
+`raise` de falha, os dois usuários distintos ou o `ROLLBACK` final.
+
+Achado de negócio que a suíte revelou: o trigger `on_auth_user_created` matricula automaticamente todo
+usuário novo na organização padrão — logo os dados com escopo de organização são visíveis para toda a
+equipe, e o isolamento entre empresas só existe se houver mais de uma organização em uso.
