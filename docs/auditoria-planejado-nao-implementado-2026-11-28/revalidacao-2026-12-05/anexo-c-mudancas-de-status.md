@@ -629,3 +629,20 @@ Cada linha: item, status antigo → novo e a evidência usada.
   `break`, sem passar por `attempt + 1` — destino bloqueado não entra em retry.
 - Nenhuma mudança de código de produção: a allowlist já estava em enforce desde 2026-11-28; o que faltava era a
   guarda de regressão.
+
+## Kit Maker — percurso caixa-primeiro (2026-12-13)
+
+- **testes-qa-e2e linha 11** `nao_iniciado · codigo` · `parcial · codigo`: o percurso "Começar pela
+  caixa" (`KitMakerLanding.tsx:331-356`) passou a ter cobertura em duas camadas. **Vitest (roda sempre):**
+  `src/hooks/kit-builder/__tests__/wizard-navigation.test.ts` (10 casos) prova que `getWizardSteps('box-first')`
+  começa em `box` e `getWizardSteps('items-first')` troca só os dois primeiros passos (nenhum passo some), e que
+  `canGoToStep`/`canAdvanceFromStep` respeitam a ordem invertida; `src/components/kit-builder/__tests__
+  /WizardSteps.flow.test.tsx` (5 casos) prova a trilha visual — ordem por fluxo, exatamente um `aria-current="step"`
+  e só passo concluído/atual clicável. Total **15/15 PASS** e lint limpo. Verificação negativa: removendo a
+  inversão de `WizardSteps.tsx:52` o teste de `items-first` falha. **E2E:** novo
+  `e2e/flows/06c-kit-box-first-quote.spec.ts` faz o percurso pela caixa (caixa · itens · personalização · resumo ?
+  "Criar Orçamento") e valida ledger, linhas e total via PostgREST com o JWT do vendedor; a leitura comum saiu para
+  `e2e/helpers/kit-quote-rest.ts`, reaproveitável pelo 06b.
+- **testes-qa-e2e linhas 5 e 7** seguem `parcial · dono`: o spec E2E do percurso caixa-primeiro existe e está
+  listado, mas a execução real continua opt-in (`E2E_ALLOW_PROD_KIT_QUOTE=1`) porque não há credencial de usuário
+  E2E nem staging — nenhum spec autenticado pode rodar hoje. `não verificado`: o teste E2E **não foi executado**.
