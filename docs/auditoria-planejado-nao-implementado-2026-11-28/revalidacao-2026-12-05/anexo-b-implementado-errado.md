@@ -200,6 +200,7 @@ Itens que constam como feitos (no código, no catálogo ou em revalidação ante
 ### P2 — Gerenciador de prompts de IA grava em tabela que nenhuma edge lê (linha 62)
 - Evidência: AdminPromptsIAPage.tsx:32 monta MockupPromptManager; grep mockup_prompt_configs em supabase/functions -> 0; SQL count mockup_prompt_configs = 0.
 - Impacto: Admin acha que está ajustando os prompts da geração de mockup, mas a mudança não tem efeito nenhum.
+> **Status 2026-12-13:** `resolvido como legado declarado`. A geração de mockup não usa IA desde a remoção da rota "nano-banana": `supabase/functions/generate-mockup/index.ts:22-26` documenta o compositor determinístico e o texto da técnica vem de `src/hooks/mockup/techniquePrompts.ts` (não do banco), então a tabela não tem consumidor por design. `MockupPromptManager.tsx` agora abre com aviso (`data-testid="mockup-prompts-legado-aviso"`) e título "(legado)"; `AdminPromptsIAPage.tsx:28` deixou de descrever o painel como gerador ativo de IA. Guard: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) falha se o aviso sumir ou se alguma edge passar a ler `mockup_prompt_configs` sem atualizar o aviso.
 
 ## notificacoes-comunicacao (`dominios/notificacoes-comunicacao.md`)
 

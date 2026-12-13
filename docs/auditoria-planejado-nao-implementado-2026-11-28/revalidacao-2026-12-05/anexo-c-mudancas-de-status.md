@@ -1199,3 +1199,24 @@ existiam — `useRecentlyViewedStore` + `useRecentlyViewedSync`, alimentados por
 Efeito: quem abria um produto gravava o item, mas nao tinha nenhum atalho na propria pagina para
 voltar ao que viu antes. A barra e agora montada em `ProductDetail.tsx` logo acima da secao de
 produtos semelhantes, com guarda em `src/tests/orphan-mounts.test.ts`.
+
+## 2026-12-13 — painel de prompts de IA declarado como legado (anexo B linha 62)
+
+Medicao: `mockup_prompt_configs` tem 0 linhas em producao e **nenhuma** edge function nem hook do front
+a consultam (grep em `supabase/functions` e `src`: as unicas referencias sao
+`src/components/admin/MockupPromptManager.tsx` e `src/integrations/supabase/types.ts`). A razao e
+estrutural: `supabase/functions/generate-mockup/index.ts:22-26` declara a funcao como *deterministic canvas
+compositor* — a rota de IA ("nano-banana") foi removida — e o texto de gravacao exibido vem de
+`src/hooks/mockup/techniquePrompts.ts`, hardcoded no front. Ou seja: a tabela nao tem consumidor por
+desenho, nao por bug.
+
+Decisao: nao apagar o painel (trabalho de outro agente, com historico de versoes em
+`mockup_prompt_history`) e nao fingir que ele controla a geracao. O painel passou a declarar o estado
+real: `Alert` no topo de `MockupPromptManager.tsx` (`data-testid="mockup-prompts-legado-aviso"`), titulo
+"Prompts do Gerador de Mockups (legado)" e descricao da pagina admin reescrita
+(`AdminPromptsIAPage.tsx:28`).
+
+Trava: `tests/admin/mockup-prompt-manager-legado.test.ts` (4 casos) — aviso presente, pagina sem a
+promessa antiga, nenhuma edge lendo `mockup_prompt_configs`, e o comentario do compositor
+deterministico intacto. Se algum agente religar a config na geracao, o teste acusa e obriga a revisar o
+aviso. Verificado: vitest 4/4, eslint limpo.
