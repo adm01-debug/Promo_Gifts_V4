@@ -475,3 +475,12 @@ Cada linha: item, status antigo → novo e a evidência usada.
   18.594 `uploaded` (99,84%); cron `xbz-image-cycle` (`/15 * * * *`) com as 5 ultimas execucoes `succeeded`.
   Os 27 `pending` sao de produtos inativos (filtro `p.is_active=true` do `fn_xbz_dispatch_image_batch`), nao ha
   item preso em `uploading`, e os 3 `error` tem `source_url` em 404 na origem.
+
+## Revalidacao 2026-12-13 (auth: auditoria, 2FA, reset em massa, teste de papel)
+
+- **anexo A linha 79** `audit_log` 0 linhas: `parcial` -> `resolvido`. O sumidouro real e `admin_audit_log` (21.240
+  linhas, alimentado por `log_audit` e `fn_audit_row_change`); `audit_log` nao tem nenhuma referencia no codigo.
+- **anexo A linha 80** `user_2fa_settings` 0 linhas: `parcial` -> `resolvido`. 2FA roda no MFA nativo do GoTrue
+  (AdminRoute/DevRoute com enrolamento e desafio; `mfaRequired` quando supervisor+ e AAL diferente de aal2).
+- **anexo A linha 82** `bulk-random-passwords`: `parcial` -> `resolvido`. Exige `requireAal2` e audita apply e dry_run.
+- **anexo A linha 85** teste de papel admin: `parcial` -> `resolvido`. `it.skip` removido, mock no contrato atual.
