@@ -30,6 +30,17 @@
 --   3. REVOKE EXECUTE de PUBLIC/anon/authenticated em convert_quote_to_order,
 --      sign_quote_response, submit_quote_response e create_quote_approval_link
 --      (service_role mantém).
+--   4. O retorno do Champions volta a gravar aprovação e recusa (aprovado pelo
+--      dono, 13/12/2026). Antes, dois bloqueios faziam o callback falhar:
+--      a) fn_apply_crm_callback só aceitava approved/rejected a partir de draft
+--         (e rejected de approved), mas a cópia do Gifts fica em `sent` depois
+--         do envio ao Champions (quote-sync-promo-champions/index.ts:204-210);
+--         agora aceita também `sent`.
+--      b) a matriz fn_quotes_assert_status_transition (20261203190000) não tem
+--         draft->approved, draft->rejected nem approved->rejected. Essas três
+--         passam a valer SÓ com a mesma condição da trava (flag ligada por
+--         fn_apply_crm_callback + papel fora de anon/authenticated). Para o
+--         usuário a matriz fica igual. sent->approved/rejected já constavam.
 --
 -- ESTADO MEDIDO EM PRODUÇÃO (13/12/2026, endpoint read-only): quotes tem 8 linhas
 -- (draft 2, pending 1, expired 5) — nenhuma em approved/rejected/converted.
@@ -105,12 +116,13 @@ BEGIN
       GET DIAGNOSTICS _rows = ROW_COUNT;
 
     WHEN 'approved' THEN
-      -- Só quotes em 'draft' podem ser aprovadas pelo cliente
+      -- Só quotes em 'draft' ou 'sent' podem ser aprovadas pelo cliente
+      -- (20261224190000: a cópia fica em 'sent' depois do envio ao Champions)
       SELECT status INTO _current_status FROM public.quotes WHERE id = p_quote_id;
       IF _current_status IS NULL THEN
         RETURN QUERY SELECT 0, FALSE, 'quote_not_found'; RETURN;
       END IF;
-      IF _current_status NOT IN ('draft') THEN
+      IF _current_status NOT IN ('draft', 'sent') THEN
         RETURN QUERY SELECT 0, FALSE, 'invalid_transition:' || _current_status || '->approved'; RETURN;
       END IF;
       PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'on', true);
@@ -126,12 +138,12 @@ BEGIN
       PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'off', true);
 
     WHEN 'rejected' THEN
-      -- Só quotes em 'draft' ou 'approved' podem ser rejeitadas
+      -- Só quotes em 'draft', 'sent' ou 'approved' podem ser rejeitadas
       SELECT status INTO _current_status FROM public.quotes WHERE id = p_quote_id;
       IF _current_status IS NULL THEN
         RETURN QUERY SELECT 0, FALSE, 'quote_not_found'; RETURN;
       END IF;
-      IF _current_status NOT IN ('draft', 'approved') THEN
+      IF _current_status NOT IN ('draft', 'sent', 'approved') THEN
         RETURN QUERY SELECT 0, FALSE, 'invalid_transition:' || _current_status || '->rejected'; RETURN;
       END IF;
       PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'on', true);
@@ -209,3 +221,57 @@ GRANT EXECUTE ON FUNCTION public.convert_quote_to_order(uuid, uuid, uuid) TO ser
 GRANT EXECUTE ON FUNCTION public.sign_quote_response(text, text, text, text, text, text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.submit_quote_response(text, text, text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.create_quote_approval_link(uuid, text, text, integer) TO service_role;
+
+-- 4) Matriz de transição: 3 transições a mais só para o retorno do Champions ----
+-- Mesmo corpo da versão de produção (lida em 13/12/2026), com o bloco GUARD.
+CREATE OR REPLACE FUNCTION public.fn_quotes_assert_status_transition()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_allowed text[];
+BEGIN
+  IF NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  -- GUARD (20261224190000): retorno do Promo Champions (fn_apply_crm_callback
+  -- liga a flag e roda como dono). Só estas 3 transições, que a matriz do
+  -- usuário não tem; para anon/authenticated nada muda.
+  IF pg_catalog.current_setting('promo.quote_status_from_champions', true) = 'on'
+     AND current_user NOT IN ('anon', 'authenticated')
+     AND (OLD.status, NEW.status) IN (('draft', 'approved'), ('draft', 'rejected'), ('approved', 'rejected')) THEN
+    RETURN NEW;
+  END IF;
+
+  v_allowed := CASE OLD.status
+    WHEN 'draft'            THEN ARRAY['pending', 'pending_approval', 'sent', 'cancelled']
+    WHEN 'pending_approval' THEN ARRAY['draft', 'pending', 'cancelled']
+    WHEN 'pending'          THEN ARRAY['draft', 'pending_approval', 'sent', 'expired', 'cancelled']
+    WHEN 'sent'             THEN ARRAY['approved', 'rejected', 'viewed', 'pending', 'expired', 'cancelled']
+    WHEN 'viewed'           THEN ARRAY['approved', 'rejected', 'pending', 'expired', 'cancelled']
+    WHEN 'approved'         THEN ARRAY['converted']
+    WHEN 'converted'        THEN ARRAY[]::text[]
+    WHEN 'rejected'         THEN ARRAY['draft', 'sent', 'cancelled']
+    WHEN 'expired'          THEN ARRAY['draft', 'pending', 'sent', 'cancelled']
+    WHEN 'cancelled'        THEN ARRAY[]::text[]
+    ELSE NULL
+  END;
+
+  -- Status fora da matriz conhecida (valor futuro de enum) nao e bloqueado por
+  -- este trigger: evita travar a aplicacao antes de a matriz ser atualizada.
+  IF v_allowed IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.status = ANY (v_allowed) THEN
+    RETURN NEW;
+  END IF;
+
+  RAISE EXCEPTION 'Transicao de status de orcamento nao permitida: % -> % (orcamento %)',
+    OLD.status, NEW.status, COALESCE(NEW.quote_number, NEW.id::text)
+    USING ERRCODE = '23514',
+          HINT = 'A matriz de transicoes esta em src/lib/quote-status-config.ts (QUOTE_VALID_TRANSITIONS). Crie um novo orcamento em vez de reabrir um encerrado.';
+END;
+$function$;
