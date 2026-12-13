@@ -3320,3 +3320,9 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
 | `20261224200000` | `20261224200000_fn_cron_safe_run_sem_authenticated.sql` | `3a9c459e35842ccaa827814b7488c76ee57677546350775047e8d90ae34bfecd` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224200000`), aprovada pelo dono no chat em 13/12/2026. REVOKE EXECUTE de PUBLIC/anon/authenticated em `fn_cron_safe_run(bigint,text,integer,text)` (SECURITY DEFINER, dono postgres, roda `EXECUTE p_sql`); service_role mantém, crons rodam como postgres. Rollback em `supabase/rollbacks/20261224200000_rollback.sql`. |
+
+## 2026-12-13 — cron reconcile-category-products-count volta a rodar (chave de lock)
+
+| versao | arquivo | sha256 | status |
+|---|---|---|---|
+| `20261224210000` | `20261224210000_cron_reconcile_categoria_chave_de_lock.sql` | `b2f66810dd8765f49a3609eab16ad390d16cce3ffc317eb133258ce795ad08ca` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224210000`), autorizada pelo dono no chat em 13/12/2026. jobid 587 falhava 96/96 em 24h com "p_key nulo": a 20261207013000 (aplicada em 12/12, depois da 20261220120000) recriou o job com NULL::bigint. Troca só a chave para 9267001, por jobname, com trava de deriva. Rollback em `supabase/rollbacks/20261224210000_rollback.sql`. |
