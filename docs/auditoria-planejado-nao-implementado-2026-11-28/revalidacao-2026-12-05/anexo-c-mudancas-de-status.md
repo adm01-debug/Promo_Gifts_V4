@@ -1116,3 +1116,16 @@ para `any`, gerando mais 3 erros de `implicit any` em `src/components/freight-pl
 
 Medido em `main` antes: **7 erros** `tsc -p tsconfig.app.json`. Depois de completar o barril: **0 erros**. Os
 1206 testes de frete (`src/lib/freight/__tests__` + `tests/unit/freight-quest`) continuam passando.
+
+## Auditoria de buckets de Storage concluida (13/12/2026)
+
+Medicao em producao dos 11 buckets, da RLS de `storage.objects` e das 34 policies. Resultado: **nenhum bucket
+publico** e nenhuma escrita aberta a `anon`; os predicados das policies com `roles = {public}` dependem de
+`auth.uid()` e por isso nao autorizam visitante deslogado.
+
+Achado novo, nao listado antes: `supplier-logos` e `product-videos` sao usados com `getPublicUrl()`, mas o
+Storage recusa a rota publica em bucket privado (`http=400 / NoSuchBucket`, provado com a chave publica do
+projeto). O helper `src/lib/storage/signed-url.ts` (`parseStorageUrl`) foi escrito exatamente para assinar esse
+tipo de URL, tem teste (`src/lib/storage/__tests__/signed-url.test.tsx`) e **nao e importado por nenhum
+consumidor** — trabalho parcial de outro agente que ainda precisa ser ligado. Fica aguardando decisao do dono
+entre tornar os dois buckets publicos (migration) ou assinar as URLs na leitura (codigo).
