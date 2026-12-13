@@ -556,3 +556,20 @@ Cada linha: item, status antigo → novo e a evidência usada.
   concorrência que faltavam agora existem e rodam em PostgreSQL descartável.
 - O runner também falha se o corpo aplicado divergir do recorte da migration (md5 de `prosrc`) ou se algum dos
   seis marcadores do contrato de revalidação desaparecer, então a suíte trava a paridade TS↔SQL junto.
+
+## Rotas admin e técnicas — guarda de papel (2026-12-13)
+
+- **testes-qa-e2e linha 13** `nao_iniciado · codigo` -> `resolvido · codigo`: novo
+  `src/routes/admin-routes.guard-contract.test.ts` (7 casos, 7/7 PASS) faz o inventário do roteador a partir do
+  próprio arquivo-fonte e exige que toda `<Route path="/admin...">` esteja dentro de `<AdminRoute />` ou
+  `<DevRoute />`, que `<DevRoute />` só contenha caminhos `devOnly` da SSOT `src/lib/navigation/restricted-routes.ts`
+  e que `<AdminRoute />` não contenha nenhum. Também fixa o mínimo de papel de cada guarda: `AdminRoute` exige
+  `canManage` e segundo fator (`hasMFA` + `currentAAL === 'aal2'`), `DevRoute` exige `isDev` e segundo fator.
+- **Divergência encontrada e corrigida**: dez telas já montadas sob `<DevRoute />` não constavam em
+  `DEV_ONLY_ROUTE_PREFIXES` (`/admin/badges-inteligencia`, `/admin/ema-health`, `/admin/v4-callbacks`,
+  `/admin/design-tokens`, `/admin/client-performance`, `/admin/external-db`, `/admin/consumo-ia`,
+  `/admin/storage-test`, `/admin/cloudflare-images`, `/external-db-test`). O sidebar e o breadcrumb as tratavam
+  como admin comum, então o gestor via o link e caía em `DevAccessDeniedPage`. A lista passou a refletir o
+  roteador — defesa em profundidade coerente com a autorização real.
+- **Verificação negativa**: removendo um prefixo da lista, o teste falha (comprovado), então a regressão não
+  volta silenciosamente. `/tendencias` fica registrada como a única tela pública fora de guarda, de propósito.
