@@ -1382,3 +1382,69 @@ Dois ajustes, no mesmo PR (aberto por conter migration — regra 8):
 
 Validação: migration rodada em `BEGIN … ROLLBACK` no banco canônico (job e chave criados, 0 resíduo);
 `deno test supabase/functions/tests/crm-callback-alerts-cron_test.ts` → 5/5 verdes.
+
+## 2026-12-13 — SECURITY DEFINER: EXECUTE de `authenticated` fechado em 192 rotinas internas (anexo A linha 72, P1)
+
+No Postgres, função nova nasce com `EXECUTE` para `PUBLIC`; `anon` e `authenticated` herdam. Os quatro gates do repo
+cobriam `search_path`, hardening de migration nova, drift de `anon` e auditoria live de `proconfig` — **nenhum olhava
+para `authenticated`**.
+
+Medição em produção (`doufsxqlfjyuvxuezpln`, 13/12): 707 funções SECURITY DEFINER em `public`; 691 executáveis por
+`authenticated`; 5 por `anon` (todos intencionais: `fn_super_filtro*`, `check_login_rate_limit`, `submit_quote_response`
+por token); 0 sem `search_path`. Cruzando com o código: 329 escrevem sem checar `auth.uid()`/papel, 298 não têm
+nenhum `.rpc()` no repo, 276 também não aparecem em `src/` nem em `supabase/functions/` (ignorando `types.ts` gerado).
+Das 276, 83 são chamadas por função SECURITY INVOKER ou por view e ficaram de fora — revogar quebraria trigger/leitura.
+
+`20261213160000_revoga_execute_secd_internal_authenticated.sql` revoga `EXECUTE` de `PUBLIC`, `anon` e `authenticated` nas
+**192 restantes (193 funções — uma tem duas assinaturas)** e re-concede a `service_role`. Cada nome fica registrado em
+`public.secd_execute_revoked` (RLS on, sem policy, `service_role` lê) para auditoria e rollback.
+
+Garantias verificadas antes de revogar: **0** das 192 aparece em `pg_policies` (policy roda como o usuário atual); as 68
+usadas por `pg_cron` rodam como `postgres`; as 119 chamadas por outras SECURITY DEFINER rodam como o owner.
+
+Prova (produção, transação revertida): funções executáveis por `authenticated` 691 → **498**; 0 ainda em `anon`;
+0 sem `service_role`; `fn_super_filtro` e as RPCs do app (`check_edge_rate_limit`, `fn_apply_crm_callback`,
+`fn_check_login_allowed`) mantêm `EXECUTE`; rollback re-concede 193 funções e remove a tabela. Guarda:
+`tests/db/secd-revoke-guard.test.ts` (6 testes).
+
+Aplicação em produção pendente (regra 8).
+
+
+
+## 2026-12-13 — Credenciais de fornecedores saem do texto puro e vão para o Vault (anexo A linha 30, P1)
+
+`public.suppliers.api_credentials` carregava senha e token de integração em texto puro. Medido em produção:
+5 fornecedores, 3 com credencial preenchida — XBZ Brindes (`auth_method`, `client_code`, `sync_config`,
+`clientes_rate_limit`), Asia Import e Só Marcas (`password`, `username`, `token_base64`, `default_state`).
+
+A migration `20261107180000` só revogou o `SELECT` da coluna para `anon`/`authenticated`; o valor continuava
+legível por `postgres`/`service_role`, entrava em dump e backup, e qualquer `UPDATE` de `authenticated` podia
+gravar um segredo novo ali.
+
+`20261213140500_supplier_credentials_para_vault.sql` faz três coisas: copia cada JSON para `vault.secrets`
+como `supplier_credentials_<slug>_<id8>` (criptografado em repouso), troca o valor da coluna por
+`{"vault_ref": ..., "migrated_at": ...}` e instala `suppliers_api_credentials_guard_trg`, que recusa
+`password`, `token`, `secret`, `api_key`, `credential` e correlatos em qualquer nível do JSON.
+
+Prova executada em produção dentro de transação revertida: 3/3 valores do Vault idênticos ao original
+(`decrypted_secret::jsonb = api_credentials`), guarda bloqueia `{"password":"x"}` com `ERRCODE 23514` e
+aceita `{"vault_ref": ...}`; rollback devolve 5/5 linhas idênticas ao original, apaga os 3 segredos e a
+guarda (é preciso removê-la antes de restaurar, senão ela barra o próprio rollback — corrigido).
+
+Nenhum consumidor de código lê `api_credentials`: o front usa `v_suppliers_public` (sem a coluna) e as
+integrações leem do Vault. Nenhuma função SQL e nenhuma view usam a coluna (medido em `pg_proc` e
+`information_schema.view_column_usage`) — por isso a troca por referência não quebra nada.
+
+Fora do escopo (registrado): `integration_credentials.secret_value` (21 linhas, todas com `secret_name`
+também) ainda tem valor literal em 12 linhas e é lido de verdade por `_shared/credentials.ts:444` e
+`webhook-inbound/index.ts:240` — migrar essa tabela exige trocar o resolvedor de credenciais das edges.
+
+
+
+## Revalidaçãõo 13/12 — monitor de vitalidade da CI (anexo A linha 476)
+
+**Monitor de vitalidade da CI — `implementado {{dot}} codigo` (migration aguarda aval).** O monitor que faltava existe agora: cron `ci-vitality-monitor` de hora em hora chama uma edge fora do Actions, que lé a API pública do GitHub sem token, classifica o veredito e grava snapshot + alerta. O ponto central é que ele continua funcionando quando o Actions não funciona — é a única coisa no sistema que olha a CI de fora.
+
+**Modo de falha real é outro.** O desenho do postmortem de 02/12 previa "todos os runs em `startup_failure`". Medido em 13/12 12:40Z: 800 runs concluídos com 198 success / 68 failure / 518 cancelled / 16 action_required, e nos 100 mais recentes 11 pending + 57 queued. Ou seja: existe runner e o que trava é fila por concorréncia/cancelamento. Por isso o monitor tem `fila_travada` e `sem_sucesso` além de `startup_failure` — um alerta que só olhasse `startup_failure` ficaria verde com a CI travada.
+
+**Validaçãõõ desta rodada:** `deno test` 8/8 em `_shared/ci-vitality.test.ts`; `deno check` exit 0 na edge; `check-edge-authorization` 117/117 com a entrada `service`/`custom`; `cors-snapshot.json` regenerado; migration aplicada em transação revertida (veredito inválido barrado pelo CHECK, anon barrado com 42501, alerta duplicado barrado pelo índice único parcial, dois cron jobs agendados, secret criado no Vault, zero resíduo depois do ROLLBACK). Nada foi aplicado em produçãõo.
