@@ -3,7 +3,7 @@
  * do orçamento e entrega ao vendedor para enviar ao cliente.
  *
  * O token vive em `quote_approval_tokens` (RLS `qatokens_insert_scope`: o próprio
- * vendedor pode inserir). O portal que o cliente abre é `/aprovar/:token`.
+ * vendedor pode inserir). O portal que o cliente abre é `/aprovacao/:token`.
  */
 import { useState } from 'react';
 import { Link2, Loader2 } from 'lucide-react';
@@ -80,7 +80,7 @@ export function QuoteApprovalLinkButton({
         token = created.token;
       }
 
-      const url = `${window.location.origin}/aprovar/${token}`;
+      const url = `${window.location.origin}/aprovacao/${token}`;
       setLink(url);
       setOpen(true);
       try {

@@ -7,6 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { QuoteSignaturePad } from '@/components/quotes/QuoteSignaturePad';
+import {
+  CHAMPIONS_CLIENT_RESPONSE_MESSAGE,
+  isChampionsOwnedQuoteStatus,
+} from '@/lib/quotes/champions-ownership';
 import { formatCurrency } from '@/lib/format';
 import {
   useMarkQuoteViewed,
@@ -180,7 +184,12 @@ function AnsweredPanel({ payload }: { payload: PublicQuotePayload }) {
     <Card className="border-dashed">
       <CardContent className="space-y-1 pt-4 text-sm">
         <p className="font-medium">
-          {t.response === 'approved' ? 'Você aprovou esta proposta.' : 'Você recusou esta proposta.'}
+          {t.response === 'approved'
+            ? 'Você aprovou esta proposta.'
+            : t.response === 'rejected'
+              ? 'Você recusou esta proposta.'
+              : // Link revogado pelo vendedor: não houve resposta do cliente.
+                'Este link não aceita mais resposta.'}
         </p>
         {t.responded_at && (
           <p className="text-xs text-muted-foreground">Em {formatDateTime(t.responded_at)}</p>
@@ -189,6 +198,11 @@ function AnsweredPanel({ payload }: { payload: PublicQuotePayload }) {
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <ShieldCheck className="h-3 w-3" aria-hidden="true" />
             Assinada eletronicamente por {t.signer_name}
+          </p>
+        )}
+        {t.response_notes && (
+          <p className="whitespace-pre-wrap pt-1 text-xs text-muted-foreground">
+            Observação: {t.response_notes}
           </p>
         )}
       </CardContent>
@@ -212,6 +226,21 @@ function ResponsePanel({
 
   const pending = sign.isPending || respond.isPending;
   const needsSignature = !signed;
+
+  // Decisão do dono (13/12/2026, RN-24): o cliente não aprova por clique no
+  // Gifts — a aprovação vale só por e-mail corporativo e é registrada no Promo
+  // Champions. `useRespondPublicQuote` recusa a escrita com o mesmo guarda,
+  // então exibir os botões prometeria algo que o servidor recusa.
+  if (isChampionsOwnedQuoteStatus('approved')) {
+    return (
+      <Card className="border-dashed">
+        <CardContent className="space-y-1 pt-4 text-sm">
+          <p className="font-medium">Como responder esta proposta</p>
+          <p className="text-muted-foreground">{CHAMPIONS_CLIENT_RESPONSE_MESSAGE}</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const handleSign = async (data: { name: string; document: string }) => {
     await sign.mutateAsync({ name: data.name, document: data.document });
@@ -267,7 +296,9 @@ function ResponsePanel({
             disabled={pending || needsSignature}
             title={needsSignature ? 'Assine a proposta antes de aprovar' : undefined}
           >
-            {respond.isPending && <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" />}
+            {respond.isPending && (
+              <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden="true" />
+            )}
             Aprovar proposta
           </Button>
           <Button variant="outline" onClick={() => handleRespond('rejected')} disabled={pending}>
