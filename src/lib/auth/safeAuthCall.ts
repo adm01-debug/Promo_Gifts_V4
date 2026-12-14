@@ -311,10 +311,6 @@ export async function safeAuthCall<T>(
       lastRaw = thrown;
       lastMsg = thrown instanceof Error ? thrown.message : String(thrown);
       log.warn(`${op}_thrown`, { attempt, error_kind: lastKind });
-      // Cancelamento do chamador (AbortSignal externo) nao e falha de rede: uma
-      // nova tentativa repetiria o trabalho — e, numa geracao paga, a cobranca.
-      // Encerra na primeira sem consumir o orcamento de retries.
-      if (signal?.aborted) break;
       if (!isRetryable(lastKind) || attempt === maxRetries) break;
     }
     // Backoff antes da próxima tentativa

@@ -25,11 +25,6 @@ function itemKeyFromItem(item: CompareItem): string {
   return itemKey(item.productId, item.variant);
 }
 
-/** Chave estável de um item em comparação — usada pela UI para reordenar colunas. */
-export function compareItemKey(productId: string, variant?: CompareVariantInfo): string {
-  return itemKey(productId, variant);
-}
-
 interface ComparisonState {
   compareIds: string[];
   compareItems: CompareItem[];
@@ -46,7 +41,6 @@ interface ComparisonActions {
   ) => { added: boolean; isFull: boolean };
   isInCompare: (productId: string, variantId?: string | null) => boolean;
   clearCompare: () => void;
-  reorderCompare: (orderedKeys: string[]) => void;
   getCompareVariant: (productId: string) => CompareVariantInfo | undefined;
 }
 
@@ -174,24 +168,6 @@ export const useComparisonStore = create<ComparisonStore>((set, get) => {
         return items.some((i) => itemKeyFromItem(i) === key);
       }
       return items.some((i) => i.productId === productId);
-    },
-
-    // A ordem já é a ordem do array persistido em STORAGE_KEY: reordenar não muda
-    // o formato guardado, só a posição dos itens. Chaves desconhecidas são ignoradas
-    // e itens não citados ficam no fim, na ordem antiga — payload velho não some.
-    reorderCompare: (orderedKeys: string[]) => {
-      const items = get().compareItems;
-      const porChave = new Map(items.map((i) => [itemKeyFromItem(i), i]));
-      const next: CompareItem[] = [];
-      for (const k of orderedKeys) {
-        const item = porChave.get(k);
-        if (item && !next.includes(item)) next.push(item);
-      }
-      for (const i of items) if (!next.includes(i)) next.push(i);
-      const inalterado = next.every((v, idx) => v === items[idx]);
-      if (inalterado) return;
-      saveToStorage(next);
-      set(applyState(next));
     },
 
     getCompareVariant: (productId: string) =>

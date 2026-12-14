@@ -255,32 +255,6 @@ describe('executeRestNativeSelect — array vazio (A2 / F3 / F4)', () => {
   });
 });
 
-describe('executeRestNativeSelect — faixa de pre\u00e7o (between)', () => {
-  it('between com piso e teto vira gte + lte na mesma coluna', async () => {
-    const stub = makeQueryStub({ data: [], error: null, count: null });
-    fromMock.mockReturnValue(stub);
-    await executeRestNativeSelect({
-      table: 'products',
-      operation: 'select',
-      filters: { sale_price: { op: 'between', value: [10, 50] } },
-    });
-    expect(stub.__calls.gte?.[0]).toEqual(['sale_price', 10]);
-    expect(stub.__calls.lte?.[0]).toEqual(['sale_price', 50]);
-  });
-
-  it('between sem piso aplica s\u00f3 o teto', async () => {
-    const stub = makeQueryStub({ data: [], error: null, count: null });
-    fromMock.mockReturnValue(stub);
-    await executeRestNativeSelect({
-      table: 'products',
-      operation: 'select',
-      filters: { sale_price: { op: 'between', value: [null, 50] } },
-    });
-    expect(stub.__calls.gte).toBeUndefined();
-    expect(stub.__calls.lte?.[0]).toEqual(['sale_price', 50]);
-  });
-});
-
 describe('executeRestNativeSelect — not.* filters (parsePostgrestString)', () => {
   it('not.eq: chama query.not(col, "eq", val)', async () => {
     const stub = makeQueryStub({ data: [], error: null, count: null });

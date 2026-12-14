@@ -11,21 +11,13 @@
  * dados mockados.
  */
 import { Suspense } from 'react';
-import { beforeAll, describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, useNavigate } from 'react-router-dom';
 import type { useQuotesListPage as _useQuotesListPage } from '@/pages/quotes/useQuotesListPage';
 
 let realNavigate: ((to: string) => void) | null = null;
-
-// A rota é lazy (`lazy-pages.ts:68`). Em cache frio, transformar a página (form,
-// tabs, admin manager) passa do timeout padrão do `findBy*` e o teste falha por
-// tempo, não por comportamento. Pré-importar aqui resolve o chunk ANTES do render,
-// com orçamento de tempo explícito em vez de corrida de 1s.
-beforeAll(async () => {
-  await import('@/pages/quotes/QuoteTemplatesPage');
-}, 60_000);
 
 const baseListHook = {
   navigate: (to: string) => realNavigate?.(to),

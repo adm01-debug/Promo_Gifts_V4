@@ -831,29 +831,6 @@ export const NotifyQuoteClientResponseSchemaV1 = z.object({
   token: z.string().min(8).max(256),
 });
 
-// ===========================================================================
-// freight-quote (supabase/functions/freight-quote/index.ts)
-// ===========================================================================
-const CEP_BR = /^\d{5}-\d{3}$/;
-const DATA_ISO_BR = /^\d{4}-\d{2}-\d{2}$/;
-
-export const FreightQuoteSchemaV1 = z.object({
-  origin_cep: z.string().regex(CEP_BR, "origin_cep deve estar no formato 00000-000"),
-  destination_cep: z.string().regex(CEP_BR, "destination_cep deve estar no formato 00000-000"),
-  declared_value_brl: z.number().positive("declared_value_brl deve ser maior que zero"),
-  volumes: z
-    .array(
-      z.object({
-        height_cm: z.number().positive(),
-        width_cm: z.number().positive(),
-        length_cm: z.number().positive(),
-        weight_g: z.number().int().positive(),
-      }),
-    )
-    .min(1, "volumes precisa de ao menos um item"),
-  ready_date: z.string().regex(DATA_ISO_BR, "ready_date deve estar no formato AAAA-MM-DD").optional(),
-});
-
 export const CONTRACTS: Record<string, ContractDefinition> = {
   "run-workflow": {
     endpoint: "run-workflow",
@@ -915,12 +892,6 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "dp-colaboradores-bridge",
     description: "Ponte de leitura dos colaboradores do DP externo (list | by_email)",
     versions: { v1: DpColaboradoresBridgeSchemaV1 },
-    defaultVersion: "v1",
-  },
-  "freight-quote": {
-    endpoint: "freight-quote",
-    description: "Cotação de frete do vendedor (CEP origem/destino + volumes) via transportadora",
-    versions: { v1: FreightQuoteSchemaV1 },
     defaultVersion: "v1",
   },
   "notify-quote-client-response": {

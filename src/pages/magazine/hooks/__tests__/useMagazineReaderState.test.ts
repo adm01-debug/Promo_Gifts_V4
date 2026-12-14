@@ -224,9 +224,7 @@ describe('useMagazineReaderState — fallback quando edge falha', () => {
   it('503 dispara toast + persiste flag remote-disabled', async () => {
     readReply = { kind: 'status', status: 503, body: { error: 'sync_disabled' } };
     renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     expect(localStorage.getItem('mag:remote-disabled')).toBe('1');
     expect(toastCalls.length).toBeGreaterThanOrEqual(1);
     expect(toastCalls[0].title).toBe('Modo local ativado');
@@ -237,10 +235,10 @@ describe('useMagazineReaderState — fallback quando edge falha', () => {
     sessionStorage.clear();
     readReply = { kind: 'status', status: 401, body: { error: 'invalid_or_expired' } };
     renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
-    const expiredToast = toastCalls.find((t) => /expirou/i.exec(String(t.opts?.description ?? '')));
+    await new Promise<void>((r) => { setTimeout(r, 20); });
+    const expiredToast = toastCalls.find((t) =>
+      /expirou/i.exec(String(t.opts?.description ?? '')),
+    );
     expect(expiredToast).toBeDefined();
     expect(localStorage.getItem('mag:remote-disabled')).toBe('1');
   });
@@ -248,33 +246,25 @@ describe('useMagazineReaderState — fallback quando edge falha', () => {
   it('toast é one-shot: 2 mounts consecutivos → 1 toast', async () => {
     readReply = { kind: 'status', status: 503, body: { error: 'sync_disabled' } };
     const { unmount } = renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     unmount();
     toastCalls.length = 0;
     renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     expect(toastCalls.length).toBe(0);
   });
 
   it('erro de rede (throw) NÃO persiste flag (transitório)', async () => {
     readReply = { kind: 'throw', error: new Error('network down') };
     renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     expect(localStorage.getItem('mag:remote-disabled')).toBeNull();
   });
 
   it('sem remote-disabled, funciona 100% local (writes seguem no localStorage)', async () => {
     readReply = { kind: 'status', status: 503, body: { error: 'sync_disabled' } };
     const { result } = renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
     await act(async () => {
       result.current.toggleBookmark(2);
@@ -302,31 +292,12 @@ describe('useMagazineReaderState — fingerprint', () => {
   });
 });
 
-describe('useMagazineReaderState — contrato HTTP da leitura', () => {
-  it('lê por POST com token e fingerprint no corpo — a edge recusa GET (405)', async () => {
-    readReply = { kind: 'ok', body: { bookmarks: [1], lastPageIndex: 2 } };
-    renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
-    const leitura = fetchCalls.find((c) => c.url.includes('magazine-reader-state-read'));
-    expect(leitura).toBeTruthy();
-    expect(leitura!.init?.method).toBe('POST');
-    expect(leitura!.url).not.toContain('?token=');
-    const corpo = JSON.parse(String(leitura!.init?.body ?? '{}')) as Record<string, unknown>;
-    expect(corpo.token).toBe(TOKEN);
-    expect(typeof corpo.fingerprint).toBe('string');
-  });
-});
-
 describe('useMagazineReaderState — merge de estado remoto', () => {
   it('união de bookmarks (local ∪ remoto)', async () => {
     readReply = { kind: 'ok', body: { bookmarks: [10, 20], lastPageIndex: 0 } };
     localStorage.setItem(BK_KEY, JSON.stringify([1, 2]));
     const { result } = renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     expect(Array.from(result.current.bookmarks).sort((a, b) => a - b)).toEqual([1, 2, 10, 20]);
   });
 
@@ -334,9 +305,7 @@ describe('useMagazineReaderState — merge de estado remoto', () => {
     readReply = { kind: 'ok', body: { bookmarks: [], lastPageIndex: 15 } };
     localStorage.setItem(LP_KEY, '5');
     const { result } = renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     expect(result.current.lastPageIndex).toBe(15);
   });
 
@@ -344,18 +313,14 @@ describe('useMagazineReaderState — merge de estado remoto', () => {
     readReply = { kind: 'ok', body: { bookmarks: [], lastPageIndex: 2 } };
     localStorage.setItem(LP_KEY, '10');
     const { result } = renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     expect(result.current.lastPageIndex).toBe(10);
   });
 
   it('remoto com bookmarks null/lastPageIndex null não quebra', async () => {
     readReply = { kind: 'ok', body: { bookmarks: null, lastPageIndex: null } };
     const { result } = renderHook(() => useMagazineReaderState(TOKEN));
-    await new Promise<void>((r) => {
-      setTimeout(r, 20);
-    });
+    await new Promise<void>((r) => { setTimeout(r, 20); });
     expect(result.current.bookmarks.size).toBe(0);
     expect(result.current.lastPageIndex).toBe(0);
   });

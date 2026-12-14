@@ -12,12 +12,6 @@ import {
   USER_TEXT_LIMITS,
   wrapUserData,
 } from "./sanitize.ts";
-import { createIdempotencyStore } from "./idempotency.ts";
-
-// Guarda de idempotencia do isolate: retry do cliente com a mesma
-// Idempotency-Key recebe o MESMO resultado (ou 409 se ainda esta rodando) em
-// vez de pagar uma segunda geracao no provedor de imagem.
-const idemStore = createIdempotencyStore();
 
 // BUG-MAGICUP-ADPROMPT-1 FIX (2026-08-17): campos abaixo eram `.optional()` sem
 // `.nullable()` — o cliente (useMagicUpGeneration.ts) sempre envia `null`
@@ -125,10 +119,6 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // Liberado no catch/falha de provedor: a chave volta a aceitar uma tentativa
-  // legitima (erro nao pode travar o vendedor por IDEMPOTENCY_TTL_MS).
-  let idemHandle: string | null = null;
-
   try {
     const auth = await authenticateRequest(req);
     const user = { id: auth.userId };
@@ -182,36 +172,6 @@ Deno.serve(async (req) => {
         JSON.stringify({ error: logoRejection.code, message: logoRejection.message }),
         { status: logoRejection.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
-    }
-
-    // ─── Idempotencia da geracao paga ───────────────────────────────────────
-    // Mesmo usuario + mesma Idempotency-Key = mesma intencao. Sem a key o
-    // comportamento antigo permanece (chamadores legados).
-    const rawIdempotencyKey = (req.headers.get("Idempotency-Key") ?? "").trim();
-    if (rawIdempotencyKey) {
-      const decision = idemStore.reserve(`ad-image:${user.id}`, rawIdempotencyKey);
-      if (decision.kind === "in_flight") {
-        console.log("[ad-image] idempotencia: requisicao ainda em andamento");
-        return new Response(
-          JSON.stringify({
-            error: "generation_in_progress",
-            message: "Esta geracao ainda esta em andamento. Aguarde a imagem atual.",
-          }),
-          { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      if (decision.kind === "replay") {
-        console.log("[ad-image] idempotencia: replay do resultado anterior");
-        return new Response(JSON.stringify(decision.body), {
-          status: decision.status,
-          headers: {
-            ...corsHeaders,
-            "Content-Type": "application/json",
-            "Idempotency-Replayed": "true",
-          },
-        });
-      }
-      idemHandle = decision.handle;
     }
 
     const logoImageSrc = logoBase64 || logoUrl!;
@@ -375,8 +335,6 @@ Style: Professional commercial photography, advertising campaign quality, magazi
       await response.text();
       console.error("[ad-image] AI Gateway error:", { status: response.status });
 
-      // Sem resultado guardado: a chave precisa voltar a aceitar tentativa.
-      if (idemHandle) idemStore.release(idemHandle);
       if (response.status === 429) {
         return new Response(
           JSON.stringify({ error: "Limite de requisições excedido. Tente novamente em instantes." }),
@@ -402,20 +360,14 @@ Style: Professional commercial photography, advertising campaign quality, magazi
 
     console.log("[ad-image] Ad image generated successfully");
 
-    const successPayload = {
-      imageUrl: generatedImage,
-      message: data.choices?.[0]?.message?.content || "Imagem publicitária gerada com sucesso",
-    };
-    // Guarda o resultado ANTES de responder: um retry logo depois (resposta
-    // perdida no caminho) recebe esta mesma imagem sem chamar o provedor.
-    if (idemHandle) idemStore.complete(idemHandle, 200, successPayload);
-
     return new Response(
-      JSON.stringify(successPayload),
+      JSON.stringify({
+        imageUrl: generatedImage,
+        message: data.choices?.[0]?.message?.content || "Imagem publicitária gerada com sucesso",
+      }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: unknown) {
-    if (idemHandle) idemStore.release(idemHandle);
     if (error instanceof QuotaExceededError) {
       return new Response(
         JSON.stringify({ error: "Limite mensal de IA atingido. Contate o administrador." }),

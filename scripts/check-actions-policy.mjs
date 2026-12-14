@@ -370,19 +370,11 @@ async function main() {
   });
 }
 
-// Só executa como CLI. Sem esta guarda, importar o módulo (o teste unitário faz)
-// rodava o gate de verdade e chamava process.exit(2) no meio do vitest ? unhandled
-// rejection que derrubava o exit code da suíte inteira.
-const invokedAsCli =
-  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (invokedAsCli) {
-  main().catch((error) => {
-    concludeCheck({
-      check: CHECK,
-      status: CHECK_RESULT_STATUS.INCONCLUSIVE,
-      summary: `erro inesperado: ${error.message}`,
-      details: { stack: error.stack?.split('\n').slice(0, 3) },
-    });
+main().catch((error) => {
+  concludeCheck({
+    check: CHECK,
+    status: CHECK_RESULT_STATUS.INCONCLUSIVE,
+    summary: `erro inesperado: ${error.message}`,
+    details: { stack: error.stack?.split('\n').slice(0, 3) },
   });
-}
+});

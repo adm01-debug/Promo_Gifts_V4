@@ -159,48 +159,6 @@ describe('SpotCustomizationStatusCard', () => {
     expect(screen.getByText('processed: 327')).toBeInTheDocument();
   });
 
-  it('avisa quando o bronze esta em dia mas o gold parou', () => {
-    // Estado real de junho a dezembro/2026: lote bronze chegando, promocao para
-    // product_customization_prices parada. Antes desta correcao o card nao
-    // avisava nada e o preco de gravacao cotado era de seis meses atras.
-    const diasAtras = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
-    spot.mockReturnValue(
-      q({
-        data: {
-          raw_by_status: { processed: 327 },
-          raw_last_updated_at: diasAtras(1),
-          raw_age_days: 1,
-          options_raw_count: 46582,
-          options_raw_last_imported_at: diasAtras(1),
-          prices_count: 28449,
-          prices_last_updated_at: diasAtras(180),
-        },
-      }),
-    );
-    render(<SpotCustomizationStatusCard />);
-    expect(screen.getByText(/Bronze em dia, mas os preços por produto \(gold\) estão parados há 180 dias/)).toBeInTheDocument();
-    expect(screen.getByText(/não estão sendo atualizados/)).toBeInTheDocument();
-  });
-
-  it('nao avisa quando bronze e gold estao em dia', () => {
-    const diasAtras = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
-    spot.mockReturnValue(
-      q({
-        data: {
-          raw_by_status: { processed: 327 },
-          raw_last_updated_at: diasAtras(1),
-          raw_age_days: 1,
-          options_raw_count: 46582,
-          options_raw_last_imported_at: diasAtras(1),
-          prices_count: 33159,
-          prices_last_updated_at: diasAtras(1),
-        },
-      }),
-    );
-    render(<SpotCustomizationStatusCard />);
-    expect(screen.queryByText(/não estão sendo atualizados/)).not.toBeInTheDocument();
-  });
-
   it('erro', () => {
     spot.mockReturnValue(q({ isError: true }));
     render(<SpotCustomizationStatusCard />);

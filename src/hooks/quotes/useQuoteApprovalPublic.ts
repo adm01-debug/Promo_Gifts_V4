@@ -7,7 +7,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/lib/supabase-untyped';
-import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 
 export interface QuoteApprovalSummary {
   quote_number: string | null;
@@ -53,8 +52,6 @@ export function useQuoteApproval(token: string | undefined) {
 
   const respondMutation = useMutation({
     mutationFn: async (input: { response: 'approved' | 'rejected'; notes?: string }) => {
-      // Decisão do dono (13/12/2026): resposta por clique desligada (RN-24).
-      assertQuoteStatusWritableInGifts(input.response);
       if (!token) throw new Error('link_invalido');
       const { data, error } = await supabase.rpc('submit_quote_response', {
         _token: token,

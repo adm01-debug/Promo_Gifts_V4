@@ -8,14 +8,7 @@ import { initNavigationMetrics } from '@/lib/telemetry/navigationMetrics';
 import { installSafeToast } from '@/lib/security/safeToast';
 import { validateSupabaseConfig } from '@/integrations/supabase/runtime-validator';
 import EnhancedErrorBoundary from '@/components/errors/EnhancedErrorBoundary';
-import { lazy, Suspense } from 'react';
-import LoadingScreen from '@/components/LoadingScreen';
-// O <Suspense fallback={<LoadingScreen />}> dentro de App nunca dispara: todo
-// boundary sob ele e coberto por um interno (App.tsx:58,67,76 com
-// fallback={null} e AppRoutes.tsx:88 com os esqueletos por rota). Carregando
-// App sob demanda, o splash cobre o unico trecho que ainda ficava em tela preta:
-// o download do proprio chunk do App no primeiro acesso.
-const App = lazy(() => import('./App.tsx'));
+import App from './App.tsx';
 import './index.css';
 import './styles/brand-tokens.css';
 import './styles/missing-root-tokens.css';
@@ -59,9 +52,7 @@ if (!root) {
 createRoot(root).render(
   <HelmetProvider>
     <EnhancedErrorBoundary>
-      <Suspense fallback={<LoadingScreen />}>
-        <App />
-      </Suspense>
+      <App />
     </EnhancedErrorBoundary>
   </HelmetProvider>,
 );

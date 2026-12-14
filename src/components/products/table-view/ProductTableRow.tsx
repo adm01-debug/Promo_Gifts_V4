@@ -32,7 +32,6 @@ import {
 } from '@/hooks/useProductColorSwatch';
 import { isFeatureEnabled } from '@/lib/feature-flags';
 import { PriceFreshnessBadge } from '@/components/products/PriceFreshnessBadge';
-import { ProductHoverPreview } from '@/components/products/ProductHoverPreview';
 import { SelectionCheckbox } from '@/components/common/SelectionCheckbox';
 import { TableRowActions } from './TableRowActions';
 import type { Product } from '@/types/product-catalog';
@@ -120,9 +119,9 @@ export const ProductTableRow = memo(
     collectionModalOpen,
     shareDialogOpen,
   }: ProductTableRowProps) => {
-    // fix_version: word-magic-table-view-2026-07-03
-    // ANTI-REGRESSÃO: displayName respeita o toggle Word Magic — não reverter para product.name
-    const { displayName } = useWordMagic(product);
+  // fix_version: word-magic-table-view-2026-07-03
+  // ANTI-REGRESSÃO: displayName respeita o toggle Word Magic — não reverter para product.name
+  const { displayName } = useWordMagic(product);
     // Cor selecionada manualmente nesta linha — lida do store global (SSOT)
     const userSelectedColorName =
       useProductSelectionStore((s) => s.selectedColors[product.id]) ?? null;
@@ -268,14 +267,9 @@ export const ProductTableRow = memo(
 
         {/* Nome + badge cor */}
         <div className="min-w-0 flex-1 px-3">
-          {/* ProductHoverPreview existia pronto e nenhuma tela o montava. Fica na
-              visão de tabela, onde o hover não dispara nenhum outro overlay — no
-              ProductCard o mesmo gesto já abre as ações (ProductCard.tsx:573). */}
-          <ProductHoverPreview product={product} side="right" align="start">
-            <p className="w-fit max-w-full cursor-default truncate text-[13px] font-medium text-foreground transition-colors group-hover:text-primary">
-              {displayName}
-            </p>
-          </ProductHoverPreview>
+          <p className="truncate text-[13px] font-medium text-foreground transition-colors group-hover:text-primary">
+            {displayName}
+          </p>
           <div className="flex items-center gap-2">
             <p className="text-[10px] text-muted-foreground md:hidden">{product.sku}</p>
             {activeColorName && (

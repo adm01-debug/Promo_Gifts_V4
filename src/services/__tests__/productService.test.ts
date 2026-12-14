@@ -38,34 +38,6 @@ describe('productService', () => {
     expect(externalDb.fetchPromobrindProducts).toHaveBeenCalled();
   });
 
-  it('repassa serverFilters para a consulta ao catalogo (faixa resolvida antes do limite)', async () => {
-    await productService.fetchProducts({
-      limit: 3000,
-      serverFilters: { sale_price: { op: 'between', value: [5, 50] } },
-    });
-    expect(externalDb.fetchPromobrindProducts).toHaveBeenCalledWith(
-      expect.objectContaining({
-        limit: 3000,
-        filters: { sale_price: { op: 'between', value: [5, 50] } },
-      }),
-    );
-  });
-
-  it('mantem serverFilters junto dos filtros que ja existiam', async () => {
-    await productService.fetchProducts({
-      inStock: true,
-      serverFilters: { sale_price: { op: 'between', value: [null, 50] } },
-    });
-    expect(externalDb.fetchPromobrindProducts).toHaveBeenCalledWith(
-      expect.objectContaining({
-        filters: {
-          stock_quantity: { op: 'gt', value: 0 },
-          sale_price: { op: 'between', value: [null, 50] },
-        },
-      }),
-    );
-  });
-
   it('should apply search filter', async () => {
     await productService.fetchProducts({ search: 'caneca' });
     expect(externalDb.fetchPromobrindProducts).toHaveBeenCalledWith(

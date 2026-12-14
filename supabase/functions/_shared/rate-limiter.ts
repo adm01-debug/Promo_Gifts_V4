@@ -94,13 +94,6 @@ export const rateLimiters = {
     windowMs: 60 * 1000,
     keyPrefix: 'approval',
     failClosed: true,
-  }),
-
-  // Frete: 60 cotacoes/min por usuario (contrato: acima disso responde 429)
-  freight: new RateLimiter({
-    maxRequests: 60,
-    windowMs: 60 * 1000,
-    keyPrefix: 'freight',
   })
 };
 

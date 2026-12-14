@@ -10,12 +10,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useListUrlState } from '@/hooks/common/useListUrlState';
-import {
-  compareItemKey,
-  useComparisonStore,
-  type CompareVariantInfo,
-} from '@/stores/useComparisonStore';
-import { SortableColumnWrapper } from '@/components/compare/SortableColumnWrapper';
+import { useComparisonStore, type CompareVariantInfo } from '@/stores/useComparisonStore';
 import type { Product, ProductColor } from '@/types/product-catalog';
 import { formatCurrency } from '@/lib/format';
 import { getCatalogStockStatusLabel } from '@/lib/catalog-stock-status';
@@ -101,7 +96,6 @@ export default function ComparePage() {
   const compareItems = useComparisonStore((s) => s.compareItems);
   const removeByIndex = useComparisonStore((s) => s.removeByIndex);
   const clearCompare = useComparisonStore((s) => s.clearCompare);
-  const reorderCompare = useComparisonStore((s) => s.reorderCompare);
   const compareCount = useComparisonStore((s) => s.compareCount);
   const { getProductsByIds, products: _cacheSignal } = useProductsContext();
 
@@ -141,18 +135,6 @@ export default function ComparePage() {
   }, [compareItems, getProductsByIds, _cacheSignal]);
 
   const products: Product[] = useMemo(() => compareEntries.map((e) => e.product), [compareEntries]);
-
-  // SortableColumnWrapper (drag-and-drop horizontal) existia pronto e nenhuma tela
-  // o montava. A ordem das colunas é a ordem do array já persistido pela store, então
-  // arrastar não muda o formato guardado — só a posição.
-  const compareKeys = useMemo(
-    () => compareEntries.map((e) => compareItemKey(e.product.id, e.variant)),
-    [compareEntries],
-  );
-  const entryByKey = useMemo(
-    () => new Map(compareEntries.map((e) => [compareItemKey(e.product.id, e.variant), e])),
-    [compareEntries],
-  );
 
   // Score, radar and AI advisor reason at the product level. Deduping by id
   // prevents the same product (added under two variants) from colliding on
@@ -359,9 +341,7 @@ export default function ComparePage() {
                   products={products}
                   onProductClick={(id) => navigate(`/produto/${id}`)}
                 />
-                <SortableColumnWrapper
-                  ids={compareKeys}
-                  onReorder={reorderCompare}
+                <div
                   className={cn(
                     'grid gap-4',
                     products.length === 2 && 'grid-cols-2',
@@ -369,9 +349,7 @@ export default function ComparePage() {
                     products.length >= 4 && 'grid-cols-2 lg:grid-cols-4',
                   )}
                 >
-                  {(key) => {
-                    const entry = entryByKey.get(key);
-                    if (!entry) return null;
+                  {compareEntries.map((entry) => {
                     const status = getStockStatusLabel(entry.product.stockStatus);
                     return (
                       <div
@@ -458,8 +436,8 @@ export default function ComparePage() {
                         </Button>
                       </div>
                     );
-                  }}
-                </SortableColumnWrapper>
+                  })}
+                </div>
               </TabsContent>
 
               <TabsContent value="table">

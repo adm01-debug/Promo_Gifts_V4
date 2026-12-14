@@ -15,7 +15,6 @@ export const productService = {
     },
   ) {
     const externalFilters: Record<string, unknown> = {};
-    if (filters?.serverFilters) Object.assign(externalFilters, filters.serverFilters);
     if (filters?.categoryId) externalFilters.main_category_id = filters.categoryId;
     if (filters?.inStock) externalFilters.stock_quantity = { op: 'gt', value: 0 };
 

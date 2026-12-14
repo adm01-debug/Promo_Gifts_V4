@@ -118,7 +118,6 @@ const SERVICE_RETRY_AFTER: Record<string, number> = {
   dropbox: 15,          // Dropbox: recupera em segundos
   elevenlabs: 30,       // ElevenLabs: rate limit por minuto
   bitrix: 5,            // Bitrix: normalmente transiente
-  loggi: 20,            // Cotacao de frete: breaker aberto volta em 20s
 };
 
 /** Mapa de timeout de fetch por serviço (ms). Default: 10_000ms.
@@ -128,7 +127,6 @@ const SERVICE_TIMEOUT_MS: Record<string, number> = {
   "image-cdn": 5_000,  // CDN de imagens: deve ser rápido
   elevenlabs: 30_000,  // ElevenLabs: geração de áudio demora
   "kit-ai": 25_000,    // LLM calls
-  loggi: 8_000,        // Cotacao de frete: timeout vira 504 para a tela
 };
 const DEFAULT_FETCH_TIMEOUT_MS = 10_000;
 

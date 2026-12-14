@@ -1,7 +1,7 @@
 /**
  * Generation + download/share/favorite handlers extracted from useMagicUpState
  */
-import { useCallback, useRef, useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -34,16 +34,11 @@ import {
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 
 import { logger } from '@/lib/logger';
-import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 const toJson = (value: unknown): Json => value as Json;
 const GENERATION_BLOCKED_MESSAGE =
   'Geração indisponível no momento — verifique limites de uso e tente de novo.';
 const MISSING_PRODUCT_OR_LOGO_MESSAGE = 'Selecione o produto e envie o logo antes de gerar.';
-/** Clique repetido antes de a tela refletir o estado (evita duas geracoes pagas). */
-const IN_FLIGHT_MESSAGE =
-  'Ja existe uma geracao em andamento — aguarde ou cancele antes de gerar de novo.';
-/** Cancelamento pedido pelo usuario (nao e falha do provedor). */
-const CANCELED_MESSAGE = 'Geracao cancelada.';
 const toJsonRecord = (value: Json | null | undefined): Record<string, Json> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, Json>)
@@ -95,24 +90,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
     deps.effectivePrompt
   );
   const currentVariation = variations[activeVariation] || null;
-
-  // Trava de clique duplo/duas abas: enquanto a geracao paga esta no ar, um novo
-  // pedido nao sai (o edge tambem devolve 409 `generation_in_progress`).
-  const inFlightRef = useRef(false);
-  // AbortController da geracao em andamento: `cancelGeneration` aborta o
-  // pedido, encerra o wrapper SEM retry (safeAuthCall) e descarta a imagem.
-  const abortRef = useRef<AbortController | null>(null);
-
-  /**
-   * Cancela a geracao paga em andamento. Devolve `false` quando nao ha nada
-   * para cancelar (ex.: a imagem ja chegou — o custo foi feito e ela e salva).
-   */
-  const cancelGeneration = useCallback((): boolean => {
-    const controller = abortRef.current;
-    if (!controller) return false;
-    controller.abort();
-    return true;
-  }, []);
 
   const analyzeQuality = useCallback(
     async (
@@ -167,13 +144,7 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
       if (!selectedProduct || !logoPreview) {
         return { ok: false, error: MISSING_PRODUCT_OR_LOGO_MESSAGE };
       }
-      if (inFlightRef.current) {
-        return { ok: false, error: IN_FLIGHT_MESSAGE };
-      }
 
-      const controller = new AbortController();
-      abortRef.current = controller;
-      inFlightRef.current = true;
       setGenerating(true);
       const log = createClientLogger('magicUp.generate', {
         base: { productId: deps.selectedProduct?.id, channel: deps.brief.channel },
@@ -212,11 +183,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
           // takes longer, causing edge.generate-ad-image_thrown → exhausted after
           // 2 retries at 10s each even when the call would have succeeded.
           timeoutMs: 60_000,
-          // Mesma Idempotency-Key para a intencao inteira: se a resposta se
-          // perder e o wrapper repetir, `generate-ad-image` devolve a imagem ja
-          // gerada (ou 409 enquanto roda) em vez de cobrar outra geracao.
-          idempotencyKey: newIdempotencyKey(),
-          signal: controller.signal,
           headers: log.headers(),
           body: {
             productImageUrl: deps.currentImage,
@@ -254,9 +220,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
         });
         if (error) throw new Error(error.message);
         if (data?.imageUrl) {
-          // Imagem ja gerada (e paga): daqui em diante cancelar descartaria um
-          // resultado cobrado, entao a operacao deixa de ser cancelavel.
-          abortRef.current = null;
           let genId: string | null = null;
           const diagnosis = await analyzeQuality(data.imageUrl, variantBrief, variantControls);
           setQualityDiagnosis(diagnosis);
@@ -336,19 +299,10 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
         }
         throw new Error(data?.error || 'Nenhuma imagem retornada');
       } catch (err: unknown) {
-        // Cancelamento pedido pelo usuario nao e falha: sem toast de erro, sem
-        // retry (uma nova tentativa seria outra geracao paga) e sem historico.
-        if (controller.signal.aborted) {
-          log.warn('generate_canceled', {});
-          toast.info(CANCELED_MESSAGE);
-          return { ok: false, canceled: true, error: CANCELED_MESSAGE };
-        }
         log.error('generate_failed', { err });
         toast.error('Erro ao gerar imagem', { description: sanitizeError(err) });
         return { ok: false, error: sanitizeError(err) };
       } finally {
-        inFlightRef.current = false;
-        if (abortRef.current === controller) abortRef.current = null;
         setGenerating(false);
       }
     },
@@ -648,7 +602,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
     qualityDiagnosis,
     curationStatus,
     handleGenerate,
-    cancelGeneration,
     handleDownload,
     handleShare,
     handleRunQualityScore,

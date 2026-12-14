@@ -18,11 +18,6 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { QuotesConfigurableList } from '@/components/quotes/QuotesConfigurableList';
 import type { Quote } from '@/hooks/quotes';
 
-// O prefetch da linha dispara dynamic import das páginas de quote no hover;
-// mockar evita a corrida com o teardown do ambiente (unhandled error falso).
-vi.mock('@/pages/quotes/QuoteViewPage', () => ({ default: () => null }));
-vi.mock('@/pages/quotes/QuoteBuilderPage', () => ({ default: () => null }));
-
 const quotes: Quote[] = [
   {
     id: 'q-1',

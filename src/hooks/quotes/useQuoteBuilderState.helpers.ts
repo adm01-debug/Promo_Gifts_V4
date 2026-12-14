@@ -481,13 +481,12 @@ export function mapCollectionProductsToQuoteItems(
 export function parseUrlItemsParam(rawItems: string[]): QuoteItem[] {
   return rawItems.map((raw) => {
     const p = JSON.parse(raw);
-    const parsedQuantity = Number(p.quantity);
     return {
       product_id: p.product_id || '',
       product_name: p.product_name || '',
       product_sku: p.product_sku || '',
       product_image_url: p.product_image || undefined,
-      quantity: Number.isFinite(parsedQuantity) && parsedQuantity >= 1 ? parsedQuantity : 1,
+      quantity: Math.max(1, p.quantity || 1),
       unit_price: parseFloat(p.product_price) || 0,
       color_name: p.color_name || undefined,
       color_hex: p.color_hex || undefined,
@@ -509,13 +508,12 @@ export function buildUrlParamQuoteItem(searchParams: URLSearchParams): {
   const productName = searchParams.get('product_name') || '';
   const colorName = searchParams.get('color_name') || undefined;
   const colorHex = searchParams.get('color_hex') || undefined;
-  const parsedQuantity = parseInt(searchParams.get('min_quantity') || '1', 10);
   const newItem: QuoteItem = {
     product_id: productId,
     product_name: productName,
     product_sku: searchParams.get('product_sku') || '',
     product_image_url: searchParams.get('product_image') || undefined,
-    quantity: Number.isFinite(parsedQuantity) ? Math.max(1, parsedQuantity) : 1,
+    quantity: Math.max(1, parseInt(searchParams.get('min_quantity') || '1', 10)),
     unit_price: parseFloat(searchParams.get('product_price') ?? '') || 0,
     color_name: colorName,
     color_hex: colorHex,

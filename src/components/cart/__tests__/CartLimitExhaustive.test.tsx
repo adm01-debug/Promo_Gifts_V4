@@ -102,8 +102,8 @@ describe('MAX_SELLER_CARTS — SSOT & coerência cross-module', () => {
     expect(SELLER_CART_LIMIT_REACHED_SHORT).not.toMatch(/Limite de 10 carrinhos/);
   });
 
-  it('edge function cart-limit espelha a constante do client', async () => {
-    const p = path.resolve(process.cwd(), 'supabase/functions/cart-limit/index.ts');
+  it('edge function test-cart-limit espelha a constante do client', async () => {
+    const p = path.resolve(process.cwd(), 'supabase/functions/test-cart-limit/index.ts');
     const src = await fs.promises.readFile(p, 'utf8');
     // Deve conter exatamente MAX_SELLER_CARTS = 50
     expect(src).toMatch(/MAX_SELLER_CARTS\s*=\s*50\b/);
@@ -199,7 +199,5 @@ describe('CartLimitExhaustive — fuzz aleatório determinístico', () => {
       }
       cleanup();
     }
-    // 200 montagens completas do CartTabsRich em jsdom passam dos 15s padr?es
-    // (custo de render, n?o de l?gica) ? timeout expl?cito para o fuzz.
-  }, 60_000);
+  });
 });

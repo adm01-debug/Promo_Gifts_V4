@@ -67,9 +67,9 @@ Entradas documentadas (E099 — 2026-10-21):
 
 ### Allowlist secdef-anon — SECURITY DEFINER exec por `anon`
 
-Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`); hoje são **14 entradas** em `.security/secdef-anon-allowlist.json` (contado em 2026-12-13), todas listadas literalmente
+Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`), todas listadas literalmente
 abaixo com o motivo de exposição. O conjunto cobre pré-autenticação, catálogo
-público e respostas por token opaco; qualquer assinatura fora dessas 14 reprova o gate.
+público e respostas por token opaco; qualquer 11ª assinatura reprova o gate.
 
 Adicionar entrada aqui exige justificativa forte (endpoint público via token com escopo mínimo) e documentação neste arquivo antes do merge.
 
