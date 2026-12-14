@@ -3492,3 +3492,9 @@ Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas 
 
 - `20261211013000` — revoga SELECT de anon em mv_stock_velocity — SHA256 `959b07962761714ca9d9496f86d44bdf8aa2ea41d2fb1b3caebcf3b31fdfce10`
 - `20261211014000` — security_barrier em v_products_public e v_suppliers_public — SHA256 `01b93ed4d798719873c8c5d55e152d9bc066c7fba4fe2513c7b0b6112fdfbe54`
+
+## 2026-12-14 — is_admin deixa de equiparar supervisor a admin
+
+Aplicada em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, depois de o harness real passar num Postgres 16 descartavel (antes/depois iguais ao esperado, migration aplicada duas vezes sem erro, rollback volta ao estado de antes). Recupera integralmente a PR #5400.
+
+- `20261224230000` — is_admin(uuid) e is_admin() passam a usar dev/admin/manager; supervisor deixa de herdar as 275 policies admin — SHA256 `88f5ede3e9e8a300056fbe6f09c768f122156e875f42e14582bb49cf8c69e9c4`
