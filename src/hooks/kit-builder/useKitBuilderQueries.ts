@@ -22,7 +22,6 @@ import {
 } from '@/hooks/kit-builder/useKitBuilderTransformers';
 import { fetchKitStockVariants, evaluateKitStock } from '@/hooks/kit-builder/useKitStockValidation';
 import { logger } from '@/lib/logger';
-import { fetchAllowedVariantsByProduct, withAllowedVariants } from '@/lib/kit-builder/allowed-variants';
 
 const PRODUCT_PAGE_SIZE = 200;
 const PAGE_CONCURRENCY = 6;
@@ -327,12 +326,10 @@ export function useKitBuilderQueries() {
     queryFn: async () => {
       try {
         const products = await fetchAllActiveProducts(KIT_ITEM_SELECT, '');
-        const allowedVariants = await fetchAllowedVariantsByProduct();
         return products
           .filter(isKitSelectableProduct)
           .map((p) => transformToKitItem(p))
-          .filter((item): item is KitItem => item !== null)
-          .map((item) => withAllowedVariants(item, allowedVariants[item.id]));
+          .filter((item): item is KitItem => item !== null);
       } catch (err) {
         logger.warn('[KitBuilder] External DB unavailable for items', err);
         throw err;

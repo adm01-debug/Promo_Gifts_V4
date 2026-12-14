@@ -22,7 +22,6 @@ import { Calendar } from '@/components/ui/calendar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { DeliveryModeToggle } from '@/pages/quotes/components/DeliveryModeToggle';
 import { QuoteBuilderNotesCard } from '@/pages/quotes/components/QuoteBuilderNotesCard';
-import { QuoteProductionLeadTimeSection } from '@/pages/quotes/components/QuoteProductionLeadTimeSection';
 import { QuoteTemplateSelector } from '@/components/quotes/QuoteTemplateSelector';
 
 import {
@@ -176,7 +175,9 @@ export default function QuoteBuilderPage() {
         data={{
           clientId: s.clientId,
           contactId: s.contactId,
-          // Empresa/contato/validade/entrega já eram restaurados por applyDraftToBuilder mas nunca gravados.
+          // Empresa, contato, validade escolhida e entrega: applyDraftToBuilder
+          // (quoteDraftApply.ts:171-172,188-225) já sabe restaurar os cinco, mas
+          // eles nunca eram gravados — o rascunho local ia sem esses campos.
           companyInfo: s.companyInfo,
           contactInfo: s.contactInfo,
           validityDays: s.validityDays,
@@ -191,8 +192,6 @@ export default function QuoteBuilderPage() {
           paymentMethod: s.paymentMethod,
           paymentTerms: s.paymentTerms,
           deliveryTime: s.deliveryTime,
-          // O prazo de produção também entra na detecção de "alterações não salvas".
-          estimatedDeliveryDays: s.estimatedDeliveryDays,
           shippingType: s.shippingType,
           shippingCost: s.shippingCost,
           freightMixMode: s.freightMixMode,
@@ -222,7 +221,8 @@ export default function QuoteBuilderPage() {
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-2 px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-2 sm:space-y-3 sm:px-4 sm:pb-24 sm:pt-3 lg:px-6 lg:pb-28 xl:px-8">
         <div aria-live="polite" className="sr-only" role="status" id="quote-builder-announcer" />
 
-        {/* LAYOUT-FIX: header + stepper na MESMA linha, sticky no topo sem gastar altura. */}
+        {/* LAYOUT-FIX: header + stepper na MESMA linha (inline à direita do título)
+            e sticky no topo para preservar contexto sem consumir altura extra. */}
         <div
           className="sticky isolate z-40 -mx-3 bg-background px-3 py-2 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8"
           style={{ top: 'calc(var(--header-h, 56px) + var(--breadcrumb-h, 40px))' }}
@@ -255,7 +255,9 @@ export default function QuoteBuilderPage() {
               </div>
             </div>
 
-            {/* RESET descarta o orçamento em construção; em edição vai para /orcamentos/novo. */}
+            {/* RESET — descarta empresa, contato, itens e condições do orçamento
+                em construção. Em modo edição, redireciona para /orcamentos/novo
+                para não sobrescrever o orçamento persistido. */}
             <TooltipProvider delayDuration={200}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -277,7 +279,8 @@ export default function QuoteBuilderPage() {
               </Tooltip>
             </TooltipProvider>
 
-            {/* Stepper ocupa o espaço restante após o Reset, até a borda direita. */}
+            {/* Stepper ocupa todo o espaço restante após o botão Reset,
+                estendendo a timeline até a borda direita da página. */}
             <div className="w-full min-w-0 flex-1 lg:flex lg:justify-end">
               <QuoteBuilderStepper
                 completedSteps={s.completedSteps}
@@ -584,11 +587,6 @@ export default function QuoteBuilderPage() {
                       </div>
                     </div>
 
-                    <QuoteProductionLeadTimeSection
-                      s={s}
-                      className="mt-1 border-t border-border/30 pt-3"
-                    />
-
                     {/* Frete */}
                     <div className="mt-1 border-t border-border/30 pt-3">
                       <div
@@ -798,9 +796,6 @@ export default function QuoteBuilderPage() {
         }
         onConfirmPrice={s.confirmItemPrice}
         onPersonalizationsChange={s.handlePersonalizationsChange}
-        onMockupUrlsChange={s.handleMockupUrlsChange}
-        clientId={s.clientId}
-        clientName={s.companyInfo?.name ?? null}
         formatCurrency={s.formatCurrency}
         onAddProduct={() => s.setProductSearchOpen(true)}
         hasUnsavedChanges={hasUnsavedChanges}

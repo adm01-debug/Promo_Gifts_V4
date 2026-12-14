@@ -32,8 +32,6 @@ import { KitLibraryFilters, type SortOption } from '@/components/kit-library/Kit
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
-import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
-import { KitCompareBar, nextCompareSelection } from '@/components/kit-library/KitCompareBar';
 import {
   useCustomKitPersistence,
   useKitTemplates,
@@ -168,8 +166,6 @@ export default function KitLibraryPage() {
   const [statusFilter, setStatusFilter] = useState<KitStatusFilter>('all');
   const [view, setView] = useState<LibraryView>('grid');
   const [previewTemplate, setPreviewTemplate] = useState<KitTemplateRow | null>(null);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [compareOpen, setCompareOpen] = useState(false);
 
   // Mine
   const {
@@ -340,11 +336,6 @@ export default function KitLibraryPage() {
     };
   };
 
-  const toggleCompare = (id: string) => setCompareIds((prev) => nextCompareSelection(prev, id));
-
-  const selectedKits = myKits.filter((k) => compareIds.includes(k.id)).map(toComparisonKit);
-  const compareEnabled = tab !== 'suggested';
-
   const tplToCard = (t: KitTemplateRow): KitCardData => ({
     id: t.id,
     name: t.name,
@@ -396,14 +387,6 @@ export default function KitLibraryPage() {
       </div>
 
       <KitLibraryStats kits={myKits} />
-
-      {compareEnabled && (
-        <KitCompareBar
-          count={compareIds.length}
-          onClear={() => setCompareIds([])}
-          onCompare={() => setCompareOpen(true)}
-        />
-      )}
 
       {/* Search */}
       <div className="relative max-w-md">
@@ -553,9 +536,6 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
                       }
                       onTogglePin={() => togglePinned(pinnedKit.id, false)}
-                      selectable
-                      selected={compareIds.includes(pinnedKit.id)}
-                      onToggleSelect={() => toggleCompare(pinnedKit.id)}
                     />
                   </div>
                 </div>
@@ -580,9 +560,6 @@ export default function KitLibraryPage() {
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                       }
                       onTogglePin={() => togglePinned(k.id, true)}
-                      selectable
-                      selected={compareIds.includes(k.id)}
-                      onToggleSelect={() => toggleCompare(k.id)}
                     />
                   ))}
                 </div>
@@ -659,9 +636,6 @@ export default function KitLibraryPage() {
                     favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                   }
                   onTogglePin={() => togglePinned(k.id, !k.is_pinned)}
-                  selectable
-                  selected={compareIds.includes(k.id)}
-                  onToggleSelect={() => toggleCompare(k.id)}
                 />
               ))}
             </div>
@@ -679,8 +653,6 @@ export default function KitLibraryPage() {
         onSelectRelated={(t) => setPreviewTemplate(t)}
         isCloning={isCloning}
       />
-
-      <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
 
       {/* Delete dialog */}
       <ConfirmDialog

@@ -59,7 +59,6 @@ import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
-import { ProductIntelligence } from '@/components/products/ProductIntelligence';
 import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
@@ -425,7 +424,6 @@ export default function ProductDetail() {
           </Suspense>
         </div>
 
-        <ProductIntelligence productId={product.id} productSku={product.sku} />
         <ProductPriceHistorySection variantId={priceHistoryVariantId} />
 
         <Suspense fallback={<ModalSkeleton />}>

@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { QuickAddToQuote } from './QuickAddToQuote';
 import { BulkVariantWizard } from '@/components/catalog/BulkVariantWizard';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
-import { PriceFreshnessThresholdEditor } from './PriceFreshnessThresholdEditor';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/hooks/products';
 
@@ -101,11 +100,6 @@ export function ProductStickyHeader({
                   priceUpdatedAt={product?.priceUpdatedAt}
                   thresholdDays={product?.priceFreshnessThresholdDays}
                   variant="compact"
-                />
-                {/* O editor se esconde sozinho para quem não é admin. */}
-                <PriceFreshnessThresholdEditor
-                  productId={productId}
-                  currentEffectiveDays={product?.priceFreshnessThresholdDays ?? 60}
                 />
               </span>
 

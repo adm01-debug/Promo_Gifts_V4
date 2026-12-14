@@ -109,7 +109,6 @@ export const quoteDraftRecoverySchema = z
       .nullish(),
     deliveryMode: z.enum(['data', 'prazo']).nullish(),
     deliveryDate: z.iso.datetime().nullish(),
-    estimatedDeliveryDays: z.number().int().nonnegative().nullish(),
     shippingMethod: nullableString,
     shippingType: nullableString,
     shippingCost: z.number().finite().nullish(),

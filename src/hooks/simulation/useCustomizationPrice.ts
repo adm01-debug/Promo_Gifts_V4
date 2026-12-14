@@ -111,8 +111,6 @@ export function useCustomizationPriceReactive(
   } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /** A RPC respondeu `a_confirmar` (tabela de preço desligada → sem preço). */
-  const [aConfirmar, setAConfirmar] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
@@ -124,7 +122,6 @@ export function useCustomizationPriceReactive(
       setPriceState(null);
       setLoading(false);
       setError(null);
-      setAConfirmar(false);
       return;
     }
 
@@ -133,7 +130,6 @@ export function useCustomizationPriceReactive(
       setPriceState(null);
       setLoading(false);
       setError(null);
-      setAConfirmar(false);
       return;
     }
 
@@ -142,7 +138,6 @@ export function useCustomizationPriceReactive(
     // the price computed for the newer inputs.
     let cancelled = false;
     setPriceState(null);
-    setAConfirmar(false);
 
     timerRef.current = setTimeout(async () => {
       setLoading(true);
@@ -171,7 +166,6 @@ export function useCustomizationPriceReactive(
           setPriceState({ key: requestKey, value: result });
         } else {
           setError(result?.error || 'Erro no cálculo');
-          setAConfirmar(result?.a_confirmar === true);
           setPriceState(null);
         }
       } catch (err) {
@@ -192,10 +186,5 @@ export function useCustomizationPriceReactive(
     };
   }, [techniqueId, quantidade, numCores, larguraCm, alturaCm, usaDimensao, requestKey]);
 
-  return {
-    price: priceState?.key === requestKey ? priceState.value : null,
-    loading,
-    error,
-    aConfirmar,
-  };
+  return { price: priceState?.key === requestKey ? priceState.value : null, loading, error };
 }

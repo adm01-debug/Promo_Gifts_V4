@@ -186,7 +186,6 @@ function parseFlat(resp: AnyRec): CustomizationPriceFlat {
     tier_max_qty: num(faixa?.qtd_max),
     redirected_from: resp.redirected_from as string | undefined,
     redirected_to: resp.redirected_to as string | undefined,
-    ...(resp.a_confirmar === true ? { a_confirmar: true } : {}),
   };
 }
 

@@ -37,13 +37,51 @@ type BuilderState = ReturnType<typeof useQuoteBuilderState>;
  */
 export type QuoteDraftSnapshot = Pick<
   BuilderState,
-  'clientId' | 'companyInfo' | 'contactId' | 'contactInfo' | 'deliveryDate' | 'deliveryMode' | 'deliveryTime' | 'discountType' | 'discountValue' | 'estimatedDeliveryDays' | 'freightMixMode' | 'items' | 'negotiationMarkup' | 'notes' | 'paymentMethod' | 'paymentTerms' | 'shippingCost' | 'shippingType' | 'showFreightPlanToClient' | 'validityDays' | 'validUntil'
+  | 'clientId'
+  | 'companyInfo'
+  | 'contactId'
+  | 'contactInfo'
+  | 'deliveryDate'
+  | 'deliveryMode'
+  | 'deliveryTime'
+  | 'discountType'
+  | 'discountValue'
+  | 'freightMixMode'
+  | 'items'
+  | 'negotiationMarkup'
+  | 'notes'
+  | 'paymentMethod'
+  | 'paymentTerms'
+  | 'shippingCost'
+  | 'shippingType'
+  | 'showFreightPlanToClient'
+  | 'validityDays'
+  | 'validUntil'
 >;
 
 /** Setters já expostos pelo useQuoteBuilderState; nenhum setter novo é necessário. */
 export type QuoteDraftApplyTarget = Pick<
   BuilderState,
-  'handleDeliveryDateChange' | 'handleDeliveryModeChange' | 'setClientId' | 'setCompanyInfo' | 'setContactId' | 'setContactInfo' | 'setDeliveryTime' | 'setDiscountType' | 'setDiscountValue' | 'setEstimatedDeliveryDays' | 'setFreightMixMode' | 'setItems' | 'setNegotiationMarkup' | 'setNotes' | 'setPaymentMethod' | 'setPaymentTerms' | 'setShippingCost' | 'setShippingType' | 'setShowFreightPlanToClient' | 'setValidityDays' | 'setValidUntil'
+  | 'handleDeliveryDateChange'
+  | 'handleDeliveryModeChange'
+  | 'setClientId'
+  | 'setCompanyInfo'
+  | 'setContactId'
+  | 'setContactInfo'
+  | 'setDeliveryTime'
+  | 'setDiscountType'
+  | 'setDiscountValue'
+  | 'setFreightMixMode'
+  | 'setItems'
+  | 'setNegotiationMarkup'
+  | 'setNotes'
+  | 'setPaymentMethod'
+  | 'setPaymentTerms'
+  | 'setShippingCost'
+  | 'setShippingType'
+  | 'setShowFreightPlanToClient'
+  | 'setValidityDays'
+  | 'setValidUntil'
 >;
 
 export type RecoveredQuoteDraft = ReturnType<typeof quoteDraftRecoverySchema.parse>;
@@ -136,7 +174,6 @@ function comparable(snapshot: {
   paymentMethod?: string | null;
   paymentTerms?: string | null;
   deliveryTime?: string | null;
-  estimatedDeliveryDays?: number | null;
   shippingType?: string | null;
   shippingCost?: number | null;
   notes?: string | null;
@@ -159,7 +196,6 @@ function comparable(snapshot: {
     text(snapshot.paymentMethod),
     text(snapshot.paymentTerms),
     text(snapshot.deliveryTime),
-    num(snapshot.estimatedDeliveryDays),
     text(snapshot.shippingType),
     num(snapshot.shippingCost),
     text(snapshot.notes),
@@ -197,10 +233,6 @@ export function applyDraftToBuilder(draft: RecoveredQuoteDraft, s: QuoteDraftApp
   if (typeof draft.discountValue === 'number') s.setDiscountValue(draft.discountValue);
   if (typeof draft.negotiationMarkup === 'number' && draft.negotiationMarkup > 0) {
     s.setNegotiationMarkup(draft.negotiationMarkup);
-  }
-  {
-    const prazo = draft.estimatedDeliveryDays;
-    if (prazo !== null && prazo !== undefined) s.setEstimatedDeliveryDays(prazo);
   }
   if (draft.paymentMethod) s.setPaymentMethod(draft.paymentMethod);
   if (draft.paymentTerms) s.setPaymentTerms(draft.paymentTerms);

@@ -130,20 +130,14 @@ export function useGeoBlocking() {
     async (enabled: boolean): Promise<{ success: boolean; error?: string }> => {
       try {
         const newSettings = { ...settings, enabled };
-        // A linha `geo_blocking` pode nao existir em security_settings: um
-        // UPDATE simples afetaria 0 linhas e o toggle "salvaria" sem gravar.
-        // O upsert cria a linha no primeiro salvamento (PK = setting_key).
         const { data, error } = await supabase
           .from('security_settings')
-          .upsert(
-            {
-              setting_key: 'geo_blocking',
-              setting_value: newSettings,
-              updated_at: new Date().toISOString(),
-              updated_by: user?.id,
-            },
-            { onConflict: 'setting_key' },
-          )
+          .update({
+            setting_value: newSettings,
+            updated_at: new Date().toISOString(),
+            updated_by: user?.id,
+          })
+          .eq('setting_key', 'geo_blocking')
           .select('setting_key');
 
         if (error) throw error;
@@ -152,7 +146,6 @@ export function useGeoBlocking() {
           return { success: false, error: MISSING_SETTING_MESSAGE };
         }
         setSettings(newSettings);
-        setLoadError(null);
         return { success: true };
       } catch (error: unknown) {
         return {
