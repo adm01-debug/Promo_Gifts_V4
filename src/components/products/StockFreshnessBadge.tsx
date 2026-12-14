@@ -2,7 +2,7 @@
  * StockFreshnessBadge (P0 #44)
  *
  * Mostra há quanto tempo o estoque deste item foi sincronizado com o fornecedor.
- * A data vem de `variant_supplier_sources.stock_synced_at` (Ouro, via
+ * A data vem de `supplier_products_raw.stock_synced_at` (via
  * `useStockFreshness`), não de `last_sync_at`/`last_stock_update_at` — esses são
  * carimbados com `now()` pelo enriquecimento e mentem sobre a fonte.
  *

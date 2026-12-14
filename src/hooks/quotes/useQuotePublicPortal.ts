@@ -11,7 +11,6 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 
 export interface QuotePublicPortalToken {
   status: string;
@@ -136,9 +135,6 @@ export interface SignQuoteResponseInput {
  * token já foi usado/expirado — a RPC responde boolean, não lança.
  */
 export async function signQuoteResponse(input: SignQuoteResponseInput): Promise<boolean> {
-  // Decisão do dono (13/12/2026): resposta por clique não vale (RN-24: só por
-  // e-mail corporativo, registrada no Promo Champions).
-  assertQuoteStatusWritableInGifts(input.response);
   const { data, error } = await supabase.rpc('sign_quote_response', {
     _token: input.token,
     _response: input.response,

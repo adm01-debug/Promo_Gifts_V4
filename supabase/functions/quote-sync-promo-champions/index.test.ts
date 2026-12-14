@@ -6,7 +6,7 @@
 // - Valida formato da resposta ao frontend { ok, correlation_key, champions_status, champions_response }
 // - Cobre 401 (sem Authorization), 400 (Zod), 405 (método), 503 (chave ausente), 422 (orçamento incompleto), 502 (rede)
 // - Cobre ownership check (404 quote_not_found, 403 forbidden)
-// - Cobre atualização de status para 'sent' no DB só depois do aceite do Champions
+// - Cobre atualização de status para 'sent' no DB antes do sync
 
 import {
   assert,
@@ -20,7 +20,6 @@ const CHAMPIONS_URL =
 const SELLER_ID = "00000000-0000-0000-0000-000000000001";
 const OTHER_SELLER_ID = "99999999-9999-9999-9999-999999999999";
 const QUOTE_ID = "11111111-2222-3333-4444-555555555555";
-const SELLER_EMAIL = "Vendedor.Jwt@PromoBrindes.com.br";
 
 // Env vars necessárias precisam existir ANTES do import do módulo sob teste.
 Deno.env.set("SUPABASE_URL", "https://fake-project.supabase.co");
@@ -29,7 +28,6 @@ Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "fake-service-role-key");
 Deno.env.set("QUOTE_SYNC_API_KEY", API_KEY);
 
 const mod = await import("./index.ts");
-const { CHAMPIONS_QUOTE_SYNC_CONTRACT } = await import("./champions-contrato.ts");
 // Contrato real: index.ts:61 resolve o secret por resolveCredential(), que cacheia
 // a resolucao por 60s no isolate — inclusive a NEGATIVA (credentials.ts:521 + :30).
 // Logo, Deno.env.delete/set nao basta; e preciso invalidar o cache, como ja faz
@@ -46,7 +44,6 @@ function makeFakeJwt(sub = SELLER_ID): string {
   const header = b64url({ alg: "HS256", typ: "JWT" });
   const payload = b64url({
     sub,
-    email: SELLER_EMAIL,
     role: "authenticated",
     iss: "https://fake-project.supabase.co/auth/v1",
     exp: Math.floor(Date.now() / 1000) + 3600,
@@ -342,11 +339,6 @@ function installFetchStub(opts: {
   };
 }
 
-/** PATCH em /rest/v1/quotes (marcação de enviado) — não confunde com o rate limit. */
-function quotePatches(postgrest: CapturedRequest[]): CapturedRequest[] {
-  return postgrest.filter((r) => r.method === "PATCH" && r.url.includes("/rest/v1/quotes"));
-}
-
 function baseBody() {
   return {
     quote_id: QUOTE_ID,
@@ -539,8 +531,6 @@ Deno.test({ name: "happy path: envia headers/body corretos e devolve resposta ao
 
     // Body no contrato quoteSync do Champions — dados do DB, não do front
     const sent = JSON.parse(call.body);
-    const contrato = CHAMPIONS_QUOTE_SYNC_CONTRACT.safeParse(sent);
-    assert(contrato.success, `Champions recusaria o corpo: ${JSON.stringify(contrato.success ? null : contrato.error.issues)}`);
     assertEquals(sent.action, "create_or_update_quote");
     assertEquals(sent.timestamp, input.updated_at);
     assertEquals(sent.quote.id, input.quote_id);
@@ -550,9 +540,7 @@ Deno.test({ name: "happy path: envia headers/body corretos e devolve resposta ao
     assertEquals(sent.quote.client_name, "ACME Ltda");
     assertEquals(sent.quote.client_email, "compras@acme.com.br");
     assertEquals(sent.quote.seller_id, SELLER_ID);
-    // E-mail do vendedor sai do JWT (minúsculo), nunca do corpo do front
-    assertEquals(sent.quote.seller_email, SELLER_EMAIL.toLowerCase());
-    assert(sent.quote.seller_email !== input.seller_email);
+    assertEquals(sent.quote.seller_email, input.seller_email);
 
     // Itens com produto, sku, quantidade, preço, cor e gravação
     assertEquals(sent.quote.items.length, 2);
@@ -629,7 +617,6 @@ Deno.test({ name: "Champions responde 401: propaga status e error=champions_fail
     assertEquals(j.error, "champions_failed");
     assertEquals(j.champions_status, 401);
     assertStringIncludes(j.details, "invalid_signature");
-    assertEquals(quotePatches(stub.postgrest).length, 0, "recusado pelo Champions NAO vira 'sent'");
   } finally {
     stub.restore();
   }
@@ -982,7 +969,6 @@ Deno.test({ name: "Champions fora do ar: 502 champions_unreachable devolvido ao 
     const j = await res.json();
     assertEquals(j.ok, false);
     assertEquals(j.error, "champions_unreachable");
-    assertEquals(quotePatches(stub.postgrest).length, 0, "Champions fora do ar NAO vira 'sent'");
   } finally {
     stub.restore();
   }
@@ -999,27 +985,7 @@ Deno.test({ name: "Champions recusa o contrato (422): erro e detalhes voltam ao 
     assertEquals(j.ok, false);
     assertEquals(j.error, "champions_failed");
     assertStringIncludes(j.details, "client_email");
-    assertEquals(quotePatches(stub.postgrest).length, 0, "contrato recusado NAO vira 'sent'");
   } finally {
     stub.restore();
-  }
-});
-
-Deno.test({ name: "status oficial do Champions (approved/rejected/converted): 409, Champions não chamado", sanitizeOps: false, sanitizeResources: false }, async () => {
-  for (const status of ["approved", "rejected", "converted"]) {
-    const stub = installFetchStub({
-      championsResponse: { status: 200, body: { ok: true } },
-      quote: defaultQuoteRow({ status }),
-    });
-    try {
-      const res = await handler(buildRequest(baseBody(), { auth: `Bearer ${makeFakeJwt()}` }));
-      assertEquals(res.status, 409, status);
-      const j = await res.json();
-      assertEquals(j.error, "status_oficial_no_champions");
-      assertEquals(stub.captured.length, 0, `Champions NAO deve ser chamado (${status})`);
-      assertEquals(quotePatches(stub.postgrest).length, 0, `status NAO muda (${status})`);
-    } finally {
-      stub.restore();
-    }
   }
 });

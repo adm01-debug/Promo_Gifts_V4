@@ -14,7 +14,6 @@ import { ImagePlus, Loader2, Search, X } from 'lucide-react';
 import { maskCnpj, maskPhone, ESTADOS_BR, normalizeCnpj, validateCnpj } from '@/utils/masks';
 import { type Supplier } from './types';
 import type React from 'react';
-import { StorageImage } from '@/components/storage/StorageImage';
 
 interface SupplierBasicTabProps {
   editingSupplier: Partial<Supplier>;
@@ -66,7 +65,7 @@ export function SupplierBasicTab({
         <div className="relative shrink-0">
           {editingSupplier.logo_url ? (
             <div className="relative h-20 w-20 overflow-hidden rounded-lg border border-border bg-muted">
-              <StorageImage
+              <img
                 src={editingSupplier.logo_url}
                 alt="Logo"
                 className="h-full w-full object-contain"
