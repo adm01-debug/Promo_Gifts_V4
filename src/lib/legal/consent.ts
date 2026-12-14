@@ -55,6 +55,7 @@ export async function recordConsent(
   const { error } = await supabase.from('consent_logs').insert({
     user_id: userId,
     kind,
+    granted: true,
     version: CONSENT_VERSIONS[kind],
     user_agent: typeof navigator === 'undefined' ? null : navigator.userAgent.slice(0, 500),
   });

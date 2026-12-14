@@ -6106,10 +6106,11 @@ export type Database = {
         Row: {
           accepted_at: string
           created_at: string
+          granted: boolean
           id: string
-          ip_address: unknown | null
+          ip: unknown | null
           kind: string
-          metadata: Json
+          source: string
           user_agent: string | null
           user_id: string
           version: string
@@ -6117,10 +6118,11 @@ export type Database = {
         Insert: {
           accepted_at?: string
           created_at?: string
+          granted: boolean
           id?: string
-          ip_address?: unknown | null
+          ip?: unknown | null
           kind: string
-          metadata?: Json
+          source?: string
           user_agent?: string | null
           user_id: string
           version: string
@@ -6128,10 +6130,11 @@ export type Database = {
         Update: {
           accepted_at?: string
           created_at?: string
+          granted?: boolean
           id?: string
-          ip_address?: unknown | null
+          ip?: unknown | null
           kind?: string
-          metadata?: Json
+          source?: string
           user_agent?: string | null
           user_id?: string
           version?: string
@@ -65135,6 +65138,15 @@ export type Database = {
       release_webhook_delivery_lock: {
         Args: { p_payload_hash: string; p_webhook_id: string }
         Returns: undefined
+      }
+      record_consent: {
+        Args: {
+          p_granted: boolean
+          p_kind: string
+          p_source?: string
+          p_version: string
+        }
+        Returns: string
       }
       repair_ownership_orphans: {
         Args: {
