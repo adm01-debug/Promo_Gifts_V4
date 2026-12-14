@@ -50,9 +50,26 @@ BEGIN
 
   v_total := jsonb_array_length(p_items);
 
+  WITH parsed AS (
+    SELECT
+      NULLIF(TRIM(COALESCE(i->>'Sku', i->>'WebSku', i->>'sku', i->>'webSku')), '') AS sku,
+      NULLIF(i->>'Price1', '')::numeric AS p1,
+      NULLIF(i->>'Price2', '')::numeric AS p2,
+      NULLIF(i->>'Price3', '')::numeric AS p3,
+      NULLIF(i->>'Price4', '')::numeric AS p4,
+      NULLIF(i->>'Price5', '')::numeric AS p5,
+      NULLIF(i->>'MinQt1', '')::int     AS q1,
+      NULLIF(i->>'MinQt2', '')::int     AS q2,
+      NULLIF(i->>'MinQt3', '')::int     AS q3,
+      NULLIF(i->>'MinQt4', '')::int     AS q4,
+      NULLIF(i->>'MinQt5', '')::int     AS q5,
+      NULLIF(i->>'YourPrice', '')::numeric AS your_price,
+      idx
+    FROM jsonb_array_elements(p_items) WITH ORDINALITY AS t(i, idx)
+  ),
   -- Valores nao numericos viram NULL (item pulado) em vez de abortar a rodada:
   -- o laco antigo tratava o erro item a item e seguia com o resto do payload.
-  WITH base AS (
+  base AS (
     SELECT
       NULLIF(TRIM(COALESCE(i->>'Sku', i->>'WebSku', i->>'sku', i->>'webSku')), '') AS sku,
       NULLIF(TRIM(i->>'Price1'), '')    AS t1,

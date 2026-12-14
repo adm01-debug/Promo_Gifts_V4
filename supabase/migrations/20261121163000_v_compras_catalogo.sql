@@ -19,6 +19,7 @@ select
   s.code                                            as supplier_code,
   s.name                                            as supplier_name,
   coalesce(v.supplier_sku, p.supplier_reference)   as supplier_reference,
+  p.supplier_external_id,
   p.cost_price,
   p.sale_price,
   p.suggested_price,
@@ -30,6 +31,7 @@ select
   coalesce(v.stock_quantity, p.stock_quantity)      as stock_quantity,
   p.is_stockout,
   p.last_stock_update_at,
+  p.xbz_stock_reliability_text,
   v.color_id,
   v.color_name,
   v.color_code,
@@ -38,6 +40,8 @@ select
   p.primary_image_url                               as image_url,
   p.lead_time_days,
   p.price_updated_at,
+  p.price_verified_at,
+  p.price_freshness_threshold_days,
   p.updated_at
 from public.products p
 join public.suppliers s
