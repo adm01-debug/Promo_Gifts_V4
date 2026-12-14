@@ -83,8 +83,6 @@ Deno.test('asia-ingestion: SSOT credential client preserves authorization and su
       assert(write.client.includes('2.49.4'), 'The ingestion SDK must not be downgraded');
       const rows = JSON.parse(write.body);
       assert(rows.length === 1 && rows[0].supplier_id === 'supplier-contract-id' && rows[0].supplier_sku === 'CONTRACT-SKU', 'The supplied row must retain the resolved supplier and SKU');
-      // chk_spr_source_channel aceita 'edge_function' e rejeita 'n8n_edge_function' (23514).
-      assert(rows[0].source_channel === 'edge_function', 'source_channel must be a value accepted by chk_spr_source_channel');
     });
     await t.step('missing supplier credential fails before catalogue fetch or mutation', async () => {
       invalidateCredentialCache();

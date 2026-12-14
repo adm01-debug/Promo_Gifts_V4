@@ -282,23 +282,16 @@ export function KitCard({
                   {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={onDuplicate}
-                        disabled={isBusy}
-                        aria-label="Duplicar"
-                      >
-                        <Copy className="h-4 w-4" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Duplicar kit</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  onClick={onDuplicate}
+                  disabled={isBusy}
+                  aria-label="Duplicar"
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
                 {onToggleArchive && (
                   <Button
                     variant="ghost"
