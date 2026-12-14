@@ -68,7 +68,8 @@ export function useRestockForecast(
             .select(COLUMNS, { count: 'exact' })
             .eq('availability_status', 'out_of_stock_with_restock')
             .order('next_date_1', { ascending: true, nullsFirst: false })
-            .limit(limit),
+            .limit(limit)
+            .returns<RestockForecastRow[]>(),
           supabase
             .from('vw_product_availability')
             .select('variant_id', { count: 'exact', head: true })
@@ -93,7 +94,7 @@ export function useRestockForecast(
 
       // `variant_id` e a chave da view e nunca vem nula; o filtro deixa isso
       // explicito em vez de forcar o tipo com um cast.
-      const rows = ((rowsResponse.data ?? []) as unknown as RestockForecastRow[]).filter(
+      const rows = (rowsResponse.data ?? []).filter(
         (r) => typeof r.variant_id === 'string' && r.variant_id.length > 0,
       );
 

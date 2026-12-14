@@ -3,10 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const calls = vi.hoisted(() => ({
   filters: [] as Array<[string, string]>,
   operations: [] as string[],
+  rpc: [] as Array<{ fn: string; args: unknown }>,
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    rpc: (fn: string, args: unknown) => {
+      calls.rpc.push({ fn, args });
+      return Promise.resolve({ data: { id: 'kit-1' }, error: null });
+    },
     from: (table: string) => {
       calls.operations.push(table);
       return {
@@ -20,9 +25,9 @@ vi.mock('@/integrations/supabase/client', () => ({
           eq: (column: string, value: string) => {
             calls.filters.push([column, value]);
             return {
-              eq: async (ownerColumn: string, ownerId: string) => {
+              eq: (ownerColumn: string, ownerId: string) => {
                 calls.filters.push([ownerColumn, ownerId]);
-                return { error: null };
+                return { select: async () => ({ data: [{ id: value }], error: null }) };
               },
             };
           },
@@ -31,9 +36,9 @@ vi.mock('@/integrations/supabase/client', () => ({
           eq: (column: string, value: string) => {
             calls.filters.push([column, value]);
             return {
-              eq: async (ownerColumn: string, ownerId: string) => {
+              eq: (ownerColumn: string, ownerId: string) => {
                 calls.filters.push([ownerColumn, ownerId]);
-                return { error: null };
+                return { select: async () => ({ data: [{ id: value }], error: null }) };
               },
             };
           },
@@ -52,6 +57,7 @@ import {
 beforeEach(() => {
   calls.filters.length = 0;
   calls.operations.length = 0;
+  calls.rpc.length = 0;
 });
 
 describe('Kit Library ownership boundary', () => {
@@ -61,13 +67,18 @@ describe('Kit Library ownership boundary', () => {
     expect(calls.filters).toEqual([['user_id', 'user-A']]);
   });
 
-  it('restringe exclusão e favorito ao proprietário e bloqueia usuário ausente', async () => {
+  it('restringe a exclusão ao proprietário e bloqueia usuário ausente', async () => {
     await deleteOwnKit('user-A', 'kit-1');
     expect(calls.filters).toEqual([['id', 'kit-1'], ['user_id', 'user-A']]);
-    calls.filters.length = 0;
-    await setOwnKitFavorite('user-A', 'kit-1', true);
-    expect(calls.filters).toEqual([['id', 'kit-1'], ['user_id', 'user-A']]);
     await expect(deleteOwnKit('', 'kit-1')).rejects.toThrow('Não autenticado');
+  });
+
+  it('favorito passa pela RPC oficial, que decide dono x colaborador no banco', async () => {
+    await setOwnKitFavorite('user-A', 'kit-1', true);
+    expect(calls.filters).toEqual([]);
+    expect(calls.rpc).toEqual([
+      { fn: 'set_custom_kit_favorite', args: { _kit_id: 'kit-1', _is_favorite: true } },
+    ]);
     await expect(setOwnKitFavorite('', 'kit-1', true)).rejects.toThrow('Não autenticado');
   });
 });

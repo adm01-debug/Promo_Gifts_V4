@@ -22,7 +22,7 @@
  * roteando o fallback pelo edge function image-proxy (que tem CORS configurado).
  */
 import { memo } from 'react';
-import { Package } from 'lucide-react';
+import { Package, Video } from 'lucide-react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { resolveNoveltyDaysRemaining } from '@/lib/products/novelty-days';
@@ -138,6 +138,7 @@ export const ProductCardImage = memo(
     const isKit = isProductKit(product, { categoryName, categoryPath });
     const onSale = product.onSale;
     const hasPackaging = product.hasCommercialPackaging === true;
+    const hasVideo = product.hasVideo === true;
     // Status de estoque para badges. Fallback defensivo: quando `product.stockStatus`
     // vem ausente/inválido ou divergente de `product.stock` (ex.: marcado como
     // "low-stock" porém quantidade = 0), derivamos do número via SSOT
@@ -305,6 +306,18 @@ export const ProductCardImage = memo(
                 }}
                 onClick={() => onStatusClick?.('packaging')}
               />
+            )}
+
+            {hasVideo && (
+              <Badge
+                variant="secondary"
+                className="gap-1 px-1.5 py-0.5 text-[10px]"
+                aria-label="Produto com vídeo"
+                data-testid="card-video-badge"
+              >
+                <Video className="h-3 w-3" aria-hidden="true" />
+                Vídeo
+              </Badge>
             )}
           </div>
 

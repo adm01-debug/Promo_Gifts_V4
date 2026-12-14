@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-09T09:20:24.541Z",
-  "total": 112,
+  "generated_at": "2026-12-13T12:48:35.055Z",
+  "total": 116,
   "counts": {
-    "shared": 107,
+    "shared": 111,
     "inline": 0,
     "none": 5
   },
@@ -96,6 +96,30 @@
       "allowOrigin": null
     },
     {
+      "name": "cart-concurrency",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cart-limit",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cart-rls",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "categories-api",
       "mode": "shared",
       "allowHeaders": [],
@@ -105,6 +129,14 @@
     },
     {
       "name": "check-login",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "ci-vitality-monitor",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -240,6 +272,14 @@
       "allowOrigin": null
     },
     {
+      "name": "dp-colaboradores-bridge",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "dropbox-list",
       "mode": "shared",
       "allowHeaders": [],
@@ -313,6 +353,14 @@
     },
     {
       "name": "force-global-logout",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "freight-quote",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -584,6 +632,14 @@
       "allowOrigin": null
     },
     {
+      "name": "notify-quote-client-response",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "ownership-audit",
       "mode": "shared",
       "allowHeaders": [],
@@ -696,6 +752,14 @@
       "allowOrigin": null
     },
     {
+      "name": "run-workflow",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "secrets-manager",
       "mode": "shared",
       "allowHeaders": [],
@@ -777,38 +841,6 @@
     },
     {
       "name": "sync-quote-bitrix",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-concurrency",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-limit",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-rls",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-contract-orchestrator",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

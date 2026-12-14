@@ -111,7 +111,8 @@ export function useProductCompositions(
             .or('total_percentage.neq.100,total_percentage.is.null')
             .gt('total_materials', 0)
             .order('total_percentage', { ascending: false, nullsFirst: false })
-            .limit(limit),
+            .limit(limit)
+            .returns<ProductCompositionRow[]>(),
           supabase
             .from('v_product_compositions_public')
             .select('product_id', { count: 'exact', head: true }),
@@ -132,7 +133,7 @@ export function useProductCompositions(
 
       // `product_id` e a chave da view e nunca vem nula; o filtro deixa isso
       // explicito em vez de forcar o tipo com um cast.
-      const rows = ((rowsResponse.data ?? []) as unknown as ProductCompositionRow[]).filter(
+      const rows = (rowsResponse.data ?? []).filter(
         (r) => typeof r.product_id === 'string' && r.product_id.length > 0,
       );
 

@@ -41,8 +41,9 @@ import {
   type KitTemplateRow,
 } from '@/hooks/kit-builder';
 import { getKitStatusBadge } from '@/lib/kit-builder/persistence';
-import { buildCustomKitInsert } from '@/lib/kit-library/buildCustomKitInsert';
+import { duplicateCustomKit } from '@/lib/kit-library/duplicateCustomKit';
 import { sanitizeError } from '@/lib/security/sanitize-error';
+import { newRequestId } from '@/lib/telemetry/requestId';
 import { cn } from '@/lib/utils';
 
 // 'ready' e não 'published'/'shared': getPersistedKitStatus
@@ -137,10 +138,24 @@ export async function fetchOwnKits(userId: string): Promise<CustomKitRow[]> {
   return (data || []) as unknown as CustomKitRow[];
 }
 
+/**
+ * Update/delete em `custom_kits` filtrado por `user_id` NÃO falha quando o kit
+ * sumiu (outra aba excluiu) nem quando a RLS barra a linha: o PostgREST devolve
+ * sucesso com 0 linhas e a tela anunciava uma ação que nunca gravou nada.
+ * `.select('id')` devolve as linhas de fato afetadas para conferir.
+ */
+const KIT_NAO_ENCONTRADO = 'Este kit não existe mais ou você não tem acesso a ele';
+
 export async function deleteOwnKit(userId: string, id: string): Promise<void> {
   if (!userId) throw new Error('Não autenticado');
-  const { error } = await supabase.from('custom_kits').delete().eq('id', id).eq('user_id', userId);
+  const { data, error } = await supabase
+    .from('custom_kits')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', userId)
+    .select('id');
   if (error) throw error;
+  if (!data || data.length === 0) throw new Error(KIT_NAO_ENCONTRADO);
 }
 
 /**
@@ -155,22 +170,29 @@ export async function setOwnKitStatus(
   status: 'archived' | 'draft',
 ): Promise<void> {
   if (!userId) throw new Error('Não autenticado');
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('custom_kits')
     .update({ status })
     .eq('id', id)
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .select('id');
   if (error) throw error;
+  if (!data || data.length === 0) throw new Error(KIT_NAO_ENCONTRADO);
 }
 
 export async function setOwnKitFavorite(userId: string, id: string, value: boolean): Promise<void> {
   if (!userId) throw new Error('Não autenticado');
-  const { error } = await supabase
-    .from('custom_kits')
-    .update({ is_favorite: value } as never)
-    .eq('id', id)
-    .eq('user_id', userId);
-  if (error) throw error;
+  // RPC oficial (20261224100000_kit_collaborator_access): aceita o dono e o colaborador
+  // com permissao de edicao, mas nunca grava em nome de outra conta. Nao incrementa revision.
+  const { data, error } = await supabase.rpc('set_custom_kit_favorite', {
+    _kit_id: id,
+    _is_favorite: value,
+  });
+  if (error) {
+    if ((error as { code?: string }).code === '42501') throw new Error(KIT_NAO_ENCONTRADO);
+    throw error;
+  }
+  if (!data) throw new Error(KIT_NAO_ENCONTRADO);
 }
 
 export default function KitLibraryPage() {
@@ -248,24 +270,28 @@ export default function KitLibraryPage() {
   });
 
   const duplicateMutation = useMutation({
+    // A cópia vai pelo caminho canônico `save_custom_kit_atomic`
+    // (src/lib/kit-library/duplicateCustomKit.ts), que confere quantidade,
+    // preços e o formato de items_data/personalization_data no servidor. O
+    // insert direto que havia aqui copiava total_price/items_price/box_price
+    // para a tabela sem nenhuma conferência.
     mutationFn: async (kit: CustomKitRow) => {
       if (!user?.id) throw new Error('Não autenticado');
-      const payload = buildCustomKitInsert(kit, {
-        user_id: user.id,
-        name: `${kit.name} (cópia)`,
-        status: 'draft',
-        is_pinned: false,
-        last_used_at: null,
-      });
-      const { error } = await supabase.from('custom_kits').insert(payload as never);
-      if (error) throw error;
+      return duplicateCustomKit(kit, newRequestId());
     },
-    onSuccess: () => {
+    onSuccess: (newId) => {
       queryClient.invalidateQueries({ queryKey: ['custom-kits', user?.id] });
-      toast.success('Kit duplicado');
+      toast.success('Kit duplicado. Abrindo a cópia...');
+      if (newId) navigate(`/montar-kit?kit=${newId}`);
     },
     onError: () => toast.error('Erro ao duplicar'),
   });
+
+  // Duplicar não passava por guarda: cada clique criava uma cópia extra e nenhuma abria.
+  const handleDuplicate = (kit: CustomKitRow) => {
+    if (duplicateMutation.isPending) return;
+    duplicateMutation.mutate(kit);
+  };
 
   // Derived
   const availableTags = useMemo(() => {
@@ -579,7 +605,8 @@ export default function KitLibraryPage() {
                       variant="mine"
                       data={toCard(pinnedKit)}
                       onEdit={() => navigate(`/montar-kit?kit=${pinnedKit.id}`)}
-                      onDuplicate={() => duplicateMutation.mutate(pinnedKit)}
+                      onDuplicate={() => handleDuplicate(pinnedKit)}
+                      isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(pinnedKit.id)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
@@ -612,7 +639,8 @@ export default function KitLibraryPage() {
                       variant="mine"
                       data={toCard(k)}
                       onEdit={() => navigate(`/montar-kit?kit=${k.id}`)}
-                      onDuplicate={() => duplicateMutation.mutate(k)}
+                      onDuplicate={() => handleDuplicate(k)}
+                      isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(k.id)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
@@ -694,7 +722,8 @@ export default function KitLibraryPage() {
                   variant="mine"
                   data={toCard(k)}
                   onEdit={() => navigate(`/montar-kit?kit=${k.id}`)}
-                  onDuplicate={() => duplicateMutation.mutate(k)}
+                  onDuplicate={() => handleDuplicate(k)}
+                  isBusy={duplicateMutation.isPending}
                   onDelete={() => setDeleteId(k.id)}
                   onToggleFavorite={() =>
                     favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })

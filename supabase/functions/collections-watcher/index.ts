@@ -16,6 +16,16 @@ interface ColRow {
   price_at_save: number | null;
 }
 
+/**
+ * Chave de dedupe de uma queda. O escopo é a COLEÇÃO, não o dia: a chave antiga
+ * (`collections_drop:<dia>`) fazia a primeira queda do dia consumir a chave e
+ * escondia as quedas das outras coleções pelas 24h seguintes.
+ * A janela de 24h continua sendo aplicada pelo `created_at` em `alreadyNotified`.
+ */
+export function buildIncidentKey(collectionId: string): string {
+  return `collections_drop:${collectionId}`;
+}
+
 async function alreadyNotified(service: import("../_shared/supabase-client-adapter.ts").CompatibleSupabaseClient, userId: string, key: string) {
   const since = new Date(Date.now() - DEDUPE_WINDOW_HOURS * 3600 * 1000).toISOString();
   const { data } = await service
@@ -104,36 +114,46 @@ Deno.serve(async (req) => {
 
     let notified = 0;
     for (const [userId, drops] of userDrops.entries()) {
-      const dayKey = new Date().toISOString().slice(0, 10);
-      const incidentKey = `collections_drop:${dayKey}`;
-      if (await alreadyNotified(castSupabaseClient(service), userId, incidentKey)) continue;
-
-      const top = drops.sort((a, b) => b.pct - a.pct).slice(0, 3);
-      const message = drops.length === 1
-        ? `${top[0].name} caiu ${top[0].pct.toFixed(0)}% desde que você adicionou à coleção.`
-        : `${drops.length} produtos em coleções com queda de preço. Maior: ${top[0].name} (−${top[0].pct.toFixed(0)}%).`;
-
-      const { error: notificationError } = await service.from("workspace_notifications").insert({
-        user_id: userId,
-        title: "💸 Queda de preço nas coleções",
-        message,
-        type: "success",
-        category: "collections",
-        action_url: `/colecoes/${top[0].collectionId}`,
-        is_read: false,
-        metadata: {
-          incident_key: incidentKey,
-          source: "collections-watcher",
-          drops_count: drops.length,
-          top_drops: top,
-        },
-      });
-      if (notificationError) {
-        throw new Error(
-          `[collections-watcher] workspace_notifications insert failed: ${notificationError.message}`,
-        );
+      // Uma notificação por coleção: uma queda não pode esconder as demais.
+      const byCollection = new Map<string, typeof drops>();
+      for (const drop of drops) {
+        const bucket = byCollection.get(drop.collectionId);
+        if (bucket) bucket.push(drop);
+        else byCollection.set(drop.collectionId, [drop]);
       }
-      notified++;
+
+      for (const [collectionId, collectionDrops] of byCollection.entries()) {
+        const incidentKey = buildIncidentKey(collectionId);
+        if (await alreadyNotified(castSupabaseClient(service), userId, incidentKey)) continue;
+
+        const top = [...collectionDrops].sort((a, b) => b.pct - a.pct).slice(0, 3);
+        const message = collectionDrops.length === 1
+          ? `${top[0].name} caiu ${top[0].pct.toFixed(0)}% desde que você adicionou à coleção.`
+          : `${collectionDrops.length} produtos desta coleção com queda de preço. Maior: ${top[0].name} (${top[0].pct.toFixed(0)}%).`;
+
+        const { error: notificationError } = await service.from("workspace_notifications").insert({
+          user_id: userId,
+          title: "⬇️ Queda de preço nas coleções",
+          message,
+          type: "success",
+          category: "collections",
+          action_url: `/colecoes/${collectionId}`,
+          is_read: false,
+          metadata: {
+            incident_key: incidentKey,
+            source: "collections-watcher",
+            collection_id: collectionId,
+            drops_count: collectionDrops.length,
+            top_drops: top,
+          },
+        });
+        if (notificationError) {
+          throw new Error(
+            `[collections-watcher] workspace_notifications insert failed: ${notificationError.message}`,
+          );
+        }
+        notified++;
+      }
     }
 
     return new Response(

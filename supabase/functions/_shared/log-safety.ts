@@ -11,6 +11,10 @@ const CPF_FORMATTED_RE = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g;
 const PHONE_BR_RE = /\(\d{2}\)\s?\d{4,5}-?\d{4}\b|\b(?:\+?55\s?)?\d{2}\s?9?\d{4}-?\d{4}\b/g;
 const CPF_BARE_RE = /\b\d{11}\b/g;
 
+export function isSensitiveLogKey(key: string): boolean {
+  return SENSITIVE_KEY_RE.test(key);
+}
+
 function truncate(value: string, max = 240): string {
   return value.length <= max ? value : `${value.slice(0, max)}...(+${value.length - max} chars)`;
 }

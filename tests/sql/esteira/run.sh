@@ -32,7 +32,7 @@ fi
 
 if [ $# -gt 0 ]; then ARQS=("$@"); else mapfile -t ARQS < <(cd "$DIR" && ls [0-9][0-9]_*.sql); fi
 
-# Expande "\ir _lib.sql" no texto (o psql roda dentro do container e não enxerga esta pasta).
+# Expande "\ir _lib.sql" (e "\ir ../../../supabase/{migrations,rollbacks}/<arq>.sql") no texto (o psql roda dentro do container e não enxerga esta pasta).
 # Se APLICAR estiver definido, as migrations entram antes da biblioteca, sem BEGIN/COMMIT próprios.
 expande() {
   awk -v dir="$DIR" -v aplicar="${APLICAR:-}" '
@@ -51,6 +51,7 @@ expande() {
       }
       emite(dir "/" $2); next
     }
+    /^\\ir[ \t]+\.\.\/\.\.\/\.\.\/supabase\/(migrations|rollbacks)\/[0-9A-Za-z_]+\.sql[ \t]*$/ { emite(dir "/" $2); next }
     { print }
   ' "$1"
 }

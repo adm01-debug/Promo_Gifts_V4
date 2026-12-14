@@ -119,6 +119,8 @@ beforeEach(() => {
   shared.botProtection.mockReset().mockResolvedValue({ allowed: true });
   shared.makeClient.mockReset().mockImplementation(() => fakeClient());
   upstream.mockReset();
+  quotesStore.clear();
+  inboundStore.events.length = 0;
   vi.stubGlobal('fetch', upstream);
   // Os handlers logam erro/aviso nos caminhos de falha; o teste os intercepta.
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -141,6 +143,15 @@ interface InboundEvent {
 
 const inboundStore: { events: InboundEvent[] } = { events: [] };
 
+// Estado de sincronizacao do orcamento com o CRM (quotes.synced_*), em memoria.
+interface QuoteSyncRow {
+  synced_at: string | null;
+  synced_to_bitrix: boolean | null;
+  bitrix_deal_id: string | null;
+  bitrix_quote_id: string | null;
+}
+const quotesStore = new Map<string, QuoteSyncRow>();
+
 function fakeClient() {
   return {
     rpc: vi.fn(async () => ({ data: null, error: null })),
@@ -162,6 +173,42 @@ function fakeClient() {
             },
           }),
         }),
+        update: (patch: Record<string, unknown>) => {
+          const target: Record<string, unknown> = {};
+          const updater = {
+            isClaim: false,
+            eq: (col: string, val: unknown) => {
+              target[col] = val;
+              return updater;
+            },
+            // `.or(...)` e exclusivo do claim de idempotencia da edge.
+            or: (_expr: string) => {
+              updater.isClaim = true;
+              return updater;
+            },
+            apply: () => {
+              const id = String(target.id);
+              const current = quotesStore.get(id);
+              if (!current) return false;
+              if (updater.isClaim) {
+                const syncedAt = current.synced_at ? Date.parse(current.synced_at) : NaN;
+                const withinWindow = Number.isFinite(syncedAt) && Date.now() - syncedAt < 10 * 60_000;
+                if (withinWindow) return false;
+              }
+              quotesStore.set(id, { ...current, ...(patch as Partial<QuoteSyncRow>) });
+              return true;
+            },
+            select: async () => {
+              const claimed = updater.apply();
+              return { data: claimed ? [{ id: String(target.id) }] : [], error: null };
+            },
+            then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+              updater.apply();
+              return Promise.resolve({ data: null, error: null }).then(resolve, reject);
+            },
+          };
+          return updater;
+        },
       };
       return query;
     },
@@ -170,6 +217,7 @@ function fakeClient() {
 
 function lookup(table: string, filters: Record<string, unknown>): unknown {
   if (table === 'profiles') return { bitrix_id: 7 };
+  if (table === 'quotes') return quotesStore.get(String(filters.id)) ?? null;
   if (table === 'inbound_webhook_endpoints' && filters.slug === 'bitrix-deals') {
     return {
       id: 'ep-1',
@@ -424,9 +472,72 @@ describe('P0 — sync-quote-bitrix (handler real, cria o deal via n8n)', () => {
     expect(upstream).not.toHaveBeenCalled();
   });
 
-  it.todo(
-    'idempotência por quote_id: o mesmo orçamento não cria 2 deals — a edge repassa ao n8n sem chave de idempotência; dedupe (se houver) está no workflow n8n, fora do repo',
-  );
+  function seedQuoteSync(row: Partial<QuoteSyncRow> = {}) {
+    quotesStore.set('q-1', {
+      synced_at: null,
+      synced_to_bitrix: null,
+      bitrix_deal_id: null,
+      bitrix_quote_id: null,
+      ...row,
+    });
+  }
+
+  it('idempotencia: 2o envio dentro de 10 min nao cria outro deal (deduplicated, sem n8n)', async () => {
+    seedQuoteSync({
+      synced_at: new Date().toISOString(),
+      synced_to_bitrix: true,
+      bitrix_quote_id: 'ORC-BX-1',
+      bitrix_deal_id: '777',
+    });
+
+    const res = await handlers.syncQuote(post('sync-quote-bitrix', validQuote));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      ok: true,
+      deduplicated: true,
+      result: { quote_id: 'ORC-BX-1', deal_id: '777', synced_at: expect.any(String) },
+    });
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it('envio novo grava synced_to_bitrix, synced_at e o deal_id devolvido pelo n8n', async () => {
+    seedQuoteSync();
+    upstream.mockResolvedValue(json(200, { deal_id: 777 }));
+
+    const res = await handlers.syncQuote(post('sync-quote-bitrix', validQuote));
+
+    expect(res.status).toBe(200);
+    const row = quotesStore.get('q-1');
+    expect(row?.synced_to_bitrix).toBe(true);
+    expect(row?.bitrix_deal_id).toBe('777');
+    expect(Number.isFinite(Date.parse(String(row?.synced_at)))).toBe(true);
+  });
+
+  it('n8n falha (502) libera o claim para o vendedor tentar de novo na hora', async () => {
+    seedQuoteSync();
+    upstream.mockResolvedValue(json(500, { message: 'crashed' }));
+
+    const res = await handlers.syncQuote(post('sync-quote-bitrix', validQuote));
+
+    expect(res.status).toBe(502);
+    expect(quotesStore.get('q-1')).toMatchObject({
+      synced_at: null,
+      synced_to_bitrix: false,
+      bitrix_deal_id: null,
+    });
+  });
+
+  it('forceResend ignora a janela de deduplicacao e reenvia ao n8n', async () => {
+    seedQuoteSync({ synced_at: new Date().toISOString(), synced_to_bitrix: true });
+    upstream.mockResolvedValue(json(200, { deal_id: 888 }));
+
+    const res = await handlers.syncQuote(post('sync-quote-bitrix', { ...validQuote, forceResend: true }));
+
+    expect(res.status).toBe(200);
+    expect(upstream).toHaveBeenCalledTimes(1);
+    expect(quotesStore.get('q-1')?.bitrix_deal_id).toBe('888');
+  });
 });
 
 // ─── webhook-inbound (HMAC) ────────────────────────────────────────────────

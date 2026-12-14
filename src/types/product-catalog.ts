@@ -154,6 +154,8 @@ export interface Product {
    */
   color_swatches?: ColorSwatch[] | null;
   has_colors?: boolean | null;
+  /** Medallion 4.3: produto tem ao menos um vídeo (v_products_public.has_video). */
+  hasVideo?: boolean | null;
 
   /**
    * FAN-OUT DE COR: quando o filtro de cor está ativo, um produto pode aparecer
@@ -252,6 +254,13 @@ export interface ProductFilters {
   maxPrice?: number;
   inStock?: boolean;
   limit?: number;
+  /**
+   * Filtros que precisam ser resolvidos na consulta (antes do `limit`), no formato
+   * do motor external-db (`{ coluna: valor | { op, value } }`). Serve para faixas
+   * que hoje só eram aplicadas depois do fetch e por isso valiam apenas para a
+   * página carregada.
+   */
+  serverFilters?: Record<string, unknown>;
   // União das opções de ambos os lados do merge (main + PR) — `| string` mantém
   // permissivo, mas preservamos todos os literais para autocomplete/intenção.
   sortBy?:

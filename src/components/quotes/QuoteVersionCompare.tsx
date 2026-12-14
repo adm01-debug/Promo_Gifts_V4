@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
@@ -125,6 +125,18 @@ export function QuoteVersionCompare({
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Guarda de desmontagem: `loadDetails` é assíncrono e o efeito roda a cada
+  // troca de versão. Sair da tela com o fetch em voo fazia `setLoading(false)`
+  // disparar depois do unmount — no navegador é só um warning descartado, mas
+  // em teste vira unhandled rejection e derruba o exit code da suíte.
+  const mountedRef = useRef(true);
+  useEffect(
+    () => () => {
+      mountedRef.current = false;
+    },
+    [],
+  );
+
   useEffect(() => {
     if (versions.length >= 2) {
       setLeftId(versions[versions.length - 2].id);
@@ -152,6 +164,7 @@ export function QuoteVersionCompare({
           return null;
         }),
       ]);
+      if (!mountedRef.current) return;
       if (!left || !right) {
         setLoadError('Não foi possível carregar uma das versões para comparação.');
         toast.error('Falha ao carregar versões para comparação');
@@ -160,10 +173,11 @@ export function QuoteVersionCompare({
       setRightDetail(right);
     } catch (err) {
       logger.error('[QuoteVersionCompare] Unexpected error:', err);
+      if (!mountedRef.current) return;
       setLoadError('Erro inesperado ao comparar versões.');
       toast.error('Erro ao comparar versões');
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   }
 

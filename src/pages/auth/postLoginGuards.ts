@@ -4,6 +4,7 @@ import type { IPValidationResult } from '@/hooks/admin/useIPValidation';
 import { logger } from '@/lib/logger';
 import { getDeviceInfo } from '@/lib/device/deviceInfo';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { recordTermsConsent } from '@/services/consentService';
 
 interface PostLoginGuardDeps {
   validateIPForAuthenticatedUser: (userId: string) => Promise<IPValidationResult>;
@@ -48,8 +49,15 @@ export function createPostLoginGuards(deps: PostLoginGuardDeps) {
     }).then(undefined, () => undefined);
   };
 
+  // Fire-and-forget: registro do aceite dos Termos (LGPD). Nunca bloqueia o
+  // login — se a RPC falhar, o proximo login grava de novo.
+  const trackConsent = (): void => {
+    void recordTermsConsent().then(undefined, () => undefined);
+  };
+
   const ensureIPAllowed = async (userId: string, email: string): Promise<boolean> => {
     trackDevice(userId, email);
+    trackConsent();
     const ipValidation = await validateIPForAuthenticatedUser(userId);
 
     if (!ipValidation.isAllowed && ipValidation.hasRestrictions) {

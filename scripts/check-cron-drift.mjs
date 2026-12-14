@@ -42,7 +42,7 @@ function queryLiveCronJobs(connection) {
         '-t',
         '-A',
         '-c',
-        "SELECT COALESCE(json_agg(t ORDER BY t.jobname),'[]'::json) FROM (SELECT jobname,schedule,active FROM cron.job) t;",
+        'SELECT COALESCE(json_agg(t ORDER BY t.jobname COLLATE "C"),\'[]\'::json) FROM (SELECT jobname,schedule,active FROM cron.job) t;',
       ],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: connection.env },
     );

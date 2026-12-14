@@ -82,6 +82,7 @@ export interface LightweightProduct {
    */
   color_swatches?: unknown[] | null;
   has_colors?: boolean | null;
+  has_video?: boolean | null;
 }
 
 async function fetchPage(params: {

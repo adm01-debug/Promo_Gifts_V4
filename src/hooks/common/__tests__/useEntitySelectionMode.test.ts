@@ -7,7 +7,9 @@
  * limpeza ao sair do modo, remoção de IDs obsoletos, ações em lote,
  * handleWizardComplete (quote/cart), selectedProducts derivação.
  */
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, type RenderHookOptions } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { toast } from 'sonner';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
@@ -21,11 +23,24 @@ import type { Product } from '@/hooks/products';
 import type { BulkVariantSelection } from '@/components/catalog/BulkVariantWizard';
 
 const mockNavigate = vi.fn();
+
+const testQueryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+const providersWrapper = ({ children }: { children: ReactNode }) =>
+  createElement(QueryClientProvider, { client: testQueryClient }, children);
+
+function renderHookWithProviders<Result, Props>(
+  callback: (initialProps: Props) => Result,
+  options?: Omit<RenderHookOptions<Props>, 'wrapper'>,
+) {
+  return renderHook(callback, { ...options, wrapper: providersWrapper });
+}
 vi.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }));
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
 }));
 vi.mock('@/components/catalog/BulkVariantWizard', () => ({}));
+// O hook agora grava favoritos tambem na nuvem: sem usuario o fluxo remoto e no-op.
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 
 interface TestEntity extends SelectableEntity {
   name: string;
@@ -76,25 +91,31 @@ afterEach(() => vi.clearAllMocks());
 
 describe('estado inicial', () => {
   it('selectedCount=0, sem IDs', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams([makeEntity('e1')])));
+    const { result } = renderHookWithProviders(() =>
+      useEntitySelectionMode(makeParams([makeEntity('e1')])),
+    );
     expect(result.current.selectedCount).toBe(0);
     expect(result.current.selectedIds.size).toBe(0);
   });
   it('modais fechados', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams()));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams()));
     expect(result.current.collectionModalOpen).toBe(false);
     expect(result.current.cartModalOpen).toBe(false);
     expect(result.current.variantWizardOpen).toBe(false);
   });
   it('selectedProducts vazio', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams([makeEntity('e1')])));
+    const { result } = renderHookWithProviders(() =>
+      useEntitySelectionMode(makeParams([makeEntity('e1')])),
+    );
     expect(result.current.selectedProducts).toHaveLength(0);
   });
 });
 
 describe('toggleSelect', () => {
   it('adiciona ID', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams([makeEntity('e1')])));
+    const { result } = renderHookWithProviders(() =>
+      useEntitySelectionMode(makeParams([makeEntity('e1')])),
+    );
     act(() => {
       result.current.toggleSelect('e1');
     });
@@ -102,7 +123,9 @@ describe('toggleSelect', () => {
     expect(result.current.selectedCount).toBe(1);
   });
   it('remove ID já selecionado', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams([makeEntity('e1')])));
+    const { result } = renderHookWithProviders(() =>
+      useEntitySelectionMode(makeParams([makeEntity('e1')])),
+    );
     act(() => {
       result.current.toggleSelect('e1');
     });
@@ -113,7 +136,7 @@ describe('toggleSelect', () => {
   });
   it('múltiplos IDs independentes', () => {
     const entities = [makeEntity('e1'), makeEntity('e2'), makeEntity('e3')];
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams(entities)));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams(entities)));
     act(() => {
       result.current.toggleSelect('e1');
       result.current.toggleSelect('e3');
@@ -126,14 +149,14 @@ describe('toggleSelect', () => {
 describe('selectAll', () => {
   it('seleciona todas as entidades', () => {
     const entities = [makeEntity('e1'), makeEntity('e2'), makeEntity('e3')];
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams(entities)));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams(entities)));
     act(() => {
       result.current.selectAll();
     });
     expect(result.current.selectedCount).toBe(3);
   });
   it('lista vazia não quebra', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams([])));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams([])));
     act(() => {
       result.current.selectAll();
     });
@@ -144,7 +167,7 @@ describe('selectAll', () => {
 describe('clearSelection', () => {
   it('limpa todos os IDs', () => {
     const entities = [makeEntity('e1'), makeEntity('e2')];
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams(entities)));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams(entities)));
     act(() => {
       result.current.selectAll();
     });
@@ -158,7 +181,7 @@ describe('clearSelection', () => {
 describe('limpeza ao desativar selection mode', () => {
   it('limpa selectedIds quando selectionMode → false', () => {
     const entities = [makeEntity('e1')];
-    const { result, rerender } = renderHook(
+    const { result, rerender } = renderHookWithProviders(
       ({ m }: { m: boolean }) =>
         useEntitySelectionMode({ ...makeParams(entities, true), selectionMode: m }),
       { initialProps: { m: true } },
@@ -175,7 +198,7 @@ describe('limpeza ao desativar selection mode', () => {
 describe('remoção de IDs obsoletos', () => {
   it('remove IDs que saíram de filteredProducts', () => {
     const entities = [makeEntity('e1'), makeEntity('e2')];
-    const { result, rerender } = renderHook(
+    const { result, rerender } = renderHookWithProviders(
       ({ e }: { e: TestEntity[] }) => useEntitySelectionMode(makeParams(e)),
       { initialProps: { e: entities } },
     );
@@ -197,7 +220,7 @@ describe('handleBulk* — abre wizard', () => {
     ['handleBulkCart', 'cart'],
     ['handleBulkQuote', 'quote'],
   ] as const)(`%s → variantWizardOpen=true, wizardMode='%s'`, (handler, mode) => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams()));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams()));
     act(() => {
       (result.current[handler] as () => void)();
     });
@@ -208,7 +231,9 @@ describe('handleBulk* — abre wizard', () => {
 
 describe('handleWizardComplete quote', () => {
   it('navega para /orcamentos/novo', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams([makeEntity('e1')])));
+    const { result } = renderHookWithProviders(() =>
+      useEntitySelectionMode(makeParams([makeEntity('e1')])),
+    );
     act(() => {
       result.current.handleBulkQuote();
     });
@@ -223,7 +248,7 @@ describe('handleWizardComplete quote', () => {
     expect(decodeURIComponent(path)).toContain('e1');
   });
   it('noop se selections vazio', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams()));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams()));
     act(() => {
       result.current.handleBulkQuote();
     });
@@ -236,7 +261,7 @@ describe('handleWizardComplete quote', () => {
 
 describe('handleWizardComplete cart', () => {
   it('abre cartModal e salva selections', () => {
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams()));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams()));
     act(() => {
       result.current.handleBulkCart();
     });
@@ -253,7 +278,7 @@ describe('handleWizardComplete cart', () => {
 describe('selectedProducts derivação', () => {
   it('filtra e converte via entityToProduct', () => {
     const entities = [makeEntity('e1'), makeEntity('e2')];
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams(entities)));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams(entities)));
     act(() => {
       result.current.toggleSelect('e2');
     });
@@ -263,7 +288,7 @@ describe('selectedProducts derivação', () => {
   });
   it('firstSelectedProduct', () => {
     const entities = [makeEntity('e1'), makeEntity('e2')];
-    const { result } = renderHook(() => useEntitySelectionMode(makeParams(entities)));
+    const { result } = renderHookWithProviders(() => useEntitySelectionMode(makeParams(entities)));
     act(() => {
       result.current.toggleSelect('e1');
     });

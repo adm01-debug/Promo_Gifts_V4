@@ -18,6 +18,8 @@ vi.mock('@/hooks/products/useProductFaqs', () => ({
 vi.mock('@/components/products/ProductCatalogInfoBlock', () => ({
   ProductCatalogInfoBlock: () => null,
 }));
+// Modo de uso também usa react-query; cobertura própria em __tests__/ProductUsageSection.test.tsx.
+vi.mock('../ProductUsageSection', () => ({ ProductUsageSection: () => null }));
 
 const { ProductDetailExtras } = await import('../ProductDetailExtras');
 

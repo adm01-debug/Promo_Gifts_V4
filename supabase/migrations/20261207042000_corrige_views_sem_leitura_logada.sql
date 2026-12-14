@@ -138,7 +138,7 @@ WITH (security_invoker = true) AS
         CASE
             WHEN public.can_view_all_sales() THEN p.cost_price
             ELSE NULL::numeric
-        END AS cost_price,
+        END::numeric(10,2) AS cost_price,   -- mesmo tipo da coluna atual da view (CREATE OR REPLACE não muda tipo)
     p.category_id,
     c.name AS category_name,
     c.slug AS category_slug,
