@@ -29,17 +29,17 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.supplier_products_raw | ~21.4k | 376.6 MB | 257.0 MB | 26.7 MB | 0 | 7 | ~1.5M | 2026-12-14 |
 | public.products | ~8.5k | 221.7 MB | 51.2 MB | 48.2 MB | ~130 | ~16k | ~208.5M | 2026-12-14 |
 | public.supplier_customization_options_raw | ~46.9k | 154.9 MB | 144.8 MB | 10.0 MB | 0 | 0 | 1 |  |
-| public.product_images | ~73.1k | 145.4 MB | 81.9 MB | 63.4 MB | ~720 | ~17.3k | ~1.4M | 2026-12-13 |
-| public.bot_detection_log | ~110.6k | 121.6 MB | 111.8 MB | 9.8 MB | ~430 | 0 | ~510 |  |
+| public.product_images | ~73.1k | 145.4 MB | 81.9 MB | 63.4 MB | ~720 | ~17.4k | ~1.4M | 2026-12-13 |
+| public.bot_detection_log | ~110.6k | 121.6 MB | 111.8 MB | 9.8 MB | ~430 | 0 | ~520 |  |
 | public.frontend_telemetry | ~28.7k | 108.1 MB | 100.4 MB | 7.6 MB | 0 | 3 | 0 | 2026-12-14 |
-| public.variant_supplier_sources | ~21.4k | 81.5 MB | 56.1 MB | 25.2 MB | ~140 | ~900 | ~2.6M | 2026-12-14 |
+| public.variant_supplier_sources | ~21.4k | 81.5 MB | 56.1 MB | 25.2 MB | 0 | ~900 | ~2.6M | 2026-12-14 |
 | public.image_backfill_queue | ~116.4k | 77.2 MB | 52.3 MB | 24.8 MB | ~8.5k | 0 | ~1.9k |  |
 | public.login_attempts | ~69.4k | 71.0 MB | 41.4 MB | 29.5 MB | ~550 | ~490 | ~15.8k |  |
 | public.supplier_products_raw_history_p2026_11 | ~41.5k | 67.1 MB | 62.7 MB | 2.1 MB | ~100 | 0 | 2 |  |
 | public.product_relationships | ~154.8k | 55.8 MB | 28.3 MB | 27.5 MB | ~20 | 0 | ~500 |  |
-| public.produtos_padronizacao_variantes | ~21.3k | 45.6 MB | 35.1 MB | 10.1 MB | ~570 | ~140 | ~229.4k | 2026-12-14 |
+| public.produtos_padronizacao_variantes | ~21.3k | 45.6 MB | 35.1 MB | 10.1 MB | ~570 | ~150 | ~232.2k | 2026-12-14 |
 | public.product_variants | ~21.4k | 38.1 MB | 26.6 MB | 11.4 MB | ~120 | ~29.8k | ~5.4M | 2026-12-14 |
-| public.produtos_padronizacao | ~8.5k | 37.7 MB | 33.6 MB | 3.7 MB | 0 | ~100 | ~559.5k | 2026-12-14 |
+| public.produtos_padronizacao | ~8.5k | 37.7 MB | 33.6 MB | 3.7 MB | 0 | ~100 | ~562.7k | 2026-12-14 |
 | archive.seo_audit_log | ~93.9k | 37.5 MB | 33.6 MB | 3.9 MB | 0 | 0 | 3 |  |
 | public.supplier_products_raw_history_p2026_12 | ~22.5k | 36.5 MB | 34.1 MB | 1.1 MB | 1 | 0 | ~70 |  |
 | public.product_customization_prices | ~33.1k | 32.5 MB | 25.3 MB | 7.1 MB | 0 | 4 | ~101.7k | 2026-12-14 |
@@ -47,15 +47,15 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.produto_ramo_atividade | ~54.4k | 24.2 MB | 9.4 MB | 14.8 MB | 0 | 0 | 0 |  |
 | cf_recon.cf_image | ~65.5k | 22.2 MB | 14.2 MB | 7.9 MB | 0 | 0 | 0 |  |
 | public.product_properties | ~34.2k | 19.6 MB | 13.3 MB | 5.9 MB | ~600 | ~10 | ~221.6k |  |
-| public.categories | ~530 | 18.7 MB | 16.1 MB | 2.5 MB | ~70 | ~52.8k | ~594.8k | 2026-12-13 |
+| public.categories | ~530 | 18.7 MB | 16.1 MB | 2.5 MB | ~70 | ~52.8k | ~598.2k | 2026-12-13 |
 | public.admin_audit_log | ~21.2k | 15.4 MB | 13.3 MB | 2.0 MB | ~220 | 1 | ~10 |  |
 | public.product_ai_history | ~8.2k | 13.1 MB | 12.2 MB | 768.0 KB | 4 | 0 | 0 |  |
 | public.xbz_upload_mapping | ~41k | 13.0 MB | 9.5 MB | 3.5 MB | 0 | ~190 | ~19.9k | 2026-12-12 |
-| public.print_area_techniques | ~30.3k | 12.7 MB | 7.1 MB | 5.6 MB | 0 | ~3.6k | ~2.5M |  |
+| public.print_area_techniques | ~30.3k | 12.7 MB | 7.1 MB | 5.6 MB | 0 | ~3.6k | ~2.6M |  |
 | public.product_tags | ~53.9k | 11.5 MB | 4.4 MB | 7.1 MB | ~170 | 0 | ~37.8k |  |
 | public.xbz_gallery_staging | ~18.6k | 11.5 MB | 7.7 MB | 3.8 MB | ~2.2k | ~1.2k | ~220 |  |
 | prod_audit.product_features | ~6.1k | 11.4 MB | 4.5 MB | 6.9 MB | 0 | 2 | 0 |  |
-| public.workspace_notifications | ~11.5k | 11.2 MB | 8.5 MB | 2.6 MB | ~1k | ~30.1k | ~211.6k | 2026-12-14 |
+| public.workspace_notifications | ~11.5k | 11.2 MB | 8.5 MB | 2.6 MB | ~1.7k | ~30.1k | ~214.2k | 2026-12-14 |
 | public.product_ai_content | ~7.3k | 11.0 MB | 10.1 MB | 792.0 KB | 2 | 0 | ~10 |  |
 | public.product_category_assignments | ~38.8k | 10.9 MB | 4.3 MB | 6.6 MB | ~920 | ~20 | ~210.9k |  |
 | public.supplier_import_batches | ~1k | 9.3 MB | 7.4 MB | 1.9 MB | ~50 | 0 | ~3.7k |  |
@@ -82,7 +82,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.product_attributes | ~15.6k | 4.0 MB | 2.3 MB | 1.6 MB | 0 | 0 | 0 |  |
 | public._bkp_f4a_pca_20261209190000 | ~37.9k | 3.7 MB | 3.7 MB | 0 B | 0 | 0 |  |  |
 | public.schema_signature_drift_log | ~380 | 3.6 MB | 1.1 MB | 96.0 KB | 0 | 0 | ~10 |  |
-| public.pipeline_run_log | ~2k | 3.6 MB | 2.9 MB | 608.0 KB | ~40 | ~60 | ~410 | 2026-12-13 |
+| public.pipeline_run_log | ~2k | 3.6 MB | 2.9 MB | 608.0 KB | ~40 | ~60 | ~420 | 2026-12-13 |
 | public.schema_drift_log | ~420 | 3.5 MB | 856.0 KB | 104.0 KB | 0 | 0 | 0 |  |
 | public.ai_enrichment_queue | ~8.1k | 3.3 MB | 1.8 MB | 1.5 MB | 0 | ~70 | ~3.1k | 2026-12-14 |
 | public.kit_component_print_areas | ~8.5k | 3.3 MB | 1.5 MB | 1.8 MB | 0 | 5 | ~10 |  |
@@ -108,14 +108,14 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public._bkp_f4a_products_cat_20261209190000 | ~8.1k | 1.6 MB | 1.5 MB | 0 B | 0 | 0 |  |  |
 | public.product_packaging | ~6.6k | 1.5 MB | 1.1 MB | 424.0 KB | 0 | 0 | 0 |  |
 | public.video_import_queue | ~1k | 1.5 MB | 1.2 MB | 256.0 KB | 0 | ~260 | 1 |  |
-| public.price_history | ~3.4k | 1.3 MB | 824.0 KB | 472.0 KB | 6 | 0 | 6 |  |
+| public.price_history | ~3.4k | 1.3 MB | 824.0 KB | 472.0 KB | 6 | 0 | 7 |  |
 | public.device_login_notifications | ~3.3k | 1.3 MB | 1.1 MB | 200.0 KB | 0 | ~6.3k | ~110 | 2026-12-13 |
 | public.product_deactivation_requests | ~1.9k | 1.2 MB | 744.0 KB | 456.0 KB | ~20 | ~10 | ~440 |  |
 | public.product_views | ~3.4k | 1.2 MB | 576.0 KB | 592.0 KB | ~40 | ~570 | ~2.3k |  |
 | public.stock_snapshots_archive | ~4.1k | 1.1 MB | 760.0 KB | 336.0 KB | 0 | 2 | ~4.1k | 2026-12-14 |
 | public.included_packaging_print_areas | ~2.6k | 1.0 MB | 472.0 KB | 528.0 KB | 0 | 1 | 0 |  |
 | public.product_included_packagings | ~1.2k | 1008.0 KB | 680.0 KB | 288.0 KB | 0 | 6 | ~30 |  |
-| public.product_qa_image_alerts | ~360 | 944.0 KB | 600.0 KB | 304.0 KB | 2 | ~130 | ~18.2k |  |
+| public.product_qa_image_alerts | ~360 | 944.0 KB | 600.0 KB | 304.0 KB | 2 | ~130 | ~18.5k |  |
 | public.included_packaging_techniques | ~2.8k | 928.0 KB | 448.0 KB | 440.0 KB | 0 | 0 | 0 |  |
 | public.video_validation_log | ~2.2k | 912.0 KB | 784.0 KB | 88.0 KB | 2 | 0 | 0 |  |
 | public.magazine_public_view_events_2026_11 | ~1.4k | 848.0 KB | 448.0 KB | 368.0 KB | 0 | ~10 | 1 |  |
@@ -132,7 +132,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.tabela_preco_gravacao_oficial_faixa | ~950 | 536.0 KB | 128.0 KB | 376.0 KB | 0 | ~40 | ~140 |  |
 | public._bkp_vss_stock_synced_at_20261213 | ~5.1k | 512.0 KB | 304.0 KB | 176.0 KB | 0 | 1 | ~5.1k | 2026-12-13 |
 | public.color_variations | ~90 | 504.0 KB | 40.0 KB | 424.0 KB | 0 | ~46.1k | ~72.5k | 2026-12-13 |
-| public.quotes | 8 | 472.0 KB | 16.0 KB | 416.0 KB | 2 | ~12.9k | ~35.3k |  |
+| public.quotes | 8 | 472.0 KB | 16.0 KB | 416.0 KB | 4 | ~12.9k | ~35.3k |  |
 | public.seo_redirects | ~750 | 464.0 KB | 320.0 KB | 112.0 KB | 0 | 0 | 0 |  |
 | cf_recon.remediation | ~340 | 440.0 KB | 352.0 KB | 48.0 KB | 0 | 0 | 0 |  |
 | public.seller_cart_items | ~40 | 432.0 KB | 208.0 KB | 184.0 KB | 0 | 6 | ~30 |  |
@@ -158,14 +158,14 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public._bkp_sublimacao_20261206 | ~970 | 264.0 KB | 256.0 KB | 0 B | 0 | 0 |  |  |
 | public.favorite_items | 2 | 264.0 KB | 8.0 KB | 216.0 KB | 1 | ~7.8k | ~7.8k |  |
 | public.kit_component_ficha_staging | ~430 | 264.0 KB | 152.0 KB | 72.0 KB | 0 | 0 | ~880 |  |
-| public.profiles | ~90 | 264.0 KB | 96.0 KB | 128.0 KB | 9 | ~3k | ~44.9k | 2026-12-12 |
+| public.profiles | ~90 | 264.0 KB | 96.0 KB | 128.0 KB | 9 | ~3k | ~45k | 2026-12-12 |
 | public.quote_items | ~10 | 264.0 KB | 16.0 KB | 208.0 KB | 1 | ~12.6k | ~45.3k |  |
 | public.suppliers | 5 | 264.0 KB | 144.0 KB | 80.0 KB | ~20 | ~8.3k | ~4.6M |  |
-| public.markup_configurations | 3 | 248.0 KB | 8.0 KB | 200.0 KB | 0 | ~185.8k | 0 |  |
+| public.markup_configurations | 3 | 248.0 KB | 8.0 KB | 200.0 KB | 0 | ~189.3k | 0 |  |
 | public._bkp_f4b_pad_tec_20261209200000 | ~2.6k | 240.0 KB | 200.0 KB | 0 B | 0 | 2 |  |  |
 | public.ai_routing_decisions | ~20 | 240.0 KB | 144.0 KB | 64.0 KB | 0 | 0 | 0 |  |
 | public.category_ancestors | ~1.1k | 240.0 KB | 80.0 KB | 128.0 KB | 0 | ~30 | 0 | 2026-12-14 |
-| public.edge_rate_limits | 1 | 240.0 KB | 16.0 KB | 184.0 KB | 6 | ~60 | ~8.3k | 2026-12-14 |
+| public.edge_rate_limits | 1 | 240.0 KB | 16.0 KB | 184.0 KB | 9 | ~60 | ~8.3k | 2026-12-14 |
 | public.ai_usage_logs | ~60 | 232.0 KB | 96.0 KB | 96.0 KB | ~30 | 2 | ~490 |  |
 | public.material_equivalences | ~330 | 232.0 KB | 64.0 KB | 128.0 KB | ~20 | 0 | ~90 |  |
 | public.custom_kits | ~20 | 224.0 KB | 128.0 KB | 40.0 KB | ~10 | ~700 | ~1.8k |  |
@@ -180,7 +180,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.product_group_location_techniques | ~480 | 192.0 KB | 56.0 KB | 112.0 KB | 0 | ~490 | 0 |  |
 | public.user_roles | ~90 | 192.0 KB | 8.0 KB | 152.0 KB | ~60 | ~21.2M | ~32.5M |  |
 | public.quote_history | ~10 | 184.0 KB | 16.0 KB | 128.0 KB | 3 | 2 | 0 |  |
-| public.seller_discount_limits | ~80 | 184.0 KB | 24.0 KB | 120.0 KB | 7 | 4 | ~390 |  |
+| public.seller_discount_limits | ~80 | 184.0 KB | 24.0 KB | 120.0 KB | 7 | 5 | ~400 |  |
 | public.supplier_materials | ~280 | 184.0 KB | 48.0 KB | 96.0 KB | 0 | ~30 | ~110 |  |
 | public.category_copywriting_config | ~40 | 176.0 KB | 104.0 KB | 32.0 KB | 0 | 0 | 0 |  |
 | public.mockup_credit_transactions | 4 | 176.0 KB | 8.0 KB | 128.0 KB | 0 | 6 | 0 |  |
@@ -195,15 +195,15 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.crm_callback_events | ~110 | 152.0 KB | 16.0 KB | 96.0 KB | 0 | ~20 | 6 |  |
 | public.integration_credentials | ~20 | 152.0 KB | 16.0 KB | 96.0 KB | 2 | ~11.7k | ~720 |  |
 | public.product_similarity_groups | ~270 | 152.0 KB | 80.0 KB | 32.0 KB | 0 | 0 | 0 |  |
-| public.quote_item_personalizations | 0 | 152.0 KB | 8.0 KB | 104.0 KB | 0 | ~10 | 0 |  |
-| public.webhook_dispatcher_log | 3 | 152.0 KB | 16.0 KB | 96.0 KB | 3 | 9 | ~820 |  |
-| public.anon_insert_rate | 1 | 144.0 KB | 8.0 KB | 96.0 KB | ~20 | ~250 | ~530 | 2026-12-13 |
+| public.quote_item_personalizations | 0 | 152.0 KB | 8.0 KB | 104.0 KB | 0 | ~20 | 2 |  |
+| public.webhook_dispatcher_log | 3 | 152.0 KB | 16.0 KB | 96.0 KB | 3 | 9 | ~840 |  |
+| public.anon_insert_rate | 1 | 144.0 KB | 8.0 KB | 96.0 KB | ~20 | ~260 | ~530 | 2026-12-13 |
 | public.ops_grant_audit | ~600 | 144.0 KB | 80.0 KB | 32.0 KB | 0 | 0 | 0 |  |
 | public.orders | 5 | 144.0 KB | 8.0 KB | 96.0 KB | 0 | ~14k | ~14.7k |  |
 | public._bkp_pvp_pv_20261213 | ~850 | 136.0 KB | 64.0 KB | 48.0 KB | 0 | 1 | ~850 |  |
 | public.kit_component_types | ~130 | 136.0 KB | 32.0 KB | 64.0 KB | 0 | 0 | ~30 |  |
 | public.smoke_test_runs | ~310 | 136.0 KB | 48.0 KB | 56.0 KB | 0 | 0 | 0 |  |
-| public.spot_stock_collect_log | ~360 | 136.0 KB | 56.0 KB | 48.0 KB | ~50 | ~200 | ~560 |  |
+| public.spot_stock_collect_log | ~360 | 136.0 KB | 56.0 KB | 48.0 KB | ~50 | ~200 | ~570 |  |
 | public.supplier_field_mappings | ~190 | 136.0 KB | 48.0 KB | 56.0 KB | 2 | ~6.1k | ~11.5k |  |
 | public._bkp_products_padronizacao_id_20261209150000 | ~870 | 128.0 KB | 48.0 KB | 56.0 KB | 0 | 0 | 7 |  |
 | public.consent_logs | 1 | 128.0 KB | 8.0 KB | 80.0 KB | ~30 | ~420 | ~100 | 2026-12-14 |
@@ -218,7 +218,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.magazine_reader_state | 0 | 112.0 KB | 8.0 KB | 80.0 KB | 0 | ~60 | 2 |  |
 | public.material_types | ~100 | 112.0 KB | 24.0 KB | 48.0 KB | 7 | ~38.9k | ~34k |  |
 | public.secd_execute_revoked | ~190 | 112.0 KB | 32.0 KB | 40.0 KB | 0 | 3 | ~380 | 2026-12-13 |
-| public.supplier_value_mappings | ~100 | 112.0 KB | 32.0 KB | 48.0 KB | 0 | ~400 | ~6.8k |  |
+| public.supplier_value_mappings | ~100 | 112.0 KB | 32.0 KB | 48.0 KB | 0 | ~410 | ~6.8k |  |
 | public.user_organizations | ~90 | 112.0 KB | 16.0 KB | 64.0 KB | ~20 | ~12.5M | ~968.5M |  |
 | public.dashboard_insights_cache | 0 | 104.0 KB | 8.0 KB | 48.0 KB | ~50 | ~260 | 6 |  |
 | public.navigation_analytics | ~70 | 104.0 KB | 16.0 KB | 32.0 KB | 0 | 0 | 0 |  |
@@ -227,7 +227,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public._bkp_desativacao_sem_pessoa_20261209 | ~400 | 96.0 KB | 64.0 KB | 0 B | 0 | 0 |  |  |
 | public.admin_settings | 1 | 96.0 KB | 16.0 KB | 48.0 KB | 0 | ~209.7k | 0 |  |
 | public.attribute_definitions | ~50 | 96.0 KB | 8.0 KB | 48.0 KB | 0 | 2 | 0 |  |
-| public.category_area_techniques | ~70 | 96.0 KB | 16.0 KB | 48.0 KB | 0 | ~75.9k | 6 |  |
+| public.category_area_techniques | ~70 | 96.0 KB | 16.0 KB | 48.0 KB | 0 | ~77.1k | 6 |  |
 | public.color_synonym_map | ~10 | 96.0 KB | 16.0 KB | 48.0 KB | 0 | 5 | 0 |  |
 | public.commemorative_dates | ~40 | 96.0 KB | 16.0 KB | 48.0 KB | 0 | ~20.3k | ~30 |  |
 | public.enriched_contacts | ~50 | 96.0 KB | 24.0 KB | 32.0 KB | 0 | 0 | 0 |  |
@@ -248,7 +248,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.audit_log | 0 | 80.0 KB | 0 B | 56.0 KB | 0 | 3 | 0 |  |
 | public.b2b_collections | 9 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~190 | 0 |  |
 | public.category_commemorative_dates | ~50 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | 0 | 0 |  |
-| public.cf_recon_inflight | 0 | 80.0 KB | 8.0 KB | 56.0 KB | ~20 | ~7.6k | ~11.3k | 2026-12-12 |
+| public.cf_recon_inflight | 0 | 80.0 KB | 8.0 KB | 56.0 KB | ~20 | ~7.8k | ~11.5k | 2026-12-12 |
 | public.color_nuances | 7 | 80.0 KB | 8.0 KB | 32.0 KB | ~10 | ~3.3k | 0 |  |
 | public.kit_component_print_library | ~80 | 80.0 KB | 16.0 KB | 32.0 KB | 0 | ~3.6k | ~80 |  |
 | public.magazine_public_reactions | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | 3 | 0 |  |
@@ -314,7 +314,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.magazine_public_view_events_2026_07 | 0 | 56.0 KB | 8.0 KB | 40.0 KB | 0 | 9 | 1 |  |
 | public.magazine_view_rollup_watermark | 1 | 56.0 KB | 8.0 KB | 16.0 KB | ~20 | ~130 | 0 | 2026-12-13 |
 | public.mockup_approval_links | 0 | 56.0 KB | 8.0 KB | 40.0 KB | 0 | 0 | 0 |  |
-| public.outbound_webhooks | 1 | 56.0 KB | 8.0 KB | 40.0 KB | 1 | ~330 | 0 |  |
+| public.outbound_webhooks | 1 | 56.0 KB | 8.0 KB | 40.0 KB | 1 | ~340 | 0 |  |
 | public.product_code_aliases | 0 | 56.0 KB | 0 B | 48.0 KB | 0 | 5 | 0 |  |
 | public.product_target_audiences | 0 | 56.0 KB | 8.0 KB | 48.0 KB | 0 | 0 | 0 |  |
 | public.quote_comments | 0 | 56.0 KB | 0 B | 48.0 KB | 0 | 0 | 2 |  |
@@ -326,7 +326,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.attribute_groups | 8 | 48.0 KB | 8.0 KB | 32.0 KB | 1 | 2 | 0 |  |
 | public.binding_types | 8 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~30 | 6 |  |
 | public.business_calendar | ~30 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~170 | ~30 |  |
-| public.category_print_areas | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 0 | ~379.5k |  |
+| public.category_print_areas | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 0 | ~385.5k |  |
 | public.city_whitelist | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 0 | 0 |  |
 | public.classify_functions_registry | ~20 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 0 | 0 |  |
 | public.cover_finishes | 9 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~20 | 0 |  |
@@ -338,7 +338,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.image_types | ~20 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~850 | ~20 |  |
 | public.ip_whitelist | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 0 | 0 |  |
 | public.kit_collaborators | 0 | 48.0 KB | 8.0 KB | 32.0 KB | ~10 | ~1.2k | 1 |  |
-| public.kit_quote_requests | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 2 | 0 |  |
+| public.kit_quote_requests | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 3 | 0 |  |
 | public.kit_variants | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 8 | 4 | ~20 |  |
 | public.magazine_recipient_links | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | 5 | 1 |  |
 | public.notebook_features | ~20 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~50 | 0 |  |
@@ -363,7 +363,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.user_notification_preferences | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 4 | 2 | 0 |  |
 | public.video_types | ~10 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 0 | 0 |  |
 | public.webhook_deliveries | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~220 | 2 |  |
-| public.webhook_outbox | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 2 | ~430 | 0 |  |
+| public.webhook_outbox | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 4 | ~460 | 0 |  |
 | supplier_stricker.customization_options | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | 0 | 0 |  |
 | public._bkp_depara_spot_subtipo_20261208 | ~300 | 40.0 KB | 32.0 KB | 0 B | 0 | 0 |  |  |
 | public._bkp_kit_material_20261205b | ~210 | 40.0 KB | 32.0 KB | 0 B | 0 | 0 |  |  |
@@ -378,7 +378,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.paper_weights | 9 | 40.0 KB | 8.0 KB | 32.0 KB | 0 | ~30 | 6 |  |
 | public.supplier_unit_conversions | ~20 | 40.0 KB | 8.0 KB | 32.0 KB | 0 | 0 | 0 |  |
 | public.system_error_logs | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | 5 | 1 |  |
-| public.tecnicas_gravacao | ~20 | 40.0 KB | 8.0 KB | 32.0 KB | 0 | ~23.3k | ~660 |  |
+| public.tecnicas_gravacao | ~20 | 40.0 KB | 8.0 KB | 32.0 KB | 0 | ~23.3k | ~680 |  |
 | public.variant_commemorative_dates | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~40 | 0 |  |
 | supplier_stricker.product_types | 0 | 40.0 KB | 0 B | 40.0 KB | 0 | 0 | 0 |  |
 | supplier_stricker.stg_optionals | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | 0 | 0 |  |
@@ -512,7 +512,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.role_migration_items | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 0 | 0 |  |
 | public.saved_filters | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~3.4k | 0 |  |
 | public.simulator_wizard_drafts | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~190 | 0 |  |
-| public.step_up_tokens | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~250 | 0 |  |
+| public.step_up_tokens | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~260 | 0 |  |
 | public.supplier_products_raw_history_archive | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 1 | 0 |  |
 | public.supplier_products_raw_history_default | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~70 | 0 |  |
 | public.supplier_products_raw_history_p2027_01 | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~70 | 0 |  |
@@ -664,7 +664,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | service_role | ~4.1k | ~8.2M | 2014.65 | `WITH pgrst_source AS (INSERT INTO "public"."supplier_products_raw"("raw_data", "source_channel", "source_endpoint", "status", "supplier_id", "supplier_reference", "supplier_sku") SELECT "pgrst_body"."raw_data", "pgrst_bo` |
 | authenticated | ~350 | ~6.7M | 19023.95 | `WITH pgrst_source AS ( SELECT "public"."login_attempts".* FROM "public"."login_attempts" LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgr` |
 | authenticated | ~39.9k | ~6.6M | 166.69 | `WITH pgrst_source AS ( SELECT "public"."stock_daily_summary"."product_id", "public"."stock_daily_summary"."variant_id", "public"."stock_daily_summary"."summary_date", "public"."stock_daily_summary"."units_depleted", "pub` |
-| postgres | ~5.3k | ~6.4M | 1207.53 | `SELECT public.fn_cron_safe_run($1::bigint, $2, $3, $4)` |
+| postgres | ~5.4k | ~6.5M | 1198.68 | `SELECT public.fn_cron_safe_run($1::bigint, $2, $3, $4)` |
 | authenticated | ~57.7k | ~4.4M | 77.05 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM "public"."fn_get_product_intelligence_all"() pgrst_call) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_` |
 | authenticated | ~23.8k | ~3.8M | 159.98 | `WITH pgrst_source AS ( SELECT "public"."v_products_public"."id", "public"."v_products_public"."name", "public"."v_products_public"."sku", "public"."v_products_public"."supplier_reference", "public"."v_products_public"."s` |
 | authenticated | ~18.3k | ~2.8M | 152.52 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT "public"."fn_get_stock_notification_counts"() pgrst_scalar) pgrst_call) SELECT $3::bigint AS total_result_set, $4 AS page_total, coalesce(json_agg(_postgr` |
@@ -680,10 +680,10 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 ## Conexões
 | usuário | estado | n |
 |---|---|---|
-| authenticator | idle | 3 |
+| authenticator | idle | 5 |
 | pgbouncer | idle | 1 |
 | postgres | active | 1 |
+| postgres | idle | 1 |
 | postgres |  | 1 |
-| supabase_admin | active | 1 |
-| supabase_admin | idle | 12 |
+| supabase_admin | idle | 1 |
 | supabase_admin |  | 1 |
