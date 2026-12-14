@@ -3485,3 +3485,24 @@ Lido na producao em 13/12/2026 (somente leitura): ultimo `stock_snapshots.captur
 | `20261213140500` | `20261213140500_supplier_credentials_para_vault.sql` | `4bc6172f63857c5e30ef78772228ec76d69debd0d65a10432801a6b97a479410` | pendente — aplicar via `db-apply-migration.yml` (`version=20261213140500`), com aprovação do dono. Copia `suppliers.api_credentials` (3 fornecedores com credencial) para `vault.secrets`, troca o valor da coluna por `{"vault_ref": ...}` e instala `suppliers_api_credentials_guard_trg` recusando `password`/`token`/`secret`/`api_key`/`credential` em qualquer nível do JSON. Rollback em `supabase/rollbacks/20261213140500_rollback.sql`.
 | `20261220185000` | `20261220185000_medallion_restaura_6_funcoes_regredidas.sql` | `5373db608726b969642a9ec20c5a7617de36d5b910a7e16a75829de4383e9ae1` | pendente — aplicar via `db-apply-migration.yml` (`version=20261220185000`), aprovada pelo dono (meta Medallion, 13/12/2026). Restaura fn_xbz_stock_fast_sync_v3, fn_promote_padronizacao, fn_import_stock_from_spot, fn_spot_direct_prices_gold, fn_asia_recover_stale_queue e fn_asia_run_image_cycle; trava de md5 lida da produção em 13/12 (READ ONLY). Antes de 20261220190001 (1.3) e 20261220192000 (1.4). Revisão de 13/12 ~21h UTC (antes de aplicar): a produção mudou por fora (xbz_v3 já na cadeia; promote no corpo pós-1.3 `9c4f0c22…`), então a migration passou a gravar só as 4 que seguem no corpo antigo (import_stock_from_spot, spot_direct_prices_gold, asia_recover_stale_queue, asia_run_image_cycle), cada uma só se o md5 vivo for o antigo; xbz e promote só conferidas, nunca gravadas. Ensaio numa cópia com o estado exato de produção: 4 restauradas, 2ª execução sem mudança, rollback (só as 4) devolve o estado medido, reaplicação ok. |
 | `20261224220000` | `20261224220000_desativa_webhook_champions_projeto_antigo.sql` | `077153caaaf3cf68062e3feefc07e1f058031cf7334254a19970f91b3446e15a` | pendente — aplicar via `db-apply-migration.yml` (`version=20261224220000`), autorizada pelo dono no chat em 13/12/2026. `outbound_webhooks` ba1be942… passa a `active=false` (url do projeto morto rapjswienfhkobhlamxb, porta antiga receive-quote-sync); nada é apagado. Envio oficial continua pelo edge quote-sync-promo-champions. Rollback em `supabase/rollbacks/20261224220000_rollback.sql`. |
+
+## 2026-12-14 — medallion 4.2b/4.2c recuperadas
+
+Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas antes em BEGIN/ROLLBACK. Recupera integralmente a PR #5397, cujo texto de recibo tinha sido escrito antes da aplicacao e conflitava com o log.
+
+- `20261211013000` — revoga SELECT de anon em mv_stock_velocity — SHA256 `959b07962761714ca9d9496f86d44bdf8aa2ea41d2fb1b3caebcf3b31fdfce10`
+- `20261211014000` — security_barrier em v_products_public e v_suppliers_public — SHA256 `01b93ed4d798719873c8c5d55e152d9bc066c7fba4fe2513c7b0b6112fdfbe54`
+
+## 2026-12-14 — is_admin deixa de equiparar supervisor a admin
+
+Aplicada em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, depois de o harness real passar num Postgres 16 descartavel (antes/depois iguais ao esperado, migration aplicada duas vezes sem erro, rollback volta ao estado de antes). Recupera integralmente a PR #5400.
+
+- `20261224230000` — is_admin(uuid) e is_admin() passam a usar dev/admin/manager; supervisor deixa de herdar as 275 policies admin — SHA256 `88f5ede3e9e8a300056fbe6f09c768f122156e875f42e14582bb49cf8c69e9c4`
+
+## 2026-12-14 — cron de desconto, gate das views e relock da esteira
+
+Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas antes em BEGIN/ROLLBACK, recuperando integralmente #5412, #5415 e #5413 (mesmo SQL; so o recibo e novo).
+
+- `20261214100000` (#5412) — cron diario (03:45) marca como expired os pedidos de desconto vencidos — SHA256 `7f29871a18ef33a0dbdf5fc8358d84add364861673d7a8c60f63bb130de30e1c`
+- `20261214130000` (#5415) — v_compras_precos_variante, v_system_health_dashboard e vw_system_health_quick passam a exigir supervisor ou acima — SHA256 `cca3a6074e8c868a10a29802249b2d26d1386b064504182f0cf350054e5aa0d5`
+- `20261214140000` (#5413) — reaplica o lockdown das 33 RPCs internas da esteira — SHA256 `bec248b2d68d77417474ef50f777a1a08aef31afbdc723005724e9369a140a5d`
