@@ -5,6 +5,15 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **drift:** replay do E40 pula migration so de dados e destrava o gate ([#5417](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5417)) ([7acdf1b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7acdf1b3e1dd5c32a9657b9aa97c64f0cafb0e30))
+* **migrations:** remove CTE morta que tornava a 20261207031500 invalida ([#5418](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5418)) ([a985140](https://github.com/adm01-debug/Promo_Gifts_V4/commit/a985140f6cadbae3a2969b919111b1bfae3c20ce))
+* **tipos:** consent_logs e record_consent refletem o banco real (destrava o typecheck da main) ([#5411](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5411)) ([4dcc18e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/4dcc18ecae29e5954a395bb427cc998208f9c567))
+
 ## [1.29.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.28.0...gifts-store-v1.29.0) (2026-12-13)
 
 
