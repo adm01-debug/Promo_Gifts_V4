@@ -435,11 +435,14 @@ As telas /admin/kit-templates e /admin/kit-templates/metricas nao tem link em ne
 - **Evidência:** src/routes/admin-routes.tsx:83-84 registra as duas rotas; git grep 'kit-templates' em src/components/layout = 0; src/components/layout/SidebarReorganized.tsx:182-183 so tem 'Kit Maker' -> /montar-kit.
 - **Correção proposta:** Adicionar os dois itens no grupo Admin/Kit Maker de src/components/layout/SidebarReorganized.tsx (mesmo padrao dos outros itens admin, com guarda de supervisor).
 
-### `RESOLVIDO` · tamanho pequeno
+### `PENDENTE-CODIGO` · tamanho pequeno
 
 Largura/altura da gravacao sao cortadas em silencio quando passam do maximo da tecnica
 
-- **Como foi feito:** `PersonalizationConfig` guarda o texto digitado em vez de cortar com `Math.min`. Acima do maximo da tecnica o campo mostra o que o vendedor digitou e um aviso ("passa do maximo de X cm desta tecnica/area"), aceita virgula como decimal (`src/lib/kit-builder/dimension-input.ts`) e grava `dimensionIssue` na personalizacao. `getKitValidationIssues` transforma isso na pendencia `personalization_dimension_exceeded`, que reprova `kitState.isValid` e impede avancar a revisao e criar o orcamento. O valor enviado ao calculo de preco continua limitado ao maximo, para o preco nao sair de uma medida impossivel. Regressao em `src/lib/kit-builder/__tests__/dimension-input.test.ts` e `validate-composition.test.ts`.
+- **Risco se ficar como está:** O vendedor digita 20 cm, o campo mostra 8 cm sem avisar, e ele acredita que pediu 20. O preco e o mockup saem da medida errada.
+
+- **Evidência:** src/components/kit-builder/PersonalizationConfig.tsx:130-132 clampConfiguredDimension = Math.min(value, maximum); :641 e :671 fazem Math.min(value, currentTech.efetiva_largura_max / efetiva_altura_max) no onChange do input, sem mensagem de erro no campo. Nada impede concluir a etapa com a arte fora da area.
+- **Correção proposta:** Em PersonalizationConfig.tsx, guardar o valor digitado, exibir erro junto ao campo ('maximo X cm para esta tecnica/area') e bloquear o avanco no wizard (src/hooks/kit-builder/wizard-navigation.ts / personalization-review.ts) enquanto estiver fora do limite; aceitar virgula sem truncar.
 
 ### `PENDENTE-CODIGO` · tamanho medio
 
@@ -681,11 +684,14 @@ Nao da para cotar frete dentro do orcamento: o custo e digitado a mao e nao exis
 - **Evidência:** src/pages/quotes/QuoteBuilderPage.tsx:650-655 CurrencyInput data-testid='shipping-cost-input' com s.setShippingCost manual; FreightPlanCard (montado em :672) nao faz nenhum invoke/fetch/useQuery (git grep de invoke|dbInvoke|fetch em src/components/freight-plan/FreightPlanCard.tsx = 0) — ele so monta plano de volumes. SQL: colunas de endereco em public.quotes = shipping_cost, shipping_type, shipping_method (nenhum CEP/endereco).
 - **Correção proposta:** Decidir a fonte do CEP (cadastro do cliente no CRM ou campo manual na quote) e, se manual, migration adicionando quotes.shipping_zip; depois botao 'Cotar frete' no QuoteBuilderPage chamando a edge de frete e preenchendo shippingCost, mantendo a edicao manual como fallback. Itens 9 e 14 da auditoria JUNTADOS aqui (mesmo caminho).
 
-### `RESOLVIDO` · tamanho pequeno
+### `PENDENTE-CODIGO` · tamanho pequeno
 
 CartsListPage gera orcamento sem checar se o produto foi descontinuado/inativado.
 
-- **Como foi feito:** antes de navegar para o construtor, `CartsListPage.handleGenerateQuote` le `products.is_active` dos itens (`src/services/productAvailabilityService.ts`), retira os desativados do orcamento e avisa o vendedor com os nomes (`src/lib/products/cart-availability.ts`). Se o carrinho inteiro estiver fora de linha, nao navega. Falha de leitura nao bloqueia a venda: mostra aviso para conferir os itens. Regressao em `src/lib/products/__tests__/cart-availability.test.ts`.
+- **Risco se ficar como está:** Orcamento sai com produto que a fabrica nao fornece mais: o cliente aprova e o pedido nao pode ser atendido pelo preco cotado.
+
+- **Evidência:** src/pages/products/CartsListPage.tsx:144-186 handleGenerateQuote so valida 'carrinho vazio' e navega para /orcamentos/novo com os itens; git grep de 'discontinu' ou 'is_active' em src/hooks/quotes/useQuoteBuilderState.ts = 0.
+- **Correção proposta:** Antes do navigate em CartsListPage.tsx:181, consultar is_active/descontinuado dos product_id do carrinho (a mesma leitura usada no catalogo) e avisar/remover os itens invalidos; alternativa melhor: validar na entrada do builder (useQuoteBuilderState handoff) para cobrir todos os caminhos.
 
 ### `PENDENTE-CODIGO` · tamanho pequeno
 
