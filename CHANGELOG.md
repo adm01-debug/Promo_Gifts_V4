@@ -5,6 +5,13 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.29.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.28.0...gifts-store-v1.29.0) (2026-12-13)
+
+
+### Features
+
+* **catalogo:** selo de video no card (Medallion 4.3) + fix de 2 migrations que abortam em producao ([#5395](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5395)) ([71b5610](https://github.com/adm01-debug/Promo_Gifts_V4/commit/71b56104b888b06f50d0a8ffbbf4a75a02fa25c3))
+
 ## [1.28.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.27.0...gifts-store-v1.28.0) (2026-12-13)
 
 
