@@ -15,16 +15,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createPostLoginGuards } from '@/pages/auth/postLoginGuards';
 import type { IPValidationResult } from '@/hooks/admin/useIPValidation';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
-import { recordTermsConsent } from '@/services/consentService';
 
 vi.mock('@/lib/edge/safeInvokeCall', () => ({
   invokeEdge: vi.fn(() => Promise.resolve({ data: null, error: null, requestId: 'r' })),
-}));
-
-// O aceite dos Termos (consent_logs) tambem e fire-and-forget; mockado para o
-// teste nao abrir cliente Supabase real nem depender da migration aplicada.
-vi.mock('@/services/consentService', () => ({
-  recordTermsConsent: vi.fn(() => Promise.resolve({ ok: true, id: 'consent-1' })),
 }));
 
 function makeDeps(overrides: Partial<Parameters<typeof createPostLoginGuards>[0]> = {}) {
@@ -207,22 +200,6 @@ describe('registro de dispositivo', () => {
 
   it('falha do registro não derruba o login (IP permitido segue)', async () => {
     vi.mocked(invokeEdge).mockReturnValueOnce(Promise.reject(new Error('edge down')));
-    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
-    await expect(
-      ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com'),
-    ).resolves.toBe(true);
-  });
-});
-
-describe('consentimento no login (LGPD)', () => {
-  it('registra o aceite dos Termos em todo login com sessao ativa', async () => {
-    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
-    await ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com');
-    expect(recordTermsConsent).toHaveBeenCalledTimes(1);
-  });
-
-  it('falha ao gravar consentimento nao bloqueia o login', async () => {
-    vi.mocked(recordTermsConsent).mockRejectedValueOnce(new Error('rpc down'));
     const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
     await expect(
       ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com'),

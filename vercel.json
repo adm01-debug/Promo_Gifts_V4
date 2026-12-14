@@ -20,19 +20,6 @@
     }
   },
   "ignoreCommand": "node scripts/check-vercel-promotion-gate.mjs",
-  "redirects": [
-    {
-      "source": "/:code([a-z0-9]{10})",
-      "has": [
-        {
-          "type": "host",
-          "value": "^(?<slug>(?!www\\.)[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?)\\.promogifts\\.com\\.br$"
-        }
-      ],
-      "destination": "https://www.promogifts.com.br/r/:code?s=:slug",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/sitemap.xml",

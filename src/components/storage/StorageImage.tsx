@@ -11,8 +11,8 @@ type StorageImageProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> 
  * por `useStorageImageUrl` antes de ir para o atributo `src`. URLs externas
  * (fornecedor, YouTube, data:) passam intactas.
  */
-export function StorageImage({ src, alt, ...props }: StorageImageProps) {
+export function StorageImage({ src, ...props }: StorageImageProps) {
   const resolved = useStorageImageUrl(src);
   if (!resolved) return null;
-  return <img src={resolved} alt={alt} {...props} />;
+  return <img src={resolved} {...props} />;
 }

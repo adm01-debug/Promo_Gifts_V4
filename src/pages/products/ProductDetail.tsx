@@ -56,7 +56,6 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
-import { RecentlyViewedBar } from '@/components/products/RecentlyViewedBar';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
 import {
@@ -426,13 +425,6 @@ export default function ProductDetail() {
             categoryName={product.category?.name}
           />
         </Suspense>
-
-        {/* Barra "Vistos recentemente": o store e o sync com o servidor ja
-            existiam (ProductDetail alimenta em :91) e a barra nunca era
-            montada — so o popover do catalogo aparecia. */}
-        <div className="border-t border-border/60 pt-6 xl:pt-8">
-          <RecentlyViewedBar maxVisible={6} />
-        </div>
 
         <div id="sec-semelhantes" className="scroll-mt-28 border-t border-border/60 pt-6 xl:pt-8">
           <Suspense

@@ -18,50 +18,7 @@ export interface VariantWithStock {
   next_quantity_2?: number | null;
   next_date_3?: string | null;
   next_quantity_3?: number | null;
-  next_date_4?: string | null;
-  next_quantity_4?: number | null;
-  next_date_5?: string | null;
-  next_quantity_5?: number | null;
-  next_date_6?: string | null;
-  next_quantity_6?: number | null;
   selected_thumbnail: string | null;
-}
-
-/** Quantos pares data/quantidade de reposição a Ouro guarda por fonte (VSS next_date_1..6). */
-export const FUTURE_SLOTS = 6;
-
-type SourceForecast = Partial<
-  Record<`next_date_${1 | 2 | 3 | 4 | 5 | 6}`, string | null> &
-    Record<`next_quantity_${1 | 2 | 3 | 4 | 5 | 6}`, number | null>
-> & { is_active?: boolean | null };
-
-/**
- * Junta a previsão de reposição de TODAS as fontes ativas da variante (antes lia só a
- * primeira): mesma data soma as quantidades; ordena por data e guarda as 6 primeiras.
- */
-export function mergeSourceForecasts(
-  sources: SourceForecast[] | null | undefined,
-): Array<{ date: string; qty: number }> {
-  const byDate = new Map<string, number>();
-  for (const src of sources ?? []) {
-    if (src.is_active === false) continue;
-    const pairs = [
-      [src.next_date_1, src.next_quantity_1],
-      [src.next_date_2, src.next_quantity_2],
-      [src.next_date_3, src.next_quantity_3],
-      [src.next_date_4, src.next_quantity_4],
-      [src.next_date_5, src.next_quantity_5],
-      [src.next_date_6, src.next_quantity_6],
-    ] satisfies Array<[string | null | undefined, number | null | undefined]>;
-    for (const [date, qty] of pairs) {
-      if (!date || !qty || qty <= 0) continue;
-      byDate.set(date, (byDate.get(date) ?? 0) + qty);
-    }
-  }
-  return [...byDate.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .slice(0, FUTURE_SLOTS)
-    .map(([date, qty]) => ({ date, qty }));
 }
 
 export interface StockEntry {
@@ -101,7 +58,7 @@ export function useProductVariantsWithStock(productId: string | undefined) {
         .select(
           `
           id, product_id, sku, color_code, color_name, color_hex, stock_quantity, selected_thumbnail, 
-          variant_supplier_sources(is_active, next_date_1, next_quantity_1, next_date_2, next_quantity_2, next_date_3, next_quantity_3, next_date_4, next_quantity_4, next_date_5, next_quantity_5, next_date_6, next_quantity_6)
+          variant_supplier_sources(next_date_1, next_quantity_1, next_date_2, next_quantity_2, next_date_3, next_quantity_3)
         `,
         )
         .eq('product_id', productId)
@@ -123,29 +80,30 @@ export function useProductVariantsWithStock(productId: string | undefined) {
         throw error;
       }
 
-      type VariantRow = VariantWithStock & { variant_supplier_sources?: SourceForecast[] };
+      type VariantRow = VariantWithStock & {
+        variant_supplier_sources?: Array<{
+          next_date_1?: string | null;
+          next_quantity_1?: number | null;
+          next_date_2?: string | null;
+          next_quantity_2?: number | null;
+          next_date_3?: string | null;
+          next_quantity_3?: number | null;
+        }>;
+      };
       const records = (data as unknown as VariantRow[]) || [];
 
       return records.map((v): VariantWithStock => {
-        const { variant_supplier_sources: sources, ...variant } = v;
-        const merged = mergeSourceForecasts(sources);
-        const slot = (i: number) => merged[i] ?? null;
+        const source = v.variant_supplier_sources?.[0];
         return {
-          ...variant,
-          next_entry_date: slot(0)?.date ?? null,
-          next_entry_quantity: slot(0)?.qty ?? null,
-          next_date_1: slot(0)?.date ?? null,
-          next_quantity_1: slot(0)?.qty ?? null,
-          next_date_2: slot(1)?.date ?? null,
-          next_quantity_2: slot(1)?.qty ?? null,
-          next_date_3: slot(2)?.date ?? null,
-          next_quantity_3: slot(2)?.qty ?? null,
-          next_date_4: slot(3)?.date ?? null,
-          next_quantity_4: slot(3)?.qty ?? null,
-          next_date_5: slot(4)?.date ?? null,
-          next_quantity_5: slot(4)?.qty ?? null,
-          next_date_6: slot(5)?.date ?? null,
-          next_quantity_6: slot(5)?.qty ?? null,
+          ...v,
+          next_entry_date: source?.next_date_1 || null,
+          next_entry_quantity: source?.next_quantity_1 || null,
+          next_date_1: source?.next_date_1 ?? null,
+          next_quantity_1: source?.next_quantity_1 ?? null,
+          next_date_2: source?.next_date_2 ?? null,
+          next_quantity_2: source?.next_quantity_2 ?? null,
+          next_date_3: source?.next_date_3 ?? null,
+          next_quantity_3: source?.next_quantity_3 ?? null,
         };
       });
     },
@@ -165,9 +123,6 @@ export function processStockEntries(variants: VariantWithStock[]): StockEntry[] 
       { date: v.next_date_1, qty: v.next_quantity_1 },
       { date: v.next_date_2, qty: v.next_quantity_2 },
       { date: v.next_date_3, qty: v.next_quantity_3 },
-      { date: v.next_date_4, qty: v.next_quantity_4 },
-      { date: v.next_date_5, qty: v.next_quantity_5 },
-      { date: v.next_date_6, qty: v.next_quantity_6 },
     ];
 
     futurePairs.forEach((pair, idx) => {
