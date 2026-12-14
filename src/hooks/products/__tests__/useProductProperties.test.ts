@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupProperties, mergeCertificates, type ProductPropertyRow } from '../useProductProperties';
+import { groupProperties, type ProductPropertyRow } from '../useProductProperties';
 
 function row(over: Partial<ProductPropertyRow>): ProductPropertyRow {
   return {
@@ -40,23 +40,5 @@ describe('groupProperties', () => {
 
   it('lista vazia gera nenhum grupo', () => {
     expect(groupProperties([])).toEqual([]);
-  });
-});
-
-describe('mergeCertificates (Medallion 4.3 item 4)', () => {
-  it('cria o grupo Certificações quando só a Ouro tem certificados', () => {
-    const out = mergeCertificates([], ['Food Safety', ' BPA Free ', 7, '']);
-    expect(out).toHaveLength(1);
-    expect(out[0].category).toBe('certification');
-    expect(out[0].items.map((i) => i.label)).toEqual(['Food Safety', 'BPA Free']);
-  });
-
-  it('não repete o que product_properties já mostra e mantém a ordem dos grupos', () => {
-    const groups = [
-      { category: 'certification', label: 'Certificações', items: [{ code: 'x', label: 'REACH', isThermal: false, iconCode: null }] },
-    ];
-    const out = mergeCertificates(groups, ['reach', 'FSC']);
-    expect(out[0].items.map((i) => i.label)).toEqual(['REACH', 'FSC']);
-    expect(mergeCertificates(groups, null)).toBe(groups);
   });
 });

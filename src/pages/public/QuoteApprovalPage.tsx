@@ -10,7 +10,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Clock, FileText, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -71,8 +70,7 @@ export default function QuoteApprovalPage() {
       setMode('idle');
       await reload();
     } catch (err) {
-      logger.error('[QuoteApprovalPage] falha ao aprovar', err);
-      toast.error('Não foi possível registrar a aprovação.');
+      toast.error(err instanceof Error ? err.message : 'Não foi possível registrar a aprovação.');
     } finally {
       setSubmitting(false);
     }
@@ -99,8 +97,7 @@ export default function QuoteApprovalPage() {
       setMode('idle');
       await reload();
     } catch (err) {
-      logger.error('[QuoteApprovalPage] falha ao recusar', err);
-      toast.error('Não foi possível registrar a recusa.');
+      toast.error(err instanceof Error ? err.message : 'Não foi possível registrar a recusa.');
     } finally {
       setSubmitting(false);
     }
