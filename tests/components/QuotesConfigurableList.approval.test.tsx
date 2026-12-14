@@ -84,28 +84,23 @@ describe('optional manual quote approval', () => {
     expect(screen.getByTestId('quote-row-menu-view-q1')).toBeInTheDocument();
     expect(screen.getByTestId('quote-row-menu-edit-q1')).toBeInTheDocument();
   });
-  // Decisão do dono (13/12/2026): aprovar é no Promo Champions. O item fica no
-  // menu como aviso desabilitado e não chama mais o handler do pai.
   it.each(['sent', 'viewed'] as const)(
-    'shows the Promo Champions notice instead of approving for %s',
+    'calls the authorized seller action once for %s',
     (status) => {
       const callback = vi.fn();
       view(status, callback);
-      const item = screen.getByTestId('quote-row-menu-approve-q1');
-      expect(item).toBeDisabled();
-      expect(item).toHaveTextContent('Aprovação e pedido ficam no Promo Champions');
-      fireEvent.click(item);
-      expect(callback).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByTestId('quote-row-menu-approve-q1'));
+      expect(callback).toHaveBeenCalledExactlyOnceWith(['q1'], 'approved');
     },
   );
-  it('does not let a manager approve in Gifts either', () => {
+  it('allows an existing manager to approve another seller’s quote', () => {
     auth.user = { id: 'manager' };
     auth.isSeller = false;
     auth.canManage = true;
     const callback = vi.fn();
     view('sent', callback);
     fireEvent.click(screen.getByTestId('quote-row-menu-approve-q1'));
-    expect(callback).not.toHaveBeenCalled();
+    expect(callback).toHaveBeenCalledOnce();
   });
   // NAO PORTADO — precisa de decisao do dono, nao de codigo.
   //

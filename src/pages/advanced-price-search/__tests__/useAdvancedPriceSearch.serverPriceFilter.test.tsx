@@ -5,8 +5,9 @@ import { DEFAULT_FILTERS } from '../types';
 import type { Product, ProductFilters } from '@/types/product-catalog';
 
 const emptyProducts = () => ({ data: [] as Product[], isLoading: false });
-const useProductsMock =
-  vi.fn<(filters?: ProductFilters) => { data: Product[]; isLoading: boolean }>(emptyProducts);
+const useProductsMock = vi.fn<
+  (filters?: ProductFilters) => { data: Product[]; isLoading: boolean }
+>(emptyProducts);
 
 vi.mock('@/hooks/products', () => ({
   useProducts: (filters?: ProductFilters) => useProductsMock(filters),
@@ -36,7 +37,6 @@ describe('useAdvancedPriceSearch — faixa de preço no servidor', () => {
       limit: PRICE_SEARCH_LIMIT,
       maxPrice: 100,
       minPrice: undefined,
-      serverFilters: { sale_price: { op: 'between', value: [null, 100] } },
     });
   });
 
@@ -50,11 +50,7 @@ describe('useAdvancedPriceSearch — faixa de preço no servidor', () => {
       }));
     });
     act(() => result.current.runSearch());
-    expect(lastFilters()).toMatchObject({
-      maxPrice: 50,
-      minPrice: 5,
-      serverFilters: { sale_price: { op: 'between', value: [5, 50] } },
-    });
+    expect(lastFilters()).toMatchObject({ maxPrice: 50, minPrice: 5 });
   });
 
   it('envia só o teto no modo com personalização, porque o piso descartaria itens válidos', () => {
@@ -63,11 +59,7 @@ describe('useAdvancedPriceSearch — faixa de preço no servidor', () => {
       result.current.setFilters((prev) => ({ ...prev, priceRange: [5, 50] }));
     });
     act(() => result.current.runSearch());
-    expect(lastFilters()).toMatchObject({
-      maxPrice: 50,
-      minPrice: undefined,
-      serverFilters: { sale_price: { op: 'between', value: [null, 50] } },
-    });
+    expect(lastFilters()).toMatchObject({ maxPrice: 50, minPrice: undefined });
   });
 
   it('não restringe o servidor quando a faixa é zero a zero', () => {
@@ -76,11 +68,7 @@ describe('useAdvancedPriceSearch — faixa de preço no servidor', () => {
       result.current.setFilters((prev) => ({ ...prev, priceRange: [0, 0] }));
     });
     act(() => result.current.runSearch());
-    expect(lastFilters()).toMatchObject({
-      maxPrice: undefined,
-      minPrice: undefined,
-      serverFilters: undefined,
-    });
+    expect(lastFilters()).toMatchObject({ maxPrice: undefined, minPrice: undefined });
   });
 
   it('mantém a consulta estável enquanto o usuário digita a faixa (só muda no clique de Buscar)', () => {

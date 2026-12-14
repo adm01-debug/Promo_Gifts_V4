@@ -5,12 +5,8 @@
  * Status no banco canônico `doufsxqlfjyuvxuezpln`: o CHECK `valid_quote_status`
  * aceita os 10 status do enum FE — incluindo `cancelled`. Verificado
  * empiricamente em 2026-06-27: INSERT autenticado de status `cancelled` passa
- * por CHECK + RLS + todos os triggers.
- *
- * Exceção (migration 20261224190000): `approved`, `rejected` e `converted` são
- * do Promo Champions (CHAMPIONS_OWNED_QUOTE_STATUSES) e o banco recusa gravá-los
- * pelo usuário do Gifts. Esses 3 badges ficam com `unseedable_reason`; o seed
- * não usa service_role para contornar.
+ * por CHECK + RLS + todos os triggers. Portanto TODOS os 14 badges são
+ * semeáveis e não há mais `unseedable_reason`.
  *
  * RLS: `quotes` exige `organization_id` (NOT NULL) e a policy
  * `org_members_create_quotes` valida `user_is_org_member(organization_id)`. O
@@ -63,9 +59,6 @@ interface QuoteSeedTarget {
   /** Se preenchido, o seed NÃO tenta inserir e devolve esta razão. */
   unseedable_reason?: string;
 }
-
-const CHAMPIONS_OWNED_REASON =
-  'status do Promo Champions: o banco recusa gravar pelo usuário do Gifts (20261224190000)';
 
 /**
  * Mapeamento (badge → tuple BD) espelha a lógica de `getQuoteRowBadge`.
@@ -148,7 +141,6 @@ const TARGETS: QuoteSeedTarget[] = [
     status: 'approved',
     synced_to_bitrix: true,
     discount_approval_status: null,
-    unseedable_reason: CHAMPIONS_OWNED_REASON,
   },
   {
     badge_key: 'converted',
@@ -156,7 +148,6 @@ const TARGETS: QuoteSeedTarget[] = [
     status: 'converted',
     synced_to_bitrix: true,
     discount_approval_status: null,
-    unseedable_reason: CHAMPIONS_OWNED_REASON,
   },
   {
     badge_key: 'cancelled',
@@ -171,7 +162,6 @@ const TARGETS: QuoteSeedTarget[] = [
     status: 'rejected',
     synced_to_bitrix: true,
     discount_approval_status: null,
-    unseedable_reason: CHAMPIONS_OWNED_REASON,
   },
 ];
 

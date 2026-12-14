@@ -252,13 +252,6 @@ export interface ProductFilters {
   maxPrice?: number;
   inStock?: boolean;
   limit?: number;
-  /**
-   * Filtros que precisam ser resolvidos na consulta (antes do `limit`), no formato
-   * do motor external-db (`{ coluna: valor | { op, value } }`). Serve para faixas
-   * que hoje só eram aplicadas depois do fetch e por isso valiam apenas para a
-   * página carregada.
-   */
-  serverFilters?: Record<string, unknown>;
   // União das opções de ambos os lados do merge (main + PR) — `| string` mantém
   // permissivo, mas preservamos todos os literais para autocomplete/intenção.
   sortBy?:
