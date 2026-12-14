@@ -155,6 +155,39 @@ BEGIN
     END IF;
 
     -- 20.6 cron 271: some só se a tabela alvo não existe; se existe, fica
+    -- 20.8 expiracao automatica de pedidos de desconto (migration 20261214100000)
+    IF to_regprocedure('public.fn_expire_discount_approval_requests(interval,integer)') IS NULL THEN
+      INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
+        VALUES ('global', '20.8 fn_expire_discount_approval_requests', 'SKIP', 'funcao nao existe neste banco');
+    ELSE
+      INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
+        VALUES ('global', '20.8a ACL fechada para anon/authenticated',
+                CASE WHEN NOT has_function_privilege('authenticated', 'public.fn_expire_discount_approval_requests(interval,integer)'::regprocedure, 'EXECUTE')
+                      AND NOT has_function_privilege('anon', 'public.fn_expire_discount_approval_requests(interval,integer)'::regprocedure, 'EXECUTE')
+                      AND has_function_privilege('service_role', 'public.fn_expire_discount_approval_requests(interval,integer)'::regprocedure, 'EXECUTE')
+                     THEN 'PASS' ELSE 'FAIL' END,
+                'authenticated=' || has_function_privilege('authenticated', 'public.fn_expire_discount_approval_requests(interval,integer)'::regprocedure, 'EXECUTE')::text
+                || ' anon=' || has_function_privilege('anon', 'public.fn_expire_discount_approval_requests(interval,integer)'::regprocedure, 'EXECUTE')::text
+                || ' service_role=' || has_function_privilege('service_role', 'public.fn_expire_discount_approval_requests(interval,integer)'::regprocedure, 'EXECUTE')::text);
+      SELECT command, schedule INTO v_job FROM cron.job WHERE jobname = 'expire-discount-approval-requests';
+      IF NOT FOUND THEN
+        INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
+          VALUES ('global', '20.8b cron expire-discount-approval-requests', 'SKIP', 'job nao existe neste banco');
+      ELSE
+        INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
+          VALUES ('global', '20.8b cron com chave propria e sem NULL',
+                  CASE WHEN v_job.command ~ 'fn_cron_safe_run\(\s*9260401::bigint' AND v_job.command !~* 'fn_cron_safe_run\(\s*NULL' THEN 'PASS' ELSE 'FAIL' END,
+                  'schedule=' || v_job.schedule || ' cmd=' || left(replace(v_job.command, E'\n', ' '), 160));
+      END IF;
+    END IF;
+    SELECT command INTO v_job FROM cron.job WHERE jobname = 'daily-expire-quotes';
+    IF FOUND THEN
+      INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
+        VALUES ('global', '20.8c daily-expire-quotes com safe_run',
+                CASE WHEN v_job.command ~ 'fn_cron_safe_run\(\s*9260402::bigint' THEN 'PASS' ELSE 'FAIL' END,
+                left(replace(v_job.command, E'\n', ' '), 160));
+    END IF;
+
     IF to_regclass('public.cron_job_run_details_archive') IS NULL THEN
       INSERT INTO _res_lock(fornecedor, cenario, status, detalhe)
         VALUES ('global', '20.6 cron 271 desagendado (tabela alvo não existe)',
