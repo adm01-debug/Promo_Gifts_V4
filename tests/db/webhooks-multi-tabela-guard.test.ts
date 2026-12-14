@@ -26,7 +26,7 @@ import path from 'node:path';
  * pedido/desconto de novo, como ja aconteceu uma vez.
  */
 const MIGRATIONS = path.resolve(import.meta.dirname, '../../supabase/migrations');
-const ALVO = '20261223150000_webhooks_quote_order_discount.sql';
+const ALVO = '20261224231000_webhooks_quote_order_discount.sql';
 const MIG = readFileSync(path.join(MIGRATIONS, ALVO), 'utf8');
 
 const TABELAS = [
