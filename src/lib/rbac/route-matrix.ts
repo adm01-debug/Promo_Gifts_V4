@@ -64,6 +64,23 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+    path: '/aprovacao/:token',
+    label: 'Portal público de aprovação de orçamento',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
+    path: '/r/:code',
+    label: 'Revista digital enviada ao cliente (link por cliente)',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+    notes: 'Link com o nome do cliente, gerado em magazine_recipient_links (#5316).',
+  },
+  {
     path: '/auth/callback',
     label: 'Callback SSO',
     guard: 'public',
