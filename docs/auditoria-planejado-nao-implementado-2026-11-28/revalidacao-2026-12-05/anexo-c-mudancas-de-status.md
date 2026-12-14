@@ -1474,10 +1474,3 @@ Correções que o gate forçou na matriz: `/approve/:token` → `/aprovar/:token
 deixaram de existir). 79 rotas foram classificadas com rótulo PT-BR, papel e exigência de MFA conforme o guard.
 
 Resultado: 181 inconsistências → 0, com `rotas no roteador: 158 | entradas na matriz: 148`.
-
-
-
-
-
-
-
