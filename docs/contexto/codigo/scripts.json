@@ -1672,7 +1672,7 @@
   {
    "arquivo": "scripts/check-supabase-reference-catalog.mjs",
    "descricao": "* check-supabase-reference-catalog.mjs",
-   "linhas": 572,
+   "linhas": 590,
    "env": [],
    "npm_scripts": [
     "check:supabase-reference-catalog"
@@ -2094,7 +2094,7 @@
   {
    "arquivo": "scripts/drift-baseline.mjs",
    "descricao": "* drift-baseline.mjs — baseline do schema de produção para o drift-check.",
-   "linhas": 1911,
+   "linhas": 1942,
    "env": [
     "SUPABASE_PROJECT_REF"
    ],
@@ -2925,7 +2925,7 @@
    "env": [],
    "npm_scripts": [],
    "workflows": [],
-   "orfao": true
+   "orfao": false
   },
   {
    "arquivo": "scripts/recalibrate-watermark-thresholds.mjs",

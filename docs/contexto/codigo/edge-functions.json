@@ -110,6 +110,8 @@
   "supabase/functions/_shared/log-safety.ts",
   "supabase/functions/_shared/mcp-scopes.ts",
   "supabase/functions/_shared/mcp-violations.ts",
+  "supabase/functions/_shared/rate-limit-guard.test.ts",
+  "supabase/functions/_shared/rate-limit-guard.ts",
   "supabase/functions/_shared/rate-limiter.ts",
   "supabase/functions/_shared/request-id.ts",
   "supabase/functions/_shared/retry-backoff.test.ts",
@@ -634,7 +636,7 @@
    "nome": "check-login",
    "entrada": "supabase/functions/check-login/index.ts",
    "arquivos": 1,
-   "linhas": 182,
+   "linhas": 195,
    "verify_jwt": false,
    "metodos": [
     "POST"
@@ -656,6 +658,7 @@
    ],
    "usa_shared": [
     "cors.ts",
+    "rate-limit-guard.ts",
     "request-id.ts",
     "structured-logger.ts",
     "zod-validate.ts"
@@ -2402,8 +2405,8 @@
   {
    "nome": "manage-users",
    "entrada": "supabase/functions/manage-users/index.ts",
-   "arquivos": 1,
-   "linhas": 501,
+   "arquivos": 2,
+   "linhas": 527,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2442,7 +2445,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 2
+   "testes": 3
   },
   {
    "nome": "market-intelligence-insights",

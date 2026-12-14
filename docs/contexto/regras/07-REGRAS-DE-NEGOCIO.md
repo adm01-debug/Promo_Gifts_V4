@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d1c7c6eda` · branch `main` · 2026-12-14 01:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `72b7e57e26` · branch `main` · 2026-12-14 18:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `record_dev_route_telemetry` | blocked_path required | `supabase/migrations/20261013170913_incidente20261013_fase5_permissoes_auditoria.sql` |
 | `admin_active_sessions` | insufficient_privilege: requer role dev | `supabase/migrations/20261015150000_admin_active_sessions_rpc.sql` |
 | `admin_active_sessions` | insufficient_privilege: requer sessão AAL2 | `supabase/migrations/20261015150000_admin_active_sessions_rpc.sql` |
-| … +341 linhas — lista completa em `context.json` | | |
+| … +344 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1772,8 +1772,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `already_applied` | escreve | `supabase/functions/crm-callback-reprocess/index.ts` |
 | `status` | `approved` | compara, escreve | `recovery/block04_functions.sql`<br>`recovery/full-public-schema.sql`<br>`recovery/patches/D4.2_quote_advanced/functions.sql`<br>`recovery/src-legacy/src/components/quotes/QuoteRowQuickActions.tsx`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>… +29 |
 | `status` | `archived` | compara, escreve | `src/components/kit-library/KitCard.tsx`<br>`src/lib/kit-builder/persistence.ts`<br>`src/pages/kit-builder/KitLibraryPage.tsx`<br>`src/pages/magazine/MagazineEditorPage.tsx`<br>`src/pages/magazine/pg.ts`<br>… +2 |
+| `status` | `atencao` | compara | `_resgate/2026-12-14/SecurityLevelsCard.tsx`<br>`_resgate/2026-12-14/SecurityLevelsCard2.tsx`<br>`src/components/infrastructure/SecurityLevelsCard.tsx` |
 | `status` | `available` | compara | `src/components/kit-builder/KitSummary.tsx` |
 | `status` | `blocked` | compara, escreve | `src/pages/Simulation.tsx`<br>`src/pages/admin/telemetry/useOptimizationQueue.ts`<br>`supabase/functions/simulation-orchestrator/index.ts` |
+| `status` | `bom` | compara | `_resgate/2026-12-14/SecurityLevelsCard.tsx`<br>`_resgate/2026-12-14/SecurityLevelsCard2.tsx`<br>`src/components/infrastructure/SecurityLevelsCard.tsx` |
 | `status` | `cancelled` | compara, escreve | `src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`src/components/common/StatusTimeline.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +9 |
 | `status` | `changed` | compara, escreve | `src/hooks/kit-builder/useKitPriceValidation.ts`<br>`src/lib/kit-builder/revalidation-messages.ts`<br>`src/pages/kit-builder/useKitBuilderQuote.ts` |
 | `status` | `client-only` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
@@ -1857,9 +1859,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `revoked` | compara | `src/components/admin/security/keys/McpKeyRow.tsx`<br>`src/components/admin/security/keys/useMcpKeys.ts` |
 | `status` | `running` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/telemetry/OptimizationQueuePanel.tsx`<br>`src/components/mockup/MockupCompletionStates.tsx`<br>`supabase/functions/run-workflow/index.ts`<br>`tests/p0/_mocks.ts` |
 | `status` | `saved` | compara | `src/components/quotes/QuoteAutoSave.tsx` |
-| `status` | `saving` | compara | `src/components/quotes/QuoteAutoSave.tsx` |
-| `status` | `sent` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useSalesHistory.ts`<br>`recovery/src-legacy/src/hooks/useSalesHistoryMacro.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts`<br>`recovery/src-legacy/src/pages/quote-view/QuoteBitrixSync.ts`<br>… +11 |
-| … +164 linhas — lista completa em `context.json` | | | |
+| … +167 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1880,6 +1880,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | step_up_action | `promote_dev`, `demote_dev`, `mcp_full_issue`, `mcp_full_escalate`, `secret_rotation`, `secret_revoke`, `mcp_key_revoke`, `mcp_key_rotate` | banco |
 | supplier_raw_status | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | banco |
 | tipo_cor_enum | `solid`, `metalica`, `fluorescente`, `pastel`, `neon`, `especial` | banco |
+| SecurityStatus | bom \| atencao \| sem_dados | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| SecurityStatus | bom \| atencao \| sem_dados | `_resgate/2026-12-14/useSecurityLevels2.ts` |
 | DeviceType | celular \| tablet \| computador \| desconhecido | `api/revista-abrir.ts` |
 | AiApiFormat | openai_compatible \| anthropic_native \| google_native \| custom | `recovery/src-legacy/src/hooks/useAiRouter.ts` |
 | AuditAction | INSERT \| UPDATE \| DELETE | `recovery/src-legacy/src/hooks/useAuditLog.ts` |
@@ -2033,6 +2035,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | HistoryType | company \| general \| product | `src/hooks/common/useSearchHistory.ts` |
 | EmailEventType | order_created \| quote_approval_link \| quote_approved \| quote_rejected \| quote_sent | `src/hooks/common/useTransactionalEmail.ts` |
 | EngravingHealthStatus | CRITICO \| DEGRADADO \| SAUDAVEL | `src/hooks/gravacao/useEngravingHealthCheck.ts` |
+| SecurityStatus | atencao \| bom \| sem_dados | `src/hooks/infrastructure/useSecurityLevels.ts` |
 | AI_GENERATION_STATS_QUERY_KEY | 'ai-generation-stats' | `src/hooks/intelligence/useAiGenerationStats.ts` |
 | AiApiFormat | anthropic_native \| custom \| google_native \| openai_compatible | `src/hooks/intelligence/useAiRouter.ts` |
 | AiRoutingPeriod | day \| month \| week | `src/hooks/intelligence/useAiRoutingDecisions.ts` |
@@ -2162,10 +2165,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
 | PersonalizationSource | price_table \| registered | `src/lib/lead-time/types.ts` |
 | ProductionLeadTimeStatus | dados_insuficientes \| ok | `src/lib/lead-time/types.ts` |
-| BatchToastKind | error \| success \| warning | `src/lib/magic-up/batch-outcome.ts` |
-| KNOWN_SCOPES | 'quotes:read', 'orders:read', 'crm:read', 'products:read', 'code:read', 'code:write', '*', | `src/lib/mcp/scopes.ts` |
-| ADMIN_ONLY_ROUTE_PREFIXES | '/admin/usuarios', '/admin/cadastros' | `src/lib/navigation/restricted-routes.ts` |
-| … +117 linhas — lista completa em `context.json` | | |
+| … +120 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2888,6 +2888,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { total: z.number().min(0).max(100), label: z.string().min(1), summary: z.string().min(1), criteria: z.array(CriterionSchema).min(4).max(10), strengths: z.array(z.string()).default([]), risks: z.array(z.string()).default([]), recommendations: z.array(z.string()).default([]), }
   ```
+- **createRoleSchema** (`supabase/functions/manage-users/authz.ts`, z.enum):
+  ```ts
+  [ 'dev', 'supervisor', 'coordenador', 'agente', 'vendedor', ]
+  ```
 - **uuidSchema** (`supabase/functions/manage-users/index.ts`, z.string):
   ```ts
   
@@ -2896,17 +2900,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   
   ```
-- **roleSchema** (`supabase/functions/manage-users/index.ts`, z.enum):
-  ```ts
-  ['dev', 'supervisor', 'coordenador', 'agente', 'vendedor', 'admin', 'manager']
-  ```
 - **promotionRoleSchema** (`supabase/functions/manage-users/index.ts`, z.enum):
   ```ts
   ['supervisor', 'coordenador', 'agente', 'vendedor']
   ```
 - **CreateSchema** (`supabase/functions/manage-users/index.ts`, z.object):
   ```ts
-  { action: z.literal('create'), email: emailSchema, password: z.string().min(8).max(128), full_name: z.string().max(200).optional().default(''), role: roleSchema.optional(), }
+  { action: z.literal('create'), email: emailSchema, password: z.string().min(8).max(128), full_name: z.string().max(200).optional().default(''), role: createRoleSchema.optional(), }
   ```
 - **UpdateEmailSchema** (`supabase/functions/manage-users/index.ts`, z.object):
   ```ts
@@ -5975,6 +5975,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Constante | Valor | Arquivo |
 |---|---|---|
+| `SECURITY_WINDOW_DAYS` | `30` | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| `MIN_DETECTIONS` | `10` | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| `REPEAT_FAILURE_THRESHOLD` | `5` | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| `SECURITY_ROW_LIMIT` | `5000` | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| `SECURITY_WINDOW_DAYS` | `30` | `_resgate/2026-12-14/useSecurityLevels2.ts` |
+| `MIN_DETECTIONS` | `10` | `_resgate/2026-12-14/useSecurityLevels2.ts` |
+| `REPEAT_FAILURE_THRESHOLD` | `5` | `_resgate/2026-12-14/useSecurityLevels2.ts` |
+| `SECURITY_ROW_LIMIT` | `5000` | `_resgate/2026-12-14/useSecurityLevels2.ts` |
 | `MAX_BODY_BYTES` | `20` | `api/monitoring.ts` |
 | `PROBE_TIMEOUT_MS` | `3` | `api/ready.ts` |
 | `TIMEOUT_MS` | `5` | `api/revista-abrir.ts` |
@@ -6267,15 +6275,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `NINETY_DAYS` | `90` | `src/hooks/bi/useClientCategoryAffinity.ts` |
 | `WINDOW_MONTHS` | `24` | `src/hooks/bi/useClientSeasonality.ts` |
 | `THRESHOLD` | `15` | `src/hooks/bi/useClientVsIndustry.ts` |
-| `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
-| `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
-| `DATE_PAGE_SIZE` | `48` | `src/hooks/calendar/useCommemorativeCalendar.ts` |
-| `B2B_COLLECTION_PRODUCTS_PAGE_SIZE` | `48` | `src/hooks/collections/useB2bCollections.ts` |
-| `MAX_HISTORY` | `10` | `src/hooks/common/useSearchHistory.ts` |
-| `MAX_STACK` | `10` | `src/hooks/common/useUndoStack.ts` |
-| `TTL_MS` | `30` | `src/hooks/common/useUndoStack.ts` |
-| `MAX_COMPARE_ITEMS` | `4` | `src/hooks/comparison/useComparison.ts` |
-| … +615 linhas — lista completa em `context.json` | | |
+| … +627 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6283,6 +6283,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 |---|---|
 | `timeout: 120 * 1000,` | `playwright.config.ts` |
 | `timeout: 15 * 1000,` | `playwright.config.ts` |
+| `const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();` | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| `staleTime: 5 * 60 * 1000,` | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| `const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();` | `_resgate/2026-12-14/useSecurityLevels2.ts` |
+| `staleTime: 5 * 60 * 1000,` | `_resgate/2026-12-14/useSecurityLevels2.ts` |
 | `-- WHERE created > now() - interval '7 days';` | `auditoria-supabase/propostas/P16_net001_pg_net_failure_monitoring.sql` |
 | `WHERE created > now() - interval '7 days'` | `auditoria-supabase/propostas/P16_net001_pg_net_failure_monitoring.sql` |
 | `await new Promise((r) => setTimeout(r, 1000));` | `public/sw.js` |
@@ -6577,11 +6581,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
 | `staleTime: 30 * 60 * 1000,` | `src/hooks/admin/useBackendTable.ts` |
 | `return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useCatalogUsageAnalytics.ts` |
-| `staleTime: 30 * 60 * 1000,` | `src/hooks/admin/useCommemorativeDateCuration.ts` |
-| `staleTime: 5 * 60 * 1000,` | `src/hooks/admin/useCommemorativeDateCuration.ts` |
-| `return Math.floor((agora.getTime() - t) / (24 * 60 * 60 * 1000));` | `src/hooks/admin/useCostPriceFreshness.ts` |
-| `return new Date(agora.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/admin/useCostPriceFreshness.ts` |
-| … +577 linhas — lista completa em `context.json` | |
+| … +581 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6784,6 +6784,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Mensagem | Arquivo |
 |---|---|
+|  className= | `_resgate/2026-12-14/SecurityLevelsCard.tsx` |
+|  className= | `_resgate/2026-12-14/SecurityLevelsCard2.tsx` |
 | dsn_nao_permitido | `api/monitoring.ts` |
 | envelope_vazio | `api/monitoring.ts` |
 | method_not_allowed | `api/monitoring.ts` |
@@ -7082,9 +7084,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| allowlist inválida: project_ref=${document.project_ref ??  | `scripts/check-supabase-migration-ledger.mjs` |
-| allowlist inválida: schema_version deve ser 1 | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1631 linhas — lista completa em `context.json` | |
+| … +1633 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7214,11 +7214,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `manager` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
 | `supervisor` | `supabase/migrations/20261206160000_quote_approval_public_flow.sql` |
-| `admin` | `supabase/migrations/20261223150000_revista_link_por_cliente.sql` |
 | `admin` | `supabase/migrations/20261223180000_revista_link_por_cliente.sql` |
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
+| `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27607 testes em 2806 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27649 testes em 2814 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7522,7 +7522,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
 | `src/components/products/__tests__/ProductColorSwatches.test.tsx` | 20 | ProductColorSwatches · should render color $name · should highlight the selected color · should call onSelect when a color is clicked … |
 | `src/components/quotes/__tests__/getQuoteRowBadge.test.ts` | 20 | getQuoteRowBadge · draft → Rascunho roxo tracejado · pending + !synced + sem DAR → Criado (Não Sincronizado) amarelo · pending + null synced → trata como não sincronizado … |
-| … +2506 linhas — lista completa em `context.json` | | |
+| … +2514 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7623,8 +7623,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `invoke(` | `src/hooks/products/useExternalCategoriesQuery.ts` |
 | `notify` | `src/hooks/quotes/useAutoSaveQuote.ts` |
 | `notify_discount_approval_request` | `src/hooks/quotes/useDiscountApproval.ts` |
-| `invoke(` | `src/hooks/quotes/useQuoteApprovalPublic.ts` |
-| `notify` | `src/hooks/quotes/useQuoteApprovalPublic.ts` |
 | `notify` | `src/hooks/quotes/useQuoteBuilderState.ts` |
 | `invoke(` | `src/lib/external-rpc.ts` |
 | `.add('theme-transitioning'` | `src/lib/theme-presets.ts` |
@@ -7698,7 +7696,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notify_new_order` | `supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql` |
 | `notify_quote_client_response` | `supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql` |
 | `notify_quote_status_change` | `supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql` |
+| `notify_discount_approval_request` | `supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql` |
 | `notify` | `supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql` |
+| `notify_discount_approval_request` | `supabase/rollbacks/20261214100000_rollback.sql` |
 | `notify` | `tests/contracts/webhook-schemas.ts` |
 | `invoke(` | `tests/hooks/_helpers/mock-supabase-builder.ts` |
 
@@ -7734,6 +7734,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | called here". Rodam apenas via Playwright. Mantemos os specs Vitest legítimos | `vitest.config.ts` |
 | Deve rodar apenas em ambientes com VITE_SUPABASE_URL/KEY reais configurados. | `vitest.config.ts` |
 | Roda apenas via `node tests/scripts/check-file-size-baseline.test.mjs`. | `vitest.config.ts` |
+| supabase/functions/_shared/rate-limit-guard.ts | `_resgate/2026-12-14/rlguard.ts` |
+| * Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */ | `_resgate/2026-12-14/useSecurityLevels.ts` |
+| * Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */ | `_resgate/2026-12-14/useSecurityLevels2.ts` |
 | diz apenas que a mensagem HTTP chegou inteira: com o corpo ainda no buffer, | `api/monitoring.ts` |
 | GUARD: devolver o status original e os headers de limite. O transporte do | `api/monitoring.ts` |
 | * Pré-requisito: vercel.json deve mapear /sitemap.xml → /api/sitemap e não | `api/sitemap.ts` |
@@ -8003,7 +8006,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
-| MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
-| Server-side search apenas (preload de 100 empresas estourava statement_timeout no CRM). | `src/components/favorites/FavoritesClientPicker.tsx` |
-| * Filtro: mostrar apenas items com queda de preço */ | `src/components/favorites/FavoritesSortBar.tsx` |
-| … +1773 linhas — lista completa em `context.json` | |
+| … +1778 linhas — lista completa em `context.json` | |

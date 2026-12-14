@@ -2,142 +2,142 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4d1c7c6edadc07148ab563e7b69e4f4ff6e782bd",
+  "commit": "72b7e57e262b9e63ace1ddbdc1e29c7931fd9da3",
   "branch": "main",
-  "data_commit": "2026-12-13T20:03:24-03:00",
+  "data_commit": "2026-12-14T14:04:00-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
    {
-    "sha": "4d1c7c6e",
-    "data": "2026-12-13",
-    "assunto": "chore(main): release gifts-store 1.29.0 (#5398)"
+    "sha": "72b7e57e",
+    "data": "2026-12-14",
+    "assunto": "chore(db): registra recibo das 8 migrations reconciliadas no ledger (#5441)"
    },
    {
-    "sha": "07e715c6",
-    "data": "2026-12-13",
-    "assunto": "chore(deps): bump production-minor-patch (37 updates) (#5032)"
+    "sha": "5a18c2c1",
+    "data": "2026-12-14",
+    "assunto": "fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)"
    },
    {
-    "sha": "71b56104",
-    "data": "2026-12-13",
-    "assunto": "feat(catalogo): selo de video no card (Medallion 4.3) + fix de 2 migrations que abortam em producao (#5395)"
+    "sha": "e76dfead",
+    "data": "2026-12-14",
+    "assunto": "chore(resgate): corrige proveniencia dos arquivos de 14/12 (#5434)"
    },
    {
-    "sha": "7c263f4e",
-    "data": "2026-12-13",
-    "assunto": "chore(main): release gifts-store 1.28.0 (#5283)"
+    "sha": "ffc4649a",
+    "data": "2026-12-14",
+    "assunto": "fix(db): renumera webhooks_quote_order_discount para destravar a aplicacao em producao (#5437)"
    },
    {
-    "sha": "e5809d3d",
-    "data": "2026-12-13",
-    "assunto": "chore(schema-snapshot): snapshot semanal 2026-W50 (run 49152627406) (#5378)"
+    "sha": "513ddf34",
+    "data": "2026-12-14",
+    "assunto": "infra(ci): gate de resolucao de peers e toolchain de lint agrupado no Dependabot (#5435)"
    },
    {
-    "sha": "38491e47",
-    "data": "2026-12-13",
-    "assunto": "fix(medallion): 185000 adota a versao condicional da PR 5390 (so funcoes ainda regredidas) (#5394)"
+    "sha": "d3a6375c",
+    "data": "2026-12-14",
+    "assunto": "feat(db): seed da personalizacao por grupo (Vision360) e destrava o gate de soft-delete (#5433)"
    },
    {
-    "sha": "c4a3e78e",
-    "data": "2026-12-13",
-    "assunto": "fix(build): tira o project-ref antigo do SQL executavel da 20261224220000 (#5391)"
+    "sha": "d9afaf89",
+    "data": "2026-12-14",
+    "assunto": "fix(db): 6 migrations retidas aplicadas em producao, com recibo real (#5397 #5400 #5412 #5413 #5415) (#5421)"
    },
    {
-    "sha": "c2680b54",
-    "data": "2026-12-13",
-    "assunto": "fix(migrations): recupera 20260611124000 e 20261101150000, aplicadas em producao e ausentes do repo (#5393)"
+    "sha": "0883714c",
+    "data": "2026-12-14",
+    "assunto": "fix(migrations): remove duplicata da revista e destrava os 3 gates de contrato (#5425)"
    },
    {
-    "sha": "453737c6",
-    "data": "2026-12-13",
-    "assunto": "feat(produtos): emissão do código Promo em modo ensaio (R1, PR 3) — só leitura, nada emitido (#5389)"
+    "sha": "f4cf6d39",
+    "data": "2026-12-14",
+    "assunto": "feat(admin): card de SLO de seguranca com deteccao e bloqueio por IP (#5426)"
    },
    {
-    "sha": "682153bf",
-    "data": "2026-12-13",
-    "assunto": "feat(produtos): carga das siglas e cores do código Promo (R1, PR 2) — proposta não aprovada, sem emitir (#5388)"
+    "sha": "fa58c1d4",
+    "data": "2026-12-14",
+    "assunto": "fix(deps): reverter @eslint/js 10 que derrubou todos os deploys da Vercel (#5430)"
    },
    {
-    "sha": "0fc17462",
-    "data": "2026-12-13",
-    "assunto": "fix(migrations): idempotencia da revista-link, compat de consent_logs e guarda da medallion 185000 (#5392)"
+    "sha": "9649ac5e",
+    "data": "2026-12-14",
+    "assunto": "fix(orcamentos): ligar o portal publico de aprovacao na rota /aprovacao/:token (#5429)"
    },
    {
-    "sha": "03dfff14",
-    "data": "2026-12-13",
-    "assunto": "feat(spot): coletor diario do catalogo e desativacao por ausencia no feed (#5263)"
+    "sha": "bbd0142a",
+    "data": "2026-12-14",
+    "assunto": "chore(main): release gifts-store 1.29.1 (#5424)"
    },
    {
-    "sha": "e4d49e30",
-    "data": "2026-12-13",
-    "assunto": "feat(esteira): F2.4 parte 2, Só Marcas passa pela Prata do site e as outras 17 viram exceção formal (#5380)"
+    "sha": "d079217b",
+    "data": "2026-12-14",
+    "assunto": "fix(edge): check-login passa a ter limite por IP que vale entre instancias (#5423)"
    },
    {
-    "sha": "67136adf",
-    "data": "2026-12-13",
-    "assunto": "feat(travas): recálculo das travas de locked_fields com backup e desfazer (F3c, sem execução) (#5387)"
+    "sha": "32052d81",
+    "data": "2026-12-14",
+    "assunto": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#4592)"
    },
    {
-    "sha": "aae7b562",
-    "data": "2026-12-13",
-    "assunto": "feat(admin): painel do funil Bronze→Prata→Ouro por fornecedor (F4d) (#5384)"
+    "sha": "cb2a0a22",
+    "data": "2026-12-14",
+    "assunto": "chore(ci)(deps): bump googleapis/release-please-action (#5408)"
    },
    {
-    "sha": "032ced6f",
-    "data": "2026-12-13",
-    "assunto": "fix(estoque): purge de stock_snapshots arquiva em vez de apagar (F4e) (#5383)"
+    "sha": "5dc5252a",
+    "data": "2026-12-14",
+    "assunto": "chore(ci)(deps): bump github/codeql-action/init from 4.39.5 to 4.39.6 (#5407)"
    },
    {
-    "sha": "ab7cc35d",
-    "data": "2026-12-13",
-    "assunto": "feat(medallion): 4.3 has_video em v_products_public para o selo de vídeo do card (#5379)"
+    "sha": "be6bb000",
+    "data": "2026-12-14",
+    "assunto": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#5406)"
    },
    {
-    "sha": "07d19686",
-    "data": "2026-12-13",
-    "assunto": "feat(esteira): F2.4 backfill Ouro para Prata (preenche só campo vazio, com cópia e rollback exato) (#5377)"
+    "sha": "49e6581c",
+    "data": "2026-12-14",
+    "assunto": "chore(ci)(deps): bump crazy-max/ghaction-github-labeler (#5404)"
    },
    {
-    "sha": "e9fd4c66",
-    "data": "2026-12-13",
-    "assunto": "feat(spot): agenda promocao bronze -> gold do preco de gravacao (#5317)"
+    "sha": "26b4d37e",
+    "data": "2026-12-14",
+    "assunto": "chore(deps)(deps): bump framer-motion from 14.14.0 to 15.0.2 (#5410)"
    },
    {
-    "sha": "547aae78",
-    "data": "2026-12-13",
-    "assunto": "feat(revista): link por cliente, quem abriu e endereço com o nome do cliente (#5316)"
+    "sha": "03024b52",
+    "data": "2026-12-14",
+    "assunto": "chore(deps)(deps-dev): bump the development-all group with 11 updates (#5409)"
    },
    {
-    "sha": "509aa133",
-    "data": "2026-12-13",
-    "assunto": "feat(webhooks): dispara pedido e desconto no outbox (anexo A linha 11) (#5312)"
+    "sha": "3a57c1f4",
+    "data": "2026-12-14",
+    "assunto": "chore(deps)(deps): bump the production-minor-patch group with 6 updates (#5405)"
    },
    {
-    "sha": "29597b33",
-    "data": "2026-12-13",
-    "assunto": "feat(lgpd): registra aceite dos termos em consent_logs e bloqueia o app ate o aceite (#5311)"
+    "sha": "338e61eb",
+    "data": "2026-12-14",
+    "assunto": "docs(auditoria): registra o lote 3 de replay de migrations como preservado e nao mergeado (#5422)"
    },
    {
-    "sha": "b2e506a5",
-    "data": "2026-12-13",
-    "assunto": "fix(db): corrige a tautologia de RLS em attribute_definitions e attribute_groups (#5293)"
+    "sha": "760e00ee",
+    "data": "2026-12-14",
+    "assunto": "chore(resgate): preserva na main os 17 arquivos de agente que so existiam em _tmp (#5420)"
    },
    {
-    "sha": "b49fdee2",
-    "data": "2026-12-13",
-    "assunto": "feat(db): agenda a varredura diaria de descontinuados da SPOT (#5290)"
+    "sha": "a985140f",
+    "data": "2026-12-14",
+    "assunto": "fix(migrations): remove CTE morta que tornava a 20261207031500 invalida (#5418)"
    },
    {
-    "sha": "bc9200d1",
-    "data": "2026-12-13",
-    "assunto": "feat(kit-maker): colaborador com permissao de edicao le, salva e favorita o kit (#5282)"
+    "sha": "269c0435",
+    "data": "2026-12-14",
+    "assunto": "chore(automacao): registra os 2 scripts sem gatilho que deixavam o doctor --static vermelho (#5414)"
    }
   ],
-  "arquivos_mudados_7d": 13197,
+  "arquivos_mudados_7d": 13242,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 521
+    "mudancas": 512
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -145,23 +145,23 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 210
+    "mudancas": 204
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 192
+    "mudancas": 188
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
     "mudancas": 172
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 140
+    "pasta": "src/components/quotes",
+    "mudancas": 137
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 139
+    "pasta": "src/pages/admin",
+    "mudancas": 134
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -169,31 +169,31 @@
    },
    {
     "pasta": "src/pages/magazine",
-    "mudancas": 112
-   },
-   {
-    "pasta": "src/hooks/admin",
     "mudancas": 108
    },
    {
+    "pasta": "src/hooks/admin",
+    "mudancas": 105
+   },
+   {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 100
+    "mudancas": 102
    },
    {
     "pasta": "src/components/inventory",
-    "mudancas": 97
+    "mudancas": 96
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 88
+    "mudancas": 87
    },
    {
     "pasta": "src/components/kit-builder",
-    "mudancas": 82
+    "mudancas": 81
    },
    {
     "pasta": "src/components/mockup",
-    "mudancas": 80
+    "mudancas": 79
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -207,34 +207,38 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 54
+    "mudancas": 57
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
-    "mudancas": 17
+    "mudancas": 16
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 10
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
     "mudancas": 8
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/sidebar/adminGroup.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 6
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 5
    },
    {
@@ -242,7 +246,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/hooks/products/useDimensionQuality.ts",
+    "arquivo": "src/lib/rbac/route-matrix.ts",
     "mudancas": 5
    },
    {
@@ -252,14 +256,6 @@
    {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 5
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 4
    },
    {
     "arquivo": "docs/qa/hooks-sem-teste.md",
@@ -274,11 +270,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-library/KitCard.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/components/layout/SidebarReorganized.tsx",
+    "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
     "mudancas": 4
    },
    {
@@ -296,47 +288,59 @@
    {
     "arquivo": "src/hooks/products/useCatalogTags.ts",
     "mudancas": 4
+   },
+   {
+    "arquivo": "src/hooks/products/useDimensionQuality.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/hooks/products/useProductCompositions.ts",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 293
-   },
-   {
-    "autor": "github-actions[bot]",
-    "commits": 6
+    "commits": 284
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 1
+    "commits": 9
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 7
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 13070,
-  "arquivos_codigo": 6620,
-  "linhas_codigo": 1207731,
-  "rotas": 174,
+  "arquivos_total": 13118,
+  "arquivos_codigo": 6637,
+  "linhas_codigo": 1209646,
+  "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 218,
-  "modulos": 199,
-  "componentes": 1480,
-  "hooks": 808,
+  "itens_menu": 220,
+  "modulos": 201,
+  "componentes": 1482,
+  "hooks": 810,
   "edge_functions": 117,
-  "tabelas": 610,
-  "migrations": 3409,
-  "cron_jobs": 189,
-  "testes": 3158,
+  "tabelas": 612,
+  "migrations": 3415,
+  "cron_jobs": 190,
+  "testes": 3166,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1723
+  "docs_md": 1734
  },
  "por_pasta": {
   ".github/scripts": {
    "arquivos": 1,
    "linhas": 77
+  },
+  "_resgate/2026-12-14": {
+   "arquivos": 12,
+   "linhas": 1347
   },
   "api/health.ts": {
    "arquivos": 1,
@@ -1484,7 +1488,7 @@
   },
   "scripts/check-supabase-reference-catalog.mjs": {
    "arquivos": 1,
-   "linhas": 572
+   "linhas": 590
   },
   "scripts/check-timer-cleanup.mjs": {
    "arquivos": 1,
@@ -1576,7 +1580,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1911
+   "linhas": 1942
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -1991,8 +1995,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1790,
-   "linhas": 334740
+   "arquivos": 1791,
+   "linhas": 334897
   },
   "src/config": {
    "arquivos": 1,
@@ -2015,16 +2019,16 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 761,
-   "linhas": 123499
+   "arquivos": 762,
+   "linhas": 123674
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 67551
+   "linhas": 67592
   },
   "src/lib": {
    "arquivos": 565,
-   "linhas": 82513
+   "linhas": 82531
   },
   "src/logic": {
    "arquivos": 5,
@@ -2035,12 +2039,12 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 485,
-   "linhas": 104158
+   "arquivos": 484,
+   "linhas": 104014
   },
   "src/routes": {
    "arquivos": 17,
-   "linhas": 1762
+   "linhas": 1767
   },
   "src/services": {
    "arquivos": 56,
@@ -2067,8 +2071,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 306,
-   "linhas": 56698
+   "arquivos": 310,
+   "linhas": 56911
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2248,7 +2252,7 @@
   },
   "tests/scripts": {
    "arquivos": 188,
-   "linhas": 31474
+   "linhas": 31526
   },
   "tests/search": {
    "arquivos": 1,
@@ -2364,7 +2368,7 @@
   },
   "vitest.config.ts": {
    "arquivos": 1,
-   "linhas": 228
+   "linhas": 230
   },
   "vitest.e2e-probe.config.ts": {
    "arquivos": 1,
@@ -2374,7 +2378,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 66208
+   "linhas": 66249
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -2382,7 +2386,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1911
+   "linhas": 1942
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -2402,7 +2406,7 @@
   },
   {
    "arquivo": "src/lib/rbac/route-matrix.ts",
-   "linhas": 1363
+   "linhas": 1380
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",
@@ -2766,7 +2770,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linha": 884,
+   "linha": 915,
    "tipo": "TODO",
    "texto": "objeto (ex.: `.*`, `^create table`, `public`)."
   },
@@ -3263,6 +3267,8 @@
    "send_digest_notification"
   ],
   "componentes_orfaos": [
+   "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+   "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
    "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
    "recovery/RealtimeMessagesExample.tsx",
    "recovery/src-legacy/src/components/admin/CatalogQualityDashboard.tsx",
@@ -3469,7 +3475,6 @@
    "ProductPersonalizationManager",
    "ProductSearchPanel",
    "ProductSelector",
-   "QuoteApprovalPage",
    "QuoteBuilderPage",
    "QuoteCardSkeleton",
    "QuoteCommentsSection",
@@ -3494,6 +3499,7 @@
    "SSOCallbackPage",
    "SaveAsTemplateButton",
    "SaveTemplateDialog",
+   "SecurityLevelsCard",
    "SelectedProductCard",
    "SellerCartsPage",
    "SimuladorWizard",
@@ -3522,9 +3528,7 @@
    "TrendsPage",
    "UnsavedChangesDialog"
   ],
-  "scripts_orfaos": [
-   "scripts/r1/gerar-carga-siglas.py"
-  ],
+  "scripts_orfaos": [],
   "env_usadas_nao_declaradas": [
    "CI",
    "DEV",

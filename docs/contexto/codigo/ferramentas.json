@@ -3,13 +3,13 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6121)",
-   "SQL (4116)",
-   "Markdown (1723)",
+   "TypeScript (6138)",
+   "SQL (4131)",
+   "Markdown (1734)",
    "JavaScript (477)",
    "JSON (166)",
    "YAML (122)",
-   "Shell (29)",
+   "Shell (30)",
    "Python (27)"
   ],
   "linguagem_principal": "TypeScript",
@@ -44,7 +44,7 @@
  "workspaces": [],
  "package": {
   "nome": "@adm01-debug/gifts-store",
-  "versao": "1.29.0",
+  "versao": "1.29.1",
   "scripts": {
    "audit:credentials": "node scripts/audit-credentials.mjs --baseline .audit-credentials-baseline.json",
    "audit:credentials:all": "node scripts/audit-credentials.mjs",
@@ -377,9 +377,9 @@
   "principais": {
    "@supabase/supabase-js": "^2.120.0",
    "@tanstack/react-query": "^5.108.7",
-   "@tanstack/react-virtual": "^3.14.32",
+   "@tanstack/react-virtual": "^3.14.34",
    "date-fns": "4.4.0",
-   "framer-motion": "^14.14.0",
+   "framer-motion": "^15.0.2",
    "react": "^19.3.1",
    "react-day-picker": "^10.0.2",
    "react-dom": "^19.3.1",
@@ -3635,7 +3635,7 @@
   {
    "arquivo": "CHANGELOG.md",
    "titulo": "Changelog",
-   "linhas": 3251
+   "linhas": 3260
   },
   {
    "arquivo": "CI_PROVA_P33.md",
@@ -4526,7 +4526,7 @@
   },
   {
    "pasta": "docs/pendencias",
-   "arquivos_md": 8
+   "arquivos_md": 9
   },
   {
    "pasta": "docs/runbooks",
@@ -4558,6 +4558,10 @@
   },
   {
    "pasta": "docs/audit",
+   "arquivos_md": 4
+  },
+  {
+   "pasta": "docs/auditoria",
    "arquivos_md": 4
   },
   {
@@ -4673,7 +4677,7 @@
    "arquivos_md": 1
   }
  ],
- "changelog_topo": "[1.29.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.28.0...gifts-store-v1.29.0) (2026-12-13)",
+ "changelog_topo": "[1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)",
  "env": {
   "declaradas_no_env_example": [
    "CONNECTIONS_AUTO_TEST_SECRET",
@@ -4897,7 +4901,7 @@
    {
     "pacote": "@elevenlabs/react",
     "servico": "ElevenLabs",
-    "versao": "^1.26.0"
+    "versao": "^1.26.1"
    },
    {
     "pacote": "@tanstack/react-query",
@@ -4907,7 +4911,7 @@
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.24.0"
+    "versao": "^11.26.0"
    },
    {
     "pacote": "@supabase/supabase-js",
@@ -4958,11 +4962,11 @@
     "arquivos": 8
    },
    {
-    "host": "edge.local",
-    "arquivos": 7
+    "host": "example.test",
+    "arquivos": 8
    },
    {
-    "host": "example.test",
+    "host": "edge.local",
     "arquivos": 7
    },
    {
@@ -5083,6 +5087,10 @@
    },
    {
     "host": "app.lovable.app",
+    "arquivos": 2
+   },
+   {
+    "host": "app.test",
     "arquivos": 2
    },
    {
@@ -5223,10 +5231,6 @@
    },
    {
     "host": "app.promo.com",
-    "arquivos": 1
-   },
-   {
-    "host": "app.test",
     "arquivos": 1
    },
    {
@@ -5754,7 +5758,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 101
+    "ocorrencias": 104
    },
    {
     "papel": "status",
@@ -6152,6 +6156,7 @@
    "/admin/status",
    "/admin/storage-test",
    "/admin/validade-precos",
+   "/aprovacao/:token",
    "/aprovar/:token",
    "/auth/callback",
    "/busca-preco",

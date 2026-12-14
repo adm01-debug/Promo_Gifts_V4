@@ -2,10 +2,10 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 174,
+  "urls": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 218,
+  "itens_menu": 220,
   "lazy": 224
  },
  "urls": [
@@ -10617,6 +10617,7 @@
     "useScrollLockFix",
     "useScrollProgress",
     "useSearchStore",
+    "useSecurityLevels",
     "useState",
     "useTheme",
     "useToast",
@@ -10654,6 +10655,7 @@
     "useScrollLockFix",
     "useScrollProgress",
     "useSearchStore",
+    "useSecurityLevels",
     "useTheme",
     "useToast",
     "useWorkspaceNotifications"
@@ -10691,12 +10693,13 @@
    ],
    "flags": [],
    "papeis": [
+    "alert",
     "alertdialog",
     "dialog",
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 93
+   "arquivos_puxados": 95
   },
   {
    "protegida": true,
@@ -14078,6 +14081,43 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 0
+  },
+  {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/aprovacao/:token",
+   "componente": "PublicQuoteApprovalPage",
+   "arquivo": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
+   "definida_em": "src/routes/public-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useEffect",
+    "useId",
+    "useMarkQuoteViewed",
+    "useMutation",
+    "usePublicQuote",
+    "useQueryClient",
+    "useRespondPublicQuote",
+    "useSignPublicQuote",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useMarkQuoteViewed",
+    "usePublicQuote",
+    "useRespondPublicQuote",
+    "useSignPublicQuote"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 22
   },
   {
    "protegida": false,
@@ -31679,6 +31719,7 @@
    "rpcs": [
     "check_ai_quota",
     "convert_quote_to_order",
+    "create_quote_approval_link",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
@@ -32478,6 +32519,7 @@
    "rpcs": [
     "check_ai_quota",
     "convert_quote_to_order",
+    "create_quote_approval_link",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
@@ -35683,6 +35725,7 @@
    "rpcs": [
     "check_ai_quota",
     "convert_quote_to_order",
+    "create_quote_approval_link",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
@@ -44343,6 +44386,15 @@
    "resolve_para": "src/pages/admin/RupturePurchasePlanPage.tsx"
   },
   {
+   "rotulo": "Portal público de aprovação de orçamento",
+   "destino": "/aprovacao/:token",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/quotes/PublicQuoteApprovalPage.tsx"
+  },
+  {
    "rotulo": "Preços por Tiragem",
    "destino": "/simulador-precos",
    "grupo": null,
@@ -44566,6 +44618,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
    "resolve_para": "src/pages/products/ReplenishmentsPage.tsx"
+  },
+  {
+   "rotulo": "Revista digital enviada ao cliente (link por cliente)",
+   "destino": "/r/:code",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/magazine/RecipientMagazineView.tsx"
   },
   {
    "rotulo": "Revista Publica",

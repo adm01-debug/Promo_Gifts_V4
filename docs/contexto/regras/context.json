@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4d1c7c6edadc07148ab563e7b69e4f4ff6e782bd",
+  "sha": "72b7e57e262b9e63ace1ddbdc1e29c7931fd9da3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-14 01:05 UTC",
-  "files_total": 13003,
-  "code_files": 10734,
-  "code_lines": 1535771
+  "generated_at": "2026-12-14 18:54 UTC",
+  "files_total": 13051,
+  "code_files": 10766,
+  "code_lines": 1538382
  },
  "version": "1.3.2",
- "facts_hash": "3808b83fafa7158a",
+ "facts_hash": "8e0559beb865ab7f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -42,7 +42,7 @@
     "in": "package.json"
    },
    "lucide-react": {
-    "version": "1.89.0",
+    "version": "1.90.0",
     "role": "Ícones Lucide",
     "in": "package.json"
    },
@@ -77,7 +77,7 @@
     "in": "package.json"
    },
    "@playwright/test": {
-    "version": "^1.65.1",
+    "version": "^1.66.0",
     "role": "E2E Playwright",
     "in": "package.json"
    },
@@ -87,7 +87,7 @@
     "in": "package.json"
    },
    "vite": {
-    "version": "^8.4.0",
+    "version": "^8.4.2",
     "role": "Bundler Vite",
     "in": "package.json"
    },
@@ -1185,9 +1185,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4116,
-   ".ts": 3696,
-   ".tsx": 2425,
+   ".sql": 4131,
+   ".ts": 3707,
+   ".tsx": 2431,
    ".mjs": 470,
    ".py": 27,
    ".js": 7
@@ -45288,36 +45288,6 @@
     "src": "supabase/migrations/20260526140856_740ac9ec-3238-4350-90d5-a1967cd027b4.sql"
    },
    {
-    "name": "user_roles_insert_guarded",
-    "table": "user_roles",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
-    "src": "supabase/migrations/20260526220005_fix_005_user_roles_privilege_escalation.sql"
-   },
-   {
-    "name": "user_roles_update_guarded",
-    "table": "user_roles",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "is_admin_or_above((SELECT auth.uid()))",
-    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
-    "src": "supabase/migrations/20260526220005_fix_005_user_roles_privilege_escalation.sql"
-   },
-   {
-    "name": "user_roles_delete_guarded",
-    "table": "user_roles",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE is_admin_or_above((SELECT auth.uid())) END",
-    "check": "",
-    "src": "supabase/migrations/20260526220005_fix_005_user_roles_privilege_escalation.sql"
-   },
-   {
     "name": "Users can manage their own preferences",
     "table": "user_preferences",
     "cmd": "ALL",
@@ -49636,6 +49606,36 @@
     "using": "organization_id IN (SELECT attribute_groups.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid()))",
     "check": "",
     "src": "supabase/rollbacks/20261224160000_rollback.sql"
+   },
+   {
+    "name": "user_roles_insert_guarded",
+    "table": "user_roles",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
+    "src": "supabase/rollbacks/20261224230000_rollback.sql"
+   },
+   {
+    "name": "user_roles_update_guarded",
+    "table": "user_roles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "is_admin_or_above((SELECT auth.uid()))",
+    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
+    "src": "supabase/rollbacks/20261224230000_rollback.sql"
+   },
+   {
+    "name": "user_roles_delete_guarded",
+    "table": "user_roles",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE is_admin_or_above((SELECT auth.uid())) END",
+    "check": "",
+    "src": "supabase/rollbacks/20261224230000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -54885,7 +54885,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261223150000_rollback.sql",
+    "src": "supabase/rollbacks/20261224231000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _event text; _payload jsonb; BEGIN IF TG_OP = 'INSERT' THEN _event := 'quote.created'; ELSIF TG_OP = 'UPDATE' THEN IF OLD.status IS DISTINCT FROM NEW.status THEN _event := 'quote.' || NEW.status; ELSE RETURN NEW; END IF; ELSE RETURN NEW; END IF; _payload := jsonb_build_object( 'quote_id', NEW.id, 'quote_number', NEW.quote_number, 'status', NEW.status, 'old_status', OLD.status, 'seller_id', NEW.seller_id, 'client_id', NEW.client_id, 'client_name', NEW.client_name, 'client_company', NEW.client_company, 'subtotal', NEW.subtotal, 'total', NEW.total, 'discount_percent', NEW.discount_percent, 'valid_until', NEW.valid_until, 'event_at', now() ); INSERT INTO public.webhook_outbox (event, pay …",
@@ -58435,10 +58435,10 @@
     "args": "",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/migrations/20260426010557_27a64407-f199-43c2-87b2-e8aeaec63f40.sql",
-    "security_definer": true,
+    "src": "supabase/rollbacks/20261224230000_rollback.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "SELECT public.is_supervisor_or_above(auth.uid())",
+    "body": "SELECT public.is_supervisor_or_above(auth.uid());",
     "raises": [],
     "tables": []
    },
@@ -58786,10 +58786,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260625195535_reconcile_discount_approval_audit_idempotency_realtime.sql",
+    "src": "supabase/rollbacks/20261214100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE seller_name TEXT; quote_num TEXT; admin_user RECORD; BEGIN IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN SELECT full_name INTO seller_name FROM public.profiles WHERE user_id = NEW.seller_id; SELECT quote_number INTO quote_num FROM public.quotes WHERE id = NEW.quote_id; FOR admin_user IN SELECT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP INSERT INTO public.workspace_notifications (user_id, title, message, type, category, action_url, metadata) VALUES (admin_user.user_id, '⚠️ Desconto acima do limite', COALESCE(seller_name, 'Vendedor') || ' solicitou ' || NEW.requested_discount_percent || '% de desconto no orçamento ' || COALESCE(quote_num, '') || ' (limite: …",
+    "body": "DECLARE seller_name TEXT; quote_num TEXT; admin_user RECORD; BEGIN IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN SELECT full_name INTO seller_name FROM public.profiles WHERE user_id = NEW.seller_id; SELECT quote_number INTO quote_num FROM public.quotes WHERE id = NEW.quote_id; FOR admin_user IN SELECT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP INSERT INTO public.workspace_notifications (user_id, title, message, type, category, action_url, metadata) VALUES (admin_user.user_id, '?? Desconto acima do limite', COALESCE(seller_name, 'Vendedor') || ' solicitou ' || NEW.requested_discount_percent || '% de desconto no or?amento ' || COALESCE(quote_num, '') || ' (limite: …",
     "raises": [],
     "tables": [
      "profiles",
@@ -87441,46 +87441,6 @@
     "src": "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql"
    },
    {
-    "name": "magazine_recipient_links_one_active_per_contact",
-    "table": "magazine_recipient_links",
-    "columns": "magazine_id, crm_contact_id",
-    "unique": true,
-    "where": "WHERE crm_contact_id IS NOT NULL AND revoked_at IS NULL",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "name": "magazine_recipient_links_magazine_idx",
-    "table": "magazine_recipient_links",
-    "columns": "magazine_id, created_at DESC",
-    "unique": false,
-    "where": "",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "name": "magazine_recipient_links_owner_idx",
-    "table": "magazine_recipient_links",
-    "columns": "owner_id, created_at DESC",
-    "unique": false,
-    "where": "",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "name": "magazine_recipient_opens_link_idx",
-    "table": "magazine_recipient_opens",
-    "columns": "link_id, opened_at DESC",
-    "unique": false,
-    "where": "",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "name": "magazine_recipient_opens_magazine_idx",
-    "table": "magazine_recipient_opens",
-    "columns": "magazine_id, opened_at DESC",
-    "unique": false,
-    "where": "",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
     "name": "consent_logs_user_kind_version_uidx",
     "table": "consent_logs",
     "columns": "user_id, kind, version",
@@ -93134,6 +93094,8 @@
    "supabase/migrations/20261211010000_alerta_spot_mede_estoque_no_ouro.sql",
    "supabase/migrations/20261211011000_corrige_categoria_38_produtos.sql",
    "supabase/migrations/20261211012000_reembrulha_crons_kit_ficha.sql",
+   "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql",
+   "supabase/migrations/20261211014000_medallion_4_2c_security_barrier_views_publicas.sql",
    "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql",
    "supabase/migrations/20261211030000_f23_prata_valida_e_reabre.sql",
    "supabase/migrations/20261211040000_f24b_sm_site_promote_pela_prata.sql",
@@ -93156,9 +93118,13 @@
    "supabase/migrations/20261213140500_supplier_credentials_para_vault.sql",
    "supabase/migrations/20261213150000_spot_catalog_daily_sync.sql",
    "supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql",
+   "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
    "supabase/migrations/20261214120000_create_consent_logs.sql",
+   "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
+   "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
    "supabase/migrations/20261215120000_backfill_supplier_external_id_recorrente.sql",
    "supabase/migrations/20261215170000_calendario_product_count.sql",
+   "supabase/migrations/20261215220000_seed_personalizacao_vision360_grupos_locais.sql",
    "supabase/migrations/20261216094516_fn_rupture_plano_compra.sql",
    "supabase/migrations/20261218120000_custom_kits_price_integrity.sql",
    "supabase/migrations/20261218190000_dd133_empresa_emissora_proposta.sql",
@@ -93200,8 +93166,6 @@
    "supabase/migrations/20261223130000_restaura_search_path_achatado_12_12.sql",
    "supabase/migrations/20261223140000_webhook_quote_event_trigger.sql",
    "supabase/migrations/20261223140100_webhook_outbox_cron.sql",
-   "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-   "supabase/migrations/20261223150000_webhooks_quote_order_discount.sql",
    "supabase/migrations/20261223160000_consent_logs_lgpd.sql",
    "supabase/migrations/20261223170000_cron_spot_customization_promote.sql",
    "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
@@ -93216,6 +93180,8 @@
    "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql",
    "supabase/migrations/20261224210000_cron_reconcile_categoria_chave_de_lock.sql",
    "supabase/migrations/20261224220000_desativa_webhook_champions_projeto_antigo.sql",
+   "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
+   "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93565,6 +93531,8 @@
    "supabase/rollbacks/20261211010000_rollback.sql",
    "supabase/rollbacks/20261211011000_rollback.sql",
    "supabase/rollbacks/20261211012000_rollback.sql",
+   "supabase/rollbacks/20261211013000_rollback.sql",
+   "supabase/rollbacks/20261211014000_rollback.sql",
    "supabase/rollbacks/20261211020000_rollback.sql",
    "supabase/rollbacks/20261211030000_rollback.sql",
    "supabase/rollbacks/20261211040000_rollback.sql",
@@ -93585,9 +93553,13 @@
    "supabase/rollbacks/20261213140500_rollback.sql",
    "supabase/rollbacks/20261213150000_rollback.sql",
    "supabase/rollbacks/20261213160000_rollback.sql",
+   "supabase/rollbacks/20261214100000_rollback.sql",
    "supabase/rollbacks/20261214120000_rollback.sql",
+   "supabase/rollbacks/20261214130000_rollback.sql",
+   "supabase/rollbacks/20261214140000_rollback.sql",
    "supabase/rollbacks/20261215120000_rollback.sql",
    "supabase/rollbacks/20261215170000_rollback.sql",
+   "supabase/rollbacks/20261215220000_rollback.sql",
    "supabase/rollbacks/20261216094516_rollback.sql",
    "supabase/rollbacks/20261218120000_rollback.sql",
    "supabase/rollbacks/20261218190000_rollback.sql",
@@ -93628,7 +93600,6 @@
    "supabase/rollbacks/20261223110000_rollback.sql",
    "supabase/rollbacks/20261223120000_rollback.sql",
    "supabase/rollbacks/20261223130000_rollback.sql",
-   "supabase/rollbacks/20261223150000_rollback.sql",
    "supabase/rollbacks/20261223160000_rollback.sql",
    "supabase/rollbacks/20261223170000_rollback.sql",
    "supabase/rollbacks/20261223180000_rollback.sql",
@@ -93641,6 +93612,8 @@
    "supabase/rollbacks/20261224200000_rollback.sql",
    "supabase/rollbacks/20261224210000_rollback.sql",
    "supabase/rollbacks/20261224220000_rollback.sql",
+   "supabase/rollbacks/20261224230000_rollback.sql",
+   "supabase/rollbacks/20261224231000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -94117,6 +94090,8 @@
    "spot_catalog_absent_log": "enabled",
    "secd_execute_revoked": "enabled",
    "consent_logs": "enabled",
+   "view_gate_backup": "forced",
+   "esteira_rpcs_protegidas": "forced",
    "issuer_companies": "enabled",
    "product_families": "enabled",
    "product_family_rules": "enabled",
@@ -114250,6 +114225,14 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "mv_stock_velocity",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "_bkp_f24_backfill_prata_20261211",
     "objkind": "table",
@@ -114585,6 +114568,22 @@
     "src": "supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_expire_discount_approval_requests",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_expire_discount_approval_requests",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "consent_logs",
@@ -114623,6 +114622,78 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261214120000_create_consent_logs.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "view_gate_backup",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "view_gate_backup",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gate_view_admin",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_gate_view_admin",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "esteira_rpcs_protegidas",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "esteira_rpcs_protegidas",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_lockdown_esteira_rpcs_internas",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_lockdown_esteira_rpcs_internas",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_relock_esteira_rpcs_internas",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
    },
    {
     "kind": "revoke",
@@ -115210,86 +115281,6 @@
    },
    {
     "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_slug",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_slug",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_link_create",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_link_create",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_link_revoke",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_link_revoke",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_open",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_open",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_progress",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_progress",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
     "privs": "all",
     "object": "consent_logs",
     "objkind": "table",
@@ -115655,6 +115646,38 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
    },
    {
     "kind": "revoke",
@@ -117887,6 +117910,14 @@
     "objkind": "function",
     "roles": "anon",
     "src": "supabase/rollbacks/20261210170000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "mv_stock_velocity",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261211013000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -120632,6 +120663,21 @@
     "function": "fn_spot_catalog_collect_sync",
     "msg": "fn_spot_catalog_collect_sync: SPOT_ACCESS_KEY ausente no Vault",
     "src": "supabase/migrations/20261213150000_spot_catalog_daily_sync.sql"
+   },
+   {
+    "function": "fn_expire_discount_approval_requests",
+    "msg": "fn_expire_discount_approval_requests: acesso negado",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
+    "function": "fn_expire_discount_approval_requests",
+    "msg": "fn_expire_discount_approval_requests: p_pending_ttl invalido (%)",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
+    "function": "fn_expire_discount_approval_requests",
+    "msg": "fn_expire_discount_approval_requests: p_limite invalido (%)",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
    },
    {
     "function": "fn_consent_logs_append_only",
@@ -123553,6 +123599,8 @@
    "table:consent_logs": "Aceite de Termos de Uso / Politica de Privacidade (LGPD). Log imutavel: sem policy de UPDATE/DELETE.",
    "column:consent_logs.version": "Versao do documento aceito/revogado (ex.: TERMS_VERSION do app).",
    "column:consent_logs.granted": "true = consentimento dado; false = revogado (linha nova, nunca UPDATE).",
+   "table:view_gate_backup": "Corpo original das views antes do gate por role. Usado por supabase/rollbacks/20261214130000_rollback.sql.",
+   "table:esteira_rpcs_protegidas": "RPCs internas da esteira (medallion/ETL) que nao podem ser executaveis por anon/authenticated. Mantida pelo relock automatico 20261214140000.",
    "column:produtos_padronizacao_variantes.stock_main_warehouse": "Estoque do armazém principal informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A.",
    "column:produtos_padronizacao_variantes.stock_other_warehouses": "Estoque dos demais armazéns informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A.",
    "column:produtos_padronizacao_variantes.stock_reliability": "Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor, ex.: \"100%\"). Nulo = não informada. Medallion 1.3 / seção 0.A.",
@@ -130397,6 +130445,13 @@
     "file": "scripts/ai-context/gerar.unit.mjs"
    },
    {
+    "path": "/aprovacao/:token",
+    "component": "PublicQuoteApprovalPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/public-routes.tsx"
+   },
+   {
     "path": "/aprovar/:token",
     "component": "QuoteApprovalPage",
     "guard": "",
@@ -131611,8 +131666,16 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2075,
+  "components_count": 2076,
   "hooks": [
+   {
+    "name": "useSecurityLevels",
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts"
+   },
+   {
+    "name": "useSecurityLevels",
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts"
+   },
    {
     "name": "useQuoteComments",
     "file": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts"
@@ -134318,6 +134381,10 @@
     "file": "src/hooks/gravacao/useTecnicasGravacao.ts"
    },
    {
+    "name": "useSecurityLevels",
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts"
+   },
+   {
     "name": "useAIRecommendations",
     "file": "src/hooks/intelligence/useAIRecommendations.ts"
    },
@@ -135482,10 +135549,6 @@
     "file": "src/hooks/quotes/usePublicQuoteApproval.ts"
    },
    {
-    "name": "useQuoteApproval",
-    "file": "src/hooks/quotes/useQuoteApprovalPublic.ts"
-   },
-   {
     "name": "useQuoteBuilderCalcs",
     "file": "src/hooks/quotes/useQuoteBuilderCalcs.ts"
    },
@@ -136478,7 +136541,7 @@
   {
    "module": "(raiz)",
    "files": 8,
-   "lines": 2755,
+   "lines": 2757,
    "tables": [],
    "exports": [
     "playwright.config.ts: defineConfig",
@@ -136535,6 +136598,55 @@
    "imports_modules": [],
    "file_list": [
     ".github/scripts/e2e-relevance.mjs"
+   ]
+  },
+  {
+   "module": "_resgate",
+   "files": 12,
+   "lines": 1347,
+   "tables": [],
+   "exports": [
+    "SecurityLevelsCard.tsx: SecurityLevelsCard",
+    "SecurityLevelsCard2.tsx: SecurityLevelsCard",
+    "db-perf.lib.ts: TABLES_TO_EXPLAIN, RPC_ERROR_PREFIX, QUERIES_TO_EXPLAIN, PlanOutcome, inspectPlanOutput",
+    "rlguard.ts: PublicRateLimit, clientIp, enforcePublicRateLimit",
+    "useSecurityLevels.ts: SECURITY_WINDOW_DAYS, MIN_DETECTIONS, REPEAT_FAILURE_THRESHOLD, SECURITY_ROW_LIMIT, SecurityStatus, SecuritySource",
+    "useSecurityLevels2.ts: SECURITY_WINDOW_DAYS, MIN_DETECTIONS, REPEAT_FAILURE_THRESHOLD, SECURITY_ROW_LIMIT, SecurityStatus, SecuritySource"
+   ],
+   "docs": [
+    "db-perf.lib.ts: Regras do gate `db-performance-audit.mjs`, separadas para poder testar sem rede. O RPC `inspect_query_plan` captura a exceção e devolve o erro como texto (`'Error executing EXPLAIN: ...'`, migration 20260513165451). Quem só olha o `error` do supabase-js lê isso como sucesso e o gate fica verde mesmo …",
+    "rlguard.ts: supabase/functions/_shared/rate-limit-guard.ts PLC-38: o limitador transacional (`check_rate_limit`) so existia em parte das edges. `RateLimiter` de `rate-limiter.ts` guarda a janela em memoria do isolate e nao vale entre instancias, entao aqui a fonte e sempre a RPC no banco. Politica: falha aberto …"
+   ],
+   "deps": [
+    "@tanstack/react-query",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "lucide-react",
+    "npm:@supabase",
+    "react",
+    "react-router-dom",
+    "vitest"
+   ],
+   "imports_modules": [
+    "scripts",
+    "src/components",
+    "src/hooks",
+    "src/integrations",
+    "src/test"
+   ],
+   "file_list": [
+    "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+    "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+    "_resgate/2026-12-14/db-perf.lib.ts",
+    "_resgate/2026-12-14/drtest.ts",
+    "_resgate/2026-12-14/header-help-center.test.tsx",
+    "_resgate/2026-12-14/novabusca.test.tsx",
+    "_resgate/2026-12-14/obs11.test.tsx",
+    "_resgate/2026-12-14/obs14.test.tsx",
+    "_resgate/2026-12-14/rlguard.ts",
+    "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "_resgate/2026-12-14/useSecurityLevels.ts",
+    "_resgate/2026-12-14/useSecurityLevels2.ts"
    ]
   },
   {
@@ -137148,7 +137260,7 @@
   {
    "module": "scripts",
    "files": 313,
-   "lines": 69889,
+   "lines": 69938,
    "tables": [
     "a",
     "b",
@@ -137386,8 +137498,8 @@
   },
   {
    "module": "src/components",
-   "files": 1790,
-   "lines": 334739,
+   "files": 1791,
+   "lines": 334896,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -137748,8 +137860,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 761,
-   "lines": 123499,
+   "files": 762,
+   "lines": 123674,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -138016,6 +138128,7 @@
     "src/hooks/__tests__/useQuoteItems.autoexpand.test.ts",
     "src/hooks/__tests__/useQuoteItems.minQuantity.test.ts",
     "src/hooks/__tests__/useSearchHistory.test.ts",
+    "src/hooks/__tests__/useSecurityLevels.test.ts",
     "src/hooks/__tests__/useSellerDiscountLimits.propagation.test.tsx",
     "src/hooks/admin/index.ts",
     "src/hooks/admin/useAdminKitTemplates.ts",
@@ -138058,8 +138171,7 @@
     "src/hooks/admin/useMedallionHealth.ts",
     "src/hooks/admin/useMockupCreditos.ts",
     "src/hooks/admin/useNavigationPatterns.ts",
-    "src/hooks/admin/useNoveltiesPipeline.ts",
-    "src/hooks/admin/useOpsInfraTelemetry.ts"
+    "src/hooks/admin/useNoveltiesPipeline.ts"
    ]
   },
   {
@@ -138113,7 +138225,7 @@
   {
    "module": "src/lib",
    "files": 566,
-   "lines": 82523,
+   "lines": 82541,
    "tables": [
     "...",
     "categories",
@@ -138325,8 +138437,8 @@
   },
   {
    "module": "src/pages",
-   "files": 485,
-   "lines": 104158,
+   "files": 484,
+   "lines": 104014,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -138531,7 +138643,7 @@
   {
    "module": "src/routes",
    "files": 17,
-   "lines": 1762,
+   "lines": 1767,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -138653,7 +138765,7 @@
     "businessCalendarService.ts: Feriados do prazo de produção (`public.business_calendar`). Regras do banco (migration 20261120041000): - `day` é a chave primária: a mesma data não entra duas vezes (23505). - Leitura para qualquer autenticado; escrita só para admin. A RLS nega INSERT com erro e UPDATE/DELETE em silêncio (0 linhas) …",
     "freightQuoteService.ts: Cotação de frete Promo -> Loggi (etapas 81 e 82 do plano de frete). O pedido sai no formato de `docs/frete/contrato-cotacao-loggi.md` e a resposta é validada contra o mesmo contrato antes de chegar na tela: sem isso, uma mudança de formato no lado Loggi viraria preço `undefined` na tabela de opções. …",
     "freightSettingsService.ts: Parâmetros globais do frete (`public.freight_settings`) — linha única. A tabela é um singleton com chave booleana travada em `true` (migration 20261119213100_create_freight_settings.sql) e só tem policy de SELECT e de UPDATE. Por isso salvar é sempre `update(...).eq('id', true)`: `upsert` e `insert` …",
-    "magazineRecipientService.ts: Link da revista por cliente (contato do CRM) — criação, listagem de aberturas, revogação e o lado público (abertura via /api/revista-abrir + progresso de página). Banco: migration 20261223150000_revista_link_por_cliente.sql. Escrita só por RPC; leitura das tabelas pela RLS (admin, quem gerou o link …",
+    "magazineRecipientService.ts: Link da revista por cliente (contato do CRM) — criação, listagem de aberturas, revogação e o lado público (abertura via /api/revista-abrir + progresso de página). Banco: migration 20261223180000_revista_link_por_cliente.sql (aplicada em produção fora do fluxo do workflow; conferida em 2026-12-14 — v …",
     "magazineUserTemplatesService.ts: magazineUserTemplatesService — templates PESSOAIS de revista (tabela `magazine_templates`). O vendedor salva a configuração de uma revista (template base + cores + textos/opções de conteúdo) e reaproveita em revistas novas; pode compartilhar com a organização. Escrita direta é o desenho aceito: as 4 …",
     "productAvailabilityService.ts: Lê quais produtos do carrinho estão fora de linha (`products.is_active = false`). Lê a tabela-base porque as views do catálogo não garantem o campo. Em erro lança: o chamador avisa o vendedor e segue — bloquear a venda por falha de leitura seria pior do que orçar com um produto que pode estar inativ …"
    ],
@@ -139121,8 +139233,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 306,
-   "lines": 56698,
+   "files": 310,
+   "lines": 56911,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -139247,6 +139359,7 @@
     "log-safety.ts: isSensitiveLogKey, maskLogText, safeErrorFields, safeCount",
     "mcp-scopes.ts: KNOWN_SCOPES, McpScope, FULL_SCOPE, isFullAccess, areScopesValid, FULL_SCOPE_MAX_TTL_MS",
     "mcp-violations.ts: McpViolationReason, RecordMcpViolationInput, recordMcpViolation, mapViolationReason",
+    "rate-limit-guard.ts: PublicRateLimit, RateLimitDeps, enforcePublicRateLimit",
     "rate-limiter.ts: RateLimiter, rateLimiters, applyRateLimit",
     "request-id.ts: REQUEST_ID_HEADER, getIncomingRequestId, getOrCreateRequestId, makeRequestLogger, withRequestIdBody, withRequestIdHeader",
     "retry-backoff.ts: RetryOptions, RetryResult, isTransientError, nextDelayMs, retryWithBackoff, retrySupabaseCall",
@@ -139257,8 +139370,7 @@
     "supabase-client-adapter.ts: ServiceClient, CompatibleSupabaseClient, assertServiceClient, castSupabaseClient, castRpcResult",
     "token-revocation.ts: decodeJwtPayload, getTokenIssuedAt, isTokenRevoked, clearRevocationCache, getCacheStats",
     "url-allowlist.ts: ALLOWED_HOSTS, ALLOWED_HOST_SUFFIXES, UrlValidationResult, validateExternalUrl, ExternalUrlError, assertAllowedExternalUrl",
-    "validate.ts: safeParseBody, validateRequired, isNonEmptyString, isPositiveNumber, validationError",
-    "zod-validate.ts: ValidationFieldError, ValidationErrorBody, ERROR_CODES, ErrorCode, buildValidationErrorBody, zodErrorToFields"
+    "validate.ts: safeParseBody, validateRequired, isNonEmptyString, isPositiveNumber, validationError"
    ],
    "docs": [
     "ai-credentials.ts: supabase/functions/_shared/ai-credentials.ts SSOT para resolução da credencial de IA (LOVABLE_API_KEY) em edge functions. Problema que este módulo resolve -------------------------------- Várias edges liam `Deno.env.get('LOVABLE_API_KEY')` direto e, quando a chave não estava provisionada no projeto …",
@@ -139328,6 +139440,8 @@
     "supabase/functions/_shared/log-safety.ts",
     "supabase/functions/_shared/mcp-scopes.ts",
     "supabase/functions/_shared/mcp-violations.ts",
+    "supabase/functions/_shared/rate-limit-guard.test.ts",
+    "supabase/functions/_shared/rate-limit-guard.ts",
     "supabase/functions/_shared/rate-limiter.ts",
     "supabase/functions/_shared/request-id.ts",
     "supabase/functions/_shared/retry-backoff.test.ts",
@@ -139368,15 +139482,13 @@
     "supabase/functions/_shared/contracts/schemas/ownership-repair.ts",
     "supabase/functions/_shared/contracts/schemas/product-webhook.test.ts",
     "supabase/functions/_shared/contracts/schemas/product-webhook.ts",
-    "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
-    "supabase/functions/_shared/contracts/schemas/simulation-orchestrator.ts",
-    "supabase/functions/_shared/contracts/schemas/step-up-verify.ts"
+    "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 3407,
-   "lines": 287823,
+   "files": 3413,
+   "lines": 288048,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139475,8 +139587,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 426,
-   "lines": 35455,
+   "files": 433,
+   "lines": 35689,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -139651,8 +139763,8 @@
   },
   {
    "module": "tests",
-   "files": 1225,
-   "lines": 196477,
+   "files": 1227,
+   "lines": 196807,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -145867,6 +145979,7 @@
     "scripts/kit-ai-enrichment.js"
    ],
    "SUPABASE_SERVICE_ROLE_KEY": [
+    "_resgate/2026-12-14/rlguard.ts",
     "docs/promo-champions/receive-quote-sync.ts",
     "e2e/flows/webhook-fuzzing.spec.ts",
     "scripts/check-restore-seller-cart-rpc.mjs",
@@ -145892,6 +146005,7 @@
     "supabase/functions/_shared/dispatcher-auth.ts",
     "supabase/functions/_shared/external-db-telemetry.ts",
     "supabase/functions/_shared/kill_switch.ts",
+    "supabase/functions/_shared/rate-limit-guard.ts",
     "supabase/functions/_shared/rate-limiter.ts",
     "supabase/functions/_shared/security.ts",
     "supabase/functions/asia-ingestion/index.ts",
@@ -145998,6 +146112,7 @@
     "scripts/stress-burst.mjs"
    ],
    "SUPABASE_URL": [
+    "_resgate/2026-12-14/rlguard.ts",
     "docs/promo-champions/receive-quote-sync.ts",
     "e2e/helpers/cleanup-client.ts",
     "e2e/helpers/magazine-cleanup.ts",
@@ -146025,6 +146140,7 @@
     "supabase/functions/_shared/dispatcher-auth.ts",
     "supabase/functions/_shared/external-db-telemetry.ts",
     "supabase/functions/_shared/kill_switch.ts",
+    "supabase/functions/_shared/rate-limit-guard.ts",
     "supabase/functions/_shared/rate-limiter.ts",
     "supabase/functions/_shared/security.ts",
     "supabase/functions/asia-ingestion/index.ts",
@@ -146486,7 +146602,9 @@
     "supabase/functions/_shared/bot-protection.ts"
    ],
    "check_rate_limit": [
-    "supabase/functions/_shared/bot-protection.ts"
+    "_resgate/2026-12-14/rlguard.ts",
+    "supabase/functions/_shared/bot-protection.ts",
+    "supabase/functions/_shared/rate-limit-guard.ts"
    ],
    "check_rls_enabled": [
     "tests/security/rls-validation.test.ts"
@@ -146536,6 +146654,9 @@
    ],
    "create_kit_quote_transactional": [
     "src/pages/kit-builder/useKitBuilderQuote.ts"
+   ],
+   "create_quote_approval_link": [
+    "src/components/quotes/QuoteApprovalLinkDialog.tsx"
    ],
    "dashboard_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -147143,9 +147264,6 @@
    "soft_delete_quote": [
     "src/services/quoteLifecycleService.ts"
    ],
-   "submit_quote_response": [
-    "src/hooks/quotes/useQuoteApprovalPublic.ts"
-   ],
    "tools_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -147288,9 +147406,6 @@
    ],
    "nome": [
     "scripts/gen-edges-readme.mjs"
-   ],
-   "notify-quote-client-response": [
-    "src/hooks/quotes/useQuoteApprovalPublic.ts"
    ],
    "orphan-fn": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -147497,6 +147612,14 @@
   },
   "dynamic_from": [
    {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "count": 1
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "count": 1
+   },
+   {
     "file": "recovery/src-legacy/src/pages/SystemStatusPage.tsx",
     "count": 1
    },
@@ -147518,6 +147641,10 @@
    },
    {
     "file": "src/components/freight-plan/__tests__/freightPlanCard.harness.tsx",
+    "count": 1
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
     "count": 1
    },
    {
@@ -150470,6 +150597,14 @@
     "chain": []
    },
    {
+    "file": "supabase/functions/manage-users/authz.ts",
+    "name": "createRoleSchema",
+    "kind": "enum",
+    "body": "[ 'dev', 'supervisor', 'coordenador', 'agente', 'vendedor', ]",
+    "refines": [],
+    "chain": []
+   },
+   {
     "file": "supabase/functions/manage-users/index.ts",
     "name": "uuidSchema",
     "kind": "string",
@@ -150487,14 +150622,6 @@
    },
    {
     "file": "supabase/functions/manage-users/index.ts",
-    "name": "roleSchema",
-    "kind": "enum",
-    "body": "['dev', 'supervisor', 'coordenador', 'agente', 'vendedor', 'admin', 'manager']",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/manage-users/index.ts",
     "name": "promotionRoleSchema",
     "kind": "enum",
     "body": "['supervisor', 'coordenador', 'agente', 'vendedor']",
@@ -150505,7 +150632,7 @@
     "file": "supabase/functions/manage-users/index.ts",
     "name": "CreateSchema",
     "kind": "object",
-    "body": "{ action: z.literal('create'), email: emailSchema, password: z.string().min(8).max(128), full_name: z.string().max(200).optional().default(''), role: roleSchema.optional(), }",
+    "body": "{ action: z.literal('create'), email: emailSchema, password: z.string().min(8).max(128), full_name: z.string().max(200).optional().default(''), role: createRoleSchema.optional(), }",
     "refines": [],
     "chain": []
    },
@@ -151720,6 +151847,16 @@
   ],
   "enums": [
    {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "name": "SecurityStatus",
+    "values": "bom | atencao | sem_dados"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "name": "SecurityStatus",
+    "values": "bom | atencao | sem_dados"
+   },
+   {
     "file": "api/revista-abrir.ts",
     "name": "DeviceType",
     "values": "celular | tablet | computador | desconhecido"
@@ -152483,6 +152620,11 @@
     "file": "src/hooks/gravacao/useEngravingHealthCheck.ts",
     "name": "EngravingHealthStatus",
     "values": "CRITICO | DEGRADADO | SAUDAVEL"
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+    "name": "SecurityStatus",
+    "values": "atencao | bom | sem_dados"
    },
    {
     "file": "src/hooks/intelligence/useAiGenerationStats.ts",
@@ -153731,6 +153873,14 @@
    }
   ],
   "error_messages": [
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+    "msg": " className="
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+    "msg": " className="
+   },
    {
     "file": "api/monitoring.ts",
     "msg": "dsn_nao_permitido"
@@ -155162,6 +155312,10 @@
    {
     "file": "scripts/drift-baseline.mjs",
     "msg": "${fileName}: esperada 1 ocorrencia da conferência de dados; encontrada(s) ${ocorrencias}. "
+   },
+   {
+    "file": "scripts/drift-baseline.mjs",
+    "msg": "${fileName}: marcada como só de dados no replay, mas tem DDL ("
    },
    {
     "file": "scripts/drift-baseline.mjs",
@@ -157372,6 +157526,10 @@
     "msg": " className="
    },
    {
+    "file": "src/components/infrastructure/SecurityLevelsCard.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/intelligence/MarketIntelligenceInsightsCard.tsx",
     "msg": "Limite de IA atingido"
    },
@@ -159022,14 +159180,6 @@
    {
     "file": "src/hooks/quotes/useFollowUpReminders.ts",
     "msg": "Não foi possível excluir o follow-up"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-    "msg": "link_invalido"
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-    "msg": "resposta_nao_registrada"
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderState.helpers.ts",
@@ -161954,16 +162104,16 @@
     "value": "supervisor"
    },
    {
-    "file": "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-    "value": "admin"
-   },
-   {
     "file": "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
     "value": "admin"
    },
    {
     "file": "tests/edge-functions/live/_live-client.ts",
     "value": "anon"
+   },
+   {
+    "file": "tests/sql/is-admin-supervisor/fixture.sql",
+    "value": "dev"
    }
   ],
   "comments": [
@@ -162078,6 +162228,18 @@
    {
     "file": "vitest.config.ts",
     "text": "Roda apenas via `node tests/scripts/check-file-size-baseline.test.mjs`."
+   },
+   {
+    "file": "_resgate/2026-12-14/rlguard.ts",
+    "text": "supabase/functions/_shared/rate-limit-guard.ts"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "text": "* Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "text": "* Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */"
    },
    {
     "file": "api/monitoring.ts",
@@ -164796,6 +164958,10 @@
     "text": "* true quando o limite cortou a lista. */"
    },
    {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+    "text": "* Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */"
+   },
+   {
     "file": "src/hooks/intelligence/magicUpBrandKitSync.ts",
     "text": "* Regra: o kit vindo do servidor só entra na CARGA INICIAL de um cliente."
    },
@@ -165782,10 +165948,6 @@
    {
     "file": "src/hooks/quotes/usePublicQuoteApproval.ts",
     "text": "Silencioso de propósito: o cliente não pode ver erro de telemetria."
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-    "text": "cliente ja esta gravada e nao pode ser desfeita por causa de rede."
    },
    {
     "file": "src/hooks/quotes/useQuoteBuilderCalcs.ts",
@@ -168790,6 +168952,14 @@
    {
     "file": "supabase/functions/_shared/mcp-scopes.ts",
     "text": "* Tamanho mínimo da justificativa para chaves full. */"
+   },
+   {
+    "file": "supabase/functions/_shared/rate-limit-guard.ts",
+    "text": "supabase/functions/_shared/rate-limit-guard.ts"
+   },
+   {
+    "file": "supabase/functions/_shared/rate-limit-guard.ts",
+    "text": "de autenticação, onde o balde é por IP e não por chave de negócio."
    },
    {
     "file": "supabase/functions/_shared/rate-limiter.ts",
@@ -187884,6 +188054,46 @@
   ],
   "params": [
    {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "name": "SECURITY_WINDOW_DAYS",
+    "value": "30"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "name": "MIN_DETECTIONS",
+    "value": "10"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "name": "REPEAT_FAILURE_THRESHOLD",
+    "value": "5"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "name": "SECURITY_ROW_LIMIT",
+    "value": "5000"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "name": "SECURITY_WINDOW_DAYS",
+    "value": "30"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "name": "MIN_DETECTIONS",
+    "value": "10"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "name": "REPEAT_FAILURE_THRESHOLD",
+    "value": "5"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "name": "SECURITY_ROW_LIMIT",
+    "value": "5000"
+   },
+   {
     "file": "api/monitoring.ts",
     "name": "MAX_BODY_BYTES",
     "value": "20"
@@ -189427,6 +189637,26 @@
     "file": "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
     "name": "TABELAS_GRAVACAO_LIMIT",
     "value": "300"
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+    "name": "SECURITY_WINDOW_DAYS",
+    "value": "30"
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+    "name": "MIN_DETECTIONS",
+    "value": "10"
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+    "name": "REPEAT_FAILURE_THRESHOLD",
+    "value": "5"
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+    "name": "SECURITY_ROW_LIMIT",
+    "value": "5000"
    },
    {
     "file": "src/hooks/intelligence/magicUpShare.ts",
@@ -192497,6 +192727,54 @@
     "field": "type",
     "value": "suggestion",
     "kind": "escreve"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "bom",
+    "kind": "compara"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "atencao",
+    "kind": "compara"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "atencao",
+    "kind": "compara"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "sem_dados",
+    "kind": "compara"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+    "field": "status",
+    "value": "bom",
+    "kind": "compara"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+    "field": "status",
+    "value": "atencao",
+    "kind": "compara"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+    "field": "status",
+    "value": "atencao",
+    "kind": "compara"
+   },
+   {
+    "file": "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+    "field": "status",
+    "value": "sem_dados",
+    "kind": "compara"
    },
    {
     "file": "api/health.ts",
@@ -196150,6 +196428,30 @@
     "file": "src/components/freight-plan/ProductionLeadTimeCard.tsx",
     "field": "status",
     "value": "dados_insuficientes",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/infrastructure/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "bom",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/infrastructure/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "atencao",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/infrastructure/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "atencao",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/infrastructure/SecurityLevelsCard.tsx",
+    "field": "status",
+    "value": "sem_dados",
     "kind": "compara"
    },
    {
@@ -201560,6 +201862,18 @@
    },
    {
     "file": "src/lib/rbac/route-matrix.public.ts",
+    "field": "role",
+    "value": "public",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
+    "value": "public",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
     "field": "role",
     "value": "public",
     "kind": "escreve"
@@ -210991,6 +211305,22 @@
     "line": "timeout: 15 * 1000,"
    },
    {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "line": "const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "line": "const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels2.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
     "file": "auditoria-supabase/propostas/P16_net001_pg_net_failure_monitoring.sql",
     "line": "-- WHERE created > now() - interval '7 days';"
    },
@@ -212364,6 +212694,14 @@
    },
    {
     "file": "src/hooks/gravacao/useTecnicasGravacao.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+    "line": "const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "src/hooks/infrastructure/useSecurityLevels.ts",
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
@@ -214235,14 +214573,6 @@
     "line": "v_parado := v_ultimo IS NULL OR v_ultimo < now() - v_horas * interval '1 hour';"
    },
    {
-    "file": "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-    "line": "AND o2.last_seen_at > pg_catalog.now() - interval '30 minutes'"
-   },
-   {
-    "file": "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-    "line": "WHERE link_id = v_link.id AND opened_at > pg_catalog.now() - interval '1 day') >= 300 THEN"
-   },
-   {
     "file": "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
     "line": "AND o2.last_seen_at > pg_catalog.now() - interval '30 minutes'"
    },
@@ -215630,6 +215960,102 @@
    }
   ],
   "tests": [
+   {
+    "file": "_resgate/2026-12-14/header-help-center.test.tsx",
+    "name": "Header - central de ajuda alcancavel"
+   },
+   {
+    "file": "_resgate/2026-12-14/header-help-center.test.tsx",
+    "name": "o menu do usuario abre a central de ajuda em /help"
+   },
+   {
+    "file": "_resgate/2026-12-14/novabusca.test.tsx",
+    "name": "CotacaoMultiCanal - nova busca com cotacao em tela"
+   },
+   {
+    "file": "_resgate/2026-12-14/novabusca.test.tsx",
+    "name": "primeira busca (nada em tela) roda direto, sem perguntar"
+   },
+   {
+    "file": "_resgate/2026-12-14/novabusca.test.tsx",
+    "name": "com cotacao respondida em tela, a busca pede confirmacao e nao apaga nada"
+   },
+   {
+    "file": "_resgate/2026-12-14/novabusca.test.tsx",
+    "name": "cancelar mantem os resultados; buscar de novo segue"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs11.test.tsx",
+    "name": "WidgetErrorBoundary"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs11.test.tsx",
+    "name": "manda o erro do widget para o Sentry com o nome do widget"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs11.test.tsx",
+    "name": "continua gravando na tabela error_events"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "TelemetriaCabecalho"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "identifica a tela e mantém as quatro ações do painel"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "sem registro, exportar fica bloqueado mas limpar continua possível"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "durante a recarga só o Sync fica bloqueado"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "cada botão dispara a ação certa, uma vez por clique"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "limpar não apaga no clique: pede confirmação antes"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "cancelar a confirmação não apaga nada"
+   },
+   {
+    "file": "_resgate/2026-12-14/obs14.test.tsx",
+    "name": "confirmar apaga uma vez"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "name": "SLO 4 medido (PLA-T089)"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "name": "sem deteccao nao vira veredito de bom"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "name": "deteccao sem bloqueio e atencao, mesmo com volume alto"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "name": "todas bloqueadas e nenhum reincidente e bom"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "name": "IP reincidente sem bloqueio impede o veredito bom"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "name": "fonte cega derruba o veredito mesmo com numeros bons"
+   },
+   {
+    "file": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+    "name": "calcula taxa de falha de login do periodo"
+   },
    {
     "file": "docs/agentes/resgates/quote-comments/testes/QuoteCommentsSection.test.tsx",
     "name": "quote comments interface"
@@ -244129,6 +244555,34 @@
    {
     "file": "src/hooks/__tests__/useSearchHistory.test.ts",
     "name": "should clear history for a specific type"
+   },
+   {
+    "file": "src/hooks/__tests__/useSecurityLevels.test.ts",
+    "name": "SLO 4 medido (PLA-T089)"
+   },
+   {
+    "file": "src/hooks/__tests__/useSecurityLevels.test.ts",
+    "name": "sem deteccao nao vira veredito de bom"
+   },
+   {
+    "file": "src/hooks/__tests__/useSecurityLevels.test.ts",
+    "name": "deteccao sem bloqueio e atencao, mesmo com volume alto"
+   },
+   {
+    "file": "src/hooks/__tests__/useSecurityLevels.test.ts",
+    "name": "todas bloqueadas e nenhum reincidente e bom"
+   },
+   {
+    "file": "src/hooks/__tests__/useSecurityLevels.test.ts",
+    "name": "IP reincidente sem bloqueio impede o veredito bom"
+   },
+   {
+    "file": "src/hooks/__tests__/useSecurityLevels.test.ts",
+    "name": "fonte cega derruba o veredito mesmo com numeros bons"
+   },
+   {
+    "file": "src/hooks/__tests__/useSecurityLevels.test.ts",
+    "name": "calcula taxa de falha de login do periodo"
    },
    {
     "file": "src/hooks/__tests__/useSellerDiscountLimits.propagation.test.tsx",
@@ -275643,6 +276097,26 @@
     "name": "fail-open: HTTP 5xx → null"
    },
    {
+    "file": "supabase/functions/_shared/rate-limit-guard.test.ts",
+    "name": "libera quando a RPC autoriza"
+   },
+   {
+    "file": "supabase/functions/_shared/rate-limit-guard.test.ts",
+    "name": "429 com Retry-After quando a RPC bloqueia"
+   },
+   {
+    "file": "supabase/functions/_shared/rate-limit-guard.test.ts",
+    "name": "identificador usa o IP do gateway (último do x-forwarded-for)"
+   },
+   {
+    "file": "supabase/functions/_shared/rate-limit-guard.test.ts",
+    "name": "falha aberto quando a RPC devolve erro"
+   },
+   {
+    "file": "supabase/functions/_shared/rate-limit-guard.test.ts",
+    "name": "falha aberto quando a RPC devolve shape inesperado"
+   },
+   {
     "file": "supabase/functions/_shared/retry-backoff.test.ts",
     "name": "isTransientError detects statement timeout"
    },
@@ -276941,6 +277415,22 @@
    {
     "file": "supabase/functions/magic-up-score/index.limits.test.ts",
     "name": "corta os textos livres antes de compor o prompt"
+   },
+   {
+    "file": "supabase/functions/manage-users/authz.test.ts",
+    "name": "manage-users: papel atribuível no cadastro"
+   },
+   {
+    "file": "supabase/functions/manage-users/authz.test.ts",
+    "name": "rejeita os rótulos que passam em is_admin() e não são atribuíveis"
+   },
+   {
+    "file": "supabase/functions/manage-users/authz.test.ts",
+    "name": "aceita os papéis operacionais"
+   },
+   {
+    "file": "supabase/functions/manage-users/authz.test.ts",
+    "name": "aceita dev — quem concede é que precisa ser dev"
    },
    {
     "file": "supabase/functions/mockup-assistant/index.test.ts",
@@ -315220,6 +315710,14 @@
    },
    {
     "file": "tests/scripts/check-supabase-reference-catalog.test.mjs",
+    "name": "falha com exceção órfã: objeto já catalogado ou referência que não existe no arquivo"
+   },
+   {
+    "file": "tests/scripts/check-supabase-reference-catalog.test.mjs",
+    "name": "aceita exceção consumida e não a reporta como órfã"
+   },
+   {
+    "file": "tests/scripts/check-supabase-reference-catalog.test.mjs",
     "name": "aceita alias apenas pelo wrapper e destino documentados no catálogo"
    },
    {
@@ -316376,6 +316874,10 @@
    },
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
+    "name": "pula no replay a migration só de dados (shadow sem linhas) e falha fechado se ela ganhar DDL"
+   },
+   {
+    "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "não reescreve migrations fora do allowlist de compatibilidade do pipeline"
    },
    {
@@ -316645,10 +317147,6 @@
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "acha chave secreta nova do Supabase, URL de banco com senha, Slack, Google e PASSWORD literal"
-   },
-   {
-    "file": "tests/scripts/drift-baseline.test.mjs",
-    "name": "não acusa chave publicável, URL sem senha nem a palavra password em nome de objeto"
    },
    {
     "file": "tests/scripts/e2e-cart-artifact-safety.test.mjs",
@@ -326423,14 +326921,6 @@
     "call": "notify_discount_approval_request"
    },
    {
-    "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-    "call": "invoke("
-   },
-   {
-    "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-    "call": "notify"
-   },
-   {
     "file": "src/hooks/quotes/useQuoteBuilderState.ts",
     "call": "notify"
    },
@@ -326723,8 +327213,16 @@
     "call": "notify_quote_status_change"
    },
    {
+    "file": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
+    "call": "notify_discount_approval_request"
+   },
+   {
     "file": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
     "call": "notify"
+   },
+   {
+    "file": "supabase/rollbacks/20261214100000_rollback.sql",
+    "call": "notify_discount_approval_request"
    },
    {
     "file": "tests/contracts/webhook-schemas.ts",
@@ -329995,36 +330493,6 @@
     "using": "",
     "check": "is_admin_strict(auth.uid()) OR is_dev(auth.uid())",
     "src": "supabase/migrations/20260526140856_740ac9ec-3238-4350-90d5-a1967cd027b4.sql"
-   },
-   {
-    "name": "user_roles_insert_guarded",
-    "table": "user_roles",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
-    "src": "supabase/migrations/20260526220005_fix_005_user_roles_privilege_escalation.sql"
-   },
-   {
-    "name": "user_roles_update_guarded",
-    "table": "user_roles",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "is_admin_or_above((SELECT auth.uid()))",
-    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
-    "src": "supabase/migrations/20260526220005_fix_005_user_roles_privilege_escalation.sql"
-   },
-   {
-    "name": "user_roles_delete_guarded",
-    "table": "user_roles",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE is_admin_or_above((SELECT auth.uid())) END",
-    "check": "",
-    "src": "supabase/migrations/20260526220005_fix_005_user_roles_privilege_escalation.sql"
    },
    {
     "name": "Users can manage their own preferences",
@@ -334345,6 +334813,36 @@
     "using": "organization_id IN (SELECT attribute_groups.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid()))",
     "check": "",
     "src": "supabase/rollbacks/20261224160000_rollback.sql"
+   },
+   {
+    "name": "user_roles_insert_guarded",
+    "table": "user_roles",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
+    "src": "supabase/rollbacks/20261224230000_rollback.sql"
+   },
+   {
+    "name": "user_roles_update_guarded",
+    "table": "user_roles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "is_admin_or_above((SELECT auth.uid()))",
+    "check": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE ( EXISTS ( SELECT 1 FROM public.user_roles ur WHERE ur.user_id = (SELECT auth.uid()) AND ur.role IN ('dev', 'supervisor', 'admin') ) ) END",
+    "src": "supabase/rollbacks/20261224230000_rollback.sql"
+   },
+   {
+    "name": "user_roles_delete_guarded",
+    "table": "user_roles",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "CASE WHEN role = 'dev'::app_role THEN is_dev((SELECT auth.uid())) ELSE is_admin_or_above((SELECT auth.uid())) END",
+    "check": "",
+    "src": "supabase/rollbacks/20261224230000_rollback.sql"
    },
    {
     "name": "Users can view own notifications",
@@ -339594,7 +340092,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261223150000_rollback.sql",
+    "src": "supabase/rollbacks/20261224231000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _event text; _payload jsonb; BEGIN IF TG_OP = 'INSERT' THEN _event := 'quote.created'; ELSIF TG_OP = 'UPDATE' THEN IF OLD.status IS DISTINCT FROM NEW.status THEN _event := 'quote.' || NEW.status; ELSE RETURN NEW; END IF; ELSE RETURN NEW; END IF; _payload := jsonb_build_object( 'quote_id', NEW.id, 'quote_number', NEW.quote_number, 'status', NEW.status, 'old_status', OLD.status, 'seller_id', NEW.seller_id, 'client_id', NEW.client_id, 'client_name', NEW.client_name, 'client_company', NEW.client_company, 'subtotal', NEW.subtotal, 'total', NEW.total, 'discount_percent', NEW.discount_percent, 'valid_until', NEW.valid_until, 'event_at', now() ); INSERT INTO public.webhook_outbox (event, pay …",
@@ -343144,10 +343642,10 @@
     "args": "",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/migrations/20260426010557_27a64407-f199-43c2-87b2-e8aeaec63f40.sql",
-    "security_definer": true,
+    "src": "supabase/rollbacks/20261224230000_rollback.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "SELECT public.is_supervisor_or_above(auth.uid())",
+    "body": "SELECT public.is_supervisor_or_above(auth.uid());",
     "raises": [],
     "tables": []
    },
@@ -343495,10 +343993,10 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260625195535_reconcile_discount_approval_audit_idempotency_realtime.sql",
+    "src": "supabase/rollbacks/20261214100000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE seller_name TEXT; quote_num TEXT; admin_user RECORD; BEGIN IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN SELECT full_name INTO seller_name FROM public.profiles WHERE user_id = NEW.seller_id; SELECT quote_number INTO quote_num FROM public.quotes WHERE id = NEW.quote_id; FOR admin_user IN SELECT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP INSERT INTO public.workspace_notifications (user_id, title, message, type, category, action_url, metadata) VALUES (admin_user.user_id, '⚠️ Desconto acima do limite', COALESCE(seller_name, 'Vendedor') || ' solicitou ' || NEW.requested_discount_percent || '% de desconto no orçamento ' || COALESCE(quote_num, '') || ' (limite: …",
+    "body": "DECLARE seller_name TEXT; quote_num TEXT; admin_user RECORD; BEGIN IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN SELECT full_name INTO seller_name FROM public.profiles WHERE user_id = NEW.seller_id; SELECT quote_number INTO quote_num FROM public.quotes WHERE id = NEW.quote_id; FOR admin_user IN SELECT ur.user_id FROM public.user_roles ur WHERE ur.role = 'admin' LOOP INSERT INTO public.workspace_notifications (user_id, title, message, type, category, action_url, metadata) VALUES (admin_user.user_id, '?? Desconto acima do limite', COALESCE(seller_name, 'Vendedor') || ' solicitou ' || NEW.requested_discount_percent || '% de desconto no or?amento ' || COALESCE(quote_num, '') || ' (limite: …",
     "raises": [],
     "tables": [
      "profiles",
@@ -360037,6 +360535,21 @@
     "src": "supabase/migrations/20261213150000_spot_catalog_daily_sync.sql"
    },
    {
+    "function": "fn_expire_discount_approval_requests",
+    "msg": "fn_expire_discount_approval_requests: acesso negado",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
+    "function": "fn_expire_discount_approval_requests",
+    "msg": "fn_expire_discount_approval_requests: p_pending_ttl invalido (%)",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
+    "function": "fn_expire_discount_approval_requests",
+    "msg": "fn_expire_discount_approval_requests: p_limite invalido (%)",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
     "function": "fn_consent_logs_append_only",
     "msg": "consent_logs e append-only: revogacao deve ser uma linha nova com granted=false",
     "src": "supabase/migrations/20261214120000_create_consent_logs.sql"
@@ -364346,6 +364859,21 @@
      ]
     },
     "status": {
+     "bom": [
+      "compara:_resgate/2026-12-14/SecurityLevelsCard.tsx",
+      "compara:_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+      "compara:src/components/infrastructure/SecurityLevelsCard.tsx"
+     ],
+     "atencao": [
+      "compara:_resgate/2026-12-14/SecurityLevelsCard.tsx",
+      "compara:_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+      "compara:src/components/infrastructure/SecurityLevelsCard.tsx"
+     ],
+     "sem_dados": [
+      "compara:_resgate/2026-12-14/SecurityLevelsCard.tsx",
+      "compara:_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+      "compara:src/components/infrastructure/SecurityLevelsCard.tsx"
+     ],
      "error": [
       "compara:recovery/src-legacy/src/pages/SystemStatusPage.tsx",
       "compara:src/components/admin/connections/IssueMcpKeyForm.tsx",
@@ -372031,6 +372559,7 @@
    }
   ],
   "service_role_files": [
+   "_resgate/2026-12-14/rlguard.ts",
    "auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql",
    "auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql",
    "docs/db/LEDGER_DATA_2026-12-13.sql",
@@ -372155,6 +372684,7 @@
    "supabase/functions/_shared/external-db-telemetry.ts",
    "supabase/functions/_shared/kill_switch.ts",
    "supabase/functions/_shared/log-safety.ts",
+   "supabase/functions/_shared/rate-limit-guard.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/security.ts",
    "supabase/functions/_shared/token-revocation.ts",
@@ -372948,6 +373478,7 @@
    "supabase/migrations/20261210170000_embalagens_vinculo_manual_admin.sql",
    "supabase/migrations/20261211000000_restaura_fn_resolve_supplier_arrivals.sql",
    "supabase/migrations/20261211010000_alerta_spot_mede_estoque_no_ouro.sql",
+   "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql",
    "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql",
    "supabase/migrations/20261211030000_f23_prata_valida_e_reabre.sql",
    "supabase/migrations/20261211040000_f24b_sm_site_promote_pela_prata.sql",
@@ -372958,7 +373489,10 @@
    "supabase/migrations/20261213140500_supplier_credentials_para_vault.sql",
    "supabase/migrations/20261213150000_spot_catalog_daily_sync.sql",
    "supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql",
+   "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
    "supabase/migrations/20261214120000_create_consent_logs.sql",
+   "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
+   "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
    "supabase/migrations/20261218190000_dd133_empresa_emissora_proposta.sql",
    "supabase/migrations/20261219100000_r1_codigo_promo_fundacao.sql",
    "supabase/migrations/20261219120000_r1_emissao_ensaio.sql",
@@ -372980,7 +373514,6 @@
    "supabase/migrations/20261222150000_restaura_claim_confirm_notificacoes.sql",
    "supabase/migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql",
    "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql",
-   "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
    "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
    "supabase/migrations/20261223200000_revoke_anon_composicoes_produto.sql",
    "supabase/migrations/20261224100000_kit_collaborator_access.sql",
@@ -372989,6 +373522,7 @@
    "supabase/migrations/20261224170000_ci_vitality_monitor.sql",
    "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
    "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql",
+   "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -373127,6 +373661,7 @@
    "tests/sql/esteira/38_f4e_purge_arquiva_snapshots.sql",
    "tests/sql/esteira/39_f3c_recalcula_travas.sql",
    "tests/sql/esteira/42_r1_emissao_ensaio.sql",
+   "tests/sql/is-admin-supervisor/fixture.sql",
    "tests/sql/kit-quote/fixture.sql",
    "tests/sql/medallion-1-1/teste_1_1_promote_variants.sql",
    "tests/sql/promo-code/fixture.sql",
@@ -373648,7 +374183,6 @@
    "increment_webhook_dedupe_hit",
    "increment_webhook_stats",
    "invalidate_used_approval_token",
-   "is_admin",
    "is_admin_or_above",
    "is_admin_strict",
    "is_coord_or_above",
@@ -393931,6 +394465,14 @@
    },
    {
     "kind": "revoke",
+    "privs": "select",
+    "object": "mv_stock_velocity",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql"
+   },
+   {
+    "kind": "revoke",
     "privs": "all",
     "object": "_bkp_f24_backfill_prata_20261211",
     "objkind": "table",
@@ -394266,6 +394808,22 @@
     "src": "supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_expire_discount_approval_requests",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_expire_discount_approval_requests",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select",
     "object": "consent_logs",
@@ -394304,6 +394862,78 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261214120000_create_consent_logs.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "view_gate_backup",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "view_gate_backup",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_gate_view_admin",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_gate_view_admin",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "esteira_rpcs_protegidas",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "esteira_rpcs_protegidas",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_lockdown_esteira_rpcs_internas",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_lockdown_esteira_rpcs_internas",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fn_relock_esteira_rpcs_internas",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql"
    },
    {
     "kind": "revoke",
@@ -394891,86 +395521,6 @@
    },
    {
     "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_slug",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_slug",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_link_create",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_link_create",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_link_revoke",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_link_revoke",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_open",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_open",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "magazine_recipient_progress",
-    "objkind": "function",
-    "roles": "PUBLIC, anon",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "magazine_recipient_progress",
-    "objkind": "function",
-    "roles": "anon, authenticated, service_role",
-    "src": "supabase/migrations/20261223150000_revista_link_por_cliente.sql"
-   },
-   {
-    "kind": "revoke",
     "privs": "all",
     "object": "consent_logs",
     "objkind": "table",
@@ -395336,6 +395886,38 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_admin",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
    },
    {
     "kind": "revoke",
@@ -397568,6 +398150,14 @@
     "objkind": "function",
     "roles": "anon",
     "src": "supabase/rollbacks/20261210170000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "mv_stock_velocity",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261211013000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -403784,6 +404374,13 @@
    },
    {
     "kind": "rpc",
+    "msg": "RPC `create_quote_approval_link` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/components/quotes/QuoteApprovalLinkDialog.tsx"
+    ]
+   },
+   {
+    "kind": "rpc",
     "msg": "RPC `dashboard_rpc` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -404078,6 +404675,20 @@
     "kind": "dinâmico",
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
+     "_resgate/2026-12-14/useSecurityLevels.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "_resgate/2026-12-14/useSecurityLevels2.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
      "recovery/src-legacy/src/pages/SystemStatusPage.tsx"
     ]
    },
@@ -404114,6 +404725,13 @@
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "src/components/freight-plan/__tests__/freightPlanCard.harness.tsx"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "src/hooks/infrastructure/useSecurityLevels.ts"
     ]
    },
    {
@@ -404733,7 +405351,7 @@
   },
   "vitest.config.ts": {
    "path": "vitest.config.ts",
-   "lines": 228,
+   "lines": 230,
    "exports": [
     "default defineConfig"
    ],
@@ -404760,6 +405378,273 @@
    ],
    "env": [
     "CHANGED_FILES"
+   ]
+  },
+  "_resgate/2026-12-14/SecurityLevelsCard.tsx": {
+   "path": "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+   "lines": 129,
+   "exports": [
+    "function SecurityLevelsCard"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "bom",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "atencao",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "atencao",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "sem_dados",
+     "kind": "compara"
+    }
+   ]
+  },
+  "_resgate/2026-12-14/SecurityLevelsCard2.tsx": {
+   "path": "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+   "lines": 152,
+   "exports": [
+    "function SecurityLevelsCard"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "bom",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "atencao",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "atencao",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "sem_dados",
+     "kind": "compara"
+    }
+   ]
+  },
+  "_resgate/2026-12-14/db-perf.lib.ts": {
+   "path": "_resgate/2026-12-14/db-perf.lib.ts",
+   "lines": 49,
+   "exports": [
+    "const TABLES_TO_EXPLAIN",
+    "const RPC_ERROR_PREFIX",
+    "const QUERIES_TO_EXPLAIN",
+    "interface PlanOutcome",
+    "function inspectPlanOutput"
+   ],
+   "doc": "Regras do gate `db-performance-audit.mjs`, separadas para poder testar sem rede. O RPC `inspect_query_plan` captura a exceção e devolve o erro como texto (`'Error executing EXPLAIN: ...'`, migration 20260513165451). Quem só olha o `error` do supabase-js lê isso como sucesso e o gate fica verde mesmo …"
+  },
+  "_resgate/2026-12-14/drtest.ts": {
+   "path": "_resgate/2026-12-14/drtest.ts",
+   "lines": 64
+  },
+  "_resgate/2026-12-14/header-help-center.test.tsx": {
+   "path": "_resgate/2026-12-14/header-help-center.test.tsx",
+   "lines": 87,
+   "is_test": true,
+   "tests": [
+    "Header - central de ajuda alcancavel",
+    "o menu do usuario abre a central de ajuda em /help"
+   ]
+  },
+  "_resgate/2026-12-14/novabusca.test.tsx": {
+   "path": "_resgate/2026-12-14/novabusca.test.tsx",
+   "lines": 191,
+   "is_test": true,
+   "tests": [
+    "CotacaoMultiCanal - nova busca com cotacao em tela",
+    "primeira busca (nada em tela) roda direto, sem perguntar",
+    "com cotacao respondida em tela, a busca pede confirmacao e nao apaga nada",
+    "cancelar mantem os resultados; buscar de novo segue"
+   ]
+  },
+  "_resgate/2026-12-14/obs11.test.tsx": {
+   "path": "_resgate/2026-12-14/obs11.test.tsx",
+   "lines": 56,
+   "is_test": true,
+   "errors": [
+    "falha do widget"
+   ],
+   "tests": [
+    "WidgetErrorBoundary",
+    "manda o erro do widget para o Sentry com o nome do widget",
+    "continua gravando na tabela error_events"
+   ]
+  },
+  "_resgate/2026-12-14/obs14.test.tsx": {
+   "path": "_resgate/2026-12-14/obs14.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "tests": [
+    "TelemetriaCabecalho",
+    "identifica a tela e mantém as quatro ações do painel",
+    "sem registro, exportar fica bloqueado mas limpar continua possível",
+    "durante a recarga só o Sync fica bloqueado",
+    "cada botão dispara a ação certa, uma vez por clique",
+    "limpar não apaga no clique: pede confirmação antes",
+    "cancelar a confirmação não apaga nada",
+    "confirmar apaga uma vez"
+   ]
+  },
+  "_resgate/2026-12-14/rlguard.ts": {
+   "path": "_resgate/2026-12-14/rlguard.ts",
+   "lines": 96,
+   "exports": [
+    "interface PublicRateLimit",
+    "function clientIp",
+    "function enforcePublicRateLimit"
+   ],
+   "rpc": [
+    "check_rate_limit"
+   ],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "supabase/functions/_shared/rate-limit-guard.ts"
+   ],
+   "doc": "supabase/functions/_shared/rate-limit-guard.ts PLC-38: o limitador transacional (`check_rate_limit`) so existia em parte das edges. `RateLimiter` de `rate-limiter.ts` guarda a janela em memoria do isolate e nao vale entre instancias, entao aqui a fonte e sempre a RPC no banco. Politica: falha aberto …",
+   "uses_service_role": true
+  },
+  "_resgate/2026-12-14/useSecurityLevels.test.ts": {
+   "path": "_resgate/2026-12-14/useSecurityLevels.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "SLO 4 medido (PLA-T089)",
+    "sem deteccao nao vira veredito de bom",
+    "deteccao sem bloqueio e atencao, mesmo com volume alto",
+    "todas bloqueadas e nenhum reincidente e bom",
+    "IP reincidente sem bloqueio impede o veredito bom",
+    "fonte cega derruba o veredito mesmo com numeros bons",
+    "calcula taxa de falha de login do periodo"
+   ]
+  },
+  "_resgate/2026-12-14/useSecurityLevels.ts": {
+   "path": "_resgate/2026-12-14/useSecurityLevels.ts",
+   "lines": 174,
+   "exports": [
+    "const SECURITY_WINDOW_DAYS",
+    "const MIN_DETECTIONS",
+    "const REPEAT_FAILURE_THRESHOLD",
+    "const SECURITY_ROW_LIMIT",
+    "type SecurityStatus",
+    "interface SecuritySource",
+    "interface SecurityLevelsResult",
+    "function buildSecurityLevels",
+    "function fetchSecurityLevels",
+    "function useSecurityLevels"
+   ],
+   "dyn_from": 1,
+   "enums": [
+    {
+     "name": "SecurityStatus",
+     "values": "bom | atencao | sem_dados"
+    }
+   ],
+   "params": [
+    {
+     "name": "SECURITY_WINDOW_DAYS",
+     "value": "30"
+    },
+    {
+     "name": "MIN_DETECTIONS",
+     "value": "10"
+    },
+    {
+     "name": "REPEAT_FAILURE_THRESHOLD",
+     "value": "5"
+    },
+    {
+     "name": "SECURITY_ROW_LIMIT",
+     "value": "5000"
+    }
+   ],
+   "rule_comments": [
+    "* Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */"
+   ],
+   "hooks": [
+    "useSecurityLevels"
+   ],
+   "temporal": [
+    "const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();",
+    "staleTime: 5 * 60 * 1000,"
+   ]
+  },
+  "_resgate/2026-12-14/useSecurityLevels2.ts": {
+   "path": "_resgate/2026-12-14/useSecurityLevels2.ts",
+   "lines": 203,
+   "exports": [
+    "const SECURITY_WINDOW_DAYS",
+    "const MIN_DETECTIONS",
+    "const REPEAT_FAILURE_THRESHOLD",
+    "const SECURITY_ROW_LIMIT",
+    "type SecurityStatus",
+    "interface SecuritySource",
+    "interface SecurityLevelsResult",
+    "interface BotRow",
+    "interface LoginRow",
+    "function buildSecurityLevels",
+    "function fetchSecurityLevels",
+    "function useSecurityLevels"
+   ],
+   "dyn_from": 1,
+   "enums": [
+    {
+     "name": "SecurityStatus",
+     "values": "bom | atencao | sem_dados"
+    }
+   ],
+   "params": [
+    {
+     "name": "SECURITY_WINDOW_DAYS",
+     "value": "30"
+    },
+    {
+     "name": "MIN_DETECTIONS",
+     "value": "10"
+    },
+    {
+     "name": "REPEAT_FAILURE_THRESHOLD",
+     "value": "5"
+    },
+    {
+     "name": "SECURITY_ROW_LIMIT",
+     "value": "5000"
+    }
+   ],
+   "rule_comments": [
+    "* Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */"
+   ],
+   "hooks": [
+    "useSecurityLevels"
+   ],
+   "temporal": [
+    "const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();",
+    "staleTime: 5 * 60 * 1000,"
    ]
   },
   "api/health.ts": {
@@ -429985,7 +430870,7 @@
   },
   "scripts/check-supabase-reference-catalog.mjs": {
    "path": "scripts/check-supabase-reference-catalog.mjs",
-   "lines": 572,
+   "lines": 590,
    "exports": [
     "function scanSupabaseReferences",
     "function collectProjectSupabaseReferences",
@@ -430475,7 +431360,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1911,
+   "lines": 1942,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -430520,6 +431405,7 @@
     "${contexto}; encontrado(s) ${rewritten}",
     "${fileName}: esperada 1 ocorrencia da checagem de ACL de plataforma; encontrada(s) ${ocorrencias}. ",
     "${fileName}: esperada 1 ocorrencia da conferência de dados; encontrada(s) ${ocorrencias}. ",
+    "${fileName}: marcada como só de dados no replay, mas tem DDL (",
     "${label} ilegível: ${error.message}",
     "${label} não é um objeto JSON",
     "${label}: ",
@@ -449586,6 +450472,38 @@
     "function HomeHighlights"
    ]
   },
+  "src/components/infrastructure/SecurityLevelsCard.tsx": {
+   "path": "src/components/infrastructure/SecurityLevelsCard.tsx",
+   "lines": 152,
+   "exports": [
+    "function SecurityLevelsCard"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "bom",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "atencao",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "atencao",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "sem_dados",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/components/intelligence/CategoryRanking.tsx": {
    "path": "src/components/intelligence/CategoryRanking.tsx",
    "lines": 407,
@@ -460666,7 +461584,7 @@
      "kind": "filtra"
     }
    ],
-   "doc": "QuoteApprovalLinkButton — emite (ou reaproveita) o link público de aprovação do orçamento e entrega ao vendedor para enviar ao cliente. O token vive em `quote_approval_tokens` (RLS `qatokens_insert_scope`: o próprio vendedor pode inserir). O portal que o cliente abre é `/aprovar/:token`.",
+   "doc": "QuoteApprovalLinkButton — emite (ou reaproveita) o link público de aprovação do orçamento e entrega ao vendedor para enviar ao cliente. O token vive em `quote_approval_tokens` (RLS `qatokens_insert_scope`: o próprio vendedor pode inserir). O portal que o cliente abre é `/aprovacao/:token`.",
    "calc_fns": [
     {
      "name": "generateLink",
@@ -460680,9 +461598,12 @@
   },
   "src/components/quotes/QuoteApprovalLinkDialog.tsx": {
    "path": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-   "lines": 226,
+   "lines": 231,
    "exports": [
     "function QuoteApprovalLinkDialog"
+   ],
+   "rpc": [
+    "create_quote_approval_link"
    ],
    "errors": [
     "Não foi possível copiar. Selecione o link e copie manualmente."
@@ -467805,6 +468726,20 @@
     "should clear history for a specific type"
    ]
   },
+  "src/hooks/__tests__/useSecurityLevels.test.ts": {
+   "path": "src/hooks/__tests__/useSecurityLevels.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "SLO 4 medido (PLA-T089)",
+    "sem deteccao nao vira veredito de bom",
+    "deteccao sem bloqueio e atencao, mesmo com volume alto",
+    "todas bloqueadas e nenhum reincidente e bom",
+    "IP reincidente sem bloqueio impede o veredito bom",
+    "fonte cega derruba o veredito mesmo com numeros bons",
+    "calcula taxa de falha de login do periodo"
+   ]
+  },
   "src/hooks/__tests__/useSellerDiscountLimits.propagation.test.tsx": {
    "path": "src/hooks/__tests__/useSellerDiscountLimits.propagation.test.tsx",
    "lines": 88,
@@ -474384,6 +475319,59 @@
     "chama admin_health_check_gravacao",
     "42501 vira permissionDenied",
     "desabilitado não chama a RPC"
+   ]
+  },
+  "src/hooks/infrastructure/useSecurityLevels.ts": {
+   "path": "src/hooks/infrastructure/useSecurityLevels.ts",
+   "lines": 203,
+   "exports": [
+    "const SECURITY_WINDOW_DAYS",
+    "const MIN_DETECTIONS",
+    "const REPEAT_FAILURE_THRESHOLD",
+    "const SECURITY_ROW_LIMIT",
+    "type SecurityStatus",
+    "interface SecuritySource",
+    "interface SecurityLevelsResult",
+    "interface BotRow",
+    "interface LoginRow",
+    "function buildSecurityLevels",
+    "function fetchSecurityLevels",
+    "function useSecurityLevels"
+   ],
+   "dyn_from": 1,
+   "enums": [
+    {
+     "name": "SecurityStatus",
+     "values": "atencao | bom | sem_dados"
+    }
+   ],
+   "params": [
+    {
+     "name": "SECURITY_WINDOW_DAYS",
+     "value": "30"
+    },
+    {
+     "name": "MIN_DETECTIONS",
+     "value": "10"
+    },
+    {
+     "name": "REPEAT_FAILURE_THRESHOLD",
+     "value": "5"
+    },
+    {
+     "name": "SECURITY_ROW_LIMIT",
+     "value": "5000"
+    }
+   ],
+   "rule_comments": [
+    "* Mínimo de detecções para o veredito valer (não classificar com 3 linhas). */"
+   ],
+   "hooks": [
+    "useSecurityLevels"
+   ],
+   "temporal": [
+    "const since = new Date(Date.now() - SECURITY_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();",
+    "staleTime: 5 * 60 * 1000,"
    ]
   },
   "src/hooks/intelligence/index.ts": {
@@ -484571,36 +485559,6 @@
     "useMarkQuoteViewed",
     "useSignPublicQuote",
     "useRespondPublicQuote"
-   ]
-  },
-  "src/hooks/quotes/useQuoteApprovalPublic.ts": {
-   "path": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-   "lines": 100,
-   "exports": [
-    "interface QuoteApprovalSummary",
-    "function useQuoteApproval",
-    "function describeApprovalError"
-   ],
-   "rpc": [
-    "submit_quote_response"
-   ],
-   "invokes": [
-    "notify-quote-client-response"
-   ],
-   "errors": [
-    "link_invalido",
-    "resposta_nao_registrada"
-   ],
-   "rule_comments": [
-    "cliente ja esta gravada e nao pode ser desfeita por causa de rede."
-   ],
-   "doc": "useQuoteApprovalPublic — fluxo público de aprovação de orçamento (sem login). O cliente recebe o link /aprovacao/:token, vê número, valor e validade, aprova ou recusa e o vendedor é notificado pelo trigger do banco.",
-   "hooks": [
-    "useQuoteApproval"
-   ],
-   "side_effects": [
-    "invoke(",
-    "notify"
    ]
   },
   "src/hooks/quotes/useQuoteBuilderCalcs.ts": {
@@ -498655,7 +499613,7 @@
   },
   "src/lib/legal/consent.ts": {
    "path": "src/lib/legal/consent.ts",
-   "lines": 65,
+   "lines": 66,
    "exports": [
     "const CONSENT_VERSIONS",
     "type ConsentKind",
@@ -501204,7 +502162,7 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 1363,
+   "lines": 1380,
    "exports": [
     "type RouteRole",
     "type RouteGuard",
@@ -501224,6 +502182,16 @@
     }
    ],
    "status_values": [
+    {
+     "field": "role",
+     "value": "public",
+     "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "public",
+     "kind": "escreve"
+    },
     {
      "field": "role",
      "value": "public",
@@ -505606,7 +506574,7 @@
   },
   "src/pages/admin/AdminSegurancaAcessoPage.tsx": {
    "path": "src/pages/admin/AdminSegurancaAcessoPage.tsx",
-   "lines": 732,
+   "lines": 734,
    "exports": [
     "function AdminSegurancaAcessoPage"
    ],
@@ -512928,7 +513896,7 @@
   },
   "src/pages/quotes/PublicQuoteApprovalPage.tsx": {
    "path": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
-   "lines": 306,
+   "lines": 337,
    "exports": [
     "function PublicQuoteApprovalPage"
    ],
@@ -512942,14 +513910,6 @@
    "rule_comments": [
     "mas a regra de negócio exige identificação do aprovador."
    ]
-  },
-  "src/pages/quotes/QuoteApprovalPage.tsx": {
-   "path": "src/pages/quotes/QuoteApprovalPage.tsx",
-   "lines": 177,
-   "exports": [
-    "function QuoteApprovalPage"
-   ],
-   "doc": "QuoteApprovalPage — pagina publica (/aprovacao/:token) onde o cliente aprova ou recusa o orcamento sem precisar de login. O vendedor e notificado pelo banco."
   },
   "src/pages/quotes/QuoteBuilder.e2e.test.tsx": {
    "path": "src/pages/quotes/QuoteBuilder.e2e.test.tsx",
@@ -515566,7 +516526,7 @@
   },
   "src/routes/public-routes.tsx": {
    "path": "src/routes/public-routes.tsx",
-   "lines": 88,
+   "lines": 93,
    "exports": [
     "const publicRoutes"
    ],
@@ -515637,6 +516597,12 @@
     {
      "path": "/aprovar/:token",
      "component": "QuoteApprovalPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/aprovacao/:token",
+     "component": "PublicQuoteApprovalPage",
      "guard": "",
      "roles": []
     },
@@ -516421,7 +517387,7 @@
      "kind": "compara"
     }
    ],
-   "doc": "Link da revista por cliente (contato do CRM) — criação, listagem de aberturas, revogação e o lado público (abertura via /api/revista-abrir + progresso de página). Banco: migration 20261223150000_revista_link_por_cliente.sql. Escrita só por RPC; leitura das tabelas pela RLS (admin, quem gerou o link …",
+   "doc": "Link da revista por cliente (contato do CRM) — criação, listagem de aberturas, revogação e o lado público (abertura via /api/revista-abrir + progresso de página). Banco: migration 20261223180000_revista_link_por_cliente.sql (aplicada em produção fora do fluxo do workflow; conferida em 2026-12-14 — v …",
    "pagination": [
     "1000"
    ]
@@ -522598,6 +523564,44 @@
    ],
    "doc": "Helper para registrar tentativas bloqueadas de acesso a chaves MCP. Dispara `record_mcp_access_violation` no banco, que por sua vez verifica o threshold de abuso e gera alertas para admins. Falhas de log são silenciadas para nunca derrubar o caminho de erro."
   },
+  "supabase/functions/_shared/rate-limit-guard.test.ts": {
+   "path": "supabase/functions/_shared/rate-limit-guard.test.ts",
+   "lines": 54,
+   "is_test": true,
+   "rule_comments": [
+    "supabase/functions/_shared/rate-limit-guard.test.ts"
+   ],
+   "doc": "supabase/functions/_shared/rate-limit-guard.test.ts",
+   "tests": [
+    "libera quando a RPC autoriza",
+    "429 com Retry-After quando a RPC bloqueia",
+    "identificador usa o IP do gateway (último do x-forwarded-for)",
+    "falha aberto quando a RPC devolve erro",
+    "falha aberto quando a RPC devolve shape inesperado"
+   ]
+  },
+  "supabase/functions/_shared/rate-limit-guard.ts": {
+   "path": "supabase/functions/_shared/rate-limit-guard.ts",
+   "lines": 100,
+   "exports": [
+    "interface PublicRateLimit",
+    "interface RateLimitDeps",
+    "function enforcePublicRateLimit"
+   ],
+   "rpc": [
+    "check_rate_limit"
+   ],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "supabase/functions/_shared/rate-limit-guard.ts",
+    "de autenticação, onde o balde é por IP e não por chave de negócio."
+   ],
+   "doc": "supabase/functions/_shared/rate-limit-guard.ts PLC-38: nem toda edge pública passa pelo `RateLimiter` de `rate-limiter.ts` (que usa a RPC `check_edge_rate_limit`). Este guard usa a outra RPC transacional do banco, `check_rate_limit`, e é a via para endpoints públicos de autenticação, onde o balde é …",
+   "uses_service_role": true
+  },
   "supabase/functions/_shared/rate-limiter.ts": {
    "path": "supabase/functions/_shared/rate-limiter.ts",
    "lines": 143,
@@ -524896,7 +525900,7 @@
   },
   "supabase/functions/check-login/index.ts": {
    "path": "supabase/functions/check-login/index.ts",
-   "lines": 182,
+   "lines": 195,
    "rpc": [
     "fn_check_login_allowed"
    ],
@@ -529527,9 +530531,37 @@
     "3) Todo texto livre é cortado no máximo previsto antes de compor o prompt."
    ]
   },
+  "supabase/functions/manage-users/authz.test.ts": {
+   "path": "supabase/functions/manage-users/authz.test.ts",
+   "lines": 20,
+   "is_test": true,
+   "tests": [
+    "manage-users: papel atribuível no cadastro",
+    "rejeita os rótulos que passam em is_admin() e não são atribuíveis",
+    "aceita os papéis operacionais",
+    "aceita dev — quem concede é que precisa ser dev"
+   ]
+  },
+  "supabase/functions/manage-users/authz.ts": {
+   "path": "supabase/functions/manage-users/authz.ts",
+   "lines": 24,
+   "exports": [
+    "const createRoleSchema",
+    "type CreateRole"
+   ],
+   "zod": [
+    {
+     "name": "createRoleSchema",
+     "kind": "enum",
+     "body": "[ 'dev', 'supervisor', 'coordenador', 'agente', 'vendedor', ]",
+     "refines": [],
+     "chain": []
+    }
+   ]
+  },
   "supabase/functions/manage-users/index.ts": {
    "path": "supabase/functions/manage-users/index.ts",
-   "lines": 501,
+   "lines": 503,
    "tables": [
     {
      "table": "user_roles",
@@ -529609,13 +530641,6 @@
      "chain": []
     },
     {
-     "name": "roleSchema",
-     "kind": "enum",
-     "body": "['dev', 'supervisor', 'coordenador', 'agente', 'vendedor', 'admin', 'manager']",
-     "refines": [],
-     "chain": []
-    },
-    {
      "name": "promotionRoleSchema",
      "kind": "enum",
      "body": "['supervisor', 'coordenador', 'agente', 'vendedor']",
@@ -529625,7 +530650,7 @@
     {
      "name": "CreateSchema",
      "kind": "object",
-     "body": "{ action: z.literal('create'), email: emailSchema, password: z.string().min(8).max(128), full_name: z.string().max(200).optional().default(''), role: roleSchema.optional(), }",
+     "body": "{ action: z.literal('create'), email: emailSchema, password: z.string().min(8).max(128), full_name: z.string().max(200).optional().default(''), role: createRoleSchema.optional(), }",
      "refines": [],
      "chain": []
     },
@@ -548926,7 +549951,7 @@
   },
   "supabase/migrations/20261207031500_perf_spot_prices_indice_e_set_based.sql": {
    "path": "supabase/migrations/20261207031500_perf_spot_prices_indice_e_set_based.sql",
-   "lines": 171
+   "lines": 154
   },
   "supabase/migrations/20261207040500_corrige_view_badge_produto.sql": {
    "path": "supabase/migrations/20261207040500_corrige_view_badge_produto.sql",
@@ -549480,6 +550505,15 @@
    "path": "supabase/migrations/20261211012000_reembrulha_crons_kit_ficha.sql",
    "lines": 48
   },
+  "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql": {
+   "path": "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql",
+   "lines": 34,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261211014000_medallion_4_2c_security_barrier_views_publicas.sql": {
+   "path": "supabase/migrations/20261211014000_medallion_4_2c_security_barrier_views_publicas.sql",
+   "lines": 41
+  },
   "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql": {
    "path": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql",
    "lines": 337,
@@ -549598,9 +550632,27 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql": {
+   "path": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
+   "lines": 207,
+   "side_effects": [
+    "notify_discount_approval_request"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261214120000_create_consent_logs.sql": {
    "path": "supabase/migrations/20261214120000_create_consent_logs.sql",
    "lines": 146,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql": {
+   "path": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
+   "lines": 103,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql": {
+   "path": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+   "lines": 158,
    "uses_service_role": true
   },
   "supabase/migrations/20261215120000_backfill_supplier_external_id_recorrente.sql": {
@@ -549610,6 +550662,10 @@
   "supabase/migrations/20261215170000_calendario_product_count.sql": {
    "path": "supabase/migrations/20261215170000_calendario_product_count.sql",
    "lines": 65
+  },
+  "supabase/migrations/20261215220000_seed_personalizacao_vision360_grupos_locais.sql": {
+   "path": "supabase/migrations/20261215220000_seed_personalizacao_vision360_grupos_locais.sql",
+   "lines": 203
   },
   "supabase/migrations/20261216094516_fn_rupture_plano_compra.sql": {
    "path": "supabase/migrations/20261216094516_fn_rupture_plano_compra.sql",
@@ -549835,22 +550891,6 @@
    "path": "supabase/migrations/20261223140100_webhook_outbox_cron.sql",
    "lines": 25
   },
-  "supabase/migrations/20261223150000_revista_link_por_cliente.sql": {
-   "path": "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-   "lines": 613,
-   "role_checks": [
-    "admin"
-   ],
-   "temporal": [
-    "AND o2.last_seen_at > pg_catalog.now() - interval '30 minutes'",
-    "WHERE link_id = v_link.id AND opened_at > pg_catalog.now() - interval '1 day') >= 300 THEN"
-   ],
-   "uses_service_role": true
-  },
-  "supabase/migrations/20261223150000_webhooks_quote_order_discount.sql": {
-   "path": "supabase/migrations/20261223150000_webhooks_quote_order_discount.sql",
-   "lines": 137
-  },
   "supabase/migrations/20261223160000_consent_logs_lgpd.sql": {
    "path": "supabase/migrations/20261223160000_consent_logs_lgpd.sql",
    "lines": 87
@@ -549933,6 +550973,15 @@
   "supabase/migrations/20261224220000_desativa_webhook_champions_projeto_antigo.sql": {
    "path": "supabase/migrations/20261224220000_desativa_webhook_champions_projeto_antigo.sql",
    "lines": 33
+  },
+  "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql": {
+   "path": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
+   "lines": 109,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql": {
+   "path": "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
+   "lines": 137
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
@@ -551444,6 +552493,14 @@
    "path": "supabase/rollbacks/20261211012000_rollback.sql",
    "lines": 16
   },
+  "supabase/rollbacks/20261211013000_rollback.sql": {
+   "path": "supabase/rollbacks/20261211013000_rollback.sql",
+   "lines": 3
+  },
+  "supabase/rollbacks/20261211014000_rollback.sql": {
+   "path": "supabase/rollbacks/20261211014000_rollback.sql",
+   "lines": 4
+  },
   "supabase/rollbacks/20261211020000_rollback.sql": {
    "path": "supabase/rollbacks/20261211020000_rollback.sql",
    "lines": 24
@@ -551524,9 +552581,24 @@
    "path": "supabase/rollbacks/20261213160000_rollback.sql",
    "lines": 29
   },
+  "supabase/rollbacks/20261214100000_rollback.sql": {
+   "path": "supabase/rollbacks/20261214100000_rollback.sql",
+   "lines": 67,
+   "side_effects": [
+    "notify_discount_approval_request"
+   ]
+  },
   "supabase/rollbacks/20261214120000_rollback.sql": {
    "path": "supabase/rollbacks/20261214120000_rollback.sql",
    "lines": 8
+  },
+  "supabase/rollbacks/20261214130000_rollback.sql": {
+   "path": "supabase/rollbacks/20261214130000_rollback.sql",
+   "lines": 32
+  },
+  "supabase/rollbacks/20261214140000_rollback.sql": {
+   "path": "supabase/rollbacks/20261214140000_rollback.sql",
+   "lines": 30
   },
   "supabase/rollbacks/20261215120000_rollback.sql": {
    "path": "supabase/rollbacks/20261215120000_rollback.sql",
@@ -551535,6 +552607,10 @@
   "supabase/rollbacks/20261215170000_rollback.sql": {
    "path": "supabase/rollbacks/20261215170000_rollback.sql",
    "lines": 45
+  },
+  "supabase/rollbacks/20261215220000_rollback.sql": {
+   "path": "supabase/rollbacks/20261215220000_rollback.sql",
+   "lines": 29
   },
   "supabase/rollbacks/20261216094516_rollback.sql": {
    "path": "supabase/rollbacks/20261216094516_rollback.sql",
@@ -551719,10 +552795,6 @@
    "path": "supabase/rollbacks/20261223130000_rollback.sql",
    "lines": 415
   },
-  "supabase/rollbacks/20261223150000_rollback.sql": {
-   "path": "supabase/rollbacks/20261223150000_rollback.sql",
-   "lines": 53
-  },
   "supabase/rollbacks/20261223160000_rollback.sql": {
    "path": "supabase/rollbacks/20261223160000_rollback.sql",
    "lines": 2
@@ -551772,6 +552844,14 @@
   "supabase/rollbacks/20261224220000_rollback.sql": {
    "path": "supabase/rollbacks/20261224220000_rollback.sql",
    "lines": 8
+  },
+  "supabase/rollbacks/20261224230000_rollback.sql": {
+   "path": "supabase/rollbacks/20261224230000_rollback.sql",
+   "lines": 69
+  },
+  "supabase/rollbacks/20261224231000_rollback.sql": {
+   "path": "supabase/rollbacks/20261224231000_rollback.sql",
+   "lines": 53
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -558931,7 +560011,7 @@
    "params": [
     {
      "name": "ALVO",
-     "value": "'20261223150000_webhooks_quote_order_discount.sql'"
+     "value": "'20261224231000_webhooks_quote_order_discount.sql'"
     }
    ],
    "rule_comments": [
@@ -573047,7 +574127,7 @@
   },
   "tests/scripts/check-supabase-reference-catalog.test.mjs": {
    "path": "tests/scripts/check-supabase-reference-catalog.test.mjs",
-   "lines": 131,
+   "lines": 175,
    "is_test": true,
    "tables": [
     {
@@ -573083,6 +574163,14 @@
      "op": "ref"
     },
     {
+     "table": "products",
+     "op": "ref"
+    },
+    {
+     "table": "stock_notes",
+     "op": "ref"
+    },
+    {
      "table": "customization_price_tables",
      "op": "ref"
     }
@@ -573099,6 +574187,8 @@
     "check-supabase-reference-catalog",
     "separa PostgREST canônico, Storage, clientes externos, wrappers e placeholders",
     "bloqueia novo objeto ausente e novo despacho dinâmico, mas preserva baseline source-scoped",
+    "falha com exceção órfã: objeto já catalogado ou referência que não existe no arquivo",
+    "aceita exceção consumida e não a reporta como órfã",
     "aceita alias apenas pelo wrapper e destino documentados no catálogo"
    ]
   },
@@ -573620,7 +574710,7 @@
   },
   "tests/scripts/drift-baseline.test.mjs": {
    "path": "tests/scripts/drift-baseline.test.mjs",
-   "lines": 1607,
+   "lines": 1615,
    "is_test": true,
    "params": [
     {
@@ -573657,6 +574747,7 @@
     "aceita a migration real da #3550 (1 índice CONCURRENTLY) no replay do shadow",
     "neutraliza no replay a conferência de dados da 20261205151500 e preserva o resto",
     "falha fechado se a conferência da 20261205151500 mudar",
+    "pula no replay a migration só de dados (shadow sem linhas) e falha fechado se ela ganhar DDL",
     "não reescreve migrations fora do allowlist de compatibilidade do pipeline",
     "aceita a migration real da #4093 (1 índice CONCURRENTLY) no replay do shadow",
     "remove CONCURRENTLY dos 48 DROP INDEX do PERF-005 no replay do shadow",
@@ -573724,8 +574815,7 @@
     "aceita entrada que nomeia o objeto",
     "o arquivo versionado continua carregando",
     "findSecrets — formatos além de JWT",
-    "acha chave secreta nova do Supabase, URL de banco com senha, Slack, Google e PASSWORD literal",
-    "não acusa chave publicável, URL sem senha nem a palavra password em nome de objeto"
+    "acha chave secreta nova do Supabase, URL de banco com senha, Slack, Google e PASSWORD literal"
    ],
    "uses_service_role": true
   },
@@ -576574,7 +577664,7 @@
   },
   "tests/sql/esteira/20_lockdown_rpcs_internas.sql": {
    "path": "tests/sql/esteira/20_lockdown_rpcs_internas.sql",
-   "lines": 175,
+   "lines": 208,
    "uses_service_role": true
   },
   "tests/sql/esteira/21_estoque_xbz_opcao_a.sql": {
@@ -576664,6 +577754,18 @@
     "SET imported_at = now() - interval '2 days', created_at = now() - interval '2 days',",
     "updated_at = now() - interval '2 days'"
    ]
+  },
+  "tests/sql/is-admin-supervisor/cases.sql": {
+   "path": "tests/sql/is-admin-supervisor/cases.sql",
+   "lines": 58
+  },
+  "tests/sql/is-admin-supervisor/fixture.sql": {
+   "path": "tests/sql/is-admin-supervisor/fixture.sql",
+   "lines": 187,
+   "role_checks": [
+    "dev"
+   ],
+   "uses_service_role": true
   },
   "tests/sql/kit-fit-parity/assert.sql": {
    "path": "tests/sql/kit-fit-parity/assert.sql",
@@ -579252,513 +580354,490 @@
   }
  },
  "git": {
-  "sha": "4d1c7c6edadc07148ab563e7b69e4f4ff6e782bd",
+  "sha": "72b7e57e262b9e63ace1ddbdc1e29c7931fd9da3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
    {
-    "sha": "4d1c7c6",
-    "date": "2026-12-13",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.29.0 (#5398)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "07e715c",
-    "date": "2026-12-13",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump production-minor-patch (37 updates) (#5032)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "71b5610",
-    "date": "2026-12-13",
+    "sha": "72b7e57",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "feat(catalogo): selo de video no card (Medallion 4.3) + fix de 2 migrations que abortam em producao (#5395)",
+    "subject": "chore(db): registra recibo das 8 migrations reconciliadas no ledger (#5441)",
     "files": [
-     "src/components/products/ProductCardImage.tsx",
-     "src/components/products/__tests__/ProductCardImage.video-badge.test.tsx",
-     "src/hooks/products/useProductsLightweight.ts",
-     "src/lib/external-db/products-lightweight.ts",
-     "src/types/product-catalog.ts",
-     "supabase/migrations/20261206080000_close_public_mockup_avatar_buckets.sql",
-     "supabase/migrations/20261207042000_corrige_views_sem_leitura_logada.sql"
+     "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
    },
    {
-    "sha": "7c263f4",
-    "date": "2026-12-13",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.28.0 (#5283)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "e5809d3",
-    "date": "2026-12-13",
-    "author": "github-actions[bot]",
-    "subject": "chore(schema-snapshot): snapshot semanal 2026-W50 (run 49152627406) (#5378)",
-    "files": [
-     "docs/db/BACKUP_CHECKSUMS_2026-12-10.txt",
-     "docs/db/BACKUP_CHECKSUMS_2026-12-13.txt",
-     "docs/db/BACKUP_SCHEMA_ONLY_2026-12-13.sql",
-     "docs/db/LEDGER_DATA_2026-12-13.sql",
-     "supabase/baseline/20261224200000_baseline_schema.sql",
-     "supabase/baseline/20261224200000_cron_jobs.json",
-     "supabase/baseline/20261224200000_event_triggers.json",
-     "supabase/baseline/20261224200000_ledger_versions.json",
-     "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-     "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
-     "supabase/migrations-snapshot/SNAPSHOT_META.json"
-    ]
-   },
-   {
-    "sha": "38491e4",
-    "date": "2026-12-13",
+    "sha": "5a18c2c",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "fix(medallion): 185000 adota a versao condicional da PR 5390 (so funcoes ainda regredidas) (#5394)",
+    "subject": "fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)",
     "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261220185000_medallion_restaura_6_funcoes_regredidas.sql",
-     "supabase/rollbacks/20261220185000_rollback.sql"
+     "supabase/functions/manage-users/authz.test.ts",
+     "supabase/functions/manage-users/authz.ts",
+     "supabase/functions/manage-users/index.ts",
+     "vitest.config.ts"
     ]
    },
    {
-    "sha": "c4a3e78",
-    "date": "2026-12-13",
+    "sha": "e76dfea",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "fix(build): tira o project-ref antigo do SQL executavel da 20261224220000 (#5391)",
+    "subject": "chore(resgate): corrige proveniencia dos arquivos de 14/12 (#5434)",
     "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261224220000_desativa_webhook_champions_projeto_antigo.sql",
-     "supabase/rollbacks/20261224220000_rollback.sql"
+     "_resgate/2026-12-14/ORIGEM.md",
+     "_resgate/2026-12-14/README.md"
     ]
    },
    {
-    "sha": "c2680b5",
-    "date": "2026-12-13",
+    "sha": "ffc4649",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "fix(migrations): recupera 20260611124000 e 20261101150000, aplicadas em producao e ausentes do repo (#5393)",
+    "subject": "fix(db): renumera webhooks_quote_order_discount para destravar a aplicacao em producao (#5437)",
     "files": [
-     "supabase/migrations/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
-     "supabase/migrations/20261101150000_fix_sb0003_fn_get_rupture_alerts.sql"
-    ]
-   },
-   {
-    "sha": "453737c",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(produtos): emissão do código Promo em modo ensaio (R1, PR 3) — só leitura, nada emitido (#5389)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261219120000_r1_emissao_ensaio.sql",
-     "supabase/rollbacks/20261219120000_rollback.sql",
-     "tests/sql/esteira/42_r1_emissao_ensaio.sql"
-    ]
-   },
-   {
-    "sha": "682153b",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(produtos): carga das siglas e cores do código Promo (R1, PR 2) — proposta não aprovada, sem emitir (#5388)",
-    "files": [
-     "scripts/r1/gerar-carga-siglas.py",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261219110000_r1_carga_siglas_e_cores.sql",
-     "supabase/rollbacks/20261219110000_rollback.sql",
-     "tests/sql/esteira/41_r1_cargas.sql",
-     "tests/sql/esteira/run.sh"
-    ]
-   },
-   {
-    "sha": "0fc1746",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): idempotencia da revista-link, compat de consent_logs e guarda da medallion 185000 (#5392)",
-    "files": [
-     "supabase/migrations/20261220185000_medallion_restaura_6_funcoes_regredidas.sql",
-     "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-     "supabase/migrations/20261223160000_consent_logs_lgpd.sql"
-    ]
-   },
-   {
-    "sha": "03dfff1",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(spot): coletor diario do catalogo e desativacao por ausencia no feed (#5263)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "medallion/fornecedores/SPOT/COLETA_CATALOGO.md",
-     "package.json",
-     "supabase/migrations/20261213150000_spot_catalog_daily_sync.sql",
-     "supabase/rollbacks/20261213150000_rollback.sql",
-     "tests/sql/spot-catalog-sync/assert.sql",
-     "tests/sql/spot-catalog-sync/fixture.sql",
-     "tests/sql/spot-catalog-sync/run-tests.py"
-    ]
-   },
-   {
-    "sha": "e4d49e3",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(esteira): F2.4 parte 2, Só Marcas passa pela Prata do site e as outras 17 viram exceção formal (#5380)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261211040000_f24b_sm_site_promote_pela_prata.sql",
-     "supabase/rollbacks/20261211040000_rollback.sql",
-     "tests/sql/esteira/37_f24b_sm_site_promote_pela_prata.sql",
-     "tests/sql/esteira/README.md"
-    ]
-   },
-   {
-    "sha": "67136ad",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(travas): recálculo das travas de locked_fields com backup e desfazer (F3c, sem execução) (#5387)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql",
-     "supabase/rollbacks/20261211060000_rollback.sql",
-     "tests/sql/esteira/39_f3c_recalcula_travas.sql"
-    ]
-   },
-   {
-    "sha": "aae7b56",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(admin): painel do funil Bronze→Prata→Ouro por fornecedor (F4d) (#5384)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/system/FunilProdutosCard.tsx",
-     "src/components/system/PipelineHealthCards.tsx",
-     "src/components/system/__tests__/FunilProdutosCard.test.tsx",
-     "src/components/system/__tests__/PipelineHealthCards.render.test.tsx",
-     "src/hooks/admin/__tests__/useFunilProdutos.test.ts",
-     "src/hooks/admin/useFunilProdutos.ts",
-     "src/lib/ops/__tests__/funil-produtos.test.ts",
-     "src/lib/ops/funil-produtos.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261211070000_f4d_fn_dev_funil_produtos.sql",
-     "supabase/rollbacks/20261211070000_rollback.sql",
-     "tests/sql/esteira/40_f4d_funil_produtos.sql"
-    ]
-   },
-   {
-    "sha": "032ced6",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(estoque): purge de stock_snapshots arquiva em vez de apagar (F4e) (#5383)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261211050000_f4e_purge_stock_snapshots_arquiva_em_vez_de_apagar.sql",
-     "supabase/rollbacks/20261211050000_rollback.sql",
-     "tests/sql/esteira/38_f4e_purge_arquiva_snapshots.sql"
-    ]
-   },
-   {
-    "sha": "ab7cc35",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(medallion): 4.3 has_video em v_products_public para o selo de vídeo do card (#5379)",
-    "files": [
-     ".security/public-views-columns.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261220195500_medallion_4_3_has_video_v_products_public.sql",
-     "supabase/rollbacks/20261220195500_rollback.sql"
-    ]
-   },
-   {
-    "sha": "07d1968",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(esteira): F2.4 backfill Ouro para Prata (preenche só campo vazio, com cópia e rollback exato) (#5377)",
-    "files": [
-     ".security/rls-no-policy-allowlist.json",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql",
-     "supabase/rollbacks/20261211020000_rollback.sql",
-     "tests/sql/esteira/35_f24_backfill_ouro_para_prata.sql"
-    ]
-   },
-   {
-    "sha": "e9fd4c6",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(spot): agenda promocao bronze -> gold do preco de gravacao (#5317)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "supabase/migrations/20261223170000_cron_spot_customization_promote.sql",
-     "supabase/rollbacks/20261223170000_rollback.sql",
-     "tests/db/spot-cust-promote-cron.test.ts"
-    ]
-   },
-   {
-    "sha": "547aae7",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(revista): link por cliente, quem abriu e endereço com o nome do cliente (#5316)",
-    "files": [
-     ".env.example",
-     "api/revista-abrir.ts",
-     "src/lib/rbac/route-matrix.public.ts",
-     "src/pages/magazine/MagazineListPage.tsx",
-     "src/pages/magazine/PublicMagazineView.tsx",
-     "src/pages/magazine/RecipientMagazineView.tsx",
-     "src/pages/magazine/components/MagazineRecipientActions.tsx",
-     "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
-     "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
-     "src/pages/magazine/hooks/useMagazineReaderState.ts",
-     "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-     "src/routes/lazy-pages.ts",
-     "src/routes/public-routes.tsx",
-     "src/services/magazineRecipientService.ts",
-     "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-     "tests/api/vercel-revista-abrir.test.ts",
-     "tests/magazine/magazine-recipient-link.test.tsx",
-     "vercel.json"
-    ]
-   },
-   {
-    "sha": "509aa13",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(webhooks): dispara pedido e desconto no outbox (anexo A linha 11) (#5312)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "supabase/migrations/20261223150000_webhooks_quote_order_discount.sql",
-     "supabase/rollbacks/20261223150000_rollback.sql",
+     "docs/auditoria/2026-12-14/itens.csv",
+     "docs/auditoria/2026-12-14/itens.md",
+     "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
+     "supabase/rollbacks/20261224231000_rollback.sql",
      "tests/db/webhooks-multi-tabela-guard.test.ts"
     ]
    },
    {
-    "sha": "29597b3",
-    "date": "2026-12-13",
+    "sha": "513ddf3",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "feat(lgpd): registra aceite dos termos em consent_logs e bloqueia o app ate o aceite (#5311)",
+    "subject": "infra(ci): gate de resolucao de peers e toolchain de lint agrupado no Dependabot (#5435)",
     "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "src/components/layout/MainLayout.tsx",
-     "src/components/legal/ConsentGate.tsx",
-     "src/hooks/legal/useConsentGate.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/legal/consent.ts",
-     "supabase/migrations/20261223160000_consent_logs_lgpd.sql",
-     "supabase/rollbacks/20261223160000_rollback.sql",
-     "tests/components/legal/ConsentGate.test.tsx"
+     ".github/actions/setup-node-ci/action.yml",
+     ".github/dependabot.yml"
     ]
    },
    {
-    "sha": "b2e506a",
-    "date": "2026-12-13",
+    "sha": "d3a6375",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "fix(db): corrige a tautologia de RLS em attribute_definitions e attribute_groups (#5293)",
+    "subject": "feat(db): seed da personalizacao por grupo (Vision360) e destrava o gate de soft-delete (#5433)",
     "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "supabase/migrations/20261224160000_corrige_tautologia_rls_atributos.sql",
-     "supabase/rollbacks/20261224160000_rollback.sql",
-     "tests/db/rls-tautologia-atributos.test.ts"
-    ]
-   },
-   {
-    "sha": "b49fdee",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(db): agenda a varredura diaria de descontinuados da SPOT (#5290)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "supabase/migrations/20261224130000_cron_spot_removed_sweep.sql",
-     "tests/db/spot-removed-sweep-cron.test.ts"
-    ]
-   },
-   {
-    "sha": "bc9200d",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(kit-maker): colaborador com permissao de edicao le, salva e favorita o kit (#5282)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "src/integrations/supabase/types.ts",
-     "src/pages/kit-builder/KitLibraryPage.tsx",
-     "src/pages/kit-builder/__tests__/kitLibraryActions.test.ts",
-     "supabase/migrations/20261224100000_kit_collaborator_access.sql",
-     "supabase/rollbacks/20261224100000_rollback.sql",
-     "tests/pages/kit-builder/KitLibraryPage.ownership.test.ts",
-     "tests/sql/custom-kits-rls/README.md",
-     "tests/sql/custom-kits-rls/fixture.sql",
-     "tests/sql/custom-kits-rls/run-tests.py"
-    ]
-   },
-   {
-    "sha": "fb2fac6",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(lgpd): tabela consent_logs com registro no login e expurgo no anonymize-user (#5275)",
-    "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "src/pages/auth/__tests__/postLoginGuards.test.ts",
-     "src/pages/auth/postLoginGuards.ts",
-     "src/services/__tests__/consentService.test.ts",
-     "src/services/consentService.ts",
      "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/functions/anonymize-user/index.ts",
-     "supabase/migrations/20261214120000_create_consent_logs.sql",
-     "supabase/rollbacks/20261214120000_rollback.sql",
-     "tests/contracts/consent-logs-migration.test.ts"
+     "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
+     "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+     "supabase/migrations/20261215220000_seed_personalizacao_vision360_grupos_locais.sql",
+     "supabase/rollbacks/20261215220000_rollback.sql"
     ]
    },
    {
-    "sha": "a27122a",
-    "date": "2026-12-13",
+    "sha": "d9afaf8",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "feat(spot): coletor semanal do feed de personalizacao e fix do content_hash (#5258)",
+    "subject": "fix(db): 6 migrations retidas aplicadas em producao, com recibo real (#5397 #5400 #5412 #5413 #5415) (#5421)",
     "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-     "medallion/fornecedores/SPOT/COLETA_CUSTOMIZATION_TABLES.md",
-     "supabase/migrations/20261213140000_spot_customization_weekly_sync.sql",
-     "supabase/rollbacks/20261213140000_rollback.sql",
-     "tests/sql/spot-customization-ingest/README.md",
-     "tests/sql/spot-customization-ingest/assert.sql",
-     "tests/sql/spot-customization-ingest/fixture.sql",
-     "tests/sql/spot-customization-ingest/run-tests.py"
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql",
+     "supabase/migrations/20261211014000_medallion_4_2c_security_barrier_views_publicas.sql",
+     "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
+     "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
+     "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+     "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
+     "supabase/rollbacks/20261211013000_rollback.sql",
+     "supabase/rollbacks/20261211014000_rollback.sql",
+     "supabase/rollbacks/20261214100000_rollback.sql",
+     "supabase/rollbacks/20261214130000_rollback.sql",
+     "supabase/rollbacks/20261214140000_rollback.sql",
+     "supabase/rollbacks/20261224230000_rollback.sql",
+     "tests/sql/esteira/20_lockdown_rpcs_internas.sql",
+     "tests/sql/is-admin-supervisor/cases.sql",
+     "tests/sql/is-admin-supervisor/expected-after.txt",
+     "tests/sql/is-admin-supervisor/expected-before.txt",
+     "tests/sql/is-admin-supervisor/fixture.sql",
+     "tests/sql/is-admin-supervisor/run.sh"
     ]
    },
    {
-    "sha": "1e1c0dd",
-    "date": "2026-12-13",
+    "sha": "0883714",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "feat(db): liga webhooks de orcamento (trigger em quotes + cron da fila) (#5218)",
+    "subject": "fix(migrations): remove duplicata da revista e destrava os 3 gates de contrato (#5425)",
     "files": [
-     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md"
+     ".as-assertions-baseline.json",
+     ".as-unknown-baseline.json",
+     ".file-size-baseline.json",
+     ".migration-refs-baseline.json",
+     ".soft-delete-baseline.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/auditoria/2026-12-14/README.md",
+     "docs/auditoria/2026-12-14/RECONCILIACAO-APPLY-20261214.md",
+     "docs/auditoria/2026-12-14/itens.csv",
+     "docs/auditoria/2026-12-14/itens.md",
+     "scripts/check-supabase-reference-catalog.mjs",
+     "src/services/magazineRecipientService.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
+     "tests/scripts/check-supabase-reference-catalog.test.mjs"
     ]
    },
    {
-    "sha": "732aef0",
-    "date": "2026-12-13",
+    "sha": "f4cf6d3",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "feat(db): PDF de proposta lido so pelo vendedor que enviou e pelo supervisor (#5144)",
+    "subject": "feat(admin): card de SLO de seguranca com deteccao e bloqueio por IP (#5426)",
     "files": [
-     "supabase/migrations/20261223110000_art_files_leitura_por_dono.sql",
-     "supabase/rollbacks/20261223110000_rollback.sql",
-     "tests/contracts/art-files-leitura-por-dono.test.ts"
+     "src/components/infrastructure/SecurityLevelsCard.tsx",
+     "src/hooks/__tests__/useSecurityLevels.test.ts",
+     "src/hooks/infrastructure/useSecurityLevels.ts",
+     "src/pages/admin/AdminSegurancaAcessoPage.tsx"
     ]
    },
    {
-    "sha": "f277ddd",
-    "date": "2026-12-13",
+    "sha": "fa58c1d",
+    "date": "2026-12-14",
     "author": "adm01-debug",
-    "subject": "feat(medallion): 4.3 múltiplo de venda, selo Ponta de estoque e Modo de uso na PDP (#5368)",
+    "subject": "fix(deps): reverter @eslint/js 10 que derrubou todos os deploys da Vercel (#5430)",
     "files": [
-     "src/components/products/CloseoutBadge.tsx",
-     "src/components/products/__tests__/CloseoutBadge.test.tsx",
-     "src/hooks/products/__tests__/useVariantSaleMultiplier.test.tsx",
-     "src/hooks/products/useVariantSaleMultiplier.ts",
-     "src/pages/products/product-detail/MinQuantityInfo.tsx",
-     "src/pages/products/product-detail/ProductDetailExtras.tsx",
-     "src/pages/products/product-detail/ProductDetailHero.tsx",
-     "src/pages/products/product-detail/ProductUsageSection.tsx",
-     "src/pages/products/product-detail/__tests__/MinQuantityInfo.test.tsx",
-     "src/pages/products/product-detail/__tests__/ProductDetailExtras.test.tsx",
-     "src/pages/products/product-detail/__tests__/ProductUsageSection.test.tsx"
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "9649ac5",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(orcamentos): ligar o portal publico de aprovacao na rota /aprovacao/:token (#5429)",
+    "files": [
+     "src/components/quotes/QuoteApprovalLinkButton.tsx",
+     "src/hooks/quotes/useQuoteApprovalPublic.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/pages/quotes/PublicQuoteApprovalPage.tsx",
+     "src/pages/quotes/QuoteApprovalPage.tsx",
+     "src/routes/public-routes.tsx"
+    ]
+   },
+   {
+    "sha": "bbd0142",
+    "date": "2026-12-14",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release gifts-store 1.29.1 (#5424)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "d079217",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(edge): check-login passa a ter limite por IP que vale entre instancias (#5423)",
+    "files": [
+     "supabase/functions/_shared/rate-limit-guard.test.ts",
+     "supabase/functions/_shared/rate-limit-guard.ts",
+     "supabase/functions/check-login/index.ts"
+    ]
+   },
+   {
+    "sha": "32052d8",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#4592)",
+    "files": [
+     ".github/workflows/auth-fuzz-weekly.yml",
+     ".github/workflows/bundle-size-report.yml",
+     ".github/workflows/capacity-growth-report.yml",
+     ".github/workflows/ci-metrics-weekly.yml",
+     ".github/workflows/ci.yml",
+     ".github/workflows/contexto.yml",
+     ".github/workflows/contract-tests.yml",
+     ".github/workflows/cron-failure-report.yml",
+     ".github/workflows/daily-flows-simulation.yml",
+     ".github/workflows/db-apply-migration.yml",
+     ".github/workflows/db-schema-drift-check.yml",
+     ".github/workflows/ddl-out-of-band-detector.yml",
+     ".github/workflows/deploy-edge-functions.yml",
+     ".github/workflows/deploy-vercel.yml",
+     ".github/workflows/drafts-index-check.yml",
+     ".github/workflows/edge-functions-drift-check.yml",
+     ".github/workflows/edge-integration-all.yml",
+     ".github/workflows/global-search-gate.yml",
+     ".github/workflows/inventario-estado-semanal.yml",
+     ".github/workflows/kit-coverage-integration.yml",
+     ".github/workflows/log-login-fuzz-weekly.yml",
+     ".github/workflows/magazine-flakiness.yml",
+     ".github/workflows/magazine-mutation.yml",
+     ".github/workflows/magazine-unit-tests.yml",
+     ".github/workflows/migration-dry-run.yml",
+     ".github/workflows/nightly-full.yml",
+     ".github/workflows/p0-suites.yml",
+     ".github/workflows/pdf-visual-regression.yml",
+     ".github/workflows/pgss-slo-report.yml",
+     ".github/workflows/policies-baseline.yml",
+     ".github/workflows/prod-health.yml",
+     ".github/workflows/quote-number-hardening-verify.yml",
+     ".github/workflows/required-checks-guard.yml",
+     ".github/workflows/schema-snapshot-export.yml",
+     ".github/workflows/security-definer-acl-multi-env.yml",
+     ".github/workflows/security.yml",
+     ".github/workflows/ssot-supabase.yml",
+     ".github/workflows/stock-rupture-fuzz.yml",
+     ".github/workflows/supabase-linter-gate.yml",
+     ".github/workflows/supabase-security-gate.yml",
+     ".github/workflows/ts-unused-ratchet.yml",
+     ".github/workflows/update-snapshots.yml",
+     ".github/workflows/visual-tests.yml",
+     ".github/workflows/wraparound-monitor-report.yml"
+    ]
+   },
+   {
+    "sha": "cb2a0a2",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump googleapis/release-please-action (#5408)",
+    "files": [
+     ".github/workflows/release-please.yml"
+    ]
+   },
+   {
+    "sha": "5dc5252",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump github/codeql-action/init from 4.39.5 to 4.39.6 (#5407)",
+    "files": [
+     ".github/workflows/codeql.yml"
+    ]
+   },
+   {
+    "sha": "be6bb00",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#5406)",
+    "files": [
+     ".github/workflows/codeql.yml"
+    ]
+   },
+   {
+    "sha": "49e6581",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci)(deps): bump crazy-max/ghaction-github-labeler (#5404)",
+    "files": [
+     ".github/workflows/labels-sync.yml"
+    ]
+   },
+   {
+    "sha": "26b4d37",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump framer-motion from 14.14.0 to 15.0.2 (#5410)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "03024b5",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps-dev): bump the development-all group with 11 updates (#5409)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "3a57c1f",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump the production-minor-patch group with 6 updates (#5405)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "338e61e",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): registra o lote 3 de replay de migrations como preservado e nao mergeado (#5422)",
+    "files": [
+     "docs/auditoria/2026-12-14/lote3-migrations-replay.md"
+    ]
+   },
+   {
+    "sha": "760e00e",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "chore(resgate): preserva na main os 17 arquivos de agente que so existiam em _tmp (#5420)",
+    "files": [
+     "_resgate/2026-12-14/ORIGEM.md",
+     "_resgate/2026-12-14/README.md",
+     "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+     "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+     "_resgate/2026-12-14/db-perf.lib.ts",
+     "_resgate/2026-12-14/drtest.ts",
+     "_resgate/2026-12-14/header-help-center.test.tsx",
+     "_resgate/2026-12-14/novabusca.test.tsx",
+     "_resgate/2026-12-14/obs11.test.tsx",
+     "_resgate/2026-12-14/obs14.test.tsx",
+     "_resgate/2026-12-14/regras-dominio.md",
+     "_resgate/2026-12-14/rlguard.ts",
+     "_resgate/2026-12-14/sec.md",
+     "_resgate/2026-12-14/sec14.md",
+     "_resgate/2026-12-14/sec9.md",
+     "_resgate/2026-12-14/useSecurityLevels.test.ts",
+     "_resgate/2026-12-14/useSecurityLevels.ts",
+     "_resgate/2026-12-14/useSecurityLevels2.ts"
+    ]
+   },
+   {
+    "sha": "a985140",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(migrations): remove CTE morta que tornava a 20261207031500 invalida (#5418)",
+    "files": [
+     "supabase/migrations/20261207031500_perf_spot_prices_indice_e_set_based.sql"
+    ]
+   },
+   {
+    "sha": "269c043",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "chore(automacao): registra os 2 scripts sem gatilho que deixavam o doctor --static vermelho (#5414)",
+    "files": [
+     "scripts/automation.config.json"
+    ]
+   },
+   {
+    "sha": "7acdf1b",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(drift): replay do E40 pula migration so de dados e destrava o gate (#5417)",
+    "files": [
+     "scripts/drift-baseline.mjs",
+     "tests/scripts/drift-baseline.test.mjs"
+    ]
+   },
+   {
+    "sha": "06f1bc2",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "chore(quotes): tipa create_quote_approval_link e remove untypedRpc (#5416)",
+    "files": [
+     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
+     "src/integrations/supabase/types.ts"
+    ]
+   },
+   {
+    "sha": "7b17cec",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): dossiê do que falta implementar no sistema (14/12) (#5402)",
+    "files": [
+     "docs/auditoria/2026-12-14/README.md",
+     "docs/auditoria/2026-12-14/itens.csv",
+     "docs/auditoria/2026-12-14/itens.md"
+    ]
+   },
+   {
+    "sha": "4dcc18e",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(tipos): consent_logs e record_consent refletem o banco real (destrava o typecheck da main) (#5411)",
+    "files": [
+     "docs/TYPES_INVENTORY_REMOVAL_ALLOWLIST.json",
+     "src/integrations/supabase/types.ts",
+     "src/lib/legal/consent.ts"
+    ]
+   },
+   {
+    "sha": "291c8ff",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs: atualiza pendências do sistema (14/12) com recorte P0/P1 pós-05/12 (#5401)",
+    "files": [
+     "docs/estado/BACKLOG_PRODUCAO.md",
+     "docs/pendencias/_atualizacao-2026-12-14.md",
+     "docs/pendencias/itens-2026-12-14.csv"
     ]
    }
   ],
   "hot_files": [
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    11
-   ],
-   [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    10
-   ],
-   [
-    "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "package-lock.json",
     5
    ],
    [
     "package.json",
+    5
+   ],
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
     4
    ],
    [
-    "package-lock.json",
+    "docs/auditoria/2026-12-14/itens.csv",
     3
+   ],
+   [
+    "docs/auditoria/2026-12-14/itens.md",
+    3
+   ],
+   [
+    "_resgate/2026-12-14/ORIGEM.md",
+    2
+   ],
+   [
+    "_resgate/2026-12-14/README.md",
+    2
+   ],
+   [
+    "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+    2
+   ],
+   [
+    "docs/auditoria/2026-12-14/README.md",
+    2
+   ],
+   [
+    ".github/workflows/codeql.yml",
+    2
    ],
    [
     "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
-    ".release-please-manifest.json",
     2
    ],
    [
-    "CHANGELOG.md",
-    2
-   ],
-   [
-    "supabase/migrations/20261220185000_medallion_restaura_6_funcoes_regredidas.sql",
-    2
-   ],
-   [
-    "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-    2
-   ],
-   [
-    "supabase/migrations/20261223160000_consent_logs_lgpd.sql",
-    2
-   ],
-   [
-    "src/components/products/ProductCardImage.tsx",
+    "supabase/functions/manage-users/authz.test.ts",
     1
    ],
    [
-    "src/components/products/__tests__/ProductCardImage.video-badge.test.tsx",
+    "supabase/functions/manage-users/authz.ts",
     1
    ],
    [
-    "src/hooks/products/useProductsLightweight.ts",
+    "supabase/functions/manage-users/index.ts",
     1
    ],
    [
-    "src/lib/external-db/products-lightweight.ts",
+    "vitest.config.ts",
     1
    ],
    [
-    "src/types/product-catalog.ts",
+    "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
     1
    ],
    [
-    "supabase/migrations/20261206080000_close_public_mockup_avatar_buckets.sql",
+    "supabase/rollbacks/20261224231000_rollback.sql",
     1
    ],
    [
-    "supabase/migrations/20261207042000_corrige_views_sem_leitura_logada.sql",
+    "tests/db/webhooks-multi-tabela-guard.test.ts",
     1
    ],
    [
-    "docs/db/BACKUP_CHECKSUMS_2026-12-10.txt",
-    1
-   ],
-   [
-    "docs/db/BACKUP_CHECKSUMS_2026-12-13.txt",
+    ".github/actions/setup-node-ci/action.yml",
     1
    ]
   ]

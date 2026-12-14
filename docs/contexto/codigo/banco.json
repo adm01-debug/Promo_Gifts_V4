@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3409,
+ "migrations": 3415,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
  "avisos": [
-  "347 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "348 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -699,6 +699,7 @@
   "fn_ensure_history_partitions",
   "fn_ensure_seller_discount_limit",
   "fn_ensure_single_primary_image",
+  "fn_expire_discount_approval_requests",
   "fn_expire_novelties",
   "fn_expire_novelties_with_stats",
   "fn_expire_overdue_quotes",
@@ -748,6 +749,7 @@
   "fn_format_capacity_display",
   "fn_format_dimensions_display",
   "fn_frontend_telemetry_overview",
+  "fn_gate_view_admin",
   "fn_generate_category_jsonld",
   "fn_generate_market_insights_cache",
   "fn_generate_trends_insights",
@@ -837,6 +839,7 @@
   "fn_link_images_to_variants_by_synonym",
   "fn_link_product_materials",
   "fn_link_sm_colors_from_title",
+  "fn_lockdown_esteira_rpcs_internas",
   "fn_log_login_attempt",
   "fn_log_price_change",
   "fn_log_search_analytics",
@@ -1004,6 +1007,7 @@
   "fn_refresh_supplier_sync_telemetry",
   "fn_refresh_supplier_sync_timestamps",
   "fn_relatorio_cores_pendentes",
+  "fn_relock_esteira_rpcs_internas",
   "fn_remove_orphan_color_links",
   "fn_remove_similarity_pairs_on_delete",
   "fn_repair_canonical_chains",
@@ -4372,6 +4376,11 @@
    "nome": "dispatcher-log-sync",
    "agenda": "*/2 * * * *",
    "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "expire-discount-approval-requests",
+   "agenda": "45 3 * * *",
+   "migration": "20261214100000_cron_expira_discount_approval_requests.sql"
   },
   {
    "nome": "expire-product-novelties",
@@ -19873,6 +19882,41 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "esteira_rpcs_protegidas": {
+   "colunas": {
+    "assinatura": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pipeline ETL interno - nao exposta a authenticated'",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261214140000_relock_esteira_rpcs_internas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "expert_conversations": {
    "colunas": {
     "client_id": {
@@ -25623,7 +25667,7 @@
    "fks": [
     "magazine_id->magazines"
    ],
-   "criada_em": "20261223150000_revista_link_por_cliente.sql",
+   "criada_em": "20261223180000_revista_link_por_cliente.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
@@ -25680,7 +25724,7 @@
    "fks": [
     "open_id->magazine_recipient_opens"
    ],
-   "criada_em": "20261223150000_revista_link_por_cliente.sql",
+   "criada_em": "20261223180000_revista_link_por_cliente.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
@@ -25825,7 +25869,7 @@
    "fks": [
     "link_id->magazine_recipient_links"
    ],
-   "criada_em": "20261223150000_revista_link_por_cliente.sql",
+   "criada_em": "20261223180000_revista_link_por_cliente.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
@@ -56905,6 +56949,41 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "view_gate_backup": {
+   "colunas": {
+    "def_original": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "gate_applied_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "view_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261214130000_gate_views_custo_e_saude.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "visual_search_feedback": {
    "colunas": {
     "corrected_analysis": {
@@ -58211,7 +58290,7 @@
   {
    "nome": "check_rate_limit",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 3
   },
   {
    "nome": "check_telemetry_regression",
@@ -58270,6 +58349,11 @@
   },
   {
    "nome": "create_kit_quote_transactional",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "create_quote_approval_link",
    "definida": true,
    "usada_em": 1
   },
@@ -59080,11 +59164,6 @@
   },
   {
    "nome": "soft_delete_quote",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "submit_quote_response",
    "definida": true,
    "usada_em": 1
   },

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d1c7c6eda` · branch `main` · 2026-12-14 01:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `72b7e57e26` · branch `main` · 2026-12-14 18:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `organization_members` | MANTIDO (catalogado 2026-12-09): Vínculo usuário-organização com papel (org_role); base das checagens de pertencimento em RLS (18 linhas, 1 \| Uso: Gatilhos: trg_auto_assign_org em profiles (baseline:106313 -> fn_auto_assign_org_on_profile:15974) e trg_sync_user_org_to_org_members em user_organizations… \|\| Anterior: Registros de participação de usuários em organizações, incluindo papel, convite e data de entrada. | 2 colunas | migration |
 | `organizations` | MANTIDO (catalogado 2026-12-09): Cadastro de organizações (tenant); hoje um único registro real (5db5aee1-...) exigido pela RLS de \| Uso: fn_auto_assign_org_on_profile:15971, classify_product_universal:6130, create_organization_with_owner:9620, policies org_select_members/org_update_admins… \|\| Anterior: Organizações cadastradas na aplicação. Agrupa usuários e registros de negócio que pertencem a uma mesma organização. | 1 colunas | migration |
 | `outbound_webhooks` | Configuração de webhooks de saída: destino, eventos inscritos, referência a segredo, versão do contrato, retry e estado operacional. O segredo é referenciado, não deve ser embutido na URL, descrição ou comentário. | 7 colunas | migration |
-| … +625 linhas — lista completa em `context.json` | | | |
+| … +628 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -648,7 +648,7 @@
 | tabela | tabela `pg_class` usada no código não existe nas migrations/types do repo | `tests/security/rls-validation.test.ts` |
 | tabela | tabela `pg_policies` usada no código não existe nas migrations/types do repo | `tests/security/rls-ach013-tautologia.test.ts` |
 | tabela | tabela `product_category_assignments` usada no código não existe nas migrations/types do repo | `supabase/functions/categories-api/index.ts`<br>`supabase/functions/expert-chat/index.ts` |
-| … +253 linhas — lista completa em `context.json` | | |
+| … +257 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

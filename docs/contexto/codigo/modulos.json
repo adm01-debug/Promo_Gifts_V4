@@ -8102,6 +8102,55 @@
    ]
   },
   {
+   "modulo": "components/infrastructure",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 152,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useSecurityLevels"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_SENTRY_DSN",
+    "VITE_SENTRY_ENVIRONMENT",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL",
+    "VITE_VERCEL_GIT_COMMIT_SHA"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages/admin"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/infrastructure"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
    "modulo": "components/intelligence",
    "arquivos": 27,
    "testes": 4,
@@ -10500,6 +10549,7 @@
     "complete_optimization",
     "convert_quote_to_order",
     "create_kit_quote_transactional",
+    "create_quote_approval_link",
     "enqueue_optimization",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
@@ -12029,6 +12079,7 @@
     "complete_optimization",
     "convert_quote_to_order",
     "create_kit_quote_transactional",
+    "create_quote_approval_link",
     "enqueue_optimization",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
@@ -15071,7 +15122,7 @@
    "modulo": "components/quotes",
    "arquivos": 74,
    "testes": 48,
-   "linhas": 14995,
+   "linhas": 15000,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15504,6 +15555,7 @@
    "rpcs": [
     "check_ai_quota",
     "convert_quote_to_order",
+    "create_quote_approval_link",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
@@ -15584,7 +15636,9 @@
      "quote_items",
      "quotes"
     ],
-    "rpcs": []
+    "rpcs": [
+     "create_quote_approval_link"
+    ]
    },
    "importado_por_outros_modulos": [
     "components/kit-builder",
@@ -17899,6 +17953,7 @@
     "components/freight-plan",
     "components/goals",
     "components/home",
+    "components/infrastructure",
     "components/intelligence",
     "components/inventory",
     "components/kit-builder",
@@ -18954,7 +19009,7 @@
   {
    "modulo": "hooks/__tests__",
    "arquivos": 0,
-   "testes": 26,
+   "testes": 27,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -22119,6 +22174,54 @@
    ]
   },
   {
+   "modulo": "hooks/infrastructure",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 203,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useSecurityLevels"
+   ],
+   "hooks_definidos": [
+    "useSecurityLevels"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_SENTRY_DSN",
+    "VITE_SENTRY_ENVIRONMENT",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL",
+    "VITE_VERCEL_GIT_COMMIT_SHA"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/infrastructure"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
    "modulo": "hooks/intelligence",
    "arquivos": 42,
    "testes": 11,
@@ -24381,9 +24484,9 @@
   },
   {
    "modulo": "hooks/quotes",
-   "arquivos": 39,
+   "arquivos": 38,
    "testes": 41,
-   "linhas": 6939,
+   "linhas": 6839,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -24613,7 +24716,6 @@
     "usePublicQuote",
     "usePublicoAlvoOptions",
     "usePushNotifications",
-    "useQuoteApproval",
     "useQuoteBuilderCalcs",
     "useQuoteBuilderState",
     "useQuoteBuilderSteps",
@@ -24731,7 +24833,6 @@
     "usePublicQuote",
     "useRespondPublicQuote",
     "useSignPublicQuote",
-    "useQuoteApproval",
     "useQuoteBuilderCalcs",
     "useQuoteBuilderSteps",
     "useQuoteBuilderState",
@@ -24842,8 +24943,7 @@
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "sign_quote_response",
-    "soft_delete_quote",
-    "submit_quote_response"
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files"
@@ -24908,8 +25008,7 @@
      "mark_quote_token_viewed",
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional",
-     "sign_quote_response",
-     "submit_quote_response"
+     "sign_quote_response"
     ]
    },
    "importado_por_outros_modulos": [
@@ -26049,7 +26148,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 7,
    "testes": 3,
-   "linhas": 67186,
+   "linhas": 67227,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26132,6 +26231,7 @@
     "hooks/favorites",
     "hooks/freight",
     "hooks/gravacao",
+    "hooks/infrastructure",
     "hooks/intelligence",
     "hooks/inventory",
     "hooks/kit-builder",
@@ -26895,6 +26995,7 @@
     "complete_optimization",
     "convert_quote_to_order",
     "create_kit_quote_transactional",
+    "create_quote_approval_link",
     "enqueue_optimization",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
@@ -29332,7 +29433,7 @@
    "modulo": "lib/legal",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 65,
+   "linhas": 66,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30290,7 +30391,7 @@
    "modulo": "lib/rbac",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 1483,
+   "linhas": 1500,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -31941,7 +32042,7 @@
    "modulo": "pages/admin",
    "arquivos": 93,
    "testes": 29,
-   "linhas": 23658,
+   "linhas": 23660,
    "itens_menu": [
     "Acesso & Bots",
     "Acessos Negados",
@@ -32616,6 +32717,7 @@
     "useSecretField",
     "useSecretsManager",
     "useSecurityData",
+    "useSecurityLevels",
     "useSegmentAnalysis",
     "useSegmento",
     "useSegmentos",
@@ -33172,6 +33274,7 @@
     "components/common",
     "components/engraving",
     "components/errors",
+    "components/infrastructure",
     "components/inventory",
     "components/kit-library",
     "components/security",
@@ -36743,6 +36846,7 @@
     "Magazine · Print",
     "Magazine · Print",
     "Magazine · Templates",
+    "Revista digital enviada ao cliente (link por cliente)",
     "Revista Publica"
    ],
    "telas": [
@@ -38643,9 +38747,9 @@
   },
   {
    "modulo": "pages/quotes",
-   "arquivos": 25,
+   "arquivos": 24,
    "testes": 46,
-   "linhas": 5585,
+   "linhas": 5439,
    "itens_menu": [
     "Follow-ups",
     "Gestão de Orçamentos",
@@ -38657,9 +38761,11 @@
     "Orçamentos · Kanban",
     "Orçamentos · Lista",
     "Orçamentos · Novo",
-    "Orçamentos · Templates"
+    "Orçamentos · Templates",
+    "Portal público de aprovação de orçamento"
    ],
    "telas": [
+    "/aprovacao/:token",
     "/orcamentos",
     "/orcamentos/:id",
     "/orcamentos/:id/editar",
@@ -38671,7 +38777,7 @@
     "/orcamentos/templates"
    ],
    "rotas_http": [],
-   "componentes": 17,
+   "componentes": 16,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -38914,7 +39020,6 @@
     "usePublicQuote",
     "usePublicoAlvoOptions",
     "usePushNotifications",
-    "useQuoteApproval",
     "useQuoteAutoSave",
     "useQuoteBuilderCalcs",
     "useQuoteBuilderState",
@@ -39110,6 +39215,7 @@
    "rpcs": [
     "check_ai_quota",
     "convert_quote_to_order",
+    "create_quote_approval_link",
     "ensure_default_favorite_list",
     "expert_chat_send_message",
     "fn_batch_update_cart_item_sort_order",
@@ -39130,8 +39236,7 @@
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
-    "soft_delete_quote",
-    "submit_quote_response"
+    "soft_delete_quote"
    ],
    "buckets": [
     "mockup-art-files"
@@ -40271,7 +40376,7 @@
    "modulo": "routes",
    "arquivos": 9,
    "testes": 3,
-   "linhas": 1243,
+   "linhas": 1248,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -40914,6 +41019,7 @@
     "useSecretField",
     "useSecretsManager",
     "useSecurityData",
+    "useSecurityLevels",
     "useSegmentAnalysis",
     "useSegmento",
     "useSegmentos",
@@ -41316,6 +41422,7 @@
     "complete_optimization",
     "convert_quote_to_order",
     "create_kit_quote_transactional",
+    "create_quote_approval_link",
     "enqueue_optimization",
     "ensure_default_favorite_list",
     "expert_chat_send_message",

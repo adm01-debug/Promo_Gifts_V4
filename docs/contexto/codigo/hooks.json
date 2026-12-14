@@ -1,8 +1,44 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 808,
+ "total": 810,
  "hooks": [
+  {
+   "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
+   "hooks_exportados": [
+    "useSecurityLevels"
+   ],
+   "linhas": 174,
+   "dominio": null,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "_resgate/2026-12-14/useSecurityLevels2.ts",
+   "hooks_exportados": [
+    "useSecurityLevels"
+   ],
+   "linhas": 203,
+   "dominio": null,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
+   "coberto_por_testes": 0
+  },
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
    "hooks_exportados": [
@@ -10855,6 +10891,28 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/infrastructure/useSecurityLevels.ts",
+   "hooks_exportados": [
+    "useSecurityLevels"
+   ],
+   "linhas": 203,
+   "dominio": "hooks/infrastructure",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+    "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+    "src/components/infrastructure/SecurityLevelsCard.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
    "arquivo": "src/hooks/intelligence/useAiGenerationStats.ts",
    "hooks_exportados": [
     "useAiGenerationStats"
@@ -15615,30 +15673,6 @@
     "src/pages/quotes/PublicQuoteApprovalPage.tsx"
    ],
    "coberto_por_testes": 1
-  },
-  {
-   "arquivo": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-   "hooks_exportados": [
-    "useQuoteApproval"
-   ],
-   "linhas": 100,
-   "dominio": "hooks/quotes",
-   "tabelas": [],
-   "rpcs": [
-    "submit_quote_response"
-   ],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/quotes/QuoteApprovalPage.tsx"
-   ],
-   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderCalcs.ts",

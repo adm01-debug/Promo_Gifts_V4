@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3462,
- "arestas": 13662,
+ "nos": 3471,
+ "arestas": 13677,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 795
+   "importado_por": 797
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -14,15 +14,15 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 594
+   "importado_por": 597
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 584
+   "importado_por": 587
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 457
+   "importado_por": 459
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 301
+   "importado_por": 304
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 176
+   "importado_por": 175
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -70,15 +70,15 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 114
-  },
-  {
-   "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 103
+   "importado_por": 115
   },
   {
    "arquivo": "src/lib/db/postgrest.ts",
    "importado_por": 102
+  },
+  {
+   "arquivo": "src/lib/supabase-untyped.ts",
+   "importado_por": 101
   },
   {
    "arquivo": "src/types/product-catalog.ts",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 79
+   "importado_por": 78
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
@@ -153,12 +153,12 @@
    "importado_por": 53
   },
   {
-   "arquivo": "src/lib/format.ts",
+   "arquivo": "supabase/functions/_shared/request-id.ts",
    "importado_por": 52
   },
   {
-   "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 52
+   "arquivo": "src/lib/format.ts",
+   "importado_por": 51
   },
   {
    "arquivo": "src/components/ui/dropdown-menu.tsx",
@@ -322,6 +322,13 @@
  },
  "orfaos": [
   ".github/scripts/e2e-relevance.mjs",
+  "_resgate/2026-12-14/SecurityLevelsCard.tsx",
+  "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
+  "_resgate/2026-12-14/db-perf.lib.ts",
+  "_resgate/2026-12-14/drtest.ts",
+  "_resgate/2026-12-14/rlguard.ts",
+  "_resgate/2026-12-14/useSecurityLevels.ts",
+  "_resgate/2026-12-14/useSecurityLevels2.ts",
   "cloudflare-workers/og-meta-bot.js",
   "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
   "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -613,14 +620,7 @@
   "src/components/kit-builder/KitTemplates.tsx",
   "src/components/kit-builder/useDimensionDrafts.ts",
   "src/components/layout/Header.types.ts",
-  "src/components/layout/PageHeader.tsx",
-  "src/components/layout/index.ts",
-  "src/components/loading/index.ts",
-  "src/components/mobile/index.ts",
-  "src/components/mockup/TemplatePreview.tsx",
-  "src/components/novelties/NoveltiesSection.tsx",
-  "src/components/onboarding/index.ts",
-  "src/components/personalization/ThemeCustomization.tsx"
+  "src/components/layout/PageHeader.tsx"
  ],
  "modulos_mais_acoplados": [
   {
@@ -631,7 +631,7 @@
   {
    "modulo": "components/ui",
    "depende_de": 8,
-   "importado_por": 77
+   "importado_por": 78
   },
   {
    "modulo": "contexts",
@@ -641,7 +641,7 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 3,
-   "importado_por": 77
+   "importado_por": 78
   },
   {
    "modulo": "hooks/products",
@@ -670,7 +670,7 @@
   },
   {
    "modulo": "pages/admin",
-   "depende_de": 44,
+   "depende_de": 45,
    "importado_por": 4
   },
   {
