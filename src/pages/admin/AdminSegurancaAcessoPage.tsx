@@ -50,6 +50,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { SecurityAnalytics } from '@/components/admin/security/SecurityAnalytics';
 import { AnomalyCards } from '@/components/admin/security/AnomalyCards';
+import { SecurityLevelsCard } from '@/components/infrastructure/SecurityLevelsCard';
 import { ForceGlobalLogoutDialog } from '@/components/admin/security/ForceGlobalLogoutDialog';
 import { RecentAuditTable } from '@/components/admin/security/RecentAuditTable';
 import { HardeningHealthCard } from '@/components/admin/security/HardeningHealthCard';
@@ -311,6 +312,7 @@ export default function AdminSegurancaAcessoPage() {
           <SecurityTabsList ipCount={ipList.length} />
 
           <TabsContent value="anomalias" className="space-y-3">
+            <SecurityLevelsCard />
             <AnomalyCards />
             <Card>
               <CardHeader>
