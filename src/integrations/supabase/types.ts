@@ -6106,10 +6106,11 @@ export type Database = {
         Row: {
           accepted_at: string
           created_at: string
+          granted: boolean
           id: string
-          ip_address: unknown | null
+          ip: unknown | null
           kind: string
-          metadata: Json
+          source: string
           user_agent: string | null
           user_id: string
           version: string
@@ -6117,10 +6118,11 @@ export type Database = {
         Insert: {
           accepted_at?: string
           created_at?: string
+          granted: boolean
           id?: string
-          ip_address?: unknown | null
+          ip?: unknown | null
           kind: string
-          metadata?: Json
+          source?: string
           user_agent?: string | null
           user_id: string
           version: string
@@ -6128,10 +6130,11 @@ export type Database = {
         Update: {
           accepted_at?: string
           created_at?: string
+          granted?: boolean
           id?: string
-          ip_address?: unknown | null
+          ip?: unknown | null
           kind?: string
-          metadata?: Json
+          source?: string
           user_agent?: string | null
           user_id?: string
           version?: string
@@ -59993,6 +59996,19 @@ export type Database = {
         Args: { _name: string; _slug: string }
         Returns: string
       }
+      create_quote_approval_link: {
+        Args: {
+          _client_email?: string
+          _client_name?: string
+          _quote_id: string
+          _validity_days?: number
+        }
+        Returns: {
+          expires_at: string | null
+          reused: boolean
+          token: string
+        }[]
+      }
       create_quote_transactional: {
         Args: { _items: Json; _quote: Json }
         Returns: {
@@ -64121,6 +64137,21 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_quote_approval_summary: {
+        Args: { _token: string }
+        Returns: {
+          client_name: string
+          expires_at: string
+          quote_number: string
+          quote_valid_until: string
+          responded_at: string
+          response: string
+          response_notes: string
+          seller_name: string
+          status: string
+          total: number
+        }[]
+      }
       get_quote_public_portal: { Args: { _token: string }; Returns: Json }
       get_quote_token_public: { Args: { _token: string }; Returns: Json }
       get_root_categories: {
@@ -64562,6 +64593,7 @@ export type Database = {
       }
       lookup_request_id: { Args: { _request_id: string }; Returns: Json }
       m_to_cm: { Args: { p_m: number }; Returns: number }
+      mark_quote_approval_viewed: { Args: { _token: string }; Returns: boolean }
       mark_quote_token_viewed: { Args: { _token: string }; Returns: undefined }
       magazine_add_items_atomic: {
         Args: {
@@ -65135,6 +65167,15 @@ export type Database = {
       release_webhook_delivery_lock: {
         Args: { p_payload_hash: string; p_webhook_id: string }
         Returns: undefined
+      }
+      record_consent: {
+        Args: {
+          p_granted: boolean
+          p_kind: string
+          p_source?: string
+          p_version: string
+        }
+        Returns: string
       }
       repair_ownership_orphans: {
         Args: {

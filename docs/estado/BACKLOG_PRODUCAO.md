@@ -1,6 +1,6 @@
 # BACKLOG DE PRODUÇÃO (índice único)
 
-> **Revalidação mais recente:** [REVALIDACAO_PLANO_2026-10-31.md](./REVALIDACAO_PLANO_2026-10-31.md). As contagens e bloqueios desta página são o snapshot de 25/10; use a revalidação posterior para PRs, workflows e divergências identificadas depois dessa data. Nenhuma pendência de schema é autorizada por este índice.
+> **Revalidação mais recente:** [docs/pendencias/_atualizacao-2026-12-14.md](../pendencias/_atualizacao-2026-12-14.md), que atualiza a revalidação de 05/12 em [docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/](../auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/README.md). As contagens e bloqueios desta página são o snapshot de 25/10; use a revalidação posterior para PRs, workflows e divergências identificadas depois dessa data. Nenhuma pendência de schema é autorizada por este índice.
 
 Consolida as quatro frentes (main `0773535`, 2026-10-25). O detalhe, a evidência arquivo:linha e o SQL proposto ficam nos arquivos de origem; aqui está o índice com IDs, para nada entrar em O2+ sem ID.
 
