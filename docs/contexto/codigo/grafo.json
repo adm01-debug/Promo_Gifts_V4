@@ -1,48 +1,48 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3437,
- "arestas": 13581,
+ "nos": 3462,
+ "arestas": 13662,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 790
+   "importado_por": 795
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 697
+   "importado_por": 699
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 590
+   "importado_por": 594
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 578
+   "importado_por": 584
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 455
+   "importado_por": 457
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 355
+   "importado_por": 360
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 330
+   "importado_por": 331
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 315
+   "importado_por": 316
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 298
+   "importado_por": 301
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 276
+   "importado_por": 277
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -53,12 +53,12 @@
    "importado_por": 176
   },
   {
-   "arquivo": "src/components/seo/PageSEO.tsx",
-   "importado_por": 165
+   "arquivo": "src/components/ui/dialog.tsx",
+   "importado_por": 167
   },
   {
-   "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 164
+   "arquivo": "src/components/seo/PageSEO.tsx",
+   "importado_por": 165
   },
   {
    "arquivo": "src/hooks/products/index.ts",
@@ -70,23 +70,23 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 113
-  },
-  {
-   "arquivo": "src/lib/db/postgrest.ts",
-   "importado_por": 101
+   "importado_por": 114
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
+   "importado_por": 103
+  },
+  {
+   "arquivo": "src/lib/db/postgrest.ts",
+   "importado_por": 102
+  },
+  {
+   "arquivo": "src/types/product-catalog.ts",
    "importado_por": 101
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 99
-  },
-  {
-   "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 98
+   "importado_por": 100
   },
   {
    "arquivo": "src/components/ui/table.tsx",
@@ -105,11 +105,11 @@
    "importado_por": 79
   },
   {
-   "arquivo": "src/hooks/intelligence/index.ts",
-   "importado_por": 77
+   "arquivo": "src/integrations/supabase/types.ts",
+   "importado_por": 78
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
+   "arquivo": "src/hooks/intelligence/index.ts",
    "importado_por": 77
   },
   {
@@ -118,7 +118,7 @@
   },
   {
    "arquivo": "src/types/magazine.ts",
-   "importado_por": 67
+   "importado_por": 69
   },
   {
    "arquivo": "src/types/stock.ts",
@@ -158,11 +158,11 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 51
+   "importado_por": 52
   },
   {
    "arquivo": "src/components/ui/dropdown-menu.tsx",
-   "importado_por": 49
+   "importado_por": 50
   }
  ],
  "ciclos": {
@@ -626,22 +626,22 @@
   {
    "modulo": "lib",
    "depende_de": 22,
-   "importado_por": 116
+   "importado_por": 117
   },
   {
    "modulo": "components/ui",
    "depende_de": 8,
-   "importado_por": 76
+   "importado_por": 77
   },
   {
    "modulo": "contexts",
    "depende_de": 17,
-   "importado_por": 64
+   "importado_por": 65
   },
   {
    "modulo": "integrations/supabase",
    "depende_de": 3,
-   "importado_por": 76
+   "importado_por": 77
   },
   {
    "modulo": "hooks/products",
@@ -665,8 +665,8 @@
   },
   {
    "modulo": "components/products",
-   "depende_de": 35,
-   "importado_por": 17
+   "depende_de": 36,
+   "importado_por": 18
   },
   {
    "modulo": "pages/admin",
@@ -674,18 +674,18 @@
    "importado_por": 4
   },
   {
+   "modulo": "pages/products",
+   "depende_de": 42,
+   "importado_por": 5
+  },
+  {
    "modulo": "hooks/intelligence",
    "depende_de": 21,
    "importado_por": 25
   },
   {
-   "modulo": "pages/products",
-   "depende_de": 41,
-   "importado_por": 5
-  },
-  {
    "modulo": "components/layout",
-   "depende_de": 34,
+   "depende_de": 35,
    "importado_por": 6
   },
   {
@@ -719,9 +719,9 @@
    "importado_por": 27
   },
   {
-   "modulo": "hooks/admin",
-   "depende_de": 21,
-   "importado_por": 13
+   "modulo": "lib/telemetry",
+   "depende_de": 4,
+   "importado_por": 31
   }
  ],
  "arestas_em": "docs/contexto/codigo/grafo-arestas.json"

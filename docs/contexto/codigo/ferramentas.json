@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6068)",
-   "SQL (3999)",
-   "Markdown (1719)",
-   "JavaScript (476)",
-   "JSON (164)",
+   "TypeScript (6121)",
+   "SQL (4116)",
+   "Markdown (1723)",
+   "JavaScript (477)",
+   "JSON (166)",
    "YAML (122)",
    "Shell (29)",
-   "Python (23)"
+   "Python (27)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -44,7 +44,7 @@
  "workspaces": [],
  "package": {
   "nome": "@adm01-debug/gifts-store",
-  "versao": "1.27.0",
+  "versao": "1.29.0",
   "scripts": {
    "audit:credentials": "node scripts/audit-credentials.mjs --baseline .audit-credentials-baseline.json",
    "audit:credentials:all": "node scripts/audit-credentials.mjs",
@@ -355,6 +355,7 @@
    "test:restore-seller-cart-rpc": "TZ=America/Sao_Paulo vitest run tests/security/restore-seller-cart-rpc.test.ts",
    "test:run": "TZ=America/Sao_Paulo vitest run",
    "test:security-definer-acl": "TZ=America/Sao_Paulo vitest run tests/security/security-definer-acl.test.ts",
+   "test:spot-catalog-sync:postgres": "python3 tests/sql/spot-catalog-sync/run-tests.py --output-dir work/spot-catalog-sync-sql",
    "test:stress": "node scripts/massive-load-test.mjs",
    "test:strict-ref": "TZ=America/Sao_Paulo STRICT_REF_WARNINGS=1 vitest run && node scripts/consolidate-console-snapshot.mjs",
    "test:supplier-comparison": "TZ=America/Sao_Paulo vitest run src/hooks/products/useSupplierComparison.ts tests/hooks/useSupplierComparison.property.test.ts tests/hooks/useSupplierComparison.test.ts --coverage --coverage.include=src/hooks/products/useSupplierComparison.ts --coverage.thresholds.lines=90 --coverage.thresholds.functions=90 --coverage.thresholds.branches=85 --coverage.thresholds.statements=90",
@@ -375,15 +376,15 @@
   "dev_dependencias": 44,
   "principais": {
    "@supabase/supabase-js": "^2.120.0",
-   "@tanstack/react-query": "^5.108.4",
-   "@tanstack/react-virtual": "^3.14.28",
+   "@tanstack/react-query": "^5.108.7",
+   "@tanstack/react-virtual": "^3.14.32",
    "date-fns": "4.4.0",
    "framer-motion": "^14.14.0",
    "react": "^19.3.1",
    "react-day-picker": "^10.0.2",
    "react-dom": "^19.3.1",
    "react-helmet-async": "^3.2.0",
-   "react-hook-form": "^7.92.0",
+   "react-hook-form": "^7.93.0",
    "react-hot-toast": "^2.6.1",
    "react-markdown": "^10.1.0",
    "react-router-dom": "^7.18.7",
@@ -1275,6 +1276,7 @@
     "scripts/check-product-type-duplicates.mjs",
     "scripts/check-product-type-fields.mjs",
     "scripts/check-public-views-drift.mjs",
+    "scripts/check-rbac-route-matrix.mjs",
     "scripts/check-rls-no-policy-drift.mjs",
     "scripts/check-route-error-element.mjs",
     "scripts/check-route-ref-usage.mjs",
@@ -3633,7 +3635,7 @@
   {
    "arquivo": "CHANGELOG.md",
    "titulo": "Changelog",
-   "linhas": 3182
+   "linhas": 3251
   },
   {
    "arquivo": "CI_PROVA_P33.md",
@@ -4671,7 +4673,7 @@
    "arquivos_md": 1
   }
  ],
- "changelog_topo": "[1.27.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.26.0...gifts-store-v1.27.0) (2026-12-13)",
+ "changelog_topo": "[1.29.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.28.0...gifts-store-v1.29.0) (2026-12-13)",
  "env": {
   "declaradas_no_env_example": [
    "CONNECTIONS_AUTO_TEST_SECRET",
@@ -4718,6 +4720,7 @@
    "VITE_GOTRUE_CAPTCHA",
    "VITE_NAV_METRICS_SAMPLE_RATE",
    "VITE_PUBLIC_URL",
+   "VITE_REVISTA_LINK_SUBDOMINIO",
    "VITE_SENTRY_DSN",
    "VITE_SENTRY_ENVIRONMENT",
    "VITE_SHOW_DEV_INFRA_MESSAGES",
@@ -4736,6 +4739,7 @@
    "ASIA_BASE_URL",
    "BRIDGE_PATH",
    "CF_ORIGIN_SECRET",
+   "CI_VITALITY_REPO",
    "CRM_CALLBACK_API_KEY",
    "CRM_SUPABASE_ANON_KEY",
    "CRM_SUPABASE_SERVICE_KEY",
@@ -4821,6 +4825,7 @@
    "VITE_GOTRUE_CAPTCHA",
    "VITE_NAV_METRICS_SAMPLE_RATE",
    "VITE_PUBLIC_URL",
+   "VITE_REVISTA_LINK_SUBDOMINIO",
    "VITE_SHOW_DEV_INFRA_MESSAGES",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_TURNSTILE_SITE_KEY",
@@ -4881,7 +4886,7 @@
    "framework": null,
    "build": null,
    "rewrites": 2,
-   "redirects": 0,
+   "redirects": 1,
    "headers": 11,
    "ignore_command": "node scripts/check-vercel-promotion-gate.mjs",
    "crons": []
@@ -4892,17 +4897,17 @@
    {
     "pacote": "@elevenlabs/react",
     "servico": "ElevenLabs",
-    "versao": "^1.25.0"
+    "versao": "^1.26.0"
    },
    {
     "pacote": "@tanstack/react-query",
     "servico": "react-query",
-    "versao": "^5.108.4"
+    "versao": "^5.108.7"
    },
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.23.0"
+    "versao": "^11.24.0"
    },
    {
     "pacote": "@supabase/supabase-js",
@@ -4918,7 +4923,7 @@
   "hosts_externos": [
    {
     "host": "doufsxqlfjyuvxuezpln.supabase.co",
-    "arquivos": 64
+    "arquivos": 65
    },
    {
     "host": "wa.me",
@@ -4926,7 +4931,7 @@
    },
    {
     "host": "www.promogifts.com.br",
-    "arquivos": 18
+    "arquivos": 20
    },
    {
     "host": "cdn.test",
@@ -5053,6 +5058,10 @@
     "arquivos": 3
    },
    {
+    "host": "pqpdolkaeqlyzpdpbizo.supabase.co",
+    "arquivos": 3
+   },
+   {
     "host": "x.test",
     "arquivos": 3
    },
@@ -5105,6 +5114,10 @@
     "arquivos": 2
    },
    {
+    "host": "fake.supabase.co",
+    "arquivos": 2
+   },
+   {
     "host": "imagedelivery.net.evil.com",
     "arquivos": 2
    },
@@ -5122,10 +5135,6 @@
    },
    {
     "host": "n8n.suaempresa.com",
-    "arquivos": 2
-   },
-   {
-    "host": "pqpdolkaeqlyzpdpbizo.supabase.co",
     "arquivos": 2
    },
    {
@@ -5178,6 +5187,10 @@
    },
    {
     "host": "abcdefghijklmnop.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "acai-cia-ltda.promogifts.com.br",
     "arquivos": 1
    },
    {
@@ -5338,10 +5351,6 @@
    },
    {
     "host": "fake-crm.supabase.co",
-    "arquivos": 1
-   },
-   {
-    "host": "fake.supabase.co",
     "arquivos": 1
    },
    {
@@ -5629,6 +5638,10 @@
     "arquivos": 1
    },
    {
+    "host": "web.whatsapp.com",
+    "arquivos": 1
+   },
+   {
     "host": "webhook-contract-supabase.invalid",
     "arquivos": 1
    },
@@ -5689,6 +5702,7 @@
    "asia-ingestion",
    "backfill-image-dimensions",
    "check-login",
+   "ci-vitality-monitor",
    "cleanup-notifications",
    "cleanup-novelties",
    "collections-watcher",
@@ -5740,7 +5754,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 100
+    "ocorrencias": 101
    },
    {
     "papel": "status",
@@ -5748,7 +5762,7 @@
    },
    {
     "papel": "dev",
-    "ocorrencias": 47
+    "ocorrencias": 48
    },
    {
     "papel": "button",
@@ -5764,7 +5778,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 31
+    "ocorrencias": 32
    },
    {
     "papel": "vendedor",
@@ -6190,6 +6204,7 @@
    "/produto/:id",
    "/produtos",
    "/promoflix-playground",
+   "/r/:code",
    "/raio-x",
    "/reposicao",
    "/reset-password",

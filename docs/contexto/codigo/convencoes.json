@@ -3,28 +3,28 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (145)",
+   "src/pages (146)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1116)",
-   "src/pages (235)",
+   "src/components (1120)",
+   "src/pages (241)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (452)",
+   "src/hooks (457)",
    "recovery/src-legacy (196)",
-   "src/components (89)"
+   "src/components (90)"
   ],
   "servicos_logica": [
-   "src/lib (344)",
+   "src/lib (347)",
    "src/utils (35)",
-   "src/services (25)"
+   "src/services (27)"
   ],
   "testes": [
-   "tests/ (1147)",
-   "co-localizado (__tests__) (1115)",
+   "tests/ (1165)",
+   "co-localizado (__tests__) (1127)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -45,11 +45,11 @@
   "hooks": "use + PascalCase",
   "servicos": "camelCase (49%)",
   "edge_functions": "kebab-case (99%)",
-  "tabelas": "snake_case (87%)"
+  "tabelas": "snake_case (88%)"
  },
  "barrels_index": 53,
  "extensao_componentes": [
-  ".tsx (1470)"
+  ".tsx (1480)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(quotes): orçamento só vira enviado depois que o Promo Champions aceita (#5347)",
-   "fix(e2e): smoke de publicação exclui a revista que cria (#5345)",
-   "[DDL] fix(orcamentos): banco recusa aprovar, recusar e converter orçamento fora do retorno do Champions (#5333)",
-   "fix(segurança): fecha fn_cron_safe_run para usuário logado (SQL arbitrário como postgres) (#5334)",
-   "fix(orcamentos): Gifts nao aprova, recusa nem converte em pedido (#5321)"
+   "chore(main): release gifts-store 1.29.0 (#5398)",
+   "chore(deps): bump production-minor-patch (37 updates) (#5032)",
+   "feat(catalogo): selo de video no card (Medallion 4.3) + fix de 2 migrations que abortam em producao (#5395)",
+   "chore(main): release gifts-store 1.28.0 (#5283)",
+   "chore(schema-snapshot): snapshot semanal 2026-W50 (run 49152627406) (#5378)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

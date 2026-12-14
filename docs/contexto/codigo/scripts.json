@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 295,
+ "total": 297,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -1295,6 +1295,17 @@
     "check:quote-rpc:canonical"
    ],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-rbac-route-matrix.mjs",
+   "descricao": "* check-rbac-route-matrix.mjs ? gate de CI da matriz RBAC_ROUTES.",
+   "linhas": 237,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "deploy-gates.yml"
+   ],
    "orfao": false
   },
   {
@@ -2906,6 +2917,15 @@
    "npm_scripts": [],
    "workflows": [],
    "orfao": false
+  },
+  {
+   "arquivo": "scripts/r1/gerar-carga-siglas.py",
+   "descricao": "Gera a migration de carga da R1 (PR 2) e o rollback a partir das tabelas do doc 21.",
+   "linhas": 460,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": true
   },
   {
    "arquivo": "scripts/recalibrate-watermark-thresholds.mjs",

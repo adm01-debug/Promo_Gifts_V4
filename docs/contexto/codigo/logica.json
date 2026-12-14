@@ -1,15 +1,15 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 437,
+ "total": 444,
  "por_camada": {
-  "api": 4,
+  "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 344,
-  "python": 9,
-  "services": 25,
+  "lib": 347,
+  "python": 10,
+  "services": 27,
   "stores": 9,
   "utils": 35
  },
@@ -86,6 +86,33 @@
    "externos": [
     "node:crypto"
    ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 1,
+   "orfao": true
+  },
+  {
+   "arquivo": "api/revista-abrir.ts",
+   "camada": "api",
+   "exports": [
+    "DeviceType",
+    "ParsedUserAgent",
+    "handler",
+    "parseUserAgent"
+   ],
+   "export_default": "handler",
+   "linhas": 189,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "externos": [],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
@@ -338,6 +365,38 @@
     "tempfile",
     "urllib",
     "xml"
+   ],
+   "rotas_http": 0,
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
+  {
+   "arquivo": "scripts/r1/gerar-carga-siglas.py",
+   "camada": "python",
+   "exports": [
+    "cells",
+    "die",
+    "le_doc",
+    "main",
+    "materiais_da_familia",
+    "monta",
+    "secao",
+    "sq",
+    "sql_carga",
+    "sql_rollback"
+   ],
+   "linhas": 460,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "hashlib",
+    "os",
+    "re",
+    "sys"
    ],
    "rotas_http": 0,
    "usado_por": 0,
@@ -697,7 +756,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 524,
+   "usado_por": 530,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -758,6 +817,7 @@
     "lib/freight",
     "lib/kit-builder",
     "lib/kit-library",
+    "lib/legal",
     "lib/pdf",
     "lib/quotes",
     "lib/security",
@@ -936,7 +996,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 65910,
+   "linhas": 66208,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -945,7 +1005,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 67,
+   "usado_por": 68,
    "usado_por_modulos": [
     "components/admin",
     "components/cart",
@@ -3202,7 +3262,7 @@
     "pages/admin",
     "services"
    ],
-   "coberto_por_testes": 17,
+   "coberto_por_testes": 18,
    "orfao": false
   },
   {
@@ -4114,7 +4174,7 @@
     "fetchPromobrindProductsLightweight"
    ],
    "export_default": null,
-   "linhas": 243,
+   "linhas": 244,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6333,7 +6393,7 @@
     "lib/freight",
     "lib/kit-builder"
    ],
-   "coberto_por_testes": 12,
+   "coberto_por_testes": 13,
    "orfao": false
   },
   {
@@ -6364,6 +6424,7 @@
    "arquivo": "src/lib/kit-builder/volume-calculator.ts",
    "camada": "lib",
    "exports": [
+    "PACKING_EFFICIENCY",
     "calculateTotalItemsVolume",
     "calculateUsableVolume",
     "calculateVolume",
@@ -6380,7 +6441,7 @@
     "parseDimensionsString"
    ],
    "export_default": null,
-   "linhas": 446,
+   "linhas": 448,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -6393,7 +6454,7 @@
    "usado_por_modulos": [
     "lib/kit-builder"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -6726,6 +6787,39 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/legal/consent.ts",
+   "camada": "lib",
+   "exports": [
+    "AcceptedConsent",
+    "CONSENT_KINDS",
+    "CONSENT_LABELS",
+    "CONSENT_VERSIONS",
+    "ConsentKind",
+    "fetchAcceptedConsents",
+    "missingConsents",
+    "recordConsent"
+   ],
+   "export_default": null,
+   "linhas": 65,
+   "tabelas": [
+    "consent_logs"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/legal",
+    "hooks/legal"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/logger.ts",
    "camada": "lib",
    "exports": [
@@ -6741,7 +6835,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 340,
+   "usado_por": 345,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -6758,6 +6852,7 @@
     "components/filters",
     "components/inventory",
     "components/layout",
+    "components/legal",
     "components/loading",
     "components/magic-up",
     "components/mockup",
@@ -6813,6 +6908,7 @@
     "pages/kit-builder",
     "pages/magazine",
     "pages/products",
+    "pages/public",
     "pages/quotes",
     "pages/tools",
     "services",
@@ -7309,6 +7405,36 @@
     "hooks/admin"
    ],
    "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/ops/funil-produtos.ts",
+   "camada": "lib",
+   "exports": [
+    "FUNIL_LISTA_POR_ETAPA",
+    "FunilEtapa",
+    "FunilFornecedor",
+    "FunilProdutos",
+    "FunilTrava",
+    "larguraEtapa",
+    "parseFunilProdutos"
+   ],
+   "export_default": null,
+   "linhas": 109,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/system",
+    "hooks/admin"
+   ],
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -9012,7 +9138,7 @@
     "RBAC_PUBLIC_ROUTES"
    ],
    "export_default": null,
-   "linhas": 62,
+   "linhas": 70,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9040,7 +9166,7 @@
     "summarizeRoutes"
    ],
    "export_default": null,
-   "linhas": 753,
+   "linhas": 1363,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9921,7 +10047,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 99,
+   "usado_por": 101,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10104,6 +10230,38 @@
    "usado_por": 1,
    "usado_por_modulos": [],
    "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/system/ci-vitality.ts",
+   "camada": "lib",
+   "exports": [
+    "CI_VERDICTS",
+    "CI_VERDICT_LABEL",
+    "CiVerdict",
+    "CiVitalityAlert",
+    "CiVitalityData",
+    "CiVitalitySnapshot",
+    "StaleWorkflow",
+    "isCiVerdict",
+    "normalizeCiVitality"
+   ],
+   "export_default": null,
+   "linhas": 137,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/system",
+    "hooks/admin"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -10734,12 +10892,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 39,
+   "usado_por": 44,
    "usado_por_modulos": [
     "components/admin",
     "components/cart",
     "components/layout",
     "components/mockup",
+    "components/products",
     "components/quotes",
     "contexts",
     "hooks/auth",
@@ -10756,6 +10915,7 @@
     "lib/telemetry",
     "pages/magazine",
     "pages/mockups",
+    "pages/products",
     "services"
    ],
    "coberto_por_testes": 4,
@@ -11008,7 +11168,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 691,
+   "usado_por": 693,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -11380,6 +11540,39 @@
    "orfao": false
   },
   {
+   "arquivo": "src/services/consentService.ts",
+   "camada": "services",
+   "exports": [
+    "ConsentKind",
+    "ConsentRecord",
+    "RecordConsentResult",
+    "TERMS_VERSION",
+    "listMyConsents",
+    "recordConsent",
+    "recordTermsConsent"
+   ],
+   "export_default": null,
+   "linhas": 86,
+   "tabelas": [
+    "consent_logs"
+   ],
+   "rpcs": [
+    "record_consent"
+   ],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages/auth"
+   ],
+   "coberto_por_testes": 3,
+   "orfao": false
+  },
+  {
    "arquivo": "src/services/freightQuoteService.ts",
    "camada": "services",
    "exports": [
@@ -11470,6 +11663,51 @@
     "hooks/freight"
    ],
    "coberto_por_testes": 5,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/services/magazineRecipientService.ts",
+   "camada": "services",
+   "exports": [
+    "CreatedRecipientLink",
+    "MagazineRecipientContact",
+    "MagazineRecipientLink",
+    "MagazineRecipientOpen",
+    "RECIPIENT_VANITY_DOMAIN",
+    "RecipientLinkWithOpens",
+    "RecipientOpenResult",
+    "buildRecipientUrl",
+    "createRecipientLink",
+    "listRecipientLinks",
+    "openRecipientLink",
+    "reportRecipientProgress",
+    "revokeRecipientLink"
+   ],
+   "export_default": null,
+   "linhas": 189,
+   "tabelas": [
+    "magazine_recipient_links",
+    "magazine_recipient_open_network",
+    "magazine_recipient_opens"
+   ],
+   "rpcs": [
+    "magazine_recipient_link_create",
+    "magazine_recipient_link_revoke",
+    "magazine_recipient_progress"
+   ],
+   "edges": [],
+   "env": [
+    "VITE_REVISTA_LINK_SUBDOMINIO"
+   ],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 3,
+   "usado_por_modulos": [
+    "pages/magazine"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -11875,7 +12113,7 @@
     "quoteService"
    ],
    "export_default": null,
-   "linhas": 525,
+   "linhas": 527,
    "tabelas": [
     "product_variants",
     "products",

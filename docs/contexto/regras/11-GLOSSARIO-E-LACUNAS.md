@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4e60b97eff` · branch `main` · 2026-12-13 20:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d1c7c6eda` · branch `main` · 2026-12-14 01:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -14,6 +14,8 @@
 | `_bkp_depara_somarcas_20261208` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `_bkp_depara_spot_subtipo_20261208` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `_bkp_depara_xbz_asia_spot_20261208` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
+| `_bkp_f24_backfill_prata_20261211` | F2.4 (20261211020000): valor de antes e de depois de cada célula da Prata preenchida a partir do Ouro (rollback exato). desfeito_em marca o que o fn_f24_desfaz_backfill já devolveu. Nada é apagado. Sem acesso pelo app. | 11 colunas | migration |
+| `_bkp_f3c_locked_fields` | F3c (20261211060000): backup de products.locked_fields antes/depois de cada execução de fn_f3c_recalcula_travas (acao=recalculo) e de fn_f3c_desfaz_recalculo (acao=desfaz). Só inserção. Não apagar: é o caminho de volta das travas. | 7 colunas | migration |
 | `_bkp_f4a_pad_cat_20261209190000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `_bkp_f4a_pca_20261209190000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `_bkp_f4a_pca_criadas_20261209190000` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
@@ -31,8 +33,14 @@
 | `_bkp_ppv_cor_requeue_20261220` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `_bkp_product_data_archive_20261209120000` | Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar. | 8 colunas | migration |
 | `_bkp_products_padronizacao_id_20261209150000` | F2.3: produtos que receberam products.padronizacao_id no backfill da migration 20261209150000 (valor anterior: sempre NULL). Usada so pelo rollback. | 3 colunas | migration |
+| `_bkp_products_padronizacao_id_20261221` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
+| `_bkp_profiles_org_20261206` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
+| `_bkp_pvp_products_20261213` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
+| `_bkp_pvp_pv_20261213` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `_bkp_pvp_vss_20261213` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `_bkp_spr_cor_requeue_20261220` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `_bkp_supplier_colors_cor_20261220` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
+| `_bkp_vss_stock_synced_at_20261213` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `_dec` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `_deprecated_silver_images_queue_20260606` | Camada Silver — fila de imagens.  | 23 colunas | migration |
 | `_deprecated_silver_print_areas_20260606` | Camada Silver — área de gravação normalizada.  | 26 colunas | migration |
@@ -43,7 +51,10 @@
 | `_novas` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `_p06_before` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `_pp` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
-| `_qa_pct_results` | Resultados detalhados de testes de regressão de percentuais/limiares, incluindo valores de entrada, bloco esperado/observado e aprovação do caso. | 10 colunas | migration |
+| `_qa_pct_results` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. Sem referência em funções, views, crons, src/ ou edges. O ’criação de tabela’ está só no baseline (supabase/baseline/20261208120000_baseline_schema.sql:77625) e foi criada ao vivo. RLS ligada em… \|\| Anterior: Resultados detalhados de testes de regressão de percentuais/limiares, incluindo valores de entrada, bloco esperado/observado e aprovação do caso. | 10 colunas | migration |
+| `_r1_cores` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
+| `_r1_familias` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | migration |
+| `_r1_regras` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
 | `_sem_pessoa` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | migration |
 | `access_blocked_log` | Log de acessos bloqueados pelo sistema de segurança (geo/IP blocking).  STATUS: Tabela pronta e estruturada — aguarda implementação do escritor (edge function). ⚠️ NENHUMA função ou trigger escreve aqui ainda. 0 registros em jun/2026.  PROPÓSITO:   Registrar toda tentativa de acesso bloqueada pelas regras de segurança:   bloqueio por IP, geolocalização, país não permitido, cidade bloqueada, etc.   Serve como auditoria forense e base para alertas de segurança.  ESCRITOR PENDENTE (a implementar):   Edge function 'geo-access-control' deve inserir aqui ao bloquear um acesso.    🔑 OBRIGATÓRIO: a edge function DEVE usar a chave service_role (não anon).      A policy de INSERT exige authenticated + is_admin_or_above().      Requisições bloqueadas são anônimas — só service_role bypassa a RLS.      Se usar anon key, o INSERT falha silenciosamente e o log fica vazio.    Exemplo de chamada via supabaseAdmin (service_role):     const supabaseAdmin = createClient(url, SERVICE_ROLE_KEY);     await supabaseAdmin.from('access_blocked_log').insert({       ip_address: req.ip,       block_reason: 'country_not_allowed',       email: user?.email ?? null,       city, state, country,       user_agent: req.headers['user-agent']     });    Razões válidas para block_reason:     - 'ip_blocked'          → IP na lista negra (ip_access_control)     - 'country_not_allowed'  → país fora de geo_allowed_countries     - 'city_blocked'         → cidade na blacklist (city_whitelist)     - 'rate_limit'           → muitas tentativas em curto período     - 'suspicious_pattern'   → comportamento anômalo detectado  RLS POLICIES (2 ativas):   - INSERT: authenticated + is_admin_or_above() → inserção manual por admin   - SELECT: authenticated + is_admin_or_above() → leitura de auditoria por admin   - UPDATE: sem policy → log imutável (append-only por design)   - DELETE: sem policy → auditoria preservada permanentemente   ⚠️ Edge function não usa estas policies — usa service_role que bypassa RLS.  ÍNDICES (criados em 2026-06-15):   - idx_access_blocked_log_created_at (created_at DESC) → queries de auditoria por período   - idx_access_blocked_log_ip (ip_address) → busca de IP específico bloqueado  TABELAS DO MESMO ECOSSISTEMA DE SEGURANÇA:   - ip_access_control      → define IPs bloqueados/permitidos (1 regra ativa)   - login_attempts         → log de tentativas de login (1.240 registros ativos)   - ip_whitelist           → IPs sempre permitidos (vazia — a preencher)   - city_whitelist         → cidades permitidas/bloqueadas (vazia — a preencher)   - geo_allowed_countries  → países permitidos (vazia — a preencher)   - user_allowed_ips       → IPs liberados por usuário (vazia — a preencher)  CAMPOS:   - id           → uuid gerado automaticamente   - email        → conta que tentou acessar (nullable — pode ser anônimo)   - ip_address   → IP de origem (obrigatório, NOT NULL)   - city/state/country → geolocalização do IP (via serviço externo)   - block_reason → motivo do bloqueio (obrigatório, NOT NULL)   - user_agent   → browser/dispositivo de origem   - created_at   → timestamp automático (now()) | 9 colunas | migration |
 | `access_security_settings` | Singleton de configuracao de seguranca do sistema (sempre 1 linha). Criada em 2026-05-24, provavelmente pelo Lovable ao montar o painel admin de seguranca.  PROPOSITO: armazenar os parametros globais que controlam:   • bloqueio por IP (ip_whitelist_enabled + tabela ip_whitelist)   • bloqueio por cidade (city_whitelist_enabled + tabela city_whitelist)   • bloqueio de localizacoes desconhecidas (block_unknown_locations)   • lockout por tentativas falhas (max_failed_attempts + lockout_duration_minutes)   • modo strict (strict_access_mode)  ESTADO ATUAL (2026-06-15): FEATURE INCOMPLETA   • Frontend consegue ler e gravar esta tabela via RLS (admin/dev).   • NENHUMA funcao Postgres le esses flags e age sobre eles.   • Ou seja: mesmo que ip_whitelist_enabled = true, NADA e bloqueado.   • A tabela e um cockpit sem motor.  ECOSSISTEMA RELACIONADO (tabelas irmas):   • ip_whitelist             (0 linhas) — lista de IPs permitidos   • city_whitelist           (0 linhas) — lista de cidades permitidas   • access_blocked_log       (0 linhas) — log de acessos bloqueados   • login_attempts           (1.240 linhas) — UNICA tabela ativa do ecosistema   • auth_login_attempts      (0 linhas) — duplicata inativa de login_attempts   • ip_access_control        (1 linha)  — controle adicional de IP   • device_login_notifications (0 linhas)   • security_settings        (0 linhas) — alternativa key-value, vazia   • mcp_access_violations    (0 linhas)  PROXIMO PASSO: implementar fn_enforce_security_settings() e fn_check_login_allowed(p_ip, p_user_id, p_city) que leiam esta tabela e apliquem os bloqueios. Ver comentario de roadmap nas colunas abaixo.  NAO ARQUIVAR / NAO DROPAR — tabela de feature incompleta, nao abandonada. | 9 colunas | migration |
@@ -65,14 +76,33 @@
 | `ai_usage_events` | Eventos resumidos de uso de IA por usuário/função, com tipo de evento e metadados opcionais. Não confundir com ai_usage_logs, que registra consumo detalhado por chamada. | 6 colunas | migration |
 | `ai_usage_logs` | Per-call AI usage events. Inserted as status=pending by acquire_ai_quota, then UPDATEd to success/error after the call completes. Read by useAiUsage hook for dashboards. | 14 colunas | migration |
 | `ai_usage_quotas` | Per-role monthly AI request limits. Looked up by check_ai_quota using user primary role. Editable by admin/dev via UI. | 6 colunas | migration |
-| `analytics_events` | [Etapa 7] RLS corrigido: SELECT escopado a self+supervisor (era USING true vazando). INSERT permite anon (tracking público) sem atribuir a user. DELETE só dev. | 3 colunas | migration |
+| `analytics_events` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém grava nem lê: zero .from(’analytics_events’) em src/ e edges (só types.ts e a lista SYSTEM_TABLES em supabase/functions/_shared/external-db-config.ts:127, que a bloqueia). Só o trigger trg_anon_rate_guard (baseline:106241) e VACUUM semanal (cron… \|\| Anterior: [Etapa 7] RLS corrigido: SELECT escopado a self+supervisor (era USING true vazando). INSERT permite anon (tracking público) sem atribuir a user. DELETE só dev. | 3 colunas | migration |
 | `anon_catalog_grant_audit_log` | Snapshots de auditoria dos grants de leitura do catálogo para anon, com contagem de violações e detalhes JSON da checagem. | 3 colunas | migration |
 | `anon_insert_rate` | Contadores (tabela\|ip\|minuto) do guard fn_anon_insert_rate_guard. Só o trigger (SECURITY DEFINER) escreve; purga via cron anon-insert-rate-purge. | 3 colunas | migration |
 | `archive._cleanup_manifest` | Audit log of the database faxina (cleanup). One row per object moved public->archive, with evidence, enabling precise one-command rollback. | 10 colunas | migration |
+| `archive.attribute_equivalences` | De-para entre valores de atributos de fornecedores e atributos padronizados do catálogo Promo Brindes. Alimenta fn_promote_padronizacao ao promover Silver→Gold para normalizar Properties/Certificates/Materials. | 19 colunas | migration |
+| `archive.category_relationships` | Representações de relações hierárquicas/importadas entre categorias, com IDs e nomes dos pais/filhos, referências Bitrix e profundidade. Para a hierarquia canônica do catálogo, usar categories.parent_id e category_ancestors. | 10 colunas | migration |
+| `archive.collection_item_reactions` | Reações anônimas a itens de coleções compartilhadas, identificadas por collection_id/item_id e anon_id; hashes reduzem a exposição de IP. | 8 colunas | migration |
+| `archive.comparison_reactions` | Reações anônimas a itens de uma comparação compartilhada, identificados pelo comparison_id e item_index. | 8 colunas | migration |
+| `archive.conversation_delivery_status` | Estado de entrega de eventos de conversa, com erro e timestamp da última atualização. | 5 colunas | migration |
+| `archive.favorite_item_reactions` | Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas. | 8 colunas | migration |
+| `archive.magic_up_comments` | Comentários de usuários sobre gerações Magic Up, com autoria de exibição e opção de visibilidade pública. | 7 colunas | migration |
+| `archive.magic_up_public_shares` | Compartilhamentos públicos tokenizados de gerações ou campanhas Magic Up, com validade, permissões e estado. | 12 colunas | migration |
+| `archive.notification_templates` | Modelos reutilizáveis de notificações, identificados por code, com assunto, corpo e lista JSON de variáveis esperadas. is_active controla disponibilidade para envio. | 9 colunas | migration |
+| `archive.order_item_personalizations` | Detalhes de personalização associados a uma linha de pedido: técnica, local, imagem/texto e ajuste de preço. order_item_id identifica a linha comercial. | 11 colunas | migration |
+| `archive.product_search_logs` | Telemetria agregada de buscas de produtos: consulta, filtros, número de resultados e latência. Não guarda o conjunto completo de produtos retornados. | 6 colunas | migration |
+| `archive.push_subscriptions` | Inscrições de usuários para receber notificações push. | 7 colunas | migration |
+| `archive.search_queries` | Histórico de consultas de busca, filtros aplicados, quantidade de resultados e eventual produto clicado. Uso analítico/UX; não é fonte de eventos de busca do catálogo em tempo real. | 7 colunas | migration |
+| `archive.seo_audit_log` | Histórico de auditorias SEO para tracking de melhorias ao longo do tempo. | 12 colunas | migration |
+| `archive.sm_worker_partitions` | Controle de partições de trabalho dos workers Só Marcas. Registra contagens de SKUs/imagens, erros, estado e timestamps de execução por worker_id. | 12 colunas | migration |
+| `archive.supplier_field_priority` | Define qual fornecedor prevalece para cada campo quando há múltiplos | 8 colunas | migration |
+| `archive.system_changelog` | Changelog histórico de otimizações aplicadas ao sistema. Auditoria perene de mudanças estruturais. | 9 colunas | migration |
+| `archive.user_allowed_ips` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
+| `archive.user_filter_presets` | Predefinições de filtros associadas a usuários. filters armazena os critérios JSON; is_global distingue presets compartilhados de presets pessoais. | 8 colunas | migration |
 | `art_file_attachments` | Arquivos de arte anexados por usuário a mockup e/ou cotação, com metadados do arquivo, caminho/URL e notas. | 13 colunas | migration |
-| `asia_image_import_queue` | Fila de ingestão de imagens do fornecedor Asia Import. Cada registro identifica produto-pai/variante, URL de origem, tipo/ordem da imagem, tentativas e estado de upload/promoção para product_images. | 16 colunas | migration |
+| `asia_image_import_queue` | MANTIDO (catalogado 2026-12-09): Fila de imagens do fornecedor Asia Import a subir para o Cloudflare Images (status pending, uploading, done e erro). Alimenta a galeria de \| Uso: Interna e ativa, só por cron e funções. Cron asia-enqueue-new-products (’21,51 1-8 * * *’) chama fn_asia_enqueue_primary_url_images (INSERT em baseline:14167).… \|\| Anterior: Fila de ingestão de imagens do fornecedor Asia Import. Cada registro identifica produto-pai/variante, URL de origem, tipo/ordem da imagem, tentativas e estado de upload/promoção para product_images. | 16 colunas | migration |
 | `asia_legacy_upload_queue` | Upload CF Images para 382 produtos ASIA/XBZ com primary_image_url não-CF. Criado em 2026-06-10. | 13 colunas | migration |
-| `asia_upload_mapping` | Rastreia requisições pg_net para upload de imagens Asia Import ao Cloudflare Images | 8 colunas | migration |
+| `asia_upload_mapping` | MANTIDO (catalogado 2026-12-09): Rastreia cada requisição pg_net enviada ao Cloudflare Images para a fila de imagens da Asia (request_id, queue_id, status pending, done ou stale). Liga a resposta HTTP assíncrona ao item da \| Uso: Interna e ativa, chamada pelo cron asia-image-uploader via fn_asia_run_image_cycle. fn_asia_dispatch_queue_batch faz INSERT (baseline:14140),… \|\| Anterior: Rastreia requisições pg_net para upload de imagens Asia Import ao Cloudflare Images | 8 colunas | migration |
 | `attribute_definitions` | Definições de atributos de produtos: nome, tipo de dado, unidade, valores possíveis, validação e comportamento de exibição ou filtragem. | 21 colunas | migration |
 | `attribute_equivalences` | De-para entre valores de atributos de fornecedores e atributos padronizados do catálogo Promo Brindes.  | 19 colunas | migration |
 | `attribute_groups` | Grupos usados para organizar definições de atributos de produtos dentro de uma organização. | 10 colunas | migration |
@@ -85,8 +115,8 @@
 | `auto_tag_rules` | Regras configuráveis de atribuição automática de tags a produtos. Cada regra define condição, campo/operador/valor, prioridade, tag de destino e estado ativo. | 13 colunas | migration |
 | `b2b_collection_products` | Vínculos entre coleções B2B e produtos, com ordenação própria. | 5 colunas | migration |
 | `b2b_collections` | Coleções B2B de produtos, com visibilidade, destaque e ordenação próprios. Esta tabela é distinta de public.collections. | 12 colunas | migration |
-| `binding_colors` | Vocabulário de cores de espiral/encadernação, com código hexadecimal opcional. | 8 colunas | migration |
-| `binding_types` | Vocabulário de tipos de encadernação para especificações de cadernos e materiais gráficos. | 10 colunas | migration |
+| `binding_colors` | MANTIDO (catalogado 2026-12-09): Vocabulário de cores de espiral/encadernação (4 linhas). Preenche \| Uso: fn_promote_notebook_specs resolve a cor (baseline:39079). Essa função roda no cron notebook-specs-daily, ’7 5 * * *’, ativo (cron_jobs.json, jobid 106, via… \|\| Anterior: Vocabulário de cores de espiral/encadernação, com código hexadecimal opcional. | 8 colunas | migration |
+| `binding_types` | MANTIDO (catalogado 2026-12-09): Vocabulário de tipos de encadernação (espiral, wire-o, argolas/fichário, costura etc., 8 linhas), com max_sheets. Preenche \| Uso: fn_promote_notebook_specs (baseline:39078), no cron notebook-specs-daily (jobid 106, ativo). FK product_notebook_specs_binding_type_id_fkey (baseline:108981).… \|\| Anterior: Vocabulário de tipos de encadernação para especificações de cadernos e materiais gráficos. | 10 colunas | migration |
 | `bitrix_clients` | Cache local de clientes do CRM (Bitrix). Consumida por QuotesKanbanPage e useSimulation. | 5 colunas | migration |
 | `bitrix_deals` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `bitrix_sync_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
@@ -105,7 +135,6 @@
 | `category_copywriting_config` | Configuração de copywriting por categoria para geração de descrições com IA | 20 colunas | migration |
 | `category_icons` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `category_print_areas` | Modelo de gravação da categoria (R9.1): locais e medida máxima padrão. Categoria-filha sem modelo usa o da mãe (R9.2). | 14 colunas | migration |
-| `category_relationships` | Representações de relações hierárquicas/importadas entre categorias, com IDs e nomes dos pais/filhos, referências Bitrix e profundidade. Para a hierarquia canônica do catálogo, usar categories.parent_id e category_ancestors. | 10 colunas | migration |
 | `category_target_audiences` | Vínculos entre categorias e públicos-alvo, com prioridade e relevância configuráveis. | 9 colunas | migration |
 | `category_variation_types` | Vincula tipos de variação às categorias. Subcategorias herdam da categoria pai. | 9 colunas | migration |
 | `cf_recon.action_log` | Log permanente e imutável de todas as decisões tomadas sobre imagens CF. actor default = claude. Não fazer DELETE nesta tabela — é evidência de auditoria. | 11 colunas | migration |
@@ -117,19 +146,19 @@
 | `cf_recon_inflight` | Mapa request_id->image_id das sondas pg_net em voo (reconciliação CF). | 3 colunas | migration |
 | `city_whitelist` | Lista de cidades autorizadas para acesso ao sistema. Consumida por fn_check_login_allowed() quando access_security_settings.city_whitelist_enabled = true.  DEPENDENCIA: requer resolucao de IP -> cidade antes de chamar fn_check_login_allowed (p_city). Sem servico de geolocalizacao (ex: ip-api.com), este controle fica inativo mesmo com city_whitelist_enabled = true.  REGRA: tabela vazia + flag ativo = FAIL OPEN (nao bloqueia). Comparacao case-insensitive: upper(city_name) = upper(p_city).  UNIQUE em (city_name, state, country_code) — ja existia. Indice parcial: idx_city_whitelist_active_city. | 7 colunas | migration |
 | `classification_audit.category_suggestions` | Evidências detalhadas de candidatos de categoria por produto, incluindo pontuação, quantidade e tokens correspondentes, conflitos de material/tipo e sinais de aprovação automática. É uma trilha de análise; os vínculos efetivos ficam em public.product_category_assignments. | 15 colunas | migration |
-| `classify_functions_registry` | Registro de funções de classificação automática de produtos. Adicionar nova função = INSERT nesta tabela. O trigger lê dinamicamente. Criada em 31/01/2026. | 8 colunas | migration |
+| `classify_functions_registry` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só o conjunto v2: trigger_auto_classify_product (baseline:74057) e register/enable/disable/get_classify_functions, mais a view vw_classify_functions_status. Nenhuma está em src/, edge ou cron. A função trigger_auto_classify_product não está ligada a trigger… \|\| Anterior: Registro de funções de classificação automática de produtos. Adicionar nova função = INSERT nesta tabela. O trigger lê dinamicamente. Criada em 31/01/2026. | 8 colunas | migration |
 | `client_contacts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `client_notes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `collection_item_reactions` | Reações anônimas a itens de coleções compartilhadas, identificadas por collection_id/item_id e anon_id; hashes reduzem a exposição de IP. | 8 colunas | migration |
+| `collection_item_reactions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `collection_items` | Itens de produto guardados em uma coleção. Os campos de produto, cor e preço armazenam valores próprios do item da coleção. | 10 colunas | migration |
 | `collection_items_trash` | Lixeira temporária de itens removidos de coleções. Preserva os dados originais do item e a data de remoção/expiração para recuperação conforme a política da aplicação. | 13 colunas | migration |
 | `collection_products` | Bridge migration F1 (2026-05-15): tabela necessária para compat com hook useExternalCollections.ts. Em fase posterior decidir se mantém ou consolida com b2b_collection_products (que tem 4433 linhas). | 5 colunas | migration |
 | `collections` | Coleções de produtos criadas por usuários, com opções de compartilhamento e associação a clientes. Esta tabela é distinta de public.b2b_collections. | 10 colunas | migration |
 | `color_analysis_staging` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | migration |
-| `color_equivalences` | De-para entre uma cor de fornecedor (supplier_colors) e a variação/nuance canônica Promo. verified/is_active controlam a confiança operacional; is_primary indica o mapeamento principal quando há alternativas. | 16 colunas | migration |
+| `color_equivalences` | MANTIDO (catalogado 2026-12-09): De-para entre cor do fornecedor (supplier_colors) e a variação/nuance canônica Promo (color_variations), com qualidade do match, confiança e mapeamento principal. 292 \| Uso: Núcleo do pipeline de cores no banco: fn_match_canonical_color (P3 e P4, baseline:33716+), chamada por trg_auto_resolve_variant_color em product_variants… \|\| Anterior: De-para entre uma cor de fornecedor (supplier_colors) e a variação/nuance canônica Promo. verified/is_active controlam a confiança operacional; is_primary indica o mapeamento principal quando há alternativas. | 16 colunas | migration |
 | `color_groups` | Catálogo de grupos cromáticos usado para organizar variações canônicas de cor. color_variations.color_group_id é a referência canônica; group_id permanece como vínculo legado. | 9 colunas | migration |
 | `color_nuances` | Vocabulário de nuances de cor associado a grupos/variações canônicas, inclusive para sincronização com enums de cor do Bitrix24. | 8 colunas | migration |
-| `color_synonym_map` | Mapeamento de nomes de cores do fornecedor para color_variations canônico. Usado para corrigir discrepâncias entre como o fornecedor nomeia as cores nas imagens vs como o pipeline de variantes as padroniza. Exemplos: Fumê (XBZ) → Preto, Cinza Claro (XBZ) → Cinza. Alimentado por fn_link_images_to_variants_by_synonym() para backfill do variant_id. | 9 colunas | migration |
+| `color_synonym_map` | MANTIDO (catalogado 2026-12-09): Sinônimos de nome de cor do fornecedor para cor canônica (ex.: Fumê -> Preto, Azul Marinho -> Azul, Bronze -> Prata, Vinho -> Vermelho). 13 linhas, origem xbz_verified e \| Uso: fn_match_canonical_color, passo P3.5 (baseline:33748-33753), usada pelo trigger de variante (baseline:34578, 106370) e por fn_standardize_variant; também… \|\| Anterior: Mapeamento de nomes de cores do fornecedor para color_variations canônico. Usado para corrigir discrepâncias entre como o fornecedor nomeia as cores nas imagens vs como o pipeline de variantes as padroniza. Exemplos: Fumê (XBZ) → Preto, Cinza Claro (XBZ) → Cinza. Alimentado por fn_link_images_to_variants_by_synonym() para backfill do variant_id. | 9 colunas | migration |
 | `color_variations` | Catálogo de cores/variações canônicas com nome, hexadecimal, grupo e nuance. Usado por variantes de produto, imagens, equivalências de fornecedor e componentes de kits. | 11 colunas | migration |
 | `commemorative_date_colors` | Associa grupos canônicos de cores a datas comemorativas e registra prioridade/score de correspondência para curadoria e campanhas. | 6 colunas | migration |
 | `commemorative_date_exclusions` | Exceções que removem um produto ou uma variante da associação automática/manual com uma data comemorativa, com motivo e autoria quando disponíveis. | 7 colunas | migration |
@@ -137,26 +166,26 @@
 | `companies` | Branding white-label por cliente. Consumida por src/lib/pdf/whitelabel-comparison.ts. | 6 colunas | migration |
 | `company_addresses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | migration |
 | `company_contacts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 19 colunas | migration |
-| `company_email_patterns` | Padrões de endereço de e-mail por domínio de empresa, com confiança, servidor MX, provedor e sinais de domínio catch-all. | 12 colunas | migration |
-| `comparison_reactions` | Reações anônimas a itens de uma comparação compartilhada, identificados pelo comparison_id e item_index. | 8 colunas | migration |
+| `company_email_patterns` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém escreve nem lê: sem .from() em src ou edges (só types.ts); única leitura é a view v_top_patterns (baseline:94376-94383), também sem uso (auditoria docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/bi-inteligencia-relatorios.md:101).… \|\| Anterior: Padrões de endereço de e-mail por domínio de empresa, com confiança, servidor MX, provedor e sinais de domínio catch-all. | 12 colunas | migration |
+| `comparison_reactions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `component_media` | Mídias de componentes de produto, com tipo image/video, URL, título, ordem e indicação de capa. component_id e product_id são identificadores textuais sem FK declarada no schema atual. | 10 colunas | migration |
 | `connection_test_history` | Histórico de testes de conectividade de uma external_connection, incluindo latência por fase de rede, resposta HTTP, erro e origem do teste. | 12 colunas | migration |
 | `contact_emails` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `contact_phones` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `content_articles` | SEO M5 (2026-06-27): Artigos de blog para Topical Authority. Documentada em DOC_MODULO_SEO_COMPLETO.md como "content_articles" mas nunca criada. fix_version: seo_content_articles_v1_20260627 Lovable bot: NÃO alterar constraints de status nem remover RLS policies. | 20 colunas | migration |
-| `conversation_audit_logs` | Auditoria de sessões de conversa, com usuário, início/fim, estimativa de tokens, estado e metadados do cliente. | 9 colunas | migration |
-| `conversation_delivery_status` | Estado de entrega de eventos de conversa, com erro e timestamp da última atualização. | 5 colunas | migration |
-| `conversation_event_history` | Histórico de eventos multimodais de conversa (texto, imagem, áudio, vídeo, arquivo ou sistema), com payload de mídia, tokens e request_id. | 10 colunas | migration |
+| `conversation_audit_logs` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só pela função expert_chat_update_status (baseline:10901-10910) e por policies de conversation_event_history/conversation_delivery_status (baseline:109873, 110235, 110708). Essa função e expert_chat_log_event (baseline:10864) não têm chamador: o chat real usa… \|\| Anterior: Auditoria de sessões de conversa, com usuário, início/fim, estimativa de tokens, estado e metadados do cliente. | 9 colunas | migration |
+| `conversation_delivery_status` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
+| `conversation_event_history` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só a função expert_chat_log_event (baseline:10870), sem chamador em src/edges/crons, e policies que a ligam a conversation_audit_logs (baseline:109872, 110234). O chat atual guarda texto simples em expert_messages (baseline:81212: role, content), sem mídia;… \|\| Anterior: Histórico de eventos multimodais de conversa (texto, imagem, áudio, vídeo, arquivo ou sistema), com payload de mídia, tokens e request_id. | 10 colunas | migration |
 | `cotacao_eventos` | Histórico completo de eventos de tracking por cotação. Imutável. | 8 colunas | migration |
 | `cotacoes` | Cotações de frete realizadas via painel log.atomicabr.com.br. Auditoria — não deletar. | 19 colunas | migration |
-| `cover_finishes` | Vocabulário de acabamentos de capa de cadernos e materiais gráficos. | 8 colunas | migration |
-| `cover_materials` | Vocabulário de materiais de capa, incluindo indicação de sustentabilidade quando aplicável. | 9 colunas | migration |
-| `cover_types` | Vocabulário de tipos de capa utilizados nas especificações de cadernos e materiais gráficos. | 8 colunas | migration |
+| `cover_finishes` | MANTIDO (catalogado 2026-12-09): Vocabulário de acabamentos de capa de caderno (MATTE, SOFT_TOUCH, GLOSSY, METALLIC, EMBOSSED...). 9 \| Uso: Cron notebook-specs-daily (cron_jobs.json: ’07 05 * * *’, ativo, fn_cron_safe_run -> fn_promote_notebook_specs(p_limit:=300)) -> fn_promote_notebook_specs lê… \|\| Anterior: Vocabulário de acabamentos de capa de cadernos e materiais gráficos. | 8 colunas | migration |
+| `cover_materials` | MANTIDO (catalogado 2026-12-09): Vocabulário de materiais de capa de caderno com flag is_eco_friendly. 19 \| Uso: Cron notebook-specs-daily -> fn_promote_notebook_specs (baseline:39081); FK em product_notebook_specs.cover_material_id (baseline:108991); view… \|\| Anterior: Vocabulário de materiais de capa, incluindo indicação de sustentabilidade quando aplicável. | 9 colunas | migration |
+| `cover_types` | MANTIDO (catalogado 2026-12-09): Vocabulário de tipos de capa de caderno (dura, flexível etc.). 3 \| Uso: Cron notebook-specs-daily -> fn_promote_notebook_specs (baseline:39080); FK em product_notebook_specs.cover_type_id (baseline:108996); view… \|\| Anterior: Vocabulário de tipos de capa utilizados nas especificações de cadernos e materiais gráficos. | 8 colunas | migration |
 | `crm_callback_events` | Auditoria + chave de idempotência dos callbacks recebidos do CRM Promo Champions V2 via edge function receive-crm-callback. | 9 colunas | migration |
 | `cron_job_timeout_map` | Mapa de timeout operacional por nome de job pg_cron, com duração máxima em segundos e descrição. | 3 colunas | migration |
 | `cron_watchdog_log` | Auditoria de sessões/job queries terminadas pelo watchdog, incluindo PID, job, duração e trecho de consulta para investigação. | 7 colunas | migration |
 | `custom_kits` | Kits montados por usuários, com estado de rascunho, itens, embalagem, personalização e preço agregado. kit_variants guarda alternativas nomeadas do kit; itens/componentes de catálogo são modelados separadamente. Schema consolidado na Wave 3.3.A. | 19 colunas | migration |
-| `dashboard_insights_cache` | Cache de respostas/insights de dashboard por usuário, função e cache_key, com modelo, duração e expiração. O payload é transitório e pode ser regenerado. | 11 colunas | migration |
+| `dashboard_insights_cache` | MANTIDO (catalogado 2026-12-09): Cache por usuário/função/cache_key das respostas de insights de IA (payload, modelo, duração, expira em 6h), para não repetir chamadas de IA \| Uso: Acesso é pela view de compatibilidade ai_insights_cache (baseline:78575-78585): edge supabase/functions/market-intelligence-insights/index.ts:275 (leitura) e… \|\| Anterior: Cache de respostas/insights de dashboard por usuário, função e cache_key, com modelo, duração e expiração. O payload é transitório e pode ser regenerado. | 11 colunas | migration |
 | `db_connection_snapshots` | Snapshots de utilização de conexões do banco, incluindo conexões totais/ativas, transações ociosas, limite e percentual de uso; top_users guarda agregados de diagnóstico. | 9 colunas | migration |
 | `device_login_notifications` | Notificações de login em novo dispositivo/IP. Escrita: edge detect-new-device (service_role). Leitura: dono via RLS. Consumida em realtime por usePushNotifications. | 8 colunas | migration |
 | `discount_approval_audit` | Trilha de auditoria de aprovações de desconto. Reconciliada em 2026-06-25  | 13 colunas | migration |
@@ -165,20 +194,20 @@
 | `e2e_cleanup_rate_limit` | Rate limit interno do edge e2e-cleanup. Acesso exclusivo via service_role / RPC SECURITY DEFINER. Policies explícitas negam anon/authenticated por defesa em profundidade. | 4 colunas | migration |
 | `eco_material_config` | Lista de materiais considerados ecológicos para auto-link com categoria Ecologia e Dia do Meio Ambiente | 5 colunas | migration |
 | `edge_function_invocations` | Logs de invocações de edge functions. Edges escrevem via service_role. NÃO inserir secrets/auth headers em request_metadata. Cleanup periódico via purge_edge_invocations_old() ou cron job. | 11 colunas | migration |
-| `edge_rate_limits` | Migrado do Lovable em 2026-05-22 (Lote B). Rate limit transitório (chave -> contador + reset_at). Dados NÃO migrados (transitórios). | 5 colunas | migration |
-| `enriched_contacts` | Cadastro enriquecido de contatos profissionais, com perfis, e-mails/telefones, confiança e origem dos dados. Contém dados pessoais; aplicar políticas de acesso e retenção apropriadas. | 38 colunas | migration |
-| `enrichment_log` | Histórico de tentativas de enriquecimento de contatos, incluindo provedor, nível, sucesso, dados encontrados, erros, créditos/custo e duração. | 11 colunas | migration |
+| `edge_rate_limits` | MANTIDO (catalogado 2026-12-09): Contadores de rate limit por chave e janela para edge functions (contagem + reset_at), com limpeza horária. 0 linhas no instante da amostra porque são apagadas ao \| Uso: RPC check_edge_rate_limit (baseline:2547-2570) chamada por supabase/functions/_shared/rate-limiter.ts:33 (RateLimiter, usado por várias edges, ex.… \|\| Anterior: Migrado do Lovable em 2026-05-22 (Lote B). Rate limit transitório (chave -> contador + reset_at). Dados NÃO migrados (transitórios). | 5 colunas | migration |
+| `enriched_contacts` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém no app: 0 ocorrências em src/ e supabase/functions. Só a função li_upsert_enriched_contact (baseline:65206, sem chamador no repo, grant a service_role), o trigger trg_ec_updated_at (baseline:106569) e as views v_needs_enrichment/v_enrichment_stats. A… \|\| Anterior: Cadastro enriquecido de contatos profissionais, com perfis, e-mails/telefones, confiança e origem dos dados. Contém dados pessoais; aplicar políticas de acesso e retenção apropriadas. | 38 colunas | migration |
+| `enrichment_log` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. 0 ocorrências em src/ e edges; nenhum trigger nem cron. Só a view v_monthly_costs a lê (baseline:92438), e essa view também não é usada. A policy li_deny_anon bloqueia authenticated e anon \|\| Anterior: Histórico de tentativas de enriquecimento de contatos, incluindo provedor, nível, sucesso, dados encontrados, erros, créditos/custo e duração. | 11 colunas | migration |
 | `entity_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `expert_conversations` | Conversas do módulo Expert associadas a um vendedor e, opcionalmente, a um cliente; guarda título e timestamps. | 6 colunas | migration |
 | `expert_messages` | Mensagens ordenadas de uma conversa Expert, com papel do emissor, conteúdo e timestamp. | 5 colunas | migration |
 | `external_connections` | Cadastro de conexões a serviços externos, com tipo, configuração não secreta, referências a secrets e estado do último teste. Segredos devem permanecer no cofre/armazenamento de secrets. | 14 colunas | migration |
 | `external_connections_sync_log` | Histórico de execuções de sincronização de conexões externas, com tipo, estado, contagens, duração e metadados/erro. Não armazena credenciais. | 13 colunas | migration |
-| `favorite_item_reactions` | Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas. | 8 colunas | migration |
+| `favorite_item_reactions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `favorite_items` | Produtos salvos em listas de favoritos, com variante opcional, snapshot de atributos, anotação, preço observado e posição. A propriedade da lista define o escopo de acesso. | 11 colunas | migration |
 | `favorite_items_trash` | Lixeira temporária de itens removidos de favoritos, preservando snapshot e dados de ordenação para possível restauração até expires_at. | 11 colunas | migration |
 | `favorite_lists` | Listas de favoritos por usuário. Cada user tem 1 lista default automática (criada via ensure_default_favorite_list). Suporta compartilhamento via shared_token com TTL. | 15 colunas | migration |
 | `feature_flags` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
-| `feminine_color_config` | Lista de grupos de cores consideradas femininas para auto-link com target_audience e datas comemorativas | 5 colunas | migration |
+| `feminine_color_config` | MANTIDO (catalogado 2026-12-09): Lista de grupos de cor tratados como ’femininas’ (hoje Rosa e Roxo, ativas). Alimenta a marcação automática de público-alvo ’feminino’ e de datas comemorativas dos \| Uso: Gatilho trg_auto_link_feminine_color em product_variants (baseline:106354) → fn_auto_link_feminine_color, que faz SELECT na tabela (baseline:16724). Também… \|\| Anterior: Lista de grupos de cores consideradas femininas para auto-link com target_audience e datas comemorativas | 5 colunas | migration |
 | `file_scan_logs` | Auditoria de scans VirusTotal em uploads. user_id obrigatório (manifest edge secure-upload). | 8 colunas | migration |
 | `follow_up_reminders` | Lembretes de acompanhamento vinculados a uma cotação, com responsável, data agendada, tipo e estado de envio/conclusão. | 9 colunas | migration |
 | `freight_settings` | Parâmetros globais do cálculo de frete (linha única). Lidos pelo motor em src/lib/freight; alterados só por admin em /admin/frete. | 9 colunas | migration |
@@ -188,31 +217,31 @@
 | `geo_allowed_countries` | Lista de países permitidos para regras de controle geográfico, identificados por código ISO e com estado ativo/inativo. | 6 colunas | migration |
 | `hardening_health_snapshots` | Snapshots do resultado de verificações de hardening, com pontuação, falhas e detalhes JSON para acompanhar a postura de segurança ao longo do tempo. | 7 colunas | migration |
 | `image_backfill_queue` | Fila de backfill de metadados (blurhash, hash, dims, file_size, reupload). 2026-06-17 — Claude. | 14 colunas | migration |
-| `image_types` | Vocabulário oficial de tipos semânticos de imagem da Promo Brindes. Esta tabela é o DICIONÁRIO que classifica cada foto em product_images. Pense nela como um enum gerenciável: em vez de hardcodar 'main', 'gallery' etc. no app, cada tipo é um registro com metadados que controlam comportamento no frontend e no pipeline.  ━━━ O QUE É ━━━ 18 tipos cadastrados (jun/2026). Exemplos:   main     → foto principal/capa do produto na cor selecionada   gallery  → ângulos extras (d2, d3...) sem cor específica   set      → foto mostrando todas as cores disponíveis juntas   location → foto indicando ONDE no produto a gravação vai   area     → diagrama técnico da área de gravação com dimensões   component→ peça isolada do produto (ex: tampa de caneta)   logo     → produto COM logotipo do cliente já aplicado  ━━━ COMO FUNCIONA ━━━ 1. Cada registro define metadados que controlam exibição e pipeline:      display_priority → ordem na galeria (10=main vai primeiro, 99=other vai por último)      show_in_gallery  → FALSE para tipos internos (mockup, thumbnail) — não aparecem no front      is_color_specific→ TRUE = imagem varia por cor; FALSE = é genérica (mesma para todas as cores)      is_primary_candidate→ TRUE = pode ser is_primary=true em product_images  2. A coluna code é a chave funcional — é o que o pipeline, triggers e funções usam.    O id UUID é usado como FK em product_images.image_type_id e supplier_image_suffix_mappings.image_type_id.  3. A tabela é relativamente estática. Novos tipos são raros e exigem:    a) INSERT em image_types    b) UPDATE do CHECK CONSTRAINT em product_images.image_type (alerta via trg_image_types_check_reminder)    c) Atualizar fn_image_types_check_constraint_reminder com o novo code na lista  ━━━ COM QUEM CONVIVE ━━━   product_images              → image_type_id FK, image_type varchar (dual-column, sempre em sync)   supplier_image_suffix_mappings → image_type_id FK (DE-PARA: sufixo do supplier → tipo interno)   vw_image_type_coherence     → monitor de divergência entre os dois campos   vw_image_type_dropblockers  → lista tudo que bloqueia DROP COLUMN de image_type   fn_auto_classify_product_image → hardcoda os UUIDs desta tabela no código   fn_sync_image_type_code     → consulta esta tabela para sincronizar os dois campos  ━━━ COMO RECUPERAR QUANDO TRAVA ━━━   -- Checar divergências entre image_type varchar e image_type_id FK:   SELECT * FROM vw_image_type_coherence;    -- Reconstruir sincronização manual de toda a tabela product_images:   UPDATE product_images pi   SET image_type = it.code   FROM image_types it WHERE it.id = pi.image_type_id   AND pi.image_type != it.code;    -- Ver quem usa este vocabulary além do DB:   SELECT * FROM vw_image_type_dropblockers;  ━━━ O QUE FOI CORRIGIDO ━━━   2026-06-17: Adicionado trigger trg_image_types_check_reminder (AFTER INSERT/UPDATE OF code)   → emite RAISE WARNING quando novo tipo é inserido mas não está no CHECK CONSTRAINT   de product_images.image_type — previne silenciosamente a divergência CHECK vs FK. | 21 colunas | migration |
-| `import_pipeline_steps` | Catálogo/estado das etapas do pipeline de importação, incluindo dependências, status, execução e resultado. etapa identifica a ordem lógica; resultado e error_message guardam evidências da execução. | 14 colunas | migration |
+| `image_types` | MANTIDO (catalogado 2026-12-09): Dicionário dos 18 tipos de imagem de produto (código, nome, se é específico de cor, se aparece na galeria ou no simulador, se é interna). Base da classificação automática e das estatísticas de \| Uso: É lida por muitas funções, gatilhos, views e uma matview, sem precisar de front: fn_auto_classify_product_image (baseline:16120), fn_sync_image_type_code… \|\| Anterior: Vocabulário oficial de tipos semânticos de imagem da Promo Brindes. Esta tabela é o DICIONÁRIO que classifica cada foto em product_images. Pense nela como um enum gerenciável: em vez de hardcodar 'main', 'gallery' etc. no app, cada tipo é um registro com metadados que controlam comportamento no frontend e no pipeline.  ━━━ O QUE É ━━━ 18 tipos cadastrados (jun/2026). Exemplos:   main     → foto principal/capa do produto na cor selecionada   gallery  → ângulos extras (d2, d3...) sem cor específica   set      → foto mostrando todas as cores disponíveis juntas   location → foto indicando ONDE no produto a gravação vai   area     → diagrama técnico da área de gravação com dimensões   component→ peça isolada do produto (ex: tampa de caneta)   logo     → produto COM logotipo do cliente já aplicado  ━━━ COMO FUNCIONA ━━━ 1. Cada registro define metadados que controlam exibição e pipeline:      display_priority → ordem na galeria (10=main vai primeiro, 99=other vai por último)      show_in_gallery  → FALSE para tipos internos (mockup, thumbnail) — não aparecem no front      is_color_specific→ TRUE = imagem varia por cor; FALSE = é genérica (mesma para todas as cores)      is_primary_candidate→ TRUE = pode ser is_primary=true em product_images  2. A coluna code é a chave funcional — é o que o pipeline, triggers e funções usam.    O id UUID é usado como FK em product_images.image_type_id e supplier_image_suffix_mappings.image_type_id.  3. A tabela é relativamente estática. Novos tipos são raros e exigem:    a) INSERT em image_types    b) UPDATE do CHECK CONSTRAINT em product_images.image_type (alerta via trg_image_types_check_reminder)    c) Atualizar fn_image_types_check_constraint_reminder com o novo code na lista  ━━━ COM QUEM CONVIVE ━━━   product_images              → image_type_id FK, image_type varchar (dual-column, sempre em sync)   supplier_image_suffix_mappings → image_type_id FK (DE-PARA: sufixo do supplier → tipo interno)   vw_image_type_coherence     → monitor de divergência entre os dois campos   vw_image_type_dropblockers  → lista tudo que bloqueia DROP COLUMN de image_type   fn_auto_classify_product_image → hardcoda os UUIDs desta tabela no código   fn_sync_image_type_code     → consulta esta tabela para sincronizar os dois campos  ━━━ COMO RECUPERAR QUANDO TRAVA ━━━   -- Checar divergências entre image_type varchar e image_type_id FK:   SELECT * FROM vw_image_type_coherence;    -- Reconstruir sincronização manual de toda a tabela product_images:   UPDATE product_images pi   SET image_type = it.code   FROM image_types it WHERE it.id = pi.image_type_id   AND pi.image_type != it.code;    -- Ver quem usa este vocabulary além do DB:   SELECT * FROM vw_image_type_dropblockers;  ━━━ O QUE FOI CORRIGIDO ━━━   2026-06-17: Adicionado trigger trg_image_types_check_reminder (AFTER INSERT/UPDATE OF code)   → emite RAISE WARNING quando novo tipo é inserido mas não está no CHECK CONSTRAINT   de product_images.image_type — previne silenciosamente a divergência CHECK vs FK. | 21 colunas | migration |
+| `import_pipeline_steps` | MANTIDO (catalogado 2026-12-09): Roteiro de 50 etapas da importação inicial do pipeline Medallion, com status por etapa: 37 done (última conclusão em 2026-03-01) e 13 skipped. É histórico de uma carga já \| Uso: Indiretamente na tela: o card MedallionPipelineCard em /system/status (src/hooks/admin/useMedallionHealth.ts:21, RPC fn_dev_medallion_health) lê a view… \|\| Anterior: Catálogo/estado das etapas do pipeline de importação, incluindo dependências, status, execução e resultado. etapa identifica a ordem lógica; resultado e error_message guardam evidências da execução. | 14 colunas | migration |
 | `import_staging_images` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | migration |
 | `inbound_webhook_endpoints` | Wave 3.3.C.2 2026-05-22: unificado HMAC+api-key. 2 endpoints migrados do Lovable (created_by NULL, original guardado em metadata). | 7 colunas | migration |
 | `inbound_webhook_events` | Eventos recebidos por endpoints de webhook. Guarda payload/headers, validade da assinatura, processamento, resultado/erro e chave de idempotência; proteger payloads que possam conter dados pessoais ou segredos. | 11 colunas | migration |
 | `included_packaging_print_areas` | Áreas de gravação das embalagens ORIGINAIS/inclusas (product_included_packagings). Dimensões de área em MM (padrão de gravação). Análogo a kit_component_print_areas. | 15 colunas | migration |
 | `included_packaging_techniques` | Técnicas de personalização permitidas em embalagens ORIGINAIS/inclusas, com custos. FK opcional para personalization_techniques. | 16 colunas | migration |
-| `ingestion_run_log` | Registro de execução por feed e fornecedor, com run_id, duração, contagens fetched/upserted/skipped/errors, estado e amostras de erro. | 14 colunas | migration |
+| `ingestion_run_log` | MANTIDO (catalogado 2026-12-09): Registro de cada corrida de ingestão de fornecedor (abertura e fechamento, contagens, amostras de erro). Tem 102 corridas, todas do STRICKER: 92 ok, 8 ok_com_erros, 1 failed, 2 ’running’ antigas… \| Uso: Escrita pelos fluxos externos de ingestão (n8n, service_role) via fn_ingestion_run_open/close (baseline:31933,31961) e fn_ingest_bronze_batch. Sem chamador em… \|\| Anterior: Registro de execução por feed e fornecedor, com run_id, duração, contagens fetched/upserted/skipped/errors, estado e amostras de erro. | 14 colunas | migration |
 | `integration_credentials` | Referências e valores de credenciais de integrações externas, com provedor, tipo, estado, expiração e auditoria de atualização. Nunca inserir valores secretos em comentários, logs ou metadados de documentação; restringir o acesso ao mecanismo de secrets/roles apropriado. | 9 colunas | migration |
 | `ip_access_control` | Regras globais de allow/block por endereço IP, com motivo, expiração e autoria. Não confundir com allowlists de usuário ou de país. | 8 colunas | migration |
 | `ip_whitelist` | Lista de IPs autorizados para acesso ao sistema. Consumida por fn_check_login_allowed() quando access_security_settings.ip_whitelist_enabled = true.  REGRA: se esta tabela estiver VAZIA e o flag estiver ativo, fn_check_login_allowed aplica FAIL OPEN (nao bloqueia ninguem) para evitar lockout acidental de todos os usuarios.  Populate com os IPs fixos dos usuarios admin/dev antes de ativar ip_whitelist_enabled = true na tabela access_security_settings.  Indice parcial: idx_ip_whitelist_active_ip (is_active=true). UNIQUE constraint em ip_address (ja existia). | 6 colunas | migration |
 | `kill_switch_hits` | Telemetria de hits do kill-switch (front-end e back-end). Sem PII. Permite decidir quando é seguro desligar definitivamente uma função descontinuada. Rotação semanal via cron — ver kill_switch_hits_purge_weekly. | 8 colunas | migration |
 | `kit_collaborators` | Permissões de colaboração por usuário em um kit customizado, incluindo nível view/edit, convite e autor do convite. | 8 colunas | migration |
 | `kit_comments` | Comentários em kits customizados, com encadeamento opcional por parent_id e âncora opcional para um item. resolved marca se a discussão foi resolvida. | 9 colunas | migration |
-| `kit_component_enrichment_raw` | BRONZE: Recebe dados brutos de dimensões físicas de componentes de kits.    Qualquer fonte deposita aqui sem validação prévia.    Processado por fn_standardize_kit_component() → kit_component_padronizacao. | 22 colunas | migration |
+| `kit_component_enrichment_raw` | MANTIDO (catalogado 2026-12-09): Camada bruta (staging) de medidas de peças de kit extraídas de textos e do Bronze dos fornecedores antes de padronizar. 6.819 linhas, todas processed=true, última importação em \| Uso: Cadeia de banco, sem front. O cron kit-enrich-daily → fn_enrich_kits_daily (baseline:23500-23530) → fn_extract_kit_dims_from_{spot,somarcas,xbz}_bronze… \|\| Anterior: BRONZE: Recebe dados brutos de dimensões físicas de componentes de kits.    Qualquer fonte deposita aqui sem validação prévia.    Processado por fn_standardize_kit_component() → kit_component_padronizacao. | 22 colunas | migration |
 | `kit_component_ficha_staging` | Staging do parse da ficha tecnica (PDF XBZ). O job de ingestao (n8n/edge) insere 1 linha por peca; fn_promote_kit_ficha_staging casa cada peca ao componente e grava medida REAL respeitando procedencia. | 20 colunas | migration |
-| `kit_component_padronizacao` | PRATA: Dimensões físicas padronizadas de componentes de kits.    Alimentada a partir de kit_component_enrichment_raw via fn_standardize_kit_component().    Requer aprovação (padronizacao_status=approved) antes de promover ao gold.    Campos length/width/height/diameter/circumference = dimensões do ITEM.    Campos pkg_* = dimensões da EMBALAGEM (quando is_packaging=TRUE). | 41 colunas | migration |
+| `kit_component_padronizacao` | MANTIDO (catalogado 2026-12-09): Camada prata de peças de kit padronizadas (tipo, dimensões, forma, material e confiança) antes de promover ao ouro (product_kit_components). 6.819 linhas, todas ’promoted’, última atualização em… \| Uso: Ativa por cron: kit-component-auto-approve → fn_kit_auto_approve_high_confidence (baseline:32225, aprova se confiança ≥ 0,70) e kit-component-auto-promote →… \|\| Anterior: PRATA: Dimensões físicas padronizadas de componentes de kits.    Alimentada a partir de kit_component_enrichment_raw via fn_standardize_kit_component().    Requer aprovação (padronizacao_status=approved) antes de promover ao gold.    Campos length/width/height/diameter/circumference = dimensões do ITEM.    Campos pkg_* = dimensões da EMBALAGEM (quando is_packaging=TRUE). | 41 colunas | migration |
 | `kit_component_types` | Tipos padronizados de componentes para kits (faca, garfo, tábua, estojo, etc) | 18 colunas | migration |
 | `kit_component_variant_skus` | Identidade materializada de cada componente POR VARIANTE de kit. component_sku = SKU_variante-slot (ex.: 18891A-PRE-K1).  | 16 colunas | migration |
 | `kit_ficha_session_log` | Auditoria da sessao de decomposicao/criacao de kits via ficha tecnica XBZ (medidas reais buscadas do Postgres). Base para revert reversivel. | 8 colunas | migration |
 | `kit_quote_requests` | Idempotency ledger for authenticated Kit Maker quote submissions. | 5 colunas | migration |
-| `kit_save_requests` | Ledger de idempotência de salvamento de kits por request_id, registrando usuário, kit persistido e data da solicitação. | 4 colunas | migration |
-| `kit_share_tokens` | Migrado do Lovable em 2026-05-22 (Lote C). Tokens públicos de compartilhamento de kits customizados. | 11 colunas | migration |
+| `kit_save_requests` | MANTIDO (catalogado 2026-12-09): Ledger de idempotência do salvamento de kit: grava request_id, usuário e kit para um duplo clique ou reenvio não duplicar. Tem 12 linhas, última em 2026-12-03, ou seja, em uso \| Uso: RPC save_custom_kit_atomic (baseline:71611 lê, 71691 grava), chamada pelo front em src/lib/kit-builder/persistence.ts:199. Cron ativo purge-kit-save-requests… \|\| Anterior: Ledger de idempotência de salvamento de kits por request_id, registrando usuário, kit persistido e data da solicitação. | 4 colunas | migration |
+| `kit_share_tokens` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum no app (0 ocorrências em src/ e edges). No banco: record_public_token_failure expira tokens ativos (baseline:69756) e os gatilhos trg_owner__kit_share_tokens__seller_id, trg_validate_kit_share_token_status e trg_dispatch_webhook_kit_share… \|\| Anterior: Migrado do Lovable em 2026-05-22 (Lote C). Tokens públicos de compartilhamento de kits customizados. | 11 colunas | migration |
 | `kit_templates` | Templates curados de kits. Vendedor clona via increment_kit_template_usage RPC. Schema extraído de useKitTemplates.ts. | 18 colunas | migration |
-| `kit_typical_dims` | Dimensões e peso típicos por tipo de componente de kit, com intervalos de referência e notas para apoiar validação/enriquecimento; não são medidas confirmadas de um componente específico. | 15 colunas | migration |
+| `kit_typical_dims` | MANTIDO (catalogado 2026-12-09): Medidas e peso típicos por tipo de peça (87 linhas), usados como estimativa quando o fornecedor não informa \| Uso: Cron ativo kit-enrich-daily → fn_enrich_kits_daily faz UPDATE ... FROM kit_typical_dims (baseline:23547) com enrichment_source=’estimated_typical_dims’ e… \|\| Anterior: Dimensões e peso típicos por tipo de componente de kit, com intervalos de referência e notas para apoiar validação/enriquecimento; não são medidas confirmadas de um componente específico. | 15 colunas | migration |
 | `kit_variants` | Variações nomeadas de um kit mestre, com snapshots de caixa/itens/personalização, quantidade, preço e ordenação próprios. | 11 colunas | migration |
 | `login_attempts` | Tabela legada com 203 registros. auth_login_attempts e a versao mais nova (campo metadata adicional) mas esta vazia. Consolidacao pendente. | 9 colunas | migration |
 | `magazine_duplicate_requests` | Ledger de idempotência para pedidos de duplicação de revistas. A chave composta por ator e idempotency_key impede cópias duplicadas e relaciona origem/edição solicitada ao novo registro. | 8 colunas | migration |
@@ -231,83 +260,54 @@
 | `magazine_public_view_events_default` | Partição DEFAULT da tabela public.magazine_public_view_events para datas fora das partições mensais existentes. | 9 colunas | migration |
 | `magazine_reader_state` | Estado de leitura de um visitante para uma revista compartilhada, associado ao hash do token e fingerprint; armazena última página e bookmarks sem guardar o token público em claro. | 8 colunas | migration |
 | `magazine_templates` | Templates personalizados de revista pertencentes a um usuário e opcionalmente compartilhados na organização; preserva branding e configurações de conteúdo. | 10 colunas | migration |
-| `magazine_templates_catalog` | Catálogo de templates de revista disponíveis, com família visual, quantidade de produtos por página e estado ativo. | 1 colunas | migration |
+| `magazine_templates_catalog` | MANTIDO (catalogado 2026-12-09): Lista dos 12 templates de revista válidos (família visual e produtos por página). O banco usa a lista para recusar template_id \| Uso: RPCs magazine_create_v2 (baseline:65922), magazine_import_local_v2 (:66369) e magazine_update_metadata_v2 (:67157). As duas primeiras são chamadas por… \|\| Anterior: Catálogo de templates de revista disponíveis, com família visual, quantidade de produtos por página e estado ativo. | 1 colunas | migration |
 | `magazine_view_rollup_watermark` | Singleton. Marca d'água do rollup de view_count. Garante exactly-once entre o cron horário e o nightly. | 2 colunas | migration |
 | `magazines` | Cabeçalho de revistas/catálogos comerciais. Guarda proprietário/organização, branding, opções de conteúdo, template, publicação/arquivamento, token público e controle de edição concorrente. | 17 colunas | migration |
 | `magic_up_brand_kits` | Configurações de identidade de marca para campanhas Magic Up: logos, cores, tom, estilo e vocabulário obrigatório/proibido. | 15 colunas | migration |
 | `magic_up_campaigns` | Briefings de campanhas Magic Up por usuário/cliente, incluindo objetivo, canal, público, tom, CTA, ocasião e estado. | 15 colunas | migration |
-| `magic_up_comments` | Comentários de usuários sobre gerações Magic Up, com autoria de exibição e opção de visibilidade pública. | 7 colunas | migration |
+| `magic_up_comments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `magic_up_generations` | Gerações de conteúdo/imagem Magic Up, com prompt, produto, canal, modelo, resultado, qualidade, status, tags e metadados. | 10 colunas | migration |
-| `magic_up_public_shares` | Compartilhamentos públicos tokenizados de gerações ou campanhas Magic Up, com validade, permissões e estado. | 12 colunas | migration |
+| `magic_up_public_shares` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `magic_up_reactions` | Reações de usuários a gerações Magic Up, com tipo de reação e metadados técnicos de origem. | 7 colunas | migration |
 | `markup_configurations` | Configurações de markup por nível hierárquico (SKU > Produto > Categoria > Fornecedor > Geral) | 13 colunas | migration |
-| `material_equivalences` | De-para entre um material recebido de fornecedor e o catálogo Promo de grupos, tipos ou variações. match_level indica o nível do mapeamento e match_quality/confidence_score registram sua qualidade. | 11 colunas | migration |
+| `material_equivalences` | MANTIDO (catalogado 2026-12-09): De-para entre o material que o fornecedor manda e o catálogo Promo (grupo, tipo ou variação). Alimenta o vínculo automático dos materiais dos \| Uso: Funções do banco, sem acesso direto do app. fn_link_product_materials (baseline:32963) roda no gatilho trg_product_automation (baseline:106960, via… \|\| Anterior: De-para entre um material recebido de fornecedor e o catálogo Promo de grupos, tipos ou variações. match_level indica o nível do mapeamento e match_quality/confidence_score registram sua qualidade. | 11 colunas | migration |
 | `material_groups` | Grupos de materiais para categorização (Metais, Plásticos, Tecidos, etc). Suporta multi-tenancy via organization_id. | 11 colunas | migration |
 | `material_types` | Catálogo canônico de materiais, organizado por material_groups. Referenciado por relações de materiais de produtos e por componentes de kits. | 11 colunas | migration |
-| `material_variations` | Variações ou especificações de um tipo de material. type_id identifica o material-pai; specifications guarda propriedades estruturadas específicas da variação. | 11 colunas | migration |
+| `material_variations` | MANTIDO (catalogado 2026-12-09): Nível mais fino da taxonomia de material (variação ou especificação de um tipo, por exemplo uma liga ou acabamento), com specifications em \| Uso: Nenhum uso funcional. Só é citada na lista de tabelas do banco externo (src/lib/external-db/tables.ts:49 e rest-native.ts:61, que são whitelist, não .from… \|\| Anterior: Variações ou especificações de um tipo de material. type_id identifica o material-pai; specifications guarda propriedades estruturadas específicas da variação. | 11 colunas | migration |
 | `mcp_access_violations` | Eventos de violações de autorização MCP, com operação, origem, chave-alvo e contexto técnico para investigação. | 11 colunas | migration |
 | `mcp_api_keys` | Registro de chaves de API MCP com hash, prefixo, escopos, expiração, revogação e rotação. A chave secreta em si não deve ser armazenada nesta tabela nem compartilhada em logs. | 13 colunas | migration |
 | `mcp_full_grantors` | Whitelist explícita de admins autorizados a emitir/escalar chaves MCP com escopo "*" (Full Access). | 4 colunas | migration |
 | `mcp_key_auto_revocations` | Auditoria de revogações automáticas de chaves MCP, indicando chave, criador, origem e motivo da revogação. | 7 colunas | migration |
-| `mcp_kv` | Armazenamento key/value interno do MCP em JSONB, com timestamp de atualização e lock_until para coordenação temporária. | 4 colunas | migration |
+| `mcp_kv` | MANTIDO (catalogado 2026-12-09): Armazém chave-valor interno do gateway MCP (guarda credencial de terceiro, hoje a chave ’higgsfield_creds’) com trava temporária \| Uso: Só pelas RPCs mcp_kv_get, mcp_kv_set e mcp_kv_try_lock (baseline:67726-67780), que exigem segredo conferido por mcp_kv_check_secret contra o Vault… \|\| Anterior: Armazenamento key/value interno do MCP em JSONB, com timestamp de atualização e lock_until para coordenação temporária. | 4 colunas | migration |
 | `mcp_sessions` | Sessoes de portais externos usadas por MCPs (cookie + auto-refresh). | 6 colunas | migration |
 | `medallion_coverage_snapshots` | Snapshots de cobertura de enriquecimento por fornecedor e camada Bronze/Silver/Gold, incluindo percentuais de atributos preenchidos para acompanhar a qualidade do pipeline. | 13 colunas | migration |
 | `mockup_approval_links` | Links tokenizados para revisão/aprovação de um job de mockup por cliente, com validade, limites de uso, acessos e decisão. | 11 colunas | migration |
-| `mockup_credit_transactions` | Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup. | 12 colunas | migration |
-| `mockup_credits` | Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período. | 13 colunas | migration |
+| `mockup_credit_transactions` | MANTIDO (catalogado 2026-12-09): Livro-razão dos créditos de mockup (bônus, cobrança, estorno, compra) com saldo antes e \| Uso: Só a função de gatilho charge_mockup_credits_for_job (baseline:2429-2435), que depende de mockup_generation_jobs, vazia e nunca inserida pelo app. Sem .from em… \|\| Anterior: Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup. | 12 colunas | migration |
+| `mockup_credits` | MANTIDO (catalogado 2026-12-09): Conta de créditos (em R) por usuário para pagar geração de mockup por IA, com saldo e limites diário e \| Uso: Só o gatilho trg_mgj_charge_credits (baseline:106740, função charge_mockup_credits_for_job :2399) e a RPC reset_mockup_credit_limits (:70831), nenhuma com… \|\| Anterior: Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período. | 13 colunas | migration |
 | `mockup_drafts` | Estado salvo de um rascunho de mockup por usuário e draft_key, incluindo produto, cliente, técnica, áreas e dados de logo. | 13 colunas | migration |
-| `mockup_generation_jobs` | Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job. | 27 colunas | migration |
+| `mockup_generation_jobs` | MANTIDO (catalogado 2026-12-09): Pedido em lote de geração de mockups por IA (produto, técnica, cores, áreas, estado, contagens e custo estimado em \| Uso: Só gatilhos do próprio banco: trg_mgj_calculate_cost, trg_mgj_charge_credits, trg_mgj_increment_template_usage (baseline:106736-106744) e… \|\| Anterior: Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job. | 27 colunas | migration |
 | `mockup_prompt_configs` | Configurações versionadas de prompts de mockup por config_key, com modelo, técnica opcional e estado ativo. | 10 colunas | migration |
 | `mockup_prompt_history` | Histórico de alterações de prompts, preservando conteúdo anterior/novo, modelo, versão, autor e observações. | 10 colunas | migration |
 | `mockup_templates` | Modelos reutilizáveis de mockup por produto, com áreas, técnica padrão, cores e estado de publicação. | 14 colunas | migration |
 | `mockups` | _(sem COMMENT ON TABLE — significado não documentado)_ | 0 colunas | migration |
 | `navigation_analytics` | Eventos de navegação registrados para análise de uso, com usuário opcional, tipo do evento, payload JSON e timestamp. | 5 colunas | migration |
-| `ncm_codes` | Tabela de referência NCM (Nomenclatura Comum do Mercosul) - códigos fiscais válidos com descrição e hierarquia | 18 colunas | migration |
-| `notebook_features` | Catálogo de features e acessórios possíveis para cadernos; public.product_notebook_features associa as features confirmadas aos produtos. | 8 colunas | migration |
-| `notification_preferences` | Preferências de notificação por usuário para canais e categorias de eventos. | 21 colunas | migration |
-| `notification_templates` | Modelos reutilizáveis de notificações, identificados por code, com assunto, corpo e lista JSON de variáveis esperadas. is_active controla disponibilidade para envio. | 9 colunas | migration |
+| `ncm_codes` | MANTIDO (catalogado 2026-12-09): Tabela mestra de NCM (261 códigos, 46 com IPI preenchido; 215 sem IPI) usada para validar/normalizar NCM de produtos e obter \| Uso: Gatilho trg_products_sync_ncm em products (baseline:107016 -> trg_sync_ncm_id:73937 -> fn_get_ncm_id:27625); fn_get_ncm_ipi_rate:27654 e… \|\| Anterior: Tabela de referência NCM (Nomenclatura Comum do Mercosul) - códigos fiscais válidos com descrição e hierarquia | 18 colunas | migration |
+| `notebook_features` | MANTIDO (catalogado 2026-12-09): Catálogo de features/acessórios de cadernos (15 linhas) usado para classificar produtos de material \| Uso: fn_promote_notebook_specs:39140 (SELECT por code) chamada pelo cron notebook-specs-daily (jobid 106, 05:07 diário, cron_jobs.json);… \|\| Anterior: Catálogo de features e acessórios possíveis para cadernos; public.product_notebook_features associa as features confirmadas aos produtos. | 8 colunas | migration |
+| `notification_preferences` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. Só aparece na lista de tabelas de sistema bloqueadas em supabase/functions/_shared/external-db-config.ts:125. A UI viva usa user_notification_preferences (src/services/notificationPreferenceService.ts:20,39;… \|\| Anterior: Preferências de notificação por usuário para canais e categorias de eventos. | 21 colunas | migration |
+| `notification_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `notifications` | Notificações direcionadas a usuários, com conteúdo, prioridade, estado de leitura e dados auxiliares. | 25 colunas | migration |
-| `ops_grant_audit` | Auditoria resumida de alterações de grants operacionais, registrando assinatura da função, roles corrigidas, origem e instante da execução. | 5 colunas | migration |
+| `ops_grant_audit` | MANTIDO (catalogado 2026-12-09): Trilha de auditoria (595 linhas) das correções automáticas de EXECUTE para service_role em funções \| Uso: fn_audit_and_fix_grants (baseline:15700-15730, INSERT em :15717), chamada pelo cron ops-grants-self-heal (0 6 * * 1, jobid ativo em cron_jobs.json). Policy… \|\| Anterior: Auditoria resumida de alterações de grants operacionais, registrando assinatura da função, roles corrigidas, origem e instante da execução. | 5 colunas | migration |
 | `optimization_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
 | `optimization_queue` | Fila de propostas de otimização operacional, com prioridade, categoria, status, guardrail e resultado/erro da execução. | 14 colunas | migration |
 | `optimization_queue_runs` | Histórico de execuções de itens da optimization_queue, com status, guardrail, duração, executor e notas. | 8 colunas | migration |
 | `order_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `order_item_personalizations` | Detalhes de personalização associados a uma linha de pedido: técnica, local, imagem/texto e ajuste de preço. order_item_id identifica a linha comercial. | 11 colunas | migration |
+| `order_item_personalizations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `order_items` | Linhas de produtos de um pedido. product_id é opcional e os campos de nome/SKU/descrição/imagem preservam um snapshot da linha; quote_item_id pode apontar logicamente para a linha de orçamento de origem. Valores de linha não substituem frete/impostos do cabeçalho. | 11 colunas | migration |
 | `orders` | Pedidos comerciais confirmados, com estado operacional, pagamento, cliente, vendedor, endereço e totais. Os itens ficam em public.order_items. Campos quote_id e conversão são referências lógicas quando não houver FK declarada; comentários de coluna descrevem as convenções monetárias e de entrega. | 24 colunas | migration |
-| `organization_members` | Registros de participação de usuários em organizações, incluindo papel, convite e data de entrada. | 2 colunas | migration |
-| `organizations` | Organizações cadastradas na aplicação. Agrupa usuários e registros de negócio que pertencem a uma mesma organização. | 1 colunas | migration |
+| `organization_members` | MANTIDO (catalogado 2026-12-09): Vínculo usuário-organização com papel (org_role); base das checagens de pertencimento em RLS (18 linhas, 1 \| Uso: Gatilhos: trg_auto_assign_org em profiles (baseline:106313 -> fn_auto_assign_org_on_profile:15974) e trg_sync_user_org_to_org_members em user_organizations… \|\| Anterior: Registros de participação de usuários em organizações, incluindo papel, convite e data de entrada. | 2 colunas | migration |
+| `organizations` | MANTIDO (catalogado 2026-12-09): Cadastro de organizações (tenant); hoje um único registro real (5db5aee1-...) exigido pela RLS de \| Uso: fn_auto_assign_org_on_profile:15971, classify_product_universal:6130, create_organization_with_owner:9620, policies org_select_members/org_update_admins… \|\| Anterior: Organizações cadastradas na aplicação. Agrupa usuários e registros de negócio que pertencem a uma mesma organização. | 1 colunas | migration |
 | `outbound_webhooks` | Configuração de webhooks de saída: destino, eventos inscritos, referência a segredo, versão do contrato, retry e estado operacional. O segredo é referenciado, não deve ser embutido na URL, descrição ou comentário. | 7 colunas | migration |
-| `ownership_audit_reports` | Relatórios de auditoria de propriedade de dados, com contagens de problemas de owner/RLS, detalhes e cobertura por tabela. | 10 colunas | migration |
-| `ownership_repair_logs` | Trilha de ações de correção de registros sem proprietário válido, com tipo de problema, ação, linhas afetadas, modo dry-run, executor e erro. | 13 colunas | migration |
-| `packaging_compatibility_config` | Parâmetros de configuração usados pelo algoritmo de descoberta/avaliação de compatibilidade de embalagens, armazenados como chave/valor. | 5 colunas | migration |
-| `packaging_types` | Tipos/categorias de embalagem (caixa papelão, estojo, etc.) | 10 colunas | migration |
-| `packagings` | Cadastro de embalagens com dimensões e características | 22 colunas | migration |
-| `paper_colors` | Vocabulário de cores do papel interno de cadernos e materiais gráficos. | 8 colunas | migration |
-| `paper_formats` | Formatos ISO/B de papel para cadernos e blocos | 10 colunas | migration |
-| `paper_rulings` | Tipo de pauta do papel interno do caderno | 8 colunas | migration |
-| `paper_weights` | Gramatura em g/m² do papel dos cadernos | 8 colunas | migration |
-| `password_reset_requests` | Migrado do Lovable em 2026-05-22 (Lote A). Reset de senha aprovado manualmente. | 8 colunas | migration |
-| `permissions` | Catálogo de permissões disponíveis na aplicação. Cada permissão possui um código, uma categoria e rótulos para exibição e documentação. | 7 colunas | migration |
-| `personalization_locations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
-| `personalization_simulations` | Simulações de personalização salvas por vendedor. Consumida por src/hooks/simulation/useSimulation.ts. | 13 colunas | migration |
-| `personalization_sizes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `personalization_technique_mappings` | Ponte entre personalization_techniques (geração de mockup) e tecnicas_gravacao (precificação).  | 7 colunas | migration |
-| `personalization_techniques` | Catálogo de técnicas de personalização usadas na geração de mockups e configuração de áreas. O mapeamento para códigos/tabelas de preço é mantido separadamente em personalization_technique_mappings. | 11 colunas | migration |
-| `pipeline_control` | Chaves de controle operacional que permitem habilitar/desabilitar partes do pipeline, com nota e timestamp de alteração. | 4 colunas | migration |
-| `pipeline_health_log` | Snapshots de saúde do pipeline com contagens de resultados críticos, avisos e verificações aprovadas, além do JSON detalhado. | 5 colunas | migration |
-| `pipeline_known_issues` | Registro centralizado de bugs, gaps e anomalias conhecidos no pipeline de dados. Serve como rastreabilidade para auditoria e priorização de correções. | 16 colunas | migration |
-| `pipeline_run_log` | Histórico de execuções de jobs do pipeline, com início/fim, duração, estado, tamanho do lote, resultado JSON e erro. | 9 colunas | migration |
-| `point_transactions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `price_history` | Histórico de todas as alterações de preço/custo para auditoria | 5 colunas | migration |
-| `print_area_techniques` | FONTE UNICA de verdade para áreas de gravação por produto. Dados da técnica (nome, código, max_cores, custo_setup) vêm via JOIN com tabela_preco_gravacao_oficial usando tabela_preco_id. Campos como technique_name e setup_cost NÃO são armazenados aqui - são resolvidos via FK. | 17 colunas | migration |
-| `prod_audit.category_keywords` | Projeção de auditoria de categorias e palavras-chave normalizadas. Mantém tokens e flags de segmentos (cliente, material, ecológico e kit) derivados da hierarquia de public.categories para apoiar análise de classificação; refreshed_at indica a atualização da projeção. | 13 colunas | migration |
-| `prod_audit.category_suggestions` | Histórico de sugestões de categoria produzidas por regras de auditoria para produtos. Guarda produto, categoria sugerida, caminho, categorias atuais, confiança, motivo e decisão reviewed/accepted; aceitar uma sugestão não deve ser presumido como atualização automática do catálogo. | 13 colunas | migration |
-| `prod_audit.classification_rules` | Regras configuráveis que geram sugestões de classificação de produtos. Cada regra combina condições textuais do produto com critérios de categoria-alvo, nível de confiança e estado active; revisar regras antes de alterar a classificação de produção. | 10 colunas | migration |
-| `prod_audit.product_features` | Projeção de auditoria de sinais textuais por produto. Armazena tokens, materiais, cores, flags de características e categorias atuais derivados do catálogo para análise/classificação; não substitui public.products nem suas tabelas relacionais canônicas. | 14 colunas | migration |
-| `prod_audit.test_results` | Resultados de testes de auditoria de produção. Cada linha representa um teste de um lote, com categoria, severidade, resultado, valores esperados/observados, detalhes e duração; serve como evidência de validação, não como dado operacional do catálogo. | 11 colunas | migration |
-| `product_ai_content` | [fix_version:satellite_ai_20260627] Satélite 1:1 de conteúdo gerado por AI.  Colunas: ai_title, ai_description, ai_summary, ai_version, ai_model, ai_generated_at.  Colunas extras para roadmap: key_benefits[], use_cases[], ai_keywords[].  Sincronizado por trg_sync_product_ai_content. | 13 colunas | migration |
-| … +648 linhas — lista completa em `context.json` | | | |
+| … +625 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -350,6 +350,10 @@
 |---|---|---|
 | status | valor `not_ready` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/ready.ts` |
 | status | valor `ready` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/kit-library/KitLibraryStats.tsx`<br>`compara:src/lib/kit-builder/persistence.ts`<br>`compara:src/pages/kit-builder/KitLibraryPage.tsx`<br>`escreve:api/ready.ts` |
+| status | valor `method_not_allowed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
+| status | valor `not_configured` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
+| status | valor `upstream_error` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:api/revista-abrir.ts` |
+| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:api/revista-abrir.ts`<br>`compara:src/hooks/quotes/useQuotePublicPortal.ts`<br>`compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/CredentialsChangedBanner.tsx`<br>`compara:src/components/admin/connections/GlobalRefreshFromDbButton.tsx`<br>`compara:src/hooks/mockup/mockupGenerationService.ts`<br>`compara:src/hooks/mockup/mockupGeneratorModel.ts` |
 | status | valor `step_up_error` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/IssueMcpKeyForm.tsx`<br>`compara:src/components/admin/security/keys/RotateMcpKeyDialog.tsx`<br>`compara:src/components/admin/security/keys/UpdateMcpKeyDialog.tsx`<br>`compara:src/pages/admin/DevChallengeExamplesPage.tsx` |
 | status | valor `APROVADO` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/products/video-gallery/videoValidation.ts` |
@@ -378,12 +382,12 @@
 | status | valor `incomplete` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/freight/useKitFreightPlan.ts`<br>`compara:src/lib/freight/fromKit.ts`<br>`compara:src/lib/freight/planFreight.ts`<br>`compara:src/lib/freight/readiness.ts` |
 | status | valor `violations` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitFitsValidation.ts`<br>`escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts` |
 | status | valor `changed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/kit-builder/revalidation-messages.ts`<br>`compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitPriceValidation.ts` |
-| status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/quotes/useQuotePublicPortal.ts`<br>`compara:src/lib/ops/capacity-forecast.ts`<br>`compara:src/lib/products/stock-status.ts`<br>`compara:src/lib/quotes/quote-lifecycle-errors.ts` |
 | status | valor `APPLIED` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/theme-presets-css-vars-patch.ts` |
 | status | valor `volumes_demais` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/freight/planFreight.ts`<br>`escreve:src/lib/freight/packSingleProduct.ts` |
 | status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/pricing/supplierCostTier.ts` |
 | status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `confirming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/auth/SSOCallbackPage.tsx` |
+| status | valor `queued` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/ci-vitality.ts` |
 | status | valor `already_applied` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `reprocessed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `desligado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/dp-colaboradores-bridge/index.ts` |
@@ -496,25 +500,31 @@
 | coluna | coluna `brand` usada no código não existe no schema de `products` |  |
 | coluna | coluna `category_id` usada no código não existe no schema de `products` |  |
 | coluna | coluna `category_name` usada no código não existe no schema de `products` |  |
+| coluna | coluna `certificates` usada no código não existe no schema de `products` |  |
 | coluna | coluna `cost_price` usada no código não existe no schema de `products` |  |
 | coluna | coluna `deleted_at` usada no código não existe no schema de `products` |  |
 | coluna | coluna `description` usada no código não existe no schema de `products` |  |
 | coluna | coluna `images` usada no código não existe no schema de `products` |  |
+| coluna | coluna `is_closeout` usada no código não existe no schema de `products` |  |
 | coluna | coluna `lead_time_days` usada no código não existe no schema de `products` |  |
 | coluna | coluna `locked_fields` usada no código não existe no schema de `products` |  |
 | coluna | coluna `min_quantity` usada no código não existe no schema de `products` |  |
+| coluna | coluna `modo_de_uso` usada no código não existe no schema de `products` |  |
 | coluna | coluna `name` usada no código não existe no schema de `products` |  |
 | coluna | coluna `ncm_code` usada no código não existe no schema de `products` |  |
 | coluna | coluna `nome` usada no código não existe no schema de `products` |  |
 | coluna | coluna `primary_image_url` usada no código não existe no schema de `products` |  |
+| coluna | coluna `related_references` usada no código não existe no schema de `products` |  |
 | coluna | coluna `sale_price` usada no código não existe no schema de `products` |  |
 | coluna | coluna `ships_separately` usada no código não existe no schema de `products` |  |
 | coluna | coluna `sku` usada no código não existe no schema de `products` |  |
 | coluna | coluna `sku_promo` usada no código não existe no schema de `products` |  |
 | coluna | coluna `stock_quantity` usada no código não existe no schema de `products` |  |
 | coluna | coluna `supplier_id` usada no código não existe no schema de `products` |  |
+| coluna | coluna `supplier_reference` usada no código não existe no schema de `products` |  |
 | coluna | coluna `tags` usada no código não existe no schema de `products` |  |
 | coluna | coluna `view_count` usada no código não existe no schema de `products` |  |
+| coluna | coluna `warranty_months` usada no código não existe no schema de `products` |  |
 | coluna | coluna `created_at` usada no código não existe no schema de `quote_item_personalizations` |  |
 | coluna | coluna `updated_at` usada no código não existe no schema de `quote_item_personalizations` |  |
 | coluna | coluna `permission_id` usada no código não existe no schema de `role_permissions` |  |
@@ -547,9 +557,6 @@
 | coluna | coluna `name` usada no código não existe no schema de `inbound_webhook_endpoints` |  |
 | coluna | coluna `auto_disabled_at` usada no código não existe no schema de `outbound_webhooks` |  |
 | coluna | coluna `auto_disabled_reason` usada no código não existe no schema de `outbound_webhooks` |  |
-| coluna | coluna `id` usada no código não existe no schema de `target_audiences` |  |
-| coluna | coluna `is_active` usada no código não existe no schema de `target_audiences` |  |
-| coluna | coluna `name` usada no código não existe no schema de `target_audiences` |  |
 | coluna | coluna `duration_ms` usada no código não existe no schema de `admin_audit_log` |  |
 | coluna | coluna `finished_at` usada no código não existe no schema de `admin_audit_log` |  |
 | coluna | coluna `payload_summary` usada no código não existe no schema de `admin_audit_log` |  |
@@ -560,30 +567,20 @@
 | coluna | coluna `changed_at` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `new_values` usada no código não existe no schema de `price_history` |  |
 | coluna | coluna `category` usada no código não existe no schema de `saved_filters` |  |
-| coluna | coluna `is_active` usada no código não existe no schema de `tags` |  |
-| coluna | coluna `name` usada no código não existe no schema de `tags` |  |
-| coluna | coluna `slug` usada no código não existe no schema de `tags` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `mockup_templates` |  |
 | coluna | coluna `is_featured` usada no código não existe no schema de `mockup_templates` |  |
 | coluna | coluna `active` usada no código não existe no schema de `suppliers` |  |
-| coluna | coluna `active_products` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `check_at` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `downloading_stuck` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `error_videos` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `health_score_pct` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `missing_cf_id` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `notes` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `products_with_main` usada no código não existe no schema de `spot_health_log` |  |
-| coluna | coluna `active` usada no código não existe no schema de `supplier_property_mappings` |  |
-| coluna | coluna `id` usada no código não existe no schema de `supplier_property_mappings` |  |
-| coluna | coluna `supplier_code` usada no código não existe no schema de `supplier_property_mappings` |  |
 | coluna | coluna `received_at` usada no código não existe no schema de `crm_callback_events` |  |
 | coluna | coluna `status` usada no código não existe no schema de `xbz_gallery_staging` |  |
 | coluna | coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `supplier_id` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `id` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `is_preferred` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `last_synced_at` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `quantity` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `sale_multiplier` usada no código não existe no schema de `variant_supplier_sources` |  |
+| coluna | coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `color_code` usada no código não existe no schema de `product_variants` |  |
 | coluna | coluna `color_hex` usada no código não existe no schema de `product_variants` |  |
 | coluna | coluna `color_name` usada no código não existe no schema de `product_variants` |  |
@@ -608,10 +605,6 @@
 | coluna | coluna `title` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `website` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `cache_hit` usada no código não existe no schema de `query_telemetry` |  |
-| coluna | coluna `prazo_dias` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
-| coluna | coluna `quantidade_maxima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
-| coluna | coluna `quantidade_minima` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
-| coluna | coluna `tabela_preco_gravacao_id` usada no código não existe no schema de `tabela_preco_gravacao_oficial_faixa` |  |
 | coluna | coluna `deleted_at` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `format` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `id` usada no código não existe no schema de `product_images` |  |
@@ -619,8 +612,6 @@
 | coluna | coluna `product_id` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `url_cdn` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `width_px` usada no código não existe no schema de `product_images` |  |
-| coluna | coluna `category_id` usada no código não existe no schema de `product_category_assignments` |  |
-| coluna | coluna `product_id` usada no código não existe no schema de `product_category_assignments` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `users` |  |
 | coluna | coluna `is_vendedor` usada no código não existe no schema de `users` |  |
 | coluna | coluna `body_template` usada no código não existe no schema de `notification_templates` |  |
@@ -632,7 +623,10 @@
 | tabela | tabela `ai_workflow_runs` usada no código não existe nas migrations/types do repo | `src/hooks/admin/useWorkflows.ts`<br>`supabase/functions/run-workflow/index.ts` |
 | tabela | tabela `ai_workflows` usada no código não existe nas migrations/types do repo | `src/hooks/admin/useWorkflows.ts`<br>`supabase/functions/run-workflow/index.ts` |
 | tabela | tabela `b` usada no código não existe nas migrations/types do repo | `scripts/check-select-columns.mjs` |
+| tabela | tabela `ci_vitality_alerts` usada no código não existe nas migrations/types do repo | `supabase/functions/ci-vitality-monitor/index.ts` |
+| tabela | tabela `ci_vitality_snapshots` usada no código não existe nas migrations/types do repo | `supabase/functions/ci-vitality-monitor/index.ts` |
 | tabela | tabela `clients` usada no código não existe nas migrations/types do repo | `tests/scripts/check-cnpj-render.test.mjs` |
+| tabela | tabela `consent_logs` usada no código não existe nas migrations/types do repo | `src/lib/legal/consent.ts`<br>`src/services/consentService.ts`<br>`supabase/functions/anonymize-user/index.ts` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`supabase/functions/expert-chat/index.ts` |
 | tabela | tabela `crm_seller_identity_links` usada no código não existe nas migrations/types do repo | `supabase/functions/crm-db-bridge/index.ts`<br>`tests/security/crm-db-bridge-seller-scope.test.ts` |
 | tabela | tabela `customers` usada no código não existe nas migrations/types do repo | `supabase/functions/expert-chat/index.ts` |
@@ -646,14 +640,24 @@
 | tabela | tabela `ghost_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `issuer_companies` usada no código não existe nas migrations/types do repo | `src/hooks/quotes/useQuoteIssuerCompany.ts` |
 | tabela | tabela `literal` usada no código não existe nas migrations/types do repo | `scripts/check-select-columns.mjs` |
+| tabela | tabela `magazine_recipient_links` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
+| tabela | tabela `magazine_recipient_open_network` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
+| tabela | tabela `magazine_recipient_opens` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
 | tabela | tabela `messages` usada no código não existe nas migrations/types do repo | `recovery/RealtimeMessagesExample.tsx` |
 | tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| … +231 linhas — lista completa em `context.json` | | |
+| tabela | tabela `pg_class` usada no código não existe nas migrations/types do repo | `tests/security/rls-validation.test.ts` |
+| tabela | tabela `pg_policies` usada no código não existe nas migrations/types do repo | `tests/security/rls-ach013-tautologia.test.ts` |
+| tabela | tabela `product_category_assignments` usada no código não existe nas migrations/types do repo | `supabase/functions/categories-api/index.ts`<br>`supabase/functions/expert-chat/index.ts` |
+| … +253 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
 - `optimization_queue.guardrail_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `quotes.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `archive.conversation_delivery_status.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `archive.magic_up_public_shares.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `archive.sm_worker_partitions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `archive.system_changelog.step_number` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `cf_recon.action_log.old_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `cf_recon.action_log.new_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `access_blocked_log.state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -662,13 +666,11 @@
 - `asia_upload_mapping.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `city_whitelist.state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `conversation_audit_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `conversation_delivery_status.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `external_connections_sync_log.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `import_pipeline_steps.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `import_pipeline_steps.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `import_pipeline_steps.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `magic_up_campaigns.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `magic_up_public_shares.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `mockup_generation_jobs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `notifications.delivery_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `optimization_queue_runs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -682,23 +684,9 @@
 - `product_videos.cloudflare_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `simulator_wizard_drafts.wizard_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sm_site_url_map.search_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `sm_worker_partitions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `video_validation_log.validation_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `webhook_dispatcher_log.quote_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `webhook_dispatcher_log.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `video_import_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `video_sim_results.queue_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `webhook_delivery_metrics.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `xbz_upload_mapping.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `supplier_stricker.sync_log.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `custom_kits.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `discount_approval_requests.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `magazines.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `product_images.cf_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `user_onboarding.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `quotes_inbound.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `webhook_inbound_log.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `magazines.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2025m12.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2026m01.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2026m02.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -706,6 +694,12 @@
 - `admin_audit_log_y2026m04.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2026m05.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `admin_audit_log_y2026m06.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `conversation_delivery_status.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `custom_kits.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `discount_approval_requests.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `magic_up_public_shares.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `user_onboarding.current_step` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `webhook_delivery_metrics.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `webhook_delivery_metrics_y2026m05.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `webhook_delivery_metrics_y2026m06.http_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `reward_redemptions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -717,7 +711,10 @@
 - `quote_approval_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `kit_share_tokens.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `_deprecated_silver_images_queue_20260606.img_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 94/535 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000`, `_bkp_f4b_svm_mudancas_20261209200000` …
+- `video_sim_results.queue_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `product_images.cf_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- 115/508 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

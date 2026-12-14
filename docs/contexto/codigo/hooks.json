@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 801,
+ "total": 808,
  "hooks": [
   {
    "arquivo": "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -6111,6 +6111,28 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/components/products/CloseoutBadge.tsx",
+   "hooks_exportados": [
+    "useIsCloseout"
+   ],
+   "linhas": 49,
+   "dominio": "components/products",
+   "tabelas": [
+    "products"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/product-detail/ProductDetailHero.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/components/products/customization/useTrackedTimeout.ts",
    "hooks_exportados": [
     "useTrackedTimeout"
@@ -6569,7 +6591,7 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 237,
+   "usado_por": 238,
    "usado_por_arquivos": [
     "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
     "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -7299,6 +7321,26 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/admin/useCiVitality.ts",
+   "hooks_exportados": [
+    "useCiVitality"
+   ],
+   "linhas": 29,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/CiVitalityCard.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/admin/useClassificationAudit.ts",
    "hooks_exportados": [
     "useApplyClassificationSuggestions",
@@ -7540,6 +7582,26 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/admin/eco-materials/EcoMaterialsManager.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useFunilProdutos.ts",
+   "hooks_exportados": [
+    "useFunilProdutos"
+   ],
+   "linhas": 25,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/system/FunilProdutosCard.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -8474,7 +8536,7 @@
    "hooks_exportados": [
     "useWorkflows"
    ],
-   "linhas": 313,
+   "linhas": 321,
    "dominio": "hooks/admin",
    "tabelas": [
     "ai_workflow_runs",
@@ -12402,6 +12464,29 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/legal/useConsentGate.ts",
+   "hooks_exportados": [
+    "useConsentGate"
+   ],
+   "linhas": 59,
+   "dominio": "hooks/legal",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/legal/ConsentGate.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/hooks/mockup/useClientMockups.ts",
    "hooks_exportados": [
     "useClientMockups"
@@ -12778,7 +12863,28 @@
     "src/hooks/products/index.ts",
     "src/hooks/products/useCatalogState.ts"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 5
+  },
+  {
+   "arquivo": "src/hooks/products/useCatalogFullScanPrefetch.ts",
+   "hooks_exportados": [
+    "useCatalogFullScanPrefetch"
+   ],
+   "linhas": 95,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect",
+    "useRef"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/hooks/products/useCatalogState.ts"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/products/useCatalogPreferences.ts",
@@ -12872,7 +12978,7 @@
    "hooks_exportados": [
     "useCatalogState"
    ],
-   "linhas": 847,
+   "linhas": 837,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -12881,6 +12987,7 @@
     "useCallback",
     "useCatalogFavoriteHandlers",
     "useCatalogFiltering",
+    "useCatalogFullScanPrefetch",
     "useCatalogPreferences",
     "useCatalogRealStats",
     "useColorEnrichment",
@@ -14269,9 +14376,11 @@
    "hooks_exportados": [
     "useProductProperties"
    ],
-   "linhas": 91,
+   "linhas": 126,
    "dominio": "hooks/products",
-   "tabelas": [],
+   "tabelas": [
+    "products"
+   ],
    "rpcs": [
     "fn_get_product_properties"
    ],
@@ -14545,7 +14654,7 @@
     "useProductsCatalog",
     "useProductsLightweight"
    ],
-   "linhas": 451,
+   "linhas": 470,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [
@@ -14911,9 +15020,11 @@
    "hooks_exportados": [
     "useSimilarProducts"
    ],
-   "linhas": 220,
+   "linhas": 260,
    "dominio": "hooks/products",
-   "tabelas": [],
+   "tabelas": [
+    "products"
+   ],
    "rpcs": [
     "fn_get_similar_products"
    ],
@@ -14925,7 +15036,7 @@
     "src/components/products/SimilarProducts.tsx",
     "src/hooks/products/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/products/useStockAlerts.ts",
@@ -14950,7 +15061,7 @@
    "hooks_exportados": [
     "useStockFreshness"
    ],
-   "linhas": 97,
+   "linhas": 98,
    "dominio": "hooks/products",
    "tabelas": [],
    "rpcs": [],
@@ -15218,6 +15329,29 @@
    "coberto_por_testes": 1
   },
   {
+   "arquivo": "src/hooks/products/useVariantSaleMultiplier.ts",
+   "hooks_exportados": [
+    "useVariantSaleMultiplier"
+   ],
+   "linhas": 96,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "variant_supplier_sources"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/products/product-detail/MinQuantityInfo.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useVariantStock.ts",
    "hooks_exportados": [
     "useProductVariantStock",
@@ -15247,7 +15381,7 @@
    "hooks_exportados": [
     "useProductVariantsWithStock"
    ],
-   "linhas": 191,
+   "linhas": 236,
    "dominio": "hooks/products",
    "tabelas": [
     "product_variants"
@@ -15263,7 +15397,7 @@
     "src/components/products/FutureStockModal.tsx",
     "src/hooks/products/index.ts"
    ],
-   "coberto_por_testes": 6
+   "coberto_por_testes": 7
   },
   {
    "arquivo": "src/hooks/products/useVideoVariantLinks.ts",
@@ -17062,7 +17196,7 @@
    "hooks_exportados": [
     "useTecnicaMutations"
    ],
-   "linhas": 158,
+   "linhas": 160,
    "dominio": "hooks/tecnicas",
    "tabelas": [],
    "rpcs": [],
@@ -18324,6 +18458,27 @@
    "coberto_por_testes": 3
   },
   {
+   "arquivo": "src/pages/magazine/components/MagazineRecipientActions.tsx",
+   "hooks_exportados": [
+    "useMagazineRecipientDialogs"
+   ],
+   "linhas": 88,
+   "dominio": "pages/magazine",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect",
+    "useSearchParams"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/magazine/MagazineListPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/pages/magazine/hooks/useBluePremiumTheme.ts",
    "hooks_exportados": [
     "useBluePremiumTheme"
@@ -18423,9 +18578,10 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/pages/magazine/PublicMagazineView.tsx"
+    "src/pages/magazine/PublicMagazineView.tsx",
+    "src/pages/magazine/RecipientMagazineView.tsx"
    ],
    "coberto_por_testes": 1
   },

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4e60b97eff` · branch `main` · 2026-12-13 20:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d1c7c6eda` · branch `main` · 2026-12-14 01:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -30,6 +30,8 @@
 | `_bkp_depara_somarcas_20261208` | enabled | — | — | — | — |
 | `_bkp_depara_spot_subtipo_20261208` | enabled | — | — | — | — |
 | `_bkp_depara_xbz_asia_spot_20261208` | enabled | — | — | — | — |
+| `_bkp_f24_backfill_prata_20261211` | enabled | — | — | — | — |
+| `_bkp_f3c_locked_fields` | enabled | authenticated: public.has_role((SELECT auth.uid()), 'admin'::public.app_role) OR public.has_role((SELECT auth.uid()), 'dev'::public.app_role | — | — | — |
 | `_bkp_f4a_pad_cat_20261209190000` | enabled | — | — | — | — |
 | `_bkp_f4a_pca_20261209190000` | enabled | — | — | — | — |
 | `_bkp_f4a_pca_criadas_20261209190000` | enabled | — | — | — | — |
@@ -47,8 +49,14 @@
 | `_bkp_ppv_cor_requeue_20261220` | enabled | — | — | — | — |
 | `_bkp_product_data_archive_20261209120000` | enabled | authenticated: public.is_admin_or_above((SELECT auth.uid())) | — | — | — |
 | `_bkp_products_padronizacao_id_20261209150000` | enabled | — | — | — | — |
+| `_bkp_products_padronizacao_id_20261221` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `_bkp_profiles_org_20261206` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `_bkp_pvp_products_20261213` | enabled | service_role: true | — | — | — |
+| `_bkp_pvp_pv_20261213` | enabled | service_role: true | — | — | — |
+| `_bkp_pvp_vss_20261213` | enabled | service_role: true | — | — | — |
 | `_bkp_spr_cor_requeue_20261220` | enabled | — | — | — | — |
 | `_bkp_supplier_colors_cor_20261220` | enabled | — | — | — | — |
+| `_bkp_vss_stock_synced_at_20261213` | enabled | — | — | — | — |
 | `_dec` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_deprecated_silver_images_queue_20260606` | enabled | service_role: true<br>authenticated: true | service_role: true | service_role: true | service_role: true |
 | `_deprecated_silver_print_areas_20260606` | enabled | service_role: true<br>authenticated: true | service_role: true | service_role: true | service_role: true |
@@ -60,6 +68,9 @@
 | `_p06_before` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_pp` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_qa_pct_results` | enabled | — | — | — | — |
+| `_r1_cores` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `_r1_familias` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `_r1_regras` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_sem_pessoa` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `access_blocked_log` | enabled | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | — | — |
 | `access_security_settings` | enabled | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — |
@@ -74,35 +85,54 @@
 | `admin_audit_log_y2026m06` | enabled | — | — | — | — |
 | `admin_settings` | enabled | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | — |
 | `ai_enrichment_queue` | enabled | authenticated: organization_id = '5db5aee1-064b-4ef4-9193-345dcd8274ea'::uuid | — | — | — |
-| `ai_function_routing` | enabled | public: "public"."is_dev"() | public: "public"."is_dev"() | public: "public"."is_dev"() | public: "public"."is_dev"() |
-| `ai_models` | enabled | public: "public"."is_dev"() | public: "public"."is_dev"() | public: "public"."is_dev"() | public: "public"."is_dev"() |
-| `ai_providers` | enabled | public: "public"."is_dev"() | public: "public"."is_dev"() | public: "public"."is_dev"() | public: "public"."is_dev"() |
-| `ai_routing_decisions` | enabled | public: ("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'supervisor'::"public"."app_role") | — | — | — |
+| `ai_function_routing` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `ai_models` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `ai_providers` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `ai_routing_decisions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `ai_usage_events` | enabled | authenticated: ((SELECT auth.uid()) = user_id) OR has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: (SELECT auth.uid()) = user_id | — | — |
-| `ai_usage_logs` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated: (user_id = auth.uid())<br>public: ("public"."is_dev"() OR "public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "<br>authenticated: user_id = auth.uid() | service_role: (auth.jwt() ->> 'role') = 'service_role' | service_role: true | — |
+| `ai_usage_logs` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated: (user_id = auth.uid())<br>authenticated: user_id = auth.uid() | service_role: (auth.jwt() ->> 'role') = 'service_role' | service_role: true | — |
 | `ai_usage_quotas` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated: true<br>public: auth.uid() IS NOT NULL | authenticated: public.is_admin(auth.uid())<br>public: is_dev() OR has_role(auth.uid(), 'admin'::app_role) | authenticated: public.is_admin(auth.uid())<br>public: is_dev() OR has_role(auth.uid(), 'admin'::app_role) | authenticated: public.is_admin(auth.uid())<br>public: is_dev() OR has_role(auth.uid(), 'admin'::app_role) |
 | `analytics_events` | enabled | public: true | — | — | — |
 | `anon_catalog_grant_audit_log` | enabled | authenticated: is_admin_or_above((SELECT auth.uid()))<br>service_role: true | service_role: true | service_role: true | service_role: true |
 | `anon_insert_rate` | enabled | service_role: true | — | — | — |
 | `archive._cleanup_manifest` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.attribute_equivalences` | não encontrado | authenticated: true<br>service_role: true | service_role: true | service_role: true | service_role: true |
+| `archive.category_relationships` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.collection_item_reactions` | não encontrado | authenticated: auth.uid() IS NOT NULL AND EXISTS ( SELECT 1 FROM public.collections c WHERE c.id = collection_item_reactions.collection_id A<br>anon: EXISTS ( SELECT 1 FROM public.collections c WHERE c.id = collection_item_reactions.collection_id AND c.is_public = true AND c.share_to | public: false | sem RLS | sem RLS |
+| `archive.comparison_reactions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.conversation_delivery_status` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.favorite_item_reactions` | não encontrado | anon, authenticated: is_admin((select auth.uid())) OR EXISTS ( SELECT 1 FROM favorite_lists l WHERE ((l.id = favorite_item_reactions.list_id | anon, authenticated: EXISTS (SELECT 1 FROM public.favorite_lists l WHERE l.id=favorite_item_reactions.list_id AND l.shared_token IS NOT NULL | sem RLS | authenticated: EXISTS (SELECT 1 FROM public.favorite_lists l WHERE l.id=favorite_item_reactions.list_id AND l.user_id=auth.uid()) |
+| `archive.magic_up_comments` | não encontrado | authenticated: (auth.uid() = user_id) | authenticated: ((auth.uid() = user_id) AND (EXISTS ( SELECT 1 FROM public.magic_up_generations g WHERE ((g.id = magic_up_comments.generation | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) |
+| `archive.magic_up_public_shares` | não encontrado | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) |
+| `archive.notification_templates` | não encontrado | authenticated: is_supervisor_or_above((SELECT auth.uid())) | sem RLS | sem RLS | sem RLS |
+| `archive.order_item_personalizations` | não encontrado | public: (EXISTS ( SELECT 1 FROM (public.order_items oi JOIN public.orders o ON ((o.id = oi.order_id))) WHERE ((oi.id = order_item_personaliz | sem RLS | sem RLS | sem RLS |
+| `archive.product_search_logs` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.push_subscriptions` | não encontrado | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id |
+| `archive.search_queries` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.seo_audit_log` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.sm_worker_partitions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.supplier_field_priority` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.system_changelog` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `archive.user_allowed_ips` | não encontrado | authenticated: (user_id = (SELECT auth.uid())) OR is_admin_or_above((SELECT auth.uid())) | authenticated: (user_id = (SELECT auth.uid())) OR is_admin_or_above((SELECT auth.uid())) | authenticated: (user_id = (SELECT auth.uid())) OR is_admin_or_above((SELECT auth.uid())) | authenticated: (user_id = (SELECT auth.uid())) OR is_admin_or_above((SELECT auth.uid())) |
+| `archive.user_filter_presets` | não encontrado | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id | public: auth.uid() = user_id |
 | `art_file_attachments` | enabled | public: (user_id = auth.uid()) | public: (user_id = auth.uid()) | public: (user_id = auth.uid()) | public: (user_id = auth.uid()) |
 | `asia_image_import_queue` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
 | `asia_legacy_upload_queue` | enabled | — | — | — | — |
 | `asia_upload_mapping` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
-| `attribute_definitions` | enabled | public: organization_id IN (SELECT attribute_definitions.organization_id FROM profiles WHERE profiles.id = (SELECT auth.uid())) | public: (organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() A | public: (organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() A | public: (organization_id IN ( SELECT attribute_definitions.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() A |
+| `attribute_definitions` | não encontrado | authenticated: organization_id IN (SELECT attribute_definitions.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid()) | authenticated: organization_id IN (SELECT attribute_definitions.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid()) | authenticated: organization_id IN (SELECT attribute_definitions.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid()) | authenticated: organization_id IN (SELECT attribute_definitions.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid()) |
 | `attribute_equivalences` | enabled | authenticated: true<br>service_role: true | service_role: true | service_role: true | service_role: true |
-| `attribute_groups` | enabled | public: organization_id IN (SELECT attribute_groups.organization_id FROM profiles WHERE profiles.id = (SELECT auth.uid())) | public: (organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid | public: (organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid | public: (organization_id IN ( SELECT attribute_groups.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid |
+| `attribute_groups` | não encontrado | authenticated: organization_id IN (SELECT attribute_groups.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid())) | authenticated: organization_id IN (SELECT attribute_groups.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid())) | authenticated: organization_id IN (SELECT attribute_groups.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid())) | authenticated: organization_id IN (SELECT attribute_groups.organization_id FROM public.profiles WHERE profiles.id = (SELECT auth.uid())) |
 | `audit_log` | enabled | — | authenticated: (SELECT auth.uid()) = user_id | — | — |
-| `audit_log_gravacao` | enabled | — | — | — | — |
+| `audit_log_gravacao` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `audit_logs` | enabled | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — | — | — |
 | `audit_trail` | enabled | public: true | — | — | — |
 | `auth.users` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `auth_login_attempts` | enabled | — | — | — | — |
-| `auto_tag_rules` | enabled | — | — | — | — |
-| `b2b_collection_products` | enabled | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND user_is_org_member(c.organiza | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND is_org_owner_or_admin(c.organ | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND is_org_owner_or_admin(c.organ | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND is_org_owner_or_admin(c.organ |
-| `b2b_collections` | enabled | public: user_is_org_member(organization_id) | public: is_org_owner_or_admin(organization_id) | public: is_org_owner_or_admin(organization_id) | public: is_org_owner_or_admin(organization_id) |
-| `binding_colors` | enabled | public: true | — | — | — |
-| `binding_types` | enabled | public: true | — | — | — |
+| `auto_tag_rules` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `b2b_collection_products` | não encontrado | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND user_is_org_member(c.organiza | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND is_org_owner_or_admin(c.organ | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND is_org_owner_or_admin(c.organ | public: EXISTS ( SELECT 1 FROM b2b_collections c WHERE ((c.id = b2b_collection_products.b2b_collection_id) AND is_org_owner_or_admin(c.organ |
+| `b2b_collections` | não encontrado | public: user_is_org_member(organization_id) | public: is_org_owner_or_admin(organization_id) | public: is_org_owner_or_admin(organization_id) | public: is_org_owner_or_admin(organization_id) |
+| `binding_colors` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `binding_types` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `bitrix_clients` | enabled | authenticated: true | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
 | `bitrix_deals` | enabled | — | — | — | — |
 | `bitrix_sync_logs` | enabled | — | — | — | — |
@@ -111,19 +141,18 @@
 | `cache_entries` | enabled | public: true | — | — | — |
 | `cart_templates` | enabled | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) |
 | `catalog_analytics` | enabled | authenticated: is_manager_or_admin() OR (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | — | — |
-| `categories` | enabled | — | public: ("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "aut | public: ("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "aut | public: ("organization_id" IN ( SELECT "uo"."organization_id" FROM "public"."user_organizations" "uo" WHERE (("uo"."user_id" = ( SELECT "aut |
-| `category_accessory_categories` | enabled | — | — | — | — |
+| `categories` | enabled | — | — | — | — |
+| `category_accessory_categories` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `category_ancestors` | enabled | anon, authenticated: true<br>public: true<br>service_role: true | service_role: true | service_role: true | service_role: true |
 | `category_area_techniques` | enabled | authenticated: deleted_at IS NULL<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | service_role: true |
-| `category_attributes` | enabled | public: ("category_id" IN ( SELECT "categories"."id" FROM "public"."categories" WHERE ("categories"."organization_id" IN ( SELECT "user_orga | public: ("category_id" IN ( SELECT "categories"."id" FROM "public"."categories" WHERE ("categories"."organization_id" IN ( SELECT "user_orga | public: ("category_id" IN ( SELECT "categories"."id" FROM "public"."categories" WHERE ("categories"."organization_id" IN ( SELECT "user_orga | public: ("category_id" IN ( SELECT "categories"."id" FROM "public"."categories" WHERE ("categories"."organization_id" IN ( SELECT "user_orga |
-| `category_colors` | enabled | — | — | — | — |
-| `category_commemorative_dates` | enabled | — | — | — | — |
-| `category_copywriting_config` | enabled | — | — | — | — |
+| `category_attributes` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `category_colors` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `category_commemorative_dates` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `category_copywriting_config` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `category_icons` | enabled | public: true | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) |
 | `category_print_areas` | enabled | authenticated: deleted_at IS NULL<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | authenticated: public.is_admin_or_above((SELECT auth.uid()))<br>service_role: true | service_role: true |
-| `category_relationships` | enabled | public: "public"."user_belongs_to_org"("organization_id") | — | — | — |
-| `category_target_audiences` | enabled | — | — | — | — |
-| `category_variation_types` | enabled | — | — | — | — |
+| `category_target_audiences` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `category_variation_types` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `cf_recon.action_log` | enabled | — | — | — | — |
 | `cf_recon.cf_ghost_check_queue` | enabled | — | — | — | — |
 | `cf_recon.cf_image` | enabled | — | — | — | — |
@@ -132,28 +161,28 @@
 | `cf_recon.remediation` | enabled | — | — | — | — |
 | `cf_recon_inflight` | enabled | — | — | — | — |
 | `city_whitelist` | enabled | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
-| `classification_audit.category_suggestions` | enabled | — | — | — | — |
-| `classify_functions_registry` | enabled | — | — | — | — |
+| `classification_audit.category_suggestions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `classify_functions_registry` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `client_contacts` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `client_notes` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `collection_item_reactions` | enabled | authenticated: auth.uid() IS NOT NULL AND EXISTS ( SELECT 1 FROM public.collections c WHERE c.id = collection_item_reactions.collection_id A<br>anon: EXISTS ( SELECT 1 FROM public.collections c WHERE c.id = collection_item_reactions.collection_id AND c.is_public = true AND c.share_to | public: false | — | — |
-| `collection_items` | enabled | public: (EXISTS ( SELECT 1 FROM public.collections c WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_to<br>public: ((EXISTS ( SELECT 1 FROM "public"."collections" WHERE (("collections"."id" = "collection_items"."collection_id") AND ("collections". | — | — | — |
-| `collection_items_trash` | enabled | public: (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id") | public: (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id") | — | public: (( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid") = "user_id") |
+| `collection_items` | enabled | public: (EXISTS ( SELECT 1 FROM public.collections c WHERE ((c.id = collection_items.collection_id) AND (c.is_public = true) AND (c.share_to | — | — | — |
+| `collection_items_trash` | enabled | public: (auth.uid() = user_id) | public: (auth.uid() = user_id) | — | public: (auth.uid() = user_id) |
 | `collection_products` | enabled | authenticated: EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND (c.user_id = (SELECT auth.uid()) OR c. | authenticated: EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND c.user_id = (SELECT auth.uid())) OR is | authenticated: EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND c.user_id = (SELECT auth.uid())) OR is | authenticated: EXISTS (SELECT 1 FROM collections c WHERE c.id = collection_products.collection_id AND c.user_id = (SELECT auth.uid())) OR is |
 | `collections` | enabled | anon: (is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now())) | — | — | — |
 | `color_analysis_staging` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `color_equivalences` | enabled | public: "public"."user_belongs_to_org"("organization_id") | — | — | — |
+| `color_equivalences` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `color_groups` | enabled | public: true<br>public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) |
 | `color_nuances` | enabled | public: true<br>public: has_role(auth.uid(), 'admin'::app_role)<br>anon: is_active = true | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) |
-| `color_synonym_map` | enabled | authenticated: true<br>authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
+| `color_synonym_map` | não encontrado | authenticated: true<br>authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
 | `color_variations` | enabled | public: true<br>public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) |
-| `commemorative_date_colors` | enabled | public: true | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `commemorative_date_exclusions` | enabled | public: true | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `commemorative_dates` | enabled | public: ("is_active" = true) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
+| `commemorative_date_colors` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `commemorative_date_exclusions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `commemorative_dates` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `companies` | enabled | authenticated: true | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
 | `company_addresses` | enabled | — | — | — | — |
 | `company_contacts` | enabled | — | — | — | — |
-| `company_email_patterns` | enabled | — | — | — | — |
+| `company_email_patterns` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `comparison_reactions` | enabled | — | — | — | — |
 | `component_media` | enabled | authenticated: true | authenticated: has_role((select auth.uid()), 'admin'::app_role) | authenticated: has_role((select auth.uid()), 'admin'::app_role) | authenticated: has_role((select auth.uid()), 'admin'::app_role) |
 | `connection_test_history` | enabled | authenticated: public.is_dev(auth.uid()) | service_role: (auth.jwt() ->> 'role') = 'service_role' | — | authenticated: public.is_dev(auth.uid()) |
@@ -165,13 +194,13 @@
 | `conversation_event_history` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.conversation_audit_logs cal WHERE cal.id = conversation_event_history.conversation_id AND ( cal | authenticated: (EXISTS ( SELECT 1 FROM public.conversation_audit_logs WHERE ((conversation_audit_logs.id = conversation_event_history.conver | — | — |
 | `cotacao_eventos` | enabled | — | — | — | — |
 | `cotacoes` | enabled | authenticated: true | authenticated: user_id = auth.uid() | authenticated: user_id = auth.uid() or public.current_user_role() = 'admin' | — |
-| `cover_finishes` | enabled | public: true | — | — | — |
-| `cover_materials` | enabled | public: true | — | — | — |
-| `cover_types` | enabled | public: true | — | — | — |
+| `cover_finishes` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `cover_materials` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `cover_types` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `crm_callback_events` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.profiles WHERE user_id = auth.uid() AND role IN ('admin', 'manager') )<br>authenticated: external_quote_id IN ( SELECT id FROM public.quotes WHERE seller_id = auth.uid() )<br>authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | — | — | — |
 | `cron_job_timeout_map` | enabled | — | — | — | — |
 | `cron_watchdog_log` | enabled | — | — | — | — |
-| `custom_kits` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid())) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid()))<br>authenticated: user_id = (SELECT auth.uid()) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid())) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid())) |
+| `custom_kits` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid()))<br>public: user_id = (SELECT auth.uid()) OR public.is_coord_or_above((SELECT auth.uid())) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid()))<br>authenticated: user_id = (SELECT auth.uid()) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid()))<br>public: user_id = (SELECT auth.uid()) OR public.is_coord_or_above((SELECT auth.uid())) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid())) |
 | `dashboard_insights_cache` | enabled | authenticated: true | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | authenticated: ((SELECT auth.uid()) = user_id) OR has_role((SELECT auth.uid()), 'admin'::app_role) |
 | `db_connection_snapshots` | enabled | authenticated: true | — | — | — |
 | `device_login_notifications` | enabled | authenticated: user_id = (SELECT auth.uid()) | — | — | — |
@@ -179,11 +208,11 @@
 | `discount_approval_requests` | enabled | authenticated: (public.can_view_all_sales() OR public.has_role(auth.uid(), 'supervisor'::public.app_role) OR (seller_id = auth.uid()))<br>authenticated: requesting_user_id = auth.uid() | authenticated: ((seller_id = auth.uid()) OR public.can_view_all_sales())<br>authenticated: requesting_user_id = auth.uid() | authenticated: (public.can_view_all_sales() OR public.has_role(auth.uid(), 'supervisor'::public.app_role))<br>authenticated: requesting_user_id = auth.uid() | authenticated: public.can_view_all_sales() |
 | `e2e_cleanup_audit` | enabled | authenticated: public.has_role((SELECT auth.uid()), 'admin') | — | — | — |
 | `e2e_cleanup_rate_limit` | enabled | — | — | — | — |
-| `eco_material_config` | enabled | — | — | — | — |
-| `edge_function_invocations` | enabled | — | — | — | — |
+| `eco_material_config` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `edge_function_invocations` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `edge_rate_limits` | enabled | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' | public: auth.role() = 'service_role' |
-| `enriched_contacts` | enabled | — | — | — | — |
-| `enrichment_log` | enabled | — | — | — | — |
+| `enriched_contacts` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `enrichment_log` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `entity_versions` | enabled | — | — | — | — |
 | `expert_conversations` | enabled | — | — | — | — |
 | `expert_messages` | enabled | — | — | — | — |
@@ -194,7 +223,7 @@
 | `favorite_items_trash` | enabled | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) |
 | `favorite_lists` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated, anon: ((shared_token IS NOT NULL) AND ((shared_expires_at IS NULL) OR (shared_expires_at > now())))<br>authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) |
 | `feature_flags` | enabled | public: true | — | — | — |
-| `feminine_color_config` | enabled | — | — | — | — |
+| `feminine_color_config` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `file_scan_logs` | enabled | — | — | — | — |
 | `follow_up_reminders` | enabled | authenticated: (seller_id = auth.uid()) | authenticated: (seller_id = auth.uid()) | authenticated: (seller_id = auth.uid()) | authenticated: (seller_id = auth.uid()) |
 | `freight_settings` | enabled | authenticated: true | — | authenticated: public.is_admin() | — |
@@ -204,13 +233,13 @@
 | `geo_allowed_countries` | enabled | public: true | — | — | — |
 | `hardening_health_snapshots` | enabled | authenticated: public.is_dev(auth.uid()) | — | — | — |
 | `image_backfill_queue` | enabled | authenticated: is_org_owner_or_admin('5db5aee1-064b-4ef4-9193-345dcd8274ea'::uuid) | authenticated: is_org_owner_or_admin('5db5aee1-064b-4ef4-9193-345dcd8274ea'::uuid) | authenticated: is_org_owner_or_admin('5db5aee1-064b-4ef4-9193-345dcd8274ea'::uuid) | authenticated: is_org_owner_or_admin('5db5aee1-064b-4ef4-9193-345dcd8274ea'::uuid) |
-| `image_types` | enabled | — | — | — | — |
-| `import_pipeline_steps` | enabled | — | — | — | — |
+| `image_types` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `import_pipeline_steps` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `import_staging_images` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `inbound_webhook_endpoints` | enabled | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) |
 | `inbound_webhook_events` | enabled | public: public.is_admin(auth.uid()) | — | — | public: public.is_admin(auth.uid()) |
-| `included_packaging_print_areas` | enabled | — | — | — | — |
-| `included_packaging_techniques` | enabled | — | — | — | — |
+| `included_packaging_print_areas` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `included_packaging_techniques` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `ingestion_run_log` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
 | `integration_credentials` | forced | — | — | — | — |
 | `ip_access_control` | enabled | authenticated: public.is_dev(auth.uid())<br>service_role: true | authenticated: public.is_dev(auth.uid())<br>service_role: true | authenticated: public.is_dev(auth.uid())<br>service_role: true | authenticated: public.is_dev(auth.uid())<br>service_role: true |
@@ -218,36 +247,36 @@
 | `kill_switch_hits` | enabled | authenticated: is_admin_or_above((SELECT auth.uid())) | anon, authenticated, service_role: switch_name IS NOT NULL AND length(switch_name) BETWEEN 3 AND 100 AND source IS NOT NULL AND occurred_at  | — | authenticated: is_admin_or_above((SELECT auth.uid())) |
 | `kit_collaborators` | enabled | public: (is_kit_owner(kit_id, (SELECT auth.uid())) OR (user_id = auth.uid())) | public: is_kit_owner(kit_id, (SELECT auth.uid())) | public: is_kit_owner(kit_id, (SELECT auth.uid())) | public: is_kit_owner(kit_id, (SELECT auth.uid())) |
 | `kit_comments` | enabled | public: is_kit_owner(kit_id, ( SELECT auth.uid())) OR is_kit_collaborator(kit_id, ( SELECT auth.uid())) OR is_admin(( SELECT auth.uid())) | public: (author_id = ( SELECT auth.uid())) AND (is_kit_owner(kit_id, ( SELECT auth.uid())) OR is_kit_collaborator(kit_id, ( SELECT auth.uid( | public: (author_id = ( SELECT auth.uid())) OR is_admin(( SELECT auth.uid())) | public: (author_id = ( SELECT auth.uid())) OR is_admin(( SELECT auth.uid())) |
-| `kit_component_enrichment_raw` | enabled | public: is_admin_or_above((SELECT auth.uid()))<br>public: ( SELECT auth.uid()) IS NOT NULL | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) |
+| `kit_component_enrichment_raw` | não encontrado | public: is_admin_or_above((SELECT auth.uid()))<br>public: ( SELECT auth.uid()) IS NOT NULL | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) |
 | `kit_component_ficha_staging` | enabled | — | — | — | — |
-| `kit_component_padronizacao` | enabled | public: is_admin_or_above((SELECT auth.uid()))<br>public: ( SELECT auth.uid()) IS NOT NULL | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) |
-| `kit_component_types` | enabled | — | — | — | — |
+| `kit_component_padronizacao` | não encontrado | public: is_admin_or_above((SELECT auth.uid()))<br>public: ( SELECT auth.uid()) IS NOT NULL | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) | public: is_admin_or_above((SELECT auth.uid()))<br>public: is_admin_or_above(( SELECT auth.uid())) |
+| `kit_component_types` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `kit_component_variant_skus` | enabled | — | — | — | — |
 | `kit_ficha_session_log` | enabled | — | — | — | — |
 | `kit_quote_requests` | enabled | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | — | — |
 | `kit_save_requests` | enabled | authenticated: user_id = (SELECT auth.uid()) | authenticated: user_id = (SELECT auth.uid()) | — | — |
 | `kit_share_tokens` | enabled | authenticated: (seller_id = auth.uid()) | authenticated: (seller_id = auth.uid()) | authenticated: (seller_id = auth.uid()) | authenticated: (seller_id = auth.uid()) |
 | `kit_templates` | enabled | authenticated: ((is_active = true) OR public.is_admin(auth.uid())) | authenticated: public.is_admin(auth.uid()) | authenticated: public.is_admin(auth.uid()) | authenticated: public.is_admin(auth.uid()) |
-| `kit_typical_dims` | enabled | — | — | — | — |
-| `kit_variants` | enabled | public: (EXISTS ( SELECT 1 FROM custom_kits k WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid()))))) OR is_adm | public: EXISTS ( SELECT 1 FROM custom_kits k WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid())))) | public: EXISTS ( SELECT 1 FROM custom_kits k WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid())))) | public: EXISTS ( SELECT 1 FROM custom_kits k WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid())))) |
+| `kit_typical_dims` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `kit_variants` | enabled | public: EXISTS ( SELECT 1 FROM public.custom_kits k WHERE k.id = kit_variants.kit_master_id AND k.user_id = (SELECT auth.uid()) ) OR public. | public: EXISTS ( SELECT 1 FROM public.custom_kits k WHERE k.id = kit_variants.kit_master_id AND k.user_id = (SELECT auth.uid()) ) | public: EXISTS ( SELECT 1 FROM public.custom_kits k WHERE k.id = kit_variants.kit_master_id AND k.user_id = (SELECT auth.uid()) ) | public: EXISTS ( SELECT 1 FROM custom_kits k WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid())))) |
 | `login_attempts` | enabled | authenticated: public.is_admin(auth.uid()) | service_role: (auth.jwt() ->> 'role') = 'service_role' | — | — |
 | `magazine_duplicate_requests` | enabled | authenticated: actor_id = (SELECT auth.uid())<br>service_role: true | authenticated: actor_id = (SELECT auth.uid())<br>service_role: true | service_role: true | service_role: true |
 | `magazine_items` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = auth.uid() OR ( m.organi<br>authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND m.owner_id = (SELECT auth.uid()) ) | authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = auth.uid() OR ( m.organi<br>authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND m.owner_id = (SELECT auth.uid()) ) | authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = auth.uid() OR ( m.organi<br>authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND m.owner_id = (SELECT auth.uid()) ) | authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND ( m.owner_id = auth.uid() OR ( m.organi<br>authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_items.magazine_id AND m.owner_id = (SELECT auth.uid()) ) |
-| `magazine_public_reactions` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_public_reactions.magazine_id AND m.owner_id = (SELECT auth.ui | — | — | — |
-| `magazine_public_view_events` | enabled | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) OR EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_public_vi | — | — | — |
+| `magazine_public_reactions` | não encontrado | authenticated: EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_public_reactions.magazine_id AND m.owner_id = (SELECT auth.ui | sem RLS | sem RLS | sem RLS |
+| `magazine_public_view_events` | não encontrado | authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) OR EXISTS ( SELECT 1 FROM public.magazines m WHERE m.id = magazine_public_vi | sem RLS | sem RLS | sem RLS |
 | `magazine_public_view_events_2026_07` | enabled | — | — | — | — |
 | `magazine_public_view_events_2026_08` | enabled | — | — | — | — |
 | `magazine_public_view_events_2026_09` | enabled | — | — | — | — |
 | `magazine_public_view_events_2026_10` | enabled | — | — | — | — |
-| `magazine_public_view_events_2026_11` | enabled | — | — | — | — |
-| `magazine_public_view_events_2026_12` | enabled | — | — | — | — |
-| `magazine_public_view_events_2027_01` | enabled | — | — | — | — |
-| `magazine_public_view_events_2027_02` | enabled | — | — | — | — |
-| `magazine_public_view_events_2027_03` | enabled | — | — | — | — |
-| `magazine_public_view_events_default` | enabled | — | — | — | — |
+| `magazine_public_view_events_2026_11` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `magazine_public_view_events_2026_12` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `magazine_public_view_events_2027_01` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `magazine_public_view_events_2027_02` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `magazine_public_view_events_2027_03` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `magazine_public_view_events_default` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `magazine_reader_state` | enabled | anon, authenticated: true<br>authenticated: user_id = (SELECT auth.uid()) | anon, authenticated: magazine_token IS NOT NULL AND viewer_fingerprint IS NOT NULL AND cardinality(bookmarks) <= 500 AND last_page_index >=  | anon, authenticated: true | — |
 | `magazine_templates` | enabled | authenticated: owner_id = auth.uid()<br>authenticated: shared_in_org = true AND organization_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organ<br>authenticated: owner_id = (SELECT auth.uid())<br>authenticated: shared_in_org = true AND organization_id IS NOT NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organ | authenticated: owner_id = auth.uid()<br>authenticated: owner_id = (SELECT auth.uid()) | authenticated: owner_id = auth.uid()<br>authenticated: owner_id = (SELECT auth.uid()) | authenticated: owner_id = auth.uid()<br>authenticated: owner_id = (SELECT auth.uid()) |
-| `magazine_templates_catalog` | enabled | — | — | — | — |
+| `magazine_templates_catalog` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `magazine_view_rollup_watermark` | enabled | — | — | — | — |
 | `magazines` | enabled | authenticated: organization_id IS NOT NULL AND deleted_at IS NULL AND EXISTS ( SELECT 1 FROM public.organization_members om WHERE om.organiz<br>authenticated: owner_id = (SELECT auth.uid()) | authenticated: owner_id = (SELECT auth.uid()) | authenticated: owner_id = (SELECT auth.uid()) | authenticated: owner_id = (SELECT auth.uid()) |
 | `magic_up_brand_kits` | enabled | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) |
@@ -256,82 +285,53 @@
 | `magic_up_generations` | enabled | — | — | — | — |
 | `magic_up_public_shares` | enabled | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) |
 | `magic_up_reactions` | enabled | authenticated: (auth.uid() = user_id) | authenticated: ((auth.uid() = user_id) AND (EXISTS ( SELECT 1 FROM public.magic_up_generations g WHERE ((g.id = magic_up_reactions.generatio | authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) |
-| `markup_configurations` | enabled | — | — | — | — |
-| `material_equivalences` | enabled | — | — | — | — |
-| `material_groups` | enabled | public: "public"."user_belongs_to_org"("organization_id") | — | — | — |
-| `material_types` | enabled | — | public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid)  | public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid)  | public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid)  |
-| `material_variations` | enabled | public: organization_id IN (SELECT material_variations.organization_id FROM profiles WHERE profiles.id = (SELECT auth.uid())) | public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS  | public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS  | public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS  |
+| `markup_configurations` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `material_equivalences` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `material_groups` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `material_types` | não encontrado | sem RLS | public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid)  | public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid)  | public: (organization_id IN ( SELECT material_types.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS uid)  |
+| `material_variations` | não encontrado | public: organization_id IN (SELECT material_variations.organization_id FROM profiles WHERE profiles.id = (SELECT auth.uid())) | public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS  | public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS  | public: (organization_id IN ( SELECT material_variations.organization_id FROM profiles WHERE (profiles.id = ( SELECT ( SELECT auth.uid() AS  |
 | `mcp_access_violations` | enabled | — | — | — | — |
 | `mcp_api_keys` | forced | authenticated: public.is_dev(auth.uid()) | authenticated: false | authenticated: false | authenticated: false |
-| `mcp_full_grantors` | enabled | authenticated: public.is_dev(auth.uid()) | public: "public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_strict"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `mcp_key_auto_revocations` | enabled | public: "public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | — | — | — |
+| `mcp_full_grantors` | enabled | authenticated: public.is_dev(auth.uid()) | — | — | — |
+| `mcp_key_auto_revocations` | enabled | public: public.is_dev(auth.uid()) | — | — | — |
 | `mcp_kv` | enabled | — | — | — | — |
 | `mcp_sessions` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
 | `medallion_coverage_snapshots` | enabled | — | — | — | — |
-| `mockup_approval_links` | enabled | anon: is_active = true | — | — | — |
-| `mockup_credit_transactions` | enabled | — | — | — | — |
-| `mockup_credits` | enabled | — | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
+| `mockup_approval_links` | não encontrado | anon: is_active = true | sem RLS | sem RLS | sem RLS |
+| `mockup_credit_transactions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `mockup_credits` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `mockup_drafts` | enabled | — | — | — | — |
-| `mockup_generation_jobs` | enabled | — | — | — | — |
-| `mockup_prompt_configs` | enabled | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `mockup_prompt_history` | enabled | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | — | — |
-| `mockup_templates` | enabled | public: (auth.uid() = user_id) | public: (auth.uid() = user_id)<br>public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: (auth.uid() = user_id)<br>public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: (auth.uid() = user_id)<br>public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
+| `mockup_generation_jobs` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `mockup_prompt_configs` | enabled | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) |
+| `mockup_prompt_history` | enabled | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | — | — |
+| `mockup_templates` | enabled | public: (auth.uid() = user_id) | public: (auth.uid() = user_id) | public: (auth.uid() = user_id) | public: (auth.uid() = user_id) |
 | `mockups` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `navigation_analytics` | enabled | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | — | — |
-| `ncm_codes` | enabled | — | — | — | — |
-| `notebook_features` | enabled | public: true | — | — | — |
+| `ncm_codes` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `notebook_features` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `notification_preferences` | enabled | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id |
-| `notification_templates` | enabled | authenticated: is_supervisor_or_above((SELECT auth.uid())) | public: false | public: false | public: false |
-| `notifications` | enabled | public: ("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))<br>public: auth.uid() = user_id | public: true | public: ("user_id" = ( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"))<br>public: auth.uid() = user_id | public: auth.uid() = user_id |
+| `notification_templates` | não encontrado | authenticated: is_supervisor_or_above((SELECT auth.uid())) | sem RLS | sem RLS | sem RLS |
+| `notifications` | enabled | public: auth.uid() = user_id | public: true | public: auth.uid() = user_id | public: auth.uid() = user_id |
 | `ops_grant_audit` | enabled | PUBLIC: FALSE | PUBLIC: FALSE | PUBLIC: FALSE | PUBLIC: FALSE |
 | `optimization_logs` | enabled | public: true | — | — | — |
 | `optimization_queue` | enabled | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) |
 | `optimization_queue_runs` | enabled | — | — | — | — |
 | `order_history` | enabled | — | — | — | — |
-| `order_item_personalizations` | enabled | public: (EXISTS ( SELECT 1 FROM ("public"."order_items" "oi" JOIN "public"."orders" "o" ON (("o"."id" = "oi"."order_id"))) WHERE (("oi"."id" | — | — | — |
-| `order_items` | enabled | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.client_id = auth.uid() <br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.created_by = auth.uid()<br>authenticated: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL<br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | public: (EXISTS ( SELECT 1 FROM "public"."orders" "o" WHERE (("o"."id" = "order_items"."order_id") AND "public"."is_org_owner_or_admin"("o".<br>authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL |
+| `order_item_personalizations` | enabled | public: (EXISTS ( SELECT 1 FROM (public.order_items oi JOIN public.orders o ON ((o.id = oi.order_id))) WHERE ((oi.id = order_item_personaliz | — | — | — |
+| `order_items` | enabled | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.client_id = auth.uid() <br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.created_by = auth.uid()<br>authenticated: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL<br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL |
 | `orders` | enabled | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>public: (( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS  | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>authenticated: public.user_is_org_member(organization_id) | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>public: (( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS  | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>public: is_org_owner_or_admin(organization_id) |
-| `organization_members` | enabled | authenticated: (organization_id IN ( SELECT public.get_user_org_ids(auth.uid()) AS get_user_org_ids)) | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role)<br>public: has_org_role((select auth.uid()), organization_id, 'owner'::org_role) OR has_org_role((select auth.uid()), organization_id, 'admin': | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role)<br>public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | authenticated: (public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role) OR (user_id = auth.uid()))<br>public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `organizations` | enabled | public: (EXISTS ( SELECT 1 FROM "public"."user_organizations" "uo" WHERE (("uo"."organization_id" = "organizations"."id") AND ("uo"."user_id | — | authenticated: public.has_org_role(auth.uid(), id, 'owner'::public.org_role) | — |
-| `outbound_webhooks` | enabled | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `ownership_audit_reports` | enabled | — | public: ("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SE | — | public: ("public"."has_role"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid"), 'admin'::"public"."app_role") OR "public"."has_role"(( SE |
-| `ownership_repair_logs` | enabled | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — | — | — |
-| `packaging_compatibility_config` | enabled | — | — | — | — |
-| `packaging_types` | enabled | — | — | — | — |
-| `packagings` | enabled | — | — | — | — |
-| `paper_colors` | enabled | public: true | — | — | — |
-| `paper_formats` | enabled | public: true | — | — | — |
-| `paper_rulings` | enabled | public: true | — | — | — |
-| `paper_weights` | enabled | public: true | — | — | — |
-| `password_reset_requests` | enabled | public: EXISTS ( SELECT 1 FROM public.user_roles WHERE user_roles.user_id = auth.uid() AND user_roles.role IN ('dev', 'supervisor', 'admin')<br>public: auth.uid() = user_id OR auth.role() = 'service_role' | anon, authenticated: email ~* '^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$' AND length(email) BETWEEN 5 AND 254 AND status = 'pending' AND rev<br>anon, authenticated: email = lower(btrim(email)) AND length(email) BETWEEN 6 AND 254 AND email ~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$<br>anon, authenticated: email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' AND length(email) <= 320 AND NOT EXISTS ( SELECT 1 FROM publi | public: EXISTS ( SELECT 1 FROM public.user_roles WHERE user_roles.user_id = auth.uid() AND user_roles.role IN ('dev', 'supervisor', 'admin') | — |
-| `permissions` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated: true | authenticated: public.is_admin(auth.uid())<br>public: "public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | authenticated: public.is_admin(auth.uid())<br>public: "public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | authenticated: public.is_admin(auth.uid())<br>public: "public"."is_dev"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `personalization_locations` | enabled | — | — | — | — |
-| `personalization_simulations` | enabled | authenticated: (seller_id = (SELECT auth.uid())) OR is_supervisor_or_above((SELECT auth.uid())) | authenticated: seller_id = (SELECT auth.uid()) | authenticated: (seller_id = (SELECT auth.uid())) OR is_admin_or_above((SELECT auth.uid())) | authenticated: (seller_id = (SELECT auth.uid())) OR is_admin_or_above((SELECT auth.uid())) |
-| `personalization_sizes` | enabled | — | — | — | — |
-| `personalization_technique_mappings` | enabled | — | — | — | — |
-| `personalization_techniques` | enabled | anon: is_active = true | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) | public: "public"."is_admin_or_above"(( SELECT ( SELECT "auth"."uid"() AS "uid") AS "uid")) |
-| `pipeline_control` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
-| `pipeline_health_log` | enabled | public: (SELECT auth.role()) = 'service_role' | public: (SELECT auth.role()) = 'service_role' | public: (SELECT auth.role()) = 'service_role' | public: (SELECT auth.role()) = 'service_role' |
-| `pipeline_known_issues` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
-| `pipeline_run_log` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
-| `point_transactions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `price_history` | enabled | — | — | — | — |
-| `print_area_techniques` | enabled | — | — | — | — |
-| `prod_audit.category_keywords` | enabled | — | — | — | — |
-| `prod_audit.category_suggestions` | enabled | — | — | — | — |
-| `prod_audit.classification_rules` | enabled | — | — | — | — |
-| `prod_audit.product_features` | enabled | — | — | — | — |
-| `prod_audit.test_results` | enabled | — | — | — | — |
-| `product_ai_content` | enabled | service_role: true<br>anon, authenticated: true | service_role: true | service_role: true | service_role: true |
-| … +235 linhas — lista completa em `context.json` | | | | | |
+| `organization_members` | enabled | authenticated: (organization_id IN ( SELECT public.get_user_org_ids(auth.uid()) AS get_user_org_ids)) | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role)<br>public: has_org_role((select auth.uid()), organization_id, 'owner'::org_role) OR has_org_role((select auth.uid()), organization_id, 'admin': | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role) | authenticated: (public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role) OR (user_id = auth.uid())) |
+| `organizations` | enabled | — | — | authenticated: public.has_org_role(auth.uid(), id, 'owner'::public.org_role) | — |
+| `outbound_webhooks` | enabled | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) |
+| … +208 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1064 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1109 arquivo(s)
 
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
-- `docs/db/LEDGER_DATA_2026-12-10.sql`
+- `docs/db/LEDGER_DATA_2026-12-13.sql`
 - `docs/db/proposals/20260922210000_create_quote_lineage.sql`
 - `docs/db/proposals/20260922211000_update_quote_lineage_lock.sql`
 - `docs/promo-champions/migration-helpers.sql`
@@ -471,6 +471,7 @@
 - `supabase/functions/cart-rls/index.ts`
 - `supabase/functions/categories-api/index.ts`
 - `supabase/functions/check-login/index.ts`
+- `supabase/functions/ci-vitality-monitor/index.ts`
 - `supabase/functions/cleanup-notifications/index.ts`
 - `supabase/functions/cleanup-novelties/index.ts`
 - `supabase/functions/collections-watcher/index.ts`
@@ -478,8 +479,7 @@
 - `supabase/functions/comparison-price-watcher/index.ts`
 - `supabase/functions/connection-tester/index.ts`
 - `supabase/functions/connections-auto-test/index.ts`
-- `supabase/functions/connections-health-check/index.ts`
-- … +914 (lista completa em `context.json`)
+- … +959 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -574,6 +574,7 @@
 - `fn_alert_dispatcher_failures`
 - `fn_alert_products_without_images`
 - `fn_alert_supplier_settings_incomplete`
+- `fn_alerta_estoque_spot_parado`
 - `fn_analyze_dictionaries`
 - `fn_anon_access_audit`
 - `fn_anon_catalog_grant_audit_run`
@@ -790,6 +791,8 @@
 - `fn_reconcile_category_products_count`
 - `fn_reconcile_stock_gold`
 - `fn_refresh_kit_component_variant_skus`
+- `fn_refresh_mv_analytics`
+- `fn_refresh_mv_catalogo`
 - `fn_refresh_supplier_sync_timestamps`
 - `fn_remove_similarity_pairs_on_delete`
 - `fn_repair_canonical_chains`
@@ -853,6 +856,7 @@
 - `fn_spot_process_ref`
 - `fn_spot_reconcile_variant_to_legacy`
 - `fn_spot_relink_family_images`
+- `fn_spot_removed_sweep_scheduled`
 - `fn_spot_silver_enrich`
 - `fn_spot_stock_collect_harvest`
 - `fn_spot_stock_fast_sync`
@@ -913,6 +917,7 @@
 - `fn_upsert_stock_to_bronze`
 - `fn_upsert_stocks_bulk_spot`
 - `fn_validate_member_supplier`
+- `fn_variant_stock_freshness`
 - `fn_verify_anon_catalog_grants`
 - `fn_video_link_to_products`
 - `fn_video_queue_old_uid`
@@ -990,7 +995,6 @@
 - `is_coord_or_above`
 - `is_dev`
 - `is_dnd_active`
-- `is_kit_collaborator`
 - `is_kit_owner`
 - `is_manager_or_admin`
 - `is_org_admin`
@@ -1127,6 +1131,7 @@
 - `webhook-dispatcher`
 - `webhook-inbound`
 - `mcp-server`
+- `ci-vitality-monitor`
 - `connections-auto-test`
 - `e2e-cleanup`
 - `get-visitor-info`
@@ -1179,26 +1184,26 @@ Middleware matcher (Next.js): nenhum
 | grant | anon | insert | `kill_switch_hits` |
 | grant | anon | insert, update, delete, references, trigger | `external_connections` |
 | grant | anon | maintain | `external_connections` |
-| grant | anon | select | `system_kill_switches`, `products`, `products`, `products`, `public`, `somarcas_catalogo_publico`, `somarcas_catalogo_publico`, `analytics.mv_product_compositions`, `discount_approval_requests`, `discount_approval_requests`, `category_icons`, `discount_approval_requests`, `workspace_notifications`, `discount_approval_requests`, `workspace_notifications` … +84 |
+| grant | anon | select | `system_kill_switches`, `products`, `products`, `products`, `public`, `somarcas_catalogo_publico`, `somarcas_catalogo_publico`, `analytics.mv_product_compositions`, `discount_approval_requests`, `discount_approval_requests`, `category_icons`, `discount_approval_requests`, `workspace_notifications`, `discount_approval_requests`, `workspace_notifications` … +85 |
 | grant | anon | select, insert, update | `magazine_reader_state` |
 | grant | anon | select, insert, update, delete, references, trigger | `mockup_approval_links` |
 | grant | anon, authenticated | execute | `check_login_rate_limit`, `get_public_schema_signatures`, `get_catalog_bestseller_page`, `get_catalog_bestseller_ids`, `get_catalog_bestseller_page`, `fn_get_product_intelligence_all`, `fn_get_all_leaf_categories`, `get_catalog_bestseller_page`, `get_promo_sales_ranking`, `get_catalog_bestseller_page`, `get_catalog_bestseller_page`, `fn_get_reposicao_listing`, `get_catalog_bestseller_page`, `get_promo_sales_90d_by_product`, `fn_get_similar_products` … +3 |
 | grant | anon, authenticated | insert | `password_reset_requests` |
 | grant | anon, authenticated | select | `v_products_public`, `v_products_public`, `v_suppliers_public`, `system_settings`, `video_sim_results`, `product_novelties`, `v_product_active_badge`, `v_product_active_badge`, `v_product_active_badge`, `v_products_public`, `v_catalog_stats`, `mv_product_leaf_category`, `mv_product_leaf_category`, `v_catalog_stats`, `category_ancestors` … +28 |
 | grant | anon, authenticated | usage, select | `kill_switch_hits_id_seq` |
-| grant | anon, authenticated, service_role | execute | `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `fn_super_filtro_product_ids`, `fn_super_filtro_product_ids`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_super_filtro_product_ids`, `get_sitemap_public` … +14 |
+| grant | anon, authenticated, service_role | execute | `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `fn_super_filtro_product_ids`, `fn_super_filtro_product_ids`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_super_filtro_product_ids`, `get_sitemap_public` … +18 |
 | grant | anon, authenticated, service_role | select | `system_kill_switches`, `vw_product_novelties_active`, `vw_novelties_home_highlights`, `vw_novelties_home_highlights`, `v_variant_sale_prices_public`, `v_products_min_price`, `v_print_area_techniques_public`, `v_product_properties_public`, `v_product_compositions_public`, `v_kit_component_media_public`, `v_tags_public`, `v_product_tags_public`, `v_personalization_techniques_public`, `v_color_nuances_public`, `v_kit_component_print_areas_public` … +8 |
 | grant | anon, service_role | execute | `fn_dequeue_ai_enrichment`, `fn_save_ai_enrichment_results`, `fn_enqueue_ai_enrichment`, `fn_enqueue_ai_enrichment`, `fn_dequeue_ai_enrichment`, `fn_dequeue_ai_enrichment`, `fn_save_ai_enrichment_results`, `fn_dequeue_ai_enrichment`, `get_quote_public_by_token`, `sign_quote_public`, `mark_quote_viewed`, `submit_quote_response` |
 | grant | anon, service_role | select | `vw_ai_enrichment_status` |
 | grant | authenticated | all | `user_preferences`, `fn_backfill_product_attributes_safe`, `reprocess_all_automations`, `reprocess_all_products`, `reprocess_product_materials` |
 | grant | authenticated | delete | `products` |
-| grant | authenticated | execute | `seed_discount_test_users`, `cleanup_discount_test_data`, `get_bundle_suggestions`, `get_client_top_products`, `get_industry_top_products`, `get_industry_benchmark_stats`, `get_web_vitals_summary`, `check_hardening_status`, `get_top_favorited_products`, `get_favorites_weekly_count`, `set_connections_auto_test_interval`, `get_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_connection_failure_window_minutes`, `get_auto_test_job_status` … +195 |
+| grant | authenticated | execute | `seed_discount_test_users`, `cleanup_discount_test_data`, `get_bundle_suggestions`, `get_client_top_products`, `get_industry_top_products`, `get_industry_benchmark_stats`, `get_web_vitals_summary`, `check_hardening_status`, `get_top_favorited_products`, `get_favorites_weekly_count`, `set_connections_auto_test_interval`, `get_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_connection_failure_window_minutes`, `get_auto_test_job_status` … +204 |
 | grant | authenticated | insert | `kill_switch_hits`, `system_error_logs`, `navigation_analytics`, `navigation_analytics`, `navigation_analytics`, `frontend_telemetry` |
 | grant | authenticated | insert, update | `step_up_challenges`, `step_up_tokens`, `step_up_audit_log` |
 | grant | authenticated | insert, update, delete | `collection_products`, `shipping_boxes` |
-| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `system_error_logs` … +79 |
+| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `system_error_logs` … +81 |
 | grant | authenticated | select, delete | `kill_switch_hits` |
-| grant | authenticated | select, insert | `access_blocked_log`, `smoke_test_runs`, `admin_audit_log`, `admin_audit_log`, `catalog_analytics`, `audit_log`, `kit_quote_requests` |
+| grant | authenticated | select, insert | `access_blocked_log`, `smoke_test_runs`, `admin_audit_log`, `admin_audit_log`, `catalog_analytics`, `audit_log`, `kit_quote_requests`, `consent_logs` |
 | grant | authenticated | select, insert, update | `visual_search_feedback`, `shipping_boxes`, `kit_component_print_library`, `product_print_attributes` |
 | grant | authenticated | select, insert, update, delete | `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `user_2fa_settings`, `bitrix_clients`, `personalization_simulations`, `roles`, `ip_whitelist`, `city_whitelist`, `user_allowed_ips`, `companies`, `sales_goals`, `product_group_components`, `product_group_locations` … +15 |
 | grant | authenticated | select, update | `freight_settings`, `freight_settings` |
@@ -1207,45 +1212,45 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated, anon | select | `archive.color_analysis_staging`, `archive.import_staging_images`, `archive.scraper_images_staging`, `archive.sm_images_staging`, `archive.xbz_gallery_staging`, `color_analysis_staging`, `import_staging_images`, `scraper_images_staging`, `sm_images_staging`, `xbz_gallery_staging`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence` … +4 |
 | grant | authenticated, anon, service_role | select | `archive.v_import_staging_by_product`, `archive.v_import_staging_progress` |
 | grant | authenticated, service_role | all | `user_roles`, `order_items`, `admin_audit_log` |
-| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `get_web_vitals_regression`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix`, `audit_security_definer_acl`, `can_access_quote`, `audit_security_definer_acl`, `public`, `fn_pipeline_health`, `is_supervisor_or_above`, `is_admin`, `is_admin`, `is_dev`, `is_admin_strict` … +115 |
+| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `get_web_vitals_regression`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix`, `audit_security_definer_acl`, `can_access_quote`, `audit_security_definer_acl`, `public`, `fn_pipeline_health`, `is_supervisor_or_above`, `is_admin`, `is_admin`, `is_dev`, `is_admin_strict` … +128 |
 | grant | authenticated, service_role | select | `vw_system_health_quick`, `vw_system_health_quick`, `mv_supplier_reliability`, `mv_supplier_reliability`, `mv_stock_velocity` |
 | grant | authenticated, service_role | select, insert | `admin_audit_log` |
 | grant | authenticated, service_role | select, insert, update, delete | `user_roles`, `order_items` |
 | grant | authenticated, service_role, postgres | execute | `fn_supplier_risk_breakdown` |
 | grant | postgres | all | `system_kill_switches`, `archive`, `archive` |
-| grant | postgres | execute | `get_edge_function_secret`, `fn_run_and_persist_smoke_tests`, `get_edge_functions_base_url`, `fn_standardize_supplier`, `fn_apply_print_profiles`, `get_edge_function_secret`, `get_edge_function_secret`, `fn_dryrun_standardize_supplier`, `fn_dryrun_standardize_supplier` |
+| grant | postgres | execute | `get_edge_function_secret`, `fn_run_and_persist_smoke_tests`, `get_edge_functions_base_url`, `fn_standardize_supplier`, `fn_apply_print_profiles`, `fn_dryrun_standardize_supplier`, `get_edge_function_secret`, `get_edge_function_secret`, `fn_sm_site_promote`, `fn_dryrun_standardize_supplier`, `fn_dryrun_standardize_supplier` |
 | grant | postgres WITH GRANT OPTION | select, insert, update, delete, references, trigger, truncate | `v_products_public` |
 | grant | postgres, service_role | execute | `retry_failed_webhook_deliveries`, `cleanup_webhook_logs`, `auto_revoke_orphan_full_keys`, `fn_trigger_sync_descendants_count`, `prevent_category_loops`, `fn_rebuild_category_ancestors`, `fn_trigger_sync_category_ancestors`, `fn_reconcile_category_products_count`, `cleanup_webhook_logs` |
 | grant | postgres, service_role | select | `vault.decrypted_secrets`, `vault.secrets` |
 | grant | postgres, service_role, authenticated | execute | `fn_categories_health_check` |
-| grant | service_role | all | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `user_roles`, `order_items`, `admin_audit_log`, `admin_audit_log`, `visual_search_feedback`, `system_error_logs`, `public` … +62 |
+| grant | service_role | all | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `user_roles`, `order_items`, `admin_audit_log`, `admin_audit_log`, `visual_search_feedback`, `system_error_logs`, `public` … +65 |
 | grant | service_role | all privileges | `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation` |
-| grant | service_role | execute | `increment_webhook_dedupe_hit`, `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `get_edge_invoke_summary`, `purge_expired_step_up_artifacts`, `record_public_token_failure`, `public`, `get_edge_function_secret`, `get_edge_function_secret`, `check_edge_rate_limit`, `cleanup_expired_edge_rate_limits`, `record_schema_drift_result`, `fn_trigger_schema_drift_fetch`, `fn_compute_and_record_drift` … +235 |
-| grant | service_role | select | `slow_queries_view`, `v_ai_function_routing_effective`, `v_ai_function_routing_effective`, `archive`, `v_product_images_quality_gap`, `v_product_images_quality_gap`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_ai_function_routing_effective`, `v_supplier_freshness` … +2 |
+| grant | service_role | execute | `increment_webhook_dedupe_hit`, `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `get_edge_invoke_summary`, `purge_expired_step_up_artifacts`, `record_public_token_failure`, `public`, `get_edge_function_secret`, `get_edge_function_secret`, `check_edge_rate_limit`, `cleanup_expired_edge_rate_limits`, `record_schema_drift_result`, `fn_trigger_schema_drift_fetch`, `fn_compute_and_record_drift` … +249 |
+| grant | service_role | select | `slow_queries_view`, `v_ai_function_routing_effective`, `v_ai_function_routing_effective`, `archive`, `v_product_images_quality_gap`, `v_product_images_quality_gap`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_ai_function_routing_effective`, `v_supplier_freshness` … +4 |
 | grant | service_role | select, insert | `crm_seller_identity_links` |
-| grant | service_role | select, insert, delete | `webhook_request_nonces`, `app_vitals` |
+| grant | service_role | select, insert, delete | `webhook_request_nonces`, `app_vitals`, `consent_logs` |
 | grant | service_role | select, insert, update | `image_backfill_queue`, `e2e_cleanup_audit`, `supplier_freshness_config`, `supplier_freshness_alert_log` |
 | grant | service_role | select, insert, update, delete | `product_novelties`, `_cf_images_audit`, `_img_divergence_audit`, `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation`, `business_calendar`, `ai_insights_cache`, `ai_usage_logs`, `products`, `product_sync_logs` |
 | grant | service_role | select, insert, update, delete, references, trigger, truncate | `v_products_public` |
 | grant | service_role, authenticated | execute | `record_mcp_access_violation`, `fn_sm_pipeline_health`, `fn_expire_novelties`, `fn_check_schema_signature_drift` |
 | grant | service_role, postgres | execute | `increment_webhook_stats`, `fn_supplier_freshness_check`, `fn_alerta_estoque_spot_parado`, `fn_alerta_estoque_fornecedor_parado` |
-| revoke | PUBLIC | all | `classification_audit.apply_high_confidence_suggestions`, `_can_act_on_behalf_of_others`, `_get_user_primary_role`, `acquire_ai_quota`, `admin_active_sessions`, `admin_execute_role_migration_batch`, `admin_revoke_user_sessions`, `apply_transform`, `assert_quote_discount_integrity`, `audit_mcp_api_keys_changes`, `audit_mcp_key_insert`, `audit_mcp_key_revoke`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix` … +4283 |
+| revoke | PUBLIC | all | `get_edge_invoke_summary`, `get_web_vitals_summary`, `get_web_vitals_regression`, `retry_failed_webhook_deliveries`, `cleanup_webhook_logs`, `set_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_auto_test_job_status`, `check_telemetry_regression`, `log_full_scope_grant`, `log_access_denied`, `record_dev_route_telemetry`, `auto_revoke_orphan_full_keys`, `log_rls_denial`, `audit_ownership_orphans` … +230 |
 | revoke | PUBLIC | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `get_edge_function_secret`, `create_organization_with_owner`, `get_quote_token_by_value`, `submit_quote_response`, `get_public_schema_signatures`, `public`, `check_webhook_dedup`, `process_notifications_queue`, `process_notifications_queue`, `process_notifications_queue` … +54 |
 | revoke | PUBLIC | insert, update, delete, truncate, trigger, references | `anon_catalog_grant_audit_log`, `anon_catalog_grant_audit_log` |
 | revoke | PUBLIC | select | `vw_product_availability`, `extensions.pg_stat_statements`, `extensions.pg_stat_statements_info` |
-| revoke | PUBLIC, anon | all | `fn_get_reposicao_variants_summary`, `check_hardening_status`, `record_mcp_access_violation`, `fn_reconcile_stock_gold`, `fn_pipeline_health`, `fn_generate_market_insights_cache`, `request_discount_approval_transactional`, `respond_discount_approval_transactional`, `request_discount_approval_transactional`, `request_discount_approval_transactional`, `create_quote_with_discount_approval_transactional`, `update_quote_with_discount_approval_transactional`, `request_discount_approval_transactional`, `request_discount_approval_transactional`, `magazine_add_items_atomic` … +46 |
-| revoke | PUBLIC, anon | execute | `cleanup_rate_limits`, `acquire_ai_quota`, `complete_optimization`, `reset_optimization_queue`, `is_org_member`, `start_step_up_challenge`, `verify_step_up_password`, `fn_handle_canonical_root_soft_delete`, `fn_reset_is_shared_on_canonical_null`, `fn_auto_revoke_secdef_public_execute`, `fn_revoke_view_write_grants_on_create`, `get_supplier_reliability_history`, `get_supplier_reliability_history`, `fn_run_smoke_tests`, `fn_run_smoke_tests` … +143 |
-| revoke | PUBLIC, anon, authenticated | all | `increment_webhook_dedupe_hit`, `purge_expired_step_up_artifacts`, `cleanup_security_logs`, `check_mcp_abuse_threshold`, `vault.decrypted_secrets`, `vault.secrets`, `increment_webhook_stats`, `fn_spot_direct_stock_gold`, `fn_spot_direct_prices_gold`, `fn_ingest_asia_api_batch`, `fn_ingest_asia_hg_batch`, `fn_sync_asia_colors`, `fn_parity_standardize_variant`, `fn_purge_spr_history`, `fn_expire_novelties` … +102 |
-| revoke | PUBLIC, anon, authenticated | execute | `check_seller_cart_limit`, `handle_password_reset_request`, `check_auth_config_status`, `refresh_product_popularity`, `audit_rls_coverage`, `audit_security_definer_acl`, `fn_pipeline_health`, `fn_product_images_health_check`, `fn_run_schema_drift_check`, `fn_trigger_schema_drift_fetch`, `fn_compute_and_record_drift`, `fn_snapshot_medallion_coverage`, `fn_deploy_readiness_check`, `fn_check_coverage_regression`, `refresh_product_popularity` … +216 |
+| revoke | PUBLIC, anon | all | `fn_get_reposicao_variants_summary`, `check_hardening_status`, `record_mcp_access_violation`, `fn_reconcile_stock_gold`, `fn_pipeline_health`, `fn_generate_market_insights_cache`, `request_discount_approval_transactional`, `respond_discount_approval_transactional`, `request_discount_approval_transactional`, `request_discount_approval_transactional`, `create_quote_with_discount_approval_transactional`, `update_quote_with_discount_approval_transactional`, `request_discount_approval_transactional`, `request_discount_approval_transactional`, `magazine_add_items_atomic` … +53 |
+| revoke | PUBLIC, anon | execute | `cleanup_rate_limits`, `acquire_ai_quota`, `complete_optimization`, `reset_optimization_queue`, `is_org_member`, `start_step_up_challenge`, `verify_step_up_password`, `fn_handle_canonical_root_soft_delete`, `fn_reset_is_shared_on_canonical_null`, `fn_auto_revoke_secdef_public_execute`, `fn_revoke_view_write_grants_on_create`, `get_supplier_reliability_history`, `get_supplier_reliability_history`, `fn_run_smoke_tests`, `fn_run_smoke_tests` … +158 |
+| revoke | PUBLIC, anon, authenticated | all | `increment_webhook_dedupe_hit`, `purge_expired_step_up_artifacts`, `cleanup_security_logs`, `check_mcp_abuse_threshold`, `vault.decrypted_secrets`, `vault.secrets`, `increment_webhook_stats`, `fn_spot_direct_stock_gold`, `fn_spot_direct_prices_gold`, `fn_ingest_asia_api_batch`, `fn_ingest_asia_hg_batch`, `fn_sync_asia_colors`, `fn_parity_standardize_variant`, `fn_purge_spr_history`, `fn_expire_novelties` … +114 |
+| revoke | PUBLIC, anon, authenticated | execute | `check_seller_cart_limit`, `handle_password_reset_request`, `check_auth_config_status`, `refresh_product_popularity`, `audit_rls_coverage`, `audit_security_definer_acl`, `fn_pipeline_health`, `fn_product_images_health_check`, `fn_run_schema_drift_check`, `fn_trigger_schema_drift_fetch`, `fn_compute_and_record_drift`, `fn_snapshot_medallion_coverage`, `fn_deploy_readiness_check`, `fn_check_coverage_regression`, `refresh_product_popularity` … +218 |
 | revoke | PUBLIC, anon, authenticated, service_role | all | `magazine_add_items_atomic`, `magazine_remove_items_atomic`, `magazine_reorder_items_atomic`, `magazine_duplicate_atomic`, `magazine_update_metadata_atomic`, `magazine_publish_atomic`, `magazine_validate_page_order_v2`, `magazine_page_order_remove_items_v2`, `magazine_guard_and_version_v2`, `magazine_items_guard_v2`, `magazine_lock_v2`, `magazine_add_items_atomic`, `magazine_remove_items_atomic`, `magazine_reorder_items_atomic`, `magazine_duplicate_atomic` … +2 |
 | revoke | PUBLIC,anon | all | `magazine_create_v2`, `magazine_update_metadata_v2`, `magazine_add_items_v2`, `magazine_remove_items_v2`, `magazine_reorder_items_v2`, `magazine_update_item_v2`, `magazine_publish_v2`, `magazine_unpublish_v2`, `magazine_archive_v2`, `magazine_reactivate_v2`, `magazine_soft_delete_v2`, `magazine_restore_v2`, `magazine_duplicate_v2`, `magazine_import_local_v2` |
-| revoke | anon | all | `get_edge_invoke_summary`, `get_webhook_delivery_summary`, `get_app_health_summary`, `lookup_request_id`, `collection_products`, `user_2fa_settings`, `bitrix_clients`, `personalization_simulations`, `roles`, `ip_whitelist`, `city_whitelist`, `access_blocked_log`, `user_allowed_ips`, `companies`, `sales_goals` … +100 |
+| revoke | anon | all | `get_edge_invoke_summary`, `get_webhook_delivery_summary`, `get_app_health_summary`, `lookup_request_id`, `collection_products`, `user_2fa_settings`, `bitrix_clients`, `personalization_simulations`, `roles`, `ip_whitelist`, `city_whitelist`, `access_blocked_log`, `user_allowed_ips`, `companies`, `sales_goals` … +104 |
 | revoke | anon | all privileges | `image_backfill_queue`, `product_deactivation_requests`, `supplier_replenishment_events`, `product_deactivation_requests`, `supplier_replenishment_events`, `db_connection_snapshots`, `profiles`, `user_roles`, `ip_access_control`, `outbound_webhooks`, `mockup_approval_links` |
 | revoke | anon | delete, insert, update, trigger, references | `anon_catalog_grant_audit_log` |
 | revoke | anon | delete, trigger, truncate | `supplier_products_raw` |
 | revoke | anon | delete, truncate | `products` |
 | revoke | anon | delete, update, trigger, references | `frontend_telemetry`, `frontend_telemetry` |
-| revoke | anon | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `create_organization_with_owner`, `get_quote_token_by_value`, `public`, `fn_purge_spr_history`, `fn_process_raw_v2`, `fn_dryrun_raw_v2`, `fn_purge_spr_history`, `reconcile_cf_image_status`, `fn_get_reposicao_listing`, `fn_get_replenishment_stats` … +43 |
+| revoke | anon | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `create_organization_with_owner`, `get_quote_token_by_value`, `public`, `fn_purge_spr_history`, `fn_process_raw_v2`, `fn_dryrun_raw_v2`, `fn_purge_spr_history`, `reconcile_cf_image_status`, `fn_get_reposicao_listing`, `fn_get_replenishment_stats` … +44 |
 | revoke | anon | insert, update, delete | `workspace_notifications`, `workspace_notifications`, `product_badge_definitions`, `color_synonym_map` |
 | revoke | anon | insert, update, delete, references, trigger | `external_connections` |
 | revoke | anon | insert, update, delete, truncate | `products` |
@@ -1253,9 +1258,9 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon | insert, update, delete, truncate, trigger, references, select | `suppliers` |
 | revoke | anon | insert, update, references | `supplier_products_raw`, `supplier_products_raw`, `import_staging_images`, `color_analysis_staging`, `xbz_gallery_staging`, `scraper_images_staging`, `sm_images_staging`, `_asia_api_staging` |
 | revoke | anon | maintain | `external_connections` |
-| revoke | anon | select | `v_kill_switch_hits_summary`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `products`, `products`, `products`, `products`, `_asia_api_staging`, `_backup_produtos_padronizacao_20260604`, `ai_function_routing`, `ai_provider_quotas`, `ai_providers`, `ai_routing_decisions` … +90 |
+| revoke | anon | select | `v_kill_switch_hits_summary`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `products`, `products`, `products`, `products`, `_asia_api_staging`, `_backup_produtos_padronizacao_20260604`, `ai_function_routing`, `ai_provider_quotas`, `ai_providers`, `ai_routing_decisions` … +91 |
 | revoke | anon, PUBLIC | execute | `fn_rupture_quick_stats`, `fn_ema_kpi_by_level`, `fn_rupture_anomalia_report`, `fn_rupture_by_level`, `fn_rupture_health_check` |
-| revoke | anon, authenticated | all | `slow_queries_view`, `get_edge_function_secret`, `webhook_request_nonces`, `get_edge_functions_base_url`, `mcp_sessions`, `supplier_customization_raw`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `mcp_kv` … +30 |
+| revoke | anon, authenticated | all | `slow_queries_view`, `get_edge_function_secret`, `webhook_request_nonces`, `get_edge_functions_base_url`, `mcp_sessions`, `supplier_customization_raw`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `mcp_kv` … +31 |
 | revoke | anon, authenticated | all privileges | `_cf_images_audit`, `_img_divergence_audit`, `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation`, `archive`, `archive`, `archive`, `backup`, `backup`, `archive`, `backup` … +2 |
 | revoke | anon, authenticated | execute | `cleanup_expired_webhook_request_nonces`, `get_public_schema_signatures`, `upsert_supplier_stock_raw`, `upsert_supplier_customization_raw`, `fn_autolink_canonical_on_content_hash`, `reconcile_cf_image_status`, `fn_handle_canonical_root_soft_delete`, `fn_prevent_canonical_chain`, `fn_autolink_canonical_on_content_hash`, `fn_relink_former_deps_on_root_becomes_dep`, `fn_product_images_health_check`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_repair_canonical_chains` … +21 |
 | revoke | anon, authenticated | insert, update, delete, references, trigger | `v_catalog_stats`, `v_print_area_techniques_public` |
@@ -1264,7 +1269,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon, authenticated | select, insert, update, delete | `_backup_stock_daily_summary_20260618`, `_bkp_kit_dims_20260619`, `_bkp_orphan_active_variants_20260619`, `cron_job_timeout_map`, `cron_watchdog_log` |
 | revoke | anon, authenticated, PUBLIC | execute | `cleanup_expired_webhook_request_nonces`, `expire_stale_password_reset_requests`, `fn_favorite_items_no_archived_list`, `fn_favorite_items_assign_position`, `fn_favorite_items_assign_position` |
 | revoke | anon, authenticated, public | insert, update, delete | `v_products_public`, `v_products_public`, `v_site_product_techniques`, `v_site_product_techniques` |
-| revoke | authenticated | all | `get_edge_invoke_summary`, `fn_standardize_supplier`, `fn_apply_print_profiles`, `fn_resync_product_media`, `v_product_images_quality_gap`, `fn_resync_product_media`, `v_product_images_quality_gap`, `get_edge_function_secret`, `get_edge_function_secret`, `product_popularity_30d`, `fn_check_dead_letters`, `enforce_seller_cart_ready_requires_items`, `v_site_products_public`, `crm_seller_identity_links`, `promo_colaboradores_publicos` … +7 |
+| revoke | authenticated | all | `get_edge_invoke_summary`, `fn_standardize_supplier`, `fn_apply_print_profiles`, `fn_dryrun_standardize_supplier`, `fn_resync_product_media`, `v_product_images_quality_gap`, `fn_resync_product_media`, `v_product_images_quality_gap`, `get_edge_function_secret`, `get_edge_function_secret`, `product_popularity_30d`, `fn_check_dead_letters`, `enforce_seller_cart_ready_requires_items`, `v_site_products_public`, `crm_seller_identity_links` … +10 |
 | revoke | authenticated | all privileges | `image_backfill_queue` |
 | revoke | authenticated | delete | `admin_settings`, `admin_settings`, `frontend_telemetry` |
 | revoke | authenticated | delete, insert, update, trigger, references | `anon_catalog_grant_audit_log` |
@@ -1300,15 +1305,24 @@ Middleware matcher (Next.js): nenhum
 
 | Tabela | Problema | Arquivos |
 |---|---|---|
+| `ai_function_routing` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `recovery/src-legacy/src/hooks/useAiRouter.ts`<br>`src/hooks/intelligence/useAiRouter.ts` |
+| `ai_models` | acessada do front (3 arquivo(s)) sem RLS (não encontrado) | `recovery/src-legacy/src/hooks/useAiRouter.ts`<br>`src/hooks/intelligence/useAiRouter.ts`<br>`src/hooks/intelligence/useAiRoutingDecisions.ts` |
+| `ai_providers` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `recovery/src-legacy/src/hooks/useAiRouter.ts`<br>`src/hooks/intelligence/useAiRouter.ts` |
+| `ai_routing_decisions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/intelligence/useAiRoutingDecisions.ts` |
+| `attribute_definitions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/catalog/useAttributeDefinitions.ts` |
+| `attribute_groups` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/catalog/useAttributeGroups.ts` |
 | `audit_log` | front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useAuditLog.ts` |
-| `audit_log_gravacao` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/gravacao/useEngravingAuditLog.ts` |
-| `auto_tag_rules` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useAutoTagRules.ts` |
+| `audit_log_gravacao` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/gravacao/useEngravingAuditLog.ts` |
+| `auto_tag_rules` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useAutoTagRules.ts` |
+| `b2b_collection_products` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/collections/useB2bCollections.ts` |
+| `b2b_collections` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/collections/useB2bCollections.ts` |
 | `bitrix_deals` | RLS ligado sem nenhuma política → só service_role acessa |  |
-| `categories` | front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `src/hooks/products/useCategoryReviewQueue.ts`<br>`src/hooks/products/useCategorySuggestion.ts`<br>`src/hooks/products/useProductFaqs.ts`<br>`src/lib/cloud-status.ts` |
-| `category_commemorative_dates` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/categoryMarketingSuggestions.ts`<br>`src/hooks/admin/useCategoryMarketingLinks.ts` |
-| `category_copywriting_config` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useCategoryCopywriting.ts` |
-| `category_target_audiences` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/categoryMarketingSuggestions.ts`<br>`src/hooks/admin/useCategoryMarketingLinks.ts` |
-| `category_variation_types` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useCategoryVariationTypes.ts` |
+| `categories` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/products/useCategoryReviewQueue.ts`<br>`src/hooks/products/useCategorySuggestion.ts`<br>`src/hooks/products/useProductFaqs.ts`<br>`src/lib/cloud-status.ts` |
+| `category_attributes` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useCategoryAttributes.ts`<br>`src/hooks/products/useCategoryMinQuantity.ts` |
+| `category_commemorative_dates` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `src/components/admin/products/categoryMarketingSuggestions.ts`<br>`src/hooks/admin/useCategoryMarketingLinks.ts` |
+| `category_copywriting_config` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useCategoryCopywriting.ts` |
+| `category_target_audiences` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `src/components/admin/products/categoryMarketingSuggestions.ts`<br>`src/hooks/admin/useCategoryMarketingLinks.ts` |
+| `category_variation_types` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useCategoryVariationTypes.ts` |
 | `collection_items` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
 | `collection_items` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
 | `collection_items` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
@@ -1316,9 +1330,11 @@ Middleware matcher (Next.js): nenhum
 | `collections` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
 | `collections` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/components/collections/ShareCollectionDialog.tsx`<br>`recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
 | `collections` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useCollections.ts`<br>`src/hooks/collections/useCollections.ts` |
+| `commemorative_date_colors` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useCommemorativeDateCuration.ts` |
+| `commemorative_date_exclusions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useCommemorativeDateCuration.ts` |
+| `commemorative_dates` | acessada do front (3 arquivo(s)) sem RLS (não encontrado) | `src/components/admin/products/productMarketingData.ts`<br>`src/hooks/admin/useCategoryMarketingLinks.ts`<br>`src/hooks/admin/useCommemorativeDateCuration.ts` |
 | `e2e_cleanup_rate_limit` | RLS ligado sem nenhuma política → só service_role acessa |  |
-| `eco_material_config` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useEcoMaterialConfig.ts` |
-| `edge_function_invocations` | RLS ligado sem nenhuma política → só service_role acessa |  |
+| `eco_material_config` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useEcoMaterialConfig.ts` |
 | `expert_conversations` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useExpertConversations.tsx`<br>`src/hooks/intelligence/useExpertConversations.tsx` |
 | `expert_messages` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useExpertConversations.tsx`<br>`src/hooks/intelligence/useExpertConversations.tsx` |
 | `external_connections_sync_log` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/connections/ExternalConnectionsSyncLogPanel.tsx`<br>`src/components/admin/connections/LastSyncRunPanel.tsx` |
@@ -1327,60 +1343,64 @@ Middleware matcher (Next.js): nenhum
 | `geo_allowed_countries` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useGeoBlocking.ts` |
 | `geo_allowed_countries` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useGeoBlocking.ts` |
 | `integration_credentials` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/connections/CredentialsChangedBanner.tsx` |
-| `kit_component_types` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useKitComponentTypes.ts` |
+| `kit_component_types` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useKitComponentTypes.ts` |
 | `magic_up_generations` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useMagicUpGeneration.ts`<br>`recovery/src-legacy/src/hooks/useMagicUpState.ts`<br>`src/components/search/useGlobalSearch.ts`<br>`src/hooks/intelligence/useMagicUpGeneration.ts`<br>… +1 |
-| `material_types` | front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `src/hooks/admin/useEcoMaterialConfig.ts` |
+| `material_types` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useEcoMaterialConfig.ts` |
 | `mcp_access_violations` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/security/keys/audit/useMcpViolations.ts` |
-| `mockup_credit_transactions` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useMockupCreditos.ts` |
+| `mockup_approval_links` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useMockupCreditos.ts` |
+| `mockup_credit_transactions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useMockupCreditos.ts` |
 | `mockup_drafts` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useMockupDraft.ts`<br>`src/hooks/mockup/useMockupDraft.ts` |
-| `mockup_generation_jobs` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useMockupCreditos.ts` |
-| `ncm_codes` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/products/useFiscalHealth.ts` |
+| `mockup_generation_jobs` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useMockupCreditos.ts` |
+| `ncm_codes` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useFiscalHealth.ts` |
 | `optimization_queue_runs` | RLS ligado sem nenhuma política → só service_role acessa | `src/pages/admin/telemetry/useOptimizationQueue.ts` |
 | `price_history` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/compare/HistoricalPriceOverlay.tsx`<br>`src/components/compare/PriceSparkline.tsx`<br>`src/hooks/products/usePriceHistory.ts` |
-| `print_area_techniques` | RLS ligado sem nenhuma política → só service_role acessa | `src/services/productionLeadTimeService.ts` |
-| `product_commemorative_dates` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
-| `product_faqs` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/hooks/products/useProductFaqs.ts` |
-| `product_faqs` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/products/useProductFaqs.ts` |
-| `product_materials` | RLS ligado sem nenhuma política → só service_role acessa |  |
+| `print_area_techniques` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/productionLeadTimeService.ts` |
+| `product_commemorative_dates` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/components/admin/products/productMarketingData.ts` |
+| `product_faqs` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useProductFaqs.ts` |
+| `product_included_packagings` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useProductIncludedPackagings.ts` |
 | `product_price_freshness_overrides` | front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useProductFreshnessOverride.ts`<br>`src/hooks/products/useProductFreshnessOverride.ts` |
-| `product_similarity_group_members` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/hooks/products/useSimilarityGroups.ts` |
-| `product_similarity_group_members` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/products/useSimilarityGroups.ts` |
-| `product_similarity_group_members` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/hooks/products/useSimilarityGroups.ts` |
-| `product_similarity_groups` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/hooks/products/useSimilarityGroups.ts` |
-| `product_target_audiences` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts` |
-| `property_definitions` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useSupplierPropertyMappings.ts` |
+| `product_print_positions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useProductPrintPositions.ts` |
+| `product_qa_image_alerts` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useImagelessProducts.ts` |
+| `product_similarity_group_members` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSimilarityGroups.ts` |
+| `product_similarity_groups` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSimilarityGroups.ts` |
+| `product_target_audiences` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/components/admin/products/productMarketingData.ts` |
+| `product_variants` | acessada do front (3 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSupplierPromises.ts`<br>`src/hooks/products/useVariantSupplierSources.ts`<br>`src/services/quoteService.ts` |
+| `property_definitions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useSupplierPropertyMappings.ts` |
+| `qa_image_coverage_log` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useImageCoverageTrend.ts` |
 | `role_migration_batches` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useRoleMigration.ts` |
 | `role_migration_items` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useRoleMigration.ts` |
 | `security_settings` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useGeoBlocking.ts`<br>`src/hooks/admin/useGeoBlocking.ts` |
 | `seller_cart_items` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useSellerCarts.ts`<br>`src/hooks/products/useSellerCarts.helpers.ts`<br>`src/hooks/products/useSellerCarts.ts` |
 | `seller_carts` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useSellerCarts.ts`<br>`src/hooks/products/useSellerCarts.helpers.ts`<br>`src/hooks/products/useSellerCarts.ts` |
-| `seo_audit_log` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/products/useSeoAuditSnapshot.ts` |
-| `supplier_products_raw` | RLS ligado sem nenhuma política → só service_role acessa |  |
-| `supplier_property_mappings` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useSupplierPropertyMappings.ts`<br>`src/hooks/products/useSupplierPropertyMappings.ts` |
-| `supplier_settings` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/products/useSupplierDefaultLeadTime.ts`<br>`src/services/productionLeadTimeService.ts` |
-| `suppliers` | front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `src/hooks/admin/useReprocessCatalog.ts`<br>`src/hooks/products/useCategoryReviewQueue.ts`<br>`src/hooks/products/useFiscalHealth.ts`<br>`src/hooks/products/useSimilarityGroups.ts` |
-| `tabela_preco_gravacao_oficial` | RLS ligado sem nenhuma política → só service_role acessa | `src/lib/external-db/rpc-native.ts` |
-| `tabela_preco_gravacao_oficial_faixa` | RLS ligado sem nenhuma política → só service_role acessa | `src/services/productionLeadTimeService.ts` |
-| `target_audiences` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/productMarketingData.ts`<br>`src/hooks/admin/useCategoryMarketingLinks.ts` |
+| `seo_audit_log` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSeoAuditSnapshot.ts` |
+| `supplier_settings` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSupplierDefaultLeadTime.ts`<br>`src/services/productionLeadTimeService.ts` |
+| `suppliers` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useReprocessCatalog.ts`<br>`src/hooks/products/useCategoryReviewQueue.ts`<br>`src/hooks/products/useFiscalHealth.ts`<br>`src/hooks/products/useSimilarityGroups.ts`<br>… +1 |
+| `tabela_preco_gravacao_oficial` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/lib/external-db/rpc-native.ts` |
+| `user_allowed_ips` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `recovery/src-legacy/src/hooks/useAllowedIPs.ts` |
 | `user_comparisons` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/components/compare/ShareComparisonDialog.tsx`<br>`recovery/src-legacy/src/hooks/useComparisonSync.ts`<br>`src/hooks/comparison/useComparisonSync.ts` |
+| `user_known_devices` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useDeviceDetection.ts`<br>`src/components/security/useSecurityData.ts` |
 | `user_onboarding` | front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useOnboarding.ts`<br>`src/hooks/ui/useOnboarding.ts` |
 | `user_onboarding` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useOnboarding.ts`<br>`src/hooks/ui/useOnboarding.ts` |
 | `user_onboarding` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useOnboarding.ts`<br>`src/hooks/ui/useOnboarding.ts` |
-| `video_types` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useVideoTypes.ts` |
-| `video_validation_log` | RLS ligado sem nenhuma política → só service_role acessa | `src/components/admin/products/video-gallery/useVideoGalleryLookups.ts` |
+| `variant_supplier_sources` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSupplierPromises.ts`<br>`src/hooks/products/useVariantSaleMultiplier.ts` |
 | `webhook_delivery_metrics` | RLS ligado sem nenhuma política → só service_role acessa |  |
-| `xbz_gallery_staging` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useXbzImageStaging.ts` |
+| `xbz_gallery_staging` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useXbzImageStaging.ts` |
 
 ## Multi-tenancy
 
-- Chave de tenant: **`organization_id`** presente em 29 tabela(s): `quotes`, `ai_enrichment_queue`, `attribute_definitions`, `attribute_equivalences`, `attribute_groups`, `auto_tag_rules`, `b2b_collections`, `category_relationships`, `color_equivalences`, `commemorative_dates`, `magazine_templates`, `markup_configurations`, `material_variations`, `ncm_codes`, `order_items`, `orders`, `organization_members`, `product_ai_history`, `product_deactivation_requests`, `product_videos`, `variation_types`, `variation_values`, `magazines`, `material_groups`, `material_types`, `product_materials`, `user_organizations`, `_deprecated_silver_products_20260606`, `product_specifications`
-- Cobertura: 5% das tabelas. Abaixo de 60% — isolamento provavelmente por usuário (auth.uid()) ou misto; não flagado por tabela.
+- Chave de tenant: **`organization_id`** presente em 29 tabela(s): `quotes`, `archive.attribute_equivalences`, `archive.category_relationships`, `_bkp_profiles_org_20261206`, `ai_enrichment_queue`, `attribute_definitions`, `attribute_groups`, `auto_tag_rules`, `b2b_collections`, `color_equivalences`, `commemorative_dates`, `magazine_templates`, `markup_configurations`, `material_variations`, `ncm_codes`, `order_items`, `orders`, `organization_members`, `product_ai_history`, `product_deactivation_requests`, `product_videos`, `magazines`, `user_organizations`, `material_groups`, `material_types`, `product_materials`, `_deprecated_silver_products_20260606`, `product_specifications`, `attribute_equivalences`
+- Cobertura: 6% das tabelas. Abaixo de 60% — isolamento provavelmente por usuário (auth.uid()) ou misto; não flagado por tabela.
 
 ## Soft delete (registros 'apagados' continuam na tabela — filtre!)
 
 | Tabela | Coluna |
 |---|---|
 | `product_variants` | `is_active` |
+| `archive.attribute_equivalences` | `is_active` |
+| `archive.notification_templates` | `is_active` |
+| `archive.push_subscriptions` | `is_active` |
+| `archive.supplier_field_priority` | `is_active` |
+| `archive.user_allowed_ips` | `is_active` |
 | `prod_audit.classification_rules` | `active` |
 | `_bkp_asia_pp_20261208` | `is_active` |
 | `_bkp_f4b_svm_20261209200000` | `is_active` |
@@ -1388,7 +1408,6 @@ Middleware matcher (Next.js): nenhum
 | `ai_models` | `is_active` |
 | `ai_providers` | `is_active` |
 | `attribute_definitions` | `is_active` |
-| `attribute_equivalences` | `is_active` |
 | `attribute_groups` | `is_active` |
 | `auto_tag_rules` | `is_active` |
 | `profiles` | `is_active` |
@@ -1464,51 +1483,45 @@ Middleware matcher (Next.js): nenhum
 | `produtos_padronizacao_variantes` | `is_active` |
 | `produtos_site_padronizacao` | `is_active` |
 | `property_definitions` | `active` |
-| `push_subscriptions` | `is_active` |
 | `ramo_atividade` | `ativo` |
 | `ramo_atividade_filho` | `ativo` |
 | `scheduled_reports` | `is_active` |
 | `seo_redirects` | `is_active` |
 | `shipping_boxes` | `is_active` |
 | `shipping_boxes` | `deleted_at` |
-| `variation_types` | `is_active` |
-| `variation_values` | `is_active` |
-| `video_types` | `is_active` |
-| `supplier_stricker.customization_options` | `is_active` |
-| `supplier_stricker.customization_tables` | `is_active` |
-| `supplier_stricker.optionals` | `is_active` |
-| `supplier_stricker.product_types` | `is_active` |
-| `supplier_stricker.products` | `is_active` |
+| `magazines` | `archived_at` |
+| `magazines` | `deleted_at` |
+| `category_icons` | `is_active` |
 | `categories` | `is_active` |
 | `categories` | `deleted_at` |
 | `categories` | `active` |
-| `magazines` | `archived_at` |
-| `magazines` | `deleted_at` |
-| `material_groups` | `is_active` |
-| `material_types` | `is_active` |
-| `product_materials` | `is_active` |
-| `products` | `is_active` |
-| `products` | `is_deleted` |
-| `supplier_products_raw_history_archive` | `archived_at` |
 | `suppliers` | `is_active` |
 | `suppliers` | `deleted_at` |
-| `user_allowed_ips` | `is_active` |
-| `user_ip_allowlist` | `is_active` |
-| `category_icons` | `is_active` |
+| `products` | `is_active` |
+| `products` | `is_deleted` |
 | `user_sessions` | `is_active` |
 | `achievements` | `is_active` |
 | `rewards` | `is_active` |
+| `push_subscriptions` | `is_active` |
 | `personalization_locations` | `is_active` |
 | `personalization_sizes` | `is_active` |
 | `store_rewards` | `is_active` |
 | `user_rewards` | `is_active` |
+| `user_allowed_ips` | `is_active` |
 | `company_contacts` | `is_active` |
+| `material_groups` | `is_active` |
+| `material_types` | `is_active` |
+| `product_materials` | `is_active` |
+| `user_ip_allowlist` | `is_active` |
 | `_deprecated_silver_products_20260606` | `is_active` |
 | `_deprecated_silver_products_20260606` | `is_deleted` |
 | `_deprecated_silver_variants_20260606` | `is_active` |
 | `_deprecated_silver_print_areas_20260606` | `is_active` |
 | `_deprecated_silver_images_queue_20260606` | `is_active` |
 | `product_specifications` | `is_active` |
+| `attribute_equivalences` | `is_active` |
+| `supplier_products_raw_history_archive` | `archived_at` |
+| `stock_snapshots_archive` | `archived_at` |
 | `webhook_configs` | `is_active` |
 
 ## Auditoria (colunas de rastreio)
@@ -1518,6 +1531,23 @@ Middleware matcher (Next.js): nenhum
 | `optimization_queue` | `created_at`, `created_by`, `updated_at` |
 | `quotes` | `created_by` |
 | `product_variants` | `created_at`, `updated_at` |
+| `archive.attribute_equivalences` | `created_at`, `updated_at` |
+| `archive.category_relationships` | `created_at` |
+| `archive.collection_item_reactions` | `created_at` |
+| `archive.comparison_reactions` | `created_at` |
+| `archive.conversation_delivery_status` | `updated_at` |
+| `archive.favorite_item_reactions` | `created_at` |
+| `archive.magic_up_comments` | `created_at` |
+| `archive.magic_up_public_shares` | `created_at`, `updated_at` |
+| `archive.notification_templates` | `created_at`, `updated_at` |
+| `archive.order_item_personalizations` | `created_at`, `updated_at` |
+| `archive.product_search_logs` | `created_at` |
+| `archive.push_subscriptions` | `created_at`, `updated_at` |
+| `archive.search_queries` | `created_at` |
+| `archive.sm_worker_partitions` | `created_at` |
+| `archive.supplier_field_priority` | `created_at` |
+| `archive.user_allowed_ips` | `created_at`, `created_by` |
+| `archive.user_filter_presets` | `created_at`, `updated_at` |
 | `cf_recon.remediation` | `created_at` |
 | `prod_audit.category_suggestions` | `created_at` |
 | `prod_audit.classification_rules` | `created_at` |
@@ -1527,6 +1557,7 @@ Middleware matcher (Next.js): nenhum
 | `_bkp_f4b_prod_mat_20261209200000` | `updated_at` |
 | `_bkp_f4b_svm_20261209200000` | `created_at`, `updated_at` |
 | `_bkp_f4b_svm_mudancas_20261209200000` | `criado_em` |
+| `_bkp_products_padronizacao_id_20261221` | `updated_at` |
 | `_qa_pct_results` | `created_at` |
 | `access_blocked_log` | `created_at` |
 | `access_security_settings` | `updated_at`, `updated_by` |
@@ -1546,7 +1577,6 @@ Middleware matcher (Next.js): nenhum
 | `asia_image_import_queue` | `created_at`, `updated_at` |
 | `asia_upload_mapping` | `created_at` |
 | `attribute_definitions` | `created_at`, `updated_at` |
-| `attribute_equivalences` | `created_at`, `updated_at` |
 | `attribute_groups` | `created_at`, `updated_at` |
 | `audit_log` | `created_at` |
 | `auto_tag_rules` | `created_at`, `updated_at` |
@@ -1565,12 +1595,10 @@ Middleware matcher (Next.js): nenhum
 | `category_commemorative_dates` | `created_at`, `updated_at` |
 | `category_copywriting_config` | `created_at`, `created_by`, `updated_at`, `updated_by` |
 | `category_print_areas` | `created_at`, `updated_at` |
-| `category_relationships` | `created_at` |
 | `category_target_audiences` | `created_at`, `updated_at` |
 | `category_variation_types` | `created_at`, `updated_at` |
 | `city_whitelist` | `created_at`, `updated_at` |
 | `classify_functions_registry` | `created_at`, `updated_at` |
-| `collection_item_reactions` | `created_at` |
 | `collection_items` | `created_at` |
 | `collection_products` | `created_at` |
 | `collections` | `created_at`, `updated_at` |
@@ -1584,11 +1612,9 @@ Middleware matcher (Next.js): nenhum
 | `commemorative_dates` | `created_at`, `created_by`, `updated_at`, `updated_by` |
 | `companies` | `created_at`, `updated_at` |
 | `company_email_patterns` | `created_at`, `updated_at` |
-| `comparison_reactions` | `created_at` |
 | `component_media` | `created_at`, `updated_at` |
 | `connection_test_history` | `created_at` |
 | `content_articles` | `created_at`, `updated_at` |
-| `conversation_delivery_status` | `updated_at` |
 | `conversation_event_history` | `created_at` |
 | `cover_finishes` | `created_at`, `updated_at` |
 | `cover_materials` | `created_at`, `updated_at` |
@@ -1645,9 +1671,7 @@ Middleware matcher (Next.js): nenhum
 | `magazine_templates` | `created_at`, `updated_at` |
 | `magic_up_brand_kits` | `created_at`, `updated_at` |
 | `magic_up_campaigns` | `created_at`, `updated_at` |
-| `magic_up_comments` | `created_at` |
 | `magic_up_generations` | `created_at` |
-| `magic_up_public_shares` | `created_at`, `updated_at` |
 | `magic_up_reactions` | `created_at` |
 | `markup_configurations` | `created_at`, `created_by`, `updated_at` |
 | `material_equivalences` | `created_at`, `updated_at` |
@@ -1668,10 +1692,8 @@ Middleware matcher (Next.js): nenhum
 | `ncm_codes` | `created_at`, `updated_at` |
 | `notebook_features` | `created_at`, `updated_at` |
 | `notification_preferences` | `created_at`, `updated_at` |
-| `notification_templates` | `created_at` |
 | `notifications` | `created_at`, `updated_at` |
 | `optimization_queue_runs` | `created_at` |
-| `order_item_personalizations` | `created_at`, `updated_at` |
 | `order_items` | `created_at` |
 | `orders` | `created_at`, `updated_at` |
 | `ownership_repair_logs` | `created_at` |
@@ -1721,7 +1743,6 @@ Middleware matcher (Next.js): nenhum
 | `product_publication_holds` | `created_at` |
 | `product_qa_image_alerts` | `created_at` |
 | `product_relationships` | `created_at` |
-| `product_search_logs` | `created_at` |
 | `product_similarity_group_members` | `created_at` |
 | `product_similarity_groups` | `created_at`, `updated_at` |
 | `product_supply` | `created_at`, `updated_at` |
@@ -1736,7 +1757,6 @@ Middleware matcher (Next.js): nenhum
 | `produtos_padronizacao_variantes` | `created_at`, `updated_at` |
 | `produtos_site_padronizacao` | `created_at`, `updated_at` |
 | `property_definitions` | `created_at`, `updated_at` |
-| `push_subscriptions` | `created_at` |
 | `query_telemetry` | `created_at` |
 | `quote_templates` | `created_at`, `updated_at` |
 | `quote_versions` | `created_at`, `created_by` |
@@ -1753,7 +1773,6 @@ Middleware matcher (Next.js): nenhum
 | `saved_trends_views` | `created_at`, `updated_at` |
 | `scheduled_reports` | `created_at`, `updated_at` |
 | `search_analytics` | `created_at` |
-| `search_queries` | `created_at` |
 | `security_settings` | `updated_at`, `updated_by` |
 | `seller_cart_items` | `created_at`, `updated_at` |
 | `seller_carts` | `created_at`, `updated_at` |
@@ -1762,65 +1781,60 @@ Middleware matcher (Next.js): nenhum
 | `simulator_wizard_drafts` | `created_at`, `updated_at` |
 | `sm_category_pages` | `created_at`, `updated_at` |
 | `sm_site_url_map` | `created_at`, `updated_at` |
-| `sm_worker_partitions` | `created_at` |
 | `supplier_products_raw` | `created_at`, `updated_at` |
-| `variant_commemorative_dates` | `created_at`, `created_by` |
-| `webhook_dispatcher_log` | `created_at` |
-| `variation_types` | `created_at`, `updated_at` |
-| `variation_values` | `created_at`, `updated_at` |
-| `video_import_queue` | `created_at`, `updated_at` |
-| `video_types` | `created_at`, `updated_at` |
-| `video_variant_links` | `created_at` |
-| `visual_search_feedback` | `created_at` |
-| `voice_command_logs` | `created_at` |
-| `webhook_outbox` | `created_at`, `updated_at` |
-| `webhook_request_nonces` | `created_at` |
-| `workspace_notifications` | `created_at` |
-| `xbz_upload_mapping` | `created_at` |
-| `supplier_stricker.canceled_products` | `created_at` |
-| `supplier_stricker.category_mappings` | `created_at`, `updated_at` |
-| `supplier_stricker.colors` | `created_at`, `updated_at` |
-| `supplier_stricker.customization_options` | `created_at`, `updated_at` |
-| `supplier_stricker.customization_tables` | `created_at`, `updated_at` |
-| `supplier_stricker.optionals` | `created_at`, `updated_at` |
-| `supplier_stricker.product_types` | `created_at`, `updated_at` |
-| `supplier_stricker.products` | `created_at`, `updated_at` |
-| `supplier_stricker.stg_colors` | `created_at` |
-| `supplier_stricker.stg_customizations` | `created_at` |
-| `supplier_stricker.stg_images` | `created_at` |
-| `supplier_stricker.stg_optionals` | `created_at`, `updated_at` |
-| `supplier_stricker.stg_product_types` | `created_at` |
-| `supplier_stricker.stg_products` | `created_at`, `updated_at` |
-| `supplier_stricker.stg_stock` | `created_at`, `updated_at` |
-| `supplier_stricker.stocks` | `created_at`, `updated_at` |
-| `categories` | `created_at`, `updated_at` |
-| `custom_kits` | `created_at`, `updated_at` |
+| `quotes_inbound` | `updated_at` |
 | `magazines` | `created_at`, `updated_at` |
-| `material_groups` | `created_at`, `created_by`, `updated_at`, `updated_by` |
-| `material_types` | `created_at`, `updated_at` |
-| `product_materials` | `created_at`, `created_by`, `updated_at`, `updated_by` |
+| `admin_audit_log_y2025m12` | `created_at` |
+| `admin_audit_log_y2026m01` | `created_at` |
+| `admin_audit_log_y2026m02` | `created_at` |
+| `admin_audit_log_y2026m03` | `created_at` |
+| `admin_audit_log_y2026m04` | `created_at` |
+| `admin_audit_log_y2026m05` | `created_at` |
+| `admin_audit_log_y2026m06` | `created_at` |
+| `audit_logs` | `created_at` |
+| `auth_login_attempts` | `created_at` |
+| `category_icons` | `created_at`, `updated_at` |
+| `collection_item_reactions` | `created_at` |
+| `comparison_reactions` | `created_at` |
+| `conversation_delivery_status` | `updated_at` |
+| `custom_kits` | `created_at`, `updated_at` |
+| `magic_up_comments` | `created_at` |
+| `magic_up_public_shares` | `created_at`, `updated_at` |
+| `order_item_personalizations` | `created_at`, `updated_at` |
 | `step_up_audit_log` | `created_at` |
 | `step_up_challenges` | `created_at` |
 | `step_up_tokens` | `created_at` |
-| `supplier_customization_raw` | `created_at`, `updated_at` |
-| `supplier_replenishment_events` | `created_at`, `updated_at` |
-| `supplier_subtype_category_map` | `created_at`, `updated_at` |
-| `suppliers` | `created_at`, `updated_at` |
-| `system_kill_switches` | `created_at`, `updated_at` |
 | `system_settings` | `updated_at`, `updated_by` |
-| `user_search_history` | `created_at`, `updated_at` |
-| `user_2fa_settings` | `created_at` |
-| `user_allowed_ips` | `created_at`, `created_by` |
 | `user_comparisons` | `created_at`, `updated_at` |
+| `user_onboarding` | `created_at`, `updated_at` |
+| `user_preferences` | `created_at`, `updated_at` |
+| `user_search_history` | `created_at`, `updated_at` |
+| `video_variant_links` | `created_at` |
+| `voice_command_logs` | `created_at` |
+| `workspace_notifications` | `created_at` |
+| `categories` | `created_at`, `updated_at` |
+| `suppliers` | `created_at`, `updated_at` |
+| `user_organizations` | `created_at` |
+| `product_reviews` | `created_at`, `updated_at` |
+| `bitrix_clients` | `created_at`, `updated_at` |
+| `client_contacts` | `created_at`, `updated_at` |
+| `client_notes` | `created_at`, `updated_at` |
+| `user_points` | `created_at`, `updated_at` |
+| `point_transactions` | `created_at` |
+| `achievements` | `created_at` |
+| `rewards` | `created_at`, `updated_at` |
+| `push_subscriptions` | `created_at` |
+| `search_queries` | `created_at` |
 | `user_favorites` | `created_at` |
+| `product_comparisons` | `created_at`, `updated_at` |
 | `user_filter_presets` | `created_at` |
-| `user_ip_allowlist` | `created_at`, `created_by` |
-| … +65 linhas — lista completa em `context.json` | |
+| … +57 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
 
 | Tabela | Coluna |
 |---|---|
+| `archive.user_allowed_ips` | `ip_address` |
 | `access_blocked_log` | `email` |
 | `access_blocked_log` | `ip_address` |
 | `admin_audit_log` | `ip_address` |
@@ -1837,13 +1851,6 @@ Middleware matcher (Next.js): nenhum
 | `mcp_access_violations` | `ip_address` |
 | `password_reset_requests` | `email` |
 | `rls_denial_log` | `ip_address` |
-| `step_up_audit_log` | `ip_address` |
-| `step_up_challenges` | `ip_address` |
-| `suppliers` | `email` |
-| `suppliers` | `phone` |
-| `suppliers` | `address` |
-| `user_allowed_ips` | `ip_address` |
-| `user_ip_allowlist` | `ip_address` |
 | `admin_audit_log_y2025m12` | `ip_address` |
 | `admin_audit_log_y2026m01` | `ip_address` |
 | `admin_audit_log_y2026m02` | `ip_address` |
@@ -1853,13 +1860,20 @@ Middleware matcher (Next.js): nenhum
 | `admin_audit_log_y2026m06` | `ip_address` |
 | `auth_login_attempts` | `email` |
 | `auth_login_attempts` | `ip_address` |
+| `step_up_audit_log` | `ip_address` |
+| `step_up_challenges` | `ip_address` |
+| `suppliers` | `email` |
+| `suppliers` | `phone` |
+| `suppliers` | `address` |
 | `user_sessions` | `ip_address` |
 | `client_contacts` | `email` |
 | `client_contacts` | `phone` |
+| `user_allowed_ips` | `ip_address` |
 | `contact_emails` | `email` |
 | `company_addresses` | `cep` |
 | `company_addresses` | `logradouro` |
 | `public_token_failures` | `ip_address` |
+| `user_ip_allowlist` | `ip_address` |
 | `auth.users` | `email` |
 
 ## Colunas de dinheiro (tipo importa: numeric ✅ / float ❌)
@@ -1873,6 +1887,11 @@ Middleware matcher (Next.js): nenhum
 | `quotes` | `shipping_type` | `text` |
 | `quotes` | `shipping_cost` | `numeric` |
 | `product_variants` | `price_adjustment` | `DECIMAL(10,2)` |
+| `archive.order_item_personalizations` | `price_adjustment` | `numeric(10,2)` |
+| `archive.sm_worker_partitions` | `total_skus` | `integer` |
+| `archive.sm_worker_partitions` | `total_images` | `integer` |
+| `archive.sm_worker_partitions` | `total_uploaded` | `integer` |
+| `archive.sm_worker_partitions` | `total_errors` | `integer` |
 | `ai_models` | `cost_input_per_1m` | `numeric(10,4)` |
 | `ai_models` | `cost_output_per_1m` | `numeric(10,4)` |
 | `ai_models` | `cost_per_image` | `numeric(10,4)` |
@@ -1899,7 +1918,6 @@ Middleware matcher (Next.js): nenhum
 | `mockup_credits` | `balance` | `DECIMAL(10,2)` |
 | `mockup_generation_jobs` | `custom_prompt` | `TEXT` |
 | `mockup_generation_jobs` | `total_mockups` | `INTEGER` |
-| `order_item_personalizations` | `price_adjustment` | `numeric(10,2)` |
 | `order_items` | `discount_amount` | `numeric` |
 | `orders` | `subtotal` | `numeric` |
 | `orders` | `discount_amount` | `numeric` |
@@ -1917,6 +1935,7 @@ Middleware matcher (Next.js): nenhum
 | `produtos_padronizacao` | `cost_price` | `numeric` |
 | `produtos_padronizacao_variantes` | `cost_price` | `numeric` |
 | `produtos_padronizacao_variantes` | `cost_price_1` | `numeric` |
+| `produtos_site_padronizacao` | `price_tiers` | `jsonb` |
 | `quote_item_personalizations` | `total_cost` | `numeric` |
 | `quote_items` | `subtotal` | `numeric` |
 | `quote_items` | `discount_percentage` | `numeric` |
@@ -1928,48 +1947,17 @@ Middleware matcher (Next.js): nenhum
 | `quote_templates` | `discount_amount` | `numeric` |
 | `role_migration_batches` | `total_items` | `integer` |
 | `seller_carts` | `shipping_deadline` | `DATE` |
-| `sm_worker_partitions` | `total_skus` | `integer` |
-| `sm_worker_partitions` | `total_images` | `integer` |
-| `sm_worker_partitions` | `total_uploaded` | `integer` |
-| `sm_worker_partitions` | `total_errors` | `integer` |
-| `variant_commemorative_dates` | `custom_description` | `"text"` |
-| `visual_search_feedback` | `feedback_notes` | `text` |
-| `supplier_stricker.customization_options` | `price` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_1` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_2` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_3` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_4` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_5` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_6` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_7` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_8` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_9` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_10` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_11` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_12` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_13` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_14` | `numeric(10,2)` |
-| `supplier_stricker.customization_tables` | `price_15` | `numeric(10,2)` |
-| `supplier_stricker.optionals` | `price_1` | `numeric(10,2)` |
-| `supplier_stricker.optionals` | `price_2` | `numeric(10,2)` |
-| `supplier_stricker.optionals` | `price_3` | `numeric(10,2)` |
-| `supplier_stricker.optionals` | `price_4` | `numeric(10,2)` |
-| `supplier_stricker.optionals` | `price_5` | `numeric(10,2)` |
-| `supplier_stricker.stg_optionals` | `price_1` | `numeric(10,4)` |
-| `supplier_stricker.stg_optionals` | `price_2` | `numeric(10,4)` |
-| `supplier_stricker.stg_optionals` | `price_3` | `numeric(10,4)` |
-| `supplier_stricker.stg_optionals` | `price_4` | `numeric(10,4)` |
-| `supplier_stricker.stg_optionals` | `price_5` | `numeric(10,4)` |
-| `custom_kits` | `total_price` | `numeric` |
-| `supplier_customization_raw` | `customization_type` | `text` |
-| `tabela_preco_gravacao_oficial` | `desconto_quarta_cor_mais` | `numeric(5` |
 | `quotes_inbound` | `total` | `numeric(14,2)` |
+| `custom_kits` | `total_price` | `numeric` |
+| `order_item_personalizations` | `price_adjustment` | `numeric(10,2)` |
 | `user_points` | `total_points` | `INTEGER` |
 | `sync_jobs` | `total` | `INTEGER` |
 | `personalization_sizes` | `price_modifier` | `NUMERIC(5,2)` |
 | `seller_gamification` | `total_activities` | `INTEGER` |
 | `cotacoes` | `preco_total` | `numeric(12,2)` |
 | `simulation_runs` | `total_scenarios` | `INTEGER` |
+| `visual_search_feedback` | `feedback_notes` | `text` |
+| `supplier_customization_raw` | `customization_type` | `text` |
 | `_deprecated_silver_variants_20260606` | `cost_price_1` | `NUMERIC(12,4)` |
 | `_deprecated_silver_variants_20260606` | `cost_price_2` | `NUMERIC(12,4)` |
 | `_deprecated_silver_variants_20260606` | `cost_price_3` | `NUMERIC(12,4)` |
@@ -1980,4 +1968,10 @@ Middleware matcher (Next.js): nenhum
 | `_deprecated_silver_variants_20260606` | `cost_price_8` | `NUMERIC(12,4)` |
 | `_deprecated_silver_variants_20260606` | `cost_price_9` | `NUMERIC(12,4)` |
 | `_deprecated_silver_variants_20260606` | `cost_price_10` | `NUMERIC(12,4)` |
+| `tabela_preco_gravacao_oficial` | `desconto_quarta_cor_mais` | `numeric(5` |
+| `_bkp_f24_backfill_prata_20261211` | `valor_antes` | `jsonb` |
+| `_bkp_f24_backfill_prata_20261211` | `valor_depois` | `jsonb` |
+| `stock_snapshots_archive` | `cost_price_old` | `numeric(12,4)` |
+| `stock_snapshots_archive` | `cost_price_new` | `numeric(12,4)` |
+| `stock_snapshots_archive` | `cost_price_delta` | `numeric(12,4)` |
 | `webhook_configs` | `total_calls` | `INT` |

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1470,
+ "total": 1480,
  "orfaos": 126,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -12807,7 +12807,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 211,
+   "linhas": 213,
    "dominio": "components/layout",
    "hooks_locais": [
     "useGlobalShortcuts",
@@ -12971,6 +12971,22 @@
    "dominio": "components/layout",
    "hooks_locais": [
     "useOnboardingContext"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/legal/ConsentGate.tsx",
+   "exports": [
+    "ConsentGate"
+   ],
+   "export_default": null,
+   "linhas": 98,
+   "dominio": "components/legal",
+   "hooks_locais": [
+    "useConsentGate"
    ],
    "tabelas": [],
    "edges": [],
@@ -14653,6 +14669,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/products/CloseoutBadge.tsx",
+   "exports": [
+    "CloseoutBadge"
+   ],
+   "export_default": null,
+   "linhas": 49,
+   "dominio": "components/products",
+   "hooks_locais": [
+    "useIsCloseout"
+   ],
+   "tabelas": [
+    "products"
+   ],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/products/ColorTooltipContent.tsx",
    "exports": [
     "ColorTooltipContent"
@@ -15243,7 +15277,7 @@
     "ProductCardImage"
    ],
    "export_default": null,
-   "linhas": 350,
+   "linhas": 363,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],
@@ -15893,7 +15927,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -16569,7 +16603,7 @@
     "QuoteApprovalLinkButton"
    ],
    "export_default": null,
-   "linhas": 140,
+   "linhas": 142,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [
@@ -18520,6 +18554,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/system/CiVitalityCard.tsx",
+   "exports": [
+    "CiVitalityCard"
+   ],
+   "export_default": null,
+   "linhas": 175,
+   "dominio": "components/system",
+   "hooks_locais": [
+    "useCiVitality"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/system/CloudStatusBanner.tsx",
    "exports": [
     "CloudStatusBanner"
@@ -18546,6 +18596,22 @@
    "dominio": "components/system",
    "hooks_locais": [
     "useCloudStatusContext"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/system/FunilProdutosCard.tsx",
+   "exports": [
+    "FunilProdutosCard"
+   ],
+   "export_default": null,
+   "linhas": 139,
+   "dominio": "components/system",
+   "hooks_locais": [
+    "useFunilProdutos"
    ],
    "tabelas": [],
    "edges": [],
@@ -18638,7 +18704,7 @@
     "PipelineHealthCards"
    ],
    "export_default": null,
-   "linhas": 18,
+   "linhas": 21,
    "dominio": "components/system",
    "hooks_locais": [],
    "tabelas": [],
@@ -18684,7 +18750,7 @@
     "PipelineObservabilitySection"
    ],
    "export_default": null,
-   "linhas": 31,
+   "linhas": 34,
    "dominio": "components/system",
    "hooks_locais": [],
    "tabelas": [],
@@ -18792,7 +18858,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 42,
+   "usado_por": 43,
    "orfao": false
   },
   {
@@ -18839,7 +18905,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 590,
+   "usado_por": 594,
    "orfao": false
   },
   {
@@ -18874,7 +18940,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 785,
+   "usado_por": 790,
    "orfao": false
   },
   {
@@ -18908,7 +18974,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 455,
+   "usado_por": 457,
    "orfao": false
   },
   {
@@ -18974,7 +19040,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 32,
+   "usado_por": 33,
    "orfao": false
   },
   {
@@ -19098,7 +19164,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 162,
+   "usado_por": 165,
    "orfao": false
   },
   {
@@ -19153,7 +19219,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 48,
+   "usado_por": 49,
    "orfao": false
   },
   {
@@ -19257,7 +19323,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 330,
+   "usado_por": 331,
    "orfao": false
   },
   {
@@ -19434,7 +19500,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 99,
+   "usado_por": 100,
    "orfao": false
   },
   {
@@ -19567,7 +19633,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 298,
+   "usado_por": 301,
    "orfao": false
   },
   {
@@ -19867,7 +19933,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 237,
+   "usado_por": 238,
    "orfao": false
   },
   {
@@ -22052,7 +22118,7 @@
     "KitLibraryPage"
    ],
    "export_default": "KitLibraryPage",
-   "linhas": 811,
+   "linhas": 814,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useAuth",
@@ -22191,6 +22257,51 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 9,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/magazine/components/MagazineRecipientActions.tsx",
+   "exports": [
+    "MagazinePublishedMenuItems"
+   ],
+   "export_default": null,
+   "linhas": 88,
+   "dominio": "pages/magazine",
+   "hooks_locais": [
+    "useMagazineRecipientDialogs"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/magazine/components/MagazineRecipientsDialog.tsx",
+   "exports": [
+    "MagazineRecipientsDialog",
+    "RecipientsTarget"
+   ],
+   "export_default": null,
+   "linhas": 274,
+   "dominio": "pages/magazine",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/magazine/components/MagazineSendToClientDialog.tsx",
+   "exports": [
+    "MagazineSendToClientDialog"
+   ],
+   "export_default": null,
+   "linhas": 187,
+   "dominio": "pages/magazine",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -22591,12 +22702,13 @@
     "MagazineListPage"
    ],
    "export_default": "MagazineListPage",
-   "linhas": 809,
+   "linhas": 804,
    "dominio": "pages/magazine",
    "hooks_locais": [
     "useAuth",
     "useBluePremiumTheme",
-    "useMagazineGoldImport"
+    "useMagazineGoldImport",
+    "useMagazineRecipientDialogs"
    ],
    "tabelas": [],
    "edges": [],
@@ -22630,6 +22742,20 @@
     "usePageZoom",
     "usePresentationMode"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/magazine/RecipientMagazineView.tsx",
+   "exports": [
+    "RecipientMagazineView"
+   ],
+   "export_default": "RecipientMagazineView",
+   "linhas": 115,
+   "dominio": "pages/magazine",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -23010,12 +23136,28 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/products/product-detail/MinQuantityInfo.tsx",
+   "exports": [
+    "MinQuantityInfo"
+   ],
+   "export_default": null,
+   "linhas": 29,
+   "dominio": "pages/products",
+   "hooks_locais": [
+    "useVariantSaleMultiplier"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/products/product-detail/ProductDetailExtras.tsx",
    "exports": [
     "ProductDetailExtras"
    ],
    "export_default": null,
-   "linhas": 29,
+   "linhas": 31,
    "dominio": "pages/products",
    "hooks_locais": [],
    "tabelas": [],
@@ -23102,6 +23244,23 @@
    "dominio": "pages/products",
    "hooks_locais": [],
    "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/products/product-detail/ProductUsageSection.tsx",
+   "exports": [
+    "ProductUsageInfo",
+    "ProductUsageSection"
+   ],
+   "export_default": null,
+   "linhas": 64,
+   "dominio": "pages/products",
+   "hooks_locais": [],
+   "tabelas": [
+    "products"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -23296,7 +23455,7 @@
     "QuoteApprovalPage"
    ],
    "export_default": "QuoteApprovalPage",
-   "linhas": 283,
+   "linhas": 286,
    "dominio": "pages/public",
    "hooks_locais": [
     "useQuotePublicPortal"

@@ -2,12 +2,13 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 116,
+ "total": 117,
  "verify_jwt_false": [
   "ai-recommendations",
   "asia-ingestion",
   "backfill-image-dimensions",
   "check-login",
+  "ci-vitality-monitor",
   "cleanup-notifications",
   "cleanup-novelties",
   "collections-watcher",
@@ -54,6 +55,8 @@
   "supabase/functions/_shared/auth.ts",
   "supabase/functions/_shared/authorize.ts",
   "supabase/functions/_shared/bot-protection.ts",
+  "supabase/functions/_shared/ci-vitality.test.ts",
+  "supabase/functions/_shared/ci-vitality.ts",
   "supabase/functions/_shared/circuit-breaker.ts",
   "supabase/functions/_shared/connection-test-runner.test.ts",
   "supabase/functions/_shared/connection-test-runner.ts",
@@ -202,13 +205,14 @@
    "nome": "anonymize-user",
    "entrada": "supabase/functions/anonymize-user/index.ts",
    "arquivos": 1,
-   "linhas": 430,
+   "linhas": 454,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
+    "consent_logs",
     "login_attempts",
     "profiles"
    ],
@@ -663,6 +667,41 @@
    "testes": 1
   },
   {
+   "nome": "ci-vitality-monitor",
+   "entrada": "supabase/functions/ci-vitality-monitor/index.ts",
+   "arquivos": 1,
+   "linhas": 214,
+   "verify_jwt": false,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "ci_vitality_alerts",
+    "ci_vitality_snapshots"
+   ],
+   "rpcs": [],
+   "env": [
+    "CI_VITALITY_REPO",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "ci-vitality.ts",
+    "cors.ts",
+    "dispatcher-auth.ts",
+    "request-id.ts",
+    "structured-logger.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": true,
+   "orfa": false,
+   "testes": 1
+  },
+  {
    "nome": "cleanup-notifications",
    "entrada": "supabase/functions/cleanup-notifications/index.ts",
    "arquivos": 1,
@@ -1070,7 +1109,7 @@
    "nome": "crm-callback-alerts",
    "entrada": "supabase/functions/crm-callback-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 206,
+   "linhas": 222,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -1098,7 +1137,7 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 1
   },
@@ -3767,7 +3806,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 67
+   "testes": 69
   },
   {
    "nome": "trends-insights",
