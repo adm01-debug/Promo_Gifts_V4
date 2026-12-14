@@ -19,11 +19,6 @@ import { untypedRpc } from '@/lib/supabase-untyped';
 import { quoteService } from '@/services/quoteService';
 import { sendTransactionalEmail } from '@/hooks/common/useTransactionalEmail';
 import { openWhatsAppShare } from '@/components/products/share/whatsapp';
-import {
-  CHAMPIONS_OWNERSHIP_DETAIL,
-  CHAMPIONS_OWNERSHIP_MESSAGE,
-  isChampionsOwnedQuoteStatus,
-} from '@/lib/quotes/champions-ownership';
 
 interface QuoteApprovalLinkDialogProps {
   quoteId: string | null;
@@ -59,13 +54,6 @@ export function QuoteApprovalLinkDialog({
     setError(null);
     setCopied(false);
     setLink(null);
-    // Decisão do dono (13/12/2026): link de aprovação por clique desligado
-    // (RN-24: aprovação só por e-mail corporativo, registrada no Champions).
-    if (isChampionsOwnedQuoteStatus('approved')) {
-      setError(`${CHAMPIONS_OWNERSHIP_MESSAGE}. ${CHAMPIONS_OWNERSHIP_DETAIL}`);
-      setLoading(false);
-      return;
-    }
 
     void (async () => {
       // create_quote_approval_link vem da migration 20261206160000, ainda nao

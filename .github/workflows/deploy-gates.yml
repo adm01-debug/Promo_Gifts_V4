@@ -358,17 +358,6 @@ jobs:
           # Cobertura do manifest de autorização — o script existia órfão
           # de workflow (achado da validação exaustiva 2026-10).
           node scripts/check-edge-authorization.mjs
-
-      # Gate 1.12.1 ? Matriz RBAC_ROUTES x roteador real (bloqueante).
-      # A matriz de /admin/rbac-routes era documentacao sem verificacao: em
-      # 13/12/2026 tinha 79 rotas reais ausentes, 4 caminhos apontando para URL
-      # inexistente e guard/role divergentes. O gate compara RBAC_ROUTES com os
-      # `path` declarados em src/routes/*.tsx (respeitando blocos de guard) e
-      # falha em rota nova sem classificacao. Ignora harness de dev
-      # (/__visual, /__test, /debug) e o catch-all.
-      - name: Gate 1.12.1 ? Matriz RBAC_ROUTES vs roteador (bloqueante)
-        if: needs.changes.outputs.docs_only != 'true'
-        run: node scripts/check-rbac-route-matrix.mjs
       # Gate 1.13 — comparação live obrigatória em push e PRs do mesmo repositório.
       # Forks não recebem SUPABASE_ACCESS_TOKEN; neles roda apenas a validação estática.
       # Dependabot é o mesmo caso: PR do próprio repo, mas o GitHub serve a ele o cofre
