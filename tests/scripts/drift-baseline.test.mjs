@@ -151,6 +151,14 @@ describe('sanitizeReplayMigration', () => {
     }
   });
 
+  it('pula no replay a migration só de dados (shadow sem linhas) e falha fechado se ela ganhar DDL', () => {
+    const fileName = '20261211011000_corrige_categoria_38_produtos.sql';
+    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
+    const out = sanitizeReplayMigration(fileName, sql);
+    expect(out).toBe(`-- replay: ${fileName} é só de dados (o shadow não tem linhas); nada de schema a reconstruir\n`);
+    expect(() => sanitizeReplayMigration(fileName, `${sql}\nCREATE TABLE public.nova (id int);\n`)).toThrow(/só de dados/);
+  });
+
   it('não reescreve migrations fora do allowlist de compatibilidade do pipeline', () => {
     const sql = 'CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_a ON public.a(id);';
     expect(sanitizeReplayMigration('20261109999999_future.sql', sql)).toBe(sql);

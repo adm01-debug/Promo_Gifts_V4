@@ -567,14 +567,45 @@ function neutralizarConferenciaDeDados(fileName, sql) {
   return sql.replace(caveat.statement, caveat.replacement);
 }
 
+// Migration puramente de DADOS: o shadow do replay tem o schema e nenhuma linha,
+// então `SELECT ... INTO STRICT` devolve P0002 e derruba o E40 em toda PR até a
+// próxima rotação do baseline (db-schema-drift-check de 14/12, baseline
+// 20261224200000, migration 20261211011000_corrige_categoria_38_produtos). O E40
+// compara SCHEMA; um arquivo sem nenhum DDL não muda o que ele mede, então a
+// cópia do replay vira no-op. Fail-closed: DDL no arquivo aborta em vez de ser
+// ignorado em silêncio.
+const REPLAY_DATA_ONLY_MIGRATIONS = new Set([
+  '20261211011000_corrige_categoria_38_produtos.sql',
+]);
+
+const DDL_STATEMENT =
+  /^\s*(?:CREATE|ALTER|DROP|GRANT|REVOKE|COMMENT\s+ON|TRUNCATE|CLUSTER|REINDEX|SECURITY\s+LABEL)\b/i;
+
+function pularMigrationSoDeDados(fileName, sql) {
+  if (!REPLAY_DATA_ONLY_MIGRATIONS.has(fileName)) return sql;
+  const ddl = sql
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('--') && DDL_STATEMENT.test(line));
+  if (ddl.length !== 0) {
+    throw new Error(
+      `${fileName}: marcada como só de dados no replay, mas tem DDL ("${ddl[0].trim().slice(0, 60)}"). ` +
+        'Revise REPLAY_DATA_ONLY_MIGRATIONS antes de replayar.',
+    );
+  }
+  return `-- replay: ${fileName} é só de dados (o shadow não tem linhas); nada de schema a reconstruir\n`;
+}
+
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = neutralizarConferenciaDeDados(
+  const replaySql = pularMigrationSoDeDados(
     fileName,
-    neutralizarAclDePlataforma(fileName, normalizedSql),
+    neutralizarConferenciaDeDados(
+      fileName,
+      neutralizarAclDePlataforma(fileName, normalizedSql),
+    ),
   );
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
   if (!rules) return replaySql;
