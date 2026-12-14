@@ -3528,3 +3528,9 @@ Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas 
 Aplicada em produção (projeto doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, na mesma sessão em que este arquivo entrou no repo: 13 grupos, 13 componentes, 44 locais, 484 técnicas por local e 1.809 membros. Medido depois: nenhum produto em 2 grupos, 6.366 de 8.100 produtos ativos ainda sem grupo.
 
 - `20261215220000` — seed idempotente de product_groups, product_group_components, product_group_locations, product_group_location_techniques e product_group_members — SHA256 `7cc96664a10eeff1d5f3d67348e7e8f2fbba672cb3668625c452a19016e01bd5`
+
+## 2026-12-15 ? replay fix da coluna `public.products.slug`
+
+Versao nova criada nesta PR, **nao aplicada** em producao (e no-op la, a coluna ja existe desde antes do replay):
+
+- `20260510190000` ? `align_products_slug_column_replay` ? SHA256 `43e1ba85d522e78deb1b200c16452d724e4fb6694d1722203ea8bc126e7f2bd2` ? declara `public.products.slug text` (e o comentario da coluna) na cadeia de migrations, posicionada antes de `20260512000000` (que define `analytics.mv_product_cards`). Em producao nao muda nada (`ADD COLUMN IF NOT EXISTS`); o ganho e o replay em banco limpo, que abortava com `column p.slug does not exist` (SQLSTATE 42703) e derrubava o Supabase Preview de toda PR que toca `supabase/**`. status: pendente de aplicacao (no-op esperado).
