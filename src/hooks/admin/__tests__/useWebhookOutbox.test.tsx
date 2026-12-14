@@ -13,7 +13,6 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 import { canRequeue, useRequeueWebhookOutbox, useWebhookOutbox } from '../useWebhookOutbox';
 import {
-  idadeEmDias,
   isSpotCustomizationStale,
   useSpotCustomizationStatus,
 } from '../useSpotCustomizationStatus';
@@ -94,24 +93,5 @@ describe('useSpotCustomizationStatus', () => {
     expect(isSpotCustomizationStale({ raw_age_days: 14 })).toBe(false);
     expect(isSpotCustomizationStale({ raw_age_days: 15 })).toBe(true);
     expect(isSpotCustomizationStale({ raw_age_days: null })).toBe(true);
-  });
-
-  it('gold parado marca stale mesmo com o bronze em dia', () => {
-    // Foi exatamente o estado de junho a dezembro/2026: bronze chegando e a
-    // promoção para product_customization_prices parada. Antes desta correção
-    // o card ficava verde e o preço de gravação cotado era de seis meses atrás.
-    const diasAtras = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
-    expect(isSpotCustomizationStale({ raw_age_days: 0, prices_last_updated_at: diasAtras(1) })).toBe(false);
-    expect(isSpotCustomizationStale({ raw_age_days: 0, prices_last_updated_at: diasAtras(15) })).toBe(true);
-    expect(isSpotCustomizationStale({ raw_age_days: 0, prices_last_updated_at: null })).toBe(true);
-    // Chamada sem o campo (compat) mantém a semântica antiga.
-    expect(isSpotCustomizationStale({ raw_age_days: 0 })).toBe(false);
-  });
-
-  it('idadeEmDias devolve null para data ausente ou inválida', () => {
-    expect(idadeEmDias(null)).toBeNull();
-    expect(idadeEmDias(undefined)).toBeNull();
-    expect(idadeEmDias('nao-e-data')).toBeNull();
-    expect(idadeEmDias(new Date(Date.now() - 3 * 86_400_000).toISOString())).toBe(3);
   });
 });

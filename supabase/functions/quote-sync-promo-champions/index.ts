@@ -24,7 +24,6 @@ const baseLog = createStructuredLogger({ fn: "quote-sync-promo-champions", reque
 export const CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK =
   "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook";
 const CHAMPIONS_ACTION = "create_or_update_quote";
-const CHAMPIONS_OWNED_STATUSES = new Set(["approved", "rejected", "converted"]);
 
 const Body = z.object({
   quote_id: z.string().uuid(),
@@ -93,9 +92,6 @@ export async function handler(req: Request): Promise<Response> {
   }
   const supabaseAdmin = createClient(supabaseUrl, serviceKey);
   const sellerId = claims.claims.sub;
-  const sellerEmail = typeof claims.claims.email === "string" && claims.claims.email.trim()
-    ? claims.claims.email.trim().toLowerCase()
-    : null;
 
   const { data: quote, error: quoteErr } = await supabaseAdmin
     .from("quotes")
@@ -114,20 +110,6 @@ export async function handler(req: Request): Promise<Response> {
   }
   if (quote.seller_id !== sellerId) {
     return json({ error: "forbidden", hint: "Este orçamento não pertence a você" }, 403);
-  }
-  // Aprovado/recusado/pedido é status oficial do Champions (volta pelo
-  // receive-crm-callback; lista em src/lib/quotes/champions-ownership.ts).
-  // Reenviar mandaria status "sent" e o Champions (sync_quote_from_webhook)
-  // regravaria o orçamento já decidido como enviado.
-  if (CHAMPIONS_OWNED_STATUSES.has(String(quote.status))) {
-    return json(
-      {
-        ok: false,
-        error: "status_oficial_no_champions",
-        hint: "Este orçamento já foi decidido no Promo Champions; para mudar, crie uma nova versão.",
-      },
-      409,
-    );
   }
 
   // Itens + gravações: sem eles o Champions não converte o orçamento em pedido.
@@ -219,6 +201,35 @@ export async function handler(req: Request): Promise<Response> {
 
 
 
+  // Atualiza status para 'sent' (uma vez) — não bloqueia o sync se falhar.
+  if (quote.status !== "sent") {
+    const nowIso = new Date().toISOString();
+    const { error: updateErr } = await supabaseAdmin
+      .from("quotes")
+      .update({ status: "sent", sent_at: nowIso, last_sent_at: nowIso })
+      .eq("id", q.quote_id)
+      .eq("seller_id", sellerId);
+    if (updateErr) {
+      console.error("status_update_failed", {
+        quote_id: q.quote_id,
+        error: updateErr.message,
+      });
+    }
+  } else {
+    // Re-envio: apenas atualiza last_sent_at.
+    const { error: reErr } = await supabaseAdmin
+      .from("quotes")
+      .update({ last_sent_at: new Date().toISOString() })
+      .eq("id", q.quote_id)
+      .eq("seller_id", sellerId);
+    if (reErr) {
+      console.error("last_sent_at_update_failed", {
+        quote_id: q.quote_id,
+        error: reErr.message,
+      });
+    }
+  }
+
   // Idempotência: o Champions deduplica por
   // `gift_store:<action>:<quote.id>:<timestamp>` (receive-quote-webhook) e, além
   // disso, faz upsert por external_quote_id (sync_quote_from_webhook). Por isso o
@@ -240,9 +251,7 @@ export async function handler(req: Request): Promise<Response> {
     timestamp,
     quote: {
       ...built.quote,
-      // E-mail do vendedor vem do JWT (não do corpo enviado pelo front): o
-      // Champions usa esse e-mail para achar o vendedor do CRM dono do orçamento.
-      seller_email: sellerEmail ?? undefined,
+      seller_email: q.seller_email ?? undefined,
     },
   };
   const bodyStr = JSON.stringify(bodyObj);
@@ -303,38 +312,6 @@ export async function handler(req: Request): Promise<Response> {
     correlation_key: correlationKey,
     duration_ms,
   });
-
-  // Só depois que o Champions aceitou: marcar 'sent' antes do POST deixava o
-  // orçamento "enviado" no Gifts mesmo quando o Champions recusava (401/422/500)
-  // ou estava fora do ar — o vendedor via enviado e o CRM nunca recebia.
-  // Atualiza status para 'sent' (uma vez) — falha aqui não desfaz o envio.
-  if (quote.status !== "sent") {
-    const nowIso = new Date().toISOString();
-    const { error: updateErr } = await supabaseAdmin
-      .from("quotes")
-      .update({ status: "sent", sent_at: nowIso, last_sent_at: nowIso })
-      .eq("id", q.quote_id)
-      .eq("seller_id", sellerId);
-    if (updateErr) {
-      console.error("status_update_failed", {
-        quote_id: q.quote_id,
-        error: updateErr.message,
-      });
-    }
-  } else {
-    // Re-envio: apenas atualiza last_sent_at.
-    const { error: reErr } = await supabaseAdmin
-      .from("quotes")
-      .update({ last_sent_at: new Date().toISOString() })
-      .eq("id", q.quote_id)
-      .eq("seller_id", sellerId);
-    if (reErr) {
-      console.error("last_sent_at_update_failed", {
-        quote_id: q.quote_id,
-        error: reErr.message,
-      });
-    }
-  }
 
   return json(
     {

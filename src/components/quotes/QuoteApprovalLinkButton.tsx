@@ -8,7 +8,6 @@
 import { useState } from 'react';
 import { Link2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,8 +18,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
-import { isChampionsOwnedQuoteStatus } from '@/lib/quotes/champions-ownership';
-import { QuoteChampionsOwnershipNotice } from './QuoteChampionsOwnershipNotice';
 
 interface QuoteApprovalLinkButtonProps {
   quoteId: string;
@@ -45,9 +42,6 @@ export function QuoteApprovalLinkButton({
   const [link, setLink] = useState('');
 
   if (status && CLOSED_STATUSES.includes(status)) return null;
-  // Decisão do dono (13/12/2026): aprovação por clique desligada — vale só por
-  // e-mail corporativo (RN-24), registrada no Promo Champions.
-  if (isChampionsOwnedQuoteStatus('approved')) return <QuoteChampionsOwnershipNotice />;
 
   async function generateLink() {
     setLoading(true);
@@ -90,8 +84,7 @@ export function QuoteApprovalLinkButton({
         toast.success('Link gerado.');
       }
     } catch (err) {
-      logger.error('[QuoteApprovalLinkButton] falha ao gerar link', err);
-      toast.error('Não foi possível gerar o link.');
+      toast.error(err instanceof Error ? err.message : 'Não foi possível gerar o link.');
     } finally {
       setLoading(false);
     }
@@ -107,11 +100,7 @@ export function QuoteApprovalLinkButton({
         className={className}
         data-testid="quote-approval-link"
       >
-        {loading ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Link2 className="mr-2 h-4 w-4" />
-        )}
+        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Link2 className="mr-2 h-4 w-4" />}
         Link de aprovação
       </Button>
 
@@ -120,8 +109,8 @@ export function QuoteApprovalLinkButton({
           <DialogHeader>
             <DialogTitle>Link de aprovação do cliente</DialogTitle>
             <DialogDescription>
-              Orçamento {quoteNumber ?? quoteId} — o cliente abre sem login, confere os itens e
-              assina a aprovação eletronicamente.
+              Orçamento {quoteNumber ?? quoteId} — o cliente abre sem login, confere os itens e assina
+              a aprovação eletronicamente.
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-2">
