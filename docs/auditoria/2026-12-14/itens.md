@@ -1442,7 +1442,7 @@ Rodar o workflow db-apply-migration.yml (um a um, na ordem de versão) para as 1
 
 **Evidência**
 
-supabase/baseline/20261224200000_ledger_versions.json (gerado 2026-12-13T19:46Z, 3.358 versões aplicadas) × 3.409 arquivos em supabase/migrations/ e supabase/MIGRATIONS_SYNC_LOG.md: 18 arquivos sem entrada no ledger e sem recibo — 20261101150000_fix_sb0003_fn_get_rupture_alerts.sql, 20261213130000_kit_fit_parity_packing_efficiency.sql, 20261213140000_spot_customization_weekly_sync.sql, 20261213150000_spot_catalog_daily_sync.sql, 20261223110000_art_files_leitura_por_dono.sql, 20261223140000_webhook_quote_event_trigger.sql, 20261223150000_revista_link_por_cliente.sql, 20261223150000_webhooks_quote_order_discount.sql, 20261223160000_consent_logs_lgpd.sql, 20261223170000_cron_spot_customization_promote.sql, 20261223190000_kit_colaborador_ve_e_edita.sql, 20261223200000_revoke_anon_composicoes_produto.sql, 20261224100000_kit_collaborator_access.sql, 20261224120000_cron_crm_callback_alerts.sql, 20261224130000_cron_spot_removed_sweep.sql, 20261224160000_corrige_tautologia_rls_atributos.sql, 20261224170000_ci_vitality_monitor.sql, 20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql. Documento de origem: docs/auditoria-migrations-sem-recibo-2026-12-12.md (2026-12-12, commit 0a14793) — ele contava 71 sem recibo; hoje sobraram 18, as mais novas.
+supabase/baseline/20261224200000_ledger_versions.json (gerado 2026-12-13T19:46Z, 3.358 versões aplicadas) × 3.409 arquivos em supabase/migrations/ e supabase/MIGRATIONS_SYNC_LOG.md: 18 arquivos sem entrada no ledger e sem recibo — 20261101150000_fix_sb0003_fn_get_rupture_alerts.sql, 20261213130000_kit_fit_parity_packing_efficiency.sql, 20261213140000_spot_customization_weekly_sync.sql, 20261213150000_spot_catalog_daily_sync.sql, 20261223110000_art_files_leitura_por_dono.sql, 20261223140000_webhook_quote_event_trigger.sql, 20261223150000_revista_link_por_cliente.sql, 20261224231000_webhooks_quote_order_discount.sql, 20261223160000_consent_logs_lgpd.sql, 20261223170000_cron_spot_customization_promote.sql, 20261223190000_kit_colaborador_ve_e_edita.sql, 20261223200000_revoke_anon_composicoes_produto.sql, 20261224100000_kit_collaborator_access.sql, 20261224120000_cron_crm_callback_alerts.sql, 20261224130000_cron_spot_removed_sweep.sql, 20261224160000_corrige_tautologia_rls_atributos.sql, 20261224170000_ci_vitality_monitor.sql, 20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql. Documento de origem: docs/auditoria-migrations-sem-recibo-2026-12-12.md (2026-12-12, commit 0a14793) — ele contava 71 sem recibo; hoje sobraram 18, as mais novas.
 
 **Verificação**
 
@@ -1984,11 +1984,11 @@ O título mistura duas coisas. CATÁLOGO/preço: congelado desde 26/06 — nenhu
 
 **O que falta**
 
-Aplicar 20261223140000_webhook_quote_event_trigger.sql e 20261223150000_webhooks_quote_order_discount.sql. A função que enfileira os eventos existe em produção, mas só está ligada em kit_share_tokens — nada acontece quando um orçamento é criado, muda de status, vira pedido ou tem desconto aprovado.
+Aplicar 20261223140000_webhook_quote_event_trigger.sql e 20261224231000_webhooks_quote_order_discount.sql. A função que enfileira os eventos existe em produção, mas só está ligada em kit_share_tokens — nada acontece quando um orçamento é criado, muda de status, vira pedido ou tem desconto aprovado.
 
 **Evidência**
 
-supabase/migrations/20261223140000_webhook_quote_event_trigger.sql:1-9 (a trigger dispatch_quote_webhook_event só estava ligada em kit_share_tokens pela 20260522114122, nunca em quotes) e supabase/migrations/20261223150000_webhooks_quote_order_discount.sql:1-8 (a versão viva da função só trata quotes; qualquer outra tabela cai no ELSE RETURN NEW). Nenhuma das duas tem recibo em supabase/MIGRATIONS_SYNC_LOG.md; no dump supabase/baseline/20261224200000_baseline_schema.sql, webhook_quote_event = 0 ocorrências.
+supabase/migrations/20261223140000_webhook_quote_event_trigger.sql:1-9 (a trigger dispatch_quote_webhook_event só estava ligada em kit_share_tokens pela 20260522114122, nunca em quotes) e supabase/migrations/20261224231000_webhooks_quote_order_discount.sql:1-8 (a versão viva da função só trata quotes; qualquer outra tabela cai no ELSE RETURN NEW). Nenhuma das duas tem recibo em supabase/MIGRATIONS_SYNC_LOG.md; no dump supabase/baseline/20261224200000_baseline_schema.sql, webhook_quote_event = 0 ocorrências.
 
 **Verificação**
 
