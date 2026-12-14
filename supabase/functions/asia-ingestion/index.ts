@@ -50,7 +50,7 @@ async function syncCatalogo(supplierId: string) {
             supplier_reference: String(p.referencia ?? '').trim(),
             supplier_sku:       skuTrimmed,
             raw_data:           { ...p, _variacao: v },
-            source_channel:     'edge_function',
+            source_channel:     'n8n_edge_function',
             source_endpoint:    '/api/products',
             status:             'pending',
           });
@@ -62,7 +62,7 @@ async function syncCatalogo(supplierId: string) {
           supplier_reference: baseSku,
           supplier_sku:       baseSku,
           raw_data:           p,
-          source_channel:     'edge_function',
+          source_channel:     'n8n_edge_function',
           source_endpoint:    '/api/products',
           status:             'pending',
         });
