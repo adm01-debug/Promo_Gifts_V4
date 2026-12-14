@@ -637,6 +637,23 @@ independente, fora do escopo desta etapa — não mexi em `quality-gate.yml`
 nesta sessão para não arriscar um workflow que já roda em todo PR sem entender
 o impacto completo de adicionar uma chamada de Management API nele.
 ## Recibos agregados — lotes e reparos (E08) `[REQUER-PO onde marcado]`
+## Recibos individuais — reconciliação 2026-12-14 (aplicadas fora do E15)
+Estas 8 versões existiam em `supabase/migrations/` e **não** estavam no ledger de
+produção (`supabase_migrations.schema_migrations`). Os objetos já existiam no banco
+(aplicação out-of-band anterior, ver `docs/db/POLITICA_DDL.md` §(a)(b)(c)), exceto
+`20261224231000`, que foi executada em 2026-12-14.
+
+| versão | sha256 arquivo | md5 statements | executor | método | data UTC | pós-check | status |
+|---|---|---|---|---|---|---|---|
+| `20261211013000` | `959b07962761714ca9d9496f86d44bdf8aa2ea41d2fb1b3caebcf3b31fdfce10` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | giro de estoque sem leitura anonima (grant revogado) | **reconciliado 2026-12-14** |
+| `20261211014000` | `01b93ed4d798719873c8c5d55e152d9bc066c7fba4fe2513c7b0b6112fdfbe54` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | 4 views com security_barrier=true, 2 do catalogo incluídas | **reconciliado 2026-12-14** |
+| `20261214100000` | `7f29871a18ef33a0dbdf5fc8358d84add364861673d7a8c60f63bb130de30e1c` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | cron job 781 expire-discount-approval-requests ativo (45 3 * * *) | **reconciliado 2026-12-14** |
+| `20261214130000` | `87caab0ae67b968666f19761aa7814b25768ea6253494e746cbe9fc700321479` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | view_gate_backup e fn_gate_view_admin presentes | **reconciliado 2026-12-14** |
+| `20261214140000` | `21c44a6d6b05152b716ceac8b4eb9b6f66c6cd2ec568ac0aba69c0392a0da998` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | esteira_rpcs_protegidas 33 linhas - fn_lockdown e fn_relock presentes | **reconciliado 2026-12-14** |
+| `20261215220000` | `7cc96664a10eeff1d5f3d67348e7e8f2fbba672cb3668625c452a19016e01bd5` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | 13 grupos - 13 componentes - 44 locais - 484 tecnicas - 1809 members | **reconciliado 2026-12-14** |
+| `20261224230000` | `88f5ede3e9e8a300056fbe6f09c768f122156e875f42e14582bb49cf8c69e9c4` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | 3 policies user_roles_*_guarded presentes (insert/update/delete) | **aplicada 2026-12-14** |
+| `20261224231000` | `d8cbf2e4d0eda31bc72acd4a18d24e593511b300cdd916ef96903d086170497a` | `?` (ledger sem statements nesta linha) | Claude Code (aplicacao direta via psql/MCP-ticket autorizada pelo dono) | `MCP-ticket` | 2026-12-14 | 3 triggers trg_dispatch_* presentes - teste de fumaca em transacao revertida gerou order.created e discount.requested em webhook_outbox | **aplicada 2026-12-14 (SQL rodado, verificado por trigger)** |
+
 Estas linhas não seguem o grão "1 linha = 1 migration com hash de `statements`"
 porque são operações de `migration repair` (metadata-only — **nunca executa
 SQL**, só insere/remove a linha do ledger) sobre migrations **anteriores** ao
