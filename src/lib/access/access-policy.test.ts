@@ -32,6 +32,21 @@ describe('checkAccess', () => {
     expect(result2.allowed).toBe(true);
   });
 
+  // Migration 20261224230000: is_admin() = dev, admin ou manager; supervisor fora.
+  it('requiredRole admin recusa supervisor e vendedor', () => {
+    for (const roles of [['supervisor'], ['agente'], ['vendedor']] as AppRole[][]) {
+      const result = checkAccess(roles, 'aal2', { requiredRole: 'admin' as AppRole });
+      expect(result.allowed).toBe(false);
+      expect(result.reason).toBe('insufficient_role');
+    }
+  });
+
+  it('requiredRole admin aceita dev, admin e manager', () => {
+    for (const roles of [['dev'], ['admin'], ['manager']] as AppRole[][]) {
+      expect(checkAccess(roles, 'aal2', { requiredRole: 'admin' as AppRole }).allowed).toBe(true);
+    }
+  });
+
   it('should block aal1 sessions when requireMfa is true', () => {
     const result = checkAccess(['dev'], 'aal1', { requireMfa: true });
     expect(result.allowed).toBe(false);

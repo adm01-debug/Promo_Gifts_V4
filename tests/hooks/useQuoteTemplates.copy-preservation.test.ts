@@ -28,7 +28,8 @@ const state = vi.hoisted(() => {
 });
 const target = '00000000-0000-0000-0000-000000000002';
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ user: state.user, isAdmin: state.isAdmin }),
+  // useQuoteTemplates lê isSupervisorOrAbove (visão de equipe = can_view_all_sales).
+  useAuth: () => ({ user: state.user, isSupervisorOrAbove: state.isAdmin }),
 }));
 vi.mock('@/hooks/ui', () => ({ useToast: () => ({ toast: state.toast }) }));
 vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn() } }));

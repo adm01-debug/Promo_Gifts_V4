@@ -68,6 +68,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({
     isAdmin: true,
+    isSupervisorOrAbove: true,
     rolesLoaded: true,
   }),
 }));

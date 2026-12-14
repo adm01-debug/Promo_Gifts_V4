@@ -7,6 +7,7 @@ import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.t
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
+import { decideManageUsersAccess } from "./authz.ts";
 
 const uuidSchema = z.string().uuid();
 const emailSchema = z.string().email().max(255);
@@ -139,7 +140,20 @@ Deno.serve(async (req) => {
 
     const payload = parsed.data;
 
+    // Papéis do caller lidos de user_roles com service role: a decisão por ação
+    // (authz.ts) não depende de is_admin() já estar atualizado em produção.
+    const { data: callerRoleRows, error: callerRoleErr } = await supabaseAdmin
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', caller.id);
+    if (callerRoleErr) {
+      log.error('falha ao ler papel do caller', { error: callerRoleErr.message });
+      return jsonRes(corsHeaders, { error: 'Falha ao verificar papel' }, 500);
+    }
+    const callerRoles = (callerRoleRows ?? []).map((r: { role: string }) => r.role);
+
     let requiresDev = false;
+    let targetRoles: string[] | null = null;
     if (payload.action === 'create') {
       requiresDev = payload.role === 'dev';
     } else if (
@@ -159,7 +173,12 @@ Deno.serve(async (req) => {
         });
         return jsonRes(corsHeaders, { error: 'Falha ao verificar papel do usuário alvo' }, 500);
       }
-      requiresDev = (targetRoleRows ?? []).some((r: { role: string }) => r.role === 'dev');
+      targetRoles = (targetRoleRows ?? []).map((r: { role: string }) => r.role);
+      requiresDev = targetRoles.includes('dev');
+    }
+    const access = decideManageUsersAccess({ action: payload.action, callerRoles, targetRoles });
+    if (!access.allowed) {
+      return jsonRes(corsHeaders, { error: access.error }, access.status);
     }
     if (requiresDev) {
       const { data: callerIsDev, error: callerDevErr } = await supabaseAdmin.rpc(

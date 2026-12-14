@@ -89,10 +89,10 @@ function formatPct(valor: number): string {
 
 export function ConversionFunnel({ days }: ConversionFunnelProps) {
   // BUG-HEAD-GUARD FIX (2026-06-23): sem JWT/papéis validados a RPC não roda.
-  const { rolesLoaded, user, isAdmin } = useAuth();
+  const { rolesLoaded, user, isSupervisorOrAbove } = useAuth();
   const userId = user?.id ?? null;
   // Gestor/admin: equipe inteira (sem p_user_id). Demais: o próprio id.
-  const scopeUserId = isAdmin ? null : userId;
+  const scopeUserId = isSupervisorOrAbove ? null : userId;
 
   const {
     data,
@@ -119,7 +119,7 @@ export function ConversionFunnel({ days }: ConversionFunnelProps) {
       if (error) throw error;
       return parseConversionFunnel(payload);
     },
-    enabled: rolesLoaded && (isAdmin || userId !== null),
+    enabled: rolesLoaded && (isSupervisorOrAbove || userId !== null),
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
     retry: 1,

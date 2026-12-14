@@ -50,6 +50,7 @@ vi.mock('@/lib/routePrefetch', () => ({
 vi.mock('@/lib/navigation/restricted-routes', () => ({
   isDevOnlyPath: () => false,
   isAdminOnlyPath: () => false,
+  isStrictAdminPath: () => false,
 }));
 
 // Importa DEPOIS dos mocks

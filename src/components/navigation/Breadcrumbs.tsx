@@ -65,11 +65,11 @@ const routeLabels: Record<string, string> = {
 
 export function Breadcrumbs({ items, className, showHome = true }: BreadcrumbsProps) {
   const location = useLocation();
-  const { isDev, isAdmin } = useAuth();
+  const { isDev, isAdmin, isSupervisorOrAbove } = useAuth();
 
   // Generate breadcrumbs from route if not provided
   const breadcrumbItems: BreadcrumbItem[] =
-    items || generateBreadcrumbs(location.pathname, { isDev, isAdmin });
+    items || generateBreadcrumbs(location.pathname, { isDev, isAdmin, isSupervisorOrAbove });
 
   if (breadcrumbItems.length === 0) return null;
 
@@ -114,7 +114,10 @@ export function Breadcrumbs({ items, className, showHome = true }: BreadcrumbsPr
 
 function generateBreadcrumbs(
   pathname: string,
-  roles: { isDev: boolean; isAdmin: boolean } = { isDev: false, isAdmin: false },
+  roles: { isDev: boolean; isAdmin: boolean; isSupervisorOrAbove?: boolean } = {
+    isDev: false,
+    isAdmin: false,
+  },
 ): BreadcrumbItem[] {
   const segments = pathname.split('/').filter(Boolean);
 
@@ -156,6 +159,6 @@ function generateBreadcrumbs(
 // Hook for custom breadcrumbs
 export function useBreadcrumbs() {
   const location = useLocation();
-  const { isDev, isAdmin } = useAuth();
-  return generateBreadcrumbs(location.pathname, { isDev, isAdmin });
+  const { isDev, isAdmin, isSupervisorOrAbove } = useAuth();
+  return generateBreadcrumbs(location.pathname, { isDev, isAdmin, isSupervisorOrAbove });
 }

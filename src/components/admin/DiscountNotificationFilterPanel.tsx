@@ -53,7 +53,7 @@ interface DiscountNotification {
 }
 
 export function DiscountNotificationFilterPanel() {
-  const { user, isAdmin, rolesLoaded } = useAuth();
+  const { user, isSupervisorOrAbove, rolesLoaded } = useAuth();
   const qc = useQueryClient();
   const [sellerId, setSellerId] = useState<string>('all');
   const [minPct, setMinPct] = useState<string>('');
@@ -75,7 +75,7 @@ export function DiscountNotificationFilterPanel() {
       if (error) throw error;
       return (rows ?? []) as DiscountNotification[];
     },
-    enabled: rolesLoaded && Boolean(isAdmin) && Boolean(user),
+    enabled: rolesLoaded && Boolean(isSupervisorOrAbove) && Boolean(user),
   });
 
   const sellers = useMemo(() => {
@@ -141,7 +141,7 @@ export function DiscountNotificationFilterPanel() {
     setOnlyUnread(true);
   };
 
-  if (!isAdmin) return null;
+  if (!isSupervisorOrAbove) return null;
 
   return (
     <Card data-testid="discount-notifications-panel">

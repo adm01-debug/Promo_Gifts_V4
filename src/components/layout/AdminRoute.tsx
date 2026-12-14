@@ -8,6 +8,7 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { isDismissed, clearIfElevated } from '@/lib/security/mfaChallengeDismissal';
 import { resolveSafeReturnPath, getLastInternalRoute } from '@/lib/security/lastInternalRoute';
 import { trackMfaGuardDismissedRedirect } from '@/lib/analytics/mfaNavigationAnalytics';
+import { isStrictAdminPath } from '@/lib/navigation/restricted-routes';
 
 const MfaEnrollmentDialog = lazyWithRetry(() =>
   import('@/components/security/MfaEnrollmentDialog').then((m) => ({
@@ -38,7 +39,7 @@ interface AdminRouteProps {
  *  - Com MFA mas sessão em aal1 → abre challenge para elevar sessão
  */
 export function AdminRoute({ children }: AdminRouteProps) {
-  const { user, canManage, isLoading, currentAAL, hasMFA, mfaRequired } = useAuth();
+  const { user, canManage, isAdmin, isLoading, currentAAL, hasMFA, mfaRequired } = useAuth();
   const location = useLocation();
   const [enrollOpen, setEnrollOpen] = useState(false);
 
@@ -58,7 +59,9 @@ export function AdminRoute({ children }: AdminRouteProps) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  if (!canManage) {
+  // Supervisor entra na área admin (canManage), mas não nas telas que o banco só libera
+  // para is_admin() — dev, admin ou manager (migration 20261224230000).
+  if (!canManage || (!isAdmin && isStrictAdminPath(location.pathname))) {
     return (
       <div data-testid="app-access-denied" data-status="forbidden">
         <EmptyState

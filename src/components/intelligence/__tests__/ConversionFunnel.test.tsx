@@ -6,7 +6,7 @@ import { createElement, type ReactNode } from 'react';
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   demo: false,
-  auth: { rolesLoaded: true, user: { id: 'user-1' } as { id: string } | null, isAdmin: false },
+  auth: { rolesLoaded: true, user: { id: 'user-1' } as { id: string } | null, isSupervisorOrAbove: false },
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -72,7 +72,7 @@ const PAYLOAD = {
 beforeEach(() => {
   mocks.rpc.mockReset();
   mocks.demo = false;
-  mocks.auth = { rolesLoaded: true, user: { id: 'user-1' }, isAdmin: false };
+  mocks.auth = { rolesLoaded: true, user: { id: 'user-1' }, isSupervisorOrAbove: false };
 });
 
 describe('ConversionFunnel', () => {
@@ -83,7 +83,7 @@ describe('ConversionFunnel', () => {
   });
 
   it('gestor/admin chama a RPC sem p_user_id (equipe inteira)', async () => {
-    mocks.auth = { rolesLoaded: true, user: { id: 'adm-1' }, isAdmin: true };
+    mocks.auth = { rolesLoaded: true, user: { id: 'adm-1' }, isSupervisorOrAbove: true };
     mocks.rpc.mockResolvedValue({ data: PAYLOAD, error: null });
     render(<ConversionFunnel days={30} />, { wrapper });
     await screen.findByTestId('funil-stages');
@@ -101,7 +101,7 @@ describe('ConversionFunnel', () => {
   });
 
   it('não chama a RPC antes dos papéis carregarem', () => {
-    mocks.auth = { rolesLoaded: false, user: { id: 'user-1' }, isAdmin: false };
+    mocks.auth = { rolesLoaded: false, user: { id: 'user-1' }, isSupervisorOrAbove: false };
     render(<ConversionFunnel days={30} />, { wrapper });
     expect(mocks.rpc).not.toHaveBeenCalled();
   });

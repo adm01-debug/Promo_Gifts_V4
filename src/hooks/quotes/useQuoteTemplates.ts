@@ -85,7 +85,9 @@ export function useQuoteTemplates() {
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { user, isAdmin } = useAuth();
+  // Visão de todos os templates/vendedores é de supervisor ou acima (can_view_all_sales,
+  // profiles via is_admin_or_above); o nome isAdmin segue exportado para as telas.
+  const { user, isSupervisorOrAbove: isAdmin } = useAuth();
   const { toast } = useToast();
 
   const fetchTemplates = useCallback(async () => {

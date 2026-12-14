@@ -2,11 +2,11 @@
  * DiscountApprovalQueue — fila administrativa de solicitações de desconto pendentes.
  *
  * FIX 2026-06-18 (BUG-DAR-401 / G9): guards de autenticação completos:
- *   - useAuth: isAdmin + rolesLoaded — impede query antes do JWT estar pronto
- *   - enabled: rolesLoaded && Boolean(isAdmin)
+ *   - useAuth: isSupervisorOrAbove + rolesLoaded — impede query antes do JWT estar pronto
+ *   - enabled: rolesLoaded && Boolean(isSupervisorOrAbove)
  *   - retry: 0 / retryOnMount: false — sem flood em erro 401/403
  *   - isLoading composto: !rolesLoaded || queryLoading — UX correta durante auth
- *   - Early return silencioso quando !isAdmin pós-carregamento
+ *   - Early return silencioso quando !isSupervisorOrAbove pós-carregamento
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -53,7 +53,7 @@ type DiscountApprovalQueueRow =
   };
 
 export function DiscountApprovalQueue() {
-  const { isAdmin, rolesLoaded, user } = useAuth();
+  const { isSupervisorOrAbove, rolesLoaded, user } = useAuth();
   const qc = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -92,7 +92,7 @@ export function DiscountApprovalQueue() {
       lastPage.length === PAGE_SIZE
         ? (lastPage[lastPage.length - 1] as { created_at: string }).created_at
         : undefined,
-    enabled: rolesLoaded && Boolean(isAdmin),
+    enabled: rolesLoaded && Boolean(isSupervisorOrAbove),
     retry: 0,
     retryOnMount: false,
   });
@@ -165,7 +165,7 @@ export function DiscountApprovalQueue() {
     );
   }
 
-  if (!isAdmin) return null;
+  if (!isSupervisorOrAbove) return null;
 
   const totalCount = flat.length;
   const filteredCount = filteredData.length;

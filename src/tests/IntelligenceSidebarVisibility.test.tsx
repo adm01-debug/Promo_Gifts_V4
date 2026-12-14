@@ -33,6 +33,7 @@ const renderSidebarWithRole = (isAdmin: boolean) => {
     user: { id: '1', email: 'test@example.com' },
     profile: { full_name: 'Test User' },
     isAdmin,
+    isSupervisorOrAbove: isAdmin,
     isDev: false,
     signOut: vi.fn(),
     loading: false,
