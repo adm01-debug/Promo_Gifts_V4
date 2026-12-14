@@ -592,14 +592,6 @@
   },
   "exceptions": [
     {
-      "kind": "rpc",
-      "name": "fn_ema_pipeline_health",
-      "file": "src/hooks/stock/useEmaPipelineHealth.ts",
-      "occurrences": 1,
-      "stage": 46,
-      "reason": "RPC ausente com consumidores ativos; investigar equivalente antes de qualquer migration."
-    },
-    {
       "kind": "relation",
       "name": "bitrix_clients",
       "file": "supabase/functions/bitrix-sync/index.ts",
@@ -622,30 +614,6 @@
       "occurrences": 1,
       "stage": 42,
       "reason": "Persistência Bitrix confirmada como parcial; correção depende do contrato da etapa 042."
-    },
-    {
-      "kind": "relation",
-      "name": "simulation_logs",
-      "file": "supabase/functions/simulation-orchestrator/index.ts",
-      "occurrences": 1,
-      "stage": 40,
-      "reason": "Persistência do simulador está sob decisão de contrato; nenhuma tabela será criada sem autorização de BD."
-    },
-    {
-      "kind": "relation",
-      "name": "simulation_runs",
-      "file": "supabase/functions/simulation-orchestrator/index.ts",
-      "occurrences": 3,
-      "stage": 40,
-      "reason": "Persistência do simulador está sob decisão de contrato; nenhuma tabela será criada sem autorização de BD."
-    },
-    {
-      "kind": "relation",
-      "name": "webhook_events",
-      "file": "supabase/functions/webhook-inbound/index.ts",
-      "occurrences": 1,
-      "stage": 38,
-      "reason": "Handler legado será reconciliado ao contrato aprovado de webhook-inbound na etapa 038."
     },
     {
       "kind": "relation",

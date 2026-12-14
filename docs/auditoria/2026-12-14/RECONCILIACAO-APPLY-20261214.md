@@ -68,9 +68,28 @@ Consequência de negócio: o orçamento pelo Kit Maker (`quoteService.ts:223`, `
 `create_quote_with_discount_approval_transactional`, ambas medidas como expostas) e as notas de estoque
 (`useStockNotes`) **não** estão mortos por falta de DDL.
 
-### Exceções que continuam legítimas (9)
+### Exceções órfãs removidas (6 de 11)
 
-Objetos medidos como **ausentes** no PostgREST em 2026-12-14:
+| Exceção | Arquivo | Por que era órfã |
+|---|---|---|
+| `create_quote_transactional` (rpc) | `src/pages/kit-builder/useKitBuilderQuote.ts` | objeto existe em produção e já estava em `rpcs` |
+| `stock_notes` (relation) | `src/hooks/stock/useStockNotes.ts` | objeto existe em produção e já estava em `relations` |
+| `fn_ema_pipeline_health` (rpc) | `src/hooks/stock/useEmaPipelineHealth.ts` | o nome não está no arquivo; o hook invoca a edge `ema-pipeline-health`, que chama `fn_rupture_health_check`/`fn_rupture_quick_stats` |
+| `simulation_logs` (relation) | `supabase/functions/simulation-orchestrator/index.ts` | o edge não acessa tabela nenhuma; só emite log estruturado |
+| `simulation_runs` (relation) | `supabase/functions/simulation-orchestrator/index.ts` | idem |
+| `webhook_events` (relation) | `supabase/functions/webhook-inbound/index.ts` | o edge já foi reconciliado para `inbound_webhook_events` (existe no catálogo e em produção) |
 
-`fn_ema_pipeline_health`, `bitrix_clients`, `bitrix_deals`, `sync_logs`, `simulation_logs`,
-`simulation_runs`, `webhook_events`, `xbz_image_import_staging`, `promo_colaboradores_publicos`.
+O gate passou a **falhar** quando uma exceção não é consumida (`scripts/check-supabase-reference-catalog.mjs`,
+campo `orphanExceptions`), porque exceção só é consultada quando o objeto não está no catálogo
+(`:457-470`). Antes disso, uma exceção para objeto já catalogado ficava invisível e mascarava a evidência
+de que o objeto existe.
+
+### Exceções que continuam legítimas (5)
+
+Objetos medidos como **ausentes** no PostgREST em 2026-12-14 e com referência real no arquivo:
+
+| Exceção | Arquivo | Natureza |
+|---|---|---|
+| `bitrix_clients`, `bitrix_deals`, `sync_logs` | `supabase/functions/bitrix-sync/index.ts` | persistência Bitrix parcial: `upsert`/`select`/`from` reais, tabela não existe no canônico |
+| `xbz_image_import_staging` | `supabase/functions/xbz-image-uploader/index.ts` | edge consulta a staging, tabela ainda não criada em produção |
+| `promo_colaboradores_publicos` | `supabase/functions/dp-colaboradores-bridge/index.ts` | RPC do banco do Departamento Pessoal, acessada por client próprio (`dp.rpc`) |
