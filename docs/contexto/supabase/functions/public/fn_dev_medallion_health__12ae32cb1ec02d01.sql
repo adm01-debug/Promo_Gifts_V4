@@ -23,6 +23,32 @@ BEGIN
       (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.fase)
          FROM public.v_pipeline_progress p),
       '[]'::jsonb
+    ),
+    'regressions',
+    COALESCE(
+      (SELECT jsonb_agg(to_jsonb(r) ORDER BY r.queda_pp DESC, r.fornecedor, r.camada, r.metrica)
+         FROM public.fn_check_coverage_regression() r),
+      '[]'::jsonb
+    ),
+    'history',
+    COALESCE(
+      (SELECT jsonb_agg(to_jsonb(h) ORDER BY h.dia, h.camada)
+         FROM (
+           SELECT (s.captured_at AT TIME ZONE 'UTC')::date AS dia,
+                  s.camada,
+                  round(avg(m.media), 1) AS cobertura_media
+           FROM public.medallion_coverage_snapshots s
+           CROSS JOIN LATERAL (
+             SELECT avg(v) AS media
+             FROM unnest(ARRAY[s.ncm_pct, s.materials_pct, s.tags_pct, s.meta_pct,
+                               s.ipi_pct, s.description_pct, s.category_pct,
+                               s.display_name_pct]) AS v
+           ) m
+           WHERE s.captured_at >= now() - interval '30 days'
+             AND m.media IS NOT NULL
+           GROUP BY 1, 2
+         ) h),
+      '[]'::jsonb
     )
   );
 END;

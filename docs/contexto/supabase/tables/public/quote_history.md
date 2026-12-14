@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -59,7 +59,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (EXISTS ( SELECT 1    FROM quotes q   WHERE ((q.id = quote_history.quote_id) AND ((q.seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (q.created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (q.assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid))))))))` |
+| WITH CHECK | `((user_id = ( SELECT auth.uid() AS uid)) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM quotes q   WHERE ((q.id = quote_history.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)) OR (q.assigned_to = ( SELECT auth.uid() AS uid))))))))` |
 
 ### `Sellers and coord view quote_history`
 
@@ -68,7 +68,17 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (EXISTS ( SELECT 1    FROM quotes q   WHERE ((q.id = quote_history.quote_id) AND ((q.seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (q.created_by = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (q.assigned_to = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))))` |
+| USING | `(is_coord_or_above(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM quotes q   WHERE ((q.id = quote_history.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)) OR (q.assigned_to = ( SELECT auth.uid() AS uid)))))))` |
+| WITH CHECK |  |
+
+### `Sellers can view history of their quotes`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(EXISTS ( SELECT 1    FROM quotes   WHERE ((quotes.id = quote_history.quote_id) AND (quotes.seller_id = auth.uid()))))` |
 | WITH CHECK |  |
 
 

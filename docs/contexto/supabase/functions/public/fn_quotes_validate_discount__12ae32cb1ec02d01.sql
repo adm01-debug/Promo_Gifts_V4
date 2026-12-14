@@ -12,6 +12,7 @@ DECLARE
   _seller_id uuid;
   _msg text;
   _decision_request_id uuid;
+  _approval_above numeric;
 BEGIN
   IF NEW.status = 'expired' THEN RETURN NEW; END IF;
   IF current_setting('app.write_source', true) = 'cron_expire' THEN RETURN NEW; END IF;
@@ -61,7 +62,12 @@ BEGIN
     RAISE EXCEPTION 'Vendedor sem limite de desconto cadastrado. Solicite ao admin que configure seu limite antes de salvar orcamentos.'
       USING ERRCODE = '23514';
   END IF;
-  IF _real_discount_pct <= _max_allowed THEN RETURN NEW; END IF;
+  -- P0 #56: alçada separada, conferida no banco (a tela não é garantia).
+  _approval_above := public.quote_discount_approval_threshold(_seller_id);
+  IF _approval_above IS NULL AND _real_discount_pct <= _max_allowed THEN RETURN NEW; END IF;
+  IF _approval_above IS NOT NULL
+     AND _real_discount_pct <= _max_allowed
+     AND _real_discount_pct <= _approval_above THEN RETURN NEW; END IF;
 
   IF TG_OP = 'INSERT' THEN
     IF COALESCE(NEW.status, 'draft') = 'pending_approval' THEN RETURN NEW; END IF;

@@ -1,6 +1,6 @@
 # public.ingestion_run_log
 
-> Registro de execução por feed e fornecedor, com run_id, duração, contagens fetched/upserted/skipped/errors, estado e amostras de erro.
+> MANTIDO (catalogado 2026-12-09): Registro de cada corrida de ingestão de fornecedor (abertura e fechamento, contagens, amostras de erro). Tem 102 corridas, todas do STRICKER: 92 ok, 8 ok_com_erros, 1 failed, 2 ’running’ antigas… | Uso: Escrita pelos fluxos externos de ingestão (n8n, service_role) via fn_ingestion_run_open/close (baseline:31933,31961) e fn_ingest_bronze_batch. Sem chamador em… || Anterior: Registro de execução por feed e fornecedor, com run_id, duração, contagens fetched/upserted/skipped/errors, estado e amostras de erro.
 
 | propriedade | valor |
 |---|---|

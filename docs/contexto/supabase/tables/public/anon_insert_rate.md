@@ -1,6 +1,6 @@
 # public.anon_insert_rate
 
-> Contadores (tabela|ip|minuto) do guard fn_anon_insert_rate_guard. Só o trigger (SECURITY DEFINER) escreve; purga via cron anon-insert-rate-purge.
+> MANTIDO (catalogado 2026-12-09): Contadores por tabela, IP e minuto do rate-limit de INSERT anônimo. Impede flood de INSERT por anon nas tabelas de telemetria e formulários | Uso: Interna e ativa. fn_anon_insert_rate_guard (SECURITY DEFINER, baseline:13035-13072) faz INSERT ... ON CONFLICT em anon_insert_rate (baseline:13061). Instalada… || Anterior: Contadores (tabela|ip|minuto) do guard fn_anon_insert_rate_guard. Só o trigger (SECURITY DEFINER) escreve; purga via cron anon-insert-rate-purge.
 
 | propriedade | valor |
 |---|---|
@@ -59,4 +59,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

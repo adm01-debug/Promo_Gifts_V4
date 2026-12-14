@@ -1,6 +1,6 @@
 # public.video_import_queue
 
-> Fila de importacao de videos YouTube -> Cloudflare Stream.
+> MANTIDO (catalogado 2026-12-09): Fila de importação de vídeos de fornecedores (YouTube -> Cloudflare Stream) com status pending/downloading/error_*/done/linked, retries e IDs do Cloudflare. Estado real: 1.017 linhas (asia linked… | Uso: Cron 83 video-botcheck-heal (diário 01:30, UPDATE direto na fila) e cron 215 video-recover-stuck (a cada 15 min, fn_video_queue_recover_stuck, baseline:55740… || Anterior: Fila de importacao de videos YouTube -> Cloudflare Stream.
 Consumida pelo VPS /workspace/xbz_video_import.js em background.
 
 ---- ESTADOS (coluna status) ----

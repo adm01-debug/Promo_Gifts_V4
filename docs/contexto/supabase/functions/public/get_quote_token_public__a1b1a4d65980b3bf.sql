@@ -21,9 +21,9 @@ AS $function$
   )
   FROM public.quote_approval_tokens qat
   WHERE qat.token = _token
-    -- GUARD: link expirado deixa de devolver dados. Espelha a condição que
+    -- GUARD: link expirado deixa de devolver dados. Espelha a condição de expiração que
     -- public.submit_quote_response já aplica. `expires_at IS NULL` segue aceito porque a
     -- coluna é nullable e o default (now() + 30 days) só vale para linhas novas.
-    AND (qat.expires_at IS NULL OR qat.expires_at > pg_catalog.now())
+    AND (qat.expires_at IS NULL OR qat.expires_at > now())
   LIMIT 1;
 $function$

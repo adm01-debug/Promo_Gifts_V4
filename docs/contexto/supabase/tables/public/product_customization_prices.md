@@ -1,6 +1,6 @@
 # public.product_customization_prices
 
-> Preços de personalização por produto, serviço, tabela, componente e local. min_qty e price são arrays pareados por faixa; currency indica a moeda dos valores.
+> MANTIDO (catalogado 2026-12-09): Custo de personalização do fornecedor (Spot) por produto, serviço, tabela, componente e local, com faixas de quantidade pareadas (min_qty[]/price[]), custo de manuseio, área máxima e pontos. Base do… | Uso: Lida pela view v_compras_precos_faixa (baseline:91368-91384), view SECURITY DEFINER de propósito (’NAO religar security_invoker’) consumida pelo bridge PIM… || Anterior: Preços de personalização por produto, serviço, tabela, componente e local. min_qty e price são arrays pareados por faixa; currency indica a moeda dos valores.
 
 | propriedade | valor |
 |---|---|

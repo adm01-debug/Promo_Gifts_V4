@@ -1,6 +1,6 @@
 # public.conversation_audit_logs
 
-> Auditoria de sessões de conversa, com usuário, início/fim, estimativa de tokens, estado e metadados do cliente.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só pela função expert_chat_update_status (baseline:10901-10910) e por policies de conversation_event_history/conversation_delivery_status (baseline:109873, 110235, 110708). Essa função e expert_chat_log_event (baseline:10864) não têm chamador: o chat real usa… || Anterior: Auditoria de sessões de conversa, com usuário, início/fim, estimativa de tokens, estado e metadados do cliente.
 
 | propriedade | valor |
 |---|---|

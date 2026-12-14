@@ -24,9 +24,10 @@ BEGIN
         property_code = EXCLUDED.property_code,
         priority = EXCLUDED.priority,
         notes = EXCLUDED.notes,
+        active = TRUE,
         updated_at = NOW()
     RETURNING id INTO v_id;
-    
+
     RETURN jsonb_build_object(
         'success', TRUE,
         'id', v_id,

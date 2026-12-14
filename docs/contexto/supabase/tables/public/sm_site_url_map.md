@@ -1,6 +1,6 @@
 # public.sm_site_url_map
 
-> Mapa codigo SM → URL canônica (site_id + slug). 1230+ mapeamentos descobertos via bronze_seed, produtos_similares, related_products e category_scrape. Alimenta o SM Jina Scraping Pipeline.
+> MANTIDO (catalogado 2026-12-09): Mapa SKU do fornecedor para URL/site_id do site Só Marcas, com origem da descoberta (source, search_status). Alimenta a raspagem de estoque e | Uso: fn_sm_url_map_build (cron sm-url-map-rebuild ’30 3 * * *’), fn_sm_url_discover_collect e fn_sm_url_discover_via_search (crons sm-url-discover-*),… || Anterior: Mapa codigo SM → URL canônica (site_id + slug). 1230+ mapeamentos descobertos via bronze_seed, produtos_similares, related_products e category_scrape. Alimenta o SM Jina Scraping Pipeline.
 
 | propriedade | valor |
 |---|---|

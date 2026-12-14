@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -40,6 +40,26 @@
 
 
 ## Policies (RLS)
+
+### `Admins can update settings`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((auth.jwt() ->> 'role'::text) = 'admin'::text)` |
+| WITH CHECK |  |
+
+### `Everyone can view settings`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `true` |
+| WITH CHECK |  |
 
 ### `system_settings_admin_delete`
 

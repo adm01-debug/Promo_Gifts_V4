@@ -1,6 +1,6 @@
 # public.magazine_templates_catalog
 
-> Catálogo de templates de revista disponíveis, com família visual, quantidade de produtos por página e estado ativo.
+> MANTIDO (catalogado 2026-12-09): Lista dos 12 templates de revista válidos (família visual e produtos por página). O banco usa a lista para recusar template_id | Uso: RPCs magazine_create_v2 (baseline:65922), magazine_import_local_v2 (:66369) e magazine_update_metadata_v2 (:67157). As duas primeiras são chamadas por… || Anterior: Catálogo de templates de revista disponíveis, com família visual, quantidade de produtos por página e estado ativo.
 
 | propriedade | valor |
 |---|---|

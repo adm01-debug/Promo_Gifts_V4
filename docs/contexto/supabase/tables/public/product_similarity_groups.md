@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -58,6 +58,16 @@
 
 
 ## Policies (RLS)
+
+### `psg_admin_update`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 
 ### `psg_public_read`
 

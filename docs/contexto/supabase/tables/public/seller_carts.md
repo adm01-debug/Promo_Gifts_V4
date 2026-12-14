@@ -75,6 +75,7 @@
 |---|---|---|---|---|---|
 | enforce_seller_cart_limit | BEFORE | INSERT | ROW | enabled | public.enforce_seller_cart_limit |
 | trg_audit_seller_carts | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
+| trg_enforce_seller_cart_ready_requires_items | BEFORE | UPDATE | ROW | enabled | public.enforce_seller_cart_ready_requires_items |
 | trg_owner__seller_carts__seller_id | BEFORE | INSERT | ROW | enabled | public.enforce_seller_id_owner |
 | trg_seller_carts_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 | trg_seller_carts_version | BEFORE | UPDATE | ROW | enabled | public.increment_seller_cart_version |

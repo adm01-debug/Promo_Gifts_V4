@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 6 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -106,6 +106,16 @@
 | roles | authenticated |
 | USING | `is_org_owner_or_admin(organization_id)` |
 | WITH CHECK | `is_org_owner_or_admin(organization_id)` |
+
+### `color_nuances_own_org`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `user_belongs_to_org(organization_id)` |
+| WITH CHECK | `user_belongs_to_org(organization_id)` |
 
 ### `color_nuances_service_role`
 

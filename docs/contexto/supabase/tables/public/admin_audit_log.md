@@ -137,7 +137,7 @@ HISTÓRICO DE CORREÇÕES
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 10 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -148,7 +148,7 @@ HISTÓRICO DE CORREÇÕES
 | # | coluna | tipo | nullable | default | identity/generated | comentário |
 |---|---|---|---|---|---|---|
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  | PK UUID gerado automaticamente (gen_random_uuid()). Imutável após INSERT. |
-| 2 | `user_id` | `uuid` | não |  |  | FK → auth.users. Quem executou a ação. NOT NULL — toda ação tem um responsável. RLS exige que user_id = auth.uid() no momento do INSERT (não pode logar em nome de outro). Funções SECURITY DEFINER (log_audit, force_user_logout etc.) passam auth.uid() explicitamente. |
+| 2 | `user_id` | `uuid` | sim |  |  | NULL = system/service-role actor (cron, edge function, trigger). Use source column to identify. |
 | 3 | `action` | `text` | não |  |  | Nome canônico da ação executada. Formato recomendado: "entidade.verbo" (ex: user.logout, mcp_key.revoke). Valores esperados: user.logout \| user.login \| cutover \| hardening \| route.access_denied \| route.ux_event \| mcp_key_insert \| mcp_key_revoke \| role_change \| force_logout \| access_denied. SE APARECER "client_error" → regressão no frontend. Ver comentário da tabela para recuperação. |
 | 4 | `resource_type` | `text` | não |  |  | Categoria do recurso afetado pela ação. Exemplos: auth \| route \| database_consolidation \| database_validation \| mcp_key \| user_role. Serve para filtrar por domínio: WHERE resource_type = 'auth' AND action = 'user.logout'. |
 | 5 | `resource_id` | `text` | sim |  |  | ID textual do objeto específico afetado (nullable). Pode ser UUID, slug, nome de tabela, ou qualquer referência relevante. Ex: o UUID do usuário deslogado, o nome da migration aplicada. |
@@ -183,6 +183,16 @@ HISTÓRICO DE CORREÇÕES
 
 ## Policies (RLS)
 
+### `Admins can view audit logs`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))` |
+| WITH CHECK |  |
+
 ### `Admins or above can insert audit entries`
 
 | campo | valor |
@@ -191,7 +201,7 @@ HISTÓRICO DE CORREÇÕES
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
+| WITH CHECK | `(is_admin_or_above(( SELECT auth.uid() AS uid)) AND (user_id = ( SELECT auth.uid() AS uid)))` |
 
 ### `Devs can read audit logs`
 
@@ -200,7 +210,77 @@ HISTÓRICO DE CORREÇÕES
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `can_view_audit_logs(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `can_view_audit_logs(( SELECT auth.uid() AS uid))` |
+| WITH CHECK |  |
+
+### `admin_audit_log_insert_admin_v5`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |
+
+### `admin_audit_log_insert_self`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((auth.uid() = user_id) OR is_dev(auth.uid()))` |
+
+### `admin_audit_log_insert_v3`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `((auth.uid() = user_id) OR is_dev(auth.uid()))` |
+
+### `admin_audit_log_read_admin_v5`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |
+| WITH CHECK |  |
+
+### `admin_audit_log_read_scoped`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin_strict(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = admin_audit_log.user_id))))))` |
+| WITH CHECK |  |
+
+### `admin_audit_log_read_v3`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()) OR (auth.uid() = user_id))` |
+| WITH CHECK |  |
+
+### `admin_audit_log_select_self`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(auth.uid() = user_id)` |
 | WITH CHECK |  |
 
 
@@ -213,5 +293,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| authenticated | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

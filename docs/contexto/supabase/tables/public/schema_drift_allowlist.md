@@ -1,6 +1,6 @@
 # public.schema_drift_allowlist
 
-> Tabelas onde divergência de schema entre Lovable interno e Oficial é aceitável por design (cache, infra, legacy).
+> MANTIDO (catalogado 2026-12-09): Lista de tabelas em que diferenca de schema entre o banco interno do Lovable e o oficial e aceita por desenho (cache, infra, | Uso: Lida so por fn_compute_and_record_drift (baseline:21623), chamada por fn_run_schema_drift_check, que NAO tem cron nem edge no dump (cron schema-drift-check usa… || Anterior: Tabelas onde divergência de schema entre Lovable interno e Oficial é aceitável por design (cache, infra, legacy).
 
 | propriedade | valor |
 |---|---|

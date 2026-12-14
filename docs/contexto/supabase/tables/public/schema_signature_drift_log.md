@@ -1,6 +1,6 @@
 # public.schema_signature_drift_log
 
-> MELHORIA4 schema_drift_local_guard_v1: historico de checagens de drift intra-projeto.
+> MANTIDO (catalogado 2026-12-09): Historico de cada checagem de drift de schema (colunas adicionadas/removidas/alteradas, tabelas novas/sumidas, se houve | Uso: Escrita por fn_check_schema_signature_drift (baseline:20330) no cron schema-drift-check. Leituras: view v_system_alerts (bloco schema_drift, baseline:93961),… || Anterior: MELHORIA4 schema_drift_local_guard_v1: historico de checagens de drift intra-projeto.
 
 | propriedade | valor |
 |---|---|

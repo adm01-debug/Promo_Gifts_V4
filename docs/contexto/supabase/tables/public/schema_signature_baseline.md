@@ -1,6 +1,6 @@
 # public.schema_signature_baseline
 
-> MELHORIA4 schema_drift_local_guard_v1: snapshot APROVADO de colunas do schema public. Recapturar via fn_capture_schema_baseline() apos mudancas intencionais. NAO DROPAR.
+> MANTIDO (catalogado 2026-12-09): Foto aprovada das colunas do schema public, contra a qual o detector compara para achar tabela/coluna alterada fora de migration (ex.: bot Lovable). COMMENT diz NAO | Uso: fn_check_schema_signature_drift (baseline:20301-20318, no cron schema-drift-check 4x/dia) e fn_capture_schema_baseline (:19269, recaptura manual). Indireto:… || Anterior: MELHORIA4 schema_drift_local_guard_v1: snapshot APROVADO de colunas do schema public. Recapturar via fn_capture_schema_baseline() apos mudancas intencionais. NAO DROPAR.
 
 | propriedade | valor |
 |---|---|

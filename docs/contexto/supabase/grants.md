@@ -7,51 +7,135 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 
 | objeto | role | privilégios |
 |---|---|---|
+| archive.attribute_equivalences | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.attribute_equivalences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.category_relationships | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.category_relationships | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.collection_item_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.collection_item_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.comparison_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.comparison_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.conversation_delivery_status | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.conversation_delivery_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.favorite_item_reactions | anon | INSERT |
+| archive.favorite_item_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.favorite_item_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.magic_up_comments | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.magic_up_comments | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.magic_up_public_shares | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.magic_up_public_shares | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.notification_templates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.notification_templates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.order_item_personalizations | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.order_item_personalizations | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.product_search_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.product_search_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.push_subscriptions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.push_subscriptions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.search_queries | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.search_queries | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.seo_audit_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.seo_audit_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.sm_worker_partitions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.sm_worker_partitions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.supplier_field_priority | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.supplier_field_priority | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.system_changelog | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.system_changelog | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.user_allowed_ips | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.user_allowed_ips | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| archive.user_filter_presets | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| archive.user_filter_presets | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.action_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.cf_ghost_check_queue | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.cf_image | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.crawl_run | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.metric_snapshot | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | cf_recon.remediation | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_asia_pp_20261208 | authenticated | SELECT |
 | public._bkp_asia_pp_20261208 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_categoria_20261205 | authenticated | SELECT |
 | public._bkp_categoria_20261205 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_categoria_20261206 | authenticated | SELECT |
 | public._bkp_categoria_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_categoria_20261208 | authenticated | SELECT |
 | public._bkp_categoria_20261208 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_depara_somarcas_20261208 | authenticated | SELECT |
 | public._bkp_depara_somarcas_20261208 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_depara_spot_subtipo_20261208 | authenticated | SELECT |
 | public._bkp_depara_spot_subtipo_20261208 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_depara_xbz_asia_spot_20261208 | authenticated | SELECT |
 | public._bkp_depara_xbz_asia_spot_20261208 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_desativacao_sem_pessoa_20261209 | authenticated | SELECT |
 | public._bkp_desativacao_sem_pessoa_20261209 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_f24_backfill_prata_20261211 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_f3c_locked_fields | authenticated | SELECT |
+| public._bkp_f3c_locked_fields | service_role | INSERT, SELECT |
 | public._bkp_f4a_pad_cat_20261209190000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public._bkp_f4a_pca_20261209190000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public._bkp_f4a_pca_criadas_20261209190000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public._bkp_f4a_products_cat_20261209190000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_f4b_pad_tec_20261209200000 | authenticated | SELECT |
 | public._bkp_f4b_pad_tec_20261209200000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_f4b_pm_criadas_20261209200000 | authenticated | SELECT |
 | public._bkp_f4b_pm_criadas_20261209200000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_f4b_prod_mat_20261209200000 | authenticated | SELECT |
 | public._bkp_f4b_prod_mat_20261209200000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_f4b_svm_20261209200000 | authenticated | SELECT |
 | public._bkp_f4b_svm_20261209200000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_f4b_svm_mudancas_20261209200000 | authenticated | SELECT |
 | public._bkp_f4b_svm_mudancas_20261209200000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_gravacao_squeeze_20261206 | authenticated | SELECT |
 | public._bkp_gravacao_squeeze_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_kit_material_20261205 | authenticated | SELECT |
 | public._bkp_kit_material_20261205 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_kit_material_20261205b | authenticated | SELECT |
 | public._bkp_kit_material_20261205b | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_kit_print_areas_20261206 | authenticated | SELECT |
 | public._bkp_kit_print_areas_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_locked_fields_20261209 | authenticated | SELECT |
 | public._bkp_locked_fields_20261209 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_material_auto2802_20261206 | authenticated | SELECT |
 | public._bkp_material_auto2802_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_material_boro_20261206 | authenticated | SELECT |
 | public._bkp_material_boro_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_material_incertos_20261206 | authenticated | SELECT |
 | public._bkp_material_incertos_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_ppv_cor_requeue_20261220 | authenticated | SELECT |
+| public._bkp_ppv_cor_requeue_20261220 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_products_padronizacao_id_20261209150000 | authenticated | SELECT |
 | public._bkp_products_padronizacao_id_20261209150000 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_products_padronizacao_id_20261221 | anon | REFERENCES, TRIGGER |
+| public._bkp_products_padronizacao_id_20261221 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public._bkp_products_padronizacao_id_20261221 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_profiles_org_20261206 | anon | REFERENCES, TRIGGER |
+| public._bkp_profiles_org_20261206 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public._bkp_profiles_org_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_pvp_products_20261213 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_pvp_pv_20261213 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_pvp_vss_20261213 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_spr_cor_requeue_20261220 | authenticated | SELECT |
+| public._bkp_spr_cor_requeue_20261220 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_sublimacao_20261206 | authenticated | SELECT |
 | public._bkp_sublimacao_20261206 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_supplier_colors_cor_20261220 | authenticated | SELECT |
+| public._bkp_supplier_colors_cor_20261220 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._bkp_vss_stock_synced_at_20261213 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public._qa_pct_results | authenticated | SELECT |
 | public._qa_pct_results | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.access_blocked_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.access_blocked_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.access_security_settings | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.access_security_settings | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.admin_audit_log | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.admin_audit_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.admin_audit_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.admin_settings | authenticated | INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.admin_settings | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.ai_enrichment_queue | authenticated | SELECT |
 | public.ai_enrichment_queue | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ai_function_routing | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ai_function_routing | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.ai_insights_cache | authenticated | SELECT |
 | public.ai_insights_cache | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ai_models | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ai_models | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -65,12 +149,21 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.ai_usage_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ai_usage_quotas | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ai_usage_quotas | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.ai_workflow_runs | anon | REFERENCES, TRIGGER |
+| public.ai_workflow_runs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.ai_workflow_runs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.ai_workflows | anon | REFERENCES, TRIGGER |
+| public.ai_workflows | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.ai_workflows | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.analytics_events | anon | INSERT |
 | public.analytics_events | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.analytics_events | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.anon_catalog_grant_audit_log | authenticated | SELECT |
 | public.anon_catalog_grant_audit_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.anon_insert_rate | authenticated | SELECT |
 | public.anon_insert_rate | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.app_vitals | authenticated | SELECT |
+| public.app_vitals | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.art_file_attachments | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.art_file_attachments | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.asia_image_import_queue | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -79,8 +172,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.asia_upload_mapping | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.attribute_definitions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.attribute_definitions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.attribute_equivalences | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.attribute_equivalences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.attribute_groups | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.attribute_groups | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.audit_log | authenticated | INSERT, SELECT |
@@ -117,7 +208,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.categories_tree_visual | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_accessory_categories | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.category_accessory_categories | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.category_ancestors | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.category_ancestors | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.category_ancestors | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_area_techniques | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.category_area_techniques | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -133,19 +224,18 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.category_icons | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_print_areas | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.category_print_areas | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.category_relationships | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.category_relationships | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_target_audiences | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.category_target_audiences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.category_variation_types | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.category_variation_types | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.cf_recon_inflight | authenticated | SELECT |
 | public.cf_recon_inflight | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.ci_vitality_alerts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.ci_vitality_snapshots | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.city_whitelist | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.city_whitelist | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.classify_functions_registry | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.classify_functions_registry | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.collection_item_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.collection_item_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.collection_items | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.collection_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.collection_items_trash | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -178,18 +268,16 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.companies | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.company_email_patterns | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.company_email_patterns | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.comparison_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.comparison_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.component_media | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.component_media | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.connection_test_history | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.connection_test_history | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.consent_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.consent_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.content_articles | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.content_articles | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.conversation_audit_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.conversation_audit_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.conversation_delivery_status | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.conversation_delivery_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.conversation_event_history | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.conversation_event_history | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.cover_finishes | anon | REFERENCES, TRIGGER |
@@ -203,12 +291,13 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.cover_types | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.crm_callback_events | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.crm_callback_events | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.crm_seller_identity_links | authenticated | SELECT |
 | public.crm_seller_identity_links | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.cron_job_timeout_map | anon | REFERENCES, TRIGGER |
-| public.cron_job_timeout_map | authenticated | REFERENCES, TRIGGER |
+| public.cron_job_timeout_map | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.cron_job_timeout_map | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.cron_watchdog_log | anon | REFERENCES, TRIGGER |
-| public.cron_watchdog_log | authenticated | REFERENCES, TRIGGER |
+| public.cron_watchdog_log | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.cron_watchdog_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.custom_kits | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.custom_kits | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -246,9 +335,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.external_connections | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.external_connections_sync_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.external_connections_sync_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.favorite_item_reactions | anon | INSERT |
-| public.favorite_item_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.favorite_item_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.favorite_items | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.favorite_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.favorite_items_trash | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -272,6 +358,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.geo_allowed_countries | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.hardening_health_snapshots | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.hardening_health_snapshots | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.image_backfill_queue | authenticated | SELECT |
 | public.image_backfill_queue | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.image_types | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.image_types | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -287,12 +374,14 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.included_packaging_techniques | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ingestion_run_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ingestion_run_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.integration_credentials | authenticated | DELETE, INSERT, UPDATE |
+| public.integration_credentials | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.integration_credentials | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ip_access_control | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ip_access_control | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ip_whitelist | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.ip_whitelist | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.issuer_companies | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.issuer_companies | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.kill_switch_hits | anon | INSERT |
 | public.kill_switch_hits | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.kill_switch_hits | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -334,25 +423,42 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.login_attempts | anon | REFERENCES, TRIGGER |
 | public.login_attempts | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.login_attempts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_duplicate_requests | authenticated | SELECT |
 | public.magazine_duplicate_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_items | authenticated | REFERENCES, SELECT, TRIGGER |
-| public.magazine_items | service_role | REFERENCES, SELECT, TRIGGER |
+| public.magazine_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_public_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magazine_public_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_public_view_events | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magazine_public_view_events | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2026_07 | authenticated | SELECT |
 | public.magazine_public_view_events_2026_07 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2026_08 | authenticated | SELECT |
 | public.magazine_public_view_events_2026_08 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2026_09 | authenticated | SELECT |
 | public.magazine_public_view_events_2026_09 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2026_10 | authenticated | SELECT |
 | public.magazine_public_view_events_2026_10 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2026_11 | authenticated | SELECT |
 | public.magazine_public_view_events_2026_11 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2026_12 | authenticated | SELECT |
 | public.magazine_public_view_events_2026_12 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2027_01 | authenticated | SELECT |
 | public.magazine_public_view_events_2027_01 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2027_02 | authenticated | SELECT |
 | public.magazine_public_view_events_2027_02 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_2027_03 | authenticated | SELECT |
 | public.magazine_public_view_events_2027_03 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_public_view_events_default | authenticated | SELECT |
 | public.magazine_public_view_events_default | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_reader_state | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magazine_reader_state | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_recipient_links | authenticated | SELECT |
+| public.magazine_recipient_links | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_recipient_open_network | authenticated | SELECT |
+| public.magazine_recipient_open_network | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.magazine_recipient_opens | authenticated | SELECT |
+| public.magazine_recipient_opens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_templates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magazine_templates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazine_templates_catalog | authenticated | REFERENCES, SELECT, TRIGGER |
@@ -360,17 +466,13 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.magazine_view_rollup_watermark | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magazine_view_rollup_watermark | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magazines | authenticated | REFERENCES, SELECT, TRIGGER |
-| public.magazines | service_role | REFERENCES, SELECT, TRIGGER |
+| public.magazines | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magic_up_brand_kits | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magic_up_brand_kits | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magic_up_campaigns | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magic_up_campaigns | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.magic_up_comments | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.magic_up_comments | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magic_up_generations | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magic_up_generations | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.magic_up_public_shares | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.magic_up_public_shares | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.magic_up_reactions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.magic_up_reactions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.markup_configurations | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -394,7 +496,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.mcp_full_grantors | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.mcp_key_auto_revocations | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.mcp_key_auto_revocations | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.mcp_kv | authenticated | SELECT |
 | public.mcp_kv | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.mcp_sessions | authenticated | SELECT |
 | public.mcp_sessions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.medallion_coverage_snapshots | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.medallion_coverage_snapshots | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -414,15 +518,17 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.mockup_prompt_history | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.mockup_templates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.mockup_templates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.mv_material_group_stats | authenticated | SELECT |
 | public.mv_material_group_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.mv_media_health | authenticated | SELECT |
 | public.mv_media_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.mv_product_cards | authenticated | SELECT |
 | public.mv_product_cards | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.mv_product_compositions | anon | SELECT |
 | public.mv_product_compositions | authenticated | SELECT |
 | public.mv_product_compositions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.mv_product_intelligence | authenticated | SELECT |
 | public.mv_product_intelligence | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.mv_stock_velocity | anon | SELECT |
 | public.mv_stock_velocity | authenticated | SELECT |
 | public.mv_stock_velocity | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.navigation_analytics | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -434,8 +540,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.notebook_features | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.notification_preferences | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.notification_preferences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.notification_templates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.notification_templates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.notifications | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.notifications | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ops_grant_audit | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -444,8 +548,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.optimization_queue | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.optimization_queue_runs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.optimization_queue_runs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.order_item_personalizations | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.order_item_personalizations | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.order_items | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.order_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.orders | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -478,7 +580,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.paper_weights | anon | REFERENCES, TRIGGER |
 | public.paper_weights | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.paper_weights | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.password_reset_requests | anon | REFERENCES, TRIGGER |
+| public.password_reset_requests | anon | INSERT, REFERENCES, TRIGGER |
 | public.password_reset_requests | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.password_reset_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.permissions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -516,7 +618,15 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.product_category_assignments | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_category_assignments | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_category_assignments_arquivo | authenticated | SELECT |
-| public.product_category_assignments_arquivo | service_role | SELECT |
+| public.product_category_assignments_arquivo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.product_code_aliases | authenticated | SELECT |
+| public.product_code_aliases | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.product_code_correction_log | authenticated | SELECT |
+| public.product_code_correction_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.product_code_counters | authenticated | SELECT |
+| public.product_code_counters | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.product_code_registry | authenticated | SELECT |
+| public.product_code_registry | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_commemorative_dates | anon | SELECT |
 | public.product_commemorative_dates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_commemorative_dates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -529,14 +639,19 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.product_customization_prices | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_customization_prices | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_data_archive | authenticated | SELECT |
-| public.product_data_archive | service_role | SELECT |
+| public.product_data_archive | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_deactivation_requests | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_deactivation_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.product_deactivation_tokens | authenticated | SELECT |
 | public.product_deactivation_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_edit_audit | authenticated | SELECT |
-| public.product_edit_audit | service_role | SELECT |
+| public.product_edit_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_endomarketing | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.product_endomarketing | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.product_families | authenticated | SELECT |
+| public.product_families | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.product_family_rules | authenticated | SELECT |
+| public.product_family_rules | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_faqs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_faqs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_fiscal | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -593,8 +708,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.product_qa_image_alerts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_relationships | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_relationships | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.product_search_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.product_search_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_seo | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.product_seo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.product_similarity_group_members | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -626,7 +739,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.produto_ramo_atividade | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.produto_ramo_atividade | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.produtos_categoria_pendencias | authenticated | SELECT |
-| public.produtos_categoria_pendencias | service_role | INSERT, SELECT, UPDATE |
+| public.produtos_categoria_pendencias | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.produtos_padronizacao | authenticated | SELECT |
 | public.produtos_padronizacao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.produtos_padronizacao_variantes | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -639,8 +752,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.property_definitions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.public_token_failures | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.public_token_failures | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.push_subscriptions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.push_subscriptions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.qa_image_coverage_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.qa_image_coverage_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.query_telemetry | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -706,8 +817,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.search_analytics | anon | INSERT |
 | public.search_analytics | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.search_analytics | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.search_queries | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.search_queries | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.secd_execute_revoked | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.secret_rotation_log | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.secret_rotation_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.security_settings | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -718,8 +828,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.seller_carts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.seller_discount_limits | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.seller_discount_limits | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.seo_audit_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.seo_audit_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.seo_redirects | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.seo_redirects | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.shipping_boxes | authenticated | INSERT, SELECT, UPDATE |
@@ -730,12 +838,14 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.sm_category_pages | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.sm_site_url_map | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.sm_site_url_map | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.sm_worker_partitions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.sm_worker_partitions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.smoke_test_runs | authenticated | SELECT |
 | public.smoke_test_runs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.somarcas_catalogo_publico | authenticated | SELECT |
 | public.somarcas_catalogo_publico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.spot_catalog_absent_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.spot_catalog_absent_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.spot_catalog_collect_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.spot_catalog_collect_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.spot_health_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.spot_health_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.spot_stock_collect_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -743,21 +853,23 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.spot_typecode_map | anon | REFERENCES, SELECT, TRIGGER |
 | public.spot_typecode_map | authenticated | REFERENCES, SELECT, TRIGGER |
 | public.spot_typecode_map | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.step_up_audit_log | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.step_up_audit_log | authenticated | DELETE, REFERENCES, SELECT, TRIGGER |
 | public.step_up_audit_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.step_up_challenges | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.step_up_challenges | authenticated | DELETE, REFERENCES, SELECT, TRIGGER |
 | public.step_up_challenges | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.step_up_tokens | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.step_up_tokens | authenticated | DELETE, REFERENCES, SELECT, TRIGGER |
 | public.step_up_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.stock_daily_summary | anon | REFERENCES, TRIGGER |
-| public.stock_daily_summary | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.stock_daily_summary | authenticated | REFERENCES, TRIGGER |
 | public.stock_daily_summary | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.stock_notes | anon | REFERENCES, TRIGGER |
 | public.stock_notes | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.stock_notes | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.stock_snapshots | anon | REFERENCES, TRIGGER |
-| public.stock_snapshots | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.stock_snapshots | authenticated | REFERENCES, TRIGGER |
 | public.stock_snapshots | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.stock_snapshots_archive | authenticated | SELECT |
+| public.stock_snapshots_archive | service_role | SELECT |
 | public.supplier_attribute_definitions | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.supplier_attribute_definitions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.supplier_branches | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -770,11 +882,10 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.supplier_colors | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.supplier_customization_options_raw | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.supplier_customization_options_raw | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.supplier_customization_raw | authenticated | SELECT |
 | public.supplier_customization_raw | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.supplier_field_mappings | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.supplier_field_mappings | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.supplier_field_priority | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.supplier_field_priority | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.supplier_freshness_alert_log | authenticated | SELECT |
 | public.supplier_freshness_alert_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.supplier_freshness_config | authenticated | SELECT |
@@ -790,7 +901,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.supplier_products_raw_history | authenticated | SELECT |
 | public.supplier_products_raw_history | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.supplier_products_raw_history_archive | authenticated | SELECT |
-| public.supplier_products_raw_history_archive | service_role | SELECT |
+| public.supplier_products_raw_history_archive | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.supplier_products_raw_history_default | anon | REFERENCES, TRIGGER |
 | public.supplier_products_raw_history_default | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.supplier_products_raw_history_default | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -859,10 +970,11 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.supplier_video_requirements | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.suppliers | authenticated | DELETE, INSERT, REFERENCES, TRIGGER, UPDATE |
 | public.suppliers | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.system_changelog | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.system_changelog | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.system_documentation | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.system_documentation | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.system_error_logs | anon | REFERENCES, TRIGGER |
+| public.system_error_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.system_error_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.system_kill_switches | authenticated | SELECT |
 | public.system_kill_switches | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.system_settings | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -882,14 +994,10 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.tecnicas_gravacao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.user_2fa_settings | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.user_2fa_settings | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.user_allowed_ips | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.user_allowed_ips | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.user_comparisons | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.user_comparisons | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.user_favorites | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.user_favorites | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.user_filter_presets | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
-| public.user_filter_presets | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.user_ip_allowlist | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.user_ip_allowlist | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.user_known_devices | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
@@ -908,20 +1016,27 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.user_search_history | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.user_token_revocations | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.user_token_revocations | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_ai_function_routing_effective | authenticated | SELECT |
 | public.v_ai_function_routing_effective | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_audit_cobertura_tecnicas | authenticated | SELECT |
 | public.v_audit_cobertura_tecnicas | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_audit_paradoxos_gravacao | authenticated | SELECT |
 | public.v_audit_paradoxos_gravacao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_blurhash_coverage | authenticated | SELECT |
 | public.v_blurhash_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_blurhash_summary | authenticated | SELECT |
 | public.v_blurhash_summary | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_catalog_stats | authenticated | SELECT |
 | public.v_catalog_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_category_keywords | authenticated | SELECT |
 | public.v_category_keywords | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_cf_drift_dashboard | authenticated | SELECT |
 | public.v_cf_drift_dashboard | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_cf_image_remediation | authenticated | SELECT |
 | public.v_cf_image_remediation | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_cf_recon_progress | authenticated | SELECT |
 | public.v_cf_recon_progress | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_color_coverage_monitor | authenticated | SELECT |
 | public.v_color_coverage_monitor | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_color_nuances_public | anon | SELECT |
 | public.v_color_nuances_public | authenticated | SELECT |
@@ -930,29 +1045,41 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_commemorative_dates_calendar | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_commemorative_dates_with_colors | authenticated | SELECT |
 | public.v_commemorative_dates_with_colors | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_compras_catalogo | anon | SELECT |
 | public.v_compras_catalogo | authenticated | SELECT |
 | public.v_compras_catalogo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_compras_precos_faixa | anon | SELECT |
 | public.v_compras_precos_faixa | authenticated | SELECT |
 | public.v_compras_precos_faixa | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_compras_precos_variante | authenticated | SELECT |
 | public.v_compras_precos_variante | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_connection_health | authenticated | SELECT |
 | public.v_connection_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_crm_callback_health | authenticated | SELECT |
 | public.v_crm_callback_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_db_health_audit | authenticated | SELECT |
 | public.v_db_health_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_db_health_check | authenticated | SELECT |
 | public.v_db_health_check | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_dimensions_source_divergence | authenticated | SELECT |
 | public.v_dimensions_source_divergence | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_enrichment_stats | authenticated | SELECT |
 | public.v_enrichment_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_gravacao_cobertura | authenticated | SELECT |
 | public.v_gravacao_cobertura | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_image_quality_stats | authenticated | SELECT |
 | public.v_image_quality_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_integration_credentials_metadata | authenticated | SELECT |
 | public.v_integration_credentials_metadata | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_kill_switch_hits_summary | authenticated | SELECT |
 | public.v_kill_switch_hits_summary | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_kit_completeness_by_supplier | authenticated | SELECT |
 | public.v_kit_completeness_by_supplier | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_kit_component_complete | authenticated | SELECT |
 | public.v_kit_component_complete | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_kit_component_completeness | authenticated | SELECT |
 | public.v_kit_component_completeness | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_kit_component_identity_health | authenticated | SELECT |
 | public.v_kit_component_identity_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_kit_component_media_public | anon | SELECT |
 | public.v_kit_component_media_public | authenticated | SELECT |
@@ -962,25 +1089,34 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_kit_component_print_areas_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_kit_component_skus | authenticated | SELECT |
 | public.v_kit_component_skus | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_kit_enrichment_dashboard | authenticated | SELECT |
 | public.v_kit_enrichment_dashboard | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_kit_ficha_pipeline_health | authenticated | SELECT |
 | public.v_kit_ficha_pipeline_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_kit_max_quantity | authenticated | SELECT |
 | public.v_kit_max_quantity | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_kit_pipeline_health | authenticated | SELECT |
 | public.v_kit_pipeline_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_kit_with_components | authenticated | SELECT |
 | public.v_kit_with_components | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_media_statistics | authenticated | SELECT |
 | public.v_media_statistics | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_media_stats | authenticated | SELECT |
 | public.v_media_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_monthly_costs | authenticated | SELECT |
 | public.v_monthly_costs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_my_markup_config | authenticated | SELECT |
 | public.v_my_markup_config | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_needs_enrichment | authenticated | SELECT |
 | public.v_needs_enrichment | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_performance_dashboard | authenticated | SELECT |
 | public.v_performance_dashboard | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_personalization_techniques_public | anon | SELECT |
 | public.v_personalization_techniques_public | authenticated | SELECT |
 | public.v_personalization_techniques_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_pipeline_next_step | authenticated | SELECT |
 | public.v_pipeline_next_step | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_pipeline_progress | authenticated | SELECT |
 | public.v_pipeline_progress | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_price_history_safe | authenticated | SELECT |
 | public.v_price_history_safe | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -992,9 +1128,11 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_product_compositions_public | anon | SELECT |
 | public.v_product_compositions_public | authenticated | SELECT |
 | public.v_product_compositions_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_product_image_hash_duplicates | authenticated | SELECT |
 | public.v_product_image_hash_duplicates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_product_images_cdn | authenticated | SELECT |
 | public.v_product_images_cdn | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_product_images_quality_gap | authenticated | SELECT |
 | public.v_product_images_quality_gap | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_product_properties_public | anon | SELECT |
 | public.v_product_properties_public | authenticated | SELECT |
@@ -1002,46 +1140,78 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_product_tags_public | anon | SELECT |
 | public.v_product_tags_public | authenticated | SELECT |
 | public.v_product_tags_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_product_tokens | authenticated | SELECT |
 | public.v_product_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_product_videos_cdn | authenticated | SELECT |
 | public.v_product_videos_cdn | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_product_videos_ready | authenticated | SELECT |
 | public.v_product_videos_ready | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_ai_coverage | authenticated | SELECT |
 | public.v_products_ai_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_products_complete | authenticated | SELECT |
 | public.v_products_complete | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_dimensions_audit | authenticated | SELECT |
 | public.v_products_dimensions_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_images_summary | authenticated | SELECT |
 | public.v_products_images_summary | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_products_kit_builder | authenticated | SELECT |
 | public.v_products_kit_builder | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_min_price | anon | SELECT |
+| public.v_products_min_price | authenticated | SELECT |
+| public.v_products_min_price | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_missing_primary_image | authenticated | SELECT |
 | public.v_products_missing_primary_image | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_name_audit | authenticated | SELECT |
 | public.v_products_name_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_pending_images | authenticated | SELECT |
 | public.v_products_pending_images | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.v_products_public | anon | SELECT |
 | public.v_products_public | authenticated | SELECT |
 | public.v_products_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_public_test | authenticated | SELECT |
 | public.v_products_public_test | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_products_with_tags | authenticated | SELECT |
 | public.v_products_with_tags | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_without_images | authenticated | SELECT |
 | public.v_products_without_images | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_products_without_video | authenticated | SELECT |
 | public.v_products_without_video | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_quote_seller_kpis | authenticated | SELECT |
 | public.v_quote_seller_kpis | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_r1_produto_familia | authenticated | SELECT |
+| public.v_r1_produto_familia | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_r1_produtos_sem_codigo | authenticated | SELECT |
+| public.v_r1_produtos_sem_codigo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_r1_variante_sufixo | authenticated | SELECT |
+| public.v_r1_variante_sufixo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_r1_variantes_sem_codigo | authenticated | SELECT |
+| public.v_r1_variantes_sem_codigo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_site_price_bands | anon | SELECT |
+| public.v_site_price_bands | authenticated | SELECT |
+| public.v_site_price_bands | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_site_product_techniques | anon | SELECT |
+| public.v_site_product_techniques | authenticated | SELECT |
+| public.v_site_product_techniques | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_site_products_public | anon | SELECT |
 | public.v_site_products_public | authenticated | SELECT |
 | public.v_site_products_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_slow_queries_analysis | authenticated | SELECT |
 | public.v_slow_queries_analysis | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_smoke_tests_latest_run | authenticated | SELECT |
 | public.v_smoke_tests_latest_run | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_smoke_tests_trend | authenticated | SELECT |
 | public.v_smoke_tests_trend | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_stock_velocity_safe | authenticated | SELECT |
 | public.v_stock_velocity_safe | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_super_filtro_options | authenticated | SELECT |
 | public.v_super_filtro_options | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_supplier_freshness | authenticated | SELECT |
 | public.v_supplier_freshness | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_suppliers_public | anon | SELECT |
 | public.v_suppliers_public | authenticated | SELECT |
 | public.v_suppliers_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_system_alerts | authenticated | SELECT |
 | public.v_system_alerts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_system_health_dashboard | authenticated | SELECT |
 | public.v_system_health_dashboard | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_tabela_preco_gravacao_oficial_public | anon | SELECT |
 | public.v_tabela_preco_gravacao_oficial_public | authenticated | SELECT |
@@ -1051,18 +1221,24 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_tags_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_top_patterns | authenticated | SELECT |
 | public.v_top_patterns | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_unmapped_images | authenticated | SELECT |
 | public.v_unmapped_images | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_variant_sale_prices_public | anon | SELECT |
 | public.v_variant_sale_prices_public | authenticated | SELECT |
 | public.v_variant_sale_prices_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_variants_with_commemorative_dates | authenticated | SELECT |
 | public.v_variants_with_commemorative_dates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_video_dashboard | authenticated | SELECT |
 | public.v_video_dashboard | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_video_validation_recent | authenticated | SELECT |
 | public.v_video_validation_recent | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_videos_pending | authenticated | SELECT |
 | public.v_videos_pending | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.v_videos_with_urls | authenticated | SELECT |
 | public.v_videos_with_urls | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_webhook_delivery_stats | authenticated | SELECT |
 | public.v_webhook_delivery_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.v_xbz_ficha_parse_queue | authenticated | SELECT |
 | public.v_xbz_ficha_parse_queue | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.variant_commemorative_dates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.variant_commemorative_dates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1086,39 +1262,71 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.visual_search_feedback | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.voice_command_logs | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.voice_command_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_active_products_missing_gold_images | authenticated | SELECT |
 | public.vw_active_products_missing_gold_images | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_ai_enrichment_status | authenticated | SELECT |
 | public.vw_ai_enrichment_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_ai_history_stats | authenticated | SELECT |
 | public.vw_ai_history_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_by_category | authenticated | SELECT |
 | public.vw_asia_products_by_category | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_by_color | authenticated | SELECT |
 | public.vw_asia_products_by_color | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_by_tag | authenticated | SELECT |
 | public.vw_asia_products_by_tag | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_errors | authenticated | SELECT |
 | public.vw_asia_products_errors | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_low_stock | authenticated | SELECT |
 | public.vw_asia_products_low_stock | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_pending | authenticated | SELECT |
 | public.vw_asia_products_pending | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_promo | authenticated | SELECT |
 | public.vw_asia_products_promo | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_asia_products_stats | authenticated | SELECT |
 | public.vw_asia_products_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_category_accessories | authenticated | SELECT |
 | public.vw_category_accessories | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_category_commemorative_dates | authenticated | SELECT |
 | public.vw_category_commemorative_dates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_category_completeness | authenticated | SELECT |
 | public.vw_category_completeness | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_category_mapping_gaps | authenticated | SELECT |
 | public.vw_category_mapping_gaps | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_category_target_audiences | authenticated | SELECT |
 | public.vw_category_target_audiences | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_category_variation_types | authenticated | SELECT |
 | public.vw_category_variation_types | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_classify_functions_status | authenticated | SELECT |
 | public.vw_classify_functions_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_color_coverage | authenticated | SELECT |
 | public.vw_color_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_color_mapping | authenticated | SELECT |
 | public.vw_color_mapping | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_component_types_usage | authenticated | SELECT |
 | public.vw_component_types_usage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_duplicate_images | authenticated | SELECT |
 | public.vw_duplicate_images | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_image_type_coherence | authenticated | SELECT |
 | public.vw_image_type_coherence | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_image_type_dropblockers | authenticated | SELECT |
 | public.vw_image_type_dropblockers | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_images_pending_dimensions | authenticated | SELECT |
 | public.vw_images_pending_dimensions | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_material_health | authenticated | SELECT |
 | public.vw_material_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_medallion_coverage | authenticated | SELECT |
 | public.vw_medallion_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_media_stats_by_type | authenticated | SELECT |
 | public.vw_media_stats_by_type | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_novelties_home_highlights | authenticated | SELECT |
 | public.vw_novelties_home_highlights | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_novelty_health | authenticated | SELECT |
 | public.vw_novelty_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_orphan_active_variants | authenticated | SELECT |
 | public.vw_orphan_active_variants | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_packaging_health | authenticated | SELECT |
 | public.vw_packaging_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_packaging_suppliers | authenticated | SELECT |
 | public.vw_packaging_suppliers | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_packagings_catalog | authenticated | SELECT |
 | public.vw_packagings_catalog | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1130,7 +1338,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_product_color_category_links | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_product_commemorative_dates | authenticated | SELECT |
 | public.vw_product_commemorative_dates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_product_images_health | authenticated | SELECT |
 | public.vw_product_images_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_product_images_variant_gap | authenticated | SELECT |
 | public.vw_product_images_variant_gap | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_product_notebook_complete | authenticated | SELECT |
 | public.vw_product_notebook_complete | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1138,8 +1348,11 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_product_novelties_active | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_product_packaging_options | authenticated | SELECT |
 | public.vw_product_packaging_options | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_products_ai_status | authenticated | SELECT |
 | public.vw_products_ai_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_products_by_date | authenticated | SELECT |
 | public.vw_products_by_date | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_products_by_property_category | authenticated | SELECT |
 | public.vw_products_by_property_category | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_products_commercial_packing | authenticated | SELECT |
 | public.vw_products_commercial_packing | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1147,13 +1360,19 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_products_min_quantity | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_products_packaging_info | authenticated | SELECT |
 | public.vw_products_packaging_info | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_products_pending_variants | authenticated | SELECT |
 | public.vw_products_pending_variants | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_products_seo_status | authenticated | SELECT |
 | public.vw_products_seo_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_products_thermal_status | authenticated | SELECT |
 | public.vw_products_thermal_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_products_with_properties | authenticated | SELECT |
 | public.vw_products_with_properties | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_produtos_sem_ncm | authenticated | SELECT |
 | public.vw_produtos_sem_ncm | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_property_statistics | authenticated | SELECT |
 | public.vw_property_statistics | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_qa_products_missing_images | authenticated | SELECT |
 | public.vw_qa_products_missing_images | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_rupture_confidence_audit | authenticated | SELECT |
 | public.vw_rupture_confidence_audit | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1161,6 +1380,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_rupture_gap_purchase | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_rupture_live_divergence | authenticated | SELECT |
 | public.vw_rupture_live_divergence | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_seo_dashboard | authenticated | SELECT |
 | public.vw_seo_dashboard | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_sitemap_all | authenticated | SELECT |
 | public.vw_sitemap_all | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1168,32 +1388,57 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_sitemap_categories | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_sitemap_products | authenticated | SELECT |
 | public.vw_sitemap_products | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_somarcas_materials | authenticated | SELECT |
 | public.vw_somarcas_materials | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_somarcas_pending | authenticated | SELECT |
 | public.vw_somarcas_pending | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_somarcas_stats | authenticated | SELECT |
 | public.vw_somarcas_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_somarcas_sync_status | authenticated | SELECT |
 | public.vw_somarcas_sync_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_source_channel_coverage | authenticated | SELECT |
 | public.vw_source_channel_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_spot_cf_health | authenticated | SELECT |
 | public.vw_spot_cf_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_spot_color_health | authenticated | SELECT |
 | public.vw_spot_color_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_spot_color_separator_reference | authenticated | SELECT |
 | public.vw_spot_color_separator_reference | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_spot_image_coverage | authenticated | SELECT |
 | public.vw_spot_image_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_spot_price_alerts | authenticated | SELECT |
 | public.vw_spot_price_alerts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_stock_quantity_outliers | authenticated | SELECT |
 | public.vw_stock_quantity_outliers | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_super_filtro_health | authenticated | SELECT |
 | public.vw_super_filtro_health | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_supplier_category_coverage | authenticated | SELECT |
 | public.vw_supplier_category_coverage | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_supplier_color_mappings | authenticated | SELECT |
 | public.vw_supplier_color_mappings | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_supplier_field_mappings_summary | authenticated | SELECT |
 | public.vw_supplier_field_mappings_summary | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_supplier_mapping_statistics | authenticated | SELECT |
 | public.vw_supplier_mapping_statistics | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_supplier_products_raw_errors | authenticated | SELECT |
 | public.vw_supplier_products_raw_errors | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_supplier_products_raw_status | authenticated | SELECT |
 | public.vw_supplier_products_raw_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_system_health_quick | authenticated | SELECT |
 | public.vw_system_health_quick | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_thermal_products | authenticated | SELECT |
 | public.vw_thermal_products | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_variant_sale_prices | authenticated | SELECT |
 | public.vw_variant_sale_prices | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_xbz_products_by_category | authenticated | SELECT |
 | public.vw_xbz_products_by_category | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_xbz_products_by_color | authenticated | SELECT |
 | public.vw_xbz_products_by_color | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_xbz_products_stats | authenticated | SELECT |
 | public.vw_xbz_products_stats | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_xbz_produtos_sem_imagem | authenticated | SELECT |
 | public.vw_xbz_produtos_sem_imagem | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.vw_xbz_scraping_status | authenticated | SELECT |
 | public.vw_xbz_scraping_status | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.webhook_deliveries | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.webhook_deliveries | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1205,6 +1450,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.webhook_dispatcher_log | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.webhook_outbox | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.webhook_outbox | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.webhook_request_nonces | authenticated | SELECT |
 | public.webhook_request_nonces | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.workspace_notifications | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.workspace_notifications | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1271,21 +1517,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 
 | coluna | role | privilégios |
 |---|---|---|
-| public.integration_credentials.created_at | authenticated | SELECT |
-| public.integration_credentials.created_by | authenticated | SELECT |
-| public.integration_credentials.credential_type | authenticated | SELECT |
-| public.integration_credentials.description | authenticated | SELECT |
-| public.integration_credentials.expires_at | authenticated | SELECT |
-| public.integration_credentials.id | authenticated | SELECT |
-| public.integration_credentials.is_active | authenticated | SELECT |
-| public.integration_credentials.length | authenticated | SELECT |
-| public.integration_credentials.masked_suffix | authenticated | SELECT |
-| public.integration_credentials.metadata | authenticated | SELECT |
-| public.integration_credentials.notes | authenticated | SELECT |
-| public.integration_credentials.provider | authenticated | SELECT |
-| public.integration_credentials.secret_name | authenticated | SELECT |
-| public.integration_credentials.updated_at | authenticated | SELECT |
-| public.integration_credentials.updated_by | authenticated | SELECT |
 | public.kit_component_print_areas.id | anon | SELECT |
 | public.kit_component_print_areas.is_active | anon | SELECT |
 | public.kit_component_print_areas.is_curved | anon | SELECT |
@@ -1322,6 +1553,43 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.products.id | anon | SELECT |
 | public.products.is_active | anon | SELECT |
 | public.products.is_deleted | anon | SELECT |
+| public.stock_daily_summary.created_at | authenticated | SELECT |
+| public.stock_daily_summary.id | authenticated | SELECT |
+| public.stock_daily_summary.net_change | authenticated | SELECT |
+| public.stock_daily_summary.product_id | authenticated | SELECT |
+| public.stock_daily_summary.restock_count | authenticated | SELECT |
+| public.stock_daily_summary.restock_detected | authenticated | SELECT |
+| public.stock_daily_summary.restock_quantity | authenticated | SELECT |
+| public.stock_daily_summary.restock_zero_to_positive | authenticated | SELECT |
+| public.stock_daily_summary.stock_close | authenticated | SELECT |
+| public.stock_daily_summary.stock_max | authenticated | SELECT |
+| public.stock_daily_summary.stock_min | authenticated | SELECT |
+| public.stock_daily_summary.stock_open | authenticated | SELECT |
+| public.stock_daily_summary.summary_date | authenticated | SELECT |
+| public.stock_daily_summary.supplier_branch_id | authenticated | SELECT |
+| public.stock_daily_summary.supplier_id | authenticated | SELECT |
+| public.stock_daily_summary.sync_count | authenticated | SELECT |
+| public.stock_daily_summary.units_depleted | authenticated | SELECT |
+| public.stock_daily_summary.units_restocked | authenticated | SELECT |
+| public.stock_daily_summary.variant_id | authenticated | SELECT |
+| public.stock_daily_summary.variant_supplier_source_id | authenticated | SELECT |
+| public.stock_snapshots.captured_at | authenticated | SELECT |
+| public.stock_snapshots.change_type | authenticated | SELECT |
+| public.stock_snapshots.id | authenticated | SELECT |
+| public.stock_snapshots.product_id | authenticated | SELECT |
+| public.stock_snapshots.stock_main_delta | authenticated | SELECT |
+| public.stock_snapshots.stock_main_new | authenticated | SELECT |
+| public.stock_snapshots.stock_main_old | authenticated | SELECT |
+| public.stock_snapshots.stock_other_delta | authenticated | SELECT |
+| public.stock_snapshots.stock_other_new | authenticated | SELECT |
+| public.stock_snapshots.stock_other_old | authenticated | SELECT |
+| public.stock_snapshots.stock_total_new | authenticated | SELECT |
+| public.stock_snapshots.stock_total_old | authenticated | SELECT |
+| public.stock_snapshots.supplier_branch_id | authenticated | SELECT |
+| public.stock_snapshots.supplier_id | authenticated | SELECT |
+| public.stock_snapshots.sync_source | authenticated | SELECT |
+| public.stock_snapshots.variant_id | authenticated | SELECT |
+| public.stock_snapshots.variant_supplier_source_id | authenticated | SELECT |
 | public.suppliers.active | authenticated | SELECT |
 | public.suppliers.address | authenticated | SELECT |
 | public.suppliers.api_base_url | authenticated | SELECT |
@@ -1363,12 +1631,59 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.suppliers.trading_name | authenticated | SELECT |
 | public.suppliers.updated_at | authenticated | SELECT |
 | public.suppliers.website | authenticated | SELECT |
+| public.v_products_public.ai_description | anon | SELECT |
+| public.v_products_public.ai_summary | anon | SELECT |
+| public.v_products_public.ai_title | anon | SELECT |
+| public.v_products_public.allows_personalization | anon | SELECT |
+| public.v_products_public.brand | anon | SELECT |
+| public.v_products_public.capacity_ml | anon | SELECT |
+| public.v_products_public.category_id | anon | SELECT |
+| public.v_products_public.color_swatches | anon | SELECT |
+| public.v_products_public.colors | anon | SELECT |
+| public.v_products_public.created_at | anon | SELECT |
+| public.v_products_public.description | anon | SELECT |
+| public.v_products_public.dimensions | anon | SELECT |
+| public.v_products_public.dimensions_display | anon | SELECT |
+| public.v_products_public.has_commercial_packaging | anon | SELECT |
+| public.v_products_public.has_gift_box | anon | SELECT |
+| public.v_products_public.height_cm | anon | SELECT |
+| public.v_products_public.id | anon | SELECT |
+| public.v_products_public.images | anon | SELECT |
+| public.v_products_public.is_active | anon | SELECT |
+| public.v_products_public.is_bestseller | anon | SELECT |
+| public.v_products_public.is_featured | anon | SELECT |
+| public.v_products_public.is_kit | anon | SELECT |
+| public.v_products_public.is_new | anon | SELECT |
+| public.v_products_public.length_cm | anon | SELECT |
+| public.v_products_public.main_category_id | anon | SELECT |
+| public.v_products_public.materials | anon | SELECT |
+| public.v_products_public.min_quantity | anon | SELECT |
+| public.v_products_public.name | anon | SELECT |
+| public.v_products_public.og_image_url | anon | SELECT |
+| public.v_products_public.primary_image_fallback_url | anon | SELECT |
+| public.v_products_public.primary_image_url | anon | SELECT |
+| public.v_products_public.set_image_url | anon | SELECT |
+| public.v_products_public.short_description | anon | SELECT |
+| public.v_products_public.sku | anon | SELECT |
+| public.v_products_public.slug | anon | SELECT |
+| public.v_products_public.updated_at | anon | SELECT |
+| public.v_products_public.weight_g | anon | SELECT |
+| public.v_products_public.width_cm | anon | SELECT |
 
 
 ## Sequences (roles da API)
 
 | sequence | role | privilégios |
 |---|---|---|
+| archive.sm_worker_partitions_id_seq | anon | USAGE, SELECT, UPDATE |
+| archive.sm_worker_partitions_id_seq | authenticated | USAGE, SELECT, UPDATE |
+| archive.sm_worker_partitions_id_seq | service_role | USAGE, SELECT, UPDATE |
+| public._bkp_f24_backfill_prata_20261211_id_seq | anon | SELECT, UPDATE |
+| public._bkp_f24_backfill_prata_20261211_id_seq | authenticated | USAGE, SELECT, UPDATE |
+| public._bkp_f24_backfill_prata_20261211_id_seq | service_role | USAGE, SELECT, UPDATE |
+| public._bkp_f3c_locked_fields_id_seq | anon | SELECT, UPDATE |
+| public._bkp_f3c_locked_fields_id_seq | authenticated | USAGE, SELECT, UPDATE |
+| public._bkp_f3c_locked_fields_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public._qa_pct_results_id_seq | anon | USAGE, SELECT, UPDATE |
 | public._qa_pct_results_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public._qa_pct_results_id_seq | service_role | USAGE, SELECT, UPDATE |
@@ -1423,9 +1738,12 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.schema_signature_drift_allowlist_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.schema_signature_drift_allowlist_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.schema_signature_drift_allowlist_id_seq | service_role | USAGE, SELECT, UPDATE |
-| public.sm_worker_partitions_id_seq | anon | USAGE, SELECT, UPDATE |
-| public.sm_worker_partitions_id_seq | authenticated | USAGE, SELECT, UPDATE |
-| public.sm_worker_partitions_id_seq | service_role | USAGE, SELECT, UPDATE |
+| public.spot_catalog_absent_log_id_seq | anon | SELECT, UPDATE |
+| public.spot_catalog_absent_log_id_seq | authenticated | USAGE, SELECT, UPDATE |
+| public.spot_catalog_absent_log_id_seq | service_role | USAGE, SELECT, UPDATE |
+| public.spot_catalog_collect_log_id_seq | anon | SELECT, UPDATE |
+| public.spot_catalog_collect_log_id_seq | authenticated | USAGE, SELECT, UPDATE |
+| public.spot_catalog_collect_log_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.spot_stock_collect_log_id_seq | anon | SELECT, UPDATE |
 | public.spot_stock_collect_log_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.spot_stock_collect_log_id_seq | service_role | USAGE, SELECT, UPDATE |
@@ -1464,7 +1782,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | graphql_public | supabase_admin | tables | postgres=arwdDxtm/supabase_admin, anon=arwdDxtm/supabase_admin, authenticated=arwdDxtm/supabase_admin, service_role=arwdDxtm/supabase_admin |
 | pgmq | postgres | sequences | pg_monitor=r/postgres |
 | pgmq | postgres | tables | pg_monitor=r/postgres |
-| public | postgres | functions | =X/postgres, postgres=X/postgres, authenticated=X/postgres, service_role=X/postgres |
+| public | postgres | functions | postgres=X/postgres, authenticated=X/postgres, service_role=X/postgres |
 | public | postgres | sequences | postgres=rwU/postgres, anon=rw/postgres, authenticated=rwU/postgres, service_role=rwU/postgres |
 | public | postgres | tables | postgres=arwdDxtm/postgres, anon=xtm/postgres, authenticated=arwdxtm/postgres, service_role=arwdDxtm/postgres |
 | public | supabase_admin | functions | postgres=X/supabase_admin, anon=X/supabase_admin, authenticated=X/supabase_admin, service_role=X/supabase_admin |

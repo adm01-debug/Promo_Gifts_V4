@@ -71,6 +71,7 @@
 | public.magazine_public_view_events_2027_02 | magazine_public_view_events_magazine_id_fkey | magazine_id | CASCADE |
 | public.magazine_public_view_events_2027_03 | magazine_public_view_events_magazine_id_fkey | magazine_id | CASCADE |
 | public.magazine_public_view_events_default | magazine_public_view_events_magazine_id_fkey | magazine_id | CASCADE |
+| public.magazine_recipient_links | magazine_recipient_links_magazine_id_fkey | magazine_id | RESTRICT |
 
 
 ## Índices
@@ -111,4 +112,4 @@
 | role | privilégios |
 |---|---|
 | authenticated | REFERENCES, SELECT, TRIGGER |
-| service_role | REFERENCES, SELECT, TRIGGER |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

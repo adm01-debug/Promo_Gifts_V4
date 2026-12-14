@@ -82,6 +82,7 @@
 | 63 | `freight_plan` | `jsonb` | sim |  |  | Plano de volumes do frete calculado no orÃ§amento (objeto JSON com version, itemsHash, computedAt, caixas e totais). NULL = orÃ§amento sem plano calculado. Objeto com menos de 256 KB. |
 | 64 | `freight_mix_mode` | `text` | sim |  |  | Escolha do vendedor para o frete: misturar produtos na mesma caixa ou separar. NULL = sem escolha. Produto marcado como "nÃ£o mistura" vence esta escolha. |
 | 65 | `show_freight_plan_to_client` | `boolean` | não | `false` |  | true = o bloco "Volumes estimados para transporte" aparece no PDF e na proposta do cliente. PadrÃ£o false: o plano Ã© interno. |
+| 66 | `issuer_company_id` | `uuid` | sim |  |  | DD-133: empresa que vai faturar; sai no rodape da proposta. NULL = proposta sem CNPJ/razao social. |
 
 
 ## Constraints
@@ -94,6 +95,7 @@
 | quotes_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES profiles(user_id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_freight_mix_mode_check | CHECK | `CHECK (freight_mix_mode IS NULL OR (freight_mix_mode = ANY (ARRAY['misturar'::text, 'separar'::text])))` |  |  | sim |
 | quotes_freight_plan_shape_check | CHECK | `CHECK (freight_plan IS NULL OR jsonb_typeof(freight_plan) = 'object'::text AND pg_column_size(freight_plan) < 262144)` |  |  | sim |
+| quotes_issuer_company_id_fkey | FOREIGN KEY | `FOREIGN KEY (issuer_company_id) REFERENCES issuer_companies(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | quotes_organization_id_fkey | FOREIGN KEY | `FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | quotes_parent_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (parent_quote_id) REFERENCES quotes(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
@@ -137,9 +139,12 @@
 | idx_quotes_created_at_status | btree | created_at, status, seller_id | não | sim | `(status = ANY (ARRAY['approved'::text, 'converted'::text]))` | `CREATE INDEX idx_quotes_created_at_status ON public.quotes USING btree (created_at, status, seller_id) WHERE (status = ANY (ARRAY['approved'::text, 'converted'::text]))` |
 | idx_quotes_created_by | btree | created_by | não | sim |  | `CREATE INDEX idx_quotes_created_by ON public.quotes USING btree (created_by)` |
 | idx_quotes_discount_approval_status | btree | discount_approval_status | não | sim | `(discount_approval_status IS NOT NULL)` | `CREATE INDEX idx_quotes_discount_approval_status ON public.quotes USING btree (discount_approval_status) WHERE (discount_approval_status IS NOT NULL)` |
+| idx_quotes_issuer_company_id | btree | issuer_company_id | não | sim | `(issuer_company_id IS NOT NULL)` | `CREATE INDEX idx_quotes_issuer_company_id ON public.quotes USING btree (issuer_company_id) WHERE (issuer_company_id IS NOT NULL)` |
+| idx_quotes_org_status | btree | organization_id, status | não | sim |  | `CREATE INDEX idx_quotes_org_status ON public.quotes USING btree (organization_id, status)` |
 | idx_quotes_organization_id | btree | organization_id | não | sim |  | `CREATE INDEX idx_quotes_organization_id ON public.quotes USING btree (organization_id)` |
 | idx_quotes_parent_quote_id | btree | parent_quote_id | não | sim |  | `CREATE INDEX idx_quotes_parent_quote_id ON public.quotes USING btree (parent_quote_id)` |
 | idx_quotes_seller_org_status | btree | seller_id, organization_id, status | não | sim |  | `CREATE INDEX idx_quotes_seller_org_status ON public.quotes USING btree (seller_id, organization_id, status)` |
+| idx_quotes_user_status | btree | created_by, status | não | sim |  | `CREATE INDEX idx_quotes_user_status ON public.quotes USING btree (created_by, status)` |
 | idx_quotes_valid_until | btree | valid_until | não | sim | `(status <> ALL (ARRAY['expired'::text, 'cancelled'::text, 'converted'::text, 'rejected'::text, 'draft'::text]))` | `CREATE INDEX idx_quotes_valid_until ON public.quotes USING btree (valid_until) WHERE (status <> ALL (ARRAY['expired'::text, 'cancelled'::text, 'converted'::text, 'rejected'::text, 'draft'::text]))` |
 | quotes_approval_token_key | btree | approval_token | sim | sim |  | `CREATE UNIQUE INDEX quotes_approval_token_key ON public.quotes USING btree (approval_token)` |
 | quotes_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX quotes_pkey ON public.quotes USING btree (id)` |
@@ -196,7 +201,10 @@
 | set_quote_number | BEFORE | INSERT | ROW | enabled | public.generate_quote_number |
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
 | trg_audit_quotes | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
+| trg_dispatch_quote_webhook_event | AFTER | INSERT OR UPDATE | ROW | enabled | public.dispatch_quote_webhook_event |
 | trg_notify_quote_status_change | AFTER | UPDATE | ROW | enabled | public.notify_quote_status_change |
+| trg_quotes_assert_status_transition | BEFORE | UPDATE | ROW | enabled | public.fn_quotes_assert_status_transition |
+| trg_quotes_block_champions_owned_status | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_block_champions_owned_status |
 | trg_quotes_block_delete_protected | BEFORE | DELETE | ROW | enabled | public.fn_quotes_block_delete_protected |
 | trg_quotes_calc_real_values | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_calc_real_values |
 | trg_quotes_discount_integrity_deferred | AFTER | INSERT OR UPDATE | ROW | enabled | public.fn_deferred_quote_discount_integrity |
@@ -204,6 +212,7 @@
 | trg_quotes_notify_champions | AFTER | UPDATE | ROW | enabled | public.fn_notify_champions_on_quote_status |
 | trg_quotes_sync_seller | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_sync_seller |
 | trg_quotes_validate_discount | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_validate_discount |
+| trg_quotes_validate_discount_amount | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quotes_validate_discount_amount |
 | trg_quotes_version | BEFORE | UPDATE | ROW | enabled | public.increment_quote_version |
 | trg_set_quote_sent_at | BEFORE | INSERT OR UPDATE | ROW | enabled | public.set_quote_sent_at |
 

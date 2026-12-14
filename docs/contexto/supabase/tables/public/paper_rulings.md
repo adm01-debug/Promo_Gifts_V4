@@ -1,6 +1,6 @@
 # public.paper_rulings
 
-> Tipo de pauta do papel interno do caderno
+> MANTIDO (catalogado 2026-12-09): Domínio de pautas de papel (liso, pautado, quadriculado; 5 linhas) para | Uso: fn_promote_notebook_specs:39075 (cron notebook-specs-daily, jobid 106); vw_product_notebook_complete:96510. Sem .from() no || Anterior: Tipo de pauta do papel interno do caderno
 
 | propriedade | valor |
 |---|---|

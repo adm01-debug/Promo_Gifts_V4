@@ -1,6 +1,6 @@
 # public.product_fiscal
 
-> [fix_version:satellite_fiscal_20260627] Satélite 1:1 de dados fiscais/tributários.
+> MANTIDO (catalogado 2026-12-09): Satélite 1:1 de dados fiscais do produto (NCM, IPI, UF de referência, e colunas previstas ean, gtin, warranty_months, cst_icms, cest). Espelho do que já vive em | Uso: Escrita apenas pelo gatilho trg_sync_product_fiscal em products (baseline:107360) via fn_sync_product_fiscal_on_change (baseline:51464, UPSERT). Nenhum leitor:… || Anterior: [fix_version:satellite_fiscal_20260627] Satélite 1:1 de dados fiscais/tributários.
  Colunas migradas de products: ncm_id, ncm_code, ipi_rate, tax_reference_state.
  Colunas novas (pipeline futuro): ean, gtin, warranty_months, cst_icms, cest.
  Sincronizado por trg_sync_product_fiscal.

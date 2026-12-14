@@ -17,6 +17,15 @@ BEGIN
       USING ERRCODE = '42501';
   END IF;
 
+  -- L632: decidir sem a versão lida é duplo clique/duas abas sem cerca — o
+  -- segundo gestor gravava decisão sobre decisão. Sem versão, não decide.
+  -- (O DEFAULT na assinatura fica só para não trocar a assinatura nominal:
+  -- qualquer chamada sem versão é recusada aqui, com 40001.)
+  IF _expected_version IS NULL THEN
+    RAISE EXCEPTION 'Versão esperada obrigatória: recarregue a solicitação antes de decidir.'
+      USING ERRCODE = '40001';
+  END IF;
+
   SELECT quote_id INTO _quote_id
   FROM public.discount_approval_requests WHERE id = _request_id;
   IF NOT FOUND THEN
@@ -38,12 +47,11 @@ BEGIN
   -- MAS só se a versão atual for a que a própria decisão produziu
   -- (esperada+1): alterações posteriores à decisão (ex.: validade editada)
   -- também bumpam version, e aí o retry não pode mais fingir sucesso.
-  -- Com _expected_version NULL (clientes antigos) o replay segue tolerado.
+  -- A versão é obrigatória (guarda acima), então o replay sempre compara.
   IF _request.status = _decision
      AND _request.admin_id IS NOT DISTINCT FROM _uid
      AND _request.admin_notes IS NOT DISTINCT FROM NULLIF(btrim(_admin_notes), '') THEN
-    IF _expected_version IS NOT NULL
-       AND _request.version > _expected_version + 1 THEN
+    IF _request.version > _expected_version + 1 THEN
       RAISE EXCEPTION 'Solicitação mudou após a decisão (versão esperada %, atual %). Recarregue e decida de novo.',
         _expected_version, _request.version
         USING ERRCODE = '40001';
@@ -62,10 +70,9 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
 
-  -- Optimistic locking: se o cliente leu a solicitação antes de decidir,
-  -- a versão tem que bater com a observada (NULL = não verificar, retrocompat).
-  IF _expected_version IS NOT NULL
-     AND _request.version IS DISTINCT FROM _expected_version THEN
+  -- Optimistic locking: a versão lida junto com a linha tem que bater com a
+  -- observada; qualquer escrita concorrente entre leitura e decisão vira 40001.
+  IF _request.version IS DISTINCT FROM _expected_version THEN
     RAISE EXCEPTION 'Solicitação mudou desde a leitura (versão esperada %, atual %). Recarregue e decida de novo.',
       _expected_version, _request.version
       USING ERRCODE = '40001';

@@ -43,6 +43,7 @@
 | seller_cart_items_cart_id_fkey | FOREIGN KEY | `FOREIGN KEY (cart_id) REFERENCES seller_carts(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | seller_cart_items_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | seller_cart_items_quantity_max | CHECK | `CHECK (quantity <= 999999)` |  |  | sim |
+| seller_cart_items_quantity_positive | CHECK | `CHECK (quantity >= 1)` |  |  | sim |
 | unique_cart_item_variant | UNIQUE | `UNIQUE NULLS NOT DISTINCT (cart_id, product_id, color_name)` |  |  | sim |
 
 

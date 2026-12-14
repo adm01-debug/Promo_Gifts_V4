@@ -1,6 +1,6 @@
 # public.video_sim_results
 
-> Resultados temporários de verificação/simulação de vídeos por fornecedor e YouTube ID, incluindo dimensões atuais/máximas, estado de fila e erro.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só fn_video_sim_upsert (baseline:56026, service_role) alimentada por script externo único com fn_video_sim_export (56006). Nenhum leitor em src/, edges, cron ou views. Policy sim_read (baseline:114583) está aberta a anon+authenticated com USING(true), mas o… || Anterior: Resultados temporários de verificação/simulação de vídeos por fornecedor e YouTube ID, incluindo dimensões atuais/máximas, estado de fila e erro.
 
 | propriedade | valor |
 |---|---|

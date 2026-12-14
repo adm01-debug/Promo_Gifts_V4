@@ -1,6 +1,6 @@
 # public.schema_drift_log
 
-> Fase 4 2026-05-22: log diario de comparacao Lovable<->Oficial. Powered by schema-drift-check edge function + pg_cron.
+> MANTIDO (catalogado 2026-12-09): Historico das comparacoes de schema (tabelas so no oficial / so no Lovable, diffs de colunas) usado para alertar alteracao indevida do | Uso: Cron schema-drift-check (11 2,8,14,20 * * *) -> fn_sync_local_drift_to_schema_drift_log (grava a partir de schema_signature_drift_log) e… || Anterior: Fase 4 2026-05-22: log diario de comparacao Lovable<->Oficial. Powered by schema-drift-check edge function + pg_cron.
 
 | propriedade | valor |
 |---|---|

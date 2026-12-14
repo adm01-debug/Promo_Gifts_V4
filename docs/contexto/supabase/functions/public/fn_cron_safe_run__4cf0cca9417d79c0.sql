@@ -6,6 +6,9 @@ CREATE OR REPLACE FUNCTION public.fn_cron_safe_run(p_key bigint, p_sql text, p_t
 AS $function$
 DECLARE v_start timestamptz := clock_timestamp(); v_duration_ms int;
 BEGIN
+  IF p_key IS NULL THEN
+    RAISE EXCEPTION 'fn_cron_safe_run [%]: p_key nulo — pg_try_advisory_xact_lock(NULL) não trava e o job rodaria sem exclusão mútua', p_job_label;
+  END IF;
   IF NOT pg_try_advisory_xact_lock(p_key) THEN
     RETURN format('[%s] SKIP: job ainda em execução (lock=%s)', p_job_label, p_key);
   END IF;

@@ -1,6 +1,6 @@
 # public.supplier_colors
 
-> Espelho por fornecedor das cores recebidas de APIs, incluindo códigos e payloads brutos. color_variation_id permite associar uma cor externa a public.color_variations.
+> MANTIDO (catalogado 2026-12-09): Espelho por fornecedor das cores recebidas das APIs (nome, código, hex, color_variation_id), usado para ligar cor do fornecedor à cor canônica via | Uso: Gatilho trg_auto_criar_equivalencia_spot AFTER INSERT (baseline:106334), fn_ingest_colors_batch (:31675), fn_match_canonical_color (:33741),… || Anterior: Espelho por fornecedor das cores recebidas de APIs, incluindo códigos e payloads brutos. color_variation_id permite associar uma cor externa a public.color_variations.
 
 | propriedade | valor |
 |---|---|

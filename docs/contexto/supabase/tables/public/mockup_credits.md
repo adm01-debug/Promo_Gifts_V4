@@ -1,6 +1,6 @@
 # public.mockup_credits
 
-> Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período.
+> MANTIDO (catalogado 2026-12-09): Conta de créditos (em R) por usuário para pagar geração de mockup por IA, com saldo e limites diário e | Uso: Só o gatilho trg_mgj_charge_credits (baseline:106740, função charge_mockup_credits_for_job :2399) e a RPC reset_mockup_credit_limits (:70831), nenhuma com… || Anterior: Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período.
 
 | propriedade | valor |
 |---|---|

@@ -88,12 +88,14 @@
 | tipo | PERMISSIVE |
 | roles | service_role |
 | USING |  |
-| WITH CHECK | `true` |
+| WITH CHECK | `((auth.jwt() ->> 'role'::text) = 'service_role'::text)` |
 
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_trim_connection_test_history | AFTER | INSERT | ROW | enabled | public.trim_connection_test_history |
 
 
 ## Grants

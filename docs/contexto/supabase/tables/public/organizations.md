@@ -1,6 +1,6 @@
 # public.organizations
 
-> Organizações cadastradas na aplicação. Agrupa usuários e registros de negócio que pertencem a uma mesma organização.
+> MANTIDO (catalogado 2026-12-09): Cadastro de organizações (tenant); hoje um único registro real (5db5aee1-...) exigido pela RLS de | Uso: fn_auto_assign_org_on_profile:15971, classify_product_universal:6130, create_organization_with_owner:9620, policies org_select_members/org_update_admins… || Anterior: Organizações cadastradas na aplicação. Agrupa usuários e registros de negócio que pertencem a uma mesma organização.
 
 | propriedade | valor |
 |---|---|

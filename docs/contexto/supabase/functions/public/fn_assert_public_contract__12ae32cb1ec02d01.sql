@@ -12,7 +12,8 @@ AS $function$
       (SELECT count(*) FROM v_products_public WHERE cost_price IS NOT NULL)                                        AS cost_leak,
       (SELECT count(*) FROM v_products_public WHERE suggested_price IS NOT NULL)                                   AS sugg_leak,
       (SELECT count(*) FROM products p WHERE p.is_active AND p.is_deleted IS NOT TRUE
-         AND NOT EXISTS (SELECT 1 FROM v_products_min_price m WHERE m.product_id=p.id))                            AS no_minprice,
+         AND NOT EXISTS (SELECT 1 FROM v_variant_sale_prices_public m
+                          WHERE m.product_id=p.id AND m.sale_price_1 IS NOT NULL))                                 AS no_minprice,
       (SELECT count(*) FROM product_variants pv WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.id=pv.product_id)) AS orphan_var,
       (SELECT count(*) FROM product_images pi WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.id=pi.product_id))   AS orphan_img,
       (SELECT count(*) FROM pg_matviews WHERE schemaname='analytics' AND NOT ispopulated)                          AS mv_unpop,

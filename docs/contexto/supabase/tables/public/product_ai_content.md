@@ -1,6 +1,6 @@
 # public.product_ai_content
 
-> [fix_version:satellite_ai_20260627] Satélite 1:1 de conteúdo gerado por AI.
+> MANTIDO (catalogado 2026-12-09): Satélite 1:1 do conteúdo gerado por IA (título, descrição, resumo, versão, modelo, data) com colunas de roadmap (key_benefits, use_cases, | Uso: Escrita apenas pelo gatilho trg_sync_product_ai_content (baseline:107344 -> fn_sync_product_ai_on_change, 51347). Nenhum leitor. O conteúdo de IA é lido de… || Anterior: [fix_version:satellite_ai_20260627] Satélite 1:1 de conteúdo gerado por AI.
  Colunas: ai_title, ai_description, ai_summary, ai_version, ai_model, ai_generated_at.
  Colunas extras para roadmap: key_benefits[], use_cases[], ai_keywords[].
  Sincronizado por trg_sync_product_ai_content.

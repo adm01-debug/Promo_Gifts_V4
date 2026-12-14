@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 13 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -47,14 +47,24 @@
 
 ## Policies (RLS)
 
-### `Users read own roles`
+### `user_roles_admin_manage_v4`
 
 | campo | valor |
 |---|---|
-| comando | SELECT |
+| comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id))` |
+| USING | `(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| WITH CHECK | `(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+
+### `user_roles_delete_admin_v2`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |
 | WITH CHECK |  |
 
 ### `user_roles_delete_guarded`
@@ -67,6 +77,16 @@
 | USING | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))     ELSE is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) END` |
 | WITH CHECK |  |
 
+### `user_roles_insert_admin_v2`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |
+
 ### `user_roles_insert_guarded`
 
 | campo | valor |
@@ -76,6 +96,76 @@
 | roles | authenticated |
 | USING |  |
 | WITH CHECK | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))     ELSE (EXISTS ( SELECT 1        FROM user_roles ur       WHERE ((ur.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (ur.role = ANY (ARRAY['dev'::app_role, 'supervisor'::app_role, 'admin'::app_role]))))) END` |
+
+### `user_roles_org_admin_manage_v2`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| WITH CHECK |  |
+
+### `user_roles_select_v2`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `true` |
+| WITH CHECK |  |
+
+### `user_roles_self_read`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(auth.uid() = user_id)` |
+| WITH CHECK |  |
+
+### `user_roles_self_read_v4`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(auth.uid() = user_id)` |
+| WITH CHECK |  |
+
+### `user_roles_supervisor_read_v2`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_supervisor_or_above(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| WITH CHECK |  |
+
+### `user_roles_supervisor_read_v4`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_supervisor_or_above(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| WITH CHECK |  |
+
+### `user_roles_update_admin_v2`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin_strict(auth.uid()) OR is_dev(auth.uid()))` |
+| WITH CHECK |  |
 
 ### `user_roles_update_guarded`
 

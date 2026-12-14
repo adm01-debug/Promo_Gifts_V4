@@ -1,6 +1,6 @@
 # public.binding_colors
 
-> Vocabulário de cores de espiral/encadernação, com código hexadecimal opcional.
+> MANTIDO (catalogado 2026-12-09): Vocabulário de cores de espiral/encadernação (4 linhas). Preenche | Uso: fn_promote_notebook_specs resolve a cor (baseline:39079). Essa função roda no cron notebook-specs-daily, ’7 5 * * *’, ativo (cron_jobs.json, jobid 106, via… || Anterior: Vocabulário de cores de espiral/encadernação, com código hexadecimal opcional.
 
 | propriedade | valor |
 |---|---|

@@ -1,6 +1,6 @@
 # public.supplier_video_requirements
 
-> Requisitos técnicos de vídeo por fornecedor: dimensões mínimas/ideais, duração, tamanho máximo e formatos permitidos. Usado para validar vídeos antes de ingestão/publicação.
+> MANTIDO (catalogado 2026-12-09): Requisitos de vídeo por fornecedor (resolução mínima e ideal, duração, tamanho máximo, formatos): SPOT 720x480, PROMO_BRINDES 1280x720, ASIA 720x480, DEFAULT 640x480. Validam vídeos do produto na… | Uso: validate_video_requirements (baseline:75429/75434) <- fn_validate_video_on_change (55347) <- triggers trg_validate_video_on_insert e… || Anterior: Requisitos técnicos de vídeo por fornecedor: dimensões mínimas/ideais, duração, tamanho máximo e formatos permitidos. Usado para validar vídeos antes de ingestão/publicação.
 
 | propriedade | valor |
 |---|---|

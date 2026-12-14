@@ -1,6 +1,6 @@
 # public.paper_weights
 
-> Gramatura em g/m² do papel dos cadernos
+> MANTIDO (catalogado 2026-12-09): Domínio de gramaturas de papel (9 linhas, weight_gsm) para | Uso: fn_promote_notebook_specs:39076 (cron notebook-specs-daily, jobid 106); vw_product_notebook_complete:96511. Sem .from() no || Anterior: Gramatura em g/m² do papel dos cadernos
 
 | propriedade | valor |
 |---|---|

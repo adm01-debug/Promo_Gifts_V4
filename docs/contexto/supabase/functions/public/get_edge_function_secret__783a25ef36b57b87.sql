@@ -13,10 +13,10 @@ BEGIN
     'CRON_SECRET',
     'HASH_PRODUCT_IMAGES_CRON_SECRET',
     'GENERATE_BLURHASHES_CRON_SECRET',
-    'BACKFILL_DIM_CRON_SECRET'
+    'BACKFILL_DIM_CRON_SECRET',
+    'ASIA_INGESTION_CRON_SECRET'
   ) THEN
-    RAISE EXCEPTION 'Nome de secret nao autorizado: %', _name
-      USING ERRCODE = 'insufficient_privilege';
+    RAISE EXCEPTION 'Nome de secret nao autorizado: %', _name USING ERRCODE = 'insufficient_privilege';
   END IF;
 
   SELECT decrypted_secret INTO _secret
@@ -25,8 +25,7 @@ BEGIN
   LIMIT 1;
 
   IF _secret IS NULL THEN
-    RAISE EXCEPTION 'Secret % nao encontrado no vault', _name
-      USING ERRCODE = 'no_data_found';
+    RAISE EXCEPTION 'Secret % nao encontrado no vault', _name USING ERRCODE = 'no_data_found';
   END IF;
 
   RETURN _secret;

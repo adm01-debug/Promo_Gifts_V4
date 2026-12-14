@@ -5,29 +5,36 @@ CREATE OR REPLACE FUNCTION public.get_abc_curve(p_metric character varying DEFAU
  SET search_path TO 'public'
 AS $function$
 WITH product_metrics AS (
-    SELECT 
+    SELECT
         p.id AS product_id,
         p.sku,
         p.name,
         CASE p_metric
             -- Revenue: soma de quantity * unit_price dos pedidos
             WHEN 'revenue' THEN COALESCE(
-                (SELECT SUM(oi.quantity * oi.unit_price) 
-                 FROM order_items oi 
+                (SELECT SUM(oi.quantity * oi.unit_price)
+                 FROM order_items oi
                  WHERE oi.product_id = p.id),
                 0
             )
             -- Quantity: soma de unidades vendidas
             WHEN 'quantity' THEN COALESCE(
-                (SELECT SUM(oi.quantity)::NUMERIC 
-                 FROM order_items oi 
+                (SELECT SUM(oi.quantity)::NUMERIC
+                 FROM order_items oi
                  WHERE oi.product_id = p.id),
                 0
             )
-            -- Stock Value: valor em estoque
+            -- Stock Value: valor em estoque (custo da fonte ativa da variante)
             WHEN 'stock_value' THEN COALESCE(
-                (SELECT SUM(pv.stock_quantity * COALESCE(pv.price_1, 0))
+                (SELECT SUM(pv.stock_quantity * COALESCE(src.cost_price, 0))
                  FROM product_variants pv
+                 LEFT JOIN LATERAL (
+                     SELECT vss.cost_price
+                     FROM variant_supplier_sources vss
+                     WHERE vss.variant_id = pv.id AND vss.is_active = true
+                     ORDER BY vss.price_updated_at DESC NULLS LAST
+                     LIMIT 1
+                 ) src ON true
                  WHERE pv.product_id = p.id),
                 0
             )
@@ -38,31 +45,39 @@ WITH product_metrics AS (
             (SELECT SUM(pv.stock_quantity) FROM product_variants pv WHERE pv.product_id = p.id),
             0
         )::INTEGER AS stock_quantity,
-        -- Valor em estoque (usando price_1)
+        -- Valor em estoque (custo da fonte ativa da variante)
         COALESCE(
-            (SELECT SUM(pv.stock_quantity * COALESCE(pv.price_1, 0)) 
-             FROM product_variants pv WHERE pv.product_id = p.id),
+            (SELECT SUM(pv.stock_quantity * COALESCE(src.cost_price, 0))
+             FROM product_variants pv
+             LEFT JOIN LATERAL (
+                 SELECT vss.cost_price
+                 FROM variant_supplier_sources vss
+                 WHERE vss.variant_id = pv.id AND vss.is_active = true
+                 ORDER BY vss.price_updated_at DESC NULLS LAST
+                 LIMIT 1
+             ) src ON true
+             WHERE pv.product_id = p.id),
             0
         ) AS stock_value
     FROM products p
     WHERE p.is_active = true AND p.deleted_at IS NULL
 ),
 ranked_products AS (
-    SELECT 
+    SELECT
         ROW_NUMBER() OVER (ORDER BY pm.metric_value DESC)::INTEGER AS rank_position,
         pm.product_id,
         pm.sku::VARCHAR,
         pm.name::VARCHAR,
         pm.metric_value::NUMERIC,
         (pm.metric_value / NULLIF(SUM(pm.metric_value) OVER (), 0) * 100)::NUMERIC(10,2) AS percentage,
-        (SUM(pm.metric_value) OVER (ORDER BY pm.metric_value DESC) / 
+        (SUM(pm.metric_value) OVER (ORDER BY pm.metric_value DESC) /
          NULLIF(SUM(pm.metric_value) OVER (), 0) * 100)::NUMERIC(10,2) AS cumulative_percentage,
         pm.stock_quantity,
         pm.stock_value::NUMERIC
     FROM product_metrics pm
     WHERE pm.metric_value > 0
 )
-SELECT 
+SELECT
     rp.rank_position,
     rp.product_id,
     rp.sku,
@@ -70,7 +85,7 @@ SELECT
     rp.metric_value,
     rp.percentage,
     rp.cumulative_percentage,
-    CASE 
+    CASE
         WHEN rp.cumulative_percentage <= 80 THEN 'A'
         WHEN rp.cumulative_percentage <= 95 THEN 'B'
         ELSE 'C'

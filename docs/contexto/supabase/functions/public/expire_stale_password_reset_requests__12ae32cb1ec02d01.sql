@@ -8,7 +8,7 @@ DECLARE
   expired_count integer;
 BEGIN
   UPDATE public.password_reset_requests
-     SET status = 'expired',
+     SET status = 'rejected',
          reviewed_at = now(),
          reviewer_notes = COALESCE(reviewer_notes, '') ||
            '[auto-expired after 7 days pending]'

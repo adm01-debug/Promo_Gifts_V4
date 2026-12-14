@@ -23,5 +23,16 @@ BEGIN
   INSERT INTO public.smoke_test_runs (ran_at, test_name, result)
   SELECT v_ran_at, test_name, result
   FROM public.fn_run_smoke_tests();
+
+  INSERT INTO public.smoke_test_runs (ran_at, test_name, test_category, result, details)
+  SELECT v_ran_at,
+         'categorization_' || c.test_id || '_' || c.test_name,
+         'categorizacao',
+         CASE WHEN COALESCE(c.passed, false)
+              THEN '✅ PASS'
+              ELSE '❌ FAIL: esperado ' || COALESCE(c.expected, 'NULL') || ' obtido ' || COALESCE(c.actual, 'NULL')
+         END,
+         'esperado ' || COALESCE(c.expected, 'NULL') || ' | obtido ' || COALESCE(c.actual, 'NULL')
+  FROM public.fn_smoke_tests_categorization() AS c;
 END
 $function$

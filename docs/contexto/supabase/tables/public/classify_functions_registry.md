@@ -1,6 +1,6 @@
 # public.classify_functions_registry
 
-> Registro de funções de classificação automática de produtos.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só o conjunto v2: trigger_auto_classify_product (baseline:74057) e register/enable/disable/get_classify_functions, mais a view vw_classify_functions_status. Nenhuma está em src/, edge ou cron. A função trigger_auto_classify_product não está ligada a trigger… || Anterior: Registro de funções de classificação automática de produtos.
 Adicionar nova função = INSERT nesta tabela. O trigger lê dinamicamente.
 Criada em 31/01/2026.
 

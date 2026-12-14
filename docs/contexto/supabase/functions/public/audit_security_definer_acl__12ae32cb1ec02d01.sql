@@ -9,7 +9,8 @@ AS $function$
            p.proacl,
            (pg_get_function_result(p.oid) = 'trigger') AS is_trigger,
            (p.proname IN (
-             'submit_quote_response','get_quote_token_by_value','check_login_rate_limit'
+             'submit_quote_response','get_quote_token_by_value','check_login_rate_limit',
+             'magazine_recipient_open','magazine_recipient_progress'
            ) OR (
              p.proname = 'get_quote_token_public'
              AND pg_get_function_identity_arguments(p.oid) = '_token text'

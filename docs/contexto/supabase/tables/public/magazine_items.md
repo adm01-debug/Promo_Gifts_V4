@@ -81,4 +81,4 @@
 | role | privilégios |
 |---|---|
 | authenticated | REFERENCES, SELECT, TRIGGER |
-| service_role | REFERENCES, SELECT, TRIGGER |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

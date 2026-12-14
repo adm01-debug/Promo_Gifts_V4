@@ -1,6 +1,6 @@
 # public.product_deactivation_requests
 
-> Solicitações de desativação de produtos — requerem aprovação de usuário credenciado (admin+). Regra: produto NUNCA é desativado automaticamente pelo pipeline.
+> MANTIDO (catalogado 2026-12-09): Fila de pedidos de desativação de produto que exigem aprovação de admin+ (regra: nenhum produto é desativado sem aprovação explícita), com motivo, solicitante, decisão e | Uso: UI e RPC ativas: src/hooks/products/useDiscontinuedProducts.ts chama fn_list_deactivation_requests (l.221), fn_request_product_deactivation (l.265),… || Anterior: Solicitações de desativação de produtos — requerem aprovação de usuário credenciado (admin+). Regra: produto NUNCA é desativado automaticamente pelo pipeline.
 
 | propriedade | valor |
 |---|---|
@@ -67,7 +67,11 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_pdr_approved_by | btree | approved_by | não | sim |  | `CREATE INDEX idx_pdr_approved_by ON public.product_deactivation_requests USING btree (approved_by)` |
 | idx_pdr_product_id | btree | product_id | não | sim |  | `CREATE INDEX idx_pdr_product_id ON public.product_deactivation_requests USING btree (product_id)` |
+| idx_pdr_rejected_by | btree | rejected_by | não | sim |  | `CREATE INDEX idx_pdr_rejected_by ON public.product_deactivation_requests USING btree (rejected_by)` |
+| idx_pdr_requested_by | btree | requested_by | não | sim |  | `CREATE INDEX idx_pdr_requested_by ON public.product_deactivation_requests USING btree (requested_by)` |
+| idx_pdr_supplier_id | btree | supplier_id | não | sim |  | `CREATE INDEX idx_pdr_supplier_id ON public.product_deactivation_requests USING btree (supplier_id)` |
 | idx_product_deactivation_requests_approved_by | btree | approved_by | não | sim |  | `CREATE INDEX idx_product_deactivation_requests_approved_by ON public.product_deactivation_requests USING btree (approved_by)` |
 | idx_product_deactivation_requests_rejected_by | btree | rejected_by | não | sim |  | `CREATE INDEX idx_product_deactivation_requests_rejected_by ON public.product_deactivation_requests USING btree (rejected_by)` |
 | idx_product_deactivation_requests_requested_by | btree | requested_by | não | sim |  | `CREATE INDEX idx_product_deactivation_requests_requested_by ON public.product_deactivation_requests USING btree (requested_by)` |

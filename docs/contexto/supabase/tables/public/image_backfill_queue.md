@@ -1,6 +1,6 @@
 # public.image_backfill_queue
 
-> Fila de backfill de metadados (blurhash, hash, dims, file_size, reupload). 2026-06-17 — Claude.
+> MANTIDO (catalogado 2026-12-09): Fila de tarefas de backfill de metadados de imagem (blurhash, content_hash, dimensões, tamanho de arquivo, reupload). 116.383 linhas, todas ’done’, 80 MB. O último item é de 2026-10-13 e blurhash… | Uso: Crons ativos: backfill-queue-reap-stuck → fn_backfill_queue_reap_stuck (baseline:18466), cleanup-skipped-backfill-items, refresh-backfill-queue-expiry e… || Anterior: Fila de backfill de metadados (blurhash, hash, dims, file_size, reupload). 2026-06-17 — Claude.
 
 | propriedade | valor |
 |---|---|
@@ -78,4 +78,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

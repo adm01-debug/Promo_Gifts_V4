@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_xbz_populate_images_from_site(p_supplier_id
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'extensions'
  SET statement_timeout TO '300s'
 AS $function$
 DECLARE

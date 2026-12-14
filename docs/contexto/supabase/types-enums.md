@@ -17,5 +17,5 @@
 | public.role_migration_status | enum | pending, running, completed, failed, cancelled | public.role_migration_batches.status |
 | public.silver_norm_status | enum | raw, normalizing, normalized, validated, rejected, promoted |  |
 | public.step_up_action | enum | promote_dev, demote_dev, mcp_full_issue, mcp_full_escalate, secret_rotation, secret_revoke, mcp_key_revoke, mcp_key_rotate | public.step_up_audit_log.action, public.step_up_challenges.action, public.step_up_tokens.action |
-| public.supplier_raw_status | enum | pending, processing, processed, failed, skipped, quarantined | public.supplier_customization_raw.status, public.supplier_products_raw.images_status, public.supplier_products_raw.site_status, public.supplier_products_raw.status, public.supplier_products_raw.stock_status, public.vw_products_pending_variants.bronze_status |
+| public.supplier_raw_status | enum | pending, processing, processed, failed, skipped, quarantined | public._bkp_spr_cor_requeue_20261220.status, public.supplier_customization_raw.status, public.supplier_products_raw.images_status, public.supplier_products_raw.site_status, public.supplier_products_raw.status, public.supplier_products_raw.stock_status, public.vw_products_pending_variants.bronze_status |
 | public.tipo_cor_enum | enum | solid, metalica, fluorescente, pastel, neon, especial |  |

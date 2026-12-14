@@ -137,9 +137,15 @@ BEGIN
          THEN '✅ PASS'
          ELSE '❌ FAIL: anon can read internal badge tables (hardening regression)' END;
   RETURN QUERY SELECT 'anon_grant_v_products_public'::text,
-    CASE WHEN has_table_privilege('anon','public.v_products_public','SELECT')
+    CASE WHEN has_any_column_privilege('anon','public.v_products_public','SELECT')
          THEN '✅ PASS'
          ELSE '❌ FAIL: anon missing SELECT on v_products_public' END;
+  RETURN QUERY SELECT 'anon_sem_codigo_fornecedor_v_products_public'::text,
+    CASE WHEN NOT has_column_privilege('anon','public.v_products_public','supplier_reference','SELECT')
+          AND NOT has_column_privilege('anon','public.v_products_public','sku_promo','SELECT')
+          AND NOT has_function_privilege('anon','public.get_catalog_bestseller_page(text,integer,integer)','execute')
+         THEN '✅ PASS'
+         ELSE '❌ FAIL: anon voltou a ler o codigo do fornecedor (supplier_reference/sku_promo/mais vendidos)' END;
   RETURN QUERY SELECT 'anon_secdef_fns_blocked'::text,
     CASE WHEN NOT has_function_privilege('anon','public.user_is_org_member(uuid)','execute')
           AND NOT has_function_privilege('anon','public.is_coord_or_above(uuid)','execute')

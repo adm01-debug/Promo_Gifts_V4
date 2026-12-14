@@ -1,6 +1,6 @@
 # public.analytics_events
 
-> [Etapa 7] RLS corrigido: SELECT escopado a self+supervisor (era USING true vazando). INSERT permite anon (tracking público) sem atribuir a user. DELETE só dev.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém grava nem lê: zero .from(’analytics_events’) em src/ e edges (só types.ts e a lista SYSTEM_TABLES em supabase/functions/_shared/external-db-config.ts:127, que a bloqueia). Só o trigger trg_anon_rate_guard (baseline:106241) e VACUUM semanal (cron… || Anterior: [Etapa 7] RLS corrigido: SELECT escopado a self+supervisor (era USING true vazando). INSERT permite anon (tracking público) sem atribuir a user. DELETE só dev.
 
 | propriedade | valor |
 |---|---|
@@ -52,7 +52,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `is_dev(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 ### `ae_insert_anon`
@@ -73,7 +73,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `((user_id IS NULL) OR (user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
+| WITH CHECK | `((user_id IS NULL) OR (user_id = ( SELECT auth.uid() AS uid)))` |
 
 ### `ae_select_own_or_coord`
 
@@ -82,7 +82,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
+| USING | `((user_id = ( SELECT auth.uid() AS uid)) OR is_coord_or_above(( SELECT auth.uid() AS uid)))` |
 | WITH CHECK |  |
 
 

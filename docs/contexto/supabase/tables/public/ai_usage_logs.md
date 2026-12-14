@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -58,6 +58,36 @@
 
 ## Policies (RLS)
 
+### `Authenticated users can view own usage`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `true` |
+| WITH CHECK |  |
+
+### `Service role can insert AI usage logs`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | service_role |
+| USING |  |
+| WITH CHECK | `((auth.jwt() ->> 'role'::text) = 'service_role'::text)` |
+
+### `Service role can update AI usage logs`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | service_role |
+| USING | `true` |
+| WITH CHECK | `true` |
+
 ### `ai_usage_logs_user_own`
 
 | campo | valor |
@@ -65,7 +95,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `(is_dev() OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'supervisor'::app_role) OR (user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
+| USING | `(is_dev() OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) OR (user_id = ( SELECT auth.uid() AS uid)))` |
 | WITH CHECK |  |
 
 

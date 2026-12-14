@@ -1,6 +1,6 @@
 # public.magazine_duplicate_requests
 
-> Ledger de idempotência para pedidos de duplicação de revistas. A chave composta por ator e idempotency_key impede cópias duplicadas e relaciona origem/edição solicitada ao novo registro.
+> MANTIDO (catalogado 2026-12-09): Livro de idempotência da duplicação de revistas: a chave (ator, idempotency_key) impede criar duas cópias quando o clique é | Uso: RPC magazine_duplicate_v2 (baseline:66055-66067) lê e grava; chamada por src/services/magazineService.ts:686. Cron purge-magazine-duplicate-requests (domingo… || Anterior: Ledger de idempotência para pedidos de duplicação de revistas. A chave composta por ator e idempotency_key impede cópias duplicadas e relaciona origem/edição solicitada ao novo registro.
 
 | propriedade | valor |
 |---|---|
@@ -90,4 +90,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

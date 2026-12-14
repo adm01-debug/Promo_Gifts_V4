@@ -9,6 +9,7 @@ DECLARE
   v_log_ok     timestamptz;
   v_bronze     timestamptz;
   v_ultimo     timestamptz;
+  v_ouro       timestamptz;
   v_parado     boolean;
   v_chave      text;
   v_atraso_h   numeric;
@@ -42,7 +43,15 @@ BEGIN
     FROM public.supplier_products_raw r
    WHERE r.supplier_id = ANY (v_ids);
 
-  v_ultimo   := GREATEST(v_log_ok, v_bronze);   -- GREATEST ignora NULL; NULL so se as duas forem nulas
+  -- Estoque gravado no Ouro: a fn_spot_stock_fast_sync atualiza variant_supplier_sources.last_synced_at.
+  -- 'stocks ok' no log e stock_synced_at do Bronze so provam que a resposta da SPOT chegou; ficam no
+  -- retorno para diagnostico, mas nao decidem mais se o estoque esta parado (13/12: Bronze em dia,
+  -- Ouro parado desde 03:25 e o alerta dizia que estava tudo certo).
+  SELECT max(vss.last_synced_at) INTO v_ouro
+    FROM public.variant_supplier_sources vss
+   WHERE vss.supplier_id = ANY (v_ids);
+
+  v_ultimo   := v_ouro;
   v_parado   := v_ultimo IS NULL OR v_ultimo < now() - p_horas * interval '1 hour';
   v_atraso_h := CASE WHEN v_ultimo IS NULL THEN NULL
                      ELSE round(EXTRACT(EPOCH FROM (now() - v_ultimo)) / 3600.0, 1) END;
@@ -109,7 +118,7 @@ BEGIN
 
   RETURN jsonb_build_object(
     'parado', v_parado, 'limite_horas', p_horas,
-    'ultimo_estoque_em', v_ultimo, 'ultimo_log_ok', v_log_ok, 'ultimo_bronze', v_bronze,
+    'ultimo_estoque_em', v_ultimo, 'ultimo_ouro', v_ouro, 'ultimo_log_ok', v_log_ok, 'ultimo_bronze', v_bronze,
     'atraso_horas', v_atraso_h, 'destinatarios', v_destino,
     'alertas_novos', v_novas, 'alertas_encerrados', v_resolvidas, 'avisos_de_volta', v_voltou,
     'checked_at', now());

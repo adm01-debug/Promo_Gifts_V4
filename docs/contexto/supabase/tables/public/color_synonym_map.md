@@ -1,6 +1,6 @@
 # public.color_synonym_map
 
-> Mapeamento de nomes de cores do fornecedor para color_variations canônico.
+> MANTIDO (catalogado 2026-12-09): Sinônimos de nome de cor do fornecedor para cor canônica (ex.: Fumê -> Preto, Azul Marinho -> Azul, Bronze -> Prata, Vinho -> Vermelho). 13 linhas, origem xbz_verified e | Uso: fn_match_canonical_color, passo P3.5 (baseline:33748-33753), usada pelo trigger de variante (baseline:34578, 106370) e por fn_standardize_variant; também… || Anterior: Mapeamento de nomes de cores do fornecedor para color_variations canônico.
 Usado para corrigir discrepâncias entre como o fornecedor nomeia as cores
 nas imagens vs como o pipeline de variantes as padroniza.
 Exemplos: Fumê (XBZ) → Preto, Cinza Claro (XBZ) → Cinza.

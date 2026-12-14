@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -70,7 +70,27 @@
 | USING | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (user_roles.role = ANY (ARRAY['dev'::app_role, 'supervisor'::app_role, 'admin'::app_role])))))` |
 | WITH CHECK |  |
 
-### `Anyone can request a password reset (validated)`
+### `Anyone can request a password reset`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING |  |
+| WITH CHECK | `true` |
+
+### `Users can only see their own requests`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `((auth.uid() = user_id) OR (auth.role() = 'service_role'::text))` |
+| WITH CHECK |  |
+
+### `prr_insert_validated`
 
 | campo | valor |
 |---|---|
@@ -78,13 +98,14 @@
 | tipo | PERMISSIVE |
 | roles | anon, authenticated |
 | USING |  |
-| WITH CHECK | `((email ~* '^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$'::text) AND ((length(email) >= 5) AND (length(email) <= 254)) AND (status = 'pending'::text) AND (reviewed_at IS NULL) AND (reviewed_by IS NULL) AND (reviewer_notes IS NULL) AND (user_id IS NULL))` |
+| WITH CHECK | `((email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'::text) AND (length(email) <= 320) AND (NOT (EXISTS ( SELECT 1    FROM password_reset_requests prr   WHERE ((lower(prr.email) = lower(password_reset_requests.email)) AND (prr.requested_at > (now() - '00:01:00'::interval)))))))` |
 
 
 ## Triggers
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| tr_handle_password_reset_request | BEFORE | INSERT | ROW | enabled | public.handle_password_reset_request |
 | trg_anon_rate_guard | BEFORE | INSERT | ROW | enabled | public.fn_anon_insert_rate_guard |
 | trg_password_reset_rate_limit | BEFORE | INSERT | ROW | enabled | public.enforce_password_reset_rate_limit |
 
@@ -93,6 +114,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, TRIGGER |
+| anon | INSERT, REFERENCES, TRIGGER |
 | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

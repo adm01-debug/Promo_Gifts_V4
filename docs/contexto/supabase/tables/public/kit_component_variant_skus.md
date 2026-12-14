@@ -1,6 +1,6 @@
 # public.kit_component_variant_skus
 
-> Identidade materializada de cada componente POR VARIANTE de kit. component_sku = SKU_variante-slot (ex.: 18891A-PRE-K1). Destrava asset por componente/cor (primary_image_url). Sincronizar com fn_refresh_kit_component_variant_skus().
+> MANTIDO (catalogado 2026-12-09): Mapa de SKU de peça por variante (cor) de componente de kit, com guarda para não vender peça isolada. 4.253 linhas, última atualização em 2026-11-24. Serve à identidade de peças e à saúde dos | Uso: Cron ativo kit-component-variant-skus-refresh (20 */6 * * *) → fn_refresh_kit_component_variant_skus (baseline:41577). Gatilho trg_kcvs_guard →… || Anterior: Identidade materializada de cada componente POR VARIANTE de kit. component_sku = SKU_variante-slot (ex.: 18891A-PRE-K1). Destrava asset por componente/cor (primary_image_url). Sincronizar com fn_refresh_kit_component_variant_skus().
 
 | propriedade | valor |
 |---|---|

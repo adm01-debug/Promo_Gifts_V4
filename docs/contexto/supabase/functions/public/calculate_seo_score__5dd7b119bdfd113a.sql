@@ -88,8 +88,10 @@ BEGIN
   ELSIF v_faq_count >= 1 THEN v_score := v_score + 3;
   END IF;
 
-  -- product_specifications movida para archive em 2026-06-15 (sempre vazia)
-  SELECT COUNT(*) INTO v_spec_count FROM archive.product_specifications WHERE product_id = p_product_id AND is_active = true;
+  -- FIX 20261206: era archive.product_specifications (inexistente -> 42P01 em todo
+  -- produto, engolido pelo EXCEPTION de fn_update_all_seo_scores). A tabela viva de
+  -- especificações é public.product_properties e não tem coluna is_active.
+  SELECT COUNT(*) INTO v_spec_count FROM product_properties WHERE product_id = p_product_id;
   IF v_spec_count >= 5 THEN v_score := v_score + 5;
   ELSIF v_spec_count >= 1 THEN v_score := v_score + 3;
   END IF;

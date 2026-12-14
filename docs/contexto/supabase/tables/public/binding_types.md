@@ -1,6 +1,6 @@
 # public.binding_types
 
-> Vocabulário de tipos de encadernação para especificações de cadernos e materiais gráficos.
+> MANTIDO (catalogado 2026-12-09): Vocabulário de tipos de encadernação (espiral, wire-o, argolas/fichário, costura etc., 8 linhas), com max_sheets. Preenche | Uso: fn_promote_notebook_specs (baseline:39078), no cron notebook-specs-daily (jobid 106, ativo). FK product_notebook_specs_binding_type_id_fkey (baseline:108981).… || Anterior: Vocabulário de tipos de encadernação para especificações de cadernos e materiais gráficos.
 
 | propriedade | valor |
 |---|---|

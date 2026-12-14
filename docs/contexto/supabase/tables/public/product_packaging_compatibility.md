@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -68,6 +68,26 @@
 
 
 ## Policies (RLS)
+
+### `product_packaging_compatibility_admin_insert`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+
+### `product_packaging_compatibility_admin_update`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 
 ### `product_packaging_compatibility_public_read`
 

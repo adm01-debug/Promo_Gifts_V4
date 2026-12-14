@@ -1,6 +1,6 @@
 # public.color_equivalences
 
-> De-para entre uma cor de fornecedor (supplier_colors) e a variação/nuance canônica Promo. verified/is_active controlam a confiança operacional; is_primary indica o mapeamento principal quando há alternativas.
+> MANTIDO (catalogado 2026-12-09): De-para entre cor do fornecedor (supplier_colors) e a variação/nuance canônica Promo (color_variations), com qualidade do match, confiança e mapeamento principal. 292 | Uso: Núcleo do pipeline de cores no banco: fn_match_canonical_color (P3 e P4, baseline:33716+), chamada por trg_auto_resolve_variant_color em product_variants… || Anterior: De-para entre uma cor de fornecedor (supplier_colors) e a variação/nuance canônica Promo. verified/is_active controlam a confiança operacional; is_primary indica o mapeamento principal quando há alternativas.
 
 | propriedade | valor |
 |---|---|

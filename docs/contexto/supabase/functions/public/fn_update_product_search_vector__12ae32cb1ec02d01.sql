@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION public.fn_update_product_search_vector()
  RETURNS trigger
  LANGUAGE plpgsql
- SET search_path TO 'public'
+ SET search_path TO 'public', 'extensions'
 AS $function$
 BEGIN
   IF (TG_OP = 'INSERT')

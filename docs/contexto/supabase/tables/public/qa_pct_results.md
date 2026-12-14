@@ -1,6 +1,6 @@
 # public._qa_pct_results
 
-> Resultados detalhados de testes de regressão de percentuais/limiares, incluindo valores de entrada, bloco esperado/observado e aprovação do caso.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. Sem referência em funções, views, crons, src/ ou edges. O ’criação de tabela’ está só no baseline (supabase/baseline/20261208120000_baseline_schema.sql:77625) e foi criada ao vivo. RLS ligada em… || Anterior: Resultados detalhados de testes de regressão de percentuais/limiares, incluindo valores de entrada, bloco esperado/observado e aprovação do caso.
 
 | propriedade | valor |
 |---|---|
@@ -53,8 +53,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| WITH CHECK | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 
 
 ## Triggers
@@ -66,4 +66,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

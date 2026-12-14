@@ -23,6 +23,7 @@
 | 3 | `event_type` | `text` | não |  |  |  |
 | 4 | `event_data` | `jsonb` | sim |  |  |  |
 | 5 | `created_at` | `timestamp with time zone` | sim | `now()` |  |  |
+| 6 | `destination_path` | `text` | sim |  |  | The intended destination of the navigation (e.g., "/" or "previous_page"). |
 
 
 ## Constraints

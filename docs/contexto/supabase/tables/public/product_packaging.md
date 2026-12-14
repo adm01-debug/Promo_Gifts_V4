@@ -1,6 +1,6 @@
 # public.product_packaging
 
-> [ARQ 2026-06-26] Fonte SILVER de embalagem. LIDA por fn_promote_packaging_to_gold para popular products (has_optional_packaging, packing_classification, etc). Satélite vivo — MANTER.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Único leitor é fn_promote_packaging_to_gold (baseline:39188, linhas 39205/39233), que NÃO tem chamador: nenhum cron em cron_jobs.json, nenhuma edge em supabase/functions, nenhuma outra função referencia o nome, e a migration que o criou… || Anterior: [ARQ 2026-06-26] Fonte SILVER de embalagem. LIDA por fn_promote_packaging_to_gold para popular products (has_optional_packaging, packing_classification, etc). Satélite vivo — MANTER.
 
 | propriedade | valor |
 |---|---|

@@ -2,38 +2,31 @@ CREATE OR REPLACE FUNCTION public.fn_process_webhook_outbox_batch(_batch_size in
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'extensions', 'net'
+ SET search_path TO 'public', 'extensions', 'net', 'vault'
 AS $function$
--- FIX 2026-06-23 v2: TRY-CATCH obrigatório — COALESCE não captura RAISE
+-- FIX 2026-12-09 v3: x-dispatcher-secret + corpo {event,payload} (contrato da edge
+-- webhook-dispatcher), segredo do vault, e contagem de tentativas correta no erro.
 DECLARE
   _processed integer := 0;
   _skipped   integer := 0;
-  _endpoint  text;
+  _endpoint  text := 'https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/webhook-dispatcher';
   _secret    text;
   _req_id    bigint;
   rec        RECORD;
 BEGIN
-  -- ── Endpoint ────────────────────────────────────────────────────────────
-  -- OBRIGATÓRIO: TRY-CATCH aqui. COALESCE não funciona pois
-  -- get_edge_function_secret usa RAISE EXCEPTION (não retorna NULL).
-  BEGIN
-    _endpoint := public.get_edge_function_secret('WEBHOOK_DISPATCHER_URL');
-  EXCEPTION WHEN OTHERS THEN
-    _endpoint := 'https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/webhook-dispatcher';
-  END;
+  SELECT ds.decrypted_secret INTO _secret
+    FROM vault.decrypted_secrets ds
+   WHERE ds.name = 'WEBHOOK_DISPATCHER_SECRET'
+   LIMIT 1;
 
-  -- ── Secret de autenticação ───────────────────────────────────────────────
-  BEGIN
-    _secret := public.get_edge_function_secret('WEBHOOK_SECRET');
-  EXCEPTION WHEN OTHERS THEN
-    BEGIN
-      _secret := public.get_edge_function_secret('WEBHOOK_DISPATCHER_SECRET');
-    EXCEPTION WHEN OTHERS THEN
-      _secret := '';
-    END;
-  END;
+  IF _secret IS NULL OR _secret = '' THEN
+    RETURN jsonb_build_object(
+      'error', 'WEBHOOK_DISPATCHER_SECRET ausente no vault',
+      'processed', 0,
+      'fix_version', 'v3_20261209'
+    );
+  END IF;
 
-  -- ── Processar batch ──────────────────────────────────────────────────────
   FOR rec IN
     SELECT id, event, payload, attempts, max_attempts
     FROM public.webhook_outbox
@@ -53,11 +46,11 @@ BEGIN
       SELECT net.http_post(
         url     := _endpoint,
         headers := jsonb_build_object(
-          'Content-Type',    'application/json',
-          'x-webhook-secret', _secret,
-          'x-event-type',    rec.event
+          'Content-Type',       'application/json',
+          'x-dispatcher-secret', _secret,
+          'x-event-type',       rec.event
         ),
-        body := rec.payload::text
+        body := jsonb_build_object('event', rec.event, 'payload', rec.payload)
       ) INTO _req_id;
 
       UPDATE public.webhook_outbox
@@ -71,11 +64,11 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN
       UPDATE public.webhook_outbox
       SET status          = CASE
-                              WHEN rec.attempts >= rec.max_attempts THEN 'dead_letter'
+                              WHEN rec.attempts + 1 >= rec.max_attempts THEN 'dead_letter'
                               ELSE 'pending'
                             END,
           error_message   = SQLERRM,
-          next_attempt_at = NOW() + (POWER(2, LEAST(rec.attempts, 5)) * INTERVAL '1 minute'),
+          next_attempt_at = NOW() + (POWER(2, LEAST(rec.attempts + 1, 5)) * INTERVAL '1 minute'),
           updated_at      = NOW()
       WHERE id = rec.id;
 
@@ -87,7 +80,7 @@ BEGIN
     'processed', _processed,
     'skipped',   _skipped,
     'endpoint',  _endpoint,
-    'fix_version', 'v2_20260623'
+    'fix_version', 'v3_20261209'
   );
 
 EXCEPTION WHEN OTHERS THEN

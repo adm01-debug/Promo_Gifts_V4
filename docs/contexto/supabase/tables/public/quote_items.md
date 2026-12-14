@@ -63,6 +63,7 @@
 | chk_quote_items_qty_pos | CHECK | `CHECK (quantity > 0)` |  |  | sim |
 | chk_quote_items_subtotal_positive | CHECK | `CHECK (subtotal >= 0::numeric)` |  |  | sim |
 | chk_quote_items_unit_price_nonneg | CHECK | `CHECK (unit_price IS NULL OR unit_price >= 0::numeric)` |  |  | sim |
+| quote_items_color_required | CHECK | `CHECK (color_name IS NOT NULL AND length(btrim(color_name)) > 0) NOT VALID` |  |  | não |
 | quote_items_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | quote_items_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quote_items_product_variant_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_variant_id) REFERENCES product_variants(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
@@ -140,6 +141,7 @@
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
 | trg_audit_quote_items | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
 | trg_prevent_non_admin_quote_item_price_change | BEFORE | UPDATE | ROW | enabled | public.prevent_non_admin_quote_item_price_change |
+| trg_quote_items_assert_moq | BEFORE | INSERT | ROW | enabled | public.fn_quote_items_assert_moq |
 | trg_quote_items_calc_subtotal | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_quote_items_calc_subtotal |
 | trg_quote_items_discount_integrity_deferred | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_deferred_quote_discount_integrity |
 | trg_quote_items_parent_immutable | BEFORE | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_quote_children_enforce_parent_immutability |

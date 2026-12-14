@@ -1,6 +1,6 @@
 # public.supplier_unit_conversions
 
-> Regras de conversão de unidades (global ou por fornecedor)
+> MANTIDO (catalogado 2026-12-09): Fatores de conversão de unidade (m para cm, kg para g, lb para g, L para mL etc.) usados ao normalizar medidas vindas dos fornecedores. 17 | Uso: fn_convert_unit (baseline:21731) <- fn_apply_transform (13652) <- fn_standardize_variant (49759/49798/49862) e fn_standardize_raw (49460) <-… || Anterior: Regras de conversão de unidades (global ou por fornecedor)
 
 | propriedade | valor |
 |---|---|

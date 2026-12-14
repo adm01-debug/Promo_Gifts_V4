@@ -1,6 +1,6 @@
 # public.conversation_event_history
 
-> Histórico de eventos multimodais de conversa (texto, imagem, áudio, vídeo, arquivo ou sistema), com payload de mídia, tokens e request_id.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só a função expert_chat_log_event (baseline:10870), sem chamador em src/edges/crons, e policies que a ligam a conversation_audit_logs (baseline:109872, 110234). O chat atual guarda texto simples em expert_messages (baseline:81212: role, content), sem mídia;… || Anterior: Histórico de eventos multimodais de conversa (texto, imagem, áudio, vídeo, arquivo ou sistema), com payload de mídia, tokens e request_id.
 
 | propriedade | valor |
 |---|---|

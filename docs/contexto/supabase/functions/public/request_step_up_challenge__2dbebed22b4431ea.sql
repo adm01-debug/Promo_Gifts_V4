@@ -1,6 +1,7 @@
 CREATE OR REPLACE FUNCTION public.request_step_up_challenge(_action step_up_action, _target_ref text DEFAULT NULL::text, _ip inet DEFAULT NULL::inet, _user_agent text DEFAULT NULL::text)
  RETURNS TABLE(challenge_id uuid, otp_plain text, expires_at timestamp with time zone)
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 DECLARE
@@ -22,8 +23,8 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO _recent_count
-  FROM public.step_up_challenges
-  WHERE user_id = _uid AND created_at > (now() - interval '1 hour');
+  FROM public.step_up_challenges c
+  WHERE c.user_id = _uid AND c.created_at > (now() - interval '1 hour');
 
   IF _recent_count >= 5 THEN
     INSERT INTO public.step_up_audit_log(user_id, action, target_ref, event_type, ip_address, user_agent)

@@ -1,6 +1,6 @@
 # public.dashboard_insights_cache
 
-> Cache de respostas/insights de dashboard por usuário, função e cache_key, com modelo, duração e expiração. O payload é transitório e pode ser regenerado.
+> MANTIDO (catalogado 2026-12-09): Cache por usuário/função/cache_key das respostas de insights de IA (payload, modelo, duração, expira em 6h), para não repetir chamadas de IA | Uso: Acesso é pela view de compatibilidade ai_insights_cache (baseline:78575-78585): edge supabase/functions/market-intelligence-insights/index.ts:275 (leitura) e… || Anterior: Cache de respostas/insights de dashboard por usuário, função e cache_key, com modelo, duração e expiração. O payload é transitório e pode ser regenerado.
 
 | propriedade | valor |
 |---|---|

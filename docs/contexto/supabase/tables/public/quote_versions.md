@@ -1,6 +1,6 @@
 # public.quote_versions
 
-> Snapshots imutáveis de versões de um orçamento, associados a quotes.id e numerados por version_number. snapshot registra o estado capturado; change_summary descreve a alteração que originou a versão.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nunca foi alimentada (0 linhas) e nao tem escritor: nenhum trigger nem funcao insere (so policy de INSERT para service_role, baseline:114234); unica leitura e a funcao compare_quote_snapshots/compare_quote_versions (baseline:8423-8439, GRANT authenticated em… || Anterior: Snapshots imutáveis de versões de um orçamento, associados a quotes.id e numerados por version_number. snapshot registra o estado capturado; change_summary descreve a alteração que originou a versão.
 
 | propriedade | valor |
 |---|---|

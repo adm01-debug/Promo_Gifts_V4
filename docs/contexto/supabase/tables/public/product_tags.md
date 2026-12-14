@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 6 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -95,6 +95,16 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING | `(EXISTS ( SELECT 1    FROM products p   WHERE ((p.id = product_tags.product_id) AND user_belongs_to_org(p.organization_id))))` |
+| WITH CHECK |  |
+
+### `product_tags_select_public`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING | `true` |
 | WITH CHECK |  |
 
 

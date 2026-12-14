@@ -1,6 +1,6 @@
 # public.mockup_credit_transactions
 
-> Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup.
+> MANTIDO (catalogado 2026-12-09): Livro-razão dos créditos de mockup (bônus, cobrança, estorno, compra) com saldo antes e | Uso: Só a função de gatilho charge_mockup_credits_for_job (baseline:2429-2435), que depende de mockup_generation_jobs, vazia e nunca inserida pelo app. Sem .from em… || Anterior: Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup.
 
 | propriedade | valor |
 |---|---|
@@ -48,6 +48,9 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_mct_credit_account_id | btree | credit_account_id | não | sim |  | `CREATE INDEX idx_mct_credit_account_id ON public.mockup_credit_transactions USING btree (credit_account_id)` |
+| idx_mct_job_id | btree | job_id | não | sim |  | `CREATE INDEX idx_mct_job_id ON public.mockup_credit_transactions USING btree (job_id)` |
+| idx_mct_mockup_id | btree | mockup_id | não | sim |  | `CREATE INDEX idx_mct_mockup_id ON public.mockup_credit_transactions USING btree (mockup_id)` |
 | idx_mockup_credit_transactions_credit_account_id | btree | credit_account_id | não | sim |  | `CREATE INDEX idx_mockup_credit_transactions_credit_account_id ON public.mockup_credit_transactions USING btree (credit_account_id)` |
 | idx_mockup_credit_transactions_job_id | btree | job_id | não | sim |  | `CREATE INDEX idx_mockup_credit_transactions_job_id ON public.mockup_credit_transactions USING btree (job_id)` |
 | idx_mockup_credit_transactions_mockup_id | btree | mockup_id | não | sim |  | `CREATE INDEX idx_mockup_credit_transactions_mockup_id ON public.mockup_credit_transactions USING btree (mockup_id)` |

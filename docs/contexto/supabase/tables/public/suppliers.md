@@ -12,7 +12,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | analytics.mv_media_health, public.mv_stock_rupture_alert, public.mv_supplier_reliability, public.v_compras_catalogo, public.v_dimensions_source_divergence, public.v_kit_completeness_by_supplier, public.v_kit_component_complete, public.v_kit_component_identity_health, public.v_kit_enrichment_dashboard, public.v_kit_pipeline_health, public.v_product_active_badge, public.v_products_ai_coverage, public.v_products_dimensions_audit, public.v_products_name_audit, public.v_products_pending_images, public.v_supplier_freshness, public.v_suppliers_public, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.vw_category_mapping_gaps, public.vw_color_coverage, public.vw_color_mapping, public.vw_material_health, public.vw_medallion_coverage, public.vw_packaging_suppliers, public.vw_packagings_catalog, public.vw_product_notebook_complete, public.vw_products_commercial_packing, public.vw_products_packaging_info, public.vw_products_pending_variants, public.vw_products_seo_status, public.vw_produtos_sem_ncm, public.vw_source_channel_coverage, public.vw_spot_cf_health, public.vw_spot_image_coverage, public.vw_spot_price_alerts, public.vw_supplier_category_coverage, public.vw_supplier_color_mappings, public.vw_supplier_field_mappings_summary, public.vw_supplier_products_raw_errors, public.vw_supplier_products_raw_status, public.vw_variant_sale_prices, public.vw_xbz_produtos_sem_imagem |
+| usada por views | analytics.mv_media_health, public.mv_stock_rupture_alert, public.mv_supplier_reliability, public.v_compras_catalogo, public.v_dimensions_source_divergence, public.v_kit_completeness_by_supplier, public.v_kit_component_complete, public.v_kit_component_identity_health, public.v_kit_enrichment_dashboard, public.v_kit_pipeline_health, public.v_products_ai_coverage, public.v_products_dimensions_audit, public.v_products_name_audit, public.v_products_pending_images, public.v_supplier_freshness, public.v_suppliers_public, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.vw_category_mapping_gaps, public.vw_color_coverage, public.vw_color_mapping, public.vw_material_health, public.vw_medallion_coverage, public.vw_packaging_suppliers, public.vw_packagings_catalog, public.vw_products_packaging_info, public.vw_products_pending_variants, public.vw_products_seo_status, public.vw_produtos_sem_ncm, public.vw_source_channel_coverage, public.vw_spot_cf_health, public.vw_spot_image_coverage, public.vw_spot_price_alerts, public.vw_supplier_category_coverage, public.vw_supplier_color_mappings, public.vw_supplier_field_mappings_summary, public.vw_supplier_products_raw_errors, public.vw_supplier_products_raw_status, public.vw_variant_sale_prices, public.vw_xbz_produtos_sem_imagem |
 
 
 ## Colunas
@@ -68,7 +68,7 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | chk_low_stock_threshold_positive | CHECK | `CHECK (low_stock_threshold > 0)` |  |  | sim |
-| suppliers_cnpj_digits_only_chk | CHECK | `CHECK (cnpj IS NULL OR cnpj ~ '^[0-9]+$'::text)` |  |  | sim |
+| suppliers_cnpj_digits_only_chk | CHECK | `CHECK (cnpj IS NULL OR cnpj ~ '^[0-9A-Z]{14}$'::text)` |  |  | sim |
 | suppliers_cnpj_length_chk | CHECK | `CHECK (cnpj IS NULL OR length(cnpj) = 14)` |  |  | sim |
 | suppliers_code_key | UNIQUE | `UNIQUE (code)` |  |  | sim |
 | suppliers_organization_id_fkey | FOREIGN KEY | `FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
@@ -79,10 +79,12 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
-| public.attribute_equivalences | attribute_equivalences_supplier_id_fkey | supplier_id | NO ACTION |
+| archive.attribute_equivalences | attribute_equivalences_supplier_id_fkey | supplier_id | NO ACTION |
+| archive.supplier_field_priority | supplier_field_priority_supplier_id_fkey | supplier_id | NO ACTION |
 | public.color_synonym_map | color_synonym_map_supplier_id_fkey | supplier_id | NO ACTION |
 | public.markup_configurations | markup_configurations_supplier_id_fkey | supplier_id | CASCADE |
 | public.pipeline_known_issues | pipeline_known_issues_supplier_id_fkey | supplier_id | NO ACTION |
+| public.product_code_aliases | product_code_aliases_supplier_id_fkey | supplier_id | NO ACTION |
 | public.product_deactivation_requests | product_deactivation_requests_supplier_id_fkey | supplier_id | NO ACTION |
 | public.product_included_packagings | product_included_packagings_supplier_id_fkey | supplier_id | SET NULL |
 | public.product_novelties | fk_pn_supplier | supplier_id | SET NULL |
@@ -100,7 +102,6 @@
 | public.supplier_colors | supplier_colors_supplier_id_fkey | supplier_id | CASCADE |
 | public.supplier_customization_raw | supplier_customization_raw_supplier_id_fkey | supplier_id | RESTRICT |
 | public.supplier_field_mappings | supplier_field_mappings_supplier_id_fkey | supplier_id | NO ACTION |
-| public.supplier_field_priority | supplier_field_priority_supplier_id_fkey | supplier_id | NO ACTION |
 | public.supplier_freshness_alert_log | supplier_freshness_alert_log_supplier_id_fkey | supplier_id | NO ACTION |
 | public.supplier_import_batches | supplier_import_batches_supplier_id_fkey | supplier_id | NO ACTION |
 | public.supplier_materials | supplier_materials_supplier_id_fkey | supplier_id | CASCADE |
@@ -183,6 +184,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| suppliers_api_credentials_guard_trg | BEFORE | INSERT OR UPDATE | ROW | enabled | public.suppliers_api_credentials_guard |
 | trg_audit_suppliers | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
 
 

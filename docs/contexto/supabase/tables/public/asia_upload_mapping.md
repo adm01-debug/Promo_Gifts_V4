@@ -1,6 +1,6 @@
 # public.asia_upload_mapping
 
-> Rastreia requisições pg_net para upload de imagens Asia Import ao Cloudflare Images
+> MANTIDO (catalogado 2026-12-09): Rastreia cada requisição pg_net enviada ao Cloudflare Images para a fila de imagens da Asia (request_id, queue_id, status pending, done ou stale). Liga a resposta HTTP assíncrona ao item da | Uso: Interna e ativa, chamada pelo cron asia-image-uploader via fn_asia_run_image_cycle. fn_asia_dispatch_queue_batch faz INSERT (baseline:14140),… || Anterior: Rastreia requisições pg_net para upload de imagens Asia Import ao Cloudflare Images
 
 | propriedade | valor |
 |---|---|

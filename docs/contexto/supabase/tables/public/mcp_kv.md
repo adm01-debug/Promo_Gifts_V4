@@ -1,6 +1,6 @@
 # public.mcp_kv
 
-> Armazenamento key/value interno do MCP em JSONB, com timestamp de atualização e lock_until para coordenação temporária.
+> MANTIDO (catalogado 2026-12-09): Armazém chave-valor interno do gateway MCP (guarda credencial de terceiro, hoje a chave ’higgsfield_creds’) com trava temporária | Uso: Só pelas RPCs mcp_kv_get, mcp_kv_set e mcp_kv_try_lock (baseline:67726-67780), que exigem segredo conferido por mcp_kv_check_secret contra o Vault… || Anterior: Armazenamento key/value interno do MCP em JSONB, com timestamp de atualização e lock_until para coordenação temporária.
 
 | propriedade | valor |
 |---|---|
@@ -60,4 +60,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

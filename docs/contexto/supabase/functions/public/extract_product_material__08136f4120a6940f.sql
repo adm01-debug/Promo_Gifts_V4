@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION public.extract_product_material(product_name text, product_description text DEFAULT ''::text)
  RETURNS jsonb
  LANGUAGE plpgsql
- IMMUTABLE
+ STABLE
  SET search_path TO 'public', 'extensions'
 AS $function$
 DECLARE

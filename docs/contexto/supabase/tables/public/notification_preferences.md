@@ -1,6 +1,6 @@
 # public.notification_preferences
 
-> Preferências de notificação por usuário para canais e categorias de eventos.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. Só aparece na lista de tabelas de sistema bloqueadas em supabase/functions/_shared/external-db-config.ts:125. A UI viva usa user_notification_preferences (src/services/notificationPreferenceService.ts:20,39;… || Anterior: Preferências de notificação por usuário para canais e categorias de eventos.
 
 | propriedade | valor |
 |---|---|

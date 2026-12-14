@@ -46,14 +46,14 @@
 
 ## Policies (RLS)
 
-### `xbz_upload_mapping_auth_read`
+### `admin_read_xbz_upload_mapping`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 | WITH CHECK |  |
 
 

@@ -1,6 +1,6 @@
 # public.cover_types
 
-> Vocabulário de tipos de capa utilizados nas especificações de cadernos e materiais gráficos.
+> MANTIDO (catalogado 2026-12-09): Vocabulário de tipos de capa de caderno (dura, flexível etc.). 3 | Uso: Cron notebook-specs-daily -> fn_promote_notebook_specs (baseline:39080); FK em product_notebook_specs.cover_type_id (baseline:108996); view… || Anterior: Vocabulário de tipos de capa utilizados nas especificações de cadernos e materiais gráficos.
 
 | propriedade | valor |
 |---|---|

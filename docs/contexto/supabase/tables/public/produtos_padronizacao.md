@@ -1,6 +1,6 @@
 # public.produtos_padronizacao
 
-> SILVER oficial (Medallion). Bronze->Silver via fn_standardize_supplier (de-para supplier_field_mappings + fn_apply_transform); Silver->Gold via fn_promote_supplier. Fonte canonica de padronizacao de produtos.
+> MANTIDO (catalogado 2026-12-09): Camada Prata oficial: produto-pai do fornecedor ja padronizado (de-para de campos) antes de ser promovido a products | Uso: Pipeline vivo, nunca pelo frontend (regra em src/integrations/supabase/gold-relations.ts:7 ’NUNCA ler no frontend’). Cron process-pending-products (47 * * * *)… || Anterior: SILVER oficial (Medallion). Bronze->Silver via fn_standardize_supplier (de-para supplier_field_mappings + fn_apply_transform); Silver->Gold via fn_promote_supplier. Fonte canonica de padronizacao de produtos.
 
 | propriedade | valor |
 |---|---|
@@ -183,6 +183,7 @@
 | trg_sync_dimensions_display | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_sync_dimensions_display |
 | trg_xbz_derivar_campos_editoriais | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_xbz_derivar_campos_editoriais |
 | trg_xbz_enrich_from_site | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_xbz_enrich_from_site |
+| trg_zz_pad_f23_valida_e_reabre | BEFORE | UPDATE | ROW | enabled | public.fn_f23_prata_valida_e_reabre |
 
 
 ## Grants

@@ -1,6 +1,6 @@
 # public.supplier_products_raw_history
 
-> Versões anteriores de raw_data quando content_hash canônico muda (trg_spr_history). Particionada por mês; retenção via DROP PARTITION em fn_purge_spr_history. Legado pré-2026-06-10 em supplier_products_raw_history_legacy.
+> MANTIDO (catalogado 2026-12-09): Histórico mensal particionado das versões anteriores do raw_data do fornecedor, gravado quando o content_hash canônico muda. Serve de trilha de auditoria da camada bronze. Cerca de 900 mil linhas,… | Uso: Trigger trg_spr_history AFTER UPDATE em supplier_products_raw executa fn_spr_history (baseline:49070, INSERT na linha 49076; trigger na 107231). Crons:… || Anterior: Versões anteriores de raw_data quando content_hash canônico muda (trg_spr_history). Particionada por mês; retenção via DROP PARTITION em fn_purge_spr_history. Legado pré-2026-06-10 em supplier_products_raw_history_legacy.
 
 | propriedade | valor |
 |---|---|

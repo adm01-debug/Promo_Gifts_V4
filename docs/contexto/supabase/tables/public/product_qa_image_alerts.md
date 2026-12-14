@@ -1,6 +1,6 @@
 # public.product_qa_image_alerts
 
-> Tabela de qualidade: rastreia produtos ativos que foram ativados ou encontrados sem imagem.
+> MANTIDO (catalogado 2026-12-09): Alertas de produto ativo sem imagem (ciclo aberto/resolvido), com SKU, fornecedor e nome | Uso: Frontend: src/hooks/products/useImagelessProducts.ts:90 (select) e :131 (update de dispensa) -> src/pages/admin/AdminProdutosSemFotoPage.tsx:67, rota… || Anterior: Tabela de qualidade: rastreia produtos ativos que foram ativados ou encontrados sem imagem.
 Regra de negócio violada: "nenhum produto ativo pode existir sem ao menos uma imagem".
 
 ━━━ CICLO DE VIDA DE UM ALERTA ━━━

@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -49,17 +49,17 @@
 
 ## Policies (RLS)
 
-### `frontend_telemetry_insert_anon`
+### `Admins can read telemetry`
 
 | campo | valor |
 |---|---|
-| comando | INSERT |
+| comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | anon |
-| USING |  |
-| WITH CHECK | `((user_id IS NULL) AND ((length(COALESCE(event_type, ''::text)) >= 1) AND (length(COALESCE(event_type, ''::text)) <= 64)) AND ((length(COALESCE(name, ''::text)) >= 1) AND (length(COALESCE(name, ''::text)) <= 256)) AND (length(COALESCE(url, ''::text)) <= 2048) AND (length(COALESCE(user_agent, ''::text)) <= 1024) AND (length(COALESCE(session_id, ''::text)) <= 128) AND (length(COALESCE((metadata)::text, ''::text)) <= 8192))` |
+| roles | public |
+| USING | `is_admin(auth.uid())` |
+| WITH CHECK |  |
 
-### `frontend_telemetry_insert_authenticated`
+### `Authenticated users can insert telemetry`
 
 | campo | valor |
 |---|---|
@@ -67,7 +67,27 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(((user_id IS NULL) OR (user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))) AND ((length(COALESCE(event_type, ''::text)) >= 1) AND (length(COALESCE(event_type, ''::text)) <= 64)) AND ((length(COALESCE(name, ''::text)) >= 1) AND (length(COALESCE(name, ''::text)) <= 256)) AND (length(COALESCE(url, ''::text)) <= 2048) AND (length(COALESCE(user_agent, ''::text)) <= 1024) AND (length(COALESCE(session_id, ''::text)) <= 128) AND (length(COALESCE((metadata)::text, ''::text)) <= 8192))` |
+| WITH CHECK | `true` |
+
+### `frontend_telemetry_admin_read`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| WITH CHECK |  |
+
+### `ft_insert_validated`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING |  |
+| WITH CHECK | `((event_type = ANY (ARRAY['page_view'::text, 'web_vital'::text, 'error'::text, 'perf'::text, 'interaction'::text])) AND (length(COALESCE((metadata)::text, ''::text)) < 8000))` |
 
 
 ## Triggers

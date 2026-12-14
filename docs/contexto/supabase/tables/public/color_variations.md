@@ -8,11 +8,11 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 6 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.v_kit_component_skus, public.v_super_filtro_options, public.vw_color_mapping, public.vw_product_color_category_links, public.vw_product_images_variant_gap, public.vw_supplier_color_mappings |
+| usada por views | public.v_kit_component_skus, public.v_r1_variante_sufixo, public.v_super_filtro_options, public.vw_color_mapping, public.vw_product_color_category_links, public.vw_product_images_variant_gap, public.vw_supplier_color_mappings |
 
 
 ## Colunas
@@ -37,6 +37,7 @@
 | 16 | `color_group_id` | `uuid` | não |  |  | FK ATUAL para color_groups. Padrão canônico. Substituirá group_id quando o legado for deprecado. |
 | 17 | `nuance_id` | `uuid` | sim |  |  |  |
 | 18 | `internal_code` | `character varying(20)` | sim |  |  | Código interno hierárquico da variação (1.1, 1.2, 2.1...). Formato: [grupo].[sequencial] |
+| 19 | `promo_abbr` | `character(3)` | sim |  |  | R1: abreviacao de 3 letras da cor Promo, unica por organizacao. PR 2: carga da PROPOSTA do doc 21 (secao 5), NAO APROVADA pelo dono; nenhuma tela ou rotina le este campo ainda. |
 
 
 ## Constraints
@@ -49,6 +50,7 @@
 | color_variations_nuance_id_fkey | FOREIGN KEY | `FOREIGN KEY (nuance_id) REFERENCES color_nuances(id)` | NO ACTION | NO ACTION | sim |
 | color_variations_organization_id_name_key | UNIQUE | `UNIQUE (organization_id, name)` |  |  | sim |
 | color_variations_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| color_variations_promo_abbr_formato | CHECK | `CHECK (promo_abbr IS NULL OR promo_abbr ~ '^[A-Z]{3}$'::text)` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)
@@ -71,7 +73,10 @@
 |---|---|---|---|---|---|---|
 | color_variations_organization_id_name_key | btree | organization_id, name | sim | sim |  | `CREATE UNIQUE INDEX color_variations_organization_id_name_key ON public.color_variations USING btree (organization_id, name)` |
 | color_variations_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX color_variations_pkey ON public.color_variations USING btree (id)` |
+| color_variations_promo_abbr_key | btree | organization_id, promo_abbr | sim | sim | `(promo_abbr IS NOT NULL)` | `CREATE UNIQUE INDEX color_variations_promo_abbr_key ON public.color_variations USING btree (organization_id, promo_abbr) WHERE (promo_abbr IS NOT NULL)` |
 | color_variations_slug_unique | btree | slug | sim | sim |  | `CREATE UNIQUE INDEX color_variations_slug_unique ON public.color_variations USING btree (slug)` |
+| idx_color_variations_active_group | btree | group_id, is_active | não | sim | `(is_active = true)` | `CREATE INDEX idx_color_variations_active_group ON public.color_variations USING btree (group_id, is_active) WHERE (is_active = true)` |
+| idx_color_variations_color_group | btree | color_group_id | não | sim | `(color_group_id IS NOT NULL)` | `CREATE INDEX idx_color_variations_color_group ON public.color_variations USING btree (color_group_id) WHERE (color_group_id IS NOT NULL)` |
 | idx_color_variations_color_group_id | btree | color_group_id | não | sim |  | `CREATE INDEX idx_color_variations_color_group_id ON public.color_variations USING btree (color_group_id)` |
 | idx_color_variations_group_id | btree | group_id | não | sim |  | `CREATE INDEX idx_color_variations_group_id ON public.color_variations USING btree (group_id)` |
 | idx_color_variations_hex_upper_active | btree |  | não | sim | `(is_active = true)` | `CREATE INDEX idx_color_variations_hex_upper_active ON public.color_variations USING btree (upper(TRIM(BOTH FROM hex_code))) WHERE (is_active = true)` |
@@ -111,6 +116,16 @@
 | roles | authenticated |
 | USING | `is_org_owner_or_admin(organization_id)` |
 | WITH CHECK | `is_org_owner_or_admin(organization_id)` |
+
+### `color_variations_own_org`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `user_belongs_to_org(organization_id)` |
+| WITH CHECK | `user_belongs_to_org(organization_id)` |
 
 ### `color_variations_public_read`
 

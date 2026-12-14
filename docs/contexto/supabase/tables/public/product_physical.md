@@ -1,6 +1,6 @@
 # public.product_physical
 
-> [ARQ 2026-06-26] Satélite physical (buffer WRITE-ONLY; não lido por view/função/FK). SoT = products; v_products_public lê dimensões de products. Mantido por trigger trg_sync_product_physical (fn_sync_product_physical_from_products, COALESCE products>physical). NÃO DROPAR enquanto fn_promote_padronizacao/fn_site_promote_to_gold/fn_asia_site_promote_to_gold gravarem aqui (risco de HALT do cron de promoção sob regeneração do bot Lovable).
+> MANTIDO (catalogado 2026-12-09): Buffer 1:1 de dimensões/peso do produto (inclui colunas exclusivas como dimensão interna). Fonte da verdade continua em products; a tabela é mantida em | Uso: Escrita ativa: gatilho trg_sync_product_physical (baseline:107380 -> fn_sync_product_physical_from_products, baseline:51883), promoção fn_promote_padronizacao… || Anterior: [ARQ 2026-06-26] Satélite physical (buffer WRITE-ONLY; não lido por view/função/FK). SoT = products; v_products_public lê dimensões de products. Mantido por trigger trg_sync_product_physical (fn_sync_product_physical_from_products, COALESCE products>physical). NÃO DROPAR enquanto fn_promote_padronizacao/fn_site_promote_to_gold/fn_asia_site_promote_to_gold gravarem aqui (risco de HALT do cron de promoção sob regeneração do bot Lovable).
 
 | propriedade | valor |
 |---|---|

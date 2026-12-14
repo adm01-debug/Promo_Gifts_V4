@@ -17,10 +17,12 @@ DECLARE
   v_smoke_pass      int := 0;
   v_smoke_fail      int := 0;
   v_smoke_total     int;
+  v_bkp_total       int;
+  v_bkp_exposed     int;
 BEGIN
-  -- Check 1: Tabelas críticas existem
-  IF EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-    WHERE n.nspname='public' AND c.relname IN ('products','product_variants','product_images','orders'))
+  -- Check 1: as QUATRO tabelas criticas existem (antes bastava uma)
+  IF (SELECT COUNT(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname IN ('products','product_variants','product_images','orders')) = 4
   THEN v_smoke_pass := v_smoke_pass + 1; ELSE v_smoke_fail := v_smoke_fail + 1; END IF;
 
   -- Check 2 (BUG-HSC-1 FIX): Colunas next_entry_date/next_entry_quantity EXISTEM em product_variants.
@@ -46,9 +48,19 @@ BEGIN
     AND tablename='product_variants' AND indexname='idx_pv_next_entry_date_nonnull')
   THEN v_smoke_pass := v_smoke_pass + 1; ELSE v_smoke_fail := v_smoke_fail + 1; END IF;
 
-  -- Check 6: Backup tables protegidas (REVOKE aplicado)
-  IF NOT has_table_privilege('anon','public._bkp_kit_dims_20260619','SELECT')
-    AND NOT has_table_privilege('authenticated','public._bkp_kit_dims_20260619','SELECT')
+  -- Check 6: NENHUMA tabela de backup (_bkp%) com SELECT para anon ou authenticated.
+  -- Generico de proposito: a versao anterior citava _bkp_kit_dims_20260619, que foi
+  -- apagada, e has_table_privilege sobre tabela inexistente aborta a funcao (42P01).
+  SELECT COUNT(*),
+         COUNT(*) FILTER (
+           WHERE has_table_privilege('anon', 'public.'||quote_ident(c.relname), 'SELECT')
+              OR has_table_privilege('authenticated', 'public.'||quote_ident(c.relname), 'SELECT')
+         )
+    INTO v_bkp_total, v_bkp_exposed
+  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+  WHERE n.nspname='public' AND c.relkind='r' AND c.relname LIKE '\_bkp%';
+
+  IF v_bkp_exposed = 0
   THEN v_smoke_pass := v_smoke_pass + 1; ELSE v_smoke_fail := v_smoke_fail + 1; END IF;
 
   v_smoke_total := v_smoke_pass + v_smoke_fail;
@@ -98,6 +110,11 @@ BEGIN
     'rls_coverage',       jsonb_build_object(
       'tables_without_rls', v_rls_gap,
       'healthy',            v_rls_gap = 0
+    ),
+    'backup_tables',      jsonb_build_object(
+      'total',              v_bkp_total,
+      'exposed',            v_bkp_exposed,
+      'healthy',            v_bkp_exposed = 0
     ),
     'product_variants',   jsonb_build_object(
       'active',              v_variants_active,

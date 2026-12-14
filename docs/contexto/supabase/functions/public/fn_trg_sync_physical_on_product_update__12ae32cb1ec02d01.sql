@@ -11,6 +11,7 @@ BEGIN
     NEW.width_cm       IS DISTINCT FROM OLD.width_cm       OR
     NEW.length_cm      IS DISTINCT FROM OLD.length_cm      OR
     NEW.diameter_cm    IS DISTINCT FROM OLD.diameter_cm    OR
+    NEW.circumference_cm IS DISTINCT FROM OLD.circumference_cm OR
     NEW.capacity_ml    IS DISTINCT FROM OLD.capacity_ml    OR
     NEW.shape_type     IS DISTINCT FROM OLD.shape_type     OR
     NEW.box_length_cm  IS DISTINCT FROM OLD.box_length_cm  OR

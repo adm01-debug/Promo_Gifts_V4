@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.refresh_all_materialized_views()
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'analytics'
+ SET search_path TO 'public'
  SET work_mem TO '64MB'
 AS $function$
 BEGIN

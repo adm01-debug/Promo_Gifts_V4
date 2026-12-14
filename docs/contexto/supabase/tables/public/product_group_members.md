@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -38,6 +38,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_product_group_members_group_id | btree | product_group_id | não | sim |  | `CREATE INDEX idx_product_group_members_group_id ON public.product_group_members USING btree (product_group_id)` |
 | idx_product_group_members_product_group_id | btree | product_group_id | não | sim |  | `CREATE INDEX idx_product_group_members_product_group_id ON public.product_group_members USING btree (product_group_id)` |
 | idx_product_group_members_product_id | btree | product_id | não | sim |  | `CREATE INDEX idx_product_group_members_product_id ON public.product_group_members USING btree (product_id)` |
 | product_group_members_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX product_group_members_pkey ON public.product_group_members USING btree (id)` |
@@ -82,6 +83,16 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
+| USING | `true` |
+| WITH CHECK |  |
+
+### `product_group_members_select_public`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
 | USING | `true` |
 | WITH CHECK |  |
 

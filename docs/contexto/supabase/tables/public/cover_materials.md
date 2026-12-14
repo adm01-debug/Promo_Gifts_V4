@@ -1,6 +1,6 @@
 # public.cover_materials
 
-> Vocabulário de materiais de capa, incluindo indicação de sustentabilidade quando aplicável.
+> MANTIDO (catalogado 2026-12-09): Vocabulário de materiais de capa de caderno com flag is_eco_friendly. 19 | Uso: Cron notebook-specs-daily -> fn_promote_notebook_specs (baseline:39081); FK em product_notebook_specs.cover_material_id (baseline:108991); view… || Anterior: Vocabulário de materiais de capa, incluindo indicação de sustentabilidade quando aplicável.
 
 | propriedade | valor |
 |---|---|

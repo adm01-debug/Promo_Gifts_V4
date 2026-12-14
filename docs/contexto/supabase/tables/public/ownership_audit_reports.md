@@ -47,6 +47,16 @@
 
 ## Policies (RLS)
 
+### `Admins/Devs can select audit reports`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(is_admin(auth.uid()) OR is_dev(auth.uid()))` |
+| WITH CHECK |  |
+
 ### `ownership_audit_reports_admin_delete`
 
 | campo | valor |
@@ -66,16 +76,6 @@
 | roles | public |
 | USING |  |
 | WITH CHECK | `(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'dev'::app_role))` |
-
-### `ownership_audit_reports_admin_select`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING | `(has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role) OR has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'dev'::app_role))` |
-| WITH CHECK |  |
 
 
 ## Triggers

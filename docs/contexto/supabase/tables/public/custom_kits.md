@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 6 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -96,25 +96,45 @@
 | USING |  |
 | WITH CHECK | `(user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
 
-### `ck_select_own_or_coord`
+### `ck_select_collaborator`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
+| USING | `is_kit_collaborator(id, ( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
-### `ck_update_own_or_coord`
+### `ck_select_own_coord_or_collab`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `((user_id = ( SELECT auth.uid() AS uid)) OR is_coord_or_above(( SELECT auth.uid() AS uid)) OR is_kit_viewer(id, ( SELECT auth.uid() AS uid)))` |
+| WITH CHECK |  |
+
+### `ck_update_collaborator_edit`
 
 | campo | valor |
 |---|---|
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
-| WITH CHECK | `((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))` |
+| USING | `is_kit_editor(id, ( SELECT auth.uid() AS uid))` |
+| WITH CHECK | `is_kit_editor(id, ( SELECT auth.uid() AS uid))` |
+
+### `ck_update_own_coord_or_editor`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `((user_id = ( SELECT auth.uid() AS uid)) OR is_coord_or_above(( SELECT auth.uid() AS uid)) OR is_kit_editor(id, ( SELECT auth.uid() AS uid)))` |
+| WITH CHECK | `((user_id = ( SELECT auth.uid() AS uid)) OR is_coord_or_above(( SELECT auth.uid() AS uid)) OR is_kit_editor(id, ( SELECT auth.uid() AS uid)))` |
 
 
 ## Triggers
@@ -122,6 +142,8 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| trg_custom_kits_guard_owner | BEFORE | UPDATE | ROW | enabled | public.fn_custom_kits_guard_owner |
+| trg_custom_kits_price_sum | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_custom_kits_assert_price_sum |
 | trg_custom_kits_sync_user_id | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_custom_kits_sync_user_id |
 
 

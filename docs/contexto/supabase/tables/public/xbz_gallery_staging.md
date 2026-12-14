@@ -1,6 +1,6 @@
 # public.xbz_gallery_staging
 
-> Staging para o pipeline N8N de extração das imagens de galeria D1–D10 do site XBZ. Cada registro acompanha SKU, URL de origem, tipo/ordem, status de upload e vínculo posterior à imagem canônica em product_images. Criada em 27/02/2026.
+> MANTIDO (catalogado 2026-12-09): Staging das imagens da galeria XBZ (SKU, URL de origem, ordem, tipo, id Cloudflare, status pending/uploading/uploaded/promoted/error). 18.624 linhas: uploaded 17.772, pending 802, uploading 50… | Uso: Alimentada por fn_site_promote_to_gold (INSERT em baseline:44685, chamada pelo pipeline do site em baseline:57839, cron xbz-site-scrape 269 /… || Anterior: Staging para o pipeline N8N de extração das imagens de galeria D1–D10 do site XBZ. Cada registro acompanha SKU, URL de origem, tipo/ordem, status de upload e vínculo posterior à imagem canônica em product_images. Criada em 27/02/2026.
 
 | propriedade | valor |
 |---|---|

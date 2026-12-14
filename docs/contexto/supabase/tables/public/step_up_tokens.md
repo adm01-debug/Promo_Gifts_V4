@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | sim |
-| policies | 4 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -34,6 +34,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| step_up_tokens_challenge_id_fkey | FOREIGN KEY | `FOREIGN KEY (challenge_id) REFERENCES step_up_challenges(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | step_up_tokens_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 
@@ -66,26 +67,6 @@
 | USING | `(is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR ((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (expires_at < now())))` |
 | WITH CHECK |  |
 
-### `step_up_tokens_insert_own`
-
-| campo | valor |
-|---|---|
-| comando | INSERT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING |  |
-| WITH CHECK | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
-
-### `step_up_tokens_update_own`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) AND (consumed = false) AND (expires_at > now()))` |
-| WITH CHECK | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
-
 
 ## Triggers
 
@@ -96,5 +77,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, REFERENCES, SELECT, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

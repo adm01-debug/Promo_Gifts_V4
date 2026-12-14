@@ -1,6 +1,6 @@
 # public.smoke_test_runs
 
-> Persisted smoke-test results used by the admin observability dashboard.
+> MANTIDO (catalogado 2026-12-09): Resultados persistidos dos smoke tests do banco (test_name, result PASS/WARN/FAIL, duration_ms), mostrados no painel de observabilidade do | Uso: Escrita por fn_run_and_persist_smoke_tests (baseline:42840), chamada pelo cron smoke_tests_monthly (’0 3 1 * *’) e pela RPC fn_admin_run_smoke_tests. Leitura… || Anterior: Persisted smoke-test results used by the admin observability dashboard.
 
 | propriedade | valor |
 |---|---|

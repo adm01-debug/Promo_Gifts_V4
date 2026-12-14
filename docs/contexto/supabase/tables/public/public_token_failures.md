@@ -63,7 +63,7 @@
 | tipo | PERMISSIVE |
 | roles | service_role |
 | USING |  |
-| WITH CHECK | `true` |
+| WITH CHECK | `((auth.jwt() ->> 'role'::text) = 'service_role'::text)` |
 
 
 ## Triggers

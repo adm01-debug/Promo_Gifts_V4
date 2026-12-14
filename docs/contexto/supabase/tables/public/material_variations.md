@@ -1,6 +1,6 @@
 # public.material_variations
 
-> Variações ou especificações de um tipo de material. type_id identifica o material-pai; specifications guarda propriedades estruturadas específicas da variação.
+> MANTIDO (catalogado 2026-12-09): Nível mais fino da taxonomia de material (variação ou especificação de um tipo, por exemplo uma liga ou acabamento), com specifications em | Uso: Nenhum uso funcional. Só é citada na lista de tabelas do banco externo (src/lib/external-db/tables.ts:49 e rest-native.ts:61, que são whitelist, não .from… || Anterior: Variações ou especificações de um tipo de material. type_id identifica o material-pai; specifications guarda propriedades estruturadas específicas da variação.
 
 | propriedade | valor |
 |---|---|
@@ -85,8 +85,8 @@
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `user_belongs_to_org(organization_id)` |
+| roles | authenticated |
+| USING | `(organization_id IN ( SELECT pr.organization_id    FROM profiles pr   WHERE (pr.id = ( SELECT auth.uid() AS uid))))` |
 | WITH CHECK |  |
 
 ### `mv_update`

@@ -1,6 +1,6 @@
 # public.supplier_subtype_category_map
 
-> HISTORICO (desde a migration 20261208235000). Nao e mais a fonte do de-para de categoria da Spot | Stricker: os 98 subtipos foram levados, com a revisao de 08/12/2026, para supplier_categories/supplier_category_mappings (supplier_code = texto do SubType do raw, campo SubType em supplier_field_mappings), que fn_promote_padronizacao le via fn_depara_categoria. Mudar destino de subtipo: la, nao aqui. Esta tabela so e lida pelo 2o UPDATE de fn_spot_gold_enrich, que so age em produto sem categoria (nao acontece depois da promocao) e pelo smoke test T24.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Única leitura de negócio: fn_spot_gold_enrich (baseline:47936), chamada por fn_spot_process_ref (baseline:48307), sem cron. Leitura de teste em fn_smoke_tests_categorization (baseline:47076, também sem chamador). A PR aberta #4661 (arquivo… || Anterior: HISTORICO (desde a migration 20261208235000). Nao e mais a fonte do de-para de categoria da Spot | Stricker: os 98 subtipos foram levados, com a revisao de 08/12/2026, para supplier_categories/supplier_category_mappings (supplier_code = texto do SubType do raw, campo SubType em supplier_field_mappings), que fn_promote_padronizacao le via fn_depara_categoria. Mudar destino de subtipo: la, nao aqui. Esta tabela so e lida pelo 2o UPDATE de fn_spot_gold_enrich, que so age em produto sem categoria (nao acontece depois da promocao) e pelo smoke test T24.
 
 | propriedade | valor |
 |---|---|

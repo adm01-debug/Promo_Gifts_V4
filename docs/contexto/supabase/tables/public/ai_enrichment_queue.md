@@ -120,7 +120,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -178,7 +178,17 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR (organization_id IN ( SELECT user_organizations.organization_id    FROM user_organizations   WHERE (user_organizations.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)))))` |
+| USING | `(is_admin_or_above(( SELECT auth.uid() AS uid)) OR (organization_id IN ( SELECT user_organizations.organization_id    FROM user_organizations   WHERE (user_organizations.user_id = ( SELECT auth.uid() AS uid)))))` |
+| WITH CHECK |  |
+
+### `authenticated_read_own_org_queue`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(organization_id = '5db5aee1-064b-4ef4-9193-345dcd8274ea'::uuid)` |
 | WITH CHECK |  |
 
 
@@ -191,4 +201,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

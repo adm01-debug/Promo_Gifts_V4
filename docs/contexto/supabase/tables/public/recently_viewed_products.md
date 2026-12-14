@@ -36,6 +36,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | recently_viewed_products_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX recently_viewed_products_pkey ON public.recently_viewed_products USING btree (id)` |
+| recently_viewed_products_user_product_uidx | btree | user_id, product_id | sim | sim |  | `CREATE UNIQUE INDEX recently_viewed_products_user_product_uidx ON public.recently_viewed_products USING btree (user_id, product_id)` |
 
 
 ## Policies (RLS)

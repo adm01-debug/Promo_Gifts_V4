@@ -1,6 +1,6 @@
 # public.supplier_materials
 
-> Inventário de materiais expostos por APIs de fornecedores, preservando chave/nome e payload bruto. A normalização para materiais canônicos é registrada em public.material_equivalences; acesso público foi removido por política de segurança.
+> MANTIDO (catalogado 2026-12-09): Inventário de materiais expostos pelas APIs dos fornecedores (chave, nome, grupo), 283 linhas, ligado ao material canônico por | Uso: fn_kit_material_resolve (baseline:32526), chamada em baseline:32473 e :36786 (gatilho de kit); create_material_with_equivalence (:9389-9393);… || Anterior: Inventário de materiais expostos por APIs de fornecedores, preservando chave/nome e payload bruto. A normalização para materiais canônicos é registrada em public.material_equivalences; acesso público foi removido por política de segurança.
 
 | propriedade | valor |
 |---|---|
@@ -81,8 +81,8 @@
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(EXISTS ( SELECT 1    FROM suppliers s   WHERE ((s.id = supplier_materials.supplier_id) AND user_belongs_to_org(s.organization_id))))` |
+| roles | authenticated |
+| USING | `(supplier_id IN ( SELECT s.id    FROM suppliers s   WHERE (s.organization_id IN ( SELECT pr.organization_id            FROM profiles pr           WHERE (pr.id = ( SELECT auth.uid() AS uid))))))` |
 | WITH CHECK |  |
 
 ### `sm_update`

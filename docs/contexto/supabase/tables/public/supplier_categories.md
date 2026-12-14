@@ -1,6 +1,6 @@
 # public.supplier_categories
 
-> Categorias brutas recebidas dos fornecedores, com código, nome, código do pai, nível e payload original. O mapeamento para categorias canônicas da aplicação é mantido separadamente em supplier_category_mappings.
+> MANTIDO (catalogado 2026-12-09): Categorias brutas recebidas dos fornecedores (código, nome, pai, nível, payload), 434 linhas. Lado ’de’ do de-para para a categoria | Uso: fn_promote_padronizacao (baseline:39405-39406, JOIN com supplier_category_mappings), views vw_supplier_category_coverage (:97759) e vw_category_mapping_gaps… || Anterior: Categorias brutas recebidas dos fornecedores, com código, nome, código do pai, nível e payload original. O mapeamento para categorias canônicas da aplicação é mantido separadamente em supplier_category_mappings.
 
 | propriedade | valor |
 |---|---|

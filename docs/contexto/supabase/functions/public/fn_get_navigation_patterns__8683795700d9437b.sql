@@ -8,6 +8,11 @@ DECLARE
   v_since   timestamptz;
   v_result  jsonb;
 BEGIN
+  -- Sem p_user_id, quem não é gestor fica no próprio escopo em vez de somar a equipe.
+  IF p_user_id IS NULL AND NOT is_manager_or_admin() THEN
+    p_user_id := auth.uid();
+  END IF;
+
   IF p_user_id IS NOT NULL
      AND p_user_id != auth.uid()
      AND NOT is_manager_or_admin()

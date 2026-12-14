@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -57,6 +57,9 @@
 | 37 | `logo_rotation` | `numeric` | sim | `0` |  |  |
 | 38 | `logo_scale` | `numeric` | sim | `100` |  |  |
 | 39 | `deleted_at` | `timestamp with time zone` | sim |  |  |  |
+| 40 | `asset_path` | `text` | sim |  |  | Caminho do mockup dentro do bucket mockup-assets (sem URL). Preferir este campo a mockup_url: a URL é assinada na leitura. |
+| 41 | `layout_asset_path` | `text` | sim |  |  | Caminho do layout dentro do bucket mockup-assets. |
+| 42 | `logo_asset_path` | `text` | sim |  |  | Caminho do logo aplicado dentro do bucket mockup-assets. |
 
 
 ## Constraints
@@ -93,6 +96,16 @@
 
 
 ## Policies (RLS)
+
+### `generated_mockups_coordinator read`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_coord_or_above(auth.uid())` |
+| WITH CHECK |  |
 
 ### `gm_delete_own_or_admin`
 
@@ -139,6 +152,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_gm_ensure_job | BEFORE | INSERT | ROW | enabled | public.fn_generated_mockups_ensure_job |
 | trg_gm_guard_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_generated_mockups_guard_approval |
 | trg_gm_update_job_progress | AFTER | INSERT | ROW | enabled | public.update_mockup_job_progress |
 | trg_gm_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |

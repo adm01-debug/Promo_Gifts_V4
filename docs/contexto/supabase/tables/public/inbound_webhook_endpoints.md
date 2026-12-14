@@ -80,6 +80,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | trg_inbound_webhook_endpoints_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |
+| trg_owner__inbound_webhook_endpoints__created_by | BEFORE | INSERT | ROW | enabled | public.enforce_created_by_owner |
 
 
 ## Grants

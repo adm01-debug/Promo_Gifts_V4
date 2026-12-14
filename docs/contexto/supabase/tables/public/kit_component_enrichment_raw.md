@@ -1,6 +1,6 @@
 # public.kit_component_enrichment_raw
 
-> BRONZE: Recebe dados brutos de dimensões físicas de componentes de kits.
+> MANTIDO (catalogado 2026-12-09): Camada bruta (staging) de medidas de peças de kit extraídas de textos e do Bronze dos fornecedores antes de padronizar. 6.819 linhas, todas processed=true, última importação em | Uso: Cadeia de banco, sem front. O cron kit-enrich-daily → fn_enrich_kits_daily (baseline:23500-23530) → fn_extract_kit_dims_from_{spot,somarcas,xbz}_bronze… || Anterior: BRONZE: Recebe dados brutos de dimensões físicas de componentes de kits.
    Qualquer fonte deposita aqui sem validação prévia.
    Processado por fn_standardize_kit_component() → kit_component_padronizacao.
 

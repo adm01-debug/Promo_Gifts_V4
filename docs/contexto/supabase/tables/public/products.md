@@ -1,9 +1,17 @@
 # public.products
 
 > GOD TABLE principal do catálogo de brindes.
-ESTADO (2026-06-23): 152 colunas após refatoração contínua (era 152 em 06/03, stável).
-ARQUITETURA: 9 domínios misturados — Core, SEO, AI, Physical, Fiscal, Supply, Counters, Cache, Flags.
-MELHORIAS APLICADAS 2026-06-23:
+ESTADO (2026-09-17, E45): 187 colunas (era 152 em 2026-06-23 — o comentário
+  não foi mantido em sincronia com o schema; drift de 35 colunas não
+  documentado entre 2026-06-23 e 2026-09-17, achado #1 de
+  docs/E45_PRODUCTS_GOD_TABLE_2026-09-17.md).
+ARQUITETURA: 9 domínios — Core, SEO, AI, Physical, Fiscal, Supply, Counters,
+  Cache, Flags. 5 domínios têm satélite 1:1 por trigger (product_seo,
+  product_ai_content, product_fiscal, product_supply, product_physical) —
+  ~67 das 187 colunas já espelhadas (36%), arquitetura intencional e
+  documentada (COMMENT ON TABLE próprio em cada satélite). Ver E45 achado #2
+  para o mapeamento completo produtos↔satélite por coluna.
+HISTÓRICO 2026-06-23 (preservado):
   - dimensions jsonb DROPADA → escalares canônicos (sessions 2+3)
   - dimensions_source adicionada (origin: cm/mm/estimated)
   - sku_promo auto-sync trigger (sempre = sku)
@@ -14,6 +22,9 @@ BACKLOG:
   - internal_*_cm (kit-builder, 12 refs) — DROP requer refatoração
   - sku_promo → DROP após refatorar gold-relations.ts/types.ts
   - Colunas AI-worker reativação pendente
+  - product_physical: completar decomposição residual (~20 colunas
+    físicas/dimensão/frete ainda não satelitadas — única lacuna com ROI
+    claro, ver E45 achado #5; NÃO abrir satélite novo, estender o existente)
 
 | propriedade | valor |
 |---|---|
@@ -25,7 +36,7 @@ BACKLOG:
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | analytics.mv_media_health, analytics.mv_product_cards, analytics.mv_product_compositions, cf_recon.v_products_without_active_image, classification_audit.v_gaps_acionaveis, classification_audit.v_kits_para_revisao, internal.mv_product_leaf_category, public.products_with_materials, public.v_audit_paradoxos_gravacao, public.v_catalog_stats, public.v_cf_image_remediation, public.v_compras_catalogo, public.v_db_health_audit, public.v_dimensions_source_divergence, public.v_gravacao_cobertura, public.v_kit_completeness_by_supplier, public.v_kit_component_complete, public.v_kit_component_identity_health, public.v_kit_component_media_public, public.v_kit_component_print_areas_public, public.v_kit_component_skus, public.v_kit_enrichment_dashboard, public.v_kit_max_quantity, public.v_kit_pipeline_health, public.v_kit_with_components, public.v_product_active_badge, public.v_product_compositions_public, public.v_product_images_cdn, public.v_product_properties_public, public.v_product_tags_public, public.v_product_tokens, public.v_product_videos_cdn, public.v_product_videos_ready, public.v_products_ai_coverage, public.v_products_complete, public.v_products_dimensions_audit, public.v_products_images_summary, public.v_products_kit_builder, public.v_products_missing_primary_image, public.v_products_name_audit, public.v_products_pending_images, public.v_products_public, public.v_products_public_test, public.v_products_with_tags, public.v_products_without_images, public.v_products_without_video, public.v_super_filtro_options, public.v_supplier_freshness, public.v_system_alerts, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.v_variants_with_commemorative_dates, public.v_video_validation_recent, public.v_videos_pending, public.v_videos_with_urls, public.v_xbz_ficha_parse_queue, public.vw_active_products_missing_gold_images, public.vw_ai_enrichment_status, public.vw_category_completeness, public.vw_color_coverage, public.vw_material_health, public.vw_medallion_coverage, public.vw_novelty_health, public.vw_orphan_active_variants, public.vw_packaging_health, public.vw_packagings_catalog, public.vw_product_all_packaging_options, public.vw_product_availability, public.vw_product_color_category_links, public.vw_product_commemorative_dates, public.vw_product_images_health, public.vw_product_images_variant_gap, public.vw_product_notebook_complete, public.vw_product_novelties_active, public.vw_product_packaging_options, public.vw_products_ai_status, public.vw_products_by_date, public.vw_products_commercial_packing, public.vw_products_min_quantity, public.vw_products_packaging_info, public.vw_products_pending_variants, public.vw_products_seo_status, public.vw_products_thermal_status, public.vw_products_with_properties, public.vw_produtos_sem_ncm, public.vw_qa_products_missing_images, public.vw_seo_dashboard, public.vw_sitemap_products, public.vw_somarcas_materials, public.vw_spot_cf_health, public.vw_spot_color_health, public.vw_spot_image_coverage, public.vw_spot_price_alerts, public.vw_stock_quantity_outliers, public.vw_super_filtro_health, public.vw_thermal_products, public.vw_variant_sale_prices, public.vw_xbz_produtos_sem_imagem |
+| usada por views | analytics.mv_media_health, analytics.mv_product_cards, analytics.mv_product_compositions, cf_recon.v_products_without_active_image, classification_audit.v_gaps_acionaveis, classification_audit.v_kits_para_revisao, internal.mv_product_leaf_category, public.products_with_materials, public.v_audit_paradoxos_gravacao, public.v_catalog_stats, public.v_cf_image_remediation, public.v_compras_catalogo, public.v_db_health_audit, public.v_dimensions_source_divergence, public.v_gravacao_cobertura, public.v_kit_completeness_by_supplier, public.v_kit_component_complete, public.v_kit_component_identity_health, public.v_kit_component_media_public, public.v_kit_component_print_areas_public, public.v_kit_component_skus, public.v_kit_enrichment_dashboard, public.v_kit_max_quantity, public.v_kit_pipeline_health, public.v_kit_with_components, public.v_product_active_badge, public.v_product_compositions_public, public.v_product_images_cdn, public.v_product_properties_public, public.v_product_tags_public, public.v_product_tokens, public.v_product_videos_cdn, public.v_product_videos_ready, public.v_products_ai_coverage, public.v_products_complete, public.v_products_dimensions_audit, public.v_products_images_summary, public.v_products_kit_builder, public.v_products_missing_primary_image, public.v_products_name_audit, public.v_products_pending_images, public.v_products_public, public.v_products_public_test, public.v_products_with_tags, public.v_products_without_images, public.v_products_without_video, public.v_r1_produto_familia, public.v_r1_variante_sufixo, public.v_site_price_bands, public.v_site_product_techniques, public.v_super_filtro_options, public.v_supplier_freshness, public.v_system_alerts, public.v_system_health_dashboard, public.v_variant_sale_prices_public, public.v_variants_with_commemorative_dates, public.v_video_validation_recent, public.v_videos_pending, public.v_videos_with_urls, public.v_xbz_ficha_parse_queue, public.vw_active_products_missing_gold_images, public.vw_ai_enrichment_status, public.vw_category_completeness, public.vw_color_coverage, public.vw_material_health, public.vw_medallion_coverage, public.vw_novelty_health, public.vw_orphan_active_variants, public.vw_packaging_health, public.vw_packagings_catalog, public.vw_product_all_packaging_options, public.vw_product_availability, public.vw_product_color_category_links, public.vw_product_commemorative_dates, public.vw_product_images_health, public.vw_product_images_variant_gap, public.vw_product_notebook_complete, public.vw_product_novelties_active, public.vw_product_packaging_options, public.vw_products_ai_status, public.vw_products_by_date, public.vw_products_commercial_packing, public.vw_products_min_quantity, public.vw_products_packaging_info, public.vw_products_pending_variants, public.vw_products_seo_status, public.vw_products_thermal_status, public.vw_products_with_properties, public.vw_produtos_sem_ncm, public.vw_qa_products_missing_images, public.vw_seo_dashboard, public.vw_sitemap_products, public.vw_somarcas_materials, public.vw_spot_cf_health, public.vw_spot_color_health, public.vw_spot_image_coverage, public.vw_spot_price_alerts, public.vw_stock_quantity_outliers, public.vw_super_filtro_health, public.vw_thermal_products, public.vw_variant_sale_prices, public.vw_xbz_produtos_sem_imagem |
 
 
 ## Colunas
@@ -218,6 +229,7 @@ BACKLOG:
 | 227 | `shipping_notes` | `character varying(500)` | sim |  |  | Observações de frete. fix_version=cadastro-produtos-audit-20260627-v1 |
 | 228 | `ships_separately` | `boolean` | não | `false` |  | Vai sempre em caixa própria no frete: frágil, líquido, volumoso. Vence a escolha do vendedor. |
 | 229 | `supplier_external_id` | `text` | sim |  |  |  |
+| 230 | `promo_code` | `text` | sim |  |  | R1: código Promo (SIGLA-0000). Imutável depois de gravado; só nasce do livro (FK composta). |
 
 
 ## Constraints
@@ -262,6 +274,8 @@ BACKLOG:
 | products_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | products_price_freshness_threshold_days_check | CHECK | `CHECK (price_freshness_threshold_days IS NULL OR price_freshness_threshold_days >= 1 AND price_freshness_threshold_days <= 365)` |  |  | sim |
 | products_product_type_check | CHECK | `CHECK (product_type = ANY (ARRAY['product'::text, 'packaging'::text, 'accessory'::text, 'kit'::text, 'component'::text]))` |  |  | sim |
+| products_promo_code_formato | CHECK | `CHECK (promo_code IS NULL OR promo_code ~ '^[A-Z]{2,4}-[0-9]{4,6}$'::text)` |  |  | sim |
+| products_promo_code_livro_fkey | FOREIGN KEY | `FOREIGN KEY (promo_code, id) REFERENCES product_code_registry(code, product_id)` | NO ACTION | NO ACTION | sim |
 | products_shape_type_check | CHECK | `CHECK (shape_type IS NULL OR (shape_type::text = ANY (ARRAY['rectangular'::character varying, 'cylindrical'::character varying, 'irregular'::character varying]::text[])))` |  |  | sim |
 | products_sku_key | UNIQUE | `UNIQUE (sku)` |  |  | sim |
 | products_sub_brand_id_fkey | FOREIGN KEY | `FOREIGN KEY (sub_brand_id) REFERENCES supplier_sub_brands(id)` | NO ACTION | NO ACTION | sim |
@@ -273,6 +287,7 @@ BACKLOG:
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| archive.search_queries | search_queries_clicked_product_id_fkey | clicked_product_id | SET NULL |
 | public.ai_enrichment_queue | ai_enrichment_queue_product_id_fkey | product_id | CASCADE |
 | public.asia_image_import_queue | asia_image_import_queue_product_id_fkey | product_id | NO ACTION |
 | public.b2b_collection_products | collection_products_product_id_fkey | product_id | CASCADE |
@@ -294,6 +309,8 @@ BACKLOG:
 | public.product_ai_history | product_ai_history_product_id_fkey | product_id | CASCADE |
 | public.product_attributes | product_attributes_product_id_fkey | product_id | CASCADE |
 | public.product_category_assignments | product_category_assignments_product_id_fkey | product_id | CASCADE |
+| public.product_code_aliases | product_code_aliases_product_id_fkey | product_id | NO ACTION |
+| public.product_code_correction_log | product_code_correction_log_product_id_fkey | product_id | NO ACTION |
 | public.product_commemorative_dates | product_commemorative_dates_product_id_fkey | product_id | CASCADE |
 | public.product_customization_prices | product_customization_prices_product_id_fkey | product_id | CASCADE |
 | public.product_deactivation_requests | product_deactivation_requests_product_id_fkey | product_id | CASCADE |
@@ -334,7 +351,6 @@ BACKLOG:
 | public.produtos_site_padronizacao | produtos_site_padronizacao_product_id_fkey | product_id | SET NULL |
 | public.quote_items | quote_items_product_id_fkey | product_id | SET NULL |
 | public.quote_items | quote_items_selected_packaging_id_fkey | selected_packaging_id | SET NULL |
-| public.search_queries | search_queries_clicked_product_id_fkey | clicked_product_id | SET NULL |
 | public.stock_daily_summary | stock_daily_summary_product_id_fkey | product_id | CASCADE |
 | public.stock_snapshots | stock_snapshots_product_id_fkey | product_id | CASCADE |
 | public.supplier_products_raw | supplier_products_raw_product_id_fkey | product_id | SET NULL |
@@ -350,8 +366,12 @@ BACKLOG:
 | idx_fk_products_padronizacao_id | btree | padronizacao_id | não | sim |  | `CREATE INDEX idx_fk_products_padronizacao_id ON public.products USING btree (padronizacao_id)` |
 | idx_fk_products_sub_brand_id | btree | sub_brand_id | não | sim |  | `CREATE INDEX idx_fk_products_sub_brand_id ON public.products USING btree (sub_brand_id)` |
 | idx_products_active | btree | is_active | não | sim | `(is_active = true)` | `CREATE INDEX idx_products_active ON public.products USING btree (is_active) WHERE (is_active = true)` |
+| idx_products_active_category | btree | is_active, category_id | não | sim | `((is_active = true) AND (deleted_at IS NULL))` | `CREATE INDEX idx_products_active_category ON public.products USING btree (is_active, category_id) WHERE ((is_active = true) AND (deleted_at IS NULL))` |
 | idx_products_active_created_at_desc | btree | created_at, id | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` | `CREATE INDEX idx_products_active_created_at_desc ON public.products USING btree (created_at DESC, id) WHERE ((is_active = true) AND (is_deleted IS NOT TRUE))` |
+| idx_products_active_created_desc | btree | is_active, created_at | não | sim | `((is_active = true) AND (deleted_at IS NULL))` | `CREATE INDEX idx_products_active_created_desc ON public.products USING btree (is_active, created_at DESC) WHERE ((is_active = true) AND (deleted_at IS NULL))` |
 | idx_products_active_not_deleted | btree | id | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` | `CREATE INDEX idx_products_active_not_deleted ON public.products USING btree (id) WHERE ((is_active = true) AND (is_deleted IS NOT TRUE))` |
+| idx_products_active_price | btree | is_active, sale_price | não | sim | `((is_active = true) AND (deleted_at IS NULL))` | `CREATE INDEX idx_products_active_price ON public.products USING btree (is_active, sale_price) WHERE ((is_active = true) AND (deleted_at IS NULL))` |
+| idx_products_active_supplier | btree | is_active, supplier_id | não | sim | `((is_active = true) AND (deleted_at IS NULL))` | `CREATE INDEX idx_products_active_supplier ON public.products USING btree (is_active, supplier_id) WHERE ((is_active = true) AND (deleted_at IS NULL))` |
 | idx_products_bestseller_expires | btree | is_bestseller_expires_at | não | sim | `((is_bestseller = true) AND (is_bestseller_expires_at IS NOT NULL))` | `CREATE INDEX idx_products_bestseller_expires ON public.products USING btree (is_bestseller_expires_at) WHERE ((is_bestseller = true) AND (is_bestseller_expires_at IS NOT NULL))` |
 | idx_products_category | btree | category_id | não | sim |  | `CREATE INDEX idx_products_category ON public.products USING btree (category_id)` |
 | idx_products_color_swatches_gin | gin | color_swatches | não | sim |  | `CREATE INDEX idx_products_color_swatches_gin ON public.products USING gin (color_swatches)` |
@@ -360,11 +380,14 @@ BACKLOG:
 | idx_products_is_active_name | btree | name | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` | `CREATE INDEX idx_products_is_active_name ON public.products USING btree (name) WHERE ((is_active = true) AND (is_deleted IS NOT TRUE))` |
 | idx_products_is_featured | btree | is_featured | não | sim |  | `CREATE INDEX idx_products_is_featured ON public.products USING btree (is_featured)` |
 | idx_products_is_stockout | btree | is_stockout | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` | `CREATE INDEX idx_products_is_stockout ON public.products USING btree (is_stockout) WHERE ((is_active = true) AND (is_deleted IS NOT TRUE))` |
+| idx_products_keyset_active | btree | id | não | sim | `(is_active = true)` | `CREATE INDEX idx_products_keyset_active ON public.products USING btree (id) WHERE (is_active = true)` |
 | idx_products_keyset_name_id | btree | name, id | não | sim | `((is_active = true) AND (is_deleted = false))` | `CREATE INDEX idx_products_keyset_name_id ON public.products USING btree (name, id) WHERE ((is_active = true) AND (is_deleted = false))` |
+| idx_products_live_id_intel | btree | id | não | sim | `((is_active = true) AND ((is_deleted IS NOT TRUE) OR (is_deleted IS NULL)))` | `CREATE INDEX idx_products_live_id_intel ON public.products USING btree (id) WHERE ((is_active = true) AND ((is_deleted IS NOT TRUE) OR (is_deleted IS NULL)))` |
 | idx_products_main_cat_active | btree | main_category_id, supplier_id | não | sim | `((is_active = true) AND (main_category_id IS NOT NULL))` | `CREATE INDEX idx_products_main_cat_active ON public.products USING btree (main_category_id, supplier_id) WHERE ((is_active = true) AND (main_category_id IS NOT NULL))` |
 | idx_products_name_trgm | gin | name | não | sim |  | `CREATE INDEX idx_products_name_trgm ON public.products USING gin (name gin_trgm_ops)` |
 | idx_products_new_active_sort | btree | novelty_detected_at, id, novelty_expires_at, sale_price, stock_quantity, is_stockout, primary_image_url, category_id, supplier_id | não | sim | `(is_new = true)` | `CREATE INDEX idx_products_new_active_sort ON public.products USING btree (novelty_detected_at DESC, id) INCLUDE (novelty_expires_at, sale_price, stock_quantity, is_stockout, primary_image_url, category_id, supplier_id) WHERE (is_new = true)` |
 | idx_products_new_sort | btree | novelty_detected_at | não | sim | `((is_new = true) AND (is_stockout = false) AND (is_active = true))` | `CREATE INDEX idx_products_new_sort ON public.products USING btree (novelty_detected_at DESC NULLS LAST) WHERE ((is_new = true) AND (is_stockout = false) AND (is_active = true))` |
+| idx_products_not_deleted_active | btree | is_active | não | sim | `(deleted_at IS NULL)` | `CREATE INDEX idx_products_not_deleted_active ON public.products USING btree (is_active) WHERE (deleted_at IS NULL)` |
 | idx_products_novelty_expires_count | btree | novelty_expires_at | não | sim | `((is_active = true) AND (is_new = true) AND (is_deleted IS NOT TRUE))` | `CREATE INDEX idx_products_novelty_expires_count ON public.products USING btree (novelty_expires_at) WHERE ((is_active = true) AND (is_new = true) AND (is_deleted IS NOT TRUE))` |
 | idx_products_org | btree | organization_id | não | sim |  | `CREATE INDEX idx_products_org ON public.products USING btree (organization_id)` |
 | idx_products_price_last_verified_at | btree | price_last_verified_at | não | sim | `((is_active = true) AND (is_deleted = false))` | `CREATE INDEX idx_products_price_last_verified_at ON public.products USING btree (price_last_verified_at NULLS FIRST) WHERE ((is_active = true) AND (is_deleted = false))` |
@@ -451,8 +474,9 @@ BACKLOG:
 | trg_products_auto_materials | AFTER | UPDATE | ROW | enabled | public.trg_auto_process_product_materials |
 | trg_products_block_delete | BEFORE | DELETE | ROW | enabled | public.fn_block_products_delete |
 | trg_products_block_truncate | BEFORE | TRUNCATE | STATEMENT | enabled | public.fn_block_products_delete |
+| trg_products_promo_code_imutavel | BEFORE | UPDATE | ROW | enabled | public.fn_block_promo_code_change |
 | trg_products_search_vector | BEFORE | INSERT OR UPDATE | ROW | enabled | public.products_search_vector_update |
-| trg_products_seo_autofill | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_products_seo_autofill |
+| trg_products_seo_autofill | BEFORE | UPDATE | ROW | enabled | public.trg_products_seo_autofill |
 | trg_products_slug_redirect | AFTER | UPDATE | ROW | enabled | public.trg_product_slug_redirect |
 | trg_products_sync_ncm | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_sync_ncm_id |
 | trg_qa_alert_activate_without_image | BEFORE | UPDATE | ROW | enabled | public.fn_qa_alert_on_activate_without_image |

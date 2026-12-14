@@ -5,6 +5,7 @@ CREATE OR REPLACE FUNCTION public.request_discount_approval_transactional(_quote
  SET search_path TO 'public'
 AS $function$
 DECLARE
+  _approval_above numeric;
   _uid uuid := auth.uid();
   _responsible_id uuid;
   _q public.quotes;
@@ -40,7 +41,10 @@ BEGIN
     RAISE EXCEPTION 'Vendedor responsável sem limite de desconto cadastrado.'
       USING ERRCODE = '23514';
   END IF;
-  IF COALESCE(_q.real_discount_percent, 0) <= _max_allowed THEN
+  -- P0 #56: também precisa abrir solicitação quem passou da alçada separada.
+  _approval_above := public.quote_discount_approval_threshold(_responsible_id);
+  IF COALESCE(_q.real_discount_percent, 0) <= _max_allowed
+     AND (_approval_above IS NULL OR COALESCE(_q.real_discount_percent, 0) <= _approval_above) THEN
     RAISE EXCEPTION 'O desconto real não excede a alçada do vendedor responsável.'
       USING ERRCODE = '23514';
   END IF;

@@ -1,6 +1,6 @@
 # public.enriched_contacts
 
-> Cadastro enriquecido de contatos profissionais, com perfis, e-mails/telefones, confiança e origem dos dados. Contém dados pessoais; aplicar políticas de acesso e retenção apropriadas.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém no app: 0 ocorrências em src/ e supabase/functions. Só a função li_upsert_enriched_contact (baseline:65206, sem chamador no repo, grant a service_role), o trigger trg_ec_updated_at (baseline:106569) e as views v_needs_enrichment/v_enrichment_stats. A… || Anterior: Cadastro enriquecido de contatos profissionais, com perfis, e-mails/telefones, confiança e origem dos dados. Contém dados pessoais; aplicar políticas de acesso e retenção apropriadas.
 
 | propriedade | valor |
 |---|---|

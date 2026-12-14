@@ -1,6 +1,6 @@
 # public.schema_signature_drift_allowlist
 
-> MELHORIA4 schema_drift_local_guard_v1: mudancas de schema intencionais a ignorar no drift local. column_name NULL = tabela inteira.
+> MANTIDO (catalogado 2026-12-09): Mudancas de schema intencionais (tabela inteira ou coluna) que o detector local deve | Uso: Lida por fn_check_schema_signature_drift (baseline:20312-20319) no cron schema-drift-check e por fn_capture_schema_baseline (:19282). 1 linha. Sem tela; edicao… || Anterior: MELHORIA4 schema_drift_local_guard_v1: mudancas de schema intencionais a ignorar no drift local. column_name NULL = tabela inteira.
 
 | propriedade | valor |
 |---|---|

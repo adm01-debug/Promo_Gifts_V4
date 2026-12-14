@@ -1,6 +1,6 @@
 # public.feminine_color_config
 
-> Lista de grupos de cores consideradas femininas para auto-link com target_audience e datas comemorativas
+> MANTIDO (catalogado 2026-12-09): Lista de grupos de cor tratados como ’femininas’ (hoje Rosa e Roxo, ativas). Alimenta a marcação automática de público-alvo ’feminino’ e de datas comemorativas dos | Uso: Gatilho trg_auto_link_feminine_color em product_variants (baseline:106354) → fn_auto_link_feminine_color, que faz SELECT na tabela (baseline:16724). Também… || Anterior: Lista de grupos de cores consideradas femininas para auto-link com target_audience e datas comemorativas
 
 | propriedade | valor |
 |---|---|

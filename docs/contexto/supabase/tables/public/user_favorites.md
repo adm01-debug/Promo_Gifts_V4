@@ -1,6 +1,6 @@
 # public.user_favorites
 
-> [FANTASMA] 0 rows e código moderno (useFavorites.ts) usa localStorage. Manter por enquanto, dropar quando confirmar que NENHUMA edge function escreve aqui.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. O COMMENT da própria tabela diz ’[FANTASMA] 0 rows... código moderno usa localStorage’ (baseline:90436 região). O módulo vivo usa favorite_items/favorite_lists (src/hooks/favorites/useFavoriteQuickAdd.ts:36 e useFavoriteLists.ts:85;… || Anterior: [FANTASMA] 0 rows e código moderno (useFavorites.ts) usa localStorage. Manter por enquanto, dropar quando confirmar que NENHUMA edge function escreve aqui.
 
 | propriedade | valor |
 |---|---|
@@ -51,9 +51,9 @@
 |---|---|
 | comando | INSERT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING |  |
-| WITH CHECK | `(user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| WITH CHECK | `(user_id = auth.uid())` |
 
 ### `users_delete_own_favorites`
 

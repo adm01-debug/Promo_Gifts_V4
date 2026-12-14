@@ -10,6 +10,12 @@ DECLARE
   v_pad_id     UUID;
   v_comp_id    UUID;
 BEGIN
+  -- Guarda de papel: SECURITY DEFINER escreve em varias tabelas da esteira de kits.
+  IF NOT (auth.role() = 'service_role' OR public.is_admin_or_above(auth.uid())) THEN
+    RAISE EXCEPTION 'Acesso negado: requer credencial de administrador ou superior'
+      USING ERRCODE = '42501';
+  END IF;
+
   -- Verificar que componente existe
   SELECT * INTO v_pkc FROM product_kit_components WHERE id = p_kit_component_id;
   IF NOT FOUND THEN

@@ -34,6 +34,7 @@
 | 13 | `bitrix_id` | `integer` | sim |  |  | ID do usuário no Bitrix24 CRM |
 | 14 | `user_id` | `uuid` | sim |  |  | Identificador da conta correspondente em auth.users. |
 | 15 | `organization_id` | `uuid` | sim |  |  | Organização associada ao perfil. |
+| 16 | `avatar_path` | `text` | sim |  |  | Caminho da foto dentro do bucket privado avatars (prefixo = user_id). Preferir este campo a avatar_url: a URL é assinada na leitura. |
 
 
 ## Constraints
@@ -72,6 +73,7 @@
 |---|---|---|---|---|---|---|
 | idx_profiles_bitrix_id | btree | bitrix_id | sim | sim | `(bitrix_id IS NOT NULL)` | `CREATE UNIQUE INDEX idx_profiles_bitrix_id ON public.profiles USING btree (bitrix_id) WHERE (bitrix_id IS NOT NULL)` |
 | idx_profiles_organization_id | btree | organization_id | não | sim |  | `CREATE INDEX idx_profiles_organization_id ON public.profiles USING btree (organization_id)` |
+| idx_profiles_user_id | btree | user_id | não | sim |  | `CREATE INDEX idx_profiles_user_id ON public.profiles USING btree (user_id)` |
 | profiles_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)` |
 | profiles_user_id_key | btree | user_id | sim | sim |  | `CREATE UNIQUE INDEX profiles_user_id_key ON public.profiles USING btree (user_id)` |
 
@@ -116,6 +118,7 @@
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
 | trg_audit_profiles | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
 | trg_auto_assign_org | AFTER | INSERT | ROW | enabled | public.fn_auto_assign_org_on_profile |
+| trg_auto_assign_promo_brindes | AFTER | INSERT | ROW | enabled | public.auto_assign_user_to_promo_brindes |
 | trg_grant_default_role | AFTER | INSERT | ROW | enabled | public.fn_grant_default_role_on_profile |
 | trg_profiles_guard_privileged_columns | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_profiles_guard_privileged_columns |
 

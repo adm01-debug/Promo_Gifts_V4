@@ -53,6 +53,8 @@
 |---|---|---|---|---|---|---|
 | idx_integration_credentials_created_by | btree | created_by | não | sim |  | `CREATE INDEX idx_integration_credentials_created_by ON public.integration_credentials USING btree (created_by)` |
 | idx_integration_credentials_updated_by | btree | updated_by | não | sim |  | `CREATE INDEX idx_integration_credentials_updated_by ON public.integration_credentials USING btree (updated_by)` |
+| idx_integration_creds_provider | btree | provider, is_active | não | sim |  | `CREATE INDEX idx_integration_creds_provider ON public.integration_credentials USING btree (provider, is_active)` |
+| idx_integration_creds_secret_name | btree | secret_name | não | sim | `(is_active = true)` | `CREATE INDEX idx_integration_creds_secret_name ON public.integration_credentials USING btree (secret_name) WHERE (is_active = true)` |
 | integration_credentials_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX integration_credentials_pkey ON public.integration_credentials USING btree (id)` |
 | integration_credentials_secret_name_key | btree | secret_name | sim | sim |  | `CREATE UNIQUE INDEX integration_credentials_secret_name_key ON public.integration_credentials USING btree (secret_name)` |
 
@@ -104,6 +106,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| sync_external_connections_on_credential_change | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.trg_sync_external_connections |
 | tg_integration_credentials_derive_biu | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_integration_credentials_derive |
 | trg_integration_credentials_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |
 
@@ -112,26 +115,5 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-
-
-Grants por coluna:
-
-| coluna | role | privilégios |
-|---|---|---|
-| created_at | authenticated | SELECT |
-| created_by | authenticated | SELECT |
-| credential_type | authenticated | SELECT |
-| description | authenticated | SELECT |
-| expires_at | authenticated | SELECT |
-| id | authenticated | SELECT |
-| is_active | authenticated | SELECT |
-| length | authenticated | SELECT |
-| masked_suffix | authenticated | SELECT |
-| metadata | authenticated | SELECT |
-| notes | authenticated | SELECT |
-| provider | authenticated | SELECT |
-| secret_name | authenticated | SELECT |
-| updated_at | authenticated | SELECT |
-| updated_by | authenticated | SELECT |

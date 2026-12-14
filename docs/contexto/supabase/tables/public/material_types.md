@@ -12,7 +12,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | analytics.mv_material_group_stats, analytics.mv_product_compositions, public.materials_complete, public.products_with_materials, public.v_products_complete, public.v_super_filtro_options, public.vw_component_types_usage, public.vw_somarcas_materials |
+| usada por views | analytics.mv_material_group_stats, analytics.mv_product_compositions, public.materials_complete, public.products_with_materials, public.v_products_complete, public.v_r1_produto_familia, public.v_super_filtro_options, public.vw_component_types_usage, public.vw_somarcas_materials |
 
 
 ## Colunas

@@ -1,6 +1,6 @@
 # public.ramo_atividade_filho
 
-> Subcategorias/segmentos específicos dentro de cada ramo de atividade
+> MANTIDO (catalogado 2026-12-09): Segmentos (subcategorias) de cada ramo de atividade do cliente, usados para sugerir produtos por segmento e no assistente de | Uso: Frontend: src/services/ramoAtividadeService.ts:151,166,208 (supabase.from(table as never) com nome em variavel, por isso o detector nao viu),… || Anterior: Subcategorias/segmentos específicos dentro de cada ramo de atividade
 
 | propriedade | valor |
 |---|---|

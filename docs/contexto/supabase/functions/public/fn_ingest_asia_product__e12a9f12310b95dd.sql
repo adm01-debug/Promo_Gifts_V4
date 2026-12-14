@@ -108,9 +108,11 @@ BEGIN
       'n8n_workflow', 'asia.ajung.site/api/products',
       'pending'::supplier_raw_status, 'pending'::supplier_raw_status
     )
-    ON CONFLICT (supplier_id, supplier_sku) DO UPDATE SET
+    -- Alvo de conflito = chave natural do Bronze (fornecedor + referencia), constraint uq_supplier_product_raw.
+    -- uq_spr_supplier_sku (supplier_id, supplier_sku) continua existindo: NAO dropar enquanto houver chamador por sku.
+    ON CONFLICT (supplier_id, supplier_reference) DO UPDATE SET
       raw_data           = EXCLUDED.raw_data,
-      supplier_reference = EXCLUDED.supplier_reference,
+      supplier_sku       = EXCLUDED.supplier_sku,
       -- content_hash é GENERATED: atualiza automaticamente quando raw_data muda
       -- Status: pending só se conteúdo mudou (compara hash atual com novo esperado)
       status             = CASE WHEN spr.content_hash IS DISTINCT FROM v_chash

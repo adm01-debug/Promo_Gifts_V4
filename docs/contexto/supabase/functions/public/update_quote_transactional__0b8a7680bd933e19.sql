@@ -90,6 +90,7 @@ BEGIN
     total=coalesce((_quote_patch->>'total')::numeric,total),
     negotiation_markup_percent=coalesce((_quote_patch->>'negotiation_markup_percent')::numeric,negotiation_markup_percent),
     valid_until=CASE WHEN _quote_patch ? 'valid_until' THEN nullif(_quote_patch->>'valid_until','')::date ELSE valid_until END,
+    estimated_delivery_days=CASE WHEN _quote_patch ? 'estimated_delivery_days' THEN nullif(_quote_patch->>'estimated_delivery_days','')::integer ELSE estimated_delivery_days END,
     updated_at=now()
   WHERE id=_quote_id RETURNING * INTO _updated_quote;
 

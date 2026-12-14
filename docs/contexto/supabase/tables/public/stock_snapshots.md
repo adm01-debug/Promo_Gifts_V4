@@ -1,6 +1,6 @@
 # public.stock_snapshots
 
-> Camada 1: Snapshots brutos de mudanças de estoque e preço dos fornecedores. Retenção: 14 dias. Capturado automaticamente via trigger em variant_supplier_sources.
+> MANTIDO (catalogado 2026-12-09): Histórico de mudanças de estoque e custo por fonte de variante (stock_main/other old/new, delta, cost_price_old/new). Base da confiabilidade do fornecedor, da resolução de promessas de chegada e do… | Uso: Gravada pelo gatilho trg_capture_stock_snapshot → fn_capture_stock_snapshot (baseline:106408, :19337). Lida por gatilho trg_resolve_supplier_arrivals… || Anterior: Camada 1: Snapshots brutos de mudanças de estoque e preço dos fornecedores. Retenção: 14 dias. Capturado automaticamente via trigger em variant_supplier_sources.
 
 | propriedade | valor |
 |---|---|
@@ -57,9 +57,7 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
-| idx_snapshots_captured_at | btree | captured_at | não | sim |  | `CREATE INDEX idx_snapshots_captured_at ON public.stock_snapshots USING btree (captured_at)` |
 | idx_stock_snapshots_product_id | btree | product_id | não | sim |  | `CREATE INDEX idx_stock_snapshots_product_id ON public.stock_snapshots USING btree (product_id)` |
-| idx_stock_snapshots_supplier_branch_id | btree | supplier_branch_id | não | sim |  | `CREATE INDEX idx_stock_snapshots_supplier_branch_id ON public.stock_snapshots USING btree (supplier_branch_id)` |
 | idx_stock_snapshots_supplier_id | btree | supplier_id | não | sim |  | `CREATE INDEX idx_stock_snapshots_supplier_id ON public.stock_snapshots USING btree (supplier_id)` |
 | idx_stock_snapshots_variant_id | btree | variant_id | não | sim |  | `CREATE INDEX idx_stock_snapshots_variant_id ON public.stock_snapshots USING btree (variant_id)` |
 | idx_stock_snapshots_variant_supplier | btree | variant_id, supplier_id | não | sim |  | `CREATE INDEX idx_stock_snapshots_variant_supplier ON public.stock_snapshots USING btree (variant_id, supplier_id)` |
@@ -93,5 +91,28 @@
 | role | privilégios |
 |---|---|
 | anon | REFERENCES, TRIGGER |
-| authenticated | REFERENCES, SELECT, TRIGGER |
+| authenticated | REFERENCES, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| captured_at | authenticated | SELECT |
+| change_type | authenticated | SELECT |
+| id | authenticated | SELECT |
+| product_id | authenticated | SELECT |
+| stock_main_delta | authenticated | SELECT |
+| stock_main_new | authenticated | SELECT |
+| stock_main_old | authenticated | SELECT |
+| stock_other_delta | authenticated | SELECT |
+| stock_other_new | authenticated | SELECT |
+| stock_other_old | authenticated | SELECT |
+| stock_total_new | authenticated | SELECT |
+| stock_total_old | authenticated | SELECT |
+| supplier_branch_id | authenticated | SELECT |
+| supplier_id | authenticated | SELECT |
+| sync_source | authenticated | SELECT |
+| variant_id | authenticated | SELECT |
+| variant_supplier_source_id | authenticated | SELECT |

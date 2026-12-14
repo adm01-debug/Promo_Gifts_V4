@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -45,6 +45,16 @@
 
 
 ## Policies (RLS)
+
+### `Users can manage their own notification preferences`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `(auth.uid() = user_id)` |
+| WITH CHECK | `(auth.uid() = user_id)` |
 
 ### `unp_delete_own_or_admin`
 
@@ -92,6 +102,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | trg_unp_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
+| update_user_notification_preferences_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
 ## Grants

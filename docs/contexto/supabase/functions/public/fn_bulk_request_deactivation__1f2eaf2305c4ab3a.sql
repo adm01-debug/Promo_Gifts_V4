@@ -7,6 +7,7 @@ AS $function$
 DECLARE
   v_uid      uuid := auth.uid();
   v_name     text;
+  v_ids      uuid[];
   v_created  int := 0;
   v_skipped  int := 0;
   v_pid      uuid;
@@ -14,23 +15,46 @@ DECLARE
   v_req_ids  uuid[] := '{}';
   v_req_id   uuid;
 BEGIN
-  -- Nome do usuário solicitante
-  SELECT COALESCE(raw_user_meta_data->>'full_name', email)
-  INTO v_name FROM auth.users WHERE id = v_uid;
+  IF v_uid IS NULL THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'nao_autenticado');
+  END IF;
 
-  FOREACH v_pid IN ARRAY p_product_ids
+  IF NOT public.is_admin_or_above(v_uid) THEN
+    RETURN jsonb_build_object('ok', false, 'error',
+      'Acesso negado: requer credencial de administrador ou superior');
+  END IF;
+
+  IF p_product_ids IS NULL OR COALESCE(array_length(p_product_ids, 1), 0) = 0 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'lista_vazia',
+      'hint', 'Selecione ao menos um produto.');
+  END IF;
+
+  IF array_length(p_product_ids, 1) > 500 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'limite_excedido',
+      'hint', 'Máximo de 500 produtos por chamada.');
+  END IF;
+
+  IF p_reason IS NULL OR btrim(p_reason) = '' THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'motivo_obrigatorio');
+  END IF;
+
+  SELECT COALESCE(raw_user_meta_data->>'full_name', email)
+    INTO v_name FROM auth.users WHERE id = v_uid;
+
+  SELECT COALESCE(array_agg(DISTINCT x), '{}')
+    INTO v_ids FROM unnest(p_product_ids) AS x WHERE x IS NOT NULL;
+
+  FOREACH v_pid IN ARRAY v_ids
   LOOP
-    -- Verificar produto
     SELECT * INTO v_p FROM products WHERE id = v_pid;
     IF NOT FOUND OR NOT v_p.is_active THEN
       v_skipped := v_skipped + 1;
       CONTINUE;
     END IF;
 
-    -- Pular se já tem solicitação pendente
     IF EXISTS (
       SELECT 1 FROM product_deactivation_requests
-      WHERE product_id = v_pid AND status = 'pending'
+       WHERE product_id = v_pid AND status = 'pending'
     ) THEN
       v_skipped := v_skipped + 1;
       CONTINUE;
@@ -43,8 +67,8 @@ BEGIN
     )
     VALUES (
       v_pid, v_p.supplier_id, v_p.supplier_reference, v_p.name,
-      p_reason, p_reason_code, p_notes,
-      v_uid, COALESCE(v_name,'sistema'), 'pending'
+      btrim(p_reason), COALESCE(NULLIF(btrim(p_reason_code), ''), 'discontinued'), p_notes,
+      v_uid, COALESCE(v_name, 'sistema'), 'pending'
     )
     RETURNING id INTO v_req_id;
 
@@ -53,10 +77,10 @@ BEGIN
   END LOOP;
 
   RETURN jsonb_build_object(
-    'ok',       true,
-    'criados',  v_created,
-    'pulados',  v_skipped,
-    'total',    array_length(p_product_ids, 1),
+    'ok',          true,
+    'criados',     v_created,
+    'pulados',     v_skipped,
+    'total',       COALESCE(array_length(v_ids, 1), 0),
     'request_ids', to_jsonb(v_req_ids)
   );
 END;

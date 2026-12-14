@@ -59,35 +59,35 @@
 | USING | `(EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid)))))` |
 | WITH CHECK |  |
 
-### `Owner can insert variants`
+### `kit_variants_insert_owner_or_editor`
 
 | campo | valor |
 |---|---|
 | comando | INSERT |
 | tipo | PERMISSIVE |
-| roles | authenticated |
+| roles | public |
 | USING |  |
-| WITH CHECK | `(EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid)))))` |
+| WITH CHECK | `((EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid))))) OR is_kit_editor(kit_master_id, ( SELECT auth.uid() AS uid)))` |
 
-### `Owner can update variants`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid)))))` |
-| WITH CHECK | `(EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid)))))` |
-
-### `Owner can view variants`
+### `kit_variants_select_owner_collab_or_admin`
 
 | campo | valor |
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `((EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid))))) OR is_admin(( SELECT auth.uid() AS uid)))` |
+| roles | public |
+| USING | `((EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid))))) OR is_admin(( SELECT auth.uid() AS uid)) OR is_kit_viewer(kit_master_id, ( SELECT auth.uid() AS uid)))` |
 | WITH CHECK |  |
+
+### `kit_variants_update_owner_or_editor`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `((EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid))))) OR is_kit_editor(kit_master_id, ( SELECT auth.uid() AS uid)))` |
+| WITH CHECK | `((EXISTS ( SELECT 1    FROM custom_kits k   WHERE ((k.id = kit_variants.kit_master_id) AND (k.user_id = ( SELECT auth.uid() AS uid))))) OR is_kit_editor(kit_master_id, ( SELECT auth.uid() AS uid)))` |
 
 
 ## Triggers

@@ -1,6 +1,6 @@
 # public.material_equivalences
 
-> De-para entre um material recebido de fornecedor e o catálogo Promo de grupos, tipos ou variações. match_level indica o nível do mapeamento e match_quality/confidence_score registram sua qualidade.
+> MANTIDO (catalogado 2026-12-09): De-para entre o material que o fornecedor manda e o catálogo Promo (grupo, tipo ou variação). Alimenta o vínculo automático dos materiais dos | Uso: Funções do banco, sem acesso direto do app. fn_link_product_materials (baseline:32963) roda no gatilho trg_product_automation (baseline:106960, via… || Anterior: De-para entre um material recebido de fornecedor e o catálogo Promo de grupos, tipos ou variações. match_level indica o nível do mapeamento e match_quality/confidence_score registram sua qualidade.
 
 | propriedade | valor |
 |---|---|

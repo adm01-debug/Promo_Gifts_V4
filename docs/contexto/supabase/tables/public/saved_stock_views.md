@@ -1,6 +1,6 @@
 # public.saved_stock_views
 
-> Views salvas do painel de estoque: nome, filtros (jsonb), descricao, fixacao e contador de uso, por usuario autenticado.
+> MANTIDO (catalogado 2026-12-09): Visoes salvas do painel de risco de estoque (nome, filtros em JSON, fixar, contador de uso) por | Uso: Frontend: src/hooks/stock/useSavedStockViews.ts:24 (const TABLE = ’saved_stock_views’, usado em .from(TABLE) nas linhas 75, 87, 112, 130; por isso o detector… || Anterior: Views salvas do painel de estoque: nome, filtros (jsonb), descricao, fixacao e contador de uso, por usuario autenticado.
 
 | propriedade | valor |
 |---|---|

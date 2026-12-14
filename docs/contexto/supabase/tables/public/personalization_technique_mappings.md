@@ -1,6 +1,6 @@
 # public.personalization_technique_mappings
 
-> Ponte entre personalization_techniques (geração de mockup) e tecnicas_gravacao (precificação). Permite que uma técnica de UI mapeie para 1+ grupos de preço. Criado 2026-06-23 — fix Bug #5 arquitetura gravação.
+> MANTIDO (catalogado 2026-12-09): Ponte entre personalization_techniques (catálogo de técnicas) e tecnicas_gravacao (tabela de preço) com 11 mapeamentos; permite filtrar produtos por técnica no | Uso: RPC fn_products_by_technique (baseline:38441-38453, SECURITY DEFINER) chamada em src/services/techniqueService.ts:17 via useProductsByTechnique… || Anterior: Ponte entre personalization_techniques (geração de mockup) e tecnicas_gravacao (precificação). Permite que uma técnica de UI mapeie para 1+ grupos de preço. Criado 2026-06-23 — fix Bug #5 arquitetura gravação.
 
 | propriedade | valor |
 |---|---|

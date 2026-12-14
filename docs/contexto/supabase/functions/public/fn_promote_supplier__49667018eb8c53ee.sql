@@ -12,6 +12,17 @@ DECLARE
   v_err_amostra jsonb := '[]'::jsonb;
   v_created boolean; v_vcount int;
 BEGIN
+  -- LOCK 1.2 (Medallion): chave 9260012 (faixa 9260000-9260999, fora das chaves em uso no BASE-CRON).
+  -- Ocupado = outra promoção em andamento: não executa e devolve o mesmo formato jsonb (contadores 0).
+  IF NOT pg_try_advisory_xact_lock(9260012) THEN
+    RAISE WARNING 'fn_promote_supplier: lock 9260012 ocupado, execução ignorada (supplier_id=%)', p_supplier_id;
+    RETURN jsonb_build_object('success', true, 'skipped', true, 'reason', 'lock_ocupado',
+      'supplier_id', p_supplier_id,
+      'pais_promovidos', 0, 'pais_novos', 0, 'variantes_promovidas', 0,
+      'variantes_orfas_promovidas', 0,
+      'erros', 0, 'amostra_erros', '[]'::jsonb, 'segundos', 0);
+  END IF;
+
   PERFORM set_config('app.write_source','pipeline', true);
 
   FOR v_par IN

@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -42,6 +42,16 @@
 
 
 ## Policies (RLS)
+
+### `Users can manage their own preferences`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(auth.uid() = user_id)` |
+| WITH CHECK | `(auth.uid() = user_id)` |
 
 ### `Users insert own preferences`
 

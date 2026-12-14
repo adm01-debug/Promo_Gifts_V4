@@ -1,6 +1,6 @@
 # public.asia_image_import_queue
 
-> Fila de ingestão de imagens do fornecedor Asia Import. Cada registro identifica produto-pai/variante, URL de origem, tipo/ordem da imagem, tentativas e estado de upload/promoção para product_images.
+> MANTIDO (catalogado 2026-12-09): Fila de imagens do fornecedor Asia Import a subir para o Cloudflare Images (status pending, uploading, done e erro). Alimenta a galeria de | Uso: Interna e ativa, só por cron e funções. Cron asia-enqueue-new-products (’21,51 1-8 * * *’) chama fn_asia_enqueue_primary_url_images (INSERT em baseline:14167).… || Anterior: Fila de ingestão de imagens do fornecedor Asia Import. Cada registro identifica produto-pai/variante, URL de origem, tipo/ordem da imagem, tentativas e estado de upload/promoção para product_images.
 
 | propriedade | valor |
 |---|---|

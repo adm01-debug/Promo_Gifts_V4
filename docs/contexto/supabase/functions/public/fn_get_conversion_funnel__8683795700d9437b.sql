@@ -17,6 +17,11 @@ DECLARE
   v_views_prev     bigint := 0;
   v_orcamentos_prev bigint := 0;
 BEGIN
+  -- Sem p_user_id, quem não é gestor fica no próprio escopo em vez de somar a equipe.
+  IF p_user_id IS NULL AND NOT is_manager_or_admin() THEN
+    p_user_id := auth.uid();
+  END IF;
+
   -- Validação de acesso: igual à fn_generate_trends_insights
   IF p_user_id IS NOT NULL
      AND p_user_id != auth.uid()
@@ -32,11 +37,13 @@ BEGIN
   -- Etapa 1: Buscas (excluindo sentinels -1)
   SELECT COUNT(*)::bigint INTO v_buscas
   FROM search_analytics
-  WHERE created_at >= v_since AND results_count != -1;
+  WHERE created_at >= v_since AND results_count != -1
+    AND (p_user_id IS NULL OR seller_id = p_user_id);
 
   SELECT COUNT(*)::bigint INTO v_buscas_prev
   FROM search_analytics
-  WHERE created_at >= v_since_prev AND created_at < v_since AND results_count != -1;
+  WHERE created_at >= v_since_prev AND created_at < v_since AND results_count != -1
+    AND (p_user_id IS NULL OR seller_id = p_user_id);
 
   -- Etapa 2: Visualizações de produto
   SELECT COUNT(*)::bigint, COUNT(DISTINCT product_id)::bigint

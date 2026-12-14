@@ -50,11 +50,11 @@ BEGIN
   IF v_pid IS NULL THEN
     v_is_new := true;
     SELECT organization_id INTO v_org FROM public.suppliers WHERE id = s.supplier_id;
-    INSERT INTO public.products (organization_id, supplier_id, supplier_reference, sku, name, is_active, product_type, category_id)
+    INSERT INTO public.products (organization_id, supplier_id, supplier_reference, sku, name, is_active, product_type, category_id, padronizacao_id)
     VALUES (v_org, s.supplier_id, s.supplier_reference,
             COALESCE(s.supplier_reference, s.name),
             COALESCE(v_display_name, s.name, 'Produto ' || s.supplier_reference),
-            true, 'product', 'c0000000-0000-0000-0000-000000000000')
+            true, 'product', 'c0000000-0000-0000-0000-000000000000', p_id)
     RETURNING id, locked_fields INTO v_pid, v_locked;
   END IF;
 
@@ -118,6 +118,10 @@ BEGIN
     box_image          = CASE WHEN 'box_image'          = ANY(v_locked) THEN p.box_image          ELSE COALESCE(s.box_image,          p.box_image)          END,
     is_textil          = CASE WHEN 'is_textil'          = ANY(v_locked) THEN p.is_textil          ELSE COALESCE(s.is_textil,          p.is_textil)          END,
     category_id        = CASE WHEN 'category_id'        = ANY(v_locked) THEN p.category_id        ELSE COALESCE(v_cat_id, v_existing_cat, p.category_id)     END,
+    padronizacao_id    = p_id,
+    -- MEDALLION-1.3: o produto promovido pela esteira fica 'synced' com a data da promocao (antes ficava 'pending').
+    sync_status        = 'synced',
+    last_sync_at       = now(),
     updated_at         = now()
   WHERE p.id = v_pid;
 

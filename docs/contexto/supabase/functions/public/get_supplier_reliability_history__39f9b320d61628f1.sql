@@ -4,10 +4,9 @@ CREATE OR REPLACE FUNCTION public.get_supplier_reliability_history(_supplier_id 
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  SELECT id, source_id, variant_id, slot,
-    promised_date, promised_quantity, resolution,
-    actual_date, actual_quantity, delay_days, fulfillment_ratio,
-    resolved_at, created_at
+  SELECT id, source_id, variant_id, slot, promised_date, promised_quantity,
+         resolution, actual_date, actual_quantity, delay_days, fulfillment_ratio,
+         resolved_at, created_at
   FROM public.supplier_replenishment_events
   WHERE supplier_id = _supplier_id
     AND resolution IN ('fulfilled','expired')

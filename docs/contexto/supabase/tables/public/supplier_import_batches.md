@@ -1,6 +1,6 @@
 # public.supplier_import_batches
 
-> Controle de lotes de importação de fornecedores
+> MANTIDO (catalogado 2026-12-09): Controle de lotes de importação de fornecedor (início/fim, status, contagens de produtos/variantes importados e com erro, error_log). 1.018 lotes; 35 nos últimos 7 dias, todos com notes ’API oficial… | Uso: Escritas por função do banco: fn_ingest_asia_api_batch (baseline:31061 e 31134, service_role só; chamada por fn_asia_ingest_all_pages, baseline:14717),… || Anterior: Controle de lotes de importação de fornecedores
 
 | propriedade | valor |
 |---|---|

@@ -5,6 +5,7 @@ CREATE OR REPLACE FUNCTION public.assert_quote_discount_integrity(_quote_id uuid
  SET search_path TO 'public'
 AS $function$
 DECLARE
+  _approval_above numeric;
   _q public.quotes;
   _owner_id uuid;
   _max_allowed numeric;
@@ -34,7 +35,10 @@ BEGIN
   IF _max_allowed IS NULL THEN
     RAISE EXCEPTION 'Vendedor sem limite de desconto cadastrado.' USING ERRCODE = '23514';
   END IF;
-  IF _q.real_discount_percent <= _max_allowed THEN
+  -- P0 #56: dentro de max_discount_percent mas acima da alçada -> exige aprovação.
+  _approval_above := public.quote_discount_approval_threshold(_owner_id);
+  IF _q.real_discount_percent <= _max_allowed
+     AND (_approval_above IS NULL OR _q.real_discount_percent <= _approval_above) THEN
     RETURN;
   END IF;
 

@@ -1,6 +1,6 @@
 # public.kit_component_padronizacao
 
-> PRATA: Dimensões físicas padronizadas de componentes de kits.
+> MANTIDO (catalogado 2026-12-09): Camada prata de peças de kit padronizadas (tipo, dimensões, forma, material e confiança) antes de promover ao ouro (product_kit_components). 6.819 linhas, todas ’promoted’, última atualização em… | Uso: Ativa por cron: kit-component-auto-approve → fn_kit_auto_approve_high_confidence (baseline:32225, aprova se confiança ≥ 0,70) e kit-component-auto-promote →… || Anterior: PRATA: Dimensões físicas padronizadas de componentes de kits.
    Alimentada a partir de kit_component_enrichment_raw via fn_standardize_kit_component().
    Requer aprovação (padronizacao_status=approved) antes de promover ao gold.
    Campos length/width/height/diameter/circumference = dimensões do ITEM.

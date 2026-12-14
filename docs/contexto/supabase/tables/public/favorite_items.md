@@ -45,7 +45,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
-| public.favorite_item_reactions | favorite_item_reactions_item_id_fkey | item_id | CASCADE |
+| archive.favorite_item_reactions | favorite_item_reactions_item_id_fkey | item_id | CASCADE |
 
 
 ## Índices
@@ -116,6 +116,8 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_fi_assign_position | BEFORE | INSERT | ROW | enabled | public.fn_favorite_items_assign_position |
+| trg_fi_no_archived_list | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_favorite_items_no_archived_list |
 | trg_fi_soft_delete | BEFORE | DELETE | ROW | enabled | public.fn_favorite_items_soft_delete |
 | trg_fi_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |
 

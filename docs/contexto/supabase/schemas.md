@@ -6,6 +6,7 @@ Schemas internos do Supabase ficam fora da introspecção geral (`_analytics, _r
 |---|---|---|---|
 | analytics | postgres | anon, authenticated, service_role | Schema interno de objetos analíticos e materialized views. Não destinado à exposição direta pelo PostgREST; acesso conforme os privilégios do banco e as views/RPCs de consumo autorizadas. |
 | api | postgres | anon, authenticated | Namespace para objetos de banco específicos da camada API do projeto. Revisar privilégios e exposição via PostgREST antes de adicionar ou publicar objetos. |
+| archive | postgres |  |  |
 | cf_recon | postgres |  | Schema de reconciliação entre o inventário do Cloudflare Images e os metadados mantidos no banco. Contém mirror de imagens, execuções de crawl, métricas, fila de verificações e trilha de ações/remediações. |
 | classification_audit | postgres |  | Área de auditoria das sugestões de classificação de categorias. Guarda candidatos, sinais, pontuações e resultados intermediários para revisão; não substitui os vínculos canônicos em public.product_category_assignments. |
 | internal | postgres | anon, authenticated | Namespace reservado para objetos internos específicos do projeto. Não tratar como contrato público da aplicação; revisar privilégios e dependências antes de expor ou alterar objetos neste schema. |

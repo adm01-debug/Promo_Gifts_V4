@@ -1,6 +1,6 @@
 # public.supplier_property_mappings
 
-> Mapeamento de properties brutas do fornecedor para códigos normalizados
+> MANTIDO (catalogado 2026-12-09): De-para de propriedades brutas do fornecedor (raw_pattern, supplier_code) para property_code do catálogo (ex.: indicador térmico). 275 regras, última edição em 27/06/2026. Alimenta product_properties… | Uso: fn_extract_properties_by_supplier (baseline:25813) <- fn_extract_properties_from_api (25863) <- fn_import_product_properties (30507) <-… || Anterior: Mapeamento de properties brutas do fornecedor para códigos normalizados
 
 | propriedade | valor |
 |---|---|
@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -51,6 +51,26 @@
 
 
 ## Policies (RLS)
+
+### `admin_insert_supplier_property_mappings`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+
+### `admin_update_supplier_property_mappings`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 
 ### `auth_read_supplier_property_mappings`
 

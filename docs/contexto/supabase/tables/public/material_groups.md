@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -49,6 +49,8 @@
 |---|---|---|---|
 | public.material_equivalences | material_equivalences_promo_group_id_fkey | promo_group_id | SET NULL |
 | public.material_types | material_types_group_id_fkey | group_id | CASCADE |
+| public.product_families | product_families_material_group_id_fkey | material_group_id | NO ACTION |
+| public.product_family_rules | product_family_rules_material_group_id_fkey | material_group_id | NO ACTION |
 
 
 ## Índices
@@ -61,6 +63,26 @@
 
 
 ## Policies (RLS)
+
+### `material_groups_delete_own_org`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `user_belongs_to_org(organization_id)` |
+| WITH CHECK |  |
+
+### `material_groups_insert_own_org`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING |  |
+| WITH CHECK | `user_belongs_to_org(organization_id)` |
 
 ### `material_groups_oa_del`
 
@@ -101,6 +123,16 @@
 | roles | public |
 | USING | `user_belongs_to_org(organization_id)` |
 | WITH CHECK |  |
+
+### `material_groups_update_own_org`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `user_belongs_to_org(organization_id)` |
+| WITH CHECK | `user_belongs_to_org(organization_id)` |
 
 
 ## Triggers

@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -57,6 +57,16 @@
 
 ## Policies (RLS)
 
+### `Admins can read supplier customization raw`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR is_dev(( SELECT auth.uid() AS uid)))` |
+| WITH CHECK |  |
+
 ### `admin_only`
 
 | campo | valor |
@@ -77,4 +87,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

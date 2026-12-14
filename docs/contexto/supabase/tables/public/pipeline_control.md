@@ -1,6 +1,6 @@
 # public.pipeline_control
 
-> Chaves de controle operacional que permitem habilitar/desabilitar partes do pipeline, com nota e timestamp de alteração.
+> MANTIDO (catalogado 2026-12-09): Kill-switch do pipeline Medallion (1 linha name=’promote_tick’, | Uso: fn_pipeline_promote_tick (baseline:36589-36593) lê pipeline_control.promote_tick; chamada pelo cron medallion-promote-tick (*/10, jobid 275,… || Anterior: Chaves de controle operacional que permitem habilitar/desabilitar partes do pipeline, com nota e timestamp de alteração.
 
 | propriedade | valor |
 |---|---|

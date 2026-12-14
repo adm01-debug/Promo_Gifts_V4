@@ -1,6 +1,6 @@
 # public.notebook_features
 
-> Catálogo de features e acessórios possíveis para cadernos; public.product_notebook_features associa as features confirmadas aos produtos.
+> MANTIDO (catalogado 2026-12-09): Catálogo de features/acessórios de cadernos (15 linhas) usado para classificar produtos de material | Uso: fn_promote_notebook_specs:39140 (SELECT por code) chamada pelo cron notebook-specs-daily (jobid 106, 05:07 diário, cron_jobs.json);… || Anterior: Catálogo de features e acessórios possíveis para cadernos; public.product_notebook_features associa as features confirmadas aos produtos.
 
 | propriedade | valor |
 |---|---|

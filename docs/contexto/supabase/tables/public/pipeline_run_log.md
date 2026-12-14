@@ -1,6 +1,6 @@
 # public.pipeline_run_log
 
-> Histórico de execuções de jobs do pipeline, com início/fim, duração, estado, tamanho do lote, resultado JSON e erro.
+> MANTIDO (catalogado 2026-12-09): Histórico de execuções dos jobs da esteira Bronze>Prata>Ouro (início/fim, duração, status, lote, resultado JSON, erro). Serve de trilha de auditoria e alimenta o resumo de saúde da | Uso: Cron ’medallion-promote-tick’ (6,36 * * * *) chama fn_pipeline_promote_tick que faz INSERT/UPDATE (baseline_schema.sql:36591,36597,36635); cron… || Anterior: Histórico de execuções de jobs do pipeline, com início/fim, duração, estado, tamanho do lote, resultado JSON e erro.
 
 | propriedade | valor |
 |---|---|

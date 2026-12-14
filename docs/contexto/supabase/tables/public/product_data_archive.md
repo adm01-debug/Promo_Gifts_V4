@@ -70,4 +70,4 @@
 | role | privilégios |
 |---|---|
 | authenticated | SELECT |
-| service_role | SELECT |
+| service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -1,6 +1,6 @@
 # public.image_types
 
-> Vocabulário oficial de tipos semânticos de imagem da Promo Brindes.
+> MANTIDO (catalogado 2026-12-09): Dicionário dos 18 tipos de imagem de produto (código, nome, se é específico de cor, se aparece na galeria ou no simulador, se é interna). Base da classificação automática e das estatísticas de | Uso: É lida por muitas funções, gatilhos, views e uma matview, sem precisar de front: fn_auto_classify_product_image (baseline:16120), fn_sync_image_type_code… || Anterior: Vocabulário oficial de tipos semânticos de imagem da Promo Brindes.
 Esta tabela é o DICIONÁRIO que classifica cada foto em product_images.
 Pense nela como um enum gerenciável: em vez de hardcodar 'main', 'gallery' etc. no app,
 cada tipo é um registro com metadados que controlam comportamento no frontend e no pipeline.

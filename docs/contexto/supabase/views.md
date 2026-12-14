@@ -975,7 +975,7 @@ SELECT id,
 | opções | security_invoker=false |
 | depende de | analytics.mv_product_compositions |
 | populada | n/a |
-| comentário | VIEW publica sobre a matview analytics.mv_product_compositions (refresh CONCURRENTLY pelo cron 47, horario). public.mv_* e VIEW, nao matview - nao rode REFRESH aqui. SECURITY DEFINER desde 20261122200000 porque a matview-base nao concede SELECT a anon nem suporta RLS. NAO religar security_invoker=true. |
+| comentário | Composicao de material por produto (wrapper de analytics.mv_product_compositions). SELECT de anon revogado em 2026-12-13: expunha organization_id de todos os tenants. |
 
 
 ```sql
@@ -1283,7 +1283,7 @@ SELECT variant_supplier_source_id,
 | opções |  |
 | depende de | public.supplier_replenishment_events, public.suppliers |
 | populada | sim |
-| comentário | Agregado de confiabilidade por fornecedor para consumo direto do frontend. Score 0-100 = 60% pontualidade + 40% cumprimento de quantidade. Banda: high>=85, medium>=60, low<60, unknown se sem histórico. Refresh: CONCURRENTLY a cada 15 min via pg_cron job refresh-mv-supplier-reliability. Índice único em supplier_id habilitado para REFRESH CONCURRENTLY. |
+| comentário | Score de confiabilidade por fornecedor. Fórmula: score = ROUND(100*(0.6*avg_pontuality + 0.4*avg_fulfillment)) para eventos fulfilled. Bands: high≥85 / medium≥60 / low<60 / unknown (sem fulfilled). Refreshed a cada 15 minutos via pg_cron. |
 
 
 ```sql
@@ -2038,9 +2038,9 @@ SELECT id,
 | owner | postgres |
 | security_invoker | sim |
 | opções | security_invoker=true |
-| depende de | public.commemorative_dates, public.variant_commemorative_dates |
+| depende de | public.commemorative_dates, public.product_commemorative_dates |
 | populada | n/a |
-| comentário |  |
+| comentário | Calendario de datas comemorativas ativas. product_count conta produtos ativos em product_commemorative_dates (corrigido em 06/12/2026; antes contava variant_commemorative_dates, vazia). |
 
 
 ```sql
@@ -2076,9 +2076,9 @@ SELECT id,
             WHEN 12 THEN 'Dezembro'::text
             ELSE NULL::text
         END AS month_name,
-    ( SELECT count(DISTINCT COALESCE(vcd.variant_id, vcd.product_id)) AS count
-           FROM variant_commemorative_dates vcd
-          WHERE vcd.commemorative_date_id = cd.id) AS product_count
+    ( SELECT count(DISTINCT pcd.product_id) AS count
+           FROM product_commemorative_dates pcd
+          WHERE pcd.commemorative_date_id = cd.id AND pcd.is_active) AS product_count
    FROM commemorative_dates cd
   WHERE is_active = true
   ORDER BY date_month, date_day;
@@ -2129,7 +2129,7 @@ SELECT id,
 |---|---|
 | owner | postgres |
 | security_invoker | não |
-| opções |  |
+| opções | security_invoker=on |
 | depende de | public.product_variants, public.products, public.suppliers |
 | populada | n/a |
 | comentário | Catalogo canônico para o bridge PIM -> Promo Supply V2 (SECURITY DEFINER). Projeta cost_price/sale_price/suggested_price de proposito: useCatalogoPim.ts consome esses campos para recompra. O recorte e a projecao + o WHERE, nao o GRANT. NAO religar security_invoker=true. |
@@ -2163,7 +2163,7 @@ SELECT p.id AS pim_product_id,
     v.color_code,
     v.color_hex,
     v.size_code,
-    COALESCE(p.primary_image_url, p.primary_image_fallback_url) AS image_url,
+    p.primary_image_url AS image_url,
     p.lead_time_days,
     p.price_updated_at,
     p.price_verified_at,
@@ -2172,7 +2172,7 @@ SELECT p.id AS pim_product_id,
    FROM products p
      JOIN suppliers s ON s.id = p.supplier_id
      LEFT JOIN product_variants v ON v.product_id = p.id AND v.is_active
-  WHERE p.is_active AND NOT COALESCE(p.is_deleted, false) AND s.active AND s.is_product_supplier AND (auth.uid() IS NULL OR can_view_all_sales());
+  WHERE p.is_active AND NOT COALESCE(p.is_deleted, false) AND s.active AND s.is_product_supplier;
 ```
 
 ## public.v_compras_precos_faixa (view)
@@ -2181,10 +2181,10 @@ SELECT p.id AS pim_product_id,
 |---|---|
 | owner | postgres |
 | security_invoker | não |
-| opções |  |
+| opções | security_invoker=on |
 | depende de | public.product_customization_prices |
 | populada | n/a |
-| comentário | Faixas de preco por quantidade para o bridge PIM (SECURITY DEFINER). Projeta unit_cost/unit_price de proposito (PimPrecoFaixa). NAO religar security_invoker=true. |
+| comentário | Faixas de preço de personalização (product_customization_prices) desnormalizadas para consumo pelo Promo Supply V2 via external-db-bridge. Uma linha por faixa de quantidade. Fonte: spot_customization. |
 
 
 ```sql
@@ -2209,7 +2209,7 @@ SELECT pcp.product_id AS pim_product_id,
             t.price_val AS unit_cost,
             t.ord
            FROM UNNEST(pcp.min_qty, pcp.price) WITH ORDINALITY t(qty_min_val, price_val, ord)) band
-  WHERE array_length(pcp.min_qty, 1) > 0 AND (auth.uid() IS NULL OR can_view_all_sales());
+  WHERE array_length(pcp.min_qty, 1) > 0;
 ```
 
 ## public.v_compras_precos_variante (view)
@@ -3621,7 +3621,7 @@ SELECT id,
 | owner | postgres |
 | security_invoker | sim |
 | opções | security_invoker=true |
-| depende de | public.products, public.suppliers |
+| depende de | public.products, public.v_suppliers_public |
 | populada | n/a |
 | comentário |  |
 
@@ -3708,7 +3708,7 @@ SELECT p.id AS product_id,
     s.low_stock_threshold,
     p.updated_at
    FROM products p
-     JOIN suppliers s ON s.id = p.supplier_id;
+     JOIN v_suppliers_public s ON s.id = p.supplier_id;
 ```
 
 ## public.v_product_compositions_public (view)
@@ -4181,6 +4181,30 @@ SELECT id,
   WHERE is_active = true;
 ```
 
+## public.v_products_min_price (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções | security_invoker=false |
+| depende de | public.v_products_public, public.v_variant_sale_prices_public |
+| populada | n/a |
+| comentário | Restaurada em 2026-12-23: menor/maior preço de VENDA por produto. Consumida por fn_assert_public_contract (check todo_visivel_tem_preco), rest-native.ts, tables.ts e gold-relations.ts. Arquivo original: 20260611150000 (bloco M3). |
+
+
+```sql
+SELECT vp.product_id,
+    p.name,
+    p.sku,
+    min(vp.sale_price_1) AS min_price,
+    max(vp.sale_price_1) AS max_price,
+    count(DISTINCT vp.variant_id) AS variants_count
+   FROM v_variant_sale_prices_public vp
+     JOIN v_products_public p ON p.id = vp.product_id
+  GROUP BY vp.product_id, p.name, p.sku;
+```
+
 ## public.v_products_missing_primary_image (view)
 
 | campo | valor |
@@ -4501,7 +4525,8 @@ SELECT p.id,
     p.cfop,
     p.csosn,
     p.cest,
-    p.tax_regime
+    p.tax_regime,
+    jsonb_typeof(p.videos) = 'array'::text AND jsonb_array_length(p.videos) > 0 AS has_video
    FROM products p
      LEFT JOIN internal.mv_product_leaf_category lc ON lc.product_id = p.id
   WHERE p.is_deleted IS NOT TRUE AND p.is_active = true;
@@ -4821,6 +4846,228 @@ SELECT q.seller_id,
   GROUP BY q.seller_id, p.full_name;
 ```
 
+## public.v_r1_produto_familia (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | public.material_types, public.product_families, public.product_family_rules, public.product_materials, public.products |
+| populada | n/a |
+| comentário | R1 (ensaio): familia resolvida por produto (categoria final + material principal do corpo). family_code NULL = sem familia; motivo explica. So leitura. |
+
+
+```sql
+SELECT p.id AS product_id,
+    p.sku,
+    p.name,
+    p.is_active,
+    p.is_kit,
+    p.category_id,
+    p.created_at,
+    p.promo_code,
+    rg.family_code AS regra_family_code,
+        CASE
+            WHEN f.status = 'desativada'::text THEN NULL::text
+            ELSE rg.family_code
+        END AS family_code,
+    f.status AS family_status,
+        CASE
+            WHEN p.category_id IS NULL THEN 'sem_categoria'::text
+            WHEN p.category_id = 'c0000000-0000-0000-0000-000000000000'::uuid THEN 'categoria_provisoria_outros'::text
+            WHEN rg.family_code IS NULL THEN 'categoria_sem_regra'::text
+            WHEN f.status = 'desativada'::text THEN 'sigla_reservada'::text
+            ELSE 'ok'::text
+        END AS motivo
+   FROM products p
+     LEFT JOIN LATERAL ( SELECT mt.group_id
+           FROM product_materials pm
+             JOIN material_types mt ON mt.id = pm.material_id
+          WHERE pm.product_id = p.id AND pm.part::text = 'corpo'::text AND pm.is_active IS NOT FALSE
+          ORDER BY pm.percentage DESC NULLS LAST, pm.sort_order, pm.created_at, pm.id
+         LIMIT 1) mp ON true
+     LEFT JOIN LATERAL ( SELECT fr.family_code
+           FROM product_family_rules fr
+          WHERE fr.active AND fr.category_id = p.category_id AND (fr.material_group_id IS NULL OR fr.material_group_id = mp.group_id)
+          ORDER BY (fr.material_group_id IS NULL), fr.priority, fr.family_code
+         LIMIT 1) rg ON true
+     LEFT JOIN product_families f ON f.code = rg.family_code
+  WHERE NOT p.is_deleted;
+```
+
+## public.v_r1_produtos_sem_codigo (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | public.categories, public.v_r1_produto_familia |
+| populada | n/a |
+| comentário | R1: fila "produto sem codigo Promo" = produtos ativos sem familia resolvivel (D6). Nunca cai para o codigo do fornecedor. |
+
+
+```sql
+SELECT pf.product_id,
+    pf.sku,
+    pf.name,
+    pf.is_kit,
+    pf.category_id,
+    c.name AS categoria,
+    pf.motivo,
+    pf.regra_family_code AS sigla_da_regra
+   FROM v_r1_produto_familia pf
+     LEFT JOIN categories c ON c.id = pf.category_id
+  WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL;
+```
+
+## public.v_r1_variante_sufixo (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | public.color_variations, public.product_variants, public.products |
+| populada | n/a |
+| comentário | R1 (ensaio): sufixo de cor da variante (color_variations.promo_abbr) e grupo de colisao (D3, so reportado). |
+
+
+```sql
+SELECT v.id AS variant_id,
+    v.product_id,
+    v.sku,
+    v.supplier_sku,
+    v.is_active,
+    v.color_id,
+    cv.promo_abbr::text AS sufixo_cor,
+    COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, ''::text) AS chave_tamanho,
+        CASE
+            WHEN v.color_id IS NULL THEN 'sem_cor_promo'::text
+            WHEN cv.promo_abbr IS NULL THEN 'cor_sem_abreviacao'::text
+            ELSE 'ok'::text
+        END AS motivo,
+        CASE
+            WHEN cv.promo_abbr IS NOT NULL THEN count(*) OVER (PARTITION BY v.product_id, cv.promo_abbr)
+            ELSE NULL::bigint
+        END AS grupo_total,
+        CASE
+            WHEN cv.promo_abbr IS NOT NULL AND v.is_active THEN count(*) FILTER (WHERE v.is_active) OVER (PARTITION BY v.product_id, cv.promo_abbr)
+            ELSE NULL::bigint
+        END AS grupo_ativas
+   FROM product_variants v
+     JOIN products p ON p.id = v.product_id AND NOT p.is_deleted
+     LEFT JOIN color_variations cv ON cv.id = v.color_id;
+```
+
+## public.v_r1_variantes_sem_codigo (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | public.v_r1_variante_sufixo |
+| populada | n/a |
+| comentário | R1: fila "variante sem cor Promo/abreviacao" (variantes ativas sem sufixo de cor). |
+
+
+```sql
+SELECT variant_id,
+    product_id,
+    sku,
+    supplier_sku,
+    color_id,
+    motivo
+   FROM v_r1_variante_sufixo vs
+  WHERE is_active AND motivo <> 'ok'::text;
+```
+
+## public.v_site_price_bands (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.print_area_techniques, public.products, public.tabela_preco_gravacao_oficial, public.tabela_preco_gravacao_oficial_faixa |
+| populada | n/a |
+| comentário | Z-153 / ZD-09 (02-12-2026): faixa "a partir de" por SKU para 100/300/500 un. Arredonda para a dezena. Baseada em preco_unitario da menor tecnica ativa. valid_until = NULL -- preencher quando tabela de vigencia for criada. Conferir um SKU com o dono antes de ligar Z-154 (calculadora). |
+
+
+```sql
+WITH technique_prices AS (
+         SELECT p.sku,
+            min(
+                CASE
+                    WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario
+                    ELSE NULL::numeric
+                END) AS preco_min_100,
+            min(
+                CASE
+                    WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario
+                    ELSE NULL::numeric
+                END) AS preco_min_300,
+            min(
+                CASE
+                    WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario
+                    ELSE NULL::numeric
+                END) AS preco_min_500
+           FROM print_area_techniques pat
+             JOIN products p ON p.id = pat.product_id
+             JOIN tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id
+             JOIN tabela_preco_gravacao_oficial_faixa f ON f.tabela_preco_gravacao_id = tpg.id
+          WHERE pat.is_active = true AND tpg.ativo = true
+          GROUP BY p.sku
+        )
+ SELECT sku,
+        CASE
+            WHEN preco_min_100 IS NOT NULL THEN (round(preco_min_100 / 10::numeric) * 10::numeric)::numeric(12,2)
+            ELSE NULL::numeric
+        END AS a_partir_de_100,
+        CASE
+            WHEN preco_min_300 IS NOT NULL THEN (round(preco_min_300 / 10::numeric) * 10::numeric)::numeric(12,2)
+            ELSE NULL::numeric
+        END AS a_partir_de_300,
+        CASE
+            WHEN preco_min_500 IS NOT NULL THEN (round(preco_min_500 / 10::numeric) * 10::numeric)::numeric(12,2)
+            ELSE NULL::numeric
+        END AS a_partir_de_500,
+    'BRL'::text AS moeda,
+    NULL::date AS valid_until
+   FROM technique_prices;
+```
+
+## public.v_site_product_techniques (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.print_area_techniques, public.products, public.tabela_preco_gravacao_oficial, public.tabela_preco_gravacao_oficial_faixa |
+| populada | n/a |
+| comentário | Z-148 / ZD-09 (02-12-2026): tecnicas disponiveis por SKU para o site. Sem custo, margem ou fornecedor. prazo_dias_uteis = 0 quando nao mapeado. |
+
+
+```sql
+SELECT p.sku,
+    tpg.codigo_tabela AS tecnica,
+    tpg.nome AS nome_amigavel,
+    pat.location_code AS area,
+    pat.location_name AS area_nome,
+    tpg.max_cores AS cores_maximas,
+    ( SELECT min(f.quantidade_minima) AS min
+           FROM tabela_preco_gravacao_oficial_faixa f
+          WHERE f.tabela_preco_gravacao_id = tpg.id) AS minimo_unidades,
+    0 AS prazo_dias_uteis
+   FROM print_area_techniques pat
+     JOIN products p ON p.id = pat.product_id
+     JOIN tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id
+  WHERE pat.is_active = true AND tpg.ativo = true;
+```
+
 ## public.v_site_products_public (view)
 
 | campo | valor |
@@ -5122,7 +5369,7 @@ UNION ALL
 | owner | postgres |
 | security_invoker | sim |
 | opções | security_invoker=true |
-| depende de | public.ingestion_run_log, public.product_images, public.products, public.supplier_freshness_config, public.supplier_import_batches, public.supplier_products_raw, public.suppliers, public.variant_supplier_sources |
+| depende de | public.ingestion_run_log, public.product_images, public.products, public.supplier_freshness_config, public.supplier_import_batches, public.supplier_products_raw, public.supplier_settings, public.suppliers, public.variant_supplier_sources |
 | populada | n/a |
 | comentário | Frescor por fornecedor x canal. ultimo_dado_novo_em = quando o dado mudou de verdade; ultimo_visto_em = quando a rotina olhou. rodou_sem_dado_novo = a rotina passa e nao traz nada. situacao: ok \| atrasado \| parado (limites em supplier_freshness_config). |
 
@@ -5133,7 +5380,9 @@ WITH sup AS (
             s.code,
             s.name
            FROM suppliers s
-          WHERE s.sync_enabled = true
+          WHERE s.sync_enabled = true AND COALESCE(s.api_type, ''::character varying)::text <> 'manual'::text AND NOT (EXISTS ( SELECT 1
+                   FROM supplier_settings ss
+                  WHERE ss.supplier_id = s.id AND ss.auto_sync_enabled = false))
         ), spr AS (
          SELECT supplier_products_raw.supplier_id,
             max(supplier_products_raw.updated_at) FILTER (WHERE supplier_products_raw.updated_at > (COALESCE(GREATEST(supplier_products_raw.site_enqueued_at, supplier_products_raw.site_scraped_at, supplier_products_raw.site_processed_at, supplier_products_raw.stock_synced_at, supplier_products_raw.stock_processed_at), '-infinity'::timestamp with time zone) + '00:00:02'::interval)) AS cat_novo,
@@ -6161,8 +6410,8 @@ SELECT p.id AS product_id,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | sim |
-| opções | security_invoker=true |
+| security_invoker | não |
+| opções |  |
 | depende de | public.ai_enrichment_queue, public.products |
 | populada | n/a |
 | comentário | Monitoramento da fila AI Enrichment — cobertura por campo e status da fila |
@@ -6184,7 +6433,6 @@ WITH queue_stats AS (
          SELECT count(*) FILTER (WHERE products.ai_title IS NOT NULL AND length(TRIM(BOTH FROM products.ai_title)) > 0) AS has_ai_title,
             count(*) FILTER (WHERE products.ai_summary IS NOT NULL AND length(TRIM(BOTH FROM products.ai_summary)) > 0) AS has_ai_summary,
             count(*) FILTER (WHERE products.schema_json IS NOT NULL) AS has_schema_json,
-            count(*) FILTER (WHERE products.ai_title IS NOT NULL AND length(TRIM(BOTH FROM products.ai_title)) > 0 AND products.ai_description IS NOT NULL AND length(TRIM(BOTH FROM products.ai_description)) > 0 AND products.ai_summary IS NOT NULL AND length(TRIM(BOTH FROM products.ai_summary)) > 0) AS has_all_ai_fields,
             count(*) AS total
            FROM products
           WHERE products.is_active = true AND products.is_deleted = false
@@ -6200,7 +6448,6 @@ WITH queue_stats AS (
             WHEN 'ai_title'::text THEN pc.has_ai_title
             WHEN 'ai_summary'::text THEN pc.has_ai_summary
             WHEN 'schema_json'::text THEN pc.has_schema_json
-            WHEN 'all'::text THEN pc.has_all_ai_fields
             ELSE NULL::bigint
         END AS products_with_field,
     pc.total AS total_products,
@@ -6209,7 +6456,6 @@ WITH queue_stats AS (
             WHEN 'ai_title'::text THEN pc.has_ai_title::numeric * 100.0 / NULLIF(pc.total, 0)::numeric
             WHEN 'ai_summary'::text THEN pc.has_ai_summary::numeric * 100.0 / NULLIF(pc.total, 0)::numeric
             WHEN 'schema_json'::text THEN pc.has_schema_json::numeric * 100.0 / NULLIF(pc.total, 0)::numeric
-            WHEN 'all'::text THEN pc.has_all_ai_fields::numeric * 100.0 / NULLIF(pc.total, 0)::numeric
             ELSE NULL::numeric
         END, 1) AS pct_coverage
    FROM queue_stats q
@@ -7450,7 +7696,7 @@ SELECT v.id AS variant_id,
 | opções | security_invoker=true |
 | depende de | public.included_packaging_print_areas, public.included_packaging_techniques, public.packaging_compatibility_config, public.packagings, public.product_included_packagings, public.product_packaging_compatibility, public.products, public.supplier_packagings |
 | populada | n/a |
-| comentário | Painel de saúde do módulo de embalagens. Mostra cobertura, qualidade e configuração atual. |
+| comentário | Snapshot agregado da saude de embalagem (cobertura de compatibilidade, materiais, dimensoes internas, areas de gravacao, tecnicas e faixas de folga). security_invoker=true: a RLS das tabelas de origem vale para quem consulta. Leitura liberada para authenticated em 2026-12-06 (migration 20261206094800) porque a view existia sem nenhum GRANT de aplicacao e por isso nenhuma tela conseguia le-la; anon permanece sem acesso. Consumida por /admin/embalagens. |
 
 
 ```sql
@@ -7948,7 +8194,7 @@ SELECT pi.id AS image_id,
 | owner | postgres |
 | security_invoker | sim |
 | opções | security_invoker=true |
-| depende de | public.binding_colors, public.binding_types, public.cover_finishes, public.cover_materials, public.cover_types, public.notebook_features, public.paper_colors, public.paper_formats, public.paper_rulings, public.paper_weights, public.product_notebook_features, public.product_notebook_specs, public.products, public.suppliers |
+| depende de | public.binding_colors, public.binding_types, public.cover_finishes, public.cover_materials, public.cover_types, public.notebook_features, public.paper_colors, public.paper_formats, public.paper_rulings, public.paper_weights, public.product_notebook_features, public.product_notebook_specs, public.products, public.v_suppliers_public |
 | populada | n/a |
 | comentário | View consolidada de produtos de material gráfico com todas as specs,     features agregadas e metadados de confiança. |
 
@@ -7958,9 +8204,9 @@ SELECT p.id AS product_id,
     p.name AS product_name,
     p.sku,
         CASE
-            WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price
-            ELSE NULL::numeric
-        END::numeric(10,2) AS cost_price,
+            WHEN can_view_all_sales() THEN p.cost_price
+            ELSE NULL::numeric(10,2)
+        END AS cost_price,
     p.is_active,
     s.name AS supplier_name,
     pf.code AS format_code,
@@ -7993,7 +8239,7 @@ SELECT p.id AS product_id,
     COALESCE(array_agg(nf.code ORDER BY nf.display_order) FILTER (WHERE nf.code IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_codes,
     COALESCE(array_agg(nf.name ORDER BY nf.display_order) FILTER (WHERE nf.name IS NOT NULL), ARRAY[]::text[]::character varying[]) AS feature_names
    FROM products p
-     JOIN suppliers s ON s.id = p.supplier_id
+     JOIN v_suppliers_public s ON s.id = p.supplier_id
      JOIN product_notebook_specs pns ON pns.product_id = p.id
      LEFT JOIN paper_formats pf ON pf.id = pns.paper_format_id
      LEFT JOIN paper_rulings pr ON pr.id = pns.paper_ruling_id
@@ -8205,7 +8451,7 @@ SELECT pd.category,
 | owner | postgres |
 | security_invoker | sim |
 | opções | security_invoker=true |
-| depende de | public.categories, public.products, public.suppliers |
+| depende de | public.categories, public.products, public.v_suppliers_public |
 | populada | n/a |
 | comentário |  |
 
@@ -8219,7 +8465,10 @@ SELECT p.id,
     p.packing_classification,
     p.has_gift_box,
     p.sale_price,
-    p.cost_price,
+        CASE
+            WHEN can_view_all_sales() THEN p.cost_price
+            ELSE NULL::numeric(10,2)
+        END AS cost_price,
     p.category_id,
     c.name AS category_name,
     c.slug AS category_slug,
@@ -8240,8 +8489,8 @@ SELECT p.id,
         END AS is_gift_ready
    FROM products p
      LEFT JOIN categories c ON p.category_id = c.id
-     LEFT JOIN suppliers s ON p.supplier_id = s.id
-  WHERE p.packing_classification::text = 'commercial'::text AND p.is_active = true;
+     LEFT JOIN v_suppliers_public s ON p.supplier_id = s.id
+  WHERE p.packing_classification::text = 'commercial'::text AND p.is_active = true AND can_view_all_sales();
 ```
 
 ## public.vw_products_min_quantity (view)
@@ -8249,8 +8498,8 @@ SELECT p.id,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | sim |
-| opções | security_invoker=true |
+| security_invoker | não |
+| opções |  |
 | depende de | public.categories, public.products |
 | populada | n/a |
 | comentário | View com quantidade mínima efetiva de cada produto. Campos: effective_min_quantity (mínimo real), min_quantity_source (origem do valor) |
@@ -8605,8 +8854,8 @@ SELECT id,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | sim |
-| opções | security_invoker=true |
+| security_invoker | não |
+| opções | security_invoker=false |
 | depende de | public.mv_stock_rupture_alert |
 | populada | n/a |
 | comentário |  |
@@ -8623,7 +8872,7 @@ SELECT supplier_name,
     count(*) FILTER (WHERE confidence_level = 'ALTA'::text) AS alta,
     round(100.0 * count(*) FILTER (WHERE confidence_level = ANY (ARRAY['ALTA'::text, 'MÉDIA'::text]))::numeric / NULLIF(count(*), 0)::numeric, 1) AS pct_confianca_alta_media
    FROM mv_stock_rupture_alert m
-  WHERE is_preferred = true
+  WHERE is_preferred = true AND can_view_all_sales()
   GROUP BY supplier_name, nivel_alerta, confidence_level
   ORDER BY supplier_name, nivel_alerta;
 ```
@@ -8633,8 +8882,8 @@ SELECT supplier_name,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | sim |
-| opções | security_invoker=true |
+| security_invoker | não |
+| opções | security_invoker=false |
 | depende de | public.mv_stock_rupture_alert, public.variant_supplier_sources |
 | populada | n/a |
 | comentário |  |
@@ -8654,7 +8903,7 @@ SELECT m.supplier_id,
     max(m.score_composto) AS max_score
    FROM mv_stock_rupture_alert m
      JOIN variant_supplier_sources vss ON vss.id = m.vss_id
-  WHERE m.is_preferred = true AND (m.nivel_alerta = ANY (ARRAY['RUPTURA'::text, 'CRÍTICO'::text, 'ALERTA'::text]))
+  WHERE m.is_preferred = true AND can_view_all_sales() AND (m.nivel_alerta = ANY (ARRAY['RUPTURA'::text, 'CRÍTICO'::text, 'ALERTA'::text]))
   GROUP BY m.supplier_id, m.supplier_name, m.nivel_alerta
   ORDER BY m.supplier_name, (max(m.score_composto)) DESC;
 ```
@@ -8664,8 +8913,8 @@ SELECT m.supplier_id,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | sim |
-| opções | security_invoker=true |
+| security_invoker | não |
+| opções | security_invoker=false |
 | depende de | public.mv_stock_rupture_alert, public.variant_supplier_sources |
 | populada | n/a |
 | comentário |  |
@@ -8714,7 +8963,7 @@ WITH ls AS (
         END AS status_drift
    FROM mv_stock_rupture_alert m
      JOIN ls l ON l.vss_id = m.vss_id
-  WHERE m.is_preferred = true AND m.nivel_alerta <>
+  WHERE can_view_all_sales() AND m.is_preferred = true AND m.nivel_alerta <>
         CASE
             WHEN l.stock_live = 0 THEN 'RUPTURA'::text
             WHEN m.ema_diaria > 0.01 AND (l.stock_live::numeric / m.ema_diaria) < m.lead_time_efetivo::numeric THEN 'CRÍTICO'::text
@@ -9698,18 +9947,27 @@ SELECT s.id AS supplier_id,
 |---|---|
 | owner | postgres |
 | security_invoker | não |
-| opções | security_invoker=on |
-| depende de | information_schema.columns, pg_catalog.pg_policies |
+| opções |  |
+| depende de | information_schema.columns, pg_catalog.pg_indexes |
 | populada | n/a |
-| comentário | View de saúde rápida para os checks adicionados durante a sessão de correção 2026-06-21/22. Complementa fn_run_smoke_tests(). NOTA: backup_tables_rls_locked usa RLS+policy check (não has_table_privilege que ignora RLS). |
+| comentário | Checks estruturais do banco, um por linha. Generica de proposito: nao cita tabela de backup por nome (as antigas foram apagadas e has_table_privilege sobre tabela inexistente aborta). O teste de que fn_system_health_summary REALMENTE roda fica em fn_system_health_overview, que a chama dentro de bloco EXCEPTION. |
 
 
 ```sql
-SELECT 'generated_columns_product_variants'::text AS check_name,
+SELECT 'tabelas_criticas_existem'::text AS check_name,
+        CASE
+            WHEN (( SELECT count(*) AS count
+               FROM pg_class c
+                 JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = 'public'::name AND (c.relname = ANY (ARRAY['products'::text, 'product_variants'::text, 'product_images'::text, 'orders'::text])))) = 4 THEN '✅ PASS'::text
+            ELSE '❌ FAIL'::text
+        END AS result
+UNION ALL
+ SELECT 'colunas_restock_product_variants'::text AS check_name,
         CASE
             WHEN (( SELECT count(*) AS count
                FROM information_schema.columns
-              WHERE columns.table_schema::name = 'public'::name AND columns.table_name::name = 'product_variants'::name AND (columns.column_name::name = ANY (ARRAY['next_entry_date'::name, 'next_entry_quantity'::name])) AND columns.is_generated::text = 'ALWAYS'::text)) = 2 THEN '✅ PASS'::text
+              WHERE columns.table_schema::name = 'public'::name AND columns.table_name::name = 'product_variants'::name AND (columns.column_name::name = ANY (ARRAY['next_entry_date'::name, 'next_entry_quantity'::name])))) = 2 THEN '✅ PASS'::text
             ELSE '❌ FAIL'::text
         END AS result
 UNION ALL
@@ -9740,27 +9998,15 @@ UNION ALL
             ELSE '❌ FAIL'::text
         END AS result
 UNION ALL
- SELECT 'category_ancestors_rls_and_accessible'::text AS check_name,
+ SELECT 'indice_parcial_restock'::text AS check_name,
         CASE
-            WHEN has_table_privilege('anon'::name, 'public.category_ancestors'::text, 'SELECT'::text) AND (( SELECT c.relrowsecurity
-               FROM pg_class c
-                 JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE c.relname = 'category_ancestors'::name AND n.nspname = 'public'::name)) = true THEN '✅ PASS'::text
+            WHEN (EXISTS ( SELECT 1
+               FROM pg_indexes
+              WHERE pg_indexes.schemaname = 'public'::name AND pg_indexes.tablename = 'product_variants'::name AND pg_indexes.indexname = 'idx_pv_next_entry_date_nonnull'::name)) THEN '✅ PASS'::text
             ELSE '❌ FAIL'::text
         END AS result
 UNION ALL
- SELECT 'backup_tables_rls_locked'::text AS check_name,
-        CASE
-            WHEN (( SELECT count(*) AS count
-               FROM pg_class c
-                 JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE n.nspname = 'public'::name AND (c.relname = ANY (ARRAY['_bkp_kit_dims_20260619'::name, '_bkp_orphan_active_variants_20260619'::name])) AND c.relrowsecurity = true)) = 2 AND (( SELECT count(*) AS count
-               FROM pg_policies
-              WHERE pg_policies.schemaname = 'public'::name AND (pg_policies.tablename = ANY (ARRAY['_bkp_kit_dims_20260619'::name, '_bkp_orphan_active_variants_20260619'::name])) AND pg_policies.cmd = 'SELECT'::text AND (pg_policies.roles::text ~~* '%anon%'::text OR pg_policies.roles::text ~~* '%authenticated%'::text OR pg_policies.roles::text ~~* '%public%'::text))) = 0 AND NOT has_table_privilege('anon'::name, 'public._bkp_kit_dims_20260619'::text, 'SELECT'::text) AND NOT has_table_privilege('authenticated'::name, 'public._bkp_kit_dims_20260619'::text, 'SELECT'::text) THEN '✅ PASS'::text
-            ELSE '❌ FAIL (RLS ou grant incorreto)'::text
-        END AS result
-UNION ALL
- SELECT 'variant_sanitize_trigger_before_update'::text AS check_name,
+ SELECT 'trigger_sanitize_restock_before_update'::text AS check_name,
         CASE
             WHEN (( SELECT pg_get_triggerdef(t.oid) AS pg_get_triggerdef
                FROM pg_trigger t
@@ -9770,21 +10016,21 @@ UNION ALL
             ELSE '❌ FAIL'::text
         END AS result
 UNION ALL
- SELECT 'fn_system_health_summary_exists'::text AS check_name,
+ SELECT 'tabelas_backup_sem_acesso_publico'::text AS check_name,
         CASE
-            WHEN (EXISTS ( SELECT 1
-               FROM pg_proc p
-                 JOIN pg_namespace n ON n.oid = p.pronamespace
-              WHERE n.nspname = 'public'::name AND p.proname = 'fn_system_health_summary'::name)) THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
+            WHEN (( SELECT count(*) AS count
+               FROM pg_class c
+                 JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = 'public'::name AND c.relkind = 'r'::"char" AND c.relname ~~ '\_bkp%'::text AND (has_table_privilege('anon'::name, 'public.'::text || quote_ident(c.relname::text), 'SELECT'::text) OR has_table_privilege('authenticated'::name, 'public.'::text || quote_ident(c.relname::text), 'SELECT'::text)))) = 0 THEN '✅ PASS'::text
+            ELSE '❌ FAIL (tabela de backup legivel por anon/authenticated)'::text
         END AS result
 UNION ALL
- SELECT 'useWorkspaceNotifications_rolesLoaded_guard'::text AS check_name,
+ SELECT 'category_ancestors_rls_sem_anon'::text AS check_name,
         CASE
-            WHEN (EXISTS ( SELECT 1
-               FROM pg_proc p
-                 JOIN pg_namespace n ON n.oid = p.pronamespace
-              WHERE n.nspname = 'public'::name AND p.proname = 'fn_system_health_summary'::name)) THEN '✅ PASS (commit f379166 — frontend fix applied 2026-06-22)'::text
+            WHEN (( SELECT c.relrowsecurity
+               FROM pg_class c
+                 JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE c.relname = 'category_ancestors'::name AND n.nspname = 'public'::name)) = true AND NOT has_table_privilege('anon'::name, 'public.category_ancestors'::text, 'SELECT'::text) THEN '✅ PASS'::text
             ELSE '❌ FAIL'::text
         END AS result;
 ```

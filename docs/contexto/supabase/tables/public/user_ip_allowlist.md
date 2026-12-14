@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 6 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -42,11 +42,33 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_user_ip_allowlist_created_by | btree | created_by | não | sim |  | `CREATE INDEX idx_user_ip_allowlist_created_by ON public.user_ip_allowlist USING btree (created_by)` |
+| idx_user_ip_allowlist_ip | btree | ip_address | não | sim |  | `CREATE INDEX idx_user_ip_allowlist_ip ON public.user_ip_allowlist USING btree (ip_address)` |
+| idx_user_ip_allowlist_user_id | btree | user_id | não | sim |  | `CREATE INDEX idx_user_ip_allowlist_user_id ON public.user_ip_allowlist USING btree (user_id)` |
 | user_ip_allowlist_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX user_ip_allowlist_pkey ON public.user_ip_allowlist USING btree (id)` |
 | user_ip_allowlist_user_id_ip_address_key | btree | user_id, ip_address | sim | sim |  | `CREATE UNIQUE INDEX user_ip_allowlist_user_id_ip_address_key ON public.user_ip_allowlist USING btree (user_id, ip_address)` |
 
 
 ## Policies (RLS)
+
+### `Admins manage user IP allowlist`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role])))))` |
+| WITH CHECK | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role])))))` |
+
+### `Users can read own IP allowlist`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `(user_id = auth.uid())` |
+| WITH CHECK |  |
 
 ### `user_ip_allowlist_admin_delete`
 

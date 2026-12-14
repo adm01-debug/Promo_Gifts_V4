@@ -29,7 +29,7 @@ BEGIN
     FROM asia_upload_mapping m
     JOIN net._http_response r         ON r.id  = m.request_id
     JOIN asia_image_import_queue q    ON q.id  = m.queue_id
-    WHERE m.status = 'pending'
+    WHERE m.status IN ('pending', 'stale')
       AND r.status_code IS NOT NULL
   LOOP
     v_inner_json := NULL;

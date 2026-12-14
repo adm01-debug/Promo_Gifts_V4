@@ -1,6 +1,6 @@
 # public.cover_finishes
 
-> Vocabulário de acabamentos de capa de cadernos e materiais gráficos.
+> MANTIDO (catalogado 2026-12-09): Vocabulário de acabamentos de capa de caderno (MATTE, SOFT_TOUCH, GLOSSY, METALLIC, EMBOSSED...). 9 | Uso: Cron notebook-specs-daily (cron_jobs.json: ’07 05 * * *’, ativo, fn_cron_safe_run -> fn_promote_notebook_specs(p_limit:=300)) -> fn_promote_notebook_specs lê… || Anterior: Vocabulário de acabamentos de capa de cadernos e materiais gráficos.
 
 | propriedade | valor |
 |---|---|

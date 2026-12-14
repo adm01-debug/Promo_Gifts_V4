@@ -63,7 +63,7 @@ BEGIN
     subtotal, discount_percent, discount_amount, total, negotiation_markup_percent,
     payment_method, payment_terms, delivery_time, shipping_type, shipping_cost,
     freight_plan, freight_mix_mode, show_freight_plan_to_client,
-    notes, internal_notes, valid_until
+    notes, internal_notes, valid_until, estimated_delivery_days
   )
   VALUES (
     coalesce(_quote->>'quote_number', ''),
@@ -93,7 +93,8 @@ BEGIN
     coalesce((_quote->>'show_freight_plan_to_client')::boolean, false),
     _quote->>'notes',
     _quote->>'internal_notes',
-    nullif(_quote->>'valid_until', '')::date
+    nullif(_quote->>'valid_until', '')::date,
+    nullif(_quote->>'estimated_delivery_days', '')::integer
   )
   RETURNING * INTO _new_quote;
 

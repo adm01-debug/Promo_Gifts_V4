@@ -1,6 +1,6 @@
 # public.cf_recon_inflight
 
-> Mapa request_id->image_id das sondas pg_net em voo (reconciliação CF).
+> MANTIDO (catalogado 2026-12-09): Mapa request_id (pg_net) para image_id das sondas de reconciliação com a API do Cloudflare Images em voo. É estado transitório do motor que preenche product_images.cf_sync_status. Vazia por | Uso: fn_cf_recon_dispatch (INSERT, baseline:19901) e fn_cf_recon_collect (SELECT e DELETE, baseline:19837-19864), ambas EXECUTE só para service_role. Policy… || Anterior: Mapa request_id->image_id das sondas pg_net em voo (reconciliação CF).
 
 | propriedade | valor |
 |---|---|
@@ -59,4 +59,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

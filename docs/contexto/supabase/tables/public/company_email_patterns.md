@@ -1,6 +1,6 @@
 # public.company_email_patterns
 
-> Padrões de endereço de e-mail por domínio de empresa, com confiança, servidor MX, provedor e sinais de domínio catch-all.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém escreve nem lê: sem .from() em src ou edges (só types.ts); única leitura é a view v_top_patterns (baseline:94376-94383), também sem uso (auditoria docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/bi-inteligencia-relatorios.md:101).… || Anterior: Padrões de endereço de e-mail por domínio de empresa, com confiança, servidor MX, provedor e sinais de domínio catch-all.
 
 | propriedade | valor |
 |---|---|

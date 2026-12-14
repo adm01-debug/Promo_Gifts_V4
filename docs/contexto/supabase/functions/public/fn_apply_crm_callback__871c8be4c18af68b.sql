@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_apply_crm_callback(p_quote_id uuid, p_event
  RETURNS TABLE(affected integer, applied boolean, detail text)
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
 AS $function$
 DECLARE
   _rows           INTEGER;
@@ -11,6 +11,9 @@ BEGIN
   -- fix_version=2026-07-10-fn-apply-state-validation ANTI-REGRESSÃO
   -- Adiciona validação de transição de estado para evitar sequências inválidas
   -- (ex: rejected→converted, expired→approved, converted→rejected, etc.)
+  -- GUARD (20261224190000): a flag promo.quote_status_from_champions é a única
+  -- porta da trava fn_quotes_block_champions_owned_status; liga só em volta do
+  -- UPDATE de status e desliga logo depois.
 
   CASE p_event_type
 
@@ -21,16 +24,19 @@ BEGIN
           sent_at      = COALESCE(sent_at, p_occurred_at),
           updated_at   = NOW()
       WHERE id = p_quote_id;
+      GET DIAGNOSTICS _rows = ROW_COUNT;
 
     WHEN 'approved' THEN
-      -- Só quotes em 'draft' podem ser aprovadas pelo cliente
+      -- Só quotes em 'draft' ou 'sent' podem ser aprovadas pelo cliente
+      -- (20261224190000: a cópia fica em 'sent' depois do envio ao Champions)
       SELECT status INTO _current_status FROM public.quotes WHERE id = p_quote_id;
       IF _current_status IS NULL THEN
         RETURN QUERY SELECT 0, FALSE, 'quote_not_found'; RETURN;
       END IF;
-      IF _current_status NOT IN ('draft') THEN
+      IF _current_status NOT IN ('draft', 'sent') THEN
         RETURN QUERY SELECT 0, FALSE, 'invalid_transition:' || _current_status || '->approved'; RETURN;
       END IF;
+      PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'on', true);
       UPDATE public.quotes
       SET status                  = 'approved',
           approved_at             = p_occurred_at,
@@ -39,16 +45,19 @@ BEGIN
           approved_by_client_name = COALESCE(p_approved_by, approved_by_client_name),
           updated_at              = NOW()
       WHERE id = p_quote_id;
+      GET DIAGNOSTICS _rows = ROW_COUNT;
+      PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'off', true);
 
     WHEN 'rejected' THEN
-      -- Só quotes em 'draft' ou 'approved' podem ser rejeitadas
+      -- Só quotes em 'draft', 'sent' ou 'approved' podem ser rejeitadas
       SELECT status INTO _current_status FROM public.quotes WHERE id = p_quote_id;
       IF _current_status IS NULL THEN
         RETURN QUERY SELECT 0, FALSE, 'quote_not_found'; RETURN;
       END IF;
-      IF _current_status NOT IN ('draft', 'approved') THEN
+      IF _current_status NOT IN ('draft', 'sent', 'approved') THEN
         RETURN QUERY SELECT 0, FALSE, 'invalid_transition:' || _current_status || '->rejected'; RETURN;
       END IF;
+      PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'on', true);
       UPDATE public.quotes
       SET status             = 'rejected',
           client_response    = 'rejected',
@@ -56,6 +65,8 @@ BEGIN
           client_feedback    = COALESCE(p_rejection_reason, client_feedback),
           updated_at         = NOW()
       WHERE id = p_quote_id;
+      GET DIAGNOSTICS _rows = ROW_COUNT;
+      PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'off', true);
 
     WHEN 'order_created' THEN
       -- Só quotes em 'approved' podem ser convertidas em pedido
@@ -66,6 +77,7 @@ BEGIN
       IF _current_status NOT IN ('approved') THEN
         RETURN QUERY SELECT 0, FALSE, 'invalid_transition:' || _current_status || '->converted'; RETURN;
       END IF;
+      PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'on', true);
       UPDATE public.quotes
       SET status                = 'converted',
           converted_at          = p_occurred_at,
@@ -77,6 +89,8 @@ BEGIN
                                   END,
           updated_at            = NOW()
       WHERE id = p_quote_id;
+      GET DIAGNOSTICS _rows = ROW_COUNT;
+      PERFORM pg_catalog.set_config('promo.quote_status_from_champions', 'off', true);
 
     WHEN 'expired' THEN
       -- Quotes 'converted' não podem expirar (negócio já foi fechado)
@@ -91,13 +105,12 @@ BEGIN
       SET status     = 'expired',
           updated_at = NOW()
       WHERE id = p_quote_id;
+      GET DIAGNOSTICS _rows = ROW_COUNT;
 
     ELSE
       RETURN QUERY SELECT 0, FALSE, 'unknown_event_type: ' || COALESCE(p_event_type, 'NULL');
       RETURN;
   END CASE;
-
-  GET DIAGNOSTICS _rows = ROW_COUNT;
 
   IF _rows = 0 THEN
     RETURN QUERY SELECT 0, FALSE, 'quote_not_found';

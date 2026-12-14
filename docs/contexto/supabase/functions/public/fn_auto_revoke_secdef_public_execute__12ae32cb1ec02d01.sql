@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.fn_auto_revoke_secdef_public_execute()
  RETURNS event_trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_catalog'
+ SET search_path TO 'public', 'pg_catalog', 'pg_temp'
 AS $function$
 DECLARE
   obj            record;
@@ -51,6 +51,8 @@ BEGIN
       'mcp_kv_get', 'mcp_kv_set', 'mcp_kv_try_lock',
       -- Auth pública
       'submit_quote_response', 'get_quote_token_by_value', 'check_login_rate_limit',
+      -- Revista: link por cliente (2026-12-13) — abertura e progresso públicos
+      'magazine_recipient_open', 'magazine_recipient_progress',
       -- Color matching
       'fn_match_canonical_color',
       -- *** FAVORITOS — adicionados 2026-06-22 ***

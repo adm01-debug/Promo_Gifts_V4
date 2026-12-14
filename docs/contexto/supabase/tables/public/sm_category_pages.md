@@ -1,6 +1,6 @@
 # public.sm_category_pages
 
-> Páginas de categoria do site Só Marcas a serem scrapeadas para descoberta de site_ids. Cada categoria tem múltiplos produtos — scraping em batch via Jina Reader.
+> MANTIDO (catalogado 2026-12-09): Lista de páginas de categoria do site Só Marcas a raspar (via Jina Reader) para descobrir site_ids dos produtos. Tabela de trabalho do pipeline de | Uso: Funções fn_sm_category_enqueue e fn_sm_category_collect (baseline:44964-45160, referências a sm_category_pages), chamadas pelos crons ativos… || Anterior: Páginas de categoria do site Só Marcas a serem scrapeadas para descoberta de site_ids. Cada categoria tem múltiplos produtos — scraping em batch via Jina Reader.
 
 | propriedade | valor |
 |---|---|

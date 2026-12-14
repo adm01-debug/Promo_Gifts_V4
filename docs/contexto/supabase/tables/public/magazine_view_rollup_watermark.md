@@ -1,6 +1,6 @@
 # public.magazine_view_rollup_watermark
 
-> Registro singleton de marca d’água que coordena o processamento exactly-once dos eventos públicos de visualização para atualizar view_count.
+> MANTIDO (catalogado 2026-12-09): Linha única que guarda até onde as visualizações públicas da revista já foram somadas, para a soma horária não contar duas | Uso: Cron magazine-view-rollup-hourly (5 * * * *, cron_jobs.json) chama public.magazine_rollup_view_counts(), que lê e atualiza a tabela (baseline:66926-66956).… || Anterior: Registro singleton de marca d’água que coordena o processamento exactly-once dos eventos públicos de visualização para atualizar view_count.
 
 | propriedade | valor |
 |---|---|

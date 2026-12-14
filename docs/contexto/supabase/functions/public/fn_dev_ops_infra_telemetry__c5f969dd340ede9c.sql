@@ -86,6 +86,62 @@ BEGIN
         WHERE w.captured_at = v_wrap_at
         ORDER BY w.metric, w.object_name, w.captured_at DESC
       ) w
+    ), '[]'::jsonb),
+    'dead_tuples', COALESCE((
+      SELECT jsonb_agg(to_jsonb(d) ORDER BY d.tabela)
+      FROM (
+        SELECT s.relname AS tabela, s.n_live_tup, s.n_dead_tup,
+               s.last_autovacuum, s.last_vacuum
+        FROM pg_stat_user_tables s
+        WHERE s.schemaname = 'public'
+          AND s.relname IN ('mv_product_images_audit', 'mv_stock_rupture_alert',
+                            'stock_snapshots', 'stock_daily_summary')
+      ) d
+    ), '[]'::jsonb),
+    'retention', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+               'tabela', t.tabela,
+               'janela', t.janela,
+               'job', t.job,
+               'registros', t.registros,
+               'mais_antigo', t.mais_antigo,
+               'vencidos', t.vencidos,
+               'agenda', j.schedule,
+               'ativo', j.active,
+               'ultima_execucao', lr.end_time,
+               'ultimo_status', lr.status
+             ) ORDER BY t.tabela)
+      FROM (
+        SELECT 'frontend_telemetry'::text AS tabela, '30 dias'::text AS janela,
+               'frontend-telemetry-retention'::text AS job,
+               (SELECT count(*) FROM public.frontend_telemetry) AS registros,
+               (SELECT min(created_at) FROM public.frontend_telemetry) AS mais_antigo,
+               (SELECT count(*) FROM public.frontend_telemetry
+                 WHERE created_at < now() - interval '30 days') AS vencidos
+        UNION ALL
+        SELECT 'request_rate_limits', '24 horas',
+               'cleanup-request-rate-limits',
+               (SELECT count(*) FROM public.request_rate_limits),
+               (SELECT min(window_start) FROM public.request_rate_limits),
+               (SELECT count(*) FROM public.request_rate_limits
+                 WHERE window_start < now() - interval '1 day'
+                   AND (blocked_until IS NULL OR blocked_until < now()))
+        UNION ALL
+        SELECT 'collection_items_trash', '30 dias (TTL por item)',
+               'cleanup-expired-collections-trash',
+               (SELECT count(*) FROM public.collection_items_trash),
+               (SELECT min(expires_at) FROM public.collection_items_trash),
+               (SELECT count(*) FROM public.collection_items_trash
+                 WHERE expires_at < now())
+      ) t
+      LEFT JOIN cron.job j ON j.jobname = t.job
+      LEFT JOIN LATERAL (
+        SELECT d.status, d.end_time
+        FROM cron.job_run_details d
+        WHERE d.jobid = j.jobid
+        ORDER BY d.start_time DESC
+        LIMIT 1
+      ) lr ON true
     ), '[]'::jsonb)
   );
 END;

@@ -1,6 +1,6 @@
 # public.produtos_site_padronizacao
 
-> Silver intermediario (DE->PARA) da VITRINE xbzbrindes (site_data do Bronze). Grao = produto-pai (CodigoAmigavel limpo). Espelha convencoes de produtos_padronizacao. Merge para Gold via promote (fase seguinte).
+> MANTIDO (catalogado 2026-12-09): Prata da vitrine do site da XBZ (site_data do Bronze), 1 linha por produto-pai; e promovida a Ouro por | Uso: Cron xbz-site-scrape (1,31 1-8 * * *) -> fn_xbz_site_tick, que chama fn_site_to_silver_all (grava a tabela), fn_site_flag_divergent e fn_site_promote_to_gold… || Anterior: Silver intermediario (DE->PARA) da VITRINE xbzbrindes (site_data do Bronze). Grao = produto-pai (CodigoAmigavel limpo). Espelha convencoes de produtos_padronizacao. Merge para Gold via promote (fase seguinte).
 
 | propriedade | valor |
 |---|---|
@@ -69,6 +69,10 @@
 | 49 | `regular_price` | `numeric(12,2)` | sim |  |  | Preco normal/lista sem promocao (WP prices.regular_price). XBZ: null. |
 | 50 | `sale_price` | `numeric(12,2)` | sim |  |  | Preco promocional (WP prices.sale_price). XBZ: null. |
 | 51 | `is_on_sale` | `boolean` | sim |  |  | Produto em promocao (WP on_sale). XBZ: null. |
+| 52 | `price_tiers` | `jsonb` | sim |  |  | F2.4b: faixas de preco da raspagem autenticada do site da Só Marcas (site_data.price_tiers). Prata do dado que fn_sm_site_promote leva ao Ouro (product_properties price_tiers_sm). |
+| 53 | `caixa_master` | `jsonb` | sim |  |  | F2.4b: caixa master do site da Só Marcas (site_data.caixa_master: dims, qtd, peso_kg). Alimenta product_properties caixa_master_sm e, so se nulos, products.box_quantity/box_weight_kg. |
+| 54 | `ncm_code` | `text` | sim |  |  | F2.4b: NCM lido do site da Só Marcas (site_data.ncm_site). Entra no Ouro so se products.ncm_code for nulo. |
+| 55 | `ipi_rate` | `numeric` | sim |  |  | F2.4b: IPI (%) lido do site da Só Marcas (site_data.ipi_site). Entra no Ouro so se products.ipi_rate for nulo. |
 
 
 ## Constraints

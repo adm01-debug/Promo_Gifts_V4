@@ -14,6 +14,7 @@ DECLARE
   v_status public.produtos_padronizacao_status;
   v_final_name text;
   v_money numeric;
+  v_dim jsonb;
   v_cols text[] := ARRAY[
     'name','description','short_description','cost_price','suggested_price','stock_quantity',
     'primary_image_url','images','ncm_code','weight_g','height_cm','width_cm','length_cm',
@@ -22,6 +23,7 @@ DECLARE
     'capacities','capacity_ml','min_quantity','ipi_rate','engraving_type','is_active',
     'product_type','origin_country','combined_sizes','box_image',
     'is_textil','is_stockout','is_online_exclusive','is_new','pvc_free','is_seasonal','has_colors','has_sizes',
+    'diameter_cm',
     'allows_personalization','tags','materials','meta_keywords'
   ];
 BEGIN
@@ -94,6 +96,32 @@ BEGIN
     END IF;
   END IF;
 
+  -- MEDALLION-1.3 (20261220190000): pvc_free, is_seasonal e diameter_cm chegavam ao fim do laco de mapeamento e
+  -- nao eram gravados na Prata (o UPDATE abaixo os omitia; diameter_cm nem estava em v_cols). O mapeamento em
+  -- supplier_field_mappings tem prioridade; sem ele, so chaves que existem no raw (evidencia no repo):
+  --   SPOT 'PvcFree' / 'IsSeasonal'  -> fn_spot_silver_enrich (20261209110000, linhas 6290-6291)
+  --   SPOT 'CombinedSizes' ('ø95 x 110 mm') -> mesmo parser que fn_update_product_dimensions usa no Ouro
+  -- XBZ/Asia/Só Marcas: nenhuma chave de diametro vista no raw; seguem so por mapeamento. ANTI-REGRESSAO: NAO REMOVER.
+  IF NOT (v_assigns ? 'pvc_free') AND NULLIF(TRIM(r.raw_data->>'PvcFree'),'') IS NOT NULL THEN
+    v_assigns := v_assigns || jsonb_build_object('pvc_free', TRIM(r.raw_data->>'PvcFree'));
+  END IF;
+  IF NOT (v_assigns ? 'is_seasonal') AND NULLIF(TRIM(r.raw_data->>'IsSeasonal'),'') IS NOT NULL THEN
+    v_assigns := v_assigns || jsonb_build_object('is_seasonal', TRIM(r.raw_data->>'IsSeasonal'));
+  END IF;
+  IF NOT (v_assigns ? 'diameter_cm') THEN
+    BEGIN
+      v_val := NULLIF(TRIM(COALESCE(r.raw_data->>'CombinedSizes', v_assigns->>'combined_sizes')), '');
+      IF v_val IS NOT NULL AND v_val NOT ILIKE '%Tamanhos:%' THEN
+        v_dim := public.fn_parse_product_dimensions(v_val);
+        IF NOT (v_dim ? 'error') AND NULLIF(v_dim->>'diameter_cm','') IS NOT NULL THEN
+          v_assigns := v_assigns || jsonb_build_object('diameter_cm', v_dim->>'diameter_cm');
+        END IF;
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      v_errs := v_errs || jsonb_build_object('field', 'diameter_cm', 'error', SQLERRM);
+    END;
+  END IF;
+
   SELECT id INTO v_pad_id FROM public.produtos_padronizacao
   WHERE supplier_id = r.supplier_id AND supplier_reference = v_ref;
 
@@ -131,6 +159,7 @@ BEGIN
     height_cm          = COALESCE(NULLIF(public.fn_safe_num(v_assigns->>'height_cm'), 0),              height_cm),
     width_cm           = COALESCE(NULLIF(public.fn_safe_num(v_assigns->>'width_cm'),  0),              width_cm),
     length_cm          = COALESCE(NULLIF(public.fn_safe_num(v_assigns->>'length_cm'), 0),              length_cm),
+    diameter_cm        = COALESCE(NULLIF(public.fn_safe_num(v_assigns->>'diameter_cm'), 0),            diameter_cm),
     dimensions_display = COALESCE((v_assigns->>'dimensions_display')::text,                            dimensions_display),
     box_length_cm      = COALESCE(NULLIF(public.fn_safe_num(v_assigns->>'box_length_cm'), 0),          box_length_cm),
     box_width_cm       = COALESCE(NULLIF(public.fn_safe_num(v_assigns->>'box_width_cm'),  0),          box_width_cm),
@@ -155,6 +184,8 @@ BEGIN
     is_textil              = COALESCE(public.fn_safe_bool(v_assigns->>'is_textil'),              is_textil),
     is_stockout            = COALESCE(public.fn_safe_bool(v_assigns->>'is_stockout'),            is_stockout),
     is_online_exclusive    = COALESCE(public.fn_safe_bool(v_assigns->>'is_online_exclusive'),    is_online_exclusive),
+    pvc_free               = COALESCE(public.fn_safe_bool(v_assigns->>'pvc_free'),               pvc_free),
+    is_seasonal            = COALESCE(public.fn_safe_bool(v_assigns->>'is_seasonal'),            is_seasonal),
     is_new                 = COALESCE(public.fn_safe_bool(v_assigns->>'is_new'),                 is_new),
     has_colors             = COALESCE(public.fn_safe_bool(v_assigns->>'has_colors'),             has_colors),
     has_sizes              = COALESCE(public.fn_safe_bool(v_assigns->>'has_sizes'),              has_sizes),

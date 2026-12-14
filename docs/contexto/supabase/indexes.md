@@ -15,6 +15,40 @@ Uso e tamanho em `stats.md`.
 | analytics.mv_stock_velocity | idx_analytics_mv_stock_velocity_supplier_id | btree | supplier_id | não | sim |  |
 | analytics.mv_stock_velocity | idx_mv_stock_velocity_variant_id | btree | variant_id | não | sim |  |
 | analytics.mv_stock_velocity | mv_stock_velocity_pk | btree | variant_supplier_source_id | sim | sim |  |
+| archive._cleanup_manifest | _cleanup_manifest_pkey | btree | id | sim | sim |  |
+| archive.attribute_equivalences | attribute_equivalences_pkey | btree | id | sim | sim |  |
+| archive.attribute_equivalences | attribute_equivalences_supplier_id_supplier_attr_key_suppli_key | btree | supplier_id, supplier_attr_key, supplier_attr_value, promo_attr_key | sim | sim |  |
+| archive.attribute_equivalences | idx_attribute_equivalences_verified_by | btree | verified_by | não | sim |  |
+| archive.category_relationships | category_relationships_parent_id_child_id_depth_key | btree | parent_id, child_id, depth | sim | sim |  |
+| archive.category_relationships | category_relationships_pkey | btree | id | sim | sim |  |
+| archive.collection_item_reactions | collection_item_reactions_pkey | btree | id | sim | sim |  |
+| archive.collection_item_reactions | uq_collection_reactions_anon | btree | item_id, anon_id, emoji | sim | sim |  |
+| archive.comparison_reactions | comparison_reactions_pkey | btree | id | sim | sim |  |
+| archive.comparison_reactions | uq_comparison_reactions_anon | btree | comparison_id, item_index, emoji, anon_id | sim | sim |  |
+| archive.conversation_delivery_status | conversation_delivery_status_pkey | btree | id | sim | sim |  |
+| archive.favorite_item_reactions | favorite_item_reactions_item_id_anon_id_emoji_key | btree | item_id, anon_id, emoji | sim | sim |  |
+| archive.favorite_item_reactions | favorite_item_reactions_pkey | btree | id | sim | sim |  |
+| archive.favorite_item_reactions | idx_favorite_item_reactions_list_id | btree | list_id | não | sim |  |
+| archive.magic_up_comments | magic_up_comments_pkey | btree | id | sim | sim |  |
+| archive.magic_up_public_shares | magic_up_public_shares_pkey | btree | id | sim | sim |  |
+| archive.notification_templates | notification_templates_code_key | btree | code | sim | sim |  |
+| archive.notification_templates | notification_templates_pkey | btree | id | sim | sim |  |
+| archive.order_item_personalizations | order_item_personalizations_pkey | btree | id | sim | sim |  |
+| archive.product_search_logs | product_search_logs_pkey | btree | id | sim | sim |  |
+| archive.push_subscriptions | push_subscriptions_pkey | btree | id | sim | sim |  |
+| archive.search_queries | idx_search_queries_clicked_product_id | btree | clicked_product_id | não | sim |  |
+| archive.search_queries | search_queries_pkey | btree | id | sim | sim |  |
+| archive.seo_audit_log | seo_audit_log_pkey | btree | id | sim | sim |  |
+| archive.sm_worker_partitions | sm_worker_partitions_pkey | btree | id | sim | sim |  |
+| archive.sm_worker_partitions | sm_worker_partitions_worker_id_key | btree | worker_id | sim | sim |  |
+| archive.supplier_field_priority | idx_supplier_field_priority_supplier_id | btree | supplier_id | não | sim |  |
+| archive.supplier_field_priority | supplier_field_priority_pkey | btree | id | sim | sim |  |
+| archive.supplier_field_priority | uq_field_priority | btree | target_table, target_field, supplier_id | sim | sim |  |
+| archive.system_changelog | system_changelog_pkey | btree | id | sim | sim |  |
+| archive.user_allowed_ips | idx_user_allowed_ips_created_by | btree | created_by | não | sim |  |
+| archive.user_allowed_ips | user_allowed_ips_pkey | btree | id | sim | sim |  |
+| archive.user_allowed_ips | user_allowed_ips_user_ip_unique | btree | user_id, ip_address | sim | sim |  |
+| archive.user_filter_presets | user_filter_presets_pkey | btree | id | sim | sim |  |
 | cf_recon.action_log | action_log_pkey | btree | id | sim | sim |  |
 | cf_recon.cf_ghost_check_queue | cf_ghost_check_queue_pkey | btree | image_id | sim | sim |  |
 | cf_recon.cf_ghost_check_queue | idx_ghost_queue_dispatch | btree | enqueued_at | não | sim | `(status = 'pending'::text)` |
@@ -60,12 +94,25 @@ Uso e tamanho em `stats.md`.
 | prod_audit.test_results | idx_test_results_batch_result | btree | batch, result | não | sim |  |
 | prod_audit.test_results | idx_test_results_severity_fail | btree | severity | não | sim | `(result = 'fail'::text)` |
 | prod_audit.test_results | test_results_pkey | btree | id | sim | sim |  |
+| public._bkp_f24_backfill_prata_20261211 | _bkp_f24_backfill_prata_20261211_pkey | btree | id | sim | sim |  |
+| public._bkp_f24_backfill_prata_20261211 | idx_bkp_f24_backfill_ativos | btree | tabela, campo, linha_id | não | sim | `(desfeito_em IS NULL)` |
+| public._bkp_f3c_locked_fields | _bkp_f3c_locked_fields_pkey | btree | id | sim | sim |  |
+| public._bkp_f3c_locked_fields | idx_bkp_f3c_executado_em | btree | executado_em, acao | não | sim |  |
+| public._bkp_f3c_locked_fields | idx_bkp_f3c_product | btree | product_id | não | sim |  |
 | public._bkp_f4a_pca_criadas_20261209190000 | _bkp_f4a_pca_criadas_20261209190000_pkey | btree | id | sim | sim |  |
 | public._bkp_f4b_pm_criadas_20261209200000 | _bkp_f4b_pm_criadas_20261209200000_pkey | btree | id | sim | sim |  |
 | public._bkp_f4b_prod_mat_20261209200000 | _bkp_f4b_prod_mat_20261209200000_pkey | btree | product_id | sim | sim |  |
 | public._bkp_f4b_svm_mudancas_20261209200000 | _bkp_f4b_svm_mudancas_20261209200000_pkey | btree | id | sim | sim |  |
 | public._bkp_locked_fields_20261209 | _bkp_locked_fields_20261209_pkey | btree | product_id | sim | sim |  |
+| public._bkp_ppv_cor_requeue_20261220 | _bkp_ppv_cor_requeue_20261220_pkey | btree | ppv_id | sim | sim |  |
 | public._bkp_products_padronizacao_id_20261209150000 | _bkp_products_padronizacao_id_20261209150000_pkey | btree | product_id | sim | sim |  |
+| public._bkp_profiles_org_20261206 | _bkp_profiles_org_20261206_pkey | btree | id | sim | sim |  |
+| public._bkp_pvp_products_20261213 | _bkp_pvp_products_20261213_pkey | btree | id | sim | sim |  |
+| public._bkp_pvp_pv_20261213 | _bkp_pvp_pv_20261213_pkey | btree | id | sim | sim |  |
+| public._bkp_pvp_vss_20261213 | _bkp_pvp_vss_20261213_id_uq | btree | id | sim | sim |  |
+| public._bkp_spr_cor_requeue_20261220 | _bkp_spr_cor_requeue_20261220_pkey | btree | id | sim | sim |  |
+| public._bkp_supplier_colors_cor_20261220 | _bkp_supplier_colors_cor_20261220_pkey | btree | id | sim | sim |  |
+| public._bkp_vss_stock_synced_at_20261213 | _bkp_vss_stock_synced_at_20261213_pkey | btree | vss_id | sim | sim |  |
 | public._qa_pct_results | _qa_pct_results_pkey | btree | id | sim | sim |  |
 | public.access_blocked_log | access_blocked_log_pkey | btree | id | sim | sim |  |
 | public.access_security_settings | access_security_settings_pkey | btree | id | sim | sim |  |
@@ -100,9 +147,15 @@ Uso e tamanho em `stats.md`.
 | public.ai_usage_logs | idx_ai_usage_logs_user_id | btree | user_id | não | sim |  |
 | public.ai_usage_quotas | ai_usage_quotas_pkey | btree | id | sim | sim |  |
 | public.ai_usage_quotas | ai_usage_quotas_role_key | btree | role | sim | sim |  |
+| public.ai_workflow_runs | ai_workflow_runs_pkey | btree | id | sim | sim |  |
+| public.ai_workflow_runs | idx_ai_workflow_runs_workflow_created | btree | workflow_id, created_at | não | sim | `(deleted_at IS NULL)` |
+| public.ai_workflows | ai_workflows_pkey | btree | id | sim | sim |  |
+| public.ai_workflows | idx_ai_workflows_status_updated | btree | status, updated_at | não | sim | `(deleted_at IS NULL)` |
 | public.analytics_events | analytics_events_pkey | btree | id | sim | sim |  |
 | public.anon_catalog_grant_audit_log | anon_catalog_grant_audit_log_pkey | btree | id | sim | sim |  |
 | public.anon_insert_rate | anon_insert_rate_pkey | btree | bucket_key | sim | sim |  |
+| public.app_vitals | app_vitals_pkey | btree | id | sim | sim |  |
+| public.app_vitals | idx_app_vitals_created_at_metric | btree | created_at, metric_name | não | sim |  |
 | public.art_file_attachments | art_file_attachments_pkey | btree | id | sim | sim |  |
 | public.asia_image_import_queue | asia_image_import_queue_pkey | btree | id | sim | sim |  |
 | public.asia_image_import_queue | asia_image_import_queue_url_original_key | btree | url_original | sim | sim |  |
@@ -116,9 +169,6 @@ Uso e tamanho em `stats.md`.
 | public.attribute_definitions | attribute_definitions_organization_id_slug_key | btree | organization_id, slug | sim | sim |  |
 | public.attribute_definitions | attribute_definitions_pkey | btree | id | sim | sim |  |
 | public.attribute_definitions | idx_attribute_definitions_group_id | btree | group_id | não | sim |  |
-| public.attribute_equivalences | attribute_equivalences_pkey | btree | id | sim | sim |  |
-| public.attribute_equivalences | attribute_equivalences_supplier_id_supplier_attr_key_suppli_key | btree | supplier_id, supplier_attr_key, supplier_attr_value, promo_attr_key | sim | sim |  |
-| public.attribute_equivalences | idx_attribute_equivalences_verified_by | btree | verified_by | não | sim |  |
 | public.attribute_groups | attribute_groups_organization_id_slug_key | btree | organization_id, slug | sim | sim |  |
 | public.attribute_groups | attribute_groups_pkey | btree | id | sim | sim |  |
 | public.audit_log | audit_log_pkey | btree | id | sim | sim |  |
@@ -182,8 +232,6 @@ Uso e tamanho em `stats.md`.
 | public.category_copywriting_config | idx_category_copywriting_unique | btree | category_id | sim | sim |  |
 | public.category_print_areas | category_print_areas_pkey | btree | id | sim | sim |  |
 | public.category_print_areas | uq_category_print_areas | btree | category_id, location_code | sim | sim |  |
-| public.category_relationships | category_relationships_parent_id_child_id_depth_key | btree | parent_id, child_id, depth | sim | sim |  |
-| public.category_relationships | category_relationships_pkey | btree | id | sim | sim |  |
 | public.category_target_audiences | category_target_audiences_pkey | btree | id | sim | sim |  |
 | public.category_target_audiences | idx_category_target_audiences_target_audience_id | btree | target_audience_id | não | sim |  |
 | public.category_target_audiences | uq_category_target_aud | btree | category_id, target_audience_id | sim | sim |  |
@@ -192,12 +240,15 @@ Uso e tamanho em `stats.md`.
 | public.category_variation_types | idx_cvt_category | btree | category_id | não | sim |  |
 | public.category_variation_types | idx_cvt_variation | btree | variation_type_id | não | sim |  |
 | public.cf_recon_inflight | cf_recon_inflight_pkey | btree | request_id | sim | sim |  |
+| public.ci_vitality_alerts | ci_vitality_alerts_aberto_idx | btree | repo, aberto_em | não | sim | `(resolvido_em IS NULL)` |
+| public.ci_vitality_alerts | ci_vitality_alerts_pkey | btree | id | sim | sim |  |
+| public.ci_vitality_alerts | ci_vitality_alerts_um_aberto_idx | btree | repo, verdict | sim | sim | `(resolvido_em IS NULL)` |
+| public.ci_vitality_snapshots | ci_vitality_snapshots_pkey | btree | id | sim | sim |  |
+| public.ci_vitality_snapshots | ci_vitality_snapshots_repo_checked_idx | btree | repo, checked_at | não | sim |  |
 | public.city_whitelist | city_whitelist_pkey | btree | id | sim | sim |  |
 | public.city_whitelist | city_whitelist_unique | btree | city_name, state, country_code | sim | sim |  |
 | public.classify_functions_registry | classify_functions_registry_function_name_key | btree | function_name | sim | sim |  |
 | public.classify_functions_registry | classify_functions_registry_pkey | btree | id | sim | sim |  |
-| public.collection_item_reactions | collection_item_reactions_pkey | btree | id | sim | sim |  |
-| public.collection_item_reactions | uq_collection_reactions_anon | btree | item_id, anon_id, emoji | sim | sim |  |
 | public.collection_items | collection_items_collection_id_product_id_color_name_key | btree | collection_id, product_id, color_name | sim | sim |  |
 | public.collection_items | collection_items_pkey | btree | id | sim | sim |  |
 | public.collection_items | idx_collection_items_collection_id | btree | collection_id | não | sim |  |
@@ -226,7 +277,10 @@ Uso e tamanho em `stats.md`.
 | public.color_synonym_map | idx_csm_supplier_name | btree | supplier_id | sim | sim |  |
 | public.color_variations | color_variations_organization_id_name_key | btree | organization_id, name | sim | sim |  |
 | public.color_variations | color_variations_pkey | btree | id | sim | sim |  |
+| public.color_variations | color_variations_promo_abbr_key | btree | organization_id, promo_abbr | sim | sim | `(promo_abbr IS NOT NULL)` |
 | public.color_variations | color_variations_slug_unique | btree | slug | sim | sim |  |
+| public.color_variations | idx_color_variations_active_group | btree | group_id, is_active | não | sim | `(is_active = true)` |
+| public.color_variations | idx_color_variations_color_group | btree | color_group_id | não | sim | `(color_group_id IS NOT NULL)` |
 | public.color_variations | idx_color_variations_color_group_id | btree | color_group_id | não | sim |  |
 | public.color_variations | idx_color_variations_group_id | btree | group_id | não | sim |  |
 | public.color_variations | idx_color_variations_hex_upper_active | btree |  | não | sim | `(is_active = true)` |
@@ -246,17 +300,19 @@ Uso e tamanho em `stats.md`.
 | public.companies | companies_pkey | btree | id | sim | sim |  |
 | public.company_email_patterns | company_email_patterns_company_domain_pattern_format_key | btree | company_domain, pattern_format | sim | sim |  |
 | public.company_email_patterns | company_email_patterns_pkey | btree | id | sim | sim |  |
-| public.comparison_reactions | comparison_reactions_pkey | btree | id | sim | sim |  |
-| public.comparison_reactions | uq_comparison_reactions_anon | btree | comparison_id, item_index, emoji, anon_id | sim | sim |  |
 | public.component_media | component_media_pkey | btree | id | sim | sim |  |
 | public.connection_test_history | connection_test_history_pkey | btree | id | sim | sim |  |
 | public.connection_test_history | idx_connection_test_history_connection_id | btree | connection_id | não | sim |  |
+| public.consent_logs | consent_logs_pkey | btree | id | sim | sim |  |
+| public.consent_logs | consent_logs_user_kind_accepted_idx | btree | user_id, kind, accepted_at | não | sim |  |
+| public.consent_logs | consent_logs_user_kind_version_uidx | btree | user_id, kind, version | sim | sim |  |
+| public.consent_logs | idx_consent_logs_created_at | btree | created_at | não | sim |  |
+| public.consent_logs | idx_consent_logs_user_kind_created | btree | user_id, kind, created_at | não | sim |  |
 | public.content_articles | content_articles_pkey | btree | id | sim | sim |  |
 | public.content_articles | content_articles_slug_key | btree | slug | sim | sim |  |
 | public.content_articles | idx_content_articles_author_id | btree | author_id | não | sim |  |
 | public.content_articles | idx_content_articles_category | btree | category_slug | não | sim | `((status = 'published'::text) AND (is_deleted = false))` |
 | public.conversation_audit_logs | conversation_audit_logs_pkey | btree | id | sim | sim |  |
-| public.conversation_delivery_status | conversation_delivery_status_pkey | btree | id | sim | sim |  |
 | public.conversation_event_history | conversation_event_history_pkey | btree | id | sim | sim |  |
 | public.cover_finishes | cover_finishes_code_key | btree | code | sim | sim |  |
 | public.cover_finishes | cover_finishes_pkey | btree | id | sim | sim |  |
@@ -267,6 +323,7 @@ Uso e tamanho em `stats.md`.
 | public.crm_callback_events | crm_callback_events_idempotency_uk | btree | external_quote_id, event_type, occurred_at | sim | sim |  |
 | public.crm_callback_events | crm_callback_events_pkey | btree | id | sim | sim |  |
 | public.crm_callback_events | idx_ccev_occurred_at | btree | occurred_at | não | sim |  |
+| public.crm_callback_events | idx_crm_callback_events_quote_id | btree | external_quote_id, received_at | não | sim |  |
 | public.crm_callback_events | idx_crm_callback_events_result_received | btree | result, received_at | não | sim |  |
 | public.crm_callback_events | idx_crm_callback_events_type | btree | event_type | não | sim |  |
 | public.crm_seller_identity_links | crm_seller_identity_links_crm_seller_id_key | btree | crm_seller_id | sim | sim |  |
@@ -322,9 +379,6 @@ Uso e tamanho em `stats.md`.
 | public.external_connections | external_connections_type_name_no_env_uidx | btree | type, name | sim | sim | `(env_key IS NULL)` |
 | public.external_connections | idx_external_connections_envkey_type | btree | env_key, type | sim | sim | `(env_key IS NOT NULL)` |
 | public.external_connections_sync_log | external_connections_sync_log_pkey | btree | id | sim | sim |  |
-| public.favorite_item_reactions | favorite_item_reactions_item_id_anon_id_emoji_key | btree | item_id, anon_id, emoji | sim | sim |  |
-| public.favorite_item_reactions | favorite_item_reactions_pkey | btree | id | sim | sim |  |
-| public.favorite_item_reactions | idx_favorite_item_reactions_list_id | btree | list_id | não | sim |  |
 | public.favorite_items | favorite_items_pkey | btree | id | sim | sim |  |
 | public.favorite_items | idx_favorite_items_product_id | btree | product_id | não | sim |  |
 | public.favorite_items | idx_fi_list | btree | list_id, position, added_at | não | sim |  |
@@ -333,6 +387,7 @@ Uso e tamanho em `stats.md`.
 | public.favorite_items_trash | favorite_items_trash_pkey | btree | id | sim | sim |  |
 | public.favorite_items_trash | idx_fit_expires_at | btree | expires_at | não | sim | `(expires_at IS NOT NULL)` |
 | public.favorite_items_trash | idx_fit_user_deleted | btree | user_id, deleted_at | não | sim |  |
+| public.favorite_items_trash | idx_fit_user_original | btree | user_id, original_id | não | sim | `(original_id IS NOT NULL)` |
 | public.favorite_lists | favorite_lists_pkey | btree | id | sim | sim |  |
 | public.favorite_lists | favorite_lists_shared_token_key | btree | shared_token | sim | sim |  |
 | public.favorite_lists | idx_favorite_lists_user | btree | user_id, is_archived, position | não | sim |  |
@@ -382,6 +437,8 @@ Uso e tamanho em `stats.md`.
 | public.ingestion_run_log | ingestion_run_log_pkey | btree | id | sim | sim |  |
 | public.integration_credentials | idx_integration_credentials_created_by | btree | created_by | não | sim |  |
 | public.integration_credentials | idx_integration_credentials_updated_by | btree | updated_by | não | sim |  |
+| public.integration_credentials | idx_integration_creds_provider | btree | provider, is_active | não | sim |  |
+| public.integration_credentials | idx_integration_creds_secret_name | btree | secret_name | não | sim | `(is_active = true)` |
 | public.integration_credentials | integration_credentials_pkey | btree | id | sim | sim |  |
 | public.integration_credentials | integration_credentials_secret_name_key | btree | secret_name | sim | sim |  |
 | public.ip_access_control | idx_ip_access_control_created_by | btree | created_by | não | sim |  |
@@ -390,6 +447,8 @@ Uso e tamanho em `stats.md`.
 | public.ip_access_control | ip_access_control_pkey | btree | id | sim | sim |  |
 | public.ip_whitelist | ip_whitelist_ip_address_key | btree | ip_address | sim | sim |  |
 | public.ip_whitelist | ip_whitelist_pkey | btree | id | sim | sim |  |
+| public.issuer_companies | issuer_companies_cnpj_key | btree | cnpj | sim | sim |  |
+| public.issuer_companies | issuer_companies_pkey | btree | id | sim | sim |  |
 | public.kill_switch_hits | idx_kill_switch_hits_occurred_at | btree | occurred_at | não | sim |  |
 | public.kill_switch_hits | kill_switch_hits_pkey | btree | id | sim | sim |  |
 | public.kit_collaborators | kit_collaborators_kit_id_user_id_key | btree | kit_id, user_id | sim | sim |  |
@@ -506,6 +565,15 @@ Uso e tamanho em `stats.md`.
 | public.magazine_reader_state | idx_reader_state_updated | btree | updated_at | não | sim |  |
 | public.magazine_reader_state | magazine_reader_state_magazine_token_hash_viewer_fingerprin_key | btree | magazine_token_hash, viewer_fingerprint | sim | sim |  |
 | public.magazine_reader_state | magazine_reader_state_pkey | btree | id | sim | sim |  |
+| public.magazine_recipient_links | magazine_recipient_links_code_key | btree | code | sim | sim |  |
+| public.magazine_recipient_links | magazine_recipient_links_magazine_idx | btree | magazine_id, created_at | não | sim |  |
+| public.magazine_recipient_links | magazine_recipient_links_one_active_per_contact | btree | magazine_id, crm_contact_id | sim | sim | `((crm_contact_id IS NOT NULL) AND (revoked_at IS NULL))` |
+| public.magazine_recipient_links | magazine_recipient_links_owner_idx | btree | owner_id, created_at | não | sim |  |
+| public.magazine_recipient_links | magazine_recipient_links_pkey | btree | id | sim | sim |  |
+| public.magazine_recipient_open_network | magazine_recipient_open_network_pkey | btree | open_id | sim | sim |  |
+| public.magazine_recipient_opens | magazine_recipient_opens_link_idx | btree | link_id, opened_at | não | sim |  |
+| public.magazine_recipient_opens | magazine_recipient_opens_magazine_idx | btree | magazine_id, opened_at | não | sim |  |
+| public.magazine_recipient_opens | magazine_recipient_opens_pkey | btree | id | sim | sim |  |
 | public.magazine_templates | idx_magazine_templates_organization_id | btree | organization_id | não | sim |  |
 | public.magazine_templates | idx_magazine_templates_owner_id | btree | owner_id | não | sim |  |
 | public.magazine_templates | idx_magazine_templates_template_id | btree | template_id | não | sim |  |
@@ -522,14 +590,16 @@ Uso e tamanho em `stats.md`.
 | public.magic_up_brand_kits | magic_up_brand_kits_pkey | btree | id | sim | sim |  |
 | public.magic_up_campaigns | idx_magic_up_campaigns_user_status | btree | user_id, status, created_at | não | sim |  |
 | public.magic_up_campaigns | magic_up_campaigns_pkey | btree | id | sim | sim |  |
-| public.magic_up_comments | magic_up_comments_pkey | btree | id | sim | sim |  |
 | public.magic_up_generations | idx_magic_up_generations_user_id | btree | user_id | não | sim |  |
 | public.magic_up_generations | magic_up_generations_pkey | btree | id | sim | sim |  |
-| public.magic_up_public_shares | magic_up_public_shares_pkey | btree | id | sim | sim |  |
 | public.magic_up_reactions | magic_up_reactions_pkey | btree | id | sim | sim |  |
 | public.markup_configurations | idx_fk_markup_configurations_category_id | btree | category_id | não | sim |  |
 | public.markup_configurations | idx_fk_markup_configurations_variant_id | btree | variant_id | não | sim |  |
 | public.markup_configurations | idx_markup_category | btree | category_id | não | sim | `(category_id IS NOT NULL)` |
+| public.markup_configurations | idx_markup_cfg_created_by | btree | created_by | não | sim |  |
+| public.markup_configurations | idx_markup_cfg_organization_id | btree | organization_id | não | sim |  |
+| public.markup_configurations | idx_markup_cfg_product_id | btree | product_id | não | sim |  |
+| public.markup_configurations | idx_markup_cfg_supplier_id | btree | supplier_id | não | sim |  |
 | public.markup_configurations | idx_markup_configurations_created_by | btree | created_by | não | sim |  |
 | public.markup_configurations | idx_markup_configurations_organization_id | btree | organization_id | não | sim |  |
 | public.markup_configurations | idx_markup_configurations_product_id | btree | product_id | não | sim |  |
@@ -563,6 +633,9 @@ Uso e tamanho em `stats.md`.
 | public.mockup_approval_links | idx_mockup_approval_links_job_id | btree | job_id | não | sim |  |
 | public.mockup_approval_links | mockup_approval_links_pkey | btree | id | sim | sim |  |
 | public.mockup_approval_links | mockup_approval_links_public_token_key | btree | public_token | sim | sim |  |
+| public.mockup_credit_transactions | idx_mct_credit_account_id | btree | credit_account_id | não | sim |  |
+| public.mockup_credit_transactions | idx_mct_job_id | btree | job_id | não | sim |  |
+| public.mockup_credit_transactions | idx_mct_mockup_id | btree | mockup_id | não | sim |  |
 | public.mockup_credit_transactions | idx_mockup_credit_transactions_credit_account_id | btree | credit_account_id | não | sim |  |
 | public.mockup_credit_transactions | idx_mockup_credit_transactions_job_id | btree | job_id | não | sim |  |
 | public.mockup_credit_transactions | idx_mockup_credit_transactions_mockup_id | btree | mockup_id | não | sim |  |
@@ -572,6 +645,8 @@ Uso e tamanho em `stats.md`.
 | public.mockup_credits | mockup_credits_user_id_key | btree | user_id | sim | sim |  |
 | public.mockup_drafts | mockup_drafts_pkey | btree | id | sim | sim |  |
 | public.mockup_drafts | mockup_drafts_user_id_draft_key_key | btree | user_id, draft_key | sim | sim |  |
+| public.mockup_generation_jobs | idx_mockup_gen_jobs_product_id | btree | product_id | não | sim |  |
+| public.mockup_generation_jobs | idx_mockup_gen_jobs_technique_id | btree | technique_id | não | sim |  |
 | public.mockup_generation_jobs | idx_mockup_generation_jobs_product_id | btree | product_id | não | sim |  |
 | public.mockup_generation_jobs | idx_mockup_generation_jobs_technique_id | btree | technique_id | não | sim |  |
 | public.mockup_generation_jobs | idx_mockup_generation_jobs_user_id | btree | user_id | não | sim |  |
@@ -591,6 +666,7 @@ Uso e tamanho em `stats.md`.
 | public.mv_stock_rupture_alert | idx_mv_stock_rupture_alert_variant_id | btree | variant_id | não | sim |  |
 | public.mv_stock_rupture_alert | uidx_mv_stock_rupture_alert_vss_id | btree | vss_id | sim | sim |  |
 | public.mv_supplier_reliability | mv_supplier_reliability_supplier_id_idx | btree | supplier_id | sim | sim |  |
+| public.mv_supplier_reliability | uq_mv_supplier_reliability_supplier | btree | supplier_id | sim | sim |  |
 | public.navigation_analytics | idx_navigation_analytics_user_id | btree | user_id | não | sim |  |
 | public.navigation_analytics | navigation_analytics_pkey | btree | id | sim | sim |  |
 | public.ncm_codes | idx_ncm_codes_position | btree | position | não | sim |  |
@@ -600,14 +676,11 @@ Uso e tamanho em `stats.md`.
 | public.notebook_features | notebook_features_pkey | btree | id | sim | sim |  |
 | public.notification_preferences | notification_preferences_pkey | btree | id | sim | sim |  |
 | public.notification_preferences | notification_preferences_user_id_key | btree | user_id | sim | sim |  |
-| public.notification_templates | notification_templates_code_key | btree | code | sim | sim |  |
-| public.notification_templates | notification_templates_pkey | btree | id | sim | sim |  |
 | public.notifications | notifications_pkey | btree | id | sim | sim |  |
 | public.ops_grant_audit | ops_grant_audit_pkey | btree | id | sim | sim |  |
 | public.optimization_queue | optimization_queue_pkey | btree | id | sim | sim |  |
 | public.optimization_queue_runs | idx_optimization_queue_runs_queue_id | btree | queue_id | não | sim |  |
 | public.optimization_queue_runs | optimization_queue_runs_pkey | btree | id | sim | sim |  |
-| public.order_item_personalizations | order_item_personalizations_pkey | btree | id | sim | sim |  |
 | public.order_items | idx_order_items_order_id | btree | order_id | não | sim |  |
 | public.order_items | idx_order_items_product | btree | product_id | não | sim |  |
 | public.order_items | order_items_pkey | btree | id | sim | sim |  |
@@ -690,7 +763,21 @@ Uso e tamanho em `stats.md`.
 | public.product_category_assignments | product_category_assignments_product_id_category_id_key | btree | product_id, category_id | sim | sim |  |
 | public.product_category_assignments | product_category_primary_idx | btree | product_id | sim | sim | `(is_primary = true)` |
 | public.product_category_assignments_arquivo | product_category_assignments_arquivo_pkey | btree | id, arquivado_em | sim | sim |  |
+| public.product_code_aliases | product_code_aliases_code_lower_idx | btree |  | não | sim |  |
+| public.product_code_aliases | product_code_aliases_code_trgm_idx | gin |  | não | sim |  |
+| public.product_code_aliases | product_code_aliases_pkey | btree | id | sim | sim |  |
+| public.product_code_aliases | product_code_aliases_product_id_idx | btree | product_id | não | sim |  |
+| public.product_code_aliases | product_code_aliases_unico | btree | alias_code, alias_kind, product_id, variant_id | sim | sim |  |
+| public.product_code_correction_log | product_code_correction_log_pkey | btree | id | sim | sim |  |
+| public.product_code_correction_log | product_code_correction_log_product_id_idx | btree | product_id | não | sim |  |
+| public.product_code_counters | product_code_counters_pkey | btree | family_code | sim | sim |  |
+| public.product_code_registry | product_code_registry_code_product_key | btree | code, product_id | sim | sim |  |
+| public.product_code_registry | product_code_registry_code_variant_key | btree | code, variant_id | sim | sim |  |
+| public.product_code_registry | product_code_registry_familia_seq_produto_key | btree | family_code, seq | sim | sim | `(kind = 'produto'::text)` |
+| public.product_code_registry | product_code_registry_pkey | btree | code | sim | sim |  |
+| public.product_code_registry | product_code_registry_product_id_idx | btree | product_id | não | sim |  |
 | public.product_commemorative_dates | idx_fk_product_commemorative_dates_category_id | btree | category_id | não | sim |  |
+| public.product_commemorative_dates | idx_pcd_product_id_active | btree | product_id | não | sim | `(is_active = true)` |
 | public.product_commemorative_dates | idx_product_commemorative_dates_commemorative_date_id | btree | commemorative_date_id | não | sim |  |
 | public.product_commemorative_dates | product_commemorative_dates_pkey | btree | id | sim | sim |  |
 | public.product_commemorative_dates | uq_product_commemorative_date | btree | product_id, commemorative_date_id | sim | sim |  |
@@ -706,7 +793,11 @@ Uso e tamanho em `stats.md`.
 | public.product_data_archive | product_data_archive_pkey | btree | id | sim | sim |  |
 | public.product_data_archive | product_data_archive_product_idx | btree | product_id, apagado_em | não | sim | `(product_id IS NOT NULL)` |
 | public.product_data_archive | product_data_archive_tabela_idx | btree | tabela, apagado_em | não | sim |  |
+| public.product_deactivation_requests | idx_pdr_approved_by | btree | approved_by | não | sim |  |
 | public.product_deactivation_requests | idx_pdr_product_id | btree | product_id | não | sim |  |
+| public.product_deactivation_requests | idx_pdr_rejected_by | btree | rejected_by | não | sim |  |
+| public.product_deactivation_requests | idx_pdr_requested_by | btree | requested_by | não | sim |  |
+| public.product_deactivation_requests | idx_pdr_supplier_id | btree | supplier_id | não | sim |  |
 | public.product_deactivation_requests | idx_product_deactivation_requests_approved_by | btree | approved_by | não | sim |  |
 | public.product_deactivation_requests | idx_product_deactivation_requests_rejected_by | btree | rejected_by | não | sim |  |
 | public.product_deactivation_requests | idx_product_deactivation_requests_requested_by | btree | requested_by | não | sim |  |
@@ -721,6 +812,10 @@ Uso e tamanho em `stats.md`.
 | public.product_endomarketing | idx_product_endomarketing_theme_id | btree | theme_id | não | sim |  |
 | public.product_endomarketing | product_endomarketing_pkey | btree | id | sim | sim |  |
 | public.product_endomarketing | uq_product_endomarketing | btree | product_id, theme_id | sim | sim |  |
+| public.product_families | product_families_pkey | btree | code | sim | sim |  |
+| public.product_family_rules | product_family_rules_categoria_material_key | btree | category_id, material_group_id | sim | sim |  |
+| public.product_family_rules | product_family_rules_family_code_idx | btree | family_code | não | sim |  |
+| public.product_family_rules | product_family_rules_pkey | btree | id | sim | sim |  |
 | public.product_faqs | idx_product_faqs_category_id | btree | category_id | não | sim |  |
 | public.product_faqs | idx_product_faqs_product_id | btree | product_id | não | sim |  |
 | public.product_faqs | product_faqs_pkey | btree | id | sim | sim |  |
@@ -735,6 +830,7 @@ Uso e tamanho em `stats.md`.
 | public.product_group_location_techniques | product_group_location_techniques_pkey | btree | id | sim | sim |  |
 | public.product_group_locations | product_group_locations_group_component_id_location_code_key | btree | group_component_id, location_code | sim | sim |  |
 | public.product_group_locations | product_group_locations_pkey | btree | id | sim | sim |  |
+| public.product_group_members | idx_product_group_members_group_id | btree | product_group_id | não | sim |  |
 | public.product_group_members | idx_product_group_members_product_group_id | btree | product_group_id | não | sim |  |
 | public.product_group_members | idx_product_group_members_product_id | btree | product_id | não | sim |  |
 | public.product_group_members | product_group_members_pkey | btree | id | sim | sim |  |
@@ -744,7 +840,7 @@ Uso e tamanho em `stats.md`.
 | public.product_images | idx_fk_product_images_variant_id | btree | variant_id | não | sim |  |
 | public.product_images | idx_pi_canonical | btree | canonical_image_id | não | sim | `(canonical_image_id IS NOT NULL)` |
 | public.product_images | idx_pi_cf_sync_status | btree | cf_sync_status | não | sim | `(cf_sync_status <> 'verified'::text)` |
-| public.product_images | idx_pi_content_hash | btree | content_hash | não | sim | `(content_hash IS NOT NULL)` |
+| public.product_images | idx_pi_keyset_cover | btree | id, product_id, variant_id, supplier_code, url_cdn, is_primary, is_og_image, image_type, is_active, organization_id | não | sim |  |
 | public.product_images | idx_product_images_blurhash_null | btree | is_primary, id | não | sim | `((blurhash IS NULL) AND (cf_sync_status = 'verified'::text) AND (deleted_at IS NULL) AND ((format)::text = ANY (ARRAY['jpeg'::text, 'png'::text, 'webp'::text, 'gif'::text])))` |
 | public.product_images | idx_product_images_cf_verified_at | btree | cf_verified_at | não | sim | `((cf_sync_status = 'verified'::text) AND (is_active = true))` |
 | public.product_images | idx_product_images_color_id | btree | color_id | não | sim | `(color_id IS NOT NULL)` |
@@ -755,7 +851,6 @@ Uso e tamanho em `stats.md`.
 | public.product_images | idx_product_images_primary | btree | product_id, is_primary | não | sim | `(is_primary = true)` |
 | public.product_images | idx_product_images_primary_verified | btree | product_id, is_primary, cf_sync_status | não | sim | `(is_active = true)` |
 | public.product_images | idx_product_images_product_id | btree | product_id | não | sim |  |
-| public.product_images | idx_product_images_product_type_active | btree | product_id, image_type, display_order | não | sim | `(is_active = true)` |
 | public.product_images | idx_product_images_seo | btree | product_id, is_active | não | sim | `(alt_text IS NOT NULL)` |
 | public.product_images | idx_product_images_status_active | btree | cf_sync_status | não | sim | `(is_active = true)` |
 | public.product_images | idx_product_images_supplier | btree | source_supplier | não | sim |  |
@@ -840,11 +935,9 @@ Uso e tamanho em `stats.md`.
 | public.product_qa_image_alerts | idx_pqia_is_resolved | btree | is_resolved | não | sim | `(is_resolved = false)` |
 | public.product_qa_image_alerts | idx_pqia_product_id | btree | product_id | não | sim |  |
 | public.product_qa_image_alerts | product_qa_image_alerts_pkey | btree | id | sim | sim |  |
-| public.product_relationships | idx_product_relationships_canonical_pair | btree | relationship_type | sim | sim |  |
 | public.product_relationships | idx_product_relationships_related_product_id | btree | related_product_id | não | sim |  |
 | public.product_relationships | product_relationships_pkey | btree | id | sim | sim |  |
 | public.product_relationships | product_relationships_product_id_related_product_id_relatio_key | btree | product_id, related_product_id, relationship_type | sim | sim |  |
-| public.product_search_logs | product_search_logs_pkey | btree | id | sim | sim |  |
 | public.product_seo | idx_product_seo_audit | btree | seo_last_audit_at | não | sim |  |
 | public.product_seo | idx_product_seo_score | btree | seo_score | não | sim |  |
 | public.product_seo | product_seo_pkey | btree | id | sim | sim |  |
@@ -867,18 +960,21 @@ Uso e tamanho em `stats.md`.
 | public.product_target_audiences | idx_product_target_audiences_target_audience_id | btree | target_audience_id | não | sim |  |
 | public.product_target_audiences | product_target_audiences_pkey | btree | id | sim | sim |  |
 | public.product_target_audiences | uq_product_target_aud | btree | product_id, target_audience_id | sim | sim |  |
+| public.product_variants | idx_product_variants_keyset_active | btree | id | não | sim | `(is_active = true)` |
 | public.product_variants | idx_product_variants_product_id | btree | product_id | não | sim |  |
 | public.product_variants | idx_product_variants_size_id | btree | size_id | não | sim |  |
 | public.product_variants | idx_pv_next_date_1 | btree | next_date_1 | não | sim | `(next_date_1 IS NOT NULL)` |
 | public.product_variants | idx_pv_next_entry_date_nonnull | btree | next_entry_date | não | sim | `(next_entry_date IS NOT NULL)` |
 | public.product_variants | idx_pv_supplier_sku | btree | supplier_sku | não | sim |  |
 | public.product_variants | idx_variants_capacity_ml | btree | capacity_ml | não | sim |  |
+| public.product_variants | idx_variants_color_id_active | btree | color_id, product_id | não | sim | `(is_active = true)` |
 | public.product_variants | idx_variants_color_name_active | btree | color_name | não | sim | `((is_active = true) AND (color_name IS NOT NULL))` |
 | public.product_variants | idx_variants_size_code | btree | size_code | não | sim |  |
 | public.product_variants | idx_variants_stock_active | btree | stock_quantity | não | sim | `(is_active = true)` |
 | public.product_variants | product_variants_active_idx | btree | product_id, is_active | não | sim | `(is_active = true)` |
 | public.product_variants | product_variants_color_id_idx | btree | color_id | não | sim |  |
 | public.product_variants | product_variants_pkey | btree | id | sim | sim |  |
+| public.product_variants | product_variants_promo_code_key | btree | promo_code | sim | sim | `(promo_code IS NOT NULL)` |
 | public.product_variants | product_variants_sku_key | btree | sku | sim | sim |  |
 | public.product_videos | idx_product_videos_active | btree | is_active | não | sim | `(is_active = true)` |
 | public.product_videos | idx_product_videos_organization_id | btree | organization_id | não | sim |  |
@@ -895,8 +991,12 @@ Uso e tamanho em `stats.md`.
 | public.products | idx_fk_products_padronizacao_id | btree | padronizacao_id | não | sim |  |
 | public.products | idx_fk_products_sub_brand_id | btree | sub_brand_id | não | sim |  |
 | public.products | idx_products_active | btree | is_active | não | sim | `(is_active = true)` |
+| public.products | idx_products_active_category | btree | is_active, category_id | não | sim | `((is_active = true) AND (deleted_at IS NULL))` |
 | public.products | idx_products_active_created_at_desc | btree | created_at, id | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` |
+| public.products | idx_products_active_created_desc | btree | is_active, created_at | não | sim | `((is_active = true) AND (deleted_at IS NULL))` |
 | public.products | idx_products_active_not_deleted | btree | id | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` |
+| public.products | idx_products_active_price | btree | is_active, sale_price | não | sim | `((is_active = true) AND (deleted_at IS NULL))` |
+| public.products | idx_products_active_supplier | btree | is_active, supplier_id | não | sim | `((is_active = true) AND (deleted_at IS NULL))` |
 | public.products | idx_products_bestseller_expires | btree | is_bestseller_expires_at | não | sim | `((is_bestseller = true) AND (is_bestseller_expires_at IS NOT NULL))` |
 | public.products | idx_products_category | btree | category_id | não | sim |  |
 | public.products | idx_products_color_swatches_gin | gin | color_swatches | não | sim |  |
@@ -905,11 +1005,14 @@ Uso e tamanho em `stats.md`.
 | public.products | idx_products_is_active_name | btree | name | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` |
 | public.products | idx_products_is_featured | btree | is_featured | não | sim |  |
 | public.products | idx_products_is_stockout | btree | is_stockout | não | sim | `((is_active = true) AND (is_deleted IS NOT TRUE))` |
+| public.products | idx_products_keyset_active | btree | id | não | sim | `(is_active = true)` |
 | public.products | idx_products_keyset_name_id | btree | name, id | não | sim | `((is_active = true) AND (is_deleted = false))` |
+| public.products | idx_products_live_id_intel | btree | id | não | sim | `((is_active = true) AND ((is_deleted IS NOT TRUE) OR (is_deleted IS NULL)))` |
 | public.products | idx_products_main_cat_active | btree | main_category_id, supplier_id | não | sim | `((is_active = true) AND (main_category_id IS NOT NULL))` |
 | public.products | idx_products_name_trgm | gin | name | não | sim |  |
 | public.products | idx_products_new_active_sort | btree | novelty_detected_at, id, novelty_expires_at, sale_price, stock_quantity, is_stockout, primary_image_url, category_id, supplier_id | não | sim | `(is_new = true)` |
 | public.products | idx_products_new_sort | btree | novelty_detected_at | não | sim | `((is_new = true) AND (is_stockout = false) AND (is_active = true))` |
+| public.products | idx_products_not_deleted_active | btree | is_active | não | sim | `(deleted_at IS NULL)` |
 | public.products | idx_products_novelty_expires_count | btree | novelty_expires_at | não | sim | `((is_active = true) AND (is_new = true) AND (is_deleted IS NOT TRUE))` |
 | public.products | idx_products_org | btree | organization_id | não | sim |  |
 | public.products | idx_products_price_last_verified_at | btree | price_last_verified_at | não | sim | `((is_active = true) AND (is_deleted = false))` |
@@ -951,6 +1054,7 @@ Uso e tamanho em `stats.md`.
 | public.produtos_padronizacao_variantes | idx_padvar_parent | btree | supplier_id, parent_reference | não | sim |  |
 | public.produtos_padronizacao_variantes | idx_padvar_raw_id | btree | raw_id | não | sim | `(raw_id IS NOT NULL)` |
 | public.produtos_padronizacao_variantes | idx_padvar_status | btree | supplier_id | não | sim | `(status = 'pending'::produtos_padronizacao_status)` |
+| public.produtos_padronizacao_variantes | idx_padvar_variant_stock_synced | btree | variant_id, stock_synced_at | não | sim | `(stock_synced_at IS NOT NULL)` |
 | public.produtos_padronizacao_variantes | idx_produtos_padronizacao_variantes_variant_id | btree | variant_id | não | sim |  |
 | public.produtos_padronizacao_variantes | produtos_padronizacao_variantes_pkey | btree | id | sim | sim |  |
 | public.produtos_padronizacao_variantes | uq_padvar_supplier_variant | btree | supplier_id, variant_reference | sim | sim |  |
@@ -961,12 +1065,12 @@ Uso e tamanho em `stats.md`.
 | public.produtos_site_padronizacao | uq_site_pad_supplier_ref | btree | supplier_id, supplier_reference | sim | sim |  |
 | public.profiles | idx_profiles_bitrix_id | btree | bitrix_id | sim | sim | `(bitrix_id IS NOT NULL)` |
 | public.profiles | idx_profiles_organization_id | btree | organization_id | não | sim |  |
+| public.profiles | idx_profiles_user_id | btree | user_id | não | sim |  |
 | public.profiles | profiles_pkey | btree | id | sim | sim |  |
 | public.profiles | profiles_user_id_key | btree | user_id | sim | sim |  |
 | public.property_definitions | property_definitions_code_key | btree | code | sim | sim |  |
 | public.property_definitions | property_definitions_pkey | btree | id | sim | sim |  |
 | public.public_token_failures | public_token_failures_pkey | btree | id | sim | sim |  |
-| public.push_subscriptions | push_subscriptions_pkey | btree | id | sim | sim |  |
 | public.qa_image_coverage_log | qa_image_coverage_log_pkey | btree | id | sim | sim |  |
 | public.query_telemetry | query_telemetry_pkey | btree | id | sim | sim |  |
 | public.quote_approval_tokens | idx_quote_approval_tokens_seller_id | btree | seller_id | não | sim |  |
@@ -1001,9 +1105,12 @@ Uso e tamanho em `stats.md`.
 | public.quotes | idx_quotes_created_at_status | btree | created_at, status, seller_id | não | sim | `(status = ANY (ARRAY['approved'::text, 'converted'::text]))` |
 | public.quotes | idx_quotes_created_by | btree | created_by | não | sim |  |
 | public.quotes | idx_quotes_discount_approval_status | btree | discount_approval_status | não | sim | `(discount_approval_status IS NOT NULL)` |
+| public.quotes | idx_quotes_issuer_company_id | btree | issuer_company_id | não | sim | `(issuer_company_id IS NOT NULL)` |
+| public.quotes | idx_quotes_org_status | btree | organization_id, status | não | sim |  |
 | public.quotes | idx_quotes_organization_id | btree | organization_id | não | sim |  |
 | public.quotes | idx_quotes_parent_quote_id | btree | parent_quote_id | não | sim |  |
 | public.quotes | idx_quotes_seller_org_status | btree | seller_id, organization_id, status | não | sim |  |
+| public.quotes | idx_quotes_user_status | btree | created_by, status | não | sim |  |
 | public.quotes | idx_quotes_valid_until | btree | valid_until | não | sim | `(status <> ALL (ARRAY['expired'::text, 'cancelled'::text, 'converted'::text, 'rejected'::text, 'draft'::text]))` |
 | public.quotes | quotes_approval_token_key | btree | approval_token | sim | sim |  |
 | public.quotes | quotes_pkey | btree | id | sim | sim |  |
@@ -1015,7 +1122,9 @@ Uso e tamanho em `stats.md`.
 | public.ramo_atividade_filho | ramo_atividade_filho_pkey | btree | id | sim | sim |  |
 | public.ramo_atividade_filho | ramo_atividade_filho_slug_key | btree | slug | sim | sim |  |
 | public.recently_viewed_products | recently_viewed_products_pkey | btree | id | sim | sim |  |
+| public.recently_viewed_products | recently_viewed_products_user_product_uidx | btree | user_id, product_id | sim | sim |  |
 | public.request_rate_limits | idx_rate_limits_identifier_endpoint | btree | identifier, endpoint | sim | sim |  |
+| public.request_rate_limits | request_rate_limits_identifier_endpoint_key | btree | identifier, endpoint | sim | sim |  |
 | public.request_rate_limits | request_rate_limits_pkey | btree | id | sim | sim |  |
 | public.rls_denial_log | rls_denial_log_pkey | btree | id | sim | sim |  |
 | public.role_migration_batches | role_migration_batches_pkey | btree | id | sim | sim |  |
@@ -1049,8 +1158,7 @@ Uso e tamanho em `stats.md`.
 | public.search_analytics | idx_search_analytics_term_date | btree | search_term, created_at | não | sim |  |
 | public.search_analytics | idx_search_analytics_zero_results_v2 | btree | search_term, created_at | não | sim | `((results_count = 0) AND (results_count <> '-1'::integer))` |
 | public.search_analytics | search_analytics_pkey | btree | id | sim | sim |  |
-| public.search_queries | idx_search_queries_clicked_product_id | btree | clicked_product_id | não | sim |  |
-| public.search_queries | search_queries_pkey | btree | id | sim | sim |  |
+| public.secd_execute_revoked | secd_execute_revoked_pkey | btree | nome | sim | sim |  |
 | public.secret_rotation_log | idx_secret_rotation_log_rotated_by | btree | rotated_by | não | sim |  |
 | public.secret_rotation_log | ix_secret_rotation_log_rotated_at | btree | rotated_at | não | sim |  |
 | public.secret_rotation_log | secret_rotation_log_pkey | btree | id | sim | sim |  |
@@ -1064,7 +1172,6 @@ Uso e tamanho em `stats.md`.
 | public.seller_discount_limits | idx_seller_discount_limits_set_by | btree | set_by | não | sim |  |
 | public.seller_discount_limits | seller_discount_limits_pkey | btree | id | sim | sim |  |
 | public.seller_discount_limits | seller_discount_limits_user_id_key | btree | user_id | sim | sim |  |
-| public.seo_audit_log | seo_audit_log_pkey | btree | id | sim | sim |  |
 | public.seo_redirects | seo_redirects_pkey | btree | id | sim | sim |  |
 | public.seo_redirects | uq_seo_redirects_source_active | btree | source_path | sim | sim | `(is_active = true)` |
 | public.shipping_boxes | shipping_boxes_active_sort_idx | btree | sort_order, code | não | sim | `((deleted_at IS NULL) AND (is_active = true))` |
@@ -1078,10 +1185,13 @@ Uso e tamanho em `stats.md`.
 | public.sm_site_url_map | idx_sm_url_map_supplier_id | btree | supplier_id | não | sim |  |
 | public.sm_site_url_map | sm_site_url_map_pkey | btree | id | sim | sim |  |
 | public.sm_site_url_map | sm_site_url_map_supplier_id_codigo_key | btree | supplier_id, codigo | sim | sim |  |
-| public.sm_worker_partitions | sm_worker_partitions_pkey | btree | id | sim | sim |  |
-| public.sm_worker_partitions | sm_worker_partitions_worker_id_key | btree | worker_id | sim | sim |  |
 | public.smoke_test_runs | idx_smoke_test_runs_ran_at | btree | ran_at | não | sim |  |
 | public.smoke_test_runs | smoke_test_runs_pkey | btree | id | sim | sim |  |
+| public.spot_catalog_absent_log | idx_spot_catalog_absent_log_ref | btree | supplier_reference, detected_at | não | sim |  |
+| public.spot_catalog_absent_log | spot_catalog_absent_log_pkey | btree | id | sim | sim |  |
+| public.spot_catalog_collect_log | idx_spot_catalog_collect_log_phase | btree | phase, status, started_at | não | sim |  |
+| public.spot_catalog_collect_log | idx_spot_catalog_collect_log_started | btree | started_at | não | sim |  |
+| public.spot_catalog_collect_log | spot_catalog_collect_log_pkey | btree | id | sim | sim |  |
 | public.spot_health_log | spot_health_log_pkey | btree | id | sim | sim |  |
 | public.spot_stock_collect_log | idx_spot_stock_collect_log_started | btree | started_at | não | sim |  |
 | public.spot_stock_collect_log | spot_stock_collect_log_pkey | btree | id | sim | sim |  |
@@ -1094,9 +1204,10 @@ Uso e tamanho em `stats.md`.
 | public.stock_daily_summary | idx_fk_stock_daily_summary_supplier_branch_id | btree | supplier_branch_id | não | sim |  |
 | public.stock_daily_summary | idx_fk_stock_daily_summary_supplier_id | btree | supplier_id | não | sim |  |
 | public.stock_daily_summary | idx_sds_cenario_a | btree | summary_date, stock_open, stock_close | não | sim | `(restock_detected = true)` |
+| public.stock_daily_summary | idx_sds_product_date_cover | btree | product_id, summary_date, variant_id, units_depleted, units_restocked, stock_close | não | sim |  |
 | public.stock_daily_summary | idx_sds_restock_zero_to_pos_date | btree | summary_date, product_id | não | sim | `((restock_detected = true) AND (COALESCE(stock_open, 0) = 0) AND (COALESCE(stock_close, 0) > 0))` |
+| public.stock_daily_summary | idx_sds_summary_date | btree | summary_date | não | sim |  |
 | public.stock_daily_summary | idx_sds_summary_date_supplier | btree | summary_date, supplier_id, stock_close, units_depleted, units_restocked | não | sim |  |
-| public.stock_daily_summary | idx_sds_variant_id | btree | variant_id | não | sim |  |
 | public.stock_daily_summary | idx_sds_zero_to_positive | btree | summary_date, product_id, supplier_id | não | sim | `(restock_zero_to_positive = true)` |
 | public.stock_daily_summary | stock_daily_summary_pkey | btree | id | sim | sim |  |
 | public.stock_daily_summary | uq_stock_daily_vss_date | btree | variant_supplier_source_id, summary_date | sim | sim |  |
@@ -1105,14 +1216,14 @@ Uso e tamanho em `stats.md`.
 | public.stock_notes | stock_notes_active_idx | btree | variant_id | não | sim | `(deleted_at IS NULL)` |
 | public.stock_notes | stock_notes_pkey | btree | id | sim | sim |  |
 | public.stock_notes | stock_notes_variant_idx | btree | variant_id | não | sim |  |
-| public.stock_snapshots | idx_snapshots_captured_at | btree | captured_at | não | sim |  |
 | public.stock_snapshots | idx_stock_snapshots_product_id | btree | product_id | não | sim |  |
-| public.stock_snapshots | idx_stock_snapshots_supplier_branch_id | btree | supplier_branch_id | não | sim |  |
 | public.stock_snapshots | idx_stock_snapshots_supplier_id | btree | supplier_id | não | sim |  |
 | public.stock_snapshots | idx_stock_snapshots_variant_id | btree | variant_id | não | sim |  |
 | public.stock_snapshots | idx_stock_snapshots_variant_supplier | btree | variant_id, supplier_id | não | sim |  |
 | public.stock_snapshots | idx_stock_snapshots_variant_supplier_source_id | btree | variant_supplier_source_id | não | sim |  |
 | public.stock_snapshots | stock_snapshots_pkey | btree | id | sim | sim |  |
+| public.stock_snapshots_archive | idx_stock_snapshots_archive_variant_captured | btree | variant_id, captured_at | não | sim |  |
+| public.stock_snapshots_archive | stock_snapshots_archive_pkey | btree | id | sim | sim |  |
 | public.supplier_attribute_definitions | idx_supplier_attribute_definitions_organization_id | btree | organization_id | não | sim |  |
 | public.supplier_attribute_definitions | supplier_attribute_definition_supplier_id_api_attribute_key_key | btree | supplier_id, api_attribute_key | sim | sim |  |
 | public.supplier_attribute_definitions | supplier_attribute_definitions_pkey | btree | id | sim | sim |  |
@@ -1139,9 +1250,6 @@ Uso e tamanho em `stats.md`.
 | public.supplier_customization_raw | uq_scr_supplier_option | btree | supplier_id, table_code_option | sim | sim |  |
 | public.supplier_field_mappings | supplier_field_mappings_pkey | btree | id | sim | sim |  |
 | public.supplier_field_mappings | uq_field_mapping | btree | supplier_id, source_field, target_table, target_field | sim | sim |  |
-| public.supplier_field_priority | idx_supplier_field_priority_supplier_id | btree | supplier_id | não | sim |  |
-| public.supplier_field_priority | supplier_field_priority_pkey | btree | id | sim | sim |  |
-| public.supplier_field_priority | uq_field_priority | btree | target_table, target_field, supplier_id | sim | sim |  |
 | public.supplier_freshness_alert_log | idx_supplier_freshness_alert_aberto | btree | aberto_em | não | sim |  |
 | public.supplier_freshness_alert_log | supplier_freshness_alert_log_pkey | btree | id | sim | sim |  |
 | public.supplier_freshness_alert_log | uq_supplier_freshness_alert_open | btree | supplier_id, canal | sim | sim | `(resolvido_em IS NULL)` |
@@ -1168,6 +1276,7 @@ Uso e tamanho em `stats.md`.
 | public.supplier_products_raw | idx_spr_unprocessed | btree | supplier_id, imported_at | não | sim | `(status <> ALL (ARRAY['processed'::supplier_raw_status, 'quarantined'::supplier_raw_status]))` |
 | public.supplier_products_raw | idx_spr_variant_stock_synced | btree | variant_id, stock_synced_at | não | sim | `((variant_id IS NOT NULL) AND (stock_synced_at IS NOT NULL))` |
 | public.supplier_products_raw | idx_spr_xbz_site_status | btree | supplier_id, site_status | não | sim | `((supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid) AND (site_status IS NOT NULL))` |
+| public.supplier_products_raw | idx_supplier_products_raw_import_batch_id | btree | import_batch_id | não | sim |  |
 | public.supplier_products_raw | idx_supplier_products_raw_product | btree | product_id | não | sim | `(product_id IS NOT NULL)` |
 | public.supplier_products_raw | supplier_products_raw_pkey | btree | id | sim | sim |  |
 | public.supplier_products_raw | uq_spr_source_event | btree | supplier_id, source_event_id | sim | sim | `(source_event_id IS NOT NULL)` |
@@ -1220,8 +1329,11 @@ Uso e tamanho em `stats.md`.
 | public.suppliers | suppliers_cnpj_org_uniq | btree | organization_id, cnpj | sim | sim | `(cnpj IS NOT NULL)` |
 | public.suppliers | suppliers_code_key | btree | code | sim | sim |  |
 | public.suppliers | suppliers_pkey | btree | id | sim | sim |  |
-| public.system_changelog | system_changelog_pkey | btree | id | sim | sim |  |
 | public.system_documentation | system_documentation_pkey | btree | id | sim | sim |  |
+| public.system_error_logs | idx_system_error_logs_created_at | btree | created_at | não | sim |  |
+| public.system_error_logs | idx_system_error_logs_function_name | btree | function_name | não | sim |  |
+| public.system_error_logs | idx_system_error_logs_user_id | btree | user_id | não | sim |  |
+| public.system_error_logs | system_error_logs_pkey | btree | id | sim | sim |  |
 | public.system_kill_switches | idx_system_kill_switches_updated_by | btree | updated_by | não | sim |  |
 | public.system_kill_switches | system_kill_switches_pkey | btree | switch_name | sim | sim |  |
 | public.system_settings | system_settings_pkey | btree | key | sim | sim |  |
@@ -1250,9 +1362,6 @@ Uso e tamanho em `stats.md`.
 | public.tecnicas_gravacao | uq_tecnicas_gravacao_id | btree | id | sim | sim |  |
 | public.user_2fa_settings | user_2fa_settings_pkey | btree | id | sim | sim |  |
 | public.user_2fa_settings | user_2fa_settings_user_id_key | btree | user_id | sim | sim |  |
-| public.user_allowed_ips | idx_user_allowed_ips_created_by | btree | created_by | não | sim |  |
-| public.user_allowed_ips | user_allowed_ips_pkey | btree | id | sim | sim |  |
-| public.user_allowed_ips | user_allowed_ips_user_ip_unique | btree | user_id, ip_address | sim | sim |  |
 | public.user_comparisons | idx_user_comparisons_public | btree | is_public, share_expires_at | não | sim | `(is_public = true)` |
 | public.user_comparisons | idx_user_comparisons_user | btree | user_id, updated_at | não | sim |  |
 | public.user_comparisons | user_comparisons_pkey | btree | id | sim | sim |  |
@@ -1260,8 +1369,9 @@ Uso e tamanho em `stats.md`.
 | public.user_favorites | idx_user_favorites_product_id | btree | product_id | não | sim |  |
 | public.user_favorites | user_favorites_pkey | btree | id | sim | sim |  |
 | public.user_favorites | user_favorites_user_id_product_id_key | btree | user_id, product_id | sim | sim |  |
-| public.user_filter_presets | user_filter_presets_pkey | btree | id | sim | sim |  |
 | public.user_ip_allowlist | idx_user_ip_allowlist_created_by | btree | created_by | não | sim |  |
+| public.user_ip_allowlist | idx_user_ip_allowlist_ip | btree | ip_address | não | sim |  |
+| public.user_ip_allowlist | idx_user_ip_allowlist_user_id | btree | user_id | não | sim |  |
 | public.user_ip_allowlist | user_ip_allowlist_pkey | btree | id | sim | sim |  |
 | public.user_ip_allowlist | user_ip_allowlist_user_id_ip_address_key | btree | user_id, ip_address | sim | sim |  |
 | public.user_known_devices | idx_user_known_devices_user_id | btree | user_id | não | sim |  |
@@ -1291,9 +1401,13 @@ Uso e tamanho em `stats.md`.
 | public.variant_commemorative_dates | variant_commemorative_dates_pkey | btree | id | sim | sim |  |
 | public.variant_commemorative_dates | variant_commemorative_dates_product_id_variant_id_commemora_key | btree | product_id, variant_id, commemorative_date_id | sim | sim |  |
 | public.variant_supplier_sources | idx_fk_variant_supplier_sources_supplier_branch_id | btree | supplier_branch_id | não | sim |  |
+| public.variant_supplier_sources | idx_variant_supplier_sources_keyset_active | btree | id | não | sim | `(is_active = true)` |
 | public.variant_supplier_sources | idx_variant_supplier_sources_supplier_id | btree | supplier_id | não | sim |  |
 | public.variant_supplier_sources | idx_vss_cost | btree | variant_id, cost_price | não | sim | `(is_active = true)` |
+| public.variant_supplier_sources | idx_vss_keyset_cover_active | btree | id, variant_id, supplier_id, supplier_sku, quantity, next_quantity_1, next_date_1, next_quantity_2, next_date_2, next_quantity_3, next_date_3, next_quantity_4, next_date_4, next_quantity_5, next_date_5, next_quantity_6, next_date_6, is_active, updated_at, organization_id | não | sim | `(is_active = true)` |
 | public.variant_supplier_sources | idx_vss_preferred | btree | variant_id | não | sim | `(is_preferred = true)` |
+| public.variant_supplier_sources | idx_vss_supplier_sku | btree | supplier_sku | não | sim |  |
+| public.variant_supplier_sources | idx_vss_variant_stock_synced | btree | variant_id, stock_synced_at | não | sim | `(stock_synced_at IS NOT NULL)` |
 | public.variant_supplier_sources | idx_vss_variant_supplier_unique | btree | variant_id, supplier_id | sim | sim |  |
 | public.variant_supplier_sources | variant_stocks_organization_id_variant_id_supplier_id_key | btree | organization_id, variant_id, supplier_id | sim | sim |  |
 | public.variant_supplier_sources | variant_stocks_pkey | btree | id | sim | sim |  |
@@ -1314,6 +1428,8 @@ Uso e tamanho em `stats.md`.
 | public.visual_search_feedback | visual_search_feedback_pkey | btree | id | sim | sim |  |
 | public.voice_command_logs | voice_command_logs_pkey | btree | id | sim | sim |  |
 | public.webhook_deliveries | idx_webhook_deliveries_hash_success | btree | payload_hash | não | sim | `((success = true) AND (payload_hash IS NOT NULL))` |
+| public.webhook_deliveries | idx_webhook_deliveries_idempotency | btree | idempotency_key | não | sim | `((status_code >= 200) AND (status_code <= 299))` |
+| public.webhook_deliveries | idx_webhook_deliveries_replay_of | btree | replay_of | não | sim | `(replay_of IS NOT NULL)` |
 | public.webhook_deliveries | idx_webhook_deliveries_webhook_id | btree | webhook_id | não | sim |  |
 | public.webhook_deliveries | webhook_deliveries_pkey | btree | id | sim | sim |  |
 | public.webhook_delivery_locks | idx_webhook_deliveries_hash | btree | webhook_id, payload_hash | não | sim | `(payload_hash IS NOT NULL)` |
@@ -1332,6 +1448,7 @@ Uso e tamanho em `stats.md`.
 | public.webhook_request_nonces | webhook_request_nonces_pkey | btree | id | sim | sim |  |
 | public.webhook_request_nonces | webhook_request_nonces_source_nonce_key | btree | source, nonce | sim | sim |  |
 | public.workspace_notifications | idx_workspace_notifications_category | btree | category | não | sim |  |
+| public.workspace_notifications | idx_workspace_notifications_search | gin |  | não | sim |  |
 | public.workspace_notifications | idx_workspace_notifications_undispatched | btree | created_at | não | sim | `(dispatched_at IS NULL)` |
 | public.workspace_notifications | idx_workspace_notifications_unread | btree | user_id, created_at | não | sim | `(is_read = false)` |
 | public.workspace_notifications | idx_workspace_notifications_user_unread | btree | user_id, is_read, created_at | não | sim |  |

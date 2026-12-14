@@ -1,6 +1,6 @@
 # public.product_packagings
 
-> Relação entre produtos e embalagens disponíveis. Cada linha associa um produto do catálogo a uma embalagem e registra a natureza da relação (included, optional, required, default), preço adicional, moeda e quantidade mínima.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Somente fn_product_has_packaging (baseline:37887) e a view vw_product_packaging_options (baseline:96532), ambas sem consumidor: nenhuma ocorrência em src/, supabase/functions ou cron. Nenhum escritor versionado (nenhum INSERT em migrations/funções); 1.436… || Anterior: Relação entre produtos e embalagens disponíveis. Cada linha associa um produto do catálogo a uma embalagem e registra a natureza da relação (included, optional, required, default), preço adicional, moeda e quantidade mínima.
 
 | propriedade | valor |
 |---|---|

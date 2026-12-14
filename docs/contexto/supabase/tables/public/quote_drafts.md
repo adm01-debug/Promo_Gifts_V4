@@ -1,6 +1,6 @@
 # public.quote_drafts
 
-> Rascunhos de cotação por usuário, armazenados como JSONB antes de serem persistidos como registro definitivo em public.quotes.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): So a funcao fn_save_quote_draft (baseline:43583) escreve; ela nao e chamada por src/, edges nem cron (grep fn_save_quote_draft em src e supabase/functions = 0). O rascunho do construtor funciona por outros caminhos: autosave local… || Anterior: Rascunhos de cotação por usuário, armazenados como JSONB antes de serem persistidos como registro definitivo em public.quotes.
 
 | propriedade | valor |
 |---|---|

@@ -1,6 +1,6 @@
 # public.supplier_field_mappings
 
-> Define qual campo do fornecedor mapeia para qual campo interno
+> MANTIDO (catalogado 2026-12-09): Config de-para por fornecedor: qual campo da API mapeia para qual campo interno, com transformação (direct, unidade, config JSON) e prioridade. Comanda a padronização Bronze para Silver. 193 | Uso: fn_standardize_raw (baseline:49446, :49611), fn_standardize_variant (:49753-49857), fn_apply_transform (:13892), fn_promote_padronizacao (:39396) e o v1 de Só… || Anterior: Define qual campo do fornecedor mapeia para qual campo interno
 
 | propriedade | valor |
 |---|---|

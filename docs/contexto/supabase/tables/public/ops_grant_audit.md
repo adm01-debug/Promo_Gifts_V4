@@ -1,6 +1,6 @@
 # public.ops_grant_audit
 
-> Auditoria resumida de alterações de grants operacionais, registrando assinatura da função, roles corrigidas, origem e instante da execução.
+> MANTIDO (catalogado 2026-12-09): Trilha de auditoria (595 linhas) das correções automáticas de EXECUTE para service_role em funções | Uso: fn_audit_and_fix_grants (baseline:15700-15730, INSERT em :15717), chamada pelo cron ops-grants-self-heal (0 6 * * 1, jobid ativo em cron_jobs.json). Policy… || Anterior: Auditoria resumida de alterações de grants operacionais, registrando assinatura da função, roles corrigidas, origem e instante da execução.
 
 | propriedade | valor |
 |---|---|

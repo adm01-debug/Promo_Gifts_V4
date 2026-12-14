@@ -63,7 +63,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_org_owner_or_admin(organization_id)` |
+| USING | `(organization_id IN ( SELECT pr.organization_id    FROM profiles pr   WHERE (pr.id = ( SELECT auth.uid() AS uid))))` |
 | WITH CHECK |  |
 
 ### `attribute_groups_insert_policy`
@@ -74,7 +74,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `is_org_owner_or_admin(organization_id)` |
+| WITH CHECK | `(organization_id IN ( SELECT pr.organization_id    FROM profiles pr   WHERE (pr.id = ( SELECT auth.uid() AS uid))))` |
 
 ### `attribute_groups_select_policy`
 
@@ -82,8 +82,8 @@
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `user_belongs_to_org(organization_id)` |
+| roles | authenticated |
+| USING | `(organization_id IN ( SELECT pr.organization_id    FROM profiles pr   WHERE (pr.id = ( SELECT auth.uid() AS uid))))` |
 | WITH CHECK |  |
 
 ### `attribute_groups_update_policy`
@@ -93,7 +93,7 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_org_owner_or_admin(organization_id)` |
+| USING | `(organization_id IN ( SELECT pr.organization_id    FROM profiles pr   WHERE (pr.id = ( SELECT auth.uid() AS uid))))` |
 | WITH CHECK | `is_org_owner_or_admin(organization_id)` |
 
 

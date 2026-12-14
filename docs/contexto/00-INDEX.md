@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-14 01:09 UTC · HEAD `4d1c7c6eda` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-14 01:55 UTC · HEAD `4d1c7c6eda` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 4 min atrás |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | desatualizado · 60h atrás · ⚠️ desatualizado há 60h00 |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 2 min atrás |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 50 min atrás |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 2 min atrás |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 49 min atrás |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -57,6 +57,26 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/storage.md`
 - `docs/contexto/supabase/tables.md`
 - `docs/contexto/supabase/tables/_supabase_internal_triggers.md`
+- `docs/contexto/supabase/tables/archive/attribute_equivalences.md`
+- `docs/contexto/supabase/tables/archive/category_relationships.md`
+- `docs/contexto/supabase/tables/archive/cleanup_manifest.md`
+- `docs/contexto/supabase/tables/archive/collection_item_reactions.md`
+- `docs/contexto/supabase/tables/archive/comparison_reactions.md`
+- `docs/contexto/supabase/tables/archive/conversation_delivery_status.md`
+- `docs/contexto/supabase/tables/archive/favorite_item_reactions.md`
+- `docs/contexto/supabase/tables/archive/magic_up_comments.md`
+- `docs/contexto/supabase/tables/archive/magic_up_public_shares.md`
+- `docs/contexto/supabase/tables/archive/notification_templates.md`
+- `docs/contexto/supabase/tables/archive/order_item_personalizations.md`
+- `docs/contexto/supabase/tables/archive/product_search_logs.md`
+- `docs/contexto/supabase/tables/archive/push_subscriptions.md`
+- `docs/contexto/supabase/tables/archive/search_queries.md`
+- `docs/contexto/supabase/tables/archive/seo_audit_log.md`
+- `docs/contexto/supabase/tables/archive/sm_worker_partitions.md`
+- `docs/contexto/supabase/tables/archive/supplier_field_priority.md`
+- `docs/contexto/supabase/tables/archive/system_changelog.md`
+- `docs/contexto/supabase/tables/archive/user_allowed_ips.md`
+- `docs/contexto/supabase/tables/archive/user_filter_presets.md`
 - `docs/contexto/supabase/tables/cf_recon/action_log.md`
 - `docs/contexto/supabase/tables/cf_recon/cf_ghost_check_queue.md`
 - `docs/contexto/supabase/tables/cf_recon/cf_image.md`
@@ -85,30 +105,10 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/ai_usage_events.md`
 - `docs/contexto/supabase/tables/public/ai_usage_logs.md`
 - `docs/contexto/supabase/tables/public/ai_usage_quotas.md`
+- `docs/contexto/supabase/tables/public/ai_workflow_runs.md`
+- `docs/contexto/supabase/tables/public/ai_workflows.md`
 - `docs/contexto/supabase/tables/public/analytics_events.md`
-- `docs/contexto/supabase/tables/public/anon_catalog_grant_audit_log.md`
-- `docs/contexto/supabase/tables/public/anon_insert_rate.md`
-- `docs/contexto/supabase/tables/public/art_file_attachments.md`
-- `docs/contexto/supabase/tables/public/asia_image_import_queue.md`
-- `docs/contexto/supabase/tables/public/asia_upload_mapping.md`
-- `docs/contexto/supabase/tables/public/attribute_definitions.md`
-- `docs/contexto/supabase/tables/public/attribute_equivalences.md`
-- `docs/contexto/supabase/tables/public/attribute_groups.md`
-- `docs/contexto/supabase/tables/public/audit_log.md`
-- `docs/contexto/supabase/tables/public/audit_log_gravacao.md`
-- `docs/contexto/supabase/tables/public/auto_tag_rules.md`
-- `docs/contexto/supabase/tables/public/b2b_collection_products.md`
-- `docs/contexto/supabase/tables/public/b2b_collections.md`
-- `docs/contexto/supabase/tables/public/binding_colors.md`
-- `docs/contexto/supabase/tables/public/binding_types.md`
-- `docs/contexto/supabase/tables/public/bkp_asia_pp_20261208.md`
-- `docs/contexto/supabase/tables/public/bkp_categoria_20261205.md`
-- `docs/contexto/supabase/tables/public/bkp_categoria_20261206.md`
-- `docs/contexto/supabase/tables/public/bkp_categoria_20261208.md`
-- `docs/contexto/supabase/tables/public/bkp_depara_somarcas_20261208.md`
-- `docs/contexto/supabase/tables/public/bkp_depara_spot_subtipo_20261208.md`
-- `docs/contexto/supabase/tables/public/bkp_depara_xbz_asia_spot_20261208.md`
-- … +432
+- … +465
 
 </details>
 

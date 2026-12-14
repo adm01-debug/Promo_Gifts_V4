@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -53,8 +53,18 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
+
+### `Service role can insert bot log`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | service_role |
+| USING |  |
+| WITH CHECK | `((auth.jwt() ->> 'role'::text) = 'service_role'::text)` |
 
 
 ## Triggers

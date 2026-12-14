@@ -1,6 +1,6 @@
 # public.paper_colors
 
-> Vocabulário de cores do papel interno de cadernos e materiais gráficos.
+> MANTIDO (catalogado 2026-12-09): Domínio de cores de papel (4 linhas) para especificação de | Uso: fn_promote_notebook_specs:39077 (lookup por code), chamada pelo cron notebook-specs-daily (jobid 106); view vw_product_notebook_complete:96512. Sem .from() no… || Anterior: Vocabulário de cores do papel interno de cadernos e materiais gráficos.
 
 | propriedade | valor |
 |---|---|

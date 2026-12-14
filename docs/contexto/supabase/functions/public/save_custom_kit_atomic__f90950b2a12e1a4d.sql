@@ -42,7 +42,7 @@ BEGIN
     SELECT * INTO v_kit
       FROM public.custom_kits
      WHERE id = v_existing_kit_id
-       AND user_id = auth.uid();
+       AND (user_id = auth.uid() OR public.is_kit_editor(v_existing_kit_id, auth.uid()));
     RETURN to_jsonb(v_kit);
   END IF;
 
@@ -104,7 +104,7 @@ BEGIN
            revision = revision + 1,
            updated_at = now()
      WHERE id = p_kit_id
-       AND user_id = auth.uid()
+       AND (user_id = auth.uid() OR public.is_kit_editor(p_kit_id, auth.uid()))
        AND revision = p_expected_revision
      RETURNING * INTO v_kit;
 

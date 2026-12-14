@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 8 |
 | realtime (publication) | sim |
 | replica identity | full |
 | vem de extensão | não |
@@ -72,6 +72,16 @@
 | USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND is_org_owner_or_admin(o.organization_id))))` |
 | WITH CHECK |  |
 
+### `order_items_delete_v7`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR is_admin_strict(auth.uid())))))` |
+| WITH CHECK |  |
+
 ### `order_items_insert`
 
 | campo | valor |
@@ -81,6 +91,16 @@
 | roles | authenticated |
 | USING |  |
 | WITH CHECK | `(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))` |
+
+### `order_items_insert_v7`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.created_by = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id)))))))` |
 
 ### `order_items_select`
 
@@ -92,6 +112,16 @@
 | USING | `(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))` |
 | WITH CHECK |  |
 
+### `order_items_select_v7`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.client_id = auth.uid()) OR (o.created_by = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR can_view_all_sales()))))` |
+| WITH CHECK |  |
+
 ### `order_items_update`
 
 | campo | valor |
@@ -101,6 +131,16 @@
 | roles | public |
 | USING | `(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))` |
 | WITH CHECK | `(( SELECT can_view_all_sales() AS can_view_all_sales) OR (EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS has_role) AND ((o.organization_id IS NULL) OR (o.organization_id IN ( SELECT get_user_org_ids(( SELECT auth.uid() AS uid)) AS get_user_org_ids)))))))))` |
+
+### `order_items_update_v7`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR is_admin_strict(auth.uid())))))` |
+| WITH CHECK |  |
 
 
 ## Triggers

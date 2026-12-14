@@ -2,6 +2,8 @@
 
 | sequence | tipo | start | incremento | cycle | pertence a |
 |---|---|---|---|---|---|
+| archive._cleanup_manifest_id_seq | bigint | 1 | 1 | não | archive._cleanup_manifest.id |
+| archive.sm_worker_partitions_id_seq | integer | 1 | 1 | não | archive.sm_worker_partitions.id |
 | cf_recon.action_log_id_seq | bigint | 1 | 1 | não | cf_recon.action_log.id |
 | cf_recon.metric_snapshot_id_seq | bigint | 1 | 1 | não | cf_recon.metric_snapshot.id |
 | cf_recon.remediation_id_seq | bigint | 1 | 1 | não | cf_recon.remediation.id |
@@ -10,6 +12,8 @@
 | prod_audit.category_suggestions_id_seq | bigint | 1 | 1 | não | prod_audit.category_suggestions.id |
 | prod_audit.classification_rules_id_seq | integer | 1 | 1 | não | prod_audit.classification_rules.id |
 | prod_audit.test_results_id_seq | bigint | 1 | 1 | não | prod_audit.test_results.id |
+| public._bkp_f24_backfill_prata_20261211_id_seq | bigint | 1 | 1 | não | public._bkp_f24_backfill_prata_20261211.id |
+| public._bkp_f3c_locked_fields_id_seq | bigint | 1 | 1 | não | public._bkp_f3c_locked_fields.id |
 | public._qa_pct_results_id_seq | integer | 1 | 1 | não | public._qa_pct_results.id |
 | public.anon_catalog_grant_audit_log_id_seq | bigint | 1 | 1 | não | public.anon_catalog_grant_audit_log.id |
 | public.asia_upload_mapping_id_seq | bigint | 1 | 1 | não | public.asia_upload_mapping.id |
@@ -28,7 +32,8 @@
 | public.product_edit_audit_id_seq | bigint | 1 | 1 | não | public.product_edit_audit.id |
 | public.qa_image_coverage_log_id_seq | bigint | 1 | 1 | não | public.qa_image_coverage_log.id |
 | public.schema_signature_drift_allowlist_id_seq | bigint | 1 | 1 | não | public.schema_signature_drift_allowlist.id |
-| public.sm_worker_partitions_id_seq | integer | 1 | 1 | não | public.sm_worker_partitions.id |
+| public.spot_catalog_absent_log_id_seq | bigint | 1 | 1 | não | public.spot_catalog_absent_log.id |
+| public.spot_catalog_collect_log_id_seq | bigint | 1 | 1 | não | public.spot_catalog_collect_log.id |
 | public.spot_stock_collect_log_id_seq | bigint | 1 | 1 | não | public.spot_stock_collect_log.id |
 | public.stock_daily_summary_id_seq | bigint | 1 | 1 | não | public.stock_daily_summary.id |
 | public.stock_snapshots_id_seq | bigint | 1 | 1 | não | public.stock_snapshots.id |

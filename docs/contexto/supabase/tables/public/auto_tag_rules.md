@@ -57,7 +57,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 
 ### `atr_admin_update`
 
@@ -66,8 +66,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| WITH CHECK | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 
 ### `atr_dev_delete`
 
@@ -76,7 +76,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `is_dev(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 ### `auth_read_auto_tag_rules`

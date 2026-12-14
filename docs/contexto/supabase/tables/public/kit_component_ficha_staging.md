@@ -1,6 +1,6 @@
 # public.kit_component_ficha_staging
 
-> Staging do parse da ficha tecnica (PDF XBZ). O job de ingestao (n8n/edge) insere 1 linha por peca; fn_promote_kit_ficha_staging casa cada peca ao componente e grava medida REAL respeitando procedencia.
+> MANTIDO (catalogado 2026-12-09): Peças e medidas lidas da ficha técnica XBZ (PDF ou site) para decompor kits em componentes. 432 linhas: 373 promovidas e 59 sem promover (24 skipped, 23 no_component, 12 ambiguous). Parada desde… | Uso: Três crons ativos: kit-ficha-fetch → fn_xbz_ficha_run_batch, kit-ficha-parse-site → fn_parse_xbz_ficha_site_batch e kit-ficha-promote →… || Anterior: Staging do parse da ficha tecnica (PDF XBZ). O job de ingestao (n8n/edge) insere 1 linha por peca; fn_promote_kit_ficha_staging casa cada peca ao componente e grava medida REAL respeitando procedencia.
 
 | propriedade | valor |
 |---|---|

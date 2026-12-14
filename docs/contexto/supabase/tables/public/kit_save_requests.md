@@ -1,6 +1,6 @@
 # public.kit_save_requests
 
-> Ledger de idempotência de salvamento de kits por request_id, registrando usuário, kit persistido e data da solicitação.
+> MANTIDO (catalogado 2026-12-09): Ledger de idempotência do salvamento de kit: grava request_id, usuário e kit para um duplo clique ou reenvio não duplicar. Tem 12 linhas, última em 2026-12-03, ou seja, em uso | Uso: RPC save_custom_kit_atomic (baseline:71611 lê, 71691 grava), chamada pelo front em src/lib/kit-builder/persistence.ts:199. Cron ativo purge-kit-save-requests… || Anterior: Ledger de idempotência de salvamento de kits por request_id, registrando usuário, kit persistido e data da solicitação.
 
 | propriedade | valor |
 |---|---|

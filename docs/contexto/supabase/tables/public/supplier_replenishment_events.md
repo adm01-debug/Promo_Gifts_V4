@@ -1,6 +1,6 @@
 # public.supplier_replenishment_events
 
-> Append-only ledger de eventos de reposição de estoque. Cada linha representa uma promessa de chegada (promised_date + promised_quantity) capturada de variant_supplier_sources (slots 1-6), e opcionalmente casada com um delta positivo real em stock_snapshots. resolution: pending → fulfilled/expired/superseded. Criado: 2026-06-22. Arquitetura: Gold layer (read-only para app).
+> MANTIDO (catalogado 2026-12-09): Promessas de reposição do fornecedor (data e quantidade prometidas) e sua resolução (cumprida, expirada, pendente, atraso em dias, razão de cumprimento). Base da pontualidade de cada fornecedor. 25… | Uso: Trigger trg_csp_insert/trg_csp_update em variant_supplier_sources chama fn_capture_supplier_promise (baseline:19408/19423; triggers 106517/106521). Cron… || Anterior: Registro append-only de promessas de reposição dos fornecedores capturadas de variant_supplier_sources. Cada linha representa uma data de chegada prometida para um slot de reposição. Resoluções: pending (aguardando), fulfilled (chegou), expired (prazo+15d vencido), superseded (slot zerado antes do vencimento).
 
 | propriedade | valor |
 |---|---|
@@ -30,10 +30,10 @@
 | 9 | `resolution` | `text` | não | `'pending'::text` |  | Estado do ciclo de vida: pending = aguardando confirmação; fulfilled = chegada confirmada via delta positivo em stock_snapshots; expired = data passou + 15 dias sem confirmação (fn_expire_pending_promises); superseded = promessa substituída por nova promessa no mesmo slot antes de vencer. |
 | 10 | `actual_date` | `date` | sim |  |  | Data em que o estoque real chegou (capturada de stock_snapshots.captured_at::date). |
 | 11 | `actual_quantity` | `integer` | sim |  |  | Delta de estoque observado (stock_main_delta + stock_other_delta) no snapshot casado. |
-| 12 | `delay_days` | `integer` | sim | ` CASE     WHEN (actual_date IS NULL) THEN NULL::integer     ELSE (actual_date - promised_date) END` | s | GENERATED: actual_date - promised_date. Negativo = chegou antes. NULL se não fulfilled. |
-| 13 | `fulfillment_ratio` | `numeric(5,4)` | sim | ` CASE     WHEN ((actual_quantity IS NULL) OR (promised_quantity = 0)) THEN NULL::numeric     ELSE LEAST(1.0, ((actual_quantity)::numeric / (promised_quantity)::numeric)) END` | s | GENERATED: LEAST(1.0, actual_quantity / promised_quantity). NULL se não fulfilled. Capped em 1.0 para evitar superscore em recebimentos maiores que o prometido. |
+| 12 | `delay_days` | `integer` | sim | ` CASE     WHEN (actual_date IS NULL) THEN NULL::integer     ELSE (actual_date - promised_date) END` | s | GENERATED: actual_date - promised_date. Negativo = chegou antes do prazo. NULL enquanto pending/expired. |
+| 13 | `fulfillment_ratio` | `numeric(5,4)` | sim | ` CASE     WHEN ((actual_quantity IS NULL) OR (promised_quantity = 0)) THEN NULL::numeric     ELSE LEAST(1.0, ((actual_quantity)::numeric / (promised_quantity)::numeric)) END` | s | GENERATED: LEAST(1.0, actual_quantity/promised_quantity). Capped em 1.0 — receber mais do que prometido não infla o score. NULL enquanto pending/expired. |
 | 14 | `resolved_at` | `timestamp with time zone` | sim |  |  |  |
-| 15 | `arrival_snapshot_id` | `bigint` | sim |  |  | ID (bigint) do stock_snapshots que confirmou o fulfillment. NOTA: stock_snapshots.id é bigint, não UUID. FK lógica sem constraint física porque stock_snapshots é purgado a cada 14 dias. |
+| 15 | `arrival_snapshot_id` | `bigint` | sim |  |  | bigint FK lógica → stock_snapshots.id que confirmou a chegada. Preenchido pelo trigger trg_resolve_supplier_arrivals. ATENÇÃO: tipo bigint (stock_snapshots.id é bigint, não uuid). |
 | 16 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 17 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 

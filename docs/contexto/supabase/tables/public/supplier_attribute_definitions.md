@@ -1,6 +1,6 @@
 # public.supplier_attribute_definitions
 
-> Inventário de atributos descobertos na API de cada fornecedor, com chave/nome original, tipo, unidade, exemplos e payload. Registra se o atributo foi mapeado para o vocabulário interno.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém. Nenhuma função, view, cron ou código a lê ou grava (citada_no_banco=false). Em src/ e edges só aparece em listas de nomes: src/lib/external-db/tables.ts:52 (@deprecated), rest-native.ts:77, supabase/functions/external-db-inspect/index.ts:100 e… || Anterior: Inventário de atributos descobertos na API de cada fornecedor, com chave/nome original, tipo, unidade, exemplos e payload. Registra se o atributo foi mapeado para o vocabulário interno.
 
 | propriedade | valor |
 |---|---|
@@ -85,8 +85,8 @@
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `user_belongs_to_org(organization_id)` |
+| roles | authenticated |
+| USING | `(organization_id IN ( SELECT pr.organization_id    FROM profiles pr   WHERE (pr.id = ( SELECT auth.uid() AS uid))))` |
 | WITH CHECK |  |
 
 ### `supplier_attribute_definitions_update_policy`

@@ -59,7 +59,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id)` |
+| WITH CHECK | `(( SELECT auth.uid() AS uid) = user_id)` |
 
 ### `audit_log_select_dev`
 
@@ -68,7 +68,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `can_view_audit_logs(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `can_view_audit_logs(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 

@@ -49,7 +49,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| supplier_branches_cnpj_digits_only_chk | CHECK | `CHECK (cnpj IS NULL OR cnpj::text ~ '^[0-9]+$'::text)` |  |  | sim |
+| supplier_branches_cnpj_digits_only_chk | CHECK | `CHECK (cnpj IS NULL OR cnpj::text ~ '^[0-9A-Z]{14}$'::text)` |  |  | sim |
 | supplier_branches_cnpj_length_chk | CHECK | `CHECK (cnpj IS NULL OR length(cnpj::text) = 14)` |  |  | sim |
 | supplier_branches_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | supplier_branches_supplier_id_branch_code_key | UNIQUE | `UNIQUE (supplier_id, branch_code)` |  |  | sim |

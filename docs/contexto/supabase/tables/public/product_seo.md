@@ -1,6 +1,6 @@
 # public.product_seo
 
-> [fix_version:satellite_seo_20260627] Satélite 1:1 SEO/OG de products.
+> MANTIDO (catalogado 2026-12-09): Satélite 1:1 de SEO/OG do produto (meta title/description/keywords, canonical, robots, og_*, schema_json, seo_score, seo_issues): espelho de colunas de products, 27 | Uso: Escrita apenas pelo gatilho trg_sync_product_seo em products (baseline:107388 -> fn_sync_product_seo_on_change, 51976). Nenhum leitor (nem view, função, hook… || Anterior: [fix_version:satellite_seo_20260627] Satélite 1:1 SEO/OG de products.
  Extrai meta_title, meta_description, meta_keywords, canonical_url, robots_meta,
  og_*, schema_json, seo_score, seo_issues. Sincronizado por trg_sync_product_seo.
  Colunas fonte em products mantidas até refactor do código frontend (DROP = sprint futuro).

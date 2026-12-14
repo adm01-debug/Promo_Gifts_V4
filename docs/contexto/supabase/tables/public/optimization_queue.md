@@ -71,7 +71,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_optimization_queue_updated_at | BEFORE | UPDATE | ROW | enabled | public.set_optimization_queue_updated_at |
 
 
 ## Grants

@@ -1,6 +1,6 @@
 # public.variation_types
 
-> Catálogo de tipos de variação de produto (por exemplo, tamanho ou capacidade), com código, rótulo, tipo de valor e configuração de obrigatoriedade.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Por FK de category_variation_types (baseline:107916) e view vw_category_variation_types (95332); variation_values depende dela (109751). Smoke test fn_smoke_tests_categorization (baseline:46914-46919) lê COR, mas não tem chamador. Nenhuma tela: aparece só em… || Anterior: Catálogo de tipos de variação de produto (por exemplo, tamanho ou capacidade), com código, rótulo, tipo de valor e configuração de obrigatoriedade.
 
 | propriedade | valor |
 |---|---|

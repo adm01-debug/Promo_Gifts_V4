@@ -1,6 +1,6 @@
 # public.variant_commemorative_dates
 
-> Associação de variantes (cores) ou produtos completos às datas comemorativas
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só leituras sem efeito: get_commemorative_dates_by_product/by_variant e get_variants_by_commemorative_date (baseline:61718/61745/64026, nenhum chamador), view v_variants_with_commemorative_dates (baseline:94462) e a subquery product_count de… || Anterior: Associação de variantes (cores) ou produtos completos às datas comemorativas
 
 | propriedade | valor |
 |---|---|
@@ -12,7 +12,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.v_commemorative_dates_calendar, public.v_variants_with_commemorative_dates |
+| usada por views | public.v_variants_with_commemorative_dates |
 
 
 ## Colunas

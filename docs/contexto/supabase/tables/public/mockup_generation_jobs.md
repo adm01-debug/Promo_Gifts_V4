@@ -1,6 +1,6 @@
 # public.mockup_generation_jobs
 
-> Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job.
+> MANTIDO (catalogado 2026-12-09): Pedido em lote de geração de mockups por IA (produto, técnica, cores, áreas, estado, contagens e custo estimado em | Uso: Só gatilhos do próprio banco: trg_mgj_calculate_cost, trg_mgj_charge_credits, trg_mgj_increment_template_usage (baseline:106736-106744) e… || Anterior: Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job.
 
 | propriedade | valor |
 |---|---|
@@ -72,6 +72,8 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_mockup_gen_jobs_product_id | btree | product_id | não | sim |  | `CREATE INDEX idx_mockup_gen_jobs_product_id ON public.mockup_generation_jobs USING btree (product_id)` |
+| idx_mockup_gen_jobs_technique_id | btree | technique_id | não | sim |  | `CREATE INDEX idx_mockup_gen_jobs_technique_id ON public.mockup_generation_jobs USING btree (technique_id)` |
 | idx_mockup_generation_jobs_product_id | btree | product_id | não | sim |  | `CREATE INDEX idx_mockup_generation_jobs_product_id ON public.mockup_generation_jobs USING btree (product_id)` |
 | idx_mockup_generation_jobs_technique_id | btree | technique_id | não | sim |  | `CREATE INDEX idx_mockup_generation_jobs_technique_id ON public.mockup_generation_jobs USING btree (technique_id)` |
 | idx_mockup_generation_jobs_user_id | btree | user_id | não | sim |  | `CREATE INDEX idx_mockup_generation_jobs_user_id ON public.mockup_generation_jobs USING btree (user_id)` |

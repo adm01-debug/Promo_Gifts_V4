@@ -64,7 +64,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_supervisor_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `is_supervisor_or_above(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 

@@ -16,9 +16,12 @@ DECLARE
     'pipeline','pipeline_stock','pipeline_cleanup','reconcile','migration',
     'sync_estoque','sync_imagem','derivado','enriquecimento'
   ];
+  -- MEDALLION-1.3 (20261220190000): diameter_cm e circumference_cm entram na lista; antes a edicao humana desses
+  -- dois campos nao travava e a proxima promocao da Prata sobrescrevia. ANTI-REGRESSAO: NAO REMOVER.
   v_campos text[] := ARRAY[
     'name','description','short_description','sku','cost_price','sale_price','suggested_price',
     'primary_image_url','images','ncm_code','weight_g','height_cm','width_cm','length_cm',
+    'diameter_cm','circumference_cm',
     'dimensions_display','box_length_cm','box_width_cm','box_height_cm','box_weight_kg','box_volume_cm3',
     'box_quantity','box_inner_quantity','brand','packing_type','repacking_type','capacities','capacity_ml',
     'min_quantity','stock_quantity','is_active','warranty_months','ipi_rate','engraving_type','colors',

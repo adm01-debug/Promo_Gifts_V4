@@ -1,6 +1,6 @@
 # public.product_supply
 
-> [fix_version:satellite_supply_20260627] Satélite 1:1 de dados de fornecimento/sincronização.
+> MANTIDO (catalogado 2026-12-09): Satélite 1:1 de fornecimento e sincronização (modo de suprimento, lead time, importado, país de origem, última sync, status e data do | Uso: Escrita apenas pelo gatilho trg_sync_product_supply (baseline:107400 -> fn_sync_product_supply_on_change, 52064). Nenhum leitor em views/funções/hooks/edges… || Anterior: [fix_version:satellite_supply_20260627] Satélite 1:1 de dados de fornecimento/sincronização.
  Colunas: supply_mode, lead_time_days, is_imported, origin_country,
  last_sync_at, sync_status, supplier_updated_at.
  Sincronizado por trg_sync_product_supply.

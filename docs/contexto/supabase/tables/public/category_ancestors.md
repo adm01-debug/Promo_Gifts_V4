@@ -1,6 +1,6 @@
 # public.category_ancestors
 
-> Closure table (pre-computed ancestor-descendant pairs) derivada do parent_id.
+> MANTIDO (catalogado 2026-12-09): Closure table (ancestral x descendente x profundidade) derivada de categories.parent_id. Serve para consultar ’a categoria e todas as filhas’ sem | Uso: Mantida por trigger trg_sync_category_ancestors em categories (baseline:107269 -> fn_trigger_sync_category_ancestors) e pelo cron refresh-category-ancestors,… || Anterior: Closure table (pre-computed ancestor-descendant pairs) derivada do parent_id.
 FKs: ON DELETE CASCADE (rows auto-removidas ao deletar categoria).
 Rebuild manual: SELECT * FROM fn_rebuild_category_ancestors().
 Corrigido em: 2026-06-23 — FKs NO ACTION → CASCADE.
@@ -11,7 +11,7 @@ Corrigido em: 2026-06-23 — FKs NO ACTION → CASCADE.
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -46,6 +46,16 @@ Corrigido em: 2026-06-23 — FKs NO ACTION → CASCADE.
 
 ## Policies (RLS)
 
+### `category_ancestors_public_read`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING | `true` |
+| WITH CHECK |  |
+
 ### `category_ancestors_select_public`
 
 | campo | valor |
@@ -76,5 +86,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | REFERENCES, SELECT, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

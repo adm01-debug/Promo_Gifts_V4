@@ -1,6 +1,6 @@
 # public.supplier_value_mappings
 
-> Mapeamento de valores específicos (tamanhos, cores, status)
+> MANTIDO (catalogado 2026-12-09): De-para de valores de texto do fornecedor para valor padrão (campos technique 42, material 45, size 9), com display_value e ordem. Padroniza o catálogo na | Uso: fn_map_value (baseline:33343) <- fn_apply_transform (13657, e leitura direta na 13671) <- fn_standardize_variant/fn_standardize_raw <- fn_standardize_supplier… || Anterior: Mapeamento de valores específicos (tamanhos, cores, status)
 
 | propriedade | valor |
 |---|---|

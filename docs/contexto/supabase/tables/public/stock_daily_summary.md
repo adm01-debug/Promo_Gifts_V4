@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -65,9 +65,10 @@
 | idx_fk_stock_daily_summary_supplier_branch_id | btree | supplier_branch_id | não | sim |  | `CREATE INDEX idx_fk_stock_daily_summary_supplier_branch_id ON public.stock_daily_summary USING btree (supplier_branch_id)` |
 | idx_fk_stock_daily_summary_supplier_id | btree | supplier_id | não | sim |  | `CREATE INDEX idx_fk_stock_daily_summary_supplier_id ON public.stock_daily_summary USING btree (supplier_id)` |
 | idx_sds_cenario_a | btree | summary_date, stock_open, stock_close | não | sim | `(restock_detected = true)` | `CREATE INDEX idx_sds_cenario_a ON public.stock_daily_summary USING btree (summary_date, stock_open, stock_close) WHERE (restock_detected = true)` |
+| idx_sds_product_date_cover | btree | product_id, summary_date, variant_id, units_depleted, units_restocked, stock_close | não | sim |  | `CREATE INDEX idx_sds_product_date_cover ON public.stock_daily_summary USING btree (product_id, summary_date) INCLUDE (variant_id, units_depleted, units_restocked, stock_close)` |
 | idx_sds_restock_zero_to_pos_date | btree | summary_date, product_id | não | sim | `((restock_detected = true) AND (COALESCE(stock_open, 0) = 0) AND (COALESCE(stock_close, 0) > 0))` | `CREATE INDEX idx_sds_restock_zero_to_pos_date ON public.stock_daily_summary USING btree (summary_date) INCLUDE (product_id) WHERE ((restock_detected = true) AND (COALESCE(stock_open, 0) = 0) AND (COALESCE(stock_close, 0) > 0))` |
+| idx_sds_summary_date | btree | summary_date | não | sim |  | `CREATE INDEX idx_sds_summary_date ON public.stock_daily_summary USING btree (summary_date)` |
 | idx_sds_summary_date_supplier | btree | summary_date, supplier_id, stock_close, units_depleted, units_restocked | não | sim |  | `CREATE INDEX idx_sds_summary_date_supplier ON public.stock_daily_summary USING btree (summary_date, supplier_id) INCLUDE (stock_close, units_depleted, units_restocked)` |
-| idx_sds_variant_id | btree | variant_id | não | sim |  | `CREATE INDEX idx_sds_variant_id ON public.stock_daily_summary USING btree (variant_id)` |
 | idx_sds_zero_to_positive | btree | summary_date, product_id, supplier_id | não | sim | `(restock_zero_to_positive = true)` | `CREATE INDEX idx_sds_zero_to_positive ON public.stock_daily_summary USING btree (summary_date DESC, product_id, supplier_id) WHERE (restock_zero_to_positive = true)` |
 | stock_daily_summary_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX stock_daily_summary_pkey ON public.stock_daily_summary USING btree (id)` |
 | uq_stock_daily_vss_date | btree | variant_supplier_source_id, summary_date | sim | sim |  | `CREATE UNIQUE INDEX uq_stock_daily_vss_date ON public.stock_daily_summary USING btree (variant_supplier_source_id, summary_date)` |
@@ -85,6 +86,16 @@
 | USING | `true` |
 | WITH CHECK |  |
 
+### `stock_daily_summary_select_public`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING | `true` |
+| WITH CHECK |  |
+
 
 ## Triggers
 
@@ -98,5 +109,31 @@
 | role | privilégios |
 |---|---|
 | anon | REFERENCES, TRIGGER |
-| authenticated | REFERENCES, SELECT, TRIGGER |
+| authenticated | REFERENCES, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| created_at | authenticated | SELECT |
+| id | authenticated | SELECT |
+| net_change | authenticated | SELECT |
+| product_id | authenticated | SELECT |
+| restock_count | authenticated | SELECT |
+| restock_detected | authenticated | SELECT |
+| restock_quantity | authenticated | SELECT |
+| restock_zero_to_positive | authenticated | SELECT |
+| stock_close | authenticated | SELECT |
+| stock_max | authenticated | SELECT |
+| stock_min | authenticated | SELECT |
+| stock_open | authenticated | SELECT |
+| summary_date | authenticated | SELECT |
+| supplier_branch_id | authenticated | SELECT |
+| supplier_id | authenticated | SELECT |
+| sync_count | authenticated | SELECT |
+| units_depleted | authenticated | SELECT |
+| units_restocked | authenticated | SELECT |
+| variant_id | authenticated | SELECT |
+| variant_supplier_source_id | authenticated | SELECT |

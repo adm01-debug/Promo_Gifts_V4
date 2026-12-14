@@ -1,6 +1,6 @@
 # public.edge_rate_limits
 
-> Migrado do Lovable em 2026-05-22 (Lote B). Rate limit transitório (chave -> contador + reset_at). Dados NÃO migrados (transitórios).
+> MANTIDO (catalogado 2026-12-09): Contadores de rate limit por chave e janela para edge functions (contagem + reset_at), com limpeza horária. 0 linhas no instante da amostra porque são apagadas ao | Uso: RPC check_edge_rate_limit (baseline:2547-2570) chamada por supabase/functions/_shared/rate-limiter.ts:33 (RateLimiter, usado por várias edges, ex.… || Anterior: Migrado do Lovable em 2026-05-22 (Lote B). Rate limit transitório (chave -> contador + reset_at). Dados NÃO migrados (transitórios).
 
 | propriedade | valor |
 |---|---|

@@ -35,9 +35,9 @@ BEGIN
   IF _pg_trgm_in_extensions THEN _score := _score + 1;
   ELSE _failures := _failures || 'pg_trgm fora do schema extensions'; END IF;
 
-  SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'cleanup-security-logs-daily' AND active = true) INTO _cleanup_job_active;
+  SELECT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'cleanup-security-logs' AND active = true) INTO _cleanup_job_active;
   IF _cleanup_job_active THEN _score := _score + 1;
-  ELSE _failures := _failures || 'Job cleanup-security-logs-daily inativo'; END IF;
+  ELSE _failures := _failures || 'Job cleanup-security-logs inativo'; END IF;
 
   _score := _score + 1;
 

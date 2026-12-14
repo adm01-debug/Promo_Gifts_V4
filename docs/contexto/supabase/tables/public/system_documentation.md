@@ -1,6 +1,6 @@
 # public.system_documentation
 
-> [META] Documentação do sistema dentro do próprio banco.
+> MANTIDO (catalogado 2026-12-09): Documentação meta dentro do banco: módulo, tabela, propósito e relações (45 linhas, 24 módulos). Último ajuste em | Uso: fn_calculate_health_score só conta as linhas (baseline:18898); ela é chamada por fn_deploy_readiness_check (baseline:22461-22462), que não tem chamador. Nenhum… || Anterior: [META] Documentação do sistema dentro do próprio banco.
 
 | propriedade | valor |
 |---|---|

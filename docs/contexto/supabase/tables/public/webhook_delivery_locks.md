@@ -1,6 +1,6 @@
 # public.webhook_delivery_locks
 
-> Locks/idempotência de entrega por webhook e hash do payload. Impede que workers concorrentes processem simultaneamente a mesma combinação.
+> In-flight delivery claim table. A row exists for the duration of a single delivery attempt cycle (all retries). Rows older than 15 minutes are automatically expired by claim_webhook_delivery() to handle edge-function crashes that skip the release call.
 
 | propriedade | valor |
 |---|---|

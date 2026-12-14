@@ -26,6 +26,7 @@
 | 6 | `set_by` | `uuid` | sim |  |  |  |
 | 7 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 8 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 9 | `approval_required_above_amount` | `numeric(14,2)` | sim |  |  | Valor em reais de desconto a partir do qual o orcamento do vendedor exige aprovacao do coordenador. NULL = sem alcada por valor. |
 
 
 ## Constraints

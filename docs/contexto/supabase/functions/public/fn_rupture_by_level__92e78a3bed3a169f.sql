@@ -17,6 +17,11 @@ AS $function$
       p_nivel IS NULL AND m.nivel_alerta <> 'OK'
       OR p_nivel IS NOT NULL AND m.nivel_alerta = p_nivel
     )
+    -- GUARD: sem papel supervisor+ (ou service_role) devolve zero linhas, como fn_get_rupture_alerts.
+    AND (
+      (SELECT auth.role()) = 'service_role'
+      OR public.is_supervisor_or_above((SELECT auth.uid()))
+    )
   -- vss_id como tiebreaker: garante ordenação determinística para LIMIT/OFFSET
   ORDER BY m.prioridade ASC, m.score_composto DESC, m.vss_id ASC
   LIMIT  LEAST(p_limit, 1000)

@@ -29,6 +29,7 @@
 | 9 | `bytes_received` | `integer` | sim |  |  |  |
 | 10 | `import_result` | `jsonb` | sim |  |  |  |
 | 11 | `error_message` | `text` | sim |  |  |  |
+| 12 | `bronze_written` | `integer` | sim |  |  | Linhas de supplier_products_raw gravadas via upsert_supplier_stock_raw nesta resposta (mesmo que o import falhe depois). |
 
 
 ## Constraints

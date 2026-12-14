@@ -1,6 +1,6 @@
 # public.paper_formats
 
-> Formatos ISO/B de papel para cadernos e blocos
+> MANTIDO (catalogado 2026-12-09): Domínio de formatos de papel (A4, A5 etc., 6 linhas) para cadernos; permite busca por | Uso: fn_promote_notebook_specs:39074 (cron notebook-specs-daily, jobid 106); search_notebooks_by_size:71729 (RPC sem consumidor em src);… || Anterior: Formatos ISO/B de papel para cadernos e blocos
 
 | propriedade | valor |
 |---|---|

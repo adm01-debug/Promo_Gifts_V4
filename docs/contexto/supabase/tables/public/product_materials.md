@@ -8,11 +8,11 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 6 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | analytics.mv_material_group_stats, analytics.mv_product_compositions, public.materials_complete, public.products_with_materials, public.v_products_complete, public.v_super_filtro_options, public.vw_material_health, public.vw_medallion_coverage, public.vw_somarcas_materials |
+| usada por views | analytics.mv_material_group_stats, analytics.mv_product_compositions, public.materials_complete, public.products_with_materials, public.v_products_complete, public.v_r1_produto_familia, public.v_super_filtro_options, public.vw_material_health, public.vw_medallion_coverage, public.vw_somarcas_materials |
 
 
 ## Colunas
@@ -86,6 +86,16 @@
 | roles | authenticated |
 | USING | `is_org_owner_or_admin(organization_id)` |
 | WITH CHECK | `is_org_owner_or_admin(organization_id)` |
+
+### `product_materials_own_org`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `user_belongs_to_org(organization_id)` |
+| WITH CHECK | `user_belongs_to_org(organization_id)` |
 
 ### `product_materials_public_read`
 

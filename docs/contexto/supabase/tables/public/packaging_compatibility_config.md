@@ -1,6 +1,6 @@
 # public.packaging_compatibility_config
 
-> Parâmetros de configuração usados pelo algoritmo de descoberta/avaliação de compatibilidade de embalagens, armazenados como chave/valor.
+> MANTIDO (catalogado 2026-12-09): Parâmetros de compatibilidade dimensional produto x embalagem (min_gap_mm, tight/good_max, max_gap_mm por perfil; 17 | Uso: fn_calculate_packaging_fit:19039-19042 e fn_auto_discover_all_compatible_packagings:16369-16372; fn_calculate_packaging_fit é chamada por… || Anterior: Parâmetros de configuração usados pelo algoritmo de descoberta/avaliação de compatibilidade de embalagens, armazenados como chave/valor.
 
 | propriedade | valor |
 |---|---|

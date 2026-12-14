@@ -114,7 +114,7 @@ CAMPOS:
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| WITH CHECK | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 
 ### `access_blocked_log_admin_read`
 
@@ -123,7 +123,7 @@ CAMPOS:
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 

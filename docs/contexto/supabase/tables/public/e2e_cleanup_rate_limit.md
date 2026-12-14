@@ -1,6 +1,6 @@
 # public.e2e_cleanup_rate_limit
 
-> Controle transitório de rate limit para operações de limpeza E2E, indexado por chave e janela de execução.
+> MANTIDO (catalogado 2026-12-09): Contador de rate limit por IP para a edge de limpeza de dados de teste E2E. 3 | Uso: RPC e2e_cleanup_check_rate_limit (baseline:10314-10323, INSERT ... ON CONFLICT na tabela) chamada por supabase/functions/e2e-cleanup/index.ts:211 (e mockada em… || Anterior: Controle transitório de rate limit para operações de limpeza E2E, indexado por chave e janela de execução.
 
 | propriedade | valor |
 |---|---|

@@ -84,6 +84,9 @@
 | 64 | `next_date_5` | `date` | sim |  |  | Data restock slot 5. Hoje 0 registros. |
 | 65 | `next_date_6` | `date` | sim |  |  | Data restock slot 6. Hoje 0 registros. |
 | 66 | `your_price` | `numeric` | sim |  |  | Valor registrado no campo your_price para a variante e o fornecedor, em reais (BRL). Pode incluir centavos. |
+| 67 | `stock_synced_at` | `timestamp with time zone` | sim |  |  | Quando o estoque desta fonte foi gravado a partir da Prata (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda. |
+| 68 | `stock_reliability` | `text` | sim |  |  | Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor). Nulo = não informada. Medallion 1.3 / seção 0.A. |
+| 69 | `supplier_product_id` | `text` | sim |  |  | Identificador do produto no fornecedor (texto, como o fornecedor envia). Nulo = não informado. Medallion 1.3 / seção 0.A. |
 
 
 ## Constraints
@@ -114,9 +117,13 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_fk_variant_supplier_sources_supplier_branch_id | btree | supplier_branch_id | não | sim |  | `CREATE INDEX idx_fk_variant_supplier_sources_supplier_branch_id ON public.variant_supplier_sources USING btree (supplier_branch_id)` |
+| idx_variant_supplier_sources_keyset_active | btree | id | não | sim | `(is_active = true)` | `CREATE INDEX idx_variant_supplier_sources_keyset_active ON public.variant_supplier_sources USING btree (id) WHERE (is_active = true)` |
 | idx_variant_supplier_sources_supplier_id | btree | supplier_id | não | sim |  | `CREATE INDEX idx_variant_supplier_sources_supplier_id ON public.variant_supplier_sources USING btree (supplier_id)` |
 | idx_vss_cost | btree | variant_id, cost_price | não | sim | `(is_active = true)` | `CREATE INDEX idx_vss_cost ON public.variant_supplier_sources USING btree (variant_id, cost_price) WHERE (is_active = true)` |
+| idx_vss_keyset_cover_active | btree | id, variant_id, supplier_id, supplier_sku, quantity, next_quantity_1, next_date_1, next_quantity_2, next_date_2, next_quantity_3, next_date_3, next_quantity_4, next_date_4, next_quantity_5, next_date_5, next_quantity_6, next_date_6, is_active, updated_at, organization_id | não | sim | `(is_active = true)` | `CREATE INDEX idx_vss_keyset_cover_active ON public.variant_supplier_sources USING btree (id) INCLUDE (variant_id, supplier_id, supplier_sku, quantity, next_quantity_1, next_date_1, next_quantity_2, next_date_2, next_quantity_3, next_date_3, next_quantity_4, next_date_4, next_quantity_5, next_date_5, next_quantity_6, next_date_6, is_active, updated_at, organization_id) WHERE (is_active = true)` |
 | idx_vss_preferred | btree | variant_id | não | sim | `(is_preferred = true)` | `CREATE INDEX idx_vss_preferred ON public.variant_supplier_sources USING btree (variant_id) WHERE (is_preferred = true)` |
+| idx_vss_supplier_sku | btree | supplier_sku | não | sim |  | `CREATE INDEX idx_vss_supplier_sku ON public.variant_supplier_sources USING btree (supplier_sku)` |
+| idx_vss_variant_stock_synced | btree | variant_id, stock_synced_at | não | sim | `(stock_synced_at IS NOT NULL)` | `CREATE INDEX idx_vss_variant_stock_synced ON public.variant_supplier_sources USING btree (variant_id, stock_synced_at DESC) WHERE (stock_synced_at IS NOT NULL)` |
 | idx_vss_variant_supplier_unique | btree | variant_id, supplier_id | sim | sim |  | `CREATE UNIQUE INDEX idx_vss_variant_supplier_unique ON public.variant_supplier_sources USING btree (variant_id, supplier_id)` |
 | variant_stocks_organization_id_variant_id_supplier_id_key | btree | organization_id, variant_id, supplier_id | sim | sim |  | `CREATE UNIQUE INDEX variant_stocks_organization_id_variant_id_supplier_id_key ON public.variant_supplier_sources USING btree (organization_id, variant_id, supplier_id)` |
 | variant_stocks_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX variant_stocks_pkey ON public.variant_supplier_sources USING btree (id)` |

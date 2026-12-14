@@ -1,6 +1,6 @@
 # public.product_attributes
 
-> Atributos estruturados por produto Gold — material, capacidade, BPA free, etc. Populada via fn_promote_padronizacao usando attribute_equivalences como de-para. Fonte primária para filtros de catálogo e comparação de produtos.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. Zero .from(’product_attributes’) em src/ e supabase/functions (só listada como alias legado em src/lib/external-db/tables.ts:38 e edge external-db-inspect). Nenhuma função atual escreve nela: o COMMENT diz ’populada via fn_promote_padronizacao’, mas o… || Anterior: Atributos estruturados por produto Gold — material, capacidade, BPA free, etc. Populada via fn_promote_padronizacao usando attribute_equivalences como de-para. Fonte primária para filtros de catálogo e comparação de produtos.
 
 | propriedade | valor |
 |---|---|

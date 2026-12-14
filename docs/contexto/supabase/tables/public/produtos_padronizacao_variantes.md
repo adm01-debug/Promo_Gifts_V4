@@ -1,6 +1,6 @@
 # public.produtos_padronizacao_variantes
 
-> SILVER oficial (Medallion) — variantes. Staging raw_id->pad_id->variant_id. Bronze->Silver via fn_standardize_variant; Silver->Gold via fn_promote_variants_of_parent.
+> MANTIDO (catalogado 2026-12-09): Prata das variacoes (cor/tamanho) do fornecedor; promovidas para product_variants e usadas para | Uso: Cron process-pending-products -> process_pending_batches (usa fn_promote_variants_of_parent), cron asia-stock-sync (52 * * * *) ->… || Anterior: SILVER oficial (Medallion) — variantes. Staging raw_id->pad_id->variant_id. Bronze->Silver via fn_standardize_variant; Silver->Gold via fn_promote_variants_of_parent.
 
 | propriedade | valor |
 |---|---|
@@ -74,6 +74,10 @@
 | 53 | `size_length_cm` | `numeric(6,2)` | sim |  |  | PRATA: comprimento do têxtil por SKU em cm (Spot: SizeLengthCM). Clamp (0,300] |
 | 54 | `size_width_cm` | `numeric(6,2)` | sim |  |  | PRATA: largura do têxtil por SKU em cm (Spot: SizeWidthCM). Clamp (0,300] |
 | 55 | `color_origem` | `text` | sim |  |  | De onde veio color_id (F2.2): regra (fn_match_canonical_color no gatilho), fornecedor (id veio na carga), humano (trocado depois sem passar pela regra) ou legado (ja existia antes do registro de origem e a regra de hoje daria outro valor). |
+| 56 | `stock_synced_at` | `timestamp with time zone` | sim |  |  | Quando o estoque desta variante foi gravado na Prata a partir do Bronze (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda. |
+| 57 | `stock_main_warehouse` | `integer` | sim |  |  | Estoque do armazém principal informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A. |
+| 58 | `stock_other_warehouses` | `integer` | sim |  |  | Estoque dos demais armazéns informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A. |
+| 59 | `stock_reliability` | `text` | sim |  |  | Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor, ex.: "100%"). Nulo = não informada. Medallion 1.3 / seção 0.A. |
 
 
 ## Constraints
@@ -106,6 +110,7 @@
 | idx_padvar_parent | btree | supplier_id, parent_reference | não | sim |  | `CREATE INDEX idx_padvar_parent ON public.produtos_padronizacao_variantes USING btree (supplier_id, parent_reference)` |
 | idx_padvar_raw_id | btree | raw_id | não | sim | `(raw_id IS NOT NULL)` | `CREATE INDEX idx_padvar_raw_id ON public.produtos_padronizacao_variantes USING btree (raw_id) WHERE (raw_id IS NOT NULL)` |
 | idx_padvar_status | btree | supplier_id | não | sim | `(status = 'pending'::produtos_padronizacao_status)` | `CREATE INDEX idx_padvar_status ON public.produtos_padronizacao_variantes USING btree (supplier_id) WHERE (status = 'pending'::produtos_padronizacao_status)` |
+| idx_padvar_variant_stock_synced | btree | variant_id, stock_synced_at | não | sim | `(stock_synced_at IS NOT NULL)` | `CREATE INDEX idx_padvar_variant_stock_synced ON public.produtos_padronizacao_variantes USING btree (variant_id, stock_synced_at DESC) WHERE (stock_synced_at IS NOT NULL)` |
 | idx_produtos_padronizacao_variantes_variant_id | btree | variant_id | não | sim |  | `CREATE INDEX idx_produtos_padronizacao_variantes_variant_id ON public.produtos_padronizacao_variantes USING btree (variant_id)` |
 | produtos_padronizacao_variantes_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX produtos_padronizacao_variantes_pkey ON public.produtos_padronizacao_variantes USING btree (id)` |
 | uq_padvar_supplier_variant | btree | supplier_id, variant_reference | sim | sim |  | `CREATE UNIQUE INDEX uq_padvar_supplier_variant ON public.produtos_padronizacao_variantes USING btree (supplier_id, variant_reference)` |

@@ -3,6 +3,14 @@
 
 | de | colunas | para | colunas | on delete | on update |
 |---|---|---|---|---|---|
+| archive.attribute_equivalences | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
+| archive.attribute_equivalences | verified_by | auth.users | id | SET NULL | NO ACTION |
+| archive.favorite_item_reactions | item_id | public.favorite_items | id | CASCADE | NO ACTION |
+| archive.favorite_item_reactions | list_id | public.favorite_lists | id | CASCADE | NO ACTION |
+| archive.search_queries | clicked_product_id | public.products | id | SET NULL | NO ACTION |
+| archive.supplier_field_priority | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
+| archive.user_allowed_ips | created_by | auth.users | id | SET NULL | NO ACTION |
+| archive.user_allowed_ips | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.admin_settings | updated_by | auth.users | id | SET NULL | NO ACTION |
 | public.ai_enrichment_queue | product_id | public.products | id | CASCADE | NO ACTION |
 | public.ai_function_routing | primary_model_id | public.ai_models | id | RESTRICT | NO ACTION |
@@ -14,12 +22,14 @@
 | public.ai_routing_decisions | final_provider_id | public.ai_providers | id | NO ACTION | NO ACTION |
 | public.ai_routing_decisions | user_id | auth.users | id | SET NULL | NO ACTION |
 | public.ai_usage_logs | user_id | auth.users | id | SET NULL | NO ACTION |
+| public.ai_workflow_runs | triggered_by | auth.users | id | SET NULL | NO ACTION |
+| public.ai_workflow_runs | workflow_id | public.ai_workflows | id | CASCADE | NO ACTION |
+| public.ai_workflows | created_by | auth.users | id | SET NULL | NO ACTION |
+| public.ai_workflows | updated_by | auth.users | id | SET NULL | NO ACTION |
 | public.asia_image_import_queue | product_id | public.products | id | NO ACTION | NO ACTION |
 | public.asia_image_import_queue | variant_id | public.product_variants | id | NO ACTION | NO ACTION |
 | public.attribute_definitions | group_id | public.attribute_groups | id | NO ACTION | NO ACTION |
 | public.attribute_definitions | organization_id | public.organizations | id | NO ACTION | NO ACTION |
-| public.attribute_equivalences | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
-| public.attribute_equivalences | verified_by | auth.users | id | SET NULL | NO ACTION |
 | public.attribute_groups | organization_id | public.organizations | id | NO ACTION | NO ACTION |
 | public.audit_log | user_id | public.profiles | id | SET NULL | NO ACTION |
 | public.b2b_collection_products | b2b_collection_id | public.b2b_collections | id | CASCADE | NO ACTION |
@@ -50,6 +60,7 @@
 | public.category_target_audiences | target_audience_id | public.target_audiences | id | CASCADE | NO ACTION |
 | public.category_variation_types | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_variation_types | variation_type_id | public.variation_types | id | CASCADE | NO ACTION |
+| public.ci_vitality_alerts | snapshot_id | public.ci_vitality_snapshots | id | SET NULL | NO ACTION |
 | public.collection_items | collection_id | public.collections | id | CASCADE | NO ACTION |
 | public.collection_products | collection_id | public.collections | id | CASCADE | NO ACTION |
 | public.collection_products | product_id | public.products | id | CASCADE | NO ACTION |
@@ -68,6 +79,7 @@
 | public.commemorative_date_exclusions | variant_id | public.product_variants | id | CASCADE | NO ACTION |
 | public.commemorative_dates | organization_id | public.organizations | id | NO ACTION | NO ACTION |
 | public.connection_test_history | connection_id | public.external_connections | id | CASCADE | NO ACTION |
+| public.consent_logs | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.content_articles | author_id | auth.users | id | SET NULL | NO ACTION |
 | public.crm_seller_identity_links | auth_user_id | auth.users | id | CASCADE | NO ACTION |
 | public.custom_kits | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -80,8 +92,6 @@
 | public.eco_material_config | material_id | public.material_types | id | CASCADE | NO ACTION |
 | public.edge_function_invocations | invoked_by | auth.users | id | SET NULL | NO ACTION |
 | public.enrichment_log | contact_id | public.enriched_contacts | id | SET NULL | NO ACTION |
-| public.favorite_item_reactions | item_id | public.favorite_items | id | CASCADE | NO ACTION |
-| public.favorite_item_reactions | list_id | public.favorite_lists | id | CASCADE | NO ACTION |
 | public.favorite_items | list_id | public.favorite_lists | id | CASCADE | NO ACTION |
 | public.favorite_items | product_id | public.products | id | CASCADE | NO ACTION |
 | public.favorite_items | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -158,6 +168,9 @@
 | public.magazine_public_view_events_2027_03 | magazine_id | public.magazines | id | CASCADE | NO ACTION |
 | public.magazine_public_view_events_default | magazine_id | public.magazines | id | CASCADE | NO ACTION |
 | public.magazine_reader_state | user_id | auth.users | id | SET NULL | NO ACTION |
+| public.magazine_recipient_links | magazine_id | public.magazines | id | RESTRICT | NO ACTION |
+| public.magazine_recipient_open_network | open_id | public.magazine_recipient_opens | id | RESTRICT | NO ACTION |
+| public.magazine_recipient_opens | link_id | public.magazine_recipient_links | id | RESTRICT | NO ACTION |
 | public.magazine_templates | organization_id | public.organizations | id | SET NULL | NO ACTION |
 | public.magazine_templates | owner_id | auth.users | id | CASCADE | NO ACTION |
 | public.magazine_templates | template_id | public.magazine_templates_catalog | template_id | NO ACTION | NO ACTION |
@@ -217,6 +230,11 @@
 | public.product_attributes | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_category_assignments | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.product_category_assignments | product_id | public.products | id | CASCADE | NO ACTION |
+| public.product_code_aliases | product_id | public.products | id | NO ACTION | NO ACTION |
+| public.product_code_aliases | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
+| public.product_code_correction_log | product_id | public.products | id | NO ACTION | NO ACTION |
+| public.product_code_counters | family_code | public.product_families | code | NO ACTION | NO ACTION |
+| public.product_code_registry | family_code | public.product_families | code | NO ACTION | NO ACTION |
 | public.product_commemorative_dates | category_id | public.categories | id | NO ACTION | NO ACTION |
 | public.product_commemorative_dates | commemorative_date_id | public.commemorative_dates | id | CASCADE | NO ACTION |
 | public.product_commemorative_dates | product_id | public.products | id | CASCADE | NO ACTION |
@@ -233,6 +251,10 @@
 | public.product_deactivation_tokens | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_endomarketing | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_endomarketing | theme_id | public.endomarketing_themes | id | CASCADE | NO ACTION |
+| public.product_families | material_group_id | public.material_groups | id | NO ACTION | NO ACTION |
+| public.product_family_rules | category_id | public.categories | id | NO ACTION | NO ACTION |
+| public.product_family_rules | family_code | public.product_families | code | NO ACTION | NO ACTION |
+| public.product_family_rules | material_group_id | public.material_groups | id | NO ACTION | NO ACTION |
 | public.product_faqs | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.product_faqs | product_id | public.products | id | CASCADE | NO ACTION |
 | public.product_fiscal | ncm_id | public.ncm_codes | id | SET NULL | NO ACTION |
@@ -301,6 +323,7 @@
 | public.product_target_audiences | target_audience_id | public.target_audiences | id | CASCADE | NO ACTION |
 | public.product_variants | color_id | public.color_variations | id | NO ACTION | NO ACTION |
 | public.product_variants | product_id | public.products | id | CASCADE | NO ACTION |
+| public.product_variants | id, promo_code | public.product_code_registry | code, variant_id | NO ACTION | NO ACTION |
 | public.product_variants | size_id | public.variation_values | id | NO ACTION | NO ACTION |
 | public.product_videos | organization_id | public.organizations | id | NO ACTION | NO ACTION |
 | public.product_videos | product_id | public.products | id | CASCADE | NO ACTION |
@@ -311,6 +334,7 @@
 | public.products | ncm_id | public.ncm_codes | id | NO ACTION | NO ACTION |
 | public.products | organization_id | public.organizations | id | CASCADE | NO ACTION |
 | public.products | padronizacao_id | public.produtos_padronizacao | id | SET NULL | NO ACTION |
+| public.products | id, promo_code | public.product_code_registry | code, product_id | NO ACTION | NO ACTION |
 | public.products | sub_brand_id | public.supplier_sub_brands | id | NO ACTION | NO ACTION |
 | public.products | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.produto_ramo_atividade | produto_id | public.products | id | CASCADE | NO ACTION |
@@ -349,6 +373,7 @@
 | public.quote_versions | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quotes | assigned_to | public.profiles | user_id | SET NULL | NO ACTION |
 | public.quotes | created_by | public.profiles | user_id | SET NULL | NO ACTION |
+| public.quotes | issuer_company_id | public.issuer_companies | id | RESTRICT | NO ACTION |
 | public.quotes | organization_id | public.organizations | id | CASCADE | NO ACTION |
 | public.quotes | parent_quote_id | public.quotes | id | SET NULL | NO ACTION |
 | public.quotes | seller_id | public.profiles | user_id | NO ACTION | NO ACTION |
@@ -356,13 +381,13 @@
 | public.role_permissions | permission_code | public.permissions | code | CASCADE | NO ACTION |
 | public.sales_goals | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.saved_stock_views | user_id | auth.users | id | CASCADE | NO ACTION |
-| public.search_queries | clicked_product_id | public.products | id | SET NULL | NO ACTION |
 | public.secret_rotation_log | rotated_by | auth.users | id | SET NULL | NO ACTION |
 | public.seller_cart_items | cart_id | public.seller_carts | id | CASCADE | NO ACTION |
 | public.seller_carts | seller_id | auth.users | id | CASCADE | NO ACTION |
 | public.seller_discount_limits | set_by | public.profiles | user_id | SET NULL | NO ACTION |
 | public.seller_discount_limits | user_id | public.profiles | user_id | CASCADE | NO ACTION |
 | public.sm_site_url_map | supplier_id | public.suppliers | id | CASCADE | NO ACTION |
+| public.step_up_tokens | challenge_id | public.step_up_challenges | id | CASCADE | NO ACTION |
 | public.stock_daily_summary | product_id | public.products | id | CASCADE | NO ACTION |
 | public.stock_daily_summary | supplier_branch_id | public.supplier_branches | id | NO ACTION | NO ACTION |
 | public.stock_daily_summary | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
@@ -387,7 +412,6 @@
 | public.supplier_customization_raw | import_batch_id | public.supplier_import_batches | id | SET NULL | NO ACTION |
 | public.supplier_customization_raw | supplier_id | public.suppliers | id | RESTRICT | NO ACTION |
 | public.supplier_field_mappings | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
-| public.supplier_field_priority | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.supplier_freshness_alert_log | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.supplier_import_batches | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | public.supplier_materials | supplier_id | public.suppliers | id | CASCADE | NO ACTION |
@@ -410,8 +434,6 @@
 | public.tags | organization_id | public.organizations | id | NO ACTION | NO ACTION |
 | public.target_audiences | organization_id | public.organizations | id | NO ACTION | NO ACTION |
 | public.user_2fa_settings | user_id | auth.users | id | CASCADE | NO ACTION |
-| public.user_allowed_ips | created_by | auth.users | id | SET NULL | NO ACTION |
-| public.user_allowed_ips | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.user_favorites | product_id | public.products | id | CASCADE | NO ACTION |
 | public.user_ip_allowlist | created_by | auth.users | id | SET NULL | NO ACTION |
 | public.user_ip_allowlist | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -430,6 +452,7 @@
 | public.variant_supplier_sources | supplier_branch_id | public.supplier_branches | id | NO ACTION | NO ACTION |
 | public.variation_values | variation_type_id | public.variation_types | id | CASCADE | NO ACTION |
 | public.visual_search_feedback | user_id | auth.users | id | SET NULL | NO ACTION |
+| public.webhook_deliveries | replay_of | public.webhook_deliveries | id | SET NULL | NO ACTION |
 | public.webhook_deliveries | webhook_id | public.outbound_webhooks | id | CASCADE | NO ACTION |
 | public.webhook_delivery_locks | webhook_id | public.outbound_webhooks | id | CASCADE | NO ACTION |
 | public.webhook_dispatcher_log | quote_id | public.quotes | id | SET NULL | NO ACTION |

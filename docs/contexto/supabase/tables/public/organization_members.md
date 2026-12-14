@@ -1,6 +1,6 @@
 # public.organization_members
 
-> Registros de participação de usuários em organizações, incluindo papel, convite e data de entrada.
+> MANTIDO (catalogado 2026-12-09): Vínculo usuário-organização com papel (org_role); base das checagens de pertencimento em RLS (18 linhas, 1 | Uso: Gatilhos: trg_auto_assign_org em profiles (baseline:106313 -> fn_auto_assign_org_on_profile:15974) e trg_sync_user_org_to_org_members em user_organizations… || Anterior: Registros de participação de usuários em organizações, incluindo papel, convite e data de entrada.
 
 | propriedade | valor |
 |---|---|

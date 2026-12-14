@@ -77,7 +77,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_owner__external_connections__created_by | BEFORE | INSERT | ROW | enabled | public.enforce_created_by_owner |
 
 
 ## Grants

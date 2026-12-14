@@ -14,6 +14,7 @@
 | supabase_realtime | public.custom_kits | default |
 | supabase_realtime | public.device_login_notifications | full |
 | supabase_realtime | public.discount_approval_requests | full |
+| supabase_realtime | public.kit_comments | default |
 | supabase_realtime | public.login_attempts | full |
 | supabase_realtime | public.notifications | full |
 | supabase_realtime | public.order_items | full |

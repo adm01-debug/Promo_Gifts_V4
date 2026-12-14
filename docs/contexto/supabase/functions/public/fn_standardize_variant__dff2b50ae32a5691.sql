@@ -9,6 +9,7 @@ DECLARE
   v_col         RECORD;
   v_sku         text; v_supplier_sku text; v_stock integer; v_cost numeric; v_var_id uuid;
   v_fname       text; v_fcode text; v_fhex text; v_canonical_id uuid;
+  v_fb          boolean := false; v_cv_id uuid; v_cv_name text; v_cv_hex text;
   v_cp1 numeric; v_cp2 numeric; v_cp3 numeric; v_cp4 numeric; v_cp5 numeric;
   v_mq1 int;    v_mq2 int;    v_mq3 int;    v_mq4 int;    v_mq5 int;
   v_nq1 int;    v_nq2 int;    v_nq3 int;
@@ -105,10 +106,27 @@ BEGIN
     v_size_code:=NULLIF(TRIM(v_pv_assigns->>'size_code'),'');
 
   ELSIF r.supplier_id = v_XBZ THEN
-    v_apiid        := r.raw_data->>'CorWebPrincipalId';
-    v_cname        := r.raw_data->>'CorWebPrincipal';
+    -- Bloco 0.3: a API manda CorWebPrincipal = '' e CorWebPrincipalId = 0 em alguns SKUs (sufixos -CRU, -FOS, -BRI,
+    -- -FBA). Vazio/zero viram NULL (nunca nome em branco com cor) e a cor é buscada nos campos alternativos.
+    v_apiid        := NULLIF(NULLIF(TRIM(r.raw_data->>'CorWebPrincipalId'),''),'0');
+    v_cname        := NULLIF(TRIM(r.raw_data->>'CorWebPrincipal'),'');
+    IF v_cname IS NULL THEN
+      v_cname := NULLIF(TRIM(r.raw_data->'CorPredominante'->>'NomeCor'),'');
+      v_fb    := v_cname IS NOT NULL;
+      -- código da cor: sigla da API, senão o sufixo do CodigoComposto (antes de '/', depois do último '-')
+      v_code  := COALESCE(NULLIF(TRIM(r.raw_data->'CorPredominante'->>'SiglaCor'),''),
+                          upper(substring(split_part(r.raw_data->>'CodigoComposto','/',1) from '-([A-Za-z0-9]{1,10})$')));
+    END IF;
     v_supplier_sku := r.raw_data->>'CodigoComposto';
-    v_stock        := GREATEST(0,COALESCE(public.fn_safe_int(r.raw_data->>'QuantidadeDisponivel'),0));
+    -- ESTOQUE (Bloco 0.2, opção A): Bronze 'stock_data.Quantity' manda; depois a API v6 (QtdDisponivel e
+    -- QtdDisponivelExibicao, em pt-BR '8.044': o MAIOR dos dois, porque a API já devolveu QtdDisponivel=0 com
+    -- Exibicao='8.044'); por último o campo antigo QuantidadeDisponivel. Quantity JSON null/vazio cai no próximo.
+    v_stock        := GREATEST(0,COALESCE(
+                        public.fn_safe_int(NULLIF(r.stock_data->>'Quantity','')),
+                        GREATEST(public.fn_safe_int(NULLIF(r.raw_data->>'QtdDisponivel','')),
+                                 public.fn_safe_int(NULLIF(replace(r.raw_data->>'QtdDisponivelExibicao','.',''),''))),
+                        public.fn_safe_int(r.raw_data->>'QuantidadeDisponivel'),
+                        0));
     v_cost         := public.fn_safe_num(r.raw_data->>'PrecoVenda');
     v_sku          := 'XBZ-'||r.supplier_reference;
     v_mult         := CASE WHEN public.fn_safe_int(r.raw_data->>'Multiplos')>0 THEN public.fn_safe_int(r.raw_data->>'Multiplos') ELSE NULL END;
@@ -189,6 +207,26 @@ BEGIN
   -- FIX 2026-06-11: as 3 atribuições abaixo estavam na MESMA linha de um
   -- comentário `--` (patch 2026-06-09) e nunca executavam; color_code e
   -- color_hex saíam NULL. Agora em linhas próprias.
+  -- Bloco 0.3 (XBZ): sem nome de cor pela cadeia principal, tenta a cor secundária / detalhe da API e casa de novo.
+  IF r.supplier_id = v_XBZ AND NULLIF(TRIM(COALESCE(v_col.color_name,v_cname)),'') IS NULL THEN
+    v_cname := COALESCE(NULLIF(TRIM(r.raw_data->>'CorWebSecundaria'),''),
+                        NULLIF(TRIM(r.raw_data->'CorDetalhes'->>'NomeCor'),''));
+    IF v_cname IS NOT NULL THEN
+      v_fb := true;
+      SELECT * INTO v_col FROM public.fn_match_supplier_color(r.supplier_id,v_code,v_apiid,v_cname,v_chex);
+    END IF;
+  END IF;
+  -- Cor vinda dos campos alternativos: antes de casar por nome em color_variations, usa o de-para do MESMO fornecedor
+  -- (supplier_colors.color_variation_id, ex.: BEGE -> Bege Nude). Linhas que já resolvem pelo caminho atual não passam aqui.
+  IF v_fb AND NULLIF(TRIM(v_cname),'') IS NOT NULL THEN
+    SELECT cv.id, cv.name::text, cv.hex_code::text INTO v_cv_id, v_cv_name, v_cv_hex
+      FROM public.supplier_colors sc
+      JOIN public.color_variations cv ON cv.id = sc.color_variation_id AND cv.is_active = TRUE
+     WHERE sc.supplier_id = r.supplier_id AND sc.is_active = TRUE
+       AND UPPER(TRIM(sc.name)) = UPPER(TRIM(v_cname))
+     ORDER BY sc.updated_at DESC NULLS LAST, sc.id
+     LIMIT 1;
+  END IF;
   v_fname:=public.fn_normalize_product_name(COALESCE(v_col.color_name,v_cname));
   v_fcode:=COALESCE(v_col.color_code,v_code);
   v_fhex:=COALESCE(v_col.color_hex,v_chex);
@@ -200,6 +238,11 @@ BEGIN
     v_fcode := v_code;
   END IF;
   v_canonical_id:=public.fn_match_canonical_color(v_fname,v_fhex);
+  IF v_cv_id IS NOT NULL THEN
+    v_canonical_id := v_cv_id;
+    v_fname := public.fn_normalize_product_name(v_cv_name);
+    v_fhex  := COALESCE(NULLIF(TRIM(v_cv_hex),''), v_fhex);
+  END IF;
 
   INSERT INTO public.produtos_padronizacao_variantes AS pv (
     raw_id,supplier_id,parent_reference,variant_reference,sku,supplier_sku,color_name,color_code,color_hex,color_id,
@@ -220,8 +263,13 @@ BEGIN
   )
   ON CONFLICT (supplier_id,variant_reference) DO UPDATE SET
     raw_id=EXCLUDED.raw_id,parent_reference=EXCLUDED.parent_reference,sku=EXCLUDED.sku,supplier_sku=EXCLUDED.supplier_sku,
-    color_name=EXCLUDED.color_name,color_code=EXCLUDED.color_code,color_hex=EXCLUDED.color_hex,
-    color_id=COALESCE(EXCLUDED.color_id,pv.color_id),
+    -- Bloco 0.3 (todos os fornecedores): valor vazio da API não apaga a cor já gravada, e color_id só existe com nome
+    -- (CHECK chk_padvar_color_id_requer_nome).
+    color_name=COALESCE(NULLIF(TRIM(EXCLUDED.color_name),''),pv.color_name),
+    color_code=COALESCE(NULLIF(TRIM(EXCLUDED.color_code),''),pv.color_code),
+    color_hex=COALESCE(NULLIF(TRIM(EXCLUDED.color_hex),''),pv.color_hex),
+    color_id=CASE WHEN COALESCE(NULLIF(TRIM(EXCLUDED.color_name),''),pv.color_name) IS NOT NULL
+                  THEN COALESCE(EXCLUDED.color_id,pv.color_id) ELSE NULL END,
     stock_quantity=EXCLUDED.stock_quantity,cost_price=EXCLUDED.cost_price,is_active=EXCLUDED.is_active,status=EXCLUDED.status,
     capacity_ml=COALESCE(EXCLUDED.capacity_ml, pv.capacity_ml),
     cost_price_1=EXCLUDED.cost_price_1,cost_price_2=EXCLUDED.cost_price_2,cost_price_3=EXCLUDED.cost_price_3,

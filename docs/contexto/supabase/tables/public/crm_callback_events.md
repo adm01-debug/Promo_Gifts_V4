@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -35,6 +35,8 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| chk_crm_callback_events_event_type | CHECK | `CHECK (event_type = ANY (ARRAY['approved'::text, 'rejected'::text, 'order_created'::text, 'sent_to_client'::text, 'expired'::text]))` |  |  | sim |
+| chk_crm_callback_events_result | CHECK | `CHECK (result = ANY (ARRAY['applied'::text, 'error'::text, 'duplicate_ignored'::text]))` |  |  | sim |
 | crm_callback_events_event_type_chk | CHECK | `CHECK (event_type = ANY (ARRAY['approved'::text, 'rejected'::text, 'order_created'::text, 'sent_to_client'::text, 'expired'::text]))` |  |  | sim |
 | crm_callback_events_idempotency_uk | UNIQUE | `UNIQUE (external_quote_id, event_type, occurred_at)` |  |  | sim |
 | crm_callback_events_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
@@ -48,6 +50,7 @@
 | crm_callback_events_idempotency_uk | btree | external_quote_id, event_type, occurred_at | sim | sim |  | `CREATE UNIQUE INDEX crm_callback_events_idempotency_uk ON public.crm_callback_events USING btree (external_quote_id, event_type, occurred_at)` |
 | crm_callback_events_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX crm_callback_events_pkey ON public.crm_callback_events USING btree (id)` |
 | idx_ccev_occurred_at | btree | occurred_at | não | sim |  | `CREATE INDEX idx_ccev_occurred_at ON public.crm_callback_events USING btree (occurred_at DESC)` |
+| idx_crm_callback_events_quote_id | btree | external_quote_id, received_at | não | sim |  | `CREATE INDEX idx_crm_callback_events_quote_id ON public.crm_callback_events USING btree (external_quote_id, received_at DESC)` |
 | idx_crm_callback_events_result_received | btree | result, received_at | não | sim |  | `CREATE INDEX idx_crm_callback_events_result_received ON public.crm_callback_events USING btree (result, received_at DESC)` |
 | idx_crm_callback_events_type | btree | event_type | não | sim |  | `CREATE INDEX idx_crm_callback_events_type ON public.crm_callback_events USING btree (event_type)` |
 
@@ -62,6 +65,16 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING | `has_role(( SELECT ( SELECT auth.uid() AS uid) AS uid), 'admin'::app_role)` |
+| WITH CHECK |  |
+
+### `Sellers podem ver callbacks dos seus proprios orcamentos`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(external_quote_id IN ( SELECT quotes.id    FROM quotes   WHERE (quotes.seller_id = auth.uid())))` |
 | WITH CHECK |  |
 
 ### `Service role full access`
@@ -79,7 +92,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| trg_crm_callback_events_updated_at | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
+| trg_crm_callback_events_updated_at | BEFORE | UPDATE | ROW | enabled | public.set_crm_callback_events_updated_at |
 
 
 ## Grants

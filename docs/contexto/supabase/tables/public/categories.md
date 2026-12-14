@@ -12,7 +12,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | analytics.categories_tree_visual, classification_audit.v_gaps_acionaveis, classification_audit.v_kits_para_revisao, internal.mv_product_leaf_category, public.category_icons, public.v_category_keywords, public.v_products_complete, public.v_system_health_dashboard, public.vw_category_accessories, public.vw_category_commemorative_dates, public.vw_category_completeness, public.vw_category_mapping_gaps, public.vw_category_target_audiences, public.vw_category_variation_types, public.vw_product_color_category_links, public.vw_products_ai_status, public.vw_products_by_date, public.vw_products_commercial_packing, public.vw_products_min_quantity, public.vw_seo_dashboard, public.vw_sitemap_categories |
+| usada por views | analytics.categories_tree_visual, classification_audit.v_gaps_acionaveis, classification_audit.v_kits_para_revisao, internal.mv_product_leaf_category, public.category_icons, public.v_category_keywords, public.v_products_complete, public.v_r1_produtos_sem_codigo, public.v_system_health_dashboard, public.vw_category_accessories, public.vw_category_commemorative_dates, public.vw_category_completeness, public.vw_category_mapping_gaps, public.vw_category_target_audiences, public.vw_category_variation_types, public.vw_product_color_category_links, public.vw_products_ai_status, public.vw_products_by_date, public.vw_products_commercial_packing, public.vw_products_min_quantity, public.vw_seo_dashboard, public.vw_sitemap_categories |
 
 
 ## Colunas
@@ -101,6 +101,7 @@
 | public.markup_configurations | markup_configurations_category_id_fkey | category_id | CASCADE |
 | public.product_category_assignments | product_category_assignments_category_id_fkey | category_id | CASCADE |
 | public.product_commemorative_dates | product_commemorative_dates_category_id_fkey | category_id | NO ACTION |
+| public.product_family_rules | product_family_rules_category_id_fkey | category_id | NO ACTION |
 | public.product_faqs | product_faqs_category_id_fkey | category_id | CASCADE |
 | public.product_similarity_groups | product_similarity_groups_category_id_fkey | category_id | NO ACTION |
 | public.product_target_audiences | product_target_audiences_category_id_fkey | category_id | NO ACTION |

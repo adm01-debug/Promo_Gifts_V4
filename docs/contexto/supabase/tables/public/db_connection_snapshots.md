@@ -54,7 +54,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `true` |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
 | WITH CHECK |  |
 
 

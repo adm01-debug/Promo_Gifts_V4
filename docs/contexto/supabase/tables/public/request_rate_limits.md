@@ -40,6 +40,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_rate_limits_identifier_endpoint | btree | identifier, endpoint | sim | sim |  | `CREATE UNIQUE INDEX idx_rate_limits_identifier_endpoint ON public.request_rate_limits USING btree (identifier, endpoint)` |
+| request_rate_limits_identifier_endpoint_key | btree | identifier, endpoint | sim | sim |  | `CREATE UNIQUE INDEX request_rate_limits_identifier_endpoint_key ON public.request_rate_limits USING btree (identifier, endpoint)` |
 | request_rate_limits_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX request_rate_limits_pkey ON public.request_rate_limits USING btree (id)` |
 
 

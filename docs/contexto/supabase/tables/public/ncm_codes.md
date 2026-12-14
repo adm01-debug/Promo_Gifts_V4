@@ -1,6 +1,6 @@
 # public.ncm_codes
 
-> Tabela de referência NCM (Nomenclatura Comum do Mercosul) - códigos fiscais válidos com descrição e hierarquia
+> MANTIDO (catalogado 2026-12-09): Tabela mestra de NCM (261 códigos, 46 com IPI preenchido; 215 sem IPI) usada para validar/normalizar NCM de produtos e obter | Uso: Gatilho trg_products_sync_ncm em products (baseline:107016 -> trg_sync_ncm_id:73937 -> fn_get_ncm_id:27625); fn_get_ncm_ipi_rate:27654 e… || Anterior: Tabela de referência NCM (Nomenclatura Comum do Mercosul) - códigos fiscais válidos com descrição e hierarquia
 
 | propriedade | valor |
 |---|---|

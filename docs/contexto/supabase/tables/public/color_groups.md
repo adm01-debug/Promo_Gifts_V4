@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -65,6 +65,26 @@
 
 ## Policies (RLS)
 
+### `color_groups_delete_own_org`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `user_belongs_to_org(organization_id)` |
+| WITH CHECK |  |
+
+### `color_groups_insert_own_org`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING |  |
+| WITH CHECK | `user_belongs_to_org(organization_id)` |
+
 ### `color_groups_oa_del`
 
 | campo | valor |
@@ -104,6 +124,16 @@
 | roles | anon, authenticated |
 | USING | `true` |
 | WITH CHECK |  |
+
+### `color_groups_update_own_org`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | public |
+| USING | `user_belongs_to_org(organization_id)` |
+| WITH CHECK | `user_belongs_to_org(organization_id)` |
 
 
 ## Triggers

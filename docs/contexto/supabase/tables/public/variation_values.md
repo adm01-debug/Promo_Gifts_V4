@@ -1,6 +1,6 @@
 # public.variation_values
 
-> Valores permitidos de cada tipo de variação. product_variants.size_id pode referenciar um valor; value é o código e label é o rótulo de exibição.
+> LEGADO (catalogado 2026-12-09, mantido, nao apagar): FK product_variants_size_id_fkey (baseline:109156) e leitura em get_product_variants_with_prices (baseline:63064: LEFT JOIN variation_values vv ON pv.size_id = vv.id), função sem chamador em src/ ou edges. Também fn_smoke_tests_categorization (baseline:46919,… || Anterior: Valores permitidos de cada tipo de variação. product_variants.size_id pode referenciar um valor; value é o código e label é o rótulo de exibição.
 
 | propriedade | valor |
 |---|---|

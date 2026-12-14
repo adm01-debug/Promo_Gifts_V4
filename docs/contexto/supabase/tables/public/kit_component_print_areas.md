@@ -12,7 +12,7 @@ Criada em 14/03/2026 - Plano Executivo KITS v4.
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -72,6 +72,16 @@ Criada em 14/03/2026 - Plano Executivo KITS v4.
 | USING | `true` |
 | WITH CHECK |  |
 
+### `kcpa_admin_delete`
+
+| campo | valor |
+|---|---|
+| comando | DELETE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_admin_or_above(( SELECT auth.uid() AS uid))` |
+| WITH CHECK |  |
+
 ### `kcpa_admin_insert`
 
 | campo | valor |
@@ -110,6 +120,16 @@ Criada em 14/03/2026 - Plano Executivo KITS v4.
 | tipo | PERMISSIVE |
 | roles | anon |
 | USING | `(is_active = true)` |
+| WITH CHECK |  |
+
+### `kit_component_print_areas_select_public`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
+| USING | `true` |
 | WITH CHECK |  |
 
 

@@ -1,6 +1,6 @@
 # public.product_deactivation_tokens
 
-> Tokens de autorização one-shot para desativação de produtos. Protege a regra: nenhum produto é desativado sem aprovação explícita de admin+.
+> MANTIDO (catalogado 2026-12-09): Tokens one-shot e de curta duração que autorizam a desativação de um produto aprovado, consumidos pelo gatilho de proteção de | Uso: Gatilho trg_aa_block_product_deactivation em products (baseline:106205 -> fn_block_unauthorized_product_deactivation, 18664, lê/consome tokens em 18693-18702);… || Anterior: Tokens de autorização one-shot para desativação de produtos. Protege a regra: nenhum produto é desativado sem aprovação explícita de admin+.
 
 FLUXO: fn_approve_product_deactivation() cria token curto para product_id/request_id/authorized_by; o trigger fn_block_unauthorized_product_deactivation() valida token não usado e não expirado durante a desativação e o consome. Sem token válido, a desativação é revertida/bloqueada. soft_delete_product() também usa este mecanismo.
 
@@ -73,4 +73,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

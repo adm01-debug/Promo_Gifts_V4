@@ -1,6 +1,6 @@
 # public.mcp_sessions
 
-> Sessoes de portais externos usadas por MCPs (cookie + auto-refresh).
+> MANTIDO (catalogado 2026-12-09): Guarda o cookie de sessão do portal de fornecedor (chave somarcas:portal) para um MCP externo reutilizar e renovar o | Uso: Nenhum chamador no repo (sem referência em src/, supabase/functions/ nem funções do banco). Policy só para service_role (baseline:112791; GRANT só service_role… || Anterior: Sessoes de portais externos usadas por MCPs (cookie + auto-refresh).
 
 | propriedade | valor |
 |---|---|
@@ -62,4 +62,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
+| authenticated | SELECT |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -1,6 +1,6 @@
 # public.kit_typical_dims
 
-> Dimensões e peso típicos por tipo de componente de kit, com intervalos de referência e notas para apoiar validação/enriquecimento; não são medidas confirmadas de um componente específico.
+> MANTIDO (catalogado 2026-12-09): Medidas e peso típicos por tipo de peça (87 linhas), usados como estimativa quando o fornecedor não informa | Uso: Cron ativo kit-enrich-daily → fn_enrich_kits_daily faz UPDATE ... FROM kit_typical_dims (baseline:23547) com enrichment_source=’estimated_typical_dims’ e… || Anterior: Dimensões e peso típicos por tipo de componente de kit, com intervalos de referência e notas para apoiar validação/enriquecimento; não são medidas confirmadas de um componente específico.
 
 | propriedade | valor |
 |---|---|

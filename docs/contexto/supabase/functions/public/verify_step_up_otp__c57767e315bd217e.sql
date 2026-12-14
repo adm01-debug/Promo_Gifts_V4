@@ -1,6 +1,7 @@
 CREATE OR REPLACE FUNCTION public.verify_step_up_otp(_challenge_id uuid, _otp text)
  RETURNS TABLE(token text, expires_at timestamp with time zone)
  LANGUAGE plpgsql
+ SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 DECLARE
@@ -14,8 +15,8 @@ DECLARE
 BEGIN
   IF _uid IS NULL THEN RAISE EXCEPTION 'unauthorized'; END IF;
 
-  SELECT * INTO _row FROM public.step_up_challenges
-  WHERE id = _challenge_id AND user_id = _uid AND consumed = false AND expires_at > now()
+  SELECT * INTO _row FROM public.step_up_challenges c
+  WHERE c.id = _challenge_id AND c.user_id = _uid AND c.consumed = false AND c.expires_at > now()
   FOR UPDATE;
 
   IF NOT FOUND THEN

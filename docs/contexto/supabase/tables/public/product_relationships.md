@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -43,7 +43,6 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
-| idx_product_relationships_canonical_pair | btree | relationship_type | sim | sim |  | `CREATE UNIQUE INDEX idx_product_relationships_canonical_pair ON public.product_relationships USING btree (LEAST((product_id)::text, (related_product_id)::text), GREATEST((product_id)::text, (related_product_id)::text), relationship_type)` |
 | idx_product_relationships_related_product_id | btree | related_product_id | não | sim |  | `CREATE INDEX idx_product_relationships_related_product_id ON public.product_relationships USING btree (related_product_id)` |
 | product_relationships_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX product_relationships_pkey ON public.product_relationships USING btree (id)` |
 | product_relationships_product_id_related_product_id_relatio_key | btree | product_id, related_product_id, relationship_type | sim | sim |  | `CREATE UNIQUE INDEX product_relationships_product_id_related_product_id_relatio_key ON public.product_relationships USING btree (product_id, related_product_id, relationship_type)` |
@@ -88,6 +87,16 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | public |
+| USING | `true` |
+| WITH CHECK |  |
+
+### `product_relationships_select_public`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | anon, authenticated |
 | USING | `true` |
 | WITH CHECK |  |
 

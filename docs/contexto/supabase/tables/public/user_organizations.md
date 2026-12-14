@@ -1,6 +1,6 @@
 # public.user_organizations
 
-> Associação canônica entre contas Auth e organizações, com papel owner/admin/member. Usada por helpers de autorização organizacional; não confundir com public.organization_members, que mantém outro contrato de aplicação.
+> MANTIDO (catalogado 2026-12-09): Vínculo usuário-organização com papel (owner, admin, member); base de multi-tenant. 90 vínculos, último criado em | Uso: Núcleo do RLS: is_org_admin e is_org_owner_or_admin (baseline:65094/65127), user_belongs_to_org (75120), user_is_org_member, prevent_removing_last_owner… || Anterior: Associação canônica entre contas Auth e organizações, com papel owner/admin/member. Usada por helpers de autorização organizacional; não confundir com public.organization_members, que mantém outro contrato de aplicação.
 
 | propriedade | valor |
 |---|---|

@@ -1,6 +1,6 @@
 # public.kit_ficha_session_log
 
-> Auditoria da sessao de decomposicao/criacao de kits via ficha tecnica XBZ (medidas reais buscadas do Postgres). Base para revert reversivel.
+> MANTIDO (catalogado 2026-12-09): Trilha de auditoria de uma sessão manual de decomposição/criação de kits pela ficha técnica XBZ: SKU, ação, componentes afetados e revert_sql para desfazer. 31 linhas, de | Uso: Nenhum chamador: não aparece em nenhuma função, view, gatilho ou cron do dump (citada_no_banco=false) nem em src/edges. Só policy admin_only (baseline:110812).… || Anterior: Auditoria da sessao de decomposicao/criacao de kits via ficha tecnica XBZ (medidas reais buscadas do Postgres). Base para revert reversivel.
 
 | propriedade | valor |
 |---|---|

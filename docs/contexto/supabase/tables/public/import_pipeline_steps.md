@@ -1,6 +1,6 @@
 # public.import_pipeline_steps
 
-> Catálogo/estado das etapas do pipeline de importação, incluindo dependências, status, execução e resultado. etapa identifica a ordem lógica; resultado e error_message guardam evidências da execução.
+> MANTIDO (catalogado 2026-12-09): Roteiro de 50 etapas da importação inicial do pipeline Medallion, com status por etapa: 37 done (última conclusão em 2026-03-01) e 13 skipped. É histórico de uma carga já | Uso: Indiretamente na tela: o card MedallionPipelineCard em /system/status (src/hooks/admin/useMedallionHealth.ts:21, RPC fn_dev_medallion_health) lê a view… || Anterior: Catálogo/estado das etapas do pipeline de importação, incluindo dependências, status, execução e resultado. etapa identifica a ordem lógica; resultado e error_message guardam evidências da execução.
 
 | propriedade | valor |
 |---|---|
