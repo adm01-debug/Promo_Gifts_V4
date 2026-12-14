@@ -1040,6 +1040,14 @@
       "occurrences": 1,
       "stage": 53,
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
+    },
+    {
+      "kind": "rpc",
+      "file": "supabase/functions/_shared/rate-limit-guard.ts",
+      "receiver": "client",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Despacho dinamico: `rpc: (fn, args) => client.rpc(fn, args)` em liveDeps() repassa a funcao que o chamador passou explicitamente. Hoje so existe um chamador (supabase/functions/check-login/index.ts) e a funcao literal e `check_rate_limit`, medida como exposta no PostgREST do projeto canonico em 2026-12-14. O nome nunca vem de entrada do usuario. Nova ocorrencia neste arquivo exige revisao de contrato."
     }
   ]
 }
