@@ -74,7 +74,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))     ELSE is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)) END` |
+| USING | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT auth.uid() AS uid))     ELSE is_admin(( SELECT auth.uid() AS uid)) END` |
 | WITH CHECK |  |
 
 ### `user_roles_insert_admin_v2`
@@ -95,7 +95,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))     ELSE (EXISTS ( SELECT 1        FROM user_roles ur       WHERE ((ur.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (ur.role = ANY (ARRAY['dev'::app_role, 'supervisor'::app_role, 'admin'::app_role]))))) END` |
+| WITH CHECK | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT auth.uid() AS uid))     ELSE is_admin(( SELECT auth.uid() AS uid)) END` |
 
 ### `user_roles_org_admin_manage_v2`
 
@@ -174,8 +174,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `is_admin_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))` |
-| WITH CHECK | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT ( SELECT auth.uid() AS uid) AS uid))     ELSE (EXISTS ( SELECT 1        FROM user_roles ur       WHERE ((ur.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (ur.role = ANY (ARRAY['dev'::app_role, 'supervisor'::app_role, 'admin'::app_role]))))) END` |
+| USING | `is_admin(( SELECT auth.uid() AS uid))` |
+| WITH CHECK | ` CASE     WHEN (role = 'dev'::app_role) THEN is_dev(( SELECT auth.uid() AS uid))     ELSE is_admin(( SELECT auth.uid() AS uid)) END` |
 
 
 ## Triggers

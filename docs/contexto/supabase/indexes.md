@@ -371,6 +371,7 @@ Uso e tamanho em `stats.md`.
 | public.enriched_contacts | enriched_contacts_pkey | btree | id | sim | sim |  |
 | public.enrichment_log | enrichment_log_pkey | btree | id | sim | sim |  |
 | public.enrichment_log | idx_enrichment_log_contact_id | btree | contact_id | não | sim |  |
+| public.esteira_rpcs_protegidas | esteira_rpcs_protegidas_pkey | btree | assinatura | sim | sim |  |
 | public.expert_conversations | expert_conversations_pkey | btree | id | sim | sim |  |
 | public.expert_conversations | idx_expert_conversations_seller_id | btree | seller_id | não | sim |  |
 | public.expert_messages | expert_messages_pkey | btree | id | sim | sim |  |
@@ -1424,6 +1425,7 @@ Uso e tamanho em `stats.md`.
 | public.video_types | video_types_pkey | btree | id | sim | sim |  |
 | public.video_validation_log | video_validation_log_pkey | btree | id | sim | sim |  |
 | public.video_variant_links | video_variant_links_pkey | btree | id | sim | sim |  |
+| public.view_gate_backup | view_gate_backup_pkey | btree | view_name | sim | sim |  |
 | public.visual_search_feedback | idx_visual_search_feedback_user_id | btree | user_id | não | sim |  |
 | public.visual_search_feedback | visual_search_feedback_pkey | btree | id | sim | sim |  |
 | public.voice_command_logs | voice_command_logs_pkey | btree | id | sim | sim |  |

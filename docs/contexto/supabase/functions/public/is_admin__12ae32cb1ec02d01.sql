@@ -4,5 +4,5 @@ CREATE OR REPLACE FUNCTION public.is_admin()
  STABLE
  SET search_path TO 'public'
 AS $function$
-  SELECT public.is_supervisor_or_above(auth.uid());
+  SELECT public.is_admin(auth.uid());
 $function$

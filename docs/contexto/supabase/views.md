@@ -2233,61 +2233,70 @@ SELECT pim_product_id,
     unit_cost,
     unit_price,
     source
-   FROM ( SELECT vw_variant_sale_prices.product_id AS pim_product_id,
-            vw_variant_sale_prices.variant_id AS pim_variant_id,
-            1 AS tier,
-            vw_variant_sale_prices.min_qty_1 AS qty_min,
-            vw_variant_sale_prices.min_qty_2 - 1 AS qty_max,
-            vw_variant_sale_prices.cost_price_1 AS unit_cost,
-            vw_variant_sale_prices.sale_price_1 AS unit_price,
-            'vw_variant_sale_prices'::text AS source
-           FROM vw_variant_sale_prices
-          WHERE vw_variant_sale_prices.min_qty_1 IS NOT NULL
-        UNION ALL
-         SELECT vw_variant_sale_prices.product_id AS pim_product_id,
-            vw_variant_sale_prices.variant_id AS pim_variant_id,
-            2 AS tier,
-            vw_variant_sale_prices.min_qty_2 AS qty_min,
-            vw_variant_sale_prices.min_qty_3 - 1 AS qty_max,
-            vw_variant_sale_prices.cost_price_2 AS unit_cost,
-            vw_variant_sale_prices.sale_price_2 AS unit_price,
-            'vw_variant_sale_prices'::text AS source
-           FROM vw_variant_sale_prices
-          WHERE vw_variant_sale_prices.min_qty_2 IS NOT NULL
-        UNION ALL
-         SELECT vw_variant_sale_prices.product_id AS pim_product_id,
-            vw_variant_sale_prices.variant_id AS pim_variant_id,
-            3 AS tier,
-            vw_variant_sale_prices.min_qty_3 AS qty_min,
-            vw_variant_sale_prices.min_qty_4 - 1 AS qty_max,
-            vw_variant_sale_prices.cost_price_3 AS unit_cost,
-            vw_variant_sale_prices.sale_price_3 AS unit_price,
-            'vw_variant_sale_prices'::text AS source
-           FROM vw_variant_sale_prices
-          WHERE vw_variant_sale_prices.min_qty_3 IS NOT NULL
-        UNION ALL
-         SELECT vw_variant_sale_prices.product_id AS pim_product_id,
-            vw_variant_sale_prices.variant_id AS pim_variant_id,
-            4 AS tier,
-            vw_variant_sale_prices.min_qty_4 AS qty_min,
-            vw_variant_sale_prices.min_qty_5 - 1 AS qty_max,
-            vw_variant_sale_prices.cost_price_4 AS unit_cost,
-            vw_variant_sale_prices.sale_price_4 AS unit_price,
-            'vw_variant_sale_prices'::text AS source
-           FROM vw_variant_sale_prices
-          WHERE vw_variant_sale_prices.min_qty_4 IS NOT NULL
-        UNION ALL
-         SELECT vw_variant_sale_prices.product_id AS pim_product_id,
-            vw_variant_sale_prices.variant_id AS pim_variant_id,
-            5 AS tier,
-            vw_variant_sale_prices.min_qty_5 AS qty_min,
-            NULL::integer AS qty_max,
-            vw_variant_sale_prices.cost_price_5 AS unit_cost,
-            vw_variant_sale_prices.sale_price_5 AS unit_price,
-            'vw_variant_sale_prices'::text AS source
-           FROM vw_variant_sale_prices
-          WHERE vw_variant_sale_prices.min_qty_5 IS NOT NULL) q
-  WHERE auth.uid() IS NULL OR can_view_all_sales();
+   FROM ( SELECT q.pim_product_id,
+            q.pim_variant_id,
+            q.tier,
+            q.qty_min,
+            q.qty_max,
+            q.unit_cost,
+            q.unit_price,
+            q.source
+           FROM ( SELECT vw_variant_sale_prices.product_id AS pim_product_id,
+                    vw_variant_sale_prices.variant_id AS pim_variant_id,
+                    1 AS tier,
+                    vw_variant_sale_prices.min_qty_1 AS qty_min,
+                    vw_variant_sale_prices.min_qty_2 - 1 AS qty_max,
+                    vw_variant_sale_prices.cost_price_1 AS unit_cost,
+                    vw_variant_sale_prices.sale_price_1 AS unit_price,
+                    'vw_variant_sale_prices'::text AS source
+                   FROM vw_variant_sale_prices
+                  WHERE vw_variant_sale_prices.min_qty_1 IS NOT NULL
+                UNION ALL
+                 SELECT vw_variant_sale_prices.product_id AS pim_product_id,
+                    vw_variant_sale_prices.variant_id AS pim_variant_id,
+                    2 AS tier,
+                    vw_variant_sale_prices.min_qty_2 AS qty_min,
+                    vw_variant_sale_prices.min_qty_3 - 1 AS qty_max,
+                    vw_variant_sale_prices.cost_price_2 AS unit_cost,
+                    vw_variant_sale_prices.sale_price_2 AS unit_price,
+                    'vw_variant_sale_prices'::text AS source
+                   FROM vw_variant_sale_prices
+                  WHERE vw_variant_sale_prices.min_qty_2 IS NOT NULL
+                UNION ALL
+                 SELECT vw_variant_sale_prices.product_id AS pim_product_id,
+                    vw_variant_sale_prices.variant_id AS pim_variant_id,
+                    3 AS tier,
+                    vw_variant_sale_prices.min_qty_3 AS qty_min,
+                    vw_variant_sale_prices.min_qty_4 - 1 AS qty_max,
+                    vw_variant_sale_prices.cost_price_3 AS unit_cost,
+                    vw_variant_sale_prices.sale_price_3 AS unit_price,
+                    'vw_variant_sale_prices'::text AS source
+                   FROM vw_variant_sale_prices
+                  WHERE vw_variant_sale_prices.min_qty_3 IS NOT NULL
+                UNION ALL
+                 SELECT vw_variant_sale_prices.product_id AS pim_product_id,
+                    vw_variant_sale_prices.variant_id AS pim_variant_id,
+                    4 AS tier,
+                    vw_variant_sale_prices.min_qty_4 AS qty_min,
+                    vw_variant_sale_prices.min_qty_5 - 1 AS qty_max,
+                    vw_variant_sale_prices.cost_price_4 AS unit_cost,
+                    vw_variant_sale_prices.sale_price_4 AS unit_price,
+                    'vw_variant_sale_prices'::text AS source
+                   FROM vw_variant_sale_prices
+                  WHERE vw_variant_sale_prices.min_qty_4 IS NOT NULL
+                UNION ALL
+                 SELECT vw_variant_sale_prices.product_id AS pim_product_id,
+                    vw_variant_sale_prices.variant_id AS pim_variant_id,
+                    5 AS tier,
+                    vw_variant_sale_prices.min_qty_5 AS qty_min,
+                    NULL::integer AS qty_max,
+                    vw_variant_sale_prices.cost_price_5 AS unit_cost,
+                    vw_variant_sale_prices.sale_price_5 AS unit_price,
+                    'vw_variant_sale_prices'::text AS source
+                   FROM vw_variant_sale_prices
+                  WHERE vw_variant_sale_prices.min_qty_5 IS NOT NULL) q
+          WHERE auth.uid() IS NULL OR can_view_all_sales()) _orig
+  WHERE auth.uid() IS NULL OR is_admin_or_above(auth.uid());
 ```
 
 ## public.v_connection_health (view)
@@ -4334,7 +4343,7 @@ SELECT p.id,
 |---|---|
 | owner | postgres |
 | security_invoker | não |
-| opções | security_invoker=false |
+| opções | security_invoker=false, security_barrier=true |
 | depende de | internal.mv_product_leaf_category, public.products |
 | populada | n/a |
 | comentário | PUBLIC PRODUCT PROJECTION (SECURITY DEFINER intencional / fix_version 20260717_v1). Mascara explicitamente cost_price=NULL, organization_id=NULL, created_by=NULL, etc. Roda como owner para ler products sem conceder acesso direto ao anon. NAO alterar para security_invoker=true (expoeria cost_price real ao anon via REST). Filter: is_active=true AND is_deleted IS NOT TRUE. |
@@ -5472,7 +5481,7 @@ WITH sup AS (
 |---|---|
 | owner | postgres |
 | security_invoker | não |
-| opções | security_invoker=false |
+| opções | security_invoker=false, security_barrier=true |
 | depende de | public.suppliers |
 | populada | n/a |
 | comentário | Fornecedores publicos (SECURITY DEFINER, security_invoker=false). Contrato fechado de colunas: NAO expoe api_credentials/api_key/api_token/password/email/phone/cnpj/api_base_url/default_markup_percent. NAO religar security_invoker=true: anon nao tem GRANT SELECT em suppliers e a view responderia 401 42501 (regressao de 2026-11-22, revertida pela 20261122180000). |
@@ -5726,243 +5735,249 @@ WITH cron_alerts AS (
 
 
 ```sql
-WITH metrics AS (
-         SELECT 'database'::text AS categoria,
-            'total_tables_public'::text AS metrica,
-            (( SELECT count(*) AS count
-                   FROM pg_class c
-                     JOIN pg_namespace n ON n.oid = c.relnamespace
-                  WHERE n.nspname = 'public'::name AND c.relkind = 'r'::"char"))::text AS valor,
-            'count'::text AS unit
-        UNION ALL
-         SELECT 'database'::text AS text,
-            'total_functions'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM pg_proc p
-                     JOIN pg_namespace n ON n.oid = p.pronamespace
-                  WHERE n.nspname = 'public'::name))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'database'::text AS text,
-            'total_triggers'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM pg_trigger t
-                     JOIN pg_class c ON c.oid = t.tgrelid
-                     JOIN pg_namespace n ON n.oid = c.relnamespace
-                  WHERE n.nspname = 'public'::name AND NOT t.tgisinternal))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'database'::text AS text,
-            'total_indexes'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM pg_indexes
-                  WHERE pg_indexes.schemaname = 'public'::name))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'database'::text AS text,
-            'total_rls_policies'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM pg_policies
-                  WHERE pg_policies.schemaname = 'public'::name))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'database'::text AS text,
-            'realtime_published_tables'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM pg_publication_tables
-                  WHERE pg_publication_tables.pubname = 'supabase_realtime'::name))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'total_products'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM products))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'active_products'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM products
-                  WHERE products.is_active = true))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'products_with_image'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM products
-                  WHERE products.primary_image_url IS NOT NULL))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'products_with_ncm'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM products
-                  WHERE products.ncm_id IS NOT NULL))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'products_with_ai_description'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM products
-                  WHERE products.ai_description IS NOT NULL))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'total_variants'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM product_variants))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'active_variants'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM product_variants
-                  WHERE product_variants.is_active = true))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'total_images'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM product_images))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'total_videos'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM product_videos))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'total_categories'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM categories
-                  WHERE categories.is_active = true))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'catalog'::text AS text,
-            'total_stock_units'::text AS text,
-            COALESCE(( SELECT sum(variant_supplier_sources.quantity) AS sum
-                   FROM variant_supplier_sources
-                  WHERE variant_supplier_sources.is_active = true), 0::bigint)::text AS "coalesce",
-            'units'::text AS text
-        UNION ALL
-         SELECT 'suppliers'::text AS text,
-            'total_suppliers'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM suppliers))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'suppliers'::text AS text,
-            'active_sync_suppliers'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM suppliers
-                  WHERE suppliers.sync_enabled = true))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'suppliers'::text AS text,
-            'pending_import_batches'::text AS text,
-            (( SELECT count(DISTINCT supplier_products_raw.import_batch_id) AS count
-                   FROM supplier_products_raw
-                  WHERE supplier_products_raw.status <> 'processed'::supplier_raw_status))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'ai'::text AS text,
-            'ai_queue_pending'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM ai_enrichment_queue
-                  WHERE ai_enrichment_queue.status = 'pending'::text))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'ai'::text AS text,
-            'ai_queue_completed'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM ai_enrichment_queue
-                  WHERE ai_enrichment_queue.status = 'done'::text))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'ai'::text AS text,
-            'ai_queue_stuck'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM ai_enrichment_queue
-                  WHERE ai_enrichment_queue.status = 'processing'::text AND ai_enrichment_queue.locked_at < (now() - '02:00:00'::interval)))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'crm'::text AS text,
-            'total_quotes'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM quotes))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'crm'::text AS text,
-            'total_orders'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM orders))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'auth'::text AS text,
-            'total_users'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM auth.users))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'auth'::text AS text,
-            'total_organizations'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM organizations))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'cron'::text AS text,
-            'active_jobs'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM cron.job
-                  WHERE job.active = true))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'cron'::text AS text,
-            'failed_runs_24h'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM cron.job_run_details
-                  WHERE job_run_details.status = 'failed'::text AND job_run_details.start_time > (now() - '24:00:00'::interval)))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'cron'::text AS text,
-            'succeeded_runs_24h'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM cron.job_run_details
-                  WHERE job_run_details.status = 'succeeded'::text AND job_run_details.start_time > (now() - '24:00:00'::interval)))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'bi'::text AS text,
-            'stock_snapshots_count'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM stock_snapshots))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'bi'::text AS text,
-            'stock_daily_summary_count'::text AS text,
-            (( SELECT count(*) AS count
-                   FROM stock_daily_summary))::text AS count,
-            'count'::text AS text
-        UNION ALL
-         SELECT 'storage'::text AS text,
-            'db_total_size'::text AS text,
-            pg_size_pretty(pg_database_size(current_database())) AS pg_size_pretty,
-            'size'::text AS text
-        UNION ALL
-         SELECT 'storage'::text AS text,
-            'indexes_size_public'::text AS text,
-            ( SELECT pg_size_pretty(sum(pg_relation_size(pg_stat_user_indexes.indexrelid::regclass))) AS pg_size_pretty
-                   FROM pg_stat_user_indexes
-                  WHERE pg_stat_user_indexes.schemaname = 'public'::name) AS pg_size_pretty,
-            'size'::text AS text
-        )
- SELECT categoria,
+SELECT categoria,
     metrica,
     valor,
     unit,
-    now() AS captured_at
-   FROM metrics
-  ORDER BY categoria, metrica;
+    captured_at
+   FROM ( WITH metrics AS (
+                 SELECT 'database'::text AS categoria,
+                    'total_tables_public'::text AS metrica,
+                    (( SELECT count(*) AS count
+                           FROM pg_class c
+                             JOIN pg_namespace n ON n.oid = c.relnamespace
+                          WHERE n.nspname = 'public'::name AND c.relkind = 'r'::"char"))::text AS valor,
+                    'count'::text AS unit
+                UNION ALL
+                 SELECT 'database'::text AS text,
+                    'total_functions'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM pg_proc p
+                             JOIN pg_namespace n ON n.oid = p.pronamespace
+                          WHERE n.nspname = 'public'::name))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'database'::text AS text,
+                    'total_triggers'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM pg_trigger t
+                             JOIN pg_class c ON c.oid = t.tgrelid
+                             JOIN pg_namespace n ON n.oid = c.relnamespace
+                          WHERE n.nspname = 'public'::name AND NOT t.tgisinternal))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'database'::text AS text,
+                    'total_indexes'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM pg_indexes
+                          WHERE pg_indexes.schemaname = 'public'::name))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'database'::text AS text,
+                    'total_rls_policies'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM pg_policies
+                          WHERE pg_policies.schemaname = 'public'::name))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'database'::text AS text,
+                    'realtime_published_tables'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM pg_publication_tables
+                          WHERE pg_publication_tables.pubname = 'supabase_realtime'::name))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'total_products'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM products))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'active_products'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM products
+                          WHERE products.is_active = true))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'products_with_image'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM products
+                          WHERE products.primary_image_url IS NOT NULL))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'products_with_ncm'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM products
+                          WHERE products.ncm_id IS NOT NULL))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'products_with_ai_description'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM products
+                          WHERE products.ai_description IS NOT NULL))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'total_variants'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM product_variants))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'active_variants'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM product_variants
+                          WHERE product_variants.is_active = true))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'total_images'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM product_images))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'total_videos'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM product_videos))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'total_categories'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM categories
+                          WHERE categories.is_active = true))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'catalog'::text AS text,
+                    'total_stock_units'::text AS text,
+                    COALESCE(( SELECT sum(variant_supplier_sources.quantity) AS sum
+                           FROM variant_supplier_sources
+                          WHERE variant_supplier_sources.is_active = true), 0::bigint)::text AS "coalesce",
+                    'units'::text AS text
+                UNION ALL
+                 SELECT 'suppliers'::text AS text,
+                    'total_suppliers'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM suppliers))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'suppliers'::text AS text,
+                    'active_sync_suppliers'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM suppliers
+                          WHERE suppliers.sync_enabled = true))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'suppliers'::text AS text,
+                    'pending_import_batches'::text AS text,
+                    (( SELECT count(DISTINCT supplier_products_raw.import_batch_id) AS count
+                           FROM supplier_products_raw
+                          WHERE supplier_products_raw.status <> 'processed'::supplier_raw_status))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'ai'::text AS text,
+                    'ai_queue_pending'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM ai_enrichment_queue
+                          WHERE ai_enrichment_queue.status = 'pending'::text))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'ai'::text AS text,
+                    'ai_queue_completed'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM ai_enrichment_queue
+                          WHERE ai_enrichment_queue.status = 'done'::text))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'ai'::text AS text,
+                    'ai_queue_stuck'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM ai_enrichment_queue
+                          WHERE ai_enrichment_queue.status = 'processing'::text AND ai_enrichment_queue.locked_at < (now() - '02:00:00'::interval)))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'crm'::text AS text,
+                    'total_quotes'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM quotes))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'crm'::text AS text,
+                    'total_orders'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM orders))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'auth'::text AS text,
+                    'total_users'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM auth.users))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'auth'::text AS text,
+                    'total_organizations'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM organizations))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'cron'::text AS text,
+                    'active_jobs'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM cron.job
+                          WHERE job.active = true))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'cron'::text AS text,
+                    'failed_runs_24h'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM cron.job_run_details
+                          WHERE job_run_details.status = 'failed'::text AND job_run_details.start_time > (now() - '24:00:00'::interval)))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'cron'::text AS text,
+                    'succeeded_runs_24h'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM cron.job_run_details
+                          WHERE job_run_details.status = 'succeeded'::text AND job_run_details.start_time > (now() - '24:00:00'::interval)))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'bi'::text AS text,
+                    'stock_snapshots_count'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM stock_snapshots))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'bi'::text AS text,
+                    'stock_daily_summary_count'::text AS text,
+                    (( SELECT count(*) AS count
+                           FROM stock_daily_summary))::text AS count,
+                    'count'::text AS text
+                UNION ALL
+                 SELECT 'storage'::text AS text,
+                    'db_total_size'::text AS text,
+                    pg_size_pretty(pg_database_size(current_database())) AS pg_size_pretty,
+                    'size'::text AS text
+                UNION ALL
+                 SELECT 'storage'::text AS text,
+                    'indexes_size_public'::text AS text,
+                    ( SELECT pg_size_pretty(sum(pg_relation_size(pg_stat_user_indexes.indexrelid::regclass))) AS pg_size_pretty
+                           FROM pg_stat_user_indexes
+                          WHERE pg_stat_user_indexes.schemaname = 'public'::name) AS pg_size_pretty,
+                    'size'::text AS text
+                )
+         SELECT metrics.categoria,
+            metrics.metrica,
+            metrics.valor,
+            metrics.unit,
+            now() AS captured_at
+           FROM metrics
+          ORDER BY metrics.categoria, metrics.metrica) _orig
+  WHERE auth.uid() IS NULL OR is_admin_or_above(auth.uid());
 ```
 
 ## public.v_tabela_preco_gravacao_oficial_public (view)
@@ -9954,85 +9969,88 @@ SELECT s.id AS supplier_id,
 
 
 ```sql
-SELECT 'tabelas_criticas_existem'::text AS check_name,
-        CASE
-            WHEN (( SELECT count(*) AS count
-               FROM pg_class c
-                 JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE n.nspname = 'public'::name AND (c.relname = ANY (ARRAY['products'::text, 'product_variants'::text, 'product_images'::text, 'orders'::text])))) = 4 THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result
-UNION ALL
- SELECT 'colunas_restock_product_variants'::text AS check_name,
-        CASE
-            WHEN (( SELECT count(*) AS count
-               FROM information_schema.columns
-              WHERE columns.table_schema::name = 'public'::name AND columns.table_name::name = 'product_variants'::name AND (columns.column_name::name = ANY (ARRAY['next_entry_date'::name, 'next_entry_quantity'::name])))) = 2 THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result
-UNION ALL
- SELECT 'rpc_get_promo_sales_90d_by_product'::text AS check_name,
-        CASE
-            WHEN (EXISTS ( SELECT 1
-               FROM pg_proc p
-                 JOIN pg_namespace n ON n.oid = p.pronamespace
-              WHERE n.nspname = 'public'::name AND p.proname = 'get_promo_sales_90d_by_product'::name)) THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result
-UNION ALL
- SELECT 'rpc_get_favorite_list_counts'::text AS check_name,
-        CASE
-            WHEN (EXISTS ( SELECT 1
-               FROM pg_proc p
-                 JOIN pg_namespace n ON n.oid = p.pronamespace
-              WHERE n.nspname = 'public'::name AND p.proname = 'get_favorite_list_counts'::name)) THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result
-UNION ALL
- SELECT 'rls_coverage_100pct'::text AS check_name,
-        CASE
-            WHEN NOT (EXISTS ( SELECT 1
-               FROM pg_class c
-                 JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE c.relkind = 'r'::"char" AND n.nspname = 'public'::name AND c.relrowsecurity = false)) THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result
-UNION ALL
- SELECT 'indice_parcial_restock'::text AS check_name,
-        CASE
-            WHEN (EXISTS ( SELECT 1
-               FROM pg_indexes
-              WHERE pg_indexes.schemaname = 'public'::name AND pg_indexes.tablename = 'product_variants'::name AND pg_indexes.indexname = 'idx_pv_next_entry_date_nonnull'::name)) THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result
-UNION ALL
- SELECT 'trigger_sanitize_restock_before_update'::text AS check_name,
-        CASE
-            WHEN (( SELECT pg_get_triggerdef(t.oid) AS pg_get_triggerdef
-               FROM pg_trigger t
-                 JOIN pg_class c ON c.oid = t.tgrelid
-                 JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE c.relname = 'product_variants'::name AND n.nspname = 'public'::name AND t.tgname = 'trg_zz_sanitize_restock_dates'::name)) ~~* '%BEFORE%UPDATE%'::text THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result
-UNION ALL
- SELECT 'tabelas_backup_sem_acesso_publico'::text AS check_name,
-        CASE
-            WHEN (( SELECT count(*) AS count
-               FROM pg_class c
-                 JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE n.nspname = 'public'::name AND c.relkind = 'r'::"char" AND c.relname ~~ '\_bkp%'::text AND (has_table_privilege('anon'::name, 'public.'::text || quote_ident(c.relname::text), 'SELECT'::text) OR has_table_privilege('authenticated'::name, 'public.'::text || quote_ident(c.relname::text), 'SELECT'::text)))) = 0 THEN '✅ PASS'::text
-            ELSE '❌ FAIL (tabela de backup legivel por anon/authenticated)'::text
-        END AS result
-UNION ALL
- SELECT 'category_ancestors_rls_sem_anon'::text AS check_name,
-        CASE
-            WHEN (( SELECT c.relrowsecurity
-               FROM pg_class c
-                 JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE c.relname = 'category_ancestors'::name AND n.nspname = 'public'::name)) = true AND NOT has_table_privilege('anon'::name, 'public.category_ancestors'::text, 'SELECT'::text) THEN '✅ PASS'::text
-            ELSE '❌ FAIL'::text
-        END AS result;
+SELECT check_name,
+    result
+   FROM ( SELECT 'tabelas_criticas_existem'::text AS check_name,
+                CASE
+                    WHEN (( SELECT count(*) AS count
+                       FROM pg_class c
+                         JOIN pg_namespace n ON n.oid = c.relnamespace
+                      WHERE n.nspname = 'public'::name AND (c.relname = ANY (ARRAY['products'::text, 'product_variants'::text, 'product_images'::text, 'orders'::text])))) = 4 THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result
+        UNION ALL
+         SELECT 'colunas_restock_product_variants'::text AS check_name,
+                CASE
+                    WHEN (( SELECT count(*) AS count
+                       FROM information_schema.columns
+                      WHERE columns.table_schema::name = 'public'::name AND columns.table_name::name = 'product_variants'::name AND (columns.column_name::name = ANY (ARRAY['next_entry_date'::name, 'next_entry_quantity'::name])))) = 2 THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result
+        UNION ALL
+         SELECT 'rpc_get_promo_sales_90d_by_product'::text AS check_name,
+                CASE
+                    WHEN (EXISTS ( SELECT 1
+                       FROM pg_proc p
+                         JOIN pg_namespace n ON n.oid = p.pronamespace
+                      WHERE n.nspname = 'public'::name AND p.proname = 'get_promo_sales_90d_by_product'::name)) THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result
+        UNION ALL
+         SELECT 'rpc_get_favorite_list_counts'::text AS check_name,
+                CASE
+                    WHEN (EXISTS ( SELECT 1
+                       FROM pg_proc p
+                         JOIN pg_namespace n ON n.oid = p.pronamespace
+                      WHERE n.nspname = 'public'::name AND p.proname = 'get_favorite_list_counts'::name)) THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result
+        UNION ALL
+         SELECT 'rls_coverage_100pct'::text AS check_name,
+                CASE
+                    WHEN NOT (EXISTS ( SELECT 1
+                       FROM pg_class c
+                         JOIN pg_namespace n ON n.oid = c.relnamespace
+                      WHERE c.relkind = 'r'::"char" AND n.nspname = 'public'::name AND c.relrowsecurity = false)) THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result
+        UNION ALL
+         SELECT 'indice_parcial_restock'::text AS check_name,
+                CASE
+                    WHEN (EXISTS ( SELECT 1
+                       FROM pg_indexes
+                      WHERE pg_indexes.schemaname = 'public'::name AND pg_indexes.tablename = 'product_variants'::name AND pg_indexes.indexname = 'idx_pv_next_entry_date_nonnull'::name)) THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result
+        UNION ALL
+         SELECT 'trigger_sanitize_restock_before_update'::text AS check_name,
+                CASE
+                    WHEN (( SELECT pg_get_triggerdef(t.oid) AS pg_get_triggerdef
+                       FROM pg_trigger t
+                         JOIN pg_class c ON c.oid = t.tgrelid
+                         JOIN pg_namespace n ON n.oid = c.relnamespace
+                      WHERE c.relname = 'product_variants'::name AND n.nspname = 'public'::name AND t.tgname = 'trg_zz_sanitize_restock_dates'::name)) ~~* '%BEFORE%UPDATE%'::text THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result
+        UNION ALL
+         SELECT 'tabelas_backup_sem_acesso_publico'::text AS check_name,
+                CASE
+                    WHEN (( SELECT count(*) AS count
+                       FROM pg_class c
+                         JOIN pg_namespace n ON n.oid = c.relnamespace
+                      WHERE n.nspname = 'public'::name AND c.relkind = 'r'::"char" AND c.relname ~~ '\_bkp%'::text AND (has_table_privilege('anon'::name, 'public.'::text || quote_ident(c.relname::text), 'SELECT'::text) OR has_table_privilege('authenticated'::name, 'public.'::text || quote_ident(c.relname::text), 'SELECT'::text)))) = 0 THEN '✅ PASS'::text
+                    ELSE '❌ FAIL (tabela de backup legivel por anon/authenticated)'::text
+                END AS result
+        UNION ALL
+         SELECT 'category_ancestors_rls_sem_anon'::text AS check_name,
+                CASE
+                    WHEN (( SELECT c.relrowsecurity
+                       FROM pg_class c
+                         JOIN pg_namespace n ON n.oid = c.relnamespace
+                      WHERE c.relname = 'category_ancestors'::name AND n.nspname = 'public'::name)) = true AND NOT has_table_privilege('anon'::name, 'public.category_ancestors'::text, 'SELECT'::text) THEN '✅ PASS'::text
+                    ELSE '❌ FAIL'::text
+                END AS result) _orig
+  WHERE auth.uid() IS NULL OR is_admin_or_above(auth.uid());
 ```
 
 ## public.vw_thermal_products (view)

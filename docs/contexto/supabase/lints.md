@@ -55,7 +55,9 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | MÉDIA | no_primary_key | public._bkp_pvp_vss_20261213 | Sem chave primária: Realtime/replicação e updates por linha ficam frágeis. |
 | MÉDIA | no_primary_key | public._bkp_sublimacao_20261206 | Sem chave primária: Realtime/replicação e updates por linha ficam frágeis. |
 | MÉDIA | rls_no_policies | public._bkp_f24_backfill_prata_20261211 | RLS ligado sem policies: inacessível via API (só service_role). |
+| MÉDIA | rls_no_policies | public.esteira_rpcs_protegidas | RLS ligado sem policies: inacessível via API (só service_role). |
 | MÉDIA | rls_no_policies | public.secd_execute_revoked | RLS ligado sem policies: inacessível via API (só service_role). |
+| MÉDIA | rls_no_policies | public.view_gate_backup | RLS ligado sem policies: inacessível via API (só service_role). |
 | BAIXA | extension_in_public | pg_repack | Extensão instalada no schema public (recomendado: schema extensions). |
 | BAIXA | extension_in_public | pgstattuple | Extensão instalada no schema public (recomendado: schema extensions). |
 | BAIXA | fk_without_index | public.ai_workflow_runs.ai_workflow_runs_triggered_by_fkey | FK sem índice nas colunas ['triggered_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
