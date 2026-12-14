@@ -103,10 +103,6 @@
     },
     {
       "file": "docs/arquivo/2026-08/MANIFESTO_LEDGER_CANONICO_SANITIZADO_2026-08-28.json",
-      "ref": "supabase/migrations/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
-    },
-    {
-      "file": "docs/arquivo/2026-08/MANIFESTO_LEDGER_CANONICO_SANITIZADO_2026-08-28.json",
       "ref": "supabase/migrations/20260615_001_drop_ai_provider_quotas_zombie.sql"
     },
     {
@@ -392,10 +388,6 @@
     {
       "file": "docs/arquivo/2026-08/MANIFESTO_MIGRATIONS_FORWARD_ONLY_2026-08-26.json",
       "ref": "supabase/migrations/20260611120400_v2_05_monitoring_coverage.sql"
-    },
-    {
-      "file": "docs/arquivo/2026-08/MANIFESTO_MIGRATIONS_FORWARD_ONLY_2026-08-26.json",
-      "ref": "supabase/migrations/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
     },
     {
       "file": "docs/arquivo/2026-08/MANIFESTO_MIGRATIONS_FORWARD_ONLY_2026-08-26.json",
@@ -799,10 +791,6 @@
     },
     {
       "file": "docs/arquivo/2026-09/CLASSIFICACAO_MIGRATIONS_SEM_LEDGER_2026-09-16.json",
-      "ref": "supabase/migrations/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
-    },
-    {
-      "file": "docs/arquivo/2026-09/CLASSIFICACAO_MIGRATIONS_SEM_LEDGER_2026-09-16.json",
       "ref": "supabase/migrations/20260615_001_drop_ai_provider_quotas_zombie.sql"
     },
     {
@@ -1080,10 +1068,6 @@
     {
       "file": "docs/arquivo/2026-09/MANIFESTO_LEDGER_CANONICO_SANITIZADO_2026-09-16.json",
       "ref": "supabase/migrations/20260611120400_v2_05_monitoring_coverage.sql"
-    },
-    {
-      "file": "docs/arquivo/2026-09/MANIFESTO_LEDGER_CANONICO_SANITIZADO_2026-09-16.json",
-      "ref": "supabase/migrations/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
     },
     {
       "file": "docs/arquivo/2026-09/MANIFESTO_LEDGER_CANONICO_SANITIZADO_2026-09-16.json",
@@ -1376,10 +1360,6 @@
     {
       "file": "docs/arquivo/2026-09/MANIFESTO_MIGRATIONS_LOCAL_2026-09-16.json",
       "ref": "supabase/migrations/20260611120400_v2_05_monitoring_coverage.sql"
-    },
-    {
-      "file": "docs/arquivo/2026-09/MANIFESTO_MIGRATIONS_LOCAL_2026-09-16.json",
-      "ref": "supabase/migrations/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql"
     },
     {
       "file": "docs/arquivo/2026-09/MANIFESTO_MIGRATIONS_LOCAL_2026-09-16.json",

@@ -474,7 +474,7 @@ src/pages/quotes/QuoteViewPage.tsx:82 `const [approvalOpen, setApprovalOpen] = u
 
 **Correção do verificador**
 
-O fato é exato, mas não é uma funcionalidade esquecida: é código desligado de propósito. A geração de link por clique foi desativada pela decisão do dono de 13/12/2026 (src/components/quotes/QuoteApprovalLinkButton.tsx:49-51 troca o botão pelo QuoteChampionsOwnershipNotice, e supabase/migrations/20261224190000:219 revoga create_quote_approval_link de anon/authenticated). "Ligar um gatilho" iria contra a decisão e esbarraria no banco; o que falta é decidir entre remover o dialog ou documentar no ponto de uso que ele está desligado. Severidade baixa (código morto), não alta.
+O fato é exato, mas não é uma funcionalidade esquecida: é código desligado de propósito. A geração de link por clique foi desativada pela decisão do dono de 13/12/2026 (src/components/quotes/QuoteApprovalLinkButton.tsx:49-51 troca o botão pelo QuoteChampionsOwnershipNotice, e supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql:219 revoga create_quote_approval_link de anon/authenticated). "Ligar um gatilho" iria contra a decisão e esbarraria no banco; o que falta é decidir entre remover o dialog ou documentar no ponto de uso que ele está desligado. Severidade baixa (código morto), não alta.
 
 ---
 
