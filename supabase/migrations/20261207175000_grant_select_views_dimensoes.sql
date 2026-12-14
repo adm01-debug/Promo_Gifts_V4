@@ -49,6 +49,25 @@ BEGIN;
 GRANT SELECT ON public.v_products_dimensions_audit TO authenticated;
 GRANT SELECT ON public.v_dimensions_source_divergence TO authenticated;
 
+-- FECHAMENTO DO VAZAMENTO (2026-12-12): a guarda acima so aborta; ela nunca
+-- reparou nada. Medido em producao: `authenticated` tem SELECT de TABELA em
+-- public.suppliers (herdado de GRANT ON suppliers por agente antigo), o que
+-- inclui `api_credentials`. A tela nao precisa disso: as duas views leem
+-- apenas s.id e s.name. Aqui o grant de tabela e trocado pelo grant por coluna,
+-- preservando id, name, code e as colunas operacionais que o front ja edita.
+REVOKE SELECT, INSERT, UPDATE, DELETE ON public.suppliers FROM authenticated;
+GRANT SELECT (
+  id, name, code, cnpj, contact_name, email, phone, address, active, created_at,
+  website, contact_person, payment_terms, delivery_time_days, minimum_order_value,
+  notes, updated_at, organization_id, trading_name, api_type, api_base_url,
+  min_order_value, shipping_terms, default_markup_percent, is_product_supplier,
+  is_engraving_supplier, sync_enabled, sync_interval_minutes, last_full_sync_at,
+  last_sync_status, last_sync_error, api_rate_limit_per_hour, priority,
+  api_requests_current_hour, api_requests_reset_at, state_uf, tax_regime,
+  inscricao_estadual, phone2, logo_url, low_stock_threshold
+) ON public.suppliers TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.suppliers TO authenticated;
+
 -- Pos-condicao: falha a migration se api_credentials estiver legivel por
 -- anon/authenticated. Mesma guarda de
 -- 20261107180000_security_fix_suppliers_authenticated_credential_leak_v2.sql,

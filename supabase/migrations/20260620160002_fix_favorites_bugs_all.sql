@@ -8,87 +8,21 @@
 -- NEW:       get_favorite_list_counts RPC (efficient GROUP BY)
 -- ================================================================
 
--- BUG-DB-1: restore_favorite_from_trash
--- Old bug: ON CONFLICT DO NOTHING left v_item_id = NULL
--- but DELETE FROM trash still executed → item lost from trash, not in favorite_items
-CREATE OR REPLACE FUNCTION public.restore_favorite_from_trash(
-  _trash_id uuid,
-  _user_id  uuid
-)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  v_trash        public.favorite_items_trash%ROWTYPE;
-  v_list         public.favorite_lists%ROWTYPE;
-  v_item_id      uuid;
-  v_list_changed bool := false;
-BEGIN
-  -- Fetch trash row (must belong to requesting user)
-  SELECT * INTO v_trash
-    FROM public.favorite_items_trash
-   WHERE id = _trash_id AND user_id = _user_id;
-
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'not_found');
-  END IF;
-
-  -- Resolve target list: prefer original, fall back to default
-  SELECT * INTO v_list
-    FROM public.favorite_lists
-   WHERE id = v_trash.list_id
-     AND user_id = _user_id
-     AND is_archived = false;
-
-  IF NOT FOUND THEN
-    SELECT * INTO v_list
-      FROM public.favorite_lists
-     WHERE user_id = _user_id AND is_default = true
-     LIMIT 1;
-    v_list_changed := true;
-  END IF;
-
-  IF v_list.id IS NULL THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'no_target_list');
-  END IF;
-
-  -- Re-insert the item; skip if it already exists
-  INSERT INTO public.favorite_items (
-    list_id, user_id, product_id, variant_id, variant_info,
-    note, price_at_save, position, added_at
-  ) VALUES (
-    v_list.id, _user_id, v_trash.product_id, v_trash.variant_id, v_trash.variant_info,
-    v_trash.note, v_trash.price_at_save, v_trash.position, v_trash.added_at
-  )
-  ON CONFLICT (list_id, product_id, variant_id) DO NOTHING
-  RETURNING id INTO v_item_id;
-
-  -- BUG-DB-1 FIX: if the item already existed (conflict), fetch its id.
-  -- Without this the old code deleted from trash even though nothing was restored.
-  IF v_item_id IS NULL THEN
-    SELECT id INTO v_item_id
-      FROM public.favorite_items
-     WHERE list_id    = v_list.id
-       AND product_id = v_trash.product_id
-       AND (
-             (variant_id = v_trash.variant_id)
-             OR (variant_id IS NULL AND v_trash.variant_id IS NULL)
-           );
-  END IF;
-
-  -- Only remove from trash after confirming the item is in favorite_items
-  DELETE FROM public.favorite_items_trash WHERE id = _trash_id;
-
-  RETURN jsonb_build_object(
-    'ok',                    true,
-    'list_id',               v_list.id,
-    'item_id',               v_item_id,
-    'original_list_changed', v_list_changed
-  );
-END;
-$$;
+-- ================================================================
+-- Recuperacao 2026-12-12: este arquivo estava marcado como pendente havia
+-- meses. Blocos que ja foram SUPERADOS em producao por trabalho posterior nao
+-- sao reaplicados (veriam regressao). Ficou so o que ainda falta de verdade:
+--
+--   BUG-DB-1  restore_favorite_from_trash  -> JA corrigido em producao
+--     (funcao viva tem _fallback_list_id DEFAULT NULL e ensure_default_favorite_list;
+--      reaplicar o corpo antigo de 2 parametros REMOVERIA o fallback)
+--   BUG-DB-2  purge_favorite_trash_old    -> aplicado abaixo (TTL por expires_at)
+--   BUG-DB-3  indices expires_at/original_id -> aplicado abaixo (IF NOT EXISTS)
+--   BUG-DB-4  user_favorites INSERT {public} -> aplicado abaixo (TO authenticated)
+--   BUG-DB-5/6 move_favorites_to_trash    -> aplicado abaixo (trg_fi_soft_delete existe)
+--   NEW       get_favorite_list_counts    -> JA corrigido em producao (versao viva
+--     faz LEFT JOIN para listas vazias + guard is_admin_or_above; a do arquivo e anterior)
+-- ================================================================
 
 -- BUG-DB-2: purge_favorite_trash_old crashed with TOO_MANY_ROWS
 -- when more than one expired row existed because of "RETURNING 1 INTO v_count"
@@ -163,18 +97,6 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
--- NEW: efficient item count per list — replaces full-table-scan in JS (BUG-FE-4)
-CREATE OR REPLACE FUNCTION public.get_favorite_list_counts(_user_id uuid)
-RETURNS TABLE(list_id uuid, item_count bigint)
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-  SELECT fi.list_id, COUNT(*)::bigint AS item_count
-    FROM public.favorite_items fi
-   WHERE fi.user_id = _user_id
-   GROUP BY fi.list_id;
-$$;
-
-GRANT EXECUTE ON FUNCTION public.get_favorite_list_counts(uuid) TO authenticated;
+-- get_favorite_list_counts: NAO reaplicar (versao viva e superior ? LEFT JOIN +
+-- guard is_admin_or_above; a do arquivo devolveria menos linhas e enfraqueceria a
+-- autorizacao). Ver pg_get_functiondef em producao.
