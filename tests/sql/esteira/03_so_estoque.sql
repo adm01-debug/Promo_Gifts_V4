@@ -1,7 +1,7 @@
 -- Cenário 3: o fornecedor muda SÓ o estoque (nada mais): o estoque chega ao Ouro,
 --            e a sincronização não cria trava de edição manual no produto.
 -- Cada fornecedor usa o caminho de estoque que existe de verdade:
---   XBZ  -> stock_data.Quantity (Bronze, desde a Medallion 0.2 / 20261220100000) + fn_xbz_stock_fast_sync_v3 (cron xbz-stock-sync)
+--   XBZ  -> QuantidadeDisponivel na linha bruta + fn_xbz_stock_fast_sync_v3 (cron xbz-stock-sync)
 --   Spot -> stock_data.Quantity (upsert_supplier_stock_raw) + fn_spot_stock_fast_sync (cron spot-stock-fast-sync)
 --   Asia -> qtd_estoque das variações na linha da API + fn_process_asia_stock_pending (cron asia-stock-sync)
 --   Só Marcas -> "estoque" na linha bruta, pela promoção normal (medallion-promote-tick)
@@ -32,7 +32,7 @@ BEGIN
       FOR r IN SELECT * FROM _fam WHERE code = c AND tag = 'c' ORDER BY ref LOOP
         v_i := v_i + 1; v_raw := r.raw; v_st := r.stock;
         IF c = 'XBZ' THEN
-          v_st := COALESCE(v_st, '{}'::jsonb) || jsonb_build_object('Quantity', 1000 + v_i);
+          v_raw := v_raw || jsonb_build_object('QuantidadeDisponivel', 1000 + v_i);
           v_esperado := v_esperado + 1000 + v_i;
         ELSIF c = 'STRICKER' THEN
           v_st := COALESCE(v_st, '{}'::jsonb) || jsonb_build_object('Quantity', 1000 + v_i);
