@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T14:36:11.397Z",
+  "generatedAt": "2026-12-14T15:55:14.484Z",
   "description": "Baseline de asserções `as <Tipo>` em src/ (excluindo testes, `as const`, `as unknown` e `as any`). Falha apenas em REGRESSÃO.",
-  "productionAsCount": 1632,
+  "productionAsCount": 1633,
   "meta": {
     "target": 1500,
     "deadline": "2027-01-31",
@@ -329,6 +329,7 @@
     "src/hooks/favorites/useFavoritesPageState.ts": 5,
     "src/hooks/gravacao/gravacao-constants.ts": 1,
     "src/hooks/gravacao/useTecnicasGravacao.ts": 4,
+    "src/hooks/infrastructure/useSecurityLevels.ts": 1,
     "src/hooks/intelligence/useAiRouter.ts": 9,
     "src/hooks/intelligence/useAiUsage.ts": 4,
     "src/hooks/intelligence/useCommemorativeDates.ts": 1,

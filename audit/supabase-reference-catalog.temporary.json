@@ -1048,6 +1048,14 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "Despacho dinamico: `rpc: (fn, args) => client.rpc(fn, args)` em liveDeps() repassa a funcao que o chamador passou explicitamente. Hoje so existe um chamador (supabase/functions/check-login/index.ts) e a funcao literal e `check_rate_limit`, medida como exposta no PostgREST do projeto canonico em 2026-12-14. O nome nunca vem de entrada do usuario. Nova ocorrencia neste arquivo exige revisao de contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
     }
   ]
 }
