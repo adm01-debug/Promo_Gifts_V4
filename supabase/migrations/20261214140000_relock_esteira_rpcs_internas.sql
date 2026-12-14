@@ -18,6 +18,7 @@
 BEGIN;
 
 -- Fonte unica da lista: auditavel por SQL, e o que o event trigger consulta.
+-- soft-delete-exempt: registro interno append-only (lista de RPCs internas protegidas, lida por event trigger) - nunca excluido, sem exclusao logica
 CREATE TABLE IF NOT EXISTS public.esteira_rpcs_protegidas (
   assinatura text PRIMARY KEY,
   motivo     text NOT NULL DEFAULT 'pipeline ETL interno - nao exposta a authenticated',

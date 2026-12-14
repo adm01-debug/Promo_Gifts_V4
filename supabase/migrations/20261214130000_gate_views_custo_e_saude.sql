@@ -14,6 +14,7 @@
 -- cron/service_role. Os corpos originais ficam guardados em `view_gate_backup`
 -- para o rollback. Idempotente: view já filtrada é ignorada.
 
+-- soft-delete-exempt: registro interno append-only (backup da definicao de view para rollback do gate) - nunca excluido, sem exclusao logica
 create table if not exists public.view_gate_backup (
   view_name text primary key,
   def_original text not null,
