@@ -11,7 +11,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
 import {
   addStepToDraft,
   createBlankDraft,
@@ -149,8 +148,7 @@ export function useWorkflows() {
       toast.success('Workflow salvo');
     },
     onError: (err: Error) => {
-      logger.error('[useWorkflows] falha ao salvar', err);
-      toast.error('Não foi possível salvar o workflow.');
+      toast.error(`Não foi possível salvar o workflow: ${err.message}`);
     },
   });
 
@@ -170,10 +168,7 @@ export function useWorkflows() {
       qc.invalidateQueries({ queryKey: WORKFLOWS_KEY });
       toast.success('Workflow excluído');
     },
-    onError: (err: Error) => {
-      logger.error('[useWorkflows] falha ao excluir', err);
-      toast.error('Não foi possível excluir o workflow.');
-    },
+    onError: (err: Error) => toast.error(`Não foi possível excluir: ${err.message}`),
   });
 
   const runsQuery = useQuery({
@@ -272,10 +267,7 @@ export function useWorkflows() {
       toast.success('Workflow executado');
       return result;
     },
-    onError: (err: Error) => {
-      logger.error('[useWorkflows] execução falhou', err);
-      toast.error('A execução do workflow falhou.');
-    },
+    onError: (err: Error) => toast.error(`Execução falhou: ${err.message}`),
   });
 
   const isDirty = useMemo(() => {
