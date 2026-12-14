@@ -1,5 +1,6 @@
 -- 20261209110000_captura_funcoes_esteira_do_banco.sql
 -- Pacote F2.0 (BSG): captura, no repositorio, do corpo ATUAL em producao de 124
+-- Pacote F2.0 (BSG): captura, no repositorio, do corpo ATUAL em producao de 126
 -- funcoes da esteira Bronze -> Prata -> Ouro que so existiam no banco (sem CREATE em
 -- migration) ou estavam com corpo diferente da ultima migration (doc 17, D5).
 --

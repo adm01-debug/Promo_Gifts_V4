@@ -148,6 +148,7 @@ export async function setOwnKitStatus(
   const { error } = await supabase
     .from('custom_kits')
     .update({ status })
+    .update({ status } as never)
     .eq('id', id)
     .eq('user_id', userId);
   if (error) throw error;
