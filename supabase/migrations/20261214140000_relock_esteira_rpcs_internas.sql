@@ -1,4 +1,4 @@
--- 20261214120000_relock_esteira_rpcs_internas
+-- 20261214140000_relock_esteira_rpcs_internas
 --
 -- Causa raiz: pg_default_acl do schema public em doufsxqlfjyuvxuezpln concede
 --   postgres | public | f | {postgres=X, authenticated=X, service_role=X}
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS public.esteira_rpcs_protegidas (
 );
 
 COMMENT ON TABLE public.esteira_rpcs_protegidas IS
-  'RPCs internas da esteira (medallion/ETL) que nao podem ser executaveis por anon/authenticated. Mantida pelo relock automatico 20261214120000.';
+  'RPCs internas da esteira (medallion/ETL) que nao podem ser executaveis por anon/authenticated. Mantida pelo relock automatico 20261214140000.';
 
 INSERT INTO public.esteira_rpcs_protegidas (assinatura) VALUES
   ('public.fn_asia_enrich_parent(uuid,text)'),

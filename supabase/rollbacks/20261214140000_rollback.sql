@@ -1,4 +1,4 @@
--- Rollback de 20261214120000_relock_esteira_rpcs_internas
+-- Rollback de 20261214140000_relock_esteira_rpcs_internas
 --
 -- ATENCAO: este rollback devolve as 33 RPCs ao estado ANTERIOR, que e inseguro
 -- (EXECUTE para authenticated herdado do pg_default_acl). So use se a migration
