@@ -1,7 +1,11 @@
 /**
- * Promo Champions sync — dispara evento `quote.sent` via webhook-dispatcher.
- * Reaproveita a infra do outbound_webhooks (registro em /admin/conexoes).
- * Idempotência é garantida pelo próprio dispatcher via correlation key do payload.
+ * Promo Champions sync ? chama o edge `quote-sync-promo-champions`, que l? o
+ * or?amento COMPLETO no banco (cabe?alho + itens + grava??es) e faz POST em
+ * `receive-quote-webhook` do Promo Champions com `x-api-key` =
+ * `QUOTE_SYNC_API_KEY`. N?o passa pelo `webhook-dispatcher`/`outbound_webhooks`:
+ * aquele canal entrega evento magro, sem itens, e o Champions recusa converter
+ * or?amento sem itens em pedido. Idempot?ncia l?: upsert por `external_quote_id`
+ * + `x-correlation-key` derivada de `quote.id` + `updated_at`.
  */
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
