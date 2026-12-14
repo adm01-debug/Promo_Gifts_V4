@@ -2,7 +2,7 @@
  * Link da revista por cliente (contato do CRM) — criação, listagem de aberturas,
  * revogação e o lado público (abertura via /api/revista-abrir + progresso de página).
  *
- * Banco: migration 20261223150000_revista_link_por_cliente.sql. Escrita só por RPC;
+ * Banco: migration 20261223180000_revista_link_por_cliente.sql (aplicada em produção fora do fluxo do workflow; conferida em 2026-12-14 — ver docs/auditoria/2026-12-14/RECONCILIACAO-APPLY-20261214.md). Escrita só por RPC;
  * leitura das tabelas pela RLS (admin, quem gerou o link e o dono da revista).
  */
 import { supabase } from '@/integrations/supabase/client';
