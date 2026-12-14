@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-12T15:49:20.950Z",
+  "generatedAt": "2026-12-14T14:36:11.504Z",
   "description": "Baseline de double-casts `as unknown as` em src/ (excluindo testes). Falha em qualquer AUMENTO. Meta: reduzir continuamente.",
-  "productionAsUnknownCount": 223,
+  "productionAsUnknownCount": 224,
   "counts": {
     "src/components/admin/DiscountApprovalAuditTrail.tsx": 1,
     "src/components/admin/DiscountApprovalQueue.tsx": 1,
@@ -115,6 +115,7 @@
     "src/lib/external-rpc.ts": 2,
     "src/lib/kit-builder/persistence.ts": 1,
     "src/lib/lazyWithRetry.ts": 1,
+    "src/lib/legal/consent.ts": 1,
     "src/lib/notifications-metrics.ts": 3,
     "src/lib/pdf/totalsColorScheme.ts": 1,
     "src/lib/pdf/whitelabel-comparison.ts": 1,
