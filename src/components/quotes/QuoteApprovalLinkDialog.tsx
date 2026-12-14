@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Copy, Check, Link2, ExternalLink, Mail, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { untypedRpc } from '@/lib/supabase-untyped';
+import { supabase } from '@/integrations/supabase/client';
 import { quoteService } from '@/services/quoteService';
 import { sendTransactionalEmail } from '@/hooks/common/useTransactionalEmail';
 import { openWhatsAppShare } from '@/components/products/share/whatsapp';
@@ -68,9 +68,9 @@ export function QuoteApprovalLinkDialog({
     }
 
     void (async () => {
-      // create_quote_approval_link vem da migration 20261206160000, ainda nao
-      // aplicada em producao, por isso nao esta no types.ts: untypedRpc.
-      const { data, error: rpcError } = await untypedRpc('create_quote_approval_link', {
+      // create_quote_approval_link vem da migration 20261206160000 (aplicada em
+      // producao em 06/12/2026) e agora tem tipo em types.ts.
+      const { data, error: rpcError } = await supabase.rpc('create_quote_approval_link', {
         _quote_id: quoteId,
       });
       if (cancelado) return;
@@ -83,7 +83,12 @@ export function QuoteApprovalLinkDialog({
         setLoading(false);
         return;
       }
-      const row = Array.isArray(data) ? data[0] : data;
+      const row = Array.isArray(data) ? data[0] : null;
+      if (!row) {
+        setError('Não foi possível gerar o link de aprovação. Tente novamente.');
+        setLoading(false);
+        return;
+      }
       setLink({ token: row.token, expires_at: row.expires_at ?? null });
       setLoading(false);
 
