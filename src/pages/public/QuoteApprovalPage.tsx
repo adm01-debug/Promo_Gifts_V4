@@ -17,15 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { QuoteApprovalCard } from '@/components/quotes/QuoteApprovalCard';
 import { QuoteSignaturePad } from '@/components/quotes/QuoteSignaturePad';
 import { formatCurrency } from '@/lib/format';
-import {
-  sha256Hex,
-  signQuoteResponse,
-  useQuotePublicPortal,
-} from '@/hooks/quotes/useQuotePublicPortal';
-import {
-  CHAMPIONS_CLIENT_RESPONSE_MESSAGE,
-  isChampionsOwnedQuoteStatus,
-} from '@/lib/quotes/champions-ownership';
+import { sha256Hex, signQuoteResponse, useQuotePublicPortal } from '@/hooks/quotes/useQuotePublicPortal';
 
 type Mode = 'approve' | 'idle' | 'reject';
 
@@ -38,10 +30,6 @@ export default function QuoteApprovalPage() {
 
   const quoteNumber = data?.quote.quote_number ?? '—';
   const alreadyResponded = Boolean(data?.token.responded_at);
-  // Decisão do dono (13/12/2026): aprovar/recusar por clique não vale — só por
-  // e-mail corporativo (RN-24), registrado no Promo Champions. A página só mostra.
-  const clickResponseOff = isChampionsOwnedQuoteStatus('approved');
-  const canRespond = !alreadyResponded && !clickResponseOff;
 
   useEffect(() => {
     document.title = data ? `Orçamento ${quoteNumber} — Aprovação` : 'Aprovação de orçamento';
@@ -84,11 +72,7 @@ export default function QuoteApprovalPage() {
     }
     setSubmitting(true);
     try {
-      const ok = await signQuoteResponse({
-        token,
-        response: 'rejected',
-        responseNotes: notes.trim(),
-      });
+      const ok = await signQuoteResponse({ token, response: 'rejected', responseNotes: notes.trim() });
       if (!ok) {
         toast.error('Este link já foi respondido ou expirou.');
       } else {
@@ -145,19 +129,9 @@ export default function QuoteApprovalPage() {
         validUntil={data.quote.valid_until}
         status={data.quote.status}
         isResponded={alreadyResponded}
-        onApprove={canRespond ? () => setMode('approve') : undefined}
-        onReject={canRespond ? () => setMode('reject') : undefined}
+        onApprove={alreadyResponded ? undefined : () => setMode('approve')}
+        onReject={alreadyResponded ? undefined : () => setMode('reject')}
       />
-
-      {!alreadyResponded && clickResponseOff && (
-        <p
-          role="note"
-          data-testid="quote-approval-email-only"
-          className="text-sm text-muted-foreground"
-        >
-          {CHAMPIONS_CLIENT_RESPONSE_MESSAGE}
-        </p>
-      )}
 
       {alreadyResponded && <RespondedReceipt token={data.token} />}
 
@@ -170,10 +144,7 @@ export default function QuoteApprovalPage() {
           </CardHeader>
           <CardContent className="divide-y p-0">
             {data.items.map((item, index) => (
-              <div
-                key={`${item.product_sku ?? item.product_name}-${index}`}
-                className="flex justify-between gap-3 px-4 py-3 text-sm"
-              >
+              <div key={`${item.product_sku ?? item.product_name}-${index}`} className="flex justify-between gap-3 px-4 py-3 text-sm">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{item.product_name ?? 'Produto'}</p>
                   <p className="text-xs text-muted-foreground">
@@ -182,9 +153,7 @@ export default function QuoteApprovalPage() {
                   </p>
                 </div>
                 <div className="shrink-0 text-right tabular-nums">
-                  <p>
-                    {item.quantity ?? 0} × {formatCurrency(Number(item.unit_price ?? 0))}
-                  </p>
+                  <p>{item.quantity ?? 0} × {formatCurrency(Number(item.unit_price ?? 0))}</p>
                   <p className="font-medium">{formatCurrency(Number(item.subtotal ?? 0))}</p>
                 </div>
               </div>
@@ -193,7 +162,7 @@ export default function QuoteApprovalPage() {
         </Card>
       )}
 
-      {canRespond && mode === 'approve' && (
+      {mode === 'approve' && (
         <div className="space-y-3">
           <QuoteSignaturePad onSign={handleSign} isSubmitting={submitting} />
           <Button variant="ghost" size="sm" onClick={() => setMode('idle')} disabled={submitting}>
@@ -202,7 +171,7 @@ export default function QuoteApprovalPage() {
         </div>
       )}
 
-      {canRespond && mode === 'reject' && (
+      {mode === 'reject' && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Recusar orçamento</CardTitle>
@@ -229,15 +198,7 @@ export default function QuoteApprovalPage() {
   );
 }
 
-function RespondedReceipt({
-  token,
-}: {
-  token: {
-    response: 'approved' | 'rejected' | null;
-    responded_at: string | null;
-    signer_name: string | null;
-  };
-}) {
+function RespondedReceipt({ token }: { token: { response: 'approved' | 'rejected' | null; responded_at: string | null; signer_name: string | null } }) {
   const approved = token.response === 'approved';
   return (
     <Card className={approved ? 'border-primary/40' : 'border-destructive/40'}>
@@ -260,15 +221,7 @@ function RespondedReceipt({
   );
 }
 
-function EmptyState({
-  icon,
-  title,
-  description,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}) {
+function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-16 text-center">
       {icon}

@@ -18,8 +18,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
-import { isChampionsOwnedQuoteStatus } from '@/lib/quotes/champions-ownership';
-import { QuoteChampionsOwnershipNotice } from './QuoteChampionsOwnershipNotice';
 
 interface QuoteApprovalLinkButtonProps {
   quoteId: string;
@@ -44,9 +42,6 @@ export function QuoteApprovalLinkButton({
   const [link, setLink] = useState('');
 
   if (status && CLOSED_STATUSES.includes(status)) return null;
-  // Decisão do dono (13/12/2026): aprovação por clique desligada — vale só por
-  // e-mail corporativo (RN-24), registrada no Promo Champions.
-  if (isChampionsOwnedQuoteStatus('approved')) return <QuoteChampionsOwnershipNotice />;
 
   async function generateLink() {
     setLoading(true);
@@ -105,11 +100,7 @@ export function QuoteApprovalLinkButton({
         className={className}
         data-testid="quote-approval-link"
       >
-        {loading ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Link2 className="mr-2 h-4 w-4" />
-        )}
+        {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Link2 className="mr-2 h-4 w-4" />}
         Link de aprovação
       </Button>
 
@@ -118,8 +109,8 @@ export function QuoteApprovalLinkButton({
           <DialogHeader>
             <DialogTitle>Link de aprovação do cliente</DialogTitle>
             <DialogDescription>
-              Orçamento {quoteNumber ?? quoteId} — o cliente abre sem login, confere os itens e
-              assina a aprovação eletronicamente.
+              Orçamento {quoteNumber ?? quoteId} — o cliente abre sem login, confere os itens e assina
+              a aprovação eletronicamente.
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-2">

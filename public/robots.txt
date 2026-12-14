@@ -1,8 +1,5 @@
-# robots.txt — Promo Gifts (promogifts.com.br)
-# Atualizado: 2026-12-13 — sistema interno (tudo atrás de login): não deve aparecer em busca.
-# Quem impede a indexação é o <meta name="robots" content="noindex, nofollow"> do index.html.
-# O rastreio continua liberado de propósito: se o robô não puder ler a página, não vê o
-# noindex e o que já estiver indexado não sai da busca. Sem sitemap: nada a anunciar.
+# robots.txt — Promo Brindes (promogifts.com.br)
+# Atualizado: 2026-09-03 — SEO módulo ativo, sitemap dinâmico via Vercel
 
 # ── Googlebot e crawlers principais ──────────────────────────────────────────
 User-agent: Googlebot
@@ -44,3 +41,6 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /debug
 Disallow: /__test
+
+# ── Sitemap dinâmico (api/sitemap.ts → vw_sitemap_all no Supabase) ───────────
+Sitemap: https://www.promogifts.com.br/sitemap.xml
