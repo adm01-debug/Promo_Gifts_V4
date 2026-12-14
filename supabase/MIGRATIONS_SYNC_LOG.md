@@ -3326,7 +3326,7 @@ Com as duas migrations ensaiadas na mesma transacao: `unaccent()` deixa de estar
 
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261214120000` | `20261214120000_create_consent_logs.sql` | `6f963f05094565b1317dec60271b83d26ac5626121ab5be5d1a37905b7704f6e` | pendente — aplicar via `db-apply-migration.yml` (`version=20261214120000`), aguardando aval do dono (DDL). Cria `public.consent_logs` append-only com RLS própria+admin, trigger de bloqueio de UPDATE/DELETE e RPC `record_consent` SECURITY DEFINER com `auth.uid()`. Rollback em `supabase/rollbacks/20261214120000_rollback.sql`. |
+| `20261214120000` | `20261214120000_create_consent_logs.sql` | `6f963f05094565b1317dec60271b83d26ac5626121ab5be5d1a37905b7704f6e` | aplicada no canonico — conferida em 2026-12-14: public.consent_logs existe em producao com as colunas id,user_id,kind,version,granted,source,ip,user_agent,created_at,accepted_at e 1 linha real; RPC record_consent exposta no PostgREST. Aplicacao out-of-band (nenhum run de `db-apply-migration.yml` tem `version=20261214120000`). Proposta original: aplicar via `db-apply-migration.yml`, com aval do dono (DDL). Cria `public.consent_logs` append-only com RLS própria+admin, trigger de bloqueio de UPDATE/DELETE e RPC `record_consent` SECURITY DEFINER com `auth.uid()`. Rollback em `supabase/rollbacks/20261214120000_rollback.sql`. |
 ## 2026-12-13 — Medallion 1.1: fn_promote_variants_of_parent (campos perdidos Prata -> Ouro, colisão de SKU, VSS sempre)
 
 | versao | arquivo | sha256 | status |
@@ -3361,7 +3361,7 @@ Por que: o Gate E40 (`db-schema-drift-check.yml`) bloqueava toda PR com migratio
 
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261223180000` | `20261223180000_revista_link_por_cliente.sql` | `67683eb5a221d2350384b6537b484d91955c7aae9eec24a3b60438c7e5ca61f9` | pendente — aplicar via `db-apply-migration.yml` (`version=20261223180000`), aprovada pelo dono no chat em 13/12/2026 (plano da revista com o nome do cliente). Tabelas magazine_recipient_links/opens/open_network com RLS, RPCs magazine_recipient_* (open/progress para anon; create/revoke para authenticated) e whitelist das 2 RPCs públicas em fn_auto_revoke_secdef_public_execute e audit_security_definer_acl (base = definição viva conferida em 13/12). Rollback em `supabase/rollbacks/20261223180000_rollback.sql`. |
+| `20261223180000` | `20261223180000_revista_link_por_cliente.sql` | `67683eb5a221d2350384b6537b484d91955c7aae9eec24a3b60438c7e5ca61f9` | aplicada no canonico — conferida em 2026-12-14: magazine_recipient_links, magazine_recipient_opens e magazine_recipient_open_network existem em producao (0 linhas) e as RPCs magazine_recipient_link_create/_revoke/_progress estao expostas no PostgREST. Aplicacao out-of-band (nenhum run de `db-apply-migration.yml` tem `version=20261223180000`). Aprovada pelo dono no chat em 13/12/2026 (plano da revista com o nome do cliente). Tabelas magazine_recipient_links/opens/open_network com RLS, RPCs magazine_recipient_* (open/progress para anon; create/revoke para authenticated) e whitelist das 2 RPCs públicas em fn_auto_revoke_secdef_public_execute e audit_security_definer_acl (base = definição viva conferida em 13/12). Rollback em `supabase/rollbacks/20261223180000_rollback.sql`. |
 ## 2026-12-13 — status oficial do orçamento (aprovado/recusado/convertido) só pelo retorno do Champions
 
 | versao | arquivo | sha256 | status |

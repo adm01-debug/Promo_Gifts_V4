@@ -7,8 +7,8 @@
     "method": "read-only pg_catalog",
     "relations": "pg_class + pg_namespace (schema public; relkind r/p/v/m/f)",
     "rpcs": "pg_proc + pg_namespace (schema public; prokind f)",
-    "supplemental_rpc_capture": "2026-09-09: seis RPCs magazine_*_atomic e quatorze RPCs magazine_*_v2 confirmadas via pg_catalog no projeto canônico após as migrations 20260909181000–20260909200000. 2026-09-11: save_custom_kit_atomic confirmada via pg_catalog após a migration 20260911130357. 2026-09-12: create_quote_transactional e create_kit_quote_transactional confirmadas via pg_catalog; ambas retornam quotes, são security invoker e têm EXECUTE para authenticated após a migration 20260911172000. 2026-09-12: set_custom_kit_pinned(uuid,boolean) confirmada via pg_catalog após a migration 20260912151000; é security invoker, tem EXECUTE para authenticated e opera com o índice parcial custom_kits_one_pinned_per_user_idx. 2026-09-23: v_kit_component_print_areas_public confirmada via pg_catalog (view em public, join de kit_component_print_areas + product_kit_components + products, is_active=true) — introduzida em src/hooks/kit-builder/useKitBuilderQueries.ts (etapa 12 do plano de finalização do Kit Maker). 2026-09-24: v_kit_component_print_areas_public removida do catalogo — nunca chegou a ser referenciada em codigo de producao; useKitBuilderQueries.ts (etapa 12) trocou para print_area_techniques por product_id ao descobrir, durante revisao, que kit_component_print_areas tem 0% de cobertura real no catalogo ativo (a view em si permanece no banco, security_invoker=true, sem risco, apenas orfa). 2026-11-09: fn_check_item_fits(p_packaging_id uuid, p_product_id uuid, p_current_used_liters numeric DEFAULT 0) confirmada via pg_catalog no projeto canônico; RPC do kit builder para validação de encaixe de itens. vw_products_min_quantity confirmada via pg_views no projeto canônico; view do kit builder para validação de quantidade mínima de produtos. 2026-11-18: quote_approval_tokens confirmada via pg_catalog no projeto canônico (pg_class.relkind='r', schema public, relrowsecurity=true, policy qatokens_select_scope); passou a ser referenciada por src/hooks/quotes/useQuoteViewedMap.ts, que lê viewed_at para a etapa Visualizado do funil de orçamentos. 2026-11-26: v_stock_velocity_safe promovida para relations. Evidencia: view definida em docs/db/BACKUP_SCHEMA_ONLY_2026-11-26.sql:92206 (CREATE OR REPLACE VIEW public.v_stock_velocity_safe, security_invoker=true) e registrada no dump vivo em supabase/migrations-snapshot/SCHEMA_LIVE.sql:91966; GRANT SELECT,MAINTAIN para authenticated em docs/db/BACKUP_SCHEMA_ONLY_2026-11-26.sql:125758 e anon sem SELECT (so MAINTAIN) em :125757. Passou a ter consumidor real em src/hooks/stock/useStockVelocity.ts, exibido pelo StockVelocityPanel em /estoque. 2026-11-26: fn_anon_catalog_grant_audit_run promovida para rpcs. Evidencia: CREATE OR REPLACE FUNCTION public.fn_anon_catalog_grant_audit_run() RETURNS integer em supabase/baseline/20261126130000_baseline_schema.sql:12631, owner postgres em :12656, REVOKE ALL FROM PUBLIC em :116262 e GRANT ALL para authenticated em :116263; SECURITY DEFINER com guard is_admin_or_above no corpo, que levanta 42501 para quem nao e admin. Passou a ter consumidor real em src/hooks/security/useAnonExposureAudit.ts (aba Exposicao anon de /admin/seguranca-acesso). 2026-12-09: promovidas para rpcs (lote embalagens): fn_add_packaging_compatibility (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:11876); fn_get_product_accessories (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:27774); fn_product_has_packaging (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:37887); fn_get_product_packaging_summary (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:28207). Passaram a ter consumidor real em src/hooks/products/ (useLinkPackaging, useProductAccessories, useProductPackagingFlags, useProductPackagingSummary). 2026-12-12: promovidas para rpcs 14 funcoes confirmadas no dump de producao supabase/baseline/20261210160000_baseline_schema.sql (gerado em 2026-12-10T21:20:28Z por scripts/export-schema-snapshot.mjs via supabase db dump --linked), cada uma com CREATE OR REPLACE FUNCTION \"public\".\"<nome>\" na linha indicada: extract_product_material (:11103); fn_audit_category_health (:15992); fn_categories_health_check (:19805); fn_definir_categoria_produto (:22714); fn_depara_cobertura (:22773); fn_depara_codigos_sem_mapeamento (:22898); fn_log_search_analytics (:33941); fn_produtos_categoria_a_revisar (:40049); fn_rupture_by_level (:44796); get_abc_curve (:60723); get_ai_generation_stats (:60917); record_app_vital (:71449); record_platform_failure (:71560); submit_quote_response (:74813). Todas ja tinham consumidor real em src/ ou supabase/functions/ e apareciam como missing_catalog_object so porque o catalogo estava parado em 2026-09-12.",
-    "supplemental_relation_capture": "2026-11-26: stock_notes promovida de excecao para relations. Evidencia: CREATE TABLE \"public\".\"stock_notes\" em supabase/migrations-snapshot/SCHEMA_LIVE.sql:87469, RLS habilitada em :113125 com as quatro policies (select/insert/update/delete) em :113128-113140, FOREIGN KEY para product_variants/suppliers/auth.users em :107741-107752 e a migration 20261031000000_create_stock_notes.sql registrada em supabase/baseline/20261122200000_migration_hashes.json (sha256 fa2248e9...). A tabela passou a ter consumidor real em src/ (VariantStockNotesDialog via useStockNotes), fechando a condicao de remocao que a propria excecao exigia. 2026-11-26: anon_catalog_grant_audit_log promovida para relations. Evidencia: CREATE TABLE \"public\".\"anon_catalog_grant_audit_log\" em supabase/baseline/20261126130000_baseline_schema.sql:77517, RLS habilitada em :109650, policy anon_catalog_grant_audit_log_admin_read (SELECT para authenticated, USING is_admin_or_above) em :109653, policy anon_catalog_grant_audit_log_service_all em :109657, PRIMARY KEY :98393 e GRANT SELECT,MAINTAIN para authenticated em :123326. Passou a ter consumidor real em src/hooks/security/useAnonExposureAudit.ts (aba Exposicao anon de /admin/seguranca-acesso), que le o historico das verificacoes do contrato de leitura do anon. 2026-12-06: ncm_codes e product_fiscal promovidas para relations. Evidencia: CREATE TABLE \"public\".\"ncm_codes\" em supabase/baseline/20261208120000_baseline_schema.sql:83995, PRIMARY KEY :100699, RLS habilitada em :112905, policy auth_read_ncm_codes (SELECT para authenticated, USING true) em :111165 e GRANT (inclui SELECT) para authenticated em :125755; CREATE TABLE \"public\".\"product_fiscal\" em :85531, PRIMARY KEY :101059, RLS habilitada em :113512, policies product_fiscal_authenticated_select em :113515 e product_fiscal_service_all em :113519, GRANT (inclui SELECT) para authenticated em :126116. Ambas confirmadas via pg_catalog no projeto canonico (relkind r em public; has_table_privilege(authenticated, SELECT) = true; anon sem SELECT). Passaram a ter consumidor real em src/hooks/products/useFiscalHealth.ts (tela /admin/saude-fiscal), que cruza o codigo fiscal de cada produto com a tabela de referencia para listar o que nao pode ser faturado. 2026-12-06: supplier_replenishment_events e v_suppliers_public promovidas para relations. Evidencia: CREATE TABLE \"public\".\"supplier_replenishment_events\" em supabase/baseline/20261205023000_baseline_schema.sql:29869, PRIMARY KEY :101329, RLS habilitada em :114255, policy \"auth read events\" (SELECT para authenticated, USING true) em :110454 e GRANT SELECT para authenticated em :118543; CREATE OR REPLACE VIEW \"public\".\"v_suppliers_public\" em :93220 e GRANT SELECT,MAINTAIN para authenticated em :126814. Ambas confirmadas via pg_catalog no projeto canonico (relkind r e v em public; has_table_privilege(authenticated, SELECT) = true; anon sem SELECT na tabela). Passaram a ter consumidor real em src/hooks/products/useSupplierPromises.ts (tela /admin/promessas-fornecedor), que le o historico das datas de reposicao anunciadas pelo fornecedor; a view entrou porque suppliers nao tem SELECT para authenticated. 2026-12-12: promovidas para relations 12 relacoes confirmadas no dump de producao supabase/baseline/20261210160000_baseline_schema.sql (gerado em 2026-12-10T21:20:28Z), cada uma com CREATE TABLE IF NOT EXISTS / CREATE OR REPLACE VIEW \"public\".\"<nome>\" na linha indicada: ai_routing_decisions (:80950); optimization_queue_runs (:86605); recently_viewed_products (:90370); seo_audit_log (:90935); v_dimensions_source_divergence (:94311); v_product_tags_public (:95538); v_products_dimensions_audit (:95763); v_tags_public (:97132); vw_novelties_home_highlights (:98684); vw_product_notebook_complete (:99234); vw_rupture_confidence_audit (:99750); vw_rupture_live_divergence (:99791). Todas ja tinham consumidor real em src/ e apareciam como missing_catalog_object so porque o catalogo estava parado em 2026-09-12.",
+    "supplemental_rpc_capture": "2026-09-09: seis RPCs magazine_*_atomic e quatorze RPCs magazine_*_v2 confirmadas via pg_catalog no projeto canônico após as migrations 20260909181000–20260909200000. 2026-09-11: save_custom_kit_atomic confirmada via pg_catalog após a migration 20260911130357. 2026-09-12: create_quote_transactional e create_kit_quote_transactional confirmadas via pg_catalog; ambas retornam quotes, são security invoker e têm EXECUTE para authenticated após a migration 20260911172000. 2026-09-12: set_custom_kit_pinned(uuid,boolean) confirmada via pg_catalog após a migration 20260912151000; é security invoker, tem EXECUTE para authenticated e opera com o índice parcial custom_kits_one_pinned_per_user_idx. 2026-09-23: v_kit_component_print_areas_public confirmada via pg_catalog (view em public, join de kit_component_print_areas + product_kit_components + products, is_active=true) — introduzida em src/hooks/kit-builder/useKitBuilderQueries.ts (etapa 12 do plano de finalização do Kit Maker). 2026-09-24: v_kit_component_print_areas_public removida do catalogo — nunca chegou a ser referenciada em codigo de producao; useKitBuilderQueries.ts (etapa 12) trocou para print_area_techniques por product_id ao descobrir, durante revisao, que kit_component_print_areas tem 0% de cobertura real no catalogo ativo (a view em si permanece no banco, security_invoker=true, sem risco, apenas orfa). 2026-11-09: fn_check_item_fits(p_packaging_id uuid, p_product_id uuid, p_current_used_liters numeric DEFAULT 0) confirmada via pg_catalog no projeto canônico; RPC do kit builder para validação de encaixe de itens. vw_products_min_quantity confirmada via pg_views no projeto canônico; view do kit builder para validação de quantidade mínima de produtos. 2026-11-18: quote_approval_tokens confirmada via pg_catalog no projeto canônico (pg_class.relkind='r', schema public, relrowsecurity=true, policy qatokens_select_scope); passou a ser referenciada por src/hooks/quotes/useQuoteViewedMap.ts, que lê viewed_at para a etapa Visualizado do funil de orçamentos. 2026-11-26: v_stock_velocity_safe promovida para relations. Evidencia: view definida em docs/db/BACKUP_SCHEMA_ONLY_2026-11-26.sql:92206 (CREATE OR REPLACE VIEW public.v_stock_velocity_safe, security_invoker=true) e registrada no dump vivo em supabase/migrations-snapshot/SCHEMA_LIVE.sql:91966; GRANT SELECT,MAINTAIN para authenticated em docs/db/BACKUP_SCHEMA_ONLY_2026-11-26.sql:125758 e anon sem SELECT (so MAINTAIN) em :125757. Passou a ter consumidor real em src/hooks/stock/useStockVelocity.ts, exibido pelo StockVelocityPanel em /estoque. 2026-11-26: fn_anon_catalog_grant_audit_run promovida para rpcs. Evidencia: CREATE OR REPLACE FUNCTION public.fn_anon_catalog_grant_audit_run() RETURNS integer em supabase/baseline/20261126130000_baseline_schema.sql:12631, owner postgres em :12656, REVOKE ALL FROM PUBLIC em :116262 e GRANT ALL para authenticated em :116263; SECURITY DEFINER com guard is_admin_or_above no corpo, que levanta 42501 para quem nao e admin. Passou a ter consumidor real em src/hooks/security/useAnonExposureAudit.ts (aba Exposicao anon de /admin/seguranca-acesso). 2026-12-09: promovidas para rpcs (lote embalagens): fn_add_packaging_compatibility (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:11876); fn_get_product_accessories (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:27774); fn_product_has_packaging (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:37887); fn_get_product_packaging_summary (CREATE OR REPLACE FUNCTION em supabase/baseline/20261208120000_baseline_schema.sql:28207). Passaram a ter consumidor real em src/hooks/products/ (useLinkPackaging, useProductAccessories, useProductPackagingFlags, useProductPackagingSummary). 2026-12-12: promovidas para rpcs 14 funcoes confirmadas no dump de producao supabase/baseline/20261210160000_baseline_schema.sql (gerado em 2026-12-10T21:20:28Z por scripts/export-schema-snapshot.mjs via supabase db dump --linked), cada uma com CREATE OR REPLACE FUNCTION \"public\".\"<nome>\" na linha indicada: extract_product_material (:11103); fn_audit_category_health (:15992); fn_categories_health_check (:19805); fn_definir_categoria_produto (:22714); fn_depara_cobertura (:22773); fn_depara_codigos_sem_mapeamento (:22898); fn_log_search_analytics (:33941); fn_produtos_categoria_a_revisar (:40049); fn_rupture_by_level (:44796); get_abc_curve (:60723); get_ai_generation_stats (:60917); record_app_vital (:71449); record_platform_failure (:71560); submit_quote_response (:74813). Todas ja tinham consumidor real em src/ ou supabase/functions/ e apareciam como missing_catalog_object so porque o catalogo estava parado em 2026-09-12. 2026-12-14: as cinquenta e sete RPCs que estavam em exceptions e ja aparecem expostas no PostgREST do canonico, mais record_consent, set_custom_kit_favorite, magazine_recipient_link_create, magazine_recipient_link_revoke e magazine_recipient_progress, foram promovidas para rpcs, pela mesma captura OpenAPI registrada em supplemental_relation_capture.",
+    "supplemental_relation_capture": "2026-11-26: stock_notes promovida de excecao para relations. Evidencia: CREATE TABLE \"public\".\"stock_notes\" em supabase/migrations-snapshot/SCHEMA_LIVE.sql:87469, RLS habilitada em :113125 com as quatro policies (select/insert/update/delete) em :113128-113140, FOREIGN KEY para product_variants/suppliers/auth.users em :107741-107752 e a migration 20261031000000_create_stock_notes.sql registrada em supabase/baseline/20261122200000_migration_hashes.json (sha256 fa2248e9...). A tabela passou a ter consumidor real em src/ (VariantStockNotesDialog via useStockNotes), fechando a condicao de remocao que a propria excecao exigia. 2026-11-26: anon_catalog_grant_audit_log promovida para relations. Evidencia: CREATE TABLE \"public\".\"anon_catalog_grant_audit_log\" em supabase/baseline/20261126130000_baseline_schema.sql:77517, RLS habilitada em :109650, policy anon_catalog_grant_audit_log_admin_read (SELECT para authenticated, USING is_admin_or_above) em :109653, policy anon_catalog_grant_audit_log_service_all em :109657, PRIMARY KEY :98393 e GRANT SELECT,MAINTAIN para authenticated em :123326. Passou a ter consumidor real em src/hooks/security/useAnonExposureAudit.ts (aba Exposicao anon de /admin/seguranca-acesso), que le o historico das verificacoes do contrato de leitura do anon. 2026-12-06: ncm_codes e product_fiscal promovidas para relations. Evidencia: CREATE TABLE \"public\".\"ncm_codes\" em supabase/baseline/20261208120000_baseline_schema.sql:83995, PRIMARY KEY :100699, RLS habilitada em :112905, policy auth_read_ncm_codes (SELECT para authenticated, USING true) em :111165 e GRANT (inclui SELECT) para authenticated em :125755; CREATE TABLE \"public\".\"product_fiscal\" em :85531, PRIMARY KEY :101059, RLS habilitada em :113512, policies product_fiscal_authenticated_select em :113515 e product_fiscal_service_all em :113519, GRANT (inclui SELECT) para authenticated em :126116. Ambas confirmadas via pg_catalog no projeto canonico (relkind r em public; has_table_privilege(authenticated, SELECT) = true; anon sem SELECT). Passaram a ter consumidor real em src/hooks/products/useFiscalHealth.ts (tela /admin/saude-fiscal), que cruza o codigo fiscal de cada produto com a tabela de referencia para listar o que nao pode ser faturado. 2026-12-06: supplier_replenishment_events e v_suppliers_public promovidas para relations. Evidencia: CREATE TABLE \"public\".\"supplier_replenishment_events\" em supabase/baseline/20261205023000_baseline_schema.sql:29869, PRIMARY KEY :101329, RLS habilitada em :114255, policy \"auth read events\" (SELECT para authenticated, USING true) em :110454 e GRANT SELECT para authenticated em :118543; CREATE OR REPLACE VIEW \"public\".\"v_suppliers_public\" em :93220 e GRANT SELECT,MAINTAIN para authenticated em :126814. Ambas confirmadas via pg_catalog no projeto canonico (relkind r e v em public; has_table_privilege(authenticated, SELECT) = true; anon sem SELECT na tabela). Passaram a ter consumidor real em src/hooks/products/useSupplierPromises.ts (tela /admin/promessas-fornecedor), que le o historico das datas de reposicao anunciadas pelo fornecedor; a view entrou porque suppliers nao tem SELECT para authenticated. 2026-12-12: promovidas para relations 12 relacoes confirmadas no dump de producao supabase/baseline/20261210160000_baseline_schema.sql (gerado em 2026-12-10T21:20:28Z), cada uma com CREATE TABLE IF NOT EXISTS / CREATE OR REPLACE VIEW \"public\".\"<nome>\" na linha indicada: ai_routing_decisions (:80950); optimization_queue_runs (:86605); recently_viewed_products (:90370); seo_audit_log (:90935); v_dimensions_source_divergence (:94311); v_product_tags_public (:95538); v_products_dimensions_audit (:95763); v_tags_public (:97132); vw_novelties_home_highlights (:98684); vw_product_notebook_complete (:99234); vw_rupture_confidence_audit (:99750); vw_rupture_live_divergence (:99791). Todas ja tinham consumidor real em src/ e apareciam como missing_catalog_object so porque o catalogo estava parado em 2026-09-12. 2026-12-14: as treze relations que estavam em exceptions e ja aparecem expostas no PostgREST do canonico, mais consent_logs, magazine_recipient_links, magazine_recipient_opens e magazine_recipient_open_network, foram promovidas para relations. Evidencia: OpenAPI do PostgREST do projeto doufsxqlfjyuvxuezpln consultado em 2026-12-14 com a chave secreta do projeto (642 relations e 1185 rpcs expostos); as migrations 20261214120000_create_consent_logs.sql, 20261223180000_revista_link_por_cliente.sql e 20261224100000_kit_collaborator_access.sql, ainda marcadas como pendentes no ledger local, estao aplicadas no canonico.",
     "scope": "Somente nomes de objetos; nenhum dado de aplicação foi consultado."
   },
   "limitations": [
@@ -55,6 +55,8 @@
     "category_icons",
     "category_target_audiences",
     "category_variation_types",
+    "ci_vitality_alerts",
+    "ci_vitality_snapshots",
     "city_whitelist",
     "collection_items",
     "collection_items_trash",
@@ -69,13 +71,17 @@
     "companies",
     "component_media",
     "connection_test_history",
+    "consent_logs",
     "crm_callback_events",
+    "crm_seller_identity_links",
     "custom_kits",
     "device_login_notifications",
     "discount_approval_audit",
     "discount_approval_requests",
+    "e2e_cleanup_audit",
     "eco_material_config",
     "edge_function_invocations",
+    "endomarketing_themes",
     "expert_conversations",
     "expert_messages",
     "external_connections",
@@ -95,11 +101,13 @@
     "integration_credentials",
     "ip_access_control",
     "ip_whitelist",
+    "issuer_companies",
     "kill_switch_hits",
     "kit_collaborators",
     "kit_comments",
     "kit_component_print_areas",
     "kit_component_types",
+    "kit_quote_requests",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -107,6 +115,9 @@
     "magazine_public_reactions",
     "magazine_public_view_events",
     "magazine_reader_state",
+    "magazine_recipient_links",
+    "magazine_recipient_open_network",
+    "magazine_recipient_opens",
     "magazine_templates",
     "magazines",
     "magic_up_brand_kits",
@@ -150,6 +161,7 @@
     "product_component_location_techniques",
     "product_component_locations",
     "product_components",
+    "product_endomarketing",
     "product_faqs",
     "product_fiscal",
     "product_group_components",
@@ -163,6 +175,7 @@
     "product_materials",
     "product_novelties",
     "product_price_freshness_overrides",
+    "product_print_attributes",
     "product_print_positions",
     "product_qa_image_alerts",
     "product_relationships",
@@ -236,10 +249,14 @@
     "user_roles",
     "user_token_revocations",
     "v_ai_function_routing_effective",
+    "v_audit_cobertura_tecnicas",
+    "v_audit_paradoxos_gravacao",
     "v_catalog_stats",
     "v_commemorative_dates_calendar",
     "v_compras_catalogo",
     "v_dimensions_source_divergence",
+    "v_gravacao_cobertura",
+    "v_integration_credentials_metadata",
     "v_kill_switch_hits_summary",
     "v_kit_component_complete",
     "v_kit_component_print_areas_public",
@@ -282,12 +299,15 @@
   "rpcs": [
     "acquire_ai_quota",
     "admin_active_sessions",
+    "admin_execute_role_migration_batch",
     "admin_health_check_gravacao",
+    "admin_recurring_errors_last_hour",
     "admin_revoke_user_sessions",
     "audit_ownership_orphans",
     "audit_rls_matrix",
     "can_grant_mcp_full",
     "check_ai_quota",
+    "check_auth_config_status",
     "check_edge_rate_limit",
     "check_hardening_status",
     "check_image_quality_report",
@@ -309,6 +329,7 @@
     "consume_step_up_token",
     "convert_quote_to_order",
     "create_kit_quote_transactional",
+    "create_quote_approval_link",
     "create_quote_transactional",
     "e2e_cleanup_check_rate_limit",
     "ensure_default_favorite_list",
@@ -317,18 +338,34 @@
     "extract_product_material",
     "fn_add_packaging_compatibility",
     "fn_add_supplier_mapping",
+    "fn_admin_ai_quota_summary",
+    "fn_admin_anon_access_audit",
+    "fn_admin_classification_apply",
+    "fn_admin_classification_suggestions",
+    "fn_admin_classification_summary",
+    "fn_admin_discover_packagings",
+    "fn_admin_link_crm_seller",
+    "fn_admin_list_crm_seller_links",
     "fn_admin_mockup_credits_ajustar",
     "fn_admin_mockup_credits_definir_limites",
     "fn_admin_mockup_credits_painel",
     "fn_admin_mockup_credits_resetar",
     "fn_admin_reapply_product_tags",
+    "fn_admin_run_smoke_tests",
+    "fn_admin_smoke_tests_dashboard",
+    "fn_admin_spot_customization_status",
     "fn_admin_spot_removed_list",
     "fn_admin_spot_removed_revert",
     "fn_admin_spot_removed_sweep",
     "fn_admin_sync_external_connections",
+    "fn_admin_unlink_crm_seller",
+    "fn_admin_webhook_outbox_overview",
+    "fn_admin_webhook_outbox_requeue",
     "fn_anon_catalog_grant_audit_run",
     "fn_apply_crm_callback",
     "fn_approve_product_deactivation",
+    "fn_asia_image_queue_overview",
+    "fn_asia_image_queue_requeue",
     "fn_audit_category_health",
     "fn_backfill_eco_links",
     "fn_backfill_product_attributes_safe",
@@ -344,11 +381,19 @@
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
+    "fn_dev_ci_vitality",
+    "fn_dev_funil_produtos",
+    "fn_dev_index_usage_report",
+    "fn_dev_ingestion_health",
+    "fn_dev_medallion_health",
     "fn_dev_ops_connection_health",
+    "fn_dev_ops_infra_telemetry",
     "fn_dev_pipeline_health_history",
     "fn_dev_pipeline_known_issues",
+    "fn_dev_public_contract",
     "fn_dev_supplier_pipeline_health",
     "fn_find_compatible_packagings",
+    "fn_frontend_telemetry_overview",
     "fn_get_color_swatches_batch",
     "fn_get_conversion_funnel",
     "fn_get_customization_price",
@@ -368,27 +413,46 @@
     "fn_get_reposicao_listing",
     "fn_get_reposicao_variants_summary",
     "fn_get_repressed_demand",
+    "fn_get_rupture_alerts",
     "fn_get_similar_products",
     "fn_get_stock_notification_counts",
     "fn_get_stockout_alerts",
     "fn_get_supplier_mappings",
+    "fn_get_supplier_reliability",
     "fn_global_search",
+    "fn_insights_cache_count",
     "fn_list_deactivation_requests",
     "fn_log_search_analytics",
+    "fn_market_intelligence_macro",
     "fn_master_classify_product",
+    "fn_novelties_by_source",
+    "fn_novelties_pipeline_list",
+    "fn_novelties_pipeline_stats",
+    "fn_novelty_health",
+    "fn_novelty_set_flags",
     "fn_product_has_packaging",
     "fn_products_quality_dashboard",
     "fn_produtos_categoria_a_revisar",
     "fn_recomendar_tecnica",
     "fn_reject_product_deactivation",
     "fn_request_product_deactivation",
+    "fn_revoke_sessions_on_deactivate",
     "fn_run_and_persist_smoke_tests",
     "fn_rupture_by_level",
+    "fn_rupture_confidence_audit",
+    "fn_rupture_gap_purchase",
     "fn_rupture_health_check",
     "fn_rupture_quick_stats",
     "fn_save_ai_enrichment_results",
+    "fn_seo_dashboard",
+    "fn_seo_products_status",
+    "fn_seo_recalc_product",
     "fn_should_apply_kill_switch",
+    "fn_stock_cost_history",
     "fn_super_filtro_product_ids",
+    "fn_system_alerts_list",
+    "fn_system_health_overview",
+    "fn_variant_stock_freshness",
     "fn_video_queue_stats",
     "get_abc_curve",
     "get_ai_generation_stats",
@@ -419,6 +483,9 @@
     "get_profile_and_roles",
     "get_promo_sales_90d_by_product",
     "get_promo_sales_ranking",
+    "get_quote_approval_summary",
+    "get_quote_public_by_token",
+    "get_quote_public_portal",
     "get_step_up_audit",
     "get_supplier_reliability_history",
     "get_top_collected_products",
@@ -447,6 +514,9 @@
     "magazine_publish_atomic",
     "magazine_publish_v2",
     "magazine_reactivate_v2",
+    "magazine_recipient_link_create",
+    "magazine_recipient_link_revoke",
+    "magazine_recipient_progress",
     "magazine_remove_items_atomic",
     "magazine_remove_items_v2",
     "magazine_reorder_items_atomic",
@@ -457,9 +527,13 @@
     "magazine_update_item_v2",
     "magazine_update_metadata_atomic",
     "magazine_update_metadata_v2",
+    "mark_quote_approval_viewed",
+    "mark_quote_token_viewed",
+    "mark_quote_viewed",
     "mark_step_up_password_verified",
     "process_notifications_queue",
     "record_app_vital",
+    "record_consent",
     "record_dev_route_telemetry",
     "record_mcp_access_violation",
     "record_platform_failure",
@@ -471,19 +545,24 @@
     "reprocess_all_products",
     "reprocess_product_materials",
     "request_discount_approval_transactional",
+    "request_password_reset",
     "request_step_up_challenge",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
     "revoke_all_user_tokens",
     "rpc_enrich_kit_component",
+    "rpc_sales_assistant_candidates",
     "save_custom_kit_atomic",
     "search_products_semantic",
     "search_records_rerank",
     "send_digest_notification",
     "set_connection_failure_window_minutes",
     "set_connections_auto_test_interval",
+    "set_custom_kit_favorite",
     "set_custom_kit_pinned",
+    "sign_quote_public",
+    "sign_quote_response",
     "soft_delete_quote",
     "submit_quote_response",
     "validate_mcp_key",
@@ -513,54 +592,6 @@
   },
   "exceptions": [
     {
-      "kind": "rpc",
-      "name": "fn_frontend_telemetry_overview",
-      "file": "src/hooks/admin/useTelemetryOverview.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206083000_frontend_telemetry_admin_read.sql (RETURNS json; STABLE, SECURITY INVOKER, search_path fixo; REVOKE de PUBLIC e GRANT EXECUTE para authenticated) e consumida pela tela /admin/experiencia-usuario. A mesma migration cria a policy de SELECT frontend_telemetry_admin_read, que faltava: a tabela tinha grant de SELECT para authenticated sem nenhuma policy de SELECT, logo a RLS negava toda leitura. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_variant_stock_freshness",
-      "file": "src/hooks/products/useStockFreshness.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261204150000_fn_variant_stock_freshness.sql (RETURNS TABLE(variant_id uuid, stock_synced_at timestamptz); STABLE, SECURITY INVOKER, search_path fixo; REVOKE de anon e GRANT EXECUTE para authenticated) e consumida pelo badge de frescor de estoque do detalhe do produto. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_revoke_sessions_on_deactivate",
-      "file": "supabase/functions/manage-users/index.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261202144500_fn_revoke_sessions_on_deactivate.sql (SECURITY DEFINER com search_path fixo; exige is_supervisor_or_above(_caller), recusa _user_id = _caller e levanta target_still_active se o alvo ainda esta ativo) e chamada pela edge manage-users quando is_active passa a false. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_dev_ops_infra_telemetry",
-      "file": "src/hooks/admin/useOpsInfraTelemetry.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261126052000_ops_infra_telemetry_dev_rpc.sql (SECURITY DEFINER, exige is_dev(auth.uid()) e levanta 42501 para os demais) que serve a tela /admin/infra-ops a partir do schema ops (deny-all, sem GRANT a anon/authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "relation",
-      "name": "crm_seller_identity_links",
-      "file": "supabase/functions/crm-db-bridge/index.ts",
-      "occurrences": 3,
-      "stage": 103,
-      "reason": "Tabela canônica versionada na migration 20261107134429, ainda pendente do workflow E15. Remover esta exceção source-scoped e promover a relação ao catálogo somente após aplicação, verificação via pg_catalog e recaptura administrativa."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_ema_pipeline_health",
-      "file": "src/hooks/stock/useEmaPipelineHealth.ts",
-      "occurrences": 1,
-      "stage": 46,
-      "reason": "RPC ausente com consumidores ativos; investigar equivalente antes de qualquer migration."
-    },
-    {
       "kind": "relation",
       "name": "bitrix_clients",
       "file": "supabase/functions/bitrix-sync/index.ts",
@@ -586,46 +617,6 @@
     },
     {
       "kind": "relation",
-      "name": "e2e_cleanup_audit",
-      "file": "supabase/functions/e2e-cleanup/index.ts",
-      "occurrences": 5,
-      "stage": 45,
-      "reason": "Auditoria de limpeza E2E ainda precisa ser isolada ou receber contrato de teste na etapa 045."
-    },
-    {
-      "kind": "relation",
-      "name": "simulation_logs",
-      "file": "supabase/functions/simulation-orchestrator/index.ts",
-      "occurrences": 1,
-      "stage": 40,
-      "reason": "Persistência do simulador está sob decisão de contrato; nenhuma tabela será criada sem autorização de BD."
-    },
-    {
-      "kind": "relation",
-      "name": "simulation_runs",
-      "file": "supabase/functions/simulation-orchestrator/index.ts",
-      "occurrences": 3,
-      "stage": 40,
-      "reason": "Persistência do simulador está sob decisão de contrato; nenhuma tabela será criada sem autorização de BD."
-    },
-    {
-      "kind": "relation",
-      "name": "webhook_events",
-      "file": "supabase/functions/webhook-inbound/index.ts",
-      "occurrences": 1,
-      "stage": 38,
-      "reason": "Handler legado será reconciliado ao contrato aprovado de webhook-inbound na etapa 038."
-    },
-    {
-      "kind": "relation",
-      "name": "kit_quote_requests",
-      "file": "src/pages/kit-builder/useKitBuilderQuote.ts",
-      "occurrences": 1,
-      "stage": 21,
-      "reason": "A migration forward-only 20260911172000 e os types versionados contêm o ledger, mas o catálogo pg_catalog de 2026-08-26 antecede sua criação; remover esta exceção source-scoped após recaptura administrativa do projeto canônico."
-    },
-    {
-      "kind": "relation",
       "name": "xbz_image_import_staging",
       "file": "supabase/functions/xbz-image-uploader/index.ts",
       "occurrences": 1,
@@ -634,531 +625,11 @@
     },
     {
       "kind": "rpc",
-      "name": "fn_get_rupture_alerts",
-      "file": "src/hooks/stock/useRuptureAlerts.ts",
-      "occurrences": 1,
-      "stage": 102,
-      "reason": "RPC ausente no canonico (confirmado via pg_catalog em 2026-11-02, zero linhas em pg_proc; tambem ausente de supabase_migrations.schema_migrations). Existe migration pronta no repo (supabase/migrations/20261112011000_fix_sb0003_fn_get_rupture_alerts.sql, incidente SB-0003) que cria a funcao, mas nunca foi aplicada em producao via db-apply-migration.yml. Consumidor ativo: useRuptureAlerts.ts, feature flag useEmaRupture. Remover esta excecao e registrar o RPC como confirmado so depois do PO rodar essa migration no canonico."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_smoke_tests_dashboard",
-      "file": "src/hooks/admin/useSmokeTests.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC nasce na migration supabase/migrations/20261112120100_fix_smoke_tests_dashboard_admin_rpc.sql (SECURITY DEFINER, exige is_admin_or_above; views v_smoke_tests_* sem SELECT para authenticated desde 20260716192234). Ausente do pg_catalog do canonico ate essa migration ser aplicada via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de confirmar via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_run_smoke_tests",
-      "file": "src/hooks/admin/useSmokeTests.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC nasce na migration supabase/migrations/20261112120100_fix_smoke_tests_dashboard_admin_rpc.sql (SECURITY DEFINER, exige is_admin_or_above; views v_smoke_tests_* sem SELECT para authenticated desde 20260716192234). Ausente do pg_catalog do canonico ate essa migration ser aplicada via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de confirmar via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_dev_medallion_health",
-      "file": "src/hooks/admin/useMedallionHealth.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC nova criada pela migration supabase/migrations/20261112120300_fix_medallion_health_dev_rpc.sql (SECURITY DEFINER, so papel dev), que substitui a leitura direta de vw_medallion_coverage/v_pipeline_progress revogada de authenticated em 20260716192234. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_dev_funil_produtos",
-      "file": "src/hooks/admin/useFunilProdutos.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC nova criada pela migration supabase/migrations/20261211070000_f4d_fn_dev_funil_produtos.sql (F4d do plano BSG: funil Bronze/Prata/Ouro por fornecedor; SECURITY DEFINER, so papel dev, leitura pura). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_insights_cache_count",
-      "file": "src/pages/admin/ai-usage/MarketIntelInsightsUsagePanel.tsx",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261112120400_fn_insights_cache_count.sql (contagem agregada de dashboard_insights_cache com guarda can_view_telemetry), ainda nao aplicada no canonico. Ate a aplicacao via db-apply-migration.yml o painel mostra 'indisponivel' em vez de 0. Remover esta excecao e registrar o RPC em rpcs depois de confirmar via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "request_password_reset",
-      "file": "src/hooks/auth/usePasswordResetRequests.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261112120900_fix_password_reset_request_rpc_anon.sql (SECURITY DEFINER, EXECUTE para anon/authenticated), ainda nao aplicada no canonico. Remover esta excecao e registrar o RPC em rpcs depois de aplicar via db-apply-migration.yml e confirmar via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "admin_execute_role_migration_batch",
-      "file": "src/hooks/admin/useRoleMigration.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261112120600_admin_execute_role_migration_batch_rpc.sql (wrapper SECURITY DEFINER dev+aal2 que repassa para execute_role_migration_batch), ainda nao aplicada no canonico. Remover esta excecao e registrar o RPC em rpcs depois de aplicar via db-apply-migration.yml e confirmar via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_get_supplier_reliability",
-      "file": "src/hooks/inventory/useSupplierReliabilityServer.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261112120000_fix_fn_get_supplier_reliability.sql (SECURITY DEFINER sobre mv_supplier_reliability, restrita a is_supervisor_or_above), ainda nao aplicada no canonico. Remover esta excecao e registrar o RPC em rpcs depois de aplicar via db-apply-migration.yml e confirmar via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_market_intelligence_macro",
-      "file": "src/hooks/intelligence/useMarketIntelligenceMacro.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261115130100_fn_market_intelligence_macro.sql (agregacao macro de stock_daily_summary no servidor, SECURITY INVOKER; depende do indice 20261115130000), ainda nao aplicada no canonico. Remover esta excecao e registrar o RPC em rpcs depois de aplicar via db-apply-migration.yml e confirmar via pg_catalog."
-    },
-    {
-      "kind": "relation",
-      "name": "endomarketing_themes",
-      "file": "src/components/admin/products/productMarketingData.ts",
-      "occurrences": 1,
-      "stage": 67,
-      "reason": "Tabela criada pela migration supabase/migrations/20261113140000_marketing_tab_links_rls_and_endomarketing.sql (aba Marketing do produto, endomarketing separado por decisao do dono), ainda NAO aplicada em producao em 2026-11-13. Ate a aplicacao via db-apply-migration.yml a aba mostra so a categoria Endomarketing como 'nao carregou' (as outras funcionam). Remover esta excecao e mover o nome para relations depois de confirmar a tabela via pg_catalog apos aplicar."
-    },
-    {
-      "kind": "relation",
-      "name": "product_endomarketing",
-      "file": "src/components/admin/products/productMarketingData.ts",
-      "occurrences": 4,
-      "stage": 67,
-      "reason": "Tabela criada pela migration supabase/migrations/20261113140000_marketing_tab_links_rls_and_endomarketing.sql (aba Marketing do produto, endomarketing separado por decisao do dono), ainda NAO aplicada em producao em 2026-11-13. Ate a aplicacao via db-apply-migration.yml a aba mostra so a categoria Endomarketing como 'nao carregou' (as outras funcionam). Remover esta excecao e mover o nome para relations depois de confirmar a tabela via pg_catalog apos aplicar."
-    },
-    {
-      "kind": "rpc",
-      "name": "rpc_sales_assistant_candidates",
-      "file": "src/hooks/assistant/useSalesAssistantCandidates.ts",
-      "occurrences": 1,
-      "stage": 115,
-      "reason": "RPC versionada na migration 20261115034500 (assistente Encaixe do Cliente), ainda pendente do workflow E15 — conferido no canônico em 2026-11-15: pg_proc = 0 e version fora de schema_migrations. Remover esta exceção source-scoped e promover a RPC a `rpcs` somente após a aplicação por db-apply-migration.yml, verificação via pg_catalog e recaptura administrativa."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_list_crm_seller_links",
-      "file": "src/hooks/admin/useCrmSellerLinks.ts",
-      "occurrences": 1,
-      "stage": 105,
-      "reason": "RPC criada na migration 20261126060000 (tela /admin/vinculos-vendedor-crm), ainda pendente de aplicacao em producao por Regra 8. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e recaptura administrativa, com confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_link_crm_seller",
-      "file": "src/hooks/admin/useCrmSellerLinks.ts",
-      "occurrences": 1,
-      "stage": 105,
-      "reason": "RPC criada na migration 20261126060000 (tela /admin/vinculos-vendedor-crm), ainda pendente de aplicacao em producao por Regra 8. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e recaptura administrativa, com confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_unlink_crm_seller",
-      "file": "src/hooks/admin/useCrmSellerLinks.ts",
-      "occurrences": 1,
-      "stage": 105,
-      "reason": "RPC criada na migration 20261126060000 (tela /admin/vinculos-vendedor-crm), ainda pendente de aplicacao em producao por Regra 8. Remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e recaptura administrativa, com confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_ai_quota_summary",
-      "file": "src/hooks/admin/useAiQuotaSummary.ts",
-      "occurrences": 1,
-      "stage": 106,
-      "reason": "RPC criada na migration 20261126191200 (painel /admin/consumo-ia, aba de cota por usuario), ainda pendente de aplicacao em producao. Mesma natureza da 105 (fn_admin_* criada e nao aplicada): remover esta excecao source-scoped e promover ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_anon_access_audit",
-      "file": "src/hooks/security/useAnonAccessAudit.ts",
-      "occurrences": 1,
-      "stage": 107,
-      "reason": "Wrapper admin criado na migration 20261126192900 (aba Raio-x do acesso anon em /admin/seguranca-acesso), pendente de aplicacao em producao por Regra 8. A funcao de base fn_anon_access_audit tem EXECUTE apenas para service_role no baseline 20261126130000; esta excecao source-scoped deve ser removida e promovida ao catalogo somente apos o apply via db-apply-migration.yml e confirmacao em pg_proc."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_classification_summary",
-      "file": "src/hooks/admin/useClassificationAudit.ts",
-      "occurrences": 1,
-      "stage": 108,
-      "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais) que serve a aba Classificacao de /admin/cadastros a partir do schema classification_audit (deny-all). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_classification_suggestions",
-      "file": "src/hooks/admin/useClassificationAudit.ts",
-      "occurrences": 1,
-      "stage": 108,
-      "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais) que lista as sugestoes de categoria para a aba Classificacao de /admin/cadastros. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_classification_apply",
-      "file": "src/hooks/admin/useClassificationAudit.ts",
-      "occurrences": 1,
-      "stage": 108,
-      "reason": "RPC criada pela migration supabase/migrations/20261126211200_admin_classification_audit_rpc.sql (SECURITY DEFINER, guard is_admin_or_above, 42501 para os demais); wrapper auditado da RPC de escrita service_role-only apply_high_confidence_suggestions, usado pelo dialogo de aplicacao da aba Classificacao. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "relation",
-      "name": "v_gravacao_cobertura",
-      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (92 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
-    },
-    {
-      "kind": "relation",
-      "name": "v_audit_cobertura_tecnicas",
-      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (17 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
-    },
-    {
-      "kind": "relation",
-      "name": "v_audit_paradoxos_gravacao",
-      "file": "src/hooks/gravacao/useEngravingCoverage.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View de auditoria de gravacao lida pelo painel /admin/auditoria-propriedade (src/hooks/gravacao/useEngravingCoverage.ts). A view ja existe em producao — a migration supabase/migrations/20261207172000_grant_select_views_auditoria_gravacao.sql registra a medicao feita em doufsxqlfjyuvxuezpln em 2026-12-07 (4390 linhas, authenticated SELECT false, anon SELECT false) — mas esta sem GRANT SELECT para authenticated, e o GRANT depende do workflow E15 (db-apply-migration.yml, version=20261207172000). A view e security_invoker=true e as tabelas-base tem RLS, portanto o GRANT nao amplia linha visivel. Nao foi possivel confirmar no pg_catalog nesta sessao (MCP do Supabase recusado), por isso entra como excecao source-scoped e nao como relacao canonica. Remover esta excecao e promover ao catalogo somente apos aplicar a migration, conferir via pg_catalog e recapturar."
-    },
-    {
-      "kind": "relation",
-      "name": "v_integration_credentials_metadata",
-      "file": "src/pages/admin/AdminConexoesStatusPage.tsx",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "View canonica versionada na migration supabase/migrations/20261207092500_view_metadado_credenciais_integracao.sql (security_invoker=false + security_barrier=true, guarda de linha public.is_admin_or_above(), SELECT so para authenticated, REVOKE de PUBLIC e anon; nunca expoe secret_value, notes ou metadata), ainda pendente do workflow E15. Substitui a leitura direta de integration_credentials na tela /admin/conexoes/status, que hoje erra porque authenticated nao tem SELECT na tabela e as 4 politicas nunca disparam. Remover esta excecao source-scoped e promover a relacao ao catalogo somente apos aplicacao via db-apply-migration.yml (version=20261207092500), verificacao via pg_catalog e recaptura administrativa."
-    },
-    {
-      "kind": "relation",
-      "name": "product_print_attributes",
-      "file": "src/components/admin/products/sections/engraving/useProductPrintAttributes.ts",
-      "occurrences": 2,
-      "stage": 104,
-      "reason": "Tabela criada por supabase/migrations/20261206233000_modelo_squeeze_garrafas.sql (linha 44), que o supabase/MIGRATIONS_SYNC_LOG.md registra como aplicada em producao em 2026-12-10 (sha256 5b69737d...a89f04, version presente em supabase_migrations.schema_migrations). Portanto a relacao deve existir no canonico, mas nao foi possivel confirmar via pg_catalog nesta sessao (MCP do Supabase recusado), e o catalogo de relations e uma captura de 2026-09-12, anterior a tabela. Por isso entra como excecao source-scoped e nao como relacao canonica. RLS e policies vem da propria migration. Remover esta excecao e promover ao catalogo apos recaptura administrativa com pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_discover_packagings",
-      "file": "src/hooks/products/usePackagingAdminTools.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209163000_fn_admin_discover_packagings.sql (nesta PR), consumida por src/hooks/products/usePackagingAdminTools.ts. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e promover o objeto para o catalogo apos o apply, confirmado via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_spot_customization_status",
-      "file": "src/hooks/admin/useSpotCustomizationStatus.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (agregados do pipeline de preco de gravacao Spot; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_webhook_outbox_overview",
-      "file": "src/hooks/admin/useWebhookOutbox.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (contagem e itens da webhook_outbox sem payload; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_admin_webhook_outbox_requeue",
-      "file": "src/hooks/admin/useWebhookOutbox.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209111500_orfaos_outbox_webhook_e_status_spot_customizacao.sql (reenfileira evento dead_letter/failed; SECURITY DEFINER com search_path fixo, guarda is_admin_or_above(auth.uid()) dentro da funcao; REVOKE de PUBLIC/anon e GRANT EXECUTE so para authenticated). Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_system_health_overview",
-      "file": "src/hooks/admin/useSystemHealth.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206094500_saude_banco_para_de_mentir.sql (RETURNS json; SECURITY DEFINER com search_path fixo; exige is_admin_or_above((SELECT auth.uid())) e levanta 42501 caso contrario; chama fn_system_health_summary() dentro de bloco EXCEPTION e devolve summary_error quando ela falha; REVOKE de PUBLIC e GRANT EXECUTE para authenticated) e consumida pela tela /admin/saude-banco. Ainda nao aplicada no canonico via db-apply-migration.yml. Remover esta excecao e registrar o RPC em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "relation",
-      "name": "stock_notes",
-      "file": "src/hooks/stock/useStockNotes.ts",
-      "occurrences": 3,
-      "stage": 51,
-      "reason": "Tabela ausente no canonico (confirmado via pg_catalog em 2026-11-02, zero linhas em pg_class; tambem ausente de supabase_migrations.schema_migrations). Existe migration pronta no repo (supabase/migrations/20261031000000_create_stock_notes.sql, criada apos a captura deste catalogo em 2026-09-12) que cria a tabela com RLS e trigger, mas nunca foi aplicada. useStockNotes.ts nao tem nenhum importador em src/ hoje (hook orfao) — nao quebra producao, mas aplicar a migration sem decisao do PO sobre a feature repetiria o problema. Remover esta excecao so apos o PO decidir: aplicar a migration + ligar a UI, ou remover o hook morto."
-    },
-    {
-      "kind": "rpc",
-      "name": "check_auth_config_status",
-      "file": "src/lib/auth/auth-audit.ts",
-      "occurrences": 1,
-      "stage": 48,
-      "reason": "Fallback deliberado de runAuthAudit; decidir ligação ou aposentadoria antes de criar RPC."
-    },
-    {
-      "kind": "rpc",
-      "name": "create_quote_transactional",
-      "file": "src/pages/kit-builder/useKitBuilderQuote.ts",
-      "occurrences": 1,
-      "stage": 147,
-      "reason": "Adoção transacional do Kit Maker: types e migration forward-only registram a RPC, mas ela está ausente do catálogo pg_catalog temporário. Remover após consulta read-only ao canônico confirmar assinatura e grants e renovar o catálogo."
-    },
-    {
-      "kind": "relation",
-      "name": "issuer_companies",
-      "file": "src/hooks/quotes/useQuoteIssuerCompany.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "Tabela criada pela migration supabase/migrations/20261220090000_dd133_empresa_emissora_proposta.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em relations após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "admin_recurring_errors_last_hour",
-      "file": "src/pages/admin/telemetry/useRecurringErrors.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209230002_admin_recurring_errors_last_hour.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "create_quote_approval_link",
-      "file": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206160000_quote_approval_public_flow.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_asia_image_queue_overview",
-      "file": "src/hooks/admin/useAsiaImageQueue.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206092000_fila_imagens_asia_destrava_e_expoe.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_asia_image_queue_requeue",
-      "file": "src/hooks/admin/useAsiaImageQueue.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206092000_fila_imagens_asia_destrava_e_expoe.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_dev_index_usage_report",
-      "file": "src/hooks/admin/useIndexUsageReport.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209210001_infra_ops_index_usage_ingestion_health.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_dev_ingestion_health",
-      "file": "src/hooks/admin/useIngestionHealth.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209210001_infra_ops_index_usage_ingestion_health.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_dev_public_contract",
-      "file": "src/hooks/admin/usePublicContract.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261209230000_fn_dev_public_contract.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_novelties_by_source",
-      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_novelties_pipeline_list",
-      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_novelties_pipeline_stats",
-      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_novelty_health",
-      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_novelty_set_flags",
-      "file": "src/hooks/admin/useNoveltiesPipeline.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206190000_fn_novidades_pipeline.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_rupture_confidence_audit",
-      "file": "src/hooks/stock/useRupturePurchasePlan.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261216094516_fn_rupture_plano_compra.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_rupture_gap_purchase",
-      "file": "src/hooks/stock/useRupturePurchasePlan.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261216094516_fn_rupture_plano_compra.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_seo_dashboard",
-      "file": "src/hooks/admin/useSeoCatalog.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_seo_products_status",
-      "file": "src/hooks/admin/useSeoCatalog.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_seo_recalc_product",
-      "file": "src/hooks/admin/useSeoCatalog.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206163000_fix_seo_score_e_rpcs.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_stock_cost_history",
-      "file": "src/hooks/intelligence/useStockCostHistory.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261207012000_fecha_custo_fornecedor_para_vendedor.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_system_alerts_list",
-      "file": "src/hooks/admin/useSystemAlerts.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206150000_fn_system_alerts_list.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "get_quote_approval_summary",
-      "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206160000_quote_approval_public_flow.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "get_quote_public_by_token",
-      "file": "src/hooks/quotes/usePublicQuoteApproval.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261222140000_public_quote_portal.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "get_quote_public_portal",
-      "file": "src/hooks/quotes/useQuotePublicPortal.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261222130000_quote_public_approval_portal.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "mark_quote_approval_viewed",
-      "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261206160000_quote_approval_public_flow.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "mark_quote_token_viewed",
-      "file": "src/hooks/quotes/useQuotePublicPortal.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261222130000_quote_public_approval_portal.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "mark_quote_viewed",
-      "file": "src/hooks/quotes/usePublicQuoteApproval.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261222140000_public_quote_portal.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
       "name": "promo_colaboradores_publicos",
       "file": "supabase/functions/dp-colaboradores-bridge/index.ts",
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC do banco do Departamento Pessoal, não do Gifts: a edge supabase/functions/dp-colaboradores-bridge/index.ts chama via cliente externo (EXTERNAL_DP_URL), e a definição está em supabase/migrations/20261206140000_dp_promo_colaboradores_publicos.sql, marcada no ledger para aplicar no banco do DP. Nunca vai existir no pg_catalog do Gifts; remover esta exceção quando a migration sair da pasta do Gifts e o scanner reconhecer o cliente externo."
-    },
-    {
-      "kind": "rpc",
-      "name": "sign_quote_public",
-      "file": "src/hooks/quotes/usePublicQuoteApproval.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261222140000_public_quote_portal.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "sign_quote_response",
-      "file": "src/hooks/quotes/useQuotePublicPortal.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "RPC criada pela migration supabase/migrations/20261222130000_quote_public_approval_portal.sql. Em 2026-12-13 o objeto foi confirmado em pg_catalog numa cópia local com a cadeia completa de migrations; o catálogo de 2026-12-12 não o tinha porque o chamador entrou na main depois. Não confirmado no pg_catalog da produção. Remover esta exceção e registrar o objeto em rpcs após recaptura administrativa da produção."
-    },
-    {
-      "kind": "rpc",
-      "name": "fn_dev_ci_vitality",
-      "file": "src/hooks/admin/useCiVitality.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "Criada pela migration supabase/migrations/20261224170000_ci_vitality_monitor.sql (PR #5371), ainda nao aplicada no canonico via db-apply-migration.yml (conferido via pg_catalog em 2026-12-13: objeto ausente). Remover esta excecao e registrar em rpcs so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "relation",
-      "name": "ci_vitality_snapshots",
-      "file": "supabase/functions/ci-vitality-monitor/index.ts",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "Criada pela migration supabase/migrations/20261224170000_ci_vitality_monitor.sql (PR #5371), ainda nao aplicada no canonico via db-apply-migration.yml (conferido via pg_catalog em 2026-12-13: objeto ausente). Remover esta excecao e registrar em relations so depois de aplicada e confirmada via pg_catalog."
-    },
-    {
-      "kind": "relation",
-      "name": "ci_vitality_alerts",
-      "file": "supabase/functions/ci-vitality-monitor/index.ts",
-      "occurrences": 4,
-      "stage": 103,
-      "reason": "Criada pela migration supabase/migrations/20261224170000_ci_vitality_monitor.sql (PR #5371), ainda nao aplicada no canonico via db-apply-migration.yml (conferido via pg_catalog em 2026-12-13: objeto ausente). Remover esta excecao e registrar em relations so depois de aplicada e confirmada via pg_catalog."
     }
   ],
   "dynamic_baseline": [
@@ -1569,6 +1040,22 @@
       "occurrences": 1,
       "stage": 53,
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
+    },
+    {
+      "kind": "rpc",
+      "file": "supabase/functions/_shared/rate-limit-guard.ts",
+      "receiver": "client",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Despacho dinamico: `rpc: (fn, args) => client.rpc(fn, args)` em liveDeps() repassa a funcao que o chamador passou explicitamente. Hoje so existe um chamador (supabase/functions/check-login/index.ts) e a funcao literal e `check_rate_limit`, medida como exposta no PostgREST do projeto canonico em 2026-12-14. O nome nunca vem de entrada do usuario. Nova ocorrencia neste arquivo exige revisao de contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
     }
   ]
 }

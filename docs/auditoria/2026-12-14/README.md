@@ -68,7 +68,7 @@ Passaram por PR, foram mergeadas, o front foi para o ar — e o banco nunca rece
 
 | O que está morto em produção | Migration que falta aplicar |
 |---|---|
-| Enviar a revista por link para cada cliente (diálogo, tela do cliente e registro de leitura prontos) | `20261223150000_revista_link_por_cliente.sql` |
+| Enviar a revista por link para cada cliente (diálogo, tela do cliente e registro de leitura prontos) | `20261223180000_revista_link_por_cliente.sql (aplicada em produção fora do fluxo do workflow; conferida em 2026-12-14 — ver docs/auditoria/2026-12-14/RECONCILIACAO-APPLY-20261214.md)` |
 | Colaborador convidado para um kit não consegue nem abrir o kit | `20261223190000`, `20261224100000` |
 | PDFs de proposta no balde `art-files` podem ser baixados por **qualquer vendedor logado** — preço, desconto e margem de outro vendedor | `20261223110000_art_files_leitura_por_dono.sql` |
 | Catálogo e estoque da SPOT congelados: o preço que o vendedor vê é de **junho** | 4 migrations de cron SPOT |

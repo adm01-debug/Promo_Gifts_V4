@@ -474,7 +474,7 @@ src/pages/quotes/QuoteViewPage.tsx:82 `const [approvalOpen, setApprovalOpen] = u
 
 **Correção do verificador**
 
-O fato é exato, mas não é uma funcionalidade esquecida: é código desligado de propósito. A geração de link por clique foi desativada pela decisão do dono de 13/12/2026 (src/components/quotes/QuoteApprovalLinkButton.tsx:49-51 troca o botão pelo QuoteChampionsOwnershipNotice, e supabase/migrations/20261224190000:219 revoga create_quote_approval_link de anon/authenticated). "Ligar um gatilho" iria contra a decisão e esbarraria no banco; o que falta é decidir entre remover o dialog ou documentar no ponto de uso que ele está desligado. Severidade baixa (código morto), não alta.
+O fato é exato, mas não é uma funcionalidade esquecida: é código desligado de propósito. A geração de link por clique foi desativada pela decisão do dono de 13/12/2026 (src/components/quotes/QuoteApprovalLinkButton.tsx:49-51 troca o botão pelo QuoteChampionsOwnershipNotice, e supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql:219 revoga create_quote_approval_link de anon/authenticated). "Ligar um gatilho" iria contra a decisão e esbarraria no banco; o que falta é decidir entre remover o dialog ou documentar no ponto de uso que ele está desligado. Severidade baixa (código morto), não alta.
 
 ---
 
@@ -1060,7 +1060,7 @@ Linha do catch e 86-88, nao 85-87 (diferenca de uma linha; o resto das citacoes 
 
 **O que falta**
 
-Aplicar 20261223150000_revista_link_por_cliente.sql. O front inteiro já está pronto e mergeado (diálogo de envio, tela do cliente, registro de leitura), mas chama objetos que não existem em produção, então a ação falha.
+Aplicar 20261223180000_revista_link_por_cliente.sql (aplicada em produção fora do fluxo do workflow; conferida em 2026-12-14 — ver docs/auditoria/2026-12-14/RECONCILIACAO-APPLY-20261214.md). O front inteiro já está pronto e mergeado (diálogo de envio, tela do cliente, registro de leitura), mas chama objetos que não existem em produção, então a ação falha.
 
 **Evidência**
 
