@@ -3498,3 +3498,11 @@ Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas 
 Aplicada em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, depois de o harness real passar num Postgres 16 descartavel (antes/depois iguais ao esperado, migration aplicada duas vezes sem erro, rollback volta ao estado de antes). Recupera integralmente a PR #5400.
 
 - `20261224230000` — is_admin(uuid) e is_admin() passam a usar dev/admin/manager; supervisor deixa de herdar as 275 policies admin — SHA256 `88f5ede3e9e8a300056fbe6f09c768f122156e875f42e14582bb49cf8c69e9c4`
+
+## 2026-12-14 — cron de desconto, gate das views e relock da esteira
+
+Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas antes em BEGIN/ROLLBACK, recuperando integralmente #5412, #5415 e #5413 (mesmo SQL; so o recibo e novo).
+
+- `20261214100000` (#5412) — cron diario (03:45) marca como expired os pedidos de desconto vencidos — SHA256 `7f29871a18ef33a0dbdf5fc8358d84add364861673d7a8c60f63bb130de30e1c`
+- `20261214130000` (#5415) — v_compras_precos_variante, v_system_health_dashboard e vw_system_health_quick passam a exigir supervisor ou acima — SHA256 `cca3a6074e8c868a10a29802249b2d26d1386b064504182f0cf350054e5aa0d5`
+- `20261214140000` (#5413) — reaplica o lockdown das 33 RPCs internas da esteira — SHA256 `bec248b2d68d77417474ef50f777a1a08aef31afbdc723005724e9369a140a5d`
