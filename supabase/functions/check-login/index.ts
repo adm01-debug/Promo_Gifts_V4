@@ -20,6 +20,7 @@ import { buildPublicCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { z } from '../_shared/zod-validate.ts';
+import { enforcePublicRateLimit } from '../_shared/rate-limit-guard.ts';
 
 const CORS = buildPublicCorsHeaders({ allowMethods: 'POST, OPTIONS' });
 
@@ -82,6 +83,18 @@ Deno.serve(async (req: Request) => {
       { status: 405, headers: { ...CORS, 'Content-Type': 'application/json' } }
     );
   }
+
+  // Rajada por IP: o lockout de fn_check_login_allowed é por e-mail e cada
+  // chamada é uma consulta ao banco, então nada impede um anônimo de varrer
+  // e-mails nesta edge. 60/min por IP cobre escritório atrás de NAT e corta
+  // rajada automatizada; o guard falha aberto se a RPC cair.
+  const limited = await enforcePublicRateLimit(req, {
+    endpoint: 'check-login',
+    maxRequests: 60,
+    windowSeconds: 60,
+    blockSeconds: 120,
+  });
+  if (limited) return limited;
 
   try {
     let body: Record<string, unknown> = {};
