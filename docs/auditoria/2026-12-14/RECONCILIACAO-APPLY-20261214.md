@@ -52,3 +52,25 @@ Prova independente de data: `#5411` (`04dcc18ecae`, 2026-12-14 09:45) regenerou
 Os ledgers foram sincronizados (`supabase/MIGRATIONS_SYNC_LOG.md`) e a baseline de soft-delete
 passou a reconhecer as duas migrations de `consent_logs`. Nenhuma migration foi reaplicada:
 aplicar de novo seria `no-op` (`CREATE TABLE IF NOT EXISTS`) e o ledger já registra a versão.
+
+## Exceções órfãs no catálogo de referências
+
+Duas das 11 exceções restantes escondiam referências a objetos que **existem**:
+
+| Exceção | Arquivo | Situação real |
+|---|---|---|
+| `create_quote_transactional` (rpc) | `src/pages/kit-builder/useKitBuilderQuote.ts` | existe em produção e já estava em `rpcs` |
+| `stock_notes` (relation) | `src/hooks/stock/useStockNotes.ts` | existe em produção e já estava em `relations` |
+
+O gate só consulta a exceção quando `available` é falso (`scripts/check-supabase-reference-catalog.mjs:457-470`), então uma exceção para objeto já catalogado nunca é consumida e não é sinalizada — fica órfã e mascara a evidência de que o objeto existe. As duas foram removidas: `exceptions` 11 → 9.
+
+Consequência de negócio: o orçamento pelo Kit Maker (`quoteService.ts:223`, `create_quote_transactional` /
+`create_quote_with_discount_approval_transactional`, ambas medidas como expostas) e as notas de estoque
+(`useStockNotes`) **não** estão mortos por falta de DDL.
+
+### Exceções que continuam legítimas (9)
+
+Objetos medidos como **ausentes** no PostgREST em 2026-12-14:
+
+`fn_ema_pipeline_health`, `bitrix_clients`, `bitrix_deals`, `sync_logs`, `simulation_logs`,
+`simulation_runs`, `webhook_events`, `xbz_image_import_staging`, `promo_colaboradores_publicos`.
