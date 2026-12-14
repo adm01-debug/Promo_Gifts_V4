@@ -4901,7 +4901,7 @@
    {
     "pacote": "@elevenlabs/react",
     "servico": "ElevenLabs",
-    "versao": "^1.26.1"
+    "versao": "^1.26.2"
    },
    {
     "pacote": "@tanstack/react-query",
@@ -4911,7 +4911,7 @@
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.26.0"
+    "versao": "^11.27.0"
    },
    {
     "pacote": "@supabase/supabase-js",

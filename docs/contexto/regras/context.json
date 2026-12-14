@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "72b7e57e262b9e63ace1ddbdc1e29c7931fd9da3",
+  "sha": "d5d626e83d2c63241993836e01648827e058d002",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-14 18:54 UTC",
+  "generated_at": "2026-12-14 21:45 UTC",
   "files_total": 13051,
   "code_files": 10766,
-  "code_lines": 1538382
+  "code_lines": 1538386
  },
  "version": "1.3.2",
- "facts_hash": "8e0559beb865ab7f",
+ "facts_hash": "d0a315910300d2d5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -138438,7 +138438,7 @@
   {
    "module": "src/pages",
    "files": 484,
-   "lines": 104014,
+   "lines": 104018,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -515012,14 +515012,14 @@
   },
   "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts": {
    "path": "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
-   "lines": 78,
+   "lines": 82,
    "exports": [
     "function syncQuoteToPromoChampions"
    ],
    "errors": [
     "Orçamento sem identificador válido"
    ],
-   "doc": "Promo Champions sync — dispara evento `quote.sent` via webhook-dispatcher. Reaproveita a infra do outbound_webhooks (registro em /admin/conexoes). Idempotência é garantida pelo próprio dispatcher via correlation key do payload."
+   "doc": "Promo Champions sync ? chama o edge `quote-sync-promo-champions`, que l? o or?amento COMPLETO no banco (cabe?alho + itens + grava??es) e faz POST em `receive-quote-webhook` do Promo Champions com `x-api-key` = `QUOTE_SYNC_API_KEY`. N?o passa pelo `webhook-dispatcher`/`outbound_webhooks`: aquele cana …"
   },
   "src/pages/quotes/quote-view/QuoteUnavailableState.test.tsx": {
    "path": "src/pages/quotes/quote-view/QuoteUnavailableState.test.tsx",
@@ -580354,10 +580354,40 @@
   }
  },
  "git": {
-  "sha": "72b7e57e262b9e63ace1ddbdc1e29c7931fd9da3",
+  "sha": "d5d626e83d2c63241993836e01648827e058d002",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "d5d626e",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps): bump the production-minor-patch group with 2 updates (#5439)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "c1dad0e",
+    "date": "2026-12-14",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps)(deps-dev): bump @eslint/js (#5438)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "eb42bbb",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(champions): marca a porta antiga como obsoleta e corrige o comentário do sync (#5442)",
+    "files": [
+     "docs/promo-champions/README.md",
+     "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts"
+    ]
+   },
    {
     "sha": "72b7e57",
     "date": "2026-12-14",
@@ -580724,61 +580754,20 @@
      "src/components/quotes/QuoteApprovalLinkDialog.tsx",
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "7b17cec",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): dossiê do que falta implementar no sistema (14/12) (#5402)",
-    "files": [
-     "docs/auditoria/2026-12-14/README.md",
-     "docs/auditoria/2026-12-14/itens.csv",
-     "docs/auditoria/2026-12-14/itens.md"
-    ]
-   },
-   {
-    "sha": "4dcc18e",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(tipos): consent_logs e record_consent refletem o banco real (destrava o typecheck da main) (#5411)",
-    "files": [
-     "docs/TYPES_INVENTORY_REMOVAL_ALLOWLIST.json",
-     "src/integrations/supabase/types.ts",
-     "src/lib/legal/consent.ts"
-    ]
-   },
-   {
-    "sha": "291c8ff",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs: atualiza pendências do sistema (14/12) com recorte P0/P1 pós-05/12 (#5401)",
-    "files": [
-     "docs/estado/BACKLOG_PRODUCAO.md",
-     "docs/pendencias/_atualizacao-2026-12-14.md",
-     "docs/pendencias/itens-2026-12-14.csv"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
-    5
+    7
    ],
    [
     "package.json",
-    5
+    7
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     4
-   ],
-   [
-    "docs/auditoria/2026-12-14/itens.csv",
-    3
-   ],
-   [
-    "docs/auditoria/2026-12-14/itens.md",
-    3
    ],
    [
     "_resgate/2026-12-14/ORIGEM.md",
@@ -580786,6 +580775,14 @@
    ],
    [
     "_resgate/2026-12-14/README.md",
+    2
+   ],
+   [
+    "docs/auditoria/2026-12-14/itens.csv",
+    2
+   ],
+   [
+    "docs/auditoria/2026-12-14/itens.md",
     2
    ],
    [
@@ -580797,16 +580794,16 @@
     2
    ],
    [
-    "docs/auditoria/2026-12-14/README.md",
-    2
-   ],
-   [
     ".github/workflows/codeql.yml",
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
-    2
+    "docs/promo-champions/README.md",
+    1
+   ],
+   [
+    "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
+    1
    ],
    [
     "supabase/functions/manage-users/authz.test.ts",

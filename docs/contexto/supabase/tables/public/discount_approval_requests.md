@@ -127,6 +127,7 @@
 | trg_dar_set_snapshot_hash | BEFORE | INSERT | ROW | enabled | public.fn_dar_set_snapshot_hash |
 | trg_dar_updated_at | BEFORE | UPDATE | ROW | enabled | public.fn_set_updated_at |
 | trg_discount_approval_version | BEFORE | UPDATE | ROW | enabled | public.increment_discount_approval_version |
+| trg_dispatch_discount_webhook_event | AFTER | INSERT OR UPDATE | ROW | enabled | public.dispatch_quote_webhook_event |
 | trg_notify_discount_approval | AFTER | INSERT OR UPDATE | ROW | enabled | public.notify_discount_approval_request |
 | trg_sync_quote_dar | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_quote_discount_approval |
 

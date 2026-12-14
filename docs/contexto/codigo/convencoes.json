@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps)(deps): bump the production-minor-patch group with 2 updates (#5439)",
+   "chore(deps)(deps-dev): bump @eslint/js (#5438)",
+   "docs(champions): marca a porta antiga como obsoleta e corrige o comentário do sync (#5442)",
    "chore(db): registra recibo das 8 migrations reconciliadas no ledger (#5441)",
-   "fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)",
-   "chore(resgate): corrige proveniencia dos arquivos de 14/12 (#5434)",
-   "fix(db): renumera webhooks_quote_order_discount para destravar a aplicacao em producao (#5437)",
-   "infra(ci): gate de resolucao de peers e toolchain de lint agrupado no Dependabot (#5435)"
+   "fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

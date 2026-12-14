@@ -141,6 +141,7 @@
 |---|---|---|---|---|---|
 | set_updated_at_trigger | BEFORE | UPDATE | ROW | enabled | public.set_updated_at |
 | trg_audit_orders | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.fn_audit_row_change |
+| trg_dispatch_order_webhook_event | AFTER | INSERT OR UPDATE | ROW | enabled | public.dispatch_quote_webhook_event |
 | trg_orders_gen_number | BEFORE | INSERT | ROW | enabled | public.generate_order_number_v5 |
 | trg_orders_sync_seller | BEFORE | INSERT OR UPDATE | ROW | enabled | public.fn_orders_sync_seller |
 | trg_orders_version | BEFORE | UPDATE | ROW | enabled | public.increment_row_version |

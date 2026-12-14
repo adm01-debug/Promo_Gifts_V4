@@ -154814,8 +154814,13 @@
       {
         "args": "_user_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -155611,11 +155616,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/functions/_shared/rate-limit-guard.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -159509,8 +159518,13 @@
       {
         "args": "_quote_id uuid, _client_name text, _client_email text, _validity_days integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -159943,7 +159957,7 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261223150000_webhooks_quote_order_discount.sql",
+              "file": "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
               "hits": 4
             }
           ],
@@ -159951,17 +159965,19 @@
           "cron": [],
           "db": [],
           "triggers": [
+            "public.discount_approval_requests.trg_dispatch_discount_webhook_event",
             "public.kit_share_tokens.trg_dispatch_webhook_kit_share",
+            "public.orders.trg_dispatch_order_webhook_event",
             "public.quotes.trg_dispatch_quote_webhook_event"
           ],
           "views": []
         },
-        "comment": "FIX QBP-05 (2026-06-22): Migrado de http_post() síncrono (5s timeout) para INSERT na webhook_outbox (assíncrono). Elimina latência de até 5s por transação de orçamento.",
+        "comment": "Enfileira quote.*, order.* e discount.* em webhook_outbox quando ha webhook inscrito (anexo A linha 11).",
         "config": [
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "ef26c2c5a834f821",
+        "definition_sha": "d8fea33551ecf650",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -163634,11 +163650,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_standardize_parent"
@@ -164395,11 +164415,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_upsert_asia_wp_batch"
@@ -168915,7 +168939,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 54,
+          "code_total_files": 55,
           "cron": [
             "210:purge-expired-security",
             "212:refresh-mv-supplier-reliability",
@@ -170905,11 +170929,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_process_raw_v2"
@@ -171198,8 +171226,13 @@
       {
         "args": "p_pending_ttl interval, p_limite integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
           "cron": [
             "781:expire-discount-approval-requests"
           ],
@@ -171340,9 +171373,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "780:daily-expire-quotes"
           ],
@@ -173404,8 +173441,13 @@
       {
         "args": "_views text[]",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -175798,11 +175840,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "public.fn_backfill_asia_properties",
@@ -175840,11 +175886,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -175891,6 +175941,10 @@
               "hits": 3
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             },
@@ -175903,7 +175957,7 @@
               "hits": 3
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "public.fn_spot_stock_collect_harvest"
@@ -175936,11 +175990,15 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -175975,11 +176033,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176249,11 +176311,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176288,6 +176354,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             },
@@ -176296,7 +176366,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_ingest_asia_page"
@@ -177555,8 +177625,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.fn_relock_esteira_rpcs_internas"
@@ -178799,11 +178874,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -181712,11 +181791,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -182777,11 +182860,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 11,
+          "code_total_files": 12,
           "cron": [],
           "db": [
             "public.fn_padronizacao_decidir_categoria"
@@ -183014,11 +183101,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -183204,6 +183295,10 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             },
@@ -183212,7 +183307,7 @@
               "hits": 7
             }
           ],
-          "code_total_files": 13,
+          "code_total_files": 14,
           "cron": [],
           "db": [
             "public.fn_pipeline_promote_tick",
@@ -183292,6 +183387,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             },
@@ -183304,7 +183403,7 @@
               "hits": 7
             }
           ],
-          "code_total_files": 14,
+          "code_total_files": 15,
           "cron": [],
           "db": [
             "public.fn_promote_supplier",
@@ -185320,8 +185419,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -189537,11 +189641,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -190274,11 +190382,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_apply_transform"
@@ -190761,11 +190873,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.fn_apply_transform",
@@ -190969,11 +191085,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_spot_batch_to_silver"
@@ -191546,11 +191666,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 10,
+          "code_total_files": 11,
           "cron": [],
           "db": [
             "public.fn_process_staged_product",
@@ -191628,6 +191752,10 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             },
@@ -191636,7 +191764,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 13,
+          "code_total_files": 14,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all",
@@ -191858,6 +191986,10 @@
               "hits": 3
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220100000_medallion_0_2_estoque_xbz_ponta_a_ponta.sql",
               "hits": 3
             },
@@ -191874,7 +192006,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 21,
+          "code_total_files": 22,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all",
@@ -197021,11 +197153,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -197097,11 +197233,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_xbz_enrich_from_site",
@@ -197264,11 +197404,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [
             "266:xbz-enrich-gold-extractors"
           ],
@@ -197317,11 +197461,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [
             "266:xbz-enrich-gold-extractors"
           ],
@@ -197362,11 +197510,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -197436,11 +197588,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -197641,11 +197797,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -197920,11 +198080,15 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_xbz_site_tick"
@@ -198006,11 +198170,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "616:xbz-site-scrape"
           ],
@@ -198191,11 +198359,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -203962,7 +204134,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 204,
+          "code_total_files": 203,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -204536,6 +204708,10 @@
               "hits": 2
             },
             {
+              "file": "supabase/functions/manage-users/authz.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20250103100000_rls_no_gamification.sql",
               "hits": 16
             },
@@ -204646,13 +204822,9 @@
             {
               "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
               "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20261206060000_create_ai_workflows.sql",
-              "hits": 4
             }
           ],
-          "code_total_files": 37,
+          "code_total_files": 39,
           "cron": [],
           "db": [
             "public.admin_recurring_errors_last_hour",
@@ -204709,6 +204881,10 @@
               "hits": 2
             },
             {
+              "file": "supabase/functions/manage-users/authz.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20250103100000_rls_no_gamification.sql",
               "hits": 16
             },
@@ -204819,13 +204995,9 @@
             {
               "file": "supabase/migrations/20261129040000_guarda_admin_rpc_analytics.sql",
               "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20261206060000_create_ai_workflows.sql",
-              "hits": 4
             }
           ],
-          "code_total_files": 37,
+          "code_total_files": 39,
           "cron": [],
           "db": [
             "public.admin_recurring_errors_last_hour",
@@ -204998,7 +205170,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 150,
+          "code_total_files": 152,
           "cron": [],
           "db": [
             "public.admin_health_check_gravacao",
@@ -205475,7 +205647,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 51,
+          "code_total_files": 52,
           "cron": [],
           "db": [
             "public.auto_revoke_orphan_full_keys",
@@ -206326,7 +206498,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 60,
+          "code_total_files": 61,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -207345,15 +207517,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 3,
           "cron": [
             "571:magazine-cleanup-nightly"
           ],
@@ -208070,15 +208238,11 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261223150000_revista_link_por_cliente.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261223180000_revista_link_por_cliente.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.magazine_recipient_link_create"
@@ -214774,10 +214938,6 @@
         "callers": {
           "code": [
             {
-              "file": "src/hooks/quotes/useQuoteApprovalPublic.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20260524214000_revoke_unsafe_secdef_grants.sql",
               "hits": 1
             },
@@ -214794,7 +214954,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -271121,6 +271281,16 @@
         "version": "20261211012000"
       },
       {
+        "name": "medallion_4_2b_revoga_anon_giro_estoque",
+        "statements": null,
+        "version": "20261211013000"
+      },
+      {
+        "name": "medallion_4_2c_security_barrier_views_publicas",
+        "statements": null,
+        "version": "20261211014000"
+      },
+      {
         "name": "f24_backfill_ouro_para_prata",
         "statements": [],
         "version": "20261211020000"
@@ -271231,9 +271401,24 @@
         "version": "20261213160000"
       },
       {
+        "name": "cron_expira_discount_approval_requests",
+        "statements": null,
+        "version": "20261214100000"
+      },
+      {
         "name": "create_consent_logs",
         "statements": [],
         "version": "20261214120000"
+      },
+      {
+        "name": "gate_views_custo_e_saude",
+        "statements": null,
+        "version": "20261214130000"
+      },
+      {
+        "name": "relock_esteira_rpcs_internas",
+        "statements": null,
+        "version": "20261214140000"
       },
       {
         "name": "backfill_supplier_external_id_recorrente",
@@ -271244,6 +271429,11 @@
         "name": "calendario_product_count",
         "statements": null,
         "version": "20261215170000"
+      },
+      {
+        "name": "seed_personalizacao_vision360_grupos_locais",
+        "statements": null,
+        "version": "20261215220000"
       },
       {
         "name": "fn_rupture_plano_compra",
@@ -271526,6 +271716,16 @@
         "name": "desativa_webhook_champions_projeto_antigo",
         "statements": [],
         "version": "20261224220000"
+      },
+      {
+        "name": "is_admin_sem_supervisor",
+        "statements": null,
+        "version": "20261224230000"
+      },
+      {
+        "name": null,
+        "statements": null,
+        "version": "20261224231000"
       }
     ],
     "policies": [
@@ -296131,6 +296331,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_dispatch_discount_webhook_event AFTER INSERT OR UPDATE OF status ON discount_approval_requests FOR EACH ROW EXECUTE FUNCTION dispatch_quote_webhook_event()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.dispatch_quote_webhook_event",
+        "level": "ROW",
+        "name": "trg_dispatch_discount_webhook_event",
+        "schema": "public",
+        "status": "enabled",
+        "table": "discount_approval_requests",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trg_notify_discount_approval AFTER INSERT OR UPDATE ON discount_approval_requests FOR EACH ROW EXECUTE FUNCTION notify_discount_approval_request()",
         "events": "INSERT OR UPDATE",
         "function": "public.notify_discount_approval_request",
@@ -297016,6 +297227,17 @@
         "function": "public.fn_audit_row_change",
         "level": "ROW",
         "name": "trg_audit_orders",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_dispatch_order_webhook_event AFTER INSERT OR UPDATE OF status ON orders FOR EACH ROW EXECUTE FUNCTION dispatch_quote_webhook_event()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.dispatch_quote_webhook_event",
+        "level": "ROW",
+        "name": "trg_dispatch_order_webhook_event",
         "schema": "public",
         "status": "enabled",
         "table": "orders",

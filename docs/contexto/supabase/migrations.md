@@ -3336,6 +3336,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261211010000 | [alerta_spot_mede_estoque_no_ouro](migrations/20261211010000_alerta_spot_mede_estoque_no_ouro.sql) | 0 |
 | 20261211011000 | [corrige_categoria_38_produtos](migrations/20261211011000_corrige_categoria_38_produtos.sql) | 0 |
 | 20261211012000 | [reembrulha_crons_kit_ficha](migrations/20261211012000_reembrulha_crons_kit_ficha.sql) | 0 |
+| 20261211013000 | [medallion_4_2b_revoga_anon_giro_estoque](migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql) | 0 |
+| 20261211014000 | [medallion_4_2c_security_barrier_views_publicas](migrations/20261211014000_medallion_4_2c_security_barrier_views_publicas.sql) | 0 |
 | 20261211020000 | [f24_backfill_ouro_para_prata](migrations/20261211020000_f24_backfill_ouro_para_prata.sql) | 0 |
 | 20261211030000 | [f23_prata_valida_e_reabre](migrations/20261211030000_f23_prata_valida_e_reabre.sql) | 0 |
 | 20261211040000 | [f24b_sm_site_promote_pela_prata](migrations/20261211040000_f24b_sm_site_promote_pela_prata.sql) | 0 |
@@ -3358,9 +3360,13 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261213140500 | [supplier_credentials_para_vault](migrations/20261213140500_supplier_credentials_para_vault.sql) | 0 |
 | 20261213150000 | [spot_catalog_daily_sync](migrations/20261213150000_spot_catalog_daily_sync.sql) | 0 |
 | 20261213160000 | [revoga_execute_secd_internal_authenticated](migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql) | 0 |
+| 20261214100000 | [cron_expira_discount_approval_requests](migrations/20261214100000_cron_expira_discount_approval_requests.sql) | 0 |
 | 20261214120000 | [create_consent_logs](migrations/20261214120000_create_consent_logs.sql) | 0 |
+| 20261214130000 | [gate_views_custo_e_saude](migrations/20261214130000_gate_views_custo_e_saude.sql) | 0 |
+| 20261214140000 | [relock_esteira_rpcs_internas](migrations/20261214140000_relock_esteira_rpcs_internas.sql) | 0 |
 | 20261215120000 | [backfill_supplier_external_id_recorrente](migrations/20261215120000_backfill_supplier_external_id_recorrente.sql) | 0 |
 | 20261215170000 | [calendario_product_count](migrations/20261215170000_calendario_product_count.sql) | 0 |
+| 20261215220000 | [seed_personalizacao_vision360_grupos_locais](migrations/20261215220000_seed_personalizacao_vision360_grupos_locais.sql) | 0 |
 | 20261216094516 | [fn_rupture_plano_compra](migrations/20261216094516_fn_rupture_plano_compra.sql) | 0 |
 | 20261218120000 | [custom_kits_price_integrity](migrations/20261218120000_custom_kits_price_integrity.sql) | 0 |
 | 20261218190000 | [dd133_empresa_emissora_proposta](migrations/20261218190000_dd133_empresa_emissora_proposta.sql) | 0 |
@@ -3417,3 +3423,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261224200000 | [fn_cron_safe_run_sem_authenticated](migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql) | 1 |
 | 20261224210000 | [cron_reconcile_categoria_chave_de_lock](migrations/20261224210000_cron_reconcile_categoria_chave_de_lock.sql) | 0 |
 | 20261224220000 | [desativa_webhook_champions_projeto_antigo](migrations/20261224220000_desativa_webhook_champions_projeto_antigo.sql) | 0 |
+| 20261224230000 | [is_admin_sem_supervisor](migrations/20261224230000_is_admin_sem_supervisor.sql) | 0 |
+| 20261224231000 | [](migrations/20261224231000.sql) | 0 |

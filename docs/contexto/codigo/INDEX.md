@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `72b7e57e262b9e63ace1ddbdc1e29c7931fd9da3` (2026-12-14T14:04:00-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d5d626e83d2c63241993836e01648827e058d002` (2026-12-14T15:25:46-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13118 |
 | arquivos_codigo | 6637 |
-| linhas_codigo | 1209646 |
+| linhas_codigo | 1209650 |
 | rotas | 175 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -715,18 +715,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58153 nós · 99488 arestas · 3308 comunidades · grafo do commit `72b7e57e`
-- comunidades maiores: ref_components (572), ref_lib (467), ref_integrations (460), react (456), @testing-library/react (453), ref_node_fs (452), vitest (451), ref_node_child_process (443), @tanstack/react-query (436), ref_hooks (401), sonner (377), react-router-dom (370)
+- 58154 nós · 99489 arestas · 3281 comunidades · grafo do commit `d5d626e8`
+- comunidades maiores: ref_components (1048), vitest (1004), ref_integrations (673), ref_lib (554), react (496), ref_hooks (495), react-router-dom (464), ref_node_fs (448), @tanstack/react-query (444), ref_types (435), ref_node_child_process (432), sonner (362)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (80)
-- supabase/MIGRATIONS_SYNC_LOG.md (57)
+- supabase/MIGRATIONS_SYNC_LOG.md (56)
 - src/tests/orphan-mounts.test.ts (16)
-- package.json (13)
-- package-lock.json (10)
+- package.json (15)
+- package-lock.json (12)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md (8)
 - src/integrations/supabase/types.ts (8)
 - src/components/layout/sidebar/adminGroup.ts (6)
@@ -734,8 +734,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - audit/supabase-reference-catalog.temporary.json (5)
 - src/components/system/PipelineObservabilitySection.tsx (5)
 - src/lib/rbac/route-matrix.ts (5)
-- src/pages/kit-builder/KitLibraryPage.tsx (5)
 - supabase/functions/_shared/edge-authz-manifest.ts (5)
+- docs/qa/hooks-sem-teste.md (4)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1336,6 +1336,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-14 `d5d626e8` chore(deps)(deps): bump the production-minor-patch group with 2 updates (#5439)
+- 2026-12-14 `c1dad0ec` chore(deps)(deps-dev): bump @eslint/js (#5438)
+- 2026-12-14 `eb42bbb7` docs(champions): marca a porta antiga como obsoleta e corrige o comentário do sync (#5442)
 - 2026-12-14 `72b7e57e` chore(db): registra recibo das 8 migrations reconciliadas no ledger (#5441)
 - 2026-12-14 `5a18c2c1` fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)
 - 2026-12-14 `e76dfead` chore(resgate): corrige proveniencia dos arquivos de 14/12 (#5434)
@@ -1348,9 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `fa58c1d4` fix(deps): reverter @eslint/js 10 que derrubou todos os deploys da Vercel (#5430)
 - 2026-12-14 `9649ac5e` fix(orcamentos): ligar o portal publico de aprovacao na rota /aprovacao/:token (#5429)
 - 2026-12-14 `bbd0142a` chore(main): release gifts-store 1.29.1 (#5424)
-- 2026-12-14 `d079217b` fix(edge): check-login passa a ter limite por IP que vale entre instancias (#5423)
-- 2026-12-14 `32052d81` chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#4592)
-- 2026-12-14 `cb2a0a22` chore(ci)(deps): bump googleapis/release-please-action (#5408)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

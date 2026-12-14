@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "72b7e57e262b9e63ace1ddbdc1e29c7931fd9da3",
+  "commit": "d5d626e83d2c63241993836e01648827e058d002",
   "branch": "main",
-  "data_commit": "2026-12-14T14:04:00-03:00",
+  "data_commit": "2026-12-14T15:25:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "d5d626e8",
+    "data": "2026-12-14",
+    "assunto": "chore(deps)(deps): bump the production-minor-patch group with 2 updates (#5439)"
+   },
+   {
+    "sha": "c1dad0ec",
+    "data": "2026-12-14",
+    "assunto": "chore(deps)(deps-dev): bump @eslint/js (#5438)"
+   },
+   {
+    "sha": "eb42bbb7",
+    "data": "2026-12-14",
+    "assunto": "docs(champions): marca a porta antiga como obsoleta e corrige o comentário do sync (#5442)"
+   },
    {
     "sha": "72b7e57e",
     "data": "2026-12-14",
@@ -116,21 +131,6 @@
     "sha": "338e61eb",
     "data": "2026-12-14",
     "assunto": "docs(auditoria): registra o lote 3 de replay de migrations como preservado e nao mergeado (#5422)"
-   },
-   {
-    "sha": "760e00ee",
-    "data": "2026-12-14",
-    "assunto": "chore(resgate): preserva na main os 17 arquivos de agente que so existiam em _tmp (#5420)"
-   },
-   {
-    "sha": "a985140f",
-    "data": "2026-12-14",
-    "assunto": "fix(migrations): remove CTE morta que tornava a 20261207031500 invalida (#5418)"
-   },
-   {
-    "sha": "269c0435",
-    "data": "2026-12-14",
-    "assunto": "chore(automacao): registra os 2 scripts sem gatilho que deixavam o doctor --static vermelho (#5414)"
    }
   ],
   "arquivos_mudados_7d": 13242,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 204
+    "mudancas": 201
    },
    {
     "pasta": "src/components/products",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 87
+    "mudancas": 86
    },
    {
     "pasta": "src/components/kit-builder",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 57
+    "mudancas": 56
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 13
+    "mudancas": 15
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 10
+    "mudancas": 12
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
@@ -250,10 +250,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 5
    },
@@ -274,38 +270,42 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/gravacao/useEngravingCoverage.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/hooks/gravacao/useTabelasPrecoOficiais.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/hooks/kit-builder/useKitBuilder.ts",
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/products/useCatalogTags.ts",
+    "arquivo": "src/lib/kit-builder/types.ts",
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/products/useDimensionQuality.ts",
+    "arquivo": "src/pages/kit-builder/KitBuilderPage.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/products/useProductCompositions.ts",
+    "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "supabase/baseline/20261210160000_cron_jobs.json",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "tests/contracts/webhook-schemas.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 284
+    "commits": 282
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 9
+    "commits": 11
    },
    {
     "autor": "github-actions[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13118,
   "arquivos_codigo": 6637,
-  "linhas_codigo": 1209646,
+  "linhas_codigo": 1209650,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2040,7 +2040,7 @@
   },
   "src/pages": {
    "arquivos": 484,
-   "linhas": 104014
+   "linhas": 104018
   },
   "src/routes": {
    "arquivos": 17,
