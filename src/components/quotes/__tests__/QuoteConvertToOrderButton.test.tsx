@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 const mutateAsync = vi.fn();
@@ -44,29 +45,30 @@ beforeEach(() => {
 });
 
 describe('QuoteConvertToOrderButton', () => {
-  // Decisão do dono (13/12/2026): o pedido nasce no Promo Champions. No lugar
-  // do botão "Converter em pedido" fica o aviso; nada chama a conversão.
-  it('aprovado + vendedor responsável: mostra o aviso do Champions, sem botão', () => {
+  it('aprovado + vendedor responsável: mostra o botão e converte após confirmar', async () => {
+    mutateAsync.mockResolvedValue({ id: 'o1', order_number: '1001', status: 'confirmed' });
     renderBtn(quote());
-    expect(screen.getByTestId('quote-champions-ownership-notice')).toHaveTextContent(
-      'Aprovação e pedido ficam no Promo Champions',
-    );
-    expect(screen.queryByTestId('quote-convert-to-order')).toBeNull();
-    expect(mutateAsync).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByTestId('quote-convert-to-order'));
+    expect(screen.getByText('Cliente: ACME')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('quote-convert-dialog-yes'));
+    expect(mutateAsync).toHaveBeenCalledWith({ quoteId: 'q1', sellerId: 'u1' });
   });
 
-  it('coordenação também não converte no Gifts', () => {
-    auth.isSupervisorOrAbove = true;
+  it('não é o vendedor nem coordenação: sem botão', () => {
     renderBtn(quote({ seller_id: 'outro' }));
     expect(screen.queryByTestId('quote-convert-to-order')).toBeNull();
-    expect(screen.getByTestId('quote-champions-ownership-notice')).toBeInTheDocument();
+  });
+
+  it('coordenação vê o botão do orçamento de outro vendedor', () => {
+    auth.isSupervisorOrAbove = true;
+    renderBtn(quote({ seller_id: 'outro' }));
+    expect(screen.getByTestId('quote-convert-to-order')).toBeInTheDocument();
   });
 
   it('status que não é aprovado: nada', () => {
     renderBtn(quote({ status: 'sent' }));
     expect(screen.queryByTestId('quote-convert-to-order')).toBeNull();
     expect(screen.queryByTestId('quote-order-badge')).toBeNull();
-    expect(screen.queryByTestId('quote-champions-ownership-notice')).toBeNull();
   });
 
   it('já convertido: mostra o selo do pedido, sem botão de converter', () => {
