@@ -3506,3 +3506,8 @@ Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas 
 - `20261214100000` (#5412) — cron diario (03:45) marca como expired os pedidos de desconto vencidos — SHA256 `7f29871a18ef33a0dbdf5fc8358d84add364861673d7a8c60f63bb130de30e1c`
 - `20261214130000` (#5415) — v_compras_precos_variante, v_system_health_dashboard e vw_system_health_quick passam a exigir supervisor ou acima — SHA256 `cca3a6074e8c868a10a29802249b2d26d1386b064504182f0cf350054e5aa0d5`
 - `20261214140000` (#5413) — reaplica o lockdown das 33 RPCs internas da esteira — SHA256 `bec248b2d68d77417474ef50f777a1a08aef31afbdc723005724e9369a140a5d`
+## 2026-12-14 — seed da personalização por grupo (Vision360)
+
+Aplicada em produção (projeto doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, na mesma sessão em que este arquivo entrou no repo: 13 grupos, 13 componentes, 44 locais, 484 técnicas por local e 1.809 membros. Medido depois: nenhum produto em 2 grupos, 6.366 de 8.100 produtos ativos ainda sem grupo.
+
+- `20261215220000` — seed idempotente de product_groups, product_group_components, product_group_locations, product_group_location_techniques e product_group_members — SHA256 `7cc96664a10eeff1d5f3d67348e7e8f2fbba672cb3668625c452a19016e01bd5`
