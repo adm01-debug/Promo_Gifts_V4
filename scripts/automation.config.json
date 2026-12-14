@@ -4849,6 +4849,37 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts (check:secdef-search-path), .github/workflows/ci-security-drift.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-rbac-route-matrix",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-rbac-route-matrix.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-rbac-route-matrix.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/deploy-gates.yml (Gate 1.12.1, node scripts/check-rbac-route-matrix.mjs) e tests/security/rbac-route-matrix.test.ts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-r1-carga-siglas",
+      "kind": "legacy",
+      "files": [
+        "scripts/r1/gerar-carga-siglas.py"
+      ],
+      "manual": [
+        "python3",
+        "-I",
+        "scripts/r1/gerar-carga-siglas.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gerador one-off da carga R1 (PR 2 — proposta não aprovada em 13/12); o modo --check compara o SQL versionado com o doc 21 e não tem gatilho automático por decisão registrada. O dispatcher não executa esta operação."
     }
   ],
   "ci": [
