@@ -40,7 +40,6 @@ import { SellerCartProvider } from '@/contexts/SellerCartContext';
 import { OnboardingProvider } from '@/contexts/OnboardingContext';
 
 import { GlobalOverlay } from './GlobalOverlay';
-import { ConsentGate } from '@/components/legal/ConsentGate';
 const PersistentBreadcrumbs = lazyWithRetry(() =>
   import('@/components/common/PersistentBreadcrumbs').then((m) => ({
     default: m.PersistentBreadcrumbs,
@@ -117,7 +116,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         </Suspense>
       </div>
       <GlobalOverlay />
-      <ConsentGate />
       <ShortcutsHelpDialog />
       <div className="print:hidden">
         <SkipToContent />

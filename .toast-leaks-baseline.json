@@ -1,21 +1,5 @@
 {
-  "generated_at": "2026-12-13T19:00:01.058Z",
-  "total": 3,
-  "entries": [
-    {
-      "file": "src/hooks/intelligence/useMagicUpState.ts",
-      "line": 708,
-      "snippet": "toast.error(outcome.message, { description: outcome.description });"
-    },
-    {
-      "file": "src/hooks/intelligence/useMagicUpState.ts",
-      "line": 710,
-      "snippet": "toast.warning(outcome.message, { description: outcome.description });"
-    },
-    {
-      "file": "src/hooks/mockup/useMockupGenerator.ts",
-      "line": 646,
-      "snippet": "toast.error('Mockup em uso', { description: error.message });"
-    }
-  ]
+  "generated_at": "2026-06-05T19:01:10.836Z",
+  "total": 0,
+  "entries": []
 }
