@@ -45,7 +45,7 @@ BEGIN
   -- 1ª carga: cor normal (CorWebPrincipal preenchida) -> ppv com color_id e color_name
   INSERT INTO public.supplier_products_raw(id, supplier_id, supplier_reference, supplier_sku, raw_data, stock_data, content_hash)
   VALUES (v_r1, v_xbz, 'ZZ31-CRU', 'ZZ31-CRU',
-          '{"CodigoComposto":"ZZ31-CRU","CorWebPrincipal":"AZUL TESTE 31","CorWebPrincipalId":"999731","PrecoVenda":5}', '{"Quantity":10}', 'h1');
+          '{"CodigoComposto":"ZZ31-CRU","CorWebPrincipal":"AZUL TESTE 31","CorWebPrincipalId":"7","PrecoVenda":5}', '{"Quantity":10}', 'h1');
   PERFORM public.fn_standardize_variant(v_r1);
   SELECT color_name, color_id INTO v_nome, v_cid FROM public.produtos_padronizacao_variantes WHERE supplier_id = v_xbz AND variant_reference = 'ZZ31-CRU';
   PERFORM pg_temp.rpt('XBZ', '31.0 base: cor normal grava nome e color_id', v_nome = 'AZUL TESTE 31' AND v_cid = v_cor, format('nome=%s color_id=%s', v_nome, v_cid));
