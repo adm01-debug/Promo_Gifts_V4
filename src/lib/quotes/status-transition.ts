@@ -18,7 +18,6 @@ import {
   type InvalidTransitionSource,
 } from '@/lib/telemetry/quoteStatusTelemetry';
 import type { QuoteStatus } from '@/types/quote';
-import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 
 /** Erro de transição, com mensagem pronta para o usuário final. */
 export class QuoteStatusTransitionError extends Error {
@@ -137,11 +136,11 @@ export async function updateQuoteStatusSafely(
   input: UpdateQuoteStatusInput,
 ): Promise<UpdateQuoteStatusResult> {
   const { quoteId, to } = input;
-  // Decisão do dono (13/12/2026): approved/rejected/converted só o Champions grava.
-  assertQuoteStatusWritableInGifts(to);
   const source = input.source ?? 'service';
   const fromStatus =
-    input.from === undefined || input.from === null ? await readCurrentStatus(quoteId) : input.from;
+    input.from === undefined || input.from === null
+      ? await readCurrentStatus(quoteId)
+      : input.from;
 
   assertQuoteStatusTransition(fromStatus, to, { quoteId, source });
 

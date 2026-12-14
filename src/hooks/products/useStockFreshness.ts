@@ -2,16 +2,15 @@
  * useStockFreshness (P0 #44)
  *
  * Devolve, por variante, a data real da última sincronização de estoque com o
- * fornecedor — `variant_supplier_sources.stock_synced_at` (Ouro), via RPC
- * `fn_variant_stock_freshness` (migration 20261220192000; antes lia o Bronze).
+ * fornecedor — `supplier_products_raw.stock_synced_at`, via RPC
+ * `fn_variant_stock_freshness` (migration 20261204150000).
  *
  * Não usa `pv.last_sync_at` nem `products.last_stock_update_at`: os dois são
  * carimbados com `now()` pelo enriquecimento e ficam "frescos" mesmo com o
- * fornecedor parado há meses (ver o cabeçalho da migration).
+ * bronze parado há meses (ver o cabeçalho da migration).
  *
- * Cache de 10 min: a idade muda em dias, não em segundos. Variantes sem carimbo
- * no Ouro (ex.: XBZ ainda não carimbada, fornecedor manual) ficam fora do Map e o
- * badge cai em "sem informação" (`unknown`), nunca em "fresco".
+ * Cache de 10 min: a idade muda em dias, não em segundos. Variantes sem nada no
+ * bronze ficam fora do Map e o badge cai em "sem informação".
  */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';

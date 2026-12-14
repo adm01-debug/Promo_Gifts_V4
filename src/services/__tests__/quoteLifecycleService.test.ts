@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { supabase } from '@/integrations/supabase/client';
 import { quoteLifecycleService } from '@/services/quoteLifecycleService';
-import { RlsDeniedError } from '@/lib/security/sanitize-error';
-import { ChampionsOwnedQuoteActionError } from '@/lib/quotes/champions-ownership';
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { rpc: vi.fn(), from: vi.fn() },
@@ -33,26 +31,42 @@ describe('quoteLifecycleService.cancelQuote', () => {
   });
 });
 
-// Decisão do dono (13/12/2026): o pedido nasce no Promo Champions. A função
-// continua no serviço, mas recusa antes de chamar a RPC convert_quote_to_order.
 describe('quoteLifecycleService.convertQuoteToOrder', () => {
-  it('recusa com erro claro e não chama a RPC', async () => {
-    await expect(
-      quoteLifecycleService.convertQuoteToOrder({
-        quoteId: 'q1',
-        sellerId: 's1',
-        organizationId: 'org1',
-      }),
-    ).rejects.toThrow(/Aprovação e pedido ficam no Promo Champions: converter em pedido/);
-    expect(rpc).not.toHaveBeenCalled();
+  it('passa vendedor e organização e devolve o pedido', async () => {
+    rpc.mockResolvedValue({
+      data: { id: 'o1', order_number: '1001', status: 'confirmed' },
+      error: null,
+    });
+    const out = await quoteLifecycleService.convertQuoteToOrder({
+      quoteId: 'q1',
+      sellerId: 's1',
+      organizationId: 'org1',
+    });
+    expect(rpc).toHaveBeenCalledWith('convert_quote_to_order', {
+      p_quote_id: 'q1',
+      p_seller_id: 's1',
+      p_organization_id: 'org1',
+    });
+    expect(out.order_number).toBe('1001');
   });
 
-  it('o erro é seguro para exibir no toast (RlsDeniedError)', async () => {
-    const err = await quoteLifecycleService
-      .convertQuoteToOrder({ quoteId: 'q1', sellerId: 's1' })
-      .catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(RlsDeniedError);
-    expect(err).toBeInstanceOf(ChampionsOwnedQuoteActionError);
+  it('omite p_organization_id quando não informado', async () => {
+    rpc.mockResolvedValue({ data: { id: 'o1' }, error: null });
+    await quoteLifecycleService.convertQuoteToOrder({ quoteId: 'q1', sellerId: 's1' });
+    expect(rpc).toHaveBeenCalledWith('convert_quote_to_order', {
+      p_quote_id: 'q1',
+      p_seller_id: 's1',
+    });
+  });
+
+  it('erro de duplicidade vira mensagem de negócio', async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: 'P0001', message: 'Este orçamento já foi convertido em pedido' },
+    });
+    await expect(
+      quoteLifecycleService.convertQuoteToOrder({ quoteId: 'q1', sellerId: 's1' }),
+    ).rejects.toThrow(/já foi convertido/);
   });
 });
 
