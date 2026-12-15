@@ -66,6 +66,9 @@ export const SHADOW_MAJOR_VERSION = readShadowMajorVersionFromConfig();
 // diff vira milhares de `revoke ... from anon`. Roda antes do baseline; o
 // próprio baseline restaura os privilégios padrão de produção no fim do arquivo.
 export const REPLAY_SEED_NAME = '00000000000001_drift_replay_seed.sql';
+export const REPLAY_OWNER_ROLE_FILE = 'drift_replay_owner_role.sql';
+export const REPLAY_GRANTS_FILE = 'drift_replay_grants.sql';
+
 export const REPLAY_SEED_SQL = `-- Semente do replay do db-schema-drift-check (scripts/drift-baseline.mjs).
 -- Não é migration do repositório: existe só na pasta temporária do drift-check.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
@@ -241,11 +244,10 @@ export const REPLAY_GRANTS_SQL = `
 -- Pr?-condi??es de GRANT/ACL do replay (ver scripts/drift-baseline.mjs).
 DO $grants$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon;
-  END IF;
+  -- Role anon N?O ganha default: o privil?gio de anon ? por COLUNA em cada view
+  -- (concedido s? nas abertas). Com default em n?vel de tabela, coluna nova de view
+  -- nasce leg?vel por anon e a p?s-condi??o de 20261220195500 (MEDALLION-4.3)
+  -- aborta. Tabela nova nunca ? aberta para anon ? por isso a produ??o revogou.
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated;
@@ -1009,6 +1011,11 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
     `project_id = "${projectRef}"\n\n[db]\nmajor_version = ${SHADOW_MAJOR_VERSION}\n`,
   );
   const sanitized = sanitizeBaselineForReplay(readFileSync(baseline.file, 'utf8'));
+  // Ordem B-2..B0: role dono e default privileges ANTES do baseline (os objetos
+  // e os grant/revoke do replay herdam esse estado, como em produ??o).
+  const seedFile = (name, gap = 1n) => `${(BigInt(baseline.version) - gap).toString().padStart(14, '0')}_${name}`;
+  writeFileSync(join(outMigrations, seedFile(REPLAY_OWNER_ROLE_FILE, 2n)), REPLAY_OWNER_ROLE_SQL);
+  writeFileSync(join(outMigrations, seedFile(REPLAY_GRANTS_FILE, 1n)), REPLAY_GRANTS_SQL);
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
   writeFileSync(join(outMigrations, baseline.name), sanitized.sql);
   // Migration própria em B+1 (sessão nova, role padrão): no fim do baseline o
