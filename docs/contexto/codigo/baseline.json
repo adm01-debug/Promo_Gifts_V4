@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1485b73545aa270c51790b0c651d2284d0a5a57d",
+  "commit": "baca475578f42d16b5fb42fa4d57c8c027d29ce1",
   "branch": "main",
-  "data_commit": "2026-12-14T18:19:26-03:00",
+  "data_commit": "2026-12-15T12:53:05-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "baca4755",
+    "data": "2026-12-15",
+    "assunto": "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)"
+   },
    {
     "sha": "1485b735",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "49e6581c",
     "data": "2026-12-14",
     "assunto": "chore(ci)(deps): bump crazy-max/ghaction-github-labeler (#5404)"
-   },
-   {
-    "sha": "26b4d37e",
-    "data": "2026-12-14",
-    "assunto": "chore(deps)(deps): bump framer-motion from 14.14.0 to 15.0.2 (#5410)"
    }
   ],
   "arquivos_mudados_7d": 13243,
@@ -230,6 +230,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/layout/sidebar/adminGroup.ts",
     "mudancas": 6
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 5
    },
    {
@@ -290,12 +290,12 @@
     "mudancas": 4
    },
    {
-    "arquivo": "supabase/baseline/20261210160000_cron_jobs.json",
+    "arquivo": "tests/contracts/webhook-schemas.ts",
     "mudancas": 4
    },
    {
-    "arquivo": "tests/contracts/webhook-schemas.ts",
-    "mudancas": 4
+    "arquivo": ".github/workflows/codeql.yml",
+    "mudancas": 3
    }
   ],
   "autores_30d": [

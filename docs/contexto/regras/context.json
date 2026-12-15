@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1485b73545aa270c51790b0c651d2284d0a5a57d",
+  "sha": "baca475578f42d16b5fb42fa4d57c8c027d29ce1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-14 23:47 UTC",
+  "generated_at": "2026-12-15 17:24 UTC",
   "files_total": 13050,
   "code_files": 10764,
   "code_lines": 1538250
@@ -580247,10 +580247,19 @@
   }
  },
  "git": {
-  "sha": "1485b73545aa270c51790b0c651d2284d0a5a57d",
+  "sha": "baca475578f42d16b5fb42fa4d57c8c027d29ce1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "baca475",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json"
+    ]
+   },
    {
     "sha": "1485b73",
     "date": "2026-12-14",
@@ -580641,15 +580650,6 @@
      "_resgate/2026-12-14/useSecurityLevels.ts",
      "_resgate/2026-12-14/useSecurityLevels2.ts"
     ]
-   },
-   {
-    "sha": "a985140",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): remove CTE morta que tornava a 20261207031500 invalida (#5418)",
-    "files": [
-     "supabase/migrations/20261207031500_perf_spot_prices_indice_e_set_based.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -580664,6 +580664,10 @@
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     5
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
    ],
    [
     "_resgate/2026-12-14/ORIGEM.md",
@@ -580727,10 +580731,6 @@
    ],
    [
     "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
-    1
-   ],
-   [
-    "supabase/functions/manage-users/authz.test.ts",
     1
    ]
   ]
