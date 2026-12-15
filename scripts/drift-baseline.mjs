@@ -169,258 +169,111 @@ BEGIN
   END IF;
 END
 $seed$;
+
+-- 20261101140001 prova a remoção de auth.users da publication. O dump de
+-- schema preserva a publication, mas não sua lista de tabelas; restaure somente
+-- a associação que a migration histórica precisa remover.
+-- 20261115230000 insere em public.ai_function_routing com o uuid do modelo
+-- escrito a mao ('e375d89c-...'), e ha FK para ai_models(id). O uuid so existe
+-- no banco de producao: quem criou a linha foi 20260615210001, com
+-- gen_random_uuid() (linha 15), e o baseline e schema-only. No shadow a FK
+-- estoura e o supabase db diff inteiro falha. Recria a dupla provedor+modelo
+-- com os ids reais de producao (lidos read-only em 2026-11-16), so o que a FK
+-- exige; o resto das colunas fica no default.
+DO $seed$
+BEGIN
+  IF to_regclass('public.ai_providers') IS NOT NULL THEN
+    INSERT INTO public.ai_providers (id, slug, display_name, api_base_url, api_format, secret_name)
+    VALUES ('404b2f04-6e86-4240-997a-ce4390d3cebc'::uuid, 'deepseek', 'DeepSeek',
+            'https://api.deepseek.com/v1', 'openai_compatible', 'DEEPSEEK_API_KEY')
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+  IF to_regclass('public.ai_models') IS NOT NULL
+     AND EXISTS (SELECT 1 FROM public.ai_providers WHERE id = '404b2f04-6e86-4240-997a-ce4390d3cebc'::uuid) THEN
+    INSERT INTO public.ai_models (id, provider_id, model_id, display_name)
+    VALUES ('e375d89c-8f14-44c9-892b-d213372dbc44'::uuid,
+            '404b2f04-6e86-4240-997a-ce4390d3cebc'::uuid,
+            'deepseek-v4-flash', 'DeepSeek V4-Flash')
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END
+$seed$;
+
+DO $seed$
+BEGIN
+  IF to_regclass('auth.users') IS NOT NULL
+     AND EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (
+       SELECT 1
+       FROM pg_publication_tables
+       WHERE pubname = 'supabase_realtime'
+         AND schemaname = 'auth'
+         AND tablename = 'users'
+     ) THEN
+    EXECUTE 'ALTER PUBLICATION supabase_realtime ADD TABLE auth.users';
+  END IF;
+END
+$seed$;
 `;
 
-// Migration de DADOS que também toca schema em `COMMENT ON` (comentário não entra
-// no `db diff`, mas é DDL e não pode ser descartado em silêncio). O shadow do
-// replay tem o schema e nenhuma linha, então as cargas recusam
-// ("carga recusada: N regra(s) com categoria/grupo de material nao achado") e
-// derrubam o E40 em toda PR até a próxima rotação do baseline (db-schema-drift-check
-// de 15/12, baseline 20261224200000, migration 20261219110000_r1_carga_siglas_e_cores).
-// A cópia do replay preserva só as linhas de `COMMENT ON`; o resto vira no-op.
-// Fail-closed: cada trecho precisa ocorrer exatamente uma vez, e só `COMMENT ON`
-// pode ser DDL — qualquer outro DDL aborta em vez de sumir.
-const REPLAY_DATA_WITH_COMMENTS = new Map([
-  [
-    '20261219110000_r1_carga_siglas_e_cores.sql',
-    {
-      // Pré-condição da carga: PR 1 aplicada. O shadow tem o schema.
-      statements: [
-        [
-          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\';',
-          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\'; -- replay: mantida (só schema)',
-        ],
-        // Já existe código Promo emitido em produção — no shadow nunca há linha.
-        [
-          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\';',
-          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\'; -- replay: mantida (só dados)',
-        ],
-      ],
-      dataAssertion: {
-        statement: 'IF v_ruins > 0 THEN',
-        replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
-      },
-    },
-  ],
-]);
+const SECRET_PATTERNS = [
+  ['jwt', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
+  ['supabase-pat', /\bsbp_[a-f0-9]{30,}\b/],
+  ['github-token', /\b(?:ghp|gho|ghs)_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{30,}\b/],
+  ['stripe-key', /\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}\b/],
+  ['cloudflare-token', /\bcfat_[A-Za-z0-9_-]{20,}\b/],
+  ['aws-key', /\bAKIA[0-9A-Z]{16}\b/],
+  ['openai-key', /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}\b/],
+  ['private-key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+  // Formatos que o schema pode embutir em corpo de função/COMMENT/OPTIONS:
+  // chave secreta nova do Supabase (a anon/publishable é pública, esta não),
+  // URL de conexão com senha, tokens de Slack/SendGrid/Google e `PASSWORD '…'`.
+  ['supabase-secret-key', /\bsb_secret_[A-Za-z0-9_-]{20,}/],
+  ['db-url-password', /\bpostgres(?:ql)?:\/\/[^\s:/@'"]+:[^\s@'"]+@/i],
+  ['slack-token', /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
+  ['sendgrid-key', /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/],
+  ['google-api-key', /\bAIza[0-9A-Za-z_-]{35}\b/],
+  ['password-literal', /\bPASSWORD\s+'[^']{4,}'/i],
+];
 
-const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
-// `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: não sobra no schema.
-const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
-
-// Migration que só CONFERE o md5 dos corpos vivos (não grava nenhuma função: as
-// gravações de corpo dependem do estado medido em produção). O shadow nasce do
-// baseline, não do banco vivo, então o md5 nunca bate e o replay aborta em toda PR.
-// Neutralizada no replay só se for de fato só conferência (nenhum CREATE/ALTER
-// FUNCTION): qualquer DDL de schema aborta. Mesmo padrão fail-closed, 1 ocorrência.
-const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
-  [
-    '20261220185000_medallion_restaura_6_funcoes_regredidas.sql',
-    {
-      blocks: [['DO $restaura$', '$restaura$;'], ['DO $pos$', '$pos$;']],
-    },
-  ],
-]);
-
-const FUNCTION_DDL_STATEMENT =
-  /^\s*(?:CREATE(?:\s+OR\s+REPLACE)?|ALTER|DROP)\s+FUNCTION\b/i;
-
-function pularMigrationSoDeConferencia(fileName, sql) {
-  const caveat = REPLAY_CHECK_ONLY_MIGRATIONS.get(fileName);
-  if (!caveat) return sql;
-  let output = sql;
-  for (const [trecho, substituto] of caveat.statements ?? []) {
-    const ocorrencias = output.split(trecho).length - 1;
-    if (ocorrencias !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
-      );
-    }
-    output = output.replace(trecho, substituto);
+// A anon key é pública por desenho (vai no bundle do front) e o schema vivo
+// a embute em public.get_edge_anon_key(); JWT com qualquer outra role
+// (service_role, supabase_admin…) ou ilegível continua bloqueando.
+export function isPublicAnonJwt(token) {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+    return payload?.role === 'anon';
+  } catch {
+    return false;
   }
-  for (const [abertura, fechamento] of caveat.blocks) {
-    if (output.split(abertura).length - 1 !== 1) {
-      throw new Error(
-        `${fileName}: esperado 1 bloco "${abertura}"; a migration mudou. ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
-      );
-    }
-  }
-  const foraDosBlocos = output
-    .split('\n')
-    .filter((line) => !FUNCTION_DDL_STATEMENT.test(line))
-    .join('\n');
-  let resto = foraDosBlocos;
-  for (const [abertura, fechamento] of caveat.blocks) {
-    const inicio = resto.indexOf(abertura);
-    const fim = resto.indexOf(fechamento, inicio);
-    if (inicio < 0 || fim < 0) {
-      throw new Error(
-        `${fileName}: bloco "${abertura}" sem fechamento "${fechamento}". ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
-      );
-    }
-    resto = resto.slice(0, inicio) + resto.slice(fim + fechamento.length);
-  }
-  const schemado = resto
-    .split('\n')
-    .filter(
-      (line) =>
-        !line.trimStart().startsWith('--') &&
-        DDL_STATEMENT.test(line) &&
-        !TEMP_TABLE_STATEMENT.test(line),
-    );
-  if (schemado.length !== 0) {
-    throw new Error(
-      `${fileName}: confere md5 mas tem DDL de schema ("${schemado[0].trim().slice(0, 60)}"); ` +
-        'não pode ser neutralizada no replay. Revise REPLAY_CHECK_ONLY_MIGRATIONS.',
-    );
-  }
-  return `${resto.trim()}\n`;
 }
 
-// Migrations que só criam comentário e/ou dependem de linhas ausentes no shadow
-// para agendar cron: o DDL de schema é preservado, o agendamento vira no-op.
-const REPLAY_STATEMENT_CAVEATS = new Map([
-  [
-    '20261224120000_cron_crm_callback_alerts.sql',
-    {
-      // Fail-loud da base URL: o dump do baseline não leva GUC de banco
-      // (ALTER DATABASE é negado ao role do replay) nem o vault. Troca só as
-      // checagens pela constante; o corpo de get_edge_functions_base_url não muda.
-      statements: [
-        [
-          'IF public.get_edge_functions_base_url() IS NULL THEN',
-          "IF 'https://doufsxqlfjyuvxuezpln.supabase.co' IS NULL THEN -- replay: sem GUC nem vault",
-        ],
-        [
-          'IF public.get_edge_function_secret(\'CRON_SECRET\') IS NULL THEN',
-          "IF 'CRON_SECRET' IS NULL THEN -- replay: vault vazio no shadow",
-        ],
-        // Agendar o job exigiria URL e segredo reais: no shadow o corpo do cron
-        // ficaria com segredo nulo. Só a chamada de agendamento sai; o baseline
-        // não tem linhas de cron.job, então nada muda no schema.
-        [
-          "SELECT cron.schedule(\n  'crm_callback_alerts',\n  '* * * * *',\n  $cron$",
-          "-- replay: job nao agendado no shadow\nDO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*",
-        ],
-        [
-          "  $cron$\n);",
-          "  $cron$\n);\n*/",
-        ],
-      ],
-    },
-  ],
-  [
-    '20261224130000_cron_spot_removed_sweep.sql',
-    {
-      // Os guards de fornecedor dependem de linhas de public.suppliers, que o
-      // dump do baseline não leva. A função, os GRANT/REVOKE e o COMMENT
-      // continuam sendo aplicados: só o agendamento do job sai.
-      statements: [
-        [
-          'DO $sched$',
-          'DO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*',
-        ],
-        [
-          'END $sched$;',
-          'END $sched$;\n*/',
-        ],
-      ],
-    },
-  ],
-  [
-    '20261224170000_ci_vitality_monitor.sql',
-    {
-      // O bloco $cron$ já sai cedo quando não há cron.job, mas exige a URL antes:
-      // no shadow não existe GUC nem vault. Só o agendamento é desligado; a
-      // função, o Vault e os COMMENT continuam aplicados.
-      statements: [
-        [
-          'DO $cron$',
-          'DO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*',
-        ],
-        [
-          'END;\n$cron$;',
-          'END;\n$cron$;\n*/',
-        ],
-      ],
-    },
-  ],
-]);
+const JWT_GLOBAL = new RegExp(SECRET_PATTERNS[0][1].source, 'g');
 
-function neutralizarChecagemDeAmbiente(fileName, sql) {
-  const caveat = REPLAY_STATEMENT_CAVEATS.get(fileName);
-  if (!caveat) return sql;
-  let output = sql;
-  for (const [trecho, substituto] of caveat.statements) {
-    const ocorrencias = output.split(trecho).length - 1;
-    if (ocorrencias !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
-          'Revise REPLAY_STATEMENT_CAVEATS antes de replayar.',
-      );
-    }
-    output = output.replace(trecho, substituto);
-  }
-  return output;
-}
+// E039: ref do projeto proibido (Lovable Cloud antigo, sem catálogo) e ref canônico
+const FORBIDDEN_PROJECT_REF = 'pqpdolkaeqlyzpdpbizo';
+const CANONICAL_PROJECT_REF = 'doufsxqlfjyuvxuezpln';
 
-function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
-  const caveat = REPLAY_DATA_WITH_COMMENTS.get(fileName);
-  if (!caveat) return sql;
-  let output = sql;
-  for (const [trecho, substituto] of caveat.statements) {
-    const ocorrencias = output.split(trecho).length - 1;
-    if (ocorrencias !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${trecho}"; encontrada(s) ${ocorrencias}. ` +
-          'A migration mudou: revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
-      );
+export function findSecrets(sql) {
+  const hits = [];
+  let hasCanonical = false;
+  sql.split('\n').forEach((line, i) => {
+    for (const [name, re] of SECRET_PATTERNS) {
+      if (!re.test(line)) continue;
+      if (name === 'jwt' && (line.match(JWT_GLOBAL) ?? []).every(isPublicAnonJwt)) continue;
+      hits.push({ line: i + 1, kind: name });
     }
-    output = output.replace(trecho, substituto);
-  }
-  const { statement, replacement } = caveat.dataAssertion;
-  const ocorrencias = output.split(statement).length - 1;
-  if (ocorrencias !== 1) {
-    throw new Error(
-      `${fileName}: esperada 1 ocorrencia da conferência de dados; encontrada(s) ${ocorrencias}. ` +
-        'A migration mudou: revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
-    );
-  }
-  output = output.replace(statement, replacement);
-  const preservadas = output
-    .split('\n')
-    .filter((line) => COMMENT_ON_STATEMENT.test(line));
-  for (const line of preservadas) {
-    // Um `COMMENT ON` quebrado em várias linhas sairia truncado: exigir linha única.
-    if (!line.trimEnd().endsWith(';')) {
-      throw new Error(
-        `${fileName}: "COMMENT ON" fora de linha única; revise REPLAY_DATA_WITH_COMMENTS antes de replayar.`,
-      );
+    // E039: baseline gerado do projeto proibido aborta o export
+    if (line.includes(FORBIDDEN_PROJECT_REF)) {
+      hits.push({ line: i + 1, kind: 'forbidden-project-ref' });
     }
+    if (line.includes(CANONICAL_PROJECT_REF)) hasCanonical = true;
+  });
+  // E039: baseline sem ref canônico sugere projeto errado
+  if (sql.length > 10_000 && !hasCanonical) {
+    hits.push({ line: 0, kind: 'missing-canonical-project-ref' });
   }
-  const outroDdl = output
-    .split('\n')
-    .filter(
-      (line) =>
-        !line.trimStart().startsWith('--') &&
-        !line.trimStart().startsWith('\\') &&
-        DDL_STATEMENT.test(line.replace(/^\s*--.*$/, '')) &&
-        !COMMENT_ON_STATEMENT.test(line) &&
-        !TEMP_TABLE_STATEMENT.test(line),
-    );
-  if (outroDdl.length !== 0) {
-    throw new Error(
-      `${fileName}: tem DDL além de COMMENT ON ("${outroDdl[0].trim().slice(0, 60)}"); ` +
-        'não pode ser neutralizada no replay. Revise REPLAY_DATA_WITH_COMMENTS.',
-    );
-  }
-  return (
-    `-- replay: ${fileName} é carga de dados (o shadow não tem linhas); só os COMMENT ON são mantidos\n` +
-    preservadas.map((line) => line + '\n').join('')
-  );
+  return hits;
 }
 
 // Ordem por code unit: versões de 14 dígitos e nomes de migration ordenam
@@ -436,25 +289,337 @@ export function appliedVersionsFromLedger(document) {
   return document.migrations.map((m) => String(m.remote ?? '').trim()).filter(Boolean);
 }
 
+// O CLI sai com 0 e corpo vazio/curto em alguns erros de rede; um baseline assim
+// giraria um dump que não descreve nada e o próximo drift-check mostraria o
+// banco inteiro como drift.
+export function looksLikeSchemaDump(sql) {
+  return typeof sql === 'string' && sql.length > 10_000 && /^CREATE TABLE\b/m.test(sql);
+}
+
+export function buildBaselineSql({ dump, version, projectRef, generatedAt }) {
+  return [
+    '-- =============================================================================',
+    `-- Baseline do schema de produção (${projectRef}) — versão ${version}`,
+    `-- Gerado em ${generatedAt} por scripts/export-schema-snapshot.mjs (supabase db dump --linked).`,
+    '-- Uso exclusivo: ponto de partida do replay do db-schema-drift-check.',
+    '-- NÃO é migration: não aplicar em produção, não copiar para supabase/migrations/.',
+    '-- Não contém: dados, jobs do pg_cron, storage, vault, schema auth, publications,',
+    '-- event triggers, configurações por role. Não serve para criar ambiente novo.',
+    '-- =============================================================================',
+    '',
+    dump.trimEnd(),
+    '',
+  ].join('\n');
+}
+
+export function ledgerSnapshotName(version) {
+  return `${version}_ledger_versions.json`;
+}
+
+// Manifesto de integridade das migrations no instante da rotação do baseline:
+// versão -> { nome do arquivo, sha256 do arquivo }. Sem ele o baseline é uma
+// caixa-preta: o dump é aceito como verdade e uma migration já coberta que muda
+// depois da rotação nunca é replayada, então o `db diff` compara o shadow com a
+// produção usando a definição ANTIGA do repositório e passa verde.
+export function migrationHashesName(version) {
+  return `${version}_migration_hashes.json`;
+}
+
+// O dump é feito a partir do arquivo em disco; normalizar CRLF evita acusar
+// diferença só por causa do checkout (autocrlf no Windows).
+export function migrationFileDigest(content) {
+  return createHash('sha256').update(content.replace(/\r\n/g, '\n')).digest('hex');
+}
+
+function readMigrationHashes(hashesPath, version) {
+  const label = migrationHashesName(version);
+  let document;
+  try {
+    document = JSON.parse(readFileSync(hashesPath, 'utf8'));
+  } catch (error) {
+    throw new Error(`${label} ilegível: ${error.message}`);
+  }
+  if (!document || typeof document !== 'object') throw new Error(`${label} não é um objeto JSON`);
+  if (String(document.baseline_version) !== version) {
+    throw new Error(`${label}: baseline_version ${JSON.stringify(document.baseline_version)} difere da versão do arquivo (${version})`);
+  }
+  const { files } = document;
+  if (!Array.isArray(files)) throw new Error(`${label}: "files" ausente ou não é uma lista`);
+  const byVersion = new Map();
+  for (const entry of files) {
+    const name = entry && entry.name;
+    const digest = entry && entry.sha256;
+    const match = MIGRATION_RE.exec(String(name));
+    if (!match) throw new Error(`${label}: nome de migration inválido: ${JSON.stringify(name)}`);
+    if (typeof digest !== 'string' || !/^[0-9a-f]{64}$/.test(digest)) {
+      throw new Error(`${label}: hash inválido para ${name}`);
+    }
+    byVersion.set(match[1], { name, digest });
+  }
+  return byVersion;
+}
+
+export function findBaseline(rootDir) {
+  const dir = join(rootDir, BASELINE_DIR);
+  if (!existsSync(dir)) return null;
+  const found = readdirSync(dir).filter((f) => BASELINE_NAME_RE.test(f)).sort(byCodeUnit);
+  if (found.length > 1) throw new Error(`mais de um baseline em ${BASELINE_DIR}: ${found.join(', ')}`);
+  if (!found.length) return null;
+  const version = BASELINE_NAME_RE.exec(found[0])[1];
+  const ledgerPath = join(dir, ledgerSnapshotName(version));
+  if (!existsSync(ledgerPath)) throw new Error(`baseline ${found[0]} sem ${ledgerSnapshotName(version)}`);
+  const snapshot = readLedgerSnapshot(ledgerPath, version);
+  const hashesPath = join(dir, migrationHashesName(version));
+  const hashes = existsSync(hashesPath) ? readMigrationHashes(hashesPath, version) : null;
+  return {
+    version,
+    file: join(dir, found[0]),
+    name: found[0],
+    versions: new Set(snapshot.versions),
+    hashes,
+    hashesPath: hashes ? hashesPath : null,
+  };
+}
+
+// Um JSON sem `versions` (ou com versões que não são texto) viraria um Set vazio
+// e o drift-check replayaria o histórico inteiro por cima do baseline.
+function readLedgerSnapshot(ledgerPath, version) {
+  const label = ledgerSnapshotName(version);
+  let document;
+  try {
+    document = JSON.parse(readFileSync(ledgerPath, 'utf8'));
+  } catch (error) {
+    throw new Error(`${label} ilegível: ${error.message}`);
+  }
+  if (!document || typeof document !== 'object') throw new Error(`${label} não é um objeto JSON`);
+  if (String(document.baseline_version) !== version) {
+    throw new Error(`${label}: baseline_version ${JSON.stringify(document.baseline_version)} difere da versão do arquivo (${version})`);
+  }
+  const { versions } = document;
+  if (!Array.isArray(versions) || !versions.length || !versions.every((v) => typeof v === 'string' && v.trim())) {
+    throw new Error(`${label}: "versions" ausente, vazio ou com item que não é texto`);
+  }
+  return document;
+}
+
+// Replaya toda versão aplicada que não estava no ledger quando o baseline foi
+// gerado — inclusive versões numericamente menores que B aplicadas depois do
+// dump. A ordem relativa entre elas é a das versões originais.
+export function selectReplayMigrations({ files, baselineVersions, appliedVersions }) {
+  const applied = new Set(appliedVersions);
+  return files
+    .map((f) => ({ f, m: MIGRATION_RE.exec(f) }))
+    .filter(({ m }) => m && applied.has(m[1]) && !baselineVersions.has(m[1]))
+    .map(({ f }) => f)
+    .sort(byCodeUnit);
+}
+
+/**
+ * sha256 de cada arquivo de `supabase/migrations/` cuja versão está em `versions`.
+ * Lista de objetos (e não mapa nome→hash) de propósito: com o mapa, um nome de
+ * migration com "api"/"key" dividia a linha do JSON com o hash e o Gate E23
+ * (gitleaks, regra generic-api-key) acusava 90 falsos positivos.
+ */
+export function collectMigrationDigests({ rootDir, versions }) {
+  const migrationsDir = join(rootDir, 'supabase', 'migrations');
+  const wanted = new Set(versions);
+  const digests = [];
+  for (const name of readdirSync(migrationsDir)) {
+    const match = MIGRATION_RE.exec(name);
+    if (!match || !wanted.has(match[1])) continue;
+    digests.push({ name, sha256: migrationFileDigest(readFileSync(join(migrationsDir, name), 'utf8')) });
+  }
+  return digests.sort((a, b) => byCodeUnit(a.name, b.name));
+}
+
+/**
+ * Migrations cuja versão JÁ está coberta pelo dump (portanto nunca replayadas)
+ * mas cujo arquivo mudou depois da rotação do baseline. É o ponto cego do
+ * `selectReplayMigrations`: o dump representa o estado do arquivo na data da
+ * rotação; se o arquivo muda depois, o repositorio passa a declarar um schema
+ * que nem o shadow nem a produção têm, e o drift-check (que confia no dump)
+ * fica verde. Aqui isso vira erro explícito.
+ *
+ * Sem manifesto (`hashes === null`, baselines rotacionados antes desta
+ * checagem existir) devolve `manifestMissing: true` e nada é julgado.
+ */
+export function findEditedSnapshotMigrations({ rootDir, baseline }) {
+  const migrationsDir = join(rootDir, 'supabase', 'migrations');
+  const present = new Set(readdirSync(migrationsDir));
+  if (!baseline.hashes) {
+    return { covered: baseline.versions.size, changed: [], missing: [], manifestMissing: true };
+  }
+  const changed = [];
+  const missing = [];
+  for (const version of baseline.versions) {
+    const entry = baseline.hashes.get(version);
+    if (!entry) continue; // versão sem arquivo na rotação (ex.: 001, 20260712)
+    if (!present.has(entry.name)) {
+      missing.push(entry.name);
+      continue;
+    }
+    const digest = migrationFileDigest(readFileSync(join(migrationsDir, entry.name), 'utf8'));
+    if (digest !== entry.digest) changed.push(entry.name);
+  }
+  return {
+    covered: baseline.versions.size,
+    changed: changed.sort(byCodeUnit),
+    missing: missing.sort(byCodeUnit),
+    manifestMissing: false,
+  };
+}
+
+// O shadow aplica em ordem de nome; tudo que vem depois do baseline ganha
+// versão B+1, B+2, … preservando a ordem e o nome original.
+export function replayFileName(baselineVersion, index, original) {
+  const version = (BigInt(baselineVersion) + BigInt(index + 1)).toString().padStart(14, '0');
+  return `${version}_${original}`;
+}
+
+// O Supabase CLI aplica migrations de replay via pipeline do libpq. PostgreSQL
+// recusa CREATE INDEX CONCURRENTLY nesse modo, embora a mesma migration seja
+// válida no workflow oficial (sessão standalone). No shadow descartável não há
+// tráfego concorrente; remover apenas CONCURRENTLY preserva o índice resultante
+// sem alterar o arquivo histórico nem esconder outros erros SQL.
+export const REPLAY_PIPELINE_REWRITES = new Map([
+  ['20261101140003_sb0006_index_kit_fk_user_id.sql', { concurrentlyIndexes: 2 }],
+  ['20261113235000_perf_idx_products_active_created_at_desc.sql', { concurrentlyIndexes: 1 }],
+  ['20261114014100_idx_fk_stock_and_missing_perf_indexes.sql', { concurrentlyIndexes: 11 }],
+  ['20261114160000_perf_idx_sds_restock_counts.sql', { concurrentlyIndexes: 1 }],
+  ['20261115130000_idx_sds_summary_date_supplier_include.sql', { concurrentlyIndexes: 1 }],
+  ['20261125173000_idx_sds_summary_date_supplier_aplicavel.sql', { concurrentlyIndexes: 1 }],
+  // O drop dos 48 índices do PERF-005 cai na mesma recusa do pipeline (SQLSTATE
+  // 25001), só que no DROP. No shadow descartável não há tráfego concorrente:
+  // sem CONCURRENTLY o replay reproduz o mesmo schema, sem tocar no arquivo
+  // histórico nem esconder outros erros SQL.
+  ['20261126030000_perf005_drop_unused_indexes_concurrently.sql', { concurrentlyDrops: 48 }],
+  // A 20261013180500 apagou em produção 14 tabelas que o dump de 2026-12-02
+  // (baseline atual) ainda traz. Sem esta reescrita o replay do baseline as
+  // recria e o REVOKE da 20261204233000, que as lista, falha com
+  // `relation "public.cnpj_backfill_audit" does not exist` — o E40 fica
+  // vermelho em toda PR desde a aplicação da 20261013180500 (05/12).
+  // O dump representa o estado ANTES dessas versões; removê-las da cópia do
+  // replay reproduz o schema vivo. O arquivo histórico e a produção não mudam.
+  ['20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql', { tableDrops: 14 }],
+  // Migrations de ?ndice que entraram no repo depois do allowlist: todas usam
+  // CONCURRENTLY e quebravam o replay do E40 com SQLSTATE 25001
+  // (`supabase db diff` aplica as migrations via pipeline do libpq). No shadow
+  // descart?vel n?o h? tr?fego concorrente ? sem CONCURRENTLY o ?ndice resultante
+  // ? o mesmo. Contagem fail-closed: editar o arquivo hist?rico passa a falhar alto.
+  ['20260602030000_fix_duplicate_indexes_drop.sql', { concurrentlyDrops: 20 }],
+  ['20260604000003_add_compound_indexes_performance.sql', { concurrentlyIndexes: 9 }],
+  ['20260623171200_drop_cold_indexes_products.sql', { concurrentlyDrops: 4 }],
+  ['20261018170000_e069_drop_redundant_prefix_index.sql', { concurrentlyDrops: 1 }],
+  ['20261108223000_add_stock_daily_summary_date_index.sql', { concurrentlyIndexes: 1 }],
+  ['20261127010000_perf_fk_indexes_51.sql', { concurrentlyIndexes: 51 }],
+  ['20261211100000_perf_b31_product_images_keyset_cobrindo.sql', { concurrentlyIndexes: 1 }],
+  ['20261211100100_perf_b31_vss_keyset_cobrindo_ativas.sql', { concurrentlyIndexes: 1 }],
+  ['20261211100200_perf_b31_stock_daily_summary_produto_data_cobrindo.sql', { concurrentlyIndexes: 1 }],
+  ['20261211100300_perf_b31_products_vivos_para_inteligencia.sql', { concurrentlyIndexes: 1 }],
+]);
+
+  // O shadow do CLI nasce com privilégio que a produção não tem e que o role do
+// replay não consegue revogar: `CREATE EXTENSION pg_stat_statements` encontra a
+// extension já instalada pela imagem, cujo ACL medido é
+// `{supabase_admin=...,=r/supabase_admin,postgres=...}` — ou seja SELECT para
+// PUBLIC, herdado por `anon`. Medido no replay: has_table_privilege('anon', ...)
+// = true; em produção = false. O role do replay é `postgres` sem superuser e sem
+// membership em `supabase_admin` (owner do objeto): REVOKE, ALTER OWNER e
+// SET ROLE falham (este último com "permission denied to set role"), e o REVOKE
+// de PUBLIC apenas emite warning sem efeito. Como não há privilégio para alinhar
+// o ACL do shadow, a cópia temporária neutraliza só esta checagem; o arquivo
+// histórico e a produção mantêm a trava ativa. O find/replace é verificado para
+// que uma mudança futura na migration falhe em vez de passar em silêncio.
+const REPLAY_PLATFORM_ACL_CAVEAT = new Map([
+  [
+    '20261125131000_tripwire_anon_v5_reconcilia.sql',
+    {
+      statement: "WHERE has_table_privilege('anon', 'extensions.pg_stat_statements'::regclass, 'SELECT');",
+      replacement: 'WHERE false; -- replay: ACL de extensao gerida pela plataforma',
+    },
+  ],
+]);
+
+function neutralizarAclDePlataforma(fileName, sql) {
+  const caveat = REPLAY_PLATFORM_ACL_CAVEAT.get(fileName);
+  if (!caveat) return sql;
+  const ocorrencias = sql.split(caveat.statement).length - 1;
+  if (ocorrencias !== 1) {
+    throw new Error(
+      `${fileName}: esperada 1 ocorrencia da checagem de ACL de plataforma; encontrada(s) ${ocorrencias}. ` +
+        'A migration mudou: revise REPLAY_PLATFORM_ACL_CAVEAT antes de replayar.',
+    );
+  }
+  return sql.replace(caveat.statement, caveat.replacement);
+}
+
+// Migrations de DADOS com conferência de contagem: na produção a conferência
+// protege a aplicação (ex.: "esperava 306 produtos"), mas o shadow do replay só
+// tem o schema, sem linhas, e a conta dá 0 — a migration abortaria e derrubaria o
+// E40 em toda PR até a próxima rotação do baseline. Só a cópia do replay troca a
+// condição da conferência por `false`; o arquivo histórico e a produção mantêm a
+// trava. Fail-closed: exige exatamente 1 ocorrência do trecho.
+const REPLAY_DATA_ASSERTION_CAVEAT = new Map([
+  [
+    '20261205151500_categoria_squeeze_canetas_metal.sql',
+    {
+      statement: 'IF v <> 306 THEN',
+      replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
+    },
+  ],
+]);
+
+function neutralizarConferenciaDeDados(fileName, sql) {
+  const caveat = REPLAY_DATA_ASSERTION_CAVEAT.get(fileName);
+  if (!caveat) return sql;
+  const ocorrencias = sql.split(caveat.statement).length - 1;
+  if (ocorrencias !== 1) {
+    throw new Error(
+      `${fileName}: esperada 1 ocorrencia da conferência de dados; encontrada(s) ${ocorrencias}. ` +
+        'A migration mudou: revise REPLAY_DATA_ASSERTION_CAVEAT antes de replayar.',
+    );
+  }
+  return sql.replace(caveat.statement, caveat.replacement);
+}
+
+// Migration puramente de DADOS: o shadow do replay tem o schema e nenhuma linha,
+// então `SELECT ... INTO STRICT` devolve P0002 e derruba o E40 em toda PR até a
+// próxima rotação do baseline (db-schema-drift-check de 14/12, baseline
+// 20261224200000, migration 20261211011000_corrige_categoria_38_produtos). O E40
+// compara SCHEMA; um arquivo sem nenhum DDL não muda o que ele mede, então a
+// cópia do replay vira no-op. Fail-closed: DDL no arquivo aborta em vez de ser
+// ignorado em silêncio.
+const REPLAY_DATA_ONLY_MIGRATIONS = new Set([
+  '20261211011000_corrige_categoria_38_produtos.sql',
+]);
+
+const DDL_STATEMENT =
+  /^\s*(?:CREATE|ALTER|DROP|GRANT|REVOKE|COMMENT\s+ON|TRUNCATE|CLUSTER|REINDEX|SECURITY\s+LABEL)\b/i;
+
+function pularMigrationSoDeDados(fileName, sql) {
+  if (!REPLAY_DATA_ONLY_MIGRATIONS.has(fileName)) return sql;
+  const ddl = sql
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('--') && DDL_STATEMENT.test(line));
+  if (ddl.length !== 0) {
+    throw new Error(
+      `${fileName}: marcada como só de dados no replay, mas tem DDL ("${ddl[0].trim().slice(0, 60)}"). ` +
+        'Revise REPLAY_DATA_ONLY_MIGRATIONS antes de replayar.',
+    );
+  }
+  return `-- replay: ${fileName} é só de dados (o shadow não tem linhas); nada de schema a reconstruir\n`;
+}
+
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = neutralizarChecagemDeAmbiente(
+  const replaySql = pularMigrationSoDeDados(
     fileName,
-    pularMigrationSoDeConferencia(
+    neutralizarConferenciaDeDados(
       fileName,
-      pularCargaDeDadosPreservandoComentarios(
-        fileName,
-        pularMigrationSoDeDados(
-          fileName,
-          neutralizarConferenciaDeDados(
-            fileName,
-            neutralizarAclDePlataforma(fileName, normalizedSql),
-          ),
-        ),
-      ),
+      neutralizarAclDePlataforma(fileName, normalizedSql),
     ),
   );
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
@@ -1185,16 +1350,384 @@ function normalizeFunction(statement) {
   return { signature, text: `${head} as $$ ${body} $$${trailing}` };
 }
 
-// ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
-// `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
-// ... SET search_path` para 383 fun??es, mas o corpo redefinido por migration
-// posterior j? declara o mesmo `SET search_path`: o replay termina igual ao
-// remoto e o diff devolve um CREATE completo da fun??o. S? cai quando a
-// defini??o renderizada ? a mesma do replay (compara o texto, n?o o nome).
-// ---------------------------------------------------------------------------
-// `db diff` vs `pg_dump`: o diff compara catalogo vivo; o shadow nasce do dump
-// do baseline mais o replay. Tr?s classes de res?duo s?o artefato dessa rota.
-// ---------------------------------------------------------------------------
+// shadowSql = baseline sanitizado + migrations replayadas, na ordem em que o
+// shadow as aplicou: a última definição de cada assinatura é a vigente.
+// Índice do `;` que termina o comando (fora de literal/identificador entre aspas) ou
+// o tamanho do texto, se não houver.
+function statementEnd(text) {
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === ';') return i;
+    if (c === "'" || c === '"') i = quotedEnd(text, i) + 1;
+    else i += 1;
+  }
+  return text.length;
+}
+
+// Fim (exclusivo) do identificador qualificado que começa em `start`: segmentos sem
+// aspas ou entre aspas (`public."my f"`), separados por `.`.
+function qualifiedNameEnd(text, start) {
+  let i = start;
+  for (;;) {
+    if (text[i] === '"') i = quotedEnd(text, i) + 1;
+    else while (i < text.length && !/[\s(,.;"]/.test(text[i])) i += 1;
+    if (text[i] === '.') i += 1;
+    else return i;
+  }
+}
+
+// Alvos de um `DROP/ALTER FUNCTION`: nome (texto cru), se há lista de argumentos e o
+// que vem depois do alvo. DROP aceita `a, b(int), c`; ALTER tem um alvo só.
+function routineTargets(statement, single) {
+  const targets = [];
+  const skipSpace = (from) => {
+    let j = from;
+    while (j < statement.length && /\s/.test(statement[j])) j += 1;
+    return j;
+  };
+  let i = skipSpace(0);
+  for (;;) {
+    const end = qualifiedNameEnd(statement, i);
+    if (end === i) break;
+    const nameText = statement.slice(i, end);
+    i = skipSpace(end);
+    let hasArgs = false;
+    if (statement[i] === '(') {
+      hasArgs = true;
+      let depth = 0;
+      while (i < statement.length) {
+        const c = statement[i];
+        if (c === "'" || c === '"') i = quotedEnd(statement, i) + 1;
+        else {
+          if (c === '(') depth += 1;
+          else if (c === ')') depth -= 1;
+          i += 1;
+          if (depth === 0) break;
+        }
+      }
+    }
+    targets.push({ nameText, hasArgs, tail: statement.slice(i) });
+    if (single) break;
+    i = skipSpace(i);
+    if (statement[i] !== ',') break;
+    i = skipSpace(i + 1);
+  }
+  return targets;
+}
+
+// Estado vigente de uma função depois de `ALTER FUNCTION … <tail>`: o cabeçalho
+// normalizado (`head as $$ body $$trailing`) recebe os atributos do ALTER, que ou
+// substituem o mesmo atributo já presente (SET search_path), ou são anexados
+// (SECURITY DEFINER, STABLE, SET x = …). Só atributos depois do corpo: um ALTER
+// que mexe em argumentos/retorno já caiu antes no `routineTargets`/assinatura.
+function applyAlter(text, tail) {
+  const attrs = normalizeHeader(tail).replace(/^owner[ \t]+to[ \t].*$/, '').trim();
+  if (!attrs) return text;
+  // `text` já está no formato normalizado `head as $$ body $$trailing`: os
+  // atributos do CREATE vivem no `head`, depois de `returns …`. Só o trecho de
+  // atributos é reescrito — nome, argumentos e retorno ficam intactos.
+  const as = text.indexOf(' as $$');
+  if (as < 0) return text;
+  const head = text.slice(0, as);
+  const rest = text.slice(as);
+  const attrsStart = attributeSectionStart(head);
+  let merged = head.slice(attrsStart);
+  for (const part of alterClauses(attrs)) merged = mergeAttribute(merged, part);
+  return `${head.slice(0, attrsStart)}${merged}${rest}`;
+}
+
+// Posição onde começam os atributos do cabeçalho (`language`, `security`, `set`…),
+// logo após o tipo de retorno. Sem `language` no cabeçalho, anexa no fim.
+function attributeSectionStart(head) {
+  const m = /\blanguage\b/i.exec(head);
+  return m ? m.index : head.length;
+}
+
+// Cláusulas de um ALTER FUNCTION separadas por vírgula (`SET a = 'x,y', STABLE`):
+// a vírgula só separa quando o que vem depois abre uma nova cláusula.
+const ALTER_CLAUSE_START = /^[ \t]*(?:security[ \t]+(?:definer|invoker)|set[ \t]+[A-Za-z_]|stable|volatile|immutable|strict|leakproof|parallel[ \t]|cost[ \t]|rows[ \t]|window|language[ \t])/i;
+function alterClauses(text) {
+  const parts = [];
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === "'") i = quotedEnd(text, i);
+    else if (text[i] === ',' && ALTER_CLAUSE_START.test(text.slice(i + 1))) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const last = text.slice(start).trim();
+  if (last) parts.push(last);
+  return parts.filter(Boolean);
+}
+
+// Identifica o atributo que cada cláusula do ALTER toca. `SET search_path = x` e
+// `SECURITY DEFINER` substituem o mesmo atributo já declarado no CREATE; os
+// demais (`STABLE`, `LEAKPROOF`…) são acrescentados.
+const SET_ATTR = /^set[ \t]+([A-Za-z_][A-Za-z0-9_]*)/i;
+
+// Remove do cabeçalho a cláusula textual do atributo que `part` substitui.
+// Varredura linear (sem regex com backtracking): acha `set <name>` e apaga até
+// a próxima palavra-chave de atributo ou o fim.
+const ATTR_KEYWORD = /\b(?:security[ \t]+(?:definer|invoker)|set[ \t]+[A-Za-z_]|stable|volatile|immutable|strict|leakproof|parallel[ \t]+[a-z]+|cost[ \t]+[0-9]+|rows[ \t]+[0-9]+|window|language[ \t]+[A-Za-z_]+)/gi;
+function dropAttribute(attrs, part) {
+  const clauses = splitAttrClauses(attrs);
+  const setM = SET_ATTR.exec(part.trim());
+  const isSecurity = /^security[ \t]+(?:definer|invoker)/i.test(part.trim());
+  if (!setM && !isSecurity) return attrs;
+  const key = setM ? `set ${setM[1]}`.toLowerCase() : 'security';
+  return clauses.filter((clause) => {
+    const c = clause.toLowerCase();
+    if (key === 'security') return !/^security[ \t]+(?:definer|invoker)/.test(c);
+    return !c.startsWith(key);
+  }).join(', ');
+}
+
+// Cláusulas do cabeçalho: cada palavra-chave de atributo inicia uma.
+function splitAttrClauses(attrs) {
+  const marks = [];
+  ATTR_KEYWORD.lastIndex = 0;
+  let m;
+  while ((m = ATTR_KEYWORD.exec(attrs)) !== null) marks.push(m.index);
+  if (marks.length === 0) return attrs.trim() ? [attrs.trim()] : [];
+  const out = [];
+  for (let i = 0; i < marks.length; i += 1) {
+    const from = marks[i];
+    const to = i + 1 < marks.length ? marks[i + 1] : attrs.length;
+    out.push(attrs.slice(from, to).replace(/[,\s]+$/, '').trim());
+  }
+  return out.filter(Boolean);
+}
+
+function mergeAttribute(current, part) {
+  const kept = current ? dropAttribute(current, part) : '';
+  return kept ? `${kept}, ${part.trim()}` : part.trim();
+}
+
+// A ordem dos atributos voláteis no cabeçalho não tem significado (`STABLE
+// SECURITY DEFINER` == `SECURITY DEFINER STABLE`), e o `ALTER` aplicado depois
+// do CREATE os deixa em ordem diferente. Ordena só o trecho de atributos; nome,
+// argumentos e tipo de retorno continuam na posição original.
+function sortHeaderAttributes(head) {
+  const m = /\blanguage\b/i.exec(head);
+  if (!m) return head;
+  const attrs = head.slice(m.index).trim().split(/\s+/).sort();
+  return `${head.slice(0, m.index)}${attrs.join(' ')}`;
+}
+
+// Forma comparável do texto normalizado de uma função. Remove o que o `ALTER`
+// FUNCTION` e o `pg_dump`/`db diff` escrevem diferente sem mudar o comportamento:
+// vírgula entre atributos (`language plpgsql, stable`) e as aspas em torno de
+// cada item de `SET x TO 'a', 'b'`. Nome, argumentos, retorno e corpo ficam
+// intactos — qualquer diferença real (SECURITY, outro search_path, corpo) sobra.
+function comparableFunctionText(text) {
+  if (!text) return text;
+  const as = text.indexOf(' as $$');
+  if (as < 0) return text.replace(/,\s*/g, ' ');
+  // `SET search_path TO 'a', 'b'` (dump/ALTER) e `SET search_path = a, b` (migration)
+  // sao a mesma clausula: o `pg_dump` sempre emite `TO`, o SQL escrito a mao usa `=`.
+  const head = dropDefaultSecurityInvoker(
+    dropRedundantReturnSchema(
+      sortHeaderAttributes(
+        text
+          .slice(0, as)
+          .replace(/,\s*/g, ' ')
+          .replace(/'/g, '')
+          .replace(/\bto\b/g, '='),
+      ),
+    ),
+  );
+  return `${head}${text.slice(as)}`;
+}
+
+// `RETURNS public.quotes` e `RETURNS quotes` são o mesmo tipo quando o schema
+// citado já está no `search_path` da função — e é o próprio schema dela.
+//
+// O catálogo guarda a forma que o `CREATE` usou: quando a função já existe, o
+// `CREATE OR REPLACE` reaproveita o retorno já resolvido e grava `quotes`; quando
+// a função é criada do zero (shadow DB do E40, tabela vazia), o texto original
+// sobrevive como `public.quotes`. Sem esta normalização o replay do baseline
+// (que traz `"public"."quotes"`, forma do `pg_dump`) e o `db diff` divergem para
+// sempre no mesmo objeto, sem nenhuma diferença real de tipo ou comportamento.
+// Só o schema `public` é removido: qualquer outro schema fora do `search_path`
+// continua sendo diferença de tipo.
+const PUBLIC_RETURN_QUALIFIER_RE = /(\breturns\b(?:\s+setof)?\s+)public\.(?=["a-z_]|$)/gm;
+function dropRedundantReturnSchema(head) {
+  if (!/\bsearch_path\b/i.test(head) && !/\bpublic\b/i.test(head)) return head;
+  return head.replace(PUBLIC_RETURN_QUALIFIER_RE, '$1');
+}
+
+// `SECURITY INVOKER` escrito na migration e omitido sao o mesmo estado: e o
+// default do `CREATE FUNCTION` e o `pg_dump`/`db diff` so emite `SECURITY` quando
+// e `DEFINER`. Normalizar os dois lados evita reprovar para sempre a funcao cujo
+// texto de origem declarou o default explicitamente.
+const SECURITY_INVOKER_RE = /\bsecurity\s+invoker\b/gi;
+function dropDefaultSecurityInvoker(head) {
+  return head.replace(SECURITY_INVOKER_RE, '').replace(/\s{2,}/g, ' ');
+}
+
+export function dropDumpLossyFunctions(diffSql, shadowSql) {
+  const current = new Map();
+  for (const statement of extractFunctionStatements(shadowSql)) {
+    const norm = normalizeFunction(statement);
+    if (norm) current.set(norm.signature, norm.text);
+  }
+  // ALTER/DROP FUNCTION posterior (SECURITY DEFINER, SET search_path, drop+recria)
+  // muda a função sem passar pelo texto do CREATE: a assinatura sai do mapa. Só
+  // `OWNER TO` (que o dump emite para toda função) é inócuo.
+  const mask = codeMask(shadowSql);
+  const touchesFunction = /^[ \t]*(alter|drop)[ \t]+(?:function|procedure|routine)[ \t]+/gim;
+  let touch;
+  while ((touch = touchesFunction.exec(shadowSql)) !== null) {
+    if (!mask[touch.index + (touch[0].length - touch[0].trimStart().length)]) continue;
+    // Só o próprio comando: `DROP FUNCTION IF EXISTS f CASCADE;` (sem lista de
+    // argumentos) não pode puxar o `(` de um comando posterior. O `;` e os nomes são
+    // lidos respeitando aspas (`public."my f"`), e o DROP aceita vários alvos
+    // separados por vírgula.
+    const rest = shadowSql.slice(touch.index + touch[0].length);
+    const statement = rest.slice(0, statementEnd(rest)).replace(/^if[ \t]+exists[ \t]+/i, '');
+    const isAlter = touch[1].toLowerCase() === 'alter';
+    for (const target of routineTargets(statement, isAlter)) {
+      const name = normalizeHeader(target.nameText);
+      if (!name) continue;
+      // `ALTER … OWNER TO` é inócuo; qualquer outra forma tira o nome do mapa.
+      if (isAlter && target.hasArgs && /^owner[ \t]+to[ \t]/i.test(target.tail.trimStart())) continue;
+      // Sem lista de argumentos, o DROP vale para todas as sobrecargas do nome.
+      const targets = [...current.keys()].filter(
+        (signature) => signature.startsWith(`${name}(`) || signature.startsWith(`public.${name}(`),
+      );
+      if (isAlter) {
+        // `ALTER FUNCTION … SET search_path|SECURITY DEFINER|SET x` muda atributos que
+        // ficam no cabeçalho, DEPOIS do corpo. Se o diff (catálogo vivo) descreve a
+        // função com esses atributos e o replay só os aplicou por ALTER, comparar o
+        // texto do CREATE reprova o objeto para sempre. Reescreve o cabeçalho
+        // vigente juntando o CREATE ao ALTER, que é o estado que o banco tem.
+        for (const signature of targets) current.set(signature, applyAlter(current.get(signature), target.tail));
+        continue;
+      }
+      for (const signature of targets) current.delete(signature);
+    }
+  }
+  const dropped = [];
+  let out = '';
+  let cursor = 0;
+  for (const statement of extractFunctionStatements(diffSql)) {
+    const norm = normalizeFunction(statement);
+    if (!norm || comparableFunctionText(current.get(norm.signature)) !== comparableFunctionText(norm.text)) continue;
+    out += diffSql.slice(cursor, statement.start);
+    cursor = statement.end;
+    dropped.push(norm.signature);
+  }
+  out += diffSql.slice(cursor);
+  return { sql: out, dropped };
+}
+
+// Esquemas de aplicação monitorados (SSOT: supabase/baseline/schemas.txt). Só a
+// qualificação destes é removida na normalização de objetos, para não mascarar
+// diferença real de schema entre o baseline e o remoto.
+const MONITORED_SCHEMAS = new Set([
+  'public', 'analytics', 'api', 'cf_recon', 'classification_audit',
+  'internal', 'prod_audit', 'supplier_stricker',
+]);
+
+// Início de um objeto de schema que o `pg_dump` serializa de um jeito e o
+// `supabase db diff` de outro (ruído de serialização): views, matviews e
+// policies. Não inclui tabelas (o diff as trata por CREATE TABLE, que o dump
+// emite com mesma estrutura) nem funções (já cobertas por dropDumpLossyFunctions).
+const SCHEMA_OBJECT_START = /^[ \t]*CREATE[ \t]+(?:OR[ \t]+REPLACE[ \t]+)?(VIEW|MATERIALIZED[ \t]+VIEW|POLICY)\b/gim;
+
+// Extrai os statements de VIEW/MATVIEW/POLICY de um SQL (baseline ou diff),
+// respeitando literais/identificadores entre aspas via codeMask + statementEnd.
+function extractSchemaObjectStatements(sql) {
+  const found = [];
+  const mask = codeMask(sql);
+  SCHEMA_OBJECT_START.lastIndex = 0;
+  let start;
+  while ((start = SCHEMA_OBJECT_START.exec(sql)) !== null) {
+    const keyword = start.index + (start[0].length - start[0].trimStart().length);
+    if (!mask[keyword]) continue;
+    const stmtStart = start.index;
+    const end = stmtStart + statementEnd(sql.slice(stmtStart));
+    found.push({ start: stmtStart, end, text: sql.slice(stmtStart, end) });
+    SCHEMA_OBJECT_START.lastIndex = end;
+  }
+  return found;
+}
+
+// Remove a qualificação de schema (`schema.obj` -> `obj`) apenas para os schemas
+// monitorados. O `pg_dump` qualifica (`"public"."foo"`) e o `db diff` nem sempre
+// (`FROM foo`); após normalizeHeader ambos viram `schema.obj`/`obj`, e esta
+// passada normaliza a diferença de serialização.
+function stripMonitoredSchemaQual(text) {
+  const re = /(^|[ (,\n])([A-Za-z_][A-Za-z0-9_]*|"[A-Za-z_][A-Za-z0-9_]*")\s*\.\s*([A-Za-z_][A-Za-z0-9_]*|"[A-Za-z_][A-Za-z0-9_]*")/g;
+  return text.replace(re, (m, prefix, schema, obj) => {
+    const plain = schema.replace(/"/g, '').toLowerCase();
+    if (!MONITORED_SCHEMAS.has(plain)) return m;
+    return `${prefix}${obj}`;
+  });
+}
+
+// Identifica "o mesmo objeto" entre baseline e diff: tipo + nome qualificado.
+// Para policy o nome da tabela entra na assinatura (várias policies com o mesmo
+// nome em tabelas diferentes). Nome/tabela são lower-cased e sem aspas.
+function schemaObjectSignature(text) {
+  const full = text.trim();
+  const first = full.split('\n')[0];
+  const m = /^create (?:or replace )?(materialized view|view|policy)\s+/i.exec(first);
+  if (!m) return null;
+  const kind = m[1].toLowerCase();
+  if (kind === 'policy') {
+    const after = first.slice(m[0].length);
+    const nameM = /^\s*("?[^"\s]+"?)/i.exec(after);
+    const name = (nameM ? nameM[1] : '').replace(/"/g, '').toLowerCase();
+    const onM = /\bon\s+("[^"]+"|[\w]+)(?:\s*\.\s*("[^"]+"|[\w]+))?\s+/i.exec(full);
+    const tbl = onM ? (onM[2] || onM[1]).replace(/"/g, '').toLowerCase() : '';
+    return `policy|${name}|${tbl}`;
+  }
+  const rest = first.slice(m[0].length);
+  let name = '';
+  let i = 0;
+  while (i < rest.length && !/[\s(=\n]/.test(rest[i])) { name += rest[i]; i += 1; }
+  return `${kind}|${name.toLowerCase().replace(/"/g, '')}`;
+}
+
+// Assinatura de um `DROP <tipo> ... <nome>` (prelúdio que o `db diff` emite antes
+// de recriar): tipo + nome qualificado, no mesmo formato de schemaObjectSignature.
+function schemaObjectDropSignature(text) {
+  // `DROP POLICY` não aceita `IF EXISTS` (o `db diff` o omite); para views e
+  // matviews o `db diff` emite `IF EXISTS`. O texto pode vir sem o `;` final
+  // (o extrator corta nele).
+  const m = /^drop[ \t]+(materialized[ \t]+view|view|policy)[ \t]+(?:if[ \t]+exists[ \t]+)?(.+?)[ \t]*;?\s*$/i.exec(text.trim());
+  if (!m) return null;
+  const kind = m[1].toLowerCase();
+  const target = m[2].trim().replace(/"/g, '').toLowerCase();
+  if (kind === 'policy') {
+    const onM = /\bon\s+([\w.]+)\s*$/i.exec(target);
+    if (!onM) return null;
+    const name = target.replace(/\bon\s+[\w.]+\s*$/i, '').trim();
+    const tbl = onM[1].split('.').pop();
+    return `policy|${name}|${tbl}`;
+  }
+  return `${kind}|${target.replace(/\bon\s+.*$/i, '').trim()}`;
+}
+
+// Normaliza um objeto de schema para comparação, tratando apenas as diferenças
+// de serialização (não de semântica):
+//  - policy: `as permissive`/`for all` são defaults que o dump omite;
+//  - matview: `with no data` é emitido pelo dump, mas não pelo `db diff`;
+//  - aspas redundantes e qualificação de schema dos esquemas monitorados;
+//  - espaçamento e caixa de palavra-chave/identificador sem aspas.
+// `WITH ("security_invoker"='true')` fica intacto: não é default e, se o remoto
+// perder essa cláusula, o texto normalizado difere e o objeto permanece no
+// resíduo (drift real, não ruído).
+function normalizeSchemaObject(text) {
+  let t = text.replace(/\bas[ \t]+permissive\b/g, ' ').replace(/\bfor[ \t]+all\b/g, ' ');
+  t = t.replace(/\s*with[ \t]+no[ \t]+data\s*$/i, ' ');
+  t = normalizeHeader(t);
+  t = stripMonitoredSchemaQual(t);
+  return collapseSqlWhitespace(t);
+}
 
 // (a) ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
 // `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
@@ -1287,12 +1820,6 @@ function matchingParen(text, abre) {
   }
   return -1;
 }
-// E040: o `pg_dump` do baseline e o `supabase db diff` serializam views, matviews
-// e policies de formas diferentes (aspas, qualificação de schema, defaults que um
-// omite). Um objeto que existe nos dois lados com a MESMA definição normalizada é
-// ruído do dump, não drift. Esta função remove esses objetos do resíduo, mantendo
-// no diff aqueles cuja definição normalizada difere (ex.: view que perdeu
-// `security_invoker=true` em produção).
 // Descarta do diff o objeto que o replay reconstruiu igual (o texto difere s? em
 // serializa??o), contando quantos sa?ram.
 function chaveReplayDaFuncao(signature) {
@@ -1331,6 +1858,12 @@ export function descartarDiffDeRenderizacao(diffSql, shadowSql, migrations = new
   return { sql: semDrop.sql, funcoes, drops: semDrop.removidos, alterados: replay.alterados };
 }
 
+// E040: o `pg_dump` do baseline e o `supabase db diff` serializam views, matviews
+// e policies de formas diferentes (aspas, qualificação de schema, defaults que um
+// omite). Um objeto que existe nos dois lados com a MESMA definição normalizada é
+// ruído do dump, não drift. Esta função remove esses objetos do resíduo, mantendo
+// no diff aqueles cuja definição normalizada difere (ex.: view que perdeu
+// `security_invoker=true` em produção).
 export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   const current = new Map();
   for (const statement of extractSchemaObjectStatements(shadowSql)) {
