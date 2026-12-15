@@ -2110,15 +2110,27 @@ function normalizeSchemaObject(text) {
 // `security_invoker=true` em produção).
 // Descarta do diff o objeto que o replay reconstruiu igual (o texto difere s? em
 // serializa??o), contando quantos sa?ram.
+function chaveDaFuncao(signature) {
+  return signature
+    .replace(/\bdefault\s+(?:'[^']*'|[^,)]+?)(?=\s*(?:,|\)))/gi, '')
+    .replace(/([,(])\s+/g, '$1')
+    .replace(/\s+([,)])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .replace(/,\s*/g, ',');
+}
+
 export function descartarDiffDeRenderizacao(diffSql, shadowSql) {
   let out = diffSql;
   let funcoes = 0;
   let drops = 0;
   let fks = 0;
+  // A assinatura do `db diff` traz os DEFAULT (o cat?logo do shadow j? os
+  // aplicou); as migra??es declaram o argumento sem ele. A chave ignora o
+  // DEFAULT, como o Postgres identifica a fun??o.
   const vigentes = new Map();
   for (const statement of extractFunctionStatements(shadowSql)) {
     const norm = normalizeFunction(statement);
-    if (norm) vigentes.set(norm.signature, norm.text);
+    if (norm) vigentes.set(chaveDaFuncao(norm.signature), norm.text);
   }
   if (vigentes.size) {
     let removidas = 0;
@@ -2126,8 +2138,9 @@ export function descartarDiffDeRenderizacao(diffSql, shadowSql) {
     let texto = '';
     for (const statement of extractFunctionStatements(out)) {
       const norm = normalizeFunction(statement);
+      if (statement.text.includes('fn_asia_run_image_cycle')) console.log('DBGT', !!norm, norm && norm.signature, !!vigentes.get(chaveDaFuncao(norm.signature)), norm && comparableFunctionText(vigentes.get(chaveDaFuncao(norm.signature))) === comparableFunctionText(norm.text));
       if (!norm) continue;
-      if (comparableFunctionText(vigentes.get(norm.signature)) !== comparableFunctionText(norm.text)) continue;
+      if (comparableFunctionText(vigentes.get(chaveDaFuncao(norm.signature))) !== comparableFunctionText(norm.text)) continue;
       texto += out.slice(cursor, statement.start);
       cursor = statement.end;
       removidas += 1;
