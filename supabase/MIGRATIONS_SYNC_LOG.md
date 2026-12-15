@@ -3533,7 +3533,7 @@ Aplicada em produção (projeto doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, n
 
 Ainda NAO aplicadas em producao (doufsxqlfjyuvxuezpln). Entram pelo deploy apos o merge da PR; ficam registradas aqui ja para o check-migrations-sync-log-gate aceitar a PR.
 
-- `20270101000000` - kit promo-tarefas (evento_inbox, evento_destinos, outbox, outbox_entregas, evento_publicacao_falha, funcoes eventos_*, GRANT + RLS so service_role), copia literal do kit validado no Estoki - SHA256 `c3e6e2cfdd73d9eb698d24da4c71e28adac880e0d44dc92303e43adf8bef448a`
+- `20270101000000` - kit promo-tarefas (evento_inbox, evento_destinos, outbox, outbox_entregas, evento_publicacao_falha, funcoes eventos_*, GRANT + RLS so service_role), copia do kit validado no Estoki; unica diferenca: marcacao `soft-delete-exempt` nas 5 tabelas append-only/log (gate do repo exige) - SHA256 `c04192da0dab09eda89068c69b6275a9342a9dbbb5da079dd3647e15c072e944`
 - `20270101000100` - registra o destino 'zapp' inativo e sem endereco ate o Zapp publicar a URL do receptor dele - SHA256 `a5510f88a14d1203afe78c665bab67a2be775ec57f68221e87f895ccb48b9298`
 ## Recibos retroativos — conferência de 15/12/2026
 

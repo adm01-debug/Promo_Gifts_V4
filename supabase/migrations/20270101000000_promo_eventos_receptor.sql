@@ -46,6 +46,7 @@
 --    NOME da variável de ambiente da edge que guarda o segredo daquele destino.
 -- -----------------------------------------------------------------------------
 create table if not exists public.evento_destinos (
+  -- soft-delete-exempt: cadastro de assinantes do barramento; destino sai de circulacao por ativo=false, sem exclusao de linha
   nome          text primary key,                     -- ex.: 'finance.tarefas'
   url           text not null check (url ~ '^https?://'),
   tipos         text[] not null default '{}',         -- tipos assinados; '*' = todos
@@ -69,6 +70,7 @@ alter table public.evento_destinos alter column max_tentativas set default 7;
 -- 2. Outbox: o evento nasce na MESMA transação do fato (um INSERT, barato).
 -- -----------------------------------------------------------------------------
 create table if not exists public.outbox (
+  -- soft-delete-exempt: append-only: registro imutavel de eventos publicados, nunca editado nem excluido
   evento_id    uuid primary key default gen_random_uuid(),
   tipo         text not null check (tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'),
   versao       int not null default 1,
@@ -103,6 +105,7 @@ end $$;
 
 -- Uma linha por (evento, destino): um destino fora do ar não segura os outros.
 create table if not exists public.outbox_entregas (
+  -- soft-delete-exempt: fila de entrega por (evento,destino); encerra por status e vai para fila morta, sem exclusao
   evento_id            uuid not null references public.outbox(evento_id),
   destino              text not null references public.evento_destinos(nome),
   -- 'pendente' nunca saiu | 'enviando' reservada | 'erro' falhou e espera a vez
@@ -140,6 +143,7 @@ create index if not exists outbox_entregas_vez_idx on public.outbox_entregas (pr
 --    Cada sistema liga o que fazer com cada tipo por gatilho nesta tabela.
 -- -----------------------------------------------------------------------------
 create table if not exists public.evento_inbox (
+  -- soft-delete-exempt: append-only: log de eventos recebidos com PK evento_id (dedupe), nunca editado nem excluido
   evento_id    uuid primary key,                      -- trava contra duplicata
   tipo         text not null,
   origem       text,
@@ -158,6 +162,7 @@ create index if not exists evento_inbox_tipo_idx on public.evento_inbox (tipo, r
 --     fica registrada aqui e a view evento_fila_saude a mostra.
 -- -----------------------------------------------------------------------------
 create table if not exists public.evento_publicacao_falha (
+  -- soft-delete-exempt: log append-only de falhas de publicacao, so cresce
   id             bigserial primary key,
   evento_id      uuid,                                -- null: nem chegou à outbox
   tipo           text not null,
