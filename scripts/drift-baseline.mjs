@@ -1612,6 +1612,12 @@ function normalizeFunction(statement) {
   return { signature, text: `${head} as $$ ${body} $$${trailing}` };
 }
 
+// ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
+// `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
+// ... SET search_path` para 383 fun??es, mas o corpo redefinido por migration
+// posterior j? declara o mesmo `SET search_path`: o replay termina igual ao
+// remoto e o diff devolve um CREATE completo da fun??o. S? cai quando a
+// defini??o renderizada ? a mesma do replay (compara o texto, n?o o nome).
 // ---------------------------------------------------------------------------
 // `db diff` vs `pg_dump`: o diff compara catalogo vivo; o shadow nasce do dump
 // do baseline mais o replay. Tr?s classes de res?duo s?o artefato dessa rota.
@@ -1996,6 +2002,15 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
   return { sql: out, dropped };
 }
 
+// Mesma definicao, mas as duas pontas nao tem que declarar os DEFAULT do mesmo
+// jeito: o catalogo do shadow devolve `p_limit integer DEFAULT 20`.
+function mesmaDefinicao(atual, nova) {
+  if (!atual || !nova) return false;
+  const semDefault = (text) => text.replace(/\s+default\s+(?:'[^']*'|\S+)(?=\s*(?:,|\)))/gi, '');
+  return comparableFunctionText(atual) === comparableFunctionText(nova)
+    || comparableFunctionText(semDefault(atual)) === comparableFunctionText(semDefault(nova));
+}
+
 // Esquemas de aplicação monitorados (SSOT: supabase/baseline/schemas.txt). Só a
 // qualificação destes é removida na normalização de objetos, para não mascarar
 // diferença real de schema entre o baseline e o remoto.
@@ -2119,16 +2134,20 @@ function chaveDaFuncao(signature) {
     .replace(/,\s*/g, ',');
 }
 
-export function descartarDiffDeRenderizacao(diffSql, shadowSql) {
+export function descartarDiffDeRenderizacao(diffSql, shadowSql, migrations = new Map()) {
   let out = diffSql;
   let funcoes = 0;
   let drops = 0;
   let fks = 0;
+  const corrigidas = [];
   // A assinatura do `db diff` traz os DEFAULT (o cat?logo do shadow j? os
   // aplicou); as migra??es declaram o argumento sem ele. A chave ignora o
   // DEFAULT, como o Postgres identifica a fun??o.
+  const replay = aplicarAlterIdempotenteNoReplay(shadowSql, migrations);
+  corrigidas.push(...Array(replay.alterados));
+  const replayedSql = replay.sql;
   const vigentes = new Map();
-  for (const statement of extractFunctionStatements(shadowSql)) {
+  for (const statement of extractFunctionStatements(replayedSql)) {
     const norm = normalizeFunction(statement);
     if (norm) vigentes.set(chaveDaFuncao(norm.signature), norm.text);
   }
@@ -2138,9 +2157,8 @@ export function descartarDiffDeRenderizacao(diffSql, shadowSql) {
     let texto = '';
     for (const statement of extractFunctionStatements(out)) {
       const norm = normalizeFunction(statement);
-      if (statement.text.includes('fn_asia_run_image_cycle')) console.log('DBGT', !!norm, norm && norm.signature, !!vigentes.get(chaveDaFuncao(norm.signature)), norm && comparableFunctionText(vigentes.get(chaveDaFuncao(norm.signature))) === comparableFunctionText(norm.text));
       if (!norm) continue;
-      if (comparableFunctionText(vigentes.get(chaveDaFuncao(norm.signature))) !== comparableFunctionText(norm.text)) continue;
+      if (!mesmaDefinicao(vigentes.get(chaveDaFuncao(norm.signature)), norm.text)) continue;
       texto += out.slice(cursor, statement.start);
       cursor = statement.end;
       removidas += 1;
@@ -2149,13 +2167,13 @@ export function descartarDiffDeRenderizacao(diffSql, shadowSql) {
     out = texto;
     funcoes = removidas;
   }
-  const semDrop = descartarDropInocuo(out, shadowSql);
+  const semDrop = descartarDropInocuo(out, replayedSql);
   out = semDrop.sql;
   drops = semDrop.removidos;
-  const semFk = descartarFkTruncada(out, shadowSql);
+  const semFk = descartarFkTruncada(out, replayedSql);
   out = semFk.sql;
   fks = semFk.removidos;
-  return { sql: out, funcoes, drops, fks };
+  return { sql: out, funcoes, drops, fks, corrigidas: corrigidas.length };
 }
 export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   const current = new Map();
@@ -2346,16 +2364,14 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
     const workdir = arg(argv, '--workdir');
     if (workdir) {
       const dir = join(workdir, 'supabase', 'migrations');
-      const shadowSql = readdirSync(dir)
-        .filter((f) => f.endsWith('.sql'))
-        .sort(byCodeUnit)
-        .map((f) => readFileSync(join(dir, f), 'utf8'))
-        .join('\n');
+      const arquivos = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort(byCodeUnit);
+      const migrations = new Map(arquivos.map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
+      const shadowSql = arquivos.map((f) => migrations.get(f)).join('\n');
       const lossy = dropDumpLossyFunctions(diffSql, shadowSql);
       diffSql = lossy.sql;
       const lossyObjs = dropDumpLossyViewsPolicies(diffSql, shadowSql);
       diffSql = lossyObjs.sql;
-      const render = descartarDiffDeRenderizacao(diffSql, shadowSql);
+      const render = descartarDiffDeRenderizacao(diffSql, shadowSql, migrations);
       diffSql = render.sql;
       console.error(`drift-baseline: ${render.funcoes} funcao(oes) com definicao igual ao replay (inclui ALTER de ${'`'}search_path${'`'} ja absorvido) fora do residuo`);
       console.error(`drift-baseline: ${render.drops} DROP FUNCTION com assinatura do CLI e funcao viva no replay fora do residuo`);
