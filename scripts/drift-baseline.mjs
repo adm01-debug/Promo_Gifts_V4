@@ -221,7 +221,10 @@ $seed$;
 -- não muda schema: o db diff não o enxerga, e o link do replay é o mesmo projeto.
 DO $seed$
 BEGIN
-  PERFORM set_config('app.edge_functions_base_url', 'https://doufsxqlfjyuvxuezpln.supabase.co', false);
+  INSERT INTO public.system_settings (key, value, description, updated_at)
+  VALUES ('edge_functions_base_url', to_jsonb('https://doufsxqlfjyuvxuezpln.supabase.co'::text),
+          'Replay do drift-check: só para migrations que exigem a base URL.', now())
+  ON CONFLICT (key) DO NOTHING;
 END
 $seed$;
 `;
