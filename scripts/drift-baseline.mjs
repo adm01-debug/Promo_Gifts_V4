@@ -610,16 +610,112 @@ function pularMigrationSoDeDados(fileName, sql) {
   return `-- replay: ${fileName} é só de dados (o shadow não tem linhas); nada de schema a reconstruir\n`;
 }
 
+// Migration de DADOS que também toca schema em `COMMENT ON` (comentário não entra
+// no `db diff`, mas é DDL e não pode ser descartado em silêncio). O shadow do
+// replay tem o schema e nenhuma linha, então as cargas recusam
+// ("carga recusada: N regra(s) com categoria/grupo de material nao achado") e
+// derrubam o E40 em toda PR até a próxima rotação do baseline (db-schema-drift-check
+// de 15/12, baseline 20261224200000, migration 20261219110000_r1_carga_siglas_e_cores).
+// A cópia do replay preserva só as linhas de `COMMENT ON`; o resto vira no-op.
+// Fail-closed: cada trecho precisa ocorrer exatamente uma vez, e só `COMMENT ON`
+// pode ser DDL — qualquer outro DDL aborta em vez de sumir.
+const REPLAY_DATA_WITH_COMMENTS = new Map([
+  [
+    '20261219110000_r1_carga_siglas_e_cores.sql',
+    {
+      // Pré-condição da carga: PR 1 aplicada. O shadow tem o schema.
+      statements: [
+        [
+          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\';',
+          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\'; -- replay: mantida (só schema)',
+        ],
+        // Já existe código Promo emitido em produção — no shadow nunca há linha.
+        [
+          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\';',
+          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\'; -- replay: mantida (só dados)',
+        ],
+      ],
+      dataAssertion: {
+        statement: 'IF v_ruins > 0 THEN',
+        replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
+      },
+    },
+  ],
+]);
+
+const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
+// `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: não sobra no schema.
+const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
+
+function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
+  const caveat = REPLAY_DATA_WITH_COMMENTS.get(fileName);
+  if (!caveat) return sql;
+  let output = sql;
+  for (const [trecho, substituto] of caveat.statements) {
+    const ocorrencias = output.split(trecho).length - 1;
+    if (ocorrencias !== 1) {
+      throw new Error(
+        `${fileName}: esperada 1 ocorrencia de "${trecho}"; encontrada(s) ${ocorrencias}. ` +
+          'A migration mudou: revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
+      );
+    }
+    output = output.replace(trecho, substituto);
+  }
+  const { statement, replacement } = caveat.dataAssertion;
+  const ocorrencias = output.split(statement).length - 1;
+  if (ocorrencias !== 1) {
+    throw new Error(
+      `${fileName}: esperada 1 ocorrencia da conferência de dados; encontrada(s) ${ocorrencias}. ` +
+        'A migration mudou: revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
+    );
+  }
+  output = output.replace(statement, replacement);
+  const preservadas = output
+    .split('\n')
+    .filter((line) => COMMENT_ON_STATEMENT.test(line));
+  for (const line of preservadas) {
+    // Um `COMMENT ON` quebrado em várias linhas sairia truncado: exigir linha única.
+    if (!line.trimEnd().endsWith(';')) {
+      throw new Error(
+        `${fileName}: "COMMENT ON" fora de linha única; revise REPLAY_DATA_WITH_COMMENTS antes de replayar.`,
+      );
+    }
+  }
+  const outroDdl = output
+    .split('\n')
+    .filter(
+      (line) =>
+        !line.trimStart().startsWith('--') &&
+        !line.trimStart().startsWith('\\') &&
+        DDL_STATEMENT.test(line.replace(/^\s*--.*$/, '')) &&
+        !COMMENT_ON_STATEMENT.test(line) &&
+        !TEMP_TABLE_STATEMENT.test(line),
+    );
+  if (outroDdl.length !== 0) {
+    throw new Error(
+      `${fileName}: tem DDL além de COMMENT ON ("${outroDdl[0].trim().slice(0, 60)}"); ` +
+        'não pode ser neutralizada no replay. Revise REPLAY_DATA_WITH_COMMENTS.',
+    );
+  }
+  return (
+    `-- replay: ${fileName} é carga de dados (o shadow não tem linhas); só os COMMENT ON são mantidos\n` +
+    preservadas.map((line) => line + '\n').join('')
+  );
+}
+
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = pularMigrationSoDeDados(
+  const replaySql = pularCargaDeDadosPreservandoComentarios(
     fileName,
-    neutralizarConferenciaDeDados(
+    pularMigrationSoDeDados(
       fileName,
-      neutralizarAclDePlataforma(fileName, normalizedSql),
+      neutralizarConferenciaDeDados(
+        fileName,
+        neutralizarAclDePlataforma(fileName, normalizedSql),
+      ),
     ),
   );
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
