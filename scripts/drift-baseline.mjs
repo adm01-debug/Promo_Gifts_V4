@@ -1124,6 +1124,17 @@ function roundTripRewrite(line, counts) {
 }
 
 export function sanitizeBaselineForReplay(sql) {
+  // PROBE (sera removido): as migrations que revogam USAGE do schema
+  // supplier_stricker (20260716000026, 20260716180616) rodam ANTES do dump e
+  // nao aparecem no baseline. Como o superusuario do replay e dono das tabelas,
+  // o REVOKE USAGE do dono derruba o SELECT concedido a authenticated/supervisor.
+  // Reemitir o GRANT com opcao de concessao deixa authenticated como dono
+  // efetivo do privilegio de tabela, e o REVOKE USAGE do replay nao o alcanca.
+  const grantOption = sql.replace(
+    /^(GRANT (?!USAGE)[^;\n]* ON (?:TABLE|"supplier_stricker"\.")[^;\n]* TO "(?:authenticated|anon)")/gm,
+    '$1 WITH GRANT OPTION',
+  );
+  sql = grantOption;
   const kept = [];
   const removed = [];
   const rewrites = { varcharArrayCasts: 0, policyRoleOrders: 0, materializedViewPopulation: 0 };
