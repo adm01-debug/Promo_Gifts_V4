@@ -635,10 +635,18 @@ const REPLAY_DATA_WITH_COMMENTS = new Map([
           "    RAISE EXCEPTION 'carga recusada: ja existe codigo Promo emitido'; -- replay: mantida (s? dados)",
         ],
       ],
-      dataAssertion: {
-        statement: 'IF v_ruins > 0 THEN',
-        replacement: 'IF false THEN -- replay: shadow sem dados, confer?ncia s? vale em produ??o',
-      },
+      // O shadow nasce do baseline (dados ausentes): tanto a confer?ncia quanto o
+      // INSERT que l? os ids achados s? valem em produ??o e saem da c?pia do replay.
+      statements: [
+        [
+          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\';',
+          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\'; -- replay: mantida (s? schema)',
+        ],
+        [
+          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\';',
+          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\'; -- replay: mantida (s? dados)',
+        ],
+      ],
     },
   ],
 ]);
@@ -647,6 +655,7 @@ const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
 // `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: n?o sobra no schema.
 const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
 const DO_BLOCK_STATEMENT = /^\s*DO\s+\$/i;
+const INSERT_STATEMENT = /^\s*INSERT\s+INTO\b/i;
 
 // Migration que s? CONFERE o md5 dos corpos vivos (n?o grava nenhuma fun??o: as
 // grava??es de corpo dependem do estado medido em produ??o). O shadow nasce do
@@ -774,12 +783,21 @@ function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
   }
   const mantidos = [];
   for (const texto of separarStatements(output)) {
-    const primeira = texto.trimStart();
-    if (primeira.startsWith('--') || COMMENT_ON_STATEMENT.test(primeira)) {
+    // Coment?rio de cabe?alho precede o pr?prio statement no mesmo trecho: a
+    // classifica??o olha o statement, n?o o coment?rio.
+    const corpo = texto.replace(/^(?:\s*--[^\n]*\n)+/, '').trimStart();
+    if (!corpo) {
+      mantidos.push(texto);
+      continue;
+    }
+    const primeira = corpo;
+    if (COMMENT_ON_STATEMENT.test(primeira)) {
       mantidos.push(texto);
       continue;
     }
     if (TEMP_TABLE_STATEMENT.test(primeira)) continue;
+    // INSERT que l? o resultado da confer?ncia (tabela temp): sem dados no shadow.
+    if (INSERT_STATEMENT.test(primeira)) continue;
     // Carga em bloco anonimo: o `DO` faz o pr?-check e o INSERT no mesmo statement
     // (o schema do shadow n?o tem os dados de produ??o, ent?o a carga aborta).
     if (DO_BLOCK_STATEMENT.test(primeira)) continue;
