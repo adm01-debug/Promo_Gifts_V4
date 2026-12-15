@@ -647,6 +647,67 @@ const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
 // `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: não sobra no schema.
 const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
 
+// Migration que só CONFERE o md5 dos corpos vivos (não grava nenhuma função: as
+// gravações de corpo dependem do estado medido em produção). O shadow nasce do
+// baseline, não do banco vivo, então o md5 nunca bate e o replay aborta em toda PR.
+// Neutralizada no replay só se for de fato só conferência (nenhum CREATE/ALTER
+// FUNCTION): qualquer DDL de schema aborta. Mesmo padrão fail-closed, 1 ocorrência.
+const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
+  [
+    '20261220185000_medallion_restaura_6_funcoes_regredidas.sql',
+    {
+      blocks: [['DO $restaura$', '$restaura$;'], ['DO $pos$', '$pos$;']],
+    },
+  ],
+]);
+
+const FUNCTION_DDL_STATEMENT =
+  /^\s*(?:CREATE(?:\s+OR\s+REPLACE)?|ALTER|DROP)\s+FUNCTION\b/i;
+
+function pularMigrationSoDeConferencia(fileName, sql) {
+  const caveat = REPLAY_CHECK_ONLY_MIGRATIONS.get(fileName);
+  if (!caveat) return sql;
+  for (const [abertura, fechamento] of caveat.blocks) {
+    if (sql.split(abertura).length - 1 !== 1) {
+      throw new Error(
+        `${fileName}: esperado 1 bloco "${abertura}"; a migration mudou. ` +
+          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
+      );
+    }
+  }
+  const foraDosBlocos = sql
+    .split('\n')
+    .filter((line) => !FUNCTION_DDL_STATEMENT.test(line))
+    .join('\n');
+  let resto = foraDosBlocos;
+  for (const [abertura, fechamento] of caveat.blocks) {
+    const inicio = resto.indexOf(abertura);
+    const fim = resto.indexOf(fechamento, inicio);
+    if (inicio < 0 || fim < 0) {
+      throw new Error(
+        `${fileName}: bloco "${abertura}" sem fechamento "${fechamento}". ` +
+          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
+      );
+    }
+    resto = resto.slice(0, inicio) + resto.slice(fim + fechamento.length);
+  }
+  const schemado = resto
+    .split('\n')
+    .filter(
+      (line) =>
+        !line.trimStart().startsWith('--') &&
+        DDL_STATEMENT.test(line) &&
+        !TEMP_TABLE_STATEMENT.test(line),
+    );
+  if (schemado.length !== 0) {
+    throw new Error(
+      `${fileName}: confere md5 mas tem DDL de schema ("${schemado[0].trim().slice(0, 60)}"); ` +
+        'não pode ser neutralizada no replay. Revise REPLAY_CHECK_ONLY_MIGRATIONS.',
+    );
+  }
+  return `${resto.trim()}\n`;
+}
+
 function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
   const caveat = REPLAY_DATA_WITH_COMMENTS.get(fileName);
   if (!caveat) return sql;
@@ -708,13 +769,16 @@ export function sanitizeReplayMigration(fileName, sql) {
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = pularCargaDeDadosPreservandoComentarios(
+  const replaySql = pularMigrationSoDeConferencia(
     fileName,
-    pularMigrationSoDeDados(
+    pularCargaDeDadosPreservandoComentarios(
       fileName,
-      neutralizarConferenciaDeDados(
+      pularMigrationSoDeDados(
         fileName,
-        neutralizarAclDePlataforma(fileName, normalizedSql),
+        neutralizarConferenciaDeDados(
+          fileName,
+          neutralizarAclDePlataforma(fileName, normalizedSql),
+        ),
       ),
     ),
   );
