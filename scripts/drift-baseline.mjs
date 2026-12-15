@@ -1613,8 +1613,8 @@ function normalizeFunction(statement) {
 }
 
 // ---------------------------------------------------------------------------
-// `db diff` vs `pg_dump`: o diff compara cat?logo vivo; o shadow nasce do dump
-// do baseline mais o replay. Tr?s classes de res?duo s?o artefato desSa rota.
+// `db diff` vs `pg_dump`: o diff compara catalogo vivo; o shadow nasce do dump
+// do baseline mais o replay. Tr?s classes de res?duo s?o artefato dessa rota.
 // ---------------------------------------------------------------------------
 
 // (a) ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
@@ -1634,17 +1634,22 @@ const REPLAY_RENDERED_IDEMPOTENT_DDL = new Map([
 ]);
 
 // (b) DROP FUNCTION cuja assinatura o CLI reescreve. O `db diff` do supabase/cli
-// formata a identidade como `name(p_dry_run boolean, p_min_matches integer)`;
+// formata a identidade as `name(p_dry_run boolean, p_min_matches integer)`;
 // `DROP FUNCTION nome(tipo, tipo)` s? acha a fun??o com os NOMES dos argumentos,
 // e a fun??o existe no remoto (medida por pg_get_function_identity_arguments).
 // Converte o alvo e s? descarta o DROP se a fun??o com nome constar do replay.
+function assinaturaDaFuncao(header) {
+  const nomes = header.replace(/^[ \t]*create[ \t]+(?:or[ \t]+replace[ \t]+)?(?:function|procedure)[ \t]+/i, '');
+  const signature = functionSignature(`create function ${nomes}`);
+  return signature ? signature.replace(/^function[ \t]+/, '') : null;
+}
+
 const FUNCAO_COM_NOMES = /\bdrop[ \t]+function[ \t]+(?:if[ \t]+exists[ \t]+)?("[^"]+"\."?[^"(]+"?[ \t]*)\(/gi;
 
 function descartarDropInocuo(diffSql, shadowSql) {
   const existentes = new Set();
   for (const statement of extractFunctionStatements(shadowSql)) {
-    const header = statement.text.slice(0, statement.asIndex);
-    const signature = functionSignature(header);
+    const signature = assinaturaDaFuncao(statement.text.slice(0, statement.asIndex));
     if (signature) existentes.add(signature.replace(/\(.*$/, ''));
   }
   const mask = codeMask(diffSql);
@@ -2103,6 +2108,42 @@ function normalizeSchemaObject(text) {
 // ruído do dump, não drift. Esta função remove esses objetos do resíduo, mantendo
 // no diff aqueles cuja definição normalizada difere (ex.: view que perdeu
 // `security_invoker=true` em produção).
+// Descarta do diff o objeto que o replay reconstruiu igual (o texto difere s? em
+// serializa??o), contando quantos sa?ram.
+export function descartarDiffDeRenderizacao(diffSql, shadowSql) {
+  let out = diffSql;
+  let funcoes = 0;
+  let drops = 0;
+  let fks = 0;
+  const vigentes = new Map();
+  for (const statement of extractFunctionStatements(shadowSql)) {
+    const norm = normalizeFunction(statement);
+    if (norm) vigentes.set(norm.signature, norm.text);
+  }
+  if (vigentes.size) {
+    let removidas = 0;
+    let cursor = 0;
+    let texto = '';
+    for (const statement of extractFunctionStatements(out)) {
+      const norm = normalizeFunction(statement);
+      if (!norm) continue;
+      if (comparableFunctionText(vigentes.get(norm.signature)) !== comparableFunctionText(norm.text)) continue;
+      texto += out.slice(cursor, statement.start);
+      cursor = statement.end;
+      removidas += 1;
+    }
+    texto += out.slice(cursor);
+    out = texto;
+    funcoes = removidas;
+  }
+  const semDrop = descartarDropInocuo(out, shadowSql);
+  out = semDrop.sql;
+  drops = semDrop.removidos;
+  const semFk = descartarFkTruncada(out, shadowSql);
+  out = semFk.sql;
+  fks = semFk.removidos;
+  return { sql: out, funcoes, drops, fks };
+}
 export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   const current = new Map();
   for (const statement of extractSchemaObjectStatements(shadowSql)) {
@@ -2301,6 +2342,11 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
       diffSql = lossy.sql;
       const lossyObjs = dropDumpLossyViewsPolicies(diffSql, shadowSql);
       diffSql = lossyObjs.sql;
+      const render = descartarDiffDeRenderizacao(diffSql, shadowSql);
+      diffSql = render.sql;
+      console.error(`drift-baseline: ${render.funcoes} funcao(oes) com definicao igual ao replay (inclui ALTER de ${'`'}search_path${'`'} ja absorvido) fora do residuo`);
+      console.error(`drift-baseline: ${render.drops} DROP FUNCTION com assinatura do CLI e funcao viva no replay fora do residuo`);
+      console.error(`drift-baseline: ${render.fks} ADD CONSTRAINT FOREIGN KEY do CLI com o mesmo nome no replay fora do residuo`);
       console.error(`drift-baseline: ${lossyObjs.dropped.length} view(s)/matview(s)/policy(s) iguais ao replay exceto serialização (ruído do dump) fora do resíduo`);
       console.error(`drift-baseline: ${lossy.dropped.length} função(ões) iguais ao replay exceto comentário de coluna 0 (ruído do dump) fora do resíduo`);
     }
