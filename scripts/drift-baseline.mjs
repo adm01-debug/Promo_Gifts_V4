@@ -832,7 +832,7 @@ function separarStatements(sql) {
 const REPLAY_REFERENCE_SEEDS = [
   {
     tabela: 'suppliers',
-    colunas: ['code', 'name'],
+    colunas: ['id', 'code', 'name'],
     linhas: [
       ['STRICKER', 'Stricker'],
       ['SPOT', 'Spot'],
@@ -844,9 +844,13 @@ const REPLAY_REFERENCE_SEEDS = [
 function sqlSemearReferencia(sql) {
   const partes = [];
   for (const seed of REPLAY_REFERENCE_SEEDS) {
-    if (!new RegExp(`create table \\S*\\.?${seed.tabela}\\\\b`, 'i').test(sql)) continue;
+    const alvo = new RegExp(
+      `create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?\"?public\"?\\s*\\.\\s*\"?${seed.tabela}\"?\\b`,
+      'i',
+    );
+    if (!alvo.test(sql)) continue;
     const valores = seed.linhas
-      .map((linha) => `(${linha.map((valor) => `'${valor.replace(/'/g, "''")}'`).join(', ')})`)
+      .map((linha) => `(gen_random_uuid(), ${linha.map((valor) => `'${valor.replace(/'/g, "''")}'`).join(', ')})`)
       .join(', ');
     partes.push(
       `INSERT INTO public.${seed.tabela} (${seed.colunas.join(', ')}) VALUES ${valores} ` +
@@ -979,7 +983,7 @@ export function sanitizeReplayMigration(fileName, sql) {
       ),
     ),
   ));
-  const replaySql = semCarga + sqlSemearReferencia(semCarga);
+  const replaySql = sqlSemearReferencia(semCarga) + semCarga;
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
   if (!rules) return replaySql;
 
