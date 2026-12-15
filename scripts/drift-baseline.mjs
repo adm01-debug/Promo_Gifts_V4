@@ -214,7 +214,6 @@ BEGIN
   END IF;
 END
 $seed$;
-
 `;
 
 const SECRET_PATTERNS = [
@@ -611,277 +610,16 @@ function pularMigrationSoDeDados(fileName, sql) {
   return `-- replay: ${fileName} é só de dados (o shadow não tem linhas); nada de schema a reconstruir\n`;
 }
 
-// Migration de DADOS que também toca schema em `COMMENT ON` (comentário não entra
-// no `db diff`, mas é DDL e não pode ser descartado em silêncio). O shadow do
-// replay tem o schema e nenhuma linha, então as cargas recusam
-// ("carga recusada: N regra(s) com categoria/grupo de material nao achado") e
-// derrubam o E40 em toda PR até a próxima rotação do baseline (db-schema-drift-check
-// de 15/12, baseline 20261224200000, migration 20261219110000_r1_carga_siglas_e_cores).
-// A cópia do replay preserva só as linhas de `COMMENT ON`; o resto vira no-op.
-// Fail-closed: cada trecho precisa ocorrer exatamente uma vez, e só `COMMENT ON`
-// pode ser DDL — qualquer outro DDL aborta em vez de sumir.
-const REPLAY_DATA_WITH_COMMENTS = new Map([
-  [
-    '20261219110000_r1_carga_siglas_e_cores.sql',
-    {
-      // Pré-condição da carga: PR 1 aplicada. O shadow tem o schema.
-      statements: [
-        [
-          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\';',
-          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\'; -- replay: mantida (só schema)',
-        ],
-        // Já existe código Promo emitido em produção — no shadow nunca há linha.
-        [
-          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\';',
-          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\'; -- replay: mantida (só dados)',
-        ],
-      ],
-      dataAssertion: {
-        statement: 'IF v_ruins > 0 THEN',
-        replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
-      },
-    },
-  ],
-]);
-
-const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
-// `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: não sobra no schema.
-const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
-
-// Migration que só CONFERE o md5 dos corpos vivos (não grava nenhuma função: as
-// gravações de corpo dependem do estado medido em produção). O shadow nasce do
-// baseline, não do banco vivo, então o md5 nunca bate e o replay aborta em toda PR.
-// Neutralizada no replay só se for de fato só conferência (nenhum CREATE/ALTER
-// FUNCTION): qualquer DDL de schema aborta. Mesmo padrão fail-closed, 1 ocorrência.
-const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
-  [
-    '20261220185000_medallion_restaura_6_funcoes_regredidas.sql',
-    {
-      blocks: [['DO $restaura$', '$restaura$;'], ['DO $pos$', '$pos$;']],
-    },
-  ],
-]);
-
-const FUNCTION_DDL_STATEMENT =
-  /^\s*(?:CREATE(?:\s+OR\s+REPLACE)?|ALTER|DROP)\s+FUNCTION\b/i;
-
-function pularMigrationSoDeConferencia(fileName, sql) {
-  const caveat = REPLAY_CHECK_ONLY_MIGRATIONS.get(fileName);
-  if (!caveat) return sql;
-  let output = sql;
-  for (const [trecho, substituto] of caveat.statements ?? []) {
-    const ocorrencias = output.split(trecho).length - 1;
-    if (ocorrencias !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
-      );
-    }
-    output = output.replace(trecho, substituto);
-  }
-  for (const [abertura, fechamento] of caveat.blocks) {
-    if (output.split(abertura).length - 1 !== 1) {
-      throw new Error(
-        `${fileName}: esperado 1 bloco "${abertura}"; a migration mudou. ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
-      );
-    }
-  }
-  const foraDosBlocos = output
-    .split('\n')
-    .filter((line) => !FUNCTION_DDL_STATEMENT.test(line))
-    .join('\n');
-  let resto = foraDosBlocos;
-  for (const [abertura, fechamento] of caveat.blocks) {
-    const inicio = resto.indexOf(abertura);
-    const fim = resto.indexOf(fechamento, inicio);
-    if (inicio < 0 || fim < 0) {
-      throw new Error(
-        `${fileName}: bloco "${abertura}" sem fechamento "${fechamento}". ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
-      );
-    }
-    resto = resto.slice(0, inicio) + resto.slice(fim + fechamento.length);
-  }
-  const schemado = resto
-    .split('\n')
-    .filter(
-      (line) =>
-        !line.trimStart().startsWith('--') &&
-        DDL_STATEMENT.test(line) &&
-        !TEMP_TABLE_STATEMENT.test(line),
-    );
-  if (schemado.length !== 0) {
-    throw new Error(
-      `${fileName}: confere md5 mas tem DDL de schema ("${schemado[0].trim().slice(0, 60)}"); ` +
-        'não pode ser neutralizada no replay. Revise REPLAY_CHECK_ONLY_MIGRATIONS.',
-    );
-  }
-  return `${resto.trim()}\n`;
-}
-
-// Migrations que só criam comentário e/ou dependem de linhas ausentes no shadow
-// para agendar cron: o DDL de schema é preservado, o agendamento vira no-op.
-const REPLAY_STATEMENT_CAVEATS = new Map([
-  [
-    '20261224120000_cron_crm_callback_alerts.sql',
-    {
-      // Fail-loud da base URL: o dump do baseline não leva GUC de banco
-      // (ALTER DATABASE é negado ao role do replay) nem o vault. Troca só as
-      // checagens pela constante; o corpo de get_edge_functions_base_url não muda.
-      statements: [
-        [
-          'IF public.get_edge_functions_base_url() IS NULL THEN',
-          "IF 'https://doufsxqlfjyuvxuezpln.supabase.co' IS NULL THEN -- replay: sem GUC nem vault",
-        ],
-        [
-          'IF public.get_edge_function_secret(\'CRON_SECRET\') IS NULL THEN',
-          "IF 'CRON_SECRET' IS NULL THEN -- replay: vault vazio no shadow",
-        ],
-        // Agendar o job exigiria URL e segredo reais: no shadow o corpo do cron
-        // ficaria com segredo nulo. Só a chamada de agendamento sai; o baseline
-        // não tem linhas de cron.job, então nada muda no schema.
-        [
-          "SELECT cron.schedule(\n  'crm_callback_alerts',\n  '* * * * *',\n  $cron$",
-          "-- replay: job nao agendado no shadow\nDO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*",
-        ],
-        [
-          "  $cron$\n);",
-          "  $cron$\n);\n*/",
-        ],
-      ],
-    },
-  ],
-  [
-    '20261224130000_cron_spot_removed_sweep.sql',
-    {
-      // Os guards de fornecedor dependem de linhas de public.suppliers, que o
-      // dump do baseline não leva. A função, os GRANT/REVOKE e o COMMENT
-      // continuam sendo aplicados: só o agendamento do job sai.
-      statements: [
-        [
-          'DO $sched$',
-          'DO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*',
-        ],
-        [
-          'END $sched$;',
-          'END $sched$;\n*/',
-        ],
-      ],
-    },
-  ],
-  [
-    '20261224170000_ci_vitality_monitor.sql',
-    {
-      // O bloco $cron$ já sai cedo quando não há cron.job, mas exige a URL antes:
-      // no shadow não existe GUC nem vault. Só o agendamento é desligado; a
-      // função, o Vault e os COMMENT continuam aplicados.
-      statements: [
-        [
-          'DO $cron$',
-          'DO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*',
-        ],
-        [
-          'END;\n$cron$;',
-          'END;\n$cron$;\n*/',
-        ],
-      ],
-    },
-  ],
-]);
-
-function neutralizarChecagemDeAmbiente(fileName, sql) {
-  const caveat = REPLAY_STATEMENT_CAVEATS.get(fileName);
-  if (!caveat) return sql;
-  let output = sql;
-  for (const [trecho, substituto] of caveat.statements) {
-    const ocorrencias = output.split(trecho).length - 1;
-    if (ocorrencias !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
-          'Revise REPLAY_STATEMENT_CAVEATS antes de replayar.',
-      );
-    }
-    output = output.replace(trecho, substituto);
-  }
-  return output;
-}
-
-function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
-  const caveat = REPLAY_DATA_WITH_COMMENTS.get(fileName);
-  if (!caveat) return sql;
-  let output = sql;
-  for (const [trecho, substituto] of caveat.statements) {
-    const ocorrencias = output.split(trecho).length - 1;
-    if (ocorrencias !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${trecho}"; encontrada(s) ${ocorrencias}. ` +
-          'A migration mudou: revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
-      );
-    }
-    output = output.replace(trecho, substituto);
-  }
-  const { statement, replacement } = caveat.dataAssertion;
-  const ocorrencias = output.split(statement).length - 1;
-  if (ocorrencias !== 1) {
-    throw new Error(
-      `${fileName}: esperada 1 ocorrencia da conferência de dados; encontrada(s) ${ocorrencias}. ` +
-        'A migration mudou: revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
-    );
-  }
-  output = output.replace(statement, replacement);
-  const preservadas = output
-    .split('\n')
-    .filter((line) => COMMENT_ON_STATEMENT.test(line));
-  for (const line of preservadas) {
-    // Um `COMMENT ON` quebrado em várias linhas sairia truncado: exigir linha única.
-    if (!line.trimEnd().endsWith(';')) {
-      throw new Error(
-        `${fileName}: "COMMENT ON" fora de linha única; revise REPLAY_DATA_WITH_COMMENTS antes de replayar.`,
-      );
-    }
-  }
-  const outroDdl = output
-    .split('\n')
-    .filter(
-      (line) =>
-        !line.trimStart().startsWith('--') &&
-        !line.trimStart().startsWith('\\') &&
-        DDL_STATEMENT.test(line.replace(/^\s*--.*$/, '')) &&
-        !COMMENT_ON_STATEMENT.test(line) &&
-        !TEMP_TABLE_STATEMENT.test(line),
-    );
-  if (outroDdl.length !== 0) {
-    throw new Error(
-      `${fileName}: tem DDL além de COMMENT ON ("${outroDdl[0].trim().slice(0, 60)}"); ` +
-        'não pode ser neutralizada no replay. Revise REPLAY_DATA_WITH_COMMENTS.',
-    );
-  }
-  return (
-    `-- replay: ${fileName} é carga de dados (o shadow não tem linhas); só os COMMENT ON são mantidos\n` +
-    preservadas.map((line) => line + '\n').join('')
-  );
-}
-
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = neutralizarChecagemDeAmbiente(
+  const replaySql = pularMigrationSoDeDados(
     fileName,
-    pularMigrationSoDeConferencia(
+    neutralizarConferenciaDeDados(
       fileName,
-      pularCargaDeDadosPreservandoComentarios(
-        fileName,
-        pularMigrationSoDeDados(
-          fileName,
-          neutralizarConferenciaDeDados(
-            fileName,
-            neutralizarAclDePlataforma(fileName, normalizedSql),
-          ),
-        ),
-      ),
+      neutralizarAclDePlataforma(fileName, normalizedSql),
     ),
   );
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
@@ -1612,123 +1350,6 @@ function normalizeFunction(statement) {
   return { signature, text: `${head} as $$ ${body} $$${trailing}` };
 }
 
-// ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
-// `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
-// ... SET search_path` para 383 fun??es, mas o corpo redefinido por migration
-// posterior j? declara o mesmo `SET search_path`: o replay termina igual ao
-// remoto e o diff devolve um CREATE completo da fun??o. S? cai quando a
-// defini??o renderizada ? a mesma do replay (compara o texto, n?o o nome).
-// ---------------------------------------------------------------------------
-// `db diff` vs `pg_dump`: o diff compara catalogo vivo; o shadow nasce do dump
-// do baseline mais o replay. Tr?s classes de res?duo s?o artefato dessa rota.
-// ---------------------------------------------------------------------------
-
-// (a) ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
-// `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
-// ... SET search_path` para 383 fun??es, mas o corpo redefinido por migration
-// posterior j? declara o mesmo `SET search_path`: o replay termina igual ao
-// remoto e o diff devolve um CREATE completo da fun??o. S? cai quando a
-// defini??o renderizada ? a mesma do replay (compara o texto, n?o o nome).
-const REPLAY_RENDERED_IDEMPOTENT_DDL = new Map([
-  [
-    '20261223130000_restaura_search_path_achatado_12_12.sql',
-    {
-      statement: /^[ \t]*ALTER[ \t]+FUNCTION[ \t]+[^;]*?[ \t]+SET[ \t]+search_path[ \t]*=[ \t]*[^;]*$/gim,
-      motivo: 'search_path j? reemitido pelo CREATE da migration posterior',
-    },
-  ],
-]);
-
-// (b) DROP FUNCTION cuja assinatura o CLI reescreve. O `db diff` do supabase/cli
-// formata a identidade as `name(p_dry_run boolean, p_min_matches integer)`;
-// `DROP FUNCTION nome(tipo, tipo)` s? acha a fun??o com os NOMES dos argumentos,
-// e a fun??o existe no remoto (medida por pg_get_function_identity_arguments).
-// Converte o alvo e s? descarta o DROP se a fun??o com nome constar do replay.
-function assinaturaDaFuncao(header) {
-  const nomes = header.replace(/^[ \t]*create[ \t]+(?:or[ \t]+replace[ \t]+)?(?:function|procedure)[ \t]+/i, '');
-  const signature = functionSignature(`create function ${nomes}`);
-  return signature ? signature.replace(/^function[ \t]+/, '') : null;
-}
-
-const FUNCAO_COM_NOMES = /\bdrop[ \t]+function[ \t]+(?:if[ \t]+exists[ \t]+)?("[^"]+"\."?[^"(]+"?[ \t]*)\(/gi;
-
-function descartarDropInocuo(diffSql, shadowSql) {
-  const existentes = new Set();
-  for (const statement of extractFunctionStatements(shadowSql)) {
-    const signature = assinaturaDaFuncao(statement.text.slice(0, statement.asIndex));
-    if (signature) existentes.add(signature.replace(/\(.*$/, ''));
-  }
-  const mask = codeMask(diffSql);
-  let out = diffSql;
-  let removidos = 0;
-  const spans = [];
-  FUNCAO_COM_NOMES.lastIndex = 0;
-  let alvo;
-  while ((alvo = FUNCAO_COM_NOMES.exec(diffSql)) !== null) {
-    const keyword = alvo.index + (alvo[0].length - alvo[0].trimStart().length);
-    if (!mask[keyword]) continue;
-    const nome = normalizeHeader(alvo[1]).replace(/[ \t]+$/, '');
-    if (!existentes.has(nome)) continue;
-    const abre = alvo.index + alvo[0].length - 1;
-    const fecha = matchingParen(diffSql, abre);
-    if (fecha < 0) continue;
-    const args = diffSql.slice(abre + 1, fecha).split(',').map((arg) => arg.trim()).filter(Boolean);
-    const semNome = args.every((arg) => arg.split(/\s+/).length === 2);
-    if (!semNome) continue;
-    const fim = diffSql.indexOf(';', fecha);
-    if (fim < 0) continue;
-    spans.push([alvo.index, fim + 1]);
-    removidos += 1;
-  }
-  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
-  return { sql: out.replace(/[ \t]*\n{2,}/g, '\n'), removidos };
-}
-
-// Fecha o par?ntese em `abre` respeitando aspas.
-function matchingParen(text, abre) {
-  let depth = 0;
-  for (let i = abre; i < text.length; i += 1) {
-    const c = text[i];
-    if (c === "'" || c === '"') i = quotedEnd(text, i);
-    else if (c === '(') depth += 1;
-    else if (c === ')') {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-
-// (c) ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY em que o diff perde o tipo
-//   das colunas de origem: `(category_id)` vira o primeiro argumento, sem a
-//   lista de colunas da refer?ncia. S? cai quando o mesmo `ADD CONSTRAINT` com
-//   o mesmo nome existe no replay.
-const FK_DO_DIFF = /^[ \t]*alter[ \t]+table[ \t]+([^ \t]+)\.([^ \t]+)[ \t]+add[ \t]+constraint[ \t]+([^ \t]+)[ \t]+foreign[ \t]+key[ \t]*(\()/gim;
-
-function descartarFkTruncada(diffSql, shadowSql) {
-  const existentes = new Set();
-  const decl = /\balter[ \t]+table[ \t]+([^ \t]+)\.([^ \t]+)[ \t]+add[ \t]+constraint[ \t]+([^ \t]+)[ \t]+foreign[ \t]+key\b/gi;
-  let d;
-  while ((d = decl.exec(shadowSql)) !== null) {
-    existentes.add(`${normalizeHeader(`${d[1]}.${d[2]}`)} ${normalizeHeader(d[3])}`);
-  }
-  if (!existentes.size) return { sql: diffSql, removidos: 0 };
-  const mask = codeMask(diffSql);
-  const spans = [];
-  FK_DO_DIFF.lastIndex = 0;
-  let fk;
-  while ((fk = FK_DO_DIFF.exec(diffSql)) !== null) {
-    const keyword = fk.index + (fk[0].length - fk[0].trimStart().length);
-    if (!mask[keyword]) continue;
-    const chave = `${normalizeHeader(`${fk[1]}.${fk[2]}`)} ${normalizeHeader(fk[3])}`;
-    if (!existentes.has(chave)) continue;
-    const fim = statementEnd(diffSql.slice(fk.index));
-    spans.push([fk.index, fk.index + fim + 1]);
-  }
-  let out = diffSql;
-  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
-  return { sql: out, removidos: spans.length };
-}
 // shadowSql = baseline sanitizado + migrations replayadas, na ordem em que o
 // shadow as aplicou: a última definição de cada assinatura é a vigente.
 // Índice do `;` que termina o comando (fora de literal/identificador entre aspas) ou
@@ -2002,15 +1623,6 @@ export function dropDumpLossyFunctions(diffSql, shadowSql) {
   return { sql: out, dropped };
 }
 
-// Mesma definicao, mas as duas pontas nao tem que declarar os DEFAULT do mesmo
-// jeito: o catalogo do shadow devolve `p_limit integer DEFAULT 20`.
-function mesmaDefinicao(atual, nova) {
-  if (!atual || !nova) return false;
-  const semDefault = (text) => text.replace(/\s+default\s+(?:'[^']*'|\S+)(?=\s*(?:,|\)))/gi, '');
-  return comparableFunctionText(atual) === comparableFunctionText(nova)
-    || comparableFunctionText(semDefault(atual)) === comparableFunctionText(semDefault(nova));
-}
-
 // Esquemas de aplicação monitorados (SSOT: supabase/baseline/schemas.txt). Só a
 // qualificação destes é removida na normalização de objetos, para não mascarar
 // diferença real de schema entre o baseline e o remoto.
@@ -2123,58 +1735,6 @@ function normalizeSchemaObject(text) {
 // ruído do dump, não drift. Esta função remove esses objetos do resíduo, mantendo
 // no diff aqueles cuja definição normalizada difere (ex.: view que perdeu
 // `security_invoker=true` em produção).
-// Descarta do diff o objeto que o replay reconstruiu igual (o texto difere s? em
-// serializa??o), contando quantos sa?ram.
-function chaveDaFuncao(signature) {
-  return signature
-    .replace(/\bdefault\s+(?:'[^']*'|[^,)]+?)(?=\s*(?:,|\)))/gi, '')
-    .replace(/([,(])\s+/g, '$1')
-    .replace(/\s+([,)])/g, '$1')
-    .replace(/\s+/g, ' ')
-    .replace(/,\s*/g, ',');
-}
-
-export function descartarDiffDeRenderizacao(diffSql, shadowSql, migrations = new Map()) {
-  let out = diffSql;
-  let funcoes = 0;
-  let drops = 0;
-  let fks = 0;
-  const corrigidas = [];
-  // A assinatura do `db diff` traz os DEFAULT (o cat?logo do shadow j? os
-  // aplicou); as migra??es declaram o argumento sem ele. A chave ignora o
-  // DEFAULT, como o Postgres identifica a fun??o.
-  const replay = aplicarAlterIdempotenteNoReplay(shadowSql, migrations);
-  corrigidas.push(...Array(replay.alterados));
-  const replayedSql = replay.sql;
-  const vigentes = new Map();
-  for (const statement of extractFunctionStatements(replayedSql)) {
-    const norm = normalizeFunction(statement);
-    if (norm) vigentes.set(chaveDaFuncao(norm.signature), norm.text);
-  }
-  if (vigentes.size) {
-    let removidas = 0;
-    let cursor = 0;
-    let texto = '';
-    for (const statement of extractFunctionStatements(out)) {
-      const norm = normalizeFunction(statement);
-      if (!norm) continue;
-      if (!mesmaDefinicao(vigentes.get(chaveDaFuncao(norm.signature)), norm.text)) continue;
-      texto += out.slice(cursor, statement.start);
-      cursor = statement.end;
-      removidas += 1;
-    }
-    texto += out.slice(cursor);
-    out = texto;
-    funcoes = removidas;
-  }
-  const semDrop = descartarDropInocuo(out, replayedSql);
-  out = semDrop.sql;
-  drops = semDrop.removidos;
-  const semFk = descartarFkTruncada(out, replayedSql);
-  out = semFk.sql;
-  fks = semFk.removidos;
-  return { sql: out, funcoes, drops, fks, corrigidas: corrigidas.length };
-}
 export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   const current = new Map();
   for (const statement of extractSchemaObjectStatements(shadowSql)) {
@@ -2364,18 +1924,15 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
     const workdir = arg(argv, '--workdir');
     if (workdir) {
       const dir = join(workdir, 'supabase', 'migrations');
-      const arquivos = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort(byCodeUnit);
-      const migrations = new Map(arquivos.map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
-      const shadowSql = arquivos.map((f) => migrations.get(f)).join('\n');
+      const shadowSql = readdirSync(dir)
+        .filter((f) => f.endsWith('.sql'))
+        .sort(byCodeUnit)
+        .map((f) => readFileSync(join(dir, f), 'utf8'))
+        .join('\n');
       const lossy = dropDumpLossyFunctions(diffSql, shadowSql);
       diffSql = lossy.sql;
       const lossyObjs = dropDumpLossyViewsPolicies(diffSql, shadowSql);
       diffSql = lossyObjs.sql;
-      const render = descartarDiffDeRenderizacao(diffSql, shadowSql, migrations);
-      diffSql = render.sql;
-      console.error(`drift-baseline: ${render.funcoes} funcao(oes) com definicao igual ao replay (inclui ALTER de ${'`'}search_path${'`'} ja absorvido) fora do residuo`);
-      console.error(`drift-baseline: ${render.drops} DROP FUNCTION com assinatura do CLI e funcao viva no replay fora do residuo`);
-      console.error(`drift-baseline: ${render.fks} ADD CONSTRAINT FOREIGN KEY do CLI com o mesmo nome no replay fora do residuo`);
       console.error(`drift-baseline: ${lossyObjs.dropped.length} view(s)/matview(s)/policy(s) iguais ao replay exceto serialização (ruído do dump) fora do resíduo`);
       console.error(`drift-baseline: ${lossy.dropped.length} função(ões) iguais ao replay exceto comentário de coluna 0 (ruído do dump) fora do resíduo`);
     }
