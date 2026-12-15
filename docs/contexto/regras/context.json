@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d5d626e83d2c63241993836e01648827e058d002",
+  "sha": "1485b73545aa270c51790b0c651d2284d0a5a57d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-14 21:45 UTC",
-  "files_total": 13051,
-  "code_files": 10766,
-  "code_lines": 1538386
+  "generated_at": "2026-12-14 23:47 UTC",
+  "files_total": 13050,
+  "code_files": 10764,
+  "code_lines": 1538250
  },
  "version": "1.3.2",
- "facts_hash": "d0a315910300d2d5",
+ "facts_hash": "edf5d3552f0b8b93",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,7 +1186,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4131,
-   ".ts": 3707,
+   ".ts": 3705,
    ".tsx": 2431,
    ".mjs": 470,
    ".py": 27,
@@ -129293,29 +129293,6 @@
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
-   },
-   {
-    "name": "xbz-image-uploader",
-    "file": "supabase/functions/xbz-image-uploader/index.ts",
-    "methods": [
-     "POST?"
-    ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
-    "tables": [
-     "user_roles",
-     "xbz_image_import_staging"
-    ],
-    "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "xbz-image-uploader — cron periódico de upload de imagens XBZ para Cloudflare Images Chamado por pg_cron 'xbz-image-uploader' (schedule: 3,13,23,33,43,53 * * * *) Requisito: XBZ_IMAGE_UPLOADER_CRON_SECRET no vault + no allowlist de get_edge_function_secret Fluxo esperado: 1. Autenticação via x-cron-s …",
-    "errors": [],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
    }
   ],
   "api_routes": [
@@ -139233,8 +139210,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 310,
-   "lines": 56911,
+   "files": 309,
+   "lines": 56845,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -139327,8 +139304,7 @@
     "v_commemorative_dates_with_colors",
     "webhook_deliveries",
     "webhook_delivery_metrics",
-    "workspace_notifications",
-    "xbz_image_import_staging"
+    "workspace_notifications"
    ],
    "exports": [
     "ai-credentials.ts: AI_NOT_CONFIGURED_CODE, AI_NOT_CONFIGURED_STATUS, AI_NOT_CONFIGURED_MESSAGE, AI_CREDENTIAL_NAME, AiKeyResolution, normalizeApiKey",
@@ -139763,8 +139739,8 @@
   },
   {
    "module": "tests",
-   "files": 1227,
-   "lines": 196807,
+   "files": 1226,
+   "lines": 196737,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -143092,11 +143068,6 @@
     "select": [
      "src/hooks/admin/useXbzImageStaging.ts"
     ]
-   },
-   "xbz_image_import_staging": {
-    "select": [
-     "supabase/functions/xbz-image-uploader/index.ts"
-    ]
    }
   },
   "table_cols": {
@@ -144877,11 +144848,6 @@
    "xbz_gallery_staging": [
     "id",
     "status"
-   ],
-   "xbz_image_import_staging": [
-    "cloudflare_id",
-    "id",
-    "image_url"
    ]
   },
   "env": {
@@ -146091,7 +146057,6 @@
     "supabase/functions/webhook-inbound/index.ts",
     "supabase/functions/webhook-inbound/integration_test.ts",
     "supabase/functions/word-magic/index.ts",
-    "supabase/functions/xbz-image-uploader/index.ts",
     "tests/rls/no-empty-rls-policies.test.ts",
     "tests/rls/owner-only-tables-rls.test.ts",
     "tests/scripts/check-edge-authorization.test.mjs",
@@ -146239,7 +146204,6 @@
     "supabase/functions/webhook-inbound/index.ts",
     "supabase/functions/webhook-inbound/integration_test.ts",
     "supabase/functions/word-magic/index.ts",
-    "supabase/functions/xbz-image-uploader/index.ts",
     "tests/rls/owner-only-tables-rls.test.ts",
     "tests/security/restore-seller-cart-rpc.test.ts",
     "tests/security/security-definer-acl.test.ts"
@@ -148053,8 +148017,7 @@
    "video_validation_log",
    "vw_products_with_properties",
    "webhook_dispatcher_log",
-   "x",
-   "xbz_image_import_staging"
+   "x"
   ],
   "tables_only_in_schema": [
    "_alvo_cat",
@@ -294662,26 +294625,6 @@
    },
    {
     "file": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
-    "name": "xbz-image-uploader real cron handler"
-   },
-   {
-    "file": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
-    "name": "%s é rejeitado antes de autenticação e banco"
-   },
-   {
-    "file": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
-    "name": "POST sem credencial cron é rejeitado sem consultar banco"
-   },
-   {
-    "file": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
-    "name": "POST autorizado conta os pendentes sem fingir processamento"
-   },
-   {
-    "file": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
-    "name": "falha da consulta retorna 500 em vez de contagem falsa"
-   },
-   {
-    "file": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
     "name": "import visual-search do main e da PR3203 resolvem a mesma versão no mapa Deno canônico"
    },
    {
@@ -362986,10 +362929,6 @@
     "limit": "50"
    },
    {
-    "file": "supabase/functions/xbz-image-uploader/index.ts",
-    "limit": "20"
-   },
-   {
     "file": "supabase/migrations/20260618154428_fix_a_fn_get_product_intelligence_all.sql",
     "limit": "0"
    },
@@ -372802,7 +372741,6 @@
    "supabase/functions/webhook-inbound/integration_test.ts",
    "supabase/functions/word-magic/index.limits.test.ts",
    "supabase/functions/word-magic/index.ts",
-   "supabase/functions/xbz-image-uploader/index.ts",
    "supabase/migrations/20251214200524_1f519508-285c-4649-ba22-b40d67618e67.sql",
    "supabase/migrations/20260219133353_4495e564-cec8-44b1-a590-1fb18ca8c91d.sql",
    "supabase/migrations/20260314133410_b4a5983b-76fc-4419-b422-a590dc0fa2ed.sql",
@@ -403529,13 +403467,6 @@
     "where": [
      "scripts/inventario/gerar-banco.mjs",
      "supabase/migrations/20260627130450_reconcile_unarchive_7_live_tables_faxina20260620.sql"
-    ]
-   },
-   {
-    "kind": "tabela",
-    "msg": "tabela `xbz_image_import_staging` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "supabase/functions/xbz-image-uploader/index.ts"
     ]
    },
    {
@@ -523053,7 +522984,7 @@
   },
   "supabase/functions/_shared/edge-authz-manifest.ts": {
    "path": "supabase/functions/_shared/edge-authz-manifest.ts",
-   "lines": 196,
+   "lines": 195,
    "exports": [
     "type AuthzCategory",
     "interface AuthzEntry",
@@ -535470,32 +535401,6 @@
     "provedor de fato saiu — cache hit e falha de validação não consomem IA.",
     "2. Parse + validação do body",
     "11. Parse + validação da resposta"
-   ],
-   "uses_service_role": true
-  },
-  "supabase/functions/xbz-image-uploader/index.ts": {
-   "path": "supabase/functions/xbz-image-uploader/index.ts",
-   "lines": 65,
-   "tables": [
-    {
-     "table": "xbz_image_import_staging",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "xbz_image_import_staging": [
-     "cloudflare_id",
-     "id",
-     "image_url"
-    ]
-   },
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "doc": "xbz-image-uploader — cron periódico de upload de imagens XBZ para Cloudflare Images Chamado por pg_cron 'xbz-image-uploader' (schedule: 3,13,23,33,43,53 * * * *) Requisito: XBZ_IMAGE_UPLOADER_CRON_SECRET no vault + no allowlist de get_edge_function_secret Fluxo esperado: 1. Autenticação via x-cron-s …",
-   "pagination": [
-    "20"
    ],
    "uses_service_role": true
   },
@@ -562099,12 +562004,11 @@
   },
   "tests/edge-functions/integration/decommissioned-and-cron.test.ts": {
    "path": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
-   "lines": 205,
+   "lines": 153,
    "is_test": true,
    "errors": [
     "Forbidden",
     "Network is forbidden in handler contract tests",
-    "Unauthorized",
     "Unexpected dependency: ${specifier}"
    ],
    "rule_comments": [
@@ -562122,11 +562026,6 @@
     "mantém desativação mesmo para dev autorizado",
     "preserva a resposta da autorização negada",
     "OPTIONS não exige autorização nem executa migração",
-    "xbz-image-uploader real cron handler",
-    "%s é rejeitado antes de autenticação e banco",
-    "POST sem credencial cron é rejeitado sem consultar banco",
-    "POST autorizado conta os pendentes sem fingir processamento",
-    "falha da consulta retorna 500 em vez de contagem falsa",
     "import visual-search do main e da PR3203 resolvem a mesma versão no mapa Deno canônico"
    ]
   },
@@ -563794,7 +563693,7 @@
   },
   "tests/edge-functions/live/descriptors.ts": {
    "path": "tests/edge-functions/live/descriptors.ts",
-   "lines": 321,
+   "lines": 313,
    "exports": [
     "const DESCRIPTORS",
     "function descriptorFor"
@@ -564378,12 +564277,6 @@
    "lines": 10,
    "is_test": true,
    "doc": "Integração LIVE — word-magic Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
-  },
-  "tests/edge-functions/live/xbz-image-uploader.test.ts": {
-   "path": "tests/edge-functions/live/xbz-image-uploader.test.ts",
-   "lines": 10,
-   "is_test": true,
-   "doc": "Integração LIVE — xbz-image-uploader Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
   "tests/factory/factory.test.ts": {
    "path": "tests/factory/factory.test.ts",
@@ -580354,10 +580247,42 @@
   }
  },
  "git": {
-  "sha": "d5d626e83d2c63241993836e01648827e058d002",
+  "sha": "1485b73545aa270c51790b0c651d2284d0a5a57d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1485b73",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "chore(edge): remove o stub morto xbz-image-uploader (#5446)",
+    "files": [
+     "docs/edge-functions/CRON_INACTIVE_DECISION_LOG.md",
+     "supabase/functions/_shared/edge-authz-manifest.ts",
+     "supabase/functions/xbz-image-uploader/index.ts",
+     "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
+     "tests/edge-functions/live/descriptors.ts",
+     "tests/edge-functions/live/xbz-image-uploader.test.ts"
+    ]
+   },
+   {
+    "sha": "32da81f",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
+   {
+    "sha": "d8b043d",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)",
+    "files": [
+     "docs/audits/branches-de-agentes-2026-12-15.md"
+    ]
+   },
    {
     "sha": "d5d626e",
     "date": "2026-12-14",
@@ -580725,35 +580650,6 @@
     "files": [
      "supabase/migrations/20261207031500_perf_spot_prices_indice_e_set_based.sql"
     ]
-   },
-   {
-    "sha": "269c043",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(automacao): registra os 2 scripts sem gatilho que deixavam o doctor --static vermelho (#5414)",
-    "files": [
-     "scripts/automation.config.json"
-    ]
-   },
-   {
-    "sha": "7acdf1b",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(drift): replay do E40 pula migration so de dados e destrava o gate (#5417)",
-    "files": [
-     "scripts/drift-baseline.mjs",
-     "tests/scripts/drift-baseline.test.mjs"
-    ]
-   },
-   {
-    "sha": "06f1bc2",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(quotes): tipa create_quote_approval_link e remove untypedRpc (#5416)",
-    "files": [
-     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -580767,7 +580663,7 @@
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    4
+    5
    ],
    [
     "_resgate/2026-12-14/ORIGEM.md",
@@ -580798,6 +580694,34 @@
     2
    ],
    [
+    "docs/edge-functions/CRON_INACTIVE_DECISION_LOG.md",
+    1
+   ],
+   [
+    "supabase/functions/_shared/edge-authz-manifest.ts",
+    1
+   ],
+   [
+    "supabase/functions/xbz-image-uploader/index.ts",
+    1
+   ],
+   [
+    "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
+    1
+   ],
+   [
+    "tests/edge-functions/live/descriptors.ts",
+    1
+   ],
+   [
+    "tests/edge-functions/live/xbz-image-uploader.test.ts",
+    1
+   ],
+   [
+    "docs/audits/branches-de-agentes-2026-12-15.md",
+    1
+   ],
+   [
     "docs/promo-champions/README.md",
     1
    ],
@@ -580807,34 +580731,6 @@
    ],
    [
     "supabase/functions/manage-users/authz.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/manage-users/authz.ts",
-    1
-   ],
-   [
-    "supabase/functions/manage-users/index.ts",
-    1
-   ],
-   [
-    "vitest.config.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261224231000_rollback.sql",
-    1
-   ],
-   [
-    "tests/db/webhooks-multi-tabela-guard.test.ts",
-    1
-   ],
-   [
-    ".github/actions/setup-node-ci/action.yml",
     1
    ]
   ]

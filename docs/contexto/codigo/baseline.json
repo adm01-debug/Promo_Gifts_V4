@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d5d626e83d2c63241993836e01648827e058d002",
+  "commit": "1485b73545aa270c51790b0c651d2284d0a5a57d",
   "branch": "main",
-  "data_commit": "2026-12-14T15:25:46-03:00",
+  "data_commit": "2026-12-14T18:19:26-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1485b735",
+    "data": "2026-12-14",
+    "assunto": "chore(edge): remove o stub morto xbz-image-uploader (#5446)"
+   },
+   {
+    "sha": "32da81f2",
+    "data": "2026-12-14",
+    "assunto": "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)"
+   },
+   {
+    "sha": "d8b043d6",
+    "data": "2026-12-14",
+    "assunto": "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)"
+   },
    {
     "sha": "d5d626e8",
     "data": "2026-12-14",
@@ -116,24 +131,9 @@
     "sha": "26b4d37e",
     "data": "2026-12-14",
     "assunto": "chore(deps)(deps): bump framer-motion from 14.14.0 to 15.0.2 (#5410)"
-   },
-   {
-    "sha": "03024b52",
-    "data": "2026-12-14",
-    "assunto": "chore(deps)(deps-dev): bump the development-all group with 11 updates (#5409)"
-   },
-   {
-    "sha": "3a57c1f4",
-    "data": "2026-12-14",
-    "assunto": "chore(deps)(deps): bump the production-minor-patch group with 6 updates (#5405)"
-   },
-   {
-    "sha": "338e61eb",
-    "data": "2026-12-14",
-    "assunto": "docs(auditoria): registra o lote 3 de replay de migrations como preservado e nao mergeado (#5422)"
    }
   ],
-  "arquivos_mudados_7d": 13242,
+  "arquivos_mudados_7d": 13243,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "tests/edge-functions/live",
-    "mudancas": 129
+    "mudancas": 131
    },
    {
     "pasta": "src/pages/magazine",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 102
+    "mudancas": 103
    },
    {
     "pasta": "src/components/inventory",
@@ -234,6 +234,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
@@ -250,7 +254,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
+    "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 5
    },
    {
@@ -292,10 +296,6 @@
    {
     "arquivo": "tests/contracts/webhook-schemas.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "tests/edge-functions/live/descriptors.ts",
-    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13118,
-  "arquivos_codigo": 6637,
-  "linhas_codigo": 1209650,
+  "arquivos_total": 13117,
+  "arquivos_codigo": 6635,
+  "linhas_codigo": 1209514,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -324,14 +324,14 @@
   "modulos": 201,
   "componentes": 1482,
   "hooks": 810,
-  "edge_functions": 117,
+  "edge_functions": 116,
   "tabelas": 612,
   "migrations": 3415,
   "cron_jobs": 190,
-  "testes": 3166,
+  "testes": 3165,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1734
+  "docs_md": 1735
  },
  "por_pasta": {
   ".github/scripts": {
@@ -2071,8 +2071,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 310,
-   "linhas": 56911
+   "arquivos": 309,
+   "linhas": 56845
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2167,8 +2167,8 @@
    "linhas": 165
   },
   "tests/edge-functions": {
-   "arquivos": 189,
-   "linhas": 14306
+   "arquivos": 188,
+   "linhas": 14236
   },
   "tests/factory": {
    "arquivos": 2,
@@ -2482,7 +2482,7 @@
   "console_log": 1330,
   "ts_ignore": 0,
   "eslint_disable": 24,
-  "todos": 105,
+  "todos": 103,
   "arquivos_acima_500_linhas": 188
  },
  "todos": [
@@ -2895,18 +2895,6 @@
    "texto": "request voltava a bater no DB quebrado (breaker inútil pós-cooldown)."
   },
   {
-   "arquivo": "supabase/functions/xbz-image-uploader/index.ts",
-   "linha": 11,
-   "tipo": "TODO",
-   "texto": "implementar a lógica de upload (ver complete_xbz_image_import em public schema)"
-  },
-  {
-   "arquivo": "supabase/functions/xbz-image-uploader/index.ts",
-   "linha": 56,
-   "tipo": "TODO",
-   "texto": "implementar upload para Cloudflare Images + chamada a complete_xbz_image_import"
-  },
-  {
    "arquivo": "tests/admin/skeleton-snapshots.test.tsx",
    "linha": 91,
    "tipo": "XXX",
@@ -3255,8 +3243,7 @@
    "variation_types",
    "video_types",
    "video_validation_log",
-   "vw_products_with_properties",
-   "xbz_image_import_staging"
+   "vw_products_with_properties"
   ],
   "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [

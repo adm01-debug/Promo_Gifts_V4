@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d5d626e83d` · branch `main` · 2026-12-14 21:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1485b73545` · branch `main` · 2026-12-14 23:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6776,7 +6776,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 1000 | `supabase/functions/sync-external-db/index.ts` |
 | 1 | `supabase/functions/validate-access/index.ts` |
 | 50 | `supabase/functions/visual-search/index.ts` |
-| 20 | `supabase/functions/xbz-image-uploader/index.ts` |
 | 0 | `supabase/migrations/20260618154428_fix_a_fn_get_product_intelligence_all.sql` |
 | 0 | `supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql` |
 
@@ -7218,7 +7217,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27649 testes em 2814 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27644 testes em 2814 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 3166,
+ "total": 3165,
  "por_tipo": {
   "contrato": 77,
   "e2e": 684,
   "pytest": 16,
   "qa": 17,
-  "unit": 2372
+  "unit": 2371
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1165
+   "arquivos": 1164
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -20342,9 +20342,9 @@
   {
    "arquivo": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
    "tipo": "unit",
-   "linhas": 205,
+   "linhas": 153,
    "testa": [],
-   "casos": 9
+   "casos": 5
   },
   {
    "arquivo": "tests/edge-functions/integration/edge-function-harness.test.ts",
@@ -20889,7 +20889,7 @@
   {
    "arquivo": "tests/edge-functions/live/descriptors.ts",
    "tipo": "unit",
-   "linhas": 321,
+   "linhas": 313,
    "testa": [],
    "casos": 0
   },
@@ -21469,13 +21469,6 @@
   },
   {
    "arquivo": "tests/edge-functions/live/word-magic.test.ts",
-   "tipo": "unit",
-   "linhas": 10,
-   "testa": [],
-   "casos": 0
-  },
-  {
-   "arquivo": "tests/edge-functions/live/xbz-image-uploader.test.ts",
    "tipo": "unit",
    "linhas": 10,
    "testa": [],

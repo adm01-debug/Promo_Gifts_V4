@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d5d626e83d` · branch `main` · 2026-12-14 21:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1485b73545` · branch `main` · 2026-12-14 23:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -327,7 +327,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1116 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1115 arquivo(s)
 
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
@@ -479,7 +479,7 @@
 - `supabase/functions/collections-watcher/index.ts`
 - `supabase/functions/commemorative-dates/index.ts`
 - `supabase/functions/comparison-price-watcher/index.ts`
-- … +966 (lista completa em `context.json`)
+- … +965 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
