@@ -70,6 +70,7 @@ import {
   createE2eTechnique,
 } from '../helpers/e2e-resources';
 import { installMockAuth, isMockAuthEnabled } from '../helpers/mock-auth';
+import { CONSENT_VERSIONS } from '../../src/lib/legal/consent-versions';
 
 interface CreateOpts {
   label?: string;
@@ -103,6 +104,12 @@ type Fixtures = {
    * precedência; o restante recebe apenas respostas locais seguras.
    */
   mockNetworkIsolation: void;
+  /**
+   * O ConsentGate cobre o app enquanto o usuário não aceita os termos vigentes.
+   * A conta E2E responde como "já aceito" só na leitura: nada é gravado no
+   * histórico real de aceites. Spec que testa o próprio gate registra a sua rota.
+   */
+  termsAccepted: void;
 };
 
 function deriveSpecSlug(filePath: string): string {
@@ -239,6 +246,33 @@ export const test = base.extend<Fixtures>({
         },
       );
 
+      await use();
+    },
+    { auto: true },
+  ],
+
+  termsAccepted: [
+    // Depende de mockNetworkIsolation para registrar depois dela: no Playwright,
+    // a rota registrada por último tem precedência.
+    async ({ page, mockNetworkIsolation: _isolation }, use) => {
+      await page.route('**/rest/v1/consent_logs?*', async (route, request) => {
+        if (request.method() !== 'GET') {
+          await route.fallback();
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          headers: { 'access-control-allow-origin': '*' },
+          contentType: 'application/json',
+          body: JSON.stringify(
+            Object.entries(CONSENT_VERSIONS).map(([kind, version]) => ({
+              kind,
+              version,
+              accepted_at: `${version}T00:00:00Z`,
+            })),
+          ),
+        });
+      });
       await use();
     },
     { auto: true },

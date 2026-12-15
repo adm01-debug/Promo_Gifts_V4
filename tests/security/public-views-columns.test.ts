@@ -171,14 +171,18 @@ describe('contrato de colunas das views SECURITY DEFINER públicas', () => {
     expect(r.stderr).toMatch(/v_site_products_public: colunas NOVAS legíveis por anon.*cost_price/);
   });
 
-  it('script falha quando o anon recupera SELECT em view marcada anon_select=false', () => {
-    const r = runLive((db) => {
-      const row = db.anon.find((o) => o.relname === 'v_compras_catalogo')!;
-      row.anon_select = true;
-      row.anon_columns = [...(row.columns ?? [])];
-    });
-    expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/v_compras_catalogo: o contrato marca anon_select=false/);
+  it('falha quando o anon recupera SELECT em view marcada anon_select=false', async () => {
+    // Contrato próprio do teste: as views de compras estão com o grant registrado
+    // até a migration que o retira, então não servem de exemplo fixo.
+    const { diffAnonExposure } = await import('../../scripts/check-public-views-drift.mjs');
+    const contrato = { views: { v_fechada: { columns: ['sku'], anon_select: false } } };
+    const linha = { relname: 'v_fechada', relkind: 'v', columns: ['sku'], anon_columns: [] };
+    const allowlist = { objects: [] };
+
+    expect(diffAnonExposure(contrato, allowlist, [{ ...linha, anon_select: false }])).toEqual([]);
+    expect(
+      diffAnonExposure(contrato, allowlist, [{ ...linha, anon_select: true, anon_columns: ['sku'] }]),
+    ).toEqual([expect.stringMatching(/v_fechada: o contrato marca anon_select=false/)]);
   });
 
   it('script falha quando o contrato espera SELECT anon e a view não tem o grant', () => {

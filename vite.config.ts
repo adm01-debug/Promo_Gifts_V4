@@ -93,7 +93,7 @@ export default defineConfig(({ mode }) => {
                 test: /node_modules[\/](?:react-router|react-router-dom)[\/]/,
                 priority: 80,
               },
-              { name: 'query-vendor', test: /node_modules[\/]@tanstack[\/]/, priority: 70 },
+              { name: 'query-vendor', test: /node_modules[\/]@tanstack[\/](?:react-query|query-core)[\/]/, priority: 70 },
               { name: 'supabase-vendor', test: /node_modules[\/]@supabase[\/]/, priority: 70 },
               {
                 // Módulos pequenos compartilhados pelo shell e por rotas lazy.
