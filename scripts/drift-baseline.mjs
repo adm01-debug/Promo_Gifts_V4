@@ -242,39 +242,18 @@ $owner$;
 
 export const REPLAY_GRANTS_SQL = `
 -- Pr?-condi??es de GRANT/ACL do replay (ver scripts/drift-baseline.mjs).
--- Reproduz o pg_default_acl REAL de produ??o para o schema public (dono postgres),
--- medido em 2026-12-15 (pg_default_acl):
---   tables    postgres=arwdDxtm | anon=xtm | authenticated=arwdxtm | service_role=arwdDxtm
---   sequences postgres=rwU     | anon=rw  | authenticated=rwU     | service_role=rwU
---   functions postgres=X       | anon=nada | authenticated=X      | service_role=X
--- Sem esta semente o shadow nasce com ALL para anon/authenticated (default da
--- imagem do CLI) e o diff vira centenas de \`revoke ... from authenticated\`.
--- anon n?o tem SELECT: o privil?gio de anon ? por COLUNA nas views abertas;
--- com default em n?vel de tabela a coluna nova nasceria leg?vel por anon e a
--- p?s-condi??o de 20261220195500 (MEDALLION-4.3) abortaria.
+-- O estado de partida tem de ser o MESMO que o pg_dump assume: dono com todos os
+-- privil?gios e nenhum outro role com nada. O dump emite s? os GRANTs que existem
+-- em produ??o (nunca REVOKE ... FROM <role nomeado>), ent?o qualquer privil?gio
+-- padr?o a mais no shadow vira centenas de revoke ... from anon/authenticated
+-- no diff. Produ??o tamb?m n?o tem default para esses roles: o pg_default_acl de
+-- public (medido em 2026-12-15) s? reflete objetos criados depois do ajuste, n?o
+-- as ~500 tabelas hist?ricas, cujo ACL real varia por objeto e vem no baseline.
 DO $grants$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT REFERENCES, TRIGGER, MAINTAIN ON TABLES TO anon;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO anon;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon;
-  END IF;
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public
-      GRANT INSERT, SELECT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLES TO authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO authenticated;
-  END IF;
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
-  END IF;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role;
 END
 $grants$;
 `;
