@@ -264,22 +264,14 @@ BEGIN
   -- Publicar cron de edge function exige base URL (get_edge_functions_base_url).
   -- No shadow (schema-only, sem GUC do projeto e sem vault) o pr?-requisito vira
   -- o secret que a fun??o l? ? em produ??o ele existe; aqui s? no replay.
-  IF to_regclass('public.get_edge_functions_base_url') IS NOT NULL THEN
-    EXECUTE $override$
-CREATE OR REPLACE FUNCTION public.get_edge_functions_base_url()
-RETURNS text
-LANGUAGE sql
-SECURITY DEFINER
-SET search_path = public, pg_temp
-AS $f$ SELECT 'https://drift-replay.invalid.supabase.co'::text $f$
-$override$;
-    EXECUTE $override$
-REVOKE ALL ON FUNCTION public.get_edge_functions_base_url() FROM PUBLIC, anon, authenticated
-$override$;
-    EXECUTE $override$
-GRANT EXECUTE ON FUNCTION public.get_edge_functions_base_url() TO service_role, postgres
-$override$;
-  END IF;
+  PERFORM set_config('app.drift_replay_edge_base_url', 'https://drift-replay.invalid.supabase.co', false);
+  -- Stub de secret de servi?o (existe em produ??o; o shadow ? schema-only).
+  CREATE OR REPLACE FUNCTION public.drift_replay_edge_secret(p_name text)
+  RETURNS text
+  LANGUAGE sql
+  IMMUTABLE
+  AS $f$ SELECT 'drift-replay-secret'::text $f$;
+  REVOKE ALL ON FUNCTION public.drift_replay_edge_secret(text) FROM PUBLIC, anon, authenticated;
 END
 $grants$;
 `;
@@ -719,6 +711,16 @@ const REPLAY_DATA_WITH_COMMENTS = new Map([
   ],
 ]);
 
+// Migration que s? publica cron/trigger de edge function: exige base URL
+// (`get_edge_functions_base_url()`) e secret de dispatch, que o shadow
+// schema-only n?o tem. A migration ? reescrita para ler a MESMA configura??o com
+// os mesmos nomes de GUC/secret, s? que de um GUC semeado (URL fixa de replay):
+// a reescrita ? puramente textual e fail-closed (1 ocorr?ncia por trecho).
+export const REPLAY_EDGE_BASE_URL = 'https://drift-replay.invalid.supabase.co';
+const REPLAY_EDGE_URL_FUNCTION_CALL = /public\.get_edge_functions_base_url\(\)/g;
+// Secret de servi?o (dispatch interno): idem, sempre existe em produ??o.
+const REPLAY_EDGE_SECRET_FUNCTION_CALL = /public\.get_edge_function_secret\(/g;
+
 const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
 // `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: n?o sobra no schema.
 const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
@@ -825,6 +827,36 @@ function separarStatements(sql) {
   return partes.map((texto) => texto.trim()).filter(Boolean);
 }
 
+// Seeds de dados de referencia que a producao tem e o shadow (schema-only) nao.
+// Fail-closed: so cria a linha se a tabela existir e nao houver o codigo.
+const REPLAY_REFERENCE_SEEDS = [
+  {
+    tabela: 'suppliers',
+    colunas: ['code', 'name'],
+    linhas: [
+      ['STRICKER', 'Stricker'],
+      ['SPOT', 'Spot'],
+    ],
+    conflito: ['code'],
+  },
+];
+
+function sqlSemearReferencia(sql) {
+  const partes = [];
+  for (const seed of REPLAY_REFERENCE_SEEDS) {
+    if (!new RegExp(`create table \\S*\\.?${seed.tabela}\\\\b`, 'i').test(sql)) continue;
+    const valores = seed.linhas
+      .map((linha) => `(${linha.map((valor) => `'${valor.replace(/'/g, "''")}'`).join(', ')})`)
+      .join(', ');
+    partes.push(
+      `INSERT INTO public.${seed.tabela} (${seed.colunas.join(', ')}) VALUES ${valores} ` +
+        `ON CONFLICT (${seed.conflito.join(', ')}) DO NOTHING;`,
+    );
+  }
+  if (partes.length === 0) return '';
+  return `\n-- replay: seeds de referencia\n${partes.join('\n')}\n`;
+}
+
 function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
   const caveat = REPLAY_DATA_WITH_COMMENTS.get(fileName);
   if (!caveat) return sql;
@@ -917,21 +949,37 @@ function pularMigrationSoDeConferencia(fileName, sql) {
   const resto = separarStatements(out).filter((texto) => !TEMP_TABLE_STATEMENT.test(texto.trimStart()));
   return resto.length ? `${resto.join(';\n')};\n` : '';
 }
+// Toda chamada a `get_edge_functions_base_url()` no replay passa a ler um GUC
+// semeado pela semente de grants; o nome do GUC e o resto da migration ficam
+// iguais. Sem chamada no arquivo, nada muda.
+function neutralizarBaseUrlDeEdge(sql) {
+  return sql
+    .split('\n')
+    .map((linha) =>
+      linha
+        .replace(REPLAY_EDGE_URL_FUNCTION_CALL, `current_setting('app.drift_replay_edge_base_url', true)`)
+        .replace(REPLAY_EDGE_SECRET_FUNCTION_CALL, 'drift_replay_edge_secret('),
+    )
+    .join('\n');
+}
+
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = pularMigrationSoDeConferencia(fileName, pularCargaDeDadosPreservandoComentarios(
+  const comBaseUrl = neutralizarBaseUrlDeEdge(normalizedSql);
+  const semCarga = pularMigrationSoDeConferencia(fileName, pularCargaDeDadosPreservandoComentarios(
     fileName,
     pularMigrationSoDeDados(
       fileName,
       neutralizarConferenciaDeDados(
         fileName,
-        neutralizarAclDePlataforma(fileName, normalizedSql),
+        neutralizarAclDePlataforma(fileName, comBaseUrl),
       ),
     ),
   ));
+  const replaySql = semCarga + sqlSemearReferencia(semCarga);
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
   if (!rules) return replaySql;
 
