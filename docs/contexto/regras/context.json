@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "baca475578f42d16b5fb42fa4d57c8c027d29ce1",
+  "sha": "936fec4b3c72af3e770d053f234f120510dc5cd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-15 17:24 UTC",
+  "generated_at": "2026-12-15 19:43 UTC",
   "files_total": 13050,
   "code_files": 10764,
   "code_lines": 1538250
@@ -580247,10 +580247,19 @@
   }
  },
  "git": {
-  "sha": "baca475578f42d16b5fb42fa4d57c8c027d29ce1",
+  "sha": "936fec4b3c72af3e770d053f234f120510dc5cd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "936fec4",
+    "date": "2026-12-15",
+    "author": "github-actions[bot]",
+    "subject": "chore(ci): métricas semanais 2026-W51 (#5449)",
+    "files": [
+     "docs/ci/METRICAS_SEMANAIS.md"
+    ]
+   },
    {
     "sha": "baca475",
     "date": "2026-12-15",
@@ -580624,32 +580633,6 @@
     "files": [
      "docs/auditoria/2026-12-14/lote3-migrations-replay.md"
     ]
-   },
-   {
-    "sha": "760e00e",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(resgate): preserva na main os 17 arquivos de agente que so existiam em _tmp (#5420)",
-    "files": [
-     "_resgate/2026-12-14/ORIGEM.md",
-     "_resgate/2026-12-14/README.md",
-     "_resgate/2026-12-14/SecurityLevelsCard.tsx",
-     "_resgate/2026-12-14/SecurityLevelsCard2.tsx",
-     "_resgate/2026-12-14/db-perf.lib.ts",
-     "_resgate/2026-12-14/drtest.ts",
-     "_resgate/2026-12-14/header-help-center.test.tsx",
-     "_resgate/2026-12-14/novabusca.test.tsx",
-     "_resgate/2026-12-14/obs11.test.tsx",
-     "_resgate/2026-12-14/obs14.test.tsx",
-     "_resgate/2026-12-14/regras-dominio.md",
-     "_resgate/2026-12-14/rlguard.ts",
-     "_resgate/2026-12-14/sec.md",
-     "_resgate/2026-12-14/sec14.md",
-     "_resgate/2026-12-14/sec9.md",
-     "_resgate/2026-12-14/useSecurityLevels.test.ts",
-     "_resgate/2026-12-14/useSecurityLevels.ts",
-     "_resgate/2026-12-14/useSecurityLevels2.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -580667,14 +580650,6 @@
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
-    2
-   ],
-   [
-    "_resgate/2026-12-14/ORIGEM.md",
-    2
-   ],
-   [
-    "_resgate/2026-12-14/README.md",
     2
    ],
    [
@@ -580696,6 +580671,10 @@
    [
     ".github/workflows/codeql.yml",
     2
+   ],
+   [
+    "docs/ci/METRICAS_SEMANAIS.md",
+    1
    ],
    [
     "docs/edge-functions/CRON_INACTIVE_DECISION_LOG.md",
@@ -580731,6 +580710,10 @@
    ],
    [
     "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
+    1
+   ],
+   [
+    "supabase/functions/manage-users/authz.test.ts",
     1
    ]
   ]

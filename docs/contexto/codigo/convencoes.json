@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(ci): métricas semanais 2026-W51 (#5449)",
    "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)",
    "chore(edge): remove o stub morto xbz-image-uploader (#5446)",
    "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)",
-   "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)",
-   "chore(deps)(deps): bump the production-minor-patch group with 2 updates (#5439)"
+   "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

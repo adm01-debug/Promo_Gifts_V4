@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "baca475578f42d16b5fb42fa4d57c8c027d29ce1",
+  "commit": "936fec4b3c72af3e770d053f234f120510dc5cd9",
   "branch": "main",
-  "data_commit": "2026-12-15T12:53:05-03:00",
+  "data_commit": "2026-12-15T17:39:39Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "936fec4b",
+    "data": "2026-12-15",
+    "assunto": "chore(ci): métricas semanais 2026-W51 (#5449)"
+   },
    {
     "sha": "baca4755",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "be6bb000",
     "data": "2026-12-14",
     "assunto": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#5406)"
-   },
-   {
-    "sha": "49e6581c",
-    "data": "2026-12-14",
-    "assunto": "chore(ci)(deps): bump crazy-max/ghaction-github-labeler (#5404)"
    }
   ],
   "arquivos_mudados_7d": 13243,
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 103
+    "mudancas": 102
    },
    {
     "pasta": "src/components/inventory",
@@ -238,10 +238,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
@@ -251,6 +247,10 @@
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 282
+    "commits": 281
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 7
+    "commits": 8
    }
   ]
  },
