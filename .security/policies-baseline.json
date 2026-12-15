@@ -1,20 +1,6 @@
 {
-  "version": 1,
+  "generated_at": "2026-12-15T18:13:27.788Z",
   "pending_seed": false,
-  "generated_at": "2026-12-15T18:40:06.283Z",
-  "project_ref": "doufsxqlfjyuvxuezpln",
-  "schemas_checked": [
-    "public",
-    "analytics",
-    "api",
-    "cf_recon",
-    "classification_audit",
-    "internal",
-    "prod_audit",
-    "supplier_stricker",
-    "ops"
-  ],
-  "sha256": "ef58343acc1cd993aaba6f2d24248a05dba90188bbd80613b328a5fe7c463c2f",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -75,376 +61,6 @@
       "cmd": "ALL",
       "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
       "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_asia_pp_20261208",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_categoria_20261205",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_categoria_20261206",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_categoria_20261208",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_depara_somarcas_20261208",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_depara_spot_subtipo_20261208",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_depara_xbz_asia_spot_20261208",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_desativacao_sem_pessoa_20261209",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f3c_locked_fields",
-      "policyname": "bkp_f3c_select_admin",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'dev'::app_role))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f3c_locked_fields",
-      "policyname": "bkp_f3c_service_insert",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "true"
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f3c_locked_fields",
-      "policyname": "bkp_f3c_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4a_pad_cat_20261209190000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4a_pca_20261209190000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4a_pca_criadas_20261209190000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4a_products_cat_20261209190000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4b_pad_tec_20261209200000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4b_pm_criadas_20261209200000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4b_prod_mat_20261209200000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4b_svm_20261209200000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_f4b_svm_mudancas_20261209200000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_gravacao_squeeze_20261206",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kit_material_20261205",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kit_material_20261205b",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_kit_print_areas_20261206",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_locked_fields_20261209",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_material_auto2802_20261206",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_material_boro_20261206",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_material_incertos_20261206",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_ppv_cor_requeue_20261220",
-      "policyname": "_bkp_ppv_cor_requeue_20261220_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_products_padronizacao_id_20261209150000",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_pvp_products_20261213",
-      "policyname": "_bkp_pvp_products_20261213_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_pvp_pv_20261213",
-      "policyname": "_bkp_pvp_pv_20261213_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_pvp_vss_20261213",
-      "policyname": "_bkp_pvp_vss_20261213_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_spr_cor_requeue_20261220",
-      "policyname": "_bkp_spr_cor_requeue_20261220_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_sublimacao_20261206",
-      "policyname": "Default system policy",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "((auth.jwt() ->> 'role'::text) = ANY (ARRAY['admin'::text, 'dev'::text, 'supervisor'::text]))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_supplier_colors_cor_20261220",
-      "policyname": "_bkp_supplier_colors_cor_20261220_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "_bkp_vss_stock_synced_at_20261213",
-      "policyname": "_bkp_vss_stock_synced_at_20261213_service_select",
-      "permissive": "PERMISSIVE",
-      "roles": "{service_role}",
-      "cmd": "SELECT",
-      "qual": "true",
-      "with_check": ""
     },
     {
       "schemaname": "public",
@@ -5695,16 +5311,6 @@
       "cmd": "SELECT",
       "qual": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (user_roles.role = ANY (ARRAY['dev'::app_role, 'supervisor'::app_role, 'admin'::app_role])))))",
       "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "password_reset_requests",
-      "policyname": "Anyone can request a password reset",
-      "permissive": "PERMISSIVE",
-      "roles": "{public}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "true"
     },
     {
       "schemaname": "public",
@@ -11435,6 +11041,30 @@
       "cmd": "ALL",
       "qual": "false",
       "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "password_reset_requests",
+      "policyname": "Anyone can request a password reset",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "true"
     }
-  ]
+  ],
+  "project_ref": "doufsxqlfjyuvxuezpln",
+  "schemas_checked": [
+    "public",
+    "analytics",
+    "api",
+    "cf_recon",
+    "classification_audit",
+    "internal",
+    "prod_audit",
+    "supplier_stricker",
+    "ops"
+  ],
+  "sha256": "db3303be1947e176d095edc9e0b5355cfbde3eabb09adb0d559a648a8c9310e1",
+  "version": 1
 }
