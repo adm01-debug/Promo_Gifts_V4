@@ -732,15 +732,15 @@ function pularMigrationSoDeConferencia(fileName, sql) {
   return `${resto.trim()}\n`;
 }
 
-// Reescrita pontual de trecho único (fail-closed) em migration que não muda
-// schema fora do que já está no baseline.
+// Migrations que só criam comentário e/ou dependem de linhas ausentes no shadow
+// para agendar cron: o DDL de schema é preservado, o agendamento vira no-op.
 const REPLAY_STATEMENT_CAVEATS = new Map([
   [
     '20261224120000_cron_crm_callback_alerts.sql',
     {
       // Fail-loud da base URL: o dump do baseline não leva GUC de banco
-      // (ALTER DATABASE é negado ao role do replay) nem o vault. Troca só a
-      // chamada pela constante; o corpo de get_edge_functions_base_url não muda.
+      // (ALTER DATABASE é negado ao role do replay) nem o vault. Troca só as
+      // checagens pela constante; o corpo de get_edge_functions_base_url não muda.
       statements: [
         [
           'IF public.get_edge_functions_base_url() IS NULL THEN',
@@ -749,6 +749,53 @@ const REPLAY_STATEMENT_CAVEATS = new Map([
         [
           'IF public.get_edge_function_secret(\'CRON_SECRET\') IS NULL THEN',
           "IF 'CRON_SECRET' IS NULL THEN -- replay: vault vazio no shadow",
+        ],
+        // Agendar o job exigiria URL e segredo reais: no shadow o corpo do cron
+        // ficaria com segredo nulo. Só a chamada de agendamento sai; o baseline
+        // não tem linhas de cron.job, então nada muda no schema.
+        [
+          "SELECT cron.schedule(\n  'crm_callback_alerts',\n  '* * * * *',\n  $cron$",
+          "-- replay: job nao agendado no shadow\nDO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*",
+        ],
+        [
+          "  $cron$\n);",
+          "  $cron$\n);\n*/",
+        ],
+      ],
+    },
+  ],
+  [
+    '20261224130000_cron_spot_removed_sweep.sql',
+    {
+      // Os guards de fornecedor dependem de linhas de public.suppliers, que o
+      // dump do baseline não leva. A função, os GRANT/REVOKE e o COMMENT
+      // continuam sendo aplicados: só o agendamento do job sai.
+      statements: [
+        [
+          'DO $sched$',
+          'DO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*',
+        ],
+        [
+          'END $sched$;',
+          'END $sched$;\n*/',
+        ],
+      ],
+    },
+  ],
+  [
+    '20261224170000_ci_vitality_monitor.sql',
+    {
+      // O bloco $cron$ já sai cedo quando não há cron.job, mas exige a URL antes:
+      // no shadow não existe GUC nem vault. Só o agendamento é desligado; a
+      // função, o Vault e os COMMENT continuam aplicados.
+      statements: [
+        [
+          'DO $cron$',
+          'DO $replay$\nBEGIN\n  NULL;\nEND\n$replay$;\n/*',
+        ],
+        [
+          'END;\n$cron$;',
+          'END;\n$cron$;\n*/',
         ],
       ],
     },
