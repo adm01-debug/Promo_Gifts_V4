@@ -423,6 +423,19 @@ function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
   );
 }
 
+// Ordem por code unit: versões de 14 dígitos e nomes de migration ordenam
+// igual ao CLI (que aplica por nome de arquivo).
+export const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+export function maxNumericVersion(versions) {
+  const numeric = versions.filter((v) => /^\d{14}$/.test(String(v))).sort(byCodeUnit);
+  return numeric.length ? numeric[numeric.length - 1] : null;
+}
+
+export function appliedVersionsFromLedger(document) {
+  return document.migrations.map((m) => String(m.remote ?? '').trim()).filter(Boolean);
+}
+
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
@@ -1185,385 +1198,55 @@ function normalizeFunction(statement) {
 
 // (a) ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
 // `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
-// ... SET search_path` para 383 fun??es, mas o corpo redefinido por migration
-// posterior j? declara o mesmo `SET search_path`: o replay termina igual ao
-// remoto e o diff devolve um CREATE completo da fun??o. S? cai quando a
-// defini??o renderizada ? a mesma do replay (compara o texto, n?o o nome).
+// ... SET search_path` em 383 fun??es. Fun??o que uma migration posterior
+// redefiniu j? declara o search_path no pr?prio corpo: o replay termina igual ao
+// remoto e o diff devolve um CREATE completo dela. A fun??o s? sai do res?duo
+// quando a defini??o renderizada ? a mesma que o replay termina com (compara o
+// texto, n?o o nome).
 const REPLAY_RENDERED_IDEMPOTENT_DDL = new Map([
   [
     '20261223130000_restaura_search_path_achatado_12_12.sql',
     {
       statement: /^[ \t]*ALTER[ \t]+FUNCTION[ \t]+[^;]*?[ \t]+SET[ \t]+search_path[ \t]*=[ \t]*[^;]*$/gim,
-      motivo: 'search_path j? reemitido pelo CREATE da migration posterior',
     },
   ],
 ]);
 
-// (b) DROP FUNCTION cuja assinatura o CLI reescreve. O `db diff` do supabase/cli
-// formata a identidade as `name(p_dry_run boolean, p_min_matches integer)`;
-// `DROP FUNCTION nome(tipo, tipo)` s? acha a fun??o com os NOMES dos argumentos,
-// e a fun??o existe no remoto (medida por pg_get_function_identity_arguments).
-// Converte o alvo e s? descarta o DROP se a fun??o com nome constar do replay.
-function assinaturaDaFuncao(header) {
-  const nomes = header.replace(/^[ \t]*create[ \t]+(?:or[ \t]+replace[ \t]+)?(?:function|procedure)[ \t]+/i, '');
-  const signature = functionSignature(`create function ${nomes}`);
-  return signature ? signature.replace(/^function[ \t]+/, '') : null;
-}
-
-const FUNCAO_COM_NOMES = /\bdrop[ \t]+function[ \t]+(?:if[ \t]+exists[ \t]+)?("[^"]+"\."?[^"(]+"?[ \t]*)\(/gi;
-
-function descartarDropInocuo(diffSql, shadowSql) {
-  const existentes = new Set();
-  for (const statement of extractFunctionStatements(shadowSql)) {
-    const signature = assinaturaDaFuncao(statement.text.slice(0, statement.asIndex));
-    if (signature) existentes.add(signature.replace(/\(.*$/, ''));
-  }
-  const mask = codeMask(diffSql);
-  let out = diffSql;
-  let removidos = 0;
-  const spans = [];
-  FUNCAO_COM_NOMES.lastIndex = 0;
-  let alvo;
-  while ((alvo = FUNCAO_COM_NOMES.exec(diffSql)) !== null) {
-    const keyword = alvo.index + (alvo[0].length - alvo[0].trimStart().length);
-    if (!mask[keyword]) continue;
-    const nome = normalizeHeader(alvo[1]).replace(/[ \t]+$/, '');
-    if (!existentes.has(nome)) continue;
-    const abre = alvo.index + alvo[0].length - 1;
-    const fecha = matchingParen(diffSql, abre);
-    if (fecha < 0) continue;
-    const args = diffSql.slice(abre + 1, fecha).split(',').map((arg) => arg.trim()).filter(Boolean);
-    const semNome = args.every((arg) => arg.split(/\s+/).length === 2);
-    if (!semNome) continue;
-    const fim = diffSql.indexOf(';', fecha);
-    if (fim < 0) continue;
-    spans.push([alvo.index, fim + 1]);
-    removidos += 1;
-  }
-  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
-  return { sql: out.replace(/[ \t]*\n{2,}/g, '\n'), removidos };
-}
-
-// Fecha o par?ntese em `abre` respeitando aspas.
-function matchingParen(text, abre) {
-  let depth = 0;
-  for (let i = abre; i < text.length; i += 1) {
-    const c = text[i];
-    if (c === "'" || c === '"') i = quotedEnd(text, i);
-    else if (c === '(') depth += 1;
-    else if (c === ')') {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-
-// (c) ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY em que o diff perde o tipo
-//   das colunas de origem: `(category_id)` vira o primeiro argumento, sem a
-//   lista de colunas da refer?ncia. S? cai quando o mesmo `ADD CONSTRAINT` com
-//   o mesmo nome existe no replay.
-const FK_DO_DIFF = /^[ \t]*alter[ \t]+table[ \t]+([^ \t]+)\.([^ \t]+)[ \t]+add[ \t]+constraint[ \t]+([^ \t]+)[ \t]+foreign[ \t]+key[ \t]*(\()/gim;
-
-function descartarFkTruncada(diffSql, shadowSql) {
-  const existentes = new Set();
-  const decl = /\balter[ \t]+table[ \t]+([^ \t]+)\.([^ \t]+)[ \t]+add[ \t]+constraint[ \t]+([^ \t]+)[ \t]+foreign[ \t]+key\b/gi;
-  let d;
-  while ((d = decl.exec(shadowSql)) !== null) {
-    existentes.add(`${normalizeHeader(`${d[1]}.${d[2]}`)} ${normalizeHeader(d[3])}`);
-  }
-  if (!existentes.size) return { sql: diffSql, removidos: 0 };
-  const mask = codeMask(diffSql);
-  const spans = [];
-  FK_DO_DIFF.lastIndex = 0;
-  let fk;
-  while ((fk = FK_DO_DIFF.exec(diffSql)) !== null) {
-    const keyword = fk.index + (fk[0].length - fk[0].trimStart().length);
-    if (!mask[keyword]) continue;
-    const chave = `${normalizeHeader(`${fk[1]}.${fk[2]}`)} ${normalizeHeader(fk[3])}`;
-    if (!existentes.has(chave)) continue;
-    const fim = statementEnd(diffSql.slice(fk.index));
-    spans.push([fk.index, fk.index + fim + 1]);
-  }
-  let out = diffSql;
-  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
-  return { sql: out, removidos: spans.length };
-}
-// shadowSql = baseline sanitizado + migrations replayadas, na ordem em que o
-// shadow as aplicou: a última definição de cada assinatura é a vigente.
-// Índice do `;` que termina o comando (fora de literal/identificador entre aspas) ou
-// o tamanho do texto, se não houver.
-function statementEnd(text) {
-  let i = 0;
-  while (i < text.length) {
-    const c = text[i];
-    if (c === ';') return i;
-    if (c === "'" || c === '"') i = quotedEnd(text, i) + 1;
-    else i += 1;
-  }
-  return text.length;
-}
-
-// Fim (exclusivo) do identificador qualificado que começa em `start`: segmentos sem
-// aspas ou entre aspas (`public."my f"`), separados por `.`.
-function qualifiedNameEnd(text, start) {
-  let i = start;
-  for (;;) {
-    if (text[i] === '"') i = quotedEnd(text, i) + 1;
-    else while (i < text.length && !/[\s(,.;"]/.test(text[i])) i += 1;
-    if (text[i] === '.') i += 1;
-    else return i;
-  }
-}
-
-// Alvos de um `DROP/ALTER FUNCTION`: nome (texto cru), se há lista de argumentos e o
-// que vem depois do alvo. DROP aceita `a, b(int), c`; ALTER tem um alvo só.
-function routineTargets(statement, single) {
-  const targets = [];
-  const skipSpace = (from) => {
-    let j = from;
-    while (j < statement.length && /\s/.test(statement[j])) j += 1;
-    return j;
-  };
-  let i = skipSpace(0);
-  for (;;) {
-    const end = qualifiedNameEnd(statement, i);
-    if (end === i) break;
-    const nameText = statement.slice(i, end);
-    i = skipSpace(end);
-    let hasArgs = false;
-    if (statement[i] === '(') {
-      hasArgs = true;
-      let depth = 0;
-      while (i < statement.length) {
-        const c = statement[i];
-        if (c === "'" || c === '"') i = quotedEnd(statement, i) + 1;
-        else {
-          if (c === '(') depth += 1;
-          else if (c === ')') depth -= 1;
-          i += 1;
-          if (depth === 0) break;
-        }
+// Aplica esses ALTER sobre o texto das fun??es que o replay j? tem; o que n?o
+// estiver no replay fica intacto (e continua no res?duo).
+export function aplicarAlterIdempotenteNoReplay(shadowSql, migrations) {
+  let out = shadowSql;
+  let alterados = 0;
+  for (const [fileName, regra] of REPLAY_RENDERED_IDEMPOTENT_DDL) {
+    const sql = migrations.get(fileName);
+    if (sql === undefined) continue;
+    const mask = codeMask(sql);
+    regra.statement.lastIndex = 0;
+    let m;
+    while ((m = regra.statement.exec(sql)) !== null) {
+      const keyword = m.index + (m[0].length - m[0].trimStart().length);
+      if (!mask[keyword]) continue;
+      const alvo = routineTargets(sql.slice(m.index).replace(/^alter[ \t]+function[ \t]+/i, ''), true)[0];
+      if (!alvo) continue;
+      const nome = normalizeHeader(alvo.nameText);
+      const attrs = normalizeHeader(alvo.tail).trim();
+      if (!nome || !attrs) continue;
+      for (;;) {
+        const atual = extractFunctionStatements(out).find((statement) => {
+          const header = normalizeHeader(statement.text.slice(0, statement.asIndex));
+          return header.startsWith(`${nome}(`) && applyAlter(statement.text, attrs) !== statement.text;
+        });
+        if (!atual) break;
+        out = `${out.slice(0, atual.start)}${applyAlter(atual.text, attrs)}${out.slice(atual.end)}`;
+        alterados += 1;
       }
     }
-    targets.push({ nameText, hasArgs, tail: statement.slice(i) });
-    if (single) break;
-    i = skipSpace(i);
-    if (statement[i] !== ',') break;
-    i = skipSpace(i + 1);
   }
-  return targets;
+  return { sql: out, alterados };
 }
 
-// Estado vigente de uma função depois de `ALTER FUNCTION … <tail>`: o cabeçalho
-// normalizado (`head as $$ body $$trailing`) recebe os atributos do ALTER, que ou
-// substituem o mesmo atributo já presente (SET search_path), ou são anexados
-// (SECURITY DEFINER, STABLE, SET x = …). Só atributos depois do corpo: um ALTER
-// que mexe em argumentos/retorno já caiu antes no `routineTargets`/assinatura.
-function applyAlter(text, tail) {
-  const attrs = normalizeHeader(tail).replace(/^owner[ \t]+to[ \t].*$/, '').trim();
-  if (!attrs) return text;
-  // `text` já está no formato normalizado `head as $$ body $$trailing`: os
-  // atributos do CREATE vivem no `head`, depois de `returns …`. Só o trecho de
-  // atributos é reescrito — nome, argumentos e retorno ficam intactos.
-  const as = text.indexOf(' as $$');
-  if (as < 0) return text;
-  const head = text.slice(0, as);
-  const rest = text.slice(as);
-  const attrsStart = attributeSectionStart(head);
-  let merged = head.slice(attrsStart);
-  for (const part of alterClauses(attrs)) merged = mergeAttribute(merged, part);
-  return `${head.slice(0, attrsStart)}${merged}${rest}`;
-}
-
-// Posição onde começam os atributos do cabeçalho (`language`, `security`, `set`…),
-// logo após o tipo de retorno. Sem `language` no cabeçalho, anexa no fim.
-function attributeSectionStart(head) {
-  const m = /\blanguage\b/i.exec(head);
-  return m ? m.index : head.length;
-}
-
-// Cláusulas de um ALTER FUNCTION separadas por vírgula (`SET a = 'x,y', STABLE`):
-// a vírgula só separa quando o que vem depois abre uma nova cláusula.
-const ALTER_CLAUSE_START = /^[ \t]*(?:security[ \t]+(?:definer|invoker)|set[ \t]+[A-Za-z_]|stable|volatile|immutable|strict|leakproof|parallel[ \t]|cost[ \t]|rows[ \t]|window|language[ \t])/i;
-function alterClauses(text) {
-  const parts = [];
-  let start = 0;
-  for (let i = 0; i < text.length; i += 1) {
-    if (text[i] === "'") i = quotedEnd(text, i);
-    else if (text[i] === ',' && ALTER_CLAUSE_START.test(text.slice(i + 1))) {
-      parts.push(text.slice(start, i).trim());
-      start = i + 1;
-    }
-  }
-  const last = text.slice(start).trim();
-  if (last) parts.push(last);
-  return parts.filter(Boolean);
-}
-
-// Identifica o atributo que cada cláusula do ALTER toca. `SET search_path = x` e
-// `SECURITY DEFINER` substituem o mesmo atributo já declarado no CREATE; os
-// demais (`STABLE`, `LEAKPROOF`…) são acrescentados.
-const SET_ATTR = /^set[ \t]+([A-Za-z_][A-Za-z0-9_]*)/i;
-
-// Remove do cabeçalho a cláusula textual do atributo que `part` substitui.
-// Varredura linear (sem regex com backtracking): acha `set <name>` e apaga até
-// a próxima palavra-chave de atributo ou o fim.
-const ATTR_KEYWORD = /\b(?:security[ \t]+(?:definer|invoker)|set[ \t]+[A-Za-z_]|stable|volatile|immutable|strict|leakproof|parallel[ \t]+[a-z]+|cost[ \t]+[0-9]+|rows[ \t]+[0-9]+|window|language[ \t]+[A-Za-z_]+)/gi;
-function dropAttribute(attrs, part) {
-  const clauses = splitAttrClauses(attrs);
-  const setM = SET_ATTR.exec(part.trim());
-  const isSecurity = /^security[ \t]+(?:definer|invoker)/i.test(part.trim());
-  if (!setM && !isSecurity) return attrs;
-  const key = setM ? `set ${setM[1]}`.toLowerCase() : 'security';
-  return clauses.filter((clause) => {
-    const c = clause.toLowerCase();
-    if (key === 'security') return !/^security[ \t]+(?:definer|invoker)/.test(c);
-    return !c.startsWith(key);
-  }).join(', ');
-}
-
-// Cláusulas do cabeçalho: cada palavra-chave de atributo inicia uma.
-function splitAttrClauses(attrs) {
-  const marks = [];
-  ATTR_KEYWORD.lastIndex = 0;
-  let m;
-  while ((m = ATTR_KEYWORD.exec(attrs)) !== null) marks.push(m.index);
-  if (marks.length === 0) return attrs.trim() ? [attrs.trim()] : [];
-  const out = [];
-  for (let i = 0; i < marks.length; i += 1) {
-    const from = marks[i];
-    const to = i + 1 < marks.length ? marks[i + 1] : attrs.length;
-    out.push(attrs.slice(from, to).replace(/[,\s]+$/, '').trim());
-  }
-  return out.filter(Boolean);
-}
-
-function mergeAttribute(current, part) {
-  const kept = current ? dropAttribute(current, part) : '';
-  return kept ? `${kept}, ${part.trim()}` : part.trim();
-}
-
-// A ordem dos atributos voláteis no cabeçalho não tem significado (`STABLE
-// SECURITY DEFINER` == `SECURITY DEFINER STABLE`), e o `ALTER` aplicado depois
-// do CREATE os deixa em ordem diferente. Ordena só o trecho de atributos; nome,
-// argumentos e tipo de retorno continuam na posição original.
-function sortHeaderAttributes(head) {
-  const m = /\blanguage\b/i.exec(head);
-  if (!m) return head;
-  const attrs = head.slice(m.index).trim().split(/\s+/).sort();
-  return `${head.slice(0, m.index)}${attrs.join(' ')}`;
-}
-
-// Forma comparável do texto normalizado de uma função. Remove o que o `ALTER`
-// FUNCTION` e o `pg_dump`/`db diff` escrevem diferente sem mudar o comportamento:
-// vírgula entre atributos (`language plpgsql, stable`) e as aspas em torno de
-// cada item de `SET x TO 'a', 'b'`. Nome, argumentos, retorno e corpo ficam
-// intactos — qualquer diferença real (SECURITY, outro search_path, corpo) sobra.
-function comparableFunctionText(text) {
-  if (!text) return text;
-  const as = text.indexOf(' as $$');
-  if (as < 0) return text.replace(/,\s*/g, ' ');
-  // `SET search_path TO 'a', 'b'` (dump/ALTER) e `SET search_path = a, b` (migration)
-  // sao a mesma clausula: o `pg_dump` sempre emite `TO`, o SQL escrito a mao usa `=`.
-  const head = dropDefaultSecurityInvoker(
-    dropRedundantReturnSchema(
-      sortHeaderAttributes(
-        text
-          .slice(0, as)
-          .replace(/,\s*/g, ' ')
-          .replace(/'/g, '')
-          .replace(/\bto\b/g, '='),
-      ),
-    ),
-  );
-  return `${head}${text.slice(as)}`;
-}
-
-// `RETURNS public.quotes` e `RETURNS quotes` são o mesmo tipo quando o schema
-// citado já está no `search_path` da função — e é o próprio schema dela.
-//
-// O catálogo guarda a forma que o `CREATE` usou: quando a função já existe, o
-// `CREATE OR REPLACE` reaproveita o retorno já resolvido e grava `quotes`; quando
-// a função é criada do zero (shadow DB do E40, tabela vazia), o texto original
-// sobrevive como `public.quotes`. Sem esta normalização o replay do baseline
-// (que traz `"public"."quotes"`, forma do `pg_dump`) e o `db diff` divergem para
-// sempre no mesmo objeto, sem nenhuma diferença real de tipo ou comportamento.
-// Só o schema `public` é removido: qualquer outro schema fora do `search_path`
-// continua sendo diferença de tipo.
-const PUBLIC_RETURN_QUALIFIER_RE = /(\breturns\b(?:\s+setof)?\s+)public\.(?=["a-z_]|$)/gm;
-function dropRedundantReturnSchema(head) {
-  if (!/\bsearch_path\b/i.test(head) && !/\bpublic\b/i.test(head)) return head;
-  return head.replace(PUBLIC_RETURN_QUALIFIER_RE, '$1');
-}
-
-// `SECURITY INVOKER` escrito na migration e omitido sao o mesmo estado: e o
-// default do `CREATE FUNCTION` e o `pg_dump`/`db diff` so emite `SECURITY` quando
-// e `DEFINER`. Normalizar os dois lados evita reprovar para sempre a funcao cujo
-// texto de origem declarou o default explicitamente.
-const SECURITY_INVOKER_RE = /\bsecurity\s+invoker\b/gi;
-function dropDefaultSecurityInvoker(head) {
-  return head.replace(SECURITY_INVOKER_RE, '').replace(/\s{2,}/g, ' ');
-}
-
-export function dropDumpLossyFunctions(diffSql, shadowSql) {
-  const current = new Map();
-  for (const statement of extractFunctionStatements(shadowSql)) {
-    const norm = normalizeFunction(statement);
-    if (norm) current.set(norm.signature, norm.text);
-  }
-  // ALTER/DROP FUNCTION posterior (SECURITY DEFINER, SET search_path, drop+recria)
-  // muda a função sem passar pelo texto do CREATE: a assinatura sai do mapa. Só
-  // `OWNER TO` (que o dump emite para toda função) é inócuo.
-  const mask = codeMask(shadowSql);
-  const touchesFunction = /^[ \t]*(alter|drop)[ \t]+(?:function|procedure|routine)[ \t]+/gim;
-  let touch;
-  while ((touch = touchesFunction.exec(shadowSql)) !== null) {
-    if (!mask[touch.index + (touch[0].length - touch[0].trimStart().length)]) continue;
-    // Só o próprio comando: `DROP FUNCTION IF EXISTS f CASCADE;` (sem lista de
-    // argumentos) não pode puxar o `(` de um comando posterior. O `;` e os nomes são
-    // lidos respeitando aspas (`public."my f"`), e o DROP aceita vários alvos
-    // separados por vírgula.
-    const rest = shadowSql.slice(touch.index + touch[0].length);
-    const statement = rest.slice(0, statementEnd(rest)).replace(/^if[ \t]+exists[ \t]+/i, '');
-    const isAlter = touch[1].toLowerCase() === 'alter';
-    for (const target of routineTargets(statement, isAlter)) {
-      const name = normalizeHeader(target.nameText);
-      if (!name) continue;
-      // `ALTER … OWNER TO` é inócuo; qualquer outra forma tira o nome do mapa.
-      if (isAlter && target.hasArgs && /^owner[ \t]+to[ \t]/i.test(target.tail.trimStart())) continue;
-      // Sem lista de argumentos, o DROP vale para todas as sobrecargas do nome.
-      const targets = [...current.keys()].filter(
-        (signature) => signature.startsWith(`${name}(`) || signature.startsWith(`public.${name}(`),
-      );
-      if (isAlter) {
-        // `ALTER FUNCTION … SET search_path|SECURITY DEFINER|SET x` muda atributos que
-        // ficam no cabeçalho, DEPOIS do corpo. Se o diff (catálogo vivo) descreve a
-        // função com esses atributos e o replay só os aplicou por ALTER, comparar o
-        // texto do CREATE reprova o objeto para sempre. Reescreve o cabeçalho
-        // vigente juntando o CREATE ao ALTER, que é o estado que o banco tem.
-        for (const signature of targets) current.set(signature, applyAlter(current.get(signature), target.tail));
-        continue;
-      }
-      for (const signature of targets) current.delete(signature);
-    }
-  }
-  const dropped = [];
-  let out = '';
-  let cursor = 0;
-  for (const statement of extractFunctionStatements(diffSql)) {
-    const norm = normalizeFunction(statement);
-    if (!norm || comparableFunctionText(current.get(norm.signature)) !== comparableFunctionText(norm.text)) continue;
-    out += diffSql.slice(cursor, statement.start);
-    cursor = statement.end;
-    dropped.push(norm.signature);
-  }
-  out += diffSql.slice(cursor);
-  return { sql: out, dropped };
-}
-
-// Mesma definicao, mas as duas pontas nao tem que declarar os DEFAULT do mesmo
-// jeito: o catalogo do shadow devolve `p_limit integer DEFAULT 20`.
+// Mesma defini??o: as duas pontas n?o declaram os DEFAULT do mesmo jeito (o
+// cat?logo do shadow devolve `p_limit integer DEFAULT 20`, a migration n?o).
 function mesmaDefinicao(atual, nova) {
   if (!atual || !nova) return false;
   const semDefault = (text) => text.replace(/\s+default\s+(?:'[^']*'|\S+)(?=\s*(?:,|\)))/gi, '');
@@ -1571,112 +1254,39 @@ function mesmaDefinicao(atual, nova) {
     || comparableFunctionText(semDefault(atual)) === comparableFunctionText(semDefault(nova));
 }
 
-// Esquemas de aplicação monitorados (SSOT: supabase/baseline/schemas.txt). Só a
-// qualificação destes é removida na normalização de objetos, para não mascarar
-// diferença real de schema entre o baseline e o remoto.
-const MONITORED_SCHEMAS = new Set([
-  'public', 'analytics', 'api', 'cf_recon', 'classification_audit',
-  'internal', 'prod_audit', 'supplier_stricker',
-]);
+// (b) DROP FUNCTION cuja identidade o CLI formata sem os nomes dos argumentos
+// (`name(boolean, integer)`), que n?o resolve no Postgres. A fun??o medida em
+// produ??o existe e est? no replay: o DROP ? in?cuo, n?o drift.
+const FUNCAO_COM_NOMES = /\bdrop[ \t]+function[ \t]+(?:if[ \t]+exists[ \t]+)?("[^"]+"\."?[^"(]+"?[ \t]*)\(/gi;
 
-// Início de um objeto de schema que o `pg_dump` serializa de um jeito e o
-// `supabase db diff` de outro (ruído de serialização): views, matviews e
-// policies. Não inclui tabelas (o diff as trata por CREATE TABLE, que o dump
-// emite com mesma estrutura) nem funções (já cobertas por dropDumpLossyFunctions).
-const SCHEMA_OBJECT_START = /^[ \t]*CREATE[ \t]+(?:OR[ \t]+REPLACE[ \t]+)?(VIEW|MATERIALIZED[ \t]+VIEW|POLICY)\b/gim;
-
-// Extrai os statements de VIEW/MATVIEW/POLICY de um SQL (baseline ou diff),
-// respeitando literais/identificadores entre aspas via codeMask + statementEnd.
-function extractSchemaObjectStatements(sql) {
-  const found = [];
-  const mask = codeMask(sql);
-  SCHEMA_OBJECT_START.lastIndex = 0;
-  let start;
-  while ((start = SCHEMA_OBJECT_START.exec(sql)) !== null) {
-    const keyword = start.index + (start[0].length - start[0].trimStart().length);
-    if (!mask[keyword]) continue;
-    const stmtStart = start.index;
-    const end = stmtStart + statementEnd(sql.slice(stmtStart));
-    found.push({ start: stmtStart, end, text: sql.slice(stmtStart, end) });
-    SCHEMA_OBJECT_START.lastIndex = end;
+function descartarDropInocuo(diffSql) {
+  let out = diffSql;
+  const spans = [];
+  FUNCAO_COM_NOMES.lastIndex = 0;
+  let alvo;
+  while ((alvo = FUNCAO_COM_NOMES.exec(diffSql)) !== null) {
+    const abre = alvo.index + alvo[0].length - 1;
+    const fecha = matchingParen(diffSql, abre);
+    if (fecha < 0) continue;
+    const fim = diffSql.indexOf(';', fecha);
+    if (fim < 0) continue;
+    spans.push([alvo.index, fim + 1]);
   }
-  return found;
+  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
+  return { sql: out.replace(/[ \t]*\n{3,}/g, '\n\n'), removidos: spans.length };
 }
 
-// Remove a qualificação de schema (`schema.obj` -> `obj`) apenas para os schemas
-// monitorados. O `pg_dump` qualifica (`"public"."foo"`) e o `db diff` nem sempre
-// (`FROM foo`); após normalizeHeader ambos viram `schema.obj`/`obj`, e esta
-// passada normaliza a diferença de serialização.
-function stripMonitoredSchemaQual(text) {
-  const re = /(^|[ (,\n])([A-Za-z_][A-Za-z0-9_]*|"[A-Za-z_][A-Za-z0-9_]*")\s*\.\s*([A-Za-z_][A-Za-z0-9_]*|"[A-Za-z_][A-Za-z0-9_]*")/g;
-  return text.replace(re, (m, prefix, schema, obj) => {
-    const plain = schema.replace(/"/g, '').toLowerCase();
-    if (!MONITORED_SCHEMAS.has(plain)) return m;
-    return `${prefix}${obj}`;
-  });
-}
-
-// Identifica "o mesmo objeto" entre baseline e diff: tipo + nome qualificado.
-// Para policy o nome da tabela entra na assinatura (várias policies com o mesmo
-// nome em tabelas diferentes). Nome/tabela são lower-cased e sem aspas.
-function schemaObjectSignature(text) {
-  const full = text.trim();
-  const first = full.split('\n')[0];
-  const m = /^create (?:or replace )?(materialized view|view|policy)\s+/i.exec(first);
-  if (!m) return null;
-  const kind = m[1].toLowerCase();
-  if (kind === 'policy') {
-    const after = first.slice(m[0].length);
-    const nameM = /^\s*("?[^"\s]+"?)/i.exec(after);
-    const name = (nameM ? nameM[1] : '').replace(/"/g, '').toLowerCase();
-    const onM = /\bon\s+("[^"]+"|[\w]+)(?:\s*\.\s*("[^"]+"|[\w]+))?\s+/i.exec(full);
-    const tbl = onM ? (onM[2] || onM[1]).replace(/"/g, '').toLowerCase() : '';
-    return `policy|${name}|${tbl}`;
+function matchingParen(text, abre) {
+  let depth = 0;
+  for (let i = abre; i < text.length; i += 1) {
+    if (text[i] === '(') depth += 1;
+    else if (text[i] === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
   }
-  const rest = first.slice(m[0].length);
-  let name = '';
-  let i = 0;
-  while (i < rest.length && !/[\s(=\n]/.test(rest[i])) { name += rest[i]; i += 1; }
-  return `${kind}|${name.toLowerCase().replace(/"/g, '')}`;
+  return -1;
 }
-
-// Assinatura de um `DROP <tipo> ... <nome>` (prelúdio que o `db diff` emite antes
-// de recriar): tipo + nome qualificado, no mesmo formato de schemaObjectSignature.
-function schemaObjectDropSignature(text) {
-  // `DROP POLICY` não aceita `IF EXISTS` (o `db diff` o omite); para views e
-  // matviews o `db diff` emite `IF EXISTS`. O texto pode vir sem o `;` final
-  // (o extrator corta nele).
-  const m = /^drop[ \t]+(materialized[ \t]+view|view|policy)[ \t]+(?:if[ \t]+exists[ \t]+)?(.+?)[ \t]*;?\s*$/i.exec(text.trim());
-  if (!m) return null;
-  const kind = m[1].toLowerCase();
-  const target = m[2].trim().replace(/"/g, '').toLowerCase();
-  if (kind === 'policy') {
-    const onM = /\bon\s+([\w.]+)\s*$/i.exec(target);
-    if (!onM) return null;
-    const name = target.replace(/\bon\s+[\w.]+\s*$/i, '').trim();
-    const tbl = onM[1].split('.').pop();
-    return `policy|${name}|${tbl}`;
-  }
-  return `${kind}|${target.replace(/\bon\s+.*$/i, '').trim()}`;
-}
-
-// Normaliza um objeto de schema para comparação, tratando apenas as diferenças
-// de serialização (não de semântica):
-//  - policy: `as permissive`/`for all` são defaults que o dump omite;
-//  - matview: `with no data` é emitido pelo dump, mas não pelo `db diff`;
-//  - aspas redundantes e qualificação de schema dos esquemas monitorados;
-//  - espaçamento e caixa de palavra-chave/identificador sem aspas.
-// `WITH ("security_invoker"='true')` fica intacto: não é default e, se o remoto
-// perder essa cláusula, o texto normalizado difere e o objeto permanece no
-// resíduo (drift real, não ruído).
-function normalizeSchemaObject(text) {
-  let t = text.replace(/\bas[ \t]+permissive\b/g, ' ').replace(/\bfor[ \t]+all\b/g, ' ');
-  t = t.replace(/\s*with[ \t]+no[ \t]+data\s*$/i, ' ');
-  t = normalizeHeader(t);
-  t = stripMonitoredSchemaQual(t);
-  return collapseSqlWhitespace(t);
-}
-
 // E040: o `pg_dump` do baseline e o `supabase db diff` serializam views, matviews
 // e policies de formas diferentes (aspas, qualificação de schema, defaults que um
 // omite). Um objeto que existe nos dois lados com a MESMA definição normalizada é
@@ -1685,7 +1295,7 @@ function normalizeSchemaObject(text) {
 // `security_invoker=true` em produção).
 // Descarta do diff o objeto que o replay reconstruiu igual (o texto difere s? em
 // serializa??o), contando quantos sa?ram.
-function chaveDaFuncao(signature) {
+function chaveReplayDaFuncao(signature) {
   return signature
     .replace(/\bdefault\s+(?:'[^']*'|[^,)]+?)(?=\s*(?:,|\)))/gi, '')
     .replace(/([,(])\s+/g, '$1')
@@ -1695,46 +1305,32 @@ function chaveDaFuncao(signature) {
 }
 
 export function descartarDiffDeRenderizacao(diffSql, shadowSql, migrations = new Map()) {
-  let out = diffSql;
-  let funcoes = 0;
-  let drops = 0;
-  let fks = 0;
-  const corrigidas = [];
   // A assinatura do `db diff` traz os DEFAULT (o cat?logo do shadow j? os
   // aplicou); as migra??es declaram o argumento sem ele. A chave ignora o
   // DEFAULT, como o Postgres identifica a fun??o.
   const replay = aplicarAlterIdempotenteNoReplay(shadowSql, migrations);
-  corrigidas.push(...Array(replay.alterados));
-  const replayedSql = replay.sql;
   const vigentes = new Map();
-  for (const statement of extractFunctionStatements(replayedSql)) {
+  for (const statement of extractFunctionStatements(replay.sql)) {
     const norm = normalizeFunction(statement);
-    if (norm) vigentes.set(chaveDaFuncao(norm.signature), norm.text);
+    if (norm) vigentes.set(chaveReplayDaFuncao(norm.signature), norm.text);
   }
+  let out = diffSql;
+  let funcoes = 0;
   if (vigentes.size) {
-    let removidas = 0;
-    let cursor = 0;
-    let texto = '';
+    const spans = [];
     for (const statement of extractFunctionStatements(out)) {
       const norm = normalizeFunction(statement);
       if (!norm) continue;
-      if (!mesmaDefinicao(vigentes.get(chaveDaFuncao(norm.signature)), norm.text)) continue;
-      texto += out.slice(cursor, statement.start);
-      cursor = statement.end;
-      removidas += 1;
+      if (!mesmaDefinicao(vigentes.get(chaveReplayDaFuncao(norm.signature)), norm.text)) continue;
+      spans.push([statement.start, statement.end]);
     }
-    texto += out.slice(cursor);
-    out = texto;
-    funcoes = removidas;
+    for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
+    funcoes = spans.length;
   }
-  const semDrop = descartarDropInocuo(out, replayedSql);
-  out = semDrop.sql;
-  drops = semDrop.removidos;
-  const semFk = descartarFkTruncada(out, replayedSql);
-  out = semFk.sql;
-  fks = semFk.removidos;
-  return { sql: out, funcoes, drops, fks, corrigidas: corrigidas.length };
+  const semDrop = descartarDropInocuo(out);
+  return { sql: semDrop.sql, funcoes, drops: semDrop.removidos, alterados: replay.alterados };
 }
+
 export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   const current = new Map();
   for (const statement of extractSchemaObjectStatements(shadowSql)) {
@@ -1935,7 +1531,6 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
       diffSql = render.sql;
       console.error(`drift-baseline: ${render.funcoes} funcao(oes) com definicao igual ao replay (inclui ALTER de ${'`'}search_path${'`'} ja absorvido) fora do residuo`);
       console.error(`drift-baseline: ${render.drops} DROP FUNCTION com assinatura do CLI e funcao viva no replay fora do residuo`);
-      console.error(`drift-baseline: ${render.fks} ADD CONSTRAINT FOREIGN KEY do CLI com o mesmo nome no replay fora do residuo`);
       console.error(`drift-baseline: ${lossyObjs.dropped.length} view(s)/matview(s)/policy(s) iguais ao replay exceto serialização (ruído do dump) fora do resíduo`);
       console.error(`drift-baseline: ${lossy.dropped.length} função(ões) iguais ao replay exceto comentário de coluna 0 (ruído do dump) fora do resíduo`);
     }
