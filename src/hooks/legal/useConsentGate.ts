@@ -30,9 +30,7 @@ export function useConsentGate() {
     retry: false,
   });
 
-  const missing: ConsentKind[] = query.isSuccess
-    ? missingConsents(query.data ?? [])
-    : [];
+  const missing: ConsentKind[] = query.isSuccess ? missingConsents(query.data ?? []) : [];
 
   const accept = useMutation({
     mutationFn: async () => {

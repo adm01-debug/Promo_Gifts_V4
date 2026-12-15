@@ -56,10 +56,7 @@ export async function fetchAcceptedConsents(userId: string): Promise<AcceptedCon
  * Registra o aceite da versao vigente. Idempotente: `consent_logs` tem indice unico
  * (user_id, kind, version), entao reaceitar a mesma versao nao duplica linha.
  */
-export async function recordConsent(
-  userId: string,
-  kind: ConsentKind,
-): Promise<void> {
+export async function recordConsent(userId: string, kind: ConsentKind): Promise<void> {
   const { error } = await supabase.from('consent_logs').insert({
     user_id: userId,
     kind,
