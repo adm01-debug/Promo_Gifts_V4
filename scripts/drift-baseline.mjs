@@ -240,6 +240,22 @@ END
 $owner$;
 `;
 
+export const REPLAY_SCHEMA_GRANTS_SQL = `
+-- Imagem do CLI cria os schemas nao-publicos com default ALL para os roles da
+-- plataforma; o dump so emite os GRANTs que existem em producao, entao esse
+-- default aparece como revoke em cascata. Produ??o nao tem esse default.
+DO $schema_grants$
+BEGIN
+  ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, api, cf_recon, classification_audit, internal, prod_audit, supplier_stricker, ops
+    REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, api, cf_recon, classification_audit, internal, prod_audit, supplier_stricker, ops
+    REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
+  ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, api, cf_recon, classification_audit, internal, prod_audit, supplier_stricker, ops
+    REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role;
+END
+$schema_grants$;
+`;
+
 export const REPLAY_GRANTS_SQL = `
 -- Pr?-condi??es de GRANT/ACL do replay (ver scripts/drift-baseline.mjs).
 -- O estado de partida tem de ser o MESMO que o pg_dump assume: dono com todos os
