@@ -841,14 +841,18 @@ const REPLAY_REFERENCE_SEEDS = [
   },
 ];
 
+function tabelaExisteNoBaseline(sql, tabela) {
+  const alvo = new RegExp(
+    `create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?\"?public\"?\\s*\\.\\s*\"?${tabela}\"?\\b`,
+    'i',
+  );
+  return alvo.test(sql);
+}
+
 function sqlSemearReferencia(sql) {
   const partes = [];
   for (const seed of REPLAY_REFERENCE_SEEDS) {
-    const alvo = new RegExp(
-      `create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?\"?public\"?\\s*\\.\\s*\"?${seed.tabela}\"?\\b`,
-      'i',
-    );
-    if (!alvo.test(sql)) continue;
+    if (!tabelaExisteNoBaseline(sql, seed.tabela)) continue;
     const valores = seed.linhas
       .map((linha) => `(gen_random_uuid(), ${linha.map((valor) => `'${valor.replace(/'/g, "''")}'`).join(', ')})`)
       .join(', ');
@@ -1087,7 +1091,7 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   writeFileSync(join(outMigrations, seedFile(REPLAY_OWNER_ROLE_FILE, 2n)), REPLAY_OWNER_ROLE_SQL);
   writeFileSync(join(outMigrations, seedFile(REPLAY_GRANTS_FILE, 1n)), REPLAY_GRANTS_SQL);
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
-  writeFileSync(join(outMigrations, baseline.name), sanitized.sql);
+  writeFileSync(join(outMigrations, baseline.name), sanitized.sql + sanitized.seeds);
   // Migration própria em B+1 (sessão nova, role padrão): no fim do baseline o
   // cron.job já está sem privilégio. As migrations replayadas começam em B+2.
   writeFileSync(join(outMigrations, replayFileName(baseline.version, 0, REPLAY_CRON_SEED_FILE)), REPLAY_CRON_SEED_SQL);
@@ -1228,7 +1232,23 @@ function roundTripRewrite(line, counts) {
   return out;
 }
 
-export function sanitizeBaselineForReplay(sql) {
+export function seedsDoBaseline(sql) {
+  const partes = [];
+  for (const seed of REPLAY_REFERENCE_SEEDS) {
+    if (!tabelaExisteNoBaseline(sql, seed.tabela)) continue;
+    const valores = seed.linhas
+      .map((linha) => `(gen_random_uuid(), ${linha.map((valor) => `'${valor.replace(/'/g, "''")}'`).join(', ')})`)
+      .join(', ');
+    partes.push(
+      `INSERT INTO public.${seed.tabela} (${seed.colunas.join(', ')}) VALUES ${valores} ` +
+        `ON CONFLICT (${seed.conflito.join(', ')}) DO NOTHING;`,
+    );
+  }
+  if (partes.length === 0) return '';
+  return `\n-- replay: seeds de referencia (dados de producao ausentes no dump)\n${partes.join('\n')}\n`;
+}
+
+function sanitizeBaselineForReplay(sql) {
   const kept = [];
   const removed = [];
   const rewrites = { varcharArrayCasts: 0, policyRoleOrders: 0, materializedViewPopulation: 0 };
@@ -1271,7 +1291,8 @@ export function sanitizeBaselineForReplay(sql) {
     }
     if (terminated && !inLiteral()) inMaterializedView = false;
   });
-  return { sql: kept.join('\n'), removed, rewrites };
+  const filtrado = kept.join('\n');
+  return { sql: filtrado, seeds: seedsDoBaseline(filtrado), removed, rewrites };
 }
 
 // Fim de um literal/identificador entre aspas que abre em `i`. `''`/`""` escapam a
