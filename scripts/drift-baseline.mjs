@@ -214,6 +214,54 @@ BEGIN
   END IF;
 END
 $seed$;
+
+-- O baseline ? schema-only: os PRIVILEGIOS/PROPRIET?RIOS do replay passam a ser
+-- concedidos por `REPLAY_GRANTS_SQL`, no in?cio, como o dono hist?rico
+-- (`postgres`). Sem isso os privil?gios do replay v?m do role que cria cada
+-- objeto (o role do CLI), que n?o ? o dono de produ??o: o diff acusa GRANT e
+-- mudan?a de dono em toda tabela/fun??o, e pr?-condi??es de migration
+-- (`current_user`/`pg_has_role`) nunca batem no shadow.
+
+// O dump ? schema-only: `ALTER DEFAULT PRIVILEGES` e `ALTER ... OWNER TO
+// postgres` do replay precisam de um role que exista no shadow. Este role NUNCA
+// ? usado: o replay roda como o pr?prio role do CLI (que vira dono dos objetos e
+// tem os default privileges abaixo).
+export const REPLAY_OWNER_ROLE_SQL = `
+DO $owner$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'postgres') THEN
+    CREATE ROLE postgres NOLOGIN SUPERUSER;
+  END IF;
+END
+$owner$;
+`;
+
+export const REPLAY_GRANTS_SQL = `
+-- Pr?-condi??es de GRANT/ACL do replay (ver scripts/drift-baseline.mjs).
+DO $grants$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO authenticated;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
+  END IF;
+  -- `get_edge_functions_base_url()` (20260525113000) l? `app.edge_functions_base_url`
+  -- e cai no vault. O baseline ? schema-only: nem a configura??o do projeto nem os
+  -- secrets existem no shadow, e toda migration que publica cron de edge function
+  -- aborta (ex.: 20261224120000 cron_crm_callback_alerts). S? no replay.
+  PERFORM set_config('app.edge_functions_base_url', 'https://drift-replay.invalid.supabase.co', false);
+END
+$grants$;
 `;
 
 const SECRET_PATTERNS = [
