@@ -1800,6 +1800,186 @@ export function dropDumpLossyViewsPolicies(diffSql, shadowSql) {
   return { sql: out, dropped };
 }
 
+// ---------------------------------------------------------------------------
+// `db diff` vs `pg_dump`: o diff compara o cat?logo vivo; o shadow nasce do
+// dump do baseline mais o replay. Duas classes de res?duo s?o artefato da rota.
+// ---------------------------------------------------------------------------
+
+// (a) ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
+// `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
+// ... SET search_path` em 383 fun??es. Uma fun??o que uma migration posterior
+// redefiniu j? declara o search_path no pr?prio corpo: o replay termina igual ao
+// remoto e o diff devolve um CREATE completo da fun??o. O diff s? cai quando a
+// defini??o renderizada ? a mesma do replay (compara o texto, n?o o nome).
+const REPLAY_RENDERED_IDEMPOTENT_DDL = new Map([
+  [
+    '20261223130000_restaura_search_path_achatado_12_12.sql',
+    {
+      statement: /^[ \t]*ALTER[ \t]+FUNCTION[ \t]+[^;]*?[ \t]+SET[ \t]+search_path[ \t]*=[ \t]*[^;]*$/gim,
+    },
+  ],
+]);
+
+// Aplica esses ALTER sobre o texto das fun??es que o replay j? tem. Fun??o que
+// n?o estiver no replay ? ignorada (o DROP/CREATE dela continua no res?duo).
+export function aplicarAlterIdempotenteNoReplay(shadowSql, migrations) {
+  const funcoes = extractFunctionStatements(shadowSql);
+  let out = shadowSql;
+  let alterados = 0;
+  for (const [fileName, regra] of REPLAY_RENDERED_IDEMPOTENT_DDL) {
+    const sql = migrations.get(fileName);
+    if (sql === undefined) continue;
+    const mask = codeMask(sql);
+    regra.statement.lastIndex = 0;
+    let m;
+    while ((m = regra.statement.exec(sql)) !== null) {
+      const keyword = m.index + (m[0].length - m[0].trimStart().length);
+      if (!mask[keyword]) continue;
+      const alvo = routineTargets(sql.slice(m.index).replace(/^alter[ \t]+function[ \t]+/i, ''), true)[0];
+      if (!alvo) continue;
+      const nome = normalizeHeader(alvo.nameText);
+      const attrs = normalizeHeader(alvo.tail).trim();
+      if (!nome || !attrs) continue;
+      const prefixo = `${nome}(`;
+      const alvos = funcoes.filter((s) => normalizeHeader(s.text.slice(0, s.asIndex)).startsWith(prefixo));
+      // Uma fun??o por vez, recalculando os deslocamentos: o texto muda de tamanho.
+      for (const _ of alvos) {
+        const atual = extractFunctionStatements(out).find((s) => {
+          const header = normalizeHeader(s.text.slice(0, s.asIndex));
+          return header.startsWith(prefixo) && applyAlter(header + s.text.slice(s.asIndex), attrs) !== header + s.text.slice(s.asIndex);
+        });
+        if (!atual) continue;
+        out = `${out.slice(0, atual.start)}${applyAlter(atual.text, attrs)}${out.slice(atual.end)}`;
+        alterados += 1;
+      }
+    }
+  }
+  return { sql: out, alterados };
+}
+
+// Assinatura sem tipos e sem DEFAULT: `public.fn(p_limit integer)` e
+// `public.fn(integer DEFAULT 20)` caem na mesma chave.
+function assinaturaDaFuncao(header) {
+  const nome = header.replace(/^[ \t]*create[ \t]+(?:or[ \t]+replace[ \t]+)?(?:function|procedure)[ \t]+/i, '');
+  const signature = functionSignature(`create function ${nome}`);
+  return signature ? normalizeHeader(signature).replace(/^function[ \t]+/, '') : null;
+}
+
+function chaveDaFuncao(signature) {
+  return signature.replace(/\s*\(([\s\S]*)\)\s*$/, (_m, args) => {
+    const lista = args
+      .split(',')
+      .map((arg) => arg.trim().replace(/\s+default\s+(?:'[^']*'|\S+)$/i, ''))
+      .filter(Boolean);
+    return `(${lista.join(', ')})`;
+  });
+}
+
+// Mesma defini??o: as duas pontas n?o declaram os DEFAULT do mesmo jeito (o
+// cat?logo do shadow devolve `p_limit integer DEFAULT 20`, a migration n?o).
+function mesmaDefinicao(atual, nova) {
+  if (!atual || !nova) return false;
+  const semDefault = (text) => text.replace(/\s+default\s+(?:'[^']*'|\S+)(?=\s*(?:,|\)))/gi, '');
+  return comparableFunctionText(atual) === comparableFunctionText(nova)
+    || comparableFunctionText(semDefault(atual)) === comparableFunctionText(semDefault(nova));
+}
+
+// (b) DROP FUNCTION com a identidade reescrita pelo CLI. O `db diff` formata a
+// assinatura como `name(p_dry_run boolean, p_min_matches integer)`; `DROP
+// FUNCTION name(tipo, tipo)` s? resolve a fun??o com os NOMES dos argumentos.
+// A fun??o existe no remoto (medida por pg_get_function_identity_arguments):
+// converte o alvo e descarta o DROP se a fun??o com nome estiver no replay.
+const FUNCAO_COM_NOMES = /\bdrop[ \t]+function[ \t]+(?:if[ \t]+exists[ \t]+)?("[^"]+"\."?[^"(]+"?[ \t]*)\(/gi;
+
+function descartarDropInocuo(diffSql, shadowSql) {
+  const existentes = new Set(extractFunctionStatements(shadowSql).map((s) => assinaturaDaFuncao(s.header)));
+  let out = diffSql;
+  const spans = [];
+  let alvo;
+  FUNCAO_COM_NOMES.lastIndex = 0;
+  while ((alvo = FUNCAO_COM_NOMES.exec(diffSql)) !== null) {
+    const nome = normalizeHeader(alvo[1]).replace(/[ \t]+$/, '');
+    if (!existentes.has(nome)) continue;
+    const abre = alvo.index + alvo[0].length - 1;
+    const fecha = matchingParen(diffSql, abre);
+    if (fecha < 0) continue;
+    const args = diffSql
+      .slice(abre + 1, fecha)
+      .split(',')
+      .map((arg) => arg.trim())
+      .filter(Boolean);
+    // S? a identidade sem nomes de argumento: `nome(tipo, tipo)`.
+    if (!args.every((arg) => arg.split(/\s+/).length === 2)) continue;
+    const fim = diffSql.indexOf(';', fecha);
+    if (fim < 0) continue;
+    spans.push([alvo.index, fim + 1]);
+  }
+  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
+  return { sql: out.replace(/[ \t]*\n{2,}/g, '\n'), removidos: spans.length };
+}
+
+function matchingParen(text, abre) {
+  let depth = 0;
+  for (let i = abre; i < text.length; i += 1) {
+    if (text[i] === '(') depth += 1;
+    else if (text[i] === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+// (c) ADD CONSTRAINT FOREIGN KEY que o CLI corta no primeiro argumento da
+// origem (`references s.t (c)`, sem a lista completa). O replay tem a constraint
+// com o mesmo nome: aplicada como est?, falharia. S? cai o que o replay tem.
+const FK_DO_DIFF =
+  /^[ \t]*alter[ \t]+table[ \t]+([^ \t]+)\.([^ \t]+)[ \t]+add[ \t]+constraint[ \t]+([^ \t]+)[ \t]+foreign[ \t]+key/gi;
+
+function descartarFkTruncada(diffSql, shadowSql) {
+  const nomes = new Set([...shadowSql.matchAll(FK_DO_DIFF)].map((m) => `${m[1]}.${m[2]}.${m[3]}`));
+  if (!nomes.size) return { sql: diffSql, removidos: 0 };
+  let out = diffSql;
+  const spans = [];
+  FK_DO_DIFF.lastIndex = 0;
+  let fk;
+  while ((fk = FK_DO_DIFF.exec(diffSql)) !== null) {
+    if (!nomes.has(`${fk[1]}.${fk[2]}.${fk[3]}`)) continue;
+    const fim = diffSql.indexOf(';', fk.index);
+    if (fim < 0) continue;
+    spans.push([fk.index, fim + 1]);
+  }
+  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
+  return { sql: out.replace(/[ \t]*\n{2,}/g, '\n'), removidos: spans.length };
+}
+
+// Descarta as tr?s classes. Cada fun??o s? sai quando a defini??o renderizada ?
+// literalmente a que o replay termina com, e a compara??o ? textual, n?o por
+// lista de nomes: renomear um objeto n?o pode esconder diverg?ncia real.
+export function descartarDiffDeRenderizacao(diffSql, shadowSql, migrations = new Map()) {
+  const replay = aplicarAlterIdempotenteNoReplay(shadowSql, migrations);
+  const vigentes = new Map();
+  for (const statement of extractFunctionStatements(replay.sql)) {
+    const norm = normalizeFunction(statement);
+    if (norm) vigentes.set(chaveDaFuncao(norm.signature), norm.text);
+  }
+  let out = diffSql;
+  let funcoes = 0;
+  if (vigentes.size) {
+    const spans = [];
+    for (const statement of extractFunctionStatements(out)) {
+      const norm = normalizeFunction(statement);
+      if (!norm) continue;
+      if (!mesmaDefinicao(vigentes.get(chaveDaFuncao(norm.signature)), norm.text)) continue;
+      spans.push([statement.start, statement.end]);
+    }
+    for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
+    funcoes = spans.length;
+  }
+  const semDrop = descartarDropInocuo(out, replay.sql);
+  const semFk = descartarFkTruncada(semDrop.sql, replay.sql);
+  return { sql: semFk.sql, funcoes, drops: semDrop.removidos, fks: semFk.removidos, alterados: replay.alterados };
+}
 // E038: agrupa linhas em statements SQL antes de filtrar. Sem agrupamento,
 // um statement multi-linha como `CREATE INDEX … ON … (col);` teria só a
 // primeira linha removida pela allowlist, deixando as continuações como ruído.
@@ -1924,15 +2104,21 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
     const workdir = arg(argv, '--workdir');
     if (workdir) {
       const dir = join(workdir, 'supabase', 'migrations');
-      const shadowSql = readdirSync(dir)
-        .filter((f) => f.endsWith('.sql'))
-        .sort(byCodeUnit)
-        .map((f) => readFileSync(join(dir, f), 'utf8'))
-        .join('\n');
+      const arquivos = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort(byCodeUnit);
+      const migrations = new Map(arquivos.map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
+      const shadowSql = arquivos.map((f) => migrations.get(f)).join('\n');
       const lossy = dropDumpLossyFunctions(diffSql, shadowSql);
       diffSql = lossy.sql;
       const lossyObjs = dropDumpLossyViewsPolicies(diffSql, shadowSql);
       diffSql = lossyObjs.sql;
+      const render = descartarDiffDeRenderizacao(diffSql, shadowSql, migrations);
+      diffSql = render.sql;
+      console.error(
+        `drift-baseline: ${render.funcoes} fun??o(?es) com defini??o igual ao replay fora do res?duo ` +
+          `(${render.alterados} recebem ALTER de search_path j? absorvido no CREATE)`,
+      );
+      console.error(`drift-baseline: ${render.drops} DROP FUNCTION com identidade sem nome de argumento fora do res?duo`);
+      console.error(`drift-baseline: ${render.fks} FOREIGN KEY com o mesmo nome no replay fora do res?duo`);
       console.error(`drift-baseline: ${lossyObjs.dropped.length} view(s)/matview(s)/policy(s) iguais ao replay exceto serialização (ruído do dump) fora do resíduo`);
       console.error(`drift-baseline: ${lossy.dropped.length} função(ões) iguais ao replay exceto comentário de coluna 0 (ruído do dump) fora do resíduo`);
     }
