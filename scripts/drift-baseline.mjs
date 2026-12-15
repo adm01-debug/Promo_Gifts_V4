@@ -672,6 +672,21 @@ const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
       blocks: [['DO $restaura$', '$restaura$;'], ['DO $pos$', '$pos$;']],
     },
   ],
+  [
+    '20261224120000_cron_crm_callback_alerts.sql',
+    {
+      // Fail-loud da base URL: o dump do baseline não leva GUC de banco
+      // (ALTER DATABASE é negado ao role do replay) nem o vault. Troca só a
+      // chamada pela constante; o corpo de get_edge_functions_base_url não muda.
+      blocks: [],
+      statements: [
+        [
+          'IF public.get_edge_functions_base_url() IS NULL THEN',
+          "IF 'https://doufsxqlfjyuvxuezpln.supabase.co' IS NULL THEN -- replay: sem GUC nem vault",
+        ],
+      ],
+    },
+  ],
 ]);
 
 const FUNCTION_DDL_STATEMENT =
@@ -680,15 +695,26 @@ const FUNCTION_DDL_STATEMENT =
 function pularMigrationSoDeConferencia(fileName, sql) {
   const caveat = REPLAY_CHECK_ONLY_MIGRATIONS.get(fileName);
   if (!caveat) return sql;
+  let output = sql;
+  for (const [trecho, substituto] of caveat.statements ?? []) {
+    const ocorrencias = output.split(trecho).length - 1;
+    if (ocorrencias !== 1) {
+      throw new Error(
+        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
+          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
+      );
+    }
+    output = output.replace(trecho, substituto);
+  }
   for (const [abertura, fechamento] of caveat.blocks) {
-    if (sql.split(abertura).length - 1 !== 1) {
+    if (output.split(abertura).length - 1 !== 1) {
       throw new Error(
         `${fileName}: esperado 1 bloco "${abertura}"; a migration mudou. ` +
           'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
       );
     }
   }
-  const foraDosBlocos = sql
+  const foraDosBlocos = output
     .split('\n')
     .filter((line) => !FUNCTION_DDL_STATEMENT.test(line))
     .join('\n');
@@ -719,6 +745,42 @@ function pularMigrationSoDeConferencia(fileName, sql) {
     );
   }
   return `${resto.trim()}\n`;
+}
+
+// Reescrita pontual de trecho único (fail-closed) em migration que não muda
+// schema fora do que já está no baseline.
+const REPLAY_STATEMENT_CAVEATS = new Map([
+  [
+    '20261224120000_cron_crm_callback_alerts.sql',
+    {
+      // Fail-loud da base URL: o dump do baseline não leva GUC de banco
+      // (ALTER DATABASE é negado ao role do replay) nem o vault. Troca só a
+      // chamada pela constante; o corpo de get_edge_functions_base_url não muda.
+      statements: [
+        [
+          'IF public.get_edge_functions_base_url() IS NULL THEN',
+          "IF 'https://doufsxqlfjyuvxuezpln.supabase.co' IS NULL THEN -- replay: sem GUC nem vault",
+        ],
+      ],
+    },
+  ],
+]);
+
+function neutralizarChecagemDeAmbiente(fileName, sql) {
+  const caveat = REPLAY_STATEMENT_CAVEATS.get(fileName);
+  if (!caveat) return sql;
+  let output = sql;
+  for (const [trecho, substituto] of caveat.statements) {
+    const ocorrencias = output.split(trecho).length - 1;
+    if (ocorrencias !== 1) {
+      throw new Error(
+        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
+          'Revise REPLAY_STATEMENT_CAVEATS antes de replayar.',
+      );
+    }
+    output = output.replace(trecho, substituto);
+  }
+  return output;
 }
 
 function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
