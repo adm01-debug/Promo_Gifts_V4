@@ -25,7 +25,7 @@ export function useConsentGate() {
   const query = useQuery({
     queryKey: KEY(userId ?? 'anonimo'),
     enabled: Boolean(userId),
-    queryFn: fetchAcceptedConsents,
+    queryFn: () => fetchAcceptedConsents(userId ?? ''),
     staleTime: 1000 * 60 * 5,
     retry: false,
   });
