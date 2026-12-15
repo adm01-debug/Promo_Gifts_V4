@@ -672,21 +672,6 @@ const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
       blocks: [['DO $restaura$', '$restaura$;'], ['DO $pos$', '$pos$;']],
     },
   ],
-  [
-    '20261224120000_cron_crm_callback_alerts.sql',
-    {
-      // Fail-loud da base URL: o dump do baseline não leva GUC de banco
-      // (ALTER DATABASE é negado ao role do replay) nem o vault. Troca só a
-      // chamada pela constante; o corpo de get_edge_functions_base_url não muda.
-      blocks: [],
-      statements: [
-        [
-          'IF public.get_edge_functions_base_url() IS NULL THEN',
-          "IF 'https://doufsxqlfjyuvxuezpln.supabase.co' IS NULL THEN -- replay: sem GUC nem vault",
-        ],
-      ],
-    },
-  ],
 ]);
 
 const FUNCTION_DDL_STATEMENT =
@@ -760,6 +745,10 @@ const REPLAY_STATEMENT_CAVEATS = new Map([
         [
           'IF public.get_edge_functions_base_url() IS NULL THEN',
           "IF 'https://doufsxqlfjyuvxuezpln.supabase.co' IS NULL THEN -- replay: sem GUC nem vault",
+        ],
+        [
+          'IF public.get_edge_function_secret(\'CRON_SECRET\') IS NULL THEN',
+          "IF 'CRON_SECRET' IS NULL THEN -- replay: vault vazio no shadow",
         ],
       ],
     },
@@ -844,15 +833,18 @@ export function sanitizeReplayMigration(fileName, sql) {
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = pularMigrationSoDeConferencia(
+  const replaySql = neutralizarChecagemDeAmbiente(
     fileName,
-    pularCargaDeDadosPreservandoComentarios(
+    pularMigrationSoDeConferencia(
       fileName,
-      pularMigrationSoDeDados(
+      pularCargaDeDadosPreservandoComentarios(
         fileName,
-        neutralizarConferenciaDeDados(
+        pularMigrationSoDeDados(
           fileName,
-          neutralizarAclDePlataforma(fileName, normalizedSql),
+          neutralizarConferenciaDeDados(
+            fileName,
+            neutralizarAclDePlataforma(fileName, normalizedSql),
+          ),
         ),
       ),
     ),
