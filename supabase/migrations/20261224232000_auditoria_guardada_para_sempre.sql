@@ -48,7 +48,7 @@ CREATE OR REPLACE FUNCTION public.cleanup_security_logs()
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   _token_failures_deleted      int := 0;
