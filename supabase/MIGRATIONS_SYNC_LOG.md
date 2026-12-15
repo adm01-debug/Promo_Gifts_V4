@@ -3528,3 +3528,10 @@ Aplicadas em producao (doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, ensaiadas 
 Aplicada em produção (projeto doufsxqlfjyuvxuezpln) em 2026-12-14 pelo psql, na mesma sessão em que este arquivo entrou no repo: 13 grupos, 13 componentes, 44 locais, 484 técnicas por local e 1.809 membros. Medido depois: nenhum produto em 2 grupos, 6.366 de 8.100 produtos ativos ainda sem grupo.
 
 - `20261215220000` — seed idempotente de product_groups, product_group_components, product_group_locations, product_group_location_techniques e product_group_members — SHA256 `7cc96664a10eeff1d5f3d67348e7e8f2fbba672cb3668625c452a19016e01bd5`
+
+## 2026-12-16 - receptor do barramento de eventos do ecossistema
+
+Ainda NAO aplicadas em producao (doufsxqlfjyuvxuezpln). Entram pelo deploy apos o merge da PR; ficam registradas aqui ja para o check-migrations-sync-log-gate aceitar a PR.
+
+- `20261216000000` - kit promo-tarefas (evento_inbox, evento_destinos, outbox, outbox_entregas, evento_publicacao_falha, funcoes eventos_*, GRANT + RLS so service_role), copia literal do kit validado no Estoki - SHA256 `c3e6e2cfdd73d9eb698d24da4c71e28adac880e0d44dc92303e43adf8bef448a`
+- `20261216000100` - registra o destino 'zapp' inativo e sem endereco ate o Zapp publicar a URL do receptor dele - SHA256 `a5510f88a14d1203afe78c665bab67a2be775ec57f68221e87f895ccb48b9298`
