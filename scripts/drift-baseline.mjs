@@ -80,8 +80,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, aut
 // vieram antes do baseline; no shadow, que parte do dump sem dados, não existem.
 // Esta semente B+1 recria apenas as pré-condições históricas e é idempotente.
 export const REPLAY_CRON_SEED_FILE = 'drift_replay_cron_seed.sql';
-export const REPLAY_CRON_SEED_SQL = `
--- Semente de jobs do pg_cron para o replay (scripts/drift-baseline.mjs).
+export const REPLAY_CRON_SEED_SQL = `-- Semente de jobs do pg_cron para o replay (scripts/drift-baseline.mjs).
 DO $seed$
 DECLARE
   v_id bigint;
@@ -216,11 +215,13 @@ END
 $seed$;
 
 -- O baseline ? schema-only: os PRIVILEGIOS/PROPRIET?RIOS do replay passam a ser
--- concedidos por `REPLAY_GRANTS_SQL`, no in?cio, como o dono hist?rico
--- (`postgres`). Sem isso os privil?gios do replay v?m do role que cria cada
+-- concedidos por REPLAY_GRANTS_SQL, no in?cio, como o dono hist?rico
+-- (role postgres). Sem isso os privil?gios do replay v?m do role que cria cada
 -- objeto (o role do CLI), que n?o ? o dono de produ??o: o diff acusa GRANT e
 -- mudan?a de dono em toda tabela/fun??o, e pr?-condi??es de migration
--- (`current_user`/`pg_has_role`) nunca batem no shadow.
+-- (current_user/pg_has_role) nunca batem no shadow.
+`;
+
 
 // O dump ? schema-only: `ALTER DEFAULT PRIVILEGES` e `ALTER ... OWNER TO
 // postgres` do replay precisam de um role que exista no shadow. Este role NUNCA
@@ -255,8 +256,7 @@ BEGIN
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
   END IF;
-  -- `get_edge_functions_base_url()` (20260525113000) l? `app.edge_functions_base_url`
-  -- e cai no vault. O baseline ? schema-only: nem a configura??o do projeto nem os
+  -- Pr?-condi??o de publica??o de cron de edge function (get_edge_functions_base_url). O baseline ? schema-only: nem a configura??o do projeto nem os
   -- secrets existem no shadow, e toda migration que publica cron de edge function
   -- aborta (ex.: 20261224120000 cron_crm_callback_alerts). S? no replay.
   PERFORM set_config('app.edge_functions_base_url', 'https://drift-replay.invalid.supabase.co', false);
