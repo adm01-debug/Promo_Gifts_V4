@@ -243,6 +243,8 @@ $owner$;
 export const REPLAY_GRANTS_SQL = `
 -- Pr?-condi??es de GRANT/ACL do replay (ver scripts/drift-baseline.mjs).
 DO $grants$
+DECLARE
+  _role text;
 BEGIN
   -- Role anon N?O ganha default: o privil?gio de anon ? por COLUNA em cada view
   -- (concedido s? nas abertas). Com default em n?vel de tabela, coluna nova de view
@@ -261,7 +263,20 @@ BEGIN
   -- Pr?-condi??o de publica??o de cron de edge function (get_edge_functions_base_url). O baseline ? schema-only: nem a configura??o do projeto nem os
   -- secrets existem no shadow, e toda migration que publica cron de edge function
   -- aborta (ex.: 20261224120000 cron_crm_callback_alerts). S? no replay.
-  PERFORM set_config('app.edge_functions_base_url', 'https://drift-replay.invalid.supabase.co', false);
+  -- Parametro app.* nao existe no shadow (ALTER DATABASE/SYSTEM exigem GUC
+  -- existente): registra no nivel do role do CLI.
+  BEGIN
+    FOR _role IN SELECT r.rolname FROM pg_roles r
+      WHERE r.rolcanlogin AND r.rolname NOT LIKE 'pg\\_%'
+    LOOP
+      EXECUTE format(
+        'ALTER ROLE %I IN DATABASE postgres SET app.edge_functions_base_url = %L',
+        _role, 'https://drift-replay.invalid.supabase.co'
+      );
+    END LOOP;
+  EXCEPTION WHEN insufficient_privilege THEN
+    PERFORM set_config('app.edge_functions_base_url', 'https://drift-replay.invalid.supabase.co', false);
+  END;
 END
 $grants$;
 `;
