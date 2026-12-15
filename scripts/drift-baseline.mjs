@@ -722,7 +722,7 @@ const REPLAY_DATA_WITH_COMMENTS = new Map([
 export const REPLAY_EDGE_BASE_URL = 'https://drift-replay.invalid.supabase.co';
 const REPLAY_EDGE_URL_FUNCTION_CALL = /public\.get_edge_functions_base_url\(\)/g;
 // Secret de servi?o (dispatch interno): idem, sempre existe em produ??o.
-const REPLAY_EDGE_SECRET_FUNCTION_CALL = /public\.get_edge_function_secret\(\s*'[^']*'\s*\)/g;
+const REPLAY_EDGE_SECRET_FUNCTION_CALL = /public\.get_edge_function_secret\(\s*'([^']*)'\s*\)/g;
 
 const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
 // `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: n?o sobra no schema.
@@ -969,7 +969,7 @@ function neutralizarBaseUrlDeEdge(sql) {
     .map((linha) =>
       linha
         .replace(REPLAY_EDGE_URL_FUNCTION_CALL, `'${REPLAY_EDGE_BASE_URL}'::text`)
-        .replace(REPLAY_EDGE_SECRET_FUNCTION_CALL, `'drift-replay-secret'::text`),
+        .replace(REPLAY_EDGE_SECRET_FUNCTION_CALL, (_m, nome) => `'${nome}'::text`),
     )
     .join('\n');
 }
