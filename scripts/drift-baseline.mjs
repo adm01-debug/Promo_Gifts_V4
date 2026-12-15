@@ -215,18 +215,6 @@ BEGIN
 END
 $seed$;
 
--- Migrations de replay que dependem da base URL das edge functions
--- (20261224120000_cron_crm_callback_alerts) abortam no shadow porque o dump não
--- leva GUC de banco nem o vault. O valor lido aqui é o do projeto de produção e
--- não muda schema: o db diff não o enxerga, e o link do replay é o mesmo projeto.
-DO $seed$
-BEGIN
-  INSERT INTO public.system_settings (key, value, description, updated_at)
-  VALUES ('edge_functions_base_url', to_jsonb('https://doufsxqlfjyuvxuezpln.supabase.co'::text),
-          'Replay do drift-check: só para migrations que exigem a base URL.', now())
-  ON CONFLICT (key) DO NOTHING;
-END
-$seed$;
 `;
 
 const SECRET_PATTERNS = [
