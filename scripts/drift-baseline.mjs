@@ -242,36 +242,39 @@ $owner$;
 
 export const REPLAY_GRANTS_SQL = `
 -- Pr?-condi??es de GRANT/ACL do replay (ver scripts/drift-baseline.mjs).
+-- Reproduz o pg_default_acl REAL de produ??o para o schema public (dono postgres),
+-- medido em 2026-12-15 (pg_default_acl):
+--   tables    postgres=arwdDxtm | anon=xtm | authenticated=arwdxtm | service_role=arwdDxtm
+--   sequences postgres=rwU     | anon=rw  | authenticated=rwU     | service_role=rwU
+--   functions postgres=X       | anon=nada | authenticated=X      | service_role=X
+-- Sem esta semente o shadow nasce com ALL para anon/authenticated (default da
+-- imagem do CLI) e o diff vira centenas de \`revoke ... from authenticated\`.
+-- anon n?o tem SELECT: o privil?gio de anon ? por COLUNA nas views abertas;
+-- com default em n?vel de tabela a coluna nova nasceria leg?vel por anon e a
+-- p?s-condi??o de 20261220195500 (MEDALLION-4.3) abortaria.
 DO $grants$
 BEGIN
-  -- Role anon N?O ganha default: o privil?gio de anon ? por COLUNA em cada view
-  -- (concedido s? nas abertas). Com default em n?vel de tabela, coluna nova de view
-  -- nasce leg?vel por anon e a p?s-condi??o de 20261220195500 (MEDALLION-4.3)
-  -- aborta. Tabela nova nunca ? aberta para anon ? por isso a produ??o revogou.
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT REFERENCES, TRIGGER, MAINTAIN ON TABLES TO anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon;
+  END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO authenticated;
-    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public
+      GRANT INSERT, SELECT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLES TO authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO authenticated;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
     ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO service_role;
   END IF;
-  -- Pr?-condi??o de publica??o de cron de edge function (get_edge_functions_base_url). O baseline ? schema-only: nem a configura??o do projeto nem os
-  -- secrets existem no shadow, e toda migration que publica cron de edge function
-  -- aborta (ex.: 20261224120000 cron_crm_callback_alerts). S? no replay.
-  -- Publicar cron de edge function exige base URL (get_edge_functions_base_url).
-  -- No shadow (schema-only, sem GUC do projeto e sem vault) o pr?-requisito vira
-  -- o secret que a fun??o l? ? em produ??o ele existe; aqui s? no replay.
-  PERFORM set_config('app.drift_replay_edge_base_url', 'https://drift-replay.invalid.supabase.co', false);
-  -- Stub de secret de servi?o (existe em produ??o; o shadow ? schema-only).
-  CREATE OR REPLACE FUNCTION public.drift_replay_edge_secret(p_name text)
-  RETURNS text
-  LANGUAGE sql
-  IMMUTABLE
-  AS $f$ SELECT 'drift-replay-secret'::text $f$;
-  REVOKE ALL ON FUNCTION public.drift_replay_edge_secret(text) FROM PUBLIC, anon, authenticated;
 END
 $grants$;
 `;
@@ -719,7 +722,7 @@ const REPLAY_DATA_WITH_COMMENTS = new Map([
 export const REPLAY_EDGE_BASE_URL = 'https://drift-replay.invalid.supabase.co';
 const REPLAY_EDGE_URL_FUNCTION_CALL = /public\.get_edge_functions_base_url\(\)/g;
 // Secret de servi?o (dispatch interno): idem, sempre existe em produ??o.
-const REPLAY_EDGE_SECRET_FUNCTION_CALL = /public\.get_edge_function_secret\(/g;
+const REPLAY_EDGE_SECRET_FUNCTION_CALL = /public\.get_edge_function_secret\(\s*'[^']*'\s*\)/g;
 
 const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
 // `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: n?o sobra no schema.
@@ -965,8 +968,8 @@ function neutralizarBaseUrlDeEdge(sql) {
     .split('\n')
     .map((linha) =>
       linha
-        .replace(REPLAY_EDGE_URL_FUNCTION_CALL, `current_setting('app.drift_replay_edge_base_url', true)`)
-        .replace(REPLAY_EDGE_SECRET_FUNCTION_CALL, 'drift_replay_edge_secret('),
+        .replace(REPLAY_EDGE_URL_FUNCTION_CALL, `'${REPLAY_EDGE_BASE_URL}'::text`)
+        .replace(REPLAY_EDGE_SECRET_FUNCTION_CALL, `'drift-replay-secret'::text`),
     )
     .join('\n');
 }
@@ -1248,7 +1251,7 @@ export function seedsDoBaseline(sql) {
   return `\n-- replay: seeds de referencia (dados de producao ausentes no dump)\n${partes.join('\n')}\n`;
 }
 
-function sanitizeBaselineForReplay(sql) {
+export function sanitizeBaselineForReplay(sql) {
   const kept = [];
   const removed = [];
   const rewrites = { varcharArrayCasts: 0, policyRoleOrders: 0, materializedViewPopulation: 0 };
