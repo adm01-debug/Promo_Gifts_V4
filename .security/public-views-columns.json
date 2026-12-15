@@ -446,7 +446,7 @@
           "note": "codigo interno do fornecedor, nao e segredo"
         }
       },
-      "anon_select": false
+      "anon_select": true
     },
     "v_compras_precos_faixa": {
       "$comment": "Faixas de preço de personalização para Promo Supply V2. Adicionada em 20261122100000. unit_cost e handling_cost mascarados (NULL) desde 20261123110000 (QA etapa 003).",
@@ -469,7 +469,7 @@
         "currency"
       ],
       "forbidden": [],
-      "anon_select": false,
+      "anon_select": true,
       "sensitive_acknowledged": {
         "unit_cost": {
           "pattern": "cost",
