@@ -3535,3 +3535,71 @@ Ainda NAO aplicadas em producao (doufsxqlfjyuvxuezpln). Entram pelo deploy apos 
 
 - `20270101000000` - kit promo-tarefas (evento_inbox, evento_destinos, outbox, outbox_entregas, evento_publicacao_falha, funcoes eventos_*, GRANT + RLS so service_role), copia literal do kit validado no Estoki - SHA256 `c3e6e2cfdd73d9eb698d24da4c71e28adac880e0d44dc92303e43adf8bef448a`
 - `20270101000100` - registra o destino 'zapp' inativo e sem endereco ate o Zapp publicar a URL do receptor dele - SHA256 `a5510f88a14d1203afe78c665bab67a2be775ec57f68221e87f895ccb48b9298`
+## Recibos retroativos — conferência de 15/12/2026
+
+Versões que constam em `supabase_migrations.schema_migrations` de produção e não tinham recibo (Gate 1.13.3). Conferência somente leitura: prova que a versão está registrada como aplicada e qual é o arquivo da `main` hoje. Não prova quem aplicou, quando, nem que o SQL aplicado é idêntico ao arquivo.
+
+| Versão | Migration | SHA256 do arquivo na main | Executor | Status |
+|---|---|---|---|---|
+| `20261206180000` | quote_approval_propaga_status.sql | `2e6ab09ae6374a6e93a1e7cf0773f6001669f4511ad645966ceb464af23ad902` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207013000` | reconcilia_crons_fora_de_banda.sql | `d278399e0849c97fdfb6db4b6708813c9952c3dbf5193ba7360eeeb21f50ea4d` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207023000` | fn_spot_direct_prices_gold_setbased.sql | `b7e2509c6d20f9456489d21dad44c660bb95d051c5818c7f15ad5bd872ee4586` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207024500` | escopo_funil_navegacao_por_vendedor.sql | `b018d9a042adb9eaab67c9b43a5ae8cb2f0dcf2997d9aa7603fb10b114ec32d9` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207040500` | corrige_view_badge_produto.sql | `d16786165ae464d9d1375e937a44060f69e2c0136018203f56dc1bcbef98a195` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207120000` | backfill_supplier_external_id_recorrente.sql | `2908d304b014bc6eecce990b721032aeb8617379fa823e55af07f1e39f7375a0` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207160000` | reforca_alcada_desconto_no_servidor.sql | `5ea56171ecf8cec7807cc541c8c757254db6facecc9c2117d7635e4091ef4893` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207175000` | grant_select_views_dimensoes.sql | `550aa8af67221280ed7080e6b886a6e7bf1b65c69a6d136ff464169d6496e788` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261207180000` | spot_harvest_grava_bronze.sql | `5c53f21109967e98051cf463b37160cd546ea2f100b1a49db16ebf8f8c247450` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261208190000` | mockup_assets_bucket_privado.sql | `c70829d9a3f5924dd283fedd6e891be7bf19abc379b553b61b33946df7bd5c6e` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261208200000` | magic_up_leitura_por_supervisor.sql | `6561034cfc54acfa8b5e64d889a43ebbad4d31833b5c3a3dd856860c361c4a20` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209000000` | seguranca_current_user_role_e_guarda_ruptura.sql | `65d0b376c5ff3d2180a8115716fbf2f96c33bb77775b07a53ed62eaa0338b7ee` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209040002` | grupos_similares_policies_admin.sql | `c091345da29e548a1b734bd9c11106b1c6ec0ab65718010173dc628fca9dd349` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209040003` | product_faqs_policies_admin.sql | `acbb5ffac0fb10785c6db886131910ab41db7f8b18f1e2fe0fd5611abb5c3257` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209050003` | supplier_property_mappings_escrita_admin.sql | `58bcd711e870390e84aba1be701bdec9811f4f2a52683089eae82b0cab0f3943` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209050004` | religa_gatilhos_conexoes.sql | `bb28e3b8f2e4bb28518b86f1236bf2c5f67cfbe6b2887e3f28af24db00f2181e` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209080001` | medallion_regressoes_e_historico_cobertura.sql | `948d0cc9a167d73c3fa09cddff29bf842ff547d11471d19d18de605135c61fdb` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209080002` | capacity_forecast_revoga_anon.sql | `966908b5d9fa872446e1e7e3515d6837227351bf36c72f0cdf563595f37beb04` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209080003` | retencao_agenda_limpezas_orfas.sql | `84542ac999a7e39c45920dff89e7d617c50a2bdc44cab365bd1448d9290566df` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209080004` | infra_ops_tuplas_mortas_e_retencao.sql | `93c295870530d60bade304a4281ad8e8bc9de98367160dbdf8c8ec65739eb61b` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209081500` | infra_ops_tuplas_mortas_e_retencao.sql | `703b969dbdabf83b43aef6a2c9c81da5f96562d142070bf850d19730e7215e25` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209104000` | avatars_bucket_privado.sql | `00ac5bf103e5f89f16aa257fad698afd19add6a836347b9b26aaaf0d30860c73` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209121500` | seguranca_orfaos_hardening_grants_gatilhos.sql | `168b15999ff5da9efe29363687086f9c9dd86af54fbd0f440ec4ddb3a5334870` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209140001` | fn_bulk_request_deactivation_guarda_admin.sql | `faa7934be19c227b59b0c9010ab4bf150894b315266e8120b49391d851a1d3f6` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209140002` | rpc_enrich_kit_component_guarda_admin.sql | `fff95fb2e2c6377d171978b901a8f85b03bd99a798ea229ff1db83fe3cf8cb06` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209140003` | fn_backfill_eco_links_sem_anon.sql | `84aab08ff7f588abe42407cef61d1ccb411025fb644b503d5338e54249d19424` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209150500` | extract_product_material_stable.sql | `0f9e432cb52b179b59a353dfdb67d99ee1090cd3bf37e05d3608c540b70aca02` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209171500` | embalagens_vinculo_manual_admin.sql | `80520554868db2ee4ecba61ca90e3f4d52ebcf89c0458f293c7bf6fb7491c210` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209210000` | fila_otimizacao_gatilho_updated_at.sql | `ca010febf2928f8d1ad2115a5007f3c95da4dd0b8b423bb97a30c592dae9227a` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209210002` | app_vitals_tabela_web_vitals.sql | `c540eed6f524444e89fab4b21e8fa69b2223ea03f2936a47d1ddb9fe0185ff99` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209213000` | recently_viewed_unique_user_product.sql | `2f994d15c76b38a29ca9d3dd2179ffc6a1a3a90858e93ad6aa54d0e9e49eb724` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209220000` | comentarios_catalogo_orfaos.sql | `6514a3139f0ad777c4e2461872b5718d56349b1a71ae4da7650c93b2e5008e4a` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209230001` | smoke_tests_persistem_categorizacao.sql | `a23d47ff6eb4aecfe8753ff23a308fecadc638d20ab22863a11f6f54da04d6e8` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209230100` | fornecedores_pipeline_3_fecha_leituras.sql | `b8f00b4230df800b0e222e0ffe2c787c320d203d99a82e7310740ebd91c24c27` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209230200` | fn_backfill_atributos_nome_cursor_guarda.sql | `f8cbea0a0dff29a58ee03f6def3bbd74576c94c25d83fab8d13f9e390a5cbec0` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261209230201` | reprocess_catalogo_guarda_cursor.sql | `183e674501ce73c0b4a473c4801d2ceae0d882f84cbc421c76310ba3ca77acbe` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261210001000` | avatars_bucket_private.sql | `7e95d55ba6d2e5f1209a50f313fc554308b69d03547bff5de45e285425c67c06` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261210002000` | mockup_assets_bucket_private.sql | `6bb8e7cccf9a6a235a020a183d65567d01bf795a2b83bb0e05c6d8bcaa31d02f` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261210143000` | f4a_categoria_dados_pendencias_e_funcoes_que_apagavam.sql | `e7bc62e94fbb848919f8c55cbe356a960501062af715ed5936756c3e6232e16c` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261210144000` | policy_products_delete_documenta_drop.sql | `d574541035283b73a6eaef9962bb35808836aa75ca5a363879ce59a9e5e5d335` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261210170000` | embalagens_vinculo_manual_admin.sql | `5a8bf2cd5105d88c066ed56ee3abbf1ed3e259a6815c5d11f9c8a4f5e5aa1006` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211000000` | restaura_fn_resolve_supplier_arrivals.sql | `aefbeb155ec3406464eed885af0a473e9882e0806d7fa02e427e03600aee0fb2` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211010000` | alerta_spot_mede_estoque_no_ouro.sql | `4440e8e040202e55cc1d9e6f955450517b19a1ae53b39dace19eccd882cea4cf` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211011000` | corrige_categoria_38_produtos.sql | `21ba44408aabf1efc9d5d1fcfe47593fcd74ab169df81d6b0c77a92e5f892fbc` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211012000` | reembrulha_crons_kit_ficha.sql | `56eb1cf786b00cbf5f553e4442429d8a2537899b0e31a60f17f99768915fd441` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211020000` | f24_backfill_ouro_para_prata.sql | `cdf56ed169d6f9efbd691c705ebcb0bf30d1ecca2114e93a5ef438a902ed3405` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211030000` | f23_prata_valida_e_reabre.sql | `54b038c088799147384281919a9d645214dd611c5fdbd38afaee5df880cd1daa` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211040000` | f24b_sm_site_promote_pela_prata.sql | `c0f2c2a666dd0e8e101c6dbed1db352e8a1843710fb2942ef6f2c438f067f8f4` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211050000` | f4e_purge_stock_snapshots_arquiva_em_vez_de_apagar.sql | `d3fdf175d0f0773b144fbb838e90febc0d777c8e7573a3aa7f4419142d0f9ea5` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211060000` | f3c_recalcula_travas_com_backup_e_desfaz.sql | `32679542ab9a5da8953684fe818a5ea528b83b6d0b29f1a7cc0140f7dddca364` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211070000` | f4d_fn_dev_funil_produtos.sql | `dc5b9b4e16c1f570dfe23879d98ccd84e1187cf3e19a84f1f15aafa88a7b5cb4` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211100000` | perf_b31_product_images_keyset_cobrindo.sql | `9fbc152f07d7492d23ba8e01001d1b5ede51605b780d7650e6d9ed33944dfc54` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211100100` | perf_b31_vss_keyset_cobrindo_ativas.sql | `7adb2eb40c65091b50e9d7c6024d5058cb568ed52ff8850511314f22d9ac563a` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211100200` | perf_b31_stock_daily_summary_produto_data_cobrindo.sql | `566fac869e30c312ce398bfa6975c7b9e7384e86927cdabad98a358d90cd0449` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211100300` | perf_b31_products_vivos_para_inteligencia.sql | `d46d457c9a2aaf0d7d7500d2d4ef1d735f927d12a5bc1ecf5d9c543b933c7d0f` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211100400` | perf_b31_login_attempts_policy_avalia_uma_vez.sql | `35d84d6fc96ee5d6e7ff3c7ebe460762409cc05cfda5c42cad0cd37105ebdb93` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261211110000` | perf_b32_separa_refresh_mv_leve_e_pesado.sql | `548431297dff0b25de2d95562ece903463ac64e51124f386fb82bfea31e67f16` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261213130000` | kit_fit_parity_packing_efficiency.sql | `a699ac92b7860b49874444e845c918b03ba92413a2b58b177d876f1edc1852df` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261213140000` | spot_customization_weekly_sync.sql | `b3081fe50acb1841cb7c2bab436509ef2348928ebc695c8cdccea1768af2c541` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261213140500` | supplier_credentials_para_vault.sql | `4bc6172f63857c5e30ef78772228ec76d69debd0d65a10432801a6b97a479410` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261213150000` | spot_catalog_daily_sync.sql | `c2461eaa3d6b6b89a43651fe34c6cf7f61200a52164e895db170109020f4a3cf` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261213160000` | revoga_execute_secd_internal_authenticated.sql | `585924b8b9c436151a4f9073d5a3085bd6df6dad5606cac20fbea157c7b4e499` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
