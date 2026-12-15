@@ -18,12 +18,12 @@
    "src/components (90)"
   ],
   "servicos_logica": [
-   "src/lib (347)",
+   "src/lib (348)",
    "src/utils (35)",
    "src/services (27)"
   ],
   "testes": [
-   "tests/ (1164)",
+   "tests/ (1165)",
    "co-localizado (__tests__) (1128)",
    "e2e/ (642)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)",
    "chore(ci): métricas semanais 2026-W51 (#5449)",
    "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)",
    "chore(edge): remove o stub morto xbz-image-uploader (#5446)",
-   "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)",
-   "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)"
+   "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

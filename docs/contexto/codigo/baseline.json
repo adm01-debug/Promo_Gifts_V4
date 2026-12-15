@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "936fec4b3c72af3e770d053f234f120510dc5cd9",
+  "commit": "cc5d8772f35fb60332674a0680f16fce8a19144c",
   "branch": "main",
-  "data_commit": "2026-12-15T17:39:39Z",
+  "data_commit": "2026-12-15T21:23:35Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cc5d8772",
+    "data": "2026-12-15",
+    "assunto": "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)"
+   },
    {
     "sha": "936fec4b",
     "data": "2026-12-15",
@@ -126,14 +131,9 @@
     "sha": "5dc5252a",
     "data": "2026-12-14",
     "assunto": "chore(ci)(deps): bump github/codeql-action/init from 4.39.5 to 4.39.6 (#5407)"
-   },
-   {
-    "sha": "be6bb000",
-    "data": "2026-12-14",
-    "assunto": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#5406)"
    }
   ],
-  "arquivos_mudados_7d": 13243,
+  "arquivos_mudados_7d": 13245,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -230,15 +230,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/layout/sidebar/adminGroup.ts",
     "mudancas": 6
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
     "mudancas": 5
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13117,
-  "arquivos_codigo": 6635,
-  "linhas_codigo": 1209514,
+  "arquivos_total": 13119,
+  "arquivos_codigo": 6637,
+  "linhas_codigo": 1209669,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 612,
   "migrations": 3415,
   "cron_jobs": 190,
-  "testes": 3165,
+  "testes": 3166,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1735
@@ -564,7 +564,7 @@
   },
   "e2e/fixtures": {
    "arquivos": 10,
-   "linhas": 1598
+   "linhas": 1632
   },
   "e2e/flows": {
    "arquivos": 186,
@@ -2020,15 +2020,15 @@
   },
   "src/hooks": {
    "arquivos": 762,
-   "linhas": 123674
+   "linhas": 123673
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 67592
   },
   "src/lib": {
-   "arquivos": 565,
-   "linhas": 82531
+   "arquivos": 566,
+   "linhas": 82544
   },
   "src/logic": {
    "arquivos": 5,
@@ -2191,8 +2191,8 @@
    "linhas": 325
   },
   "tests/hooks": {
-   "arquivos": 174,
-   "linhas": 28456
+   "arquivos": 175,
+   "linhas": 28561
   },
   "tests/integration": {
    "arquivos": 11,
@@ -2260,7 +2260,7 @@
   },
   "tests/security": {
    "arquivos": 37,
-   "linhas": 3934
+   "linhas": 3938
   },
   "tests/services": {
    "arquivos": 1,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "936fec4b3c72af3e770d053f234f120510dc5cd9",
+  "sha": "cc5d8772f35fb60332674a0680f16fce8a19144c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-15 19:43 UTC",
-  "files_total": 13050,
-  "code_files": 10764,
-  "code_lines": 1538250
+  "generated_at": "2026-12-15 21:58 UTC",
+  "files_total": 13052,
+  "code_files": 10766,
+  "code_lines": 1538405
  },
  "version": "1.3.2",
- "facts_hash": "edf5d3552f0b8b93",
+ "facts_hash": "981c6c42e53f752e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,8 +1186,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4131,
-   ".ts": 3705,
-   ".tsx": 2431,
+   ".ts": 3706,
+   ".tsx": 2432,
    ".mjs": 470,
    ".py": 27,
    ".js": 7
@@ -123713,7 +123713,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 326
+    "deps_count": 327
    },
    {
     "path": "",
@@ -123812,7 +123812,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 319
+    "deps_count": 320
    },
    {
     "path": "",
@@ -123868,7 +123868,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 271
+    "deps_count": 272
    },
    {
     "path": "",
@@ -123908,7 +123908,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 131
+    "deps_count": 132
    },
    {
     "path": "",
@@ -124927,7 +124927,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 132
+    "deps_count": 133
    },
    {
     "path": "/calendario-comemorativo",
@@ -124989,7 +124989,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 222
+    "deps_count": 223
    },
    {
     "path": "/clientes",
@@ -125029,7 +125029,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 131
+    "deps_count": 132
    },
    {
     "path": "/clientes/:id",
@@ -125069,7 +125069,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 133
+    "deps_count": 134
    },
    {
     "path": "/colecoes",
@@ -125116,7 +125116,7 @@
      "get_top_collected_products",
      "log_user_logout"
     ],
-    "deps_count": 178
+    "deps_count": 179
    },
    {
     "path": "/colecoes/:id",
@@ -125190,7 +125190,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 353
+    "deps_count": 354
    },
    {
     "path": "/comparar",
@@ -125243,7 +125243,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 246
+    "deps_count": 247
    },
    {
     "path": "/dashboard",
@@ -125380,7 +125380,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 242
+    "deps_count": 243
    },
    {
     "path": "/external-db-test",
@@ -125420,7 +125420,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 128
+    "deps_count": 129
    },
    {
     "path": "/favoritos",
@@ -125498,7 +125498,7 @@
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
-    "deps_count": 360
+    "deps_count": 361
    },
    {
     "path": "/ferramentas/bi",
@@ -125548,7 +125548,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 233
+    "deps_count": 234
    },
    {
     "path": "/ferramentas/bi/comparar",
@@ -125595,7 +125595,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 188
+    "deps_count": 189
    },
    {
     "path": "/filtros, /produtos",
@@ -125678,7 +125678,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 426
+    "deps_count": 427
    },
    {
     "path": "/inteligencia-comercial",
@@ -125750,7 +125750,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 297
+    "deps_count": 298
    },
    {
     "path": "/magic-up",
@@ -125790,7 +125790,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 125
+    "deps_count": 126
    },
    {
     "path": "/match",
@@ -125830,7 +125830,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 135
+    "deps_count": 136
    },
    {
     "path": "/mockup-generator",
@@ -125872,7 +125872,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 189
+    "deps_count": 190
    },
    {
     "path": "/mockups/historico",
@@ -125947,7 +125947,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 283
+    "deps_count": 284
    },
    {
     "path": "/orcamentos, /orcamentos/lista",
@@ -126002,7 +126002,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 228
+    "deps_count": 229
    },
    {
     "path": "/orcamentos/dashboard",
@@ -126042,7 +126042,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 140
+    "deps_count": 141
    },
    {
     "path": "/orcamentos/kanban",
@@ -126095,7 +126095,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 175
+    "deps_count": 176
    },
    {
     "path": "/orcamentos/novo",
@@ -126156,7 +126156,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 320
+    "deps_count": 321
    },
    {
     "path": "/orcamentos/templates",
@@ -126201,7 +126201,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 153
+    "deps_count": 154
    },
    {
     "path": "/promoflix-playground",
@@ -126267,7 +126267,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 262
+    "deps_count": 263
    },
    {
     "path": "/reset-password",
@@ -126320,7 +126320,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 205
+    "deps_count": 206
    },
    {
     "path": "/simulador-precos",
@@ -126362,7 +126362,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 202
+    "deps_count": 203
    },
    {
     "path": "/tendencias",
@@ -126409,7 +126409,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 162
+    "deps_count": 163
    }
   ],
   "edge_functions": [
@@ -136767,7 +136767,7 @@
   {
    "module": "e2e",
    "files": 643,
-   "lines": 78295,
+   "lines": 78329,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -137838,7 +137838,7 @@
   {
    "module": "src/hooks",
    "files": 762,
-   "lines": 123674,
+   "lines": 123673,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -138201,8 +138201,8 @@
   },
   {
    "module": "src/lib",
-   "files": 566,
-   "lines": 82541,
+   "files": 567,
+   "lines": 82554,
    "tables": [
     "...",
     "categories",
@@ -139739,8 +139739,8 @@
   },
   {
    "module": "tests",
-   "files": 1226,
-   "lines": 196737,
+   "files": 1227,
+   "lines": 196846,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -167211,6 +167211,10 @@
    {
     "file": "src/lib/lead-time/types.ts",
     "text": "* Configuração do prazo (freight_settings). */"
+   },
+   {
+    "file": "src/lib/legal/consent.ts",
+    "text": "outra versao no mesmo historico, e a ordem das linhas nao pode decidir o bloqueio."
    },
    {
     "file": "src/lib/mockup/creditos.ts",
@@ -298740,6 +298744,22 @@
     "name": "webhook_outbound"
    },
    {
+    "file": "tests/hooks/useConsentGate.test.tsx",
+    "name": "useConsentGate"
+   },
+   {
+    "file": "tests/hooks/useConsentGate.test.tsx",
+    "name": "libera quem ja aceitou, mesmo enxergando o aceite antigo de outra pessoa"
+   },
+   {
+    "file": "tests/hooks/useConsentGate.test.tsx",
+    "name": "depois de aceitar, libera quem teve outra versao gravada pelo login"
+   },
+   {
+    "file": "tests/hooks/useConsentGate.test.tsx",
+    "name": "o aceite de outra pessoa nao vale por mim"
+   },
+   {
     "file": "tests/hooks/useContextualSuggestions.test.tsx",
     "name": "useContextualSuggestions"
    },
@@ -320425,7 +320445,7 @@
    },
    {
     "file": "tests/security/public-views-columns.test.ts",
-    "name": "script falha quando o anon recupera SELECT em view marcada anon_select=false"
+    "name": "falha quando o anon recupera SELECT em view marcada anon_select=false"
    },
    {
     "file": "tests/security/public-views-columns.test.ts",
@@ -410514,7 +410534,7 @@
   },
   "e2e/fixtures/test-base.ts": {
    "path": "e2e/fixtures/test-base.ts",
-   "lines": 434,
+   "lines": 468,
    "exports": [
     "function skipIfQuarantined",
     "interface E2eResources",
@@ -478362,7 +478382,7 @@
   },
   "src/hooks/legal/useConsentGate.ts": {
    "path": "src/hooks/legal/useConsentGate.ts",
-   "lines": 59,
+   "lines": 58,
    "exports": [
     "function useConsentGate"
    ],
@@ -499542,11 +499562,18 @@
     "produto nulo ou indefinido é invalid_input, não exceção"
    ]
   },
+  "src/lib/legal/consent-versions.ts": {
+   "path": "src/lib/legal/consent-versions.ts",
+   "lines": 9,
+   "exports": [
+    "const CONSENT_VERSIONS"
+   ],
+   "doc": "Versao vigente dos Termos de Uso / Politica de Privacidade. Fica sem dependencias para os testes E2E poderem ler a mesma versao que o app exige."
+  },
   "src/lib/legal/consent.ts": {
    "path": "src/lib/legal/consent.ts",
-   "lines": 66,
+   "lines": 70,
    "exports": [
-    "const CONSENT_VERSIONS",
     "type ConsentKind",
     "const CONSENT_KINDS",
     "const CONSENT_LABELS",
@@ -499568,11 +499595,16 @@
    "table_cols": {
     "consent_logs": [
      "accepted_at",
+     "granted",
      "kind",
+     "user_id",
      "version"
     ]
    },
-   "doc": "Aceite de Termos de Uso / Politica de Privacidade (LGPD). A versao e a data de atualizacao publicada nas paginas (`/termos` e `/privacidade`, `src/pages/auth/TermsPage.tsx` e `PrivacyPage.tsx`: \"Ultima atualizacao: 16 de maio de 2026\"). Mudou o texto? Atualize a versao aqui e o gate passa a pedir no …"
+   "rule_comments": [
+    "outra versao no mesmo historico, e a ordem das linhas nao pode decidir o bloqueio."
+   ],
+   "doc": "Aceite de Termos de Uso / Politica de Privacidade (LGPD). A versao e a data de atualizacao publicada nas paginas (`/termos` e `/privacidade`, `src/pages/auth/TermsPage.tsx` e `PrivacyPage.tsx`: \"Ultima atualizacao: 16 de maio de 2026\"). Mudou o texto? Atualize a versao em `consent-versions.ts` e o g …"
   },
   "src/lib/magic-up/batch-outcome.ts": {
    "path": "src/lib/magic-up/batch-outcome.ts",
@@ -565277,6 +565309,18 @@
     "webhook_outbound"
    ]
   },
+  "tests/hooks/useConsentGate.test.tsx": {
+   "path": "tests/hooks/useConsentGate.test.tsx",
+   "lines": 105,
+   "is_test": true,
+   "doc": "O gate so pode sumir quando o PROPRIO usuario tem a versao vigente. Defeito que o teste impede: depois de aceitar, a tela continuava presa, porque outra linha (do login ou de outro usuario, que a supervisao enxerga) decidia o bloqueio e o novo insert dava 409.",
+   "tests": [
+    "useConsentGate",
+    "libera quem ja aceitou, mesmo enxergando o aceite antigo de outra pessoa",
+    "depois de aceitar, libera quem teve outra versao gravada pelo login",
+    "o aceite de outra pessoa nao vale por mim"
+   ]
+  },
   "tests/hooks/useContextualSuggestions.test.tsx": {
    "path": "tests/hooks/useContextualSuggestions.test.tsx",
    "lines": 30,
@@ -576871,7 +576915,7 @@
   },
   "tests/security/public-views-columns.test.ts": {
    "path": "tests/security/public-views-columns.test.ts",
-   "lines": 192,
+   "lines": 196,
    "is_test": true,
    "params": [
     {
@@ -576892,7 +576936,7 @@
     "script falha quando objeto de public fica legível por anon fora do contrato",
     "script falha quando a allowlist está obsoleta (objeto perdeu o grant anon)",
     "script falha quando uma coluna nova passa a ser legível por anon em objeto da allowlist",
-    "script falha quando o anon recupera SELECT em view marcada anon_select=false",
+    "falha quando o anon recupera SELECT em view marcada anon_select=false",
     "script falha quando o contrato espera SELECT anon e a view não tem o grant"
    ]
   },
@@ -580247,10 +580291,30 @@
   }
  },
  "git": {
-  "sha": "936fec4b3c72af3e770d053f234f120510dc5cd9",
+  "sha": "cc5d8772f35fb60332674a0680f16fce8a19144c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cc5d877",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)",
+    "files": [
+     ".security/anon-select-allowlist.json",
+     ".security/policies-baseline.json",
+     ".security/public-views-columns.json",
+     ".security/rls-no-policy-allowlist.json",
+     "e2e/fixtures/test-base.ts",
+     "src/hooks/legal/useConsentGate.ts",
+     "src/lib/legal/consent-versions.ts",
+     "src/lib/legal/consent.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "tests/hooks/useConsentGate.test.tsx",
+     "tests/security/public-views-columns.test.ts",
+     "vite.config.ts"
+    ]
+   },
    {
     "sha": "936fec4",
     "date": "2026-12-15",
@@ -580624,15 +580688,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "338e61e",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): registra o lote 3 de replay de migrations como preservado e nao mergeado (#5422)",
-    "files": [
-     "docs/auditoria/2026-12-14/lote3-migrations-replay.md"
-    ]
    }
   ],
   "hot_files": [
@@ -580646,7 +580701,7 @@
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
+    6
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -580673,47 +580728,47 @@
     2
    ],
    [
-    "docs/ci/METRICAS_SEMANAIS.md",
+    ".security/anon-select-allowlist.json",
     1
    ],
    [
-    "docs/edge-functions/CRON_INACTIVE_DECISION_LOG.md",
+    ".security/policies-baseline.json",
     1
    ],
    [
-    "supabase/functions/_shared/edge-authz-manifest.ts",
+    ".security/public-views-columns.json",
     1
    ],
    [
-    "supabase/functions/xbz-image-uploader/index.ts",
+    ".security/rls-no-policy-allowlist.json",
     1
    ],
    [
-    "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
+    "e2e/fixtures/test-base.ts",
     1
    ],
    [
-    "tests/edge-functions/live/descriptors.ts",
+    "src/hooks/legal/useConsentGate.ts",
     1
    ],
    [
-    "tests/edge-functions/live/xbz-image-uploader.test.ts",
+    "src/lib/legal/consent-versions.ts",
     1
    ],
    [
-    "docs/audits/branches-de-agentes-2026-12-15.md",
+    "src/lib/legal/consent.ts",
     1
    ],
    [
-    "docs/promo-champions/README.md",
+    "tests/hooks/useConsentGate.test.tsx",
     1
    ],
    [
-    "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
+    "tests/security/public-views-columns.test.ts",
     1
    ],
    [
-    "supabase/functions/manage-users/authz.test.ts",
+    "vite.config.ts",
     1
    ]
   ]

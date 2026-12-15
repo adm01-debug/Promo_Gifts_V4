@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 444,
+ "total": 445,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 347,
+  "lib": 348,
   "python": 10,
   "services": 27,
   "stores": 9,
@@ -6788,6 +6788,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/legal/consent-versions.ts",
+   "camada": "lib",
+   "exports": [
+    "CONSENT_VERSIONS"
+   ],
+   "export_default": null,
+   "linhas": 9,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib/legal"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/legal/consent.ts",
    "camada": "lib",
    "exports": [
@@ -6801,7 +6824,7 @@
     "recordConsent"
    ],
    "export_default": null,
-   "linhas": 66,
+   "linhas": 70,
    "tabelas": [
     "consent_logs"
    ],
@@ -6817,7 +6840,7 @@
     "components/legal",
     "hooks/legal"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {

@@ -14740,7 +14740,8 @@
    "src/lib/lead-time/types.ts"
   ],
   "src/lib/legal/consent.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/legal/consent-versions.ts"
   ],
   "src/lib/logger.ts": [
    "src/lib/auth/token-audit.ts"

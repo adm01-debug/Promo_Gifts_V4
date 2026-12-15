@@ -12526,7 +12526,7 @@
    "hooks_exportados": [
     "useConsentGate"
    ],
-   "linhas": 59,
+   "linhas": 58,
    "dominio": "hooks/legal",
    "tabelas": [],
    "rpcs": [],
@@ -12542,7 +12542,7 @@
    "usado_por_arquivos": [
     "src/components/legal/ConsentGate.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/mockup/useClientMockups.ts",
