@@ -3,14 +3,12 @@
  *
  * A versao e a data de atualizacao publicada nas paginas (`/termos` e `/privacidade`,
  * `src/pages/auth/TermsPage.tsx` e `PrivacyPage.tsx`: "Ultima atualizacao: 16 de maio de
- * 2026"). Mudou o texto? Atualize a versao aqui e o gate passa a pedir novo aceite.
+ * 2026"). Mudou o texto? Atualize a versao em `consent-versions.ts` e o gate passa a pedir novo aceite.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { CONSENT_VERSIONS } from './consent-versions';
 
-export const CONSENT_VERSIONS = {
-  terms: '2026-05-16',
-  privacy: '2026-05-16',
-} as const;
+export { CONSENT_VERSIONS };
 
 export type ConsentKind = keyof typeof CONSENT_VERSIONS;
 export const CONSENT_KINDS: readonly ConsentKind[] = ['terms', 'privacy'];
