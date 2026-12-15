@@ -610,18 +610,164 @@ function pularMigrationSoDeDados(fileName, sql) {
   return `-- replay: ${fileName} é só de dados (o shadow não tem linhas); nada de schema a reconstruir\n`;
 }
 
+// Migration de DADOS que tamb?m toca schema em `COMMENT ON` (coment?rio n?o entra
+// no `db diff`, mas ? DDL e n?o pode ser descartado em sil?ncio). O shadow do
+// replay tem o schema e nenhuma linha, ent?o as cargas recusam
+// ("carga recusada: N regra(s) com categoria/grupo de material nao achado") e
+// derrubam o E40 em toda PR at? a pr?xima rota??o do baseline (db-schema-drift-check
+// de 15/12, baseline 20261224200000, migration 20261219110000_r1_carga_siglas_e_cores).
+// A c?pia do replay preserva s? as linhas de `COMMENT ON`; o resto vira no-op.
+// Fail-closed: cada trecho precisa ocorrer exatamente uma vez, e s? `COMMENT ON`
+// pode ser DDL ? qualquer outro DDL aborta em vez de sumir.
+const REPLAY_DATA_WITH_COMMENTS = new Map([
+  [
+    '20261219110000_r1_carga_siglas_e_cores.sql',
+    {
+      // Pr?-condi??o da carga: PR 1 aplicada. O shadow tem o schema.
+      statements: [
+        [
+          "    RAISE EXCEPTION 'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada';",
+          "    RAISE EXCEPTION 'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada'; -- replay: mantida (s? schema)",
+        ],
+        // J? existe c?digo Promo emitido em produ??o ? no shadow nunca h? linha.
+        [
+          "    RAISE EXCEPTION 'carga recusada: ja existe codigo Promo emitido';",
+          "    RAISE EXCEPTION 'carga recusada: ja existe codigo Promo emitido'; -- replay: mantida (s? dados)",
+        ],
+      ],
+      dataAssertion: {
+        statement: 'IF v_ruins > 0 THEN',
+        replacement: 'IF false THEN -- replay: shadow sem dados, confer?ncia s? vale em produ??o',
+      },
+    },
+  ],
+]);
+
+const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
+// `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: n?o sobra no schema.
+const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
+
+// Migration que s? CONFERE o md5 dos corpos vivos (n?o grava nenhuma fun??o: as
+// grava??es de corpo dependem do estado medido em produ??o). O shadow nasce do
+// baseline, n?o do banco vivo, ent?o o md5 nunca bate e o replay aborta em toda PR.
+// Neutralizada no replay s? se for de fato s? confer?ncia (nenhum CREATE/ALTER
+// FUNCTION): qualquer DDL de schema aborta. Mesmo padr?o fail-closed, 1 ocorr?ncia.
+const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
+  [
+    '20261220185000_medallion_restaura_6_funcoes_regredidas.sql',
+    {
+      blocks: [['DO $restaura$', '$restaura$;'], ['DO $pos$', '$pos$;']],
+    },
+  ],
+]);
+
+const FUNCTION_DDL_STATEMENT =
+  /^\s*(?:CREATE(?:\s+OR\s+REPLACE)?|ALTER|DROP)\s+FUNCTION\b/i;
+
+// Quebra em statements por `;` fora de corpo `$$`, de aspas e de coment?rio.
+const STATEMENT_END = /;(?=(?:[^$']*\$\$[^$]*\$\$)*[^$']*$)/;
+function separarStatements(sql) {
+  return sql
+    .split(STATEMENT_END)
+    .map((texto) => texto.trim())
+    .filter(Boolean);
+}
+
+function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
+  const caveat = REPLAY_DATA_WITH_COMMENTS.get(fileName);
+  if (!caveat) return sql;
+  let output = sql;
+  for (const [trecho, substituto] of caveat.statements ?? []) {
+    const ocorrencias = output.split(trecho).length - 1;
+    if (ocorrencias !== 1) {
+      throw new Error(
+        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
+          'Revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
+      );
+    }
+    output = output.replace(trecho, substituto);
+  }
+  if (caveat.dataAssertion) {
+    const { statement, replacement } = caveat.dataAssertion;
+    if (output.split(statement).length - 1 !== 1) {
+      throw new Error(
+        `${fileName}: esperada 1 ocorrencia de "${statement}"; a migration mudou. ` +
+          'Revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
+      );
+    }
+    output = output.replace(statement, replacement);
+  }
+  const mantidos = [];
+  for (const texto of separarStatements(output)) {
+    const primeira = texto.trimStart();
+    if (primeira.startsWith('--') || COMMENT_ON_STATEMENT.test(primeira)) {
+      mantidos.push(texto);
+      continue;
+    }
+    if (TEMP_TABLE_STATEMENT.test(primeira)) continue;
+    if (DDL_STATEMENT.test(primeira)) {
+      throw new Error(
+        `${fileName}: carga com DDL "${primeira.slice(0, 60)}" fora de COMMENT ON; ` +
+          'n?o pode ser reduzida a dados. Revise REPLAY_DATA_WITH_COMMENTS.',
+      );
+    }
+  }
+  return mantidos.length ? `${mantidos.join(';\n')};\n` : '';
+}
+
+function pularMigrationSoDeConferencia(fileName, sql) {
+  const caveat = REPLAY_CHECK_ONLY_MIGRATIONS.get(fileName);
+  if (!caveat) return sql;
+  let out = sql;
+  for (const [abertura, fechamento] of caveat.blocks) {
+    if (out.split(abertura).length - 1 !== 1 || out.split(fechamento).length - 1 !== 1) {
+      throw new Error(
+        `${fileName}: esperado 1 bloco "${abertura}"; a migration mudou. ` +
+          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
+      );
+    }
+  }
+  for (const [abertura, fechamento] of caveat.blocks) {
+    const inicio = out.indexOf(abertura);
+    const fim = out.indexOf(fechamento, inicio);
+    const bloco = out.slice(inicio, fim + fechamento.length);
+    if (FUNCTION_DDL_STATEMENT.test(bloco.replace(/^\s*--.*$/gm, ''))) {
+      throw new Error(
+        `${fileName}: bloco "${abertura}" tem DDL de fun??o; n?o ? s? confer?ncia. ` +
+          'Revise REPLAY_CHECK_ONLY_MIGRATIONS.',
+      );
+    }
+    out = out.slice(0, inicio) + out.slice(fim + fechamento.length);
+  }
+  const schemado = separarStatements(out).filter((texto) => {
+    const primeira = texto.trimStart();
+    return !primeira.startsWith('--') && DDL_STATEMENT.test(primeira) && !TEMP_TABLE_STATEMENT.test(primeira);
+  });
+  if (schemado.length !== 0) {
+    throw new Error(
+      `${fileName}: confere md5 mas tem DDL de schema ("${schemado[0].slice(0, 60)}"); ` +
+        'n?o pode ser neutralizada no replay. Revise REPLAY_CHECK_ONLY_MIGRATIONS.',
+    );
+  }
+  // Remove tamb?m os `CREATE TEMP TABLE`, que n?o sobrevivem ao fim da migration.
+  const resto = separarStatements(out).filter((texto) => !TEMP_TABLE_STATEMENT.test(texto.trimStart()));
+  return resto.length ? `${resto.join(';\n')};\n` : '';
+}
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const replaySql = pularMigrationSoDeDados(
+  const replaySql = pularMigrationSoDeConferencia(fileName, pularCargaDeDadosPreservandoComentarios(
     fileName,
-    neutralizarConferenciaDeDados(
+    pularMigrationSoDeDados(
       fileName,
-      neutralizarAclDePlataforma(fileName, normalizedSql),
+      neutralizarConferenciaDeDados(
+        fileName,
+        neutralizarAclDePlataforma(fileName, normalizedSql),
+      ),
     ),
-  );
+  ));
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
   if (!rules) return replaySql;
 
