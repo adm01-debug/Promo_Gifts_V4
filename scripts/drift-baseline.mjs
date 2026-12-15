@@ -646,6 +646,7 @@ const REPLAY_DATA_WITH_COMMENTS = new Map([
 const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
 // `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: n?o sobra no schema.
 const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
+const DO_BLOCK_STATEMENT = /^\s*DO\s+\$/i;
 
 // Migration que s? CONFERE o md5 dos corpos vivos (n?o grava nenhuma fun??o: as
 // grava??es de corpo dependem do estado medido em produ??o). O shadow nasce do
@@ -664,13 +665,87 @@ const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
 const FUNCTION_DDL_STATEMENT =
   /^\s*(?:CREATE(?:\s+OR\s+REPLACE)?|ALTER|DROP)\s+FUNCTION\b/i;
 
-// Quebra em statements por `;` fora de corpo `$$`, de aspas e de coment?rio.
-const STATEMENT_END = /;(?=(?:[^$']*\$\$[^$]*\$\$)*[^$']*$)/;
+// Quebra em statements por `;` fora de corpo com tag (`$$`, `$do$`), de literal
+// entre aspas, de coment?rio de linha e de bloco. Varredura car?ter a car?ter:
+// regex sobre SQL com dollar-quote e aspas n?o ? confi?vel.
 function separarStatements(sql) {
-  return sql
-    .split(STATEMENT_END)
-    .map((texto) => texto.trim())
-    .filter(Boolean);
+  const partes = [];
+  let atual = '';
+  let aspas = false;
+  let comentarioLinha = false;
+  let comentarioBloco = false;
+  let tag = null;
+  for (let i = 0; i < sql.length; i += 1) {
+    const c = sql[i];
+    const prox = sql[i + 1];
+    if (comentarioLinha) {
+      atual += c;
+      if (c === '\n') comentarioLinha = false;
+      continue;
+    }
+    if (comentarioBloco) {
+      atual += c;
+      if (c === '*' && prox === '/') {
+        atual += prox;
+        i += 1;
+        comentarioBloco = false;
+      }
+      continue;
+    }
+    if (tag) {
+      atual += c;
+      if (c === '$' && sql.startsWith(tag, i)) {
+        atual += tag.slice(1);
+        i += tag.length - 1;
+        tag = null;
+      }
+      continue;
+    }
+    if (aspas) {
+      atual += c;
+      if (c === "'") {
+        if (prox === "'") {
+          atual += prox;
+          i += 1;
+        } else aspas = false;
+      }
+      continue;
+    }
+    if (c === '-' && prox === '-') {
+      atual += c + prox;
+      i += 1;
+      comentarioLinha = true;
+      continue;
+    }
+    if (c === '/' && prox === '*') {
+      atual += c + prox;
+      i += 1;
+      comentarioBloco = true;
+      continue;
+    }
+    if (c === "'") {
+      atual += c;
+      aspas = true;
+      continue;
+    }
+    if (c === '$') {
+      const m = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i));
+      if (m) {
+        tag = m[0];
+        atual += m[0];
+        i += m[0].length - 1;
+        continue;
+      }
+    }
+    if (c === ';') {
+      partes.push(atual);
+      atual = '';
+      continue;
+    }
+    atual += c;
+  }
+  if (atual.trim()) partes.push(atual);
+  return partes.map((texto) => texto.trim()).filter(Boolean);
 }
 
 function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
@@ -705,6 +780,9 @@ function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
       continue;
     }
     if (TEMP_TABLE_STATEMENT.test(primeira)) continue;
+    // Carga em bloco anonimo: o `DO` faz o pr?-check e o INSERT no mesmo statement
+    // (o schema do shadow n?o tem os dados de produ??o, ent?o a carga aborta).
+    if (DO_BLOCK_STATEMENT.test(primeira)) continue;
     if (DDL_STATEMENT.test(primeira)) {
       throw new Error(
         `${fileName}: carga com DDL "${primeira.slice(0, 60)}" fora de COMMENT ON; ` +
