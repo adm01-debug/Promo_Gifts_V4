@@ -1612,6 +1612,112 @@ function normalizeFunction(statement) {
   return { signature, text: `${head} as $$ ${body} $$${trailing}` };
 }
 
+// ---------------------------------------------------------------------------
+// `db diff` vs `pg_dump`: o diff compara cat?logo vivo; o shadow nasce do dump
+// do baseline mais o replay. Tr?s classes de res?duo s?o artefato desSa rota.
+// ---------------------------------------------------------------------------
+
+// (a) ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
+// `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
+// ... SET search_path` para 383 fun??es, mas o corpo redefinido por migration
+// posterior j? declara o mesmo `SET search_path`: o replay termina igual ao
+// remoto e o diff devolve um CREATE completo da fun??o. S? cai quando a
+// defini??o renderizada ? a mesma do replay (compara o texto, n?o o nome).
+const REPLAY_RENDERED_IDEMPOTENT_DDL = new Map([
+  [
+    '20261223130000_restaura_search_path_achatado_12_12.sql',
+    {
+      statement: /^[ \t]*ALTER[ \t]+FUNCTION[ \t]+[^;]*?[ \t]+SET[ \t]+search_path[ \t]*=[ \t]*[^;]*$/gim,
+      motivo: 'search_path j? reemitido pelo CREATE da migration posterior',
+    },
+  ],
+]);
+
+// (b) DROP FUNCTION cuja assinatura o CLI reescreve. O `db diff` do supabase/cli
+// formata a identidade como `name(p_dry_run boolean, p_min_matches integer)`;
+// `DROP FUNCTION nome(tipo, tipo)` s? acha a fun??o com os NOMES dos argumentos,
+// e a fun??o existe no remoto (medida por pg_get_function_identity_arguments).
+// Converte o alvo e s? descarta o DROP se a fun??o com nome constar do replay.
+const FUNCAO_COM_NOMES = /\bdrop[ \t]+function[ \t]+(?:if[ \t]+exists[ \t]+)?("[^"]+"\."?[^"(]+"?[ \t]*)\(/gi;
+
+function descartarDropInocuo(diffSql, shadowSql) {
+  const existentes = new Set();
+  for (const statement of extractFunctionStatements(shadowSql)) {
+    const header = statement.text.slice(0, statement.asIndex);
+    const signature = functionSignature(header);
+    if (signature) existentes.add(signature.replace(/\(.*$/, ''));
+  }
+  const mask = codeMask(diffSql);
+  let out = diffSql;
+  let removidos = 0;
+  const spans = [];
+  FUNCAO_COM_NOMES.lastIndex = 0;
+  let alvo;
+  while ((alvo = FUNCAO_COM_NOMES.exec(diffSql)) !== null) {
+    const keyword = alvo.index + (alvo[0].length - alvo[0].trimStart().length);
+    if (!mask[keyword]) continue;
+    const nome = normalizeHeader(alvo[1]).replace(/[ \t]+$/, '');
+    if (!existentes.has(nome)) continue;
+    const abre = alvo.index + alvo[0].length - 1;
+    const fecha = matchingParen(diffSql, abre);
+    if (fecha < 0) continue;
+    const args = diffSql.slice(abre + 1, fecha).split(',').map((arg) => arg.trim()).filter(Boolean);
+    const semNome = args.every((arg) => arg.split(/\s+/).length === 2);
+    if (!semNome) continue;
+    const fim = diffSql.indexOf(';', fecha);
+    if (fim < 0) continue;
+    spans.push([alvo.index, fim + 1]);
+    removidos += 1;
+  }
+  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
+  return { sql: out.replace(/[ \t]*\n{2,}/g, '\n'), removidos };
+}
+
+// Fecha o par?ntese em `abre` respeitando aspas.
+function matchingParen(text, abre) {
+  let depth = 0;
+  for (let i = abre; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === "'" || c === '"') i = quotedEnd(text, i);
+    else if (c === '(') depth += 1;
+    else if (c === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+// (c) ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY em que o diff perde o tipo
+//   das colunas de origem: `(category_id)` vira o primeiro argumento, sem a
+//   lista de colunas da refer?ncia. S? cai quando o mesmo `ADD CONSTRAINT` com
+//   o mesmo nome existe no replay.
+const FK_DO_DIFF = /^[ \t]*alter[ \t]+table[ \t]+([^ \t]+)\.([^ \t]+)[ \t]+add[ \t]+constraint[ \t]+([^ \t]+)[ \t]+foreign[ \t]+key[ \t]*(\()/gim;
+
+function descartarFkTruncada(diffSql, shadowSql) {
+  const existentes = new Set();
+  const decl = /\balter[ \t]+table[ \t]+([^ \t]+)\.([^ \t]+)[ \t]+add[ \t]+constraint[ \t]+([^ \t]+)[ \t]+foreign[ \t]+key\b/gi;
+  let d;
+  while ((d = decl.exec(shadowSql)) !== null) {
+    existentes.add(`${normalizeHeader(`${d[1]}.${d[2]}`)} ${normalizeHeader(d[3])}`);
+  }
+  if (!existentes.size) return { sql: diffSql, removidos: 0 };
+  const mask = codeMask(diffSql);
+  const spans = [];
+  FK_DO_DIFF.lastIndex = 0;
+  let fk;
+  while ((fk = FK_DO_DIFF.exec(diffSql)) !== null) {
+    const keyword = fk.index + (fk[0].length - fk[0].trimStart().length);
+    if (!mask[keyword]) continue;
+    const chave = `${normalizeHeader(`${fk[1]}.${fk[2]}`)} ${normalizeHeader(fk[3])}`;
+    if (!existentes.has(chave)) continue;
+    const fim = statementEnd(diffSql.slice(fk.index));
+    spans.push([fk.index, fk.index + fim + 1]);
+  }
+  let out = diffSql;
+  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
+  return { sql: out, removidos: spans.length };
+}
 // shadowSql = baseline sanitizado + migrations replayadas, na ordem em que o
 // shadow as aplicou: a última definição de cada assinatura é a vigente.
 // Índice do `;` que termina o comando (fora de literal/identificador entre aspas) ou
