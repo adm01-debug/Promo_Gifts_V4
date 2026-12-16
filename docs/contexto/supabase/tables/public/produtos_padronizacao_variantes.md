@@ -78,6 +78,7 @@
 | 57 | `stock_main_warehouse` | `integer` | sim |  |  | Estoque do armazém principal informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A. |
 | 58 | `stock_other_warehouses` | `integer` | sim |  |  | Estoque dos demais armazéns informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A. |
 | 59 | `stock_reliability` | `text` | sim |  |  | Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor, ex.: "100%"). Nulo = não informada. Medallion 1.3 / seção 0.A. |
+| 60 | `supplier_ipi_rate` | `numeric(5,2)` | sim |  |  | IPI (%) informado pelo fornecedor para a variacao. Vai para variant_supplier_sources.supplier_ipi_rate. |
 
 
 ## Constraints

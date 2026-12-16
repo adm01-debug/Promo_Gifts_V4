@@ -3432,4 +3432,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261225170000 | [estoque_asia_update_com_where](migrations/20261225170000_estoque_asia_update_com_where.sql) | 1 |
 | 20261225180000 | [modo_lote_vazio_nao_derruba_gravacao](migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql) | 2 |
 | 20261225190000 | [xbz_caixa_master_e_quantidade_da_proxima_chegada](migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql) | 2 |
+| 20261225200000 | [ipi_por_variacao_pela_prata](migrations/20261225200000_ipi_por_variacao_pela_prata.sql) | 6 |
 | 20261225210000 | [medidas_longas_nao_travam_o_kit](migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql) | 2 |

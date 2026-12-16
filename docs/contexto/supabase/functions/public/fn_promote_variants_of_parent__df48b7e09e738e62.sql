@@ -165,7 +165,7 @@ BEGIN
     -- (chk_vss_cost_price_not_zero aceita NULL, nao 0). organization_id e NOT NULL na VSS: produto sem organizacao nao ganha VSS.
     IF v_org IS NOT NULL THEN
       INSERT INTO public.variant_supplier_sources (organization_id, variant_id, supplier_id, cost_price, supplier_sku, supplier_color_code, supplier_color_name, is_active, source, last_synced_at,
-                                                   quantity, supplier_thumbnail, supplier_images, supplier_videos, sale_multiplier, cost_price_2,
+                                                   quantity, supplier_thumbnail, supplier_images, supplier_videos, sale_multiplier, cost_price_2, supplier_ipi_rate,
                                                    min_qty_1, min_qty_2, min_qty_3, min_qty_4, min_qty_5,
                                                    next_quantity_1, next_quantity_2, next_quantity_3, next_quantity_4, next_quantity_5, next_quantity_6, next_date_1, next_date_2, next_date_3, next_date_4, next_date_5, next_date_6)
       VALUES (v_org, v_vid, p_supplier_id, v_cost, pv.supplier_sku, pv.color_code, pv.color_name, true, 'silver', now(),
@@ -173,7 +173,7 @@ BEGIN
               -- cache de estoque do produto no gatilho da VSS. Nunca le o estoque da Prata. Em conflito (fonte existente) nao e usada.
               CASE WHEN EXISTS (SELECT 1 FROM public.variant_supplier_sources o WHERE o.variant_id = v_vid AND o.is_active)
                    THEN 0 ELSE COALESCE((SELECT x.stock_quantity FROM public.product_variants x WHERE x.id = v_vid), 0) END,
-              v_thumb, COALESCE(v_imgs, '[]'::jsonb), COALESCE(v_vids, '[]'::jsonb), COALESCE(v_mult, 1), v_cp2,
+              v_thumb, COALESCE(v_imgs, '[]'::jsonb), COALESCE(v_vids, '[]'::jsonb), COALESCE(v_mult, 1), v_cp2, pv.supplier_ipi_rate,
               v_mq1, v_mq2, v_mq3, v_mq4, v_mq5,
               v_nq[1], v_nq[2], v_nq[3], v_nq[4], v_nq[5], v_nq[6], v_nd[1], v_nd[2], v_nd[3], v_nd[4], v_nd[5], v_nd[6])
       ON CONFLICT (variant_id, supplier_id) DO UPDATE SET
@@ -189,6 +189,7 @@ BEGIN
         supplier_videos     = COALESCE(v_vids, variant_supplier_sources.supplier_videos),
         sale_multiplier     = COALESCE(v_mult, variant_supplier_sources.sale_multiplier),
         cost_price_2        = COALESCE(v_cp2, variant_supplier_sources.cost_price_2),
+        supplier_ipi_rate   = COALESCE(pv.supplier_ipi_rate, variant_supplier_sources.supplier_ipi_rate),
         min_qty_1           = COALESCE(v_mq1, variant_supplier_sources.min_qty_1),
         min_qty_2           = COALESCE(v_mq2, variant_supplier_sources.min_qty_2),
         min_qty_3           = COALESCE(v_mq3, variant_supplier_sources.min_qty_3),

@@ -15,6 +15,7 @@ DECLARE
   v_nq1 int;    v_nq2 int;    v_nq3 int;
   v_nd1 date;   v_nd2 date;   v_nd3 date;
   v_mult        int;
+  v_ipi         numeric;
   v_thumb       text;
   v_images      jsonb;
   v_videos      jsonb;
@@ -192,6 +193,10 @@ BEGIN
   -- estoque negativo não existe no domínio; custo fora de (0, 999999.9999]
   -- (teto do VSS numeric(10,4)) é lixo de feed e não entra na Silver.
   v_stock := GREATEST(0, v_stock);
+  -- IPI (%) da variacao: de-para ativo do fornecedor; senao a chave do feed. Fora de [0, 100] nao entra na Prata.
+  v_ipi := public.fn_safe_num(COALESCE(NULLIF(TRIM(v_vss_assigns->>'supplier_ipi_rate'),''),
+             CASE r.supplier_id WHEN v_XBZ THEN r.raw_data->>'IpiTaxa' WHEN v_SM THEN r.raw_data->>'ipi' END));
+  IF v_ipi IS NOT NULL AND (v_ipi < 0 OR v_ipi > 100) THEN v_ipi := NULL; END IF;
   IF v_cost  IS NOT NULL AND (v_cost  < 0 OR v_cost  > 999999.9999) THEN v_cost  := NULL; END IF;
   IF v_cp1   IS NOT NULL AND (v_cp1   < 0 OR v_cp1   > 999999.9999) THEN v_cp1   := NULL; END IF;
   IF v_cp2   IS NOT NULL AND (v_cp2   < 0 OR v_cp2   > 999999.9999) THEN v_cp2   := NULL; END IF;
@@ -253,7 +258,7 @@ BEGIN
     min_qty_1,min_qty_2,min_qty_3,min_qty_4,min_qty_5,
     next_quantity_1,next_quantity_2,next_quantity_3,next_date_1,next_date_2,next_date_3,
     sale_multiplier,supplier_thumbnail,supplier_images,supplier_videos,
-    size_code,size_length_cm,size_width_cm
+    size_code,size_length_cm,size_width_cm,supplier_ipi_rate
   ) VALUES (
     r.id,r.supplier_id,v_parent,r.supplier_reference,v_sku,v_supplier_sku,v_fname,v_fcode,v_fhex,v_canonical_id,
     v_stock,v_cost,true,'standardized'::public.produtos_padronizacao_status,v_cap_ml,
@@ -261,7 +266,7 @@ BEGIN
     v_mq1,v_mq2,v_mq3,v_mq4,v_mq5,
     v_nq1,v_nq2,v_nq3,v_nd1,v_nd2,v_nd3,
     v_mult,v_thumb,v_images,v_videos,
-    v_size_code,v_slen,v_swid
+    v_size_code,v_slen,v_swid,v_ipi
   )
   ON CONFLICT (supplier_id,variant_reference) DO UPDATE SET
     raw_id=EXCLUDED.raw_id,parent_reference=EXCLUDED.parent_reference,sku=EXCLUDED.sku,supplier_sku=EXCLUDED.supplier_sku,
@@ -285,6 +290,7 @@ BEGIN
     size_code=COALESCE(EXCLUDED.size_code, pv.size_code),
     size_length_cm=COALESCE(EXCLUDED.size_length_cm, pv.size_length_cm),
     size_width_cm=COALESCE(EXCLUDED.size_width_cm, pv.size_width_cm),
+    supplier_ipi_rate=COALESCE(EXCLUDED.supplier_ipi_rate, pv.supplier_ipi_rate),
     updated_at=now()
   RETURNING pv.id INTO v_var_id;
 

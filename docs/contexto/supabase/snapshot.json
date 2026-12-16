@@ -60976,6 +60976,19 @@
         "type": "text"
       },
       {
+        "comment": "IPI (%) informado pelo fornecedor para a variacao. Vai para variant_supplier_sources.supplier_ipi_rate.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "supplier_ipi_rate",
+        "nullable": true,
+        "position": 60,
+        "schema": "public",
+        "table": "produtos_padronizacao_variantes",
+        "type": "numeric(5,2)"
+      },
+      {
         "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
@@ -183442,9 +183455,13 @@
             {
               "file": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
               "hits": 7
+            },
+            {
+              "file": "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 15,
+          "code_total_files": 16,
           "cron": [],
           "db": [
             "public.fn_promote_supplier",
@@ -183460,7 +183477,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "52476a5e04b73bc8",
+        "definition_sha": "53ac11e2621bdcfc",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -187379,7 +187396,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 44,
+          "code_total_files": 45,
           "cron": [],
           "db": [
             "public.fn_apply_transform",
@@ -192049,9 +192066,13 @@
             {
               "file": "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 23,
+          "code_total_files": 24,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all",
@@ -192069,7 +192090,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "2c324d3ed71b84d1",
+        "definition_sha": "84169ecf057b318d",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -271842,6 +271863,12 @@
         "statements": 2,
         "statements_sha": "0be79fccfc04dff9",
         "version": "20261225190000"
+      },
+      {
+        "name": "ipi_por_variacao_pela_prata",
+        "statements": 6,
+        "statements_sha": "97a009e46d3f0eb4",
+        "version": "20261225200000"
       },
       {
         "name": "medidas_longas_nao_travam_o_kit",

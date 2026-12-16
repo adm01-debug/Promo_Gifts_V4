@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 13:21 UTC
+
+- **colunas** adicionado (1): `public.produtos_padronizacao_variantes.supplier_ipi_rate`
+- **functions** alterado (3): `public.fn_promote_variants_of_parent(p_supplier_id uuid, p_parent_reference text)`, `public.fn_safe_num(p text)`, `public.fn_standardize_variant(p_raw_id uuid)`
+- **migrations** adicionado (1): `20261225200000_ipi_por_variacao_pela_prata`
+
 ## 2026-12-16 12:21 UTC
 
 - **functions** alterado (3): `public.fn_asia_stock_fast_sync(p_skus jsonb)`, `public.fn_safe_int(p text)`, `public.fn_standardize_variant(p_raw_id uuid)`
