@@ -25,6 +25,8 @@ export interface SupplierPrintPosition {
   rotulo: string;
   areaLabel: string | null;
   tecnicas: PrintPositionTechnique[];
+  /** Arquivos-base da foto da área segundo o fornecedor (ex.: "92717_1_1_1.png"); sem cor no nome. */
+  arquivosArea: string[];
 }
 
 export interface PrintPositionRow {
@@ -36,6 +38,7 @@ export interface PrintPositionRow {
   area_label: string | null;
   technique_list: unknown;
   max_colors: unknown;
+  area_image?: string | null;
 }
 
 const toArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -62,6 +65,10 @@ export function parsePrintPositions(rows: PrintPositionRow[]): SupplierPrintPosi
       id: row.id,
       rotulo,
       areaLabel: (row.area_label ?? '').trim() || null,
+      arquivosArea: (row.area_image ?? '')
+        .split(',')
+        .map((a) => a.trim())
+        .filter(Boolean),
       tecnicas: nomes.map((nome, i) => ({
         nome,
         maxCores: cores.length === nomes.length ? toMaxCores(cores[i]) : null,
@@ -80,7 +87,7 @@ export function useProductPrintPositions(productId: string | undefined) {
       const { data, error } = await supabase
         .from('product_print_positions')
         .select(
-          'id, position_index, composed_location, component, location, area_label, technique_list, max_colors',
+          'id, position_index, composed_location, component, location, area_label, technique_list, max_colors, area_image',
         )
         .eq('product_id', productId)
         .order('position_index', { ascending: true });
