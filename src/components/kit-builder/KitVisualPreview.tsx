@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { getKitItemLineId, type KitState } from '@/lib/kit-builder';
+import { VolumeIndicator } from './VolumeIndicator';
 
 interface KitVisualPreviewProps {
   kitState: KitState;
@@ -15,6 +16,7 @@ interface KitVisualPreviewProps {
 
 export function KitVisualPreview({ kitState }: KitVisualPreviewProps) {
   const { box, items, volumeUsagePercent } = kitState;
+  const usedVolume = items.reduce((sum, item) => sum + item.volume * item.quantity, 0);
 
   if (!box) return null;
 
@@ -100,6 +102,16 @@ export function KitVisualPreview({ kitState }: KitVisualPreviewProps) {
             </span>
             <span>•</span>
             <span>{Math.round(volumeUsagePercent)}% volume</span>
+          </div>
+
+          {/* Faixa compacta com status e alerta de excesso (VolumeIndicator). */}
+          <div className="flex justify-center pt-3">
+            <VolumeIndicator
+              variant="compact"
+              usedVolume={usedVolume}
+              totalVolume={box.internalVolume}
+              usagePercent={volumeUsagePercent}
+            />
           </div>
         </div>
       </CardContent>
