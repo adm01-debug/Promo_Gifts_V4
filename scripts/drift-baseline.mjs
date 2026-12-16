@@ -28,6 +28,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parseSupabaseMigrationLedgerOutput } from './check-supabase-migration-ledger.mjs';
 
@@ -68,6 +69,7 @@ export const SHADOW_MAJOR_VERSION = readShadowMajorVersionFromConfig();
 export const REPLAY_SEED_NAME = '00000000000001_drift_replay_seed.sql';
 export const REPLAY_OWNER_ROLE_FILE = 'drift_replay_owner_role.sql';
 export const REPLAY_GRANTS_FILE = 'drift_replay_grants.sql';
+export const REPLAY_ACL_FILE = 'drift_replay_acl.sql';
 
 export const REPLAY_SEED_SQL = `-- Semente do replay do db-schema-drift-check (scripts/drift-baseline.mjs).
 -- Não é migration do repositório: existe só na pasta temporária do drift-check.
@@ -1048,6 +1050,38 @@ function removerConcurrently(sql, pattern, expected, contexto) {
   return output;
 }
 
+// Schemas donos de privilegio explicito. public fica de fora: o default privilege
+// dele e zerado antes do baseline (REPLAY_GRANTS_SQL).
+export const ACL_REPLAY_SCHEMAS = [
+  'analytics', 'api', 'cf_recon', 'classification_audit', 'internal', 'prod_audit', 'supplier_stricker', 'ops',
+];
+
+// O `supabase db diff` concede o ACL dos schemas nao-publicos antes do replay, entao
+// cada GRANT do baseline vira no-op e o dump canonico nunca declara o que producao
+// declara: o diff acaba acusando `revoke` de privilegios que o replay deu a mais.
+// Este arquivo reaplica o ACL canonico (o mesmo dump que o baseline saiu) no shadow
+// em B-1, logo antes do baseline, para os dois lados partirem do mesmo estado.
+export function buildReplayAclSql({ prodDumpSql }) {
+  const linhas = porSchemaDeAcl(prodDumpSql);
+  if (!linhas.length) throw new Error('dump canonico sem GRANT nos schemas de ACL_REPLAY_SCHEMAS');
+  return linhas.map((l) => (l.endsWith(';') ? l : `${l};`)).join('\n') + '\n';
+}
+
+
+function porSchemaDeAcl(texto) {
+  const alvo = new Set(ACL_REPLAY_SCHEMAS);
+  const out = [];
+  for (const bruta of texto.split('\n')) {
+    const linha = bruta.trim();
+    if (!/^GRANT /i.test(linha)) continue;
+    const m = /ON\s+(?:TABLE|FUNCTION|PROCEDURE|ROUTINE|SEQUENCE|VIEW|MATERIALIZED\s+VIEW|FOREIGN\s+TABLE|TYPE|DOMAIN)\s+"([A-Za-z0-9_]+)"\s*\./i.exec(linha);
+    if (!m) continue;
+    if (!alvo.has(m[1])) continue;
+    out.push(linha);
+  }
+  return out;
+}
+
 export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef }) {
   // projectRef entra numa string TOML: aspas/quebra de linha reescreveriam o
   // config.toml (ex.: trocar major_version do shadow).
@@ -1085,11 +1119,6 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
     join(outDir, 'supabase', 'config.toml'),
     `project_id = "${projectRef}"\n\n[db]\nmajor_version = ${SHADOW_MAJOR_VERSION}\n`,
   );
-  // DIAG-TEMP: rodar o dump do shadow e guardar
-  try {
-    execFileSync('bash', ['-lc', `export SUPABASE_ACCESS_TOKEN=$(cat ~/.g13token); supabase db dump --workdir ${outDir} --local -f /tmp/diag-shadow.sql 2>/tmp/diag-dump.log`], { stdio: 'inherit' });
-    console.error('DIAG dump ok');
-  } catch (e) { console.error('DIAG dump falhou', e.message); }
   const sanitized = sanitizeBaselineForReplay(readFileSync(baseline.file, 'utf8'));
   // Ordem B-2..B0: role dono e default privileges ANTES do baseline (os objetos
   // e os grant/revoke do replay herdam esse estado, como em produ??o).
@@ -1099,6 +1128,21 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   // authenticated/service_role; sem zerar isso o dump (que so emite GRANT) vira
   // centenas de revoke em cascata. Fica em B-3, antes da criacao dos schemas.
   writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
+  // B-1: ACL canonico dos schemas nao-publicos, antes do baseline (que so declara
+  // os GRANTs que existem em producao). Sem isso todo GRANT do baseline e no-op.
+  const prodDumpFile = join(outDir, 'drift-canonical-acl.sql');
+  const dump = spawnSync(
+    'supabase',
+    ['db', 'dump', '--workdir', outDir, '--linked', '--schema', ACL_REPLAY_SCHEMAS.join(','), '-f', prodDumpFile],
+    { encoding: 'utf8', env: process.env },
+  );
+  if (dump.status !== 0 || !existsSync(prodDumpFile)) {
+    throw new Error(
+      'dump canonico de ACL falhou (supabase db dump):\n' +
+        String(dump.stderr || dump.error || '').trim().split('\n').slice(-5).join('\n'),
+    );
+  }
+  writeFileSync(join(outMigrations, seedFile(REPLAY_ACL_FILE, 1n)), buildReplayAclSql({ prodDumpSql: readFileSync(prodDumpFile, 'utf8') }));
   writeFileSync(join(outMigrations, seedFile(REPLAY_GRANTS_FILE, 1n)), REPLAY_GRANTS_SQL);
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
   writeFileSync(join(outMigrations, baseline.name), sanitized.sql + sanitized.seeds);
