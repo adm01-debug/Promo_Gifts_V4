@@ -198301,9 +198301,13 @@
             {
               "file": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261225150000_estoque_xbz_volta_a_ler_o_catalogo.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [
             "277:xbz-stock-sync"
           ],
@@ -198317,7 +198321,7 @@
           "statement_timeout=300s"
         ],
         "definition": null,
-        "definition_sha": "77b03790336338fa",
+        "definition_sha": "98a97a7347bcaada",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -271732,6 +271736,12 @@
         "statements": 3,
         "statements_sha": "2258d6d449434e07",
         "version": "20261225120000"
+      },
+      {
+        "name": "estoque_xbz_volta_a_ler_o_catalogo",
+        "statements": 1,
+        "statements_sha": "c36d2aa1324213c1",
+        "version": "20261225150000"
       }
     ],
     "policies": [

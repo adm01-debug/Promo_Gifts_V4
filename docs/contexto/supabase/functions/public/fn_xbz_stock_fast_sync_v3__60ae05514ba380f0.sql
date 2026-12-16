@@ -26,6 +26,28 @@ BEGIN
   PERFORM set_config('app.write_source', 'pipeline', true);
   PERFORM set_config('app.bulk_import_mode', 'true', true);
 
+  -- PASSO 0: o numero vivo do fornecedor e raw_data.QuantidadeDisponivel (catalogo diario). Traz para
+  -- stock_data.Quantity, que os passos seguintes leem. So numero JSON e so linha vista nos ultimos 7 dias.
+  -- Ate 4.000 linhas por rodada (cron de hora em hora), para a primeira carga nao estourar o tempo limite.
+  UPDATE public.supplier_products_raw spr
+     SET stock_data      = COALESCE(spr.stock_data, '{}'::jsonb) || jsonb_build_object('Quantity', n.qty),
+         stock_synced_at = now()
+    FROM (
+      SELECT x.id, x.qty
+        FROM (
+          SELECT r.id, r.stock_data->'Quantity' AS gravado,
+                 LEAST(GREATEST(round((r.raw_data->>'QuantidadeDisponivel')::numeric), 0), 2000000000)::bigint AS qty
+            FROM public.supplier_products_raw r
+           WHERE r.supplier_id = p_supplier_id
+             AND jsonb_typeof(r.raw_data->'QuantidadeDisponivel') = 'number'
+             AND r.updated_at > now() - interval '7 days'
+        ) x
+       WHERE x.gravado IS DISTINCT FROM to_jsonb(x.qty)
+       ORDER BY x.id
+       LIMIT 4000
+    ) n
+   WHERE spr.id = n.id;
+
   -- PASSO 1: Bronze (stock_data.Quantity) -> Prata (produtos_padronizacao_variantes).
   -- Quantity ausente, JSON null, vazio ou não numérico: a linha fica de fora (nunca zera estoque).
   WITH src AS (

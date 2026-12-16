@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 05:20 UTC
+
+- **functions** alterado (1): `public.fn_xbz_stock_fast_sync_v3(p_supplier_id uuid)`
+- **migrations** adicionado (1): `20261225150000_estoque_xbz_volta_a_ler_o_catalogo`
+
 ## 2026-12-16 04:30 UTC
 
 - **cron jobs** removido (3): `546:cleanup-expired-favorites-trash`, `583:purge_crm_callback_events_daily`, `619:cleanup-expired-collections-trash`

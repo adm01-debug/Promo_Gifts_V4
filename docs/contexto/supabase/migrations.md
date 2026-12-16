@@ -3427,3 +3427,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261224231000 | [](migrations/20261224231000.sql) | 0 |
 | 20261224232000 | [auditoria_guardada_para_sempre](migrations/20261224232000_auditoria_guardada_para_sempre.sql) | 4 |
 | 20261225120000 | [pedido_nova_senha_volta_para_deslogado](migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql) | 3 |
+| 20261225150000 | [estoque_xbz_volta_a_ler_o_catalogo](migrations/20261225150000_estoque_xbz_volta_a_ler_o_catalogo.sql) | 1 |
