@@ -1124,6 +1124,65 @@ function assinaturaFuncao(stmt) {
 }
 
 // Indices do dump canonico: policies, ACL de tabela e corpos de funcao.
+// O dump de producao NAO serve de referencia para privilegio: `supabase db dump
+// --schema` filtra as linhas de `pg_class` pelo schema, mas as de `pg_init_privs`
+// (que carregam o estado de privilegio de objetos criados com `REVOKE` explicito)
+// ficam de fora. Resultado medido: `stock_daily_summary`/`stock_snapshots` saem
+// no dump como `GRANT SELECT` para `authenticated` e em producao o SELECT nao
+// existe. Privilegio e policy, portanto, sao medidos direto no banco.
+export const CANONICAL_PRIVILEGE_TEMPLATE = join('supabase', 'baseline', 'drift-canonical-probe.sql');
+
+const PRIVILEGIO_POR_PAPEL = ['anon', 'authenticated', 'service_role'];
+
+// Mesmos statements do dump (nome citado, minusculo) para o parser de
+// loadCanonicalState reaproveitar o mesmo caminho.
+export function buildCanonicalPrivilegeSql(schemas) {
+  const lista = schemas.map((s) => `'${s.replace(/'/g, "''")}'`).join(', ');
+  const papeis = PRIVILEGIO_POR_PAPEL.map((r) => `'${r}'`).join(', ');
+  return [
+    '-- Gerado pelo drift-check: estado canonico de privilegio e policy medido',
+    '-- direto no banco (o dump de schema nao devolve pg_init_privs).',
+    `with schemas(n) as (select unnest(array[${lista}])),`,
+    `     papeis(r) as (select unnest(array[${papeis}])),`,
+    '     tabelas as (',
+    '       select n.nspname as esquema, c.relname as nome',
+    '       from pg_class c join pg_namespace n on n.oid = c.relnamespace',
+    "       where n.nspname in (select n from schemas) and c.relkind in ('r', 'p', 'v', 'm', 'f')",
+    '     )',
+    'select format(\'grant %s on table "%s"."%s" to "%s";\',',
+    "               lower(p.priv::text), t.esquema, t.nome, l.r)",
+    'from tabelas t cross join papeis l',
+    "cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) as p(priv)",
+    "where has_table_privilege(l.r, format('%I.%I', t.esquema, t.nome), p.priv)",
+    'union all',
+    'select format(\'create policy "%s" on "%s"."%s";\', pol.polname, pol.schemaname, pol.tablename)',
+    'from pg_policies pol',
+    'where pol.schemaname in (select n from schemas)',
+    'order by 1;',
+    '',
+  ].join('\n');
+}
+
+const PRIVILEGE_CONSULTAS_VAZIAS = /^\s*(?:grant|create\s+policy)\b/i;
+
+// Devolve o estado canonico com as linhas de privilegio medidas; falha fechado
+// (nada descartado) quando o probe nao trouxe nenhuma.
+export function mergeCanonicalPrivileges(state, privilegeSql) {
+  const medidas = [];
+  for (const stmt of splitDiffStatements(privilegeSql)) {
+    const linhas = stmt.split('\n').filter((l) => l.trim() && !l.trim().startsWith('--'));
+    if (!linhas.length || !PRIVILEGE_CONSULTAS_VAZIAS.test(linhas[0])) continue;
+    medidas.push(stmt);
+  }
+  if (!medidas.length) return state;
+  const doBanco = loadCanonicalState(medidas.join('\n'));
+  return {
+    policies: doBanco.policies,
+    acls: doBanco.acls,
+    funcoes: state.funcoes,
+  };
+}
+
 export function loadCanonicalState(sql) {
   const policies = new Set();
   const acls = new Map();
@@ -1217,6 +1276,33 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
     throw new Error(
       'dump canonico falhou (supabase db dump):\n' +
         String(dump.stderr || dump.error || '')
+          .trim()
+          .split('\n')
+          .slice(-5)
+          .join('\n'),
+    );
+  }
+  const probeFile = join(outDir, CANONICAL_PRIVILEGE_FILE);
+  const probe = spawnSync(
+    'psql',
+    [
+      '--no-psqlrc',
+      '--quiet',
+      '--no-align',
+      '--tuples-only',
+      '--set',
+      'ON_ERROR_STOP=1',
+      '--file',
+      join(rootDir, CANONICAL_PRIVILEGE_TEMPLATE),
+      '--output',
+      probeFile,
+    ],
+    { encoding: 'utf8', env: process.env },
+  );
+  if (probe.status !== 0 || !existsSync(probeFile)) {
+    throw new Error(
+      'probe de privilegio canonico falhou (psql):\n' +
+        String(probe.stderr || probe.error || '')
           .trim()
           .split('\n')
           .slice(-5)
