@@ -10354,7 +10354,7 @@
    "policies": [],
    "indices": [],
    "fks": [],
-   "criada_em": "20261226020000_pesos_e_medidas_corrigidos.sql",
+   "criada_em": "20261226020100_pesos_e_medidas_corrigidos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],

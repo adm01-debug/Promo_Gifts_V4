@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f39ceec58d2de928dc6cd2d88f8537c850f8e59a",
+  "commit": "ed59995d9c49a22cc42410bbc45becd31f2d84b4",
   "branch": "main",
-  "data_commit": "2026-12-16T12:03:13-03:00",
+  "data_commit": "2026-12-16T12:15:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ed59995d",
+    "data": "2026-12-16",
+    "assunto": "fix(db): pesos e medidas em versão nova, sem travar produto sem campo travado (#5506)"
+   },
    {
     "sha": "f39ceec5",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "cc5d8772",
     "data": "2026-12-15",
     "assunto": "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)"
-   },
-   {
-    "sha": "936fec4b",
-    "data": "2026-12-15",
-    "assunto": "chore(ci): métricas semanais 2026-W51 (#5449)"
    }
   ],
-  "arquivos_mudados_7d": 13273,
+  "arquivos_mudados_7d": 13275,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 68
+    "mudancas": 69
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
