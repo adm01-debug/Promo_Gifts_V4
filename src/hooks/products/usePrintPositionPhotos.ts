@@ -34,16 +34,6 @@ export interface PickedAreaPhoto {
   corExata: boolean;
 }
 
-interface PhotoRow {
-  filename: string | null;
-  url_cdn: string | null;
-}
-
-interface VariantRow {
-  id: string;
-  color_code: string | null;
-}
-
 const BASE_RE = /^([^_]+)_(\d+_\d+_\d+)\.png$/i;
 const VAZIO: PrintPositionPhotos = { photos: [], colorCodeByVariant: {} };
 
@@ -112,11 +102,11 @@ export function usePrintPositionPhotos(productId: string | undefined, enabled = 
         );
       }
       const colorCodeByVariant: Record<string, string> = {};
-      for (const v of (variantes.data ?? []) as VariantRow[]) {
+      for (const v of variantes.data ?? []) {
         if (v.color_code) colorCodeByVariant[v.id] = v.color_code;
       }
       return {
-        photos: ((fotos.data ?? []) as PhotoRow[])
+        photos: (fotos.data ?? [])
           .filter((r): r is { filename: string; url_cdn: string } =>
             Boolean(r.filename && r.url_cdn),
           )
