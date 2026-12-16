@@ -1101,22 +1101,7 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   // cron.job já está sem privilégio. As migrations replayadas começam em B+2.
   writeFileSync(join(outMigrations, replayFileName(baseline.version, 0, REPLAY_CRON_SEED_FILE)), REPLAY_CRON_SEED_SQL);
   replay.forEach((f, i) => {
-    // DIAG-TEMP
-  writeFileSync(join(outMigrations, '99999999999999_diag_acl.sql'), `
-DO $diag$
-DECLARE r record;
-BEGIN
-  FOR r IN SELECT n.nspname, c.relname, c.relacl::text AS acl FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-           WHERE n.nspname IN ('cf_recon') AND c.relkind='r' LOOP
-    RAISE WARNING 'ACI-ACL % % => %', r.nspname, r.relname, r.acl;
-  END LOOP;
-  FOR r IN SELECT defaclrole::regrole::text AS role, defaclnamespace::regnamespace::text AS ns, defaclobjtype, defaclacl::text AS acl FROM pg_default_acl LOOP
-    RAISE WARNING 'ACI-DEF % % % => %', r.role, r.ns, r.defaclobjtype, r.acl;
-  END LOOP;
-END
-$diag$;
-`);
-  const replaySql = sanitizeReplayMigration(f, readFileSync(join(migrationsDir, f), 'utf8'));
+    const replaySql = sanitizeReplayMigration(f, readFileSync(join(migrationsDir, f), 'utf8'));
     writeFileSync(join(outMigrations, replayFileName(baseline.version, i + 1, f)), replaySql);
   });
   return {
