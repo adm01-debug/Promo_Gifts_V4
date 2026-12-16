@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7f81e379d355c57a2546b7bf472bf47685281a51",
+  "commit": "1f932e32d6ff03e51150b154671d43510cb2bdd5",
   "branch": "main",
-  "data_commit": "2026-12-16T06:50:20-03:00",
+  "data_commit": "2026-12-16T10:47:03Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1f932e32",
+    "data": "2026-12-16",
+    "assunto": "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)"
+   },
    {
     "sha": "7f81e379",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "d3a6375c",
     "data": "2026-12-14",
     "assunto": "feat(db): seed da personalizacao por grupo (Vision360) e destrava o gate de soft-delete (#5433)"
-   },
-   {
-    "sha": "d9afaf89",
-    "data": "2026-12-14",
-    "assunto": "fix(db): 6 migrations retidas aplicadas em producao, com recibo real (#5397 #5400 #5412 #5413 #5415) (#5421)"
    }
   ],
-  "arquivos_mudados_7d": 13260,
+  "arquivos_mudados_7d": 13262,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13131,
+  "arquivos_total": 13133,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209669,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3420,
+  "migrations": 3421,
   "cron_jobs": 191,
   "testes": 3166,
   "workflows": 94,

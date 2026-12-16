@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7f81e379d355c57a2546b7bf472bf47685281a51",
+  "sha": "1f932e32d6ff03e51150b154671d43510cb2bdd5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 09:51 UTC",
-  "files_total": 13064,
-  "code_files": 10776,
-  "code_lines": 1539268
+  "generated_at": "2026-12-16 10:48 UTC",
+  "files_total": 13066,
+  "code_files": 10778,
+  "code_lines": 1539350
  },
  "version": "1.3.2",
- "facts_hash": "6a77b2e89a3f8a05",
+ "facts_hash": "383b8b1b9ad3512f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4141,
+   ".sql": 4143,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -65844,10 +65844,10 @@
     "args": "",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/migrations/20260626153637_fix_bulk_import_mode_empty_string_boolean_cast_22p02.sql",
+    "src": "supabase/rollbacks/20261225180000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT COALESCE(NULLIF(current_setting('app.bulk_import_mode', true), '')::boolean, false);",
+    "body": "SELECT COALESCE( current_setting('app.bulk_import_mode', true)::boolean, false );",
     "raises": [],
     "tables": []
    },
@@ -93245,6 +93245,7 @@
    "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
    "supabase/migrations/20261225150000_estoque_xbz_volta_a_ler_o_catalogo.sql",
+   "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -93682,6 +93683,7 @@
    "supabase/rollbacks/20261225120000_rollback.sql",
    "supabase/rollbacks/20261225140000_rollback.sql",
    "supabase/rollbacks/20261225150000_rollback.sql",
+   "supabase/rollbacks/20261225180000_rollback.sql",
    "supabase/rollbacks/20261225210000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
@@ -139596,8 +139598,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3418,
-   "lines": 288580,
+   "files": 3419,
+   "lines": 288633,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139696,8 +139698,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 438,
-   "lines": 35960,
+   "files": 439,
+   "lines": 35989,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -351134,10 +351136,10 @@
     "args": "",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/migrations/20260626153637_fix_bulk_import_mode_empty_string_boolean_cast_22p02.sql",
+    "src": "supabase/rollbacks/20261225180000_rollback.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT COALESCE(NULLIF(current_setting('app.bulk_import_mode', true), '')::boolean, false);",
+    "body": "SELECT COALESCE( current_setting('app.bulk_import_mode', true)::boolean, false );",
     "raises": [],
     "tables": []
    },
@@ -551193,6 +551195,10 @@
     "AND r.updated_at > now() - interval '7 days'"
    ]
   },
+  "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql": {
+   "path": "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
+   "lines": 53
+  },
   "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql": {
    "path": "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "lines": 76
@@ -553083,6 +553089,10 @@
   "supabase/rollbacks/20261225150000_rollback.sql": {
    "path": "supabase/rollbacks/20261225150000_rollback.sql",
    "lines": 18
+  },
+  "supabase/rollbacks/20261225180000_rollback.sql": {
+   "path": "supabase/rollbacks/20261225180000_rollback.sql",
+   "lines": 29
   },
   "supabase/rollbacks/20261225210000_rollback.sql": {
    "path": "supabase/rollbacks/20261225210000_rollback.sql",
@@ -580589,10 +580599,21 @@
   }
  },
  "git": {
-  "sha": "7f81e379d355c57a2546b7bf472bf47685281a51",
+  "sha": "1f932e32d6ff03e51150b154671d43510cb2bdd5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1f932e3",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
+     "supabase/rollbacks/20261225180000_rollback.sql"
+    ]
+   },
    {
     "sha": "7f81e37",
     "date": "2026-12-16",
@@ -580947,35 +580968,23 @@
      "src/pages/quotes/QuoteApprovalPage.tsx",
      "src/routes/public-routes.tsx"
     ]
-   },
-   {
-    "sha": "bbd0142",
-    "date": "2026-12-14",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release gifts-store 1.29.1 (#5424)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    11
+    12
    ],
    [
     "package-lock.json",
-    5
-   ],
-   [
-    "package.json",
     4
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
+    3
+   ],
+   [
+    "package.json",
     3
    ],
    [
@@ -580997,6 +581006,14 @@
    [
     "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
     2
+   ],
+   [
+    "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261225180000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
@@ -581032,14 +581049,6 @@
    ],
    [
     "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225120000_rollback.sql",
-    1
-   ],
-   [
-    "docs/db/BACKUP_CHECKSUMS_2026-12-13.txt",
     1
    ]
   ]

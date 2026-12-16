@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)",
    "fix(db): medidas longas não travam mais a promoção do kit (#5485)",
    "chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)",
    "fix(db): fotos dos produtos sem imagem passam a vir da API do fornecedor (#5463)",
-   "fix(stock): estoque da XBZ volta a usar o número do catálogo diário (#5464)",
-   "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)"
+   "fix(stock): estoque da XBZ volta a usar o número do catálogo diário (#5464)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
