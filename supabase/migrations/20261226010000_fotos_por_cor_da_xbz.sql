@@ -8,8 +8,9 @@
 --   Na esteira, a foto entrava sem variacao: so ficava ligada a cor quando o nome do arquivo trazia o nome da cor.
 --
 -- O QUE MUDA
---   1. fn_enfileirar_fotos_da_api ganha uma segunda parte: para produto XBZ que ja tem foto, poe na esteira a foto
---      de cada cor sem foto propria, com a variacao informada. A primeira parte nao muda.
+--   1. fn_enfileirar_fotos_da_api ganha uma parte que roda primeiro: para produto XBZ, poe na esteira a foto de cada
+--      cor sem foto propria, com a variacao informada. Produto ainda sem foto nenhuma tambem entra, e a primeira cor
+--      vira a foto principal (ex.: necessaire P@15253, 6 cores, nenhuma foto). A parte antiga continua para o resto.
 --   2. fn_xbz_harvest_image_batch grava a variacao da esteira na foto; o gatilho fn_auto_classify_product_image
 --      ja completa a cor a partir dela. Sem variacao na esteira, tudo segue como antes.
 --   Nao muda cron, grants nem a foto principal (as fotos de cor entram como galeria, ordem 100 em diante).
@@ -21,15 +22,16 @@ DECLARE
     ['public.fn_xbz_harvest_image_batch()',        'bcb8f06a622df5359c9d9190e6eec8ac']
   ];
   c_troca constant text[][] := ARRAY[
-    [c_alvo[1][1], $a$  SELECT count(DISTINCT product_id), count(*) INTO v_produtos, v_imagens FROM ins;
-
-  RETURN jsonb_build_object('produtos', v_produtos, 'imagens', v_imagens, 'ts', now());$a$,
-     $b$  SELECT count(DISTINCT product_id), count(*) INTO v_produtos, v_imagens FROM ins;
-
-  -- 2a parte: produto XBZ que ja tem foto, cor sem foto propria. A foto e a da propria variacao na API.
+    [c_alvo[1][1], $a$BEGIN
+  WITH alvo AS ($a$,
+     $b$BEGIN
+  -- 1a parte (XBZ): uma foto por cor, com a variacao informada, para cor sem foto propria. Se o produto ainda nao tem
+  -- nenhuma foto, a primeira cor vira a foto principal. Entram produtos inteiros (todas as cores juntas).
   WITH cor AS (
     SELECT DISTINCT ON (v.product_id, v.color_id)
-           v.product_id, v.id AS variant_id, p.sku, p.supplier_id, btrim(r.raw_data ->> 'ImageLink') AS url
+           v.product_id, v.id AS variant_id, p.sku, p.supplier_id, btrim(r.raw_data ->> 'ImageLink') AS url,
+           (EXISTS (SELECT 1 FROM public.product_images i WHERE i.product_id = p.id AND i.is_active)
+            OR EXISTS (SELECT 1 FROM public.xbz_gallery_staging g WHERE g.product_id = p.id AND g.status <> 'error')) AS tem_foto
       FROM public.product_variants v
       JOIN public.products p  ON p.id = v.product_id
       JOIN public.suppliers s ON s.id = p.supplier_id AND s.code = 'XBZ'
@@ -37,7 +39,6 @@ DECLARE
      WHERE v.is_active AND v.color_id IS NOT NULL
        AND p.is_active AND p.is_deleted IS NOT TRUE
        AND btrim(r.raw_data ->> 'ImageLink') ~* '^https?://[a-z0-9][^[:space:]]*\.(jpe?g|png|webp)$'
-       AND EXISTS (SELECT 1 FROM public.product_images i WHERE i.product_id = p.id AND i.is_active)
        AND NOT EXISTS (SELECT 1 FROM public.product_images i
                         WHERE i.product_id = p.id AND i.is_active
                           AND (i.variant_id = v.id OR i.color_id = v.color_id
@@ -46,26 +47,33 @@ DECLARE
                         WHERE g.product_id = p.id AND g.source_url = btrim(r.raw_data ->> 'ImageLink'))
      ORDER BY v.product_id, v.color_id, v.id
   ), ordem AS (
-    SELECT c.*, 99 + row_number() OVER (PARTITION BY c.product_id ORDER BY c.url) AS pos
+    SELECT c.*,
+           row_number() OVER (PARTITION BY c.product_id ORDER BY c.url) AS rn,
+           dense_rank() OVER (ORDER BY c.tem_foto, c.product_id) AS lote
       FROM cor c
-     ORDER BY c.product_id
-     LIMIT greatest(p_limit, 0) * 2
   ), ins2 AS (
     INSERT INTO public.xbz_gallery_staging
            (sku, source_url, product_id, supplier_id, variant_id, image_type, is_primary, display_order,
             status, source, cf_custom_id, cf_filename)
-    SELECT o.sku, o.url, o.product_id, o.supplier_id, o.variant_id, 'gallery', false, o.pos,
+    SELECT o.sku, o.url, o.product_id, o.supplier_id, o.variant_id,
+           CASE WHEN NOT o.tem_foto AND o.rn = 1 THEN 'main' ELSE 'gallery' END,
+           NOT o.tem_foto AND o.rn = 1,
+           CASE WHEN o.tem_foto THEN 99 + o.rn ELSE o.rn - 1 END,
            'pending', 'api',
            'xbz-' || trim(both '-' from regexp_replace(lower(o.sku), '[^a-z0-9]+', '-', 'g'))
              || '-cor-' || left(md5(o.variant_id::text || o.url), 12),
            NULL
       FROM ordem o
+     WHERE o.lote <= greatest(p_limit, 0)
     ON CONFLICT DO NOTHING
     RETURNING product_id
   )
   SELECT count(DISTINCT product_id), count(*) INTO v_cor_produtos, v_cor_imagens FROM ins2;
 
-  RETURN jsonb_build_object('produtos', v_produtos, 'imagens', v_imagens,
+  -- 2a parte (como antes): produto sem foto que a 1a parte nao cobriu (a fila de 'api' do produto o exclui).
+  WITH alvo AS ($b$],
+    [c_alvo[1][1], $a$  RETURN jsonb_build_object('produtos', v_produtos, 'imagens', v_imagens, 'ts', now());$a$,
+     $b$  RETURN jsonb_build_object('produtos', v_produtos, 'imagens', v_imagens,
                             'cores_produtos', v_cor_produtos, 'cores_imagens', v_cor_imagens, 'ts', now());$b$],
     [c_alvo[1][1], $a$  v_imagens  integer;
 $a$, $b$  v_imagens  integer;
