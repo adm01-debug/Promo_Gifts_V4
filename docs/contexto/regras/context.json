@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0f9a1a1cc8c8f676f9bede218329f271e1b678a4",
+  "sha": "1d147b3c7298a1e1b990b57e12ba027d72ef1756",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 11:42 UTC",
-  "files_total": 13070,
-  "code_files": 10782,
-  "code_lines": 1539491
+  "generated_at": "2026-12-16 12:49 UTC",
+  "files_total": 13072,
+  "code_files": 10784,
+  "code_lines": 1539671
  },
  "version": "1.3.2",
- "facts_hash": "78b1b3cf7a52751e",
+ "facts_hash": "7fbea7fdd7d572ed",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4147,
+   ".sql": 4149,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -26153,6 +26153,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/migrations/20261220190000_medallion_1_3_ddl_aditiva_colunas_prata.sql"
+     },
+     {
+      "name": "supplier_ipi_rate",
+      "type": "numeric(5",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql"
      }
     ],
     "constraints": [
@@ -93248,6 +93255,7 @@
    "supabase/migrations/20261225170000_estoque_asia_update_com_where.sql",
    "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
    "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
+   "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -93688,6 +93696,7 @@
    "supabase/rollbacks/20261225170000_rollback.sql",
    "supabase/rollbacks/20261225180000_rollback.sql",
    "supabase/rollbacks/20261225190000_rollback.sql",
+   "supabase/rollbacks/20261225200000_rollback.sql",
    "supabase/rollbacks/20261225210000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
@@ -123751,6 +123760,7 @@
    "column:mockups.asset_path": "Caminho do mockup dentro do bucket mockup-assets (sem URL). Preferir este campo a mockup_url: a URL é assinada na leitura.",
    "column:mockups.layout_asset_path": "Caminho do layout dentro do bucket mockup-assets.",
    "column:mockups.logo_asset_path": "Caminho do logo aplicado dentro do bucket mockup-assets.",
+   "column:produtos_padronizacao_variantes.supplier_ipi_rate": "IPI (%) informado pelo fornecedor para a variacao. Vai para variant_supplier_sources.supplier_ipi_rate.",
    "table:_bkp_product_data_archive_20261209120000": "Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar."
   },
   "types_file": ""
@@ -137376,7 +137386,7 @@
   {
    "module": "scripts",
    "files": 313,
-   "lines": 69938,
+   "lines": 69961,
    "tables": [
     "a",
     "b",
@@ -139602,8 +139612,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3421,
-   "lines": 288724,
+   "files": 3422,
+   "lines": 288839,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139702,8 +139712,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 441,
-   "lines": 36039,
+   "files": 442,
+   "lines": 36081,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -430397,7 +430407,7 @@
   },
   "scripts/check-policies-baseline.mjs": {
    "path": "scripts/check-policies-baseline.mjs",
-   "lines": 604,
+   "lines": 612,
    "env": [
     "SUPABASE_PROJECT_REF"
    ],
@@ -431565,7 +431575,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1942,
+   "lines": 1957,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -551211,6 +551221,10 @@
    "path": "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
    "lines": 55
   },
+  "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql": {
+   "path": "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
+   "lines": 115
+  },
   "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql": {
    "path": "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "lines": 76
@@ -553113,6 +553127,10 @@
   "supabase/rollbacks/20261225190000_rollback.sql": {
    "path": "supabase/rollbacks/20261225190000_rollback.sql",
    "lines": 31
+  },
+  "supabase/rollbacks/20261225200000_rollback.sql": {
+   "path": "supabase/rollbacks/20261225200000_rollback.sql",
+   "lines": 42
   },
   "supabase/rollbacks/20261225210000_rollback.sql": {
    "path": "supabase/rollbacks/20261225210000_rollback.sql",
@@ -580619,10 +580637,31 @@
   }
  },
  "git": {
-  "sha": "0f9a1a1cc8c8f676f9bede218329f271e1b678a4",
+  "sha": "1d147b3c7298a1e1b990b57e12ba027d72ef1756",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1d147b3",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
+     "supabase/rollbacks/20261225200000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "17c5d6e",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)",
+    "files": [
+     "scripts/check-policies-baseline.mjs",
+     "scripts/drift-baseline.mjs"
+    ]
+   },
    {
     "sha": "0f9a1a1",
     "date": "2026-12-16",
@@ -580932,52 +580971,12 @@
      ".github/actions/setup-node-ci/action.yml",
      ".github/dependabot.yml"
     ]
-   },
-   {
-    "sha": "d3a6375",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(db): seed da personalizacao por grupo (Vision360) e destrava o gate de soft-delete (#5433)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
-     "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
-     "supabase/migrations/20261215220000_seed_personalizacao_vision360_grupos_locais.sql",
-     "supabase/rollbacks/20261215220000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "d9afaf8",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): 6 migrations retidas aplicadas em producao, com recibo real (#5397 #5400 #5412 #5413 #5415) (#5421)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261211013000_medallion_4_2b_revoga_anon_giro_estoque.sql",
-     "supabase/migrations/20261211014000_medallion_4_2c_security_barrier_views_publicas.sql",
-     "supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql",
-     "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
-     "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
-     "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
-     "supabase/rollbacks/20261211013000_rollback.sql",
-     "supabase/rollbacks/20261211014000_rollback.sql",
-     "supabase/rollbacks/20261214100000_rollback.sql",
-     "supabase/rollbacks/20261214130000_rollback.sql",
-     "supabase/rollbacks/20261214140000_rollback.sql",
-     "supabase/rollbacks/20261224230000_rollback.sql",
-     "tests/sql/esteira/20_lockdown_rpcs_internas.sql",
-     "tests/sql/is-admin-supervisor/cases.sql",
-     "tests/sql/is-admin-supervisor/expected-after.txt",
-     "tests/sql/is-admin-supervisor/expected-before.txt",
-     "tests/sql/is-admin-supervisor/fixture.sql",
-     "tests/sql/is-admin-supervisor/run.sh"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    13
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
@@ -580996,12 +580995,20 @@
     2
    ],
    [
-    "supabase/migrations/20261214130000_gate_views_custo_e_saude.sql",
-    2
+    "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
+    1
    ],
    [
-    "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
-    2
+    "supabase/rollbacks/20261225200000_rollback.sql",
+    1
+   ],
+   [
+    "scripts/check-policies-baseline.mjs",
+    1
+   ],
+   [
+    "scripts/drift-baseline.mjs",
+    1
    ],
    [
     "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
@@ -581045,14 +581052,6 @@
    ],
    [
     "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225140000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261225150000_estoque_xbz_volta_a_ler_o_catalogo.sql",
     1
    ]
   ]

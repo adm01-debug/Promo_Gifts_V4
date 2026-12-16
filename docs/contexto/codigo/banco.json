@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3423,
+ "migrations": 3424,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -42615,6 +42615,13 @@
     },
     "supplier_images": {
      "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "supplier_ipi_rate": {
+     "tipo": "numeric(5,2)",
      "nn": false,
      "pk": false,
      "default": null,

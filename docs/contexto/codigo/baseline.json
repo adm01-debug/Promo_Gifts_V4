@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0f9a1a1cc8c8f676f9bede218329f271e1b678a4",
+  "commit": "1d147b3c7298a1e1b990b57e12ba027d72ef1756",
   "branch": "main",
-  "data_commit": "2026-12-16T08:40:46-03:00",
+  "data_commit": "2026-12-16T12:36:39Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1d147b3c",
+    "data": "2026-12-16",
+    "assunto": "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)"
+   },
+   {
+    "sha": "17c5d6ed",
+    "data": "2026-12-16",
+    "assunto": "fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)"
+   },
    {
     "sha": "0f9a1a1c",
     "data": "2026-12-16",
@@ -121,19 +131,9 @@
     "sha": "eb42bbb7",
     "data": "2026-12-14",
     "assunto": "docs(champions): marca a porta antiga como obsoleta e corrige o comentário do sync (#5442)"
-   },
-   {
-    "sha": "72b7e57e",
-    "data": "2026-12-14",
-    "assunto": "chore(db): registra recibo das 8 migrations reconciliadas no ledger (#5441)"
-   },
-   {
-    "sha": "5a18c2c1",
-    "data": "2026-12-14",
-    "assunto": "fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)"
    }
   ],
-  "arquivos_mudados_7d": 13266,
+  "arquivos_mudados_7d": 13268,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 128
+    "mudancas": 126
    },
    {
     "pasta": "src/pages/magazine",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 64
+    "mudancas": 65
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -230,15 +230,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/sidebar/adminGroup.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/adminGroup.ts",
     "mudancas": 5
    },
    {
@@ -278,10 +278,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/pages/kit-builder/KitBuilderPage.tsx",
     "mudancas": 4
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": ".github/workflows/codeql.yml",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/auditoria/2026-12-14/itens.csv",
     "mudancas": 3
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13137,
+  "arquivos_total": 13139,
   "arquivos_codigo": 6637,
-  "linhas_codigo": 1209669,
+  "linhas_codigo": 1209692,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3423,
+  "migrations": 3424,
   "cron_jobs": 191,
   "testes": 3166,
   "workflows": 94,
@@ -1344,7 +1344,7 @@
   },
   "scripts/check-policies-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 604
+   "linhas": 612
   },
   "scripts/check-pptx-image-parser-exposure.mjs": {
    "arquivos": 1,
@@ -1580,7 +1580,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1942
+   "linhas": 1957
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -2386,7 +2386,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1942
+   "linhas": 1957
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -2770,7 +2770,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linha": 915,
+   "linha": 930,
    "tipo": "TODO",
    "texto": "objeto (ex.: `.*`, `^create table`, `public`)."
   },

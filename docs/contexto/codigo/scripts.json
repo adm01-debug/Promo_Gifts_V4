@@ -1190,7 +1190,7 @@
   {
    "arquivo": "scripts/check-policies-baseline.mjs",
    "descricao": "* check-policies-baseline.mjs",
-   "linhas": 604,
+   "linhas": 612,
    "env": [
     "SUPABASE_PROJECT_REF"
    ],
@@ -2094,7 +2094,7 @@
   {
    "arquivo": "scripts/drift-baseline.mjs",
    "descricao": "* drift-baseline.mjs — baseline do schema de produção para o drift-check.",
-   "linhas": 1942,
+   "linhas": 1957,
    "env": [
     "SUPABASE_PROJECT_REF"
    ],
