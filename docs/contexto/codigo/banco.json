@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3425,
+ "migrations": 3426,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -896,6 +896,7 @@
   "fn_parse_product_dimensions",
   "fn_parse_product_weight",
   "fn_parse_sheet_count",
+  "fn_parse_sm_site_html",
   "fn_parse_sm_site_markdown",
   "fn_parse_xbz_ficha_site_batch",
   "fn_pbd_before_write",

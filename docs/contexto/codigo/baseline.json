@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "208de2fbaa60bccdfa601a6db35ccce030f91df5",
+  "commit": "0d02425ef1170c89ac7b44428c2417389ec994d4",
   "branch": "main",
-  "data_commit": "2026-12-16T10:28:39-03:00",
+  "data_commit": "2026-12-16T10:47:02-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0d02425e",
+    "data": "2026-12-16",
+    "assunto": "fix(db): site da Só Marcas volta a ser lido, direto do fornecedor (#5487)"
+   },
    {
     "sha": "208de2fb",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "d5d626e8",
     "data": "2026-12-14",
     "assunto": "chore(deps)(deps): bump the production-minor-patch group with 2 updates (#5439)"
-   },
-   {
-    "sha": "c1dad0ec",
-    "data": "2026-12-14",
-    "assunto": "chore(deps)(deps-dev): bump @eslint/js (#5438)"
    }
   ],
-  "arquivos_mudados_7d": 13270,
+  "arquivos_mudados_7d": 13264,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13141,
+  "arquivos_total": 13143,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209692,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3425,
+  "migrations": 3426,
   "cron_jobs": 191,
   "testes": 3166,
   "workflows": 94,

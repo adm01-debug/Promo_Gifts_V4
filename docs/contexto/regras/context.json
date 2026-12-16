@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "208de2fbaa60bccdfa601a6db35ccce030f91df5",
+  "sha": "0d02425ef1170c89ac7b44428c2417389ec994d4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 13:30 UTC",
-  "files_total": 13074,
-  "code_files": 10786,
-  "code_lines": 1539789
+  "generated_at": "2026-12-16 13:48 UTC",
+  "files_total": 13076,
+  "code_files": 10788,
+  "code_lines": 1540385
  },
  "version": "1.3.2",
- "facts_hash": "183835570b06bab5",
+ "facts_hash": "fcca82b264d6bde6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4151,
+   ".sql": 4153,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -67004,12 +67004,12 @@
     ]
    },
    "fn_sm_site_collect": {
-    "args": "p_max integer DEFAULT 20",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260607125019_fix_sm_site_collect_related_no_codigo.sql",
+    "args": "\"p_max\" integer DEFAULT 20",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_sup uuid := '841cd690-210a-422a-908c-7676828db272'; rec record; v_sc int; v_body text; v_payload jsonb; v_hash text; v_err text; v_ok int := 0; v_fail int := 0; v_wait int := 0; v_new_urls int := 0; v_rows int := 0; v_rel jsonb; v_rel_item jsonb; v_rel_codigo text; v_rel_sid int; v_rel_slug text; v_no_codigo jsonb := '[]'::jsonb; v_slug_result jsonb; BEGIN FOR rec IN SELECT spr.id AS spr_id, spr.site_fetch_req_id AS req_id, spr.site_source_url AS source_url, spr.raw_data->>'codigo' AS codigo FROM supplier_products_raw spr WHERE spr.supplier_id = v_sup AND spr.site_status = 'processing' AND spr.site_fetch_req_id IS NOT NULL LIMIT p_max LOOP SELECT status_code, content INTO v_sc, v_b …",
     "raises": [],
     "tables": [
@@ -67070,13 +67070,13 @@
     ]
    },
    "fn_sm_category_enqueue": {
-    "args": "p_limit integer DEFAULT 3, p_jina_key text DEFAULT NULL",
+    "args": "\"p_limit\" integer DEFAULT 3, \"p_jina_key\" \"text\" DEFAULT NULL::\"text\"",
     "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260607125523_sm_category_pages_and_scraping.sql",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_jina_key text := p_jina_key; v_headers jsonb; rec record; v_req bigint; v_n int := 0; v_url text; BEGIN IF v_jina_key IS NULL THEN BEGIN SELECT decrypted_secret INTO v_jina_key FROM vault.decrypted_secrets WHERE name='jina_api_key' LIMIT 1; IF v_jina_key LIKE '__PLACEHOLDER%' THEN v_jina_key := NULL; END IF; EXCEPTION WHEN OTHERS THEN v_jina_key := NULL; END; END IF; v_headers := jsonb_build_object('Accept', 'text/html'); IF v_jina_key IS NOT NULL THEN v_headers := v_headers || jsonb_build_object('Authorization', 'Bearer ' || v_jina_key); END IF; UPDATE sm_category_pages SET status = 'pending', fetch_req_id = NULL WHERE status = 'processing' AND updated_at < now() - interval '60 mi …",
+    "search_path": false,
+    "body": "DECLARE v_jina_key text := p_jina_key; v_headers jsonb; rec record; v_req bigint; v_n int := 0; BEGIN IF v_jina_key IS NULL THEN BEGIN SELECT decrypted_secret INTO v_jina_key FROM vault.decrypted_secrets WHERE name='jina_api_key' LIMIT 1; IF v_jina_key LIKE '__PLACEHOLDER%' THEN v_jina_key := NULL; END IF; EXCEPTION WHEN OTHERS THEN v_jina_key := NULL; END; END IF; v_headers := jsonb_build_object('Accept', 'text/markdown'); IF v_jina_key IS NOT NULL THEN v_headers := v_headers || jsonb_build_object('Authorization', 'Bearer ' || v_jina_key); END IF; UPDATE sm_category_pages SET status='pending', fetch_req_id=NULL WHERE status = 'processing' AND COALESCE(updated_at, created_at) < now() - inter …",
     "raises": [],
     "tables": [
      "sm_category_pages",
@@ -67103,12 +67103,12 @@
     ]
    },
    "fn_sm_url_map_from_site_urls": {
-    "args": "p_urls jsonb",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260607132034_fix_sm_url_map_from_site_urls_protect_trusted.sql",
+    "args": "\"p_urls\" \"jsonb\"",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_sup uuid := '841cd690-210a-422a-908c-7676828db272'; v_resolved int := 0; v_unmatched int := 0; v_total int := 0; BEGIN SELECT count(*) INTO v_total FROM jsonb_array_elements(p_urls) u WHERE (u->>'site_id')::int > 0 AND u->>'slug' IS NOT NULL; IF v_total = 0 THEN RETURN jsonb_build_object('input_total',0,'resolved',0,'unmatched',0,'coverage_pct',0); END IF; WITH inc AS ( SELECT DISTINCT ON (u->>'slug') (u->>'site_id')::int AS site_id, u->>'slug' AS slug FROM jsonb_array_elements(p_urls) u WHERE (u->>'site_id')::int > 0 AND u->>'slug' IS NOT NULL ORDER BY u->>'slug', (u->>'site_id')::int DESC ) INSERT INTO public.sm_site_url_map (supplier_id, codigo, site_id, slug, source, confidence …",
     "raises": [],
     "tables": [
@@ -71815,12 +71815,12 @@
     ]
    },
    "fn_sm_site_enqueue": {
-    "args": "p_limit integer DEFAULT 5, p_stale_days integer DEFAULT 7, p_jina_key text DEFAULT NULL::text, p_with_auth boolean DEFAULT false",
+    "args": "\"p_limit\" integer DEFAULT 5, \"p_stale_days\" integer DEFAULT 7, \"p_jina_key\" \"text\" DEFAULT NULL::\"text\", \"p_with_auth\" boolean DEFAULT false",
     "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209110000_rollback.sql",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_sup uuid := '841cd690-210a-422a-908c-7676828db272'; rec record; v_req bigint; v_n int := 0; v_jina_key text := p_jina_key; v_sm_cookie text; v_headers jsonb; v_endpoint text; BEGIN IF v_jina_key IS NULL OR v_jina_key = '' THEN BEGIN SELECT decrypted_secret INTO v_jina_key FROM vault.decrypted_secrets WHERE name = 'jina_api_key' LIMIT 1; IF v_jina_key LIKE '__PLACEHOLDER%' THEN v_jina_key := NULL; END IF; EXCEPTION WHEN OTHERS THEN v_jina_key := NULL; END; END IF; IF p_with_auth THEN BEGIN SELECT decrypted_secret INTO v_sm_cookie FROM vault.decrypted_secrets WHERE name = 'sm_session_cookie' LIMIT 1; IF v_sm_cookie LIKE '__PLACEHOLDER%' THEN v_sm_cookie := NULL; END IF; EXCEPTION WHE …",
     "raises": [],
     "tables": [
@@ -93258,6 +93258,7 @@
    "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
+   "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93700,6 +93701,7 @@
    "supabase/rollbacks/20261225200000_rollback.sql",
    "supabase/rollbacks/20261225210000_rollback.sql",
    "supabase/rollbacks/20261225220000_rollback.sql",
+   "supabase/rollbacks/20261225230000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -115804,6 +115806,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_parse_sm_site_html",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_parse_sm_site_html",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql"
    },
    {
     "kind": "revoke",
@@ -139614,8 +139632,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3423,
-   "lines": 288925,
+   "files": 3424,
+   "lines": 289109,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139714,8 +139732,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 443,
-   "lines": 36113,
+   "files": 444,
+   "lines": 36525,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -214711,6 +214729,14 @@
     "line": "AND r.updated_at > now() - interval '7 days'"
    },
    {
+    "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+    "line": "AND COALESCE(spr.site_enqueued_at, '2000-01-01'::timestamptz) < now() - interval '30 days')$b$],"
+   },
+   {
+    "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+    "line": "AND updated_at < now() - interval '20 hours';"
+   },
+   {
     "file": "supabase/rollbacks/20260917100000_rollback.sql",
     "line": "WHERE status='processing' AND locked_at < now() - interval '1 hour' AND attempts >= max_attempts;"
    },
@@ -214793,6 +214819,18 @@
    {
     "file": "supabase/rollbacks/20261222110000_rollback.sql",
     "line": "valid_until = CASE WHEN _approved THEN clock_timestamp() + interval '30 days' ELSE NULL END"
+   },
+   {
+    "file": "supabase/rollbacks/20261225230000_rollback.sql",
+    "line": "< now() - interval '45 minutes';"
+   },
+   {
+    "file": "supabase/rollbacks/20261225230000_rollback.sql",
+    "line": "AND COALESCE(site_enqueued_at, now() - interval '2 hours')"
+   },
+   {
+    "file": "supabase/rollbacks/20261225230000_rollback.sql",
+    "line": "AND COALESCE(updated_at, created_at) < now() - interval '60 minutes';"
    },
    {
     "file": "tests/sql/quote_discount_amount_threshold_test.sql",
@@ -352305,12 +352343,12 @@
     ]
    },
    "fn_sm_site_collect": {
-    "args": "p_max integer DEFAULT 20",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260607125019_fix_sm_site_collect_related_no_codigo.sql",
+    "args": "\"p_max\" integer DEFAULT 20",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_sup uuid := '841cd690-210a-422a-908c-7676828db272'; rec record; v_sc int; v_body text; v_payload jsonb; v_hash text; v_err text; v_ok int := 0; v_fail int := 0; v_wait int := 0; v_new_urls int := 0; v_rows int := 0; v_rel jsonb; v_rel_item jsonb; v_rel_codigo text; v_rel_sid int; v_rel_slug text; v_no_codigo jsonb := '[]'::jsonb; v_slug_result jsonb; BEGIN FOR rec IN SELECT spr.id AS spr_id, spr.site_fetch_req_id AS req_id, spr.site_source_url AS source_url, spr.raw_data->>'codigo' AS codigo FROM supplier_products_raw spr WHERE spr.supplier_id = v_sup AND spr.site_status = 'processing' AND spr.site_fetch_req_id IS NOT NULL LIMIT p_max LOOP SELECT status_code, content INTO v_sc, v_b …",
     "raises": [],
     "tables": [
@@ -352371,13 +352409,13 @@
     ]
    },
    "fn_sm_category_enqueue": {
-    "args": "p_limit integer DEFAULT 3, p_jina_key text DEFAULT NULL",
+    "args": "\"p_limit\" integer DEFAULT 3, \"p_jina_key\" \"text\" DEFAULT NULL::\"text\"",
     "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260607125523_sm_category_pages_and_scraping.sql",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_jina_key text := p_jina_key; v_headers jsonb; rec record; v_req bigint; v_n int := 0; v_url text; BEGIN IF v_jina_key IS NULL THEN BEGIN SELECT decrypted_secret INTO v_jina_key FROM vault.decrypted_secrets WHERE name='jina_api_key' LIMIT 1; IF v_jina_key LIKE '__PLACEHOLDER%' THEN v_jina_key := NULL; END IF; EXCEPTION WHEN OTHERS THEN v_jina_key := NULL; END; END IF; v_headers := jsonb_build_object('Accept', 'text/html'); IF v_jina_key IS NOT NULL THEN v_headers := v_headers || jsonb_build_object('Authorization', 'Bearer ' || v_jina_key); END IF; UPDATE sm_category_pages SET status = 'pending', fetch_req_id = NULL WHERE status = 'processing' AND updated_at < now() - interval '60 mi …",
+    "search_path": false,
+    "body": "DECLARE v_jina_key text := p_jina_key; v_headers jsonb; rec record; v_req bigint; v_n int := 0; BEGIN IF v_jina_key IS NULL THEN BEGIN SELECT decrypted_secret INTO v_jina_key FROM vault.decrypted_secrets WHERE name='jina_api_key' LIMIT 1; IF v_jina_key LIKE '__PLACEHOLDER%' THEN v_jina_key := NULL; END IF; EXCEPTION WHEN OTHERS THEN v_jina_key := NULL; END; END IF; v_headers := jsonb_build_object('Accept', 'text/markdown'); IF v_jina_key IS NOT NULL THEN v_headers := v_headers || jsonb_build_object('Authorization', 'Bearer ' || v_jina_key); END IF; UPDATE sm_category_pages SET status='pending', fetch_req_id=NULL WHERE status = 'processing' AND COALESCE(updated_at, created_at) < now() - inter …",
     "raises": [],
     "tables": [
      "sm_category_pages",
@@ -352404,12 +352442,12 @@
     ]
    },
    "fn_sm_url_map_from_site_urls": {
-    "args": "p_urls jsonb",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20260607132034_fix_sm_url_map_from_site_urls_protect_trusted.sql",
+    "args": "\"p_urls\" \"jsonb\"",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_sup uuid := '841cd690-210a-422a-908c-7676828db272'; v_resolved int := 0; v_unmatched int := 0; v_total int := 0; BEGIN SELECT count(*) INTO v_total FROM jsonb_array_elements(p_urls) u WHERE (u->>'site_id')::int > 0 AND u->>'slug' IS NOT NULL; IF v_total = 0 THEN RETURN jsonb_build_object('input_total',0,'resolved',0,'unmatched',0,'coverage_pct',0); END IF; WITH inc AS ( SELECT DISTINCT ON (u->>'slug') (u->>'site_id')::int AS site_id, u->>'slug' AS slug FROM jsonb_array_elements(p_urls) u WHERE (u->>'site_id')::int > 0 AND u->>'slug' IS NOT NULL ORDER BY u->>'slug', (u->>'site_id')::int DESC ) INSERT INTO public.sm_site_url_map (supplier_id, codigo, site_id, slug, source, confidence …",
     "raises": [],
     "tables": [
@@ -357116,12 +357154,12 @@
     ]
    },
    "fn_sm_site_enqueue": {
-    "args": "p_limit integer DEFAULT 5, p_stale_days integer DEFAULT 7, p_jina_key text DEFAULT NULL::text, p_with_auth boolean DEFAULT false",
+    "args": "\"p_limit\" integer DEFAULT 5, \"p_stale_days\" integer DEFAULT 7, \"p_jina_key\" \"text\" DEFAULT NULL::\"text\", \"p_with_auth\" boolean DEFAULT false",
     "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209110000_rollback.sql",
+    "lang": "",
+    "src": "supabase/rollbacks/20261225230000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_sup uuid := '841cd690-210a-422a-908c-7676828db272'; rec record; v_req bigint; v_n int := 0; v_jina_key text := p_jina_key; v_sm_cookie text; v_headers jsonb; v_endpoint text; BEGIN IF v_jina_key IS NULL OR v_jina_key = '' THEN BEGIN SELECT decrypted_secret INTO v_jina_key FROM vault.decrypted_secrets WHERE name = 'jina_api_key' LIMIT 1; IF v_jina_key LIKE '__PLACEHOLDER%' THEN v_jina_key := NULL; END IF; EXCEPTION WHEN OTHERS THEN v_jina_key := NULL; END; END IF; IF p_with_auth THEN BEGIN SELECT decrypted_secret INTO v_sm_cookie FROM vault.decrypted_secrets WHERE name = 'sm_session_cookie' LIMIT 1; IF v_sm_cookie LIKE '__PLACEHOLDER%' THEN v_sm_cookie := NULL; END IF; EXCEPTION WHE …",
     "raises": [],
     "tables": [
@@ -373681,6 +373719,7 @@
    "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
    "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
+   "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -396122,6 +396161,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_parse_sm_site_html",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_parse_sm_site_html",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -405373,6 +405428,27 @@
    },
    {
     "kind": "segurança",
+    "msg": "função `fn_sm_site_collect` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
+    "where": [
+     "supabase/rollbacks/20261225230000_rollback.sql"
+    ]
+   },
+   {
+    "kind": "segurança",
+    "msg": "função `fn_sm_category_enqueue` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
+    "where": [
+     "supabase/rollbacks/20261225230000_rollback.sql"
+    ]
+   },
+   {
+    "kind": "segurança",
+    "msg": "função `fn_sm_url_map_from_site_urls` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
+    "where": [
+     "supabase/rollbacks/20261225230000_rollback.sql"
+    ]
+   },
+   {
+    "kind": "segurança",
     "msg": "função `handle_password_reset_request` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
     "where": [
      "supabase/migrations/20260611165827_80349d44-21b7-4867-9b98-4af61abab2bd.sql"
@@ -405397,6 +405473,13 @@
     "msg": "função `fn_sre_set_updated_at` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
     "where": [
      "supabase/migrations/20260622111500_supplier_reliability_pipeline_v1.sql"
+    ]
+   },
+   {
+    "kind": "segurança",
+    "msg": "função `fn_sm_site_enqueue` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
+    "where": [
+     "supabase/rollbacks/20261225230000_rollback.sql"
     ]
    },
    {
@@ -551235,6 +551318,15 @@
    "path": "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
    "lines": 86
   },
+  "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql": {
+   "path": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+   "lines": 184,
+   "temporal": [
+    "AND COALESCE(spr.site_enqueued_at, '2000-01-01'::timestamptz) < now() - interval '30 days')$b$],",
+    "AND updated_at < now() - interval '20 hours';"
+   ],
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -553145,6 +553237,15 @@
   "supabase/rollbacks/20261225220000_rollback.sql": {
    "path": "supabase/rollbacks/20261225220000_rollback.sql",
    "lines": 32
+  },
+  "supabase/rollbacks/20261225230000_rollback.sql": {
+   "path": "supabase/rollbacks/20261225230000_rollback.sql",
+   "lines": 412,
+   "temporal": [
+    "< now() - interval '45 minutes';",
+    "AND COALESCE(site_enqueued_at, now() - interval '2 hours')",
+    "AND COALESCE(updated_at, created_at) < now() - interval '60 minutes';"
+   ]
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -580647,10 +580748,21 @@
   }
  },
  "git": {
-  "sha": "208de2fbaa60bccdfa601a6db35ccce030f91df5",
+  "sha": "0d02425ef1170c89ac7b44428c2417389ec994d4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0d02425",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): site da Só Marcas volta a ser lido, direto do fornecedor (#5487)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+     "supabase/rollbacks/20261225230000_rollback.sql"
+    ]
+   },
    {
     "sha": "208de2f",
     "date": "2026-12-16",
@@ -580969,25 +581081,12 @@
      "_resgate/2026-12-14/ORIGEM.md",
      "_resgate/2026-12-14/README.md"
     ]
-   },
-   {
-    "sha": "ffc4649",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(db): renumera webhooks_quote_order_discount para destravar a aplicacao em producao (#5437)",
-    "files": [
-     "docs/auditoria/2026-12-14/itens.csv",
-     "docs/auditoria/2026-12-14/itens.md",
-     "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
-     "supabase/rollbacks/20261224231000_rollback.sql",
-     "tests/db/webhooks-multi-tabela-guard.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    14
+    15
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
@@ -581004,6 +581103,14 @@
    [
     "package.json",
     2
+   ],
+   [
+    "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261225230000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
@@ -581055,14 +581162,6 @@
    ],
    [
     "supabase/rollbacks/20261225170000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225180000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
     1
    ]
   ]
