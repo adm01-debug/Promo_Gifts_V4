@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): medidas longas não travam mais a promoção do kit (#5485)",
    "chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)",
    "fix(db): fotos dos produtos sem imagem passam a vir da API do fornecedor (#5463)",
    "fix(stock): estoque da XBZ volta a usar o número do catálogo diário (#5464)",
-   "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)",
-   "fix(db): auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade (#5456)"
+   "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

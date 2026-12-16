@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0dcb7b6c1300e8813554d6ee5ed5b04d23c9ca74",
+  "sha": "7f81e379d355c57a2546b7bf472bf47685281a51",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 08:06 UTC",
-  "files_total": 13062,
-  "code_files": 10774,
-  "code_lines": 1539152
+  "generated_at": "2026-12-16 09:51 UTC",
+  "files_total": 13064,
+  "code_files": 10776,
+  "code_lines": 1539268
  },
  "version": "1.3.2",
- "facts_hash": "62239707562525d2",
+ "facts_hash": "6a77b2e89a3f8a05",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4139,
+   ".sql": 4141,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -72626,6 +72626,19 @@
      "xbz_gallery_staging"
     ]
    },
+   "fn_sync_dimensions_display": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261225210000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF TG_OP = 'UPDATE' AND NEW.dimensions_display IS DISTINCT FROM OLD.dimensions_display THEN NEW.combined_sizes := NEW.dimensions_display; END IF; IF TG_OP = 'UPDATE' AND NEW.combined_sizes IS DISTINCT FROM OLD.combined_sizes THEN NEW.dimensions_display := NEW.combined_sizes; END IF; IF TG_OP = 'INSERT' THEN IF NEW.dimensions_display IS NOT NULL AND NEW.combined_sizes IS NULL THEN NEW.combined_sizes := NEW.dimensions_display; ELSIF NEW.combined_sizes IS NOT NULL AND NEW.dimensions_display IS NULL THEN NEW.dimensions_display := NEW.combined_sizes; END IF; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
    "admin_revoke_user_sessions": {
     "args": "_user_id uuid",
     "returns": "void",
@@ -93232,6 +93245,7 @@
    "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
    "supabase/migrations/20261225150000_estoque_xbz_volta_a_ler_o_catalogo.sql",
+   "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93668,6 +93682,7 @@
    "supabase/rollbacks/20261225120000_rollback.sql",
    "supabase/rollbacks/20261225140000_rollback.sql",
    "supabase/rollbacks/20261225150000_rollback.sql",
+   "supabase/rollbacks/20261225210000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -139581,8 +139596,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3417,
-   "lines": 288504,
+   "files": 3418,
+   "lines": 288580,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139681,8 +139696,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 437,
-   "lines": 35920,
+   "files": 438,
+   "lines": 35960,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -357901,6 +357916,19 @@
      "xbz_gallery_staging"
     ]
    },
+   "fn_sync_dimensions_display": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261225210000_rollback.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF TG_OP = 'UPDATE' AND NEW.dimensions_display IS DISTINCT FROM OLD.dimensions_display THEN NEW.combined_sizes := NEW.dimensions_display; END IF; IF TG_OP = 'UPDATE' AND NEW.combined_sizes IS DISTINCT FROM OLD.combined_sizes THEN NEW.dimensions_display := NEW.combined_sizes; END IF; IF TG_OP = 'INSERT' THEN IF NEW.dimensions_display IS NOT NULL AND NEW.combined_sizes IS NULL THEN NEW.combined_sizes := NEW.dimensions_display; ELSIF NEW.combined_sizes IS NOT NULL AND NEW.dimensions_display IS NULL THEN NEW.dimensions_display := NEW.combined_sizes; END IF; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
    "admin_revoke_user_sessions": {
     "args": "_user_id uuid",
     "returns": "void",
@@ -551165,6 +551193,10 @@
     "AND r.updated_at > now() - interval '7 days'"
    ]
   },
+  "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql": {
+   "path": "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
+   "lines": 76
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -553051,6 +553083,10 @@
   "supabase/rollbacks/20261225150000_rollback.sql": {
    "path": "supabase/rollbacks/20261225150000_rollback.sql",
    "lines": 18
+  },
+  "supabase/rollbacks/20261225210000_rollback.sql": {
+   "path": "supabase/rollbacks/20261225210000_rollback.sql",
+   "lines": 40
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -580553,10 +580589,21 @@
   }
  },
  "git": {
-  "sha": "0dcb7b6c1300e8813554d6ee5ed5b04d23c9ca74",
+  "sha": "7f81e379d355c57a2546b7bf472bf47685281a51",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "7f81e37",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): medidas longas não travam mais a promoção do kit (#5485)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
+     "supabase/rollbacks/20261225210000_rollback.sql"
+    ]
+   },
    {
     "sha": "0dcb7b6",
     "date": "2026-12-16",
@@ -580912,23 +580959,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "d079217",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(edge): check-login passa a ter limite por IP que vale entre instancias (#5423)",
-    "files": [
-     "supabase/functions/_shared/rate-limit-guard.test.ts",
-     "supabase/functions/_shared/rate-limit-guard.ts",
-     "supabase/functions/check-login/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    11
    ],
    [
     "package-lock.json",
@@ -580961,6 +580997,14 @@
    [
     "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
     2
+   ],
+   [
+    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261225210000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
@@ -580996,14 +581040,6 @@
    ],
    [
     "docs/db/BACKUP_CHECKSUMS_2026-12-13.txt",
-    1
-   ],
-   [
-    "docs/db/BACKUP_CHECKSUMS_2026-12-15.txt",
-    1
-   ],
-   [
-    "docs/db/BACKUP_SCHEMA_ONLY_2026-12-15.sql",
     1
    ]
   ]

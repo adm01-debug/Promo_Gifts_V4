@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3419,
+ "migrations": 3420,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
  "avisos": [
-  "350 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "351 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -1158,6 +1158,7 @@
   "fn_sync_category_image_url_on_slug_change",
   "fn_sync_color_variation_group",
   "fn_sync_derived_product_flags",
+  "fn_sync_dimensions_display",
   "fn_sync_dynamic_collections",
   "fn_sync_image_type_code",
   "fn_sync_is_new_expires_at",
