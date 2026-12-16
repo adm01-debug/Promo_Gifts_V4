@@ -3609,3 +3609,4 @@ Versões que constam em `supabase_migrations.schema_migrations` de produção e 
 | `20261213140500` | supplier_credentials_para_vault.sql | `4bc6172f63857c5e30ef78772228ec76d69debd0d65a10432801a6b97a479410` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
 | `20261213150000` | spot_catalog_daily_sync.sql | `c2461eaa3d6b6b89a43651fe34c6cf7f61200a52164e895db170109020f4a3cf` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
 | `20261213160000` | revoga_execute_secd_internal_authenticated.sql | `585924b8b9c436151a4f9073d5a3085bd6df6dad5606cac20fbea157c7b4e499` | não registrado na época | aplicada, conferida no ledger em 15/12/2026 |
+| `20261226010000` | `20261226010000_fotos_por_cor_da_xbz.sql` | `f4ec36e236138ec5a7d4c1bf3529c7f429624257af96d3ca3572cff675d12ed5` | pendente — aplicar via `db-apply-migration.yml` (`version=20261226010000`), rotina noturna busca também a foto de cada cor da XBZ sem foto própria |
