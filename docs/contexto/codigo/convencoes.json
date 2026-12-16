@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)",
+   "chore: inventário do estado real 2026-W51 (#5452)",
    "fix(stock): rotina de estoque da ASIA volta a concluir pela API (#5466)",
    "fix(db): migration do modo lote passa na verificação prévia (#5489)",
-   "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)",
-   "fix(db): medidas longas não travam mais a promoção do kit (#5485)",
-   "chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)"
+   "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

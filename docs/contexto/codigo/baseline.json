@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "36681a68b5b600cab4b3296d12778b9cb2348c7e",
+  "commit": "0f9a1a1cc8c8f676f9bede218329f271e1b678a4",
   "branch": "main",
-  "data_commit": "2026-12-16T08:28:08-03:00",
+  "data_commit": "2026-12-16T08:40:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0f9a1a1c",
+    "data": "2026-12-16",
+    "assunto": "feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)"
+   },
+   {
+    "sha": "abf1ca38",
+    "data": "2026-12-16",
+    "assunto": "chore: inventário do estado real 2026-W51 (#5452)"
+   },
    {
     "sha": "36681a68",
     "data": "2026-12-16",
@@ -121,19 +131,9 @@
     "sha": "5a18c2c1",
     "data": "2026-12-14",
     "assunto": "fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)"
-   },
-   {
-    "sha": "e76dfead",
-    "data": "2026-12-14",
-    "assunto": "chore(resgate): corrige proveniencia dos arquivos de 14/12 (#5434)"
-   },
-   {
-    "sha": "ffc4649a",
-    "data": "2026-12-14",
-    "assunto": "fix(db): renumera webhooks_quote_order_discount para destravar a aplicacao em producao (#5437)"
    }
   ],
-  "arquivos_mudados_7d": 13264,
+  "arquivos_mudados_7d": 13266,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 65
+    "mudancas": 64
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 281
+    "commits": 280
    },
    {
     "autor": "dependabot[bot]",
@@ -309,12 +309,12 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 8
+    "commits": 9
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 13135,
+  "arquivos_total": 13137,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209669,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3422,
+  "migrations": 3423,
   "cron_jobs": 191,
   "testes": 3166,
   "workflows": 94,
