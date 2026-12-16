@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(ci): fotografia nova do esquema e versão só do banco (destrava o Gate E40) (#5473)",
    "chore(deps): semver nas versoes corrigidas do aviso GHSA-rfgr-cjwv-66j6 (#5475)",
    "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)",
    "chore(ci): métricas semanais 2026-W51 (#5449)",
-   "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)",
-   "chore(edge): remove o stub morto xbz-image-uploader (#5446)"
+   "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

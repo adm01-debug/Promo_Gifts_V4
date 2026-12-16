@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f4ade7257e` · branch `main` · 2026-12-16 00:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2f40b151e9` · branch `main` · 2026-12-16 03:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -758,6 +758,19 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `prod_audit.test_results` | `executed_at` | default "now"() |
 | `prod_audit.test_results` | `(tabela)` | CONSTRAINT "test_results_result_check" CHECK (("result" = ANY (ARRAY['pass'::"text", 'fail'::"text", 'warning'::"text", 'skip'::"text"]))) |
 | `prod_audit.test_results` | `(tabela)` | CONSTRAINT "test_results_severity_check" CHECK (("severity" = ANY (ARRAY['critical'::"text", 'high'::"text", 'medium'::"text", 'low'::"text", 'info'::"text"]))) |
+| `_bkp_f24_backfill_prata_20261211` | `id` | PK |
+| `_bkp_f24_backfill_prata_20261211` | `lote` | obrigatório |
+| `_bkp_f24_backfill_prata_20261211` | `tabela` | obrigatório; CHECK tabela IN ('produtos_padronizacao', 'produtos_padronizacao_variantes') |
+| `_bkp_f24_backfill_prata_20261211` | `linha_id` | obrigatório |
+| `_bkp_f24_backfill_prata_20261211` | `campo` | obrigatório |
+| `_bkp_f24_backfill_prata_20261211` | `valor_depois` | obrigatório |
+| `_bkp_f24_backfill_prata_20261211` | `saved_at` | default now() |
+| `_bkp_f3c_locked_fields` | `id` | PK |
+| `_bkp_f3c_locked_fields` | `product_id` | obrigatório |
+| `_bkp_f3c_locked_fields` | `locked_fields_antes` | obrigatório |
+| `_bkp_f3c_locked_fields` | `locked_fields_depois` | obrigatório |
+| `_bkp_f3c_locked_fields` | `executado_em` | obrigatório |
+| `_bkp_f3c_locked_fields` | `acao` | default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz') |
 | `_bkp_f4a_pca_criadas_20261209190000` | `id` | PK |
 | `_bkp_f4a_pca_criadas_20261209190000` | `product_id` | obrigatório |
 | `_bkp_f4a_pca_criadas_20261209190000` | `criado_em` | default now() |
@@ -789,26 +802,13 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_products_padronizacao_id_20261209150000` | `product_id` | PK |
 | `_bkp_products_padronizacao_id_20261209150000` | `copiado_em` | default now() |
 | `_bkp_profiles_org_20261206` | `id` | obrigatório |
-| `_bkp_spr_cor_requeue_20261220` | `id` | PK |
-| `_bkp_spr_cor_requeue_20261220` | `supplier_id` | obrigatório |
-| `_bkp_spr_cor_requeue_20261220` | `supplier_reference` | obrigatório |
-| `_bkp_spr_cor_requeue_20261220` | `status` | obrigatório |
-| `_bkp_spr_cor_requeue_20261220` | `attempts` | obrigatório |
-| `_bkp_spr_cor_requeue_20261220` | `saved_at` | default now() |
-| `_bkp_supplier_colors_cor_20261220` | `id` | PK |
-| `_bkp_supplier_colors_cor_20261220` | `supplier_id` | obrigatório |
-| `_bkp_supplier_colors_cor_20261220` | `name` | obrigatório |
-| `_bkp_supplier_colors_cor_20261220` | `saved_at` | default now() |
-| `_qa_pct_results` | `id` | obrigatório |
-| `_qa_pct_results` | `created_at` | default "now"() |
-| `access_blocked_log` | `id` | PK; default gen_random_uuid() |
-| `access_blocked_log` | `ip_address` | obrigatório |
-| `access_blocked_log` | `block_reason` | obrigatório |
-| `access_blocked_log` | `created_at` | default now() |
-| `access_security_settings` | `id` | PK; default gen_random_uuid() |
-| `access_security_settings` | `ip_whitelist_enabled` | default false |
-| `access_security_settings` | `city_whitelist_enabled` | default false |
-| `access_security_settings` | `block_unknown_locations` | default false |
+| `_bkp_pvp_products_20261213` | `id` | PK |
+| `_bkp_pvp_products_20261213` | `bkp_at` | default now() |
+| `_bkp_pvp_pv_20261213` | `id` | PK |
+| `_bkp_pvp_pv_20261213` | `product_id` | obrigatório |
+| `_bkp_pvp_pv_20261213` | `bkp_at` | default now() |
+| `_bkp_pvp_vss_20261213` | `bkp_op` | obrigatório |
+| `_bkp_pvp_vss_20261213` | `bkp_at` | default now() |
 | … +3224 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
@@ -1476,7 +1476,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `product_supply` | `sync_status` | **livre (sem enum/CHECK)** |  |
 | `product_sync_logs` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `product_videos` | `cloudflare_status` | **livre (sem enum/CHECK)** | `pending` |
-| `produtos_padronizacao` | `status` | `pending`, `standardized`, `rejected`, `promoted` | `pending` |
 | `produtos_padronizacao_variantes` | `status` | `pending`, `standardized`, `rejected`, `promoted` | `pending` |
 | `produtos_site_padronizacao` | `status` | `pending`, `standardized`, `rejected`, `promoted` | `pending` |
 | `role_migration_batches` | `status` | `pending`, `running`, `completed`, `failed`, `cancelled` | `pending` |
@@ -1517,6 +1516,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `simulation_runs` | `status` | **livre (sem enum/CHECK)** | `running` |
 | `quote_approval_tokens` | `status` | **livre (sem enum/CHECK)** | `active` |
 | `kit_share_tokens` | `status` | **livre (sem enum/CHECK)** | `active` |
+| `produtos_padronizacao` | `status` | `pending`, `standardized`, `rejected`, `promoted` | `pending` |
 | `supplier_customization_raw` | `status` | `pending`, `processing`, `processed`, `failed`, `skipped`, `quarantined` | `pending` |
 | `_deprecated_silver_products_20260606` | `norm_status` | `raw`, `normalizing`, `normalized`, `validated`, `rejected`, `promoted` | `raw` |
 | `_deprecated_silver_variants_20260606` | `norm_status` | `raw`, `normalizing`, `normalized`, `validated`, `rejected`, `promoted` | `raw` |
@@ -3465,6 +3465,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_products_without_images` | `SELECT "id" AS "product_id", "name" AS "product_name", "is_active", "created_at" FROM "public"."products" "p" WHERE (("is_active" = true) AND (NOT (EXISTS ( SELECT 1 FROM "public"."product_images" "pi" WHERE (("pi"."product_id" = "p"."id") AND ("pi"."is_active" = true)))))) ORDER BY "created_at" DES …` |
 | `v_products_without_video` | `SELECT "id" AS "product_id", "name", "sku", "is_active", "created_at" FROM "public"."products" "p" WHERE (("is_active" = true) AND (NOT (EXISTS ( SELECT 1 FROM "public"."product_videos" "pv" WHERE (("pv"."product_id" = "p"."id") AND ("pv"."is_active" = true) AND (("pv"."cloudflare_status")::"text" = …` |
 | `v_quote_seller_kpis` | `SELECT "q"."seller_id", "p"."full_name" AS "seller_name", "count"(*) AS "total_quotes", "count"(*) FILTER (WHERE ("q"."status" = 'draft'::"text")) AS "draft_count", "count"(*) FILTER (WHERE ("q"."status" = ANY (ARRAY['pending'::"text", 'sent'::"text", 'viewed'::"text"]))) AS "open_count", "count"(*) …` |
+| `v_r1_produto_familia` | `SELECT p.id AS product_id, p.sku, p.name, p.is_active, p.is_kit, p.category_id, p.created_at, p.promo_code, rg.family_code AS regra_family_code, CASE WHEN f.status = 'desativada' THEN NULL ELSE rg.family_code END AS family_code, f.status AS family_status, CASE WHEN p.category_id IS NULL THEN 'sem_ca …` |
+| `v_r1_produtos_sem_codigo` | `SELECT pf.product_id, pf.sku, pf.name, pf.is_kit, pf.category_id, c.name AS categoria, pf.motivo, pf.regra_family_code AS sigla_da_regra FROM public.v_r1_produto_familia pf LEFT JOIN public.categories c ON c.id = pf.category_id WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL` |
+| `v_r1_variante_sufixo` | `SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_s …` |
+| `v_r1_variantes_sem_codigo` | `SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'` |
 | `v_site_price_bands` | `WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) …` |
 | `v_full_scope_grants` | `SELECT sual.id AS audit_id, sual.created_at AS granted_at, sual.user_id AS granted_to_user_id, p.full_name AS granted_to_name, u.email AS granted_to_email, sual.action AS step_up_action, (sual.metadata->>'operation') AS operation, (sual.metadata->>'key_id')::uuid AS key_id, (sual.metadata->>'key_pre …` |
 | `v_color_hierarchy` | `SELECT cg.id AS group_id, cg.name AS group_name, cg.slug AS group_slug, cg.hex_code AS group_hex, cg.sort_order AS group_sort, cv.id AS variation_id, cv.name AS variation_name, cv.slug AS variation_slug, cv.hex_code AS variation_hex, cv.sort_order AS variation_sort FROM color_groups cg LEFT JOIN col …` |
@@ -3536,10 +3540,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `vw_rupture_live_divergence` | `WITH ls AS ( SELECT vss.id AS vss_id, COALESCE(vss.stock_main_warehouse, 0) + COALESCE(vss.stock_other_warehouses, 0) AS stock_live, vss.last_synced_at FROM variant_supplier_sources vss WHERE vss.is_active = true AND vss.removed_from_api IS DISTINCT FROM true ) SELECT m.vss_id, m.supplier_name, m.su …` |
 | `v_supplier_freshness` | `WITH sup AS ( SELECT s.id, s.code, s.name FROM public.suppliers s WHERE s.sync_enabled = true ), spr AS ( SELECT supplier_id, max(updated_at) FILTER (WHERE updated_at > COALESCE(GREATEST(site_enqueued_at, site_scraped_at, site_processed_at, stock_synced_at, stock_processed_at), '-infinity'::timestam …` |
 | `v_site_product_techniques` | `SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_ …` |
-| `v_r1_produto_familia` | `SELECT p.id AS product_id, p.sku, p.name, p.is_active, p.is_kit, p.category_id, p.created_at, p.promo_code, rg.family_code AS regra_family_code, CASE WHEN f.status = 'desativada' THEN NULL ELSE rg.family_code END AS family_code, f.status AS family_status, CASE WHEN p.category_id IS NULL THEN 'sem_ca …` |
-| `v_r1_variante_sufixo` | `SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_s …` |
-| `v_r1_produtos_sem_codigo` | `SELECT pf.product_id, pf.sku, pf.name, pf.is_kit, pf.category_id, c.name AS categoria, pf.motivo, pf.regra_family_code AS sigla_da_regra FROM public.v_r1_produto_familia pf LEFT JOIN public.categories c ON c.id = pf.category_id WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL` |
-| `v_r1_variantes_sem_codigo` | `SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'` |
 
 ### G.3 Funções de cálculo/decisão no código
 

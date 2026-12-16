@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f4ade7257e43b8c966adbea99eecd4cd9b1472da",
+  "sha": "2f40b151e92d27db9fe035bf446f9ae3388a1d46",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 00:48 UTC",
-  "files_total": 13052,
+  "generated_at": "2026-12-16 03:03 UTC",
+  "files_total": 13054,
   "code_files": 10766,
-  "code_lines": 1538405
+  "code_lines": 1538465
  },
  "version": "1.3.2",
- "facts_hash": "981c6c42e53f752e",
+ "facts_hash": "d5386d10fd45dc59",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -4340,6 +4340,148 @@
     "comment": "",
     "origin": "migration"
    },
+   "_bkp_f24_backfill_prata_20261211": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "lote",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "tabela",
+      "type": "text NOT NULL CHECK (tabela IN ('produtos_padronizacao', 'produtos_padronizacao_variantes'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "linha_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "campo",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "supplier_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "origem_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "valor_antes",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "valor_depois",
+      "type": "jsonb NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "saved_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     },
+     {
+      "name": "desfeito_em",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql",
+    "comment": "F2.4 (20261211020000): valor de antes e de depois de cada célula da Prata preenchida a partir do Ouro (rollback exato). desfeito_em marca o que o fn_f24_desfaz_backfill já devolveu. Nada é apagado. Sem acesso pelo app.",
+    "origin": "migration"
+   },
+   "_bkp_f3c_locked_fields": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
+     },
+     {
+      "name": "product_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
+     },
+     {
+      "name": "locked_fields_antes",
+      "type": "text[] NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
+     },
+     {
+      "name": "locked_fields_depois",
+      "type": "text[] NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
+     },
+     {
+      "name": "executado_em",
+      "type": "timestamptz NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
+     },
+     {
+      "name": "acao",
+      "type": "text NOT NULL DEFAULT 'recalculo' CHECK (acao IN ('recalculo', 'desfaz'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
+     },
+     {
+      "name": "desfaz_de",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql",
+    "comment": "F3c (20261211060000): backup de products.locked_fields antes/depois de cada execução de fn_f3c_recalcula_travas (acao=recalculo) e de fn_f3c_desfaz_recalculo (acao=desfaz). Só inserção. Não apagar: é o caminho de volta das travas.",
+    "origin": "migration"
+   },
    "_bkp_f4a_pad_cat_20261209190000": {
     "columns": [
      {
@@ -4977,6 +5119,186 @@
     "comment": "",
     "origin": "migration"
    },
+   "_bkp_pvp_products_20261213": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "color_swatches",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "bkp_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "_bkp_pvp_pv_20261213": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "product_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_quantity_1",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_quantity_2",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_quantity_3",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_quantity_4",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_quantity_5",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_quantity_6",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_date_1",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_date_2",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_date_3",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_date_4",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_date_5",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_date_6",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_entry_date",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "next_entry_quantity",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "bkp_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "_bkp_pvp_vss_20261213": {
+    "columns": [
+     {
+      "name": "bkp_op",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     },
+     {
+      "name": "bkp_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
+     }
+    ],
+    "constraints": [
+     "LIKE public.variant_supplier_sources INCLUDING DEFAULTS"
+    ],
+    "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "_bkp_spr_cor_requeue_20261220": {
     "columns": [
      {
@@ -5095,6 +5417,42 @@
     ],
     "constraints": [],
     "src": "supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "_bkp_vss_stock_synced_at_20261213": {
+    "columns": [
+     {
+      "name": "vss_id",
+      "type": "uuid PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
+     },
+     {
+      "name": "stock_synced_at_antes",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
+     },
+     {
+      "name": "stock_synced_at_novo",
+      "type": "timestamptz NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
+     },
+     {
+      "name": "saved_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -25612,387 +25970,6 @@
     "comment": "Produtos ativos cuja categoria exige escolha humana (pacote F4a). Só admin lê. A rotina nunca decide por pessoa: categoria travada (locked_fields) ou Prata humana não muda.",
     "origin": "migration"
    },
-   "produtos_padronizacao": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "raw_id",
-      "type": "uuid REFERENCES public.supplier_products_raw(id) ON DELETE SET NULL",
-      "fk": "supplier_products_raw.id ON DELETE SET NULL",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "supplier_id",
-      "type": "uuid NOT NULL REFERENCES public.suppliers(id)",
-      "fk": "suppliers.id",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "supplier_reference",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "product_id",
-      "type": "uuid REFERENCES public.products(id) ON DELETE SET NULL",
-      "fk": "products.id ON DELETE SET NULL",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "name",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "description",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "short_description",
-      "type": "varchar",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "cost_price",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "suggested_price",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "stock_quantity",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "primary_image_url",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "images",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "ncm_code",
-      "type": "varchar",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "weight_g",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "height_cm",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "width_cm",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "length_cm",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "dimensions_display",
-      "type": "varchar",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "box_length_cm",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "box_width_cm",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "box_height_cm",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "box_weight_kg",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "box_volume_cm3",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "box_quantity",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "box_inner_quantity",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "brand",
-      "type": "varchar",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "packing_type",
-      "type": "varchar",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "repacking_type",
-      "type": "varchar",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "capacities",
-      "type": "varchar",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "capacity_ml",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "min_quantity",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "warranty_months",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "ipi_rate",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "engraving_type",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "is_active",
-      "type": "boolean SET DEFAULT true not null",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "colors",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "status",
-      "type": "produtos_padronizacao_status NOT NULL DEFAULT 'pending'",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "validation_errors",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "standardized_at",
-      "type": "timestamptz",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "promoted_at",
-      "type": "timestamptz",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "updated_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
-     },
-     {
-      "name": "product_type",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260605223326_silver_widen_padronizacao_optionb.sql"
-     },
-     {
-      "name": "supplier_type",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260606110928_spot_item1_supplier_taxonomy_schema.sql"
-     },
-     {
-      "name": "supplier_seo_name",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260606113115_spot_item4_seo_enrich.sql"
-     },
-     {
-      "name": "certificates",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260606113416_spot_item5_extra_fields_schema.sql"
-     },
-     {
-      "name": "circumference_cm",
-      "type": "numeric",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260607190733_xbz_silver_add_circumference_and_categories.sql"
-     },
-     {
-      "name": "supplier_categories",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260607190733_xbz_silver_add_circumference_and_categories.sql"
-     },
-     {
-      "name": "aliquota_ipi",
-      "type": "NUMERIC",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20260608103303_xbz_silver_add_aliquota_ipi.sql"
-     },
-     {
-      "name": "categoria_id",
-      "type": "uuid REFERENCES public.categories(id)",
-      "fk": "categories.id",
-      "generated": "",
-      "src": "supabase/migrations/20261209140000_silver_guarda_categoria_decidida.sql"
-     },
-     {
-      "name": "tecnica_codigo",
-      "type": "varchar(30) REFERENCES public.tecnicas_gravacao(codigo)",
-      "fk": "tecnicas_gravacao.codigo",
-      "generated": "",
-      "src": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql"
-     }
-    ],
-    "constraints": [
-     "CONSTRAINT uq_pad_supplier_reference UNIQUE (supplier_id, supplier_reference)",
-     "constraint chk_promoted_requires_gold CHECK (status <> 'promoted' OR product_id IS NOT NULL)",
-     "constraint chk_supplier_reference_not_blank CHECK (btrim(supplier_reference) <> '')",
-     "constraint chk_pad_ref_nao_vazia CHECK (length(trim(supplier_reference)) > 0) NOT VALID",
-     "constraint chk_pad_custo_nao_negativo CHECK (cost_price IS NULL OR cost_price >= 0) NOT VALID",
-     "constraint chk_pad_promoted_tem_product CHECK (promoted_at IS NULL OR product_id IS NOT NULL) NOT VALID",
-     "constraint chk_pad_categoria_origem CHECK (categoria_origem IS NULL OR categoria_origem IN ('depara', 'humano', 'regra')), ADD CONSTRAINT chk_pad_categoria_com_origem CHECK (categoria_id IS NULL OR categoria_origem IS NOT NULL)",
-     "constraint chk_pad_tecnica_origem CHECK (tecnica_origem IS NULL OR tecnica_origem IN ('humano', 'depara', 'fornecedor')), ADD CONSTRAINT chk_pad_tecnica_com_origem CHECK (tecnica_codigo IS NULL OR tecnica_origem IS NOT NULL), ADD CONSTRAINT chk_pad_material_origem CHECK (material_origem IS NULL OR m …"
-    ],
-    "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql",
-    "comment": "SILVER oficial (Medallion). Bronze->Silver via fn_standardize_supplier (de-para supplier_field_mappings + fn_apply_transform); Silver->Gold via fn_promote_supplier. Fonte canonica de padronizacao de produtos.",
-    "origin": "migration"
-   },
    "produtos_padronizacao_variantes": {
     "columns": [
      {
@@ -26549,10 +26526,31 @@
      },
      {
       "name": "price_tiers",
-      "type": "jsonb",
+      "type": "\"jsonb\"",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261211040000_f24b_sm_site_promote_pela_prata.sql"
+      "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
+     },
+     {
+      "name": "caixa_master",
+      "type": "\"jsonb\"",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
+     },
+     {
+      "name": "ncm_code",
+      "type": "\"text\"",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
+     },
+     {
+      "name": "ipi_rate",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
      }
     ],
     "constraints": [],
@@ -37797,6 +37795,387 @@
     "comment": "Preferências individuais por usuário e categoria para notificações no aplicativo e por push.",
     "origin": "migration"
    },
+   "produtos_padronizacao": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "raw_id",
+      "type": "uuid REFERENCES public.supplier_products_raw(id) ON DELETE SET NULL",
+      "fk": "supplier_products_raw.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "supplier_id",
+      "type": "uuid NOT NULL REFERENCES public.suppliers(id)",
+      "fk": "suppliers.id",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "supplier_reference",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "product_id",
+      "type": "uuid REFERENCES public.products(id) ON DELETE SET NULL",
+      "fk": "products.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "name",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "short_description",
+      "type": "varchar",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "cost_price",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "suggested_price",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "stock_quantity",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "primary_image_url",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "images",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "ncm_code",
+      "type": "varchar",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "weight_g",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "height_cm",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "width_cm",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "length_cm",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "dimensions_display",
+      "type": "varchar",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "box_length_cm",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "box_width_cm",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "box_height_cm",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "box_weight_kg",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "box_volume_cm3",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "box_quantity",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "box_inner_quantity",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "brand",
+      "type": "varchar",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "packing_type",
+      "type": "varchar",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "repacking_type",
+      "type": "varchar",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "capacities",
+      "type": "varchar",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "capacity_ml",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "min_quantity",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "warranty_months",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "ipi_rate",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "engraving_type",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean SET DEFAULT true not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "colors",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "status",
+      "type": "produtos_padronizacao_status NOT NULL DEFAULT 'pending'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "validation_errors",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "standardized_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "promoted_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql"
+     },
+     {
+      "name": "product_type",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260605223326_silver_widen_padronizacao_optionb.sql"
+     },
+     {
+      "name": "supplier_type",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260606110928_spot_item1_supplier_taxonomy_schema.sql"
+     },
+     {
+      "name": "supplier_seo_name",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260606113115_spot_item4_seo_enrich.sql"
+     },
+     {
+      "name": "certificates",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260606113416_spot_item5_extra_fields_schema.sql"
+     },
+     {
+      "name": "circumference_cm",
+      "type": "numeric",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260607190733_xbz_silver_add_circumference_and_categories.sql"
+     },
+     {
+      "name": "supplier_categories",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260607190733_xbz_silver_add_circumference_and_categories.sql"
+     },
+     {
+      "name": "aliquota_ipi",
+      "type": "NUMERIC",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260608103303_xbz_silver_add_aliquota_ipi.sql"
+     },
+     {
+      "name": "categoria_id",
+      "type": "uuid REFERENCES public.categories(id)",
+      "fk": "categories.id",
+      "generated": "",
+      "src": "supabase/migrations/20261209140000_silver_guarda_categoria_decidida.sql"
+     },
+     {
+      "name": "tecnica_codigo",
+      "type": "varchar(30) REFERENCES public.tecnicas_gravacao(codigo)",
+      "fk": "tecnicas_gravacao.codigo",
+      "generated": "",
+      "src": "supabase/migrations/20261209180000_silver_guarda_tecnica_cor_material.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT uq_pad_supplier_reference UNIQUE (supplier_id, supplier_reference)",
+     "constraint chk_promoted_requires_gold CHECK (status <> 'promoted' OR product_id IS NOT NULL)",
+     "constraint chk_supplier_reference_not_blank CHECK (btrim(supplier_reference) <> '')",
+     "constraint chk_pad_ref_nao_vazia CHECK (length(trim(supplier_reference)) > 0) NOT VALID",
+     "constraint chk_pad_custo_nao_negativo CHECK (cost_price IS NULL OR cost_price >= 0) NOT VALID",
+     "constraint chk_pad_promoted_tem_product CHECK (promoted_at IS NULL OR product_id IS NOT NULL) NOT VALID",
+     "constraint chk_pad_categoria_origem CHECK (categoria_origem IS NULL OR categoria_origem IN ('depara', 'humano', 'regra')), ADD CONSTRAINT chk_pad_categoria_com_origem CHECK (categoria_id IS NULL OR categoria_origem IS NOT NULL)",
+     "constraint chk_pad_tecnica_origem CHECK (tecnica_origem IS NULL OR tecnica_origem IN ('humano', 'depara', 'fornecedor')), ADD CONSTRAINT chk_pad_tecnica_com_origem CHECK (tecnica_codigo IS NULL OR tecnica_origem IS NOT NULL), ADD CONSTRAINT chk_pad_material_origem CHECK (material_origem IS NULL OR m …"
+    ],
+    "src": "supabase/migrations/20260603221821_silver_02_produtos_padronizacao.sql",
+    "comment": "SILVER oficial (Medallion). Bronze->Silver via fn_standardize_supplier (de-para supplier_field_mappings + fn_apply_transform); Silver->Gold via fn_promote_supplier. Fonte canonica de padronizacao de produtos.",
+    "origin": "migration"
+   },
    "webhook_delivery_locks": {
     "columns": [
      {
@@ -40905,91 +41284,6 @@
     "comment": "",
     "origin": "migration"
    },
-   "_bkp_f24_backfill_prata_20261211": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "lote",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "tabela",
-      "type": "text NOT NULL CHECK (tabela IN ('produtos_padronizacao', 'produtos_padronizacao_variantes'))",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "linha_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "campo",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "supplier_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "origem_id",
-      "type": "uuid",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "valor_antes",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "valor_depois",
-      "type": "jsonb NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "saved_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     },
-     {
-      "name": "desfeito_em",
-      "type": "timestamptz",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20261211020000_f24_backfill_ouro_para_prata.sql",
-    "comment": "F2.4 (20261211020000): valor de antes e de depois de cada célula da Prata preenchida a partir do Ouro (rollback exato). desfeito_em marca o que o fn_f24_desfaz_backfill já devolveu. Nada é apagado. Sem acesso pelo app.",
-    "origin": "migration"
-   },
    "stock_snapshots_archive": {
     "columns": [
      {
@@ -41147,63 +41441,6 @@
     "comment": "Arquivo do histórico de estoque e custo (stock_snapshots). Recebe as linhas com mais de 60 dias ",
     "origin": "migration"
    },
-   "_bkp_f3c_locked_fields": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
-     },
-     {
-      "name": "product_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
-     },
-     {
-      "name": "locked_fields_antes",
-      "type": "text[] NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
-     },
-     {
-      "name": "locked_fields_depois",
-      "type": "text[] NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
-     },
-     {
-      "name": "executado_em",
-      "type": "timestamptz NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
-     },
-     {
-      "name": "acao",
-      "type": "text NOT NULL DEFAULT 'recalculo' CHECK (acao IN ('recalculo', 'desfaz'))",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
-     },
-     {
-      "name": "desfaz_de",
-      "type": "timestamptz",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20261211060000_f3c_recalcula_travas_com_backup_e_desfaz.sql",
-    "comment": "F3c (20261211060000): backup de products.locked_fields antes/depois de cada execução de fn_f3c_recalcula_travas (acao=recalculo) e de fn_f3c_desfaz_recalculo (acao=desfaz). Só inserção. Não apagar: é o caminho de volta das travas.",
-    "origin": "migration"
-   },
    "spot_catalog_absent_log": {
     "columns": [
      {
@@ -41310,222 +41547,6 @@
     ],
     "constraints": [],
     "src": "supabase/rollbacks/20261219110000_rollback.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "_bkp_pvp_vss_20261213": {
-    "columns": [
-     {
-      "name": "bkp_op",
-      "type": "text NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "bkp_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     }
-    ],
-    "constraints": [
-     "LIKE public.variant_supplier_sources INCLUDING DEFAULTS"
-    ],
-    "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "_bkp_pvp_pv_20261213": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid PRIMARY KEY",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "product_id",
-      "type": "uuid NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_quantity_1",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_quantity_2",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_quantity_3",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_quantity_4",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_quantity_5",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_quantity_6",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_date_1",
-      "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_date_2",
-      "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_date_3",
-      "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_date_4",
-      "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_date_5",
-      "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_date_6",
-      "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_entry_date",
-      "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "next_entry_quantity",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "bkp_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "_bkp_pvp_products_20261213": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "uuid PRIMARY KEY",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "color_swatches",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     },
-     {
-      "name": "bkp_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "_bkp_vss_stock_synced_at_20261213": {
-    "columns": [
-     {
-      "name": "vss_id",
-      "type": "uuid PRIMARY KEY",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
-     },
-     {
-      "name": "stock_synced_at_antes",
-      "type": "timestamptz",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
-     },
-     {
-      "name": "stock_synced_at_novo",
-      "type": "timestamptz NOT NULL",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
-     },
-     {
-      "name": "saved_at",
-      "type": "timestamptz NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20261220192000_medallion_1_4_fn_variant_stock_freshness_ouro.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -89438,6 +89459,22 @@
     "body": "SELECT \"q\".\"seller_id\", \"p\".\"full_name\" AS \"seller_name\", \"count\"(*) AS \"total_quotes\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'draft'::\"text\")) AS \"draft_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = ANY (ARRAY['pending'::\"text\", 'sent'::\"text\", 'viewed'::\"text\"]))) AS \"open_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'pending_approval'::\"text\")) AS \"pending_approval_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'approved'::\"text\")) AS \"approved_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'converted'::\"text\")) AS \"converted_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'e …",
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
+   "v_r1_produto_familia": {
+    "body": "SELECT p.id AS product_id, p.sku, p.name, p.is_active, p.is_kit, p.category_id, p.created_at, p.promo_code, rg.family_code AS regra_family_code, CASE WHEN f.status = 'desativada' THEN NULL ELSE rg.family_code END AS family_code, f.status AS family_status, CASE WHEN p.category_id IS NULL THEN 'sem_categoria' WHEN p.category_id = 'c0000000-0000-0000-0000-000000000000'::uuid THEN 'categoria_provisoria_outros' WHEN rg.family_code IS NULL THEN 'categoria_sem_regra' WHEN f.status = 'desativada' THEN 'sigla_reservada' ELSE 'ok' END AS motivo FROM public.products p LEFT JOIN LATERAL ( SELECT mt.group_ …",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
+   "v_r1_produtos_sem_codigo": {
+    "body": "SELECT pf.product_id, pf.sku, pf.name, pf.is_kit, pf.category_id, c.name AS categoria, pf.motivo, pf.regra_family_code AS sigla_da_regra FROM public.v_r1_produto_familia pf LEFT JOIN public.categories c ON c.id = pf.category_id WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
+   "v_r1_variante_sufixo": {
+    "body": "SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_sem_abreviacao' ELSE 'ok' END AS motivo, CASE WHEN cv.promo_abbr IS NOT NULL THEN count(*) OVER (PARTITION BY v.product_id, cv.promo_abbr) END AS grupo_total, CASE WHEN cv.promo_abbr IS NOT NULL AND v.is_active THEN count(*) FILTER (WHERE v.is_active) OVER (PARTITION BY v.product_id, cv.promo_abbr) E …",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
+   "v_r1_variantes_sem_codigo": {
+    "body": "SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
    "v_site_price_bands": {
     "body": "WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) AS preco_min_300, MIN(CASE WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario END) AS preco_min_500 FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = …",
     "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
@@ -89721,27 +89758,11 @@
    "v_site_product_techniques": {
     "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, 0 AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id WHERE pat.is_active = true AND tpg.ativo = true",
     "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
-   },
-   "v_r1_produto_familia": {
-    "body": "SELECT p.id AS product_id, p.sku, p.name, p.is_active, p.is_kit, p.category_id, p.created_at, p.promo_code, rg.family_code AS regra_family_code, CASE WHEN f.status = 'desativada' THEN NULL ELSE rg.family_code END AS family_code, f.status AS family_status, CASE WHEN p.category_id IS NULL THEN 'sem_categoria' WHEN p.category_id = 'c0000000-0000-0000-0000-000000000000'::uuid THEN 'categoria_provisoria_outros' WHEN rg.family_code IS NULL THEN 'categoria_sem_regra' WHEN f.status = 'desativada' THEN 'sigla_reservada' ELSE 'ok' END AS motivo FROM public.products p LEFT JOIN LATERAL ( SELECT mt.group_ …",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
-   },
-   "v_r1_variante_sufixo": {
-    "body": "SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_sem_abreviacao' ELSE 'ok' END AS motivo, CASE WHEN cv.promo_abbr IS NOT NULL THEN count(*) OVER (PARTITION BY v.product_id, cv.promo_abbr) END AS grupo_total, CASE WHEN cv.promo_abbr IS NOT NULL AND v.is_active THEN count(*) FILTER (WHERE v.is_active) OVER (PARTITION BY v.product_id, cv.promo_abbr) E …",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
-   },
-   "v_r1_produtos_sem_codigo": {
-    "body": "SELECT pf.product_id, pf.sku, pf.name, pf.is_kit, pf.category_id, c.name AS categoria, pf.motivo, pf.regra_family_code AS sigla_da_regra FROM public.v_r1_produto_familia pf LEFT JOIN public.categories c ON c.id = pf.category_id WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
-   },
-   "v_r1_variantes_sem_codigo": {
-    "body": "SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
    }
   },
   "sources": [
    "auditoria-supabase/propostas/P09_drift003_migration_ledger_reconciliation.sql",
-   "docs/db/BACKUP_SCHEMA_ONLY_2026-12-13.sql",
+   "docs/db/BACKUP_SCHEMA_ONLY_2026-12-15.sql",
    "docs/promo-champions/migration-helpers.sql",
    "docs/promo-champions/migration.sql",
    "medallion/migrations/001_create_silver_layer.sql",
@@ -89763,7 +89784,7 @@
    "recovery/migrations/20260511123935_purge_expired_step_up_artifacts.sql",
    "recovery/patches/D3.4_role_migration/functions.sql",
    "recovery/patches/D3.4_role_migration/patch.sql",
-   "supabase/baseline/20261224200000_baseline_schema.sql",
+   "supabase/baseline/20261224231000_baseline_schema.sql",
    "supabase/cron/cron-config.sql",
    "supabase/migrations-snapshot/ALL_IN_ONE.sql",
    "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
@@ -93693,6 +93714,7 @@
    "tests/sql/wave1_forward_only_migrations_test.sql"
   ],
   "rls": {
+   "esteira_rpcs_protegidas": "forced",
    "external_connections": "forced",
    "integration_credentials": "forced",
    "mcp_api_keys": "forced",
@@ -94091,7 +94113,6 @@
    "secd_execute_revoked": "enabled",
    "consent_logs": "enabled",
    "view_gate_backup": "forced",
-   "esteira_rpcs_protegidas": "forced",
    "issuer_companies": "enabled",
    "product_families": "enabled",
    "product_family_rules": "enabled",
@@ -121787,6 +121808,37 @@
    "column:quotes.freight_mix_mode": "Escolha do vendedor para o frete: misturar produtos na mesma caixa ou separar. NULL = sem escolha. Produto marcado como \"não mistura\" vence esta escolha.",
    "column:quotes.show_freight_plan_to_client": "true = o bloco \"Volumes estimados para transporte\" aparece no PDF e na proposta do cliente. Padrão false: o plano é interno.",
    "column:quotes.issuer_company_id": "DD-133: empresa que vai faturar; sai no rodape da proposta. NULL = proposta sem CNPJ/razao social.",
+   "table:produtos_padronizacao": "SILVER oficial (Medallion). Bronze->Silver via fn_standardize_supplier (de-para supplier_field_mappings + fn_apply_transform); Silver->Gold via fn_promote_supplier. Fonte canonica de padronizacao de produtos.",
+   "column:produtos_padronizacao.raw_id": "Origem no bronze (supplier_products_raw). ON DELETE SET NULL — apagar o raw não apaga a equivalência.",
+   "column:produtos_padronizacao.supplier_reference": "Referência do PAI no fornecedor (derivada na padronização). Única por supplier_id.",
+   "column:produtos_padronizacao.product_id": "Vínculo com o gold (products). Preenchido na promoção. SET NULL se o produto do gold for removido.",
+   "column:produtos_padronizacao.cost_price": "STAGING. Custo de entrada do fornecedor. Fonte canonica de custo por faixa: supplier_price_tiers. ~80% NULL por design.",
+   "column:produtos_padronizacao.images": "STAGING jsonb. URLs cruas. Normalizacao canonica: product_images.",
+   "column:produtos_padronizacao.dimensions_display": "Campo CANÔNICO de dimensões para exibição. Fonte: CombinedSizes (SPOT). combined_sizes é alias mantido para compatibilidade.",
+   "column:produtos_padronizacao.box_height_cm": "Altura da caixa mestre em cm. Convertido de BoxHeightMM (metros×100).\nNota: prod 94318 tem valor curado (29 cm) diferente do raw SPOT (22 cm) — raw incorreto.",
+   "column:produtos_padronizacao.brand": "Nome do fornecedor/marca comercial. Para SPOT: \"Spot | Stricker\" (comportamento correto e intencional).\nO campo Brand da API SPOT (hi!dea™, Branve, Ekston, Cerruti 1881) representa sub-linhas internas do fornecedor,\nnão a marca de venda ao catálogo. is_active=FALSE no mapeamento é proposital.",
+   "column:produtos_padronizacao.colors": "STAGING jsonb. Cores cruas do fornecedor. Normalizacao canonica: color_equivalences / supplier_colors.",
+   "column:produtos_padronizacao.status": "SSOT do ciclo de padronização (enum). Não confundir com is_active (visibilidade do produto).",
+   "column:produtos_padronizacao.validation_errors": "jsonb. Erros de validacao acumulados (preenchido quando status=rejected).",
+   "column:produtos_padronizacao.promoted_at": "Quando foi promovido ao gold. Coerência garantida por CHECK: se preenchido, product_id não é nulo.",
+   "column:produtos_padronizacao.combined_sizes": "ALIAS de dimensions_display. Mantido para compatibilidade com fn_standardize_raw e fn_promote_padronizacao. Sincronizado por trigger.",
+   "column:produtos_padronizacao.circumference_cm": "Circunferência em cm. Vem de site_data.dimensoes.circunferencia_cm via fn_xbz_enrich_from_site. Relevante para produtos cilíndricos (garrafas, copos, canecas térm.).",
+   "column:produtos_padronizacao.supplier_categories": "Categorias hierárquicas do site do fornecedor XBZ.\nEstrutura: [{nome, path, nivel (1=raiz, 2=sub), url}].\nAlimentada por fn_xbz_enrich_from_site via site_data.categorias.\nA resolução para category_id interno é feita via De→Para (supplier_category_mappings).",
+   "column:produtos_padronizacao.sub_brand": "Sub-marca/linha de produto dentro do fornecedor. Para SPOT: hi!dea™ | Branve | Ekston | Cerruti 1881.\nFonte: raw_data->>'Brand' (SPOT). Distinto de brand = nome do fornecedor.",
+   "column:produtos_padronizacao.sub_brand_id": "FK → supplier_sub_brands.id. Normalização da sub_brand para lookups e filtros.",
+   "column:produtos_padronizacao.catalog_schema": "Geração/segmento do catálogo SPOT ao qual o produto pertence.\n  active      = catálogo principal ativo (Catalogs contém \"SPOT\")\n  stockout    = esgotado/descontinuado (Catalogs contém \"Stockout\")\n  promotional = campanha promocional ex: \"TimeVaiBrasil2026\"\n  seasonal    = catálogo sazonal ex: \"Agendas 2027\"\nDerivado de supplier_categories. Prioridade: stockout > seasonal > promotional > active.",
+   "column:produtos_padronizacao.optional_packaging_refs": "Array jsonb de SKUs de embalagens opcionais extraídas da descrição (fn_extract_packaging_info). Promovido para products.optional_packaging_ref + product_packaging_compatibility.",
+   "column:produtos_padronizacao.included_packaging_mention": "Trecho da descrição indicando embalagem original inclusa. Promovido para product_included_packagings.",
+   "column:produtos_padronizacao.diameter_cm": "Diâmetro do produto em cm — adicionado jun/2026 para corrigir fn_promote_padronizacao (record s has no field diameter_cm)",
+   "column:produtos_padronizacao.categoria_id": "Categoria Promo ja decidida para o produto (F2.1). A promocao copia este valor para products.category_id.",
+   "column:produtos_padronizacao.categoria_origem": "De onde veio categoria_id: depara (dicionario do fornecedor), regra (nome do produto ou categoria atual mantida) ou humano (travada no produto ou escolhida na Prata).",
+   "column:produtos_padronizacao.categoria_decidida_em": "Quando categoria_id/categoria_origem mudaram pela ultima vez.",
+   "column:produtos_padronizacao.tecnica_codigo": "Tecnica de gravacao ja no padrao Promo (tecnicas_gravacao.codigo) (F2.2). Nulo = texto do fornecedor ainda nao traduzido. A promocao copia para products.engraving_type.",
+   "column:produtos_padronizacao.tecnica_origem": "De onde veio tecnica_codigo: humano (travada no produto ou escolhida na Prata), depara (supplier_value_mappings technique com destino valido) ou fornecedor (o texto do fornecedor ja e um codigo Promo).",
+   "column:produtos_padronizacao.tecnica_decidida_em": "Quando tecnica_codigo/tecnica_origem mudaram pela ultima vez.",
+   "column:produtos_padronizacao.material_type_ids": "Tipos de material (material_types.id) ja decididos para o produto (F2.2). So a escolha humana (material_origem = humano) e copiada para product_materials pela promocao.",
+   "column:produtos_padronizacao.material_origem": "De onde veio material_type_ids: humano (travado no produto ou escolhido na Prata), regra (vinculos que o Ouro ja tem, ligados pelos extratores) ou depara (nomes da Prata pelo dicionario do fornecedor ou pelo nome do tipo).",
+   "column:produtos_padronizacao.material_decidido_em": "Quando material_type_ids/material_origem mudaram pela ultima vez.",
    "table:stock_daily_summary": "Camada 2: Resumo diário de movimentação de estoque e preço por variante/fornecedor. Retenção permanente. Gerado automaticamente por job noturno via pg_cron.",
    "column:stock_daily_summary.id": "Identificador sequencial do resumo diário.",
    "column:stock_daily_summary.variant_supplier_source_id": "Registro de variante e fornecedor resumido.",
@@ -121871,6 +121923,8 @@
    "column:variant_supplier_sources.next_date_6": "Data restock slot 6. Hoje 0 registros.",
    "column:variant_supplier_sources.your_price": "Valor registrado no campo your_price para a variante e o fornecedor, em reais (BRL). Pode incluir centavos.",
    "column:variant_supplier_sources.stock_synced_at": "Quando o estoque desta fonte foi gravado a partir da Prata (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda.",
+   "column:variant_supplier_sources.stock_reliability": "Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor). Nulo = não informada. Medallion 1.3 / seção 0.A.",
+   "column:variant_supplier_sources.supplier_product_id": "Identificador do produto no fornecedor (texto, como o fornecedor envia). Nulo = não informado. Medallion 1.3 / seção 0.A.",
    "table:suppliers": "Cadastro de fornecedores de produtos e serviços, com dados comerciais, contatos, condições de compra e configurações de integração e sincronização.",
    "column:suppliers.id": "Identificador UUID do fornecedor.",
    "column:suppliers.name": "Nome do fornecedor.",
@@ -122141,6 +122195,7 @@
    "column:products.shipping_notes": "Observações de frete. fix_version=cadastro-produtos-audit-20260627-v1",
    "column:products.ships_separately": "Vai sempre em caixa própria no frete: frágil, líquido, volumoso. Vence a escolha do vendedor.",
    "column:products.promo_code": "R1: código Promo (SIGLA-0000). Imutável depois de gravado; só nasce do livro (FK composta).",
+   "column:v_products_has_video": "Medallion 4.3: true quando products.videos é array não vazio. Usado pelo selo de vídeo do card do catálogo (consulta leve, só logado).",
    "table:quote_approval_tokens": "Migrado do Lovable em 2026-05-22 (Lote A). Tokens públicos com assinatura eletrônica MP 2.200-2/2001.",
    "table:magazines": "Cabeçalho de revistas/catálogos comerciais. Guarda proprietário/organização, branding, opções de conteúdo, template, publicação/arquivamento, token público e controle de edição concorrente.",
    "table:discount_approval_requests": "Workflow de aprovação de desconto acima do limite. Vendedor solicita, supervisor+ aprova/rejeita. Schema oficial extraído de useDiscountApproval.ts.",
@@ -122299,6 +122354,8 @@
    "table:_bkp_categoria_20261206": "Copia da categoria dos abridores antes da 20261206220000 (rollback). Sem acesso pelo app.",
    "table:_bkp_categoria_20261208": "Copia da categoria dos produtos antes da 20261208160000 (rollback). Sem acesso pelo app.",
    "table:_bkp_desativacao_sem_pessoa_20261209": "Notas e status dos pedidos de desativacao aprovados sem pessoa e produtos reativados pela 20261209030000 (rollback). Sem acesso pelo app.",
+   "table:_bkp_f24_backfill_prata_20261211": "F2.4 (20261211020000): valor de antes e de depois de cada célula da Prata preenchida a partir do Ouro (rollback exato). desfeito_em marca o que o fn_f24_desfaz_backfill já devolveu. Nada é apagado. Sem acesso pelo app.",
+   "table:_bkp_f3c_locked_fields": "F3c (20261211060000): backup de products.locked_fields antes/depois de cada execução de fn_f3c_recalcula_travas (acao=recalculo) e de fn_f3c_desfaz_recalculo (acao=desfaz). Só inserção. Não apagar: é o caminho de volta das travas.",
    "table:_bkp_gravacao_squeeze_20261206": "Copia da gravacao das garrafas antes da 20261206233000 (rollback). Sem acesso pelo app.",
    "table:_bkp_kit_material_20261205": "Copia do material das pecas de kit antes da 20261205103100 (rollback). Sem acesso pelo app.",
    "table:_bkp_kit_material_20261205b": "Copia do material das pecas de kit antes da 20261205140100 (rollback). Sem acesso pelo app.",
@@ -122501,6 +122558,8 @@
    "column:category_variation_types.is_required": "Se TRUE, produtos desta categoria DEVEM ter esta variação",
    "column:category_variation_types.inherit_from_parent": "Se TRUE, subcategorias herdam automaticamente esta configuração",
    "table:cf_recon_inflight": "Mapa request_id->image_id das sondas pg_net em voo (reconciliação CF).",
+   "table:ci_vitality_alerts": "Alertas de vitalidade da CI. No maximo um aberto por (repo, veredito); fechado ",
+   "table:ci_vitality_snapshots": "Uma linha por verificacao do monitor de vitalidade da CI (ci-vitality-monitor). ",
    "table:city_whitelist": "Lista de cidades autorizadas para acesso ao sistema.\nConsumida por fn_check_login_allowed() quando\naccess_security_settings.city_whitelist_enabled = true.\n\nDEPENDENCIA: requer resolucao de IP -> cidade antes de\nchamar fn_check_login_allowed (p_city). Sem servico de\ngeolocalizacao (ex: ip-api.com), este controle fica inativo\nmesmo com city_whitelist_enabled = true.\n\nREGRA: tabela vazia + flag ativo = FAIL OPEN (nao bloqueia).\nComparacao case-insensitive: upper(city_name) = upper(p_city).\n\nUNIQUE em (city_name, state, country_code) — ja existia.\nIndice parcial: idx_city_whitelist_active_city.",
    "column:city_whitelist.city_name": "Nome da cidade autorizada. Comparacao case-insensitive\nvia upper() no indice e na fn_check_login_allowed.\nEx: \"Sao Paulo\", \"Campinas\", \"Rio de Janeiro\".",
    "column:city_whitelist.state": "UF do estado (opcional). Ex: SP, RJ, MG.\nUsado apenas para identificacao — a comparacao em\nfn_check_login_allowed usa so city_name.",
@@ -122571,6 +122630,9 @@
    "table:company_email_patterns": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém escreve nem lê: sem .from() em src ou edges (só types.ts); única leitura é a view v_top_patterns (baseline:94376-94383), também sem uso (auditoria docs/auditoria-planejado-nao-implementado-2026-11-28/anexo-bruto/bi-inteligencia-relatorios.md:101).… || Anterior: Padrões de endereço de e-mail por domínio de empresa, com confiança, servidor MX, provedor e sinais de domínio catch-all.",
    "table:component_media": "Mídias de componentes de produto, com tipo image/video, URL, título, ordem e indicação de capa. component_id e product_id são identificadores textuais sem FK declarada no schema atual.",
    "table:connection_test_history": "Histórico de testes de conectividade de uma external_connection, incluindo latência por fase de rede, resposta HTTP, erro e origem do teste.",
+   "table:consent_logs": "Aceite de Termos de Uso / Politica de Privacidade (LGPD). Log imutavel: sem policy de UPDATE/DELETE.",
+   "column:consent_logs.version": "Versao do documento aceito/revogado (ex.: TERMS_VERSION do app).",
+   "column:consent_logs.granted": "true = consentimento dado; false = revogado (linha nova, nunca UPDATE).",
    "table:content_articles": "SEO M5 (2026-06-27): Artigos de blog para Topical Authority.\nDocumentada em DOC_MODULO_SEO_COMPLETO.md como \"content_articles\" mas nunca criada.\nfix_version: seo_content_articles_v1_20260627\nLovable bot: NÃO alterar constraints de status nem remover RLS policies.",
    "table:conversation_audit_logs": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só pela função expert_chat_update_status (baseline:10901-10910) e por policies de conversation_event_history/conversation_delivery_status (baseline:109873, 110235, 110708). Essa função e expert_chat_log_event (baseline:10864) não têm chamador: o chat real usa… || Anterior: Auditoria de sessões de conversa, com usuário, início/fim, estimativa de tokens, estado e metadados do cliente.",
    "table:conversation_event_history": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só a função expert_chat_log_event (baseline:10870), sem chamador em src/edges/crons, e policies que a ligam a conversation_audit_logs (baseline:109872, 110234). O chat atual guarda texto simples em expert_messages (baseline:81212: role, content), sem mídia;… || Anterior: Histórico de eventos multimodais de conversa (texto, imagem, áudio, vídeo, arquivo ou sistema), com payload de mídia, tokens e request_id.",
@@ -122602,6 +122664,7 @@
    "table:endomarketing_themes": "Temas de endomarketing (comunicação interna) para classificar produtos. Separado de datas comemorativas/público-alvo.",
    "table:enriched_contacts": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém no app: 0 ocorrências em src/ e supabase/functions. Só a função li_upsert_enriched_contact (baseline:65206, sem chamador no repo, grant a service_role), o trigger trg_ec_updated_at (baseline:106569) e as views v_needs_enrichment/v_enrichment_stats. A… || Anterior: Cadastro enriquecido de contatos profissionais, com perfis, e-mails/telefones, confiança e origem dos dados. Contém dados pessoais; aplicar políticas de acesso e retenção apropriadas.",
    "table:enrichment_log": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. 0 ocorrências em src/ e edges; nenhum trigger nem cron. Só a view v_monthly_costs a lê (baseline:92438), e essa view também não é usada. A policy li_deny_anon bloqueia authenticated e anon || Anterior: Histórico de tentativas de enriquecimento de contatos, incluindo provedor, nível, sucesso, dados encontrados, erros, créditos/custo e duração.",
+   "table:esteira_rpcs_protegidas": "RPCs internas da esteira (medallion/ETL) que nao podem ser executaveis por anon/authenticated. Mantida pelo relock automatico 20261214140000.",
    "table:expert_conversations": "Conversas do módulo Expert associadas a um vendedor e, opcionalmente, a um cliente; guarda título e timestamps.",
    "table:expert_messages": "Mensagens ordenadas de uma conversa Expert, com papel do emissor, conteúdo e timestamp.",
    "table:external_connections": "Cadastro de conexões a serviços externos, com tipo, configuração não secreta, referências a secrets e estado do último teste. Segredos devem permanecer no cofre/armazenamento de secrets.",
@@ -122712,6 +122775,9 @@
    "table:magazine_public_view_events_2027_02": "Partição mensal de 2027-02 da tabela public.magazine_public_view_events. Os eventos armazenam hashes e metadados de visualização pública; consultar a tabela pai para buscas unificadas.",
    "table:magazine_public_view_events_default": "Partição DEFAULT da tabela public.magazine_public_view_events para datas fora das partições mensais existentes.",
    "table:magazine_reader_state": "Estado de leitura de um visitante para uma revista compartilhada, associado ao hash do token e fingerprint; armazena última página e bookmarks sem guardar o token público em claro.",
+   "table:magazine_recipient_links": "Link da revista por destinatário (contato do CRM Singu). Escrita só via RPC magazine_recipient_link_create/_revoke.",
+   "table:magazine_recipient_open_network": "IP e User-Agent completos de cada abertura. Leitura só para admin (decisão do dono, 2026-12-13).",
+   "table:magazine_recipient_opens": "Cada abertura de um link por destinatário (recarga do mesmo aparelho em até 30 min conta como a mesma abertura). Escrita só via RPC.",
    "table:magazine_templates": "Templates personalizados de revista pertencentes a um usuário e opcionalmente compartilhados na organização; preserva branding e configurações de conteúdo.",
    "table:magazine_templates_catalog": "MANTIDO (catalogado 2026-12-09): Lista dos 12 templates de revista válidos (família visual e produtos por página). O banco usa a lista para recusar template_id | Uso: RPCs magazine_create_v2 (baseline:65922), magazine_import_local_v2 (:66369) e magazine_update_metadata_v2 (:67157). As duas primeiras são chamadas por… || Anterior: Catálogo de templates de revista disponíveis, com família visual, quantidade de produtos por página e estado ativo.",
    "table:magazine_view_rollup_watermark": "Singleton. Marca d'água do rollup de view_count. Garante exactly-once entre o cron horário e o nightly.",
@@ -123034,37 +123100,6 @@
    "column:product_views.product_id": "UUID do produto visualizado. FK para products.id. Migrado de TEXT→UUID em 2026-06-12.",
    "table:produto_ramo_atividade": "Relacionamento N:N entre produtos e ramos de atividade",
    "table:produtos_categoria_pendencias": "Produtos ativos cuja categoria exige escolha humana (pacote F4a). Só admin lê. A rotina nunca decide por pessoa: categoria travada (locked_fields) ou Prata humana não muda.",
-   "table:produtos_padronizacao": "SILVER oficial (Medallion). Bronze->Silver via fn_standardize_supplier (de-para supplier_field_mappings + fn_apply_transform); Silver->Gold via fn_promote_supplier. Fonte canonica de padronizacao de produtos.",
-   "column:produtos_padronizacao.raw_id": "Origem no bronze (supplier_products_raw). ON DELETE SET NULL — apagar o raw não apaga a equivalência.",
-   "column:produtos_padronizacao.supplier_reference": "Referência do PAI no fornecedor (derivada na padronização). Única por supplier_id.",
-   "column:produtos_padronizacao.product_id": "Vínculo com o gold (products). Preenchido na promoção. SET NULL se o produto do gold for removido.",
-   "column:produtos_padronizacao.cost_price": "STAGING. Custo de entrada do fornecedor. Fonte canonica de custo por faixa: supplier_price_tiers. ~80% NULL por design.",
-   "column:produtos_padronizacao.images": "STAGING jsonb. URLs cruas. Normalizacao canonica: product_images.",
-   "column:produtos_padronizacao.dimensions_display": "Campo CANÔNICO de dimensões para exibição. Fonte: CombinedSizes (SPOT). combined_sizes é alias mantido para compatibilidade.",
-   "column:produtos_padronizacao.box_height_cm": "Altura da caixa mestre em cm. Convertido de BoxHeightMM (metros×100).\nNota: prod 94318 tem valor curado (29 cm) diferente do raw SPOT (22 cm) — raw incorreto.",
-   "column:produtos_padronizacao.brand": "Nome do fornecedor/marca comercial. Para SPOT: \"Spot | Stricker\" (comportamento correto e intencional).\nO campo Brand da API SPOT (hi!dea™, Branve, Ekston, Cerruti 1881) representa sub-linhas internas do fornecedor,\nnão a marca de venda ao catálogo. is_active=FALSE no mapeamento é proposital.",
-   "column:produtos_padronizacao.colors": "STAGING jsonb. Cores cruas do fornecedor. Normalizacao canonica: color_equivalences / supplier_colors.",
-   "column:produtos_padronizacao.status": "SSOT do ciclo de padronização (enum). Não confundir com is_active (visibilidade do produto).",
-   "column:produtos_padronizacao.validation_errors": "jsonb. Erros de validacao acumulados (preenchido quando status=rejected).",
-   "column:produtos_padronizacao.promoted_at": "Quando foi promovido ao gold. Coerência garantida por CHECK: se preenchido, product_id não é nulo.",
-   "column:produtos_padronizacao.combined_sizes": "ALIAS de dimensions_display. Mantido para compatibilidade com fn_standardize_raw e fn_promote_padronizacao. Sincronizado por trigger.",
-   "column:produtos_padronizacao.circumference_cm": "Circunferência em cm. Vem de site_data.dimensoes.circunferencia_cm via fn_xbz_enrich_from_site. Relevante para produtos cilíndricos (garrafas, copos, canecas térm.).",
-   "column:produtos_padronizacao.supplier_categories": "Categorias hierárquicas do site do fornecedor XBZ.\nEstrutura: [{nome, path, nivel (1=raiz, 2=sub), url}].\nAlimentada por fn_xbz_enrich_from_site via site_data.categorias.\nA resolução para category_id interno é feita via De→Para (supplier_category_mappings).",
-   "column:produtos_padronizacao.sub_brand": "Sub-marca/linha de produto dentro do fornecedor. Para SPOT: hi!dea™ | Branve | Ekston | Cerruti 1881.\nFonte: raw_data->>'Brand' (SPOT). Distinto de brand = nome do fornecedor.",
-   "column:produtos_padronizacao.sub_brand_id": "FK → supplier_sub_brands.id. Normalização da sub_brand para lookups e filtros.",
-   "column:produtos_padronizacao.catalog_schema": "Geração/segmento do catálogo SPOT ao qual o produto pertence.\n  active      = catálogo principal ativo (Catalogs contém \"SPOT\")\n  stockout    = esgotado/descontinuado (Catalogs contém \"Stockout\")\n  promotional = campanha promocional ex: \"TimeVaiBrasil2026\"\n  seasonal    = catálogo sazonal ex: \"Agendas 2027\"\nDerivado de supplier_categories. Prioridade: stockout > seasonal > promotional > active.",
-   "column:produtos_padronizacao.optional_packaging_refs": "Array jsonb de SKUs de embalagens opcionais extraídas da descrição (fn_extract_packaging_info). Promovido para products.optional_packaging_ref + product_packaging_compatibility.",
-   "column:produtos_padronizacao.included_packaging_mention": "Trecho da descrição indicando embalagem original inclusa. Promovido para product_included_packagings.",
-   "column:produtos_padronizacao.diameter_cm": "Diâmetro do produto em cm — adicionado jun/2026 para corrigir fn_promote_padronizacao (record s has no field diameter_cm)",
-   "column:produtos_padronizacao.categoria_id": "Categoria Promo ja decidida para o produto (F2.1). A promocao copia este valor para products.category_id.",
-   "column:produtos_padronizacao.categoria_origem": "De onde veio categoria_id: depara (dicionario do fornecedor), regra (nome do produto ou categoria atual mantida) ou humano (travada no produto ou escolhida na Prata).",
-   "column:produtos_padronizacao.categoria_decidida_em": "Quando categoria_id/categoria_origem mudaram pela ultima vez.",
-   "column:produtos_padronizacao.tecnica_codigo": "Tecnica de gravacao ja no padrao Promo (tecnicas_gravacao.codigo) (F2.2). Nulo = texto do fornecedor ainda nao traduzido. A promocao copia para products.engraving_type.",
-   "column:produtos_padronizacao.tecnica_origem": "De onde veio tecnica_codigo: humano (travada no produto ou escolhida na Prata), depara (supplier_value_mappings technique com destino valido) ou fornecedor (o texto do fornecedor ja e um codigo Promo).",
-   "column:produtos_padronizacao.tecnica_decidida_em": "Quando tecnica_codigo/tecnica_origem mudaram pela ultima vez.",
-   "column:produtos_padronizacao.material_type_ids": "Tipos de material (material_types.id) ja decididos para o produto (F2.2). So a escolha humana (material_origem = humano) e copiada para product_materials pela promocao.",
-   "column:produtos_padronizacao.material_origem": "De onde veio material_type_ids: humano (travado no produto ou escolhido na Prata), regra (vinculos que o Ouro ja tem, ligados pelos extratores) ou depara (nomes da Prata pelo dicionario do fornecedor ou pelo nome do tipo).",
-   "column:produtos_padronizacao.material_decidido_em": "Quando material_type_ids/material_origem mudaram pela ultima vez.",
    "table:produtos_padronizacao_variantes": "SILVER oficial (Medallion) — variantes. Staging raw_id->pad_id->variant_id. Bronze->Silver via fn_standardize_variant; Silver->Gold via fn_promote_variants_of_parent.",
    "column:produtos_padronizacao_variantes.parent_reference": "Referência do pai (texto). Para o vínculo confiável use pad_id; parent_reference pode ter pontas soltas se o pai foi removido.",
    "column:produtos_padronizacao_variantes.variant_reference": "Referência da VARIANTE no fornecedor. Única por supplier_id.",
@@ -123080,6 +123115,9 @@
    "column:produtos_padronizacao_variantes.size_width_cm": "PRATA: largura do têxtil por SKU em cm (Spot: SizeWidthCM). Clamp (0,300]",
    "column:produtos_padronizacao_variantes.color_origem": "De onde veio color_id (F2.2): regra (fn_match_canonical_color no gatilho), fornecedor (id veio na carga), humano (trocado depois sem passar pela regra) ou legado (ja existia antes do registro de origem e a regra de hoje daria outro valor).",
    "column:produtos_padronizacao_variantes.stock_synced_at": "Quando o estoque desta variante foi gravado na Prata a partir do Bronze (fn_xbz_stock_fast_sync_v3). Só avança quando o valor muda.",
+   "column:produtos_padronizacao_variantes.stock_main_warehouse": "Estoque do armazém principal informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A.",
+   "column:produtos_padronizacao_variantes.stock_other_warehouses": "Estoque dos demais armazéns informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A.",
+   "column:produtos_padronizacao_variantes.stock_reliability": "Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor, ex.: \"100%\"). Nulo = não informada. Medallion 1.3 / seção 0.A.",
    "table:produtos_site_padronizacao": "MANTIDO (catalogado 2026-12-09): Prata da vitrine do site da XBZ (site_data do Bronze), 1 linha por produto-pai; e promovida a Ouro por | Uso: Cron xbz-site-scrape (1,31 1-8 * * *) -> fn_xbz_site_tick, que chama fn_site_to_silver_all (grava a tabela), fn_site_flag_divergent e fn_site_promote_to_gold… || Anterior: Silver intermediario (DE->PARA) da VITRINE xbzbrindes (site_data do Bronze). Grao = produto-pai (CodigoAmigavel limpo). Espelha convencoes de produtos_padronizacao. Merge para Gold via promote (fase seguinte).",
    "column:produtos_site_padronizacao.brand": "Marca do produto (WP brands taxonomy). XBZ: null.",
    "column:produtos_site_padronizacao.moq": "Multiplo minimo de venda (WP add_to_cart.multiple_of). XBZ: null.",
@@ -123087,6 +123125,10 @@
    "column:produtos_site_padronizacao.regular_price": "Preco normal/lista sem promocao (WP prices.regular_price). XBZ: null.",
    "column:produtos_site_padronizacao.sale_price": "Preco promocional (WP prices.sale_price). XBZ: null.",
    "column:produtos_site_padronizacao.is_on_sale": "Produto em promocao (WP on_sale). XBZ: null.",
+   "column:produtos_site_padronizacao.price_tiers": "F2.4b: faixas de preco da raspagem autenticada do site da Só Marcas (site_data.price_tiers). Prata do dado que fn_sm_site_promote leva ao Ouro (product_properties price_tiers_sm).",
+   "column:produtos_site_padronizacao.caixa_master": "F2.4b: caixa master do site da Só Marcas (site_data.caixa_master: dims, qtd, peso_kg). Alimenta product_properties caixa_master_sm e, so se nulos, products.box_quantity/box_weight_kg.",
+   "column:produtos_site_padronizacao.ncm_code": "F2.4b: NCM lido do site da Só Marcas (site_data.ncm_site). Entra no Ouro so se products.ncm_code for nulo.",
+   "column:produtos_site_padronizacao.ipi_rate": "F2.4b: IPI (%) lido do site da Só Marcas (site_data.ipi_site). Entra no Ouro so se products.ipi_rate for nulo.",
    "table:property_definitions": "Catálogo de propriedades de produtos (baseado na API SPOT)",
    "column:property_definitions.id": "Identificador UUID da definição da propriedade.",
    "column:property_definitions.code": "Código único normalizado da propriedade",
@@ -123158,6 +123200,7 @@
    "table:schema_signature_drift_allowlist": "MELHORIA4 schema_drift_local_guard_v1: mudancas de schema intencionais a ignorar no drift local. column_name NULL = tabela inteira.",
    "table:schema_signature_drift_log": "MELHORIA4 schema_drift_local_guard_v1: historico de checagens de drift intra-projeto.",
    "table:search_analytics": "Eventos agregáveis de busca, com termo, contexto, quantidade de resultados e vendedor associado quando disponível.",
+   "table:secd_execute_revoked": "Funcoes SECURITY DEFINER cujo EXECUTE foi revogado de anon/authenticated (anexo A linha 72). Rollback re-concede e apaga as linhas.",
    "table:secret_rotation_log": "Auditoria de set/rotate de secrets. Lookup via secrets-manager.action=rotation_history.",
    "table:security_settings": "Configurações de segurança em formato chave/valor JSONB. Alterações devem ser restritas e auditadas; documentar em cada registro o escopo e os efeitos da configuração.",
    "table:seller_cart_items": "Linhas de produto de um carrinho do vendedor. Guarda snapshots de nome, SKU, imagem, preço unitário, quantidade, cor e observações; cart_id liga ao cabeçalho.",
@@ -123209,6 +123252,8 @@
    "column:supplier_products_raw.site_data": "Trilha SITE (scraping da vitrine): payload completo da pagina do produto-pai (galeria, video, categorias, gravacao, dimensoes extra). Imutavel; tratamento no silver. Replicado nas variantes do mesmo CodigoAmigavel.",
    "column:supplier_products_raw.site_status": "Estado da trilha de site (scraping): pending->processing->processed/failed/skipped.",
    "column:supplier_products_raw.site_fetch_req_id": "pg_net request id da busca de site em voo (padrao fire/collect do scraper).",
+   "table:spot_catalog_absent_log": "Historico append-only de produto SPOT desativado (ou reativado) por ausencia/presenca no feed OptionalsComplete.",
+   "table:spot_catalog_collect_log": "Trilha de auditoria do ciclo diario de catalogo SPOT (OptionalsComplete) via pg_net. Uma linha por fase.",
    "table:spot_health_log": "Snapshots de saúde do catálogo SPOT, agregando cobertura de produtos/imagens e estado de vídeos/importação para acompanhamento operacional.",
    "table:spot_stock_collect_log": "Trilha de auditoria da coleta horaria de estoque SPOT via pg_net. Uma linha por fase (auth, stocks, harvest).",
    "column:spot_stock_collect_log.bronze_written": "Linhas de supplier_products_raw gravadas via upsert_supplier_stock_raw nesta resposta (mesmo que o import falhe depois).",
@@ -123238,6 +123283,7 @@
    "column:stock_snapshots.change_type": "Tipo de alteração que originou o snapshot.",
    "column:stock_snapshots.captured_at": "Data e hora em que a alteração foi registrada no snapshot.",
    "column:stock_snapshots.sync_source": "Origem da sincronização que produziu o snapshot.",
+   "table:stock_snapshots_archive": "Arquivo do histórico de estoque e custo (stock_snapshots). Recebe as linhas com mais de 60 dias ",
    "table:supplier_attribute_definitions": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém. Nenhuma função, view, cron ou código a lê ou grava (citada_no_banco=false). Em src/ e edges só aparece em listas de nomes: src/lib/external-db/tables.ts:52 (@deprecated), rest-native.ts:77, supabase/functions/external-db-inspect/index.ts:100 e… || Anterior: Inventário de atributos descobertos na API de cada fornecedor, com chave/nome original, tipo, unidade, exemplos e payload. Registra se o atributo foi mapeado para o vocabulário interno.",
    "table:supplier_branches": "Filiais de fornecedores. Cada fornecedor pode faturar de UFs diferentes (ex: Spot MG/SP, Asia SC/SP). A UF da filial impacta diretamente o calculo de ICMS e CFOP.",
    "column:supplier_branches.default_cst": "CST padrão dessa filial. Ex: 100 (importado), 500 (nacional), 060 (ST). Herdado por novos produtos vinculados.",
@@ -123385,6 +123431,7 @@
    "table:video_sim_results": "LEGADO (catalogado 2026-12-09, mantido, nao apagar): Só fn_video_sim_upsert (baseline:56026, service_role) alimentada por script externo único com fn_video_sim_export (56006). Nenhum leitor em src/, edges, cron ou views. Policy sim_read (baseline:114583) está aberta a anon+authenticated com USING(true), mas o… || Anterior: Resultados temporários de verificação/simulação de vídeos por fornecedor e YouTube ID, incluindo dimensões atuais/máximas, estado de fila e erro.",
    "table:video_types": "Vocabulário de tipos de vídeo de produto, com nomes, categoria e parâmetros de reprodução. product_videos.video_type_id referencia este catálogo.",
    "table:video_variant_links": "Vínculos auxiliares entre identificadores de vídeo e variante/produto, com rótulo e cor da variante e código do fornecedor.",
+   "table:view_gate_backup": "Corpo original das views antes do gate por role. Usado por supabase/rollbacks/20261214130000_rollback.sql.",
    "table:visual_search_feedback": "Feedback de usuários sobre resultados de busca visual, incluindo análise original, correção, termos de busca, produto associado e relevância percebida.",
    "table:voice_command_logs": "Histórico de comandos de voz processados, com transcrição, ação interpretada, resposta, payload e resultado. Revisar retenção e acesso por conter texto potencialmente sensível.",
    "table:webhook_deliveries": "Tentativas de entrega de webhooks de saída, com evento, resposta HTTP, estado de sucesso, erro e número da tentativa. payload pode conter dados comerciais e deve ser tratado conforme as permissões de acesso.",
@@ -123586,32 +123633,6 @@
    "column:mockups.asset_path": "Caminho do mockup dentro do bucket mockup-assets (sem URL). Preferir este campo a mockup_url: a URL é assinada na leitura.",
    "column:mockups.layout_asset_path": "Caminho do layout dentro do bucket mockup-assets.",
    "column:mockups.logo_asset_path": "Caminho do logo aplicado dentro do bucket mockup-assets.",
-   "table:_bkp_f24_backfill_prata_20261211": "F2.4 (20261211020000): valor de antes e de depois de cada célula da Prata preenchida a partir do Ouro (rollback exato). desfeito_em marca o que o fn_f24_desfaz_backfill já devolveu. Nada é apagado. Sem acesso pelo app.",
-   "column:produtos_site_padronizacao.price_tiers": "F2.4b: faixas de preco da raspagem autenticada do site da Só Marcas (site_data.price_tiers). Prata do dado que fn_sm_site_promote leva ao Ouro (product_properties price_tiers_sm).",
-   "column:produtos_site_padronizacao.caixa_master": "F2.4b: caixa master do site da Só Marcas (site_data.caixa_master: dims, qtd, peso_kg). Alimenta product_properties caixa_master_sm e, so se nulos, products.box_quantity/box_weight_kg.",
-   "column:produtos_site_padronizacao.ncm_code": "F2.4b: NCM lido do site da Só Marcas (site_data.ncm_site). Entra no Ouro so se products.ncm_code for nulo.",
-   "column:produtos_site_padronizacao.ipi_rate": "F2.4b: IPI (%) lido do site da Só Marcas (site_data.ipi_site). Entra no Ouro so se products.ipi_rate for nulo.",
-   "table:stock_snapshots_archive": "Arquivo do histórico de estoque e custo (stock_snapshots). Recebe as linhas com mais de 60 dias ",
-   "table:_bkp_f3c_locked_fields": "F3c (20261211060000): backup de products.locked_fields antes/depois de cada execução de fn_f3c_recalcula_travas (acao=recalculo) e de fn_f3c_desfaz_recalculo (acao=desfaz). Só inserção. Não apagar: é o caminho de volta das travas.",
-   "table:spot_catalog_collect_log": "Trilha de auditoria do ciclo diario de catalogo SPOT (OptionalsComplete) via pg_net. Uma linha por fase.",
-   "table:spot_catalog_absent_log": "Historico append-only de produto SPOT desativado (ou reativado) por ausencia/presenca no feed OptionalsComplete.",
-   "table:secd_execute_revoked": "Funcoes SECURITY DEFINER cujo EXECUTE foi revogado de anon/authenticated (anexo A linha 72). Rollback re-concede e apaga as linhas.",
-   "table:consent_logs": "Aceite de Termos de Uso / Politica de Privacidade (LGPD). Log imutavel: sem policy de UPDATE/DELETE.",
-   "column:consent_logs.version": "Versao do documento aceito/revogado (ex.: TERMS_VERSION do app).",
-   "column:consent_logs.granted": "true = consentimento dado; false = revogado (linha nova, nunca UPDATE).",
-   "table:view_gate_backup": "Corpo original das views antes do gate por role. Usado por supabase/rollbacks/20261214130000_rollback.sql.",
-   "table:esteira_rpcs_protegidas": "RPCs internas da esteira (medallion/ETL) que nao podem ser executaveis por anon/authenticated. Mantida pelo relock automatico 20261214140000.",
-   "column:produtos_padronizacao_variantes.stock_main_warehouse": "Estoque do armazém principal informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A.",
-   "column:produtos_padronizacao_variantes.stock_other_warehouses": "Estoque dos demais armazéns informado pelo fornecedor (Prata). Nulo = fornecedor não informa. Medallion 1.3 / seção 0.A.",
-   "column:produtos_padronizacao_variantes.stock_reliability": "Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor, ex.: \"100%\"). Nulo = não informada. Medallion 1.3 / seção 0.A.",
-   "column:variant_supplier_sources.stock_reliability": "Confiabilidade do estoque declarada pelo fornecedor (texto livre do fornecedor). Nulo = não informada. Medallion 1.3 / seção 0.A.",
-   "column:variant_supplier_sources.supplier_product_id": "Identificador do produto no fornecedor (texto, como o fornecedor envia). Nulo = não informado. Medallion 1.3 / seção 0.A.",
-   "column:v_products_has_video": "Medallion 4.3: true quando products.videos é array não vazio. Usado pelo selo de vídeo do card do catálogo (consulta leve, só logado).",
-   "table:magazine_recipient_links": "Link da revista por destinatário (contato do CRM Singu). Escrita só via RPC magazine_recipient_link_create/_revoke.",
-   "table:magazine_recipient_opens": "Cada abertura de um link por destinatário (recarga do mesmo aparelho em até 30 min conta como a mesma abertura). Escrita só via RPC.",
-   "table:magazine_recipient_open_network": "IP e User-Agent completos de cada abertura. Leitura só para admin (decisão do dono, 2026-12-13).",
-   "table:ci_vitality_snapshots": "Uma linha por verificacao do monitor de vitalidade da CI (ci-vitality-monitor). ",
-   "table:ci_vitality_alerts": "Alertas de vitalidade da CI. No maximo um aberto por (repo, veredito); fechado ",
    "table:_bkp_product_data_archive_20261209120000": "Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar."
   },
   "types_file": ""
@@ -136705,7 +136726,7 @@
   {
    "module": "docs",
    "files": 22,
-   "lines": 6673,
+   "lines": 6733,
    "tables": [
     "profiles",
     "quote_comments",
@@ -136749,7 +136770,7 @@
     "docs/agentes/resgates/quote-comments/testes/useQuoteComments.test.ts",
     "docs/agentes/resgates/quote-comments/testes-sql/fixture.sql",
     "docs/agentes/resgates/quote-comments/testes-sql/run-tests.py",
-    "docs/db/LEDGER_DATA_2026-12-13.sql",
+    "docs/db/LEDGER_DATA_2026-12-15.sql",
     "docs/db/proposals/20260922170000_signup_identity_safe_default.sql",
     "docs/db/proposals/20260922210000_create_quote_lineage.sql",
     "docs/db/proposals/20260922210500_increment_quote_version_explicit_bump.sql",
@@ -171644,6 +171665,71 @@
     "rule": "CONSTRAINT \"test_results_severity_check\" CHECK ((\"severity\" = ANY (ARRAY['critical'::\"text\", 'high'::\"text\", 'medium'::\"text\", 'low'::\"text\", 'info'::\"text\"])))"
    },
    {
+    "table": "_bkp_f24_backfill_prata_20261211",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "_bkp_f24_backfill_prata_20261211",
+    "column": "lote",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f24_backfill_prata_20261211",
+    "column": "tabela",
+    "rule": "obrigatório; CHECK tabela IN ('produtos_padronizacao', 'produtos_padronizacao_variantes')"
+   },
+   {
+    "table": "_bkp_f24_backfill_prata_20261211",
+    "column": "linha_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f24_backfill_prata_20261211",
+    "column": "campo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f24_backfill_prata_20261211",
+    "column": "valor_depois",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f24_backfill_prata_20261211",
+    "column": "saved_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "_bkp_f3c_locked_fields",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "_bkp_f3c_locked_fields",
+    "column": "product_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f3c_locked_fields",
+    "column": "locked_fields_antes",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f3c_locked_fields",
+    "column": "locked_fields_depois",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f3c_locked_fields",
+    "column": "executado_em",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_f3c_locked_fields",
+    "column": "acao",
+    "rule": "default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz')"
+   },
+   {
     "table": "_bkp_f4a_pca_criadas_20261209190000",
     "column": "id",
     "rule": "PK"
@@ -171799,6 +171885,46 @@
     "rule": "obrigatório"
    },
    {
+    "table": "_bkp_pvp_products_20261213",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "_bkp_pvp_products_20261213",
+    "column": "bkp_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "_bkp_pvp_pv_20261213",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "_bkp_pvp_pv_20261213",
+    "column": "product_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_pvp_pv_20261213",
+    "column": "bkp_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "_bkp_pvp_vss_20261213",
+    "column": "bkp_op",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_pvp_vss_20261213",
+    "column": "bkp_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "_bkp_pvp_vss_20261213",
+    "column": "(tabela)",
+    "rule": "LIKE public.variant_supplier_sources INCLUDING DEFAULTS"
+   },
+   {
     "table": "_bkp_spr_cor_requeue_20261220",
     "column": "id",
     "rule": "PK"
@@ -171845,6 +171971,21 @@
    },
    {
     "table": "_bkp_supplier_colors_cor_20261220",
+    "column": "saved_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "_bkp_vss_stock_synced_at_20261213",
+    "column": "vss_id",
+    "rule": "PK"
+   },
+   {
+    "table": "_bkp_vss_stock_synced_at_20261213",
+    "column": "stock_synced_at_novo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_bkp_vss_stock_synced_at_20261213",
     "column": "saved_at",
     "rule": "default now()"
    },
@@ -181084,101 +181225,6 @@
     "rule": "default now()"
    },
    {
-    "table": "produtos_padronizacao",
-    "column": "id",
-    "rule": "PK; default gen_random_uuid()"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "raw_id",
-    "rule": "FK → supplier_products_raw.id ON DELETE SET NULL"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "supplier_id",
-    "rule": "obrigatório; FK → suppliers.id"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "supplier_reference",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "product_id",
-    "rule": "FK → products.id ON DELETE SET NULL"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "is_active",
-    "rule": "default true"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "status",
-    "rule": "default 'pending'"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "created_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "updated_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "categoria_id",
-    "rule": "FK → categories.id"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "tecnica_codigo",
-    "rule": "FK → tecnicas_gravacao.codigo"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "CONSTRAINT uq_pad_supplier_reference UNIQUE (supplier_id, supplier_reference)"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "constraint chk_promoted_requires_gold CHECK (status <> 'promoted' OR product_id IS NOT NULL)"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "constraint chk_supplier_reference_not_blank CHECK (btrim(supplier_reference) <> '')"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "constraint chk_pad_ref_nao_vazia CHECK (length(trim(supplier_reference)) > 0) NOT VALID"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "constraint chk_pad_custo_nao_negativo CHECK (cost_price IS NULL OR cost_price >= 0) NOT VALID"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "constraint chk_pad_promoted_tem_product CHECK (promoted_at IS NULL OR product_id IS NOT NULL) NOT VALID"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "constraint chk_pad_categoria_origem CHECK (categoria_origem IS NULL OR categoria_origem IN ('depara', 'humano', 'regra')), ADD CONSTRAINT chk_pad_categoria_com_origem CHECK (categoria_id IS NULL OR categoria_origem IS NOT NULL)"
-   },
-   {
-    "table": "produtos_padronizacao",
-    "column": "(tabela)",
-    "rule": "constraint chk_pad_tecnica_origem CHECK (tecnica_origem IS NULL OR tecnica_origem IN ('humano', 'depara', 'fornecedor')), ADD CONSTRAINT chk_pad_tecnica_com_origem CHECK (tecnica_codigo IS NULL OR tecnica_origem IS NOT NULL), ADD CONSTRAINT chk_pad_material_origem CHECK (material_origem IS NULL OR m …"
-   },
-   {
     "table": "produtos_padronizacao_variantes",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -186444,6 +186490,101 @@
     "rule": "CONSTRAINT user_notification_preferences_user_category_key UNIQUE (user_id, category)"
    },
    {
+    "table": "produtos_padronizacao",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "raw_id",
+    "rule": "FK → supplier_products_raw.id ON DELETE SET NULL"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "supplier_id",
+    "rule": "obrigatório; FK → suppliers.id"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "supplier_reference",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "product_id",
+    "rule": "FK → products.id ON DELETE SET NULL"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "status",
+    "rule": "default 'pending'"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "categoria_id",
+    "rule": "FK → categories.id"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "tecnica_codigo",
+    "rule": "FK → tecnicas_gravacao.codigo"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT uq_pad_supplier_reference UNIQUE (supplier_id, supplier_reference)"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "constraint chk_promoted_requires_gold CHECK (status <> 'promoted' OR product_id IS NOT NULL)"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "constraint chk_supplier_reference_not_blank CHECK (btrim(supplier_reference) <> '')"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "constraint chk_pad_ref_nao_vazia CHECK (length(trim(supplier_reference)) > 0) NOT VALID"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "constraint chk_pad_custo_nao_negativo CHECK (cost_price IS NULL OR cost_price >= 0) NOT VALID"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "constraint chk_pad_promoted_tem_product CHECK (promoted_at IS NULL OR product_id IS NOT NULL) NOT VALID"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "constraint chk_pad_categoria_origem CHECK (categoria_origem IS NULL OR categoria_origem IN ('depara', 'humano', 'regra')), ADD CONSTRAINT chk_pad_categoria_com_origem CHECK (categoria_id IS NULL OR categoria_origem IS NOT NULL)"
+   },
+   {
+    "table": "produtos_padronizacao",
+    "column": "(tabela)",
+    "rule": "constraint chk_pad_tecnica_origem CHECK (tecnica_origem IS NULL OR tecnica_origem IN ('humano', 'depara', 'fornecedor')), ADD CONSTRAINT chk_pad_tecnica_com_origem CHECK (tecnica_codigo IS NULL OR tecnica_origem IS NOT NULL), ADD CONSTRAINT chk_pad_material_origem CHECK (material_origem IS NULL OR m …"
+   },
+   {
     "table": "webhook_delivery_locks",
     "column": "webhook_id",
     "rule": "obrigatório; FK → outbound_webhooks.id ON DELETE CASCADE"
@@ -187619,41 +187760,6 @@
     "rule": "default now()"
    },
    {
-    "table": "_bkp_f24_backfill_prata_20261211",
-    "column": "id",
-    "rule": "PK"
-   },
-   {
-    "table": "_bkp_f24_backfill_prata_20261211",
-    "column": "lote",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f24_backfill_prata_20261211",
-    "column": "tabela",
-    "rule": "obrigatório; CHECK tabela IN ('produtos_padronizacao', 'produtos_padronizacao_variantes')"
-   },
-   {
-    "table": "_bkp_f24_backfill_prata_20261211",
-    "column": "linha_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f24_backfill_prata_20261211",
-    "column": "campo",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f24_backfill_prata_20261211",
-    "column": "valor_depois",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f24_backfill_prata_20261211",
-    "column": "saved_at",
-    "rule": "default now()"
-   },
-   {
     "table": "stock_snapshots_archive",
     "column": "id",
     "rule": "obrigatório"
@@ -187697,36 +187803,6 @@
     "table": "stock_snapshots_archive",
     "column": "(tabela)",
     "rule": "CONSTRAINT stock_snapshots_archive_pkey PRIMARY KEY (id)"
-   },
-   {
-    "table": "_bkp_f3c_locked_fields",
-    "column": "id",
-    "rule": "PK"
-   },
-   {
-    "table": "_bkp_f3c_locked_fields",
-    "column": "product_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f3c_locked_fields",
-    "column": "locked_fields_antes",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f3c_locked_fields",
-    "column": "locked_fields_depois",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f3c_locked_fields",
-    "column": "executado_em",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_f3c_locked_fields",
-    "column": "acao",
-    "rule": "default 'recalculo'; CHECK acao IN ('recalculo', 'desfaz')"
    },
    {
     "table": "spot_catalog_absent_log",
@@ -187777,61 +187853,6 @@
     "table": "_r1_cores",
     "column": "abbr",
     "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_pvp_vss_20261213",
-    "column": "bkp_op",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_pvp_vss_20261213",
-    "column": "bkp_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "_bkp_pvp_vss_20261213",
-    "column": "(tabela)",
-    "rule": "LIKE public.variant_supplier_sources INCLUDING DEFAULTS"
-   },
-   {
-    "table": "_bkp_pvp_pv_20261213",
-    "column": "id",
-    "rule": "PK"
-   },
-   {
-    "table": "_bkp_pvp_pv_20261213",
-    "column": "product_id",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_pvp_pv_20261213",
-    "column": "bkp_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "_bkp_pvp_products_20261213",
-    "column": "id",
-    "rule": "PK"
-   },
-   {
-    "table": "_bkp_pvp_products_20261213",
-    "column": "bkp_at",
-    "rule": "default now()"
-   },
-   {
-    "table": "_bkp_vss_stock_synced_at_20261213",
-    "column": "vss_id",
-    "rule": "PK"
-   },
-   {
-    "table": "_bkp_vss_stock_synced_at_20261213",
-    "column": "stock_synced_at_novo",
-    "rule": "obrigatório"
-   },
-   {
-    "table": "_bkp_vss_stock_synced_at_20261213",
-    "column": "saved_at",
-    "rule": "default now()"
    },
    {
     "table": "_bkp_product_data_archive_20261209120000",
@@ -361890,6 +361911,22 @@
     "body": "SELECT \"q\".\"seller_id\", \"p\".\"full_name\" AS \"seller_name\", \"count\"(*) AS \"total_quotes\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'draft'::\"text\")) AS \"draft_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = ANY (ARRAY['pending'::\"text\", 'sent'::\"text\", 'viewed'::\"text\"]))) AS \"open_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'pending_approval'::\"text\")) AS \"pending_approval_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'approved'::\"text\")) AS \"approved_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'converted'::\"text\")) AS \"converted_count\", \"count\"(*) FILTER (WHERE (\"q\".\"status\" = 'e …",
     "src": "supabase/migrations-snapshot/SCHEMA_LIVE.sql"
    },
+   "v_r1_produto_familia": {
+    "body": "SELECT p.id AS product_id, p.sku, p.name, p.is_active, p.is_kit, p.category_id, p.created_at, p.promo_code, rg.family_code AS regra_family_code, CASE WHEN f.status = 'desativada' THEN NULL ELSE rg.family_code END AS family_code, f.status AS family_status, CASE WHEN p.category_id IS NULL THEN 'sem_categoria' WHEN p.category_id = 'c0000000-0000-0000-0000-000000000000'::uuid THEN 'categoria_provisoria_outros' WHEN rg.family_code IS NULL THEN 'categoria_sem_regra' WHEN f.status = 'desativada' THEN 'sigla_reservada' ELSE 'ok' END AS motivo FROM public.products p LEFT JOIN LATERAL ( SELECT mt.group_ …",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
+   "v_r1_produtos_sem_codigo": {
+    "body": "SELECT pf.product_id, pf.sku, pf.name, pf.is_kit, pf.category_id, c.name AS categoria, pf.motivo, pf.regra_family_code AS sigla_da_regra FROM public.v_r1_produto_familia pf LEFT JOIN public.categories c ON c.id = pf.category_id WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
+   "v_r1_variante_sufixo": {
+    "body": "SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_sem_abreviacao' ELSE 'ok' END AS motivo, CASE WHEN cv.promo_abbr IS NOT NULL THEN count(*) OVER (PARTITION BY v.product_id, cv.promo_abbr) END AS grupo_total, CASE WHEN cv.promo_abbr IS NOT NULL AND v.is_active THEN count(*) FILTER (WHERE v.is_active) OVER (PARTITION BY v.product_id, cv.promo_abbr) E …",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
+   "v_r1_variantes_sem_codigo": {
+    "body": "SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'",
+    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
+   },
    "v_site_price_bands": {
     "body": "WITH technique_prices AS ( SELECT p.sku, MIN(CASE WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario END) AS preco_min_100, MIN(CASE WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario END) AS preco_min_300, MIN(CASE WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario END) AS preco_min_500 FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = …",
     "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
@@ -362173,22 +362210,6 @@
    "v_site_product_techniques": {
     "body": "SELECT p.sku, tpg.codigo_tabela AS tecnica, tpg.nome AS nome_amigavel, pat.location_code AS area, pat.location_name AS area_nome, tpg.max_cores AS cores_maximas, ( SELECT MIN(f.quantidade_minima) FROM public.tabela_preco_gravacao_oficial_faixa f WHERE f.tabela_preco_gravacao_id = tpg.id ) AS minimo_unidades, 0 AS prazo_dias_uteis FROM public.print_area_techniques pat JOIN public.products p ON p.id = pat.product_id JOIN public.tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id WHERE pat.is_active = true AND tpg.ativo = true",
     "src": "supabase/migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql"
-   },
-   "v_r1_produto_familia": {
-    "body": "SELECT p.id AS product_id, p.sku, p.name, p.is_active, p.is_kit, p.category_id, p.created_at, p.promo_code, rg.family_code AS regra_family_code, CASE WHEN f.status = 'desativada' THEN NULL ELSE rg.family_code END AS family_code, f.status AS family_status, CASE WHEN p.category_id IS NULL THEN 'sem_categoria' WHEN p.category_id = 'c0000000-0000-0000-0000-000000000000'::uuid THEN 'categoria_provisoria_outros' WHEN rg.family_code IS NULL THEN 'categoria_sem_regra' WHEN f.status = 'desativada' THEN 'sigla_reservada' ELSE 'ok' END AS motivo FROM public.products p LEFT JOIN LATERAL ( SELECT mt.group_ …",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
-   },
-   "v_r1_variante_sufixo": {
-    "body": "SELECT v.id AS variant_id, v.product_id, v.sku, v.supplier_sku, v.is_active, v.color_id, cv.promo_abbr::text AS sufixo_cor, COALESCE(v.size_code::text, v.size_id::text, v.capacity_ml::text, '') AS chave_tamanho, CASE WHEN v.color_id IS NULL THEN 'sem_cor_promo' WHEN cv.promo_abbr IS NULL THEN 'cor_sem_abreviacao' ELSE 'ok' END AS motivo, CASE WHEN cv.promo_abbr IS NOT NULL THEN count(*) OVER (PARTITION BY v.product_id, cv.promo_abbr) END AS grupo_total, CASE WHEN cv.promo_abbr IS NOT NULL AND v.is_active THEN count(*) FILTER (WHERE v.is_active) OVER (PARTITION BY v.product_id, cv.promo_abbr) E …",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
-   },
-   "v_r1_produtos_sem_codigo": {
-    "body": "SELECT pf.product_id, pf.sku, pf.name, pf.is_kit, pf.category_id, c.name AS categoria, pf.motivo, pf.regra_family_code AS sigla_da_regra FROM public.v_r1_produto_familia pf LEFT JOIN public.categories c ON c.id = pf.category_id WHERE pf.is_active AND pf.promo_code IS NULL AND pf.family_code IS NULL",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
-   },
-   "v_r1_variantes_sem_codigo": {
-    "body": "SELECT vs.variant_id, vs.product_id, vs.sku, vs.supplier_sku, vs.color_id, vs.motivo FROM public.v_r1_variante_sufixo vs WHERE vs.is_active AND vs.motivo <> 'ok'",
-    "src": "supabase/migrations/20261219120000_r1_emissao_ensaio.sql"
    }
   },
   "pagination": [
@@ -363439,19 +363460,6 @@
      "type": "character varying(30) DEFAULT 'pending'::character varying"
     },
     {
-     "table": "produtos_padronizacao",
-     "column": "status",
-     "enum": "produtos_padronizacao_status",
-     "allowed": [
-      "pending",
-      "standardized",
-      "rejected",
-      "promoted"
-     ],
-     "default": "pending",
-     "type": "produtos_padronizacao_status NOT NULL DEFAULT 'pending'"
-    },
-    {
      "table": "produtos_padronizacao_variantes",
      "column": "status",
      "enum": "produtos_padronizacao_status",
@@ -363844,6 +363852,19 @@
      "allowed": [],
      "default": "active",
      "type": "text NOT NULL DEFAULT 'active'"
+    },
+    {
+     "table": "produtos_padronizacao",
+     "column": "status",
+     "enum": "produtos_padronizacao_status",
+     "allowed": [
+      "pending",
+      "standardized",
+      "rejected",
+      "promoted"
+     ],
+     "default": "pending",
+     "type": "produtos_padronizacao_status NOT NULL DEFAULT 'pending'"
     },
     {
      "table": "supplier_customization_raw",
@@ -372521,7 +372542,7 @@
    "_resgate/2026-12-14/rlguard.ts",
    "auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql",
    "auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql",
-   "docs/db/LEDGER_DATA_2026-12-13.sql",
+   "docs/db/LEDGER_DATA_2026-12-15.sql",
    "docs/db/proposals/20260922210000_create_quote_lineage.sql",
    "docs/db/proposals/20260922211000_update_quote_lineage_lock.sql",
    "docs/promo-champions/migration-helpers.sql",
@@ -399198,10 +399219,6 @@
     "is_active"
    ],
    [
-    "produtos_padronizacao",
-    "is_active"
-   ],
-   [
     "produtos_padronizacao_variantes",
     "is_active"
    ],
@@ -399331,6 +399348,10 @@
    ],
    [
     "user_ip_allowlist",
+    "is_active"
+   ],
+   [
+    "produtos_padronizacao",
     "is_active"
    ],
    [
@@ -399471,6 +399492,8 @@
    "_bkp_depara_somarcas_20261208": [],
    "_bkp_depara_spot_subtipo_20261208": [],
    "_bkp_depara_xbz_asia_spot_20261208": [],
+   "_bkp_f24_backfill_prata_20261211": [],
+   "_bkp_f3c_locked_fields": [],
    "_bkp_f4a_pad_cat_20261209190000": [],
    "_bkp_f4a_pca_20261209190000": [
     "created_at"
@@ -399500,8 +399523,12 @@
     "updated_at"
    ],
    "_bkp_profiles_org_20261206": [],
+   "_bkp_pvp_products_20261213": [],
+   "_bkp_pvp_pv_20261213": [],
+   "_bkp_pvp_vss_20261213": [],
    "_bkp_spr_cor_requeue_20261220": [],
    "_bkp_supplier_colors_cor_20261220": [],
+   "_bkp_vss_stock_synced_at_20261213": [],
    "_qa_pct_results": [
     "created_at"
    ],
@@ -400282,10 +400309,6 @@
    "produtos_categoria_pendencias": [
     "criado_em"
    ],
-   "produtos_padronizacao": [
-    "created_at",
-    "updated_at"
-   ],
    "produtos_padronizacao_variantes": [
     "created_at",
     "updated_at"
@@ -400734,6 +400757,10 @@
     "created_at",
     "updated_at"
    ],
+   "produtos_padronizacao": [
+    "created_at",
+    "updated_at"
+   ],
    "webhook_delivery_locks": [],
    "_asia_api_staging": [],
    "import_staging_images": [],
@@ -400817,17 +400844,11 @@
    "supplier_products_raw_history_archive": [],
    "_sem_pessoa": [],
    "supplier_freshness_alert_log": [],
-   "_bkp_f24_backfill_prata_20261211": [],
    "stock_snapshots_archive": [],
-   "_bkp_f3c_locked_fields": [],
    "spot_catalog_absent_log": [],
    "_r1_familias": [],
    "_r1_regras": [],
    "_r1_cores": [],
-   "_bkp_pvp_vss_20261213": [],
-   "_bkp_pvp_pv_20261213": [],
-   "_bkp_pvp_products_20261213": [],
-   "_bkp_vss_stock_synced_at_20261213": [],
    "_bkp_product_data_archive_20261209120000": [],
    "_bkp_pad_categoria_decidida_20261209140000": [],
    "_bkp_pad_tecnica_material_20261209180000": [],
@@ -401073,6 +401094,16 @@
     "integer"
    ],
    [
+    "_bkp_f24_backfill_prata_20261211",
+    "valor_antes",
+    "jsonb"
+   ],
+   [
+    "_bkp_f24_backfill_prata_20261211",
+    "valor_depois",
+    "jsonb"
+   ],
+   [
     "ai_models",
     "cost_input_per_1m",
     "numeric(10,4)"
@@ -401273,11 +401304,6 @@
     "varchar(5)"
    ],
    [
-    "produtos_padronizacao",
-    "cost_price",
-    "numeric"
-   ],
-   [
     "produtos_padronizacao_variantes",
     "cost_price",
     "numeric"
@@ -401290,7 +401316,7 @@
    [
     "produtos_site_padronizacao",
     "price_tiers",
-    "jsonb"
+    "\"jsonb\""
    ],
    [
     "quote_item_personalizations",
@@ -401398,6 +401424,11 @@
     "text"
    ],
    [
+    "produtos_padronizacao",
+    "cost_price",
+    "numeric"
+   ],
+   [
     "supplier_customization_raw",
     "customization_type",
     "text"
@@ -401456,16 +401487,6 @@
     "tabela_preco_gravacao_oficial",
     "desconto_quarta_cor_mais",
     "numeric(5"
-   ],
-   [
-    "_bkp_f24_backfill_prata_20261211",
-    "valor_antes",
-    "jsonb"
-   ],
-   [
-    "_bkp_f24_backfill_prata_20261211",
-    "valor_depois",
-    "jsonb"
    ],
    [
     "stock_snapshots_archive",
@@ -406102,9 +406123,9 @@
     "pins.stdin.close(); pins.wait(timeout=10)"
    ]
   },
-  "docs/db/LEDGER_DATA_2026-12-13.sql": {
-   "path": "docs/db/LEDGER_DATA_2026-12-13.sql",
-   "lines": 3363,
+  "docs/db/LEDGER_DATA_2026-12-15.sql": {
+   "path": "docs/db/LEDGER_DATA_2026-12-15.sql",
+   "lines": 3423,
    "uses_service_role": true
   },
   "docs/db/proposals/20260922170000_signup_identity_safe_default.sql": {
@@ -580291,10 +580312,30 @@
   }
  },
  "git": {
-  "sha": "f4ade7257e43b8c966adbea99eecd4cd9b1472da",
+  "sha": "2f40b151e92d27db9fe035bf446f9ae3388a1d46",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "2f40b15",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "chore(ci): fotografia nova do esquema e versão só do banco (destrava o Gate E40) (#5473)",
+    "files": [
+     "docs/db/BACKUP_CHECKSUMS_2026-12-13.txt",
+     "docs/db/BACKUP_CHECKSUMS_2026-12-15.txt",
+     "docs/db/BACKUP_SCHEMA_ONLY_2026-12-15.sql",
+     "docs/db/LEDGER_DATA_2026-12-15.sql",
+     "scripts/migration-ledger-remote-only-allowlist.json",
+     "supabase/baseline/20261224231000_baseline_schema.sql",
+     "supabase/baseline/20261224231000_cron_jobs.json",
+     "supabase/baseline/20261224231000_event_triggers.json",
+     "supabase/baseline/20261224231000_ledger_versions.json",
+     "supabase/migrations-snapshot/ALL_IN_ONE.sql",
+     "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
+     "supabase/migrations-snapshot/SNAPSHOT_META.json"
+    ]
+   },
    {
     "sha": "f4ade72",
     "date": "2026-12-15",
@@ -580677,22 +580718,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "03024b5",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps-dev): bump the development-all group with 11 updates (#5409)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
-    7
+    6
    ],
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -580700,7 +580731,7 @@
    ],
    [
     "package.json",
-    6
+    5
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -580727,47 +580758,47 @@
     2
    ],
    [
-    ".security/anon-select-allowlist.json",
+    "docs/db/BACKUP_CHECKSUMS_2026-12-13.txt",
     1
    ],
    [
-    ".security/policies-baseline.json",
+    "docs/db/BACKUP_CHECKSUMS_2026-12-15.txt",
     1
    ],
    [
-    ".security/public-views-columns.json",
+    "docs/db/BACKUP_SCHEMA_ONLY_2026-12-15.sql",
     1
    ],
    [
-    ".security/rls-no-policy-allowlist.json",
+    "docs/db/LEDGER_DATA_2026-12-15.sql",
     1
    ],
    [
-    "e2e/fixtures/test-base.ts",
+    "scripts/migration-ledger-remote-only-allowlist.json",
     1
    ],
    [
-    "src/hooks/legal/useConsentGate.ts",
+    "supabase/baseline/20261224231000_baseline_schema.sql",
     1
    ],
    [
-    "src/lib/legal/consent-versions.ts",
+    "supabase/baseline/20261224231000_cron_jobs.json",
     1
    ],
    [
-    "src/lib/legal/consent.ts",
+    "supabase/baseline/20261224231000_event_triggers.json",
     1
    ],
    [
-    "tests/hooks/useConsentGate.test.tsx",
+    "supabase/baseline/20261224231000_ledger_versions.json",
     1
    ],
    [
-    "tests/security/public-views-columns.test.ts",
+    "supabase/migrations-snapshot/ALL_IN_ONE.sql",
     1
    ],
    [
-    "vite.config.ts",
+    "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
     1
    ]
   ]

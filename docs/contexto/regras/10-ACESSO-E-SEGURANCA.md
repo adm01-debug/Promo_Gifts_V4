@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f4ade7257e` · branch `main` · 2026-12-16 00:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2f40b151e9` · branch `main` · 2026-12-16 03:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -332,7 +332,7 @@
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
 - `auditoria-supabase/propostas/P10_func_new_001_fn_cron_guard_revoke.sql`
-- `docs/db/LEDGER_DATA_2026-12-13.sql`
+- `docs/db/LEDGER_DATA_2026-12-15.sql`
 - `docs/db/proposals/20260922210000_create_quote_lineage.sql`
 - `docs/db/proposals/20260922211000_update_quote_lineage_lock.sql`
 - `docs/promo-champions/migration-helpers.sql`
@@ -1478,7 +1478,6 @@ Middleware matcher (Next.js): nenhum
 | `product_similarity_groups` | `is_active` |
 | `product_target_audiences` | `is_active` |
 | `product_videos` | `is_active` |
-| `produtos_padronizacao` | `is_active` |
 | `produtos_padronizacao_variantes` | `is_active` |
 | `produtos_site_padronizacao` | `is_active` |
 | `property_definitions` | `active` |
@@ -1512,6 +1511,7 @@ Middleware matcher (Next.js): nenhum
 | `material_types` | `is_active` |
 | `product_materials` | `is_active` |
 | `user_ip_allowlist` | `is_active` |
+| `produtos_padronizacao` | `is_active` |
 | `_deprecated_silver_products_20260606` | `is_active` |
 | `_deprecated_silver_products_20260606` | `is_deleted` |
 | `_deprecated_silver_variants_20260606` | `is_active` |
@@ -1752,7 +1752,6 @@ Middleware matcher (Next.js): nenhum
 | `product_views` | `created_at` |
 | `produto_ramo_atividade` | `created_at` |
 | `produtos_categoria_pendencias` | `criado_em` |
-| `produtos_padronizacao` | `created_at`, `updated_at` |
 | `produtos_padronizacao_variantes` | `created_at`, `updated_at` |
 | `produtos_site_padronizacao` | `created_at`, `updated_at` |
 | `property_definitions` | `created_at`, `updated_at` |
@@ -1827,6 +1826,7 @@ Middleware matcher (Next.js): nenhum
 | `user_favorites` | `created_at` |
 | `product_comparisons` | `created_at`, `updated_at` |
 | `user_filter_presets` | `created_at` |
+| `sync_jobs` | `created_at`, `created_by` |
 | … +57 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
@@ -1891,6 +1891,8 @@ Middleware matcher (Next.js): nenhum
 | `archive.sm_worker_partitions` | `total_images` | `integer` |
 | `archive.sm_worker_partitions` | `total_uploaded` | `integer` |
 | `archive.sm_worker_partitions` | `total_errors` | `integer` |
+| `_bkp_f24_backfill_prata_20261211` | `valor_antes` | `jsonb` |
+| `_bkp_f24_backfill_prata_20261211` | `valor_depois` | `jsonb` |
 | `ai_models` | `cost_input_per_1m` | `numeric(10,4)` |
 | `ai_models` | `cost_output_per_1m` | `numeric(10,4)` |
 | `ai_models` | `cost_per_image` | `numeric(10,4)` |
@@ -1931,10 +1933,9 @@ Middleware matcher (Next.js): nenhum
 | `product_edit_audit` | `valor_antigo` | `jsonb` |
 | `product_edit_audit` | `valor_novo` | `jsonb` |
 | `product_fiscal` | `tax_reference_state` | `varchar(5)` |
-| `produtos_padronizacao` | `cost_price` | `numeric` |
 | `produtos_padronizacao_variantes` | `cost_price` | `numeric` |
 | `produtos_padronizacao_variantes` | `cost_price_1` | `numeric` |
-| `produtos_site_padronizacao` | `price_tiers` | `jsonb` |
+| `produtos_site_padronizacao` | `price_tiers` | `"jsonb"` |
 | `quote_item_personalizations` | `total_cost` | `numeric` |
 | `quote_items` | `subtotal` | `numeric` |
 | `quote_items` | `discount_percentage` | `numeric` |
@@ -1956,6 +1957,7 @@ Middleware matcher (Next.js): nenhum
 | `cotacoes` | `preco_total` | `numeric(12,2)` |
 | `simulation_runs` | `total_scenarios` | `INTEGER` |
 | `visual_search_feedback` | `feedback_notes` | `text` |
+| `produtos_padronizacao` | `cost_price` | `numeric` |
 | `supplier_customization_raw` | `customization_type` | `text` |
 | `_deprecated_silver_variants_20260606` | `cost_price_1` | `NUMERIC(12,4)` |
 | `_deprecated_silver_variants_20260606` | `cost_price_2` | `NUMERIC(12,4)` |
@@ -1968,8 +1970,6 @@ Middleware matcher (Next.js): nenhum
 | `_deprecated_silver_variants_20260606` | `cost_price_9` | `NUMERIC(12,4)` |
 | `_deprecated_silver_variants_20260606` | `cost_price_10` | `NUMERIC(12,4)` |
 | `tabela_preco_gravacao_oficial` | `desconto_quarta_cor_mais` | `numeric(5` |
-| `_bkp_f24_backfill_prata_20261211` | `valor_antes` | `jsonb` |
-| `_bkp_f24_backfill_prata_20261211` | `valor_depois` | `jsonb` |
 | `stock_snapshots_archive` | `cost_price_old` | `numeric(12,4)` |
 | `stock_snapshots_archive` | `cost_price_new` | `numeric(12,4)` |
 | `stock_snapshots_archive` | `cost_price_delta` | `numeric(12,4)` |
