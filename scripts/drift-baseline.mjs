@@ -58,6 +58,9 @@ function readShadowMajorVersionFromConfig() {
 // Produção roda PG 17.6; sem isto o shadow do CLI usa PG 15 e os GRANTs com
 // MAINTAIN (privilégio do PG 17) falham no replay.
 // E077: valor lido de supabase/config.toml[db].major_version (não mais literal).
+// A 54322 e a porta padrao de qualquer projeto Supabase local: reusa-la faz o
+// shadow brigar com containers de outros projetos da maquina.
+export const SHADOW_PORT = 54977;
 export const SHADOW_MAJOR_VERSION = readShadowMajorVersionFromConfig();
 
 // O shadow do CLI concede ALL em tabelas/sequências/funções novas de `public` a
@@ -1130,7 +1133,7 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   mkdirSync(outMigrations, { recursive: true });
   writeFileSync(
     join(outDir, 'supabase', 'config.toml'),
-    `project_id = "${projectRef}"\n\n[db]\nmajor_version = ${SHADOW_MAJOR_VERSION}\n`,
+    `project_id = "${projectRef}"\n\n[db]\nport = ${SHADOW_PORT}\nmajor_version = ${SHADOW_MAJOR_VERSION}\n`,
   );
   const sanitized = sanitizeBaselineForReplay(readFileSync(baseline.file, 'utf8'));
   // Ordem B-2..B0: role dono e default privileges ANTES do baseline (os objetos
@@ -1143,6 +1146,16 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
   // B-1: ACL canonico dos schemas nao-publicos, antes do baseline (que so declara
   // os GRANTs que existem em producao). Sem isso todo GRANT do baseline e no-op.
+  // DIAG-TEMP
+  {
+    const r = spawnSync('bash', ['-lc', `mkdir -p ${outDir}/supabase/.temp && cp '${join(rootDir, 'supabase', '.temp')}'/* ${outDir}/supabase/.temp/ && cd ${outDir} && supabase start --debug >/tmp/diag-start.log 2>&1`], { encoding: 'utf8', env: process.env });
+    const q = (sql) => spawnSync('docker', ['exec', 'supabase_db_' + projectRef, 'psql', '-U', 'postgres', '-At', '-q', '-c', sql], { encoding: 'utf8' });
+    for (const sql of ["select relname||' => '||coalesce(relacl::text,'<NULL>') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('cf_recon') and c.relname in ('action_log','cf_image')", "select defaclrole::regrole::text||' '||coalesce(defaclnamespace::regnamespace::text,'-')||' '||defaclobjtype||' => '||defaclacl::text from pg_default_acl"]) {
+      const out = q(sql);
+      console.error('DIAG', (out.stdout || '') + (out.stderr || ''));
+    }
+    console.error('DIAG start rc', r.status, (r.stdout||'') + (r.stderr||''));
+  }
   const prodDumpFile = join(outDir, 'drift-canonical-acl.sql');
   const dump = spawnSync(
     'supabase',
