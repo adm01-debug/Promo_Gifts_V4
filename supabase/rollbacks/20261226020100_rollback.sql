@@ -1,4 +1,4 @@
--- Rollback: 20261226020000_pesos_e_medidas_corrigidos
+-- Rollback: 20261226020100_pesos_e_medidas_corrigidos
 -- Volta a leitura antiga, o de-para do peso e os valores guardados em archive.pesos_medidas_20261216.
 
 CREATE OR REPLACE FUNCTION "public"."fn_apply_transform"("p_value" "text", "p_transform_type" character varying, "p_transform_config" "jsonb", "p_source_unit" character varying, "p_target_unit" character varying, "p_supplier_id" "uuid") RETURNS "text"
