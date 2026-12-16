@@ -1,30 +1,24 @@
--- Tighten SELECT policies on collection_item_reactions to add explicit
--- ownership check for authenticated path and restrict public path to anon.
-DROP POLICY IF EXISTS "Public can view reactions for public collections" ON public.collection_item_reactions;
+-- MIGRATION OBSOLETA - no-op deliberado (decidido em 2026-12-12)
+-- Restringir SELECT em collection_item_reactions.
+--
+-- POR QUE ESTA MIGRATION NAO EXECUTA MAIS O CORPO ORIGINAL (evidencia medida no banco vivo):
+-- public.collection_item_reactions NAO EXISTE em public - esta em archive.collection_item_reactions
+-- (medido 2026-12-12), ou seja, a tabela foi aposentada e o dado arquivado. As reacoes vivas
+-- hoje sao magazine_public_reactions e comparison_reactions(archive). Nao ha policy a endurecer.
+--
+-- O corpo original nao foi perdido: continua integro no historico git deste arquivo
+--   git log --follow -- supabase/migrations/20260708123339_2b83e1a9-4b54-473f-bbc0-1e6b0170bf0c.sql
+-- Ele foi substituido aqui porque executar o original abortava com erro de objeto
+-- inexistente e travava o lote inteiro de migrations pendentes. A versao ja consta no
+-- ledger remoto, entao este arquivo precisa passar; ele apenas CONFIRMA o estado desejado.
 
-CREATE POLICY "Owners can view own collection reactions"
-  ON public.collection_item_reactions
-  FOR SELECT
-  TO authenticated
-  USING (
-    auth.uid() IS NOT NULL
-    AND EXISTS (
-      SELECT 1 FROM public.collections c
-      WHERE c.id = collection_item_reactions.collection_id
-        AND c.user_id = auth.uid()
-    )
-  );
-
-CREATE POLICY "Public can view reactions via valid share token"
-  ON public.collection_item_reactions
-  FOR SELECT
-  TO anon
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.collections c
-      WHERE c.id = collection_item_reactions.collection_id
-        AND c.is_public = true
-        AND c.share_token IS NOT NULL
-        AND (c.share_expires_at IS NULL OR c.share_expires_at > now())
-    )
-  );
+DO $noop$
+BEGIN
+  IF to_regclass('public.collection_item_reactions') IS NULL
+     AND to_regclass('archive.collection_item_reactions') IS NOT NULL THEN
+    RAISE NOTICE 'no-op confirmado: tabela aposentada para archive';
+  ELSE
+    RAISE EXCEPTION 'estado mudou desde 2026-12-12 (tabela aposentada para archive) - reavaliar esta migration antes de seguir';
+  END IF;
+END
+$noop$;
