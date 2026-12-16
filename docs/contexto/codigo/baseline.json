@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0d02425ef1170c89ac7b44428c2417389ec994d4",
+  "commit": "9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f",
   "branch": "main",
-  "data_commit": "2026-12-16T10:47:02-03:00",
+  "data_commit": "2026-12-16T10:57:31-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9882eb76",
+    "data": "2026-12-16",
+    "assunto": "feat(db): ficha da XBZ passa a vir da segunda API (#5491)"
+   },
    {
     "sha": "0d02425e",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "d8b043d6",
     "data": "2026-12-14",
     "assunto": "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)"
-   },
-   {
-    "sha": "d5d626e8",
-    "data": "2026-12-14",
-    "assunto": "chore(deps)(deps): bump the production-minor-patch group with 2 updates (#5439)"
    }
   ],
-  "arquivos_mudados_7d": 13264,
+  "arquivos_mudados_7d": 13266,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13143,
+  "arquivos_total": 13145,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209692,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3426,
+  "migrations": 3427,
   "cron_jobs": 191,
   "testes": 3166,
   "workflows": 94,

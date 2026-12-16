@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3426,
+ "migrations": 3427,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -1276,6 +1276,7 @@
   "fn_xbz_enrich_stock_batch",
   "fn_xbz_ficha_run_batch",
   "fn_xbz_harvest_image_batch",
+  "fn_xbz_ingest_ficha_api",
   "fn_xbz_link_video",
   "fn_xbz_parse_price",
   "fn_xbz_populate_images_from_site",

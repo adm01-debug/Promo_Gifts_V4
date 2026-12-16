@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0d02425ef1170c89ac7b44428c2417389ec994d4` (2026-12-16T10:47:02-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f` (2026-12-16T10:57:31-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6138), SQL (4153), Markdown (1735), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
+- linguagens: TypeScript (6138), SQL (4155), Markdown (1735), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13143 |
+| arquivos_total | 13145 |
 | arquivos_codigo | 6637 |
 | linhas_codigo | 1209692 |
 | rotas | 175 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 810 |
 | edge_functions | 116 |
 | tabelas | 612 |
-| migrations | 3426 |
+| migrations | 3427 |
 | cron_jobs | 191 |
 | testes | 3166 |
 | workflows | 94 |
@@ -715,7 +715,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58163 nós · 99503 arestas · 3171 comunidades · grafo do commit `0d02425e`
+- 58163 nós · 99503 arestas · 3171 comunidades · grafo do commit `9882eb76`
 - comunidades maiores: vitest (805), ref_components (737), ref_hooks (629), lucide-react (608), react (580), react-router-dom (544), ref_node_child_process (441), ref_node_fs (425), concludeCheck (354), cors.ts (332), scripts (326), ref_utils (314)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -723,7 +723,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (80)
-- supabase/MIGRATIONS_SYNC_LOG.md (66)
+- supabase/MIGRATIONS_SYNC_LOG.md (67)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
@@ -1336,6 +1336,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-16 `9882eb76` feat(db): ficha da XBZ passa a vir da segunda API (#5491)
 - 2026-12-16 `0d02425e` fix(db): site da Só Marcas volta a ser lido, direto do fornecedor (#5487)
 - 2026-12-16 `208de2fb` fix(db): dados do site da ASIA vão só para a referência exata (#5486)
 - 2026-12-16 `1d147b3c` fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `203ed15c` fix(db): fotos dos produtos sem imagem passam a vir da API do fornecedor (#5463)
 - 2026-12-16 `6bb4ab7e` fix(stock): estoque da XBZ volta a usar o número do catálogo diário (#5464)
 - 2026-12-16 `967545cd` chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)
-- 2026-12-16 `1d422a5f` fix(db): auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade (#5456)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

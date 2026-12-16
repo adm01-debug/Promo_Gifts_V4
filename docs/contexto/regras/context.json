@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0d02425ef1170c89ac7b44428c2417389ec994d4",
+  "sha": "9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 13:48 UTC",
-  "files_total": 13076,
-  "code_files": 10788,
-  "code_lines": 1540385
+  "generated_at": "2026-12-16 13:58 UTC",
+  "files_total": 13078,
+  "code_files": 10790,
+  "code_lines": 1540737
  },
  "version": "1.3.2",
- "facts_hash": "fcca82b264d6bde6",
+ "facts_hash": "2aee7c35d51b5663",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4153,
+   ".sql": 4155,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -66785,12 +66785,12 @@
     ]
    },
    "fn_site_promote_to_gold": {
-    "args": "p_supplier uuid DEFAULT 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid, p_limit integer DEFAULT NULL::integer, p_only_new boolean DEFAULT true",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209110000_rollback.sql",
+    "args": "\"p_supplier\" \"uuid\" DEFAULT 'd6718a29-e954-4c1b-bd84-03ea24884900'::\"uuid\", \"p_limit\" integer DEFAULT NULL::integer, \"p_only_new\" boolean DEFAULT true",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261226000000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_linked integer:=0; v_phys_a integer:=0; v_phys_e integer:=0; v_props_b integer:=0; v_props_f integer:=0; v_rel integer:=0; v_xcat integer:=0; v_imgs integer:=0; v_promoted integer:=0; BEGIN WITH lnk AS ( SELECT s.id, p.product_id FROM public.produtos_site_padronizacao s JOIN public.produtos_padronizacao p ON p.supplier_id=s.supplier_id AND p.supplier_reference=s.supplier_reference WHERE s.supplier_id=p_supplier AND p.product_id IS NOT NULL AND s.product_id IS NULL AND s.status<>'rejected' ) UPDATE public.produtos_site_padronizacao t SET product_id=lnk.product_id, updated_at=now() FROM lnk WHERE t.id=lnk.id; GET DIAGNOSTICS v_linked=ROW_COUNT; CREATE TEMP TABLE _scope ON COMMIT DROP …",
     "raises": [],
     "tables": [
@@ -72901,6 +72901,17 @@
     "tables": [
      "OLD"
     ]
+   },
+   "fn_xbz_site_tick": {
+    "args": "\"p_enqueue\" integer DEFAULT 5, \"p_collect\" integer DEFAULT 20, \"p_stale_days\" integer DEFAULT 7, \"p_api_key\" \"text\" DEFAULT NULL::\"text\"",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261226000000_rollback.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_coll jsonb; v_enq int; v_silver jsonb; v_guard jsonb; v_gold jsonb; BEGIN v_coll := public.fn_xbz_site_collect(p_collect); v_enq := public.fn_xbz_site_enqueue(p_enqueue, p_stale_days, p_api_key); v_silver := public.fn_site_to_silver_all(); v_guard := public.fn_site_flag_divergent(); v_gold := public.fn_site_promote_to_gold(p_only_new => true); RETURN jsonb_build_object( 'coleta',v_coll,'enfileirados',v_enq, 'silver',v_silver,'guard',v_guard,'gold',v_gold,'ts',now() ); END",
+    "raises": [],
+    "tables": []
    },
    "update_notification_updated_at": {
     "args": "",
@@ -93259,6 +93270,7 @@
    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
    "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+   "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93702,6 +93714,7 @@
    "supabase/rollbacks/20261225210000_rollback.sql",
    "supabase/rollbacks/20261225220000_rollback.sql",
    "supabase/rollbacks/20261225230000_rollback.sql",
+   "supabase/rollbacks/20261226000000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -115826,6 +115839,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_xbz_ingest_ficha_api",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_xbz_ingest_ficha_api",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -121161,6 +121190,11 @@
     "function": "fn_quotes_block_champions_owned_status",
     "msg": "Aprovação, recusa e pedido ficam no Promo Champions: o Gifts não grava o status % (orçamento %)",
     "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "function": "fn_xbz_ingest_ficha_api",
+    "msg": "p_itens deve ser uma lista",
+    "src": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -139632,8 +139666,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3424,
-   "lines": 289109,
+   "files": 3425,
+   "lines": 289284,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139732,8 +139766,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 444,
-   "lines": 36525,
+   "files": 445,
+   "lines": 36702,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -352124,12 +352158,12 @@
     ]
    },
    "fn_site_promote_to_gold": {
-    "args": "p_supplier uuid DEFAULT 'd6718a29-e954-4c1b-bd84-03ea24884900'::uuid, p_limit integer DEFAULT NULL::integer, p_only_new boolean DEFAULT true",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261209110000_rollback.sql",
+    "args": "\"p_supplier\" \"uuid\" DEFAULT 'd6718a29-e954-4c1b-bd84-03ea24884900'::\"uuid\", \"p_limit\" integer DEFAULT NULL::integer, \"p_only_new\" boolean DEFAULT true",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261226000000_rollback.sql",
     "security_definer": true,
-    "search_path": true,
+    "search_path": false,
     "body": "DECLARE v_linked integer:=0; v_phys_a integer:=0; v_phys_e integer:=0; v_props_b integer:=0; v_props_f integer:=0; v_rel integer:=0; v_xcat integer:=0; v_imgs integer:=0; v_promoted integer:=0; BEGIN WITH lnk AS ( SELECT s.id, p.product_id FROM public.produtos_site_padronizacao s JOIN public.produtos_padronizacao p ON p.supplier_id=s.supplier_id AND p.supplier_reference=s.supplier_reference WHERE s.supplier_id=p_supplier AND p.product_id IS NOT NULL AND s.product_id IS NULL AND s.status<>'rejected' ) UPDATE public.produtos_site_padronizacao t SET product_id=lnk.product_id, updated_at=now() FROM lnk WHERE t.id=lnk.id; GET DIAGNOSTICS v_linked=ROW_COUNT; CREATE TEMP TABLE _scope ON COMMIT DROP …",
     "raises": [],
     "tables": [
@@ -358241,6 +358275,17 @@
      "OLD"
     ]
    },
+   "fn_xbz_site_tick": {
+    "args": "\"p_enqueue\" integer DEFAULT 5, \"p_collect\" integer DEFAULT 20, \"p_stale_days\" integer DEFAULT 7, \"p_api_key\" \"text\" DEFAULT NULL::\"text\"",
+    "returns": "?",
+    "lang": "",
+    "src": "supabase/rollbacks/20261226000000_rollback.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_coll jsonb; v_enq int; v_silver jsonb; v_guard jsonb; v_gold jsonb; BEGIN v_coll := public.fn_xbz_site_collect(p_collect); v_enq := public.fn_xbz_site_enqueue(p_enqueue, p_stale_days, p_api_key); v_silver := public.fn_site_to_silver_all(); v_guard := public.fn_site_flag_divergent(); v_gold := public.fn_site_promote_to_gold(p_only_new => true); RETURN jsonb_build_object( 'coleta',v_coll,'enfileirados',v_enq, 'silver',v_silver,'guard',v_guard,'gold',v_gold,'ts',now() ); END",
+    "raises": [],
+    "tables": []
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -361061,6 +361106,11 @@
     "function": "fn_quotes_block_champions_owned_status",
     "msg": "Aprovação, recusa e pedido ficam no Promo Champions: o Gifts não grava o status % (orçamento %)",
     "src": "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql"
+   },
+   {
+    "function": "fn_xbz_ingest_ficha_api",
+    "msg": "p_itens deve ser uma lista",
+    "src": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql"
    },
    {
     "function": "fn_dryrun_standardize_supplier",
@@ -373720,6 +373770,7 @@
    "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
    "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+   "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -396177,6 +396228,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "fn_xbz_ingest_ficha_api",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_xbz_ingest_ficha_api",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -405424,6 +405491,13 @@
     "msg": "função `fn_promote_padronizacao` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
     "where": [
      "supabase/rollbacks/20261221090000_rollback.sql"
+    ]
+   },
+   {
+    "kind": "segurança",
+    "msg": "função `fn_site_promote_to_gold` é SECURITY DEFINER sem `set search_path` (risco de escalação)",
+    "where": [
+     "supabase/rollbacks/20261226000000_rollback.sql"
     ]
    },
    {
@@ -551327,6 +551401,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql": {
+   "path": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+   "lines": 175,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -553246,6 +553325,10 @@
     "AND COALESCE(site_enqueued_at, now() - interval '2 hours')",
     "AND COALESCE(updated_at, created_at) < now() - interval '60 minutes';"
    ]
+  },
+  "supabase/rollbacks/20261226000000_rollback.sql": {
+   "path": "supabase/rollbacks/20261226000000_rollback.sql",
+   "lines": 177
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -580748,10 +580831,21 @@
   }
  },
  "git": {
-  "sha": "0d02425ef1170c89ac7b44428c2417389ec994d4",
+  "sha": "9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9882eb7",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(db): ficha da XBZ passa a vir da segunda API (#5491)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+     "supabase/rollbacks/20261226000000_rollback.sql"
+    ]
+   },
    {
     "sha": "0d02425",
     "date": "2026-12-16",
@@ -581071,22 +581165,12 @@
      "supabase/functions/manage-users/index.ts",
      "vitest.config.ts"
     ]
-   },
-   {
-    "sha": "e76dfea",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(resgate): corrige proveniencia dos arquivos de 14/12 (#5434)",
-    "files": [
-     "_resgate/2026-12-14/ORIGEM.md",
-     "_resgate/2026-12-14/README.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    15
+    16
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
@@ -581103,6 +581187,14 @@
    [
     "package.json",
     2
+   ],
+   [
+    "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261226000000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
@@ -581154,14 +581246,6 @@
    ],
    [
     "inventario/estado/rotas.json",
-    1
-   ],
-   [
-    "supabase/migrations/20261225170000_estoque_asia_update_com_where.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225170000_rollback.sql",
     1
    ]
   ]
