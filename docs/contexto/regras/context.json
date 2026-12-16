@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "44d8a25f73907535e6ac9f445291a2051026ab99",
+  "sha": "713e4b1a26c19369880c7745218bcdfe16ae6d44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 15:53 UTC",
+  "generated_at": "2026-12-16 16:14 UTC",
   "files_total": 13085,
   "code_files": 10797,
-  "code_lines": 1541871
+  "code_lines": 1541893
  },
  "version": "1.3.2",
- "facts_hash": "0e9316e9ecf78d29",
+ "facts_hash": "edfda21452395c99",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -137581,7 +137581,7 @@
   {
    "module": "scripts",
    "files": 313,
-   "lines": 69961,
+   "lines": 69971,
    "tables": [
     "a",
     "b",
@@ -140084,7 +140084,7 @@
   {
    "module": "tests",
    "files": 1227,
-   "lines": 196846,
+   "lines": 196858,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -317227,6 +317227,10 @@
    },
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
+    "name": "neutraliza no replay a conferência de tons da 20261226030000 e preserva o resto"
+   },
+   {
+    "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "pula no replay a migration só de dados (shadow sem linhas) e falha fechado se ela ganhar DDL"
    },
    {
@@ -317496,10 +317500,6 @@
    {
     "file": "tests/scripts/drift-baseline.test.mjs",
     "name": "findSecrets — formatos além de JWT"
-   },
-   {
-    "file": "tests/scripts/drift-baseline.test.mjs",
-    "name": "acha chave secreta nova do Supabase, URL de banco com senha, Slack, Google e PASSWORD literal"
    },
    {
     "file": "tests/scripts/e2e-cart-artifact-safety.test.mjs",
@@ -431945,7 +431945,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "path": "scripts/drift-baseline.mjs",
-   "lines": 1957,
+   "lines": 1967,
    "exports": [
     "const BASELINE_DIR",
     "const BASELINE_NAME_RE",
@@ -575434,7 +575434,7 @@
   },
   "tests/scripts/drift-baseline.test.mjs": {
    "path": "tests/scripts/drift-baseline.test.mjs",
-   "lines": 1615,
+   "lines": 1627,
    "is_test": true,
    "params": [
     {
@@ -575471,6 +575471,7 @@
     "aceita a migration real da #3550 (1 índice CONCURRENTLY) no replay do shadow",
     "neutraliza no replay a conferência de dados da 20261205151500 e preserva o resto",
     "falha fechado se a conferência da 20261205151500 mudar",
+    "neutraliza no replay a conferência de tons da 20261226030000 e preserva o resto",
     "pula no replay a migration só de dados (shadow sem linhas) e falha fechado se ela ganhar DDL",
     "não reescreve migrations fora do allowlist de compatibilidade do pipeline",
     "aceita a migration real da #4093 (1 índice CONCURRENTLY) no replay do shadow",
@@ -575538,8 +575539,7 @@
     "rejeita também variantes if exists / unique / only e classes restantes (revisão adversarial)",
     "aceita entrada que nomeia o objeto",
     "o arquivo versionado continua carregando",
-    "findSecrets — formatos além de JWT",
-    "acha chave secreta nova do Supabase, URL de banco com senha, Slack, Google e PASSWORD literal"
+    "findSecrets — formatos além de JWT"
    ],
    "uses_service_role": true
   },
@@ -581078,10 +581078,20 @@
   }
  },
  "git": {
-  "sha": "44d8a25f73907535e6ac9f445291a2051026ab99",
+  "sha": "713e4b1a26c19369880c7745218bcdfe16ae6d44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "713e4b1",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)",
+    "files": [
+     "scripts/drift-baseline.mjs",
+     "tests/scripts/drift-baseline.test.mjs"
+    ]
+   },
    {
     "sha": "44d8a25",
     "date": "2026-12-16",
@@ -581405,15 +581415,6 @@
     "files": [
      "docs/ci/METRICAS_SEMANAIS.md"
     ]
-   },
-   {
-    "sha": "baca475",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json"
-    ]
    }
   ],
   "hot_files": [
@@ -581426,8 +581427,16 @@
     3
    ],
    [
+    "scripts/drift-baseline.mjs",
+    2
+   ],
+   [
     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
     2
+   ],
+   [
+    "tests/scripts/drift-baseline.test.mjs",
+    1
    ],
    [
     "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
@@ -581487,14 +581496,6 @@
    ],
    [
     "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226000000_rollback.sql",
     1
    ]
   ]

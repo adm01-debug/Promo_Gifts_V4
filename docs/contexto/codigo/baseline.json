@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "44d8a25f73907535e6ac9f445291a2051026ab99",
+  "commit": "713e4b1a26c19369880c7745218bcdfe16ae6d44",
   "branch": "main",
-  "data_commit": "2026-12-16T15:52:13Z",
+  "data_commit": "2026-12-16T16:09:30Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "713e4b1a",
+    "data": "2026-12-16",
+    "assunto": "fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)"
+   },
    {
     "sha": "44d8a25f",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "1d422a5f",
     "data": "2026-12-16",
     "assunto": "fix(db): auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade (#5456)"
-   },
-   {
-    "sha": "5a1868be",
-    "data": "2026-12-16",
-    "assunto": "[DDL] fix(auth): pedido de nova senha volta a funcionar sem login (#5460)"
    }
   ],
   "arquivos_mudados_7d": 13277,
@@ -258,6 +258,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "scripts/drift-baseline.mjs",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
     "mudancas": 4
    },
@@ -275,10 +279,6 @@
    },
    {
     "arquivo": "src/pages/kit-builder/KitBuilderPage.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
     "mudancas": 4
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13152,
   "arquivos_codigo": 6638,
-  "linhas_codigo": 1209794,
+  "linhas_codigo": 1209816,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1580,7 +1580,7 @@
   },
   "scripts/drift-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 1957
+   "linhas": 1967
   },
   "scripts/dry-run-migration-draft.mjs": {
    "arquivos": 1,
@@ -2252,7 +2252,7 @@
   },
   "tests/scripts": {
    "arquivos": 188,
-   "linhas": 31526
+   "linhas": 31538
   },
   "tests/search": {
    "arquivos": 1,
@@ -2386,7 +2386,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linhas": 1957
+   "linhas": 1967
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
@@ -2770,7 +2770,7 @@
   },
   {
    "arquivo": "scripts/drift-baseline.mjs",
-   "linha": 930,
+   "linha": 940,
    "tipo": "TODO",
    "texto": "objeto (ex.: `.*`, `^create table`, `public`)."
   },

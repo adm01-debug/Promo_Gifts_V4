@@ -3438,3 +3438,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261225230000 | [so_marcas_site_leitura_direta](migrations/20261225230000_so_marcas_site_leitura_direta.sql) | 5 |
 | 20261226000100 | [xbz_ficha_pela_segunda_api](migrations/20261226000100_xbz_ficha_pela_segunda_api.sql) | 5 |
 | 20261226010000 | [fotos_por_cor_da_xbz](migrations/20261226010000_fotos_por_cor_da_xbz.sql) | 1 |
+| 20261226020100 | [pesos_e_medidas_corrigidos](migrations/20261226020100_pesos_e_medidas_corrigidos.sql) | 13 |
+| 20261226030000 | [cores_mesmo_nome_mesmo_tom](migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql) | 15 |

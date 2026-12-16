@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)",
    "fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)",
    "fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)",
    "docs(seguranca): preco de custo e credencial de fornecedor sao informacao restrita (#5508)",
-   "fix(db): pesos e medidas em versão nova, sem travar produto sem campo travado (#5506)",
-   "fix(db): pesos e medidas lidos certo e 300 produtos corrigidos (#5495)"
+   "fix(db): pesos e medidas em versão nova, sem travar produto sem campo travado (#5506)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

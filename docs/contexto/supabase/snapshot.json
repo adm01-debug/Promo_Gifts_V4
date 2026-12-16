@@ -2009,6 +2009,71 @@
       },
       {
         "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tabela",
+        "nullable": true,
+        "position": 1,
+        "schema": "archive",
+        "table": "cores_unificadas_20261216",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": true,
+        "position": 2,
+        "schema": "archive",
+        "table": "cores_unificadas_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "color_id_antes",
+        "nullable": true,
+        "position": 3,
+        "schema": "archive",
+        "table": "cores_unificadas_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "color_id_depois",
+        "nullable": true,
+        "position": 4,
+        "schema": "archive",
+        "table": "cores_unificadas_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "guardado_em",
+        "nullable": true,
+        "position": 5,
+        "schema": "archive",
+        "table": "cores_unificadas_20261216",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
         "identity": null,
@@ -2616,6 +2681,136 @@
         "position": 11,
         "schema": "archive",
         "table": "order_item_personalizations",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "camada",
+        "nullable": true,
+        "position": 1,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": true,
+        "position": 2,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "supplier_id",
+        "nullable": true,
+        "position": 3,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "supplier_reference",
+        "nullable": true,
+        "position": 4,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "character varying"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "weight_g",
+        "nullable": true,
+        "position": 5,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "height_cm",
+        "nullable": true,
+        "position": 6,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "numeric"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "width_cm",
+        "nullable": true,
+        "position": 7,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "numeric"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "length_cm",
+        "nullable": true,
+        "position": 8,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "numeric"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "locked_fields",
+        "nullable": true,
+        "position": 9,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
+        "type": "text[]"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "guardado_em",
+        "nullable": true,
+        "position": 10,
+        "schema": "archive",
+        "table": "pesos_medidas_20261216",
         "type": "timestamp with time zone"
       },
       {
@@ -163163,7 +163358,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "f4686cb06065dab4",
+        "definition_sha": "8ff6357e4db8232b",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -180333,6 +180528,43 @@
         "volatility": "immutable"
       },
       {
+        "args": "p_texto text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.fn_apply_transform"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "adcac7117742a132",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_parse_peso_g",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
         "args": "p_dimensions_text text",
         "callers": {
           "code": [
@@ -184834,9 +185066,13 @@
             {
               "file": "supabase/migrations/20261220193000_medallion_1_5_ingestao_asia_fast_sync_bronze_prata_ouro.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 11,
+          "code_total_files": 12,
           "cron": [],
           "db": [
             "public.fn_asia_stock_fast_sync",
@@ -188529,9 +188765,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.fn_sm_category_seed",
@@ -272013,6 +272253,18 @@
         "statements": 1,
         "statements_sha": "bfe9b436cf18b34d",
         "version": "20261226010000"
+      },
+      {
+        "name": "pesos_e_medidas_corrigidos",
+        "statements": 13,
+        "statements_sha": "f8014f0765d46f67",
+        "version": "20261226020100"
+      },
+      {
+        "name": "cores_mesmo_nome_mesmo_tom",
+        "statements": 15,
+        "statements_sha": "57cfe599fbc7b20c",
+        "version": "20261226030000"
       }
     ],
     "policies": [
@@ -288087,6 +288339,21 @@
         "schema": "archive"
       },
       {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "cores_unificadas_20261216",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": false,
+        "rls_forced": false,
+        "schema": "archive"
+      },
+      {
         "comment": "Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas.",
         "from_extension": false,
         "is_partition": false,
@@ -288158,6 +288425,21 @@
         "partition_key": null,
         "replica_identity": "default",
         "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "archive"
+      },
+      {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "pesos_medidas_20261216",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": false,
         "rls_forced": false,
         "schema": "archive"
       },

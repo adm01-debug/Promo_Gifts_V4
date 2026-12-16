@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 16:17 UTC
+
+- **colunas** adicionado (15): `archive.cores_unificadas_20261216.color_id_antes`, `archive.cores_unificadas_20261216.color_id_depois`, `archive.cores_unificadas_20261216.guardado_em`, `archive.cores_unificadas_20261216.id`, `archive.cores_unificadas_20261216.tabela`, `archive.pesos_medidas_20261216.camada`, `archive.pesos_medidas_20261216.guardado_em`, `archive.pesos_medidas_20261216.height_cm`, `archive.pesos_medidas_20261216.id`, `archive.pesos_medidas_20261216.length_cm`, `archive.pesos_medidas_20261216.locked_fields`, `archive.pesos_medidas_20261216.supplier_id`, `archive.pesos_medidas_20261216.supplier_reference`, `archive.pesos_medidas_20261216.weight_g`, `archive.pesos_medidas_20261216.width_cm`
+- **functions** adicionado (1): `public.fn_parse_peso_g(p_texto text)`
+- **functions** alterado (3): `public.fn_apply_transform(p_value text, p_transform_type character varying, p_transform_config jsonb, p_source_unit character varying, p_target_unit character varying, p_supplier_id uuid)`, `public.fn_rebuild_color_swatches(p_product_id uuid)`, `public.fn_slugify(p_text text)`
+- **migrations** adicionado (2): `20261226020100_pesos_e_medidas_corrigidos`, `20261226030000_cores_mesmo_nome_mesmo_tom`
+- **tabelas** adicionado (2): `archive.cores_unificadas_20261216`, `archive.pesos_medidas_20261216`
+
 ## 2026-12-16 15:16 UTC
 
 - **functions** adicionado (1): `public.fn_xbz_ingest_ficha_api(p_itens jsonb)`

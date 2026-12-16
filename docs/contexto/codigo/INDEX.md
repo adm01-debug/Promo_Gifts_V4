@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `44d8a25f73907535e6ac9f445291a2051026ab99` (2026-12-16T15:52:13Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `713e4b1a26c19369880c7745218bcdfe16ae6d44` (2026-12-16T16:09:30Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13152 |
 | arquivos_codigo | 6638 |
-| linhas_codigo | 1209794 |
+| linhas_codigo | 1209816 |
 | rotas | 175 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -715,7 +715,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58168 nós · 99515 arestas · 3308 comunidades · grafo do commit `44d8a25f`
+- 58168 nós · 99515 arestas · 3308 comunidades · grafo do commit `713e4b1a`
 - comunidades maiores: vitest (1123), ref_components (888), ref_integrations (728), ref_node_child_process (501), react-router-dom (487), @tanstack/react-query (484), ref_hooks (477), ref_node_fs (443), react (442), ref_types (400), sonner (382), gotoAndSettle (377)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -1336,6 +1336,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-16 `713e4b1a` fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)
 - 2026-12-16 `44d8a25f` fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)
 - 2026-12-16 `66aade79` fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)
 - 2026-12-16 `820b905f` docs(seguranca): preco de custo e credencial de fornecedor sao informacao restrita (#5508)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `1d147b3c` fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)
 - 2026-12-16 `17c5d6ed` fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)
 - 2026-12-16 `0f9a1a1c` feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)
-- 2026-12-16 `abf1ca38` chore: inventário do estado real 2026-W51 (#5452)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

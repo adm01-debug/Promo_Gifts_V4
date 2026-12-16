@@ -154,6 +154,7 @@ BEGIN
                 v_fn := p_transform_config->>'function';
                 v_op := p_transform_config->>'op';
                 CASE
+                    WHEN v_fn = 'fn_parse_peso_g'                THEN v_result := public.fn_parse_peso_g(p_value)::TEXT;
                     WHEN v_fn = 'fn_parse_capacity_ml'           THEN v_result := public.fn_parse_capacity_ml(p_value)::TEXT;
                     WHEN v_fn = 'fn_convert_box_dimension_to_cm' THEN v_result := public.fn_convert_box_dimension_to_cm(p_value)::TEXT;
                     WHEN v_fn = 'fn_clean_spot_name'             THEN v_result := public.fn_clean_spot_name(p_value);
@@ -257,7 +258,13 @@ BEGIN
                     -- 1. Strip label prefix (letras sem dígitos antes de ":")
                     v_dim_str := regexp_replace(v_dim_str, '^[^:0-9]*:\s*', '');
                     -- 2. First component
-                    v_dim_str := split_part(v_dim_str, '/', 1);
+                    -- trecho que so traz volume ("270 ml") nao e medida: vale o primeiro com dimensao
+                    v_dim_str := COALESCE(
+                      (SELECT regexp_replace(btrim(t.s), '^[^:0-9]*:\s*', '')
+                         FROM unnest(string_to_array(v_dim_str, '/')) WITH ORDINALITY AS t(s, o)
+                        WHERE NOT (t.s ~* '\d\s*(ml|l|litros?)\M' AND t.s !~* '\d\s*[xX]\s*\d')
+                        ORDER BY t.o LIMIT 1),
+                      '');
                     v_dim_str := TRIM(v_dim_str);
                     -- 3. Strip trailing unit
                     v_dim_str := REGEXP_REPLACE(v_dim_str, '\s*(mm|cm|m)\s*(?:\(.*?\))?$', '', 'i');
