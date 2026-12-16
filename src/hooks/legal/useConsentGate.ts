@@ -25,14 +25,12 @@ export function useConsentGate() {
   const query = useQuery({
     queryKey: KEY(userId ?? 'anonimo'),
     enabled: Boolean(userId),
-    queryFn: fetchAcceptedConsents,
+    queryFn: () => fetchAcceptedConsents(userId ?? ''),
     staleTime: 1000 * 60 * 5,
     retry: false,
   });
 
-  const missing: ConsentKind[] = query.isSuccess
-    ? missingConsents(query.data ?? [])
-    : [];
+  const missing: ConsentKind[] = query.isSuccess ? missingConsents(query.data ?? []) : [];
 
   const accept = useMutation({
     mutationFn: async () => {

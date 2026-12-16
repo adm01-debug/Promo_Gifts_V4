@@ -616,14 +616,6 @@
       "reason": "Persistência Bitrix confirmada como parcial; correção depende do contrato da etapa 042."
     },
     {
-      "kind": "relation",
-      "name": "xbz_image_import_staging",
-      "file": "supabase/functions/xbz-image-uploader/index.ts",
-      "occurrences": 1,
-      "stage": 101,
-      "reason": "Tabela ainda não criada em produção; edge function xbz-image-uploader é stub (not_implemented) aguardando migration de criação da tabela."
-    },
-    {
       "kind": "rpc",
       "name": "promo_colaboradores_publicos",
       "file": "supabase/functions/dp-colaboradores-bridge/index.ts",
