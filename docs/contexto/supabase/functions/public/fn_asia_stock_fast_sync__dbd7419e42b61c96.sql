@@ -150,8 +150,9 @@ BEGIN
   DELETE FROM _asia_fs WHERE raw_id IS NULL OR qty IS NULL;
   UPDATE _asia_fs
      SET main_qty  = LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty),
-         other_qty = qty - LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty);
-  UPDATE _asia_fs SET main_qty = GREATEST(main_qty, 0), other_qty = GREATEST(other_qty, 0);
+         other_qty = qty - LEAST(COALESCE(public.fn_safe_int(sd ->> 'qtd_estoque_em_sp'), qty), qty)
+   WHERE true;
+  UPDATE _asia_fs SET main_qty = GREATEST(main_qty, 0), other_qty = GREATEST(other_qty, 0) WHERE true;
 
   SELECT count(*) INTO v_aplicados FROM _asia_fs WHERE variant_id IS NOT NULL;
   SELECT count(*) INTO v_por_sku FROM _asia_fs WHERE via_sku;

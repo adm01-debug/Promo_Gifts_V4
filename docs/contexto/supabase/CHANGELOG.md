@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 12:21 UTC
+
+- **functions** alterado (3): `public.fn_asia_stock_fast_sync(p_skus jsonb)`, `public.fn_safe_int(p text)`, `public.fn_standardize_variant(p_raw_id uuid)`
+- **migrations** adicionado (2): `20261225170000_estoque_asia_update_com_where`, `20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada`
+
 ## 2026-12-16 11:21 UTC
 
 - **functions** alterado (3): `public.fn_is_bulk_import_mode()`, `public.fn_promote_padronizacao(p_id uuid)`, `public.fn_sync_dimensions_display()`

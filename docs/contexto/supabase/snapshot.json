@@ -164362,9 +164362,13 @@
             {
               "file": "supabase/migrations/20261220193000_medallion_1_5_ingestao_asia_fast_sync_bronze_prata_ouro.sql",
               "hits": 10
+            },
+            {
+              "file": "supabase/migrations/20261225170000_estoque_asia_update_com_where.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -164375,7 +164379,7 @@
           "search_path=pg_catalog, public, extensions, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "4e3e5ee2ff1dd0be",
+        "definition_sha": "888c96900dcb0038",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -187137,7 +187141,7 @@
               "hits": 7
             }
           ],
-          "code_total_files": 50,
+          "code_total_files": 52,
           "cron": [],
           "db": [
             "public.fn_apply_transform",
@@ -192041,9 +192045,13 @@
             {
               "file": "supabase/migrations/20261220190001_medallion_1_3_fisico_travas_e_colunas_omitidas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 22,
+          "code_total_files": 23,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all",
@@ -192061,7 +192069,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "4cf6b1485ac9ed9d",
+        "definition_sha": "2c324d3ed71b84d1",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -271818,10 +271826,22 @@
         "version": "20261225150000"
       },
       {
+        "name": "estoque_asia_update_com_where",
+        "statements": 1,
+        "statements_sha": "d1d29d1cfc9c36a1",
+        "version": "20261225170000"
+      },
+      {
         "name": "modo_lote_vazio_nao_derruba_gravacao",
         "statements": 2,
         "statements_sha": "0b98ddf86ae39995",
         "version": "20261225180000"
+      },
+      {
+        "name": "xbz_caixa_master_e_quantidade_da_proxima_chegada",
+        "statements": 2,
+        "statements_sha": "0be79fccfc04dff9",
+        "version": "20261225190000"
       },
       {
         "name": "medidas_longas_nao_travam_o_kit",
