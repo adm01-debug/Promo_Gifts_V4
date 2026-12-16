@@ -421,6 +421,24 @@
       "reason": "Deny-all por desenho: lista dos vinculos de product_category_assignments criados pela migration 20261209190000 (o rollback os remove). So e lida pelo rollback supabase/rollbacks/20261209190000_rollback.sql (postgres/service_role). REVOKE ALL de PUBLIC, anon e authenticated na propria migration; zero consumidores em src/ e supabase/functions/.",
       "secdef_fn": null,
       "cron_job": null
+    },
+    {
+      "table": "public.esteira_rpcs_protegidas",
+      "reason": "Deny-all por desenho: lista das RPCs internas da esteira que nao podem ser executaveis por anon/authenticated (migration 20261214140000). Lida e mantida so por funcoes SECURITY DEFINER; anon e authenticated sem SELECT, conferido em producao em 15/12/2026.",
+      "secdef_fn": "fn_relock_esteira_rpcs_internas",
+      "cron_job": null
+    },
+    {
+      "table": "public.secd_execute_revoked",
+      "reason": "Deny-all por desenho: registro das funcoes SECURITY DEFINER que perderam EXECUTE na migration 20261213160000. So e lido pelo rollback dessa migration; anon e authenticated sem SELECT, conferido em producao em 15/12/2026.",
+      "secdef_fn": null,
+      "cron_job": null
+    },
+    {
+      "table": "public.view_gate_backup",
+      "reason": "Deny-all por desenho: corpo original das views antes do gate por papel (migration 20261214130000). Usado pelo rollback e por fn_gate_view_admin; anon e authenticated sem SELECT, conferido em producao em 15/12/2026.",
+      "secdef_fn": "fn_gate_view_admin",
+      "cron_job": null
     }
   ]
 }
