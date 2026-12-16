@@ -1627,6 +1627,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261224200000` | `3a9c459e35842ccaa827814b7488c76ee57677546350775047e8d90ae34bfecd` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por Joaquim (dono, chat 13/12)) | E15 | 2026-12-13 18:41:53 UTC | job post-check da run 49148189959 confirmou a version no ledger | aplicada |
 | `20261225120000` | `ef2ef39c6d1a63261f93eaaa7ee20d7c1fd960829f9944e633f67e3ea6c5cea4` | — | Claude (coordenador), liberado por Joaquim em 15/12/2026 | E15 | pendente | anon com EXECUTE em request_password_reset | pendente |
 | `20261225200000` | `4732b193b79dafbe6a4f701200f4861c9f68d88e822757ab0f19655fc7b647b8` | — | Claude (auditoria-banco-gifts) | E15 | pendente | coluna supplier_ipi_rate na Prata de variantes; IPI da variação igual ao Bronze (XBZ e Só Marcas) | pendente |
+| `20261226050000` | `621f498e0f3caf7a098a46c4e45be91c188d78c909e71b9d7dc9fb3795434b23` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por Joaquim (dono, chat 16/12/2026)) | E15 | 2026-12-16 17:03:23 UTC | job post-check da run 49853604568 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 ### 2026-12-10 — versões lidas direto do ledger de produção (fora do workflow E15)
