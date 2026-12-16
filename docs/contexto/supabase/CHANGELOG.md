@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 11:21 UTC
+
+- **functions** alterado (3): `public.fn_is_bulk_import_mode()`, `public.fn_promote_padronizacao(p_id uuid)`, `public.fn_sync_dimensions_display()`
+- **migrations** adicionado (2): `20261225180000_modo_lote_vazio_nao_derruba_gravacao`, `20261225210000_medidas_longas_nao_travam_o_kit`
+- **triggers** alterado (5): `public.products.trg_auto_classify_product`, `public.products.trg_extract_materials_from_name`, `public.products.trg_product_automation`, `public.products.trg_products_auto_materials`, `public.products.trg_products_seo_autofill`
+
 ## 2026-12-16 10:18 UTC
 
 - **functions** alterado (2): `public.fn_promote_padronizacao(p_id uuid)`, `public.fn_sync_dimensions_display()`

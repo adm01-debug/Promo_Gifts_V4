@@ -176798,9 +176798,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176808,10 +176812,10 @@
         },
         "comment": "MANTIDO (catalogado 2026-12-09): Le a GUC app.bulk_import_mode (com NULLIF para vazio) e diz se a sessao esta em modo de importacao em | Uso: Nenhum corpo de funcao em prod referencia o nome (consulta de leitura em pg_proc.prosrc) e nao ha uso em src/edges/cron. As funcoes de pipeline setam a GUC… || Anterior: Retorna estado do bulk import mode. NULLIF(...,'') trata GUC vazio como false (evita 22P02). fix_version: bulk_import_mode_nullif_empty_v1",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "658118eea07f6590",
+        "definition_sha": "c5f78619efecc08e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -183264,7 +183268,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "7f072bc6106e4ffc",
+        "definition_sha": "47c7cddb4eb08b2e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -192691,7 +192695,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "212deb2cea7bbd81",
+        "definition_sha": "4f9740764b6d59e1",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -271812,6 +271816,18 @@
         "statements": 1,
         "statements_sha": "c36d2aa1324213c1",
         "version": "20261225150000"
+      },
+      {
+        "name": "modo_lote_vazio_nao_derruba_gravacao",
+        "statements": 2,
+        "statements_sha": "0b98ddf86ae39995",
+        "version": "20261225180000"
+      },
+      {
+        "name": "medidas_longas_nao_travam_o_kit",
+        "statements": 2,
+        "statements_sha": "d978305242d22ff1",
+        "version": "20261225210000"
       }
     ],
     "policies": [
@@ -298980,7 +298996,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_auto_classify_product BEFORE UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(current_setting('app.bulk_import_mode'::text, true)::boolean, false) AND (old.name IS DISTINCT FROM new.name OR old.main_category_id IS DISTINCT FROM new.main_category_id)) EXECUTE FUNCTION fn_trigger_auto_classify_product()",
+        "definition": "CREATE TRIGGER trg_auto_classify_product BEFORE UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(NULLIF(current_setting('app.bulk_import_mode'::text, true), ''::text)::boolean, false) AND (old.name IS DISTINCT FROM new.name OR old.main_category_id IS DISTINCT FROM new.main_category_id)) EXECUTE FUNCTION fn_trigger_auto_classify_product()",
         "events": "UPDATE",
         "function": "public.fn_trigger_auto_classify_product",
         "level": "ROW",
@@ -299046,7 +299062,7 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER trg_extract_materials_from_name AFTER INSERT OR UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(current_setting('app.bulk_import_mode'::text, true)::boolean, false) AND (new.materials IS NULL OR new.materials = '[]'::jsonb) AND new.name IS NOT NULL) EXECUTE FUNCTION fn_trigger_extract_materials_from_name()",
+        "definition": "CREATE TRIGGER trg_extract_materials_from_name AFTER INSERT OR UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(NULLIF(current_setting('app.bulk_import_mode'::text, true), ''::text)::boolean, false) AND (new.materials IS NULL OR new.materials = '[]'::jsonb) AND new.name IS NOT NULL) EXECUTE FUNCTION fn_trigger_extract_materials_from_name()",
         "events": "INSERT OR UPDATE",
         "function": "public.fn_trigger_extract_materials_from_name",
         "level": "ROW",
@@ -299090,7 +299106,7 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER trg_product_automation AFTER INSERT OR UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(current_setting('app.bulk_import_mode'::text, true)::boolean, false)) EXECUTE FUNCTION fn_trigger_product_automation()",
+        "definition": "CREATE TRIGGER trg_product_automation AFTER INSERT OR UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(NULLIF(current_setting('app.bulk_import_mode'::text, true), ''::text)::boolean, false)) EXECUTE FUNCTION fn_trigger_product_automation()",
         "events": "INSERT OR UPDATE",
         "function": "public.fn_trigger_product_automation",
         "level": "ROW",
@@ -299112,7 +299128,7 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER trg_products_auto_materials AFTER UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(current_setting('app.bulk_import_mode'::text, true)::boolean, false) AND old.materials IS DISTINCT FROM new.materials AND new.materials IS NOT NULL AND new.materials <> '[]'::jsonb) EXECUTE FUNCTION trg_auto_process_product_materials()",
+        "definition": "CREATE TRIGGER trg_products_auto_materials AFTER UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(NULLIF(current_setting('app.bulk_import_mode'::text, true), ''::text)::boolean, false) AND old.materials IS DISTINCT FROM new.materials AND new.materials IS NOT NULL AND new.materials <> '[]'::jsonb) EXECUTE FUNCTION trg_auto_process_product_materials()",
         "events": "UPDATE",
         "function": "public.trg_auto_process_product_materials",
         "level": "ROW",
@@ -299167,7 +299183,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_products_seo_autofill BEFORE UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(current_setting('app.bulk_import_mode'::text, true)::boolean, false) AND (old.name IS DISTINCT FROM new.name OR old.main_category_id IS DISTINCT FROM new.main_category_id OR old.meta_title IS DISTINCT FROM new.meta_title)) EXECUTE FUNCTION trg_products_seo_autofill()",
+        "definition": "CREATE TRIGGER trg_products_seo_autofill BEFORE UPDATE ON products FOR EACH ROW WHEN (NOT COALESCE(NULLIF(current_setting('app.bulk_import_mode'::text, true), ''::text)::boolean, false) AND (old.name IS DISTINCT FROM new.name OR old.main_category_id IS DISTINCT FROM new.main_category_id OR old.meta_title IS DISTINCT FROM new.meta_title)) EXECUTE FUNCTION trg_products_seo_autofill()",
         "events": "UPDATE",
         "function": "public.trg_products_seo_autofill",
         "level": "ROW",
