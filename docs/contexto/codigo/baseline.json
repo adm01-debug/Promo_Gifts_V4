@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "967545cd09c2c277a1624fd859ae3e30f5663fc2",
+  "commit": "6bb4ab7e64641788329bd7378ecf71d912bd4fbd",
   "branch": "main",
-  "data_commit": "2026-12-16T03:47:41Z",
+  "data_commit": "2026-12-16T01:28:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "6bb4ab7e",
+    "data": "2026-12-16",
+    "assunto": "fix(stock): estoque da XBZ volta a usar o número do catálogo diário (#5464)"
+   },
    {
     "sha": "967545cd",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "fa58c1d4",
     "data": "2026-12-14",
     "assunto": "fix(deps): reverter @eslint/js 10 que derrubou todos os deploys da Vercel (#5430)"
-   },
-   {
-    "sha": "9649ac5e",
-    "data": "2026-12-14",
-    "assunto": "fix(orcamentos): ligar o portal publico de aprovacao na rota /aprovacao/:token (#5429)"
    }
   ],
-  "arquivos_mudados_7d": 13256,
+  "arquivos_mudados_7d": 13258,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -160,12 +160,12 @@
     "mudancas": 137
    },
    {
-    "pasta": "src/pages/admin",
+    "pasta": "tests/edge-functions/live",
     "mudancas": 131
    },
    {
-    "pasta": "tests/edge-functions/live",
-    "mudancas": 131
+    "pasta": "src/pages/admin",
+    "mudancas": 130
    },
    {
     "pasta": "src/pages/magazine",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13125,
+  "arquivos_total": 13127,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209669,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3417,
+  "migrations": 3418,
   "cron_jobs": 190,
   "testes": 3166,
   "workflows": 94,

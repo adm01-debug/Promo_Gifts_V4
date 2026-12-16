@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(stock): estoque da XBZ volta a usar o número do catálogo diário (#5464)",
    "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)",
    "fix(db): auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade (#5456)",
    "[DDL] fix(auth): pedido de nova senha volta a funcionar sem login (#5460)",
-   "chore(ci): fotografia nova do esquema e versão só do banco (destrava o Gate E40) (#5473)",
-   "chore(deps): semver nas versoes corrigidas do aviso GHSA-rfgr-cjwv-66j6 (#5475)"
+   "chore(ci): fotografia nova do esquema e versão só do banco (destrava o Gate E40) (#5473)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
