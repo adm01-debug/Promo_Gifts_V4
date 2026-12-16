@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): dados do site da ASIA vão só para a referência exata (#5486)",
    "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)",
    "fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)",
    "feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)",
-   "chore: inventário do estado real 2026-W51 (#5452)",
-   "fix(stock): rotina de estoque da ASIA volta a concluir pela API (#5466)"
+   "chore: inventário do estado real 2026-W51 (#5452)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

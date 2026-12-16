@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1d147b3c7298a1e1b990b57e12ba027d72ef1756",
+  "commit": "208de2fbaa60bccdfa601a6db35ccce030f91df5",
   "branch": "main",
-  "data_commit": "2026-12-16T12:36:39Z",
+  "data_commit": "2026-12-16T10:28:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "208de2fb",
+    "data": "2026-12-16",
+    "assunto": "fix(db): dados do site da ASIA vão só para a referência exata (#5486)"
+   },
    {
     "sha": "1d147b3c",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "c1dad0ec",
     "data": "2026-12-14",
     "assunto": "chore(deps)(deps-dev): bump @eslint/js (#5438)"
-   },
-   {
-    "sha": "eb42bbb7",
-    "data": "2026-12-14",
-    "assunto": "docs(champions): marca a porta antiga como obsoleta e corrige o comentário do sync (#5442)"
    }
   ],
-  "arquivos_mudados_7d": 13268,
+  "arquivos_mudados_7d": 13270,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13139,
+  "arquivos_total": 13141,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209692,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3424,
+  "migrations": 3425,
   "cron_jobs": 191,
   "testes": 3166,
   "workflows": 94,

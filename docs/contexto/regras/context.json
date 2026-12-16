@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1d147b3c7298a1e1b990b57e12ba027d72ef1756",
+  "sha": "208de2fbaa60bccdfa601a6db35ccce030f91df5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 12:49 UTC",
-  "files_total": 13072,
-  "code_files": 10784,
-  "code_lines": 1539671
+  "generated_at": "2026-12-16 13:30 UTC",
+  "files_total": 13074,
+  "code_files": 10786,
+  "code_lines": 1539789
  },
  "version": "1.3.2",
- "facts_hash": "7fbea7fdd7d572ed",
+ "facts_hash": "183835570b06bab5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4149,
+   ".sql": 4151,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -93257,6 +93257,7 @@
    "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
    "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
    "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
+   "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93698,6 +93699,7 @@
    "supabase/rollbacks/20261225190000_rollback.sql",
    "supabase/rollbacks/20261225200000_rollback.sql",
    "supabase/rollbacks/20261225210000_rollback.sql",
+   "supabase/rollbacks/20261225220000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -139612,8 +139614,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3422,
-   "lines": 288839,
+   "files": 3423,
+   "lines": 288925,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139712,8 +139714,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 442,
-   "lines": 36081,
+   "files": 443,
+   "lines": 36113,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -551229,6 +551231,10 @@
    "path": "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
    "lines": 76
   },
+  "supabase/migrations/20261225220000_asia_site_referencia_exata.sql": {
+   "path": "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
+   "lines": 86
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -553135,6 +553141,10 @@
   "supabase/rollbacks/20261225210000_rollback.sql": {
    "path": "supabase/rollbacks/20261225210000_rollback.sql",
    "lines": 40
+  },
+  "supabase/rollbacks/20261225220000_rollback.sql": {
+   "path": "supabase/rollbacks/20261225220000_rollback.sql",
+   "lines": 32
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -580637,10 +580647,21 @@
   }
  },
  "git": {
-  "sha": "1d147b3c7298a1e1b990b57e12ba027d72ef1756",
+  "sha": "208de2fbaa60bccdfa601a6db35ccce030f91df5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "208de2f",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): dados do site da ASIA vão só para a referência exata (#5486)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
+     "supabase/rollbacks/20261225220000_rollback.sql"
+    ]
+   },
    {
     "sha": "1d147b3",
     "date": "2026-12-16",
@@ -580961,22 +580982,12 @@
      "supabase/rollbacks/20261224231000_rollback.sql",
      "tests/db/webhooks-multi-tabela-guard.test.ts"
     ]
-   },
-   {
-    "sha": "513ddf3",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "infra(ci): gate de resolucao de peers e toolchain de lint agrupado no Dependabot (#5435)",
-    "files": [
-     ".github/actions/setup-node-ci/action.yml",
-     ".github/dependabot.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    14
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
@@ -580993,6 +581004,14 @@
    [
     "package.json",
     2
+   ],
+   [
+    "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261225220000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
@@ -581044,14 +581063,6 @@
    ],
    [
     "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225210000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
     1
    ]
   ]
