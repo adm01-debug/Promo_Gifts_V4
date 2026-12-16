@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5a1868bee11f2e17a4230da5f55844cd8b7f4e28",
+  "commit": "1d422a5f810f873676998675462b89d86b25418c",
   "branch": "main",
-  "data_commit": "2026-12-16T03:15:17Z",
+  "data_commit": "2026-12-16T03:30:18Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1d422a5f",
+    "data": "2026-12-16",
+    "assunto": "fix(db): auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade (#5456)"
+   },
    {
     "sha": "5a1868be",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "bbd0142a",
     "data": "2026-12-14",
     "assunto": "chore(main): release gifts-store 1.29.1 (#5424)"
-   },
-   {
-    "sha": "d079217b",
-    "data": "2026-12-14",
-    "assunto": "fix(edge): check-login passa a ter limite por IP que vale entre instancias (#5423)"
    }
   ],
-  "arquivos_mudados_7d": 13254,
+  "arquivos_mudados_7d": 13256,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13123,
+  "arquivos_total": 13125,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209669,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3416,
+  "migrations": 3417,
   "cron_jobs": 190,
   "testes": 3166,
   "workflows": 94,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5a1868bee11f2e17a4230da5f55844cd8b7f4e28",
+  "sha": "1d422a5f810f873676998675462b89d86b25418c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 03:21 UTC",
-  "files_total": 13056,
-  "code_files": 10768,
-  "code_lines": 1538689
+  "generated_at": "2026-12-16 03:31 UTC",
+  "files_total": 13058,
+  "code_files": 10770,
+  "code_lines": 1538878
  },
  "version": "1.3.2",
- "facts_hash": "0b0b1a5e99163039",
+ "facts_hash": "e4f23dd73724a930",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4133,
+   ".sql": 4135,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -65680,7 +65680,7 @@
     "args": "",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260615153937_fix_audit_log_retention_consistency.sql",
+    "src": "supabase/rollbacks/20261224232000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _token_failures_deleted int := 0; _bot_log_deleted int := 0; _audit_log_deleted int := 0; _client_errors_deleted int := 0; _ip_expired_deleted int := 0; BEGIN WITH d AS ( DELETE FROM public.public_token_failures WHERE created_at < now() - INTERVAL '90 days' RETURNING 1 ) SELECT count(*) INTO _token_failures_deleted FROM d; WITH d AS ( DELETE FROM public.bot_detection_log WHERE created_at < now() - INTERVAL '90 days' RETURNING 1 ) SELECT count(*) INTO _bot_log_deleted FROM d; WITH d AS ( DELETE FROM public.admin_audit_log WHERE created_at < now() - INTERVAL '90 days' AND action != 'client_error' RETURNING 1 ) SELECT count(*) INTO _audit_log_deleted FROM d; WITH d AS ( DELETE FROM publ …",
@@ -93203,6 +93203,7 @@
    "supabase/migrations/20261224220000_desativa_webhook_champions_projeto_antigo.sql",
    "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
    "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
+   "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
    "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -93636,6 +93637,7 @@
    "supabase/rollbacks/20261224220000_rollback.sql",
    "supabase/rollbacks/20261224230000_rollback.sql",
    "supabase/rollbacks/20261224231000_rollback.sql",
+   "supabase/rollbacks/20261224232000_rollback.sql",
    "supabase/rollbacks/20261225120000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
@@ -115703,6 +115705,22 @@
     "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql"
+   },
+   {
     "kind": "grant",
     "privs": "execute",
     "object": "request_password_reset",
@@ -118133,6 +118151,22 @@
     "objkind": "function",
     "roles": "anon, service_role",
     "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/rollbacks/20261224232000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20261224232000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -139502,8 +139536,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3414,
-   "lines": 288174,
+   "files": 3415,
+   "lines": 288279,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139602,8 +139636,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 434,
-   "lines": 35787,
+   "files": 435,
+   "lines": 35871,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -350868,7 +350902,7 @@
     "args": "",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260615153937_fix_audit_log_retention_consistency.sql",
+    "src": "supabase/rollbacks/20261224232000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE _token_failures_deleted int := 0; _bot_log_deleted int := 0; _audit_log_deleted int := 0; _client_errors_deleted int := 0; _ip_expired_deleted int := 0; BEGIN WITH d AS ( DELETE FROM public.public_token_failures WHERE created_at < now() - INTERVAL '90 days' RETURNING 1 ) SELECT count(*) INTO _token_failures_deleted FROM d; WITH d AS ( DELETE FROM public.bot_detection_log WHERE created_at < now() - INTERVAL '90 days' RETURNING 1 ) SELECT count(*) INTO _bot_log_deleted FROM d; WITH d AS ( DELETE FROM public.admin_audit_log WHERE created_at < now() - INTERVAL '90 days' AND action != 'client_error' RETURNING 1 ) SELECT count(*) INTO _audit_log_deleted FROM d; WITH d AS ( DELETE FROM publ …",
@@ -373520,6 +373554,7 @@
    "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
    "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql",
    "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
+   "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
    "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -373575,6 +373610,7 @@
    "supabase/rollbacks/20261221090000_rollback.sql",
    "supabase/rollbacks/20261224190000_rollback.sql",
    "supabase/rollbacks/20261224200000_rollback.sql",
+   "supabase/rollbacks/20261224232000_rollback.sql",
    "supabase/sql-legacy/20260615_002_fix_ai_quota_and_cache_bugs.sql",
    "supabase/sql-legacy/20260621_fix_console_bugs_404_403.sql",
    "supabase/sql-legacy/20260621_fix_create_rpc_get_promo_sales_90d_by_product.sql",
@@ -395918,6 +395954,22 @@
     "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql"
+   },
+   {
     "kind": "grant",
     "privs": "execute",
     "object": "request_password_reset",
@@ -398348,6 +398400,22 @@
     "objkind": "function",
     "roles": "anon, service_role",
     "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/rollbacks/20261224232000_rollback.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cleanup_security_logs",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/rollbacks/20261224232000_rollback.sql"
    },
    {
     "kind": "revoke",
@@ -550976,6 +551044,11 @@
    "path": "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
    "lines": 137
   },
+  "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql": {
+   "path": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
+   "lines": 105,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql": {
    "path": "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "lines": 126,
@@ -552850,6 +552923,11 @@
   "supabase/rollbacks/20261224231000_rollback.sql": {
    "path": "supabase/rollbacks/20261224231000_rollback.sql",
    "lines": 53
+  },
+  "supabase/rollbacks/20261224232000_rollback.sql": {
+   "path": "supabase/rollbacks/20261224232000_rollback.sql",
+   "lines": 84,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20261225120000_rollback.sql": {
    "path": "supabase/rollbacks/20261225120000_rollback.sql",
@@ -580356,10 +580434,21 @@
   }
  },
  "git": {
-  "sha": "5a1868bee11f2e17a4230da5f55844cd8b7f4e28",
+  "sha": "1d422a5f810f873676998675462b89d86b25418c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1d422a5",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade (#5456)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
+     "supabase/rollbacks/20261224232000_rollback.sql"
+    ]
+   },
    {
     "sha": "5a1868b",
     "date": "2026-12-16",
@@ -580754,21 +580843,12 @@
     "files": [
      ".github/workflows/codeql.yml"
     ]
-   },
-   {
-    "sha": "49e6581",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump crazy-max/ghaction-github-labeler (#5404)",
-    "files": [
-     ".github/workflows/labels-sync.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    8
    ],
    [
     "package-lock.json",
@@ -580801,6 +580881,14 @@
    [
     ".github/workflows/codeql.yml",
     2
+   ],
+   [
+    "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261224232000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
@@ -580836,14 +580924,6 @@
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
-    1
-   ],
-   [
-    "supabase/baseline/20261224231000_event_triggers.json",
-    1
-   ],
-   [
-    "supabase/baseline/20261224231000_ledger_versions.json",
     1
    ]
   ]
