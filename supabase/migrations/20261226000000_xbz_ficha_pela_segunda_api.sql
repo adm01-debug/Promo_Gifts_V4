@@ -58,11 +58,11 @@ BEGIN
            'descricao', NULLIF(btrim(x ->> 'descricao'), ''),
            'modo_de_uso', NULLIF(btrim(x ->> 'modoDeUso'), ''),
            'peso_g', round(peso)::integer)) AS simples,
-         -- caneta com mais de 30 cm e virgula perdida pelo fornecedor (141 no lugar de 14,1): nao entra
          jsonb_strip_nulls(jsonb_build_object(
            'altura_cm', altura, 'largura_cm', largura, 'profundidade_cm', profundidade,
-           'diametro_cm', diametro, 'circunferencia_cm', circunferencia))
-           #- CASE WHEN x ->> 'nome' ~* 'caneta|l[aá]pis' AND altura > 30 THEN '{altura_cm}'::text[] ELSE '{-}'::text[] END AS dimensoes,
+           'diametro_cm', diametro, 'circunferencia_cm', circunferencia)) AS dimensoes,
+         -- caneta com mais de 30 cm e virgula perdida pelo fornecedor (141 no lugar de 14,1): a medida nao entra
+         COALESCE(x ->> 'nome' ~* 'caneta|l[aá]pis' AND x ->> 'nome' !~* 'kit|conjunto|porta' AND altura > 30, false) AS altura_errada,
          CASE WHEN gravacao IS NOT NULL THEN jsonb_strip_nulls(jsonb_build_object(
            'medida_texto', gravacao,
            'comprimento_cm', replace(substring(gravacao FROM '^(' || c_num || ')'), ',', '.')::numeric,
@@ -82,7 +82,8 @@ BEGIN
            COALESCE(r.site_data, '{}'::jsonb) || f.simples
            || jsonb_build_object(
                 'url',       COALESCE(r.site_data ->> 'url', f.url, ''),
-                'dimensoes', COALESCE(r.site_data -> 'dimensoes', '{}'::jsonb) || f.dimensoes,
+                'dimensoes', (COALESCE(r.site_data -> 'dimensoes', '{}'::jsonb) || f.dimensoes)
+                             - CASE WHEN f.altura_errada THEN ARRAY['altura_cm', 'largura_cm'] ELSE ARRAY[]::text[] END,
                 'gravacao',  COALESCE(f.gravacao, r.site_data -> 'gravacao', '{}'::jsonb),
                 'video',     COALESCE(f.video, r.site_data -> 'video', '{"indicador": false}'::jsonb),
                 '_meta',     jsonb_build_object('scraper_version', 'api-1.0', 'fonte', 'mxbzConsultaEstoque.siteIntegracao')) AS novo
@@ -112,7 +113,7 @@ BEGIN
    WHERE p.supplier_id = c_sup
      AND p.supplier_reference = f.codigo
      AND ((COALESCE(p.weight_g, 0) = 0         AND f.simples ? 'peso_g')
-       OR (COALESCE(p.height_cm, 0) = 0        AND f.dimensoes ? 'altura_cm')
+       OR (COALESCE(p.height_cm, 0) = 0        AND f.dimensoes ? 'altura_cm' AND NOT f.altura_errada)
        OR (COALESCE(p.width_cm, 0) = 0         AND f.dimensoes ? 'largura_cm')
        OR (p.length_cm IS NULL                 AND f.dimensoes ? 'profundidade_cm')
        OR (p.circumference_cm IS NULL          AND f.dimensoes ? 'circunferencia_cm')
