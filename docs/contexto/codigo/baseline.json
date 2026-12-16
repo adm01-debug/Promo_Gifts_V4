@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6bb4ab7e64641788329bd7378ecf71d912bd4fbd",
+  "commit": "203ed15c18dfbe5e0991cf90517631dfe73a9ac5",
   "branch": "main",
-  "data_commit": "2026-12-16T01:28:58-03:00",
+  "data_commit": "2026-12-16T03:56:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "203ed15c",
+    "data": "2026-12-16",
+    "assunto": "fix(db): fotos dos produtos sem imagem passam a vir da API do fornecedor (#5463)"
+   },
    {
     "sha": "6bb4ab7e",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "f4cf6d39",
     "data": "2026-12-14",
     "assunto": "feat(admin): card de SLO de seguranca com deteccao e bloqueio por IP (#5426)"
-   },
-   {
-    "sha": "fa58c1d4",
-    "data": "2026-12-14",
-    "assunto": "fix(deps): reverter @eslint/js 10 que derrubou todos os deploys da Vercel (#5430)"
    }
   ],
-  "arquivos_mudados_7d": 13258,
+  "arquivos_mudados_7d": 13260,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13127,
+  "arquivos_total": 13129,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209669,
   "rotas": 175,
@@ -326,8 +326,8 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3418,
-  "cron_jobs": 190,
+  "migrations": 3419,
+  "cron_jobs": 191,
   "testes": 3166,
   "workflows": 94,
   "scripts": 297,

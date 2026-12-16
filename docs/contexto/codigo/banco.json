@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3418,
+ "migrations": 3419,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -688,6 +688,7 @@
   "fn_dryrun_standardize_supplier",
   "fn_ema_coverage_stats",
   "fn_ema_kpi_by_level",
+  "fn_enfileirar_fotos_da_api",
   "fn_enforce_inactive_variant_zero_stock",
   "fn_enqueue_ai_enrichment",
   "fn_enqueue_products_for_ai_description",
@@ -4419,6 +4420,11 @@
    "nome": "fix_price_verified_drift_daily",
    "agenda": "15 3 * * *",
    "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql"
+  },
+  {
+   "nome": "fotos-api-enfileirar",
+   "agenda": "50 0-7 * * *",
+   "migration": "20261225140000_fotos_pela_api_do_fornecedor.sql"
   },
   {
    "nome": "frontend-telemetry-retention",
