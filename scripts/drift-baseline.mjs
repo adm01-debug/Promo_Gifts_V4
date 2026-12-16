@@ -1053,6 +1053,19 @@ function removerConcurrently(sql, pattern, expected, contexto) {
   return output;
 }
 
+// O bloco de ACL roda em B-1, quando so os schemas que o CLI pre-cria existem:
+// os GRANTs aplicam isolados, e um objeto que ainda nao existe (schema inteiro ou
+// tabela criada no baseline) so gera aviso, nunca derruba o replay.
+export function blocoAclTolerante(sqlAcl) {
+  const statements = sqlAcl.split(';').map((l) => l.trim()).filter(Boolean);
+  const literais = statements.map((st) => "'" + st.replace(/\s+/g, ' ').replace(/'/g, "''") + "'").join(', ');
+  return (
+    'DO $acl$\nDECLARE\n  v_stmt text;\nBEGIN\n  FOREACH v_stmt IN ARRAY ARRAY[' +
+    literais +
+    '] LOOP\n    BEGIN\n      EXECUTE v_stmt;\n    EXCEPTION WHEN undefined_object OR undefined_table OR undefined_function OR undefined_column OR duplicate_object OR invalid_schema_name THEN\n      RAISE NOTICE \'acl-replay: %\', SQLERRM;\n    END;\n  END LOOP;\nEND\n$acl$;\n'
+  );
+}
+
 // Schemas donos de privilegio explicito. public fica de fora: o default privilege
 // dele e zerado antes do baseline (REPLAY_GRANTS_SQL).
 export const ACL_REPLAY_SCHEMAS = [
@@ -1083,19 +1096,6 @@ function porSchemaDeAcl(texto) {
     out.push(linha);
   }
   return out;
-}
-
-// Cada GRANT roda isolado: schema/objeto ausente no replay nao derruba os demais.
-function blocoAclTolerante(sqlAcl) {
-  const statements = sqlAcl
-    .split(';')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return (
-    'DO $acl$\nDECLARE\n  v_stmt text;\nBEGIN\n  FOREACH v_stmt IN ARRAY ARRAY[' +
-    statements.map((st) => "'" + st.replace(/\s+/g, ' ').replace(/'/g, "''") + "'").join(', ') +
-    '] LOOP\n    BEGIN\n      EXECUTE v_stmt;\n    EXCEPTION WHEN undefined_object OR undefined_table OR undefined_function OR undefined_column OR duplicate_object OR invalid_schema_name THEN\n      RAISE WARNING \'ACI-ACL-SKIP: %\', SQLERRM;\n    END;\n  END LOOP;\nEND\n$acl$;\n'
-  );
 }
 
 export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef }) {
@@ -1144,28 +1144,24 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   // authenticated/service_role; sem zerar isso o dump (que so emite GRANT) vira
   // centenas de revoke em cascata. Fica em B-3, antes da criacao dos schemas.
   writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
-  // B-1: ACL canonico dos schemas nao-publicos, antes do baseline (que so declara
-  // os GRANTs que existem em producao). Sem isso todo GRANT do baseline e no-op.
-  // DIAG-TEMP
-  {
-    const r = spawnSync('bash', ['-lc', `mkdir -p ${outDir}/supabase/.temp && cp '${join(rootDir, 'supabase', '.temp')}'/* ${outDir}/supabase/.temp/ && cd ${outDir} && supabase start --debug >/tmp/diag-start.log 2>&1`], { encoding: 'utf8', env: process.env });
-    const q = (sql) => spawnSync('docker', ['exec', 'supabase_db_' + projectRef, 'psql', '-U', 'postgres', '-At', '-q', '-c', sql], { encoding: 'utf8' });
-    for (const sql of ["select relname||' => '||coalesce(relacl::text,'<NULL>') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('cf_recon') and c.relname in ('action_log','cf_image')", "select defaclrole::regrole::text||' '||coalesce(defaclnamespace::regnamespace::text,'-')||' '||defaclobjtype||' => '||defaclacl::text from pg_default_acl"]) {
-      const out = q(sql);
-      console.error('DIAG', (out.stdout || '') + (out.stderr || ''));
-    }
-    console.error('DIAG start rc', r.status, (r.stdout||'') + (r.stderr||''));
-  }
+  // B-1: ACL canonico dos schemas nao-publicos. O CLI cria o shadow com o ACL que
+  // producao tem HOJE, mas no fim do replay ainda nao existe aqui, entao cada GRANT
+  // do baseline e no-op e o diff canonicaliza um estado em que o replay concedeu
+  // privilegio a mais. Reaplicar o ACL do dump produzido aqui (o mesmo de producao)
+  // antes do baseline faz o replay partir de onde producao partiu.
   const prodDumpFile = join(outDir, 'drift-canonical-acl.sql');
-  const dump = spawnSync(
-    'supabase',
-    ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', ACL_REPLAY_SCHEMAS.join(','), '-f', prodDumpFile],
-    { encoding: 'utf8', env: process.env },
-  );
+  const dump = spawnSync('supabase', ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', ACL_REPLAY_SCHEMAS.join(','), '-f', prodDumpFile], {
+    encoding: 'utf8',
+    env: process.env,
+  });
   if (dump.status !== 0 || !existsSync(prodDumpFile)) {
     throw new Error(
       'dump canonico de ACL falhou (supabase db dump):\n' +
-        String(dump.stderr || dump.error || '').trim().split('\n').slice(-5).join('\n'),
+        String(dump.stderr || dump.error || '')
+          .trim()
+          .split('\n')
+          .slice(-5)
+          .join('\n'),
     );
   }
   writeFileSync(
