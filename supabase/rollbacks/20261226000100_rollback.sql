@@ -1,4 +1,4 @@
--- Rollback: 20261226000000_xbz_ficha_pela_segunda_api
+-- Rollback: 20261226000100_xbz_ficha_pela_segunda_api
 -- Volta as duas rotinas ao texto anterior e remove a nova. A ficha ja gravada na Bronze fica: nada e apagado.
 -- Antes de rodar, desligue no n8n (XBZ - GESTAO DE PRODUTOS) o passo que chama fn_xbz_ingest_ficha_api.
 
