@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import {
   REPLAY_PIPELINE_REWRITES,
   splitDiffStatements,
@@ -23,10 +23,8 @@ import {
   findEditedSnapshotMigrations,
   findSecrets,
   loadAllowlist,
-  loadCanonicalState,
   looksLikeSchemaDump,
   maxNumericVersion,
-  mergeCanonicalPrivileges,
   migrationFileDigest,
   migrationHashesName,
   prepareWorkdir,
@@ -35,22 +33,6 @@ import {
   replayFileName,
   selectReplayMigrations,
 } from '../../scripts/drift-baseline.mjs';
-
-// `prepareWorkdir` roda `supabase db dump` e `psql` contra o projeto linkado.
-// Nos testes a execucao e injetada: escreve o arquivo pedido (`-f`/`--output`)
-// e devolve status 0, sem rede.
-function fakeExec(_comando, argv = []) {
-  const withFlag = (flag) => {
-    const i = argv.indexOf(flag);
-    return i >= 0 ? argv[i + 1] : undefined;
-  };
-  const destino = withFlag('-f') ?? withFlag('--output');
-  if (destino) {
-    mkdirSync(dirname(destino), { recursive: true });
-    writeFileSync(destino, '-- fixture\nCREATE TABLE IF NOT EXISTS "public"."t" (id int);\n');
-  }
-  return { status: 0, stdout: '', stderr: '' };
-}
 
 const dirs = [];
 function tmp() {
@@ -348,7 +330,6 @@ describe('prepareWorkdir', () => {
       outDir: out,
       appliedVersions: ['20261015140000', '20261101140003'],
       projectRef: 'x',
-      execCommand: fakeExec,
     });
 
     const delivered = readFileSync(
@@ -372,13 +353,10 @@ describe('prepareWorkdir', () => {
       outDir: out,
       appliedVersions: ['20261015140000', '20260928212000', '20261016090000'],
       projectRef: 'doufsxqlfjyuvxuezpln',
-      execCommand: fakeExec,
     });
     expect(res.replayed).toEqual(['20260928212000_back_link.sql', '20261016090000_nova.sql']);
     expect(readdirSync(join(out, 'supabase', 'migrations')).sort(byCodeUnit)).toEqual([
       REPLAY_SEED_NAME,
-      '20261015139997_drift_replay_schema_grants.sql',
-      '20261015139998_drift_replay_owner_role.sql',
       '20261015140000_baseline_schema.sql',
       '20261015140001_drift_replay_cron_seed.sql',
       '20261015140002_20260928212000_back_link.sql',
@@ -392,7 +370,7 @@ describe('prepareWorkdir', () => {
   it('falha sem baseline e com baseline sem a lista de versões do ledger', () => {
     const root = tmp();
     mkdirSync(join(root, 'supabase', 'migrations'), { recursive: true });
-    expect(() => prepareWorkdir({ rootDir: root, outDir: join(root, 'wd'), appliedVersions: [], projectRef: 'x', execCommand: fakeExec }))
+    expect(() => prepareWorkdir({ rootDir: root, outDir: join(root, 'wd'), appliedVersions: [], projectRef: 'x' }))
       .toThrow(/nenhum baseline/);
     mkdirSync(join(root, 'supabase', 'baseline'));
     writeFileSync(join(root, 'supabase', 'baseline', '20261015140000_baseline_schema.sql'), 'select 1;');
@@ -440,76 +418,6 @@ describe('filterDiff', () => {
     const diff =
       'CREATE INDEX idx_pf_name_trgm ON prod_audit.product_features USING gin (name_normalized gin_trgm_ops);';
     expect(filterDiff(diff, allowlist)).toHaveLength(1);
-  });
-});
-
-describe('filterDiff com referencia canonica', () => {
-  const DUMP_CANONICO = [
-    'CREATE POLICY "auth_read" ON "public"."t" FOR SELECT TO "authenticated" USING (true);',
-    'GRANT SELECT ON TABLE "public"."t" TO "authenticated";',
-    'CREATE OR REPLACE FUNCTION public.f_fn()',
-    ' RETURNS void',
-    ' LANGUAGE plpgsql',
-    ' AS $function$',
-    'BEGIN',
-    '  -- comentario que o dump nao repete no corpo',
-    '  PERFORM 1;',
-    'END',
-    '$function$;',
-  ].join('\n');
-  const PROBE = [
-    'grant select on table "public"."t" to "authenticated";',
-    'create policy "auth_read" on "public"."t";',
-  ].join('\n');
-  const canonical = () => mergeCanonicalPrivileges(loadCanonicalState(DUMP_CANONICO), PROBE);
-
-  it('descarta drop policy existente com a mesma assinatura', () => {
-    const diff = 'DROP POLICY "auth_read" ON "public"."t";';
-    expect(filterDiff(diff, [], canonical())).toEqual([]);
-    expect(filterDiff(diff, [], null)).toHaveLength(1);
-  });
-
-  it('descarta revoke de privilegio que o probe mostra concedido', () => {
-    expect(filterDiff('REVOKE SELECT ON TABLE "public"."t" FROM "authenticated";', [], canonical())).toEqual([]);
-  });
-
-  it('MANTEM revoke de privilegio que o probe NAO mostra concedido', () => {
-    const diff = 'REVOKE SELECT ON TABLE "public"."stock_daily_summary" FROM "authenticated";';
-    expect(filterDiff(diff, [], canonical())).toEqual([diff]);
-  });
-
-  it('sem probe, nenhum GRANT/REVOKE e descartado (o dump sozinho nao e prova de privilegio)', () => {
-    const diff = 'REVOKE SELECT ON TABLE "public"."t" FROM "authenticated";';
-    const soDump = { policies: new Set(), acls: new Map(), funcoes: loadCanonicalState(DUMP_CANONICO).funcoes };
-    expect(filterDiff(diff, [], soDump)).toEqual([diff]);
-    const soProbeSemLinha = mergeCanonicalPrivileges(loadCanonicalState(DUMP_CANONICO), 'select 1;\n');
-    expect(filterDiff(diff, [], soProbeSemLinha)).toEqual([diff]);
-    expect(filterDiff(diff, [], canonical())).toEqual([]);
-  });
-
-  it('descarta CREATE OR REPLACE FUNCTION com corpo identico depois de tirar comentario', () => {
-    const diff = [
-      'CREATE OR REPLACE FUNCTION public.f_fn()',
-      ' RETURNS void',
-      ' LANGUAGE plpgsql',
-      ' AS $function$',
-      'BEGIN',
-      '  PERFORM 1;',
-      'END',
-      '$function$;',
-    ].join('\n');
-    expect(filterDiff(diff, [], canonical())).toEqual([]);
-  });
-
-  it('MANTEM funcao cujo corpo difere do canonico', () => {
-    const diff = 'CREATE OR REPLACE FUNCTION public.f_fn() RETURNS void LANGUAGE plpgsql AS $function$ BEGIN PERFORM 2; END $function$;';
-    expect(filterDiff(diff, [], canonical())).toEqual([diff]);
-  });
-
-  it('mergeCanonicalPrivileges ignora consulta sem linha de grant/policy', () => {
-    const base = mergeCanonicalPrivileges(loadCanonicalState(DUMP_CANONICO), 'select 1;\n');
-    expect(base.acls.size).toBe(1);
-    expect(base.policies.size).toBe(1);
   });
 });
 
@@ -692,7 +600,7 @@ describe('sanitizeBaselineForReplay', () => {
     const raw = 'CREATE TABLE t (id int);\nCOMMENT ON EVENT TRIGGER "e" IS \'c\';\n';
     writeFileSync(file, raw);
     const out = join(tmp(), 'wd');
-    const res = prepareWorkdir({ rootDir: root, outDir: out, appliedVersions: ['20261015140000'], projectRef: 'x', execCommand: fakeExec });
+    const res = prepareWorkdir({ rootDir: root, outDir: out, appliedVersions: ['20261015140000'], projectRef: 'x' });
     const delivered = readFileSync(join(out, 'supabase', 'migrations', '20261015140000_baseline_schema.sql'), 'utf8');
     expect(/EVENT TRIGGER/.test(delivered)).toBe(false);
     expect(delivered).toContain('CREATE TABLE t');
@@ -704,7 +612,7 @@ describe('sanitizeBaselineForReplay', () => {
     const root = fixtureRepo({ baselineVersion: '20261015140000', ledgerVersions: ['20261015140000'], migrations: [] });
     writeFileSync(join(root, 'supabase', 'baseline', '20261015140000_baseline_schema.sql'), 'CREATE TABLE t (id int);\n');
     const out = join(tmp(), 'wd');
-    prepareWorkdir({ rootDir: root, outDir: out, appliedVersions: ['20261015140000'], projectRef: 'x', execCommand: fakeExec });
+    prepareWorkdir({ rootDir: root, outDir: out, appliedVersions: ['20261015140000'], projectRef: 'x' });
     const mig = join(out, 'supabase', 'migrations');
     expect(readFileSync(join(mig, '20261015140000_baseline_schema.sql'), 'utf8')).not.toContain('cron.schedule');
     const delivered = readFileSync(join(mig, '20261015140001_drift_replay_cron_seed.sql'), 'utf8');
@@ -803,13 +711,10 @@ describe('prepareWorkdir — nomes de migration com caracteres especiais', () =>
       outDir: out,
       appliedVersions: ['20261015140000', '20261016090000', '20261016090100', '20261016090200'],
       projectRef: 'x',
-      execCommand: fakeExec,
     });
     expect(res.replayed).toEqual(names);
     expect(readdirSync(join(out, 'supabase', 'migrations')).sort(byCodeUnit)).toEqual([
       REPLAY_SEED_NAME,
-      '20261015139997_drift_replay_schema_grants.sql',
-      '20261015139998_drift_replay_owner_role.sql',
       '20261015140000_baseline_schema.sql',
       '20261015140001_drift_replay_cron_seed.sql',
       `20261015140002_${names[0]}`,
@@ -824,7 +729,7 @@ describe('prepareWorkdir — project ref', () => {
   it('recusa ref que quebraria a string TOML do config.toml', () => {
     const root = fixtureRepo({ baselineVersion: '20261015140000', ledgerVersions: ['20261015140000'], migrations: [] });
     const attempt = (projectRef) =>
-      prepareWorkdir({ rootDir: root, outDir: join(tmp(), 'wd'), appliedVersions: [], projectRef, execCommand: fakeExec });
+      prepareWorkdir({ rootDir: root, outDir: join(tmp(), 'wd'), appliedVersions: [], projectRef });
     expect(() => attempt('x"\n[db]\nmajor_version = 15\n#')).toThrow(/project ref inválido/);
     expect(() => attempt('')).toThrow(/project ref inválido/);
     expect(attempt('doufsxqlfjyuvxuezpln').baselineVersion).toBe('20261015140000');
@@ -1071,7 +976,7 @@ describe('prepareWorkdir — semente de privilégios padrão', () => {
   it('grava a semente antes do baseline e ela revoga os privilégios padrão do shadow', () => {
     const root = fixtureRepo({ baselineVersion: '20261015140000', ledgerVersions: ['20261015140000'], migrations: [] });
     const out = join(tmp(), 'wd');
-    prepareWorkdir({ rootDir: root, outDir: out, appliedVersions: ['20261015140000'], projectRef: 'x', execCommand: fakeExec });
+    prepareWorkdir({ rootDir: root, outDir: out, appliedVersions: ['20261015140000'], projectRef: 'x' });
     const dir = join(out, 'supabase', 'migrations');
     expect(readdirSync(dir).sort(byCodeUnit)[0]).toBe(REPLAY_SEED_NAME);
     expect(readFileSync(join(dir, REPLAY_SEED_NAME), 'utf8')).toBe(REPLAY_SEED_SQL);

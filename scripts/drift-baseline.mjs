@@ -28,7 +28,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parseSupabaseMigrationLedgerOutput } from './check-supabase-migration-ledger.mjs';
 
@@ -58,9 +57,6 @@ function readShadowMajorVersionFromConfig() {
 // Produção roda PG 17.6; sem isto o shadow do CLI usa PG 15 e os GRANTs com
 // MAINTAIN (privilégio do PG 17) falham no replay.
 // E077: valor lido de supabase/config.toml[db].major_version (não mais literal).
-// A 54322 e a porta padrao de qualquer projeto Supabase local: reusa-la faz o
-// shadow brigar com containers de outros projetos da maquina.
-export const SHADOW_PORT = 54977;
 export const SHADOW_MAJOR_VERSION = readShadowMajorVersionFromConfig();
 
 // O shadow do CLI concede ALL em tabelas/sequências/funções novas de `public` a
@@ -70,9 +66,6 @@ export const SHADOW_MAJOR_VERSION = readShadowMajorVersionFromConfig();
 // diff vira milhares de `revoke ... from anon`. Roda antes do baseline; o
 // próprio baseline restaura os privilégios padrão de produção no fim do arquivo.
 export const REPLAY_SEED_NAME = '00000000000001_drift_replay_seed.sql';
-export const REPLAY_OWNER_ROLE_FILE = 'drift_replay_owner_role.sql';
-export const REPLAY_GRANTS_FILE = 'drift_replay_grants.sql';
-
 export const REPLAY_SEED_SQL = `-- Semente do replay do db-schema-drift-check (scripts/drift-baseline.mjs).
 -- Não é migration do repositório: existe só na pasta temporária do drift-check.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
@@ -87,7 +80,8 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, aut
 // vieram antes do baseline; no shadow, que parte do dump sem dados, não existem.
 // Esta semente B+1 recria apenas as pré-condições históricas e é idempotente.
 export const REPLAY_CRON_SEED_FILE = 'drift_replay_cron_seed.sql';
-export const REPLAY_CRON_SEED_SQL = `-- Semente de jobs do pg_cron para o replay (scripts/drift-baseline.mjs).
+export const REPLAY_CRON_SEED_SQL = `
+-- Semente de jobs do pg_cron para o replay (scripts/drift-baseline.mjs).
 DO $seed$
 DECLARE
   v_id bigint;
@@ -220,65 +214,6 @@ BEGIN
   END IF;
 END
 $seed$;
-
--- O baseline ? schema-only: os PRIVILEGIOS/PROPRIET?RIOS do replay passam a ser
--- concedidos por REPLAY_GRANTS_SQL, no in?cio, como o dono hist?rico
--- (role postgres). Sem isso os privil?gios do replay v?m do role que cria cada
--- objeto (o role do CLI), que n?o ? o dono de produ??o: o diff acusa GRANT e
--- mudan?a de dono em toda tabela/fun??o, e pr?-condi??es de migration
--- (current_user/pg_has_role) nunca batem no shadow.
-`;
-
-
-// O dump ? schema-only: `ALTER DEFAULT PRIVILEGES` e `ALTER ... OWNER TO
-// postgres` do replay precisam de um role que exista no shadow. Este role NUNCA
-// ? usado: o replay roda como o pr?prio role do CLI (que vira dono dos objetos e
-// tem os default privileges abaixo).
-export const REPLAY_OWNER_ROLE_SQL = `
-DO $owner$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'postgres') THEN
-    CREATE ROLE postgres NOLOGIN SUPERUSER;
-  END IF;
-END
-$owner$;
-`;
-
-export const REPLAY_SCHEMA_GRANTS_FILE = 'drift_replay_schema_grants.sql';
-export const REPLAY_SCHEMA_GRANTS_SQL = `
--- Imagem do CLI cria os schemas nao-publicos com default ALL para os roles da
--- plataforma; o dump so emite os GRANTs que existem em producao, entao esse
--- default aparece como revoke em cascata. Producao nao tem esse default.
-DO $schema_grants$
-DECLARE
-  v_schema text;
-BEGIN
-  FOREACH v_schema IN ARRAY ARRAY['analytics','api','cf_recon','classification_audit','internal','prod_audit','supplier_stricker','ops'] LOOP
-    CONTINUE WHEN (SELECT 1 FROM pg_namespace WHERE nspname = v_schema) IS NULL;
-    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA %I REVOKE ALL ON TABLES FROM anon, authenticated, service_role', v_schema);
-    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA %I REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role', v_schema);
-    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA %I REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role', v_schema);
-  END LOOP;
-END
-$schema_grants$;
-`;
-
-export const REPLAY_GRANTS_SQL = `
--- Pr?-condi??es de GRANT/ACL do replay (ver scripts/drift-baseline.mjs).
--- O estado de partida tem de ser o MESMO que o pg_dump assume: dono com todos os
--- privil?gios e nenhum outro role com nada. O dump emite s? os GRANTs que existem
--- em produ??o (nunca REVOKE ... FROM <role nomeado>), ent?o qualquer privil?gio
--- padr?o a mais no shadow vira centenas de revoke ... from anon/authenticated
--- no diff. Produ??o tamb?m n?o tem default para esses roles: o pg_default_acl de
--- public (medido em 2026-12-15) s? reflete objetos criados depois do ajuste, n?o
--- as ~500 tabelas hist?ricas, cujo ACL real varia por objeto e vem no baseline.
-DO $grants$
-BEGIN
-  ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
-  ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
-  ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role;
-END
-$grants$;
 `;
 
 const SECRET_PATTERNS = [
@@ -675,324 +610,18 @@ function pularMigrationSoDeDados(fileName, sql) {
   return `-- replay: ${fileName} é só de dados (o shadow não tem linhas); nada de schema a reconstruir\n`;
 }
 
-// Migration de DADOS que tamb?m toca schema em `COMMENT ON` (coment?rio n?o entra
-// no `db diff`, mas ? DDL e n?o pode ser descartado em sil?ncio). O shadow do
-// replay tem o schema e nenhuma linha, ent?o as cargas recusam
-// ("carga recusada: N regra(s) com categoria/grupo de material nao achado") e
-// derrubam o E40 em toda PR at? a pr?xima rota??o do baseline (db-schema-drift-check
-// de 15/12, baseline 20261224200000, migration 20261219110000_r1_carga_siglas_e_cores).
-// A c?pia do replay preserva s? as linhas de `COMMENT ON`; o resto vira no-op.
-// Fail-closed: cada trecho precisa ocorrer exatamente uma vez, e s? `COMMENT ON`
-// pode ser DDL ? qualquer outro DDL aborta em vez de sumir.
-const REPLAY_DATA_WITH_COMMENTS = new Map([
-  [
-    '20261219110000_r1_carga_siglas_e_cores.sql',
-    {
-      // Pr?-condi??o da carga: PR 1 aplicada. O shadow tem o schema.
-      statements: [
-        [
-          "    RAISE EXCEPTION 'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada';",
-          "    RAISE EXCEPTION 'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada'; -- replay: mantida (s? schema)",
-        ],
-        // J? existe c?digo Promo emitido em produ??o ? no shadow nunca h? linha.
-        [
-          "    RAISE EXCEPTION 'carga recusada: ja existe codigo Promo emitido';",
-          "    RAISE EXCEPTION 'carga recusada: ja existe codigo Promo emitido'; -- replay: mantida (s? dados)",
-        ],
-      ],
-      // O shadow nasce do baseline (dados ausentes): tanto a confer?ncia quanto o
-      // INSERT que l? os ids achados s? valem em produ??o e saem da c?pia do replay.
-      statements: [
-        [
-          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\';',
-          '    RAISE EXCEPTION \'carga recusada: a fundacao da R1 (20261219100000) nao esta aplicada\'; -- replay: mantida (s? schema)',
-        ],
-        [
-          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\';',
-          '    RAISE EXCEPTION \'carga recusada: ja existe codigo Promo emitido\'; -- replay: mantida (s? dados)',
-        ],
-      ],
-    },
-  ],
-]);
-
-// Migration que s? publica cron/trigger de edge function: exige base URL
-// (`get_edge_functions_base_url()`) e secret de dispatch, que o shadow
-// schema-only n?o tem. A migration ? reescrita para ler a MESMA configura??o com
-// os mesmos nomes de GUC/secret, s? que de um GUC semeado (URL fixa de replay):
-// a reescrita ? puramente textual e fail-closed (1 ocorr?ncia por trecho).
-export const REPLAY_EDGE_BASE_URL = 'https://drift-replay.invalid.supabase.co';
-const REPLAY_EDGE_URL_FUNCTION_CALL = /public\.get_edge_functions_base_url\(\)/g;
-// Secret de servi?o (dispatch interno): idem, sempre existe em produ??o.
-const REPLAY_EDGE_SECRET_FUNCTION_CALL = /public\.get_edge_function_secret\(\s*'([^']*)'\s*\)/g;
-
-const COMMENT_ON_STATEMENT = /^\s*COMMENT\s+ON\b/i;
-// `CREATE TEMP TABLE ... ON COMMIT DROP` morre no fim da migration: n?o sobra no schema.
-const TEMP_TABLE_STATEMENT = /^\s*CREATE\s+(?:TEMP|TEMPORARY)\s+TABLE\b/i;
-const DO_BLOCK_STATEMENT = /^\s*DO\s+\$/i;
-const INSERT_STATEMENT = /^\s*INSERT\s+INTO\b/i;
-
-// Migration que s? CONFERE o md5 dos corpos vivos (n?o grava nenhuma fun??o: as
-// grava??es de corpo dependem do estado medido em produ??o). O shadow nasce do
-// baseline, n?o do banco vivo, ent?o o md5 nunca bate e o replay aborta em toda PR.
-// Neutralizada no replay s? se for de fato s? confer?ncia (nenhum CREATE/ALTER
-// FUNCTION): qualquer DDL de schema aborta. Mesmo padr?o fail-closed, 1 ocorr?ncia.
-const REPLAY_CHECK_ONLY_MIGRATIONS = new Map([
-  [
-    '20261220185000_medallion_restaura_6_funcoes_regredidas.sql',
-    {
-      blocks: [['DO $restaura$', '$restaura$;'], ['DO $pos$', '$pos$;']],
-    },
-  ],
-]);
-
-const FUNCTION_DDL_STATEMENT =
-  /^\s*(?:CREATE(?:\s+OR\s+REPLACE)?|ALTER|DROP)\s+FUNCTION\b/i;
-
-// Quebra em statements por `;` fora de corpo com tag (`$$`, `$do$`), de literal
-// entre aspas, de coment?rio de linha e de bloco. Varredura car?ter a car?ter:
-// regex sobre SQL com dollar-quote e aspas n?o ? confi?vel.
-function separarStatements(sql) {
-  const partes = [];
-  let atual = '';
-  let aspas = false;
-  let comentarioLinha = false;
-  let comentarioBloco = false;
-  let tag = null;
-  for (let i = 0; i < sql.length; i += 1) {
-    const c = sql[i];
-    const prox = sql[i + 1];
-    if (comentarioLinha) {
-      atual += c;
-      if (c === '\n') comentarioLinha = false;
-      continue;
-    }
-    if (comentarioBloco) {
-      atual += c;
-      if (c === '*' && prox === '/') {
-        atual += prox;
-        i += 1;
-        comentarioBloco = false;
-      }
-      continue;
-    }
-    if (tag) {
-      atual += c;
-      if (c === '$' && sql.startsWith(tag, i)) {
-        atual += tag.slice(1);
-        i += tag.length - 1;
-        tag = null;
-      }
-      continue;
-    }
-    if (aspas) {
-      atual += c;
-      if (c === "'") {
-        if (prox === "'") {
-          atual += prox;
-          i += 1;
-        } else aspas = false;
-      }
-      continue;
-    }
-    if (c === '-' && prox === '-') {
-      atual += c + prox;
-      i += 1;
-      comentarioLinha = true;
-      continue;
-    }
-    if (c === '/' && prox === '*') {
-      atual += c + prox;
-      i += 1;
-      comentarioBloco = true;
-      continue;
-    }
-    if (c === "'") {
-      atual += c;
-      aspas = true;
-      continue;
-    }
-    if (c === '$') {
-      const m = /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i));
-      if (m) {
-        tag = m[0];
-        atual += m[0];
-        i += m[0].length - 1;
-        continue;
-      }
-    }
-    if (c === ';') {
-      partes.push(atual);
-      atual = '';
-      continue;
-    }
-    atual += c;
-  }
-  if (atual.trim()) partes.push(atual);
-  return partes.map((texto) => texto.trim()).filter(Boolean);
-}
-
-// Seeds de dados de referencia que a producao tem e o shadow (schema-only) nao.
-// Fail-closed: so cria a linha se a tabela existir e nao houver o codigo.
-const REPLAY_REFERENCE_SEEDS = [
-  {
-    tabela: 'suppliers',
-    colunas: ['id', 'code', 'name'],
-    linhas: [
-      ['STRICKER', 'Stricker'],
-      ['SPOT', 'Spot'],
-    ],
-    conflito: ['code'],
-  },
-];
-
-function tabelaExisteNoBaseline(sql, tabela) {
-  const alvo = new RegExp(
-    `create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?\"?public\"?\\s*\\.\\s*\"?${tabela}\"?\\b`,
-    'i',
-  );
-  return alvo.test(sql);
-}
-
-function sqlSemearReferencia(sql) {
-  const partes = [];
-  for (const seed of REPLAY_REFERENCE_SEEDS) {
-    if (!tabelaExisteNoBaseline(sql, seed.tabela)) continue;
-    const valores = seed.linhas
-      .map((linha) => `(gen_random_uuid(), ${linha.map((valor) => `'${valor.replace(/'/g, "''")}'`).join(', ')})`)
-      .join(', ');
-    partes.push(
-      `INSERT INTO public.${seed.tabela} (${seed.colunas.join(', ')}) VALUES ${valores} ` +
-        `ON CONFLICT (${seed.conflito.join(', ')}) DO NOTHING;`,
-    );
-  }
-  if (partes.length === 0) return '';
-  return `\n-- replay: seeds de referencia\n${partes.join('\n')}\n`;
-}
-
-function pularCargaDeDadosPreservandoComentarios(fileName, sql) {
-  const caveat = REPLAY_DATA_WITH_COMMENTS.get(fileName);
-  if (!caveat) return sql;
-  let output = sql;
-  for (const [trecho, substituto] of caveat.statements ?? []) {
-    const ocorrencias = output.split(trecho).length - 1;
-    if (ocorrencias !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${trecho.slice(0, 60)}"; encontrada(s) ${ocorrencias}. ` +
-          'Revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
-      );
-    }
-    output = output.replace(trecho, substituto);
-  }
-  if (caveat.dataAssertion) {
-    const { statement, replacement } = caveat.dataAssertion;
-    if (output.split(statement).length - 1 !== 1) {
-      throw new Error(
-        `${fileName}: esperada 1 ocorrencia de "${statement}"; a migration mudou. ` +
-          'Revise REPLAY_DATA_WITH_COMMENTS antes de replayar.',
-      );
-    }
-    output = output.replace(statement, replacement);
-  }
-  const mantidos = [];
-  for (const texto of separarStatements(output)) {
-    // Coment?rio de cabe?alho precede o pr?prio statement no mesmo trecho: a
-    // classifica??o olha o statement, n?o o coment?rio.
-    const corpo = texto.replace(/^(?:\s*--[^\n]*\n)+/, '').trimStart();
-    if (!corpo) {
-      mantidos.push(texto);
-      continue;
-    }
-    const primeira = corpo;
-    if (COMMENT_ON_STATEMENT.test(primeira)) {
-      mantidos.push(texto);
-      continue;
-    }
-    if (TEMP_TABLE_STATEMENT.test(primeira)) continue;
-    // INSERT que l? o resultado da confer?ncia (tabela temp): sem dados no shadow.
-    if (INSERT_STATEMENT.test(primeira)) continue;
-    // Carga em bloco anonimo: o `DO` faz o pr?-check e o INSERT no mesmo statement
-    // (o schema do shadow n?o tem os dados de produ??o, ent?o a carga aborta).
-    if (DO_BLOCK_STATEMENT.test(primeira)) continue;
-    if (DDL_STATEMENT.test(primeira)) {
-      throw new Error(
-        `${fileName}: carga com DDL "${primeira.slice(0, 60)}" fora de COMMENT ON; ` +
-          'n?o pode ser reduzida a dados. Revise REPLAY_DATA_WITH_COMMENTS.',
-      );
-    }
-  }
-  return mantidos.length ? `${mantidos.join(';\n')};\n` : '';
-}
-
-function pularMigrationSoDeConferencia(fileName, sql) {
-  const caveat = REPLAY_CHECK_ONLY_MIGRATIONS.get(fileName);
-  if (!caveat) return sql;
-  let out = sql;
-  for (const [abertura, fechamento] of caveat.blocks) {
-    if (out.split(abertura).length - 1 !== 1 || out.split(fechamento).length - 1 !== 1) {
-      throw new Error(
-        `${fileName}: esperado 1 bloco "${abertura}"; a migration mudou. ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS antes de replayar.',
-      );
-    }
-  }
-  for (const [abertura, fechamento] of caveat.blocks) {
-    const inicio = out.indexOf(abertura);
-    const fim = out.indexOf(fechamento, inicio);
-    const bloco = out.slice(inicio, fim + fechamento.length);
-    if (FUNCTION_DDL_STATEMENT.test(bloco.replace(/^\s*--.*$/gm, ''))) {
-      throw new Error(
-        `${fileName}: bloco "${abertura}" tem DDL de fun??o; n?o ? s? confer?ncia. ` +
-          'Revise REPLAY_CHECK_ONLY_MIGRATIONS.',
-      );
-    }
-    out = out.slice(0, inicio) + out.slice(fim + fechamento.length);
-  }
-  const schemado = separarStatements(out).filter((texto) => {
-    const primeira = texto.trimStart();
-    return !primeira.startsWith('--') && DDL_STATEMENT.test(primeira) && !TEMP_TABLE_STATEMENT.test(primeira);
-  });
-  if (schemado.length !== 0) {
-    throw new Error(
-      `${fileName}: confere md5 mas tem DDL de schema ("${schemado[0].slice(0, 60)}"); ` +
-        'n?o pode ser neutralizada no replay. Revise REPLAY_CHECK_ONLY_MIGRATIONS.',
-    );
-  }
-  // Remove tamb?m os `CREATE TEMP TABLE`, que n?o sobrevivem ao fim da migration.
-  const resto = separarStatements(out).filter((texto) => !TEMP_TABLE_STATEMENT.test(texto.trimStart()));
-  return resto.length ? `${resto.join(';\n')};\n` : '';
-}
-// Toda chamada a `get_edge_functions_base_url()` no replay passa a ler um GUC
-// semeado pela semente de grants; o nome do GUC e o resto da migration ficam
-// iguais. Sem chamada no arquivo, nada muda.
-function neutralizarBaseUrlDeEdge(sql) {
-  return sql
-    .split('\n')
-    .map((linha) =>
-      linha
-        .replace(REPLAY_EDGE_URL_FUNCTION_CALL, `'${REPLAY_EDGE_BASE_URL}'::text`)
-        .replace(REPLAY_EDGE_SECRET_FUNCTION_CALL, (_m, nome) => `'${nome}'::text`),
-    )
-    .join('\n');
-}
-
 export function sanitizeReplayMigration(fileName, sql) {
   // Alguns editores gravam um BOM UTF-8. O PostgreSQL/libpq interpreta U+FEFF
   // como token inválido quando ele abre a migration. Normalize somente a cópia
   // temporária do replay; o arquivo histórico e qualquer U+FEFF interno ficam intactos.
   const normalizedSql = sql.startsWith('\uFEFF') ? sql.slice(1) : sql;
-  const comBaseUrl = neutralizarBaseUrlDeEdge(normalizedSql);
-  const semCarga = pularMigrationSoDeConferencia(fileName, pularCargaDeDadosPreservandoComentarios(
+  const replaySql = pularMigrationSoDeDados(
     fileName,
-    pularMigrationSoDeDados(
+    neutralizarConferenciaDeDados(
       fileName,
-      neutralizarConferenciaDeDados(
-        fileName,
-        neutralizarAclDePlataforma(fileName, comBaseUrl),
-      ),
+      neutralizarAclDePlataforma(fileName, normalizedSql),
     ),
-  ));
-  const replaySql = sqlSemearReferencia(semCarga) + semCarga;
+  );
   const rules = REPLAY_PIPELINE_REWRITES.get(fileName);
   if (!rules) return replaySql;
 
@@ -1052,175 +681,7 @@ function removerConcurrently(sql, pattern, expected, contexto) {
   return output;
 }
 
-// O bloco de ACL roda em B-1, quando so os schemas que o CLI pre-cria existem:
-// os GRANTs aplicam isolados, e um objeto que ainda nao existe (schema inteiro ou
-// tabela criada no baseline) so gera aviso, nunca derruba o replay.
-// Estado canonico de producao, dumpado na mesma execucao do `db diff`. O migra
-// reemite `revoke`/`drop policy`/`create or replace function` para objetos que
-// existem no linked exatamente como o replay os deixou (medido: ACL de
-// cf_recon/supplier_stricker e as 6 policies admin_only batem byte a byte com
-// producao e o diff ainda os acusa). O `filter-diff` usa este dump para
-// descartar esse ruido; o que nao bater com o dump continua sendo drift.
-export const CANONICAL_DUMP_FILE = 'drift-canonical.sql';
-export const CANONICAL_PRIVILEGE_FILE = 'drift-canonical-privileges.sql';
-
-// Mesma lista de schemas que o gate E40 compara.
-export const CANONICAL_DUMP_SCHEMAS = [
-  'public', 'analytics', 'api', 'cf_recon', 'classification_audit', 'internal', 'prod_audit', 'supplier_stricker', 'ops',
-];
-
-const PRIV_BY_KEYWORD = {
-  select: 'r',
-  insert: 'a',
-  update: 'w',
-  delete: 'd',
-  truncate: 'D',
-  references: 'x',
-  trigger: 't',
-  maintain: 'm',
-};
-
-function expandirPrivilegios(lista) {
-  const out = new Set();
-  for (const bruto of lista.split(',')) {
-    const p = bruto.trim().toLowerCase();
-    if (!p) continue;
-    if (p === 'all' || p === 'all privileges') {
-      for (const c of Object.values(PRIV_BY_KEYWORD)) out.add(c);
-    } else if (PRIV_BY_KEYWORD[p]) {
-      out.add(PRIV_BY_KEYWORD[p]);
-    }
-  }
-  return out;
-}
-
-// Assinatura comparavel de uma funcao: nome + aridade + corpo normalizado. O
-// `db diff` reescreve palavra-chave e indentacao (RETURNS vs returns), entao a
-// comparacao ignora caixa das palavras-chave e colapso de espaco no corpo.
-function normalizarCorpoFuncao(texto) {
-  return texto
-    .replace(/\r\n?/g, '\n')
-    .split('\n')
-    .map((l) => l.trim())
-    // `supabase db dump` remove linhas de comentario do corpo; sem remover dos
-    // dois lados toda funcao com comentario viraria drift falso.
-    .filter((l) => l && !l.startsWith('--'))
-    .join('\n')
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
-}
-
-function assinaturaFuncao(stmt) {
-  const cabecalho = stmt.match(
-    /^\s*create\s+(?:or\s+replace\s+)?function\s+(?:"([^"]+)"|([A-Za-z0-9_]+))\s*\.\s*(?:"([^"]+)"|([A-Za-z0-9_]+))\s*\(([^)]*)\)/i,
-  );
-  if (!cabecalho) return null;
-  const schema = (cabecalho[1] ?? cabecalho[2] ?? '').toLowerCase();
-  const nome = (cabecalho[3] ?? cabecalho[4] ?? '').toLowerCase();
-  const args = cabecalho[5].trim();
-  const aridade = !args ? 0 : args.split(',').length;
-  const corpo = stmt.match(/AS\s+(\$[A-Za-z0-9_]*\$)([\s\S]*)\1\s*;?\s*$/i);
-  const corpoNorm = normalizarCorpoFuncao(corpo ? corpo[2] : stmt);
-  return { chave: `${schema}.${nome}/${aridade}`, corpoNorm };
-}
-
-// Indices do dump canonico: policies, ACL de tabela e corpos de funcao.
-// O dump de producao NAO serve de referencia para privilegio: `supabase db dump
-// --schema` filtra as linhas de `pg_class` pelo schema, mas as de `pg_init_privs`
-// (que carregam o estado de privilegio de objetos criados com `REVOKE` explicito)
-// ficam de fora. Resultado medido: `stock_daily_summary`/`stock_snapshots` saem
-// no dump como `GRANT SELECT` para `authenticated` e em producao o SELECT nao
-// existe. Privilegio e policy, portanto, sao medidos direto no banco.
-export const CANONICAL_PRIVILEGE_TEMPLATE = join('supabase', 'baseline', 'drift-canonical-probe.sql');
-
-const PRIVILEGIO_POR_PAPEL = ['anon', 'authenticated', 'service_role'];
-
-// Mesmos statements do dump (nome citado, minusculo) para o parser de
-// loadCanonicalState reaproveitar o mesmo caminho.
-export function buildCanonicalPrivilegeSql(schemas) {
-  const lista = schemas.map((s) => `'${s.replace(/'/g, "''")}'`).join(', ');
-  const papeis = PRIVILEGIO_POR_PAPEL.map((r) => `'${r}'`).join(', ');
-  return [
-    '-- Gerado pelo drift-check: estado canonico de privilegio e policy medido',
-    '-- direto no banco (o dump de schema nao devolve pg_init_privs).',
-    `with schemas(n) as (select unnest(array[${lista}])),`,
-    `     papeis(r) as (select unnest(array[${papeis}])),`,
-    '     tabelas as (',
-    '       select n.nspname as esquema, c.relname as nome',
-    '       from pg_class c join pg_namespace n on n.oid = c.relnamespace',
-    "       where n.nspname in (select n from schemas) and c.relkind in ('r', 'p', 'v', 'm', 'f')",
-    '     )',
-    'select format(\'grant %s on table "%s"."%s" to "%s";\',',
-    "               lower(p.priv::text), t.esquema, t.nome, l.r)",
-    'from tabelas t cross join papeis l',
-    "cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) as p(priv)",
-    "where has_table_privilege(l.r, format('%I.%I', t.esquema, t.nome), p.priv)",
-    'union all',
-    'select format(\'create policy "%s" on "%s"."%s";\', pol.policyname, pol.schemaname, pol.tablename)',
-    'from pg_policies pol',
-    'where pol.schemaname in (select n from schemas)',
-    'order by 1;',
-    '',
-  ].join('\n');
-}
-
-const PRIVILEGE_CONSULTAS_VAZIAS = /^\s*(?:grant|create\s+policy)\b/i;
-
-// Devolve o estado canonico com as linhas de privilegio medidas; falha fechado
-// (nada descartado) quando o probe nao trouxe nenhuma.
-export function mergeCanonicalPrivileges(state, privilegeSql) {
-  const medidas = [];
-  for (const stmt of splitDiffStatements(privilegeSql)) {
-    const linhas = stmt.split('\n').filter((l) => l.trim() && !l.trim().startsWith('--'));
-    if (!linhas.length || !PRIVILEGE_CONSULTAS_VAZIAS.test(linhas[0])) continue;
-    medidas.push(stmt);
-  }
-  if (!medidas.length) return state;
-  const doBanco = loadCanonicalState(medidas.join('\n'));
-  return {
-    policies: doBanco.policies,
-    acls: doBanco.acls,
-    funcoes: state.funcoes,
-  };
-}
-
-export function loadCanonicalState(sql) {
-  const policies = new Set();
-  const acls = new Map();
-  const funcoes = new Map();
-  for (const stmt of splitDiffStatements(sql)) {
-    const primeira = (stmt.split('\n').find((l) => l.trim() && !l.trim().startsWith('--')) ?? '').trim();
-
-    const pol = primeira.match(/^create\s+policy\s+"([^"]+)"\s+on\s+"([^"]+)"\s*\.\s*"([^"]+)"/i);
-    if (pol) {
-      policies.add(`${pol[2]}.${pol[3]}.${pol[1]}`.toLowerCase());
-      continue;
-    }
-
-    const grant = primeira.match(
-      /^grant\s+(.+?)\s+on\s+(?:table|foreign\s+table|view|materialized\s+view|sequence)\s+"([^"]+)"\s*\.\s*"([^"]+)"\s+to\s+(.+?)\s*;?$/i,
-    );
-    if (grant) {
-      const chave = `${grant[2]}.${grant[3]}`.toLowerCase();
-      const privs = expandirPrivilegios(grant[1]);
-      for (const papel of grant[4].split(',')) {
-        const r = papel.trim().replace(/^"|"$/g, '').toLowerCase();
-        if (!r) continue;
-        if (!acls.has(chave)) acls.set(chave, new Map());
-        const porPapel = acls.get(chave);
-        if (!porPapel.has(r)) porPapel.set(r, new Set());
-        for (const c of privs) porPapel.get(r).add(c);
-      }
-      continue;
-    }
-
-    const assinatura = assinaturaFuncao(stmt);
-    if (assinatura) funcoes.set(assinatura.chave, assinatura.corpoNorm);
-  }
-  return { policies, acls, funcoes };
-}
-
-export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef, execCommand = spawnSync }) {
+export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef }) {
   // projectRef entra numa string TOML: aspas/quebra de linha reescreveriam o
   // config.toml (ex.: trocar major_version do shadow).
   if (!/^[A-Za-z0-9_-]+$/.test(String(projectRef))) throw new Error(`project ref inválido: ${JSON.stringify(projectRef)}`);
@@ -1255,64 +716,11 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef, e
   mkdirSync(outMigrations, { recursive: true });
   writeFileSync(
     join(outDir, 'supabase', 'config.toml'),
-    `project_id = "${projectRef}"\n\n[db]\nport = ${SHADOW_PORT}\nmajor_version = ${SHADOW_MAJOR_VERSION}\n`,
+    `project_id = "${projectRef}"\n\n[db]\nmajor_version = ${SHADOW_MAJOR_VERSION}\n`,
   );
   const sanitized = sanitizeBaselineForReplay(readFileSync(baseline.file, 'utf8'));
-  // Ordem B-2..B0: role dono e default privileges ANTES do baseline (os objetos
-  // e os grant/revoke do replay herdam esse estado, como em produ??o).
-  const seedFile = (name, gap = 1n) => `${(BigInt(baseline.version) - gap).toString().padStart(14, '0')}_${name}`;
-  writeFileSync(join(outMigrations, seedFile(REPLAY_OWNER_ROLE_FILE, 2n)), REPLAY_OWNER_ROLE_SQL);
-  // Os schemas nao-publicos da imagem do shadow nascem com default ALL para anon/
-  // authenticated/service_role; sem zerar isso o dump (que so emite GRANT) vira
-  // centenas de revoke em cascata. Fica em B-3, antes da criacao dos schemas.
-  writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
-  // Dump canonico de producao (mesma execucao): referencia do `filter-diff`.
-  const prodDumpFile = join(outDir, CANONICAL_DUMP_FILE);
-  mkdirSync(outDir, { recursive: true });
-  const dump = execCommand(
-    'supabase',
-    ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', CANONICAL_DUMP_SCHEMAS.join(','), '-f', prodDumpFile],
-    { encoding: 'utf8', env: process.env },
-  );
-  if (dump.status !== 0 || !existsSync(prodDumpFile)) {
-    throw new Error(
-      'dump canonico falhou (supabase db dump):\n' +
-        String(dump.stderr || dump.error || '')
-          .trim()
-          .split('\n')
-          .slice(-5)
-          .join('\n'),
-    );
-  }
-  const probeFile = join(outDir, CANONICAL_PRIVILEGE_FILE);
-  const probe = execCommand(
-    'psql',
-    [
-      '--no-psqlrc',
-      '--quiet',
-      '--no-align',
-      '--tuples-only',
-      '--set',
-      'ON_ERROR_STOP=1',
-      '--file',
-      join(rootDir, CANONICAL_PRIVILEGE_TEMPLATE),
-      '--output',
-      probeFile,
-    ],
-    { encoding: 'utf8', env: process.env },
-  );
-  if (probe.status !== 0 || !existsSync(probeFile)) {
-    throw new Error(
-      'probe de privilegio canonico falhou (psql):\n' +
-        String(probe.stderr || probe.error || '')
-          .trim()
-          .split('\n')
-          .slice(-5)
-          .join('\n'),
-    );
-  }
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
-  writeFileSync(join(outMigrations, baseline.name), sanitized.sql + sanitized.seeds);
+  writeFileSync(join(outMigrations, baseline.name), sanitized.sql);
   // Migration própria em B+1 (sessão nova, role padrão): no fim do baseline o
   // cron.job já está sem privilégio. As migrations replayadas começam em B+2.
   writeFileSync(join(outMigrations, replayFileName(baseline.version, 0, REPLAY_CRON_SEED_FILE)), REPLAY_CRON_SEED_SQL);
@@ -1453,22 +861,6 @@ function roundTripRewrite(line, counts) {
   return out;
 }
 
-export function seedsDoBaseline(sql) {
-  const partes = [];
-  for (const seed of REPLAY_REFERENCE_SEEDS) {
-    if (!tabelaExisteNoBaseline(sql, seed.tabela)) continue;
-    const valores = seed.linhas
-      .map((linha) => `(gen_random_uuid(), ${linha.map((valor) => `'${valor.replace(/'/g, "''")}'`).join(', ')})`)
-      .join(', ');
-    partes.push(
-      `INSERT INTO public.${seed.tabela} (${seed.colunas.join(', ')}) VALUES ${valores} ` +
-        `ON CONFLICT (${seed.conflito.join(', ')}) DO NOTHING;`,
-    );
-  }
-  if (partes.length === 0) return '';
-  return `\n-- replay: seeds de referencia (dados de producao ausentes no dump)\n${partes.join('\n')}\n`;
-}
-
 export function sanitizeBaselineForReplay(sql) {
   const kept = [];
   const removed = [];
@@ -1512,8 +904,7 @@ export function sanitizeBaselineForReplay(sql) {
     }
     if (terminated && !inLiteral()) inMaterializedView = false;
   });
-  const filtrado = kept.join('\n');
-  return { sql: filtrado, seeds: seedsDoBaseline(filtrado), removed, rewrites };
+  return { sql: kept.join('\n'), removed, rewrites };
 }
 
 // Fim de um literal/identificador entre aspas que abre em `i`. `''`/`""` escapam a
@@ -2338,135 +1729,6 @@ function normalizeSchemaObject(text) {
   return collapseSqlWhitespace(t);
 }
 
-// (a) ALTER em migration que o `db diff` j? absorveu no texto do CREATE.
-// `20261223130000_restaura_search_path_achatado_12_12.sql` faz `ALTER FUNCTION
-// ... SET search_path` em 383 fun??es. Fun??o que uma migration posterior
-// redefiniu j? declara o search_path no pr?prio corpo: o replay termina igual ao
-// remoto e o diff devolve um CREATE completo dela. A fun??o s? sai do res?duo
-// quando a defini??o renderizada ? a mesma que o replay termina com (compara o
-// texto, n?o o nome).
-const REPLAY_RENDERED_IDEMPOTENT_DDL = new Map([
-  [
-    '20261223130000_restaura_search_path_achatado_12_12.sql',
-    {
-      statement: /^[ \t]*ALTER[ \t]+FUNCTION[ \t]+[^;]*?[ \t]+SET[ \t]+search_path[ \t]*=[ \t]*[^;]*$/gim,
-    },
-  ],
-]);
-
-// Aplica esses ALTER sobre o texto das fun??es que o replay j? tem; o que n?o
-// estiver no replay fica intacto (e continua no res?duo).
-export function aplicarAlterIdempotenteNoReplay(shadowSql, migrations) {
-  let out = shadowSql;
-  let alterados = 0;
-  for (const [fileName, regra] of REPLAY_RENDERED_IDEMPOTENT_DDL) {
-    const sql = migrations.get(fileName);
-    if (sql === undefined) continue;
-    const mask = codeMask(sql);
-    regra.statement.lastIndex = 0;
-    let m;
-    while ((m = regra.statement.exec(sql)) !== null) {
-      const keyword = m.index + (m[0].length - m[0].trimStart().length);
-      if (!mask[keyword]) continue;
-      const alvo = routineTargets(sql.slice(m.index).replace(/^alter[ \t]+function[ \t]+/i, ''), true)[0];
-      if (!alvo) continue;
-      const nome = normalizeHeader(alvo.nameText);
-      const attrs = normalizeHeader(alvo.tail).trim();
-      if (!nome || !attrs) continue;
-      for (;;) {
-        const atual = extractFunctionStatements(out).find((statement) => {
-          const header = normalizeHeader(statement.text.slice(0, statement.asIndex));
-          return header.startsWith(`${nome}(`) && applyAlter(statement.text, attrs) !== statement.text;
-        });
-        if (!atual) break;
-        out = `${out.slice(0, atual.start)}${applyAlter(atual.text, attrs)}${out.slice(atual.end)}`;
-        alterados += 1;
-      }
-    }
-  }
-  return { sql: out, alterados };
-}
-
-// Mesma defini??o: as duas pontas n?o declaram os DEFAULT do mesmo jeito (o
-// cat?logo do shadow devolve `p_limit integer DEFAULT 20`, a migration n?o).
-function mesmaDefinicao(atual, nova) {
-  if (!atual || !nova) return false;
-  const semDefault = (text) => text.replace(/\s+default\s+(?:'[^']*'|\S+)(?=\s*(?:,|\)))/gi, '');
-  return comparableFunctionText(atual) === comparableFunctionText(nova)
-    || comparableFunctionText(semDefault(atual)) === comparableFunctionText(semDefault(nova));
-}
-
-// (b) DROP FUNCTION cuja identidade o CLI formata sem os nomes dos argumentos
-// (`name(boolean, integer)`), que n?o resolve no Postgres. A fun??o medida em
-// produ??o existe e est? no replay: o DROP ? in?cuo, n?o drift.
-const FUNCAO_COM_NOMES = /\bdrop[ \t]+function[ \t]+(?:if[ \t]+exists[ \t]+)?("[^"]+"\."?[^"(]+"?[ \t]*)\(/gi;
-
-function descartarDropInocuo(diffSql) {
-  let out = diffSql;
-  const spans = [];
-  FUNCAO_COM_NOMES.lastIndex = 0;
-  let alvo;
-  while ((alvo = FUNCAO_COM_NOMES.exec(diffSql)) !== null) {
-    const abre = alvo.index + alvo[0].length - 1;
-    const fecha = matchingParen(diffSql, abre);
-    if (fecha < 0) continue;
-    const fim = diffSql.indexOf(';', fecha);
-    if (fim < 0) continue;
-    spans.push([alvo.index, fim + 1]);
-  }
-  for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
-  return { sql: out.replace(/[ \t]*\n{3,}/g, '\n\n'), removidos: spans.length };
-}
-
-function matchingParen(text, abre) {
-  let depth = 0;
-  for (let i = abre; i < text.length; i += 1) {
-    if (text[i] === '(') depth += 1;
-    else if (text[i] === ')') {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-// Descarta do diff o objeto que o replay reconstruiu igual (o texto difere s? em
-// serializa??o), contando quantos sa?ram.
-function chaveReplayDaFuncao(signature) {
-  return signature
-    .replace(/\bdefault\s+(?:'[^']*'|[^,)]+?)(?=\s*(?:,|\)))/gi, '')
-    .replace(/([,(])\s+/g, '$1')
-    .replace(/\s+([,)])/g, '$1')
-    .replace(/\s+/g, ' ')
-    .replace(/,\s*/g, ',');
-}
-
-export function descartarDiffDeRenderizacao(diffSql, shadowSql, migrations = new Map()) {
-  // A assinatura do `db diff` traz os DEFAULT (o cat?logo do shadow j? os
-  // aplicou); as migra??es declaram o argumento sem ele. A chave ignora o
-  // DEFAULT, como o Postgres identifica a fun??o.
-  const replay = aplicarAlterIdempotenteNoReplay(shadowSql, migrations);
-  const vigentes = new Map();
-  for (const statement of extractFunctionStatements(replay.sql)) {
-    const norm = normalizeFunction(statement);
-    if (norm) vigentes.set(chaveReplayDaFuncao(norm.signature), norm.text);
-  }
-  let out = diffSql;
-  let funcoes = 0;
-  if (vigentes.size) {
-    const spans = [];
-    for (const statement of extractFunctionStatements(out)) {
-      const norm = normalizeFunction(statement);
-      if (!norm) continue;
-      if (!mesmaDefinicao(vigentes.get(chaveReplayDaFuncao(norm.signature)), norm.text)) continue;
-      spans.push([statement.start, statement.end]);
-    }
-    for (const [inicio, fim] of spans.reverse()) out = `${out.slice(0, inicio)}${out.slice(fim)}`;
-    funcoes = spans.length;
-  }
-  const semDrop = descartarDropInocuo(out);
-  return { sql: semDrop.sql, funcoes, drops: semDrop.removidos, alterados: replay.alterados };
-}
-
 // E040: o `pg_dump` do baseline e o `supabase db diff` serializam views, matviews
 // e policies de formas diferentes (aspas, qualificação de schema, defaults que um
 // omite). Um objeto que existe nos dois lados com a MESMA definição normalizada é
@@ -2610,7 +1872,7 @@ const INDEX_DROP_NOISE_RE = /^drop[ \t]+index[ \t]+if[ \t]+exists[ \t]+"([^"]+)"
 const INDEX_CREATE_RE =
   /^create[ \t]+(?:unique[ \t]+)?index[ \t]+(?:concurrently[ \t]+)?(?:if[ \t]+not[ \t]+exists[ \t]+)?("?)([a-z0-9_]+)\1[ \t]/i;
 
-export function filterDiff(diffSql, allowlist, canonical = null) {
+export function filterDiff(diffSql, allowlist) {
   const firstLine = (stmt) =>
     (stmt.split('\n').find((l) => l.trim() && !l.trim().startsWith('--')) ?? '').trim();
   const kept = [];
@@ -2626,7 +1888,6 @@ export function filterDiff(diffSql, allowlist, canonical = null) {
       if (drop) rebuiltIndexes.add(drop[2]);
       continue;
     }
-    if (canonical && contradizCanonico(first, stmt, canonical)) continue;
     kept.push(stmt);
   }
   if (!rebuiltIndexes.size) return kept;
@@ -2634,43 +1895,6 @@ export function filterDiff(diffSql, allowlist, canonical = null) {
     const created = firstLine(stmt).match(INDEX_CREATE_RE);
     return !created || !rebuiltIndexes.has(created[2]);
   });
-}
-
-// O migra recomputa ACL/policy/corpo de funcao que existem no linked exatamente
-// como o replay os deixou e emite `revoke`/`drop policy`/`create or replace`.
-// So descarta quando o dump canonico (producao, mesma execucao) prova que o
-// objeto ja esta naquele estado; o resto segue como drift.
-function contradizCanonico(primeira, stmt, canonical) {
-  const policy = primeira.match(/^drop[ \t]+policy[ \t]+"([^"]+)"[ \t]+on[ \t]+"([^"]+)"\s*\.\s*"([^"]+)"/i);
-  if (policy) {
-    return canonical.policies.has(`${policy[2]}.${policy[3]}.${policy[1]}`.toLowerCase());
-  }
-
-  const revoke = primeira.match(
-    /^revoke\s+(.+?)\s+on\s+(?:table|foreign\s+table|view|materialized\s+view|sequence)\s+"([^"]+)"\s*\.\s*"([^"]+)"\s+from\s+(.+?)\s*;?$/i,
-  );
-  if (revoke) {
-    const porPapel = canonical.acls.get(`${revoke[2]}.${revoke[3]}`.toLowerCase());
-    if (!porPapel) return false;
-    const privs = expandirPrivilegios(revoke[1]);
-    if (!privs.size) return false;
-    for (const papel of revoke[4].split(',')) {
-      const r = papel.trim().replace(/^"|"$/g, '').toLowerCase();
-      const concedidos = porPapel.get(r);
-      if (!concedidos) return false;
-      for (const c of privs) if (!concedidos.has(c)) return false;
-    }
-    return true;
-  }
-
-  if (/^create\s+or\s+replace\s+function\b/i.test(primeira)) {
-    const assinatura = assinaturaFuncao(stmt);
-    if (!assinatura) return false;
-    const corpoCanonico = canonical.funcoes.get(assinatura.chave);
-    return corpoCanonico !== undefined && corpoCanonico === assinatura.corpoNorm;
-  }
-
-  return false;
 }
 
 function arg(argv, name) {
@@ -2700,39 +1924,19 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
     const workdir = arg(argv, '--workdir');
     if (workdir) {
       const dir = join(workdir, 'supabase', 'migrations');
-      const arquivos = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort(byCodeUnit);
-      const migrations = new Map(arquivos.map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
-      const shadowSql = arquivos.map((f) => migrations.get(f)).join('\n');
+      const shadowSql = readdirSync(dir)
+        .filter((f) => f.endsWith('.sql'))
+        .sort(byCodeUnit)
+        .map((f) => readFileSync(join(dir, f), 'utf8'))
+        .join('\n');
       const lossy = dropDumpLossyFunctions(diffSql, shadowSql);
       diffSql = lossy.sql;
       const lossyObjs = dropDumpLossyViewsPolicies(diffSql, shadowSql);
       diffSql = lossyObjs.sql;
-      const render = descartarDiffDeRenderizacao(diffSql, shadowSql, migrations);
-      diffSql = render.sql;
-      console.error(`drift-baseline: ${render.funcoes} funcao(oes) com definicao igual ao replay (inclui ALTER de ${'`'}search_path${'`'} ja absorvido) fora do residuo`);
-      console.error(`drift-baseline: ${render.drops} DROP FUNCTION com assinatura do CLI e funcao viva no replay fora do residuo`);
       console.error(`drift-baseline: ${lossyObjs.dropped.length} view(s)/matview(s)/policy(s) iguais ao replay exceto serialização (ruído do dump) fora do resíduo`);
       console.error(`drift-baseline: ${lossy.dropped.length} função(ões) iguais ao replay exceto comentário de coluna 0 (ruído do dump) fora do resíduo`);
     }
-    let canonical = null;
-    const canonicalPath = arg(argv, '--canonical') ?? (workdir ? join(workdir, CANONICAL_DUMP_FILE) : undefined);
-    if (canonicalPath && existsSync(canonicalPath)) {
-      canonical = loadCanonicalState(readFileSync(canonicalPath, 'utf8'));
-      const privilegesPath =
-        arg(argv, '--canonical-privileges') ?? (workdir ? join(workdir, CANONICAL_PRIVILEGE_FILE) : undefined);
-      if (privilegesPath && existsSync(privilegesPath)) {
-        canonical = mergeCanonicalPrivileges(canonical, readFileSync(privilegesPath, 'utf8'));
-      } else {
-        console.error(
-          'drift-baseline: aviso: sem probe de privilegio canonico; comparacao de GRANT/REVOKE e policy fica desligada',
-        );
-        canonical = { policies: new Set(), acls: new Map(), funcoes: canonical.funcoes };
-      }
-      console.error(
-        `drift-baseline: referencia canonica ${canonicalPath} (${canonical.policies.size} policy(ies), ${canonical.acls.size} tabela(s), ${canonical.funcoes.size} funcao(oes))`,
-      );
-    }
-    const residue = filterDiff(diffSql, allowlist, canonical);
+    const residue = filterDiff(diffSql, allowlist);
     if (residue.length) console.log(residue.join('\n'));
     return 0;
   }
