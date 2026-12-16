@@ -1085,6 +1085,11 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
     join(outDir, 'supabase', 'config.toml'),
     `project_id = "${projectRef}"\n\n[db]\nmajor_version = ${SHADOW_MAJOR_VERSION}\n`,
   );
+  // DIAG-TEMP: rodar o dump do shadow e guardar
+  try {
+    execFileSync('bash', ['-lc', `export SUPABASE_ACCESS_TOKEN=$(cat ~/.g13token); supabase db dump --workdir ${outDir} --local -f /tmp/diag-shadow.sql 2>/tmp/diag-dump.log`], { stdio: 'inherit' });
+    console.error('DIAG dump ok');
+  } catch (e) { console.error('DIAG dump falhou', e.message); }
   const sanitized = sanitizeBaselineForReplay(readFileSync(baseline.file, 'utf8'));
   // Ordem B-2..B0: role dono e default privileges ANTES do baseline (os objetos
   // e os grant/revoke do replay herdam esse estado, como em produ??o).
