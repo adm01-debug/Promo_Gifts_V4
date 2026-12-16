@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "71e9cca5be507dc1d71bdbad6f20fa1a8f6b7a73",
+  "commit": "0cf936c1000b008279740a0ad9fd7ef96447400f",
   "branch": "main",
-  "data_commit": "2026-12-16T16:53:48Z",
+  "data_commit": "2026-12-16T17:01:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0cf936c1",
+    "data": "2026-12-16",
+    "assunto": "fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)"
+   },
    {
     "sha": "71e9cca5",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "203ed15c",
     "data": "2026-12-16",
     "assunto": "fix(db): fotos dos produtos sem imagem passam a vir da API do fornecedor (#5463)"
-   },
-   {
-    "sha": "6bb4ab7e",
-    "data": "2026-12-16",
-    "assunto": "fix(stock): estoque da XBZ volta a usar o número do catálogo diário (#5464)"
    }
   ],
-  "arquivos_mudados_7d": 13279,
+  "arquivos_mudados_7d": 13281,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/components/kit-builder",
-    "mudancas": 81
+    "mudancas": 79
    },
    {
     "pasta": "src/components/mockup",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -266,10 +266,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-builder/SelectedItemsBadges.tsx",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
     "mudancas": 4
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "docs/auditoria/2026-12-14/itens.csv",
     "mudancas": 3
+   },
+   {
+    "arquivo": "docs/auditoria/2026-12-14/itens.md",
+    "mudancas": 3
    }
   ],
   "autores_30d": [
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13154,
+  "arquivos_total": 13156,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209816,
   "rotas": 175,
@@ -325,8 +325,8 @@
   "componentes": 1482,
   "hooks": 810,
   "edge_functions": 116,
-  "tabelas": 614,
-  "migrations": 3431,
+  "tabelas": 615,
+  "migrations": 3432,
   "cron_jobs": 192,
   "testes": 3167,
   "workflows": 94,

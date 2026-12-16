@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3431,
+ "migrations": 3432,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -10491,6 +10491,19 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "archive.sm_site_402_20261216": {
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261226050000_so_marcas_site_402_volta_para_fila.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
