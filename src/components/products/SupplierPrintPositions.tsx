@@ -24,7 +24,7 @@ export const SupplierPrintPositions = memo(
     const temArquivo = positions.some((p) => p.arquivosArea.length > 0);
     const { data: fotos } = usePrintPositionPhotos(productId, temArquivo);
     const photos = fotos?.photos ?? [];
-    };
+    const colorCode = selectedVariantId ? fotos?.colorCodeByVariant[selectedVariantId] : null;
 
     if (isLoading) return <Skeleton className="mt-4 h-9 w-full rounded-lg" />;
     if (positions.length === 0) return null;
