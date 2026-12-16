@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9882eb760d` · branch `main` · 2026-12-16 13:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0325a8a47b` · branch `main` · 2026-12-16 14:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -7217,7 +7217,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27648 testes em 2815 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27652 testes em 2816 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7521,7 +7521,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
 | `src/components/products/__tests__/ProductColorSwatches.test.tsx` | 20 | ProductColorSwatches · should render color $name · should highlight the selected color · should call onSelect when a color is clicked … |
 | `src/components/quotes/__tests__/getQuoteRowBadge.test.ts` | 20 | getQuoteRowBadge · draft → Rascunho roxo tracejado · pending + !synced + sem DAR → Criado (Não Sincronizado) amarelo · pending + null synced → trata como não sincronizado … |
-| … +2515 linhas — lista completa em `context.json` | | |
+| … +2516 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

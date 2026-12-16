@@ -14102,8 +14102,8 @@
   {
    "modulo": "components/products",
    "arquivos": 120,
-   "testes": 61,
-   "linhas": 27923,
+   "testes": 62,
+   "linhas": 27933,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

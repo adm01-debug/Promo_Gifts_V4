@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f",
+  "sha": "0325a8a47bf8755f7421e7ea2088c4455487b814",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 13:58 UTC",
-  "files_total": 13078,
-  "code_files": 10790,
-  "code_lines": 1540737
+  "generated_at": "2026-12-16 14:21 UTC",
+  "files_total": 13079,
+  "code_files": 10791,
+  "code_lines": 1540839
  },
  "version": "1.3.2",
- "facts_hash": "2aee7c35d51b5663",
+ "facts_hash": "305559ede4accba6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1187,7 +1187,7 @@
   "languages": {
    ".sql": 4155,
    ".ts": 3706,
-   ".tsx": 2432,
+   ".tsx": 2433,
    ".mjs": 470,
    ".py": 27,
    ".js": 7
@@ -131846,7 +131846,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2076,
+  "components_count": 2077,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -137678,8 +137678,8 @@
   },
   {
    "module": "src/components",
-   "files": 1791,
-   "lines": 334896,
+   "files": 1792,
+   "lines": 334998,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -238501,6 +238501,22 @@
    {
     "file": "src/components/products/__tests__/ProductCardImage.kit-badge.test.tsx",
     "name": "não exibe o badge Kit para produto comum"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx",
+    "name": "ProductCardImage — bolinha da cor troca a foto"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx",
+    "name": "sem cor escolhida, segue o mini-carrossel como antes"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx",
+    "name": "com a cor AZUL escolhida, mostra a foto azul e nao a primeira cor"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx",
+    "name": "com cor escolhida, o hover nao troca para a foto de todas as cores"
    },
    {
     "file": "src/components/products/__tests__/ProductCardImage.video-badge.test.tsx",
@@ -459114,7 +459130,7 @@
   },
   "src/components/products/ProductCard.tsx": {
    "path": "src/components/products/ProductCard.tsx",
-   "lines": 1115,
+   "lines": 1116,
    "exports": [
     "interface ProductCardProps",
     "const ProductCard"
@@ -459180,7 +459196,7 @@
   },
   "src/components/products/ProductCardImage.tsx": {
    "path": "src/components/products/ProductCardImage.tsx",
-   "lines": 363,
+   "lines": 372,
    "exports": [
     "const ProductCardImage"
    ]
@@ -460465,6 +460481,17 @@
     "exibe o badge Kit quando isKit=true",
     "exibe o badge Kit pelo fallback de categoria quando isKit=false",
     "não exibe o badge Kit para produto comum"
+   ]
+  },
+  "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx": {
+   "path": "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx",
+   "lines": 92,
+   "is_test": true,
+   "tests": [
+    "ProductCardImage — bolinha da cor troca a foto",
+    "sem cor escolhida, segue o mini-carrossel como antes",
+    "com a cor AZUL escolhida, mostra a foto azul e nao a primeira cor",
+    "com cor escolhida, o hover nao troca para a foto de todas as cores"
    ]
   },
   "src/components/products/__tests__/ProductCardImage.video-badge.test.tsx": {
@@ -580831,10 +580858,22 @@
   }
  },
  "git": {
-  "sha": "9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f",
+  "sha": "0325a8a47bf8755f7421e7ea2088c4455487b814",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0325a8a",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(catalogo): bolinha da cor troca a foto do card (#5499)",
+    "files": [
+     ".file-size-baseline.json",
+     "src/components/products/ProductCard.tsx",
+     "src/components/products/ProductCardImage.tsx",
+     "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx"
+    ]
+   },
    {
     "sha": "9882eb7",
     "date": "2026-12-16",
@@ -581153,18 +581192,6 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "5a18c2c",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): supervisor nao cria mais conta administradora pela edge (#5440)",
-    "files": [
-     "supabase/functions/manage-users/authz.test.ts",
-     "supabase/functions/manage-users/authz.ts",
-     "supabase/functions/manage-users/index.ts",
-     "vitest.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -581187,6 +581214,22 @@
    [
     "package.json",
     2
+   ],
+   [
+    ".file-size-baseline.json",
+    1
+   ],
+   [
+    "src/components/products/ProductCard.tsx",
+    1
+   ],
+   [
+    "src/components/products/ProductCardImage.tsx",
+    1
+   ],
+   [
+    "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx",
+    1
    ],
    [
     "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
@@ -581230,22 +581273,6 @@
    ],
    [
     "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225190000_rollback.sql",
-    1
-   ],
-   [
-    "inventario/estado/banco.json",
-    1
-   ],
-   [
-    "inventario/estado/edges.json",
-    1
-   ],
-   [
-    "inventario/estado/rotas.json",
     1
    ]
   ]

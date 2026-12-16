@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1165)",
-   "co-localizado (__tests__) (1128)",
+   "co-localizado (__tests__) (1129)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(catalogo): bolinha da cor troca a foto do card (#5499)",
    "feat(db): ficha da XBZ passa a vir da segunda API (#5491)",
    "fix(db): site da Só Marcas volta a ser lido, direto do fornecedor (#5487)",
    "fix(db): dados do site da ASIA vão só para a referência exata (#5486)",
-   "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)",
-   "fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)"
+   "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

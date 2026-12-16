@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 316
+   "importado_por": 317
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -77,11 +77,11 @@
    "importado_por": 102
   },
   {
-   "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 101
+   "arquivo": "src/types/product-catalog.ts",
+   "importado_por": 102
   },
   {
-   "arquivo": "src/types/product-catalog.ts",
+   "arquivo": "src/lib/supabase-untyped.ts",
    "importado_por": 101
   },
   {

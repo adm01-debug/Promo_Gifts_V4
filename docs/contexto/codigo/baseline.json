@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f",
+  "commit": "0325a8a47bf8755f7421e7ea2088c4455487b814",
   "branch": "main",
-  "data_commit": "2026-12-16T10:57:31-03:00",
+  "data_commit": "2026-12-16T14:20:29Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0325a8a4",
+    "data": "2026-12-16",
+    "assunto": "fix(catalogo): bolinha da cor troca a foto do card (#5499)"
+   },
    {
     "sha": "9882eb76",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "32da81f2",
     "data": "2026-12-14",
     "assunto": "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)"
-   },
-   {
-    "sha": "d8b043d6",
-    "data": "2026-12-14",
-    "assunto": "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)"
    }
   ],
-  "arquivos_mudados_7d": 13266,
+  "arquivos_mudados_7d": 13267,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 188
+    "mudancas": 191
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13145,
-  "arquivos_codigo": 6637,
-  "linhas_codigo": 1209692,
+  "arquivos_total": 13146,
+  "arquivos_codigo": 6638,
+  "linhas_codigo": 1209794,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 612,
   "migrations": 3427,
   "cron_jobs": 191,
-  "testes": 3166,
+  "testes": 3167,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1735
@@ -1995,8 +1995,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1791,
-   "linhas": 334897
+   "arquivos": 1792,
+   "linhas": 334999
   },
   "src/config": {
    "arquivos": 1,
@@ -2422,7 +2422,7 @@
   },
   {
    "arquivo": "src/components/products/ProductCard.tsx",
-   "linhas": 1115
+   "linhas": 1116
   },
   {
    "arquivo": "src/lib/theme-presets.ts",

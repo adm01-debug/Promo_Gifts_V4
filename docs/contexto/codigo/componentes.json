@@ -15286,7 +15286,7 @@
     "ProductCardProps"
    ],
    "export_default": null,
-   "linhas": 1115,
+   "linhas": 1116,
    "dominio": "components/products",
    "hooks_locais": [
     "useComparisonStore",
@@ -15326,7 +15326,7 @@
     "ProductCardImage"
    ],
    "export_default": null,
-   "linhas": 363,
+   "linhas": 372,
    "dominio": "components/products",
    "hooks_locais": [],
    "tabelas": [],
