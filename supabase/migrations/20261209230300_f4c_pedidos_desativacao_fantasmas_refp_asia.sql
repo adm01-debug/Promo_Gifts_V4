@@ -1,5 +1,5 @@
--- Migration: 20261209210000_f4c_pedidos_desativacao_fantasmas_refp_asia
--- Rollback: supabase/rollbacks/20261209210000_rollback.sql
+-- Migration: 20261209230300_f4c_pedidos_desativacao_fantasmas_refp_asia
+-- Rollback: supabase/rollbacks/20261209230300_rollback.sql
 --
 -- Pacote F4c (BSG). Decisao do dono (09/12/2026): criar PEDIDOS de desativacao PENDENTES para os produtos
 -- fantasma "REFP" da Asia Import. Quem desativa e o dono, na tela /admin/descontinuados.
