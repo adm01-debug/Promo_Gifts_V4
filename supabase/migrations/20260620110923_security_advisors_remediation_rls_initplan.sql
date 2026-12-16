@@ -31,6 +31,27 @@
 --      (sem policy = invisíveis na Data API) + REVOKE ALL anon/authenticated.
 --      OBS: candidatos a DROP em manutenção futura.
 --
+-- 3) auth_rls_initplan - product_views
+-- AJUSTE 2026-12-12: as policies "Users can read own views" e "Admins can read all views"
+-- nao existem mais; foram consolidadas em product_views_read, que JA usa
+-- (SELECT auth.uid()) (fix do lint initplan aplicado por outra via). ALTER POLICY em
+-- nome inexistente abortava a migration. Guard por pg_policies.
+DO $pv$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='product_views' AND policyname='Users can read own views') THEN
+    ALTER POLICY "Users can read own views" ON public.product_views
+      USING (seller_id = (SELECT auth.uid()));
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='product_views' AND policyname='Admins can read all views') THEN
+    ALTER POLICY "Admins can read all views" ON public.product_views
+      USING (has_role((SELECT auth.uid()), 'admin'::app_role));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='product_views' AND policyname IN ('Users can read own views','Admins can read all views')) THEN
+    RAISE NOTICE 'product_views: policies antigas ja consolidadas em product_views_read (skip)';
+  END IF;
+END
+$pv$;
+
 --   3. auth_rls_initplan  [PERF 0003] — product_views, quote_history
 --      Policies user-facing reavaliavam auth.uid() por linha. Reescrita
 --      para (SELECT auth.uid()) — mesmo resultado, avaliado uma vez.
@@ -58,18 +79,29 @@ CREATE POLICY category_ancestors_public_read
   ON public.category_ancestors FOR SELECT TO anon, authenticated USING (true);
 
 -- 2) Tabelas de backup esquecidas em public.* — remover da Data API
-ALTER TABLE public._backup_stock_daily_summary_20260618   ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public._bkp_kit_dims_20260619                 ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public._bkp_orphan_active_variants_20260619   ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public._backup_stock_daily_summary_20260618 FROM anon, authenticated;
-REVOKE ALL ON public._bkp_kit_dims_20260619               FROM anon, authenticated;
-REVOKE ALL ON public._bkp_orphan_active_variants_20260619 FROM anon, authenticated;
-
--- 3) auth_rls_initplan — product_views (envolver auth.uid())
-ALTER POLICY "Users can read own views" ON public.product_views
-  USING (seller_id = (SELECT auth.uid()));
-ALTER POLICY "Admins can read all views" ON public.product_views
-  USING (has_role((SELECT auth.uid()), 'admin'::app_role));
+-- AJUSTE 2026-12-12: as 3 tabelas de backup abaixo nao existem mais (medido em pg_class:
+-- nem em public, nem em archive). Eram lixo temporario de 2026-06-18/19, ja removidas.
+-- O ALTER/REVOKE cru abortava a migration inteira e derrubava junto os itens 1 e 3
+-- (category_ancestors e auth_rls_initplan), que sao os que realmente importam.
+DO $bkp$
+DECLARE
+  t text;
+  ausentes text[] := '{}';
+BEGIN
+  FOREACH t IN ARRAY ARRAY['_backup_stock_daily_summary_20260618','_bkp_kit_dims_20260619','_bkp_orphan_active_variants_20260619']
+  LOOP
+    IF to_regclass('public.' || t) IS NULL THEN
+      ausentes := ausentes || t;
+    ELSE
+      EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+      EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated', t);
+    END IF;
+  END LOOP;
+  IF cardinality(ausentes) > 0 THEN
+    RAISE NOTICE 'tabelas de backup ja removidas (skip): %', array_to_string(ausentes, ', ');
+  END IF;
+END
+$bkp$;
 
 -- 3) auth_rls_initplan — quote_history (envolver auth.uid())
 ALTER POLICY "Sellers and coord view quote_history" ON public.quote_history
