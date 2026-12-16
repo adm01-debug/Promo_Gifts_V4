@@ -112,6 +112,12 @@ escopo.`
 Segredos (chaves de API, service_role, `.env.local`, `.git-credentials`) só em variável de ambiente/secret
 do serviço — nunca em código, commit, resposta ou output. PAT exposto em chat → rotacionar na hora.
 
+**Informação restrita (decisão do dono, 16/12/2026):** preço de custo e credenciais de fornecedor não
+são liberados a usuário logado comum. O acesso a essas tabelas é por coluna, de propósito: nunca conceder
+`GRANT SELECT` na tabela inteira a `authenticated`/`anon` em tabela que guarde custo ou credencial (a #5477
+foi fechada por isso). Tela que precisar de fornecedores, estoque ou preço pede só as colunas liberadas
+(nada de `select *`); se faltar coluna, a correção é na consulta da tela, não na permissão.
+
 ## Grafo de código (graphify)
 Com `graphify-out/graph.json`: `graphify query "<pergunta>"` antes de buscar por texto. Após alterar
 código: `graphify update .`.
