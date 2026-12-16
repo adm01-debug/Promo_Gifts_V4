@@ -1268,6 +1268,7 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef, e
   writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
   // Dump canonico de producao (mesma execucao): referencia do `filter-diff`.
   const prodDumpFile = join(outDir, CANONICAL_DUMP_FILE);
+  mkdirSync(outDir, { recursive: true });
   const dump = execCommand(
     'supabase',
     ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', CANONICAL_DUMP_SCHEMAS.join(','), '-f', prodDumpFile],

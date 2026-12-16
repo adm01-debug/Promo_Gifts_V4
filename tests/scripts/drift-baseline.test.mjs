@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import {
   REPLAY_PIPELINE_REWRITES,
   splitDiffStatements,
@@ -45,7 +45,10 @@ function fakeExec(argv) {
     return i >= 0 ? argv[i + 1] : undefined;
   };
   const destino = withFlag('-f') ?? withFlag('--output');
-  if (destino) writeFileSync(destino, '-- fixture\nCREATE TABLE IF NOT EXISTS "public"."t" (id int);\n');
+  if (destino) {
+    mkdirSync(dirname(destino), { recursive: true });
+    writeFileSync(destino, '-- fixture\nCREATE TABLE IF NOT EXISTS "public"."t" (id int);\n');
+  }
   return { status: 0, stdout: '', stderr: '' };
 }
 
