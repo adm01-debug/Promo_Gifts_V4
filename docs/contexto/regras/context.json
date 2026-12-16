@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e5435108d6675fef571a2d649ec26ee845cd79b8",
+  "sha": "24c6eba11a3f762eb873d956fa7931f510259b65",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 17:17 UTC",
+  "generated_at": "2026-12-16 21:09 UTC",
   "files_total": 13091,
   "code_files": 10803,
   "code_lines": 1542151
@@ -581191,10 +581191,19 @@
   }
  },
  "git": {
-  "sha": "e5435108d6675fef571a2d649ec26ee845cd79b8",
+  "sha": "24c6eba11a3f762eb873d956fa7931f510259b65",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "24c6eba",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)",
+    "files": [
+     "supabase/baseline/20261224200000_cron_jobs.json"
+    ]
+   },
    {
     "sha": "e543510",
     "date": "2026-12-16",
@@ -581501,23 +581510,12 @@
      "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
      "supabase/rollbacks/20261224232000_rollback.sql"
     ]
-   },
-   {
-    "sha": "5a1868b",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "[DDL] fix(auth): pedido de nova senha volta a funcionar sem login (#5460)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
-     "supabase/rollbacks/20261225120000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    22
+    21
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
@@ -581530,6 +581528,10 @@
    [
     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
     2
+   ],
+   [
+    "supabase/baseline/20261224200000_cron_jobs.json",
+    1
    ],
    [
     "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
@@ -581589,10 +581591,6 @@
    ],
    [
     "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226010000_rollback.sql",
     1
    ]
   ]

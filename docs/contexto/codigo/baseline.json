@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e5435108d6675fef571a2d649ec26ee845cd79b8",
+  "commit": "24c6eba11a3f762eb873d956fa7931f510259b65",
   "branch": "main",
-  "data_commit": "2026-12-16T14:13:56-03:00",
+  "data_commit": "2026-12-16T18:06:44-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "24c6eba1",
+    "data": "2026-12-16",
+    "assunto": "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)"
+   },
    {
     "sha": "e5435108",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "7f81e379",
     "data": "2026-12-16",
     "assunto": "fix(db): medidas longas não travam mais a promoção do kit (#5485)"
-   },
-   {
-    "sha": "0dcb7b6c",
-    "data": "2026-12-16",
-    "assunto": "chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)"
    }
   ],
   "arquivos_mudados_7d": 13283,
