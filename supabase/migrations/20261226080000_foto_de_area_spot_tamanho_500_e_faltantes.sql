@@ -12104,7 +12104,7 @@ INSERT INTO _nova VALUES
 INSERT INTO public.product_images
   (product_id, variant_id, color_id, cloudflare_image_id, url_cdn, filename, file_size_bytes, width_px, height_px,
    format, image_type, image_type_id, is_primary, display_order, applies_to_color, source_supplier,
-   supplier_code, is_active, organization_id, cf_sync_status, cf_uploaded_at, cf_id_scheme, content_hash,
+   supplier_code, is_active, organization_id, cf_sync_status, cf_uploaded_at, content_hash,
    last_modified_source)
 SELECT p.id, v.id, v.color_id,
        'spot-pa-' || replace(n.filename, '.png', ''),
@@ -12114,7 +12114,7 @@ SELECT p.id, v.id, v.color_id,
        COALESCE((SELECT max(x.display_order) FROM public.product_images x WHERE x.product_id = p.id), 0)
          + row_number() OVER (PARTITION BY p.id ORDER BY n.filename),
        COALESCE(s.image_type, 'location') <> 'area', 'SPOT', 'SPOT', true, p.organization_id, 'verified', now(),
-       'legacy_cor', n.h, 'migration'
+       n.h, 'migration'
   FROM _nova n
   JOIN public.products p
     ON p.supplier_reference = split_part(n.filename, '_', 1) AND p.is_active AND p.deleted_at IS NULL
