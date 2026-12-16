@@ -26,6 +26,9 @@ import { Palette, Ruler, Layers, Calculator, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useProductEngravingOptions } from '@/hooks/products/useProductEngravingOptions';
+import { useProductPrintPositions } from '@/hooks/products/useProductPrintPositions';
+import { usePrintPositionPhotos } from '@/hooks/products/usePrintPositionPhotos';
+import { pickLocationPhoto } from '@/lib/products/printLocationPhotoRules';
 import type { GravacaoLocation } from '@/types/customization';
 import { SupplierPrintPositions } from './SupplierPrintPositions';
 
@@ -71,6 +74,11 @@ export const ProductEngravingSection = memo(
   }: ProductEngravingSectionProps) => {
     const navigate = useNavigate();
     const { data: locations = [], isLoading } = useProductEngravingOptions(productId);
+    // Foto da área de gravação (Spot) por local interno — de-para em printLocationPhotoRules.
+    const { data: supplierPositions = [] } = useProductPrintPositions(productId);
+    const temArquivo = supplierPositions.some((p) => p.arquivosArea.length > 0);
+    const { data: fotos } = usePrintPositionPhotos(productId, temArquivo);
+    const colorCode = selectedVariantId ? fotos?.colorCodeByVariant[selectedVariantId] : null;
 
     // Deduplica por location_code: a RPC calcula as options apenas por código,
     // então códigos repetidos têm options idênticas. A versão com nome
@@ -145,6 +153,12 @@ export const ProductEngravingSection = memo(
             {visibleLocations.map((loc) => {
               const locationLabel =
                 (loc.location_name || '').trim() || loc.location_code || 'Área de gravação';
+              const foto = pickLocationPhoto(
+                loc.location_code,
+                supplierPositions,
+                fotos?.photos ?? [],
+                colorCode,
+              );
               return (
                 <div
                   key={loc.location_code}
@@ -154,6 +168,25 @@ export const ProductEngravingSection = memo(
                     <MapPin className="h-3.5 w-3.5 text-primary" />
                     <span className="text-sm font-semibold">{locationLabel}</span>
                   </div>
+
+                  {foto && (
+                    <a
+                      href={foto.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mb-3 block"
+                      title="Abrir a foto da área de gravação"
+                    >
+                      <img
+                        src={foto.url}
+                        alt={`Área de gravação — ${locationLabel}`}
+                        width={160}
+                        height={160}
+                        loading="lazy"
+                        className="mx-auto h-40 w-40 rounded-lg border border-border/50 bg-background object-contain"
+                      />
+                    </a>
+                  )}
 
                   <div className="flex flex-wrap gap-2">
                     {loc.options.map((opt) => {

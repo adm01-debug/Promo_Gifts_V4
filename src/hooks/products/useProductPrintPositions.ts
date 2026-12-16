@@ -23,6 +23,9 @@ export interface PrintPositionTechnique {
 export interface SupplierPrintPosition {
   id: string;
   rotulo: string;
+  /** Componente e local como o fornecedor nomeia (ex.: "Esferográfica" / "Corpo"). */
+  componente: string | null;
+  local: string | null;
   areaLabel: string | null;
   tecnicas: PrintPositionTechnique[];
   /** Arquivos-base da foto da área segundo o fornecedor (ex.: "92717_1_1_1.png"); sem cor no nome. */
@@ -64,6 +67,8 @@ export function parsePrintPositions(rows: PrintPositionRow[]): SupplierPrintPosi
     out.push({
       id: row.id,
       rotulo,
+      componente: (row.component ?? '').trim() || null,
+      local: (row.location ?? '').trim() || null,
       areaLabel: (row.area_label ?? '').trim() || null,
       arquivosArea: (row.area_image ?? '')
         .split(',')
