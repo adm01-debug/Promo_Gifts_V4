@@ -4,7 +4,7 @@
  "stack": {
   "linguagens": [
    "TypeScript (6139)",
-   "SQL (4159)",
+   "SQL (4161)",
    "Markdown (1735)",
    "JavaScript (477)",
    "JSON (168)",
@@ -3630,7 +3630,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Promo Gifts V4",
-   "linhas": 123
+   "linhas": 129
   },
   {
    "arquivo": "CHANGELOG.md",

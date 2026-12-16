@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ed59995d9c49a22cc42410bbc45becd31f2d84b4",
+  "commit": "66aade79238eab83a8f3f0b075df3bff5a4c4627",
   "branch": "main",
-  "data_commit": "2026-12-16T12:15:52-03:00",
+  "data_commit": "2026-12-16T12:36:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "66aade79",
+    "data": "2026-12-16",
+    "assunto": "fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)"
+   },
+   {
+    "sha": "820b905f",
+    "data": "2026-12-16",
+    "assunto": "docs(seguranca): preco de custo e credencial de fornecedor sao informacao restrita (#5508)"
+   },
    {
     "sha": "ed59995d",
     "data": "2026-12-16",
@@ -121,19 +131,9 @@
     "sha": "2f40b151",
     "data": "2026-12-16",
     "assunto": "chore(ci): fotografia nova do esquema e versão só do banco (destrava o Gate E40) (#5473)"
-   },
-   {
-    "sha": "f4ade725",
-    "data": "2026-12-16",
-    "assunto": "chore(deps): semver nas versoes corrigidas do aviso GHSA-rfgr-cjwv-66j6 (#5475)"
-   },
-   {
-    "sha": "cc5d8772",
-    "data": "2026-12-15",
-    "assunto": "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)"
    }
   ],
-  "arquivos_mudados_7d": 13275,
+  "arquivos_mudados_7d": 13277,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 198
+    "mudancas": 195
    },
    {
     "pasta": "src/components/products",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13150,
+  "arquivos_total": 13152,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209794,
   "rotas": 175,
@@ -325,8 +325,8 @@
   "componentes": 1482,
   "hooks": 810,
   "edge_functions": 116,
-  "tabelas": 613,
-  "migrations": 3429,
+  "tabelas": 614,
+  "migrations": 3430,
   "cron_jobs": 191,
   "testes": 3167,
   "workflows": 94,

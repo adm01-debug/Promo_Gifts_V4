@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3429,
+ "migrations": 3430,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -10043,6 +10043,19 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "archive.cores_unificadas_20261216": {
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261226030000_cores_mesmo_nome_mesmo_tom.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],

@@ -1,12 +1,13 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ed59995d9c` · branch `main` · 2026-12-16 15:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `66aade7923` · branch `main` · 2026-12-16 15:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
 
 | Termo | Significado / valores | Tamanho | Origem |
 |---|---|---|---|
+| `_alvo` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `_alvo_cat` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | migration |
 | `_asia_api_staging` | _(sem COMMENT ON TABLE — significado não documentado)_ | 1 colunas | migration |
 | `_bkp_asia_pp_20261208` | Descricao/embalagem dos produtos reais da Asia antes da 20261208180000 (rollback). Sem acesso pelo app. | 6 colunas | migration |
@@ -306,8 +307,7 @@
 | `order_items` | Linhas de produtos de um pedido. product_id é opcional e os campos de nome/SKU/descrição/imagem preservam um snapshot da linha; quote_item_id pode apontar logicamente para a linha de orçamento de origem. Valores de linha não substituem frete/impostos do cabeçalho. | 11 colunas | migration |
 | `orders` | Pedidos comerciais confirmados, com estado operacional, pagamento, cliente, vendedor, endereço e totais. Os itens ficam em public.order_items. Campos quote_id e conversão são referências lógicas quando não houver FK declarada; comentários de coluna descrevem as convenções monetárias e de entrega. | 24 colunas | migration |
 | `organization_members` | MANTIDO (catalogado 2026-12-09): Vínculo usuário-organização com papel (org_role); base das checagens de pertencimento em RLS (18 linhas, 1 \| Uso: Gatilhos: trg_auto_assign_org em profiles (baseline:106313 -> fn_auto_assign_org_on_profile:15974) e trg_sync_user_org_to_org_members em user_organizations… \|\| Anterior: Registros de participação de usuários em organizações, incluindo papel, convite e data de entrada. | 2 colunas | migration |
-| `organizations` | MANTIDO (catalogado 2026-12-09): Cadastro de organizações (tenant); hoje um único registro real (5db5aee1-...) exigido pela RLS de \| Uso: fn_auto_assign_org_on_profile:15971, classify_product_universal:6130, create_organization_with_owner:9620, policies org_select_members/org_update_admins… \|\| Anterior: Organizações cadastradas na aplicação. Agrupa usuários e registros de negócio que pertencem a uma mesma organização. | 1 colunas | migration |
-| … +629 linhas — lista completa em `context.json` | | | |
+| … +630 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -714,7 +714,7 @@
 - `video_sim_results.queue_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `product_images.cf_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 116/509 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
+- 117/510 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

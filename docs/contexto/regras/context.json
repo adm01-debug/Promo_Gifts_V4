@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ed59995d9c49a22cc42410bbc45becd31f2d84b4",
+  "sha": "66aade79238eab83a8f3f0b075df3bff5a4c4627",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 15:17 UTC",
-  "files_total": 13083,
-  "code_files": 10795,
-  "code_lines": 1541786
+  "generated_at": "2026-12-16 15:38 UTC",
+  "files_total": 13085,
+  "code_files": 10797,
+  "code_lines": 1541871
  },
  "version": "1.3.2",
- "facts_hash": "f728d7e9776df9f4",
+ "facts_hash": "0e9316e9ecf78d29",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4159,
+   ".sql": 4161,
    ".ts": 3706,
    ".tsx": 2433,
    ".mjs": 470,
@@ -41632,6 +41632,28 @@
     ],
     "constraints": [],
     "src": "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "_alvo": {
+    "columns": [
+     {
+      "name": "k",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql"
+     },
+     {
+      "name": "nome",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -93354,6 +93376,7 @@
    "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
    "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
    "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
+   "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93800,6 +93823,7 @@
    "supabase/rollbacks/20261226000100_rollback.sql",
    "supabase/rollbacks/20261226010000_rollback.sql",
    "supabase/rollbacks/20261226020100_rollback.sql",
+   "supabase/rollbacks/20261226030000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -115960,6 +115984,14 @@
     "objkind": "table",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "archive.cores_unificadas_20261216",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql"
    },
    {
     "kind": "revoke",
@@ -139775,8 +139807,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3427,
-   "lines": 289801,
+   "files": 3428,
+   "lines": 289870,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139875,8 +139907,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 447,
-   "lines": 37132,
+   "files": 448,
+   "lines": 37148,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148332,6 +148364,7 @@
    "x"
   ],
   "tables_only_in_schema": [
+   "_alvo",
    "_alvo_cat",
    "_asia_api_staging",
    "_bkp_asia_pp_20261208",
@@ -367034,6 +367067,13 @@
    "user_is_org_member"
   ],
   "matrix": {
+   "_alvo": {
+    "rls": "não encontrado",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "_alvo_cat": {
     "rls": "não encontrado",
     "SELECT": [],
@@ -396405,6 +396445,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "archive.cores_unificadas_20261216",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -401378,6 +401426,7 @@
    "_r1_regras": [],
    "_r1_cores": [],
    "_corr": [],
+   "_alvo": [],
    "_bkp_product_data_archive_20261209120000": [],
    "_bkp_pad_categoria_decidida_20261209140000": [],
    "_bkp_pad_tecnica_material_20261209180000": [],
@@ -405789,7 +405838,7 @@
    "`video_sim_results.queue_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`product_images.cf_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "116/509 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …",
+   "117/510 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -551588,6 +551637,10 @@
    "lines": 407,
    "uses_service_role": true
   },
+  "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql": {
+   "path": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
+   "lines": 69
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -553519,6 +553572,10 @@
   "supabase/rollbacks/20261226020100_rollback.sql": {
    "path": "supabase/rollbacks/20261226020100_rollback.sql",
    "lines": 334
+  },
+  "supabase/rollbacks/20261226030000_rollback.sql": {
+   "path": "supabase/rollbacks/20261226030000_rollback.sql",
+   "lines": 16
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -581021,10 +581078,30 @@
   }
  },
  "git": {
-  "sha": "ed59995d9c49a22cc42410bbc45becd31f2d84b4",
+  "sha": "66aade79238eab83a8f3f0b075df3bff5a4c4627",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "66aade7",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
+     "supabase/rollbacks/20261226030000_rollback.sql"
+    ]
+   },
+   {
+    "sha": "820b905",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "docs(seguranca): preco de custo e credencial de fornecedor sao informacao restrita (#5508)",
+    "files": [
+     "AGENTS.md"
+    ]
+   },
    {
     "sha": "ed59995",
     "date": "2026-12-16",
@@ -581342,24 +581419,6 @@
      "tests/edge-functions/live/descriptors.ts",
      "tests/edge-functions/live/xbz-image-uploader.test.ts"
     ]
-   },
-   {
-    "sha": "32da81f",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "d8b043d",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): prova de absorcao das 31 branches de agente (#5444)",
-    "files": [
-     "docs/audits/branches-de-agentes-2026-12-15.md"
-    ]
    }
   ],
   "hot_files": [
@@ -581374,6 +581433,18 @@
    [
     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
     2
+   ],
+   [
+    "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261226030000_rollback.sql",
+    1
+   ],
+   [
+    "AGENTS.md",
+    1
    ],
    [
     "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
@@ -581429,18 +581500,6 @@
    ],
    [
     "supabase/rollbacks/20261226000000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225230000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
     1
    ]
   ]
