@@ -1626,6 +1626,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20261224190000` | `32ba070c99048f571f780bbfa115b7c106c2bfe55eec9f641380d772d2439c1d` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por Joaquim (dono, chat 13/12)) | E15 | 2026-12-13 18:57:42 UTC | job post-check da run 49149780190 confirmou a version no ledger | aplicada |
 | `20261224200000` | `3a9c459e35842ccaa827814b7488c76ee57677546350775047e8d90ae34bfecd` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por Joaquim (dono, chat 13/12)) | E15 | 2026-12-13 18:41:53 UTC | job post-check da run 49148189959 confirmou a version no ledger | aplicada |
 | `20261225120000` | `ef2ef39c6d1a63261f93eaaa7ee20d7c1fd960829f9944e633f67e3ea6c5cea4` | — | Claude (coordenador), liberado por Joaquim em 15/12/2026 | E15 | pendente | anon com EXECUTE em request_password_reset | pendente |
+| `20261225140000` | `0237d4e8babc10fe3900a477b235fca9d333a1358cde8556d3f87b9ef0b68ccd` | — | GitHub Actions (db-apply-migration.yml, disparado por adm01-debug, aprovado por Joaquim (dono, chat 15/12/2026)) | E15 | 2026-12-16 07:01:10 UTC | job post-check da run 49739267598 confirmou a version no ledger | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
 ### 2026-12-10 — versões lidas direto do ledger de produção (fora do workflow E15)
