@@ -20,6 +20,7 @@ BEGIN
         SELECT m.request_id, m.staging_id, m.cf_custom_id,
                xgs.product_id, xgs.display_order, xgs.source_url, xgs.image_type,
                r.status_code,
+               COALESCE((SELECT s.code FROM public.suppliers s WHERE s.id = xgs.supplier_id), 'XBZ') AS supplier_code,
                (r.content::jsonb)->'result'->'content'->0->>'text' AS inner_text
         FROM public.xbz_upload_mapping m
         JOIN net._http_response r  ON r.id=m.request_id
@@ -76,7 +77,7 @@ BEGIN
                         ELSE c_tid_gallery
                     END,
                     v_rec.display_order=0, v_rec.display_order,
-                    'XBZ','XBZ', false, true, c_org
+                    v_rec.supplier_code, v_rec.supplier_code, false, true, c_org
                 )
                 ON CONFLICT (product_id, filename) WHERE (is_active=true AND filename IS NOT NULL)
                 DO UPDATE SET cloudflare_image_id=EXCLUDED.cloudflare_image_id,

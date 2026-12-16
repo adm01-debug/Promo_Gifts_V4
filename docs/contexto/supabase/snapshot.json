@@ -152953,6 +152953,15 @@
           "jobname": "expire-discount-approval-requests",
           "schedule": "45 3 * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.fn_cron_safe_run(9261225::bigint, 'SELECT public.fn_enfileirar_fotos_da_api(200);', 60000, 'fotos-api');",
+          "database": "postgres",
+          "jobid": 782,
+          "jobname": "fotos-api-enfileirar",
+          "schedule": "50 0-7 * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -168922,7 +168931,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 56,
+          "code_total_files": 57,
           "cron": [
             "210:purge-expired-security",
             "212:refresh-mv-supplier-reliability",
@@ -169005,7 +169014,8 @@
             "642:spot-cust-promote-daily",
             "650:sync-is-stockout-universal",
             "780:daily-expire-quotes",
-            "781:expire-discount-approval-requests"
+            "781:expire-discount-approval-requests",
+            "782:fotos-api-enfileirar"
           ],
           "db": [],
           "triggers": [],
@@ -170696,6 +170706,43 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "p_limit integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "782:fotos-api-enfileirar"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Poe na esteira xbz_gallery_staging (source=api) as fotos que a API do fornecedor manda, para produto ativo sem foto (XBZ, SOMARCAS, ASIA). Chamador: cron fotos-api-enfileirar.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "565687d5427831ba",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_enfileirar_fotos_da_api",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "",
@@ -197263,9 +197310,13 @@
             {
               "file": "supabase/migrations/20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_xbz_run_image_cycle"
@@ -197278,7 +197329,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "0d466813541827a7",
+        "definition_sha": "e96e0b6f92ffff20",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -197664,9 +197715,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_xbz_run_image_cycle"
@@ -197679,7 +197734,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "988bdbe426768b5b",
+        "definition_sha": "629f468581a380f4",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -271736,6 +271791,12 @@
         "statements": 3,
         "statements_sha": "2258d6d449434e07",
         "version": "20261225120000"
+      },
+      {
+        "name": "fotos_pela_api_do_fornecedor",
+        "statements": 6,
+        "statements_sha": "7e3acbd7e4e93ed9",
+        "version": "20261225140000"
       },
       {
         "name": "estoque_xbz_volta_a_ler_o_catalogo",

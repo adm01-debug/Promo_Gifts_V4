@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 07:20 UTC
+
+- **cron jobs** adicionado (1): `782:fotos-api-enfileirar`
+- **functions** adicionado (1): `public.fn_enfileirar_fotos_da_api(p_limit integer)`
+- **functions** alterado (3): `public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer, p_job_label text)`, `public.fn_xbz_dispatch_image_batch(p_limit integer)`, `public.fn_xbz_harvest_image_batch()`
+- **migrations** adicionado (1): `20261225140000_fotos_pela_api_do_fornecedor`
+
 ## 2026-12-16 05:20 UTC
 
 - **functions** alterado (1): `public.fn_xbz_stock_fast_sync_v3(p_supplier_id uuid)`

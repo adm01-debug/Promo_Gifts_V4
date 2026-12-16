@@ -11,7 +11,8 @@ BEGIN
     FOR v_img IN
         SELECT xgs.id, xgs.sku, xgs.display_order, xgs.source_url,
                xgs.product_id, xgs.cf_custom_id,
-               xgs.image_type
+               xgs.image_type,
+               COALESCE((SELECT s.code FROM public.suppliers s WHERE s.id = xgs.supplier_id), 'XBZ') AS supplier_code
         FROM public.xbz_gallery_staging xgs
         JOIN public.products p ON p.id=xgs.product_id AND p.is_active=true
         WHERE xgs.status='pending'
@@ -31,7 +32,7 @@ BEGIN
                         'source_url', v_img.source_url,
                         'custom_id',  v_img.cf_custom_id,
                         'metadata',   jsonb_build_object(
-                            'supplier','xbz','image_type',v_img.image_type,
+                            'supplier',lower(v_img.supplier_code),'image_type',v_img.image_type,
                             'sku',v_img.sku,'display_order',v_img.display_order
                         )
                     )
