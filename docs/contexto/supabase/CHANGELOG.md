@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 10:18 UTC
+
+- **functions** alterado (2): `public.fn_promote_padronizacao(p_id uuid)`, `public.fn_sync_dimensions_display()`
+
 ## 2026-12-16 07:20 UTC
 
 - **cron jobs** adicionado (1): `782:fotos-api-enfileirar`

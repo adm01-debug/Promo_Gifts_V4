@@ -183243,9 +183243,13 @@
             {
               "file": "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 19,
+          "code_total_files": 20,
           "cron": [],
           "db": [
             "public.fn_promote_supplier",
@@ -192667,8 +192671,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
