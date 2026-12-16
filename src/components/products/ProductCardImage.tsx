@@ -222,7 +222,7 @@ export const ProductCardImage = memo(
                     // de chegar ao browser. Sem isso, OptimizedImage tentava carregar
                     // diretamente a URL original → bloqueada por CORS policy.
                     getProxiedImageUrl(
-                      deriveOriginalUrl(activeSrc) || product.primary_image_fallback_url
+                      deriveOriginalUrl(activeSrc) || product.primary_image_fallback_url,
                     ) || null
                   }
                   blurhash={cardImageBlurhash}

@@ -36,7 +36,11 @@ const carrossel = [
   { name: 'AZUL', hex: '#00f', image: 'https://cdn/azul-miniatura.jpg' },
 ];
 
-function renderCard(props: { selectedColorImage?: string | null; cardImageUrl?: string; isHovered?: boolean }) {
+function renderCard(props: {
+  selectedColorImage?: string | null;
+  cardImageUrl?: string;
+  isHovered?: boolean;
+}) {
   return render(
     <BrowserRouter>
       <TooltipProvider>
