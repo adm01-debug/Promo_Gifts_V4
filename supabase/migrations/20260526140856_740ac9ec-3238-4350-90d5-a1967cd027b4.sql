@@ -1,3 +1,8 @@
+-- AJUSTE 2026-12-12: a funcao viva e public.can_view_all_sales() SEM argumentos e ja
+-- le auth.uid() internamente (com guard auth.uid() IS NOT NULL). A sobrecarga com
+-- (uuid) nunca existiu, por isso este arquivo falhava com 'function does not exist'.
+-- Substituicao de can_view_all_sales(auth.uid()) -> can_view_all_sales(): 1 ocorrencias.
+
 -- Fix user_roles policies
 DROP POLICY IF EXISTS "user_roles_select_v1" ON public.user_roles;
 CREATE POLICY "user_roles_select_v2" 
@@ -50,7 +55,7 @@ USING (
       o.client_id = auth.uid() OR 
       o.created_by = auth.uid() OR 
       o.organization_id IN (SELECT organization_id FROM get_user_org_ids(auth.uid())) OR
-      can_view_all_sales(auth.uid())
+      can_view_all_sales()
     )
   )
 );

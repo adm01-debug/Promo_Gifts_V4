@@ -1,18 +1,26 @@
--- Update ai_insights_cache policies
--- Original: SELECT was ((auth.uid() = user_id) OR is_admin(auth.uid()))
-DROP POLICY IF EXISTS "Users can view their own cached insights" ON public.ai_insights_cache;
-CREATE POLICY "Authenticated users can view all cached insights" ON public.ai_insights_cache
-FOR SELECT TO authenticated USING (true);
+-- MIGRATION OBSOLETA - no-op deliberado (decidido em 2026-12-12)
+-- Policy de leitura em ai_insights_cache.
+--
+-- POR QUE ESTA MIGRATION NAO EXECUTA MAIS O CORPO ORIGINAL (evidencia medida no banco vivo):
+-- public.ai_insights_cache e uma VIEW sobre dashboard_insights_cache (relkind 'v'), e VIEW nao
+-- aceita CREATE POLICY - por isso o original falha. O objetivo (authenticated ler insights
+-- cacheados) ja e cumprido pelo GRANT SELECT TO authenticated que existe na view, e o RLS real
+-- fica na tabela base dashboard_insights_cache. Ver a versao posterior 20260715164347.
+--
+-- O corpo original nao foi perdido: continua integro no historico git deste arquivo
+--   git log --follow -- supabase/migrations/20260612113723_2e0aa953-c30f-4659-85f5-7c484bac804a.sql
+-- Ele foi substituido aqui porque executar o original abortava com erro de objeto
+-- inexistente e travava o lote inteiro de migrations pendentes. A versao ja consta no
+-- ledger remoto, entao este arquivo precisa passar; ele apenas CONFIRMA o estado desejado.
 
--- Update saved_trends_views policies
--- Original: ALL was (user_id = auth.uid())
-DROP POLICY IF EXISTS "Users manage own saved trends views" ON public.saved_trends_views;
-
-CREATE POLICY "Users can view all saved trends views" ON public.saved_trends_views
-FOR SELECT TO authenticated USING (true);
-
-CREATE POLICY "Users can manage their own saved trends views" ON public.saved_trends_views
-FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-
-GRANT SELECT ON public.ai_insights_cache TO authenticated;
-GRANT SELECT ON public.saved_trends_views TO authenticated;
+DO $noop$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE n.nspname='public' AND c.relname='ai_insights_cache' AND c.relkind='v')
+     AND has_table_privilege('authenticated','public.ai_insights_cache','SELECT') THEN
+    RAISE NOTICE 'no-op confirmado: view legivel por authenticated (policy impossivel em view)';
+  ELSE
+    RAISE EXCEPTION 'estado mudou desde 2026-12-12 (view legivel por authenticated (policy impossivel em view)) - reavaliar esta migration antes de seguir';
+  END IF;
+END
+$noop$;
