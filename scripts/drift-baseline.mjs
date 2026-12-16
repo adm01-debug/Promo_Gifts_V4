@@ -240,18 +240,21 @@ END
 $owner$;
 `;
 
+export const REPLAY_SCHEMA_GRANTS_FILE = 'drift_replay_schema_grants.sql';
 export const REPLAY_SCHEMA_GRANTS_SQL = `
 -- Imagem do CLI cria os schemas nao-publicos com default ALL para os roles da
 -- plataforma; o dump so emite os GRANTs que existem em producao, entao esse
--- default aparece como revoke em cascata. Produ??o nao tem esse default.
+-- default aparece como revoke em cascata. Producao nao tem esse default.
 DO $schema_grants$
+DECLARE
+  v_schema text;
 BEGIN
-  ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, api, cf_recon, classification_audit, internal, prod_audit, supplier_stricker, ops
-    REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
-  ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, api, cf_recon, classification_audit, internal, prod_audit, supplier_stricker, ops
-    REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
-  ALTER DEFAULT PRIVILEGES IN SCHEMA analytics, api, cf_recon, classification_audit, internal, prod_audit, supplier_stricker, ops
-    REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role;
+  FOREACH v_schema IN ARRAY ARRAY['analytics','api','cf_recon','classification_audit','internal','prod_audit','supplier_stricker','ops'] LOOP
+    CONTINUE WHEN (SELECT 1 FROM pg_namespace WHERE nspname = v_schema) IS NULL;
+    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA %I REVOKE ALL ON TABLES FROM anon, authenticated, service_role', v_schema);
+    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA %I REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role', v_schema);
+    EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA %I REVOKE ALL ON FUNCTIONS FROM anon, authenticated, service_role', v_schema);
+  END LOOP;
 END
 $schema_grants$;
 `;
@@ -1087,6 +1090,10 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   // e os grant/revoke do replay herdam esse estado, como em produ??o).
   const seedFile = (name, gap = 1n) => `${(BigInt(baseline.version) - gap).toString().padStart(14, '0')}_${name}`;
   writeFileSync(join(outMigrations, seedFile(REPLAY_OWNER_ROLE_FILE, 2n)), REPLAY_OWNER_ROLE_SQL);
+  // Os schemas nao-publicos da imagem do shadow nascem com default ALL para anon/
+  // authenticated/service_role; sem zerar isso o dump (que so emite GRANT) vira
+  // centenas de revoke em cascata. Fica em B-3, antes da criacao dos schemas.
+  writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
   writeFileSync(join(outMigrations, seedFile(REPLAY_GRANTS_FILE, 1n)), REPLAY_GRANTS_SQL);
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
   writeFileSync(join(outMigrations, baseline.name), sanitized.sql + sanitized.seeds);
