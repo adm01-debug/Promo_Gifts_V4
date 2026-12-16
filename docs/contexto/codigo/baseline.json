@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cc5d8772f35fb60332674a0680f16fce8a19144c",
+  "commit": "f4ade7257e43b8c966adbea99eecd4cd9b1472da",
   "branch": "main",
-  "data_commit": "2026-12-15T21:23:35Z",
+  "data_commit": "2026-12-16T00:24:35Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f4ade725",
+    "data": "2026-12-16",
+    "assunto": "chore(deps): semver nas versoes corrigidas do aviso GHSA-rfgr-cjwv-66j6 (#5475)"
+   },
    {
     "sha": "cc5d8772",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "cb2a0a22",
     "data": "2026-12-14",
     "assunto": "chore(ci)(deps): bump googleapis/release-please-action (#5408)"
-   },
-   {
-    "sha": "5dc5252a",
-    "data": "2026-12-14",
-    "assunto": "chore(ci)(deps): bump github/codeql-action/init from 4.39.5 to 4.39.6 (#5407)"
    }
   ],
   "arquivos_mudados_7d": 13245,
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 134
+    "mudancas": 132
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/sidebar/adminGroup.ts",

@@ -1,4 +1,4 @@
-# Graph Report - Promo_Gifts_V4  (2026-12-15)
+# Graph Report - Promo_Gifts_V4  (2026-12-16)
 
 ## Corpus Check
 - 8591 files · ~8,300,379 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cc5d8772`
+- Built from commit: `f4ade725`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

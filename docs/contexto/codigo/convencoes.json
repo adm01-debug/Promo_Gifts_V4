@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): semver nas versoes corrigidas do aviso GHSA-rfgr-cjwv-66j6 (#5475)",
    "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)",
    "chore(ci): métricas semanais 2026-W51 (#5449)",
    "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)",
-   "chore(edge): remove o stub morto xbz-image-uploader (#5446)",
-   "docs(migrations): recibo applied para get_abc_curve (20261206040000) (#5443)"
+   "chore(edge): remove o stub morto xbz-image-uploader (#5446)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

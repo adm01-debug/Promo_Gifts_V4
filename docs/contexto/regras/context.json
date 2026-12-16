@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "cc5d8772f35fb60332674a0680f16fce8a19144c",
+  "sha": "f4ade7257e43b8c966adbea99eecd4cd9b1472da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-15 21:58 UTC",
+  "generated_at": "2026-12-16 00:48 UTC",
   "files_total": 13052,
   "code_files": 10766,
   "code_lines": 1538405
@@ -580291,10 +580291,19 @@
   }
  },
  "git": {
-  "sha": "cc5d8772f35fb60332674a0680f16fce8a19144c",
+  "sha": "f4ade7257e43b8c966adbea99eecd4cd9b1472da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f4ade72",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "chore(deps): semver nas versoes corrigidas do aviso GHSA-rfgr-cjwv-66j6 (#5475)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "cc5d877",
     "date": "2026-12-15",
@@ -580678,16 +580687,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "3a57c1f",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump the production-minor-patch group with 6 updates (#5405)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -580696,11 +580695,11 @@
     7
    ],
    [
-    "package.json",
-    7
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    6
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
+    "package.json",
     6
    ],
    [
