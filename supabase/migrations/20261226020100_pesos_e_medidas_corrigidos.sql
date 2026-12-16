@@ -1,5 +1,5 @@
--- Migration: 20261226020000_pesos_e_medidas_corrigidos
--- Rollback: supabase/rollbacks/20261226020000_rollback.sql
+-- Migration: 20261226020100_pesos_e_medidas_corrigidos
+-- Rollback: supabase/rollbacks/20261226020100_rollback.sql
 --
 -- CAUSA (medida em producao, 16/12/2026, somente leitura; lista aprovada pelo dono no chat de 16/12):
 --   1. Peso da So Marcas: o de-para lia "1.212 g" com o padrao ([0-9]+) e gravava 1 g. 118 produtos.
@@ -400,7 +400,7 @@ UPDATE public.products p
        height_cm = CASE WHEN k.troca_medida THEN k.h ELSE p.height_cm END,
        width_cm  = CASE WHEN k.troca_medida THEN k.l ELSE p.width_cm END,
        length_cm = CASE WHEN k.troca_medida THEN k.c ELSE p.length_cm END,
-       locked_fields = (SELECT array_agg(DISTINCT x) FROM unnest(COALESCE(p.locked_fields, '{}') || k.travar) x),
+       locked_fields = COALESCE((SELECT array_agg(DISTINCT x) FROM unnest(COALESCE(p.locked_fields, '{}') || k.travar) x), '{}'),
        updated_at = now()
   FROM _corr k
  WHERE k.sup = p.supplier_id AND k.ref = p.supplier_reference;
