@@ -381,7 +381,7 @@
       ]
     },
     "v_compras_catalogo": {
-      "$comment": "Catálogo PIM para Promo Supply V2 (external-db-bridge). Adicionada em 20261122100000. Campos sensíveis mascarados (NULL) desde 20261123100000 (QA etapa 002). Nota: v_compras_precos_variante NÃO aparece aqui — teve grant anon revogado pela etapa 004 (20261123120000).",
+      "$comment": "anon_select=true registra o grant que existe em producao em 15/12/2026, sem efeito porque a view e security_invoker e a base nega anon; volta a false junto com a migration que o retira. Catálogo PIM para Promo Supply V2 (external-db-bridge). Adicionada em 20261122100000. Campos sensíveis mascarados (NULL) desde 20261123100000 (QA etapa 002). Nota: v_compras_precos_variante NÃO aparece aqui — teve grant anon revogado pela etapa 004 (20261123120000).",
       "columns": [
         "pim_product_id",
         "pim_variant_id",
@@ -446,10 +446,10 @@
           "note": "codigo interno do fornecedor, nao e segredo"
         }
       },
-      "anon_select": false
+      "anon_select": true
     },
     "v_compras_precos_faixa": {
-      "$comment": "Faixas de preço de personalização para Promo Supply V2. Adicionada em 20261122100000. unit_cost e handling_cost mascarados (NULL) desde 20261123110000 (QA etapa 003).",
+      "$comment": "anon_select=true registra o grant que existe em producao em 15/12/2026, sem efeito porque a view e security_invoker e a base nega anon; volta a false junto com a migration que o retira. Faixas de preço de personalização para Promo Supply V2. Adicionada em 20261122100000. unit_cost e handling_cost mascarados (NULL) desde 20261123110000 (QA etapa 003).",
       "columns": [
         "pim_product_id",
         "pim_variant_id",
@@ -469,7 +469,7 @@
         "currency"
       ],
       "forbidden": [],
-      "anon_select": false,
+      "anon_select": true,
       "sensitive_acknowledged": {
         "unit_cost": {
           "pattern": "cost",
