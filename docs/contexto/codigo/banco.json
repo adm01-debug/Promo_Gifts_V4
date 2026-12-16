@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3430,
+ "migrations": 3431,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -637,6 +637,7 @@
   "fn_color_link_all_suppliers",
   "fn_complete_ai_description",
   "fn_compute_and_record_drift",
+  "fn_confirmar_preco_pela_api",
   "fn_consent_logs_append_only",
   "fn_convert_box_dimension_to_cm",
   "fn_convert_unit",
@@ -4609,6 +4610,11 @@
    "nome": "pre-generate-market-insights",
    "agenda": "44 1,7,13,19 * * *",
    "migration": "20260623171928_fix07_redistribuir_cron_multi_hora_saindo_00.sql"
+  },
+  {
+   "nome": "preco-conferido-api",
+   "agenda": "47 * * * *",
+   "migration": "20261226040000_preco_conferido_pela_api.sql"
   },
   {
    "nome": "process-pending-products",

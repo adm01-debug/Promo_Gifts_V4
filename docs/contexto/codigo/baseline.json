@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "713e4b1a26c19369880c7745218bcdfe16ae6d44",
+  "commit": "372999583afcf64c26fd690ff60d1b1fe3b9ee80",
   "branch": "main",
-  "data_commit": "2026-12-16T16:09:30Z",
+  "data_commit": "2026-12-16T13:21:03-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "37299958",
+    "data": "2026-12-16",
+    "assunto": "fix(db): preço confirmado pela API deixa de aparecer como defasado (#5498)"
+   },
    {
     "sha": "713e4b1a",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "967545cd",
     "data": "2026-12-16",
     "assunto": "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)"
-   },
-   {
-    "sha": "1d422a5f",
-    "data": "2026-12-16",
-    "assunto": "fix(db): auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade (#5456)"
    }
   ],
-  "arquivos_mudados_7d": 13277,
+  "arquivos_mudados_7d": 13279,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 70
+    "mudancas": 71
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13152,
+  "arquivos_total": 13154,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209816,
   "rotas": 175,
@@ -326,8 +326,8 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 614,
-  "migrations": 3430,
-  "cron_jobs": 191,
+  "migrations": 3431,
+  "cron_jobs": 192,
   "testes": 3167,
   "workflows": 94,
   "scripts": 297,

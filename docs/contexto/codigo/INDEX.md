@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `713e4b1a26c19369880c7745218bcdfe16ae6d44` (2026-12-16T16:09:30Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `372999583afcf64c26fd690ff60d1b1fe3b9ee80` (2026-12-16T13:21:03-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6139), SQL (4161), Markdown (1735), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
+- linguagens: TypeScript (6139), SQL (4163), Markdown (1735), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13152 |
+| arquivos_total | 13154 |
 | arquivos_codigo | 6638 |
 | linhas_codigo | 1209816 |
 | rotas | 175 |
@@ -46,8 +46,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 810 |
 | edge_functions | 116 |
 | tabelas | 614 |
-| migrations | 3430 |
-| cron_jobs | 191 |
+| migrations | 3431 |
+| cron_jobs | 192 |
 | testes | 3167 |
 | workflows | 94 |
 | scripts | 297 |
@@ -589,6 +589,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `pipeline-run-log-purge-weekly` 0 4 * * 0 (20261207013000_reconcilia_crons_fora_de_banda.sql)
 - `populate-novelties-from-supplier` 5 3 * * * → edge process-scheduled-reports (20261207013000_reconcilia_crons_fora_de_banda.sql)
 - `pre-generate-market-insights` 44 1,7,13,19 * * * (20260623171928_fix07_redistribuir_cron_multi_hora_saindo_00.sql)
+- `preco-conferido-api` 47 * * * * (20261226040000_preco_conferido_pela_api.sql)
 - `process-pending-products` 2,7,12,17,22,27,32,37,42,47,52,57 * * * * (20260623184122_fix_final_guard_remaining_high_freq_jobs.sql)
 - `process-queue` 4,14,24,34,44,54 * * * * → edge process-queue (20260623171825_fix04_redistribuir_cron_10min_jobs.sql)
 - `process-scheduled-reports` 5 * * * * → edge process-scheduled-reports (20261207013000_reconcilia_crons_fora_de_banda.sql)
@@ -715,7 +716,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58168 nós · 99515 arestas · 3308 comunidades · grafo do commit `713e4b1a`
+- 58168 nós · 99515 arestas · 3308 comunidades · grafo do commit `37299958`
 - comunidades maiores: vitest (1123), ref_components (888), ref_integrations (728), ref_node_child_process (501), react-router-dom (487), @tanstack/react-query (484), ref_hooks (477), ref_node_fs (443), react (442), ref_types (400), sonner (382), gotoAndSettle (377)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -723,7 +724,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (80)
-- supabase/MIGRATIONS_SYNC_LOG.md (70)
+- supabase/MIGRATIONS_SYNC_LOG.md (71)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
@@ -1336,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-16 `37299958` fix(db): preço confirmado pela API deixa de aparecer como defasado (#5498)
 - 2026-12-16 `713e4b1a` fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)
 - 2026-12-16 `44d8a25f` fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)
 - 2026-12-16 `66aade79` fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)
@@ -1350,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `208de2fb` fix(db): dados do site da ASIA vão só para a referência exata (#5486)
 - 2026-12-16 `1d147b3c` fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)
 - 2026-12-16 `17c5d6ed` fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)
-- 2026-12-16 `0f9a1a1c` feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
