@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 15:16 UTC
+
+- **functions** adicionado (1): `public.fn_xbz_ingest_ficha_api(p_itens jsonb)`
+- **functions** alterado (8): `public.fn_apply_transform(p_value text, p_transform_type character varying, p_transform_config jsonb, p_source_unit character varying, p_target_unit character varying, p_supplier_id uuid)`, `public.fn_apply_transform(p_value text, p_transform_type text, p_transform_config jsonb, p_supplier_id uuid)`, `public.fn_enfileirar_fotos_da_api(p_limit integer)`, `public.fn_site_promote_to_gold(p_supplier uuid, p_limit integer, p_only_new boolean)`, `public.fn_xbz_harvest_image_batch()`, `public.fn_xbz_site_collect(p_max integer)`, `public.fn_xbz_site_enqueue(p_limit integer, p_stale_days integer, p_api_key text)`, `public.fn_xbz_site_tick(p_enqueue integer, p_collect integer, p_stale_days integer, p_api_key text)`
+- **migrations** adicionado (2): `20261226000100_xbz_ficha_pela_segunda_api`, `20261226010000_fotos_por_cor_da_xbz`
+
 ## 2026-12-16 14:18 UTC
 
 - **functions** adicionado (1): `public.fn_parse_sm_site_html(p_html text, p_source_url text)`

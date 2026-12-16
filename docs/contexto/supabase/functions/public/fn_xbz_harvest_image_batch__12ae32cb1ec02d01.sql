@@ -18,7 +18,7 @@ DECLARE
 BEGIN
     FOR v_rec IN
         SELECT m.request_id, m.staging_id, m.cf_custom_id,
-               xgs.product_id, xgs.display_order, xgs.source_url, xgs.image_type,
+               xgs.product_id, xgs.display_order, xgs.source_url, xgs.image_type, xgs.variant_id,
                r.status_code,
                COALESCE((SELECT s.code FROM public.suppliers s WHERE s.id = xgs.supplier_id), 'XBZ') AS supplier_code,
                (r.content::jsonb)->'result'->'content'->0->>'text' AS inner_text
@@ -60,12 +60,12 @@ BEGIN
                 v_dup := v_dup + 1;
             ELSE
                 INSERT INTO public.product_images (
-                    product_id, cloudflare_image_id, url_cdn, url_original,
+                    product_id, variant_id, cloudflare_image_id, url_cdn, url_original,
                     filename, image_type, image_type_id,
                     is_primary, display_order, source_supplier, supplier_code,
                     applies_to_color, is_active, organization_id
                 ) VALUES (
-                    v_rec.product_id, v_rec.cf_custom_id, v_cf_url, v_rec.source_url,
+                    v_rec.product_id, v_rec.variant_id, v_rec.cf_custom_id, v_cf_url, v_rec.source_url,
                     v_rec.cf_custom_id||'.jpg',
                     v_rec.image_type,
                     CASE v_rec.image_type

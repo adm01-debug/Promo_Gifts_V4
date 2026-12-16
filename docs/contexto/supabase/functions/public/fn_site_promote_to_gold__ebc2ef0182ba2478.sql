@@ -80,6 +80,8 @@ BEGIN
         CROSS JOIN LATERAL public.classify_xbz_category(upper(COALESCE(s.name,''))) xcat
         WHERE xcat.confidence IN ('high','medium') AND xcat.category_id IS NOT NULL
           AND xcat.category_name<>'NÃO CLASSIFICADO' AND s.name IS NOT NULL
+          -- quem decide categoria e a Prata; esta regra antiga so socorre produto sem nenhuma
+          AND NOT EXISTS (SELECT 1 FROM public.product_category_assignments a WHERE a.product_id = s.product_id)
         ON CONFLICT (product_id, category_id) DO NOTHING;
     GET DIAGNOSTICS v_xcat=ROW_COUNT;
 

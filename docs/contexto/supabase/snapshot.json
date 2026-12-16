@@ -163148,7 +163148,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 43,
+          "code_total_files": 44,
           "cron": [],
           "db": [
             "public.fn_parity_standardize_variant",
@@ -163303,7 +163303,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 43,
+          "code_total_files": 44,
           "cron": [],
           "db": [
             "public.fn_parity_standardize_variant",
@@ -170731,9 +170731,13 @@
             {
               "file": "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "782:fotos-api-enfileirar"
           ],
@@ -170746,7 +170750,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "565687d5427831ba",
+        "definition_sha": "fa6fb48a499a2eaf",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188424,7 +188428,7 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "file": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
               "hits": 3
             }
           ],
@@ -188441,7 +188445,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "2f42019001862277",
+        "definition_sha": "cc4ed371c92d7e2b",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -197824,9 +197828,13 @@
             {
               "file": "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_xbz_run_image_cycle"
@@ -197839,7 +197847,7 @@
           "search_path=public, net"
         ],
         "definition": null,
-        "definition_sha": "629f468581a380f4",
+        "definition_sha": "78779eab0d4db666",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -197847,6 +197855,41 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "fn_xbz_harvest_image_batch",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_itens jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Grava na Bronze (site_data) a ficha que a segunda API da XBZ entrega, juntando com o que o site ja trouxe. Chamador: n8n XBZ - GESTAO DE PRODUTOS, em lotes.",
+        "config": [
+          "search_path=public, extensions, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "157459692cafca8b",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_xbz_ingest_ficha_api",
         "owner": "postgres",
         "returns": "jsonb",
         "schema": "public",
@@ -198230,15 +198273,13 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "file": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
               "hits": 1
             }
           ],
           "code_total_files": 3,
           "cron": [],
-          "db": [
-            "public.fn_xbz_site_tick"
-          ],
+          "db": [],
           "triggers": [],
           "views": []
         },
@@ -198271,15 +198312,13 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "file": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
               "hits": 1
             }
           ],
           "code_total_files": 2,
           "cron": [],
-          "db": [
-            "public.fn_xbz_site_tick"
-          ],
+          "db": [],
           "triggers": [],
           "views": []
         },
@@ -198328,7 +198367,7 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "file": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
               "hits": 1
             }
           ],
@@ -198348,7 +198387,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "112c34ceb08e60e1",
+        "definition_sha": "16ec04cf4c803403",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -271962,6 +272001,18 @@
         "statements": 5,
         "statements_sha": "bfb09b69e0cd74e1",
         "version": "20261225230000"
+      },
+      {
+        "name": "xbz_ficha_pela_segunda_api",
+        "statements": 5,
+        "statements_sha": "0b472d424e31d3a5",
+        "version": "20261226000100"
+      },
+      {
+        "name": "fotos_por_cor_da_xbz",
+        "statements": 1,
+        "statements_sha": "bfe9b436cf18b34d",
+        "version": "20261226010000"
       }
     ],
     "policies": [
