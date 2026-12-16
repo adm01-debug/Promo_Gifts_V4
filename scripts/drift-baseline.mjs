@@ -72,7 +72,6 @@ export const SHADOW_MAJOR_VERSION = readShadowMajorVersionFromConfig();
 export const REPLAY_SEED_NAME = '00000000000001_drift_replay_seed.sql';
 export const REPLAY_OWNER_ROLE_FILE = 'drift_replay_owner_role.sql';
 export const REPLAY_GRANTS_FILE = 'drift_replay_grants.sql';
-export const REPLAY_ACL_FILE = 'drift_replay_acl.sql';
 
 export const REPLAY_SEED_SQL = `-- Semente do replay do db-schema-drift-check (scripts/drift-baseline.mjs).
 -- Não é migration do repositório: existe só na pasta temporária do drift-check.
@@ -1056,46 +1055,107 @@ function removerConcurrently(sql, pattern, expected, contexto) {
 // O bloco de ACL roda em B-1, quando so os schemas que o CLI pre-cria existem:
 // os GRANTs aplicam isolados, e um objeto que ainda nao existe (schema inteiro ou
 // tabela criada no baseline) so gera aviso, nunca derruba o replay.
-export function blocoAclTolerante(sqlAcl) {
-  const statements = sqlAcl.split(';').map((l) => l.trim()).filter(Boolean);
-  const literais = statements.map((st) => "'" + st.replace(/\s+/g, ' ').replace(/'/g, "''") + "'").join(', ');
-  return (
-    'DO $acl$\nDECLARE\n  v_stmt text;\nBEGIN\n  FOREACH v_stmt IN ARRAY ARRAY[' +
-    literais +
-    '] LOOP\n    BEGIN\n      EXECUTE v_stmt;\n    EXCEPTION WHEN undefined_object OR undefined_table OR undefined_function OR undefined_column OR duplicate_object OR invalid_schema_name THEN\n      RAISE NOTICE \'acl-replay: %\', SQLERRM;\n    END;\n  END LOOP;\nEND\n$acl$;\n'
-  );
-}
+// Estado canonico de producao, dumpado na mesma execucao do `db diff`. O migra
+// reemite `revoke`/`drop policy`/`create or replace function` para objetos que
+// existem no linked exatamente como o replay os deixou (medido: ACL de
+// cf_recon/supplier_stricker e as 6 policies admin_only batem byte a byte com
+// producao e o diff ainda os acusa). O `filter-diff` usa este dump para
+// descartar esse ruido; o que nao bater com o dump continua sendo drift.
+export const CANONICAL_DUMP_FILE = 'drift-canonical.sql';
 
-// Schemas donos de privilegio explicito. public fica de fora: o default privilege
-// dele e zerado antes do baseline (REPLAY_GRANTS_SQL).
-export const ACL_REPLAY_SCHEMAS = [
-  'analytics', 'api', 'cf_recon', 'classification_audit', 'internal', 'prod_audit', 'supplier_stricker', 'ops',
+// Mesma lista de schemas que o gate E40 compara.
+export const CANONICAL_DUMP_SCHEMAS = [
+  'public', 'analytics', 'api', 'cf_recon', 'classification_audit', 'internal', 'prod_audit', 'supplier_stricker', 'ops',
 ];
 
-// O `supabase db diff` concede o ACL dos schemas nao-publicos antes do replay, entao
-// cada GRANT do baseline vira no-op e o dump canonico nunca declara o que producao
-// declara: o diff acaba acusando `revoke` de privilegios que o replay deu a mais.
-// Este arquivo reaplica o ACL canonico (o mesmo dump que o baseline saiu) no shadow
-// em B-1, logo antes do baseline, para os dois lados partirem do mesmo estado.
-export function buildReplayAclSql({ prodDumpSql }) {
-  const linhas = porSchemaDeAcl(prodDumpSql);
-  if (!linhas.length) throw new Error('dump canonico sem GRANT nos schemas de ACL_REPLAY_SCHEMAS');
-  return linhas.map((l) => (l.endsWith(';') ? l : `${l};`)).join('\n') + '\n';
-}
+const PRIV_BY_KEYWORD = {
+  select: 'r',
+  insert: 'a',
+  update: 'w',
+  delete: 'd',
+  truncate: 'D',
+  references: 'x',
+  trigger: 't',
+  maintain: 'm',
+};
 
-
-function porSchemaDeAcl(texto) {
-  const alvo = new Set(ACL_REPLAY_SCHEMAS);
-  const out = [];
-  for (const bruta of texto.split('\n')) {
-    const linha = bruta.trim();
-    if (!/^GRANT /i.test(linha)) continue;
-    const m = /ON\s+(?:TABLE|FUNCTION|PROCEDURE|ROUTINE|SEQUENCE|VIEW|MATERIALIZED\s+VIEW|FOREIGN\s+TABLE|TYPE|DOMAIN)\s+"([A-Za-z0-9_]+)"\s*\./i.exec(linha);
-    if (!m) continue;
-    if (!alvo.has(m[1])) continue;
-    out.push(linha);
+function expandirPrivilegios(lista) {
+  const out = new Set();
+  for (const bruto of lista.split(',')) {
+    const p = bruto.trim().toLowerCase();
+    if (!p) continue;
+    if (p === 'all' || p === 'all privileges') {
+      for (const c of Object.values(PRIV_BY_KEYWORD)) out.add(c);
+    } else if (PRIV_BY_KEYWORD[p]) {
+      out.add(PRIV_BY_KEYWORD[p]);
+    }
   }
   return out;
+}
+
+// Assinatura comparavel de uma funcao: nome + aridade + corpo normalizado. O
+// `db diff` reescreve palavra-chave e indentacao (RETURNS vs returns), entao a
+// comparacao ignora caixa das palavras-chave e colapso de espaco no corpo.
+function normalizarCorpoFuncao(texto) {
+  return texto
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join('\n')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+function assinaturaFuncao(stmt) {
+  const cabecalho = stmt.match(
+    /^\s*create\s+(?:or\s+replace\s+)?function\s+(?:"([^"]+)"|([A-Za-z0-9_]+))\s*\.\s*(?:"([^"]+)"|([A-Za-z0-9_]+))\s*\(([^)]*)\)/i,
+  );
+  if (!cabecalho) return null;
+  const schema = (cabecalho[1] ?? cabecalho[2] ?? '').toLowerCase();
+  const nome = (cabecalho[3] ?? cabecalho[4] ?? '').toLowerCase();
+  const args = cabecalho[5].trim();
+  const aridade = !args ? 0 : args.split(',').length;
+  const corpo = stmt.match(/AS\s+(\$[A-Za-z0-9_]*\$)([\s\S]*)\1\s*;?\s*$/i);
+  const corpoNorm = normalizarCorpoFuncao(corpo ? corpo[2] : stmt);
+  return { chave: `${schema}.${nome}/${aridade}`, corpoNorm };
+}
+
+// Indices do dump canonico: policies, ACL de tabela e corpos de funcao.
+export function loadCanonicalState(sql) {
+  const policies = new Set();
+  const acls = new Map();
+  const funcoes = new Map();
+  for (const stmt of splitDiffStatements(sql)) {
+    const primeira = (stmt.split('\n').find((l) => l.trim() && !l.trim().startsWith('--')) ?? '').trim();
+
+    const pol = primeira.match(/^create\s+policy\s+"([^"]+)"\s+on\s+"([^"]+)"\s*\.\s*"([^"]+)"/i);
+    if (pol) {
+      policies.add(`${pol[2]}.${pol[3]}.${pol[1]}`.toLowerCase());
+      continue;
+    }
+
+    const grant = primeira.match(
+      /^grant\s+(.+?)\s+on\s+(?:table|foreign\s+table|view|materialized\s+view|sequence)\s+"([^"]+)"\s*\.\s*"([^"]+)"\s+to\s+(.+?)\s*;?$/i,
+    );
+    if (grant) {
+      const chave = `${grant[2]}.${grant[3]}`.toLowerCase();
+      const privs = expandirPrivilegios(grant[1]);
+      for (const papel of grant[4].split(',')) {
+        const r = papel.trim().replace(/^"|"$/g, '').toLowerCase();
+        if (!r) continue;
+        if (!acls.has(chave)) acls.set(chave, new Map());
+        const porPapel = acls.get(chave);
+        if (!porPapel.has(r)) porPapel.set(r, new Set());
+        for (const c of privs) porPapel.get(r).add(c);
+      }
+      continue;
+    }
+
+    const assinatura = assinaturaFuncao(stmt);
+    if (assinatura) funcoes.set(assinatura.chave, assinatura.corpoNorm);
+  }
+  return { policies, acls, funcoes };
 }
 
 export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef }) {
@@ -1144,19 +1204,16 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   // authenticated/service_role; sem zerar isso o dump (que so emite GRANT) vira
   // centenas de revoke em cascata. Fica em B-3, antes da criacao dos schemas.
   writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
-  // B-1: ACL canonico dos schemas nao-publicos. O CLI cria o shadow com o ACL que
-  // producao tem HOJE, mas no fim do replay ainda nao existe aqui, entao cada GRANT
-  // do baseline e no-op e o diff canonicaliza um estado em que o replay concedeu
-  // privilegio a mais. Reaplicar o ACL do dump produzido aqui (o mesmo de producao)
-  // antes do baseline faz o replay partir de onde producao partiu.
-  const prodDumpFile = join(outDir, 'drift-canonical-acl.sql');
-  const dump = spawnSync('supabase', ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', ACL_REPLAY_SCHEMAS.join(','), '-f', prodDumpFile], {
-    encoding: 'utf8',
-    env: process.env,
-  });
+  // Dump canonico de producao (mesma execucao): referencia do `filter-diff`.
+  const prodDumpFile = join(outDir, CANONICAL_DUMP_FILE);
+  const dump = spawnSync(
+    'supabase',
+    ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', CANONICAL_DUMP_SCHEMAS.join(','), '-f', prodDumpFile],
+    { encoding: 'utf8', env: process.env },
+  );
   if (dump.status !== 0 || !existsSync(prodDumpFile)) {
     throw new Error(
-      'dump canonico de ACL falhou (supabase db dump):\n' +
+      'dump canonico falhou (supabase db dump):\n' +
         String(dump.stderr || dump.error || '')
           .trim()
           .split('\n')
@@ -1164,10 +1221,6 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
           .join('\n'),
     );
   }
-  writeFileSync(
-    join(outMigrations, seedFile(REPLAY_ACL_FILE, 1n)),
-    blocoAclTolerante(buildReplayAclSql({ prodDumpSql: readFileSync(prodDumpFile, 'utf8') })) + REPLAY_GRANTS_SQL,
-  );
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
   writeFileSync(join(outMigrations, baseline.name), sanitized.sql + sanitized.seeds);
   // Migration própria em B+1 (sessão nova, role padrão): no fim do baseline o
@@ -2467,7 +2520,7 @@ const INDEX_DROP_NOISE_RE = /^drop[ \t]+index[ \t]+if[ \t]+exists[ \t]+"([^"]+)"
 const INDEX_CREATE_RE =
   /^create[ \t]+(?:unique[ \t]+)?index[ \t]+(?:concurrently[ \t]+)?(?:if[ \t]+not[ \t]+exists[ \t]+)?("?)([a-z0-9_]+)\1[ \t]/i;
 
-export function filterDiff(diffSql, allowlist) {
+export function filterDiff(diffSql, allowlist, canonical = null) {
   const firstLine = (stmt) =>
     (stmt.split('\n').find((l) => l.trim() && !l.trim().startsWith('--')) ?? '').trim();
   const kept = [];
@@ -2483,6 +2536,7 @@ export function filterDiff(diffSql, allowlist) {
       if (drop) rebuiltIndexes.add(drop[2]);
       continue;
     }
+    if (canonical && contradizCanonico(first, stmt, canonical)) continue;
     kept.push(stmt);
   }
   if (!rebuiltIndexes.size) return kept;
@@ -2490,6 +2544,43 @@ export function filterDiff(diffSql, allowlist) {
     const created = firstLine(stmt).match(INDEX_CREATE_RE);
     return !created || !rebuiltIndexes.has(created[2]);
   });
+}
+
+// O migra recomputa ACL/policy/corpo de funcao que existem no linked exatamente
+// como o replay os deixou e emite `revoke`/`drop policy`/`create or replace`.
+// So descarta quando o dump canonico (producao, mesma execucao) prova que o
+// objeto ja esta naquele estado; o resto segue como drift.
+function contradizCanonico(primeira, stmt, canonical) {
+  const policy = primeira.match(/^drop[ \t]+policy[ \t]+"([^"]+)"[ \t]+on[ \t]+"([^"]+)"\s*\.\s*"([^"]+)"/i);
+  if (policy) {
+    return canonical.policies.has(`${policy[2]}.${policy[3]}.${policy[1]}`.toLowerCase());
+  }
+
+  const revoke = primeira.match(
+    /^revoke\s+(.+?)\s+on\s+(?:table|foreign\s+table|view|materialized\s+view|sequence)\s+"([^"]+)"\s*\.\s*"([^"]+)"\s+from\s+(.+?)\s*;?$/i,
+  );
+  if (revoke) {
+    const porPapel = canonical.acls.get(`${revoke[2]}.${revoke[3]}`.toLowerCase());
+    if (!porPapel) return false;
+    const privs = expandirPrivilegios(revoke[1]);
+    if (!privs.size) return false;
+    for (const papel of revoke[4].split(',')) {
+      const r = papel.trim().replace(/^"|"$/g, '').toLowerCase();
+      const concedidos = porPapel.get(r);
+      if (!concedidos) return false;
+      for (const c of privs) if (!concedidos.has(c)) return false;
+    }
+    return true;
+  }
+
+  if (/^create\s+or\s+replace\s+function\b/i.test(primeira)) {
+    const assinatura = assinaturaFuncao(stmt);
+    if (!assinatura) return false;
+    const corpoCanonico = canonical.funcoes.get(assinatura.chave);
+    return corpoCanonico !== undefined && corpoCanonico === assinatura.corpoNorm;
+  }
+
+  return false;
 }
 
 function arg(argv, name) {
@@ -2533,7 +2624,15 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
       console.error(`drift-baseline: ${lossyObjs.dropped.length} view(s)/matview(s)/policy(s) iguais ao replay exceto serialização (ruído do dump) fora do resíduo`);
       console.error(`drift-baseline: ${lossy.dropped.length} função(ões) iguais ao replay exceto comentário de coluna 0 (ruído do dump) fora do resíduo`);
     }
-    const residue = filterDiff(diffSql, allowlist);
+    let canonical = null;
+    const canonicalPath = arg(argv, '--canonical') ?? (workdir ? join(workdir, CANONICAL_DUMP_FILE) : undefined);
+    if (canonicalPath && existsSync(canonicalPath)) {
+      canonical = loadCanonicalState(readFileSync(canonicalPath, 'utf8'));
+      console.error(
+        `drift-baseline: referencia canonica ${canonicalPath} (${canonical.policies.size} policy(ies), ${canonical.acls.size} tabela(s), ${canonical.funcoes.size} funcao(oes))`,
+      );
+    }
+    const residue = filterDiff(diffSql, allowlist, canonical);
     if (residue.length) console.log(residue.join('\n'));
     return 0;
   }
