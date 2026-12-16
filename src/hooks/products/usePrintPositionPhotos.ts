@@ -112,11 +112,11 @@ export function usePrintPositionPhotos(productId: string | undefined, enabled = 
         );
       }
       const colorCodeByVariant: Record<string, string> = {};
-      for (const v of (variantes.data ?? []) as VariantRow[]) {
+      for (const v of variantes.data ?? []) {
         if (v.color_code) colorCodeByVariant[v.id] = v.color_code;
       }
       return {
-        photos: ((fotos.data ?? []) as PhotoRow[])
+        photos: (fotos.data ?? [])
           .filter((r): r is { filename: string; url_cdn: string } =>
             Boolean(r.filename && r.url_cdn),
           )
