@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2f40b151e92d27db9fe035bf446f9ae3388a1d46",
+  "commit": "5a1868bee11f2e17a4230da5f55844cd8b7f4e28",
   "branch": "main",
-  "data_commit": "2026-12-16T00:01:40-03:00",
+  "data_commit": "2026-12-16T03:15:17Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5a1868be",
+    "data": "2026-12-16",
+    "assunto": "[DDL] fix(auth): pedido de nova senha volta a funcionar sem login (#5460)"
+   },
    {
     "sha": "2f40b151",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "d079217b",
     "data": "2026-12-14",
     "assunto": "fix(edge): check-login passa a ter limite por IP que vale entre instancias (#5423)"
-   },
-   {
-    "sha": "32052d81",
-    "data": "2026-12-14",
-    "assunto": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#4592)"
    }
   ],
-  "arquivos_mudados_7d": 13252,
+  "arquivos_mudados_7d": 13254,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -246,10 +246,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 5
-   },
-   {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 5
    },
@@ -279,6 +275,10 @@
    },
    {
     "arquivo": "src/lib/kit-builder/types.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/lib/rbac/route-matrix.ts",
     "mudancas": 4
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13121,
+  "arquivos_total": 13123,
   "arquivos_codigo": 6637,
   "linhas_codigo": 1209669,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3415,
+  "migrations": 3416,
   "cron_jobs": 190,
   "testes": 3166,
   "workflows": 94,

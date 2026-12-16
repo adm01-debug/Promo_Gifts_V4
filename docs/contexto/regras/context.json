@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2f40b151e92d27db9fe035bf446f9ae3388a1d46",
+  "sha": "5a1868bee11f2e17a4230da5f55844cd8b7f4e28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 03:03 UTC",
-  "files_total": 13054,
-  "code_files": 10766,
-  "code_lines": 1538465
+  "generated_at": "2026-12-16 03:21 UTC",
+  "files_total": 13056,
+  "code_files": 10768,
+  "code_lines": 1538689
  },
  "version": "1.3.2",
- "facts_hash": "d5386d10fd45dc59",
+ "facts_hash": "0b0b1a5e99163039",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4131,
+   ".sql": 4133,
    ".ts": 3706,
    ".tsx": 2432,
    ".mjs": 470,
@@ -56482,7 +56482,7 @@
     "args": "",
     "returns": "event_trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261223180000_rollback.sql",
+    "src": "supabase/rollbacks/20261225120000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE obj record; func_name text; func_args text; is_secdef boolean; is_whitelisted boolean; BEGIN FOR obj IN SELECT object_type, schema_name, object_identity, objid FROM pg_event_trigger_ddl_commands() WHERE object_type IN ('function', 'procedure') AND schema_name = 'public' LOOP SELECT p.prosecdef INTO is_secdef FROM pg_proc p WHERE p.oid = obj.objid; IF NOT is_secdef THEN CONTINUE; END IF; SELECT p.proname, pg_get_function_identity_arguments(p.oid) INTO func_name, func_args FROM pg_proc p WHERE p.oid = obj.objid; is_whitelisted := func_name IN ( 'fn_super_filtro', 'fn_super_filtro_facets', 'fn_super_filtro_opcoes', 'fn_super_filtro_price_range', 'fn_super_filtro_product_ids', 'fn_get_al …",
@@ -93203,6 +93203,7 @@
    "supabase/migrations/20261224220000_desativa_webhook_champions_projeto_antigo.sql",
    "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
    "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
+   "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93635,6 +93636,7 @@
    "supabase/rollbacks/20261224220000_rollback.sql",
    "supabase/rollbacks/20261224230000_rollback.sql",
    "supabase/rollbacks/20261224231000_rollback.sql",
+   "supabase/rollbacks/20261225120000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -115701,6 +115703,14 @@
     "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
    },
    {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "request_password_reset",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
@@ -118123,6 +118133,14 @@
     "objkind": "function",
     "roles": "anon, service_role",
     "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "request_password_reset",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261225120000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -139484,8 +139502,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3413,
-   "lines": 288048,
+   "files": 3414,
+   "lines": 288174,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139584,8 +139602,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 433,
-   "lines": 35689,
+   "files": 434,
+   "lines": 35787,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -341652,7 +341670,7 @@
     "args": "",
     "returns": "event_trigger",
     "lang": "plpgsql",
-    "src": "supabase/rollbacks/20261223180000_rollback.sql",
+    "src": "supabase/rollbacks/20261225120000_rollback.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE obj record; func_name text; func_args text; is_secdef boolean; is_whitelisted boolean; BEGIN FOR obj IN SELECT object_type, schema_name, object_identity, objid FROM pg_event_trigger_ddl_commands() WHERE object_type IN ('function', 'procedure') AND schema_name = 'public' LOOP SELECT p.prosecdef INTO is_secdef FROM pg_proc p WHERE p.oid = obj.objid; IF NOT is_secdef THEN CONTINUE; END IF; SELECT p.proname, pg_get_function_identity_arguments(p.oid) INTO func_name, func_args FROM pg_proc p WHERE p.oid = obj.objid; is_whitelisted := func_name IN ( 'fn_super_filtro', 'fn_super_filtro_facets', 'fn_super_filtro_opcoes', 'fn_super_filtro_price_range', 'fn_super_filtro_product_ids', 'fn_get_al …",
@@ -373502,6 +373520,7 @@
    "supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql",
    "supabase/migrations/20261224200000_fn_cron_safe_run_sem_authenticated.sql",
    "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql",
+   "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -395899,6 +395918,14 @@
     "src": "supabase/migrations/20261224230000_is_admin_sem_supervisor.sql"
    },
    {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "request_password_reset",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
@@ -398321,6 +398348,14 @@
     "objkind": "function",
     "roles": "anon, service_role",
     "src": "supabase/rollbacks/20261224190000_rollback.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "request_password_reset",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/rollbacks/20261225120000_rollback.sql"
    },
    {
     "kind": "grant",
@@ -550941,6 +550976,11 @@
    "path": "supabase/migrations/20261224231000_webhooks_quote_order_discount.sql",
    "lines": 137
   },
+  "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql": {
+   "path": "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
+   "lines": 126,
+   "uses_service_role": true
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -552810,6 +552850,10 @@
   "supabase/rollbacks/20261224231000_rollback.sql": {
    "path": "supabase/rollbacks/20261224231000_rollback.sql",
    "lines": 53
+  },
+  "supabase/rollbacks/20261225120000_rollback.sql": {
+   "path": "supabase/rollbacks/20261225120000_rollback.sql",
+   "lines": 98
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -580312,10 +580356,21 @@
   }
  },
  "git": {
-  "sha": "2f40b151e92d27db9fe035bf446f9ae3388a1d46",
+  "sha": "5a1868bee11f2e17a4230da5f55844cd8b7f4e28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5a1868b",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "[DDL] fix(auth): pedido de nova senha volta a funcionar sem login (#5460)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
+     "supabase/rollbacks/20261225120000_rollback.sql"
+    ]
+   },
    {
     "sha": "2f40b15",
     "date": "2026-12-16",
@@ -580708,30 +580763,20 @@
     "files": [
      ".github/workflows/labels-sync.yml"
     ]
-   },
-   {
-    "sha": "26b4d37",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps)(deps): bump framer-motion from 14.14.0 to 15.0.2 (#5410)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package-lock.json",
-    6
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    7
    ],
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    "package-lock.json",
+    5
    ],
    [
     "package.json",
-    5
+    4
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -580756,6 +580801,14 @@
    [
     ".github/workflows/codeql.yml",
     2
+   ],
+   [
+    "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261225120000_rollback.sql",
+    1
    ],
    [
     "docs/db/BACKUP_CHECKSUMS_2026-12-13.txt",
@@ -580791,14 +580844,6 @@
    ],
    [
     "supabase/baseline/20261224231000_ledger_versions.json",
-    1
-   ],
-   [
-    "supabase/migrations-snapshot/ALL_IN_ONE.sql",
-    1
-   ],
-   [
-    "supabase/migrations-snapshot/SCHEMA_LIVE.sql",
     1
    ]
   ]
