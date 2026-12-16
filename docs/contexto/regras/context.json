@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "66aade79238eab83a8f3f0b075df3bff5a4c4627",
+  "sha": "44d8a25f73907535e6ac9f445291a2051026ab99",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 15:38 UTC",
+  "generated_at": "2026-12-16 15:53 UTC",
   "files_total": 13085,
   "code_files": 10797,
   "code_lines": 1541871
@@ -581078,10 +581078,19 @@
   }
  },
  "git": {
-  "sha": "66aade79238eab83a8f3f0b075df3bff5a4c4627",
+  "sha": "44d8a25f73907535e6ac9f445291a2051026ab99",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "44d8a25",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "66aade7",
     "date": "2026-12-16",
@@ -581405,26 +581414,12 @@
     "files": [
      "audit/supabase-reference-catalog.temporary.json"
     ]
-   },
-   {
-    "sha": "1485b73",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(edge): remove o stub morto xbz-image-uploader (#5446)",
-    "files": [
-     "docs/edge-functions/CRON_INACTIVE_DECISION_LOG.md",
-     "supabase/functions/_shared/edge-authz-manifest.ts",
-     "supabase/functions/xbz-image-uploader/index.ts",
-     "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
-     "tests/edge-functions/live/descriptors.ts",
-     "tests/edge-functions/live/xbz-image-uploader.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    19
+    20
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",

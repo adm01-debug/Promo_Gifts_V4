@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "66aade79238eab83a8f3f0b075df3bff5a4c4627",
+  "commit": "44d8a25f73907535e6ac9f445291a2051026ab99",
   "branch": "main",
-  "data_commit": "2026-12-16T12:36:43-03:00",
+  "data_commit": "2026-12-16T15:52:13Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "44d8a25f",
+    "data": "2026-12-16",
+    "assunto": "fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)"
+   },
    {
     "sha": "66aade79",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "5a1868be",
     "data": "2026-12-16",
     "assunto": "[DDL] fix(auth): pedido de nova senha volta a funcionar sem login (#5460)"
-   },
-   {
-    "sha": "2f40b151",
-    "data": "2026-12-16",
-    "assunto": "chore(ci): fotografia nova do esquema e versão só do banco (destrava o Gate E40) (#5473)"
    }
   ],
   "arquivos_mudados_7d": 13277,
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -270,10 +270,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/hooks/kit-builder/useKitBuilder.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/lib/kit-builder/types.ts",
     "mudancas": 4
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "docs/auditoria/2026-12-14/itens.csv",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/auditoria/2026-12-14/itens.md",
     "mudancas": 3
    }
   ],
