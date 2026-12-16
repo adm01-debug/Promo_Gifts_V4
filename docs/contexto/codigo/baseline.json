@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1f932e32d6ff03e51150b154671d43510cb2bdd5",
+  "commit": "5bd975b625e2f813e1d4e4b0e5b798357a6a345a",
   "branch": "main",
-  "data_commit": "2026-12-16T10:47:03Z",
+  "data_commit": "2026-12-16T07:58:00-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5bd975b6",
+    "data": "2026-12-16",
+    "assunto": "fix(db): migration do modo lote passa na verificação prévia (#5489)"
+   },
    {
     "sha": "1f932e32",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "513ddf34",
     "data": "2026-12-14",
     "assunto": "infra(ci): gate de resolucao de peers e toolchain de lint agrupado no Dependabot (#5435)"
-   },
-   {
-    "sha": "d3a6375c",
-    "data": "2026-12-14",
-    "assunto": "feat(db): seed da personalizacao por grupo (Vision360) e destrava o gate de soft-delete (#5433)"
    }
   ],
   "arquivos_mudados_7d": 13262,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 201
+    "mudancas": 198
    },
    {
     "pasta": "src/components/products",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
