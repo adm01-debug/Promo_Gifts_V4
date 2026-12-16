@@ -1220,7 +1220,7 @@ export function loadCanonicalState(sql) {
   return { policies, acls, funcoes };
 }
 
-export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef }) {
+export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef, execCommand = spawnSync }) {
   // projectRef entra numa string TOML: aspas/quebra de linha reescreveriam o
   // config.toml (ex.: trocar major_version do shadow).
   if (!/^[A-Za-z0-9_-]+$/.test(String(projectRef))) throw new Error(`project ref inválido: ${JSON.stringify(projectRef)}`);
@@ -1268,7 +1268,7 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   writeFileSync(join(outMigrations, seedFile(REPLAY_SCHEMA_GRANTS_FILE, 3n)), REPLAY_SCHEMA_GRANTS_SQL);
   // Dump canonico de producao (mesma execucao): referencia do `filter-diff`.
   const prodDumpFile = join(outDir, CANONICAL_DUMP_FILE);
-  const dump = spawnSync(
+  const dump = execCommand(
     'supabase',
     ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', CANONICAL_DUMP_SCHEMAS.join(','), '-f', prodDumpFile],
     { encoding: 'utf8', env: process.env },
@@ -1284,7 +1284,7 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
     );
   }
   const probeFile = join(outDir, CANONICAL_PRIVILEGE_FILE);
-  const probe = spawnSync(
+  const probe = execCommand(
     'psql',
     [
       '--no-psqlrc',
