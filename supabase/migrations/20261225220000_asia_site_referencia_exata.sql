@@ -12,7 +12,7 @@
 --   1. fn_ingest_asia_hg_batch: o prefixo livre vira igualdade com o sufixo P, nos dois lados. Simulado com
 --      os 473 itens do site de 16/12: nenhuma linha perde o casamento e nenhuma recebe dois produtos.
 --      O retorno ganha amostra_erros (ate 5 itens): hoje o erro por item so aparece como contagem.
---   2. Os videos trocados ficam inativos (nada e apagado). O video certo entra pela propria rotina
+--   2. Os videos trocados ficam inativos (nada e apagado) e saem de products.videos. O video certo entra pela propria rotina
 --      asia-import-youtube-videos, depois da proxima leitura do site.
 
 DO $mig$
@@ -42,7 +42,9 @@ BEGIN
 END
 $mig$;
 
--- So desativa quando o mesmo video esta no produto de referencia mais longa, que e o dono dele.
+-- So desativa quando o mesmo video esta no produto de referencia mais longa, que e o dono dele, e tira o
+-- video da copia que a tela le (products.videos).
+WITH trocados AS (
 UPDATE public.product_videos v
    SET is_active = false
   FROM public.products p
@@ -69,4 +71,15 @@ UPDATE public.product_videos v
                  JOIN public.product_videos vd ON vd.product_id = d.id
                 WHERE d.supplier_id = p.supplier_id
                   AND d.supplier_reference = t.dono
-                  AND vd.source_youtube_id = t.video);
+                  AND vd.source_youtube_id = t.video)
+RETURNING v.product_id, v.source_youtube_id
+), por_produto AS (
+  SELECT product_id, array_agg(source_youtube_id::text) AS ids FROM trocados GROUP BY product_id
+)
+UPDATE public.products p
+   SET videos = COALESCE((SELECT jsonb_agg(x.e ORDER BY x.o)
+                            FROM jsonb_array_elements(p.videos) WITH ORDINALITY AS x(e, o)
+                           WHERE COALESCE(x.e ->> 'youtube_id', '') <> ALL (t.ids)), '[]'::jsonb)
+  FROM por_produto t
+ WHERE p.id = t.product_id
+   AND jsonb_typeof(p.videos) = 'array';

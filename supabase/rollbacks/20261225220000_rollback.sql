@@ -26,3 +26,6 @@ UPDATE public.product_videos v
    AND v.product_id = p.id
    AND v.source_youtube_id = t.video
    AND NOT v.is_active;
+
+-- Refaz a copia products.videos da ASIA a partir de product_videos.
+SELECT public.fn_sync_products_videos_cache('d2734e23-d633-4819-bb15-e51aa44e2118'::uuid, false);
