@@ -650,6 +650,9 @@ export const ProductCard = memo(
               cardSrcSet={cardSrcSet}
               activeColorName={activeColorName ?? null}
               colorSpecificImage={colorSpecificImage ?? null}
+              selectedColorImage={
+                useSwatchesV2 && swatchV2.activeVariant?.image_url ? cardImageUrl : null
+              }
               imageLoaded={imageLoaded}
               isHovered={isHovered}
               computedImageScale={computedImageScale}
