@@ -17,6 +17,7 @@ DECLARE
   v_sqf             int;
   v_sp              boolean;
   v_asp             boolean;
+  v_amostra         jsonb := '[]'::jsonb;
 BEGIN
   FOR v_produto IN SELECT * FROM jsonb_array_elements(p_produtos)
   LOOP
@@ -63,7 +64,8 @@ BEGIN
             OR raw_data->>'referencia' = v_sku
             OR (raw_data->>'referencia' IS NOT NULL
                 AND raw_data->>'referencia' != ''
-                AND v_sku LIKE (raw_data->>'referencia') || '%')
+                AND v_sku = (raw_data->>'referencia') || 'P')
+            OR supplier_sku || 'P' = v_sku
           )
       )
       UPDATE supplier_products_raw spr SET
@@ -88,7 +90,8 @@ BEGIN
             OR raw_data->>'referencia' = v_sku
             OR (raw_data->>'referencia' IS NOT NULL
                 AND raw_data->>'referencia' != ''
-                AND v_sku LIKE (raw_data->>'referencia') || '%')
+                AND v_sku = (raw_data->>'referencia') || 'P')
+            OR supplier_sku || 'P' = v_sku
           )
       ) THEN
         v_nao_encontrados := v_nao_encontrados + 1;
@@ -96,6 +99,9 @@ BEGIN
 
     EXCEPTION WHEN OTHERS THEN
       v_erros := v_erros + 1;
+      IF jsonb_array_length(v_amostra) < 5 THEN
+        v_amostra := v_amostra || jsonb_build_object('sku', v_sku, 'erro', left(SQLERRM, 200));
+      END IF;
     END;
   END LOOP;
 
@@ -103,6 +109,7 @@ BEGIN
     'atualizados',     v_atualizados,
     'nao_encontrados', v_nao_encontrados,
     'erros',           v_erros,
+    'amostra_erros',   v_amostra,
     'total_input',     jsonb_array_length(p_produtos)
   );
 END;

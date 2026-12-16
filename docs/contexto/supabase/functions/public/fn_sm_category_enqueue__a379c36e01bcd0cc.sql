@@ -33,6 +33,13 @@ BEGIN
   WHERE status = 'processing'
     AND COALESCE(updated_at, created_at) < now() - interval '60 minutes';
 
+  -- O mapa do site e relido uma vez por dia: e dele que saem os enderecos dos produtos novos
+  UPDATE sm_category_pages
+     SET status = 'pending', attempts = 0, fetch_req_id = NULL
+   WHERE slug = 'sitemap-xml'
+     AND status IN ('done', 'failed')
+     AND updated_at < now() - interval '20 hours';
+
   -- Enfileira apenas categorias COM site_url (não usa Jina Search)
   FOR rec IN
     SELECT id, name, slug, category_id, site_url
@@ -44,8 +51,10 @@ BEGIN
     LIMIT p_limit
   LOOP
     SELECT net.http_get(
-      url                  := 'https://r.jina.ai/' || rec.site_url,
-      headers              := v_headers,
+      url                  := CASE rec.slug
+                                WHEN 'sitemap-xml' THEN 'https://www.somarcas.com.br/STMP_NEW/nsitemap.xml'
+                                ELSE rec.site_url END,
+      headers              := jsonb_build_object('User-Agent', 'PromoGifts-catalogo/1.0'),
       timeout_milliseconds := 55000
     ) INTO v_req;
 

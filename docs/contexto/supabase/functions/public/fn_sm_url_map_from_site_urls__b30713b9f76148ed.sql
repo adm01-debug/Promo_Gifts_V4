@@ -24,6 +24,9 @@ BEGIN
       u->>'slug'           AS slug
     FROM jsonb_array_elements(p_urls) u
     WHERE (u->>'site_id')::int > 0 AND u->>'slug' IS NOT NULL
+      -- endereco que ja e de um codigo nao e oferecido a outro de mesmo titulo
+      AND NOT EXISTS (SELECT 1 FROM public.sm_site_url_map t
+                       WHERE t.supplier_id = v_sup AND t.site_id = (u->>'site_id')::int)
     ORDER BY u->>'slug', (u->>'site_id')::int DESC
   )
   INSERT INTO public.sm_site_url_map

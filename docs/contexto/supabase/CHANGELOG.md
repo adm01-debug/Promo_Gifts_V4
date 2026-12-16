@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 14:18 UTC
+
+- **functions** adicionado (1): `public.fn_parse_sm_site_html(p_html text, p_source_url text)`
+- **functions** alterado (10): `public.fn_ingest_asia_hg_batch(p_produtos jsonb)`, `public.fn_parse_sm_site_markdown(p_md text, p_source_url text)`, `public.fn_site_promote_to_gold(p_supplier uuid, p_limit integer, p_only_new boolean)`, `public.fn_sm_category_enqueue(p_limit integer, p_jina_key text)`, `public.fn_sm_site_collect(p_max integer)`, `public.fn_sm_site_enqueue(p_limit integer, p_stale_days integer, p_jina_key text, p_with_auth boolean)`, `public.fn_sm_url_map_from_site_urls(p_urls jsonb)`, `public.fn_xbz_site_collect(p_max integer)`, `public.fn_xbz_site_enqueue(p_limit integer, p_stale_days integer, p_api_key text)`, `public.fn_xbz_site_tick(p_enqueue integer, p_collect integer, p_stale_days integer, p_api_key text)`
+- **migrations** adicionado (2): `20261225220000_asia_site_referencia_exata`, `20261225230000_so_marcas_site_leitura_direta`
+
 ## 2026-12-16 13:21 UTC
 
 - **colunas** adicionado (1): `public.produtos_padronizacao_variantes.supplier_ipi_rate`

@@ -54,9 +54,9 @@ BEGIN
 
   -- Label do endpoint para rastreabilidade
   IF p_with_auth AND v_sm_cookie IS NOT NULL THEN
-    v_endpoint := 'r.jina.ai/somarcas.com.br[auth]';
+    v_endpoint := 'somarcas.com.br/produto';
   ELSE
-    v_endpoint := 'r.jina.ai/somarcas.com.br[public]';
+    v_endpoint := 'somarcas.com.br/produto';
   END IF;
 
   -- 5. Iterar produtos elegíveis (têm site_id no URL map)
@@ -76,6 +76,9 @@ BEGIN
       AND (
             spr.site_status = 'pending'
          OR (spr.site_status = 'failed'    AND COALESCE(spr.site_attempts, 0) < 5)
+         -- esgotou as tentativas ou foi pulado: nova chance a cada 30 dias
+         OR (spr.site_status IN ('failed', 'skipped')
+             AND COALESCE(spr.site_enqueued_at, '2000-01-01'::timestamptz) < now() - interval '30 days')
          OR (spr.site_status = 'processed'
              AND COALESCE(spr.site_scraped_at, '2000-01-01'::timestamptz)
                  < now() - make_interval(days => p_stale_days))
@@ -87,8 +90,8 @@ BEGIN
   LOOP
     -- Disparo assíncrono via pg_net
     SELECT net.http_get(
-      url                  := 'https://r.jina.ai/' || rec.site_url,
-      headers              := v_headers,
+      url                  := rec.site_url,
+      headers              := jsonb_build_object('Accept', 'text/html', 'User-Agent', 'PromoGifts-catalogo/1.0'),
       timeout_milliseconds := 55000
     ) INTO v_req;
 

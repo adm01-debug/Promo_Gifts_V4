@@ -59,15 +59,37 @@ BEGIN
        OR position('Enable JavaScript' IN v_body) > 0 THEN
       v_err := 'cloudflare_challenge';
     ELSE
-      v_payload := public.fn_parse_sm_site_markdown(v_body, rec.source_url);
+      v_payload := public.fn_parse_sm_site_html(v_body, rec.source_url);
 
       IF v_payload ? 'error' THEN
         v_err := 'parse_error:' || (v_payload->>'error');
-      -- Aceitar se há pelo menos fotos CDN OU relacionados (sem exigir codigo)
-      ELSIF (v_payload->'fotos_cdn') IS NULL
-         AND (v_payload->'relacionados') IS NULL
-         AND (v_payload->>'video_url') IS NULL THEN
+      ELSIF (v_payload->>'codigo') IS NULL THEN
         v_err := 'pagina_nao_produto';
+      -- GUARD: dado do site so entra no item cujo codigo a propria pagina declara
+      ELSIF v_payload->>'codigo' <> upper(btrim(rec.codigo)) THEN
+        v_err := 'codigo_diferente:' || (v_payload->>'codigo');
+
+        INSERT INTO public.sm_site_url_map AS t
+          (supplier_id, codigo, site_id, slug, source, confidence, last_verified_at)
+        SELECT v_sup,
+               COALESCE((SELECT b.raw_data->>'codigo' FROM public.supplier_products_raw b
+                          WHERE b.supplier_id = v_sup
+                            AND upper(btrim(b.raw_data->>'codigo')) = v_payload->>'codigo' LIMIT 1),
+                        v_payload->>'codigo'),
+               u.m[1]::int, u.m[2], 'category_scrape', 'high', now()
+          FROM regexp_match(rec.source_url, '/([0-9]+)/produto/([^/?#]+)') AS u(m)
+         WHERE u.m IS NOT NULL
+        ON CONFLICT (supplier_id, codigo) DO UPDATE
+          SET site_id = EXCLUDED.site_id, slug = EXCLUDED.slug, source = EXCLUDED.source,
+              confidence = EXCLUDED.confidence, last_verified_at = EXCLUDED.last_verified_at
+          WHERE t.site_id IS NULL;
+
+        -- Endereco deduzido pelo titulo e errado: solta para o mapa do site oferecer o proximo
+        UPDATE public.sm_site_url_map
+           SET site_id = NULL
+         WHERE supplier_id = v_sup AND codigo = rec.codigo
+           AND source IN ('category_scrape', 'jina_search')
+           AND site_url = rec.source_url;
       END IF;
     END IF;
 

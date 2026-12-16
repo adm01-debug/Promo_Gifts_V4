@@ -176255,9 +176255,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176268,7 +176272,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "60d79af82f51694f",
+        "definition_sha": "0787cadd72fd4ce7",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -180448,11 +180452,11 @@
         "volatility": "immutable"
       },
       {
-        "args": "p_md text, p_source_url text",
+        "args": "p_html text, p_source_url text",
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20260607125019_fix_sm_site_collect_related_no_codigo.sql",
+              "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
               "hits": 1
             }
           ],
@@ -180461,6 +180465,45 @@
           "db": [
             "public.fn_sm_site_collect"
           ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "35321a1b341c8d5e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_parse_sm_site_html",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_md text, p_source_url text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20260607125019_fix_sm_site_collect_related_no_codigo.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
           "triggers": [],
           "views": []
         },
@@ -188379,9 +188422,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.fn_xbz_site_tick"
@@ -188601,9 +188648,13 @@
             {
               "file": "supabase/migrations/20260623171803_fix03_redistribuir_cron_15min_jobs.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "213:sm-category-enqueue"
           ],
@@ -188616,7 +188667,7 @@
           "search_path=public, vault, net"
         ],
         "definition": null,
-        "definition_sha": "d645a297f12238e3",
+        "definition_sha": "532214c8e98e10bc",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -189039,9 +189090,13 @@
             {
               "file": "supabase/migrations/20261201090001_fix_spr_before_write_stock_site_changes.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_sm_site_tick"
@@ -189054,7 +189109,7 @@
           "search_path=public, net, extensions"
         ],
         "definition": null,
-        "definition_sha": "e0b062c6b9bd3d06",
+        "definition_sha": "5789942f2bf7307e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -189084,9 +189139,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_sm_site_tick"
@@ -189099,7 +189158,7 @@
           "search_path=public, vault, extensions, net"
         ],
         "definition": null,
-        "definition_sha": "d84df9b293308495",
+        "definition_sha": "874ce7e308a94518",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -189437,9 +189496,13 @@
             {
               "file": "supabase/migrations/20260607125523_sm_category_pages_and_scraping.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_sm_category_collect",
@@ -189453,7 +189516,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0fc31d34fa7f8d21",
+        "definition_sha": "e430bdfefd8e01d9",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -198165,9 +198228,13 @@
             {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_xbz_site_tick"
@@ -198202,9 +198269,13 @@
             {
               "file": "supabase/migrations/20261209110000_captura_funcoes_esteira_do_banco.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_xbz_site_tick"
@@ -198255,9 +198326,13 @@
             {
               "file": "supabase/migrations/20261220120000_medallion_0_4_lockdown_rpcs_e_crons_267_271.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [
             "616:xbz-site-scrape"
           ],
@@ -271875,6 +271950,18 @@
         "statements": 2,
         "statements_sha": "d978305242d22ff1",
         "version": "20261225210000"
+      },
+      {
+        "name": "asia_site_referencia_exata",
+        "statements": 2,
+        "statements_sha": "56e61a28d2e12e1f",
+        "version": "20261225220000"
+      },
+      {
+        "name": "so_marcas_site_leitura_direta",
+        "statements": 5,
+        "statements_sha": "bfb09b69e0cd74e1",
+        "version": "20261225230000"
       }
     ],
     "policies": [

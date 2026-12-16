@@ -3434,3 +3434,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261225190000 | [xbz_caixa_master_e_quantidade_da_proxima_chegada](migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql) | 2 |
 | 20261225200000 | [ipi_por_variacao_pela_prata](migrations/20261225200000_ipi_por_variacao_pela_prata.sql) | 6 |
 | 20261225210000 | [medidas_longas_nao_travam_o_kit](migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql) | 2 |
+| 20261225220000 | [asia_site_referencia_exata](migrations/20261225220000_asia_site_referencia_exata.sql) | 2 |
+| 20261225230000 | [so_marcas_site_leitura_direta](migrations/20261225230000_so_marcas_site_leitura_direta.sql) | 5 |
