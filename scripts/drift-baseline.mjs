@@ -1157,9 +1157,8 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   }
   writeFileSync(
     join(outMigrations, seedFile(REPLAY_ACL_FILE, 1n)),
-    blocoAclTolerante(buildReplayAclSql({ prodDumpSql: readFileSync(prodDumpFile, 'utf8') })),
+    blocoAclTolerante(buildReplayAclSql({ prodDumpSql: readFileSync(prodDumpFile, 'utf8') })) + REPLAY_GRANTS_SQL,
   );
-  writeFileSync(join(outMigrations, seedFile(REPLAY_GRANTS_FILE, 1n)), REPLAY_GRANTS_SQL);
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
   writeFileSync(join(outMigrations, baseline.name), sanitized.sql + sanitized.seeds);
   // Migration própria em B+1 (sessão nova, role padrão): no fim do baseline o
