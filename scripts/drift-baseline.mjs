@@ -1062,6 +1062,7 @@ function removerConcurrently(sql, pattern, expected, contexto) {
 // producao e o diff ainda os acusa). O `filter-diff` usa este dump para
 // descartar esse ruido; o que nao bater com o dump continua sendo drift.
 export const CANONICAL_DUMP_FILE = 'drift-canonical.sql';
+export const CANONICAL_PRIVILEGE_FILE = 'drift-canonical-privileges.sql';
 
 // Mesma lista de schemas que o gate E40 compara.
 export const CANONICAL_DUMP_SCHEMAS = [
@@ -1155,7 +1156,7 @@ export function buildCanonicalPrivilegeSql(schemas) {
     "cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) as p(priv)",
     "where has_table_privilege(l.r, format('%I.%I', t.esquema, t.nome), p.priv)",
     'union all',
-    'select format(\'create policy "%s" on "%s"."%s";\', pol.polname, pol.schemaname, pol.tablename)',
+    'select format(\'create policy "%s" on "%s"."%s";\', pol.policyname, pol.schemaname, pol.tablename)',
     'from pg_policies pol',
     'where pol.schemaname in (select n from schemas)',
     'order by 1;',
@@ -2716,6 +2717,16 @@ export function runCli(argv = process.argv.slice(2), rootDir = process.cwd()) {
     const canonicalPath = arg(argv, '--canonical') ?? (workdir ? join(workdir, CANONICAL_DUMP_FILE) : undefined);
     if (canonicalPath && existsSync(canonicalPath)) {
       canonical = loadCanonicalState(readFileSync(canonicalPath, 'utf8'));
+      const privilegesPath =
+        arg(argv, '--canonical-privileges') ?? (workdir ? join(workdir, CANONICAL_PRIVILEGE_FILE) : undefined);
+      if (privilegesPath && existsSync(privilegesPath)) {
+        canonical = mergeCanonicalPrivileges(canonical, readFileSync(privilegesPath, 'utf8'));
+      } else {
+        console.error(
+          'drift-baseline: aviso: sem probe de privilegio canonico; comparacao de GRANT/REVOKE e policy fica desligada',
+        );
+        canonical = { policies: new Set(), acls: new Map(), funcoes: canonical.funcoes };
+      }
       console.error(
         `drift-baseline: referencia canonica ${canonicalPath} (${canonical.policies.size} policy(ies), ${canonical.acls.size} tabela(s), ${canonical.funcoes.size} funcao(oes))`,
       );
