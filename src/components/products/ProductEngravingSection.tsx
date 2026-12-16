@@ -113,6 +113,7 @@ export const ProductEngravingSection = memo(
             price: productPrice,
             imageUrl: productImageUrl ?? null,
             categoryName: categoryName ?? null,
+            variantId: selectedVariantId ?? null,
           },
         },
       });
