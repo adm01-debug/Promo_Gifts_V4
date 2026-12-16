@@ -1,5 +1,5 @@
--- Migration: 20261226000000_xbz_ficha_pela_segunda_api
--- Rollback: supabase/rollbacks/20261226000000_rollback.sql
+-- Migration: 20261226000100_xbz_ficha_pela_segunda_api
+-- Rollback: supabase/rollbacks/20261226000100_rollback.sql
 --
 -- CAUSA (medida em producao, 16/12/2026, somente leitura):
 --   A ficha da XBZ (camada site_data da Bronze) vinha da leitura do site por um leitor pago, que responde
@@ -121,7 +121,7 @@ BEGIN
        OR (p.engraving_type IS NULL            AND f.gravacao IS NOT NULL));
   GET DIAGNOSTICS v_prata = ROW_COUNT;
 
-  DROP TABLE _ficha;
+  DROP TABLE IF EXISTS _ficha;
   RETURN jsonb_build_object('recebidos', v_recebidos, 'linhas_bronze', v_linhas, 'prata_completada', v_prata, 'ts', now());
 END;
 $fn$;
