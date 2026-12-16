@@ -169,10 +169,9 @@ export async function authorize(
     };
   }
 
-  // Normaliza roles desconhecidas para rank 0 (sem privilegio) de forma segura.
-  const rankOf = (
-    r: AppRole | string | null,
-  ): number => (rankOf(r));
+  // rankOf vem de roles.ts (SSOT): roles desconhecidas caem em rank 0 (sem
+  // privilegio). Nao redefinir localmente — uma constante sombreando o import
+  // vira recursao infinita (RangeError) em toda chamada de authorize().
 
   const userRoles = (roles ?? []).map((r) => r.role as AppRole);
   const highestRole: AppRole | null = userRoles.length
