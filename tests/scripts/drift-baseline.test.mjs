@@ -39,7 +39,7 @@ import {
 // `prepareWorkdir` roda `supabase db dump` e `psql` contra o projeto linkado.
 // Nos testes a execucao e injetada: escreve o arquivo pedido (`-f`/`--output`)
 // e devolve status 0, sem rede.
-function fakeExec(argv) {
+function fakeExec(_comando, argv = []) {
   const withFlag = (flag) => {
     const i = argv.indexOf(flag);
     return i >= 0 ? argv[i + 1] : undefined;
@@ -377,6 +377,8 @@ describe('prepareWorkdir', () => {
     expect(res.replayed).toEqual(['20260928212000_back_link.sql', '20261016090000_nova.sql']);
     expect(readdirSync(join(out, 'supabase', 'migrations')).sort(byCodeUnit)).toEqual([
       REPLAY_SEED_NAME,
+      '20261015139997_drift_replay_schema_grants.sql',
+      '20261015139998_drift_replay_owner_role.sql',
       '20261015140000_baseline_schema.sql',
       '20261015140001_drift_replay_cron_seed.sql',
       '20261015140002_20260928212000_back_link.sql',
@@ -476,9 +478,13 @@ describe('filterDiff com referencia canonica', () => {
     expect(filterDiff(diff, [], canonical())).toEqual([diff]);
   });
 
-  it('a ACL do dump nao vale como prova: sem probe, privilegio nao e descartado', () => {
+  it('sem probe, nenhum GRANT/REVOKE e descartado (o dump sozinho nao e prova de privilegio)', () => {
     const diff = 'REVOKE SELECT ON TABLE "public"."t" FROM "authenticated";';
-    expect(filterDiff(diff, [], loadCanonicalState(DUMP_CANONICO))).toEqual([diff]);
+    const soDump = { policies: new Set(), acls: new Map(), funcoes: loadCanonicalState(DUMP_CANONICO).funcoes };
+    expect(filterDiff(diff, [], soDump)).toEqual([diff]);
+    const soProbeSemLinha = mergeCanonicalPrivileges(loadCanonicalState(DUMP_CANONICO), 'select 1;\n');
+    expect(filterDiff(diff, [], soProbeSemLinha)).toEqual([diff]);
+    expect(filterDiff(diff, [], canonical())).toEqual([]);
   });
 
   it('descarta CREATE OR REPLACE FUNCTION com corpo identico depois de tirar comentario', () => {
@@ -802,6 +808,8 @@ describe('prepareWorkdir — nomes de migration com caracteres especiais', () =>
     expect(res.replayed).toEqual(names);
     expect(readdirSync(join(out, 'supabase', 'migrations')).sort(byCodeUnit)).toEqual([
       REPLAY_SEED_NAME,
+      '20261015139997_drift_replay_schema_grants.sql',
+      '20261015139998_drift_replay_owner_role.sql',
       '20261015140000_baseline_schema.sql',
       '20261015140001_drift_replay_cron_seed.sql',
       `20261015140002_${names[0]}`,
