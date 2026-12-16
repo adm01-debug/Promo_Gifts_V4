@@ -1082,6 +1082,19 @@ function porSchemaDeAcl(texto) {
   return out;
 }
 
+// Cada GRANT roda isolado: schema/objeto ausente no replay nao derruba os demais.
+function blocoAclTolerante(sqlAcl) {
+  const statements = sqlAcl
+    .split(';')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  return (
+    'DO $acl$\nDECLARE\n  v_stmt text;\nBEGIN\n  FOREACH v_stmt IN ARRAY ARRAY[' +
+    statements.map((st) => JSON.stringify(st.replace(/\s+/g, ' '))).join(', ') +
+    '] LOOP\n    BEGIN\n      EXECUTE v_stmt;\n    EXCEPTION WHEN undefined_object OR undefined_schema OR undefined_table OR undefined_function OR undefined_column OR duplicate_object OR invalid_schema_name THEN\n      RAISE WARNING \'ACI-ACL-SKIP: %\', SQLERRM;\n    END;\n  END LOOP;\nEND\n$acl$;\n'
+  );
+}
+
 export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef }) {
   // projectRef entra numa string TOML: aspas/quebra de linha reescreveriam o
   // config.toml (ex.: trocar major_version do shadow).
@@ -1133,7 +1146,7 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
   const prodDumpFile = join(outDir, 'drift-canonical-acl.sql');
   const dump = spawnSync(
     'supabase',
-    ['db', 'dump', '--workdir', outDir, '--linked', '--schema', ACL_REPLAY_SCHEMAS.join(','), '-f', prodDumpFile],
+    ['db', 'dump', '--workdir', rootDir, '--linked', '--schema', ACL_REPLAY_SCHEMAS.join(','), '-f', prodDumpFile],
     { encoding: 'utf8', env: process.env },
   );
   if (dump.status !== 0 || !existsSync(prodDumpFile)) {
@@ -1142,7 +1155,10 @@ export function prepareWorkdir({ rootDir, outDir, appliedVersions, projectRef })
         String(dump.stderr || dump.error || '').trim().split('\n').slice(-5).join('\n'),
     );
   }
-  writeFileSync(join(outMigrations, seedFile(REPLAY_ACL_FILE, 1n)), buildReplayAclSql({ prodDumpSql: readFileSync(prodDumpFile, 'utf8') }));
+  writeFileSync(
+    join(outMigrations, seedFile(REPLAY_ACL_FILE, 1n)),
+    blocoAclTolerante(buildReplayAclSql({ prodDumpSql: readFileSync(prodDumpFile, 'utf8') })),
+  );
   writeFileSync(join(outMigrations, seedFile(REPLAY_GRANTS_FILE, 1n)), REPLAY_GRANTS_SQL);
   writeFileSync(join(outMigrations, REPLAY_SEED_NAME), REPLAY_SEED_SQL);
   writeFileSync(join(outMigrations, baseline.name), sanitized.sql + sanitized.seeds);
