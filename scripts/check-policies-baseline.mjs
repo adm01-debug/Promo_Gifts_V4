@@ -485,7 +485,6 @@ async function main() {
     (p) =>
       isPublicOpenPolicy(p) &&
       !isAddedPlanned(p, plannedKeys) &&
-<<<<<<< HEAD
       // Gate 1.13 ficou cronicamente vermelho na main (run 152392759454) porque
       // a propria baseline assinada ja continha 27 policies abertas (SELECT
       // ref_*_public/_read_all) e, como o hash cobre so qual/with_check, toda
@@ -493,14 +492,6 @@ async function main() {
       // falha sem PR e sem migration. Baseline assinada = aprovacao do PO: a
       // policy que o baseline ja carrega nao e adicao nova (a comparacao de
       // qual/with_check dessas 27 continua sendo feita em `changed`).
-=======
-      // Gate 1.13 ficou cronicamente vermelho porque a propria baseline assinada ja
-      // continha 27 policies abertas (SELECT ref_*_public/_read_all) e, como o hash
-      // cobre so qual/with_check, toda re-assinatura legitima (mudanca de cmd/roles)
-      // as trazia como "novas" - falha sem PR e sem migration. Baseline assinada =
-      // aprovacao do PO: policy que o baseline ja carrega nao e adicao nova (o
-      // qual/with_check dessas 27 continua sendo comparado em `changed`).
->>>>>>> afb2dbdf8d (fix(ci): Gate 1 verde - baseline assinada nao conta como policy nova, snapshot de crons ordenado e teste live do monitor)
       !baselineByKey.has(policyKey(p)),
   );
   const addedNonE043 = addedAll.filter((p) => !isPublicOpenPolicy(p));
