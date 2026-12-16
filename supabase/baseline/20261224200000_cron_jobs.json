@@ -105,6 +105,16 @@
     "active": true
   },
   {
+    "jobname": "ci-vitality-monitor",
+    "schedule": "53 * * * *",
+    "active": true
+  },
+  {
+    "jobname": "ci-vitality-retention",
+    "schedule": "27 4 * * *",
+    "active": true
+  },
+  {
     "jobname": "cleanup-edge-rate-limits",
     "schedule": "37 * * * *",
     "active": true
@@ -112,16 +122,6 @@
   {
     "jobname": "cleanup-expired-auth-sessions",
     "schedule": "0 4 * * *",
-    "active": true
-  },
-  {
-    "jobname": "cleanup-expired-collections-trash",
-    "schedule": "25 2 * * *",
-    "active": true
-  },
-  {
-    "jobname": "cleanup-expired-favorites-trash",
-    "schedule": "15 2 * * *",
     "active": true
   },
   {
@@ -200,6 +200,11 @@
     "active": true
   },
   {
+    "jobname": "crm_callback_alerts",
+    "schedule": "* * * * *",
+    "active": true
+  },
+  {
     "jobname": "cron_job_run_details_purge_weekly",
     "schedule": "0 4 * * 0",
     "active": true
@@ -216,7 +221,7 @@
   },
   {
     "jobname": "dispatcher-failure-alert",
-    "schedule": "5,20,35,50 * * * *",
+    "schedule": "3,13,23,33,43,53 * * * *",
     "active": true
   },
   {
@@ -228,6 +233,11 @@
     "jobname": "dispatcher-log-sync",
     "schedule": "*/2 * * * *",
     "active": false
+  },
+  {
+    "jobname": "expire-discount-approval-requests",
+    "schedule": "45 3 * * *",
+    "active": true
   },
   {
     "jobname": "expire-product-novelties",
@@ -260,6 +270,11 @@
     "active": true
   },
   {
+    "jobname": "fotos-api-enfileirar",
+    "schedule": "50 0-7 * * *",
+    "active": true
+  },
+  {
     "jobname": "frontend-telemetry-retention",
     "schedule": "40 3 * * *",
     "active": true
@@ -271,7 +286,7 @@
   },
   {
     "jobname": "hash-product-images",
-    "schedule": "26 9-23/2 * * *",
+    "schedule": "4,14,24,34,44,54 * * * *",
     "active": true
   },
   {
@@ -425,6 +440,11 @@
     "active": true
   },
   {
+    "jobname": "preco-conferido-api",
+    "schedule": "47 * * * *",
+    "active": true
+  },
+  {
     "jobname": "process-pending-products",
     "schedule": "47 * * * *",
     "active": true
@@ -467,11 +487,6 @@
   {
     "jobname": "purge-spr-history-daily",
     "schedule": "30 3 * * *",
-    "active": true
-  },
-  {
-    "jobname": "purge_crm_callback_events_daily",
-    "schedule": "17 3 * * *",
     "active": true
   },
   {
@@ -522,6 +537,11 @@
   {
     "jobname": "refresh-category-ancestors",
     "schedule": "7 1 * * *",
+    "active": true
+  },
+  {
+    "jobname": "refresh-mv-catalogo",
+    "schedule": "28 */2 * * *",
     "active": true
   },
   {
@@ -660,6 +680,21 @@
     "active": true
   },
   {
+    "jobname": "spot-catalog-daily-sync",
+    "schedule": "15 * * * *",
+    "active": true
+  },
+  {
+    "jobname": "spot-cust-promote-daily",
+    "schedule": "0 6 * * *",
+    "active": true
+  },
+  {
+    "jobname": "spot-cust-weekly-sync",
+    "schedule": "*/10 4-5 * * 0",
+    "active": true
+  },
+  {
     "jobname": "spot-estoque-parado-alerta",
     "schedule": "*/30 * * * *",
     "active": true
@@ -672,6 +707,11 @@
   {
     "jobname": "spot-relink-family-images",
     "schedule": "22,52 1-8 * * *",
+    "active": true
+  },
+  {
+    "jobname": "spot-removed-sweep",
+    "schedule": "45 4 * * *",
     "active": true
   },
   {
@@ -741,7 +781,7 @@
   },
   {
     "jobname": "sync-is-stockout-universal",
-    "schedule": "0,15,30,45 * * * *",
+    "schedule": "0,10,20,30,40,50 * * * *",
     "active": true
   },
   {
@@ -797,6 +837,11 @@
   {
     "jobname": "video-recover-stuck",
     "schedule": "13,28,43,58 * * * *",
+    "active": true
+  },
+  {
+    "jobname": "webhook-outbox-processor",
+    "schedule": "*/2 * * * *",
     "active": true
   },
   {
