@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1d422a5f810f873676998675462b89d86b25418c",
+  "sha": "967545cd09c2c277a1624fd859ae3e30f5663fc2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 03:31 UTC",
+  "generated_at": "2026-12-16 03:49 UTC",
   "files_total": 13058,
   "code_files": 10770,
   "code_lines": 1538878
@@ -580434,10 +580434,19 @@
   }
  },
  "git": {
-  "sha": "1d422a5f810f873676998675462b89d86b25418c",
+  "sha": "967545cd09c2c277a1624fd859ae3e30f5663fc2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "967545c",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)",
+    "files": [
+     "supabase/baseline/20261224231000_cron_jobs.json"
+    ]
+   },
    {
     "sha": "1d422a5",
     "date": "2026-12-16",
@@ -580834,15 +580843,6 @@
     "files": [
      ".github/workflows/codeql.yml"
     ]
-   },
-   {
-    "sha": "be6bb00",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump github/codeql-action/analyze from 4.39.5 to 4.39.6 (#5406)",
-    "files": [
-     ".github/workflows/codeql.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -580857,6 +580857,10 @@
    [
     "package.json",
     4
+   ],
+   [
+    "supabase/baseline/20261224231000_cron_jobs.json",
+    2
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -580876,10 +580880,6 @@
    ],
    [
     "supabase/migrations/20261214140000_relock_esteira_rpcs_internas.sql",
-    2
-   ],
-   [
-    ".github/workflows/codeql.yml",
     2
    ],
    [
@@ -580923,7 +580923,7 @@
     1
    ],
    [
-    "supabase/baseline/20261224231000_cron_jobs.json",
+    "supabase/baseline/20261224231000_event_triggers.json",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1d422a5f810f873676998675462b89d86b25418c",
+  "commit": "967545cd09c2c277a1624fd859ae3e30f5663fc2",
   "branch": "main",
-  "data_commit": "2026-12-16T03:30:18Z",
+  "data_commit": "2026-12-16T03:47:41Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "967545cd",
+    "data": "2026-12-16",
+    "assunto": "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)"
+   },
    {
     "sha": "1d422a5f",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "9649ac5e",
     "data": "2026-12-14",
     "assunto": "fix(orcamentos): ligar o portal publico de aprovacao na rota /aprovacao/:token (#5429)"
-   },
-   {
-    "sha": "bbd0142a",
-    "data": "2026-12-14",
-    "assunto": "chore(main): release gifts-store 1.29.1 (#5424)"
    }
   ],
   "arquivos_mudados_7d": 13256,
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 132
+    "mudancas": 131
    },
    {
     "pasta": "tests/edge-functions/live",
