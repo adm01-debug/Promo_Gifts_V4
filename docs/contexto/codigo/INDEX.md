@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `feb2602a75f71619dd0e01d40461e39fdcc8196f` (2026-12-16T11:32:36-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `078d5bae1849e41b572b9a8dddf8207c44e5e155` (2026-12-16T11:43:08-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6139), SQL (4155), Markdown (1735), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
+- linguagens: TypeScript (6139), SQL (4157), Markdown (1735), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13146 |
+| arquivos_total | 13148 |
 | arquivos_codigo | 6638 |
 | linhas_codigo | 1209794 |
 | rotas | 175 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 810 |
 | edge_functions | 116 |
 | tabelas | 612 |
-| migrations | 3427 |
+| migrations | 3428 |
 | cron_jobs | 191 |
 | testes | 3167 |
 | workflows | 94 |
@@ -715,7 +715,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58168 nós · 99515 arestas · 3308 comunidades · grafo do commit `feb2602a`
+- 58168 nós · 99515 arestas · 3308 comunidades · grafo do commit `078d5bae`
 - comunidades maiores: vitest (1123), ref_components (888), ref_integrations (728), ref_node_child_process (501), react-router-dom (487), @tanstack/react-query (484), ref_hooks (477), ref_node_fs (443), react (442), ref_types (400), sonner (382), gotoAndSettle (377)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -1336,6 +1336,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-16 `078d5bae` fix(db): cada cor da XBZ ganha a própria foto, inclusive em produto sem foto (#5494)
 - 2026-12-16 `feb2602a` fix(db): ficha da XBZ em versão nova que passa na verificação prévia (#5502)
 - 2026-12-16 `0325a8a4` fix(catalogo): bolinha da cor troca a foto do card (#5499)
 - 2026-12-16 `9882eb76` feat(db): ficha da XBZ passa a vir da segunda API (#5491)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `1f932e32` fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)
 - 2026-12-16 `7f81e379` fix(db): medidas longas não travam mais a promoção do kit (#5485)
 - 2026-12-16 `0dcb7b6c` chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)
-- 2026-12-16 `203ed15c` fix(db): fotos dos produtos sem imagem passam a vir da API do fornecedor (#5463)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

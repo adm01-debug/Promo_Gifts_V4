@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "feb2602a75f71619dd0e01d40461e39fdcc8196f",
+  "commit": "078d5bae1849e41b572b9a8dddf8207c44e5e155",
   "branch": "main",
-  "data_commit": "2026-12-16T11:32:36-03:00",
+  "data_commit": "2026-12-16T11:43:08-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "078d5bae",
+    "data": "2026-12-16",
+    "assunto": "fix(db): cada cor da XBZ ganha a própria foto, inclusive em produto sem foto (#5494)"
+   },
    {
     "sha": "feb2602a",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "baca4755",
     "data": "2026-12-15",
     "assunto": "fix(ci): remove do catálogo a exceção órfã do xbz-image-uploader (#5454)"
-   },
-   {
-    "sha": "1485b735",
-    "data": "2026-12-14",
-    "assunto": "chore(edge): remove o stub morto xbz-image-uploader (#5446)"
    }
   ],
-  "arquivos_mudados_7d": 13269,
+  "arquivos_mudados_7d": 13271,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13146,
+  "arquivos_total": 13148,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209794,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 612,
-  "migrations": 3427,
+  "migrations": 3428,
   "cron_jobs": 191,
   "testes": 3167,
   "workflows": 94,

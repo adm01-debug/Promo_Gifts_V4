@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "feb2602a75f71619dd0e01d40461e39fdcc8196f",
+  "sha": "078d5bae1849e41b572b9a8dddf8207c44e5e155",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 14:34 UTC",
-  "files_total": 13079,
-  "code_files": 10791,
-  "code_lines": 1540839
+  "generated_at": "2026-12-16 14:44 UTC",
+  "files_total": 13081,
+  "code_files": 10793,
+  "code_lines": 1541045
  },
  "version": "1.3.2",
- "facts_hash": "26b8fb929346d2de",
+ "facts_hash": "13229647bb376470",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4155,
+   ".sql": 4157,
    ".ts": 3706,
    ".tsx": 2433,
    ".mjs": 470,
@@ -93271,6 +93271,7 @@
    "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
    "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
    "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
+   "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93715,6 +93716,7 @@
    "supabase/rollbacks/20261225220000_rollback.sql",
    "supabase/rollbacks/20261225230000_rollback.sql",
    "supabase/rollbacks/20261226000100_rollback.sql",
+   "supabase/rollbacks/20261226010000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -139666,8 +139668,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3425,
-   "lines": 289284,
+   "files": 3426,
+   "lines": 289394,
    "tables": [
     "...",
     "admin_audit_log",
@@ -139766,8 +139768,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 445,
-   "lines": 36702,
+   "files": 446,
+   "lines": 36798,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -551433,6 +551435,10 @@
    "lines": 175,
    "uses_service_role": true
   },
+  "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql": {
+   "path": "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
+   "lines": 110
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -553356,6 +553362,10 @@
   "supabase/rollbacks/20261226000100_rollback.sql": {
    "path": "supabase/rollbacks/20261226000100_rollback.sql",
    "lines": 177
+  },
+  "supabase/rollbacks/20261226010000_rollback.sql": {
+   "path": "supabase/rollbacks/20261226010000_rollback.sql",
+   "lines": 96
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -580858,10 +580868,21 @@
   }
  },
  "git": {
-  "sha": "feb2602a75f71619dd0e01d40461e39fdcc8196f",
+  "sha": "078d5bae1849e41b572b9a8dddf8207c44e5e155",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "078d5ba",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(db): cada cor da XBZ ganha a própria foto, inclusive em produto sem foto (#5494)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
+     "supabase/rollbacks/20261226010000_rollback.sql"
+    ]
+   },
    {
     "sha": "feb2602",
     "date": "2026-12-16",
@@ -581184,22 +581205,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "eb42bbb",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(champions): marca a porta antiga como obsoleta e corrige o comentário do sync (#5442)",
-    "files": [
-     "docs/promo-champions/README.md",
-     "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    16
+    17
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
@@ -581216,6 +581227,14 @@
    [
     "package.json",
     2
+   ],
+   [
+    "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261226010000_rollback.sql",
+    1
    ],
    [
     "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
@@ -581267,14 +581286,6 @@
    ],
    [
     "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261225200000_rollback.sql",
-    1
-   ],
-   [
-    "scripts/check-policies-baseline.mjs",
     1
    ]
   ]
