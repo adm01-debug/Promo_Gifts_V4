@@ -424,6 +424,8 @@ export default function ProductDetail() {
             productPrice={product.price ?? 0}
             productImageUrl={product.images?.[0]}
             categoryName={product.category?.name}
+            selectedVariantId={selectedVariation?.id ?? null}
+            selectedVariantSku={selectedVariation?.sku ?? null}
           />
         </Suspense>
 
