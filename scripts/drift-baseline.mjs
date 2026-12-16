@@ -567,6 +567,16 @@ const REPLAY_DATA_ASSERTION_CAVEAT = new Map([
       replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
     },
   ],
+  [
+    // Confere que os 17 tons de destino existem em color_variations; o shadow não
+    // tem linhas, então a conta dá 17 e a migration abortaria (E40 de 16/12).
+    '20261226030000_cores_mesmo_nome_mesmo_tom.sql',
+    {
+      statement:
+        'IF (SELECT count(*) FROM _alvo a WHERE (SELECT count(*) FROM public.color_variations v WHERE v.name = a.nome AND v.is_active) <> 1) > 0 THEN',
+      replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
+    },
+  ],
 ]);
 
 function neutralizarConferenciaDeDados(fileName, sql) {
