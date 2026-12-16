@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): regra de cor igual ao de-para unificado e 140 variações restantes no tom aprovado (#5512)",
    "fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)",
    "chore(db): retrato de rotinas com a conferência de preço pela API (#5514)",
    "fix(db): preço confirmado pela API deixa de aparecer como defasado (#5498)",
-   "fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)",
-   "fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)"
+   "fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
