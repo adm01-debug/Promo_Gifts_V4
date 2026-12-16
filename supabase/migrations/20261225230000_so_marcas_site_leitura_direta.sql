@@ -133,7 +133,9 @@ DECLARE
            AND site_url = rec.source_url;$b$],
     -- 4. mapa do site na fila das categorias
     [c_alvo[3][1], $a$      url                  := 'https://r.jina.ai/' || rec.site_url,
-      headers              := v_headers,$a$, $b$      url                  := rec.site_url,
+      headers              := v_headers,$a$, $b$      url                  := CASE rec.slug
+                                WHEN 'sitemap-xml' THEN 'https://www.somarcas.com.br/STMP_NEW/nsitemap.xml'
+                                ELSE rec.site_url END,
       headers              := jsonb_build_object('User-Agent', 'PromoGifts-catalogo/1.0'),$b$],
     [c_alvo[3][1], $a$  -- Enfileira apenas categorias COM site_url (não usa Jina Search)$a$, $b$  -- O mapa do site e relido uma vez por dia: e dele que saem os enderecos dos produtos novos
   UPDATE sm_category_pages
@@ -175,6 +177,7 @@ BEGIN
 END
 $mig$;
 
-INSERT INTO public.sm_category_pages (name, slug, site_url, status)
-VALUES ('Mapa do site (sitemap)', 'sitemap-xml', 'https://www.somarcas.com.br/STMP_NEW/nsitemap.xml', 'pending')
+-- category_id 0: site_url e coluna gerada e a fila exige que ela exista; o endereco real esta na rotina.
+INSERT INTO public.sm_category_pages (name, slug, category_id, status)
+VALUES ('Mapa do site (sitemap)', 'sitemap-xml', 0, 'pending')
 ON CONFLICT (slug) DO NOTHING;
