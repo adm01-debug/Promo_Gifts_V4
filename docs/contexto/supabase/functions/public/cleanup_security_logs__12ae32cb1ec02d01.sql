@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.cleanup_security_logs()
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   _token_failures_deleted      int := 0;
@@ -23,14 +23,8 @@ BEGIN
   )
   SELECT count(*) INTO _bot_log_deleted FROM d;
 
-  -- admin_audit_log: retenção harmonizada para 90 dias (era 365d — inconsistente)
-  WITH d AS (
-    DELETE FROM public.admin_audit_log 
-    WHERE created_at < now() - INTERVAL '90 days'
-      AND action != 'client_error'
-    RETURNING 1
-  )
-  SELECT count(*) INTO _audit_log_deleted FROM d;
+  -- admin_audit_log: auditoria nunca é apagada por idade (regra do dono). A chave
+  -- admin_audit_log_deleted continua no retorno, sempre 0.
 
   -- client_error: retenção agressiva de 7 dias (ruído de dev)
   WITH d AS (

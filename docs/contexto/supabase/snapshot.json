@@ -152209,15 +152209,6 @@
         },
         {
           "active": true,
-          "command": "\n      DELETE FROM public.favorite_items_trash\n      WHERE expires_at IS NOT NULL\n        AND expires_at < now();\n    ",
-          "database": "postgres",
-          "jobid": 546,
-          "jobname": "cleanup-expired-favorites-trash",
-          "schedule": "15 2 * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "SELECT net.http_post(url:='https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/cleanup-notifications',headers:=jsonb_build_object('Content-Type','application/json','x-cron-secret',public.get_edge_function_secret('CRON_SECRET')),body:='{\"trigger\":\"cron\"}'::jsonb,timeout_milliseconds:=55000)",
           "database": "postgres",
           "jobid": 547,
@@ -152511,15 +152502,6 @@
           "jobid": 582,
           "jobname": "process-scheduled-reports",
           "schedule": "5 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "SELECT public.purge_old_crm_callback_events();",
-          "database": "postgres",
-          "jobid": 583,
-          "jobname": "purge_crm_callback_events_daily",
-          "schedule": "17 3 * * *",
           "username": "postgres"
         },
         {
@@ -152826,15 +152808,6 @@
           "jobid": 618,
           "jobname": "cleanup-request-rate-limits",
           "schedule": "23 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "SELECT public.fn_cron_safe_run(9008003::bigint, 'SELECT public.cleanup_expired_collection_trash();', 30000, 'cleanup-coll-trash');",
-          "database": "postgres",
-          "jobid": 619,
-          "jobname": "cleanup-expired-collections-trash",
-          "schedule": "25 2 * * *",
           "username": "postgres"
         },
         {
@@ -158012,12 +157985,14 @@
             {
               "file": "supabase/migrations/20261209080003_retencao_agenda_limpezas_orfas.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
-          "cron": [
-            "619:cleanup-expired-collections-trash"
-          ],
+          "code_total_files": 3,
+          "cron": [],
           "db": [],
           "triggers": [],
           "views": []
@@ -158533,9 +158508,13 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "550:cleanup-security-logs"
           ],
@@ -158545,10 +158524,10 @@
         },
         "comment": "Migrada do Lovable em 2026-05-22 (Lote F). Poda logs de seguranca. Agendar pg_cron diario.",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "f5fc730e4e0a3b47",
+        "definition_sha": "65e4cf1d02a90041",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -165346,9 +165325,13 @@
             {
               "file": "supabase/migrations/20261112120900_fix_password_reset_request_rpc_anon.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -165359,7 +165342,7 @@
           "search_path=public, pg_catalog, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "f44f4ee53b9d2a0f",
+        "definition_sha": "6c8389cd47cb3d4a",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -168939,7 +168922,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 55,
+          "code_total_files": 56,
           "cron": [
             "210:purge-expired-security",
             "212:refresh-mv-supplier-reliability",
@@ -169014,7 +168997,6 @@
             "616:xbz-site-scrape",
             "617:frontend-telemetry-retention",
             "618:cleanup-request-rate-limits",
-            "619:cleanup-expired-collections-trash",
             "620:snapshot-hardening-daily",
             "635:webhook-outbox-processor",
             "639:refresh-mv-catalogo",
@@ -211314,12 +211296,14 @@
             {
               "file": "supabase/migrations/20261207013000_reconcilia_crons_fora_de_banda.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261224232000_auditoria_guardada_para_sempre.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
-          "cron": [
-            "583:purge_crm_callback_events_daily"
-          ],
+          "code_total_files": 2,
+          "cron": [],
           "db": [],
           "triggers": [],
           "views": []
@@ -212549,9 +212533,13 @@
             {
               "file": "supabase/migrations/20261112120900_fix_password_reset_request_rpc_anon.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -212563,7 +212551,7 @@
         ],
         "definition": null,
         "definition_sha": "9f84fd9cc13e1479",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -252340,6 +252328,12 @@
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.magazine_recipient_progress(p_code text, p_open_id uuid, p_page_index integer)",
         "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.request_password_reset(p_email text)",
+        "severity": "INFO"
       }
     ],
     "migrations": [
@@ -271726,6 +271720,18 @@
         "name": null,
         "statements": null,
         "version": "20261224231000"
+      },
+      {
+        "name": "auditoria_guardada_para_sempre",
+        "statements": 4,
+        "statements_sha": "da9c9f31ea3da5c2",
+        "version": "20261224232000"
+      },
+      {
+        "name": "pedido_nova_senha_volta_para_deslogado",
+        "statements": 3,
+        "statements_sha": "2258d6d449434e07",
+        "version": "20261225120000"
       }
     ],
     "policies": [

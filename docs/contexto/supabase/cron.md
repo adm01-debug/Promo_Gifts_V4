@@ -94,7 +94,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 543 | backfill-queue-reap-stuck | `2,17,32,47 * * * *` | sim | postgres | postgres | `SELECT public.fn_backfill_queue_reap_stuck(30, 5);` |
 | 544 | category-resync-weekly | `0 2 * * 0` | sim | postgres | postgres | `SELECT public.fn_resync_all_category_counts()` |
 | 545 | cleanup-expired-auth-sessions | `0 4 * * *` | sim | postgres | postgres | `SELECT public.cleanup_expired_auth_sessions()` |
-| 546 | cleanup-expired-favorites-trash | `15 2 * * *` | sim | postgres | postgres | `       DELETE FROM public.favorite_items_trash       WHERE expires_at IS NOT NULL         AND expires_at < now();     ` |
 | 547 | cleanup-notifications | `10 3 * * *` | sim | postgres | postgres | `SELECT net.http_post(url:='https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/cleanup-notifications',headers:=jsonb_build_object('Content-Type','application/json','x-cron-secret',public.get_edge_function_secret('CRON_SECRET')),body:='{"trigger":"cron"}'::jsonb,timeout_milliseconds:=55000)` |
 | 548 | cleanup-novelties | `5 4 * * *` | sim | postgres | postgres | `SELECT net.http_post(url:='https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/cleanup-novelties',headers:=jsonb_build_object('Content-Type','application/json','x-cron-secret',public.get_edge_function_secret('CRON_SECRET')),body:='{"trigger":"cron"}'::jsonb,timeout_milliseconds:=55000)` |
 | 549 | cleanup-product-webhook-nonces-hourly | `17 * * * *` | sim | postgres | postgres | ` SELECT public.cleanup_expired_webhook_request_nonces(); ` |
@@ -128,7 +127,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 580 | pipeline-run-log-purge-weekly | `0 4 * * 0` | sim | postgres | postgres | `delete from public.pipeline_run_log where started_at < now() - interval '30 days';` |
 | 581 | populate-novelties-from-supplier | `5 3 * * *` | sim | postgres | postgres | `SELECT fn_populate_novelties_from_supplier()` |
 | 582 | process-scheduled-reports | `5 * * * *` | sim | postgres | postgres | `SELECT net.http_post(url:='https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/process-scheduled-reports',headers:=jsonb_build_object('Content-Type','application/json','x-cron-secret',public.get_edge_function_secret('CRON_SECRET')),body:='{"trigger":"cron"}'::jsonb,timeout_milliseconds:=55000)` |
-| 583 | purge_crm_callback_events_daily | `17 3 * * *` | sim | postgres | postgres | `SELECT public.purge_old_crm_callback_events();` |
 | 584 | purge-kit-quote-requests | `23 3 * * 0` | sim | postgres | postgres | `     DELETE FROM public.kit_quote_requests     WHERE created_at < now() - interval '30 days';   ` |
 | 585 | purge-kit-save-requests | `17 3 * * 0` | sim | postgres | postgres | `     DELETE FROM public.kit_save_requests     WHERE created_at < now() - interval '30 days';   ` |
 | 586 | purge-magazine-duplicate-requests | `31 3 * * 0` | sim | postgres | postgres | `     DELETE FROM public.magazine_duplicate_requests     WHERE created_at < now() - interval '30 days';   ` |
@@ -163,7 +161,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 616 | xbz-site-scrape | `1,31 1-8 * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(56::bigint, 'SELECT public.fn_xbz_site_tick(5, 20, 7);', 580000, 'xbz-site-scrape');` |
 | 617 | frontend-telemetry-retention | `40 3 * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(9008001::bigint, $q$DELETE FROM public.frontend_telemetry WHERE ctid IN (SELECT ctid FROM public.frontend_telemetry WHERE created_at < now() - interval '30 days' LIMIT 100000)$q$, 55000, 'telemetry-retention');` |
 | 618 | cleanup-request-rate-limits | `23 * * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(9008002::bigint, 'SELECT public.clean_old_rate_limits();', 30000, 'cleanup-request-rl');` |
-| 619 | cleanup-expired-collections-trash | `25 2 * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(9008003::bigint, 'SELECT public.cleanup_expired_collection_trash();', 30000, 'cleanup-coll-trash');` |
 | 620 | snapshot-hardening-daily | `5 4 * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(4410::bigint, 'SELECT public.snapshot_hardening_status();', 44000, 'hardening-snapshot');` |
 | 623 | backfill-supplier-external-id | `17 */6 * * *` | sim | postgres | postgres | `select public.fn_backfill_supplier_external_id();` |
 | 635 | webhook-outbox-processor | `*/2 * * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(311213::bigint, $q$SELECT public.fn_process_webhook_outbox_batch(50);$q$, 120000, 'webhook-outbox');` |

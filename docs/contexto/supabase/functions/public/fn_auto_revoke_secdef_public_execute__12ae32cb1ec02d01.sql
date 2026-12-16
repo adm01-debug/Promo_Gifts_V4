@@ -53,6 +53,8 @@ BEGIN
       'submit_quote_response', 'get_quote_token_by_value', 'check_login_rate_limit',
       -- Revista: link por cliente (2026-12-13) — abertura e progresso públicos
       'magazine_recipient_open', 'magazine_recipient_progress',
+      -- "Esqueci a senha" (2026-12-15): a tela de login chama sem sessão
+      'request_password_reset',
       -- Color matching
       'fn_match_canonical_color',
       -- *** FAVORITOS — adicionados 2026-06-22 ***
