@@ -19,8 +19,8 @@ Gerado automaticamente a cada hora pelo workflow `contexto.yml` (job `banco`) na
 
 | categoria | quantidade |
 |---|---|
-| tabelas | 516 |
-| colunas | 9430 |
+| tabelas | 517 |
+| colunas | 9438 |
 | views | 231 |
 | functions | 1556 |
 | triggers | 527 |
@@ -30,7 +30,7 @@ Gerado automaticamente a cada hora pelo workflow `contexto.yml` (job `banco`) na
 | extensões | 18 |
 | cron jobs | 175 |
 | filas pgmq | 0 |
-| migrations | 3438 |
+| migrations | 3439 |
 | buckets | 11 |
 | edge functions | n/d |
 | webhooks | 0 |

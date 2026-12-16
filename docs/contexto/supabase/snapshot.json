@@ -2017,6 +2017,110 @@
         "nullable": true,
         "position": 1,
         "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": true,
+        "position": 2,
+        "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "color_id_antes",
+        "nullable": true,
+        "position": 3,
+        "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "color_id_depois",
+        "nullable": true,
+        "position": 4,
+        "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ativo_antes",
+        "nullable": true,
+        "position": 5,
+        "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "principal_antes",
+        "nullable": true,
+        "position": 6,
+        "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "confianca_antes",
+        "nullable": true,
+        "position": 7,
+        "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "guardado_em",
+        "nullable": true,
+        "position": 8,
+        "schema": "archive",
+        "table": "cores_regra_20261216",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tabela",
+        "nullable": true,
+        "position": 1,
+        "schema": "archive",
         "table": "cores_unificadas_20261216",
         "type": "text"
       },
@@ -178609,9 +178713,13 @@
             {
               "file": "supabase/migrations/20261220110000_medallion_0_3_cores_xbz_fallback_e_requeue.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 25,
+          "code_total_files": 26,
           "cron": [],
           "db": [
             "public.fn_auto_vincular_cor_variante",
@@ -185195,9 +185303,13 @@
             {
               "file": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 12,
+          "code_total_files": 13,
           "cron": [],
           "db": [
             "public.fn_asia_stock_fast_sync",
@@ -188894,9 +189006,13 @@
             {
               "file": "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "public.fn_sm_category_seed",
@@ -272402,6 +272518,12 @@
         "statements": 3,
         "statements_sha": "fdf95875f3d9a103",
         "version": "20261226050000"
+      },
+      {
+        "name": "cores_regra_e_variacoes_restantes",
+        "statements": 20,
+        "statements_sha": "bd2e1643b32c4711",
+        "version": "20261226060000"
       }
     ],
     "policies": [
@@ -288472,6 +288594,21 @@
         "partition_key": null,
         "replica_identity": "default",
         "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "archive"
+      },
+      {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "cores_regra_20261216",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": false,
         "rls_forced": false,
         "schema": "archive"
       },

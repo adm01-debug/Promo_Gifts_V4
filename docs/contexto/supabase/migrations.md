@@ -3442,3 +3442,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261226030000 | [cores_mesmo_nome_mesmo_tom](migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql) | 15 |
 | 20261226040000 | [preco_conferido_pela_api](migrations/20261226040000_preco_conferido_pela_api.sql) | 5 |
 | 20261226050000 | [so_marcas_site_402_volta_para_fila](migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql) | 3 |
+| 20261226060000 | [cores_regra_e_variacoes_restantes](migrations/20261226060000_cores_regra_e_variacoes_restantes.sql) | 20 |

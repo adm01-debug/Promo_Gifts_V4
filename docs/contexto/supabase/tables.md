@@ -10,6 +10,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [archive.collection_item_reactions](tables/archive/collection_item_reactions.md) | table | sim | 2 | 8 | não | Reações anônimas a itens de coleções compartilhadas, identificadas por collection_id/item_id e anon_id; hashes reduzem a exposição de IP. |
 | [archive.comparison_reactions](tables/archive/comparison_reactions.md) | table | sim | 2 | 8 | não | Reações anônimas a itens de uma comparação compartilhada, identificados pelo comparison_id e item_index. |
 | [archive.conversation_delivery_status](tables/archive/conversation_delivery_status.md) | table | sim | 2 | 5 | não | Estado de entrega de eventos de conversa, com erro e timestamp da última atualização. |
+| [archive.cores_regra_20261216](tables/archive/cores_regra_20261216.md) | table | não | 0 | 8 | não |  |
 | [archive.cores_unificadas_20261216](tables/archive/cores_unificadas_20261216.md) | table | não | 0 | 5 | não |  |
 | [archive.favorite_item_reactions](tables/archive/favorite_item_reactions.md) | table | sim | 3 | 8 | não | Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas. |
 | [archive.magic_up_comments](tables/archive/magic_up_comments.md) | table | sim | 4 | 7 | não | Comentários de usuários sobre gerações Magic Up, com autoria de exibição e opção de visibilidade pública. |

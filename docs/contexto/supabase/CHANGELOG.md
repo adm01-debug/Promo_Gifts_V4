@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 18:19 UTC
+
+- **colunas** adicionado (8): `archive.cores_regra_20261216.ativo_antes`, `archive.cores_regra_20261216.color_id_antes`, `archive.cores_regra_20261216.color_id_depois`, `archive.cores_regra_20261216.confianca_antes`, `archive.cores_regra_20261216.guardado_em`, `archive.cores_regra_20261216.id`, `archive.cores_regra_20261216.principal_antes`, `archive.cores_regra_20261216.tabela`
+- **functions** alterado (3): `public.fn_match_canonical_color(p_name text, p_hex text)`, `public.fn_rebuild_color_swatches(p_product_id uuid)`, `public.fn_slugify(p_text text)`
+- **migrations** adicionado (1): `20261226060000_cores_regra_e_variacoes_restantes`
+- **tabelas** adicionado (1): `archive.cores_regra_20261216`
+
 ## 2026-12-16 17:15 UTC
 
 - **colunas** adicionado (6): `archive.sm_site_402_20261216.guardado_em`, `archive.sm_site_402_20261216.id`, `archive.sm_site_402_20261216.site_attempts`, `archive.sm_site_402_20261216.site_enqueued_at`, `archive.sm_site_402_20261216.site_last_error`, `archive.sm_site_402_20261216.site_status`
