@@ -374,6 +374,7 @@ INSERT INTO _corr VALUES
   ('bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, '38250', true, NULL::int, 1::int, false, NULL::numeric, NULL::numeric, NULL::numeric, ARRAY['weight_g']::text[]),
   ('bcfc0d02-44c6-48ae-8472-12b1a3f3d8e0'::uuid, '97529', true, NULL::int, 1::int, false, NULL::numeric, NULL::numeric, NULL::numeric, ARRAY['weight_g']::text[]);
 
+-- soft-delete-exempt: copia unica dos valores antigos, so para o desfazer; nunca recebe nem perde linha depois
 CREATE TABLE IF NOT EXISTS archive.pesos_medidas_20261216 AS
 SELECT 'ouro'::text AS camada, p.id, p.supplier_id, p.supplier_reference, p.weight_g, p.height_cm, p.width_cm, p.length_cm,
        p.locked_fields, now() AS guardado_em
