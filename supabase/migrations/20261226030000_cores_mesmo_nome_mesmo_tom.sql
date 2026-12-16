@@ -44,6 +44,7 @@ SELECT n.id, s.antigo, s.novo
   FROM public.produtos_padronizacao_variantes n
   JOIN _sc s ON s.supplier_id = n.supplier_id AND s.antigo = n.color_id AND s.k = public.fn_slugify(COALESCE(n.color_name, ''));
 
+-- soft-delete-exempt: copia unica dos valores antigos, so para o desfazer; nunca recebe nem perde linha depois
 CREATE TABLE IF NOT EXISTS archive.cores_unificadas_20261216 AS
 SELECT 'supplier_colors'::text AS tabela, id, antigo AS color_id_antes, novo AS color_id_depois, now() AS guardado_em FROM _sc
 UNION ALL SELECT 'product_variants', id, antigo, novo, now() FROM _pv
