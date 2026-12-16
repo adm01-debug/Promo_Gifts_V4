@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3428,
+ "migrations": 3429,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -893,6 +893,7 @@
   "fn_parse_paper_format",
   "fn_parse_paper_ruling",
   "fn_parse_paper_weight",
+  "fn_parse_peso_g",
   "fn_parse_product_dimensions",
   "fn_parse_product_weight",
   "fn_parse_sheet_count",
@@ -10341,6 +10342,19 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "archive.pesos_medidas_20261216": {
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261226020000_pesos_e_medidas_corrigidos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
