@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "203ed15c18dfbe5e0991cf90517631dfe73a9ac5",
+  "sha": "0dcb7b6c1300e8813554d6ee5ed5b04d23c9ca74",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 07:02 UTC",
+  "generated_at": "2026-12-16 08:06 UTC",
   "files_total": 13062,
   "code_files": 10774,
   "code_lines": 1539152
@@ -580553,10 +580553,19 @@
   }
  },
  "git": {
-  "sha": "203ed15c18dfbe5e0991cf90517631dfe73a9ac5",
+  "sha": "0dcb7b6c1300e8813554d6ee5ed5b04d23c9ca74",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0dcb7b6",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)",
+    "files": [
+     "supabase/baseline/20261224231000_cron_jobs.json"
+    ]
+   },
    {
     "sha": "203ed15",
     "date": "2026-12-16",
@@ -580914,58 +580923,6 @@
      "supabase/functions/_shared/rate-limit-guard.ts",
      "supabase/functions/check-login/index.ts"
     ]
-   },
-   {
-    "sha": "32052d8",
-    "date": "2026-12-14",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci)(deps): bump actions/setup-node from 7.1.0 to 7.2.0 (#4592)",
-    "files": [
-     ".github/workflows/auth-fuzz-weekly.yml",
-     ".github/workflows/bundle-size-report.yml",
-     ".github/workflows/capacity-growth-report.yml",
-     ".github/workflows/ci-metrics-weekly.yml",
-     ".github/workflows/ci.yml",
-     ".github/workflows/contexto.yml",
-     ".github/workflows/contract-tests.yml",
-     ".github/workflows/cron-failure-report.yml",
-     ".github/workflows/daily-flows-simulation.yml",
-     ".github/workflows/db-apply-migration.yml",
-     ".github/workflows/db-schema-drift-check.yml",
-     ".github/workflows/ddl-out-of-band-detector.yml",
-     ".github/workflows/deploy-edge-functions.yml",
-     ".github/workflows/deploy-vercel.yml",
-     ".github/workflows/drafts-index-check.yml",
-     ".github/workflows/edge-functions-drift-check.yml",
-     ".github/workflows/edge-integration-all.yml",
-     ".github/workflows/global-search-gate.yml",
-     ".github/workflows/inventario-estado-semanal.yml",
-     ".github/workflows/kit-coverage-integration.yml",
-     ".github/workflows/log-login-fuzz-weekly.yml",
-     ".github/workflows/magazine-flakiness.yml",
-     ".github/workflows/magazine-mutation.yml",
-     ".github/workflows/magazine-unit-tests.yml",
-     ".github/workflows/migration-dry-run.yml",
-     ".github/workflows/nightly-full.yml",
-     ".github/workflows/p0-suites.yml",
-     ".github/workflows/pdf-visual-regression.yml",
-     ".github/workflows/pgss-slo-report.yml",
-     ".github/workflows/policies-baseline.yml",
-     ".github/workflows/prod-health.yml",
-     ".github/workflows/quote-number-hardening-verify.yml",
-     ".github/workflows/required-checks-guard.yml",
-     ".github/workflows/schema-snapshot-export.yml",
-     ".github/workflows/security-definer-acl-multi-env.yml",
-     ".github/workflows/security.yml",
-     ".github/workflows/ssot-supabase.yml",
-     ".github/workflows/stock-rupture-fuzz.yml",
-     ".github/workflows/supabase-linter-gate.yml",
-     ".github/workflows/supabase-security-gate.yml",
-     ".github/workflows/ts-unused-ratchet.yml",
-     ".github/workflows/update-snapshots.yml",
-     ".github/workflows/visual-tests.yml",
-     ".github/workflows/wraparound-monitor-report.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -580983,7 +580940,7 @@
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
-    2
+    3
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",

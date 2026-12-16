@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "203ed15c18dfbe5e0991cf90517631dfe73a9ac5",
+  "commit": "0dcb7b6c1300e8813554d6ee5ed5b04d23c9ca74",
   "branch": "main",
-  "data_commit": "2026-12-16T03:56:37-03:00",
+  "data_commit": "2026-12-16T05:04:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0dcb7b6c",
+    "data": "2026-12-16",
+    "assunto": "chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)"
+   },
    {
     "sha": "203ed15c",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "0883714c",
     "data": "2026-12-14",
     "assunto": "fix(migrations): remove duplicata da revista e destrava os 3 gates de contrato (#5425)"
-   },
-   {
-    "sha": "f4cf6d39",
-    "data": "2026-12-14",
-    "assunto": "feat(admin): card de SLO de seguranca com deteccao e bloqueio por IP (#5426)"
    }
   ],
   "arquivos_mudados_7d": 13260,
