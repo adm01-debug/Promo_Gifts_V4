@@ -10,7 +10,7 @@
 --   So o estado da fila da leitura do site (Bronze): os itens da So Marcas com erro "HTTP 402" voltam a 'pending' com
 --   tentativas zeradas. Dado de produto nao muda. O erro anterior fica guardado em archive.sm_site_402_20261216.
 
--- soft-delete-exempt: copia unica dos valores antigos, so para o desfazer; nunca recebe nem perde linha depois
+-- soft-delete-exempt: copia unica dos valores antigos, so para o desfazer, nunca recebe nem perde linha depois
 CREATE TABLE IF NOT EXISTS archive.sm_site_402_20261216 AS
 SELECT id, site_status, site_attempts, site_last_error, site_enqueued_at, now() AS guardado_em
   FROM public.supplier_products_raw
