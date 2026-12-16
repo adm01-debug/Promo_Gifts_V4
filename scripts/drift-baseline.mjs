@@ -1101,7 +1101,9 @@ function normalizarCorpoFuncao(texto) {
     .replace(/\r\n?/g, '\n')
     .split('\n')
     .map((l) => l.trim())
-    .filter(Boolean)
+    // `supabase db dump` remove linhas de comentario do corpo; sem remover dos
+    // dois lados toda funcao com comentario viraria drift falso.
+    .filter((l) => l && !l.startsWith('--'))
     .join('\n')
     .replace(/\s+/g, ' ')
     .toLowerCase();
