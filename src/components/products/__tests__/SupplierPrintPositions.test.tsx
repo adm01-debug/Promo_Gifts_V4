@@ -20,15 +20,18 @@ const posicao = {
   tecnicas: [{ nome: 'Transfer', maxCores: null }],
   arquivosArea: ['92717_1_1_1.png'],
 };
-const fotos = [
-  { filename: '92717_103_1_1_1.png', url: 'https://cdn/103/public', variantId: 'v-103' },
-  { filename: '92717_112_1_1_1.png', url: 'https://cdn/112/public', variantId: 'v-112' },
-];
+const fotos = {
+  photos: [
+    { filename: '92717_103_1_1_1.png', url: 'https://cdn/103/public' },
+    { filename: '92717_112_1_1_1.png', url: 'https://cdn/112/public' },
+  ],
+  colorCodeByVariant: { 'v-103': '103', 'v-112': '112', 'v-777': '777' },
+};
 const abrir = () => fireEvent.click(screen.getByText('Posições segundo o fornecedor'));
 
 describe('SupplierPrintPositions', () => {
   beforeEach(() => {
-    fotosHook.mockReturnValue({ data: [] });
+    fotosHook.mockReturnValue({ data: undefined });
   });
 
   it('não renderiza nada quando não há posições', () => {
@@ -69,18 +72,18 @@ describe('SupplierPrintPositions', () => {
     expect(screen.queryByText(/Foto de outra cor/)).toBeNull();
   });
 
-  it('casa a cor pelo SKU quando a variação não está ligada à foto', () => {
+  it('a cor vem do código do fornecedor da variação, não do vínculo da foto', () => {
     hook.mockReturnValue({ isLoading: false, data: [posicao] });
-    fotosHook.mockReturnValue({ data: fotos.map((f) => ({ ...f, variantId: null })) });
-    render(<SupplierPrintPositions productId="p1" selectedVariantSku="92717-112" />);
+    fotosHook.mockReturnValue({ data: fotos });
+    render(<SupplierPrintPositions productId="p1" selectedVariantId="v-103" />);
     abrir();
-    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://cdn/112/public');
+    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://cdn/103/public');
   });
 
   it('sem foto da cor escolhida, usa outra cor e avisa', () => {
     hook.mockReturnValue({ isLoading: false, data: [posicao] });
     fotosHook.mockReturnValue({ data: fotos });
-    render(<SupplierPrintPositions productId="p1" selectedVariantId="v-999" />);
+    render(<SupplierPrintPositions productId="p1" selectedVariantId="v-777" />);
     abrir();
     expect(screen.getByRole('img')).toHaveAttribute('src', 'https://cdn/103/public');
     expect(screen.getByText(/Foto de outra cor do produto/)).toBeInTheDocument();

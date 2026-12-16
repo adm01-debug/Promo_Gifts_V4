@@ -39,7 +39,6 @@ interface ProductEngravingSectionProps {
   className?: string;
   /** Variação (cor) escolhida na página, para a foto da área de gravação sair na cor certa. */
   selectedVariantId?: string | null;
-  selectedVariantSku?: string | null;
 }
 
 const formatDimensions = (
@@ -69,7 +68,6 @@ export const ProductEngravingSection = memo(
     categoryName,
     className,
     selectedVariantId,
-    selectedVariantSku,
   }: ProductEngravingSectionProps) => {
     const navigate = useNavigate();
     const { data: locations = [], isLoading } = useProductEngravingOptions(productId);
@@ -192,11 +190,7 @@ export const ProductEngravingSection = memo(
             })}
           </div>
 
-          <SupplierPrintPositions
-            productId={productId}
-            selectedVariantId={selectedVariantId}
-            selectedVariantSku={selectedVariantSku}
-          />
+          <SupplierPrintPositions productId={productId} selectedVariantId={selectedVariantId} />
         </div>
       </section>
     );

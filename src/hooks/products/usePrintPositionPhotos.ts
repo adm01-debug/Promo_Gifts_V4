@@ -8,7 +8,8 @@
  *
  * A posição do fornecedor (`product_print_positions.area_image`) guarda o
  * arquivo SEM a cor ("92717_1_1_1.png"); a foto existe uma por cor
- * ("92717_112_1_1_1.png"). `pickAreaPhoto` faz essa ligação pelo nome.
+ * ("92717_112_1_1_1.png", 112 = código de cor do fornecedor, o mesmo de
+ * `product_variants.color_code`). `pickAreaPhoto` faz essa ligação pelo nome.
  *
  * Anon não tem SELECT em `product_images`: sem sessão devolve vazio.
  */
@@ -19,7 +20,12 @@ import { logger } from '@/lib/logger';
 export interface PrintPositionPhoto {
   filename: string;
   url: string;
-  variantId: string | null;
+}
+
+export interface PrintPositionPhotos {
+  photos: PrintPositionPhoto[];
+  /** Código de cor do fornecedor por variação (product_variants.color_code). */
+  colorCodeByVariant: Record<string, string>;
 }
 
 export interface PickedAreaPhoto {
@@ -31,47 +37,44 @@ export interface PickedAreaPhoto {
 interface PhotoRow {
   filename: string | null;
   url_cdn: string | null;
-  variant_id: string | null;
+}
+
+interface VariantRow {
+  id: string;
+  color_code: string | null;
 }
 
 const BASE_RE = /^([^_]+)_(\d+_\d+_\d+)\.png$/i;
-
-/** Código de cor do fornecedor a partir do SKU da variação ("94629-110" → "110"). */
-export function colorCodeFromSku(sku: string | null | undefined): string | null {
-  const m = /-([0-9A-Za-z]+)$/.exec((sku ?? '').trim());
-  return m ? m[1] : null;
-}
+const VAZIO: PrintPositionPhotos = { photos: [], colorCodeByVariant: {} };
 
 /**
  * Escolhe a foto da área para uma posição.
- * Ordem: cor escolhida (pela variação ou pelo código de cor) → qualquer cor do produto.
- * Com vários arquivos na posição, usa o primeiro que tiver foto.
+ * A cor sai do NOME do arquivo (código de cor do fornecedor), não de `product_images.variant_id`:
+ * em produção ~10% dessas fotos estão ligadas à variação de outra cor (medido em 16/12/2026).
+ * Ordem: cor escolhida → qualquer cor do produto. Com vários arquivos na posição, usa o
+ * primeiro que tiver foto.
  */
 export function pickAreaPhoto(
   arquivosArea: string[],
   photos: PrintPositionPhoto[],
-  selecao: { variantId?: string | null; colorCode?: string | null } = {},
+  colorCode?: string | null,
 ): PickedAreaPhoto | null {
+  const alvo = (colorCode ?? '').trim().toLowerCase();
   for (const base of arquivosArea) {
     const m = BASE_RE.exec(base.trim());
     if (!m) continue;
-    const [, ref, resto] = m;
-    const prefixo = `${ref}_`.toLowerCase();
-    const sufixo = `_${resto}.png`.toLowerCase();
-    const candidatas = photos.filter((p) => {
-      const f = p.filename.toLowerCase();
-      if (!f.startsWith(prefixo) || !f.endsWith(sufixo)) return false;
-      const cor = f.slice(prefixo.length, f.length - sufixo.length);
-      return cor.length > 0 && !cor.includes('_');
-    });
+    const prefixo = `${m[1]}_`.toLowerCase();
+    const sufixo = `_${m[2]}.png`.toLowerCase();
+    const candidatas = photos
+      .map((p) => {
+        const f = p.filename.toLowerCase();
+        if (!f.startsWith(prefixo) || !f.endsWith(sufixo)) return null;
+        const cor = f.slice(prefixo.length, f.length - sufixo.length);
+        return cor.length > 0 && !cor.includes('_') ? { ...p, cor } : null;
+      })
+      .filter((p): p is PrintPositionPhoto & { cor: string } => p !== null);
     if (candidatas.length === 0) continue;
-    const corDe = (p: PrintPositionPhoto) =>
-      p.filename.slice(prefixo.length, p.filename.length - sufixo.length).toLowerCase();
-    const exata =
-      (selecao.variantId && candidatas.find((p) => p.variantId === selecao.variantId)) ||
-      (selecao.colorCode &&
-        candidatas.find((p) => corDe(p) === (selecao.colorCode ?? '').toLowerCase())) ||
-      null;
+    const exata = alvo ? candidatas.find((p) => p.cor === alvo) : undefined;
     if (exata) return { url: exata.url, corExata: true };
     const ordenadas = [...candidatas].sort((a, b) => a.filename.localeCompare(b.filename));
     return { url: ordenadas[0].url, corExata: false };
@@ -80,27 +83,46 @@ export function pickAreaPhoto(
 }
 
 export function usePrintPositionPhotos(productId: string | undefined, enabled = true) {
-  return useQuery<PrintPositionPhoto[]>({
+  return useQuery<PrintPositionPhotos>({
     queryKey: ['print-position-photos', productId],
     queryFn: async () => {
-      if (!productId) return [];
-      if (!(await supabase.auth.getSession()).data.session) return [];
-      const { data, error } = await supabase
-        .from('product_images')
-        .select('filename, url_cdn, variant_id')
-        .eq('product_id', productId)
-        .eq('is_active', true)
-        .like('cloudflare_image_id', 'spot-pa-%')
-        .limit(1000);
-      if (error) {
-        logger.warn('[usePrintPositionPhotos] Falha ao buscar fotos da área de gravação:', error);
-        return [];
+      if (!productId) return VAZIO;
+      if (!(await supabase.auth.getSession()).data.session) return VAZIO;
+      const [fotos, variantes] = await Promise.all([
+        supabase
+          .from('product_images')
+          .select('filename, url_cdn')
+          .eq('product_id', productId)
+          .eq('is_active', true)
+          .like('cloudflare_image_id', 'spot-pa-%')
+          .limit(1000),
+        supabase.from('product_variants').select('id, color_code').eq('product_id', productId),
+      ]);
+      if (fotos.error) {
+        logger.warn(
+          '[usePrintPositionPhotos] Falha ao buscar fotos da área de gravação:',
+          fotos.error,
+        );
+        return VAZIO;
       }
-      return ((data ?? []) as PhotoRow[])
-        .filter((r): r is PhotoRow & { filename: string; url_cdn: string } =>
-          Boolean(r.filename && r.url_cdn),
-        )
-        .map((r) => ({ filename: r.filename, url: r.url_cdn, variantId: r.variant_id }));
+      if (variantes.error) {
+        logger.warn(
+          '[usePrintPositionPhotos] Falha ao buscar as cores das variações:',
+          variantes.error,
+        );
+      }
+      const colorCodeByVariant: Record<string, string> = {};
+      for (const v of (variantes.data ?? []) as VariantRow[]) {
+        if (v.color_code) colorCodeByVariant[v.id] = v.color_code;
+      }
+      return {
+        photos: ((fotos.data ?? []) as PhotoRow[])
+          .filter((r): r is { filename: string; url_cdn: string } =>
+            Boolean(r.filename && r.url_cdn),
+          )
+          .map((r) => ({ filename: r.filename, url: r.url_cdn })),
+        colorCodeByVariant,
+      };
     },
     enabled: enabled && !!productId,
     staleTime: 10 * 60 * 1000,

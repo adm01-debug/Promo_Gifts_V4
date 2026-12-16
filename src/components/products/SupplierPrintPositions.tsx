@@ -10,27 +10,20 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useProductPrintPositions } from '@/hooks/products/useProductPrintPositions';
-import {
-  colorCodeFromSku,
-  pickAreaPhoto,
-  usePrintPositionPhotos,
-} from '@/hooks/products/usePrintPositionPhotos';
+import { pickAreaPhoto, usePrintPositionPhotos } from '@/hooks/products/usePrintPositionPhotos';
 
 interface SupplierPrintPositionsProps {
   productId: string;
   /** Variação (cor) escolhida na página; define de qual cor é a foto da área. */
   selectedVariantId?: string | null;
-  selectedVariantSku?: string | null;
 }
 
 export const SupplierPrintPositions = memo(
-  ({ productId, selectedVariantId, selectedVariantSku }: SupplierPrintPositionsProps) => {
+  ({ productId, selectedVariantId }: SupplierPrintPositionsProps) => {
     const { data: positions = [], isLoading } = useProductPrintPositions(productId);
     const temArquivo = positions.some((p) => p.arquivosArea.length > 0);
-    const { data: photos = [] } = usePrintPositionPhotos(productId, temArquivo);
-    const selecao = {
-      variantId: selectedVariantId,
-      colorCode: colorCodeFromSku(selectedVariantSku),
+    const { data: fotos } = usePrintPositionPhotos(productId, temArquivo);
+    const photos = fotos?.photos ?? [];
     };
 
     if (isLoading) return <Skeleton className="mt-4 h-9 w-full rounded-lg" />;
@@ -53,7 +46,7 @@ export const SupplierPrintPositions = memo(
             Referência para conferir a medida de gravação. O preço segue a tabela interna.
           </p>
           {positions.map((p) => {
-            const foto = pickAreaPhoto(p.arquivosArea, photos, selecao);
+            const foto = pickAreaPhoto(p.arquivosArea, photos, colorCode);
             return (
               <div
                 key={p.id}
