@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "372999583afcf64c26fd690ff60d1b1fe3b9ee80",
+  "sha": "71e9cca5be507dc1d71bdbad6f20fa1a8f6b7a73",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 16:22 UTC",
+  "generated_at": "2026-12-16 16:55 UTC",
   "files_total": 13087,
   "code_files": 10799,
   "code_lines": 1541984
@@ -581139,10 +581139,19 @@
   }
  },
  "git": {
-  "sha": "372999583afcf64c26fd690ff60d1b1fe3b9ee80",
+  "sha": "71e9cca5be507dc1d71bdbad6f20fa1a8f6b7a73",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "71e9cca",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "chore(db): retrato de rotinas com a conferência de preço pela API (#5514)",
+    "files": [
+     "supabase/baseline/20261224231000_cron_jobs.json"
+    ]
+   },
    {
     "sha": "3729995",
     "date": "2026-12-16",
@@ -581458,36 +581467,16 @@
     "files": [
      "package-lock.json"
     ]
-   },
-   {
-    "sha": "cc5d877",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(legal): tela de aceite dos termos libera quem já aceitou (#5457)",
-    "files": [
-     ".security/anon-select-allowlist.json",
-     ".security/policies-baseline.json",
-     ".security/public-views-columns.json",
-     ".security/rls-no-policy-allowlist.json",
-     "e2e/fixtures/test-base.ts",
-     "src/hooks/legal/useConsentGate.ts",
-     "src/lib/legal/consent-versions.ts",
-     "src/lib/legal/consent.ts",
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "tests/hooks/useConsentGate.test.tsx",
-     "tests/security/public-views-columns.test.ts",
-     "vite.config.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    21
+    20
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
-    3
+    4
    ],
    [
     "scripts/drift-baseline.mjs",
