@@ -21,6 +21,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [archive.push_subscriptions](tables/archive/push_subscriptions.md) | table | sim | 4 | 7 | não | Inscrições de usuários para receber notificações push. |
 | [archive.search_queries](tables/archive/search_queries.md) | table | sim | 2 | 7 | não | Histórico de consultas de busca, filtros aplicados, quantidade de resultados e eventual produto clicado. Uso analítico/UX; não é fonte de eventos de busca do catálogo em tempo real. |
 | [archive.seo_audit_log](tables/archive/seo_audit_log.md) | table | sim | 1 | 12 | não | Histórico de auditorias SEO para tracking de melhorias ao longo do tempo. |
+| [archive.sm_site_402_20261216](tables/archive/sm_site_402_20261216.md) | table | não | 0 | 6 | não |  |
 | [archive.sm_worker_partitions](tables/archive/sm_worker_partitions.md) | table | sim | 1 | 12 | não | Controle de partições de trabalho dos workers Só Marcas. Registra contagens de SKUs/imagens, erros, estado e timestamps de execução por worker_id. |
 | [archive.supplier_field_priority](tables/archive/supplier_field_priority.md) | table | sim | 1 | 8 | não | Define qual fornecedor prevalece para cada campo quando há múltiplos |
 | [archive.system_changelog](tables/archive/system_changelog.md) | table | sim | 2 | 9 | não | Changelog histórico de otimizações aplicadas ao sistema. Auditoria perene de mudanças estruturais. |

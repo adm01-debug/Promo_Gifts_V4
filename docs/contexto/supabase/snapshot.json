@@ -3231,6 +3231,84 @@
       },
       {
         "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": true,
+        "position": 1,
+        "schema": "archive",
+        "table": "sm_site_402_20261216",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": true,
+        "name": "site_status",
+        "nullable": true,
+        "position": 2,
+        "schema": "archive",
+        "table": "sm_site_402_20261216",
+        "type": "supplier_raw_status"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "site_attempts",
+        "nullable": true,
+        "position": 3,
+        "schema": "archive",
+        "table": "sm_site_402_20261216",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "site_last_error",
+        "nullable": true,
+        "position": 4,
+        "schema": "archive",
+        "table": "sm_site_402_20261216",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "site_enqueued_at",
+        "nullable": true,
+        "position": 5,
+        "schema": "archive",
+        "table": "sm_site_402_20261216",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "guardado_em",
+        "nullable": true,
+        "position": 6,
+        "schema": "archive",
+        "table": "sm_site_402_20261216",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
         "default": "nextval('archive.sm_worker_partitions_id_seq'::regclass)",
         "generated": null,
         "identity": null,
@@ -153170,6 +153248,15 @@
           "jobname": "fotos-api-enfileirar",
           "schedule": "50 0-7 * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.fn_cron_safe_run(9261226::bigint, 'SELECT public.fn_confirmar_preco_pela_api(1500);', 120000, 'preco-conferido');",
+          "database": "postgres",
+          "jobid": 783,
+          "jobname": "preco-conferido-api",
+          "schedule": "47 * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -168515,6 +168602,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_limite integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261226040000_preco_conferido_pela_api.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "783:preco-conferido-api"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Marca como conferido o preco do produto que a API do fornecedor entregou nos ultimos 3 dias. Chamador: cron preco-conferido-api.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "0db8288ee22df3cd",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_confirmar_preco_pela_api",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -169143,7 +169267,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 57,
+          "code_total_files": 58,
           "cron": [
             "210:purge-expired-security",
             "212:refresh-mv-supplier-reliability",
@@ -169227,7 +169351,8 @@
             "650:sync-is-stockout-universal",
             "780:daily-expire-quotes",
             "781:expire-discount-approval-requests",
-            "782:fotos-api-enfileirar"
+            "782:fotos-api-enfileirar",
+            "783:preco-conferido-api"
           ],
           "db": [],
           "triggers": [],
@@ -272265,6 +272390,18 @@
         "statements": 15,
         "statements_sha": "57cfe599fbc7b20c",
         "version": "20261226030000"
+      },
+      {
+        "name": "preco_conferido_pela_api",
+        "statements": 5,
+        "statements_sha": "36ee82f1b1ed8801",
+        "version": "20261226040000"
+      },
+      {
+        "name": "so_marcas_site_402_volta_para_fila",
+        "statements": 3,
+        "statements_sha": "fdf95875f3d9a103",
+        "version": "20261226050000"
       }
     ],
     "policies": [
@@ -288500,6 +288637,21 @@
         "partition_key": null,
         "replica_identity": "default",
         "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "archive"
+      },
+      {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "sm_site_402_20261216",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": false,
         "rls_forced": false,
         "schema": "archive"
       },

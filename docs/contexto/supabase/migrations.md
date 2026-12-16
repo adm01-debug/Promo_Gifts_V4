@@ -3440,3 +3440,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261226010000 | [fotos_por_cor_da_xbz](migrations/20261226010000_fotos_por_cor_da_xbz.sql) | 1 |
 | 20261226020100 | [pesos_e_medidas_corrigidos](migrations/20261226020100_pesos_e_medidas_corrigidos.sql) | 13 |
 | 20261226030000 | [cores_mesmo_nome_mesmo_tom](migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql) | 15 |
+| 20261226040000 | [preco_conferido_pela_api](migrations/20261226040000_preco_conferido_pela_api.sql) | 5 |
+| 20261226050000 | [so_marcas_site_402_volta_para_fila](migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql) | 3 |

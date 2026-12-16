@@ -178,3 +178,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 780 | daily-expire-quotes | `30 3 * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(9260402::bigint, $q$SELECT public.fn_expire_overdue_quotes();$q$, 120000, 'daily-expire-quotes');` |
 | 781 | expire-discount-approval-requests | `45 3 * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(9260401::bigint, $q$SELECT public.fn_expire_discount_approval_requests();$q$, 60000, 'expire-discount-approval-requests');` |
 | 782 | fotos-api-enfileirar | `50 0-7 * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(9261225::bigint, 'SELECT public.fn_enfileirar_fotos_da_api(200);', 60000, 'fotos-api');` |
+| 783 | preco-conferido-api | `47 * * * *` | sim | postgres | postgres | `SELECT public.fn_cron_safe_run(9261226::bigint, 'SELECT public.fn_confirmar_preco_pela_api(1500);', 120000, 'preco-conferido');` |

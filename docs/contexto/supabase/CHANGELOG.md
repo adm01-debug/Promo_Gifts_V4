@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-16 17:15 UTC
+
+- **colunas** adicionado (6): `archive.sm_site_402_20261216.guardado_em`, `archive.sm_site_402_20261216.id`, `archive.sm_site_402_20261216.site_attempts`, `archive.sm_site_402_20261216.site_enqueued_at`, `archive.sm_site_402_20261216.site_last_error`, `archive.sm_site_402_20261216.site_status`
+- **cron jobs** adicionado (1): `783:preco-conferido-api`
+- **functions** adicionado (1): `public.fn_confirmar_preco_pela_api(p_limite integer)`
+- **functions** alterado (1): `public.fn_cron_safe_run(p_key bigint, p_sql text, p_timeout_ms integer, p_job_label text)`
+- **migrations** adicionado (2): `20261226040000_preco_conferido_pela_api`, `20261226050000_so_marcas_site_402_volta_para_fila`
+- **tabelas** adicionado (1): `archive.sm_site_402_20261216`
+
 ## 2026-12-16 16:17 UTC
 
 - **colunas** adicionado (15): `archive.cores_unificadas_20261216.color_id_antes`, `archive.cores_unificadas_20261216.color_id_depois`, `archive.cores_unificadas_20261216.guardado_em`, `archive.cores_unificadas_20261216.id`, `archive.cores_unificadas_20261216.tabela`, `archive.pesos_medidas_20261216.camada`, `archive.pesos_medidas_20261216.guardado_em`, `archive.pesos_medidas_20261216.height_cm`, `archive.pesos_medidas_20261216.id`, `archive.pesos_medidas_20261216.length_cm`, `archive.pesos_medidas_20261216.locked_fields`, `archive.pesos_medidas_20261216.supplier_id`, `archive.pesos_medidas_20261216.supplier_reference`, `archive.pesos_medidas_20261216.weight_g`, `archive.pesos_medidas_20261216.width_cm`
