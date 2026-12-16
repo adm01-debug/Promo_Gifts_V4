@@ -1090,8 +1090,8 @@ function blocoAclTolerante(sqlAcl) {
     .filter(Boolean);
   return (
     'DO $acl$\nDECLARE\n  v_stmt text;\nBEGIN\n  FOREACH v_stmt IN ARRAY ARRAY[' +
-    statements.map((st) => JSON.stringify(st.replace(/\s+/g, ' '))).join(', ') +
-    '] LOOP\n    BEGIN\n      EXECUTE v_stmt;\n    EXCEPTION WHEN undefined_object OR undefined_schema OR undefined_table OR undefined_function OR undefined_column OR duplicate_object OR invalid_schema_name THEN\n      RAISE WARNING \'ACI-ACL-SKIP: %\', SQLERRM;\n    END;\n  END LOOP;\nEND\n$acl$;\n'
+    statements.map((st) => "'" + st.replace(/\s+/g, ' ').replace(/'/g, "''") + "'").join(', ') +
+    '] LOOP\n    BEGIN\n      EXECUTE v_stmt;\n    EXCEPTION WHEN undefined_object OR undefined_table OR undefined_function OR undefined_column OR duplicate_object OR invalid_schema_name THEN\n      RAISE WARNING \'ACI-ACL-SKIP: %\', SQLERRM;\n    END;\n  END LOOP;\nEND\n$acl$;\n'
   );
 }
 
