@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2638b9794eb41bb0efc6de012d3e70a6e13f9b47",
+  "commit": "4c580c5559f95b765190f538c6c28f8aa644e3b5",
   "branch": "main",
-  "data_commit": "2026-12-17T21:59:33Z",
+  "data_commit": "2026-12-17T22:26:07Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "4c580c55",
+    "data": "2026-12-17",
+    "assunto": "chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)"
+   },
    {
     "sha": "2638b979",
     "data": "2026-12-17",
@@ -126,11 +131,6 @@
     "sha": "9882eb76",
     "data": "2026-12-16",
     "assunto": "feat(db): ficha da XBZ passa a vir da segunda API (#5491)"
-   },
-   {
-    "sha": "0d02425e",
-    "data": "2026-12-16",
-    "assunto": "fix(db): site da Só Marcas volta a ser lido, direto do fornecedor (#5487)"
    }
   ],
   "arquivos_mudados_7d": 13289,
@@ -192,8 +192,8 @@
     "mudancas": 79
    },
    {
-    "pasta": "src/pages/quotes",
-    "mudancas": 75
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 76
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 75
+    "mudancas": 76
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",

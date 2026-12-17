@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2638b9794eb41bb0efc6de012d3e70a6e13f9b47` (2026-12-17T21:59:33Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4c580c5559f95b765190f538c6c28f8aa644e3b5` (2026-12-17T22:26:07Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -716,7 +716,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58187 nós · 99568 arestas · 3172 comunidades · grafo do commit `2638b979`
+- 58187 nós · 99568 arestas · 3172 comunidades · grafo do commit `4c580c55`
 - comunidades maiores: vitest (970), ref_lib (702), react (660), ref_hooks (552), ref_node_child_process (511), lucide-react (508), ref_node_fs (464), cors.ts (395), ref_components (375), sonner (361), nav.ts (359), concludeCheck (347)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -724,7 +724,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (79)
-- supabase/MIGRATIONS_SYNC_LOG.md (75)
+- supabase/MIGRATIONS_SYNC_LOG.md (76)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
@@ -1337,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-17 `4c580c55` chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)
 - 2026-12-17 `2638b979` chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)
 - 2026-12-17 `e36a630b` docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)
 - 2026-12-17 `b40fd5fb` fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)
@@ -1351,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `0cf936c1` fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)
 - 2026-12-16 `71e9cca5` chore(db): retrato de rotinas com a conferência de preço pela API (#5514)
 - 2026-12-16 `37299958` fix(db): preço confirmado pela API deixa de aparecer como defasado (#5498)
-- 2026-12-16 `713e4b1a` fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

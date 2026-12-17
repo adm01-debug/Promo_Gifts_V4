@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)",
    "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)",
    "docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)",
    "fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)",
-   "fix(components): liga extrações idênticas e remove cópias inline (#5538)",
-   "chore(docs): relatório da varredura de órfãos em src (#5534)"
+   "fix(components): liga extrações idênticas e remove cópias inline (#5538)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

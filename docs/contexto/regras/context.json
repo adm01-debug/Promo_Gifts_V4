@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2638b9794eb41bb0efc6de012d3e70a6e13f9b47",
+  "sha": "4c580c5559f95b765190f538c6c28f8aa644e3b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 22:12 UTC",
+  "generated_at": "2026-12-17 22:27 UTC",
   "files_total": 13097,
   "code_files": 10806,
   "code_lines": 1542097
@@ -581261,10 +581261,19 @@
   }
  },
  "git": {
-  "sha": "2638b9794eb41bb0efc6de012d3e70a6e13f9b47",
+  "sha": "4c580c5559f95b765190f538c6c28f8aa644e3b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "4c580c5",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "2638b97",
     "date": "2026-12-17",
@@ -581565,23 +581574,12 @@
      "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
      "supabase/rollbacks/20261225190000_rollback.sql"
     ]
-   },
-   {
-    "sha": "abf1ca3",
-    "date": "2026-12-16",
-    "author": "github-actions[bot]",
-    "subject": "chore: inventário do estado real 2026-W51 (#5452)",
-    "files": [
-     "inventario/estado/banco.json",
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    16
+    17
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
