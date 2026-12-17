@@ -67,7 +67,9 @@ export function pickAreaPhoto(
     const exata = alvo ? candidatas.find((p) => p.cor === alvo) : undefined;
     if (exata) return { url: exata.url, corExata: true };
     const ordenadas = [...candidatas].sort((a, b) => a.filename.localeCompare(b.filename));
-    return { url: ordenadas[0].url, corExata: false };
+    const primeira = ordenadas[0];
+    if (!primeira) return null;
+    return { url: primeira.url, corExata: false };
   }
   return null;
 }

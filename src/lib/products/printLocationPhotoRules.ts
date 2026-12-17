@@ -49,7 +49,7 @@ export function matchSupplierPosition(
   const candidatas = positions.filter((p) => nomes.includes(norm(p.local)));
   if (candidatas.length === 0) return null;
   const distintos = new Set(candidatas.map((p) => `${norm(p.componente)}|${norm(p.local)}`));
-  return distintos.size === 1 ? candidatas[0] : null;
+  return distintos.size === 1 ? (candidatas[0] ?? null) : null;
 }
 
 /** Foto da área de gravação para um local interno, na cor escolhida quando existir. */
