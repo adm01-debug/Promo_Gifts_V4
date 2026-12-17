@@ -15,7 +15,7 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     //   container ........ virtualized-product-grid (src/components/products/VirtualizedProductGrid.tsx)
     //   sort ............. catalog-sort-trigger + catalog-sort-item-<value> (CatalogToolbar.tsx)
     //   view mode ........ layout-popover-trigger + view-mode-<mode> (LayoutPopover.tsx)
-    //   param de URL ..... ?sort=price-asc (useCatalogState.ts)
+    //   param de URL ..... ?sortBy=price-asc (useFiltersPageState.ts — /produtos)
     //   item em lista .... product-list-item-thumb
     await gotoAndSettle(page, "/produtos");
     await expectVisibleByTestId(page, "virtualized-product-grid");
@@ -28,7 +28,7 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await page.locator('[data-testid="catalog-sort-item-price-asc"]').click();
 
     // URL reflete o sort e o container de produtos permanece montado.
-    await expect(page).toHaveURL(/[?&]sort=price-asc/);
+    await expect(page).toHaveURL(/[?&]sortBy=price-asc/);
     await expect(grid).toBeVisible();
 
     // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
@@ -45,7 +45,7 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     // 4. Ao trocar o sort de novo, o viewMode NÃO pode oscilar de volta p/ grid.
     await sortTrigger.click();
     await page.locator('[data-testid="catalog-sort-item-price-desc"]').click();
-    await expect(page).toHaveURL(/[?&]sort=price-desc/);
+    await expect(page).toHaveURL(/[?&]sortBy=price-desc/);
     await expect(listItem).toBeVisible();
   });
 
