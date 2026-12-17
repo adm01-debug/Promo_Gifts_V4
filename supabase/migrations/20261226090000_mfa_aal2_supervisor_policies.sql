@@ -140,7 +140,11 @@ COMMENT ON VIEW public.v_mfa_pendencias IS
   'Supervisor+ sem MFA verificado. Quando vazia, require_mfa_for_role() não '
   'tem a quem perdoar e a trava de AAL2 vale para todos.';
 
-GRANT SELECT ON public.v_mfa_pendencias TO service_role;
+-- Supervisor+ lê a própria linha (é o dado dele); admin lê a lista inteira
+-- para cobrar o cadastro. Service_role lê tudo por não estar sujeito a RLS.
+-- Sem isto a view só existiria para o service_role e nenhuma tela do painel
+-- conseguiria mostrar quem ainda não tem AAL2.
+GRANT SELECT ON public.v_mfa_pendencias TO authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- 5. Semear a exceção com o estado real de hoje
