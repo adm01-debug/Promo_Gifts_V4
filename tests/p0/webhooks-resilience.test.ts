@@ -385,7 +385,17 @@ describe('P0 — bitrix-sync (handler real)', () => {
     expect(res.status).toBe(400);
   });
 
-  it.todo('timeout enfileira para retry — não existe retry_queue nem fila no repo');
+  // CORRIGIDO (2026-12-17): o todo acima afirmava que "não existe retry_queue
+  // nem fila no repo". É falso. `public.webhook_outbox` existe em produção
+  // (medido em doufsxqlfjyuvxuezpln) com attempts, max_attempts,
+  // next_attempt_at, error_message e sent_at, e
+  // `public.fn_process_webhook_outbox_batch` aplica backoff 2^n (n<=5) e
+  // promove a 'dead_letter' ao esgotar max_attempts.
+  //
+  // A regra da fila é SQL, não este handler — testá-la aqui exigiria um
+  // Postgres neste arquivo. Ela passou a ser provada em
+  // `tests/sql/webhook-outbox-retry.sql` (6 cenários, rodado contra produção
+  // em transação com ROLLBACK: "SUITE webhook_outbox OK: 6 cenarios").
 });
 
 // ─── sync-quote-bitrix (orçamento → deal via n8n) ─────────────────────────
