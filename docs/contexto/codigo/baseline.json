@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f59f168e04ac42b3a30cf131b5c958d527598aef",
+  "commit": "9c8bfde2817ccdce8c011f63d443c37d06d5bf9a",
   "branch": "main",
-  "data_commit": "2026-12-17T09:24:30Z",
+  "data_commit": "2026-12-17T19:05:18Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9c8bfde2",
+    "data": "2026-12-17",
+    "assunto": "chore(docs): relatório da varredura de órfãos em src (#5534)"
+   },
    {
     "sha": "f59f168e",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "0f9a1a1c",
     "data": "2026-12-16",
     "assunto": "feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)"
-   },
-   {
-    "sha": "abf1ca38",
-    "data": "2026-12-16",
-    "assunto": "chore: inventário do estado real 2026-W51 (#5452)"
    }
   ],
-  "arquivos_mudados_7d": 13287,
+  "arquivos_mudados_7d": 13288,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/components/kit-builder",
-    "mudancas": 77
+    "mudancas": 76
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13162,
+  "arquivos_total": 13163,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209828,
   "rotas": 175,
@@ -331,7 +331,7 @@
   "testes": 3167,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1735
+  "docs_md": 1736
  },
  "por_pasta": {
   ".github/scripts": {

@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (6139)",
    "SQL (4171)",
-   "Markdown (1735)",
+   "Markdown (1736)",
    "JavaScript (477)",
    "JSON (168)",
    "YAML (122)",
@@ -4474,7 +4474,7 @@
   },
   {
    "pasta": "docs/agentes",
-   "arquivos_md": 30
+   "arquivos_md": 31
   },
   {
    "pasta": "docs/estado",

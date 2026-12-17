@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "f59f168e04ac42b3a30cf131b5c958d527598aef",
+  "sha": "9c8bfde2817ccdce8c011f63d443c37d06d5bf9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 09:50 UTC",
-  "files_total": 13095,
+  "generated_at": "2026-12-17 19:35 UTC",
+  "files_total": 13096,
   "code_files": 10806,
   "code_lines": 1542249
  },
@@ -581345,10 +581345,19 @@
   }
  },
  "git": {
-  "sha": "f59f168e04ac42b3a30cf131b5c958d527598aef",
+  "sha": "9c8bfde2817ccdce8c011f63d443c37d06d5bf9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "9c8bfde",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "chore(docs): relatório da varredura de órfãos em src (#5534)",
+    "files": [
+     "docs/agentes/resgates/2026-12-17-varredura-orfaos-src.md"
+    ]
+   },
    {
     "sha": "f59f168",
     "date": "2026-12-17",
@@ -581653,15 +581662,6 @@
      "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
      "supabase/rollbacks/20261225210000_rollback.sql"
     ]
-   },
-   {
-    "sha": "0dcb7b6",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "chore(db): retrato de rotinas com o enfileirador de fotos da API (#5484)",
-    "files": [
-     "supabase/baseline/20261224231000_cron_jobs.json"
-    ]
    }
   ],
   "hot_files": [
@@ -581670,16 +581670,16 @@
     20
    ],
    [
-    "supabase/baseline/20261224231000_cron_jobs.json",
-    2
-   ],
-   [
     "scripts/drift-baseline.mjs",
     2
    ],
    [
     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
     2
+   ],
+   [
+    "docs/agentes/resgates/2026-12-17-varredura-orfaos-src.md",
+    1
    ],
    [
     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
@@ -581726,6 +581726,10 @@
     1
    ],
    [
+    "supabase/baseline/20261224231000_cron_jobs.json",
+    1
+   ],
+   [
     "supabase/migrations/20261226040000_preco_conferido_pela_api.sql",
     1
    ],
@@ -581739,10 +581743,6 @@
    ],
    [
     "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226030000_rollback.sql",
     1
    ]
   ]
