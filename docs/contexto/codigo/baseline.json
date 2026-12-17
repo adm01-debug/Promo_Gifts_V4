@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "11506a83d06b7af6b38b9f69f6e20d81a3dd1e27",
+  "commit": "173ae0cbbc1e276bb598babe0c8ccf6d67059910",
   "branch": "main",
-  "data_commit": "2026-12-16T22:42:23-03:00",
+  "data_commit": "2026-12-17T08:16:49Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "173ae0cb",
+    "data": "2026-12-17",
+    "assunto": "feat(kit-builder): liga VolumeIndicator ao preview do kit (#5526)"
+   },
    {
     "sha": "11506a83",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "36681a68",
     "data": "2026-12-16",
     "assunto": "fix(stock): rotina de estoque da ASIA volta a concluir pela API (#5466)"
-   },
-   {
-    "sha": "5bd975b6",
-    "data": "2026-12-16",
-    "assunto": "fix(db): migration do modo lote passa na verificação prévia (#5489)"
    }
   ],
   "arquivos_mudados_7d": 13285,
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/components/kit-builder",
-    "mudancas": 77
+    "mudancas": 78
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13160,
   "arquivos_codigo": 6638,
-  "linhas_codigo": 1209816,
+  "linhas_codigo": 1209828,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1996,7 +1996,7 @@
   },
   "src/components": {
    "arquivos": 1792,
-   "linhas": 334999
+   "linhas": 335011
   },
   "src/config": {
    "arquivos": 1,

@@ -7758,6 +7758,7 @@
    "src/lib/kit-builder/index.ts"
   ],
   "src/components/kit-builder/KitVisualPreview.tsx": [
+   "src/components/kit-builder/VolumeIndicator.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/lib/kit-builder/index.ts",

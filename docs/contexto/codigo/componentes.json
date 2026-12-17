@@ -12451,7 +12451,7 @@
     "KitVisualPreview"
    ],
    "export_default": null,
-   "linhas": 109,
+   "linhas": 121,
    "dominio": "components/kit-builder",
    "hooks_locais": [],
    "tabelas": [],
@@ -12582,7 +12582,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
