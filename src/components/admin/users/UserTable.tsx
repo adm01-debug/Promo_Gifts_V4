@@ -146,11 +146,37 @@ export function UserTable({
 
 // Cargo vem do Departamento Pessoal e é casado por e-mail: papel de sistema
 // ("admin") não diz o que a pessoa faz na empresa ("Gerente Comercial").
-function CargoDoColaborador({ email }: { email: string | null | undefined }) {
-  const { data: colaboradores = [] } = useDpColaboradores();
+//
+// Três estados distintos, de propósito: a ponte do RH pode estar fora do ar, e
+// nesse caso "—" mentiria — leria como "esta pessoa não tem cargo" numa coluna
+// onde a ausência de cadastro no RH também é válida (admin de sistema pode não
+// ser pessoa do RH). O traço fica só para o caso em que a fonte respondeu.
+export function CargoDoColaborador({ email }: { email: string | null | undefined }) {
+  const { data: colaboradores, isError, isLoading } = useDpColaboradores();
+
+  if (isLoading) {
+    return (
+      <span className="text-xs text-muted-foreground" aria-hidden>
+        ···
+      </span>
+    );
+  }
+
+  if (isError) {
+    return (
+      <span
+        className="text-xs italic text-muted-foreground"
+        title="Não foi possível consultar o cadastro do Departamento Pessoal."
+        data-testid="cargo-rh-indisponivel"
+      >
+        RH indisponível
+      </span>
+    );
+  }
+
   const alvo = (email ?? '').toLowerCase();
   const colaborador = alvo
-    ? colaboradores.find((c) => (c.email ?? '').toLowerCase() === alvo)
+    ? (colaboradores ?? []).find((c) => (c.email ?? '').toLowerCase() === alvo)
     : undefined;
 
   if (!colaborador) {
