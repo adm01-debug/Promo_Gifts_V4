@@ -1,7 +1,11 @@
 -- Função que o Promo Brindes usa para saber nome/cargo/departamento/situação de
 -- seus colaboradores. Vive no banco do Departamento Pessoal (frjbfeamybqsejlvmqbl),
--- não neste. Este arquivo é o registro versionado dela; aplicar com o script
--- scripts/apply-dp-promo-colaboradores.mjs (ver docs/agentes/resgates).
+-- não neste. Este arquivo é o registro versionado dela.
+--
+-- COMO APLICAR: no projeto do DP, não por `db-apply-migration.yml` — aquele
+-- workflow aponta para o banco do Gifts (`ref: main`, secrets PG*) e aqui
+-- `public.colaboradores` não existe. O script citado antes
+-- (`scripts/apply-dp-promo-colaboradores.mjs`) nunca foi para o repositório.
 --
 -- Decisões:
 --  * SECURITY DEFINER porque `colaboradores` tem RLS e o chamador é o service role
@@ -28,16 +32,19 @@ SECURITY DEFINER
 SET search_path TO 'public', 'pg_temp'
 AS $function$
   SELECT
-    c.nome,
+    -- Quem tem nome social é chamado por ele; `nome_completo` é NOT NULL.
+    COALESCE(c.nome_social, c.nome_completo) AS nome,
     c.email,
     c.cargo,
     c.departamento,
-    COALESCE(c.status, 'ativo') AS status,
+    -- `status` é o enum `status_colaborador` (ativo, ferias, afastado,
+    -- desligado, pendente) e NOT NULL: só precisa de cast, não de COALESCE.
+    c.status::text AS status,
     c.data_admissao,
-    g.nome AS gestor_nome
+    g.nome_completo AS gestor_nome
   FROM public.colaboradores c
-  LEFT JOIN public.colaboradores g ON g.id = c.gestor_id
-  WHERE c.data_demissao IS NULL;
+  LEFT JOIN public.colaboradores g ON g.id = c.supervisor_id
+  WHERE c.data_desligamento IS NULL;
 $function$;
 
 REVOKE ALL ON FUNCTION public.promo_colaboradores_publicos() FROM PUBLIC;
