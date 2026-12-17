@@ -328,7 +328,8 @@
     "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
     "docs:counts": "node scripts/generate-doc-counts.mjs --write",
     "docs:counts:check": "node scripts/generate-doc-counts.mjs --check",
-    "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs"
+    "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs",
+    "test:webhook-outbox:postgres": "bash tests/sql/webhook-outbox/run-tests.sh"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
