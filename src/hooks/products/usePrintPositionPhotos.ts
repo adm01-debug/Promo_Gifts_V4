@@ -34,16 +34,6 @@ export interface PickedAreaPhoto {
   corExata: boolean;
 }
 
-interface PhotoRow {
-  filename: string | null;
-  url_cdn: string | null;
-}
-
-interface VariantRow {
-  id: string;
-  color_code: string | null;
-}
-
 const BASE_RE = /^([^_]+)_(\d+_\d+_\d+)\.png$/i;
 const VAZIO: PrintPositionPhotos = { photos: [], colorCodeByVariant: {} };
 
