@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `173ae0cbbc` · branch `main` · 2026-12-17 09:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f59f168e04` · branch `main` · 2026-12-17 09:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -66,6 +66,7 @@
 | `_deprecated_silver_variants_20260606` | enabled | service_role: true<br>authenticated: true | service_role: true | service_role: true | service_role: true |
 | `_kw` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_mudanca` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `_nova` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_novas` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_p06_before` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_pp` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -74,6 +75,7 @@
 | `_r1_familias` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_r1_regras` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `_sem_pessoa` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `_tam` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `access_blocked_log` | enabled | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | — | — |
 | `access_security_settings` | enabled | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — |
 | `achievements` | enabled | — | — | — | — |
@@ -321,9 +323,7 @@
 | `order_history` | enabled | — | — | — | — |
 | `order_item_personalizations` | enabled | public: (EXISTS ( SELECT 1 FROM (public.order_items oi JOIN public.orders o ON ((o.id = oi.order_id))) WHERE ((oi.id = order_item_personaliz | — | — | — |
 | `order_items` | enabled | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.client_id = auth.uid() <br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.created_by = auth.uid()<br>authenticated: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL<br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL |
-| `orders` | enabled | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>public: (( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS  | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>authenticated: public.user_is_org_member(organization_id) | authenticated: (seller_id = auth.uid())<br>authenticated: (public.can_view_all_sales() OR (public.has_role(auth.uid(), 'supervisor'::public.app_role) AND ((organization_id IS NULL) OR<br>public: (( SELECT can_view_all_sales() AS can_view_all_sales) OR (( SELECT has_role(( SELECT auth.uid() AS uid), 'supervisor'::app_role) AS  | authenticated: (public.can_view_all_sales() OR (seller_id = auth.uid()))<br>authenticated: (seller_id = auth.uid())<br>public: is_org_owner_or_admin(organization_id) |
-| `organization_members` | enabled | authenticated: (organization_id IN ( SELECT public.get_user_org_ids(auth.uid()) AS get_user_org_ids)) | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role)<br>public: has_org_role((select auth.uid()), organization_id, 'owner'::org_role) OR has_org_role((select auth.uid()), organization_id, 'admin': | authenticated: public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role) | authenticated: (public.has_org_role(auth.uid(), organization_id, 'owner'::public.org_role) OR (user_id = auth.uid())) |
-| … +210 linhas — lista completa em `context.json` | | | | | |
+| … +212 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
@@ -1240,7 +1240,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | PUBLIC | select | `vw_product_availability`, `extensions.pg_stat_statements`, `extensions.pg_stat_statements_info` |
 | revoke | PUBLIC, anon | all | `fn_get_reposicao_variants_summary`, `check_hardening_status`, `record_mcp_access_violation`, `fn_reconcile_stock_gold`, `fn_pipeline_health`, `fn_generate_market_insights_cache`, `request_discount_approval_transactional`, `respond_discount_approval_transactional`, `request_discount_approval_transactional`, `request_discount_approval_transactional`, `create_quote_with_discount_approval_transactional`, `update_quote_with_discount_approval_transactional`, `request_discount_approval_transactional`, `request_discount_approval_transactional`, `magazine_add_items_atomic` … +54 |
 | revoke | PUBLIC, anon | execute | `cleanup_rate_limits`, `acquire_ai_quota`, `complete_optimization`, `reset_optimization_queue`, `is_org_member`, `start_step_up_challenge`, `verify_step_up_password`, `fn_handle_canonical_root_soft_delete`, `fn_reset_is_shared_on_canonical_null`, `fn_auto_revoke_secdef_public_execute`, `fn_revoke_view_write_grants_on_create`, `get_supplier_reliability_history`, `get_supplier_reliability_history`, `fn_run_smoke_tests`, `fn_run_smoke_tests` … +155 |
-| revoke | PUBLIC, anon, authenticated | all | `increment_webhook_dedupe_hit`, `purge_expired_step_up_artifacts`, `cleanup_security_logs`, `check_mcp_abuse_threshold`, `vault.decrypted_secrets`, `vault.secrets`, `increment_webhook_stats`, `fn_spot_direct_stock_gold`, `fn_spot_direct_prices_gold`, `fn_ingest_asia_api_batch`, `fn_ingest_asia_hg_batch`, `fn_sync_asia_colors`, `fn_parity_standardize_variant`, `fn_purge_spr_history`, `fn_expire_novelties` … +126 |
+| revoke | PUBLIC, anon, authenticated | all | `increment_webhook_dedupe_hit`, `purge_expired_step_up_artifacts`, `cleanup_security_logs`, `check_mcp_abuse_threshold`, `vault.decrypted_secrets`, `vault.secrets`, `increment_webhook_stats`, `fn_spot_direct_stock_gold`, `fn_spot_direct_prices_gold`, `fn_ingest_asia_api_batch`, `fn_ingest_asia_hg_batch`, `fn_sync_asia_colors`, `fn_parity_standardize_variant`, `fn_purge_spr_history`, `fn_expire_novelties` … +127 |
 | revoke | PUBLIC, anon, authenticated | execute | `check_seller_cart_limit`, `handle_password_reset_request`, `check_auth_config_status`, `refresh_product_popularity`, `audit_rls_coverage`, `audit_security_definer_acl`, `fn_pipeline_health`, `fn_product_images_health_check`, `fn_run_schema_drift_check`, `fn_trigger_schema_drift_fetch`, `fn_compute_and_record_drift`, `fn_snapshot_medallion_coverage`, `fn_deploy_readiness_check`, `fn_check_coverage_regression`, `refresh_product_popularity` … +221 |
 | revoke | PUBLIC, anon, authenticated, service_role | all | `magazine_add_items_atomic`, `magazine_remove_items_atomic`, `magazine_reorder_items_atomic`, `magazine_duplicate_atomic`, `magazine_update_metadata_atomic`, `magazine_publish_atomic`, `magazine_validate_page_order_v2`, `magazine_page_order_remove_items_v2`, `magazine_guard_and_version_v2`, `magazine_items_guard_v2`, `magazine_lock_v2`, `magazine_add_items_atomic`, `magazine_remove_items_atomic`, `magazine_reorder_items_atomic`, `magazine_duplicate_atomic` … +2 |
 | revoke | PUBLIC,anon | all | `magazine_create_v2`, `magazine_update_metadata_v2`, `magazine_add_items_v2`, `magazine_remove_items_v2`, `magazine_reorder_items_v2`, `magazine_update_item_v2`, `magazine_publish_v2`, `magazine_unpublish_v2`, `magazine_archive_v2`, `magazine_reactivate_v2`, `magazine_soft_delete_v2`, `magazine_restore_v2`, `magazine_duplicate_v2`, `magazine_import_local_v2` |

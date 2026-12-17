@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "173ae0cbbc1e276bb598babe0c8ccf6d67059910",
+  "commit": "f59f168e04ac42b3a30cf131b5c958d527598aef",
   "branch": "main",
-  "data_commit": "2026-12-17T08:16:49Z",
+  "data_commit": "2026-12-17T09:24:30Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f59f168e",
+    "data": "2026-12-17",
+    "assunto": "chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)"
+   },
    {
     "sha": "173ae0cb",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "abf1ca38",
     "data": "2026-12-16",
     "assunto": "chore: inventário do estado real 2026-W51 (#5452)"
-   },
-   {
-    "sha": "36681a68",
-    "data": "2026-12-16",
-    "assunto": "fix(stock): rotina de estoque da ASIA volta a concluir pela API (#5466)"
    }
   ],
-  "arquivos_mudados_7d": 13285,
+  "arquivos_mudados_7d": 13287,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/components/kit-builder",
-    "mudancas": 78
+    "mudancas": 77
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 74
+    "mudancas": 75
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -262,10 +262,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
     "mudancas": 4
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
     "mudancas": 3
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 3
    }
   ],
   "autores_30d": [
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13160,
+  "arquivos_total": 13162,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209828,
   "rotas": 175,
@@ -325,8 +325,8 @@
   "componentes": 1482,
   "hooks": 810,
   "edge_functions": 116,
-  "tabelas": 617,
-  "migrations": 3434,
+  "tabelas": 618,
+  "migrations": 3435,
   "cron_jobs": 192,
   "testes": 3167,
   "workflows": 94,

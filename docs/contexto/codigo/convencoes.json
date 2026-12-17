@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)",
    "feat(kit-builder): liga VolumeIndicator ao preview do kit (#5526)",
    "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)",
    "fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)",
-   "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)",
-   "fix(db): regra de cor igual ao de-para unificado e 140 variações restantes no tom aprovado (#5512)"
+   "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

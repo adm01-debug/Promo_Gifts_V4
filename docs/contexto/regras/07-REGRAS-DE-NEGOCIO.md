@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `173ae0cbbc` · branch `main` · 2026-12-17 09:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f59f168e04` · branch `main` · 2026-12-17 09:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -809,7 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_pvp_pv_20261213` | `bkp_at` | default now() |
 | `_bkp_pvp_vss_20261213` | `bkp_op` | obrigatório |
 | `_bkp_pvp_vss_20261213` | `bkp_at` | default now() |
-| … +3224 linhas — lista completa em `context.json` | | |
+| … +3230 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "173ae0cbbc1e276bb598babe0c8ccf6d67059910",
+  "sha": "f59f168e04ac42b3a30cf131b5c958d527598aef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 09:07 UTC",
-  "files_total": 13093,
-  "code_files": 10805,
-  "code_lines": 1542223
+  "generated_at": "2026-12-17 09:50 UTC",
+  "files_total": 13095,
+  "code_files": 10806,
+  "code_lines": 1542249
  },
  "version": "1.3.2",
- "facts_hash": "8dc3ab62a2d38663",
+ "facts_hash": "a336039237ffb43a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4169,
+   ".sql": 4171,
    ".ts": 3706,
    ".tsx": 2433,
    ".mjs": 470,
@@ -41654,6 +41654,64 @@
     ],
     "constraints": [],
     "src": "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "_tam": {
+    "columns": [
+     {
+      "name": "img",
+      "type": "text PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+     },
+     {
+      "name": "sz",
+      "type": "bigint NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+     },
+     {
+      "name": "h",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "_nova": {
+    "columns": [
+     {
+      "name": "filename",
+      "type": "text PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+     },
+     {
+      "name": "sz",
+      "type": "bigint NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+     },
+     {
+      "name": "h",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -93381,6 +93439,7 @@
    "supabase/migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql",
    "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
    "supabase/migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql",
+   "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93832,6 +93891,7 @@
    "supabase/rollbacks/20261226050000_rollback.sql",
    "supabase/rollbacks/20261226060000_rollback.sql",
    "supabase/rollbacks/20261226070000_rollback.sql",
+   "supabase/rollbacks/20261226080000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -116040,6 +116100,14 @@
     "objkind": "table",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "archive.foto_area_tamanho_20261216",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
    },
    {
     "kind": "revoke",
@@ -139955,8 +140023,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 452,
-   "lines": 37196,
+   "files": 453,
+   "lines": 37222,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148456,6 +148524,7 @@
    "_deprecated_silver_variants_20260606",
    "_kw",
    "_mudanca",
+   "_nova",
    "_novas",
    "_p06_before",
    "_pp",
@@ -148464,6 +148533,7 @@
    "_r1_familias",
    "_r1_regras",
    "_sem_pessoa",
+   "_tam",
    "achievements",
    "action_log",
    "admin_audit_log_y2025m12",
@@ -188225,6 +188295,36 @@
    {
     "table": "_r1_cores",
     "column": "abbr",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_tam",
+    "column": "img",
+    "rule": "PK"
+   },
+   {
+    "table": "_tam",
+    "column": "sz",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_tam",
+    "column": "h",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_nova",
+    "column": "filename",
+    "rule": "PK"
+   },
+   {
+    "table": "_nova",
+    "column": "sz",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "_nova",
+    "column": "h",
     "rule": "obrigatório"
    },
    {
@@ -367474,6 +367574,13 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "_nova": {
+    "rls": "não encontrado",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "_novas": {
     "rls": "não encontrado",
     "SELECT": [],
@@ -367524,6 +367631,13 @@
     "DELETE": []
    },
    "_sem_pessoa": {
+    "rls": "não encontrado",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "_tam": {
     "rls": "não encontrado",
     "SELECT": [],
     "INSERT": [],
@@ -396554,6 +396668,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "archive.foto_area_tamanho_20261216",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -401528,6 +401650,8 @@
    "_r1_cores": [],
    "_corr": [],
    "_alvo": [],
+   "_tam": [],
+   "_nova": [],
    "_bkp_product_data_archive_20261209120000": [],
    "_bkp_pad_categoria_decidida_20261209140000": [],
    "_bkp_pad_tecnica_material_20261209180000": [],
@@ -405939,7 +406063,7 @@
    "`video_sim_results.queue_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`product_images.cf_sync_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "117/510 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …",
+   "119/512 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -553716,6 +553840,10 @@
    "path": "supabase/rollbacks/20261226070000_rollback.sql",
    "lines": 9
   },
+  "supabase/rollbacks/20261226080000_rollback.sql": {
+   "path": "supabase/rollbacks/20261226080000_rollback.sql",
+   "lines": 26
+  },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "lines": 9
@@ -581217,10 +581345,21 @@
   }
  },
  "git": {
-  "sha": "173ae0cbbc1e276bb598babe0c8ccf6d67059910",
+  "sha": "f59f168e04ac42b3a30cf131b5c958d527598aef",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f59f168",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
+     "supabase/rollbacks/20261226080000_rollback.sql"
+    ]
+   },
    {
     "sha": "173ae0c",
     "date": "2026-12-17",
@@ -581523,17 +581662,6 @@
     "files": [
      "supabase/baseline/20261224231000_cron_jobs.json"
     ]
-   },
-   {
-    "sha": "203ed15",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): fotos dos produtos sem imagem passam a vir da API do fornecedor (#5463)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225140000_fotos_pela_api_do_fornecedor.sql",
-     "supabase/rollbacks/20261225140000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -581552,6 +581680,14 @@
    [
     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
     2
+   ],
+   [
+    "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261226080000_rollback.sql",
+    1
    ],
    [
     "src/components/kit-builder/KitVisualPreview.tsx",
@@ -581607,14 +581743,6 @@
    ],
    [
     "supabase/rollbacks/20261226030000_rollback.sql",
-    1
-   ],
-   [
-    "AGENTS.md",
-    1
-   ],
-   [
-    "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
     1
    ]
   ]
