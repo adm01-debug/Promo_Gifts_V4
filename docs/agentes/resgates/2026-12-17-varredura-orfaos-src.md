@@ -256,6 +256,17 @@ Por pasta: `src/components/products` 14 · `src/components/ui` 9 · `src/compone
 - `src/data/mockData.ts` tem no cabeçalho "Não apagar (regra do dono)" (linhas 16-19).
 - Triagem anterior coerente com esta: `docs/agentes/resgates/2026-12-09-triagem-final-codigo-morto.md`.
 
+## Desdobramento aprovado pelo dono (B e C)
+
+O dono aprovou dois planos depois da varredura. Cada um virou PRs próprias:
+
+- **B (extrações duplicadas):** o pai passa a importar o módulo extraído e a cópia inline é apagada.
+  - #5535: `QuoteViewPage` (`statusConfig`, `useFreightPlanView`, `QuoteViewLoadingState`, `QuotePdfPreviewTrigger`). O trigger extraído não repassava as props, o que quebraria o `DialogTrigger asChild`. Isso foi corrigido e há teste cobrindo.
+  - #5536: kit-builder (`useDimensionDrafts`, que a cópia inline não tinha e onde faltava o reset ao trocar o limite; `useKitMakerGuide`; `KitLibraryStates`).
+  - #5538: `Header.types`, `global-search-privacy`, `system-status-checks`, `buildProductJsonLd`, `useProductDeactivationRequest`, `route-matrix.types`.
+- **C (código morto) e B só substituídos:** a #5541 apaga 49 arquivos.
+  - Ficam de propósito: `MetricUtils.ts` e `priceTable.repository.ts` (importados por B vivos), `security-audit.ts` (canário na allowlist `.security/service-role-rpc-consumers-allowlist.json`) e `mockData.ts` ("Não apagar").
+
 ## Não verificado
 
 - Os grupos de órfãos herdados do import inicial foram classificados por três agentes de leitura. Revisei a evidência por amostragem, não todas as 161 linhas.
