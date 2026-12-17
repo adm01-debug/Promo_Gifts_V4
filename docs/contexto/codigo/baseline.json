@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "24c6eba11a3f762eb873d956fa7931f510259b65",
+  "commit": "1adb04d8d67b953981f6ad43dd6e8bc2365199a6",
   "branch": "main",
-  "data_commit": "2026-12-16T18:06:44-03:00",
+  "data_commit": "2026-12-16T20:20:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1adb04d8",
+    "data": "2026-12-16",
+    "assunto": "fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)"
+   },
    {
     "sha": "24c6eba1",
     "data": "2026-12-16",
@@ -126,14 +131,9 @@
     "sha": "1f932e32",
     "data": "2026-12-16",
     "assunto": "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)"
-   },
-   {
-    "sha": "7f81e379",
-    "data": "2026-12-16",
-    "assunto": "fix(db): medidas longas não travam mais a promoção do kit (#5485)"
    }
   ],
-  "arquivos_mudados_7d": 13283,
+  "arquivos_mudados_7d": 13285,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -188,12 +188,12 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/kit-builder",
+    "pasta": "src/components/mockup",
     "mudancas": 79
    },
    {
-    "pasta": "src/components/mockup",
-    "mudancas": 79
+    "pasta": "src/components/kit-builder",
+    "mudancas": 78
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 73
+    "mudancas": 74
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13158,
+  "arquivos_total": 13160,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209816,
   "rotas": 175,
@@ -325,8 +325,8 @@
   "componentes": 1482,
   "hooks": 810,
   "edge_functions": 116,
-  "tabelas": 616,
-  "migrations": 3433,
+  "tabelas": 617,
+  "migrations": 3434,
   "cron_jobs": 192,
   "testes": 3167,
   "workflows": 94,

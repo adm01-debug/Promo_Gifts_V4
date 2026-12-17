@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3433,
+ "migrations": 3434,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -10166,6 +10166,19 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "archive.foto_area_cor_20261216": {
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261226070000_foto_de_area_spot_na_cor_certa.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
