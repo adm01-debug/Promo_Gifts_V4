@@ -503,3 +503,17 @@ describe('a barra de vistos recentemente deixa de ser orfa', () => {
     expect(pagina).toContain('addToRecentlyViewed(product.id)');
   });
 });
+
+describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
+  it('/admin/conexoes pre-carrega AdminConexoesPage, nao a tela de status', () => {
+    // routePrefetch.ts mapeava '/admin/conexoes' para AdminConexoesStatusPage:
+    // passar o mouse no item "Conexoes" da sidebar aquecia o chunk da tela de
+    // status e a tela de Conexoes seguia carregando fria. As duas rotas existem
+    // (admin-routes.tsx:193-194) e cada uma tem o proprio chunk.
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage')");
+    expect(mapa).toContain(
+      "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
+    );
+  });
+});
