@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c8bfde281` · branch `main` · 2026-12-17 19:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5587691a88` · branch `main` · 2026-12-17 19:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2165,7 +2165,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
 | PersonalizationSource | price_table \| registered | `src/lib/lead-time/types.ts` |
 | ProductionLeadTimeStatus | dados_insuficientes \| ok | `src/lib/lead-time/types.ts` |
-| … +120 linhas — lista completa em `context.json` | | |
+| … +118 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -6075,7 +6075,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `PRICE_FRESHNESS_THRESHOLD_COLUMN` | `'price_freshness_threshold_days'` | `src/components/admin/products/priceFreshnessFallback.ts` |
 | `PERMISSION_DENIED_MESSAGE` | `'Sem permissão para editar marketing deste produto'` | `src/components/admin/products/productMarketingData.ts` |
 | `DELETE_BUTTON_DEACTIVATION_REASON` | `'Pedido pelo botão "` | `src/components/admin/products/useProductDeactivationRequest.ts` |
-| `DELETE_BUTTON_DEACTIVATION_REASON` | `'Pedido pelo botão "` | `src/components/admin/products/useProductsManager.ts` |
 | `MAX_ROWS` | `10` | `src/components/admin/products/bulk-import/types.ts` |
 | `NO_TYPE` | `'__none__'` | `src/components/admin/products/kit-components/ComponentForm.tsx` |
 | `PRODUCTION_DAYS_MAX` | `365` | `src/components/admin/products/sections/engraving/productionDays.ts` |
@@ -6275,7 +6274,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `NINETY_DAYS` | `90` | `src/hooks/bi/useClientCategoryAffinity.ts` |
 | `WINDOW_MONTHS` | `24` | `src/hooks/bi/useClientSeasonality.ts` |
 | `THRESHOLD` | `15` | `src/hooks/bi/useClientVsIndustry.ts` |
-| … +627 linhas — lista completa em `context.json` | | |
+| `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
+| … +626 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -7083,7 +7083,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1633 linhas — lista completa em `context.json` | |
+| … +1631 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7921,7 +7921,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Produto não se apaga (regra do dono). O antigo "Excluir" de Cadastros > Produtos cria um | `src/components/admin/products/useProductDeactivationRequest.ts` |
 | * useProductsManager — Business logic hook for ProductsManager. | `src/components/admin/products/useProductsManager.ts` |
 | BUG-08: galeria completa preservada; imageUrl apenas como fallback | `src/components/admin/products/useProductsManager.ts` |
-| * Produto não se apaga (regra do dono). O antigo "Excluir" agora cria um pedido de | `src/components/admin/products/useProductsManager.ts` |
 | mesma coluna; limite ausente n?o vira predicado daquele lado. | `src/components/admin/products/useProductsManager.ts` |
 | Edição desfeita: o rascunho gravado nesta sessão não pode reviver o valor desfeito. | `src/components/admin/products/hooks/useProductFormDraft.ts` |
 | Marca + País + Prazo + Modo */} | `src/components/admin/products/sections/ProductInfoSection.tsx` |
@@ -8005,4 +8004,5 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
-| … +1779 linhas — lista completa em `context.json` | |
+| MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
+| … +1778 linhas — lista completa em `context.json` | |

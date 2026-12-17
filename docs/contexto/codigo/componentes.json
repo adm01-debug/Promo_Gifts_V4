@@ -12795,7 +12795,7 @@
     "Header"
    ],
    "export_default": null,
-   "linhas": 551,
+   "linhas": 548,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -23368,7 +23368,7 @@
     "ProductDetail"
    ],
    "export_default": "ProductDetail",
-   "linhas": 570,
+   "linhas": 526,
    "dominio": "pages/products",
    "hooks_locais": [
     "useFavoritesStore",
@@ -23850,7 +23850,7 @@
     "SystemStatusPage"
    ],
    "export_default": "SystemStatusPage",
-   "linhas": 645,
+   "linhas": 616,
    "dominio": "pages/system",
    "hooks_locais": [
     "useAuth",

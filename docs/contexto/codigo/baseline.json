@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9c8bfde2817ccdce8c011f63d443c37d06d5bf9a",
+  "commit": "5587691a88e874e03e47eb6137d3c00c1ce18940",
   "branch": "main",
-  "data_commit": "2026-12-17T19:05:18Z",
+  "data_commit": "2026-12-17T19:41:36Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5587691a",
+    "data": "2026-12-17",
+    "assunto": "fix(components): liga extrações idênticas e remove cópias inline (#5538)"
+   },
    {
     "sha": "9c8bfde2",
     "data": "2026-12-17",
@@ -126,18 +131,13 @@
     "sha": "17c5d6ed",
     "data": "2026-12-16",
     "assunto": "fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)"
-   },
-   {
-    "sha": "0f9a1a1c",
-    "data": "2026-12-16",
-    "assunto": "feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)"
    }
   ],
   "arquivos_mudados_7d": 13288,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 512
+    "mudancas": 513
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -192,8 +192,8 @@
     "mudancas": 79
    },
    {
-    "pasta": "src/components/kit-builder",
-    "mudancas": 76
+    "pasta": "src/pages/quotes",
+    "mudancas": 75
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -266,6 +266,14 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/lib/rbac/route-matrix.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/products/ProductDetail.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 4
    },
@@ -288,14 +296,6 @@
    {
     "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
     "mudancas": 3
-   },
-   {
-    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13163,
   "arquivos_codigo": 6638,
-  "linhas_codigo": 1209828,
+  "linhas_codigo": 1209676,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1996,7 +1996,7 @@
   },
   "src/components": {
    "arquivos": 1792,
-   "linhas": 335011
+   "linhas": 334952
   },
   "src/config": {
    "arquivos": 1,
@@ -2028,7 +2028,7 @@
   },
   "src/lib": {
    "arquivos": 566,
-   "linhas": 82544
+   "linhas": 82524
   },
   "src/logic": {
    "arquivos": 5,
@@ -2040,7 +2040,7 @@
   },
   "src/pages": {
    "arquivos": 484,
-   "linhas": 104018
+   "linhas": 103945
   },
   "src/routes": {
    "arquivos": 17,
@@ -2406,7 +2406,7 @@
   },
   {
    "arquivo": "src/lib/rbac/route-matrix.ts",
-   "linhas": 1380
+   "linhas": 1360
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",
@@ -2469,12 +2469,12 @@
    "linhas": 944
   },
   {
-   "arquivo": "src/components/search/useGlobalSearch.ts",
-   "linhas": 929
-  },
-  {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "linhas": 924
+  },
+  {
+   "arquivo": "src/components/products/ProductListItem.tsx",
+   "linhas": 921
   }
  ],
  "qualidade": {

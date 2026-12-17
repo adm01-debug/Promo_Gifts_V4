@@ -5182,8 +5182,10 @@
     "useRequestDeactivation"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/admin/products/useProductsManager.ts"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -5191,19 +5193,18 @@
    "hooks_exportados": [
     "useProductsManager"
    ],
-   "linhas": 553,
+   "linhas": 509,
    "dominio": "components/admin",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
-    "useAuditLog",
     "useCallback",
     "useEffect",
     "useMemo",
     "useNavigate",
+    "useProductDeactivationRequest",
     "useRef",
-    "useRequestDeactivation",
     "useState"
    ],
    "canais_realtime": [],
@@ -6384,7 +6385,7 @@
    "hooks_exportados": [
     "useGlobalSearch"
    ],
-   "linhas": 929,
+   "linhas": 917,
    "dominio": "components/search",
    "tabelas": [
     "art_file_attachments",
@@ -13507,12 +13508,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/admin/discontinued/DeactivationRequestsPanel.tsx",
     "src/components/admin/discontinued/DiscontinuedTable.tsx",
     "src/components/admin/products/useProductDeactivationRequest.ts",
-    "src/components/admin/products/useProductsManager.ts",
     "src/pages/admin/AdminDescontinuadosPage.tsx"
    ],
    "coberto_por_testes": 2

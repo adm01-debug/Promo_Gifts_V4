@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9c8bfde2817ccdce8c011f63d443c37d06d5bf9a",
+  "sha": "5587691a88e874e03e47eb6137d3c00c1ce18940",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 19:35 UTC",
+  "generated_at": "2026-12-17 19:53 UTC",
   "files_total": 13096,
   "code_files": 10806,
-  "code_lines": 1542249
+  "code_lines": 1542097
  },
  "version": "1.3.2",
- "facts_hash": "a336039237ffb43a",
+ "facts_hash": "64bf79113201711b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -126138,7 +126138,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 427
+    "deps_count": 428
    },
    {
     "path": "/inteligencia-comercial",
@@ -137936,7 +137936,7 @@
   {
    "module": "src/components",
    "files": 1792,
-   "lines": 335010,
+   "lines": 334951,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -138662,7 +138662,7 @@
   {
    "module": "src/lib",
    "files": 567,
-   "lines": 82554,
+   "lines": 82534,
    "tables": [
     "...",
     "categories",
@@ -138875,7 +138875,7 @@
   {
    "module": "src/pages",
    "files": 484,
-   "lines": 104018,
+   "lines": 103945,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -153794,16 +153794,6 @@
     "values": "AdminRoute | DevRoute | ProtectedRoute | public"
    },
    {
-    "file": "src/lib/rbac/route-matrix.ts",
-    "name": "RouteRole",
-    "values": "admin | authenticated | dev | public"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.ts",
-    "name": "RouteGuard",
-    "values": "AdminRoute | DevRoute | ProtectedRoute | public"
-   },
-   {
     "file": "src/lib/rbac/route-matrix.types.ts",
     "name": "RouteRole",
     "values": "admin | authenticated | dev | public"
@@ -157067,14 +157057,6 @@
    {
     "file": "src/components/admin/products/useProductsManager.ts",
     "msg": "Erro ao carregar produtos"
-   },
-   {
-    "file": "src/components/admin/products/useProductsManager.ts",
-    "msg": "Erro ao pedir a desativação do produto"
-   },
-   {
-    "file": "src/components/admin/products/useProductsManager.ts",
-    "msg": "Não foi possível pedir a desativação"
    },
    {
     "file": "src/components/admin/products/bulk-import/StepUpload.tsx",
@@ -163407,10 +163389,6 @@
    {
     "file": "src/components/admin/products/useProductsManager.ts",
     "text": "BUG-08: galeria completa preservada; imageUrl apenas como fallback"
-   },
-   {
-    "file": "src/components/admin/products/useProductsManager.ts",
-    "text": "* Produto não se apaga (regra do dono). O antigo \"Excluir\" agora cria um pedido de"
    },
    {
     "file": "src/components/admin/products/useProductsManager.ts",
@@ -189015,11 +188993,6 @@
     "value": "'Pedido pelo botão \""
    },
    {
-    "file": "src/components/admin/products/useProductsManager.ts",
-    "name": "DELETE_BUTTON_DEACTIVATION_REASON",
-    "value": "'Pedido pelo botão \""
-   },
-   {
     "file": "src/components/admin/products/bulk-import/types.ts",
     "name": "MAX_ROWS",
     "value": "10"
@@ -204588,24 +204561,6 @@
     "field": "status",
     "value": "rejected",
     "kind": "compara"
-   },
-   {
-    "file": "src/pages/system/SystemStatusPage.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/system/SystemStatusPage.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/pages/system/SystemStatusPage.tsx",
-    "field": "status",
-    "value": "error",
-    "kind": "escreve"
    },
    {
     "file": "src/pages/system/SystemStatusPage.tsx",
@@ -442304,10 +442259,8 @@
   },
   "src/components/admin/products/useProductsManager.ts": {
    "path": "src/components/admin/products/useProductsManager.ts",
-   "lines": 553,
+   "lines": 509,
    "exports": [
-    "const DELETE_BUTTON_DEACTIVATION_REASON",
-    "function deactivationRequestErrorMessage",
     "interface AdminProduct",
     "function useProductsManager"
    ],
@@ -442318,15 +442271,7 @@
    "errors": [
     "${succeeded} produto(s) ${activate ? ",
     "Erro ao atualizar produtos em lote",
-    "Erro ao carregar produtos",
-    "Erro ao pedir a desativação do produto",
-    "Não foi possível pedir a desativação"
-   ],
-   "params": [
-    {
-     "name": "DELETE_BUTTON_DEACTIVATION_REASON",
-     "value": "'Pedido pelo botão \""
-    }
+    "Erro ao carregar produtos"
    ],
    "status_values": [
     {
@@ -442338,7 +442283,6 @@
    "rule_comments": [
     "* useProductsManager — Business logic hook for ProductsManager.",
     "BUG-08: galeria completa preservada; imageUrl apenas como fallback",
-    "* Produto não se apaga (regra do dono). O antigo \"Excluir\" agora cria um pedido de",
     "mesma coluna; limite ausente n?o vira predicado daquele lado."
    ],
    "hooks": [
@@ -454849,7 +454793,7 @@
   },
   "src/components/layout/Header.tsx": {
    "path": "src/components/layout/Header.tsx",
-   "lines": 551,
+   "lines": 548,
    "exports": [
     "const Header"
    ],
@@ -465101,7 +465045,7 @@
   },
   "src/components/search/useGlobalSearch.ts": {
    "path": "src/components/search/useGlobalSearch.ts",
-   "lines": 929,
+   "lines": 917,
    "exports": [
     "type SearchResultType",
     "interface SearchResult",
@@ -502995,24 +502939,11 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 1380,
+   "lines": 1360,
    "exports": [
-    "type RouteRole",
-    "type RouteGuard",
-    "interface RbacRouteEntry",
     "const RBAC_ROUTES",
     "function summarizeRoutes",
     "function findInconsistencies"
-   ],
-   "enums": [
-    {
-     "name": "RouteRole",
-     "values": "admin | authenticated | dev | public"
-    },
-    {
-     "name": "RouteGuard",
-     "values": "AdminRoute | DevRoute | ProtectedRoute | public"
-    }
    ],
    "status_values": [
     {
@@ -513377,7 +513308,7 @@
   },
   "src/pages/products/ProductDetail.tsx": {
    "path": "src/pages/products/ProductDetail.tsx",
-   "lines": 570,
+   "lines": 526,
    "exports": [
     "function ProductDetail"
    ],
@@ -516081,7 +516012,7 @@
   },
   "src/pages/system/SystemStatusPage.tsx": {
    "path": "src/pages/system/SystemStatusPage.tsx",
-   "lines": 645,
+   "lines": 616,
    "exports": [
     "function SystemStatusPage"
    ],
@@ -516109,21 +516040,6 @@
     "MODE"
    ],
    "status_values": [
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "error",
-     "kind": "escreve"
-    },
     {
      "field": "status",
      "value": "error",
@@ -581345,10 +581261,24 @@
   }
  },
  "git": {
-  "sha": "9c8bfde2817ccdce8c011f63d443c37d06d5bf9a",
+  "sha": "5587691a88e874e03e47eb6137d3c00c1ce18940",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5587691",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(components): liga extrações idênticas e remove cópias inline (#5538)",
+    "files": [
+     "src/components/admin/products/useProductsManager.ts",
+     "src/components/layout/Header.tsx",
+     "src/components/search/useGlobalSearch.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/pages/products/ProductDetail.tsx",
+     "src/pages/system/SystemStatusPage.tsx"
+    ]
+   },
    {
     "sha": "9c8bfde",
     "date": "2026-12-17",
@@ -581651,23 +581581,12 @@
      "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
      "supabase/rollbacks/20261225180000_rollback.sql"
     ]
-   },
-   {
-    "sha": "7f81e37",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): medidas longas não travam mais a promoção do kit (#5485)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225210000_medidas_longas_nao_travam_o_kit.sql",
-     "supabase/rollbacks/20261225210000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    20
+    19
    ],
    [
     "scripts/drift-baseline.mjs",
@@ -581676,6 +581595,30 @@
    [
     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
     2
+   ],
+   [
+    "src/components/admin/products/useProductsManager.ts",
+    1
+   ],
+   [
+    "src/components/layout/Header.tsx",
+    1
+   ],
+   [
+    "src/components/search/useGlobalSearch.ts",
+    1
+   ],
+   [
+    "src/lib/rbac/route-matrix.ts",
+    1
+   ],
+   [
+    "src/pages/products/ProductDetail.tsx",
+    1
+   ],
+   [
+    "src/pages/system/SystemStatusPage.tsx",
+    1
    ],
    [
     "docs/agentes/resgates/2026-12-17-varredura-orfaos-src.md",
@@ -581719,30 +581662,6 @@
    ],
    [
     "supabase/migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226050000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/baseline/20261224231000_cron_jobs.json",
-    1
-   ],
-   [
-    "supabase/migrations/20261226040000_preco_conferido_pela_api.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226040000_rollback.sql",
-    1
-   ],
-   [
-    "tests/scripts/drift-baseline.test.mjs",
-    1
-   ],
-   [
-    "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
     1
    ]
   ]

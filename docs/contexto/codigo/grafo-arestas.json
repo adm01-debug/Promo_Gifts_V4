@@ -4462,8 +4462,7 @@
   ],
   "src/components/admin/products/useProductsManager.ts": [
    "src/components/admin/products/ProductFiltersBar.tsx",
-   "src/hooks/admin/index.ts",
-   "src/hooks/products/useDiscontinuedProducts.ts",
+   "src/components/admin/products/useProductDeactivationRequest.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/external-db/index.ts",
    "src/lib/logger.ts",
@@ -7982,6 +7981,7 @@
    "src/components/cart/CartHeaderButton.tsx",
    "src/components/inventory/StockAlertsIndicator.tsx",
    "src/components/layout/AppLogo.tsx",
+   "src/components/layout/Header.types.ts",
    "src/components/layout/HeaderAvatar.tsx",
    "src/components/layout/UserMenuShortcutItems.tsx",
    "src/components/notifications/NotificationDrawer.tsx",
@@ -10713,6 +10713,7 @@
   ],
   "src/components/search/useGlobalSearch.ts": [
    "src/components/search/EmptySearchState.tsx",
+   "src/components/search/global-search-privacy.ts",
    "src/components/search/searchCache.ts",
    "src/components/search/useQuickSuggestions.ts",
    "src/components/search/voiceFilterDispatch.ts",
@@ -14911,6 +14912,9 @@
   "src/lib/rbac/route-matrix.public.ts": [
    "src/lib/rbac/route-matrix.types.ts"
   ],
+  "src/lib/rbac/route-matrix.ts": [
+   "src/lib/rbac/route-matrix.types.ts"
+  ],
   "src/lib/routePrefetch.ts": [
    "src/pages/CustomizableDashboard.tsx",
    "src/pages/Index.tsx",
@@ -17344,6 +17348,7 @@
    "src/pages/products/product-detail/ProductDetailExtras.tsx",
    "src/pages/products/product-detail/ProductDetailHero.tsx",
    "src/pages/products/product-detail/ProductPriceHistorySection.tsx",
+   "src/pages/products/product-detail/buildProductJsonLd.ts",
    "src/stores/useFavoritesStore.ts",
    "src/stores/useRecentlyViewedStore.ts",
    "src/types/product-catalog.ts",
@@ -17821,7 +17826,8 @@
    "src/contexts/ThemeContext.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/crm-db.ts",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/pages/system/system-status-checks.ts"
   ],
   "src/pages/tools/AdvancedPriceSearchPage.tsx": [
    "src/components/seo/PageSEO.tsx",

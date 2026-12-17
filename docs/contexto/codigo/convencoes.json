@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(components): liga extrações idênticas e remove cópias inline (#5538)",
    "chore(docs): relatório da varredura de órfãos em src (#5534)",
    "chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)",
    "feat(kit-builder): liga VolumeIndicator ao preview do kit (#5526)",
-   "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)",
-   "fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)"
+   "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

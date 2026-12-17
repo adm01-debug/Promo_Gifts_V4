@@ -9184,14 +9184,11 @@
    "camada": "lib",
    "exports": [
     "RBAC_ROUTES",
-    "RbacRouteEntry",
-    "RouteGuard",
-    "RouteRole",
     "findInconsistencies",
     "summarizeRoutes"
    ],
    "export_default": null,
-   "linhas": 1380,
+   "linhas": 1360,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9230,7 +9227,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
     "lib/rbac"
    ],

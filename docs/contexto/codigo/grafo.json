@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3471,
- "arestas": 13676,
+ "arestas": 13680,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -145,12 +145,12 @@
    "importado_por": 55
   },
   {
-   "arquivo": "src/hooks/admin/index.ts",
+   "arquivo": "src/lib/external-db/index.ts",
    "importado_por": 53
   },
   {
-   "arquivo": "src/lib/external-db/index.ts",
-   "importado_por": 53
+   "arquivo": "src/hooks/admin/index.ts",
+   "importado_por": 52
   },
   {
    "arquivo": "src/lib/format.ts",
@@ -598,7 +598,6 @@
   "src/components/admin/connections/ConnectionErrorDetailsDialog.tsx",
   "src/components/admin/connections/ErrorDetailsDialog.tsx",
   "src/components/admin/products/kit-components/index.ts",
-  "src/components/admin/products/useProductDeactivationRequest.ts",
   "src/components/audit/index.ts",
   "src/components/categories/index.ts",
   "src/components/common/BulkActionsBar.tsx",
@@ -619,8 +618,9 @@
   "src/components/kit-builder/KitMakerGuideHost.tsx",
   "src/components/kit-builder/KitTemplates.tsx",
   "src/components/kit-builder/useDimensionDrafts.ts",
-  "src/components/layout/Header.types.ts",
-  "src/components/layout/PageHeader.tsx"
+  "src/components/layout/PageHeader.tsx",
+  "src/components/layout/index.ts",
+  "src/components/loading/index.ts"
  ],
  "modulos_mais_acoplados": [
   {
