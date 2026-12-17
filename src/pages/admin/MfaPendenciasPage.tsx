@@ -35,12 +35,12 @@ export default function MfaPendenciasPage() {
   const { data, isLoading, isFetching, refetch, error } = useQuery({
     queryKey: ['mfa-pendencias'],
     queryFn: async (): Promise<PendenciaRow[]> => {
-      const { data, error } = await supabase
+      const res = await supabase
         .from('v_mfa_pendencias')
         .select('user_id, roles, tem_excecao, granted_at, reason')
         .order('user_id');
-      if (error) throw error;
-      return (data ?? []) as PendenciaRow[];
+      if (res.error) throw res.error;
+      return (res.data ?? []) as PendenciaRow[];
     },
     staleTime: 60_000,
   });
