@@ -123,10 +123,14 @@ def run_cases(container: str, output: Path, transitions, forbidden, allowed) -> 
         # Sem SET ROLE: o teste roda como postgres (dono da tabela) e usa o
         # claim JWT para que auth.uid() nao seja NULL — esse e exatamente o
         # caminho que o trigger NAO bypassa. Bypass de service_role nao entra.
-        prefix = ('\\set VERBOSITY verbose\n'
-                  f"SELECT set_config('request.jwt.claim.sub','{USER_ID}',false);\n")
+        # O claim precisa ser reinjetado DENTRO de cada transacao: set_config(...,false)
+        # no escopo de sessao e desfeito pelo ROLLBACK do proprio caso, e sem claim
+        # auth.uid() fica NULL — o que aciona o bypass de service_role em
+        # fn_quotes_enforce_immutability e mede o caminho errado.
+        claim = f"SELECT set_config('request.jwt.claim.sub','{USER_ID}',true);\n"
+        script = '\\set VERBOSITY verbose\n' + claim + body.replace('BEGIN;\n', 'BEGIN;\n' + claim, 1)
         return docker('exec', '-i', container, 'psql', '-X', '-q', '-A', '-t', '-U', 'postgres',
-                      '-v', 'ON_ERROR_STOP=1', input=prefix + body)
+                      '-v', 'ON_ERROR_STOP=1', input=script)
 
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
