@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1adb04d8d67b953981f6ad43dd6e8bc2365199a6",
+  "commit": "11506a83d06b7af6b38b9f69f6e20d81a3dd1e27",
   "branch": "main",
-  "data_commit": "2026-12-16T20:20:04-03:00",
+  "data_commit": "2026-12-16T22:42:23-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "11506a83",
+    "data": "2026-12-16",
+    "assunto": "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)"
+   },
    {
     "sha": "1adb04d8",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "5bd975b6",
     "data": "2026-12-16",
     "assunto": "fix(db): migration do modo lote passa na verificação prévia (#5489)"
-   },
-   {
-    "sha": "1f932e32",
-    "data": "2026-12-16",
-    "assunto": "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)"
    }
   ],
   "arquivos_mudados_7d": 13285,
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/components/kit-builder",
-    "mudancas": 78
+    "mudancas": 77
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -270,10 +270,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/lib/kit-builder/types.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 4
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
     "mudancas": 3
    }
   ],

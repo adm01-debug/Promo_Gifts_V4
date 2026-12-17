@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)",
    "fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)",
    "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)",
    "fix(db): regra de cor igual ao de-para unificado e 140 variações restantes no tom aprovado (#5512)",
-   "fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)",
-   "chore(db): retrato de rotinas com a conferência de preço pela API (#5514)"
+   "fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

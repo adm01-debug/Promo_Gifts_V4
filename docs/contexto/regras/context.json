@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1adb04d8d67b953981f6ad43dd6e8bc2365199a6",
+  "sha": "11506a83d06b7af6b38b9f69f6e20d81a3dd1e27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-16 23:51 UTC",
+  "generated_at": "2026-12-17 08:33 UTC",
   "files_total": 13093,
   "code_files": 10805,
   "code_lines": 1542211
@@ -581217,10 +581217,19 @@
   }
  },
  "git": {
-  "sha": "1adb04d8d67b953981f6ad43dd6e8bc2365199a6",
+  "sha": "11506a83d06b7af6b38b9f69f6e20d81a3dd1e27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "11506a8",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)",
+    "files": [
+     "e2e/flows/p0/critical-audit-validation.spec.ts"
+    ]
+   },
    {
     "sha": "1adb04d",
     "date": "2026-12-16",
@@ -581527,15 +581536,6 @@
      "supabase/migrations/20261225150000_estoque_xbz_volta_a_ler_o_catalogo.sql",
      "supabase/rollbacks/20261225150000_rollback.sql"
     ]
-   },
-   {
-    "sha": "967545c",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "chore(db): retrato de rotinas sem as tres limpezas desagendadas (#5480)",
-    "files": [
-     "supabase/baseline/20261224231000_cron_jobs.json"
-    ]
    }
   ],
   "hot_files": [
@@ -581545,7 +581545,7 @@
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
-    3
+    2
    ],
    [
     "scripts/drift-baseline.mjs",
@@ -581554,6 +581554,10 @@
    [
     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
     2
+   ],
+   [
+    "e2e/flows/p0/critical-audit-validation.spec.ts",
+    1
    ],
    [
     "supabase/migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql",
@@ -581613,10 +581617,6 @@
    ],
    [
     "supabase/rollbacks/20261226020100_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261226020000_pesos_e_medidas_corrigidos.sql",
     1
    ]
   ]
