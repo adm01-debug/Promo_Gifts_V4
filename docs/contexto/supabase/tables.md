@@ -13,6 +13,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [archive.cores_regra_20261216](tables/archive/cores_regra_20261216.md) | table | não | 0 | 8 | não |  |
 | [archive.cores_unificadas_20261216](tables/archive/cores_unificadas_20261216.md) | table | não | 0 | 5 | não |  |
 | [archive.favorite_item_reactions](tables/archive/favorite_item_reactions.md) | table | sim | 3 | 8 | não | Migrado do Lovable em 2026-05-22 (Lote C). Reações públicas em listas de favoritos compartilhadas. |
+| [archive.foto_area_cor_20261216](tables/archive/foto_area_cor_20261216.md) | table | não | 0 | 6 | não |  |
 | [archive.magic_up_comments](tables/archive/magic_up_comments.md) | table | sim | 4 | 7 | não | Comentários de usuários sobre gerações Magic Up, com autoria de exibição e opção de visibilidade pública. |
 | [archive.magic_up_public_shares](tables/archive/magic_up_public_shares.md) | table | sim | 4 | 12 | não | Compartilhamentos públicos tokenizados de gerações ou campanhas Magic Up, com validade, permissões e estado. |
 | [archive.notification_templates](tables/archive/notification_templates.md) | table | sim | 4 | 9 | não | Modelos reutilizáveis de notificações, identificados por code, com assunto, corpo e lista JSON de variáveis esperadas. is_active controla disponibilidade para envio. |

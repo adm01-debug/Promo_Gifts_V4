@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-17 00:13 UTC · HEAD `1adb04d8d6` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-17 07:05 UTC · HEAD `1adb04d8d6` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 22 min atrás |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 44 min atrás |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 23 min atrás |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 7h atrás |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | desatualizado · 2h atrás · ⚠️ desatualizado há 2h02 |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 7h atrás |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -66,6 +66,7 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/archive/cores_regra_20261216.md`
 - `docs/contexto/supabase/tables/archive/cores_unificadas_20261216.md`
 - `docs/contexto/supabase/tables/archive/favorite_item_reactions.md`
+- `docs/contexto/supabase/tables/archive/foto_area_cor_20261216.md`
 - `docs/contexto/supabase/tables/archive/magic_up_comments.md`
 - `docs/contexto/supabase/tables/archive/magic_up_public_shares.md`
 - `docs/contexto/supabase/tables/archive/notification_templates.md`
@@ -107,8 +108,7 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/ai_providers.md`
 - `docs/contexto/supabase/tables/public/ai_routing_decisions.md`
 - `docs/contexto/supabase/tables/public/ai_usage_events.md`
-- `docs/contexto/supabase/tables/public/ai_usage_logs.md`
-- … +471
+- … +472
 
 </details>
 

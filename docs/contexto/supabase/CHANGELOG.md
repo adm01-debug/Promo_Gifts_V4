@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-17 05:02 UTC
+
+- **colunas** adicionado (6): `archive.foto_area_cor_20261216.cor_antes`, `archive.foto_area_cor_20261216.cor_depois`, `archive.foto_area_cor_20261216.guardado_em`, `archive.foto_area_cor_20261216.id`, `archive.foto_area_cor_20261216.var_antes`, `archive.foto_area_cor_20261216.var_depois`
+- **migrations** adicionado (1): `20261226070000_foto_de_area_spot_na_cor_certa`
+- **tabelas** adicionado (1): `archive.foto_area_cor_20261216`
+
 ## 2026-12-16 18:19 UTC
 
 - **colunas** adicionado (8): `archive.cores_regra_20261216.ativo_antes`, `archive.cores_regra_20261216.color_id_antes`, `archive.cores_regra_20261216.color_id_depois`, `archive.cores_regra_20261216.confianca_antes`, `archive.cores_regra_20261216.guardado_em`, `archive.cores_regra_20261216.id`, `archive.cores_regra_20261216.principal_antes`, `archive.cores_regra_20261216.tabela`
