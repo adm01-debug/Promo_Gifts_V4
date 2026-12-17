@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 3167,
+ "total": 3168,
  "por_tipo": {
   "contrato": 77,
   "e2e": 684,
   "pytest": 16,
   "qa": 17,
-  "unit": 2373
+  "unit": 2374
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1165
+   "arquivos": 1166
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -20782,6 +20782,13 @@
   },
   {
    "arquivo": "tests/edge-functions/live/check-login.test.ts",
+   "tipo": "unit",
+   "linhas": 10,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "tests/edge-functions/live/ci-vitality-monitor.test.ts",
    "tipo": "unit",
    "linhas": 10,
    "testa": [],

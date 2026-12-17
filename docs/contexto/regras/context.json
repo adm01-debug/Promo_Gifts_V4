@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4c580c5559f95b765190f538c6c28f8aa644e3b5",
+  "sha": "64b5e6662b5f2b3f57996890c64a972143eeb7f0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 22:27 UTC",
-  "files_total": 13097,
-  "code_files": 10806,
-  "code_lines": 1542097
+  "generated_at": "2026-12-17 23:23 UTC",
+  "files_total": 13098,
+  "code_files": 10807,
+  "code_lines": 1542111
  },
  "version": "1.3.2",
- "facts_hash": "64bf79113201711b",
+ "facts_hash": "4f073b1b7d282696",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,7 +1186,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4171,
-   ".ts": 3706,
+   ".ts": 3707,
    ".tsx": 2433,
    ".mjs": 470,
    ".py": 27,
@@ -137697,7 +137697,7 @@
   {
    "module": "scripts",
    "files": 313,
-   "lines": 69971,
+   "lines": 69975,
    "tables": [
     "a",
     "b",
@@ -140199,8 +140199,8 @@
   },
   {
    "module": "tests",
-   "files": 1227,
-   "lines": 196858,
+   "files": 1228,
+   "lines": 196868,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -430957,7 +430957,7 @@
   },
   "scripts/check-policies-baseline.mjs": {
    "path": "scripts/check-policies-baseline.mjs",
-   "lines": 612,
+   "lines": 616,
    "env": [
     "SUPABASE_PROJECT_REF"
    ],
@@ -430966,6 +430966,7 @@
    ],
    "rule_comments": [
     "é divergência de ledger (REGRA #8) e não pode mascarar drift real",
+    "\"máximo\" (~2,0e18) e deixava toda versão de 14 dígitos (no máximo ~2,1e13)",
     "Migration sem USING clause: tolerância por cmd apenas.",
     "Ordem: mais específico (cmd+qual) → cmd apenas → sem cmd (legado).",
     "rate-limit, 5xx) não podem falhar o gate; a razão fica em details.",
@@ -564597,6 +564598,12 @@
    "is_test": true,
    "doc": "Integração LIVE — check-login Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
+  "tests/edge-functions/live/ci-vitality-monitor.test.ts": {
+   "path": "tests/edge-functions/live/ci-vitality-monitor.test.ts",
+   "lines": 10,
+   "is_test": true,
+   "doc": "Integração LIVE — ci-vitality-monitor Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
+  },
   "tests/edge-functions/live/cleanup-notifications.test.ts": {
    "path": "tests/edge-functions/live/cleanup-notifications.test.ts",
    "lines": 10,
@@ -581261,10 +581268,28 @@
   }
  },
  "git": {
-  "sha": "4c580c5559f95b765190f538c6c28f8aa644e3b5",
+  "sha": "64b5e6662b5f2b3f57996890c64a972143eeb7f0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "64b5e66",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)",
+    "files": [
+     "tests/edge-functions/live/ci-vitality-monitor.test.ts"
+    ]
+   },
+   {
+    "sha": "92f765c",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)",
+    "files": [
+     "scripts/check-policies-baseline.mjs"
+    ]
+   },
    {
     "sha": "4c580c5",
     "date": "2026-12-17",
@@ -581553,41 +581578,24 @@
      "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
      "supabase/rollbacks/20261225200000_rollback.sql"
     ]
-   },
-   {
-    "sha": "17c5d6e",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)",
-    "files": [
-     "scripts/check-policies-baseline.mjs",
-     "scripts/drift-baseline.mjs"
-    ]
-   },
-   {
-    "sha": "0f9a1a1",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "feat(stock): XBZ ganha caixa master e a quantidade real da próxima chegada (#5471)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql",
-     "supabase/rollbacks/20261225190000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    17
+    16
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
     2
    ],
    [
-    "scripts/drift-baseline.mjs",
-    2
+    "tests/edge-functions/live/ci-vitality-monitor.test.ts",
+    1
+   ],
+   [
+    "scripts/check-policies-baseline.mjs",
+    1
    ],
    [
     "docs/agentes/resgates/2026-12-17-dossie-disposicao-branches-prs.md",
@@ -581651,10 +581659,6 @@
    ],
    [
     "supabase/baseline/20261224200000_cron_jobs.json",
-    1
-   ],
-   [
-    "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
     1
    ]
   ]

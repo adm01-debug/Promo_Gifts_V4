@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4c580c5559f95b765190f538c6c28f8aa644e3b5",
+  "commit": "64b5e6662b5f2b3f57996890c64a972143eeb7f0",
   "branch": "main",
-  "data_commit": "2026-12-17T22:26:07Z",
+  "data_commit": "2026-12-17T22:45:43Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "64b5e666",
+    "data": "2026-12-17",
+    "assunto": "fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)"
+   },
+   {
+    "sha": "92f765cd",
+    "data": "2026-12-17",
+    "assunto": "fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)"
+   },
    {
     "sha": "4c580c55",
     "data": "2026-12-17",
@@ -121,19 +131,9 @@
     "sha": "feb2602a",
     "data": "2026-12-16",
     "assunto": "fix(db): ficha da XBZ em versão nova que passa na verificação prévia (#5502)"
-   },
-   {
-    "sha": "0325a8a4",
-    "data": "2026-12-16",
-    "assunto": "fix(catalogo): bolinha da cor troca a foto do card (#5499)"
-   },
-   {
-    "sha": "9882eb76",
-    "data": "2026-12-16",
-    "assunto": "feat(db): ficha da XBZ passa a vir da segunda API (#5491)"
    }
   ],
-  "arquivos_mudados_7d": 13289,
+  "arquivos_mudados_7d": 13290,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 171
+    "mudancas": 169
    },
    {
     "pasta": "src/components/quotes",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "tests/edge-functions/live",
-    "mudancas": 131
+    "mudancas": 132
    },
    {
     "pasta": "src/pages/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 79
+    "mudancas": 77
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13164,
-  "arquivos_codigo": 6638,
-  "linhas_codigo": 1209676,
+  "arquivos_total": 13165,
+  "arquivos_codigo": 6639,
+  "linhas_codigo": 1209690,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 618,
   "migrations": 3435,
   "cron_jobs": 192,
-  "testes": 3167,
+  "testes": 3168,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1737
@@ -1344,7 +1344,7 @@
   },
   "scripts/check-policies-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 612
+   "linhas": 616
   },
   "scripts/check-pptx-image-parser-exposure.mjs": {
    "arquivos": 1,
@@ -2167,8 +2167,8 @@
    "linhas": 165
   },
   "tests/edge-functions": {
-   "arquivos": 188,
-   "linhas": 14236
+   "arquivos": 189,
+   "linhas": 14246
   },
   "tests/factory": {
    "arquivos": 2,

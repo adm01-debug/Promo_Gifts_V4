@@ -1190,7 +1190,7 @@
   {
    "arquivo": "scripts/check-policies-baseline.mjs",
    "descricao": "* check-policies-baseline.mjs",
-   "linhas": 612,
+   "linhas": 616,
    "env": [
     "SUPABASE_PROJECT_REF"
    ],
