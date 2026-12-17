@@ -503,3 +503,12 @@ describe('a barra de vistos recentemente deixa de ser orfa', () => {
     expect(pagina).toContain('addToRecentlyViewed(product.id)');
   });
 });
+
+describe('telas com rota e sem caminho no menu', () => {
+  it('o menu Admin leva a /admin/badges-inteligencia', () => {
+    const menu = ler('src/components/layout/sidebar/adminGroup.ts');
+    const rotas = ler('src/routes/admin-routes.tsx');
+    expect(rotas).toContain('path="/admin/badges-inteligencia"');
+    expect(menu).toContain("href: '/admin/badges-inteligencia'");
+  });
+});
