@@ -92,6 +92,8 @@ const CloudStatusBannerInner = memo(() => {
       key={status}
       role="status"
       aria-live="polite"
+      data-testid="app-error-banner"
+      data-cloud-status={status}
       className={cn(
         'safe-area-top sticky top-0 z-50 w-full border-b shadow-md transition-colors duration-500 animate-in fade-in slide-in-from-top-2',
         className,
