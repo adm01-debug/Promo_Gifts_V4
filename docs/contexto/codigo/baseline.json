@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc",
+  "commit": "2638b9794eb41bb0efc6de012d3e70a6e13f9b47",
   "branch": "main",
-  "data_commit": "2026-12-17T21:09:04Z",
+  "data_commit": "2026-12-17T21:59:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "2638b979",
+    "data": "2026-12-17",
+    "assunto": "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)"
+   },
+   {
+    "sha": "e36a630b",
+    "data": "2026-12-17",
+    "assunto": "docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)"
+   },
    {
     "sha": "b40fd5fb",
     "data": "2026-12-17",
@@ -121,19 +131,9 @@
     "sha": "0d02425e",
     "data": "2026-12-16",
     "assunto": "fix(db): site da Só Marcas volta a ser lido, direto do fornecedor (#5487)"
-   },
-   {
-    "sha": "208de2fb",
-    "data": "2026-12-16",
-    "assunto": "fix(db): dados do site da ASIA vão só para a referência exata (#5486)"
-   },
-   {
-    "sha": "1d147b3c",
-    "data": "2026-12-16",
-    "assunto": "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)"
    }
   ],
-  "arquivos_mudados_7d": 13288,
+  "arquivos_mudados_7d": 13289,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13163,
+  "arquivos_total": 13164,
   "arquivos_codigo": 6638,
   "linhas_codigo": 1209676,
   "rotas": 175,
@@ -331,7 +331,7 @@
   "testes": 3167,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1736
+  "docs_md": 1737
  },
  "por_pasta": {
   ".github/scripts": {

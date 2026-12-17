@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc",
+  "sha": "2638b9794eb41bb0efc6de012d3e70a6e13f9b47",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 21:19 UTC",
-  "files_total": 13096,
+  "generated_at": "2026-12-17 22:12 UTC",
+  "files_total": 13097,
   "code_files": 10806,
   "code_lines": 1542097
  },
@@ -581261,10 +581261,28 @@
   }
  },
  "git": {
-  "sha": "b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc",
+  "sha": "2638b9794eb41bb0efc6de012d3e70a6e13f9b47",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "2638b97",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)",
+    "files": [
+     "docs/agentes/resgates/2026-12-17-dossie-disposicao-branches-prs.md"
+    ]
+   },
+   {
+    "sha": "e36a630",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md"
+    ]
+   },
    {
     "sha": "b40fd5f",
     "date": "2026-12-17",
@@ -581558,33 +581576,12 @@
      "inventario/estado/edges.json",
      "inventario/estado/rotas.json"
     ]
-   },
-   {
-    "sha": "36681a6",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(stock): rotina de estoque da ASIA volta a concluir pela API (#5466)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225170000_estoque_asia_update_com_where.sql",
-     "supabase/rollbacks/20261225170000_rollback.sql"
-    ]
-   },
-   {
-    "sha": "5bd975b",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): migration do modo lote passa na verificação prévia (#5489)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    18
+    16
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
@@ -581593,6 +581590,14 @@
    [
     "scripts/drift-baseline.mjs",
     2
+   ],
+   [
+    "docs/agentes/resgates/2026-12-17-dossie-disposicao-branches-prs.md",
+    1
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    1
    ],
    [
     "src/components/admin/products/useProductsManager.ts",
@@ -581652,14 +581657,6 @@
    ],
    [
     "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226060000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql",
     1
    ]
   ]
