@@ -51,10 +51,7 @@ import { UserMenuShortcutItems } from '@/components/layout/UserMenuShortcutItems
 import { AnonymizeAccountDialog } from '@/components/privacy/AnonymizeAccountDialog';
 
 import { logger } from '@/lib/logger';
-interface HeaderProps {
-  onMenuToggle: () => void;
-  sidebarOpen: boolean;
-}
+import type { HeaderProps } from './Header.types';
 
 export const Header = React.memo(({ onMenuToggle, sidebarOpen }: HeaderProps) => {
   const { actualTheme, tooltipStyle, setTooltipStyle, isFallback } = useTheme();
