@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "5587691a88e874e03e47eb6137d3c00c1ce18940",
+  "sha": "b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 19:53 UTC",
+  "generated_at": "2026-12-17 21:19 UTC",
   "files_total": 13096,
   "code_files": 10806,
   "code_lines": 1542097
@@ -581261,10 +581261,19 @@
   }
  },
  "git": {
-  "sha": "5587691a88e874e03e47eb6137d3c00c1ce18940",
+  "sha": "b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b40fd5f",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)",
+    "files": [
+     "supabase/baseline/20261224231000_cron_jobs.json"
+    ]
+   },
    {
     "sha": "5587691",
     "date": "2026-12-17",
@@ -581570,30 +581579,19 @@
      "supabase/MIGRATIONS_SYNC_LOG.md",
      "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql"
     ]
-   },
-   {
-    "sha": "1f932e3",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): gravação em produtos deixa de falhar quando o modo lote fica vazio (#5470)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
-     "supabase/rollbacks/20261225180000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    19
+    18
    ],
    [
-    "scripts/drift-baseline.mjs",
+    "supabase/baseline/20261224231000_cron_jobs.json",
     2
    ],
    [
-    "supabase/migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql",
+    "scripts/drift-baseline.mjs",
     2
    ],
    [

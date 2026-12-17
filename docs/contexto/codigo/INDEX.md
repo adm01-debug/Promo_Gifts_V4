@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5587691a88e874e03e47eb6137d3c00c1ce18940` (2026-12-17T19:41:36Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc` (2026-12-17T21:09:04Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -716,14 +716,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58167 nós · 99541 arestas · 3314 comunidades · grafo do commit `5587691a`
+- 58167 nós · 99541 arestas · 3314 comunidades · grafo do commit `b40fd5fb`
 - comunidades maiores: ref_node_child_process (529), react (513), ref_integrations (492), @tanstack/react-query (489), vitest (465), ref_hooks (462), ref_node_fs (440), ref_lib (438), @testing-library/react (427), lucide-react (391), sonner (383), scripts (326)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (80)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (79)
 - supabase/MIGRATIONS_SYNC_LOG.md (75)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
@@ -734,9 +734,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - audit/supabase-reference-catalog.temporary.json (5)
 - src/components/layout/sidebar/adminGroup.ts (5)
 - src/components/system/PipelineObservabilitySection.tsx (5)
+- supabase/baseline/20261224231000_cron_jobs.json (5)
 - supabase/functions/_shared/edge-authz-manifest.ts (5)
 - tests/edge-functions/live/descriptors.ts (5)
-- docs/qa/hooks-sem-teste.md (4)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1337,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-17 `b40fd5fb` fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)
 - 2026-12-17 `5587691a` fix(components): liga extrações idênticas e remove cópias inline (#5538)
 - 2026-12-17 `9c8bfde2` chore(docs): relatório da varredura de órfãos em src (#5534)
 - 2026-12-17 `f59f168e` chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)
@@ -1351,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `713e4b1a` fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)
 - 2026-12-16 `44d8a25f` fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)
 - 2026-12-16 `66aade79` fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)
-- 2026-12-16 `820b905f` docs(seguranca): preco de custo e credencial de fornecedor sao informacao restrita (#5508)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

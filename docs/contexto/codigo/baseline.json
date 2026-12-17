@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5587691a88e874e03e47eb6137d3c00c1ce18940",
+  "commit": "b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc",
   "branch": "main",
-  "data_commit": "2026-12-17T19:41:36Z",
+  "data_commit": "2026-12-17T21:09:04Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b40fd5fb",
+    "data": "2026-12-17",
+    "assunto": "fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)"
+   },
    {
     "sha": "5587691a",
     "data": "2026-12-17",
@@ -126,11 +131,6 @@
     "sha": "1d147b3c",
     "data": "2026-12-16",
     "assunto": "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)"
-   },
-   {
-    "sha": "17c5d6ed",
-    "data": "2026-12-16",
-    "assunto": "fix(e40): reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay (#5462)"
    }
   ],
   "arquivos_mudados_7d": 13288,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 172
+    "mudancas": 171
    },
    {
     "pasta": "src/components/quotes",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 80
+    "mudancas": 79
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -246,6 +246,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 5
    },
@@ -271,10 +275,6 @@
    },
    {
     "arquivo": "src/pages/products/ProductDetail.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 4
    },
    {
