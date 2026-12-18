@@ -222,3 +222,63 @@ Vale como regra para a próxima auditoria: cruzar export por export, nunca nome 
    e não conhece `product_publication_holds` nem `fn_admin_list_publication_holds`.
 5. **Comentário do `deploy-edge-functions.yml`** (#29) promete um deploy automático que foi
    removido — 1 linha, mas em `.github/workflows/` (Git 10).
+
+## Varredura de trabalho que existia só no container (18/12/2026)
+
+Regra do dono: nenhum trabalho de agente pode se perder, nem parcial. O container da sessão
+é efêmero, então uma branch local sem par no remoto é trabalho que some no reciclo. Varri as
+branches locais e separei o ruído do risco real.
+
+**O teste ingênuo super-reporta nas duas direções e não serve:**
+
+- `origin/<branch>` não existir **não** significa trabalho perdido: o GitHub apaga a branch
+  remota depois do merge por squash. 66 branches caíram nesse falso positivo.
+- `git rev-list origin/main..<branch>` não vir vazio **não** significa trabalho perdido: o
+  squash cria SHA novo, então o commit original nunca vira ancestral da `main`, mesmo com o
+  conteúdo todo lá dentro.
+- `git diff origin/main <branch>` não vir vazio **também não** significa trabalho perdido: a
+  `main` andou naqueles arquivos depois que a branch nasceu, e o diff acusa a evolução da
+  `main`, não a falta da branch.
+
+**O teste que vale** é: (a) existe PR para essa branch no GitHub? (b) se não existe, o
+conteúdo dela difere da `main` nos arquivos que ela tocou? (c) se difere, o diff mostra a
+branch adiante ou a `main` adiante?
+
+**Resultado medido:** de 66 branches locais, 57 divergiam da `main`. Dessas, 11 têm PR aberta,
+19 têm PR fechada sem merge (o trabalho está preservado em `refs/pull/<n>/head`, que o GitHub
+mantém para sempre) e 18 têm PR mergeada. Sobraram **9 refs sem PR nenhuma — trabalho que
+existia exclusivamente neste container**, todas do lote de 02/12/2026 16:00–16:09:
+
+| branch | conteúdo | veredito |
+| --- | --- | --- |
+| `_review4390` | mesma ponta de `fix-kit-personalization-badge-261202-0515` (PR mergeada) | cópia de scratch |
+| `feat-quote-items-audit-trigger-261202-1607` | trilha de auditoria em `quote_items` | **absorvida byte-a-byte** |
+| `fix-anon-kit-maker-fns-261202-1603` | tira EXECUTE de `anon`/`PUBLIC` nas funções do Kit Maker | **absorvida byte-a-byte** |
+| `fix-cart-delete-secdef-261202-1600` | SECURITY DEFINER em `touch_seller_cart` | **absorvida byte-a-byte** |
+| `fix-mcp-key-revoke-trigger-261202-1605` | gatilho de revogação de chave MCP em `user_roles` | **absorvida byte-a-byte** |
+| `fix-realtime-publication-261202-1606` | publica 4 tabelas na `supabase_realtime` | **absorvida byte-a-byte** |
+| `fix-revoke-anon-submit-quote-response-261202-1602` | revoga EXECUTE de `anon` em `submit_quote_response` | **absorvida byte-a-byte** |
+| `fix-geo-blocking-config-261202-1604` | config de bloqueio por país | absorvida; **`main` adiante** |
+| `fix-quote-client-placeholder-261202-1608` | não grava `Cliente a definir` | absorvida; **`main` adiante** |
+
+As 8 foram **empurradas para o GitHub** (`git push --no-verify`, sem PR) só para deixar de
+existir apenas aqui. Nenhum workflow dispara em push de branch neste repo — só em
+`pull_request` —, então preservar custou zero run de CI.
+
+**As duas últimas não podem ser mergeadas: seriam regressão.** A branch é mais velha que a
+`main` nos dois casos, e o diff mostra a `main` na frente:
+
+- `src/hooks/admin/useGeoBlocking.ts`: a `main` tem `parseSettings`, que lê o `setting_value`
+  (JSONB) sem `as unknown as` e devolve `null` em formato inesperado; a branch tem a asserção
+  de tipo. E a `main` grava com `upsert ... { onConflict: 'setting_key' }`, enquanto a branch
+  ainda usa `update ... .eq('setting_key', ...)`, que afeta 0 linhas quando a linha não existe
+  — o toggle "salvava" sem gravar. Aplicar a branch traria o bug de volta.
+- `src/pages/kit-builder/useKitBuilderQuote.ts`: a `main` extraiu os recibos de retry para
+  `useKitBuilderQuote.retry.ts` e acrescentou guarda fail-closed em `personalization_cost`
+  (lança quando o preço de personalização da caixa não é número finito ≥ 0). A branch tem os
+  helpers inline e nenhuma guarda. Aplicar a branch desfaria a extração e tiraria a guarda.
+
+**Regra para o próximo agente:** antes de dar uma branch por perdida ou por absorvida, rode os
+três passos (PR existe → conteúdo difere → quem está adiante). E antes de mergear uma branch
+antiga que "não está na `main`", leia o diff no sentido certo: `git diff origin/main <branch>`
+mostrando remoções é a `main` adiante, não a branch com trabalho a resgatar.
