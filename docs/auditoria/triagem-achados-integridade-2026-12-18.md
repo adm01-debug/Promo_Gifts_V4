@@ -283,14 +283,76 @@ três passos (PR existe → conteúdo difere → quem está adiante). E antes de
 antiga que "não está na `main`", leia o diff no sentido certo: `git diff origin/main <branch>`
 mostrando remoções é a `main` adiante, não a branch com trabalho a resgatar.
 
-### As 3459 refs de arquivo do remoto
+### As 3459 refs de arquivo do remoto — varredura completa
 
 O remoto guarda **3459 refs** em `refs/arquivo/*` e `refs/autosave/*` — é o vigia diário do
-AGENTS.md recolhendo branch fora do lugar. Elas explicam por que quase nada se perdeu até aqui, e
-**não precisam ser auditadas uma a uma**: a esmagadora maioria é backup repetido da mesma branch.
-O subconjunto que importa é `refs/arquivo/2026-12-14/sem-pr/` (26 refs, branches arquivadas por
-nunca terem virado PR). Rodei os três passos nas 26: nenhum arquivo que elas criam falta na `main`,
-e das 24 que divergem, 18 têm 0–5 linhas acrescentadas ausentes da `main` (ruído de contexto).
+AGENTS.md recolhendo branch fora do lugar. Na primeira passagem eu as descartei por asserção
+("backup repetido"), **sem medir**. Corrigido: a varredura foi refeita inteira, e o funil é este.
+
+| passo | restam |
+| --- | --- |
+| refs em `refs/arquivo/*` + `refs/autosave/*` | 3459 |
+| commits distintos | 2440 |
+| não-ancestrais de `main` (ancestrais = 285, já na `main`) | 2155 |
+| árvores distintas | 1980 |
+| nomes de branch distintos | 976 |
+| **sem nenhuma PR** (cruzado com os 4527 head refs de 5105 PRs) | 175 → **168** após dedupe |
+
+Os 168 foram testados um a um (linhas acrescentadas ausentes da `main` + arquivos criados que não
+existem na `main`): **105 absorvidas integralmente**, 45 com linhas ausentes mas nenhum arquivo novo
+(a `main` está adiante), **18 com arquivo novo**. As 18, adjudicadas:
+
+- `claude/test-search-coverage-261111` — 217 arquivos novos, nenhum deles jamais esteve na `main`
+  (`git log origin/main --diff-filter=A` vazio para a amostra). É branch de **autosave** de worktree,
+  merge-base em 09/11, e o conteúdo é refatoração de divisão de arquivo (`*.types.ts`, `Legacy*`) —
+  objetivo hoje atendido pelo `.file-size-baseline.json`. Os **2 commits substantivos chegaram**: os
+  testes de hooks Bridge/DevGate estão na `main` (`useDevGate.unit.test.ts`,
+  `BridgeMetricsOverlay.test.tsx`, `DevOnlyBridgeOverlay.test.tsx`) e
+  `scripts/check-select-columns.mjs` é **byte-idêntico** ao da branch.
+- `codex/stabilization-100` e `codex/stabilization-next-100` — 24 arquivos cada, todos **ADRs de
+  documentação de 26/08** (merge-base 21/08). O `MANIFESTO_MIGRATIONS_FORWARD_ONLY_2026-08-26` a
+  `main` tem em `.json`; o `ADR_BITRIX_SYNC_CONTRATO` descreve a `bitrix_clients` que hoje é a ponte
+  CRM. Documento de planejamento envelhecido, preservado nas refs de arquivo para sempre.
+- `claude-fix-portal-aprovacao-rota-261214-1130` — 0 linhas ausentes e 0 arquivos novos: absorvida.
+- `scripts/ci-local.sh` (`claude/chore-ci-local-261107-1103`) — superado: a `main` tem o diretório
+  `scripts/ci-local/` (`index.mjs`, `compare.mjs`, `extras.mjs`) e 7 scripts npm (`ci:local`,
+  `:all`, `:nightly`, `:fast`, `:extras`, `:compare`).
+- `tests/scripts/p200-e008-live-rls-gates.test.mjs` e `p200-e009-governance-pr-rule.test.mjs` — a
+  onda P200 entrou em parte (`p200-e007-dependabot-secrets.test.mjs` está na `main`). O veredito dos
+  dois está em `docs/audits/P200_WAVE0_REVALIDACAO_2026-10-30.md`, e **o E008 já foi fechado**:
+  `deploy-gates.yml:379` roda `check-policies-baseline.mjs --require-live`, e o passo estático da
+  linha 385 é mutuamente exclusivo por `if:` — só PR de fork ou do Dependabot, que estruturalmente
+  não recebem `SUPABASE_ACCESS_TOKEN`. Não é brecha. O E009 é redação de `CLAUDE.md`/`AGENTS.md`,
+  decisão do dono.
+- `src/components/products/PackagingSummarySections.tsx` (`fix-fix-4950`) — predecessor superado por
+  `IncludedPackagingsSection` + `CompatiblePackagingsList`, montados em `PackagingModal.tsx:196,198`.
+- Os 9 restantes resolvem para stash/autosave de sessão sem arquivo novo real.
+
+### As 26 de `sem-pr/`, uma a uma
+
+Rodei os três passos nas 26 de `refs/arquivo/2026-12-14/sem-pr/`: nenhum arquivo que elas criam
+falta na `main`. Das 24 que divergem, cada uma foi confirmada por leitura das linhas ausentes, não
+por contagem:
+
+- **6 branches** acusam a mesma linha, `}, [token, safeIdx, total, setLastPage]);` em
+  `PublicMagazineView.tsx`. A `main` tem `[token, safeIdx, total, setLastPage, onPageView]`
+  (linha 193) — **superset**. A `main` está adiante.
+- `feat-medallion-4-3-selo-video-card` — 5 linhas sobre `has_video`. A `main` tem `has_video` nos
+  4 arquivos (`useProductsLightweight.ts`, `types.ts`, `products-lightweight.ts`,
+  `product-catalog.ts`) e a migration `20261220195500` está **aplicada em produção**.
+- `fix-migrations-pendentes-que-falham` e `infra-searchpath-2fn-produto-xbz` — linhas de recibo no
+  ledger dizendo "pendente". Medido no banco: as 5 versões citadas (`20261206080000`,
+  `20261207031500`, `20261207042000`, `20261213124000`, `20261220195500`) estão **todas aplicadas**.
+  O "pendente" é texto velho, não trabalho parado.
+- `fix-p0-suites-verde` e `fix-suites-p0-recuperada` — 3 asserções de `?sort=price-asc/desc`. A
+  `main` as tem em specs dedicados (`e2e/catalog/product-sorting.spec.ts`, `e2e/sort-regression.spec.ts`).
+- `feat-rls-boot`, `feat-metricas-hidratacao`, `feat-mfa-resiliente` — o padrão "módulo pronto que
+  ninguém chamava". As três ligações estão na `main` (`validateRLSPolicies` em
+  `AppBootstrap.tsx:5`; `useAuthHydrationMetrics` em `useProfileRoles.ts:6,69`; `safeMfaCall` em
+  `MfaChallengeDialog.tsx:9,60`) **e as travas anti-regressão também**, em
+  `src/tests/orphan-mounts.test.ts` (só os títulos dos `describe` foram reescritos).
+- `fix-catalogo-supabase-29-refs` e `copilot/feat-lote3-backend` — ver abaixo.
+
 As de maior razão foram lidas e descartadas com motivo:
 
 - `claude/fix-catalogo-supabase-29-refs-261213-1535` (84 de 174 linhas): só acrescenta entradas a
