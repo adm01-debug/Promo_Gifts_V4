@@ -1,4 +1,6 @@
-import { Plug, Activity, Settings2, Network, Brain } from 'lucide-react';
+import { Plug, Activity, Settings2, Network, Brain, History } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { DataSourceDebugTab } from '@/components/admin/connections/DataSourceDebugTab';
 import { KeysValidationTab } from '@/components/admin/connections/KeysValidationTab';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -181,6 +183,11 @@ export default function AdminConexoesPage() {
               <ZoneCommandTrigger onOpen={() => setPaletteOpen(true)} />
               <GlobalRefreshFromDbButton onRefreshed={handleGlobalRefreshed} />
               <TestAllConnectionsButton />
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/admin/conexoes/status" data-testid="link-conexoes-status">
+                  <History className="mr-1 h-4 w-4" aria-hidden="true" /> Status da sincronização
+                </Link>
+              </Button>
               <SmokeTestChecklist availableSecrets={secrets} />
             </header>
 
