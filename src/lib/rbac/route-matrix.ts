@@ -1115,6 +1115,14 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'admin',
   },
   {
+    path: '/admin/mfa-pendencias',
+    label: 'Pendencias de MFA',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    category: 'admin',
+  },
+  {
     path: '/admin/rls-denials',
     label: 'Rls Denials',
     guard: 'AdminRoute',
