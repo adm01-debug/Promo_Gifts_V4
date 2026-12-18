@@ -12,6 +12,24 @@ vi.mock('@/lib/db/postgrest', () => ({
   dbInvoke: vi.fn(),
 }));
 
+// Nível 0 do hook consulta `products.related_references` pelo supabase client
+// direto (não por dbInvoke). Sem este mock ele bate na rede e o waitFor estoura.
+const supabaseFrom = vi.fn();
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { from: (...args: unknown[]) => supabaseFrom(...args) },
+}));
+
+/** Resposta padrão do Nível 0: produto sem `related_references`, cai nos níveis seguintes. */
+function semRelacionadosDoFornecedor() {
+  supabaseFrom.mockReturnValue({
+    select: () => ({
+      eq: () => ({
+        maybeSingle: async () => ({ data: { related_references: null }, error: null }),
+      }),
+    }),
+  });
+}
+
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -36,6 +54,8 @@ const mockProduct = {
 describe('useSimilarProducts', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    supabaseFrom.mockReset();
+    semRelacionadosDoFornecedor();
   });
 
   it('deve retornar lista vazia se o produto for nulo', () => {
