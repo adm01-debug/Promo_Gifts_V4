@@ -188,7 +188,11 @@ function plannedPolicyKeys(appliedVersions) {
   if (!(appliedVersions instanceof Set)) return planned;
   let maxApplied = null;
   for (const v of appliedVersions) {
-    if (!/^\d+$/.test(v)) continue;
+    // Só versões canônicas de 14 dígitos (YYYYMMDDHHMMSS). O ledger carrega uma
+    // legada de 19 dígitos (`2026062311292414001`) que, como BigInt, virava o
+    // "máximo" (~2,0e18) e deixava toda versão de 14 dígitos (no máximo ~2,1e13)
+    // abaixo do teto — nenhuma migration pendente ganhava tolerância.
+    if (!/^\d{14}$/.test(v)) continue;
     const n = BigInt(v);
     if (maxApplied === null || n > maxApplied) maxApplied = n;
   }
