@@ -71,6 +71,36 @@ começar (job `approve`, linha 185).
 > com código de 7 dias atrás. Por isso ele foi **cancelado**, não aprovado, e o deploy
 > refeito a partir da `main` atual.
 
+### Prova de que o redeploy não perde o trabalho do worktree
+
+O redeploy a partir da `main` sobrescreve as 17 funções que foram publicadas de
+`~/projetos/_worktrees/Promo_Gifts_V4/lote3-backend-261212` em 13/12/2026, entre 01:13 e
+01:15 — e **todas as 17 têm o último commit do repositório ANTES dessa data**, o que
+levanta a suspeita legítima de código publicado sem commit.
+
+A branch daquele worktree está preservada em `refs/arquivo/local/lote3-backend-261212`
+(`07e715c667`). Conferência feita antes de qualquer sobrescrita:
+
+```
+git merge-base --is-ancestor refs/arquivo/local/lote3-backend-261212 origin/main  -> verdadeiro
+git log --oneline origin/main..refs/arquivo/local/lote3-backend-261212            -> vazio
+```
+
+**A branch é ancestral da `main`, com zero commits exclusivos**: cada byte publicado
+daquele worktree já está na `main`. O diff de `supabase/functions/` confirma o sentido — a
+`main` tem o que a branch não tinha (`_shared/rate-limit-guard.ts` +100 linhas,
+`manage-users/authz.ts` +23, `check-login/index.ts` +13), e o único arquivo que a `main`
+não tem é `xbz-image-uploader/index.ts` (64 linhas), **apagado de propósito no repo**.
+Como não está em `supabase/functions/` da `main`, essa função **não entra na matriz do
+deploy**: segue em produção, intocada, até o dono decidir (item 3 das decisões pendentes).
+O código dela, se for preciso resgatar, está naquela ref de arquivo.
+
+### Estado do run 517
+
+`waiting` no job `approve`, environment `Production`, com `Detect functions to deploy`
+já concluído com sucesso. **A aprovação é do dono** — é um portão de supervisão humana do
+GitHub e não deve ser dado por agente.
+
 ## Tabela dos 49 achados
 
 | # | Grav. | Objeto | Veredito |
