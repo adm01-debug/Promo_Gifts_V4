@@ -6,19 +6,6 @@
   "source": "dump supabase/migrations-snapshot/SCHEMA_LIVE.sql carregado em cluster local + has_table_privilege/has_column_privilege('anon', ...)",
   "objects": [
     {
-      "object": "mv_product_compositions",
-      "relkind": "v",
-      "columns": [
-        "product_id",
-        "organization_id",
-        "product_name",
-        "total_materials",
-        "total_percentage",
-        "materials_detail"
-      ],
-      "reason": "Composicao de kit (materiais e percentuais) usada na pagina de produto do catalogo publico. Colunas de composicao e quantidade, sem custo, fornecedor ou preco."
-    },
-    {
       "object": "v_color_nuances_public",
       "relkind": "v",
       "columns": [
@@ -80,6 +67,47 @@
         "updated_at"
       ],
       "reason": "Tecnicas de personalizacao por area de impressao e tabela de preco, consumidas pelo configurador publico. unit_cost saiu daqui pela migration 20261124163000 (era vazamento de custo para anon); esta lista descreve a view ja corrigida."
+    },
+    {
+      "object": "v_products_min_price",
+      "relkind": "v",
+      "columns": [
+        "product_id",
+        "name",
+        "sku",
+        "min_price",
+        "max_price",
+        "variants_count"
+      ],
+      "reason": "Menor e maior preco de VENDA por produto, sobre v_variant_sale_prices_public, que ja e publica. Restaurada na #5131. Sem custo nem fornecedor."
+    },
+    {
+      "object": "v_site_price_bands",
+      "relkind": "v",
+      "columns": [
+        "sku",
+        "a_partir_de_100",
+        "a_partir_de_300",
+        "a_partir_de_500",
+        "moeda",
+        "valid_until"
+      ],
+      "reason": "Faixa de preco \"a partir de\" da gravacao, arredondada, para o site (decisao ZD-09, migration 20261212010000). Sem custo nem fornecedor."
+    },
+    {
+      "object": "v_site_product_techniques",
+      "relkind": "v",
+      "columns": [
+        "sku",
+        "tecnica",
+        "nome_amigavel",
+        "area",
+        "area_nome",
+        "cores_maximas",
+        "minimo_unidades",
+        "prazo_dias_uteis"
+      ],
+      "reason": "Tecnicas de gravacao disponiveis por SKU para o site (decisao ZD-09, migration 20261212010000). Sem custo, margem ou fornecedor."
     },
     {
       "object": "v_site_products_public",
