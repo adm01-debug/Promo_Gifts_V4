@@ -87,3 +87,70 @@ ou sao inaceitaveis por seguranca. Os outros 2 (e as 3 rotas) apontam para
 Comparador publico, Kit publico e Dossie publico. Sao features de ativacao
 comercial, nao defeitos; cada uma precisa de pagina, rota, edge function e
 entrada na UI.
+
+
+---
+
+## Veredicto final das 4 rotas publicas declaradas e ausentes
+
+Medido com `git ls-tree` nas 119 edges de `supabase/functions` da main:
+
+| rota | edge esperada | existe? | veredicto |
+|---|---|---|---|
+| `/colecao-publica/:token` | `collections-public-react` | nao | **ENTREGUE** na #5592 (leitura via RLS, sem edge) |
+| `/approve/:token` | `quote-public-react` | nao | **DESCARTADA** — a viva e `/aprovacao/:token` (`PublicQuoteApprovalPage`, RPC anon-safe) |
+| `/dossie/:token` | `bi-share-dossier` | nao | **DESCARTADA** — o Dossie BI e PDF (`ExportDossierButton` em `/ferramentas/bi`) |
+| `/kit/:token` | `kit-public` | nao | **PENDENTE** — infra pronta, nada consumindo |
+
+### Por que `/kit/:token` nao e o mesmo caso das outras
+
+`kit_share_tokens` existe na main com schema completo:
+
+```
+token, kit_id, seller_id, client_name, client_email,
+expires_at, viewed_at, status, created_at, updated_at
+```
+
+E a policy `"Sellers can manage own kit share tokens"` permite ao vendedor
+gerar o token. Mas **fora de `src/integrations/supabase/types.ts`, nenhum
+arquivo cita a tabela** — nem hook, nem componente, nem edge. O token e
+criado e nunca lido por ninguem.
+
+Para fechar o ciclo faltam quatro coisas:
+
+1. **Migration** com policy de SELECT anonimo por token valido em
+   `kit_share_tokens` e em `custom_kits`. Hoje `custom_kits` so tem
+   `ck_select_own_coord_or_collab`, `ck_select_collaborator` e as de update,
+   todas para `authenticated`. Sem isso, nem uma pagina funcionaria.
+   **Regra 8: precisa do dono.**
+2. Pagina publica em `/kit/:token`.
+3. Registro da rota em `public-routes.tsx`.
+4. Botao "Compartilhar kit" no construtor, que gera o token e copia o link.
+
+### Erro de medicao que cometi e corrigi
+
+`git ls-tree origin/main supabase/functions/<nome> >/dev/null` **nao falha
+quando o caminho nao existe** — devolve vazio com exit 0. Usei isso primeiro
+e conclui que as edges existiam. A medicao correta e comparar o nome contra a
+lista de diretorios:
+
+```
+git ls-tree -r --name-only origin/main | grep '^supabase/functions/' \
+  | awk -F/ '{print $3}' | sort -u
+```
+
+Resultado: **119 edges**, nenhuma delas `kit-public`, `bi-share-dossier`,
+`quote-public-react` ou `collections-public-react`.
+
+### Como nao deixar isso voltar a acontecer
+
+O motivo de as specs nunca terem acusado nada e que **nenhum workflow roda
+`e2e/routes/public/**`**. Confirmado nos workflows:
+
+- `nightly-full.yml` usa lista explicita de arquivos (nao inclui `routes/public`);
+- `e2e-quotes.yml` usa matriz de specs por nome;
+- `deploy-gates.yml` roda `--project=chromium-public --grep @smoke`.
+
+A partir da #5592, todas as specs de `e2e/routes/public/**` carregam `@smoke`
+e portanto rodam no `Deploy Gates`, tanto em PR quanto no gate final. A
+ausencia de uma rota passa a ser detectada na PR que a tocar.
