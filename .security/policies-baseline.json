@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "ef58343acc1cd993aaba6f2d24248a05dba90188bbd80613b328a5fe7c463c2f",
+  "sha256": "a4182cfe7713d4635f8d533a3ddae5a16c7674eead0813c76da43658cc696ae8",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -5695,16 +5695,6 @@
       "cmd": "SELECT",
       "qual": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (user_roles.role = ANY (ARRAY['dev'::app_role, 'supervisor'::app_role, 'admin'::app_role])))))",
       "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "password_reset_requests",
-      "policyname": "Anyone can request a password reset",
-      "permissive": "PERMISSIVE",
-      "roles": "{public}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "true"
     },
     {
       "schemaname": "public",
