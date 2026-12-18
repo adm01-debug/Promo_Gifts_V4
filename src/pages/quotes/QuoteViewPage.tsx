@@ -22,7 +22,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -51,27 +50,17 @@ import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
-import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
-import { parseStoredFreightPlan } from '@/lib/freight';
 import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
-import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteViewActionsMenu } from '@/components/quotes/QuoteViewActionsMenu';
 import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
 import { QuotePdfPreviewTrigger } from '@/pages/quotes/quote-view/QuotePdfPreviewTrigger';
+import { QuoteViewLoadingState } from '@/pages/quotes/quote-view/QuoteViewLoadingState';
+import { statusConfig } from '@/pages/quotes/quote-view/quoteStatusBadge';
+import { useFreightPlanView } from '@/pages/quotes/quote-view/useFreightPlanView';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
-
-const statusConfig = Object.fromEntries(
-  Object.entries(QUOTE_STATUS_CONFIG).map(([k, v]) => [
-    k,
-    { label: v.label, variant: v.badgeVariant },
-  ]),
-) as Record<
-  string,
-  { label: string; variant: 'default' | 'destructive' | 'outline' | 'secondary' }
->;
 
 export default function QuoteViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -116,20 +105,7 @@ export default function QuoteViewPage() {
     [quote],
   );
 
-  // Frete: o plano de volumes salvo pelo vendedor no builder. Em leitura não há
-  // switch — o que foi salvo na edição é o que aparece (etapa 66).
-  const freightPlanView = useMemo(() => {
-    if (!quote) return null;
-    const resultado = parseStoredFreightPlan(quote.freight_plan);
-    if (resultado.status !== 'ok') return null;
-    const products: FreightProductLabels = new Map(
-      (quote.items ?? []).map((item) => [
-        item.product_id,
-        { name: item.product_name, sku: item.product_sku ?? '' },
-      ]),
-    );
-    return { plan: resultado.plan, products };
-  }, [quote]);
+  const freightPlanView = useFreightPlanView(quote);
 
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
@@ -138,12 +114,7 @@ export default function QuoteViewPage() {
   }, [id, quote?.status, getApprovalStatus]);
 
   if (isLoadingQuote) {
-    return (
-      <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-[600px] w-full" />
-      </div>
-    );
+    return <QuoteViewLoadingState />;
   }
 
   if (!quote) {
