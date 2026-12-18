@@ -19,10 +19,10 @@ Legenda do veredito:
 
 | Veredito | Achados |
 |---|---|
-| CORRIGIDO por PR desta sessão | 20 |
+| CORRIGIDO por PR desta sessão | 21 |
 | REFUTADO com evidência | 11 |
 | DECISÃO DO DONO | 4 |
-| SEM AÇÃO (documentado) | 14 |
+| SEM AÇÃO (documentado) | 13 |
 
 Dos 17 cruzamentos de cron com edge function, **só um** aponta para função não
 publicada: `ci-vitality-monitor`. Todos os outros 16 alvos existem no repositório e em
@@ -147,9 +147,9 @@ GitHub e não deve ser dado por agente.
 | 40 | média | `QuotePdfPreviewTrigger` sem ação | **CORRIGIDO** — PR #5583. |
 | 41 | média | `useExternalCollections` e irmãos sem consumidor | **REFUTADO** — chegam à UI por `useExternalCollectionsManager` (`useExternalCollections.ts:258`), consumido em `useCollectionsPageState.ts:34` e `CollectionDetailPage.tsx:105`. A varredura procurou o nome direto e perdeu a cadeia de reexport. |
 | 42 | média | `SupplierPricesDialog` sem consumidor | **REFUTADO** — ligado em `AdminEmbalagensFerramentasPage.tsx:188`. |
-| 43 | média | `useOpportunities` (`useCommercialIntelligence.ts:138`) sem importador | **SEM AÇÃO** — ver "Hooks sem importador". |
+| 43 | média | `useOpportunities` (`useCommercialIntelligence.ts:138`) sem importador | **CORRIGIDO** — PR #5589. Dos 7 hooks do painel comercial, 6 já tinham componente montado em `CommercialIntelligencePage`; só este ficou sem tela, com a regra pronta em `fetchOpportunities` (helpers:421-498). Virou a seção 8 do painel. |
 | 44 | média | `useProductPackagingSummary` sem importador, com RPC viva | **REFUTADO** — é o antecessor de um refactor já concluído. O próprio teste registra a troca: `src/components/products/__tests__/PackagingModal.summary.test.tsx:5-8` ("Este arquivo cobria o componente `PackagingSummarySections` (hook único `useProductPackagingSummary`). O modal passou a montar `IncludedPackagingsSection` + `CompatiblePackagingsList`, cada um com o seu próprio hook"). Os sucessores estão vivos em `PackagingModal.tsx:196,198` e `ProductPackagingSection.tsx:350`. Sobra só o arquivo do hook antigo. |
-| 45 | baixa | `useAiQuotaStatus` (`useAiUsage.ts:43`) sem importador | **SEM AÇÃO** — idem. |
+| 45 | baixa | `useAiQuotaStatus` (`useAiUsage.ts:43`) sem importador | **SEM AÇÃO, com motivo apurado** — a RPC `check_ai_quota(_user_id uuid) → jsonb` existe e `authenticated` tem `EXECUTE` (medido). Mas o hook devolve a cota **do próprio usuário logado**, e a única página de IA é `/admin/ai-usage`, que já mostra cota por outro caminho (`AiQuotaManager` + `AiQuotaPerUserPanel`, via `useAiQuotaSummary`). Ligar ali seria redundante para admin; a tela que falta é a do vendedor vendo a própria cota, e isso é pedido de negócio, não conserto. Fica inventariado. |
 | 46 | baixa | `QuoteViewLoadingState`, `KitLibraryStates` sem importador | **REFUTADO (os dois)** — `QuoteViewLoadingState` foi ligado em `QuoteViewPage.tsx` pela #5574, já na `main`; `KitLibraryStates` é importado em `src/pages/kit-builder/KitLibraryPage.tsx:14`, porém pelos exports `EmptyState` e `LoadErrorState`, não pelo nome do arquivo — a varredura procurou o nome do arquivo e perdeu os exports (mesmo erro do #41). |
 | 47 | baixa | `useIdleEffect`, `useIntersectionObserver` sem importador | **SEM AÇÃO** — `useIntersectionObserver` tem suíte dedicada (`src/hooks/common/__tests__/useIntersectionObserver.test.ts`) e nenhum consumidor de produção: utilitário pronto e testado, nunca ligado. Fica inventariado, não apagado. |
 | 48 | baixa | 59 exports `use*` sem referência externa | **SEM AÇÃO** — idem. |
@@ -158,11 +158,21 @@ GitHub e não deve ser dado por agente.
 ## Hooks sem importador (#43 a #48): por que não foram apagados
 
 São 59 exports `use*` sem nenhuma referência fora do próprio arquivo. **Nada foi
-apagado**: cada um é trabalho de outro agente, e dois deles (#43 `useOpportunities` e #45
-`useAiQuotaStatus`) chamam RPC que **existe e responde** em produção — são telas que nunca
-foram ligadas, não código morto de verdade. Apagá-los perderia a metade pronta; ligá-los
-sem o dono pedir inventaria tela que ninguém pediu. Ficam inventariados aqui até que haja
-pedido de negócio para cada um.
+apagado**: cada um é trabalho de outro agente.
+
+O critério que separou "ligar agora" de "inventariar" é se a **tela que hospeda já
+existe**:
+
+- **`useOpportunities` (#43) foi ligado** (PR #5589). Os outros 6 hooks do mesmo arquivo já
+  tinham componente na mesma página; faltava só o sétimo. Terminar isso é completar a
+  página, não inventar tela.
+- **`useAiQuotaStatus` (#45) não foi ligado.** A RPC responde, mas a cota é *do próprio
+  usuário* e a única página de IA é a de admin, que já mostra cota por outro hook. Pôr ali
+  seria redundante, e a tela que faltaria (vendedor vendo a própria cota) é pedido de
+  negócio.
+
+O resto segue a mesma régua: sem página hospedeira, fica inventariado até haver pedido.
+Apagar perderia a metade pronta; ligar sem pedido inventaria tela que ninguém quis.
 
 Dois achados desta faixa caíram na conferência (#44 e #46): a varredura procurou o nome do
 arquivo e perdeu o consumidor que importa pelos **exports nomeados** — mesma falha do #41.
