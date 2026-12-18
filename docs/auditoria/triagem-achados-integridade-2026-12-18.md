@@ -20,8 +20,8 @@ Legenda do veredito:
 | Veredito | Achados |
 |---|---|
 | CORRIGIDO por PR desta sessão | 21 |
-| REFUTADO com evidência | 11 |
-| DECISÃO DO DONO | 4 |
+| REFUTADO com evidência | 12 |
+| DECISÃO DO DONO | 3 (todas de deleção/negócio, nenhuma de código) |
 | SEM AÇÃO (documentado) | 13 |
 
 Dos 17 cruzamentos de cron com edge function, **só um** aponta para função não
@@ -108,7 +108,7 @@ GitHub e não deve ser dado por agente.
 | 1 | alta | 4 views sobre `suppliers` (`v_products_dimensions_audit`, `v_dimensions_source_divergence`, `vw_packagings_catalog`, `vw_products_packaging_info`) | **REFUTADO** — `has_table_privilege('authenticated','suppliers','SELECT')` é `false` só porque `api_credentials` está de fora (é a regra do dono de 16/12); as outras 41 colunas estão liberadas. Nenhuma das 4 referencia `api_credentials`. Com `set local role authenticated`, as quatro devolveram 12 / 8107 / 14 / 7136 linhas. |
 | 2 | alta | 5 tabelas registradas na Central de Dados que foram para `archive` | **CORRIGIDO** — PR #5581 tira os 5 itens mortos do registro. |
 | 3 | alta | `send-notification` quebra com `template_code` | **CORRIGIDO** — PR #5586 (migration): `notification_templates` volta de `archive` para `public`. |
-| 4 | média | `bitrix_clients`, `bitrix_deals`, `sync_logs` não existem em schema nenhum | **DECISÃO DO DONO** — `supabase/functions/bitrix-sync/index.ts:192` grava em tabela inexistente. Ou as tabelas nascem (migration), ou a função sai. Ver "Decisões pendentes". |
+| 4 | média | `bitrix_clients`, `bitrix_deals`, `sync_logs` não existem em schema nenhum | **REFUTADO** — as tabelas não faltam, foram **substituídas de propósito**. `src/hooks/crm/useCrmCompanies.ts:3` diz "Substitui useClients (que usava bitrix_clients)" e `src/lib/crm-db.ts:5` diz "Substitui completamente o acesso a bitrix_clients" — o front lê o CRM externo (`pgxfvjmuubtbowutlide`) pela edge `crm-db-bridge`, que é o caminho que o AGENTS.md manda usar. Conferido que nenhum consumidor sobrou: `QuotesKanbanPage.tsx` não cita mais `bitrix_clients`, `useSimulation.ts` só toca `personalization_simulations` (que existe) e `sync_logs` não aparece em `src/`, `api/` nem em outra edge. Sobra só a edge órfã `bitrix-sync`, sem nenhum chamador — ver o aviso abaixo. |
 | 5 | média | `src/integrations/supabase/types.ts` lista as 5 tabelas de `archive` como se fossem de `public` | **DECISÃO DO DONO** — regenerar `types.ts` é mexer no SSOT de tipos; ler `docs/agentes/banco-migrations.md` antes. |
 | 6 | baixa | 91 views de `public` sem consumidor | **SEM AÇÃO** — inventário em `docs/auditoria/orfaos-banco-2026-12-18.md`. |
 | 7 | baixa | `mcp_sessions`, `produtos_categoria_pendencias`, `secd_execute_revoked`, `system_error_logs`, `user_favorites` (0 linhas, 0 scans, 0 writes) | **SEM AÇÃO** — idem. |
@@ -180,8 +180,22 @@ Vale como regra para a próxima auditoria: cruzar export por export, nunca nome 
 
 ## Decisões pendentes do dono (Git 7)
 
-1. **`bitrix-sync`** (#4) grava em `bitrix_clients`, `bitrix_deals` e `sync_logs`, que não
-   existem em schema nenhum. Criar as três tabelas, ou aposentar a função.
+1. **`bitrix-sync`** (#4) — a função é código morto: grava em `bitrix_clients`,
+   `bitrix_deals` e `sync_logs`, que não existem, e **nenhum arquivo do repositório a
+   chama** (a única menção em `src/` é um rótulo de breadcrumb em
+   `Breadcrumbs.tsx:56`, sem rota correspondente no roteador). O Bitrix que funciona é
+   outro: `QuoteBitrixSync.ts:165` chama `sync-quote-bitrix`, que está publicada. Falta só
+   apagar o endpoint morto de produção — deleção, por isso é decisão sua, igual ao
+   `xbz-image-uploader`.
+
+   > ⚠️ **Armadilha para o próximo agente:** existe no repositório a migration
+   > `20260524220119_restore_bitrix_clients_and_personalization_simulations.sql`, **sem
+   > recibo em `MIGRATIONS_SYNC_LOG.md`**, ou seja nunca aplicada. Ela recria
+   > `public.bitrix_clients` com RLS e grants, e o cabeçalho dela ainda afirma que a tabela
+   > é usada pelo filtro do Kanban de cotações e pelo embed do simulador — **o que não é
+   > mais verdade**. Aplicá-la num mutirão de "zerar migrations pendentes" ressuscitaria
+   > uma tabela abandonada e uma superfície de dados de CRM dentro do banco do Gifts. Não
+   > aplicar.
 2. **Auditoria de chave MCP** (#15) — a pergunta é outra do que parecia. Medido em
    produção: `public.mcp_api_keys` tem **um único trigger**,
    `trg_owner__mcp_api_keys__created_by` → `enforce_created_by_owner()`. **Nenhum trigger
