@@ -5,6 +5,63 @@ Todas as mudanças notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.30.0](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.1...gifts-store-v1.30.0) (2026-12-18)
+
+
+### Features
+
+* **admin:** card de SLO de seguranca com deteccao e bloqueio por IP ([#5426](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5426)) ([f4cf6d3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f4cf6d393fb0b794dd81bab4a157c1f21a968bb0))
+* **db:** ficha da XBZ passa a vir da segunda API ([#5491](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5491)) ([9882eb7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9882eb760d3a6c6708e7b00593e9ccc3b9df8e0f))
+* **db:** seed da personalizacao por grupo (Vision360) e destrava o gate de soft-delete ([#5433](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5433)) ([d3a6375](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d3a6375cfb6199776ee454c8dc2f146b2ad5c41f))
+* **ecossistema:** telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 ([#5610](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5610)) ([8d63b9b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/8d63b9bf4913b2926e802256a3364c5add6ff0da))
+* **kit-builder:** liga VolumeIndicator ao preview do kit ([#5526](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5526)) ([173ae0c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/173ae0cbbc1e276bb598babe0c8ccf6d67059910))
+* **stock:** XBZ ganha caixa master e a quantidade real da próxima chegada ([#5471](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5471)) ([0f9a1a1](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0f9a1a1cc8c8f676f9bede218329f271e1b678a4))
+
+
+### Bug Fixes
+
+* **authorize:** rankOf local sombreava o SSOT e virava recursao infinita ([#5577](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5577)) ([19b61d9](https://github.com/adm01-debug/Promo_Gifts_V4/commit/19b61d91aa3c9ee8afa056732133a0fa8989a8c3))
+* **catalogo:** bolinha da cor troca a foto do card ([#5499](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5499)) ([0325a8a](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0325a8a47bf8755f7421e7ea2088c4455487b814))
+* **ci:** remove do catálogo a exceção órfã do xbz-image-uploader ([#5454](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5454)) ([baca475](https://github.com/adm01-debug/Promo_Gifts_V4/commit/baca475578f42d16b5fb42fa4d57c8c027d29ce1))
+* **ci:** teste LIVE da ci-vitality-monitor destrava o gate de cobertura ([#5569](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5569)) ([64b5e66](https://github.com/adm01-debug/Promo_Gifts_V4/commit/64b5e6662b5f2b3f57996890c64a972143eeb7f0))
+* **components:** liga extrações idênticas e remove cópias inline ([#5538](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5538)) ([5587691](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5587691a88e874e03e47eb6137d3c00c1ce18940))
+* **db:** 6 migrations retidas aplicadas em producao, com recibo real ([#5397](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5397) [#5400](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5400) [#5412](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5412) [#5413](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5413) [#5415](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5415)) ([#5421](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5421)) ([d9afaf8](https://github.com/adm01-debug/Promo_Gifts_V4/commit/d9afaf89bb77e58f33661a2925f62db701fb5ace))
+* **db:** auditoria, retorno do CRM e lixeiras deixam de ser apagados por idade ([#5456](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5456)) ([1d422a5](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1d422a5f810f873676998675462b89d86b25418c))
+* **db:** cada cor da XBZ ganha a própria foto, inclusive em produto sem foto ([#5494](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5494)) ([078d5ba](https://github.com/adm01-debug/Promo_Gifts_V4/commit/078d5bae1849e41b572b9a8dddf8207c44e5e155))
+* **db:** dados do site da ASIA vão só para a referência exata ([#5486](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5486)) ([208de2f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/208de2fbaa60bccdfa601a6db35ccce030f91df5))
+* **db:** ficha da XBZ em versão nova que passa na verificação prévia ([#5502](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5502)) ([feb2602](https://github.com/adm01-debug/Promo_Gifts_V4/commit/feb2602a75f71619dd0e01d40461e39fdcc8196f))
+* **db:** foto de área da SPOT ligada à variação da cor do arquivo ([#5522](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5522)) ([1adb04d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1adb04d8d67b953981f6ad43dd6e8bc2365199a6))
+* **db:** fotos dos produtos sem imagem passam a vir da API do fornecedor ([#5463](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5463)) ([203ed15](https://github.com/adm01-debug/Promo_Gifts_V4/commit/203ed15c18dfbe5e0991cf90517631dfe73a9ac5))
+* **db:** gravação em produtos deixa de falhar quando o modo lote fica vazio ([#5470](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5470)) ([1f932e3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1f932e32d6ff03e51150b154671d43510cb2bdd5))
+* **db:** IPI por variação passa a seguir o que o fornecedor informa ([#5481](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5481)) ([1d147b3](https://github.com/adm01-debug/Promo_Gifts_V4/commit/1d147b3c7298a1e1b990b57e12ba027d72ef1756))
+* **db:** itens da Só Marcas parados pelo HTTP 402 voltam à fila do site ([#5503](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5503)) ([0cf936c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0cf936c1000b008279740a0ad9fd7ef96447400f))
+* **db:** medidas longas não travam mais a promoção do kit ([#5485](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5485)) ([7f81e37](https://github.com/adm01-debug/Promo_Gifts_V4/commit/7f81e379d355c57a2546b7bf472bf47685281a51))
+* **db:** mesmo nome de cor do fornecedor passa a ter um tom único ([#5496](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5496)) ([66aade7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/66aade79238eab83a8f3f0b075df3bff5a4c4627))
+* **db:** migration do modo lote passa na verificação prévia ([#5489](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5489)) ([5bd975b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5bd975b625e2f813e1d4e4b0e5b798357a6a345a))
+* **db:** pesos e medidas em versão nova, sem travar produto sem campo travado ([#5506](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5506)) ([ed59995](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ed59995d9c49a22cc42410bbc45becd31f2d84b4))
+* **db:** pesos e medidas lidos certo e 300 produtos corrigidos ([#5495](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5495)) ([f39ceec](https://github.com/adm01-debug/Promo_Gifts_V4/commit/f39ceec58d2de928dc6cd2d88f8537c850f8e59a))
+* **db:** preço confirmado pela API deixa de aparecer como defasado ([#5498](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5498)) ([3729995](https://github.com/adm01-debug/Promo_Gifts_V4/commit/372999583afcf64c26fd690ff60d1b1fe3b9ee80))
+* **db:** regra de cor igual ao de-para unificado e 140 variações restantes no tom aprovado ([#5512](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5512)) ([e543510](https://github.com/adm01-debug/Promo_Gifts_V4/commit/e5435108d6675fef571a2d649ec26ee845cd79b8))
+* **db:** remove duas linhas repetidas da 20261226030000 no registro de migrations ([#5510](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5510)) ([44d8a25](https://github.com/adm01-debug/Promo_Gifts_V4/commit/44d8a25f73907535e6ac9f445291a2051026ab99))
+* **db:** renumera webhooks_quote_order_discount para destravar a aplicacao em producao ([#5437](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5437)) ([ffc4649](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ffc4649a674d351555cf4cb4aaeb89427fdfcf02))
+* **db:** reordena 3 jobs stock* no baseline de cron em ordem byte ([#5552](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5552)) ([b40fd5f](https://github.com/adm01-debug/Promo_Gifts_V4/commit/b40fd5fbf0ac9c4921048d37abbe77d90b48a2fc))
+* **db:** site da Só Marcas volta a ser lido, direto do fornecedor ([#5487](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5487)) ([0d02425](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0d02425ef1170c89ac7b44428c2417389ec994d4))
+* **db:** snapshot de cron jobs passa a refletir o banco real ([#5517](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5517)) ([24c6eba](https://github.com/adm01-debug/Promo_Gifts_V4/commit/24c6eba11a3f762eb873d956fa7931f510259b65))
+* **deps:** reverter @eslint/js 10 que derrubou todos os deploys da Vercel ([#5430](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5430)) ([fa58c1d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/fa58c1d4f3396b48cabcdb1e2976b689b01e4e0d))
+* **drift:** replay do E40 neutraliza a conferência de tons da 20261226030000 ([#5511](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5511)) ([713e4b1](https://github.com/adm01-debug/Promo_Gifts_V4/commit/713e4b1a26c19369880c7745218bcdfe16ae6d44))
+* **e2e:** P0 espera o param real da URL de /produtos (sortBy) ([#5527](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5527)) ([11506a8](https://github.com/adm01-debug/Promo_Gifts_V4/commit/11506a83d06b7af6b38b9f69f6e20d81a3dd1e27))
+* **e40:** reescrever CONCURRENTLY das 10 migrations fora do allowlist do replay ([#5462](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5462)) ([17c5d6e](https://github.com/adm01-debug/Promo_Gifts_V4/commit/17c5d6ed56692a00f08657c25a0bbd202c37e172))
+* **edge:** move o contrato do webhook Champions para fora do pacote publicado ([#5546](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5546)) ([3f416bd](https://github.com/adm01-debug/Promo_Gifts_V4/commit/3f416bd129a66a0fe4994b8a17ab9aad1f0815e7))
+* **kit:** medida da gravação volta a acompanhar o digitado ao trocar de técnica ([#5536](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5536)) ([0fe2f2d](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0fe2f2df278173dda94f6fbca5ba84408d44e680))
+* **legal:** tela de aceite dos termos libera quem já aceitou ([#5457](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5457)) ([cc5d877](https://github.com/adm01-debug/Promo_Gifts_V4/commit/cc5d8772f35fb60332674a0680f16fce8a19144c))
+* **migrations:** remove duplicata da revista e destrava os 3 gates de contrato ([#5425](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5425)) ([0883714](https://github.com/adm01-debug/Promo_Gifts_V4/commit/0883714c9304b34b1ea21809b293bf87a703a965))
+* **orcamentos:** ligar o portal publico de aprovacao na rota /aprovacao/:token ([#5429](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5429)) ([9649ac5](https://github.com/adm01-debug/Promo_Gifts_V4/commit/9649ac5e73608670013ce833b68b3f4ceee9b099))
+* **security:** versao legada de 19 digitos deixa de anular a tolerancia do gate ([#5567](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5567)) ([92f765c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/92f765cd84fb1b683a1dd86eaeb69d7632a847ca))
+* **seguranca:** supervisor nao cria mais conta administradora pela edge ([#5440](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5440)) ([5a18c2c](https://github.com/adm01-debug/Promo_Gifts_V4/commit/5a18c2c1e1f6e162a4190f6baf2fb1e85f93f64c))
+* **seo:** painel de auditoria lê a fonte viva e product_seo entra no catálogo ([#5575](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5575)) ([ea60a7b](https://github.com/adm01-debug/Promo_Gifts_V4/commit/ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5))
+* **stock:** estoque da XBZ volta a usar o número do catálogo diário ([#5464](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5464)) ([6bb4ab7](https://github.com/adm01-debug/Promo_Gifts_V4/commit/6bb4ab7e64641788329bd7378ecf71d912bd4fbd))
+* **stock:** rotina de estoque da ASIA volta a concluir pela API ([#5466](https://github.com/adm01-debug/Promo_Gifts_V4/issues/5466)) ([36681a6](https://github.com/adm01-debug/Promo_Gifts_V4/commit/36681a68b5b600cab4b3296d12778b9cb2348c7e))
+
 ## [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 
