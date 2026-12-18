@@ -8,7 +8,7 @@
 --     num banco limpo sao no-op depois da primeira criacao ? as colunas declaradas
 --     nelas nunca nascem.
 --   * Em producao as colunas existem: baseline
---     supabase/baseline/20261224200000_baseline_schema.sql:65598 e dump
+--     supabase/baseline/20261224231000_baseline_schema.sql:68509 e dump
 --     docs/db/BACKUP_SCHEMA_ONLY_2026-12-13.sql. Foram aplicadas out-of-band
 --     (docs/db/POLITICA_DDL.md).
 --   * A cadeia seguinte depende delas:
