@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0fe2f2df278173dda94f6fbca5ba84408d44e680",
+  "sha": "8ad9115e4922526054dc1c39cb7b3de6a548f283",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-18 09:39 UTC",
-  "files_total": 13100,
-  "code_files": 10809,
-  "code_lines": 1542211
+  "generated_at": "2026-12-18 11:08 UTC",
+  "files_total": 13099,
+  "code_files": 10808,
+  "code_lines": 1542203
  },
  "version": "1.3.2",
- "facts_hash": "6aad880d3b316e3a",
+ "facts_hash": "314b55803848f0a0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,7 +1186,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4171,
-   ".ts": 3708,
+   ".ts": 3707,
    ".tsx": 2434,
    ".mjs": 470,
    ".py": 27,
@@ -138661,8 +138661,8 @@
   },
   {
    "module": "src/lib",
-   "files": 567,
-   "lines": 82534,
+   "files": 566,
+   "lines": 82526,
    "tables": [
     "...",
     "categories",
@@ -145556,6 +145556,7 @@
     "src/lib/feature-flags.ts",
     "src/lib/personalization/adapters/schema-detection.ts",
     "src/lib/query-config.ts",
+    "src/lib/rbac/route-matrix.cobertura.test.ts",
     "src/lib/sentry.ts",
     "src/lib/telemetry/__tests__/navigationMetrics.test.ts",
     "src/lib/telemetry/__tests__/structuredLogger.test.ts",
@@ -153772,16 +153773,6 @@
     "file": "src/lib/quotes/expiration.ts",
     "name": "ExpirationTone",
     "values": "text-amber-400 | text-amber-500 | text-destructive | text-muted-foreground/80"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix-types.ts",
-    "name": "RouteRole",
-    "values": "admin | authenticated | dev | public"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix-types.ts",
-    "name": "RouteGuard",
-    "values": "AdminRoute | DevRoute | ProtectedRoute | public"
    },
    {
     "file": "src/lib/rbac/route-matrix.types.ts",
@@ -202232,54 +202223,6 @@
     "field": "status",
     "value": "string",
     "kind": "compara"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/lib/rbac/route-matrix.public.ts",
-    "field": "role",
-    "value": "public",
-    "kind": "escreve"
    },
    {
     "file": "src/lib/rbac/route-matrix.ts",
@@ -263200,6 +263143,22 @@
    {
     "file": "src/lib/quotes/__tests__/templateTotal.test.ts",
     "name": "itemTemplateEhCalculavel separa item usável de item quebrado"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.cobertura.test.ts",
+    "name": "matriz RBAC cobre as rotas que estão no ar"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.cobertura.test.ts",
+    "name": "toda rota de produção do roteador está declarada na matriz"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.cobertura.test.ts",
+    "name": "nenhuma entrada da matriz aponta para rota que não existe"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.cobertura.test.ts",
+    "name": "a matriz não repete o mesmo path em duas entradas"
    },
    {
     "file": "src/lib/security/sanitize-error.test.ts",
@@ -366583,7 +366542,6 @@
      ],
      "public": [
       "compara:src/pages/admin/AdminRbacRoutesPage.tsx",
-      "escreve:src/lib/rbac/route-matrix.public.ts",
       "escreve:src/lib/rbac/route-matrix.ts"
      ],
      "authenticated": [
@@ -502871,72 +502829,28 @@
     "itemTemplateEhCalculavel separa item usável de item quebrado"
    ]
   },
-  "src/lib/rbac/route-matrix-types.ts": {
-   "path": "src/lib/rbac/route-matrix-types.ts",
-   "lines": 24,
-   "exports": [
-    "type RouteRole",
-    "type RouteGuard",
-    "interface RbacRouteEntry"
+  "src/lib/rbac/route-matrix.cobertura.test.ts": {
+   "path": "src/lib/rbac/route-matrix.cobertura.test.ts",
+   "lines": 86,
+   "is_test": true,
+   "env": [
+    "DEV"
    ],
-   "enums": [
+   "params": [
     {
-     "name": "RouteRole",
-     "values": "admin | authenticated | dev | public"
+     "name": "DIRETORIO_DE_ROTAS",
+     "value": "'src/routes'"
     },
     {
-     "name": "RouteGuard",
-     "values": "AdminRoute | DevRoute | ProtectedRoute | public"
+     "name": "ARQUIVO_DA_MATRIZ",
+     "value": "'src/lib/rbac/route-matrix.ts'"
     }
-   ]
-  },
-  "src/lib/rbac/route-matrix.public.ts": {
-   "path": "src/lib/rbac/route-matrix.public.ts",
-   "lines": 70,
-   "exports": [
-    "const RBAC_PUBLIC_ROUTES"
    ],
-   "status_values": [
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "public",
-     "kind": "escreve"
-    }
+   "tests": [
+    "matriz RBAC cobre as rotas que estão no ar",
+    "toda rota de produção do roteador está declarada na matriz",
+    "nenhuma entrada da matriz aponta para rota que não existe",
+    "a matriz não repete o mesmo path em duas entradas"
    ]
   },
   "src/lib/rbac/route-matrix.ts": {
@@ -581268,10 +581182,21 @@
   }
  },
  "git": {
-  "sha": "0fe2f2df278173dda94f6fbca5ba84408d44e680",
+  "sha": "8ad9115e4922526054dc1c39cb7b3de6a548f283",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8ad9115",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)",
+    "files": [
+     "src/lib/rbac/route-matrix-types.ts",
+     "src/lib/rbac/route-matrix.cobertura.test.ts",
+     "src/lib/rbac/route-matrix.public.ts"
+    ]
+   },
    {
     "sha": "0fe2f2d",
     "date": "2026-12-18",
@@ -581569,27 +581494,28 @@
      "supabase/migrations/20261226010000_fotos_por_cor_da_xbz.sql",
      "supabase/rollbacks/20261226010000_rollback.sql"
     ]
-   },
-   {
-    "sha": "feb2602",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): ficha da XBZ em versão nova que passa na verificação prévia (#5502)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
-     "supabase/rollbacks/20261226000100_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    12
+    11
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
     2
+   ],
+   [
+    "src/lib/rbac/route-matrix-types.ts",
+    1
+   ],
+   [
+    "src/lib/rbac/route-matrix.cobertura.test.ts",
+    1
+   ],
+   [
+    "src/lib/rbac/route-matrix.public.ts",
+    1
    ],
    [
     "src/components/kit-builder/PersonalizationConfig.tsx",
@@ -581649,18 +581575,6 @@
    ],
    [
     "supabase/functions/_shared/authorize.ts",
-    1
-   ],
-   [
-    "audit/supabase-reference-catalog.temporary.json",
-    1
-   ],
-   [
-    "src/components/seo/SeoAuditSnapshotPanel.tsx",
-    1
-   ],
-   [
-    "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
     1
    ]
   ]

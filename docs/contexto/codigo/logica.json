@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 445,
+ "total": 443,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 348,
+  "lib": 346,
   "python": 10,
   "services": 27,
   "stores": 9,
@@ -9133,52 +9133,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/rbac/route-matrix-types.ts",
-   "camada": "lib",
-   "exports": [
-    "RbacRouteEntry",
-    "RouteGuard",
-    "RouteRole"
-   ],
-   "export_default": null,
-   "linhas": 24,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
-  },
-  {
-   "arquivo": "src/lib/rbac/route-matrix.public.ts",
-   "camada": "lib",
-   "exports": [
-    "RBAC_PUBLIC_ROUTES"
-   ],
-   "export_default": null,
-   "linhas": 70,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [
-    "public"
-   ],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/lib/rbac/route-matrix.ts",
    "camada": "lib",
    "exports": [
@@ -9226,7 +9180,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
     "lib/rbac"
    ],

@@ -18,7 +18,7 @@
    "src/components (90)"
   ],
   "servicos_logica": [
-   "src/lib (348)",
+   "src/lib (346)",
    "src/utils (35)",
    "src/services (27)"
   ],
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)",
    "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)",
    "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)",
    "chore(test+edge): orçamento, kit, suítes SQL, contrato Champions e snapshots (6 PRs) (#5574)",
-   "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)",
-   "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)"
+   "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

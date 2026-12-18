@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3171,
+ "total": 3172,
  "por_tipo": {
   "contrato": 77,
   "e2e": 684,
   "pytest": 16,
   "qa": 17,
-  "unit": 2377
+  "unit": 2378
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 177
+   "arquivos": 178
   },
   {
    "padrao": "outro",
@@ -13608,6 +13608,13 @@
     "src/lib/quotes/templateTotal.ts"
    ],
    "casos": 12
+  },
+  {
+   "arquivo": "src/lib/rbac/route-matrix.cobertura.test.ts",
+   "tipo": "unit",
+   "linhas": 86,
+   "testa": [],
+   "casos": 3
   },
   {
    "arquivo": "src/lib/security/__tests__/anonAccessAudit.test.ts",

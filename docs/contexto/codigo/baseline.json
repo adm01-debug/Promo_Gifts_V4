@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0fe2f2df278173dda94f6fbca5ba84408d44e680",
+  "commit": "8ad9115e4922526054dc1c39cb7b3de6a548f283",
   "branch": "main",
-  "data_commit": "2026-12-18T07:47:37Z",
+  "data_commit": "2026-12-18T10:42:01Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8ad9115e",
+    "data": "2026-12-18",
+    "assunto": "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)"
+   },
    {
     "sha": "0fe2f2df",
     "data": "2026-12-18",
@@ -126,14 +131,9 @@
     "sha": "44d8a25f",
     "data": "2026-12-16",
     "assunto": "fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)"
-   },
-   {
-    "sha": "66aade79",
-    "data": "2026-12-16",
-    "assunto": "fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)"
    }
   ],
-  "arquivos_mudados_7d": 13292,
+  "arquivos_mudados_7d": 13293,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 167
+    "mudancas": 166
    },
    {
     "pasta": "src/components/quotes",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 75
+    "mudancas": 74
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13167,
-  "arquivos_codigo": 6641,
-  "linhas_codigo": 1209760,
+  "arquivos_total": 13166,
+  "arquivos_codigo": 6640,
+  "linhas_codigo": 1209752,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 618,
   "migrations": 3435,
   "cron_jobs": 192,
-  "testes": 3171,
+  "testes": 3172,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1737
@@ -2027,8 +2027,8 @@
    "linhas": 67592
   },
   "src/lib": {
-   "arquivos": 566,
-   "linhas": 82524
+   "arquivos": 565,
+   "linhas": 82516
   },
   "src/logic": {
    "arquivos": 5,
