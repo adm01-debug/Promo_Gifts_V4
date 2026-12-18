@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-13T12:48:35.055Z",
+  "generated_at": "2026-12-18T04:27:59.822Z",
   "total": 116,
   "counts": {
-    "shared": 111,
+    "shared": 112,
     "inline": 0,
-    "none": 5
+    "none": 4
   },
   "functions": [
     {
@@ -225,6 +225,14 @@
     },
     {
       "name": "connections-hub-audit",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "contract-check",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -922,14 +930,6 @@
     {
       "name": "word-magic",
       "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "xbz-image-uploader",
-      "mode": "none",
       "allowHeaders": [],
       "exposeHeaders": [],
       "allowMethods": null,
