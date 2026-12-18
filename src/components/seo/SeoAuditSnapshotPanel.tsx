@@ -1,9 +1,9 @@
 /**
  * SeoAuditSnapshotPanel — nota de SEO de cada produto do catálogo
- * (`public.seo_audit_log`).
+ * (`public.product_seo`, via `useSeoAuditSnapshot`).
  *
- * A auditoria grava 93.884 registros e nunca apareceu em tela. Dois fatos que
- * o painel precisa deixar na cara:
+ * A auditoria nunca apareceu em tela. Dois fatos que o painel precisa deixar
+ * na cara:
  *
  * 1. os números são da ÚLTIMA rodada, não de hoje — e a última rodada foi em
  *    16/07/2026, ou seja, a auditoria agendada parou de rodar. O painel mostra
@@ -38,15 +38,29 @@ const FAIXA_CLASSE: Record<FaixaNota, string> = {
   sem_nota: 'border-border text-muted-foreground',
 };
 
+/**
+ * Um item do array pode ser texto ou um objeto `{ code, message, severity }`.
+ * Ler só o texto descartava justamente os problemas `critical` gravados como
+ * objeto (ex.: `MISSING_PRIMARY_IMAGE`), que sumiam do painel em silêncio.
+ */
+function textoDoProblema(item: unknown): string | null {
+  if (typeof item === 'string') return item;
+  if (typeof item !== 'object' || item === null || Array.isArray(item)) return null;
+  const mensagem = (item as { message?: unknown }).message;
+  if (typeof mensagem === 'string') return mensagem;
+  const codigo = (item as { code?: unknown }).code;
+  return typeof codigo === 'string' ? codigo : null;
+}
+
 /** Lista de problemas em texto. O jsonb pode vir como array, string ou nulo. */
 export function lerProblemas(issues: unknown): string[] {
   if (Array.isArray(issues))
-    return issues.filter((item): item is string => typeof item === 'string');
+    return issues.map(textoDoProblema).filter((item): item is string => item !== null);
   if (typeof issues === 'string') {
     try {
       const parsed: unknown = JSON.parse(issues);
       return Array.isArray(parsed)
-        ? parsed.filter((item): item is string => typeof item === 'string')
+        ? parsed.map(textoDoProblema).filter((item): item is string => item !== null)
         : [];
     } catch {
       return [];
@@ -64,7 +78,7 @@ export function tituloDaLinha(row: SeoAuditRow): TituloDaLinha {
   const snapshot = row.meta_snapshot;
   const campo = (nome: string): string | null => {
     if (typeof snapshot !== 'object' || snapshot === null || Array.isArray(snapshot)) return null;
-    const valor = Object.entries(snapshot).find(([chave]) => chave === nome)?.[1];
+    const valor = Object.entries(snapshot).find(([chave]) => chave === nome)?.at(1);
     return typeof valor === 'string' ? valor : null;
   };
   const metaTitle = campo('meta_title');
