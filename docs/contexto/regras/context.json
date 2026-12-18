@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5",
+  "sha": "19b61d91aa3c9ee8afa056732133a0fa8989a8c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-18 01:07 UTC",
+  "generated_at": "2026-12-18 02:39 UTC",
   "files_total": 13099,
   "code_files": 10808,
-  "code_lines": 1542265
+  "code_lines": 1542264
  },
  "version": "1.3.2",
- "facts_hash": "b8151575b389c6e5",
+ "facts_hash": "5e12c67c59eeb5f7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -139671,7 +139671,7 @@
   {
    "module": "supabase/functions",
    "files": 309,
-   "lines": 56845,
+   "lines": 56844,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -211405,12 +211405,6 @@
     "name": "validateImportedTemplates",
     "params": "data: unknown",
     "body": "return isExportedTemplate(data) ? data : null;"
-   },
-   {
-    "file": "supabase/functions/_shared/authorize.ts",
-    "name": "rankOf",
-    "params": "r: AppRole | string | null,",
-    "body": "(rankOf(r));"
    },
    {
     "file": "supabase/functions/_shared/ci-vitality.ts",
@@ -523155,7 +523149,7 @@
   },
   "supabase/functions/_shared/authorize.ts": {
    "path": "supabase/functions/_shared/authorize.ts",
-   "lines": 250,
+   "lines": 249,
    "exports": [
     "interface AuthorizeOptions",
     "type AuthorizeResult",
@@ -523186,13 +523180,6 @@
     "* Mínimo exigido (hierárquico). Omita para apenas exigir authenticated. */"
    ],
    "doc": "supabase/functions/_shared/authorize.ts -------------------------------------------------------------- SSOT para autorização de edges: extrai o usuário do JWT do Authorization header e valida role via tabela `user_roles` (RLS-safe — usa service_role só para a leitura de role).",
-   "calc_fns": [
-    {
-     "name": "rankOf",
-     "params": "r: AppRole | string | null,",
-     "body": "(rankOf(r));"
-    }
-   ],
    "uses_service_role": true
   },
   "supabase/functions/_shared/bot-protection.ts": {
@@ -581289,10 +581276,19 @@
   }
  },
  "git": {
-  "sha": "ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5",
+  "sha": "19b61d91aa3c9ee8afa056732133a0fa8989a8c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "19b61d9",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)",
+    "files": [
+     "supabase/functions/_shared/authorize.ts"
+    ]
+   },
    {
     "sha": "ea60a7b",
     "date": "2026-12-17",
@@ -581590,27 +581586,20 @@
      "supabase/migrations/20261225230000_so_marcas_site_leitura_direta.sql",
      "supabase/rollbacks/20261225230000_rollback.sql"
     ]
-   },
-   {
-    "sha": "208de2f",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): dados do site da ASIA vão só para a referência exata (#5486)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
-     "supabase/rollbacks/20261225220000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    15
+    14
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
     2
+   ],
+   [
+    "supabase/functions/_shared/authorize.ts",
+    1
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -581678,10 +581667,6 @@
    ],
    [
     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226080000_rollback.sql",
     1
    ]
   ]

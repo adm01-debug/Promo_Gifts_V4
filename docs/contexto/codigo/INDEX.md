@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5` (2026-12-18T00:59:07Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `19b61d91aa3c9ee8afa056732133a0fa8989a8c3` (2026-12-18T01:48:33Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13166 |
 | arquivos_codigo | 6640 |
-| linhas_codigo | 1209844 |
+| linhas_codigo | 1209843 |
 | rotas | 175 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -716,15 +716,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58193 nós · 99582 arestas · 3240 comunidades · grafo do commit `ea60a7b0`
+- 58193 nós · 99582 arestas · 3240 comunidades · grafo do commit `19b61d91`
 - comunidades maiores: ref_components (998), ref_integrations (795), vitest (777), @testing-library/react (578), ref_node_child_process (567), @tanstack/react-query (510), react-router-dom (509), ref_hooks (477), ref_types (476), react (436), ref_node_fs (416), ref_utils (401)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (76)
 - supabase/MIGRATIONS_SYNC_LOG.md (76)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (75)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
@@ -1337,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-18 `19b61d91` fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)
 - 2026-12-18 `ea60a7b0` fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)
 - 2026-12-17 `64b5e666` fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)
 - 2026-12-17 `92f765cd` fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)
@@ -1351,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `11506a83` fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)
 - 2026-12-16 `1adb04d8` fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)
 - 2026-12-16 `24c6eba1` fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)
-- 2026-12-16 `e5435108` fix(db): regra de cor igual ao de-para unificado e 140 variações restantes no tom aprovado (#5512)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

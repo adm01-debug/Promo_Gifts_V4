@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5",
+  "commit": "19b61d91aa3c9ee8afa056732133a0fa8989a8c3",
   "branch": "main",
-  "data_commit": "2026-12-18T00:59:07Z",
+  "data_commit": "2026-12-18T01:48:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "19b61d91",
+    "data": "2026-12-18",
+    "assunto": "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)"
+   },
    {
     "sha": "ea60a7b0",
     "data": "2026-12-18",
@@ -126,11 +131,6 @@
     "sha": "f39ceec5",
     "data": "2026-12-16",
     "assunto": "fix(db): pesos e medidas lidos certo e 300 produtos corrigidos (#5495)"
-   },
-   {
-    "sha": "078d5bae",
-    "data": "2026-12-16",
-    "assunto": "fix(db): cada cor da XBZ ganha a própria foto, inclusive em produto sem foto (#5494)"
    }
   ],
   "arquivos_mudados_7d": 13291,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 168
+    "mudancas": 167
    },
    {
     "pasta": "src/components/quotes",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 102
+    "mudancas": 103
    },
    {
     "pasta": "src/components/inventory",
@@ -202,12 +202,12 @@
     "mudancas": 83
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
     "mudancas": 76
    },
    {
-    "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 76
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
+    "mudancas": 75
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -262,10 +262,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/layout/sidebar/adminGroup.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
     "mudancas": 4
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "docs/pendencias/_p1-revalidado-2026-12-02.md",
     "mudancas": 3
+   },
+   {
+    "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
+    "mudancas": 3
    }
   ],
   "autores_30d": [
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13166,
   "arquivos_codigo": 6640,
-  "linhas_codigo": 1209844,
+  "linhas_codigo": 1209843,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -2072,7 +2072,7 @@
   },
   "supabase/functions": {
    "arquivos": 309,
-   "linhas": 56845
+   "linhas": 56844
   },
   "tailwind.config.ts": {
    "arquivos": 1,

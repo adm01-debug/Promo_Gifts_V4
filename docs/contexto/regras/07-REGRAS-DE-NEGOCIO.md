@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ea60a7b0cd` · branch `main` · 2026-12-18 01:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19b61d91aa` · branch `main` · 2026-12-18 02:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5478,10 +5478,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **validateImportedTemplates(data: unknown)** — `src/utils/templateExport.ts`
   ```
   return isExportedTemplate(data) ? data : null;
-  ```
-- **rankOf(r: AppRole | string | null,)** — `supabase/functions/_shared/authorize.ts`
-  ```
-  (rankOf(r));
   ```
 - **arredondar(n: number)** — `supabase/functions/_shared/ci-vitality.ts`
   ```
