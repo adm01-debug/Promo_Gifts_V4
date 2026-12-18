@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8ad9115e4922526054dc1c39cb7b3de6a548f283",
+  "commit": "8d63b9bf4913b2926e802256a3364c5add6ff0da",
   "branch": "main",
-  "data_commit": "2026-12-18T10:42:01Z",
+  "data_commit": "2026-12-18T10:25:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "8d63b9bf",
+    "data": "2026-12-18",
+    "assunto": "feat(ecossistema): telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 (#5610)"
+   },
    {
     "sha": "8ad9115e",
     "data": "2026-12-18",
@@ -126,14 +131,9 @@
     "sha": "713e4b1a",
     "data": "2026-12-16",
     "assunto": "fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)"
-   },
-   {
-    "sha": "44d8a25f",
-    "data": "2026-12-16",
-    "assunto": "fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)"
    }
   ],
-  "arquivos_mudados_7d": 13293,
+  "arquivos_mudados_7d": 13296,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -149,11 +149,11 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 191
+    "mudancas": 193
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 166
+    "mudancas": 165
    },
    {
     "pasta": "src/components/quotes",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 74
+    "mudancas": 73
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -286,15 +286,15 @@
     "mudancas": 4
    },
    {
+    "arquivo": ".env.example",
+    "mudancas": 3
+   },
+   {
     "arquivo": ".github/workflows/codeql.yml",
     "mudancas": 3
    },
    {
     "arquivo": "docs/auditoria/2026-12-14/itens.csv",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "docs/auditoria/2026-12-14/itens.md",
     "mudancas": 3
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13166,
-  "arquivos_codigo": 6640,
-  "linhas_codigo": 1209752,
+  "arquivos_total": 13169,
+  "arquivos_codigo": 6643,
+  "linhas_codigo": 1209969,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 618,
   "migrations": 3435,
   "cron_jobs": 192,
-  "testes": 3172,
+  "testes": 3173,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1737
@@ -1996,7 +1996,7 @@
   },
   "src/components": {
    "arquivos": 1792,
-   "linhas": 334924
+   "linhas": 334928
   },
   "src/config": {
    "arquivos": 1,
@@ -2027,8 +2027,8 @@
    "linhas": 67592
   },
   "src/lib": {
-   "arquivos": 565,
-   "linhas": 82516
+   "arquivos": 568,
+   "linhas": 82729
   },
   "src/logic": {
    "arquivos": 5,

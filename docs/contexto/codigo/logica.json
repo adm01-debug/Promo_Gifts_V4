@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 443,
+ "total": 445,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 346,
+  "lib": 348,
   "python": 10,
   "services": 27,
   "stores": 9,
@@ -5361,6 +5361,29 @@
    "usado_por": 1,
    "usado_por_modulos": [
     "lib/freight"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/hello-web.ts",
+   "camada": "lib",
+   "exports": [
+    "buildHelloChamadaUrl"
+   ],
+   "export_default": null,
+   "linhas": 52,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/bi"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -11447,6 +11470,30 @@
     "components/admin"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/zapp-web.ts",
+   "camada": "lib",
+   "exports": [
+    "buildZappConversaUrl"
+   ],
+   "export_default": null,
+   "linhas": 57,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/bi",
+    "components/products"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

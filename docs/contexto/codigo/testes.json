@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3172,
+ "total": 3173,
  "por_tipo": {
   "contrato": 77,
   "e2e": 684,
   "pytest": 16,
   "qa": 17,
-  "unit": 2378
+  "unit": 2379
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1131
+   "arquivos": 1132
   },
   {
    "padrao": "e2e/",
@@ -8520,11 +8520,11 @@
   {
    "arquivo": "src/components/products/share/__tests__/whatsapp.test.ts",
    "tipo": "unit",
-   "linhas": 96,
+   "linhas": 104,
    "testa": [
     "src/components/products/share/whatsapp.ts"
    ],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "src/components/products/StockFreshnessBadge.test.tsx",
@@ -12119,6 +12119,16 @@
     "src/lib/sw-register.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/lib/__tests__/zapp-web.test.ts",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/lib/hello-web.ts",
+    "src/lib/zapp-web.ts"
+   ],
+   "casos": 16
   },
   {
    "arquivo": "src/lib/access/access-policy.test.ts",
@@ -28434,6 +28444,7 @@
   "src/lib/freight/types.ts": 6,
   "src/lib/freight/units.ts": 1,
   "src/lib/freight/validateConfig.ts": 1,
+  "src/lib/hello-web.ts": 1,
   "src/lib/image-converter.ts": 2,
   "src/lib/intelligence/conversion-funnel.ts": 1,
   "src/lib/intelligence/degradation.ts": 2,
@@ -28592,6 +28603,7 @@
   "src/lib/validations/goalSchema.ts": 1,
   "src/lib/validations/quoteSchema.ts": 3,
   "src/lib/variant-matching.ts": 1,
+  "src/lib/zapp-web.ts": 1,
   "src/logic/quotes/calculations.ts": 5,
   "src/pages/CommemorativeCalendarPage.tsx": 1,
   "src/pages/Index.tsx": 2,

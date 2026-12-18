@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ad9115e49` · branch `main` · 2026-12-18 11:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8d63b9bf49` · branch `main` · 2026-12-18 13:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6188,7 +6188,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `DRAFT_TTL_MS` | `1000` | `src/components/products/customization/LocationPanel.tsx` |
 | `MANUAL_PHONE_PLACEHOLDER` | `'(11) 91234-5678'` | `src/components/products/gallery/VideoShareWhatsAppDialog.tsx` |
 | `PRICE_TO_CONFIRM_LABEL` | `'Preço a confirmar'` | `src/components/products/inline-price/QuantityCalculator.tsx` |
-| `BRAZIL_COUNTRY_CODE` | `'55'` | `src/components/products/share/whatsapp.ts` |
 | `TEMPLATE_SEM_VENDEDOR` | `'__sistema__'` | `src/components/quotes/AdminTemplatesManager.tsx` |
 | `MAX_MARKUP` | `50` | `src/components/quotes/NegotiationMarkupCard.tsx` |
 | `MAX_VERSIONS` | `5` | `src/components/quotes/QuoteAutoSave.tsx` |
@@ -6266,6 +6265,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `WINDOW_MONTHS` | `24` | `src/hooks/bi/useClientSeasonality.ts` |
 | `THRESHOLD` | `15` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
+| `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
 | … +626 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
@@ -7208,7 +7208,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27665 testes em 2819 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27684 testes em 2820 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7512,7 +7512,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
 | `src/components/products/__tests__/ProductColorSwatches.test.tsx` | 20 | ProductColorSwatches · should render color $name · should highlight the selected color · should call onSelect when a color is clicked … |
 | `src/components/quotes/__tests__/getQuoteRowBadge.test.ts` | 20 | getQuoteRowBadge · draft → Rascunho roxo tracejado · pending + !synced + sem DAR → Criado (Não Sincronizado) amarelo · pending + null synced → trata como não sincronizado … |
-| … +2519 linhas — lista completa em `context.json` | | |
+| … +2520 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7996,4 +7996,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
 | MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
-| … +1778 linhas — lista completa em `context.json` | |
+| … +1779 linhas — lista completa em `context.json` | |

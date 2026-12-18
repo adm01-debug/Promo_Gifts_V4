@@ -5477,7 +5477,9 @@
    "src/components/ui/card.tsx",
    "src/hooks/bi/useChurnRisk.ts",
    "src/hooks/bi/useClientCategoryAffinity.ts",
-   "src/lib/utils.ts"
+   "src/lib/hello-web.ts",
+   "src/lib/utils.ts",
+   "src/lib/zapp-web.ts"
   ],
   "src/components/bi/ClientAffinityProducts.tsx": [
    "src/components/bi/BIProductCard.tsx",
@@ -9876,6 +9878,9 @@
   ],
   "src/components/products/share/usePhotoDownload.ts": [
    "src/hooks/ui/index.ts"
+  ],
+  "src/components/products/share/whatsapp.ts": [
+   "src/lib/zapp-web.ts"
   ],
   "src/components/products/swatchSizing.ts": [
    "src/components/products/ColumnSelector.tsx"

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8ad9115e4922526054dc1c39cb7b3de6a548f283` (2026-12-18T10:42:01Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8d63b9bf4913b2926e802256a3364c5add6ff0da` (2026-12-18T10:25:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6141), SQL (4171), Markdown (1737), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
+- linguagens: TypeScript (6144), SQL (4171), Markdown (1737), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13166 |
-| arquivos_codigo | 6640 |
-| linhas_codigo | 1209752 |
+| arquivos_total | 13169 |
+| arquivos_codigo | 6643 |
+| linhas_codigo | 1209969 |
 | rotas | 175 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 618 |
 | migrations | 3435 |
 | cron_jobs | 192 |
-| testes | 3172 |
+| testes | 3173 |
 | workflows | 94 |
 | scripts | 297 |
 | docs_md | 1737 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (147), src/components (3), api/health.ts (1)
 - componentes: src/components (1121), src/pages (240), recovery/src-legacy (100)
 - hooks: src/hooks (457), recovery/src-legacy (196), src/components (90)
-- servicos_logica: src/lib (346), src/utils (35), src/services (27)
-- testes: tests/ (1166), co-localizado (__tests__) (1131), e2e/ (642)
+- servicos_logica: src/lib (348), src/utils (35), src/services (27)
+- testes: tests/ (1166), co-localizado (__tests__) (1132), e2e/ (642)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (7), scripts/graphify (4)
@@ -132,7 +132,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/ui | 0 | 0 | 18 | 32 | 0 | 9 |
 | hooks/voice | 0 | 0 | 10 | 1 | 2 | 1 |
 | integrations/supabase | 0 | 0 | 7 | 4 | 0 | 2 |
-| lib | 0 | 0 | 64 | 561 | 9 | 123 |
+| lib | 0 | 0 | 66 | 561 | 9 | 123 |
 | lib/access | 0 | 0 | 6 | 4 | 0 | 3 |
 | lib/auth | 0 | 0 | 19 | 13 | 0 | 5 |
 | lib/backend-data | 0 | 0 | 12 | 7 | 0 | 2 |
@@ -716,15 +716,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58191 nós · 99585 arestas · 3287 comunidades · grafo do commit `8ad9115e`
-- comunidades maiores: ref_integrations (833), ref_components (828), vitest (792), @tanstack/react-query (595), ref_hooks (520), @testing-library/react (506), ref_node_child_process (488), ref_node_fs (471), ref_types (433), sonner (417), react-router-dom (395), react (388)
+- 58199 nós · 99599 arestas · 3269 comunidades · grafo do commit `8d63b9bf`
+- comunidades maiores: vitest (1115), ref_components (904), ref_integrations (764), @tanstack/react-query (552), ref_hooks (514), react (494), ref_node_child_process (480), react-router-dom (469), ref_node_fs (431), sonner (421), ref_types (419), gotoAndSettle (409)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
 - supabase/MIGRATIONS_SYNC_LOG.md (76)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (74)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (73)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
@@ -1337,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-18 `8d63b9bf` feat(ecossistema): telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 (#5610)
 - 2026-12-18 `8ad9115e` chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)
 - 2026-12-18 `0fe2f2df` fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)
 - 2026-12-18 `3f416bd1` fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)
@@ -1351,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `b40fd5fb` fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)
 - 2026-12-17 `5587691a` fix(components): liga extrações idênticas e remove cópias inline (#5538)
 - 2026-12-17 `9c8bfde2` chore(docs): relatório da varredura de órfãos em src (#5534)
-- 2026-12-17 `f59f168e` chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

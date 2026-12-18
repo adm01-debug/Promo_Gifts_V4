@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6141)",
+   "TypeScript (6144)",
    "SQL (4171)",
    "Markdown (1737)",
    "JavaScript (477)",
@@ -4931,7 +4931,7 @@
    },
    {
     "host": "wa.me",
-    "arquivos": 26
+    "arquivos": 25
    },
    {
     "host": "www.promogifts.com.br",
@@ -5042,6 +5042,10 @@
     "arquivos": 3
    },
    {
+    "host": "app.zappweb.app.br",
+    "arquivos": 3
+   },
+   {
     "host": "cdn.example.test",
     "arquivos": 3
    },
@@ -5123,6 +5127,10 @@
    },
    {
     "host": "fake.supabase.co",
+    "arquivos": 2
+   },
+   {
+    "host": "hello-v3.vercel.app",
     "arquivos": 2
    },
    {

@@ -7849,7 +7849,7 @@
     "ChurnRiskBanner"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 117,
    "dominio": "components/bi",
    "hooks_locais": [
     "useChurnRisk",
