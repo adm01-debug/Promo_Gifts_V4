@@ -47,7 +47,7 @@ export function usePublicCollection(token: string | undefined) {
       const { data: collection, error } = await supabase
         .from('collections')
         .select('id, name, description, icon_color, icon, share_expires_at, is_public')
-        .eq('share_token', token as string)
+        .eq('share_token', token!)
         .eq('is_public', true)
         .maybeSingle();
 

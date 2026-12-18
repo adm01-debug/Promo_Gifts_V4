@@ -115,7 +115,7 @@ export default function PublicCollectionPage() {
                     <span className="truncate">{item.colorName}</span>
                   </div>
                 )}
-                {item.priceAtSave != null && (
+                {item.priceAtSave !== null && (
                   <p className="text-sm font-semibold">{formatCurrency(item.priceAtSave)}</p>
                 )}
                 {item.notes && (

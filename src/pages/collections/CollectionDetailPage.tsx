@@ -393,9 +393,12 @@ export default function CollectionDetailPage() {
             shareToken: localCollection?.shareToken ?? null,
             shareExpiresAt: localCollection?.shareExpiresAt ?? null,
           }}
-          onSave={async (next: ShareCollectionState) => {
-            if (!id) return;
-            await updateCollection(id, next);
+          onSave={(next: ShareCollectionState) => {
+            if (!id) return Promise.reject(new Error('Coleção não identificada'));
+            // updateCollection persiste sem retornar promise; o erro de rede
+            // aparece no toast do próprio hook.
+            updateCollection(id, next);
+            return Promise.resolve();
           }}
         />
       )}
