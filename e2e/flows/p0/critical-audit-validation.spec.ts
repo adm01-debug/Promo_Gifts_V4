@@ -31,6 +31,17 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await expect(page).toHaveURL(/[?&]sortBy=price-asc/);
     await expect(grid).toBeVisible();
 
+    // O sort é um Radix <Select>: enquanto aberto, o react-remove-scroll trava o
+    // scroll do <body>. Clicar no próximo trigger sem esperar o fechamento fazia
+    // o Playwright girar em "element is outside of the viewport" até o timeout
+    // (270s) — a página não podia rolar para trazer o botão ao viewport.
+    await expect(sortTrigger).toHaveAttribute("data-state", "closed");
+    await page.waitForFunction(
+      () =>
+        !document.body.hasAttribute("data-scroll-locked") &&
+        document.body.style.overflow !== "hidden",
+    );
+
     // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
     await page.locator('[data-testid="layout-popover-trigger"]').click();
     await page.locator('[data-testid="view-mode-list"]').click();
@@ -105,9 +116,15 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     // Pegar o primeiro produto
     const firstProduct = page.locator('[data-testid="product-card"]').first();
     await expect(firstProduct).toBeVisible();
-    
-    // Clicar para ver detalhes
-    await firstProduct.click();
+
+    // Clicar para ver detalhes.
+    // ⚠️ NÃO clicar no card inteiro: o Playwright mira o centro geométrico, que
+    // hoje cai sobre a régua de cores (ProductColorSwatches / ColorSwatchPicker).
+    // Esses handlers só trocam a cor e gravam `?cor=<cor>&pid=<id>` via
+    // history.replaceState (ProductCard.tsx — FIX-SWATCH-INLINE-V1/V2), sem
+    // navegar; e o clique na FOTO abre o QuickView, também sem navegar. O alvo
+    // que leva à PDP é o nome do produto (bubbla para o onClick do <article>).
+    await firstProduct.locator('[data-testid="product-card-name"]').click();
     await expect(page).toHaveURL(/\/produto\//);
     
     // Clicar em "Novo Orçamento" no FAB global.
