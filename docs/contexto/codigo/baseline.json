@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "64b5e6662b5f2b3f57996890c64a972143eeb7f0",
+  "commit": "ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5",
   "branch": "main",
-  "data_commit": "2026-12-17T22:45:43Z",
+  "data_commit": "2026-12-18T00:59:07Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ea60a7b0",
+    "data": "2026-12-18",
+    "assunto": "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)"
+   },
    {
     "sha": "64b5e666",
     "data": "2026-12-17",
@@ -126,14 +131,9 @@
     "sha": "078d5bae",
     "data": "2026-12-16",
     "assunto": "fix(db): cada cor da XBZ ganha a própria foto, inclusive em produto sem foto (#5494)"
-   },
-   {
-    "sha": "feb2602a",
-    "data": "2026-12-16",
-    "assunto": "fix(db): ficha da XBZ em versão nova que passa na verificação prévia (#5502)"
    }
   ],
-  "arquivos_mudados_7d": 13290,
+  "arquivos_mudados_7d": 13291,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 194
+    "mudancas": 196
    },
    {
     "pasta": "src/components/products",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 169
+    "mudancas": 168
    },
    {
     "pasta": "src/components/quotes",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 77
+    "mudancas": 76
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
@@ -230,15 +230,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 5
-   },
-   {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/sidebar/adminGroup.ts",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
    {
@@ -263,6 +259,10 @@
    },
    {
     "arquivo": "scripts/drift-baseline.mjs",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/adminGroup.ts",
     "mudancas": 4
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13165,
-  "arquivos_codigo": 6639,
-  "linhas_codigo": 1209690,
+  "arquivos_total": 13166,
+  "arquivos_codigo": 6640,
+  "linhas_codigo": 1209844,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 618,
   "migrations": 3435,
   "cron_jobs": 192,
-  "testes": 3168,
+  "testes": 3169,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1737
@@ -1996,7 +1996,7 @@
   },
   "src/components": {
    "arquivos": 1792,
-   "linhas": 334952
+   "linhas": 334994
   },
   "src/config": {
    "arquivos": 1,
@@ -2019,8 +2019,8 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 762,
-   "linhas": 123673
+   "arquivos": 763,
+   "linhas": 123785
   },
   "src/integrations": {
    "arquivos": 11,

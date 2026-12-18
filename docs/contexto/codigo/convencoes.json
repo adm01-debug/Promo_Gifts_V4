@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1166)",
-   "co-localizado (__tests__) (1129)",
+   "co-localizado (__tests__) (1130)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)",
    "fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)",
    "fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)",
    "chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)",
-   "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)",
-   "docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)"
+   "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

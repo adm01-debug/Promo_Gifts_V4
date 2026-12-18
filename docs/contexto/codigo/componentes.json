@@ -18088,7 +18088,7 @@
     "TituloDaLinha"
    ],
    "export_default": null,
-   "linhas": 327,
+   "linhas": 341,
    "dominio": "components/seo",
    "hooks_locais": [
     "useSeoAuditSnapshot"

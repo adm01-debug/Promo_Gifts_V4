@@ -39477,11 +39477,11 @@
     "product_id->products"
    ],
    "criada_em": "20260627112329_r3a_create_product_seo_satellite_20260627.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "product_similarity_group_members": {
    "colunas": {},
@@ -49036,11 +49036,11 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "shipping_boxes": {
    "colunas": {

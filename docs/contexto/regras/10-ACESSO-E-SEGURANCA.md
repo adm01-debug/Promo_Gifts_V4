@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `64b5e6662b` · branch `main` · 2026-12-17 23:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ea60a7b0cd` · branch `main` · 2026-12-18 01:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -1372,7 +1372,6 @@ Middleware matcher (Next.js): nenhum
 | `security_settings` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useGeoBlocking.ts`<br>`src/hooks/admin/useGeoBlocking.ts` |
 | `seller_cart_items` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useSellerCarts.ts`<br>`src/hooks/products/useSellerCarts.helpers.ts`<br>`src/hooks/products/useSellerCarts.ts` |
 | `seller_carts` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useSellerCarts.ts`<br>`src/hooks/products/useSellerCarts.helpers.ts`<br>`src/hooks/products/useSellerCarts.ts` |
-| `seo_audit_log` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSeoAuditSnapshot.ts` |
 | `supplier_settings` | acessada do front (2 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSupplierDefaultLeadTime.ts`<br>`src/services/productionLeadTimeService.ts` |
 | `suppliers` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/admin/useReprocessCatalog.ts`<br>`src/hooks/products/useCategoryReviewQueue.ts`<br>`src/hooks/products/useFiscalHealth.ts`<br>`src/hooks/products/useSimilarityGroups.ts`<br>… +1 |
 | `tabela_preco_gravacao_oficial` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/lib/external-db/rpc-native.ts` |

@@ -15023,10 +15023,10 @@
    "hooks_exportados": [
     "useSeoAuditSnapshot"
    ],
-   "linhas": 145,
+   "linhas": 197,
    "dominio": "hooks/products",
    "tabelas": [
-    "seo_audit_log"
+    "product_seo"
    ],
    "rpcs": [],
    "edges": [],
@@ -15036,7 +15036,7 @@
    "usado_por_arquivos": [
     "src/components/seo/SeoAuditSnapshotPanel.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/products/useSimilarityGroups.ts",

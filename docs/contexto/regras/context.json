@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "64b5e6662b5f2b3f57996890c64a972143eeb7f0",
+  "sha": "ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-17 23:23 UTC",
-  "files_total": 13098,
-  "code_files": 10807,
-  "code_lines": 1542111
+  "generated_at": "2026-12-18 01:07 UTC",
+  "files_total": 13099,
+  "code_files": 10808,
+  "code_lines": 1542265
  },
  "version": "1.3.2",
- "facts_hash": "4f073b1b7d282696",
+ "facts_hash": "b8151575b389c6e5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,7 +1186,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4171,
-   ".ts": 3707,
+   ".ts": 3708,
    ".tsx": 2433,
    ".mjs": 470,
    ".py": 27,
@@ -137936,7 +137936,7 @@
   {
    "module": "src/components",
    "files": 1792,
-   "lines": 334951,
+   "lines": 334993,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -138297,8 +138297,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 762,
-   "lines": 123673,
+   "files": 763,
+   "lines": 123785,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -138375,6 +138375,7 @@
     "product_price_freshness_overrides",
     "product_print_positions",
     "product_qa_image_alerts",
+    "product_seo",
     "product_similarity_group_members",
     "product_similarity_groups",
     "product_variants",
@@ -138398,7 +138399,6 @@
     "seller_cart_items",
     "seller_carts",
     "seller_discount_limits",
-    "seo_audit_log",
     "simulator_wizard_drafts",
     "spot_health_log",
     "stock_notes",
@@ -142237,6 +142237,11 @@
      "src/hooks/products/useImagelessProducts.ts"
     ]
    },
+   "product_seo": {
+    "select": [
+     "src/hooks/products/useSeoAuditSnapshot.ts"
+    ]
+   },
    "product_similarity_group_members": {
     "select": [
      "src/hooks/products/useSimilarityGroups.ts"
@@ -142908,11 +142913,6 @@
     "delete": [
      "recovery/src-legacy/src/hooks/useSellerDiscountLimits.ts",
      "src/hooks/quotes/useSellerDiscountLimits.ts"
-    ]
-   },
-   "seo_audit_log": {
-    "select": [
-     "src/hooks/products/useSeoAuditSnapshot.ts"
     ]
    },
    "shipping_boxes": {
@@ -144584,6 +144584,10 @@
     "sku_promo",
     "supplier_id"
    ],
+   "product_seo": [
+    "product_id",
+    "seo_last_audit_at"
+   ],
    "product_similarity_group_members": [
     "group_id",
     "id",
@@ -144944,10 +144948,6 @@
     "max_discount_percent",
     "notes",
     "user_id"
-   ],
-   "seo_audit_log": [
-    "audited_at",
-    "entity_id"
    ],
    "shipping_boxes": [
     "deleted_at",
@@ -148696,7 +148696,6 @@
    "product_relationships",
    "product_reviews",
    "product_search_logs",
-   "product_seo",
    "product_specifications",
    "product_supply",
    "product_tags",
@@ -148727,6 +148726,7 @@
    "search_queries",
    "seller_achievements",
    "seller_gamification",
+   "seo_audit_log",
    "seo_redirects",
    "simulation_logs",
    "simulation_runs",
@@ -166157,10 +166157,6 @@
    {
     "file": "src/hooks/products/useSellerCarts.ts",
     "text": "Validação Zod (formato ISO, data válida, não no passado)."
-   },
-   {
-    "file": "src/hooks/products/useSeoAuditSnapshot.ts",
-    "text": "recente e depois lê apenas ela — é o retrato atual do catálogo, sem precisar"
    },
    {
     "file": "src/hooks/products/useStockFreshness.ts",
@@ -242490,7 +242486,19 @@
    },
    {
     "file": "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
-    "name": "descarta itens que não são texto"
+    "name": "descarta itens que não são texto nem problema"
+   },
+   {
+    "file": "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
+    "name": "lê o problema gravado como objeto, pela mensagem"
+   },
+   {
+    "file": "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
+    "name": "cai para o código quando o objeto não traz mensagem"
+   },
+   {
+    "file": "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
+    "name": "ignora objeto sem código nem mensagem"
    },
    {
     "file": "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
@@ -251527,6 +251535,22 @@
    {
     "file": "src/hooks/products/__tests__/useSellerCarts.versionGuard.test.tsx",
     "name": "updateCartStatus usa o mesmo guard de versão"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+    "name": "paraLinhaDeAuditoria"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+    "name": "traduz a linha da satélite para a forma que o painel lê"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+    "name": "aceita o embed do PostgREST vindo como lista"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+    "name": "não inventa slug quando o produto não veio junto"
    },
    {
     "file": "src/hooks/products/__tests__/useSimilarProducts.supplierRelated.test.tsx",
@@ -373006,13 +373030,6 @@
     ]
    },
    {
-    "table": "seo_audit_log",
-    "issue": "acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
-    "files": [
-     "src/hooks/products/useSeoAuditSnapshot.ts"
-    ]
-   },
-   {
     "table": "supplier_settings",
     "issue": "acessada do front (2 arquivo(s)) sem RLS (não encontrado)",
     "files": [
@@ -404768,13 +404785,6 @@
      "recovery/src-legacy/src/hooks/useSellerCarts.ts",
      "src/hooks/products/useSellerCarts.helpers.ts",
      "src/hooks/products/useSellerCarts.ts"
-    ]
-   },
-   {
-    "kind": "rls",
-    "msg": "`seo_audit_log`: acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
-    "where": [
-     "src/hooks/products/useSeoAuditSnapshot.ts"
     ]
    },
    {
@@ -466201,7 +466211,7 @@
   },
   "src/components/seo/SeoAuditSnapshotPanel.tsx": {
    "path": "src/components/seo/SeoAuditSnapshotPanel.tsx",
-   "lines": 327,
+   "lines": 341,
    "exports": [
     "type FaixaNota",
     "function faixaDaNota",
@@ -466224,7 +466234,7 @@
   },
   "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx": {
    "path": "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
-   "lines": 320,
+   "lines": 348,
    "is_test": true,
    "params": [
     {
@@ -466240,7 +466250,10 @@
     "lê o array do jsonb",
     "lê o array mesmo se vier como texto JSON",
     "devolve lista vazia para nulo, objeto e texto inválido",
-    "descarta itens que não são texto",
+    "descarta itens que não são texto nem problema",
+    "lê o problema gravado como objeto, pela mensagem",
+    "cai para o código quando o objeto não traz mensagem",
+    "ignora objeto sem código nem mensagem",
     "tituloDaLinha",
     "usa o meta_title do snapshot",
     "cai para o id quando o snapshot está vazio",
@@ -483530,34 +483543,34 @@
   },
   "src/hooks/products/useSeoAuditSnapshot.ts": {
    "path": "src/hooks/products/useSeoAuditSnapshot.ts",
-   "lines": 145,
+   "lines": 197,
    "exports": [
     "const SEO_AUDIT_QUERY_KEY",
     "const SEO_AUDIT_LIMIT",
     "interface SeoAuditRow",
     "interface SeoAuditData",
     "interface UseSeoAuditSnapshotResult",
-    "function diaDaAuditoria",
+    "function paraLinhaDeAuditoria",
     "function useSeoAuditSnapshot"
    ],
    "tables": [
     {
-     "table": "seo_audit_log",
+     "table": "product_seo",
      "op": "select"
     },
     {
-     "table": "seo_audit_log",
+     "table": "product_seo",
      "op": "select"
     },
     {
-     "table": "seo_audit_log",
+     "table": "product_seo",
      "op": "select"
     }
    ],
    "table_cols": {
-    "seo_audit_log": [
-     "audited_at",
-     "entity_id"
+    "product_seo": [
+     "product_id",
+     "seo_last_audit_at"
     ]
    },
    "params": [
@@ -483565,9 +483578,6 @@
      "name": "SEO_AUDIT_LIMIT",
      "value": "400"
     }
-   ],
-   "rule_comments": [
-    "recente e depois lê apenas ela — é o retrato atual do catálogo, sem precisar"
    ],
    "hooks": [
     "useSeoAuditSnapshot"
@@ -485460,6 +485470,17 @@
     "0 linhas afetadas → CartVersionConflictError com toast da mensagem específica",
     "cache sem version → UPDATE incondicional por id, sem select (legado)",
     "updateCartStatus usa o mesmo guard de versão"
+   ]
+  },
+  "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts": {
+   "path": "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+   "lines": 60,
+   "is_test": true,
+   "tests": [
+    "paraLinhaDeAuditoria",
+    "traduz a linha da satélite para a forma que o painel lê",
+    "aceita o embed do PostgREST vindo como lista",
+    "não inventa slug quando o produto não veio junto"
    ]
   },
   "src/hooks/products/__tests__/useSimilarProducts.supplierRelated.test.tsx": {
@@ -581268,10 +581289,23 @@
   }
  },
  "git": {
-  "sha": "64b5e6662b5f2b3f57996890c64a972143eeb7f0",
+  "sha": "ea60a7b0cd38ff8f51c1166eabb1819c1cea26d5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "ea60a7b",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)",
+    "files": [
+     "audit/supabase-reference-catalog.temporary.json",
+     "src/components/seo/SeoAuditSnapshotPanel.tsx",
+     "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
+     "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+     "src/hooks/products/useSeoAuditSnapshot.ts"
+    ]
+   },
    {
     "sha": "64b5e66",
     "date": "2026-12-17",
@@ -581567,27 +581601,36 @@
      "supabase/migrations/20261225220000_asia_site_referencia_exata.sql",
      "supabase/rollbacks/20261225220000_rollback.sql"
     ]
-   },
-   {
-    "sha": "1d147b3",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): IPI por variação passa a seguir o que o fornecedor informa (#5481)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
-     "supabase/rollbacks/20261225200000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    16
+    15
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
     2
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    1
+   ],
+   [
+    "src/components/seo/SeoAuditSnapshotPanel.tsx",
+    1
+   ],
+   [
+    "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+    1
+   ],
+   [
+    "src/hooks/products/useSeoAuditSnapshot.ts",
+    1
    ],
    [
     "tests/edge-functions/live/ci-vitality-monitor.test.ts",
@@ -581639,26 +581682,6 @@
    ],
    [
     "supabase/rollbacks/20261226080000_rollback.sql",
-    1
-   ],
-   [
-    "src/components/kit-builder/KitVisualPreview.tsx",
-    1
-   ],
-   [
-    "e2e/flows/p0/critical-audit-validation.spec.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql",
-    1
-   ],
-   [
-    "supabase/rollbacks/20261226070000_rollback.sql",
-    1
-   ],
-   [
-    "supabase/baseline/20261224200000_cron_jobs.json",
     1
    ]
   ]

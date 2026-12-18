@@ -9588,7 +9588,7 @@
    ],
    "tabelas": [
     "product_qa_image_alerts",
-    "seo_audit_log",
+    "product_seo",
     "v_suppliers_public"
    ],
    "rpcs": [],

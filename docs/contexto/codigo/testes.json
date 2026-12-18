@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3168,
+ "total": 3169,
  "por_tipo": {
   "contrato": 77,
   "e2e": 684,
   "pytest": 16,
   "qa": 17,
-  "unit": 2374
+  "unit": 2375
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1129
+   "arquivos": 1130
   },
   {
    "padrao": "e2e/",
@@ -9207,12 +9207,12 @@
   {
    "arquivo": "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 320,
+   "linhas": 348,
    "testa": [
     "src/components/seo/SeoAuditSnapshotPanel.tsx",
     "src/hooks/products/useSeoAuditSnapshot.ts"
    ],
-   "casos": 27
+   "casos": 30
   },
   {
    "arquivo": "src/components/shared/__tests__/Clickable.fuzz.test.tsx",
@@ -11221,6 +11221,15 @@
     "src/hooks/products/useSellerCarts.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
+   "tipo": "unit",
+   "linhas": 60,
+   "testa": [
+    "src/hooks/products/useSeoAuditSnapshot.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/products/__tests__/useSimilarityGroups.test.ts",
@@ -28203,7 +28212,7 @@
   "src/hooks/products/useReplenishmentsSelectionMode.ts": 2,
   "src/hooks/products/useReposicaoVariantsSummary.ts": 1,
   "src/hooks/products/useSellerCarts.ts": 11,
-  "src/hooks/products/useSeoAuditSnapshot.ts": 1,
+  "src/hooks/products/useSeoAuditSnapshot.ts": 2,
   "src/hooks/products/useSimilarProducts.ts": 2,
   "src/hooks/products/useSimilarityGroups.ts": 1,
   "src/hooks/products/useStockAlerts.ts": 1,
