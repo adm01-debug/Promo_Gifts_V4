@@ -426,7 +426,19 @@ export default function FiltersPage() {
                       </div>
                     </SheetContent>
                   </Sheet>
-                  <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+                  {/*
+                    O modificador `nowrap` em `sm:` travava esta linha numa só
+                    faixa a partir de
+                    640px. Com todos os controles (busca, vistos, ordenação,
+                    presets, seleção em massa e layout) ela transbordava à direita
+                    já em 1280px — e `body { overflow-x: clip }` (App.css:92) corta
+                    o excesso SEM criar área rolável. Resultado: o botão "Alterar
+                    layout" ficava fora da tela e inalcançável, para o Playwright
+                    (`element is outside of the viewport`, P0 critical-audit:46) e
+                    para uma pessoa. Deixar quebrar linha é o comportamento que o
+                    próprio componente já usava abaixo de `sm`.
+                  */}
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <Select value={state.sortBy} onValueChange={state.setSortBy}>
                       <Tooltip>
                         <TooltipTrigger asChild>
