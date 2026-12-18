@@ -143,8 +143,36 @@ describe('lerProblemas', () => {
     expect(lerProblemas('nao-e-json')).toEqual([]);
   });
 
-  it('descarta itens que não são texto', () => {
+  it('descarta itens que não são texto nem problema', () => {
     expect(lerProblemas(['ok', 7, null])).toEqual(['ok']);
+  });
+
+  // product_seo.seo_issues mistura texto e objeto na mesma lista; os `critical`
+  // vêm como objeto e sumiam do painel quando só o texto era lido.
+  it('lê o problema gravado como objeto, pela mensagem', () => {
+    expect(
+      lerProblemas([
+        'Sem imagens cadastradas',
+        {
+          code: 'MISSING_PRIMARY_IMAGE',
+          message: 'Produto desativado: sem imagem primária em nenhuma fonte.',
+          severity: 'critical',
+        },
+      ]),
+    ).toEqual([
+      'Sem imagens cadastradas',
+      'Produto desativado: sem imagem primária em nenhuma fonte.',
+    ]);
+  });
+
+  it('cai para o código quando o objeto não traz mensagem', () => {
+    expect(lerProblemas([{ code: 'MISSING_PRIMARY_IMAGE', severity: 'critical' }])).toEqual([
+      'MISSING_PRIMARY_IMAGE',
+    ]);
+  });
+
+  it('ignora objeto sem código nem mensagem', () => {
+    expect(lerProblemas([{ severity: 'critical' }])).toEqual([]);
   });
 });
 
