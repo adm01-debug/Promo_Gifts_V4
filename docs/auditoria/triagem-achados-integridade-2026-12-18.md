@@ -463,3 +463,28 @@ aplicada em produção, logo é decisão do dono pela Regra 7.
 **Para quem for continuar:** as 5 colunas são todas `NULL`-áveis e só uma tem default (`is_stockout`
 = `false`), então o `ADD COLUMN IF NOT EXISTS` equivalente é no-op em produção e seguro. O ponto de
 inserção é antes da linha 1099 de `20260512000000_bootstrap_missing_application_schemas.sql`.
+
+### Medido depois: o problema é estrutural, não pontual (PR #5593)
+
+O replay local foi construído e rodado. Resultado, com o harness commitado em
+`scripts/replay-migration-chain/` (PR #5593) e os números no README de lá:
+
+- **A `20260512000000` sozinha precisa de 9 objetos** que migration nenhuma declara: 7 colunas
+  (`products.slug`, `.short_description`, `.sale_price`, `.is_stockout`, `.main_category_id`,
+  `product_variants.next_date_1`, `.next_quantity_1`), a tabela `product_category_assignments` e a
+  função `is_admin_or_above`. O loop convergiu em 9 iterações — confirmando que corrigir só a `slug`
+  moveria a falha 8 vezes.
+- **A cadeia inteira (3435 migrations) a partir de banco limpo:** 2712 aplicam / 723 falham / 450
+  objetos não declarados num supridor; 2558 / 877 / 267 noutro. O número **não é absoluto** — muda
+  conforme o supridor, porque cada migration que falha cedo esconde as quebras seguintes. São
+  **centenas** de pontos de quebra.
+- **O baseline reconstrói:** `supabase/baseline/20261224231000_baseline_schema.sql` + as 21
+  migrations posteriores a ele = **20/21 aplicam**. A única falha é asserção de *dados* da própria
+  migration (`color_variations`), não defeito de schema. Os 1090 erros do baseline são todos do
+  harness: 1064 do privilégio `maintain` (só existe no PG17, que é o do Supabase), 15 da publication,
+  11 de extensões gerenciadas.
+- **Nenhum objeto órfão:** todos os objetos que a cadeia não declara existem em produção e têm fonte
+  no `supabase/baseline/`.
+
+Conclusão: consertar elo a elo é retrabalho garantido. Trocar o ponto de partida da reconstrução para
+o baseline funciona hoje, medido — e é decisão de arquitetura, Regra 7, aguardando o dono.
