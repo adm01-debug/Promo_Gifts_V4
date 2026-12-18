@@ -78,7 +78,7 @@ export function tituloDaLinha(row: SeoAuditRow): TituloDaLinha {
   const snapshot = row.meta_snapshot;
   const campo = (nome: string): string | null => {
     if (typeof snapshot !== 'object' || snapshot === null || Array.isArray(snapshot)) return null;
-    const valor = Object.entries(snapshot).find(([chave]) => chave === nome)?.[1];
+    const valor = Object.entries(snapshot).find(([chave]) => chave === nome)?.at(1);
     return typeof valor === 'string' ? valor : null;
   };
   const metaTitle = campo('meta_title');

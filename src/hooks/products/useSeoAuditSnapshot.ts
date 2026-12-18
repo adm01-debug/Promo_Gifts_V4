@@ -82,7 +82,8 @@ const VAZIO: SeoAuditData = {
 
 /** O embed do PostgREST vem como objeto ou lista, conforme a cardinalidade. */
 function slugDa(linha: LinhaSatelite): string | null {
-  const alvo = Array.isArray(linha.products) ? linha.products[0] : linha.products;
+  const lista = Array.isArray(linha.products) ? linha.products : null;
+  const alvo = lista ? lista[0] : linha.products;
   return alvo?.slug ?? null;
 }
 
