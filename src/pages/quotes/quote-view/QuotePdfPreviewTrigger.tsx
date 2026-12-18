@@ -1,10 +1,15 @@
+import type { ComponentProps } from 'react';
 import { Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
-/** Botão que abre o preview da proposta para exportar o PDF. */
-export function QuotePdfPreviewTrigger() {
+/**
+ * Botão que abre o preview da proposta para exportar o PDF. Vai dentro de
+ * `<DialogTrigger asChild>`: repassa props e ref para o clique abrir o diálogo.
+ */
+export function QuotePdfPreviewTrigger(props: ComponentProps<typeof Button>) {
   return (
     <Button
+      {...props}
       variant="outline"
       data-testid="pdf-preview-trigger"
       aria-label="Abrir preview da proposta para exportar PDF"
