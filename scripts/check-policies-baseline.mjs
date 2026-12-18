@@ -183,6 +183,28 @@ function loadReconciledVersions() {
  * é divergência de ledger (REGRA #8) e não pode mascarar drift real
  * indefinidamente.
  */
+/**
+ * Versões de migration marcadas `pendente` no `MIGRATIONS_SYNC_LOG.md`.
+ *
+ * O log registra migrations do repo que ainda não subiram para o banco (linhas
+ * `| `20261225110000` | `...sql` | `hash` | pendente — ... |`). Elas precisam
+ * entrar na tolerância de policies mesmo quando já existe versão aplicada mais
+ * nova: foi o que destravou o Gate 1.13 da PR #5518.
+ */
+function loadPendingLedgerVersions() {
+  const pending = new Set();
+  try {
+    const log = readFileSync(path.join(ROOT, 'supabase/MIGRATIONS_SYNC_LOG.md'), 'utf8');
+    for (const line of log.split('\n')) {
+      if (!/^\|/.test(line) || !/pendente/i.test(line)) continue;
+      const m = /\|\s*`(\d{14})`\s*\|/.exec(line);
+      if (m) pending.add(m[1]);
+    }
+  } catch {
+    // Log ausente/ilegível → sem tolerância extra (comportamento anterior).
+  }
+  return pending;
+}
 function plannedPolicyKeys(appliedVersions) {
   const planned = new Set();
   if (!(appliedVersions instanceof Set)) return planned;
@@ -197,13 +219,22 @@ function plannedPolicyKeys(appliedVersions) {
     if (maxApplied === null || n > maxApplied) maxApplied = n;
   }
   const reconciled = loadReconciledVersions();
+  // Versões marcadas `pendente` no MIGRATIONS_SYNC_LOG: foram escritas depois de
+  // outras que já rodaram, então o corte por `maxApplied` as descartaria — e a
+  // tolerância de DROP nunca chegaria. Caso real (PR #5518): `20261225110000`
+  // remove `password_reset_requests."Anyone can request a password reset"`;
+  // `maxApplied` já era `20261226080000`, a migration era pulada e o gate acusava
+  // E043 na policy que a própria migration apaga.
+  const pendingInLedger = loadPendingLedgerVersions();
   for (const file of readdirSync(MIGRATIONS_DIR)) {
     if (!file.endsWith('.sql')) continue;
     const version = ledgerVersionFor(file, reconciled);
     if (!version || appliedVersions.has(version)) continue;
     // Sem ledger legível (maxApplied null — ex.: --from-file) mantém a
-    // tolerância; com ledger, só versão futura em relação à última aplicada.
-    if (maxApplied !== null && (!/^\d+$/.test(version) || BigInt(version) <= maxApplied)) {
+    // tolerância; com ledger, só versão futura em relação à última aplicada
+    // (ou explicitamente pendente no log — ver acima).
+    const isFuture = /^\d+$/.test(version) && (maxApplied === null || BigInt(version) > maxApplied);
+    if (!isFuture && !pendingInLedger.has(version)) {
       continue;
     }
     const sql = readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
