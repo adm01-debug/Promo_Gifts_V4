@@ -20,9 +20,13 @@ Legenda do veredito:
 | Veredito | Achados |
 |---|---|
 | CORRIGIDO por PR desta sessão | 19 |
-| REFUTADO com evidência | 8 |
+| REFUTADO com evidência | 11 |
 | DECISÃO DO DONO | 5 |
-| SEM AÇÃO (documentado) | 17 |
+| SEM AÇÃO (documentado) | 14 |
+
+Dos 17 cruzamentos de cron com edge function, **só um** aponta para função não
+publicada: `ci-vitality-monitor`. Todos os outros 16 alvos existem no repositório e em
+produção — o estrago do deploy manual está concentrado nesse único cron.
 
 ## A causa raiz que explica 8 achados de uma vez: a edge não tem deploy automático
 
@@ -42,7 +46,7 @@ No repositório e **ausentes da produção** — todas com consumidor vivo:
 | `freight-quote` | `src/services/freightQuoteService.ts:92` → `useFreightQuote` → `FreightQuotePanel` → `/simulador-frete` | #23 |
 | `dp-colaboradores-bridge` | `src/hooks/admin/useDpColaboradores.ts:28` | #24 |
 | `run-workflow` | `src/hooks/admin/useWorkflows.ts:259` → `WorkflowCanvas.tsx:78` | #25 |
-| `ci-vitality-monitor` | `cron.job` 765, de hora em hora (`53 * * * *`), ativo | #26 |
+| `ci-vitality-monitor` | `cron.job` 765, de hora em hora (`53 * * * *`), ativo — **102 execuções, 102 falhas, 0 sucessos**, desde 13/12/2026 22:53 (`cron.job_run_details`) | #26 |
 | `app-vitals-ingest` | `src/lib/telemetry/vitalsIngest.ts:77` | #32 |
 | `cart-concurrency`, `cart-limit`, `cart-rls` | `tests/edge-functions/live/descriptors.ts:233-235` | #31 |
 
@@ -114,21 +118,25 @@ começar (job `approve`, linha 185).
 | 41 | média | `useExternalCollections` e irmãos sem consumidor | **REFUTADO** — chegam à UI por `useExternalCollectionsManager` (`useExternalCollections.ts:258`), consumido em `useCollectionsPageState.ts:34` e `CollectionDetailPage.tsx:105`. A varredura procurou o nome direto e perdeu a cadeia de reexport. |
 | 42 | média | `SupplierPricesDialog` sem consumidor | **REFUTADO** — ligado em `AdminEmbalagensFerramentasPage.tsx:188`. |
 | 43 | média | `useOpportunities` (`useCommercialIntelligence.ts:138`) sem importador | **SEM AÇÃO** — ver "Hooks sem importador". |
-| 44 | média | `useProductPackagingSummary` sem importador, com RPC viva | **SEM AÇÃO** — idem. |
+| 44 | média | `useProductPackagingSummary` sem importador, com RPC viva | **REFUTADO** — é o antecessor de um refactor já concluído. O próprio teste registra a troca: `src/components/products/__tests__/PackagingModal.summary.test.tsx:5-8` ("Este arquivo cobria o componente `PackagingSummarySections` (hook único `useProductPackagingSummary`). O modal passou a montar `IncludedPackagingsSection` + `CompatiblePackagingsList`, cada um com o seu próprio hook"). Os sucessores estão vivos em `PackagingModal.tsx:196,198` e `ProductPackagingSection.tsx:350`. Sobra só o arquivo do hook antigo. |
 | 45 | baixa | `useAiQuotaStatus` (`useAiUsage.ts:43`) sem importador | **SEM AÇÃO** — idem. |
-| 46 | baixa | `QuoteViewLoadingState`, `KitLibraryStates` sem importador | **SEM AÇÃO** — idem. |
-| 47 | baixa | `useIdleEffect`, `useIntersectionObserver` sem importador | **SEM AÇÃO** — idem. |
+| 46 | baixa | `QuoteViewLoadingState`, `KitLibraryStates` sem importador | **REFUTADO (os dois)** — `QuoteViewLoadingState` foi ligado em `QuoteViewPage.tsx` pela #5574, já na `main`; `KitLibraryStates` é importado em `src/pages/kit-builder/KitLibraryPage.tsx:14`, porém pelos exports `EmptyState` e `LoadErrorState`, não pelo nome do arquivo — a varredura procurou o nome do arquivo e perdeu os exports (mesmo erro do #41). |
+| 47 | baixa | `useIdleEffect`, `useIntersectionObserver` sem importador | **SEM AÇÃO** — `useIntersectionObserver` tem suíte dedicada (`src/hooks/common/__tests__/useIntersectionObserver.test.ts`) e nenhum consumidor de produção: utilitário pronto e testado, nunca ligado. Fica inventariado, não apagado. |
 | 48 | baixa | 59 exports `use*` sem referência externa | **SEM AÇÃO** — idem. |
 | 49 | baixa | `/orcamentos/lista` duplicada e `/admin/qa/sidebar` sem link | **SEM AÇÃO** — `/orcamentos/lista` é alias intencional da mesma `QuotesListPage`; `/admin/qa/sidebar` é ferramenta de QA, alcançada pela URL. |
 
 ## Hooks sem importador (#43 a #48): por que não foram apagados
 
-São 59 exports `use*` e 2 componentes de estado sem nenhuma referência fora do próprio
-arquivo. **Nada foi apagado**: cada um é trabalho de outro agente, e três deles (#43 `useOpportunities`,
-#44 `useProductPackagingSummary`, #45 `useAiQuotaStatus`) chamam RPC que **existe e
-responde** em produção — são telas que nunca foram ligadas, não código morto de verdade.
-Apagá-los perderia a metade pronta; ligá-los sem o dono pedir inventaria tela que ninguém
-pediu. Ficam inventariados aqui até que haja pedido de negócio para cada um.
+São 59 exports `use*` sem nenhuma referência fora do próprio arquivo. **Nada foi
+apagado**: cada um é trabalho de outro agente, e dois deles (#43 `useOpportunities` e #45
+`useAiQuotaStatus`) chamam RPC que **existe e responde** em produção — são telas que nunca
+foram ligadas, não código morto de verdade. Apagá-los perderia a metade pronta; ligá-los
+sem o dono pedir inventaria tela que ninguém pediu. Ficam inventariados aqui até que haja
+pedido de negócio para cada um.
+
+Dois achados desta faixa caíram na conferência (#44 e #46): a varredura procurou o nome do
+arquivo e perdeu o consumidor que importa pelos **exports nomeados** — mesma falha do #41.
+Vale como regra para a próxima auditoria: cruzar export por export, nunca nome de arquivo.
 
 ## Decisões pendentes do dono (Git 7)
 
