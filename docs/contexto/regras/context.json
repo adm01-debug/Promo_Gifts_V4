@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3f416bd129a66a0fe4994b8a17ab9aad1f0815e7",
+  "sha": "0fe2f2df278173dda94f6fbca5ba84408d44e680",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-18 08:17 UTC",
+  "generated_at": "2026-12-18 09:39 UTC",
   "files_total": 13100,
   "code_files": 10809,
   "code_lines": 1542211
@@ -581268,10 +581268,17 @@
   }
  },
  "git": {
-  "sha": "3f416bd129a66a0fe4994b8a17ab9aad1f0815e7",
+  "sha": "0fe2f2df278173dda94f6fbca5ba84408d44e680",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "0fe2f2d",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)",
+    "files": []
+   },
    {
     "sha": "3f416bd",
     "date": "2026-12-18",
@@ -581572,18 +581579,6 @@
      "supabase/MIGRATIONS_SYNC_LOG.md",
      "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
      "supabase/rollbacks/20261226000100_rollback.sql"
-    ]
-   },
-   {
-    "sha": "0325a8a",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(catalogo): bolinha da cor troca a foto do card (#5499)",
-    "files": [
-     ".file-size-baseline.json",
-     "src/components/products/ProductCard.tsx",
-     "src/components/products/ProductCardImage.tsx",
-     "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx"
     ]
    }
   ],

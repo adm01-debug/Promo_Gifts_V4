@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)",
    "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)",
    "chore(test+edge): orçamento, kit, suítes SQL, contrato Champions e snapshots (6 PRs) (#5574)",
    "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)",
-   "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)",
-   "fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)"
+   "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

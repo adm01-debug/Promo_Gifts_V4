@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3f416bd129a66a0fe4994b8a17ab9aad1f0815e7",
+  "commit": "0fe2f2df278173dda94f6fbca5ba84408d44e680",
   "branch": "main",
-  "data_commit": "2026-12-18T05:39:33Z",
+  "data_commit": "2026-12-18T07:47:37Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "0fe2f2df",
+    "data": "2026-12-18",
+    "assunto": "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)"
+   },
    {
     "sha": "3f416bd1",
     "data": "2026-12-18",
@@ -126,11 +131,6 @@
     "sha": "66aade79",
     "data": "2026-12-16",
     "assunto": "fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)"
-   },
-   {
-    "sha": "820b905f",
-    "data": "2026-12-16",
-    "assunto": "docs(seguranca): preco de custo e credencial de fornecedor sao informacao restrita (#5508)"
    }
   ],
   "arquivos_mudados_7d": 13292,
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 126
+    "mudancas": 124
    },
    {
     "pasta": "src/pages/magazine",
