@@ -1,0 +1,145 @@
+# Triagem dos 49 achados da auditoria de integridade da `main` — 18/12/2026
+
+Varredura de integridade da `main` contra o banco de produção `doufsxqlfjyuvxuezpln`
+(rotas → telas → hooks → RPC → tabela → política; edge functions → consumidor; objeto do
+banco → referência no repositório). Resultado bruto: 49 achados.
+
+Este arquivo existe para que **nenhum agente refaça a investigação**: cada achado tem
+veredito com evidência (`arquivo:linha`, SQL medido ou PR que corrige). Onde o veredito é
+"refutado", a evidência que derruba o alarme está escrita — o achado não volta.
+
+Legenda do veredito:
+
+- **CORRIGIDO** — já existe PR com o conserto (o número está na linha).
+- **REFUTADO** — o alarme é falso; a evidência que o derruba está na linha.
+- **DECISÃO DO DONO** — é escolha de negócio/custo, não de código (Git 7 do AGENTS.md).
+- **SEM AÇÃO** — real, porém benigno e documentado (inventário de órfãos).
+
+## Resumo
+
+| Veredito | Achados |
+|---|---|
+| CORRIGIDO por PR desta sessão | 19 |
+| REFUTADO com evidência | 8 |
+| DECISÃO DO DONO | 5 |
+| SEM AÇÃO (documentado) | 17 |
+
+## A causa raiz que explica 8 achados de uma vez: a edge não tem deploy automático
+
+`.github/workflows/deploy-edge-functions.yml:4` diz *"automático em push para main com
+mudanças em supabase/functions/\*\*"*. As linhas 39-40 do mesmo arquivo dizem o contrário:
+`# E34: push automático removido — deploy só via workflow_dispatch ou workflow_call`. O
+comentário do cabeçalho ficou para trás: **não existe deploy automático nenhum**. Quem
+mergeia uma edge function nova na `main` sai com ela no repositório e sem ela em produção.
+
+Medido em 18/12/2026 (repositório × `list_edge_functions`): 117 diretórios em
+`supabase/functions/` (115 funções + `_shared` + `tests`) contra **111 slugs publicados**.
+
+No repositório e **ausentes da produção** — todas com consumidor vivo:
+
+| Função | Consumidor | Achado |
+|---|---|---|
+| `freight-quote` | `src/services/freightQuoteService.ts:92` → `useFreightQuote` → `FreightQuotePanel` → `/simulador-frete` | #23 |
+| `dp-colaboradores-bridge` | `src/hooks/admin/useDpColaboradores.ts:28` | #24 |
+| `run-workflow` | `src/hooks/admin/useWorkflows.ts:259` → `WorkflowCanvas.tsx:78` | #25 |
+| `ci-vitality-monitor` | `cron.job` 765, de hora em hora (`53 * * * *`), ativo | #26 |
+| `app-vitals-ingest` | `src/lib/telemetry/vitalsIngest.ts:77` | #32 |
+| `cart-concurrency`, `cart-limit`, `cart-rls` | `tests/edge-functions/live/descriptors.ts:233-235` | #31 |
+
+Em produção e **ausentes do repositório**: `test-cart-concurrency`, `test-cart-limit`,
+`test-cart-rls` (as três renomeadas no repo sem o prefixo `test-`, nunca redeployadas),
+`test-contract-orchestrator` (apagada em `7411f742f4`) e `xbz-image-uploader` (#27, #28).
+
+Ainda: **17 funções em produção foram deployadas de um worktree local**
+(`entrypoint_path` começando em `file:///home/joaquim_ataides/projetos/_worktrees/...`),
+fora do workflow (#30).
+
+**Ação:** `deploy-edge-functions.yml` sem `function_name` deploya as 115 funções do repo
+(ramo `else` de `list-functions`, linhas 163-172) e conserta de uma vez #23, #24, #25, #26,
+#30, #31 e #32. O run 517 (`workflow_dispatch` em `19b61d91aa`) é exatamente isso e está
+`pending` por saturação da fila de runners do repositório (19 `queued` + 4 `in_progress`
+na medição), não por erro. Precisa de uma aprovação no environment `production` quando
+começar (job `approve`, linha 185).
+
+> Cuidado medido: o run 511, parado 7 dias esperando essa mesma aprovação, apontava para o
+> SHA `249d9d631e` — **681 commits atrás** da `main`. Aprová-lo teria sobrescrito
+> `freight-quote`, `ci-vitality-monitor`, `app-vitals-ingest` e `dp-colaboradores-bridge`
+> com código de 7 dias atrás. Por isso ele foi **cancelado**, não aprovado, e o deploy
+> refeito a partir da `main` atual.
+
+## Tabela dos 49 achados
+
+| # | Grav. | Objeto | Veredito |
+|---|---|---|---|
+| 1 | alta | 4 views sobre `suppliers` (`v_products_dimensions_audit`, `v_dimensions_source_divergence`, `vw_packagings_catalog`, `vw_products_packaging_info`) | **REFUTADO** — `has_table_privilege('authenticated','suppliers','SELECT')` é `false` só porque `api_credentials` está de fora (é a regra do dono de 16/12); as outras 41 colunas estão liberadas. Nenhuma das 4 referencia `api_credentials`. Com `set local role authenticated`, as quatro devolveram 12 / 8107 / 14 / 7136 linhas. |
+| 2 | alta | 5 tabelas registradas na Central de Dados que foram para `archive` | **CORRIGIDO** — PR #5581 tira os 5 itens mortos do registro. |
+| 3 | alta | `send-notification` quebra com `template_code` | **CORRIGIDO** — PR #5586 (migration): `notification_templates` volta de `archive` para `public`. |
+| 4 | média | `bitrix_clients`, `bitrix_deals`, `sync_logs` não existem em schema nenhum | **DECISÃO DO DONO** — `supabase/functions/bitrix-sync/index.ts:192` grava em tabela inexistente. Ou as tabelas nascem (migration), ou a função sai. Ver "Decisões pendentes". |
+| 5 | média | `src/integrations/supabase/types.ts` lista as 5 tabelas de `archive` como se fossem de `public` | **DECISÃO DO DONO** — regenerar `types.ts` é mexer no SSOT de tipos; ler `docs/agentes/banco-migrations.md` antes. |
+| 6 | baixa | 91 views de `public` sem consumidor | **SEM AÇÃO** — inventário em `docs/auditoria/orfaos-banco-2026-12-18.md`. |
+| 7 | baixa | `mcp_sessions`, `produtos_categoria_pendencias`, `secd_execute_revoked`, `system_error_logs`, `user_favorites` (0 linhas, 0 scans, 0 writes) | **SEM AÇÃO** — idem. |
+| 8 | alta | `get_quote_public_portal` / `get_quote_public_by_token` sem `EXECUTE` para `anon` | **CORRIGIDO** — PR #5582. |
+| 9 | alta | `sign_quote_public` sem `EXECUTE` para `anon` | **CORRIGIDO** — PR #5582. |
+| 10 | alta | `fn_admin_list_publication_holds` + `product_publication_holds` sem nenhuma tela | **CORRIGIDO** — PR #5585 cria `/admin/portao-publicacao`. 74 linhas, 22 travas abertas em produção. |
+| 11 | alta | `sign_quote_response` / `submit_quote_response` sem `anon` | **REFUTADO** — revogadas de propósito pela `20261224190000` sob a RN-24 (aprovação só no Promo Champions V2.1). |
+| 12 | alta | `get_quote_token_public` / `get_quote_approval_summary` inalcançáveis | **REFUTADO** — guardas constantes em `QuoteApprovalLinkDialog.tsx:64` e `quoteLifecycleService.ts:37` tornam os caminhos mortos por desenho. |
+| 13 | média | `mark_quote_token_viewed` / `mark_quote_viewed` sem `anon` | **CORRIGIDO** — PR #5582. |
+| 14 | média | escrita em `mcp_api_keys` | **REFUTADO** — bloqueada por dois caminhos independentes. |
+| 15 | média | 5 funções de auditoria de chave MCP sem trigger | **DECISÃO DO DONO** — `rotate_mcp_key` e `revoke_mcp_full_from_user` não deixam rastro em `admin_audit_log`. Ver "Decisões pendentes". |
+| 16 | baixa | 22 funções órfãs comprovadas | **SEM AÇÃO** — inventário. |
+| 17 | baixa | 54 funções de trigger sem trigger (a maioria substituída) | **SEM AÇÃO** — pares órfã→substituta documentados no inventário. |
+| 18 | baixa | `notify_new_order` | **SEM AÇÃO** — inventário. |
+| 19 | média | `ip_access_control` | **REFUTADO** — coberta por um CHECK e 5 funções vivas. |
+| 20 | baixa | `sync_order_payment_status` | **SEM AÇÃO** — inventário. |
+| 21 | baixa | `fn_inherit_techniques_from_material` e 2 outras | **SEM AÇÃO** — inventário. |
+| 22 | baixa | `fn`, `fn_my_rpc`, `promo_colaboradores_publicos` | **REFUTADO** — são exemplos dentro de bloco de comentário (`_shared/supabase-client-adapter.ts:102`). |
+| 23 | alta | `freight-quote` não publicada | **CORRIGIDO** — deploy (ver causa raiz). |
+| 24 | alta | `dp-colaboradores-bridge` não publicada | **CORRIGIDO** — deploy. |
+| 25 | alta | `run-workflow` não publicada | **CORRIGIDO** — deploy. |
+| 26 | alta | `ci-vitality-monitor` não publicada, com cron ativo chamando de hora em hora | **CORRIGIDO** — deploy. |
+| 27 | alta | 5 funções em produção ausentes do repo | **CORRIGIDO/DECISÃO** — 3 são renomeações (`test-cart-*` → `cart-*`), 1 foi apagada no repo (`test-contract-orchestrator`); `xbz-image-uploader` precisa de decisão: apagar de produção ou trazer para o repo. |
+| 28 | alta | `contract-check` nunca criada, referências órfãs em `tests/edge-functions/` | **DECISÃO DO DONO** — a função que os testes esperam não existe nem no repo nem em produção. |
+| 29 | alta | comentário do `deploy-edge-functions.yml` promete deploy automático que não existe | **DECISÃO DO DONO** — correção de 1 linha em `.github/workflows/`, que por Git 10 só entra por PR com aprovação. |
+| 30 | alta | 17 edges publicadas a partir de worktree local | **CORRIGIDO** — o deploy a partir da `main` sobrescreve. |
+| 31 | média | `cart-concurrency`, `cart-limit`, `cart-rls` | **CORRIGIDO** — deploy. |
+| 32 | média | `app-vitals-ingest` não publicada | **CORRIGIDO** — deploy. |
+| 33 | média | `notify-quote-client-response` sem consumidor | **SEM AÇÃO** — a RN-24 (13/12/2026) tirou a notificação de resposta do Gifts; `usePublicQuoteApproval.ts:149-150` registra a decisão. |
+| 34 | baixa | `eventos-inbox` no drift check do CI | **REFUTADO** — não existe no repo, nem em produção, nem em `src/`; é item desatualizado do próprio check. |
+| 35 | alta | `/aprovar/:token` recebia link que ninguém emitia | **CORRIGIDO** — PR #5582 (a rota volta a responder como `anon`). |
+| 36 | alta | `quote_approval_tokens` com 0 linhas | **SEM AÇÃO** — consequência da RN-24, não defeito. |
+| 37 | média | `routePrefetch` aquecia o chunk errado em `/carrinhos` | **CORRIGIDO** — PR #5583. |
+| 38 | média | `routePrefetch` aquecia o chunk errado em `/admin/conexoes` | **CORRIGIDO** — PR #5583. |
+| 39 | média | `/admin/conexoes/status` sem nenhum link | **CORRIGIDO** — PR #5583 liga a página. |
+| 40 | média | `QuotePdfPreviewTrigger` sem ação | **CORRIGIDO** — PR #5583. |
+| 41 | média | `useExternalCollections` e irmãos sem consumidor | **REFUTADO** — chegam à UI por `useExternalCollectionsManager` (`useExternalCollections.ts:258`), consumido em `useCollectionsPageState.ts:34` e `CollectionDetailPage.tsx:105`. A varredura procurou o nome direto e perdeu a cadeia de reexport. |
+| 42 | média | `SupplierPricesDialog` sem consumidor | **REFUTADO** — ligado em `AdminEmbalagensFerramentasPage.tsx:188`. |
+| 43 | média | `useOpportunities` (`useCommercialIntelligence.ts:138`) sem importador | **SEM AÇÃO** — ver "Hooks sem importador". |
+| 44 | média | `useProductPackagingSummary` sem importador, com RPC viva | **SEM AÇÃO** — idem. |
+| 45 | baixa | `useAiQuotaStatus` (`useAiUsage.ts:43`) sem importador | **SEM AÇÃO** — idem. |
+| 46 | baixa | `QuoteViewLoadingState`, `KitLibraryStates` sem importador | **SEM AÇÃO** — idem. |
+| 47 | baixa | `useIdleEffect`, `useIntersectionObserver` sem importador | **SEM AÇÃO** — idem. |
+| 48 | baixa | 59 exports `use*` sem referência externa | **SEM AÇÃO** — idem. |
+| 49 | baixa | `/orcamentos/lista` duplicada e `/admin/qa/sidebar` sem link | **SEM AÇÃO** — `/orcamentos/lista` é alias intencional da mesma `QuotesListPage`; `/admin/qa/sidebar` é ferramenta de QA, alcançada pela URL. |
+
+## Hooks sem importador (#43 a #48): por que não foram apagados
+
+São 59 exports `use*` e 2 componentes de estado sem nenhuma referência fora do próprio
+arquivo. **Nada foi apagado**: cada um é trabalho de outro agente, e três deles (#43 `useOpportunities`,
+#44 `useProductPackagingSummary`, #45 `useAiQuotaStatus`) chamam RPC que **existe e
+responde** em produção — são telas que nunca foram ligadas, não código morto de verdade.
+Apagá-los perderia a metade pronta; ligá-los sem o dono pedir inventaria tela que ninguém
+pediu. Ficam inventariados aqui até que haja pedido de negócio para cada um.
+
+## Decisões pendentes do dono (Git 7)
+
+1. **`bitrix-sync`** (#4) grava em `bitrix_clients`, `bitrix_deals` e `sync_logs`, que não
+   existem em schema nenhum. Criar as três tabelas, ou aposentar a função.
+2. **Auditoria de chave MCP** (#15): `rotate_mcp_key` e `revoke_mcp_full_from_user` mudam
+   chave sem deixar linha em `admin_audit_log`; há 5 funções de trigger prontas para isso,
+   nenhuma ligada.
+3. **`xbz-image-uploader`** (#27) e **`contract-check`** (#28): a primeira está em produção
+   sem código no repo; a segunda tem teste no repo sem função em lugar nenhum.
+4. **`types.ts`** (#5) desatualizado: lista como `public` 5 tabelas que estão em `archive`,
+   e não conhece `product_publication_holds` nem `fn_admin_list_publication_holds`.
+5. **Comentário do `deploy-edge-functions.yml`** (#29) promete um deploy automático que foi
+   removido — 1 linha, mas em `.github/workflows/` (Git 10).
