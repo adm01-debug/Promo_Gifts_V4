@@ -10616,7 +10616,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -12242,7 +12242,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -12468,10 +12468,11 @@
     "PersonalizationPreview"
    ],
    "export_default": null,
-   "linhas": 1570,
+   "linhas": 1500,
    "dominio": "components/kit-builder",
    "hooks_locais": [
     "useCustomizationPriceReactive",
+    "useDimensionDrafts",
     "useKitComponentPrintAreas",
     "useMockupKillSwitch",
     "useProductCustomizationOptions"
@@ -19023,7 +19024,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 459,
+   "usado_por": 458,
    "orfao": false
   },
   {
@@ -19682,7 +19683,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 304,
+   "usado_por": 303,
    "orfao": false
   },
   {
@@ -22148,12 +22149,13 @@
     "KitBuilderPage"
    ],
    "export_default": "KitBuilderPage",
-   "linhas": 534,
+   "linhas": 524,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useKitBoxSwapConfirm",
     "useKitBuilderPageState",
     "useKitItemReplaceTarget",
+    "useKitMakerGuide",
     "useKitWizardShortcuts"
    ],
    "tabelas": [],
@@ -22167,7 +22169,7 @@
     "KitLibraryPage"
    ],
    "export_default": "KitLibraryPage",
-   "linhas": 814,
+   "linhas": 762,
    "dominio": "pages/kit-builder",
    "hooks_locais": [
     "useAuth",
@@ -22193,7 +22195,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -23630,12 +23632,12 @@
     "QuotePdfPreviewTrigger"
    ],
    "export_default": null,
-   "linhas": 18,
+   "linhas": 23,
    "dominio": "pages/quotes",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -23663,7 +23665,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -23769,10 +23771,11 @@
     "QuoteViewPage"
    ],
    "export_default": "QuoteViewPage",
-   "linhas": 546,
+   "linhas": 507,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useDiscountApproval",
+    "useFreightPlanView",
     "useQuoteViewData",
     "useQuotes"
    ],

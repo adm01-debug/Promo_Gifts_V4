@@ -28671,7 +28671,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 119
+   "arquivos_puxados": 120
   },
   {
    "protegida": false,
@@ -31065,6 +31065,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightPlanView",
     "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -31436,6 +31437,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightPlanView",
     "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -31783,7 +31785,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 704
+   "arquivos_puxados": 708
   },
   {
    "protegida": false,
@@ -31930,6 +31932,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightPlanView",
     "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -32265,6 +32268,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightPlanView",
     "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -32575,7 +32579,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 605
+   "arquivos_puxados": 609
   },
   {
    "protegida": false,
@@ -35071,6 +35075,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightPlanView",
     "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -35442,6 +35447,7 @@
     "useFocusTrap",
     "useFreightPlan",
     "useFreightPlanOptions",
+    "useFreightPlanView",
     "useFreightQuote",
     "useFreightSettings",
     "useGenericFuzzySearch",
@@ -35789,7 +35795,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 704
+   "arquivos_puxados": 708
   },
   {
    "protegida": false,

@@ -5929,8 +5929,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/kit-builder/KitBuilderPage.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -5949,8 +5951,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/kit-builder/PersonalizationConfig.tsx"
+   ],
    "coberto_por_testes": 1
   },
   {
@@ -18929,8 +18933,10 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/quotes/QuoteViewPage.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {

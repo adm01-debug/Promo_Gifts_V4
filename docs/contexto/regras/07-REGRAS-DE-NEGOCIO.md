@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19b61d91aa` · branch `main` · 2026-12-18 02:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e2d630320b` · branch `main` · 2026-12-18 04:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1834,7 +1834,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `novo` | escreve | `recovery/src-legacy/src/hooks/useSellerCarts.ts` |
 | `status` | `number` | compara | `recovery/src-legacy/src/components/admin/telemetry/BridgeCallDetailDrawer.tsx`<br>`src/components/admin/connections/SecretsManagerHealthPanel.tsx`<br>`src/components/admin/connections/TestAllConnectionsButton.tsx`<br>`src/components/admin/telemetry/BridgeCallDetailDrawer.tsx`<br>`src/contexts/SellerCartContext.tsx`<br>… +10 |
 | `status` | `offline` | compara | `src/components/quotes/QuoteAutoSave.tsx` |
-| `status` | `ok` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`api/revista-abrir.ts`<br>`recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx`<br>`recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>… +45 |
+| `status` | `ok` | compara, escreve | `api/health.ts`<br>`api/ready.ts`<br>`api/revista-abrir.ts`<br>`recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx`<br>`recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>… +44 |
 | `status` | `open` | compara | `src/lib/system/pipeline-observability.ts` |
 | `status` | `order` | compara | `src/components/dashboard/MyClientsWidget.tsx` |
 | `status` | `out-of-stock` | compara, escreve | `recovery/src-legacy/src/pages/ComparePage.tsx`<br>`recovery/src-legacy/src/pages/product-detail/ProductDetailHero.tsx`<br>`src/components/compare/ComparisonRadarChart.tsx`<br>`src/components/compare/StockRiskBadge.tsx`<br>`src/components/products/ProductQuickView.tsx`<br>… +4 |
@@ -2165,7 +2165,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
 | PersonalizationSource | price_table \| registered | `src/lib/lead-time/types.ts` |
 | ProductionLeadTimeStatus | dados_insuficientes \| ok | `src/lib/lead-time/types.ts` |
-| … +118 linhas — lista completa em `context.json` | | |
+| … +117 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2989,11 +2989,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   'action', [ SyncQuoteSchema, SyncAllPendingSchema, TestWebhookSchema, ]
   ```
-- **CHAMPIONS_QUOTE_SYNC_CONTRACT** (`supabase/functions/quote-sync-promo-champions/champions-contrato.ts`, z.object):
-  ```ts
-  { action: z.literal("create_or_update_quote"), quote: z.object({ id: z.string().min(1), quote_number: z.string().min(1), status: z.string().min(1), subtotal: z.number().nonnegative().optional(), discount_percent: z.number().min(0).max(100).optional(), discount_amount: z.number().nonnegative().optional(), total: z.number().nonnegative(), client_id: z.string().optional().nullable(), client_name: z.string().min(1), client_email: z.string().email().optional().nullable(), client_phone: z.string().optional().nullable(), seller_id: z.string().optional().nullable(), seller_name: z.string().optional().nullable(), seller_email: z.string().optional().nullable(), notes: z.string().optional().nullable(), valid_until: z.string().optional().nullable(), items: z.array( z.object({ product_id: z.string().op …
-  ```
-  - Regras cruzadas (refine): “É obrigatório fornecer client_email ou client_phone”
 - **Body** (`supabase/functions/quote-sync-promo-champions/index.ts`, z.object):
   ```ts
   { quote_id: z.string().uuid(), quote_number: z.string().optional().nullable(), status: z.string().optional().nullable(), client_id: z.string().optional().nullable(), client_name: z.string().optional().nullable(), total: z.number().optional().nullable(), updated_at: z.string().optional().nullable(), seller_email: z.string().optional().nullable(), }
@@ -7079,7 +7074,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1631 linhas — lista completa em `context.json` | |
+| … +1630 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7213,7 +7208,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27659 testes em 2817 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27661 testes em 2818 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7517,7 +7512,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
 | `src/components/products/__tests__/ProductColorSwatches.test.tsx` | 20 | ProductColorSwatches · should render color $name · should highlight the selected color · should call onSelect when a color is clicked … |
 | `src/components/quotes/__tests__/getQuoteRowBadge.test.ts` | 20 | getQuoteRowBadge · draft → Rascunho roxo tracejado · pending + !synced + sem DAR → Criado (Não Sincronizado) amarelo · pending + null synced → trata como não sincronizado … |
-| … +2517 linhas — lista completa em `context.json` | | |
+| … +2518 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8001,4 +7996,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
 | MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
-| … +1777 linhas — lista completa em `context.json` | |
+| … +1778 linhas — lista completa em `context.json` | |

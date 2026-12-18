@@ -4981,7 +4981,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 32,
+   "usado_por": 31,
    "usado_por_modulos": [
     "components/admin",
     "components/freight-plan",
@@ -5980,7 +5980,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
     "components/kit-builder"
    ],
@@ -6006,10 +6006,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "lib/kit-builder",
-    "pages/kit-builder"
+    "lib/kit-builder"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -8648,7 +8647,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 18,
+   "usado_por": 17,
    "usado_por_modulos": [
     "components/quotes",
     "hooks/quotes",

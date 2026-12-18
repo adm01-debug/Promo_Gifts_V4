@@ -3140,8 +3140,8 @@
   {
    "nome": "quote-sync-promo-champions",
    "entrada": "supabase/functions/quote-sync-promo-champions/index.ts",
-   "arquivos": 2,
-   "linhas": 652,
+   "arquivos": 1,
+   "linhas": 596,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -3809,7 +3809,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 69
+   "testes": 70
   },
   {
    "nome": "trends-insights",

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3471,
- "arestas": 13680,
+ "nos": 3470,
+ "arestas": 13679,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 459
+   "importado_por": 458
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 304
+   "importado_por": 303
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -54,7 +54,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 167
+   "importado_por": 168
   },
   {
    "arquivo": "src/components/seo/PageSEO.tsx",
@@ -615,12 +615,12 @@
   "src/components/freight-plan/index.ts",
   "src/components/inventory/HealthScoreInfoDialog.tsx",
   "src/components/inventory/StockCategoryTreeSelect.tsx",
-  "src/components/kit-builder/KitMakerGuideHost.tsx",
   "src/components/kit-builder/KitTemplates.tsx",
-  "src/components/kit-builder/useDimensionDrafts.ts",
   "src/components/layout/PageHeader.tsx",
   "src/components/layout/index.ts",
-  "src/components/loading/index.ts"
+  "src/components/loading/index.ts",
+  "src/components/mobile/index.ts",
+  "src/components/mockup/TemplatePreview.tsx"
  ],
  "modulos_mais_acoplados": [
   {

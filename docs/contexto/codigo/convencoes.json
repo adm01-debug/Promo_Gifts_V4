@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1166)",
-   "co-localizado (__tests__) (1130)",
+   "co-localizado (__tests__) (1131)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(test+edge): orçamento, kit, suítes SQL, contrato Champions e snapshots (6 PRs) (#5574)",
    "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)",
    "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)",
    "fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)",
-   "fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)",
-   "chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)"
+   "fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
