@@ -20,7 +20,7 @@ import { KitHeroPricingCard } from '@/components/kit-builder/KitHeroPricingCard'
 import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog';
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
-import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
+import { useKitMakerGuide } from '@/components/kit-builder/KitMakerGuideHost';
 import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
@@ -28,7 +28,6 @@ import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
 import type { FreightPlan } from '@/lib/freight';
 import { formatCurrency, getKitItemLineId, type KitItem } from '@/lib/kit-builder';
-import type { KitMakerGuideChapterId } from '@/lib/kit-builder/guide-content';
 import { summarizeReplacementPrice } from '@/lib/kit-builder/replace-item';
 
 const KitIsometricPreview = lazy(() =>
@@ -60,12 +59,7 @@ export default function KitBuilderPage() {
   const { handleSaveKit, redo, undo } = actions;
   const boxSwap = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
   const [tourOpen, setTourOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [guideChapter, setGuideChapter] = useState<KitMakerGuideChapterId>('items');
-  const openGuide = (chapter: KitMakerGuideChapterId) => {
-    setGuideChapter(chapter);
-    setGuideOpen(true);
-  };
+  const { openGuide, guideDialog } = useKitMakerGuide();
 
   const isSummary = state.wizardState.currentStep === 'summary';
   const usesFullWorkspace = ['items', 'personalization', 'summary'].includes(
@@ -270,11 +264,7 @@ export default function KitBuilderPage() {
       {!state.isLanding && <KitShortcutsDialog />}
       {boxSwap.confirmDialog}
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
-      <KitMakerGuideDialog
-        open={guideOpen}
-        onOpenChange={setGuideOpen}
-        initialChapter={guideChapter}
-      />
+      {guideDialog}
 
       {state.isLanding ? (
         <KitMakerLanding
