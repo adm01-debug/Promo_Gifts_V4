@@ -13,6 +13,12 @@ Foi resgatado em duas etapas, sem perda:
 | `refs/arquivo/2026-12-14/sem-pr/copilot/chore-resgate-tmp-agente-261214-1038` | ref de arquivamento (tag-like) no GitHub, criada 14/12/2026 |
 | `copilot/chore-resgate-tmp-agente-copia-261214` | branch com estes mesmos bytes, agora na `main` |
 
+> **Atenção à proveniência:** "não existir em nenhuma ref de `Promo_Gifts_V4`" não significa ser
+> trabalho deste repositório. A comparação byte a byte com a `main` dos outros projetos mostrou que
+> **6 dos 10 arquivos de código pertencem a `Loggi_Flow_V2`, `Sentinela_V2` e `Brindes_Sicoob_V2`** e
+> já estão entregues lá. Só `rlguard.ts` e o conjunto `useSecurityLevels`/`SecurityLevelsCard` são
+> deste repositório. Ver "Correção de proveniência" no `README.md`.
+
 ## Por que quarentena e não `src/`
 
 Cada arquivo aqui é trabalho **parcial**: não tem consumidor no app, alguns têm variantes

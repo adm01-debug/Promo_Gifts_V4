@@ -86,6 +86,8 @@ export default defineConfig({
       'supabase/functions/generate-ad-image/index.sanitize.test.ts',
       'supabase/functions/generate-ad-prompt/index.timeout.test.ts',
       'supabase/functions/magic-up-score/index.limits.test.ts',
+      // Papel atribuível no cadastro da edge manage-users (schema puro, sem importar index.ts).
+      'supabase/functions/manage-users/authz.test.ts',
       'supabase/functions/mockup-assistant/index.test.ts',
       'supabase/functions/process-scheduled-reports/index.send-failure.test.ts',
       'supabase/functions/word-magic/index.limits.test.ts',

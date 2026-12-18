@@ -1,4 +1,4 @@
--- Rollback de 20261223150000_webhooks_quote_order_discount.sql
+-- Rollback de 20261224231000_webhooks_quote_order_discount.sql
 -- Volta a funcao para a versao que estava em producao (so quotes, outbox) e
 -- remove as triggers de pedido e desconto.
 DROP TRIGGER IF EXISTS trg_dispatch_discount_webhook_event ON public.discount_approval_requests;

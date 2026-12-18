@@ -188,7 +188,11 @@ function plannedPolicyKeys(appliedVersions) {
   if (!(appliedVersions instanceof Set)) return planned;
   let maxApplied = null;
   for (const v of appliedVersions) {
-    if (!/^\d+$/.test(v)) continue;
+    // Só versões canônicas de 14 dígitos (YYYYMMDDHHMMSS). O ledger carrega uma
+    // legada de 19 dígitos (`2026062311292414001`) que, como BigInt, virava o
+    // "máximo" (~2,0e18) e deixava toda versão de 14 dígitos (no máximo ~2,1e13)
+    // abaixo do teto — nenhuma migration pendente ganhava tolerância.
+    if (!/^\d{14}$/.test(v)) continue;
     const n = BigInt(v);
     if (maxApplied === null || n > maxApplied) maxApplied = n;
   }
@@ -484,7 +488,15 @@ async function main() {
   const e043Violations = addedAll.filter(
     (p) =>
       isPublicOpenPolicy(p) &&
-      !isAddedPlanned(p, plannedKeys),
+      !isAddedPlanned(p, plannedKeys) &&
+      // Gate 1.13 ficou cronicamente vermelho na main (run 152392759454) porque
+      // a propria baseline assinada ja continha 27 policies abertas (SELECT
+      // ref_*_public/_read_all) e, como o hash cobre so qual/with_check, toda
+      // re-assinatura legitima (mudanca de cmd/roles) as trazia como "novas" —
+      // falha sem PR e sem migration. Baseline assinada = aprovacao do PO: a
+      // policy que o baseline ja carrega nao e adicao nova (a comparacao de
+      // qual/with_check dessas 27 continua sendo feita em `changed`).
+      !baselineByKey.has(policyKey(p)),
   );
   const addedNonE043 = addedAll.filter((p) => !isPublicOpenPolicy(p));
   // E048: verifica cmd além do nome na chave de tolerância (fallback para chave legada sem cmd).

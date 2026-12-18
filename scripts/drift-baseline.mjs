@@ -501,6 +501,21 @@ export const REPLAY_PIPELINE_REWRITES = new Map([
   // O dump representa o estado ANTES dessas versões; removê-las da cópia do
   // replay reproduz o schema vivo. O arquivo histórico e a produção não mudam.
   ['20261013180500_incidente_2026_10_13_drop_tabelas_backup_vencidas.sql', { tableDrops: 14 }],
+  // Migrations de ?ndice que entraram no repo depois do allowlist: todas usam
+  // CONCURRENTLY e quebravam o replay do E40 com SQLSTATE 25001
+  // (`supabase db diff` aplica as migrations via pipeline do libpq). No shadow
+  // descart?vel n?o h? tr?fego concorrente ? sem CONCURRENTLY o ?ndice resultante
+  // ? o mesmo. Contagem fail-closed: editar o arquivo hist?rico passa a falhar alto.
+  ['20260602030000_fix_duplicate_indexes_drop.sql', { concurrentlyDrops: 20 }],
+  ['20260604000003_add_compound_indexes_performance.sql', { concurrentlyIndexes: 9 }],
+  ['20260623171200_drop_cold_indexes_products.sql', { concurrentlyDrops: 4 }],
+  ['20261018170000_e069_drop_redundant_prefix_index.sql', { concurrentlyDrops: 1 }],
+  ['20261108223000_add_stock_daily_summary_date_index.sql', { concurrentlyIndexes: 1 }],
+  ['20261127010000_perf_fk_indexes_51.sql', { concurrentlyIndexes: 51 }],
+  ['20261211100000_perf_b31_product_images_keyset_cobrindo.sql', { concurrentlyIndexes: 1 }],
+  ['20261211100100_perf_b31_vss_keyset_cobrindo_ativas.sql', { concurrentlyIndexes: 1 }],
+  ['20261211100200_perf_b31_stock_daily_summary_produto_data_cobrindo.sql', { concurrentlyIndexes: 1 }],
+  ['20261211100300_perf_b31_products_vivos_para_inteligencia.sql', { concurrentlyIndexes: 1 }],
 ]);
 
   // O shadow do CLI nasce com privilégio que a produção não tem e que o role do
@@ -549,6 +564,16 @@ const REPLAY_DATA_ASSERTION_CAVEAT = new Map([
     '20261205151500_categoria_squeeze_canetas_metal.sql',
     {
       statement: 'IF v <> 306 THEN',
+      replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
+    },
+  ],
+  [
+    // Confere que os 17 tons de destino existem em color_variations; o shadow não
+    // tem linhas, então a conta dá 17 e a migration abortaria (E40 de 16/12).
+    '20261226030000_cores_mesmo_nome_mesmo_tom.sql',
+    {
+      statement:
+        'IF (SELECT count(*) FROM _alvo a WHERE (SELECT count(*) FROM public.color_variations v WHERE v.name = a.nome AND v.is_active) <> 1) > 0 THEN',
       replacement: 'IF false THEN -- replay: shadow sem dados, conferência só vale em produção',
     },
   ],

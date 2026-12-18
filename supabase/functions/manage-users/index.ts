@@ -7,12 +7,14 @@ import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.t
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
+import { createRoleSchema } from "./authz.ts";
 
 const uuidSchema = z.string().uuid();
 const emailSchema = z.string().email().max(255);
 // Hierarquia atual: dev > supervisor > vendedor (=agente). admin/manager
 // permanecem aceitos como aliases legados de supervisor.
-const roleSchema = z.enum(['dev', 'supervisor', 'coordenador', 'agente', 'vendedor', 'admin', 'manager']);
+// O cadastro NÃO atribui admin/manager: is_admin() os aceita (20261224230000) e a
+// guarda desta função só exige supervisor+, então seria escalada de privilégio.
 const promotionRoleSchema = z.enum(['supervisor', 'coordenador', 'agente', 'vendedor']);
 
 const CreateSchema = z.object({
@@ -20,7 +22,7 @@ const CreateSchema = z.object({
   email: emailSchema,
   password: z.string().min(8).max(128),
   full_name: z.string().max(200).optional().default(''),
-  role: roleSchema.optional(),
+  role: createRoleSchema.optional(),
 });
 
 const UpdateEmailSchema = z.object({
