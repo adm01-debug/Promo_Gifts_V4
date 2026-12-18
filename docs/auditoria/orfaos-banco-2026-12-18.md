@@ -7,8 +7,9 @@ parcial de nenhum agente. Este documento é o registro da medição e da decisã
 ## Veredito
 
 **Nenhum trabalho de agente foi perdido e nenhuma funcionalidade está faltando.** Todo objeto sem
-referência tem (a) uma substituta viva e ligada, (b) finalidade de uso único já executada, ou
-(c) decisão de catalogação anterior registrada no próprio `COMMENT` da tabela.
+referência tem (a) uma substituta viva e ligada, (b) finalidade de uso único já executada,
+(c) decisão de catalogação anterior registrada no próprio `COMMENT` da tabela, ou (d) consumidor
+**fora** deste repositório (site público via `anon`, MCP externo).
 
 Dois achados reais ficaram de fora deste escopo e estão no fim do documento: o histórico de
 migrations não é reproduzível em banco novo, e a rotação/revogação manual de chave MCP não deixa
@@ -36,6 +37,9 @@ chamado. Tabelas `_bkp_*` e `*_backup*` foram excluídas por serem cópias inten
 | Tabelas/views/matviews em `public` | 400+ |
 | Tabelas sem referência interna no banco (fora backups) | 61 |
 | **Tabelas órfãs totais** (banco + código = 0) | **5** |
+| Views/matviews sem referência interna no banco | 142 |
+| **Views órfãs totais** (banco + código + `types.ts` = 0) | **1** |
+| Views só em `types.ts` (tipadas, nunca chamadas) | 88 |
 | Funções em `public` | 1550 (1539 nomes distintos) |
 | Funções sem referência interna no banco | 621 |
 | **Funções órfãs totais** (banco + código + `types.ts` = 0) | **67** |
@@ -54,6 +58,22 @@ chamado. Tabelas `_bkp_*` e `*_backup*` foram excluídas por serem cópias inten
 Também sem referência no front, mas já catalogadas em 09/12 e **mantidas de propósito**:
 `notification_preferences` (a UI viva usa `user_notification_preferences`) e `user_favorites`
 (o módulo vivo usa `favorite_items`/`favorite_lists`; o próprio `COMMENT` a marca `[FANTASMA]`).
+
+## Views (142 sem referência interna) — só 1 é órfã de verdade
+
+Das 142 views/matviews sem referência interna no banco, o cruzamento com o código deixou **3** sem
+nenhuma menção. Duas delas caem por consumidor externo:
+
+| View | Veredito |
+|---|---|
+| `v_site_price_bands` | **Contrato público ZD09**, não órfã. Tem `GRANT SELECT` para **`anon`**, igual a `v_site_products_public` (essa sim referenciada no código). Criada por `20261212010000_create_site_views_zd09.sql` e **restaurada** por `20261223100000_restaura_v_products_min_price_e_views_site.sql`, cujo cabeçalho diz textualmente que restaura "objetos que o código de produção já consome mas que não existem no banco canônico". Consumidor é o site externo, não este repositório. |
+| `v_site_product_techniques` | Idem: `anon` liberado, mesmo par de migrations. O cabeçalho da `20261223100000` documenta inclusive o contrato (`prazo_dias_uteis = 0`, porque `personalization_techniques.estimated_days` nunca foi criada e nenhum código lê a coluna). |
+| `v_r1_variantes_sem_codigo` | Órfã. Faz parte do pacote de uso único **R1**, junto com `fn_r1_proximo_numero`, `fn_r1_relatorio_ensaio`, `fn_r1_resolve_family` e `fn_r1_resolve_family_motivo` (todas na lista das 67). Só `authenticated` lê; sem `anon`. |
+
+As outras 88 "só tipadas" são, em peso, **painéis de saúde e auditoria da esteira** (`vw_*_health`,
+`vw_*_stats`, `v_*_dashboard`, `vw_*_coverage`) consultados por SQL manual ou por MCP. Mesma
+ressalva das funções: `types.ts` é regenerado do banco, então presença ali não prova nem desmente
+uso externo.
 
 ## Funções órfãs (67) — nenhuma é perda de funcionalidade
 
