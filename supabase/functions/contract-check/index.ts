@@ -112,7 +112,10 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: String(err) }), {
+    // CodeQL js/stack-trace-exposure: o detalhe do erro fica no log da function,
+    // nao na resposta. Quem chama so precisa saber que a verificacao nao rodou.
+    console.error("contract-check falhou:", err);
+    return new Response(JSON.stringify({ error: "contract-check falhou" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
