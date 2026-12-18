@@ -282,3 +282,74 @@ existir apenas aqui. Nenhum workflow dispara em push de branch neste repo — s�
 três passos (PR existe → conteúdo difere → quem está adiante). E antes de mergear uma branch
 antiga que "não está na `main`", leia o diff no sentido certo: `git diff origin/main <branch>`
 mostrando remoções é a `main` adiante, não a branch com trabalho a resgatar.
+
+### As 3459 refs de arquivo do remoto
+
+O remoto guarda **3459 refs** em `refs/arquivo/*` e `refs/autosave/*` — é o vigia diário do
+AGENTS.md recolhendo branch fora do lugar. Elas explicam por que quase nada se perdeu até aqui, e
+**não precisam ser auditadas uma a uma**: a esmagadora maioria é backup repetido da mesma branch.
+O subconjunto que importa é `refs/arquivo/2026-12-14/sem-pr/` (26 refs, branches arquivadas por
+nunca terem virado PR). Rodei os três passos nas 26: nenhum arquivo que elas criam falta na `main`,
+e das 24 que divergem, 18 têm 0–5 linhas acrescentadas ausentes da `main` (ruído de contexto).
+As de maior razão foram lidas e descartadas com motivo:
+
+- `claude/fix-catalogo-supabase-29-refs-261213-1535` (84 de 174 linhas): só acrescenta entradas a
+  `audit/supabase-reference-catalog.temporary.json`, catálogo de gate de CI que é regenerado. A
+  `main` tem a versão corrente e o gate passa.
+- `copilot/feat-lote3-backend-261212-1655` (859 de 994 linhas) é a **PR #5139, fechada sem merge**:
+  "zera o gap de migrations pendentes (repo=3346, ledger=3357) e documenta 14 no-ops". Medido hoje:
+  repo = 3435 arquivos, banco = 3440 versões. O gap caiu de 11 para 5, ou seja a maior parte
+  daquele trabalho entrou por outra via — ver a seção abaixo, que fecha os 5 restantes.
+
+**O vigia não alcança a sessão de nuvem.** Ele roda na máquina do dono, sobre
+`~/projetos/Promo_Gifts_V4`. Branch criada dentro do container de uma sessão de nuvem não é
+recolhida por ele: some com o container. Por isso as 8 acima foram empurradas à mão.
+
+## O gap de 5 migrations: contabilidade, não trabalho perdido (18/12/2026)
+
+Medido: `supabase_migrations.schema_migrations` tem **3440** linhas, `supabase/migrations/` tem
+**3435** arquivos. A diferença não está num mês só — quatro meses divergem em ±1 e se anulam no
+total, o que esconde o problema de quem olha só o número global:
+
+| mês | repo | banco |
+| --- | --- | --- |
+| 202605 | 427 | 426 |
+| 202606 | 1652 | 1653 |
+| 202607 | 251 | 252 |
+| 202609 | 80 | 79 |
+
+A causa são **10 versões aplicadas fora do contrato de nome** (`version !~ '^[0-9]{14}$'`), nenhuma
+com arquivo correspondente em `supabase/migrations/`:
+
+- `001`–`005`: `name` nulo e **0 statements**. Placeholders de bootstrap, nada a recuperar.
+- `20260623_bugalert1`, `20260623_create_process_notifications_queue_rpcs`,
+  `20260623_fix_google_provider_secret_name`, `2026062311292414001` (19 dígitos) e `20260712`
+  (8 dígitos, `fix_rls_policies_critical`, 12 statements): têm `name` e `statements`.
+
+**Armadilha medida:** os `statements` dessas 5 **não são o SQL real**. Vêm truncados com `...` e
+anotações em português (`(adicionado full_path_readable)`, `(nova função de propagação)`) — são
+resumos escritos à mão por quem registrou a migration, não o comando executado. Quem tentar
+reconstruir o arquivo a partir de `statements` vai produzir SQL que não roda.
+
+**Mesmo assim não há objeto órfão.** Cruzei os 8 objetos nomeados por essas migrations
+(`v_system_alerts`, `process_notifications_queue`, `confirm_notifications_dispatched`,
+`calculate_category_hierarchy`, `fn_trigger_propagate_fpr`, `fn_resync_full_path_readable`,
+`trg_propagate_fpr`, `trigger_calculate_hierarchy`) contra o repositório. Sete aparecem em
+migrations posteriores que os recriaram. O oitavo, `trigger_calculate_hierarchy`, **não aparece em
+nenhuma migration** — mas aparece em `supabase/baseline/20261224231000_baseline_schema.sql`,
+`supabase/migrations-snapshot/SCHEMA_LIVE.sql` e `docs/db/BACKUP_SCHEMA_ONLY_2026-12-15.sql`.
+
+**Correção de um erro meu, registrada de propósito:** eu havia concluído "DDL em produção sem fonte
+em lugar nenhum" procurando só em `supabase/migrations/`. Está errado. O projeto mantém um baseline
+assinado do schema vivo, e é ele que cobre os objetos anteriores ao histórico por arquivo. Testei
+uma amostra de 21 dos 440 triggers de `public`: 6 não aparecem em migration nenhuma e **todos os 6
+têm fonte no baseline** (`trigger_auto_increment_display_order`, `trigger_calculate_hierarchy`,
+`trigger_prevent_loops`, `trigger_update_children_count`, `validate_percentages_before_update`,
+`limit_user_search_history`). Antes de declarar objeto órfão, procure em `supabase/baseline/`,
+`supabase/migrations-snapshot/` e `recovery/`, não só em `supabase/migrations/`.
+
+**Veredito:** o gap de 5 é de contabilidade. Nenhum objeto de produção está sem fonte, nenhuma
+regressão, nada a resgatar. O que falta é preventivo, não corretivo: existe
+`scripts/check-event-triggers-drift.mjs` para *event* triggers, mas **não existe guarda de drift
+para trigger de tabela** — um objeto criado fora de migration só é notado quando alguém refaz esta
+varredura à mão.
