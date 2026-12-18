@@ -19,9 +19,9 @@ Legenda do veredito:
 
 | Veredito | Achados |
 |---|---|
-| CORRIGIDO por PR desta sessão | 19 |
+| CORRIGIDO por PR desta sessão | 20 |
 | REFUTADO com evidência | 11 |
-| DECISÃO DO DONO | 5 |
+| DECISÃO DO DONO | 4 |
 | SEM AÇÃO (documentado) | 14 |
 
 Dos 17 cruzamentos de cron com edge function, **só um** aponta para função não
@@ -131,8 +131,8 @@ GitHub e não deve ser dado por agente.
 | 24 | alta | `dp-colaboradores-bridge` não publicada | **CORRIGIDO** — deploy. |
 | 25 | alta | `run-workflow` não publicada | **CORRIGIDO** — deploy. |
 | 26 | alta | `ci-vitality-monitor` não publicada, com cron ativo chamando de hora em hora | **CORRIGIDO** — deploy. |
-| 27 | alta | 5 funções em produção ausentes do repo | **CORRIGIDO/DECISÃO** — 3 são renomeações (`test-cart-*` → `cart-*`), 1 foi apagada no repo (`test-contract-orchestrator`); `xbz-image-uploader` precisa de decisão: apagar de produção ou trazer para o repo. |
-| 28 | alta | `contract-check` nunca criada, referências órfãs em `tests/edge-functions/` | **DECISÃO DO DONO** — a função que os testes esperam não existe nem no repo nem em produção. |
+| 27 | alta | 5 funções em produção ausentes do repo | **CORRIGIDO/DECISÃO** — 3 são renomeações (`test-cart-*` → `cart-*`), 1 foi apagada no repo (`test-contract-orchestrator`, agora recuperada como `contract-check` na #5588); `xbz-image-uploader` é **stub comprovadamente morto**, não trabalho perdido: a #5446 (`1485b73545`) o removeu com evidência — consultava a tabela inexistente `xbz_image_import_staging` (404 em produção), respondia `not_implemented`, e a esteira real de imagens XBZ é 100% no banco (`fn_xbz_run_image_cycle` → cron `xbz-image-cycle`, `*/15 1-8 * * *`, ativo). Resta só apagar o endpoint morto de produção — e o código, se um dia for preciso, está em `refs/arquivo/local/lote3-backend-261212`. |
+| 28 | alta | `contract-check` nunca criada, referências órfãs em `tests/edge-functions/` | **CORRIGIDO** — PR #5588. A #5260 renomeou `test-contract-orchestrator` → `contract-check` e atualizou tudo em volta, mas `7411f742f4` apagou a pasta antiga sem criar a nova (`git log --diff-filter=A -- supabase/functions/contract-check/*` devolve zero commits). O `index.ts` foi recuperado de `7411f742f4^` sem mudança de lógica. |
 | 29 | alta | comentário do `deploy-edge-functions.yml` promete deploy automático que não existe | **DECISÃO DO DONO** — correção de 1 linha em `.github/workflows/`, que por Git 10 só entra por PR com aprovação. |
 | 30 | alta | 17 edges publicadas a partir de worktree local | **CORRIGIDO** — o deploy a partir da `main` sobrescreve. |
 | 31 | média | `cart-concurrency`, `cart-limit`, `cart-rls` | **CORRIGIDO** — deploy. |
@@ -172,11 +172,28 @@ Vale como regra para a próxima auditoria: cruzar export por export, nunca nome 
 
 1. **`bitrix-sync`** (#4) grava em `bitrix_clients`, `bitrix_deals` e `sync_logs`, que não
    existem em schema nenhum. Criar as três tabelas, ou aposentar a função.
-2. **Auditoria de chave MCP** (#15): `rotate_mcp_key` e `revoke_mcp_full_from_user` mudam
-   chave sem deixar linha em `admin_audit_log`; há 5 funções de trigger prontas para isso,
-   nenhuma ligada.
-3. **`xbz-image-uploader`** (#27) e **`contract-check`** (#28): a primeira está em produção
-   sem código no repo; a segunda tem teste no repo sem função em lugar nenhum.
+2. **Auditoria de chave MCP** (#15) — a pergunta é outra do que parecia. Medido em
+   produção: `public.mcp_api_keys` tem **um único trigger**,
+   `trg_owner__mcp_api_keys__created_by` → `enforce_created_by_owner()`. **Nenhum trigger
+   de auditoria**: criar, rotacionar ou revogar chave MCP não deixa linha em
+   `admin_audit_log`. Existem 5 funções de trigger prontas e nenhuma ligada, e
+   `audit_mcp_api_keys_changes()` é a consolidada — cobre INSERT/UPDATE/DELETE, separa
+   `mcp_key.db_revoked` de `mcp_key.db_scope_escalated`, grava
+   `source = 'db_trigger:mcp_api_keys'` e tem `EXCEPTION WHEN OTHERS → RAISE WARNING`, ou
+   seja nunca derruba a escrita. O prefixo `db_` mostra que foi desenhada para conviver
+   com o log da aplicação, sem duplicar.
+   **Mas há decisão contrária já mergeada:** a migration
+   `20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql` lista as cinco
+   (`audit_mcp_api_keys_changes()`, `audit_mcp_key_insert()`, `audit_mcp_key_revoke()`,
+   `log_mcp_key_changes()`, `log_mcp_key_revocation()`) entre as funções a arquivar como
+   mortas. Ligar uma agora contrariaria essa decisão de outro agente, então **nenhum
+   trigger foi criado aqui**. A pergunta para o dono é de negócio, não de código:
+   *mudança de chave MCP precisa de rastro em `admin_audit_log`?* Se sim, liga-se
+   `audit_mcp_api_keys_changes` e as outras 4 saem; se não, as 5 vão para `archive` e a
+   faxina se completa.
+3. **`xbz-image-uploader`** (#27): endpoint morto ainda publicado em produção, sem código
+   no repo de propósito (#5446). Só falta apagá-lo da plataforma — é deleção, por isso é
+   decisão sua. A `contract-check` (#28) já foi recuperada na #5588.
 4. **`types.ts`** (#5) desatualizado: lista como `public` 5 tabelas que estão em `archive`,
    e não conhece `product_publication_holds` nem `fn_admin_list_publication_holds`.
 5. **Comentário do `deploy-edge-functions.yml`** (#29) promete um deploy automático que foi
