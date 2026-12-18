@@ -1,4 +1,6 @@
 import { Plug, Activity, Settings2, Network, Brain } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { DataSourceDebugTab } from '@/components/admin/connections/DataSourceDebugTab';
 import { KeysValidationTab } from '@/components/admin/connections/KeysValidationTab';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -178,6 +180,15 @@ export default function AdminConexoesPage() {
                 </p>
               </div>
               <HeaderSeveritySummary className="mr-1 hidden sm:inline-flex" />
+              {/* `/admin/conexoes/status` existia desde sempre no roteador
+                  (src/routes/admin-routes.tsx:194) e tem o "voltar" para cá, mas
+                  nenhuma tela linkava para ela: era inalcançável pela navegação. */}
+              <Button asChild variant="outline" size="sm" className="gap-1.5">
+                <Link to="/admin/conexoes/status" data-testid="link-conexoes-status">
+                  <Activity className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Status da sincronização</span>
+                </Link>
+              </Button>
               <ZoneCommandTrigger onOpen={() => setPaletteOpen(true)} />
               <GlobalRefreshFromDbButton onRefreshed={handleGlobalRefreshed} />
               <TestAllConnectionsButton />
