@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e2d630320bfc5f8d455b48c770d251c5cace7233",
+  "commit": "3f416bd129a66a0fe4994b8a17ab9aad1f0815e7",
   "branch": "main",
-  "data_commit": "2026-12-18T03:34:41Z",
+  "data_commit": "2026-12-18T05:39:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3f416bd1",
+    "data": "2026-12-18",
+    "assunto": "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)"
+   },
    {
     "sha": "e2d63032",
     "data": "2026-12-18",
@@ -126,14 +131,9 @@
     "sha": "820b905f",
     "data": "2026-12-16",
     "assunto": "docs(seguranca): preco de custo e credencial de fornecedor sao informacao restrita (#5508)"
-   },
-   {
-    "sha": "ed59995d",
-    "data": "2026-12-16",
-    "assunto": "fix(db): pesos e medidas em versão nova, sem travar produto sem campo travado (#5506)"
    }
   ],
-  "arquivos_mudados_7d": 13293,
+  "arquivos_mudados_7d": 13292,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -238,10 +238,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/components/system/PipelineObservabilitySection.tsx",
-    "mudancas": 5
-   },
-   {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 5
    },
@@ -267,6 +263,10 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/components/system/PipelineObservabilitySection.tsx",
     "mudancas": 4
    },
    {

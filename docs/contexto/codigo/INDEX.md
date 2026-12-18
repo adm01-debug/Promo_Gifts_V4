@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e2d630320bfc5f8d455b48c770d251c5cace7233` (2026-12-18T03:34:41Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3f416bd129a66a0fe4994b8a17ab9aad1f0815e7` (2026-12-18T05:39:33Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -716,7 +716,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58193 nós · 99586 arestas · 3295 comunidades · grafo do commit `e2d63032`
+- 58193 nós · 99586 arestas · 3295 comunidades · grafo do commit `3f416bd1`
 - comunidades maiores: vitest (1232), ref_components (912), ref_integrations (804), @tanstack/react-query (577), ref_node_child_process (490), react (477), ref_hooks (464), sonner (423), ref_types (417), ref_node_fs (406), ref_utils (382), react-router-dom (374)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -732,11 +732,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (7)
 - audit/supabase-reference-catalog.temporary.json (6)
 - CHANGELOG.md (5)
-- src/components/system/PipelineObservabilitySection.tsx (5)
 - supabase/baseline/20261224231000_cron_jobs.json (5)
 - supabase/functions/_shared/edge-authz-manifest.ts (5)
 - tests/edge-functions/live/descriptors.ts (5)
 - docs/qa/hooks-sem-teste.md (4)
+- scripts/drift-baseline.mjs (4)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1337,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-18 `3f416bd1` fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)
 - 2026-12-18 `e2d63032` chore(test+edge): orçamento, kit, suítes SQL, contrato Champions e snapshots (6 PRs) (#5574)
 - 2026-12-18 `19b61d91` fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)
 - 2026-12-18 `ea60a7b0` fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)
@@ -1351,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `f59f168e` chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)
 - 2026-12-17 `173ae0cb` feat(kit-builder): liga VolumeIndicator ao preview do kit (#5526)
 - 2026-12-16 `11506a83` fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)
-- 2026-12-16 `1adb04d8` fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

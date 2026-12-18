@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e2d630320bfc5f8d455b48c770d251c5cace7233",
+  "sha": "3f416bd129a66a0fe4994b8a17ab9aad1f0815e7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-18 04:39 UTC",
+  "generated_at": "2026-12-18 08:17 UTC",
   "files_total": 13100,
   "code_files": 10809,
   "code_lines": 1542211
@@ -581268,10 +581268,17 @@
   }
  },
  "git": {
-  "sha": "e2d630320bfc5f8d455b48c770d251c5cace7233",
+  "sha": "3f416bd129a66a0fe4994b8a17ab9aad1f0815e7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3f416bd",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)",
+    "files": []
+   },
    {
     "sha": "e2d6303",
     "date": "2026-12-18",
@@ -581578,23 +581585,12 @@
      "src/components/products/ProductCardImage.tsx",
      "src/components/products/__tests__/ProductCardImage.selectedColor.test.tsx"
     ]
-   },
-   {
-    "sha": "9882eb7",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "feat(db): ficha da XBZ passa a vir da segunda API (#5491)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226000000_xbz_ficha_pela_segunda_api.sql",
-     "supabase/rollbacks/20261226000000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    13
+    12
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
