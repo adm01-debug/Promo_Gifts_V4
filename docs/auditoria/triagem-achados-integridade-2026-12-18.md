@@ -415,3 +415,51 @@ regressão, nada a resgatar. O que falta é preventivo, não corretivo: existe
 `scripts/check-event-triggers-drift.mjs` para *event* triggers, mas **não existe guarda de drift
 para trigger de tabela** — um objeto criado fora de migration só é notado quando alguém refaz esta
 varredura à mão.
+
+## A cadeia de migrations não reconstrói o banco do zero (18/12/2026)
+
+Achado novo, vindo do Supabase Preview da PR #5582 — um replay real da cadeia inteira num banco
+limpo, que é a única prova que vale aqui:
+
+```
+ERROR: column p.slug does not exist (SQLSTATE 42703)
+At statement: 73
+CREATE MATERIALIZED VIEW "analytics"."mv_product_cards" AS
+ SELECT "p"."id", "p"."name", "p"."slug", ...
+```
+
+**Produção está sã.** `products.slug` existe, `analytics.mv_product_cards` existe, e as duas coisas
+têm fonte no `supabase/baseline/20261224231000_baseline_schema.sql`. Não há coluna nem objeto órfão.
+
+**O defeito é só de ordem na cadeia.** A migration `20260512000000_bootstrap_missing_application_schemas.sql`
+cria a MV na linha 1099 lendo 16 colunas de `products`, e **5 delas nenhuma migration anterior declara**:
+
+| coluna | tipo em produção | declarada em migration? |
+| --- | --- | --- |
+| `is_stockout` | `boolean` default `false` | não — só no baseline |
+| `main_category_id` | `uuid` | não — só no baseline |
+| `sale_price` | `numeric` | não — só no baseline |
+| `short_description` | `character varying` | não — só no baseline |
+| `slug` | `text` | não — só no baseline |
+
+Medido assim: o `CREATE TABLE products` de `20250102000000_gifts_production.sql` não tem nenhuma das
+5; `20250103080000_complete_schema.sql` acrescenta 9 colunas a `products` e nenhuma é essas (a linha
+66, `ADD COLUMN IF NOT EXISTS slug`, é de `categories`); e `20260522143041_wave_3_1_b_oficial_align_columns.sql`
+acrescenta `slug` a **`organizations`**, não a `products` — é fácil confundir as duas.
+
+**Consequência prática:** o banco não pode ser reconstruído a partir de `supabase/migrations/`. Para
+recriar o schema é obrigatório partir do baseline. Isso não afeta nenhum usuário hoje, mas é um furo
+de recuperação de desastre, e é exatamente o que a #5520 (de outro agente, aberta) e a minha #5578
+se propõem a resolver — **só que nenhuma das duas toca a `20260512000000`**, conferido nos arquivos
+das duas PRs.
+
+**Por que não corrigi aqui:** corrigir só a `slug` move a falha para a coluna seguinte, e depois para
+o próximo objeto, por um número desconhecido de ciclos. Cada ciclo custa um run de preview. Chutar um
+remédio parcial seria retrabalho garantido. O remédio correto é um replay iterado até verde, com o
+preview do Supabase como harness (é de graça e já roda em toda PR que toca `supabase/`), ou um
+Postgres local com o scaffolding do Supabase. É trabalho de escopo próprio e mexe em migration já
+aplicada em produção, logo é decisão do dono pela Regra 7.
+
+**Para quem for continuar:** as 5 colunas são todas `NULL`-áveis e só uma tem default (`is_stockout`
+= `false`), então o `ADD COLUMN IF NOT EXISTS` equivalente é no-op em produção e seguro. O ponto de
+inserção é antes da linha 1099 de `20260512000000_bootstrap_missing_application_schemas.sql`.
