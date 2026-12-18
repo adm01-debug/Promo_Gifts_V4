@@ -35,7 +35,8 @@ interface LinhaSatelite {
   seo_issues: unknown;
   seo_last_audit_at: string | null;
   meta_title: string | null;
-  products: { slug: string | null }[] | { slug: string | null } | null;
+  /** Embed do PostgREST: objeto, lista ou nulo conforme a cardinalidade. */
+  products: unknown;
 }
 
 export interface SeoAuditRow {
@@ -81,10 +82,30 @@ const VAZIO: SeoAuditData = {
 };
 
 /** O embed do PostgREST vem como objeto ou lista, conforme a cardinalidade. */
-function slugDa(linha: LinhaSatelite): string | null {
-  const lista = Array.isArray(linha.products) ? linha.products : null;
-  const alvo = lista ? lista[0] : linha.products;
-  return alvo?.slug ?? null;
+function slugDe(valor: unknown): string | null {
+  const item: unknown = Array.isArray(valor) ? valor[0] : valor;
+  if (typeof item !== 'object' || item === null || !('slug' in item)) return null;
+  return typeof item.slug === 'string' ? item.slug : null;
+}
+
+/**
+ * Valida a forma da linha vinda do PostgREST antes de usar. Sem isso o
+ * resultado do `select` só entrava por asserção de tipo, que mente em runtime
+ * quando a coluna falta.
+ */
+function lerLinhaSatelite(valor: unknown): LinhaSatelite | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  if (!('product_id' in valor && typeof valor.product_id === 'string')) return null;
+  if (!('seo_score' in valor && 'seo_issues' in valor)) return null;
+  if (!('seo_last_audit_at' in valor && 'meta_title' in valor && 'products' in valor)) return null;
+  return {
+    product_id: valor.product_id,
+    seo_score: typeof valor.seo_score === 'number' ? valor.seo_score : null,
+    seo_issues: valor.seo_issues,
+    seo_last_audit_at: typeof valor.seo_last_audit_at === 'string' ? valor.seo_last_audit_at : null,
+    meta_title: typeof valor.meta_title === 'string' ? valor.meta_title : null,
+    products: valor.products,
+  };
 }
 
 /** Satélite → forma que o painel já lê, sem mexer no componente. */
@@ -95,7 +116,7 @@ export function paraLinhaDeAuditoria(linha: LinhaSatelite): SeoAuditRow {
     seo_score: linha.seo_score,
     previous_score: null,
     issues: linha.seo_issues,
-    meta_snapshot: { meta_title: linha.meta_title, slug: slugDa(linha) },
+    meta_snapshot: { meta_title: linha.meta_title, slug: slugDe(linha.products) },
     audited_at: linha.seo_last_audit_at,
     audit_trigger: null,
   };
@@ -143,9 +164,11 @@ export function useSeoAuditSnapshot(limit = SEO_AUDIT_LIMIT): UseSeoAuditSnapsho
 
       if (rowsResponse.error) throw new Error(rowsResponse.error.message);
 
-      const rows: SeoAuditRow[] = ((rowsResponse.data ?? []) as unknown as LinhaSatelite[]).map(
-        paraLinhaDeAuditoria,
-      );
+      const dados: unknown[] = rowsResponse.data ?? [];
+      const rows: SeoAuditRow[] = dados
+        .map(lerLinhaSatelite)
+        .filter((linha): linha is LinhaSatelite => linha !== null)
+        .map(paraLinhaDeAuditoria);
 
       return {
         rows,
