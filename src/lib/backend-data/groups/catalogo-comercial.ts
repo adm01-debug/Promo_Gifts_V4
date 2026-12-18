@@ -88,12 +88,12 @@ const tabelas: BackendDataTable[] = [
     grupo: 'catalogo-comercial',
     decrescente: true,
   },
-  {
-    tabela: 'notification_templates',
-    titulo: 'Modelos de notificação',
-    descricao: 'Textos das notificações enviadas aos usuários.',
-    grupo: 'catalogo-comercial',
-  },
+  // NÃO REINCLUIR `notification_templates` sem antes recriar a tabela em `public`: ela
+  // saiu para o schema `archive` em 20260620150000_faxina_tier1_archive_orphan_tables.sql
+  // (0 linhas, 0 escritas em toda a vida do banco) e o PostgREST só expõe `public`.
+  // Atenção: `supabase/functions/send-notification/index.ts:76` passou a lê-la em
+  // 2026-12-11 (recurso `template_code`) e por isso esse caminho nasceu inoperante —
+  // tratado em PR própria, porque recriar a tabela é DDL de produção (REGRA #7).
   {
     tabela: 'dashboard_insights_cache',
     titulo: 'Cache de insights',
@@ -118,19 +118,13 @@ const tabelas: BackendDataTable[] = [
     descricao: 'URLs do site do fornecedor já descobertas.',
     grupo: 'catalogo-comercial',
   },
-  {
-    tabela: 'sm_worker_partitions',
-    titulo: 'Partições do coletor',
-    descricao: 'Divisão do trabalho do coletor de site entre os workers.',
-    grupo: 'catalogo-comercial',
-  },
-  {
-    tabela: 'system_changelog',
-    titulo: 'Histórico de mudanças',
-    descricao: 'Registro de mudanças relevantes do sistema.',
-    grupo: 'catalogo-comercial',
-    decrescente: true,
-  },
+  // NÃO REINCLUIR `sm_worker_partitions` nem `system_changelog`: as duas saíram de
+  // `public` para o schema `archive` em
+  // 20260620150000_faxina_tier1_archive_orphan_tables.sql (0 linhas, 0 escritas em toda
+  // a vida do banco). O PostgREST só expõe `public`, e `archive` não tem nem USAGE para
+  // authenticated/anon/service_role — as entradas viravam itens de menu que só devolvem
+  // erro. `src/integrations/supabase/types.ts` ainda as lista por estar defasado; o
+  // banco é a fonte de verdade.
   {
     tabela: 'system_documentation',
     titulo: 'Documentação do sistema',

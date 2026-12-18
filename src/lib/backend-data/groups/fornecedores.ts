@@ -25,12 +25,12 @@ const tabelas: BackendDataTable[] = [
     descricao: 'Qual campo do fornecedor alimenta qual campo do catálogo.',
     grupo: 'fornecedores',
   },
-  {
-    tabela: 'supplier_field_priority',
-    titulo: 'Prioridade de campos',
-    descricao: 'Qual fornecedor vence quando dois informam o mesmo campo.',
-    grupo: 'fornecedores',
-  },
+  // NÃO REINCLUIR `supplier_field_priority`: a tabela saiu de `public` para o schema
+  // `archive` em 20260620150000_faxina_tier1_archive_orphan_tables.sql (0 linhas, 0
+  // escritas em toda a vida do banco). O PostgREST só expõe `public`, e `archive` não
+  // tem nem USAGE para authenticated/anon/service_role — a entrada virava item de menu
+  // que só devolve erro. `src/integrations/supabase/types.ts` ainda a lista por estar
+  // defasado; o banco é a fonte de verdade.
   {
     tabela: 'supplier_value_mappings',
     titulo: 'Mapa de valores',

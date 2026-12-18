@@ -25,12 +25,12 @@ const tabelas: BackendDataTable[] = [
     descricao: 'Caminho completo de cada categoria até a raiz.',
     grupo: 'cadastros-categorias',
   },
-  {
-    tabela: 'category_relationships',
-    titulo: 'Relações entre categorias',
-    descricao: 'Categorias relacionadas, sugeridas ou complementares.',
-    grupo: 'cadastros-categorias',
-  },
+  // NÃO REINCLUIR `category_relationships`: a tabela saiu de `public` para o schema
+  // `archive` em 20260620150000_faxina_tier1_archive_orphan_tables.sql (0 linhas, 0
+  // escritas em toda a vida do banco). O PostgREST só expõe `public`, e `archive` não
+  // tem nem USAGE para authenticated/anon/service_role — a entrada virava item de menu
+  // que só devolve erro. `src/integrations/supabase/types.ts` ainda a lista por estar
+  // defasado; o banco é a fonte de verdade.
   {
     tabela: 'category_accessory_categories',
     titulo: 'Categorias de acessório',
