@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "8d63b9bf4913b2926e802256a3364c5add6ff0da",
+  "sha": "262c4a240d4eab8098a17eda9be54465c830bde6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-18 13:27 UTC",
-  "files_total": 13102,
+  "generated_at": "2026-12-19 22:13 UTC",
+  "files_total": 13103,
   "code_files": 10811,
   "code_lines": 1542420
  },
@@ -581312,10 +581312,19 @@
   }
  },
  "git": {
-  "sha": "8d63b9bf4913b2926e802256a3364c5add6ff0da",
+  "sha": "262c4a240d4eab8098a17eda9be54465c830bde6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "262c4a2",
+    "date": "2026-12-19",
+    "author": "adm01-debug",
+    "subject": "docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)",
+    "files": [
+     "docs/runbooks/CF_RECONCILIATION.md"
+    ]
+   },
    {
     "sha": "8d63b9b",
     "date": "2026-12-18",
@@ -581617,27 +581626,20 @@
      "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
      "supabase/rollbacks/20261226020100_rollback.sql"
     ]
-   },
-   {
-    "sha": "f39ceec",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): pesos e medidas lidos certo e 300 produtos corrigidos (#5495)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226020000_pesos_e_medidas_corrigidos.sql",
-     "supabase/rollbacks/20261226020000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    9
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
     2
+   ],
+   [
+    "docs/runbooks/CF_RECONCILIATION.md",
+    1
    ],
    [
     ".env.example",
@@ -581705,10 +581707,6 @@
    ],
    [
     "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx",
-    1
-   ],
-   [
-    "src/pages/quotes/quote-view/__tests__/QuotePdfPreviewTrigger.test.tsx",
     1
    ]
   ]

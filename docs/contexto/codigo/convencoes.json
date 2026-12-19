@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)",
    "feat(ecossistema): telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 (#5610)",
    "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)",
    "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)",
-   "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)",
-   "chore(test+edge): orçamento, kit, suítes SQL, contrato Champions e snapshots (6 PRs) (#5574)"
+   "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

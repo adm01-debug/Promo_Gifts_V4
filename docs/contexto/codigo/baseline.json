@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8d63b9bf4913b2926e802256a3364c5add6ff0da",
+  "commit": "262c4a240d4eab8098a17eda9be54465c830bde6",
   "branch": "main",
-  "data_commit": "2026-12-18T10:25:29-03:00",
+  "data_commit": "2026-12-19T22:06:29Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "262c4a24",
+    "data": "2026-12-19",
+    "assunto": "docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)"
+   },
    {
     "sha": "8d63b9bf",
     "data": "2026-12-18",
@@ -126,14 +131,9 @@
     "sha": "37299958",
     "data": "2026-12-16",
     "assunto": "fix(db): preço confirmado pela API deixa de aparecer como defasado (#5498)"
-   },
-   {
-    "sha": "713e4b1a",
-    "data": "2026-12-16",
-    "assunto": "fix(drift): replay do E40 neutraliza a conferência de tons da 20261226030000 (#5511)"
    }
   ],
-  "arquivos_mudados_7d": 13296,
+  "arquivos_mudados_7d": 732,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 165
+    "mudancas": 164
    },
    {
     "pasta": "src/components/quotes",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 73
+    "mudancas": 72
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13169,
+  "arquivos_total": 13170,
   "arquivos_codigo": 6643,
   "linhas_codigo": 1209969,
   "rotas": 175,
@@ -331,7 +331,7 @@
   "testes": 3173,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1737
+  "docs_md": 1738
  },
  "por_pasta": {
   ".github/scripts": {
