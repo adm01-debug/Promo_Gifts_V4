@@ -19,6 +19,7 @@ import {
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
+import { CHAMPIONS_OWNED_QUOTE_STATUSES } from '@/lib/quotes/champions-ownership';
 
 type QuoteClientCompany = {
   cnpj?: string | null;
@@ -267,32 +268,17 @@ export function useQuoteViewData(id: string | undefined) {
     toast.success('WhatsApp aberto!');
   };
 
-  const handleSyncBitrix = async () => {
-    if (!quote || !proposalData) return;
-    setSyncingTarget((prev) => prev ?? 'bitrix');
-    try {
-      const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-      const result = await syncQuoteToBitrix({
-        quote,
-        proposalData,
-        bitrixCompanyId,
-        userEmail: user?.email,
-        logQuoteHistory,
-        onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
-      });
-      if (result.success && result.updatedQuote) {
-        setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'erro desconhecido';
-      toast.error('Erro ao sincronizar com Bitrix24', { description: msg });
-    } finally {
-      setSyncingTarget(null);
-    }
-  };
-
   const handleSyncPromoChampions = async () => {
     if (!quote) return;
+    // Orçamento já decidido no Champions (aprovado/recusado/convertido): reenviar
+    // mandaria status "sent" e o Champions regravaria a decisão. A edge também
+    // barra (409 status_oficial_no_champions); aqui evitamos o round-trip.
+    if ((CHAMPIONS_OWNED_QUOTE_STATUSES as readonly string[]).includes(String(quote.status))) {
+      toast.error('Status oficial no Promo Champions', {
+        description: 'Orçamento já decidido no CRM; para mudar, crie uma nova versão.',
+      });
+      return;
+    }
     setSyncingTarget((prev) => prev ?? 'pc');
     try {
       const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
@@ -310,47 +296,10 @@ export function useQuoteViewData(id: string | undefined) {
   };
 
   const handleSyncAll = async () => {
-    if (!quote || !proposalData) return;
-    setSyncingTarget('all');
-    try {
-      // Bitrix primeiro (transiciona status→sent). PC em seguida, independente do
-      // resultado — falha em um destino não bloqueia o outro.
-      const results = await Promise.allSettled([
-        (async () => {
-          const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-          const r = await syncQuoteToBitrix({
-            quote,
-            proposalData,
-            bitrixCompanyId,
-            userEmail: user?.email,
-            logQuoteHistory,
-            onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
-          });
-          if (r.success && r.updatedQuote) {
-            setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
-          }
-          return r;
-        })(),
-        (async () => {
-          const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-          return syncQuoteToPromoChampions({
-            quote,
-            userEmail: user?.email,
-            logQuoteHistory,
-          });
-        })(),
-      ]);
-      const failed = results.filter((r) => r.status === 'rejected');
-      if (failed.length === results.length) {
-        toast.error('Falha ao sincronizar em ambos os destinos');
-      } else if (failed.length > 0) {
-        const rejected = failed[0] as PromiseRejectedResult;
-        const msg = rejected.reason instanceof Error ? rejected.reason.message : 'erro parcial';
-        toast.warning('Sincronização parcial', { description: msg });
-      }
-    } finally {
-      setSyncingTarget(null);
-    }
+    // Um único destino fora do Gifts: o Promo Champions (CRM próprio). O
+    // Bitrix24 foi retirado da sincronização na substituição do CRM —
+    // docs/integracoes/BITRIX24-SUBSTITUICAO.md.
+    await handleSyncPromoChampions();
   };
 
   return {
@@ -371,7 +320,6 @@ export function useQuoteViewData(id: string | undefined) {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
     handleSyncPromoChampions,
     handleSyncAll,
     // Quotes
