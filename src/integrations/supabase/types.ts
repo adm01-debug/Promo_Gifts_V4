@@ -6608,6 +6608,7 @@ export type Database = {
           seller_id: string | null
           source: string
           stage: string
+          stage_source: string
           status: string
           title: string
           updated_at: string
@@ -6634,6 +6635,7 @@ export type Database = {
           seller_id?: string | null
           source?: string
           stage?: string
+          stage_source?: string
           status?: string
           title: string
           updated_at?: string
@@ -6660,6 +6662,7 @@ export type Database = {
           seller_id?: string | null
           source?: string
           stage?: string
+          stage_source?: string
           status?: string
           title?: string
           updated_at?: string

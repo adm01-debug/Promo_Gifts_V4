@@ -48,6 +48,7 @@ const baseDeal = (overrides: Partial<CrmDeal> = {}): CrmDeal => ({
   updated_at: '2026-12-20T12:00:00.000Z',
   last_synced_at: '2026-12-20T12:00:00.000Z',
   closed_at: null,
+  stage_source: 'quote',
   ...overrides,
 });
 

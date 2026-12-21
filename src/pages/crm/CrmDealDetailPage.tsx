@@ -6,6 +6,7 @@ import {
   Briefcase,
   ExternalLink,
   FileText,
+  Loader2,
   Mail,
   Phone,
   Building2,
@@ -19,6 +20,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Table,
   TableBody,
   TableCell,
@@ -27,17 +35,23 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { EmptyState } from '@/components/common/EmptyState';
-import { useCrmDeal } from '@/hooks/crm/useCrmDeals';
+import { toast } from 'sonner';
+import { useCrmDeal, useUpdateCrmDealStage } from '@/hooks/crm/useCrmDeals';
 import { formatCurrency } from '@/lib/format';
 import { formatDateTime } from '@/lib/date-utils';
 import {
+  CRM_DEAL_STAGE_LABELS,
+  CRM_DEAL_STAGE_ORDER,
   formatCrmDealNumber,
   getCrmDealClientLabel,
   getCrmDealSourceLabel,
   getCrmDealStageBadgeClass,
   getCrmDealStageLabel,
+  getCrmDealStageSourceLabel,
   getCrmDealStatusLabel,
+  isCrmDealStage,
   toDealAmount,
+  type CrmDeal,
   type CrmDealItem,
 } from '@/types/crmDeals';
 
@@ -104,6 +118,67 @@ function CrmDealItemsTable({ items }: { items: CrmDealItem[] }) {
         </TableRow>
       </tfoot>
     </Table>
+  );
+}
+
+function CrmDealStageControl({ deal }: { deal: CrmDeal }) {
+  const updateStage = useUpdateCrmDealStage();
+
+  const handleStageChange = (value: string) => {
+    if (!isCrmDealStage(value) || value === deal.stage) return;
+    updateStage.mutate(
+      { dealId: deal.id, stage: value },
+      {
+        onSuccess: (result) => {
+          if (result.unchanged) return;
+          toast.success(
+            `Negócio movido para ${getCrmDealStageLabel(result.stage ?? value)}.`,
+          );
+        },
+        onError: (err) => {
+          toast.error(err.message);
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-1 sm:items-end">
+      <div className="flex items-center gap-2">
+        {updateStage.isPending && (
+          <Loader2
+            className="h-3.5 w-3.5 animate-spin text-muted-foreground"
+            aria-hidden="true"
+          />
+        )}
+        <Select
+          value={deal.stage}
+          onValueChange={handleStageChange}
+          disabled={updateStage.isPending}
+        >
+          <SelectTrigger
+            className="h-8 w-[200px]"
+            aria-label="Mover negócio para outra etapa"
+            data-testid="crm-deal-stage-select"
+          >
+            <SelectValue>{CRM_DEAL_STAGE_LABELS[deal.stage]}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {CRM_DEAL_STAGE_ORDER.map((option) => (
+              <SelectItem key={option} value={option}>
+                {CRM_DEAL_STAGE_LABELS[option]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <span
+        className="text-xs font-normal text-muted-foreground"
+        data-testid="crm-deal-stage-source"
+      >
+        {getCrmDealStageSourceLabel(deal.stage_source)}
+      </span>
+    </div>
   );
 }
 
@@ -291,6 +366,9 @@ export default function CrmDealDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
+              <InfoRow label="Etapa do funil">
+                <CrmDealStageControl deal={deal} />
+              </InfoRow>
               <InfoRow label="Valor do negócio">
                 <span className="font-display text-lg font-bold" data-testid="crm-deal-amount">
                   {formatCurrency(toDealAmount(deal.amount))}
