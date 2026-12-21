@@ -2,8 +2,10 @@
  * Tipos e helpers do CRM interno (negócios) — substituto do Bitrix24.
  *
  * Espelha `public.crm_deals` / `public.crm_deal_items` (migration
- * 20261221120000_crm_deals_quote_sync.sql). O negócio nasce do envio de um
- * orçamento ao CRM (`fn_sync_quote_to_crm`); a leitura respeita RLS
+ * 20261221120000_crm_deals_quote_sync.sql e o ciclo de vida da etapa em
+ * 20261222120000_crm_deal_stage_lifecycle.sql). O negócio nasce do envio de um
+ * orçamento ao CRM (`fn_sync_quote_to_crm`) e pode ser movido de etapa pelo
+ * próprio funil (`fn_update_crm_deal_stage`); a leitura respeita RLS
  * (vendedor vê os próprios, admin/coord/supervisor veem todos).
  */
 
@@ -11,6 +13,14 @@ export type CrmDealStage =
   'lost' | 'negotiation' | 'new' | 'proposal_sent' | 'qualified' | 'won';
 
 export type CrmDealStatus = 'lost' | 'open' | 'won';
+
+/**
+ * Quem define a etapa do negócio neste momento: o status do orçamento
+ * (`quote`, automático) ou uma pessoa movendo o negócio no funil (`manual`).
+ * A etapa manual é preservada enquanto o orçamento estiver aberto; quando o
+ * orçamento fecha (aprovado/recusado) o fechamento prevalece.
+ */
+export type CrmDealStageSource = 'manual' | 'quote';
 
 export interface CrmDeal {
   id: string;
@@ -37,6 +47,7 @@ export interface CrmDeal {
   updated_at: string;
   last_synced_at: string;
   closed_at: string | null;
+  stage_source: CrmDealStageSource;
 }
 
 export interface CrmDealItem {
@@ -97,6 +108,30 @@ export function isCrmDealStage(value: string | null | undefined): value is CrmDe
 export function getCrmDealStageLabel(stage: string | null | undefined): string {
   if (isCrmDealStage(stage)) return CRM_DEAL_STAGE_LABELS[stage];
   return 'Etapa desconhecida';
+}
+
+export const CRM_DEAL_STAGE_SOURCE_LABELS: Record<CrmDealStageSource, string> = {
+  quote: 'Automática (orçamento)',
+  manual: 'Manual (funil)',
+};
+
+export function getCrmDealStageSourceLabel(
+  source: string | null | undefined,
+): string {
+  if (source === 'quote' || source === 'manual') {
+    return CRM_DEAL_STAGE_SOURCE_LABELS[source];
+  }
+  return 'Automática (orçamento)';
+}
+
+/**
+ * Status derivado da etapa do funil — mesma regra da RPC
+ * `fn_update_crm_deal_stage`: ganho/perdido fecham, o resto fica aberto.
+ */
+export function getCrmDealStatusForStage(stage: CrmDealStage): CrmDealStatus {
+  if (stage === 'won') return 'won';
+  if (stage === 'lost') return 'lost';
+  return 'open';
 }
 
 export function getCrmDealStatusLabel(status: string | null | undefined): string {
