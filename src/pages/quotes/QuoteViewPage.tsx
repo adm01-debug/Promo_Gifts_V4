@@ -86,7 +86,7 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
+    handleSyncCrm,
     handleSyncPromoChampions,
     handleSyncAll,
     logQuoteHistory,
@@ -213,8 +213,8 @@ export default function QuoteViewPage() {
                   )}
                   {syncingTarget === 'all'
                     ? 'Sincronizando tudo...'
-                    : syncingTarget === 'bitrix'
-                      ? 'Bitrix...'
+                    : syncingTarget === 'crm'
+                      ? 'CRM Promo...'
                       : syncingTarget === 'pc'
                         ? 'Promo Champions...'
                         : 'Sincronizar tudo'}
@@ -236,9 +236,9 @@ export default function QuoteViewPage() {
                     sideOffset={6}
                     className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
                   >
-                    <DropdownMenuItem onClick={handleSyncBitrix} disabled={isSyncing}>
+                    <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
-                      Bitrix24
+                      CRM Promo
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
