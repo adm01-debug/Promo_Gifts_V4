@@ -2,15 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import {
-  ArrowLeft,
-  CreditCard,
-  Loader2,
-  Package,
-  RefreshCw,
-  Shield,
-  Truck,
-} from 'lucide-react';
+import { ArrowLeft, CreditCard, Loader2, Package, RefreshCw, Shield, Truck } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 import {
   formatPaymentTerms,
