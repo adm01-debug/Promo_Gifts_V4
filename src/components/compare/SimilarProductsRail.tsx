@@ -70,7 +70,9 @@ export function SimilarProductsRail({ products, formatCurrency }: Props) {
               />
             </div>
             <p className="line-clamp-2 text-xs font-medium">{p.name}</p>
-            <p className="text-sm font-bold tabular-nums text-primary">{formatCurrency(p.price)}</p>
+            <p className="text-sm font-bold tabular-nums text-primary">
+              {Number.isFinite(p.price) && p.price > 0 ? formatCurrency(p.price) : 'Sob consulta'}
+            </p>
             <Button
               size="sm"
               variant={isInCompare(p.id) ? 'secondary' : 'outline'}
