@@ -77,11 +77,9 @@ SET test.uid = '22222222-2222-2222-2222-222222222222';
 DO $$
 DECLARE r jsonb;
 BEGIN
-  RAISE NOTICE 'pgsql=% isfunc=% fnuid=%', version(), (SELECT count(*) FROM pg_proc WHERE proname='is_admin_or_above'), public.is_admin_or_above('33333333-3333-3333-3333-333333333333');
-  RAISE NOTICE 'uid=% cfg=% seller=% admin=% coord=% sup=% roles=%', auth.uid(), current_setting('test.uid', true), (SELECT seller_id FROM public.quotes WHERE id='aaaaaaaa-0000-0000-0000-000000000001'), public.is_admin_or_above(auth.uid()), public.is_coord_or_above(auth.uid()), public.is_supervisor_or_above(auth.uid()), (SELECT role FROM public.profiles WHERE id=auth.uid());
   r := public.fn_sync_quote_to_crm('aaaaaaaa-0000-0000-0000-000000000001', NULL);
   IF (r->>'ok')::boolean IS NOT FALSE OR r->>'code' <> 'SEM_PERMISSAO' THEN
-    RAISE EXCEPTION 'intruso passou: % deal_created_by=% def_has_perm=%', r, (SELECT created_by FROM public.crm_deals ORDER BY created_at DESC LIMIT 1), (SELECT position('SEM_PERMISSAO' in pg_get_functiondef('public.fn_sync_quote_to_crm(uuid,text)'::regprocedure)) > 0);
+    RAISE EXCEPTION 'intruso passou: %', r;
   END IF;
 END $$;
 

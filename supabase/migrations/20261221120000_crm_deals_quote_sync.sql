@@ -194,13 +194,15 @@ BEGIN
       'error', 'Orçamento não encontrado.');
   END IF;
 
+  -- coalesce: assigned_to/created_by podem ser NULL; sem isso a comparacao
+  -- vira NULL, o NOT vira NULL e o IF nao dispara (qualquer um enviaria).
   IF NOT (
     public.is_admin_or_above(v_uid)
     OR public.is_coord_or_above(v_uid)
     OR public.is_supervisor_or_above(v_uid)
-    OR v_quote.seller_id = v_uid
-    OR v_quote.created_by = v_uid
-    OR v_quote.assigned_to = v_uid
+    OR coalesce(v_quote.seller_id = v_uid, false)
+    OR coalesce(v_quote.created_by = v_uid, false)
+    OR coalesce(v_quote.assigned_to = v_uid, false)
   ) THEN
     RETURN jsonb_build_object('ok', false, 'code', 'SEM_PERMISSAO',
       'error', 'Você não tem permissão para enviar este orçamento ao CRM.');
@@ -214,7 +216,7 @@ BEGIN
 
   v_stage := CASE v_quote.status
     WHEN 'draft' THEN 'new'
-    WHEN 'pending' THEN 'new'
+    WHEN 'pending' THEN 'proposal_sent'
     WHEN 'pending_approval' THEN 'qualified'
     WHEN 'sent' THEN 'proposal_sent'
     WHEN 'viewed' THEN 'negotiation'

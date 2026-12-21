@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Suite do envio do or?amento ao CRM interno (substituto do Bitrix24) num
-# PostgreSQL descart?vel. Nunca usa DATABASE_URL nem credencial de produ??o:
-# o cluster nasce vazio. Roda o arquivo REAL de migration (lido do reposit?rio,
-# n?o copiado) para que o que ? testado seja o que vai para a produ??o.
+# Suite do envio do orcamento ao CRM interno (substituto do Bitrix24) num
+# PostgreSQL descartavel. Nunca usa DATABASE_URL nem credencial de producao:
+# o cluster nasce vazio. Roda o arquivo REAL de migration (lido do repositorio,
+# nao copiado) para que o que e testado seja o que vai para a producao.
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../scripts" && pwd)/lib/missing-prerequisite.sh"
 
@@ -31,11 +31,19 @@ docker create --name "${name}" --label promo.suite=crm-deal-sync \
   -v "${root}:/suite:ro" "${image}" >/dev/null
 
 docker start "${name}" >/dev/null
-for _ in $(seq 1 60); do
-  if docker exec "${name}" pg_isready -U postgres -d crm_deal_test &>/dev/null; then break; fi
+ready=0
+for _ in $(seq 1 90); do
+  if docker exec -e PGPASSWORD="${pw}" "${name}" \
+       psql -U postgres -d crm_deal_test -Atc 'select 1' &>/dev/null; then
+    ready=1
+    break
+  fi
   sleep 1
 done
-docker exec "${name}" pg_isready -U postgres -d crm_deal_test >/dev/null
+if [[ "${ready}" != "1" ]]; then
+  echo "postgres descartavel nao subiu em 90s" >&2
+  exit 1
+fi
 
 { cat "${root}/fixture.sql"; echo; cat "${migration}"; echo; cat "${root}/checks.sql"; } > /tmp/_crm_deal_suite.sql
 docker cp /tmp/_crm_deal_suite.sql "${name}":/tmp/suite.sql >/dev/null

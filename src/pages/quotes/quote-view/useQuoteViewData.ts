@@ -6,7 +6,6 @@ import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuotes, type Quote } from '@/hooks/quotes';
 import { useAuth } from '@/contexts/AuthContext';
-import { selectCrmById } from '@/lib/crm-db';
 import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
@@ -19,12 +18,6 @@ import {
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
-
-type QuoteClientCompany = {
-  cnpj?: string | null;
-  bitrix_company_id?: number | string | null;
-  bitrix_id?: number | string | null;
-};
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
 
@@ -60,11 +53,10 @@ export function useQuoteViewData(id: string | undefined) {
   const [isLoadingQuote, setIsLoadingQuote] = useState(true);
   const [quoteLoadError, setQuoteLoadError] = useState<string | null>(null);
   const [clientCnpj, setClientCnpj] = useState<string | undefined>(undefined);
-  const [bitrixCompanyId, setBitrixCompanyId] = useState<string | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
-  const [syncingTarget, setSyncingTarget] = useState<'all' | 'bitrix' | 'pc' | null>(null);
+  const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
 
@@ -80,7 +72,6 @@ export function useQuoteViewData(id: string | undefined) {
     setIsLoadingQuote(true);
     setQuoteLoadError(null);
     setClientCnpj(undefined);
-    setBitrixCompanyId(null);
 
     let data: Quote | null;
     try {
@@ -103,18 +94,6 @@ export function useQuoteViewData(id: string | undefined) {
     setIsLoadingQuote(false);
     // Prefer CNPJ stored on the quote (snapshot at creation) over live company data.
     if (data?.client_cnpj) setClientCnpj(formatCNPJ(data.client_cnpj));
-    if (data?.client_id) {
-      try {
-        const company = await selectCrmById<QuoteClientCompany>('companies', data.client_id);
-        // Do NOT re-populate the CNPJ from the live company: the quote's client_cnpj is the
-        // source of truth and may have been intentionally cleared (clearable-CNPJ migrations
-        // 20260620120000/160000). Re-filling it here would resurrect a CNPJ the user removed.
-        const bId = company?.bitrix_company_id ?? company?.bitrix_id;
-        if (bId && requestId === loadRequestRef.current) setBitrixCompanyId(String(bId));
-      } catch {
-        // Company not found
-      }
-    }
   }, [fetchQuote, id]);
 
   useEffect(() => {
