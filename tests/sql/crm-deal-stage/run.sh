@@ -16,8 +16,8 @@ readonly image="postgres:17.6"
 readonly root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly repo="$(cd "${root}/../../.." && pwd)"
 readonly migration_sync="${repo}/supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
-readonly migration_stage="${repo}/supabase/migrations/20261222120000_crm_deal_stage_lifecycle.sql"
-readonly rollback="${repo}/supabase/rollbacks/20261222120000_rollback.sql"
+readonly migration_stage="${repo}/supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql"
+readonly rollback="${repo}/supabase/rollbacks/20261227000000_rollback.sql"
 readonly pw="crm_deal_stage_test_only"
 
 cleanup() { docker rm -f "${name}" >/dev/null 2>&1 || true; }

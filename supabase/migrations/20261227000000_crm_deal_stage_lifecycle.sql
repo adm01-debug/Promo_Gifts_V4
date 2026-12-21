@@ -11,7 +11,7 @@
 -- 3. RPC `fn_update_crm_deal_stage`: move o negócio no funil e deriva
 --    status/closed_at, com a mesma regra de permissão da leitura.
 --
--- Rollback: supabase/rollbacks/20261222120000_rollback.sql
+-- Rollback: supabase/rollbacks/20261227000000_rollback.sql
 -- ============================================================================
 
 ALTER TABLE public.crm_deals
