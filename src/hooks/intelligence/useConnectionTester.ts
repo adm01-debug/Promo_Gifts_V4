@@ -6,9 +6,9 @@ import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
 export type ConnectionType =
   | 'bitrix24'
-  | 'promo_champions'
   | 'mcp'
   | 'n8n'
+  | 'promo_champions'
   | 'supabase'
   | 'webhook_outbound';
 export type ErrorKind = 'auth' | 'config' | 'dns' | 'http' | 'network' | 'timeout' | 'unknown';
