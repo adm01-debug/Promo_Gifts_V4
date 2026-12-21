@@ -30,7 +30,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { formatCurrency } from '@/lib/format';
+import { formatProductPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { ExternalCategoryFilter } from '@/components/filters/ExternalCategoryFilter';
 import { ColorSwatchBar, type ColorFilterSelection } from '@/components/filters/ColorGroupFilter';
@@ -1222,7 +1222,7 @@ export default function VisualSearchPage() {
                                   </div>
                                 </div>
                                 <span className="text-xl font-black tracking-tighter text-foreground text-left">
-                                  {formatCurrency(product.price)}
+                                  {formatProductPrice(product.price)}
                                 </span>
                                 <div className="space-y-1 mt-1">
                                   <div className="flex justify-between text-[7px] font-black text-muted-foreground/40 uppercase">

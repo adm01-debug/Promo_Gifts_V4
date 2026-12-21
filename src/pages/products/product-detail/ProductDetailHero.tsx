@@ -275,20 +275,20 @@ export function ProductDetailHero({
             <div className="relative flex flex-col gap-4">
               <div>
                 <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/60 xl:text-[11px]">
-                  A partir de
+                  {product.price > 0 ? 'A partir de' : 'Valor'}
                 </p>
                 <div className="flex items-baseline gap-1.5" data-testid="pdp-price-row">
                   <span
                     data-testid="pdp-price-value"
                     className="font-display text-[1.40625rem] font-extrabold leading-none tracking-tight text-foreground xl:text-[1.6875rem]"
                   >
-                    {formatCurrency(product.price)}
+                    {product.price > 0 ? formatCurrency(product.price) : 'Preço a consultar'}
                   </span>
                   <span
                     data-testid="pdp-price-unit"
                     className="text-xs font-medium text-muted-foreground/50"
                   >
-                    /un
+                    {product.price > 0 && '/un'}
                   </span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
