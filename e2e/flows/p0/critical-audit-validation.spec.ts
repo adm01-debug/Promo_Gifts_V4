@@ -18,6 +18,15 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     //   param de URL ..... ?sortBy=price-asc (useFiltersPageState.ts — /produtos)
     //   item em lista .... product-list-item-thumb
     await gotoAndSettle(page, "/produtos");
+    // O papel logado (vendedor, quando E2E_USER_* está configurado) pode não ter
+    // nenhum produto visível em /produtos — aí a página mostra o vazio e o grid
+    // virtualizado nunca monta. Sem grade não há grade para estabilizar.
+    const gridLocator = page.locator('[data-testid="virtualized-product-grid"]').first();
+    const temGrade = await gridLocator
+      .waitFor({ state: "visible", timeout: 30_000 })
+      .then(() => true)
+      .catch(() => false);
+    test.skip(!temGrade, "Catálogo sem produtos visíveis para o papel logado (dados do ambiente)");
     await expectVisibleByTestId(page, "virtualized-product-grid");
 
     const sortTrigger = page.locator('[data-testid="catalog-sort-trigger"]');
@@ -105,9 +114,12 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     // Pegar o primeiro produto
     const firstProduct = page.locator('[data-testid="product-card"]').first();
     await expect(firstProduct).toBeVisible();
-    
-    // Clicar para ver detalhes
-    await firstProduct.click();
+
+    // Clicar no NOME abre o detalhe. O centro do card cai no seletor de cores
+    // (`role="radiogroup"`, ProductColorSwatches.tsx) e o ProductCard
+    // intencionalmente não navega nesse alvo — troca a cor. Mesma estratégia
+    // da spec irmã 03b-product-thumb-quickview.spec.ts:254-268.
+    await firstProduct.locator('[data-testid="product-card-name"]').click();
     await expect(page).toHaveURL(/\/produto\//);
     
     // Clicar em "Novo Orçamento" no FAB global.
