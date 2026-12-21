@@ -36840,6 +36840,8 @@ export type Database = {
           converted_to_order_id: string | null
           created_at: string | null
           created_by: string | null
+          crm_deal_id: string | null
+          crm_synced_at: string | null
           delivery_time: string | null
           discount_amount: number | null
           discount_approval_status: string | null
@@ -36906,6 +36908,8 @@ export type Database = {
           converted_to_order_id?: string | null
           created_at?: string | null
           created_by?: string | null
+          crm_deal_id?: string | null
+          crm_synced_at?: string | null
           delivery_time?: string | null
           discount_amount?: number | null
           discount_approval_status?: string | null
@@ -36972,6 +36976,8 @@ export type Database = {
           converted_to_order_id?: string | null
           created_at?: string | null
           created_by?: string | null
+          crm_deal_id?: string | null
+          crm_synced_at?: string | null
           delivery_time?: string | null
           discount_amount?: number | null
           discount_approval_status?: string | null
