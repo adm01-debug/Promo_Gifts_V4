@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS public.crm_deals (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   last_synced_at timestamptz NOT NULL DEFAULT now(),
-  closed_at timestamptz
+  closed_at timestamptz,
+  deleted_at timestamptz DEFAULT NULL
 );
 
 COMMENT ON TABLE public.crm_deals IS
@@ -57,6 +58,8 @@ COMMENT ON COLUMN public.crm_deals.status IS
   'open enquanto o negócio está em disputa; won/lost quando fecha.';
 COMMENT ON COLUMN public.crm_deals.pdf_url IS
   'Link assinado (7 dias) do PDF da proposta enviado ao cliente.';
+COMMENT ON COLUMN public.crm_deals.deleted_at IS
+  'Soft-delete: null = negócio ativo. Leitura (RLS/hooks) filtra deleted_at IS NULL.';
 
 CREATE UNIQUE INDEX IF NOT EXISTS crm_deals_deal_number_key
   ON public.crm_deals (deal_number);
@@ -64,7 +67,9 @@ CREATE INDEX IF NOT EXISTS crm_deals_stage_idx ON public.crm_deals (stage);
 CREATE INDEX IF NOT EXISTS crm_deals_seller_idx ON public.crm_deals (seller_id);
 CREATE INDEX IF NOT EXISTS crm_deals_client_idx ON public.crm_deals (client_id);
 CREATE INDEX IF NOT EXISTS crm_deals_created_at_idx ON public.crm_deals (created_at DESC);
+CREATE INDEX IF NOT EXISTS crm_deals_ativos_idx ON public.crm_deals (id) WHERE deleted_at IS NULL;
 
+-- soft-delete-exempt: itens espelhados do orçamento (filhos de crm_deals) — os removidos do orçamento são apagados fisicamente no reenvio (fn_sync_quote_to_crm) e a visibilidade segue o negócio pai
 CREATE TABLE IF NOT EXISTS public.crm_deal_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   deal_id uuid NOT NULL REFERENCES public.crm_deals(id) ON DELETE CASCADE,
@@ -137,18 +142,21 @@ DROP POLICY IF EXISTS crm_deals_select_linked ON public.crm_deals;
 CREATE POLICY crm_deals_select_linked ON public.crm_deals
   FOR SELECT TO authenticated
   USING (
-    public.is_coord_or_above((SELECT auth.uid()))
-    OR public.is_supervisor_or_above((SELECT auth.uid()))
-    OR seller_id = (SELECT auth.uid())
-    OR created_by = (SELECT auth.uid())
-    OR EXISTS (
-      SELECT 1 FROM public.quotes q
-      WHERE q.id = crm_deals.quote_id
-        AND (
-          q.seller_id = (SELECT auth.uid())
-          OR q.created_by = (SELECT auth.uid())
-          OR q.assigned_to = (SELECT auth.uid())
-        )
+    deleted_at IS NULL
+    AND (
+      public.is_coord_or_above((SELECT auth.uid()))
+      OR public.is_supervisor_or_above((SELECT auth.uid()))
+      OR seller_id = (SELECT auth.uid())
+      OR created_by = (SELECT auth.uid())
+      OR EXISTS (
+        SELECT 1 FROM public.quotes q
+        WHERE q.id = crm_deals.quote_id
+          AND (
+            q.seller_id = (SELECT auth.uid())
+            OR q.created_by = (SELECT auth.uid())
+            OR q.assigned_to = (SELECT auth.uid())
+          )
+      )
     )
   );
 

@@ -76,3 +76,6 @@ INSERT INTO public.quote_items (quote_id, product_name, product_sku, quantity, u
 VALUES
   ('aaaaaaaa-0000-0000-0000-000000000001', 'Caneca branca', 'CAN-01', 10, 50.00, 500.00),
   ('aaaaaaaa-0000-0000-0000-000000000001', 'Camiseta azul', 'CAM-02', 20, 25.00, 500.00);
+-- Em producao o papel authenticated le orcamentos/profiles; a policy de crm_deals
+-- consulta public.quotes e as funcoes is_* leem profiles.
+GRANT SELECT ON public.quotes, public.quote_items, public.profiles TO authenticated;

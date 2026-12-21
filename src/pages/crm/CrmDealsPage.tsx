@@ -36,6 +36,7 @@ import {
   getCrmDealClientLabel,
   getCrmDealStageBadgeClass,
   getCrmDealStageLabel,
+  isCrmDealStage,
   matchesCrmDealSearch,
   summarizeCrmDeals,
   toDealAmount,
@@ -142,8 +143,8 @@ export default function CrmDealsPage() {
 
   const search = searchParams.get('q') ?? '';
   const stageParam = searchParams.get('etapa') ?? ALL_STAGES;
-  const stageFilter: CrmDealStage | typeof ALL_STAGES = (CRM_DEAL_STAGE_ORDER as readonly string[]).includes(stageParam)
-    ? (stageParam as CrmDealStage)
+  const stageFilter: CrmDealStage | typeof ALL_STAGES = isCrmDealStage(stageParam)
+    ? stageParam
     : ALL_STAGES;
 
   const setParam = useCallback(

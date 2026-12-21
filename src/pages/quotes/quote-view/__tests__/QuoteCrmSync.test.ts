@@ -184,6 +184,24 @@ describe('syncQuoteToCrm', () => {
     ).rejects.toThrow('boom');
   });
 
+  it('lança e loga sync_error quando a RPC retorna resposta inesperada', async () => {
+    const { untypedRpc } = await import('@/lib/supabase-untyped');
+    vi.mocked(untypedRpc).mockResolvedValue({
+      data: { ok: 'sim' },
+      error: null,
+    } as never);
+    const logQuoteHistory = vi.fn().mockResolvedValue(undefined);
+
+    await expect(
+      syncQuoteToCrm({ quote: makeQuote(), proposalData, logQuoteHistory }),
+    ).rejects.toThrow('Resposta inesperada do servidor ao enviar ao CRM Promo.');
+    expect(logQuoteHistory).toHaveBeenCalledWith(
+      'q-001',
+      'sync_error',
+      expect.stringContaining('resposta inesperada'),
+    );
+  });
+
   it('segue sem pdf_url quando a geração do PDF falha', async () => {
     const { generateProposalPDFv2 } = await import('@/utils/proposalPdfReactGenerator');
     const { untypedRpc } = await import('@/lib/supabase-untyped');

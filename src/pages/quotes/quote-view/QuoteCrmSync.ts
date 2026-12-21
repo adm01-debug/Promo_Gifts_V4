@@ -8,6 +8,7 @@
  * O PDF da proposta é opcional: se a geração/upload em `art-files` falhar, o
  * envio segue sem `pdf_url` (mesmo comportamento tolerante do legado Bitrix).
  */
+import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { generateProposalPDFv2 } from '@/utils/proposalPdfReactGenerator';
 import { toast } from 'sonner';
@@ -30,18 +31,20 @@ interface SyncCrmParams {
   ) => Promise<void>;
 }
 
-export interface CrmSyncResult {
-  ok: boolean;
-  code?: string;
-  error?: string;
-  message?: string;
-  deal_id?: string;
-  deal_number?: number;
-  stage?: string;
-  status?: string;
-  quote_id?: string;
-  quote_number?: string;
-}
+const crmSyncResultSchema = z.object({
+  ok: z.boolean(),
+  code: z.string().optional(),
+  error: z.string().optional(),
+  message: z.string().optional(),
+  deal_id: z.string().optional(),
+  deal_number: z.coerce.number().nullable().optional(),
+  stage: z.string().optional(),
+  status: z.string().optional(),
+  quote_id: z.string().optional(),
+  quote_number: z.string().optional(),
+});
+
+export type CrmSyncResult = z.infer<typeof crmSyncResultSchema>;
 
 /** Status finais em que o orçamento não é mais enviado ao CRM. */
 const FINAL_STATUSES: ReadonlyArray<Quote['status']> = [
@@ -118,9 +121,18 @@ export async function syncQuoteToCrm({
     throw new Error(msg);
   }
 
-  const data = (raw ?? null) as CrmSyncResult | null;
-  if (!data?.ok) {
-    const msg = data?.error || 'Erro desconhecido';
+  const parsed = crmSyncResultSchema.safeParse(raw);
+  if (!parsed.success) {
+    await logQuoteHistory(
+      quoteId,
+      'sync_error',
+      'Falha ao enviar ao CRM Promo: resposta inesperada do servidor',
+    );
+    throw new Error('Resposta inesperada do servidor ao enviar ao CRM Promo.');
+  }
+  const data = parsed.data;
+  if (!data.ok) {
+    const msg = data.error || 'Erro desconhecido';
     await logQuoteHistory(quoteId, 'sync_error', `Falha ao enviar ao CRM Promo: ${msg}`);
     throw new Error(msg);
   }
