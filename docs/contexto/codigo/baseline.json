@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3a3fcc037d0c73684e63941a1d6a97987c5f4744",
+  "commit": "61cf85f2e8a491523c2f715bf7d347a175027f4a",
   "branch": "main",
-  "data_commit": "2026-12-21T13:35:24Z",
+  "data_commit": "2026-12-21T11:29:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "61cf85f2",
+    "data": "2026-12-21",
+    "assunto": "chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)"
+   },
    {
     "sha": "3a3fcc03",
     "data": "2026-12-21",
@@ -126,11 +131,6 @@
     "sha": "173ae0cb",
     "data": "2026-12-17",
     "assunto": "feat(kit-builder): liga VolumeIndicator ao preview do kit (#5526)"
-   },
-   {
-    "sha": "11506a83",
-    "data": "2026-12-16",
-    "assunto": "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)"
    }
   ],
   "arquivos_mudados_7d": 195,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 160
+    "mudancas": 159
    },
    {
     "pasta": "src/components/quotes",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "pasta": "src/components/mockup",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 80
+    "mudancas": 81
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 68
+    "mudancas": 67
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13174,
+  "arquivos_total": 13176,
   "arquivos_codigo": 6643,
   "linhas_codigo": 1209969,
   "rotas": 175,
@@ -325,8 +325,8 @@
   "componentes": 1482,
   "hooks": 810,
   "edge_functions": 116,
-  "tabelas": 618,
-  "migrations": 3437,
+  "tabelas": 619,
+  "migrations": 3438,
   "cron_jobs": 192,
   "testes": 3173,
   "workflows": 94,

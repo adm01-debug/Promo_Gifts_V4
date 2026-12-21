@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3a3fcc037d0c73684e63941a1d6a97987c5f4744",
+  "sha": "61cf85f2e8a491523c2f715bf7d347a175027f4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-21 14:09 UTC",
-  "files_total": 13107,
-  "code_files": 10815,
-  "code_lines": 1542683
+  "generated_at": "2026-12-21 14:57 UTC",
+  "files_total": 13109,
+  "code_files": 10817,
+  "code_lines": 1542783
  },
  "version": "1.3.2",
- "facts_hash": "6d3b8076f11eba6b",
+ "facts_hash": "e8fa0b6ee8e4a7d4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4175,
+   ".sql": 4177,
    ".ts": 3710,
    ".tsx": 2434,
    ".mjs": 470,
@@ -41664,25 +41664,25 @@
       "type": "text PRIMARY KEY",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+      "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql"
      },
      {
       "name": "sz",
       "type": "bigint NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+      "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql"
      },
      {
       "name": "h",
       "type": "text NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+      "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql"
      }
     ],
     "constraints": [],
-    "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
+    "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -93450,6 +93450,7 @@
    "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
    "supabase/migrations/20261226090000_indice_hash_das_fotos_volta.sql",
    "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
+   "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93904,6 +93905,7 @@
    "supabase/rollbacks/20261226080000_rollback.sql",
    "supabase/rollbacks/20261226090000_rollback.sql",
    "supabase/rollbacks/20261226100000_rollback.sql",
+   "supabase/rollbacks/20261226110000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -116120,6 +116122,14 @@
     "objkind": "table",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "archive.foto_area_nome_antigo_20261221",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql"
    },
    {
     "kind": "revoke",
@@ -139935,8 +139945,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3434,
-   "lines": 290293,
+   "files": 3435,
+   "lines": 290375,
    "tables": [
     "...",
     "admin_audit_log",
@@ -140035,8 +140045,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 455,
-   "lines": 37332,
+   "files": 456,
+   "lines": 37350,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -396686,6 +396696,14 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "archive.foto_area_nome_antigo_20261221",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "fn_dryrun_standardize_supplier",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -551878,6 +551896,10 @@
     ") DESC LIMIT 1"
    ]
   },
+  "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql": {
+   "path": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
+   "lines": 82
+  },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
    "lines": 5
@@ -553844,6 +553866,10 @@
    "rule_comments": [
     ") DESC LIMIT 1"
    ]
+  },
+  "supabase/rollbacks/20261226110000_rollback.sql": {
+   "path": "supabase/rollbacks/20261226110000_rollback.sql",
+   "lines": 18
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -581354,10 +581380,21 @@
   }
  },
  "git": {
-  "sha": "3a3fcc037d0c73684e63941a1d6a97987c5f4744",
+  "sha": "61cf85f2e8a491523c2f715bf7d347a175027f4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "61cf85f",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
+     "supabase/rollbacks/20261226110000_rollback.sql"
+    ]
+   },
    {
     "sha": "3a3fcc0",
     "date": "2026-12-21",
@@ -581657,29 +581694,24 @@
      "supabase/migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql",
      "supabase/rollbacks/20261226050000_rollback.sql"
     ]
-   },
-   {
-    "sha": "71e9cca",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "chore(db): retrato de rotinas com a conferência de preço pela API (#5514)",
-    "files": [
-     "supabase/baseline/20261224231000_cron_jobs.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    9
+    10
    ],
    [
     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
     2
    ],
    [
-    "supabase/baseline/20261224231000_cron_jobs.json",
-    2
+    "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
+    1
+   ],
+   [
+    "supabase/rollbacks/20261226110000_rollback.sql",
+    1
    ],
    [
     ".github/workflows/contract-tests.yml",
@@ -581743,10 +581775,6 @@
    ],
    [
     "src/lib/rbac/route-matrix.cobertura.test.ts",
-    1
-   ],
-   [
-    "src/lib/rbac/route-matrix.public.ts",
     1
    ]
   ]
