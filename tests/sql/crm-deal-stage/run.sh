@@ -55,7 +55,7 @@ docker cp /tmp/_crm_deal_stage_suite.sql "${name}":/tmp/suite.sql >/dev/null
 docker exec -e PGPASSWORD="${pw}" "${name}" \
   psql -U postgres -d crm_deal_stage_test -v ON_ERROR_STOP=1 -q -f /tmp/suite.sql
 
-echo "12. rollback desfaz a migration sem erro"
+echo "14. rollback desfaz a migration sem erro"
 docker cp "${rollback}" "${name}":/tmp/rollback.sql >/dev/null
 docker exec -e PGPASSWORD="${pw}" "${name}" \
   psql -U postgres -d crm_deal_stage_test -v ON_ERROR_STOP=1 -q -f /tmp/rollback.sql

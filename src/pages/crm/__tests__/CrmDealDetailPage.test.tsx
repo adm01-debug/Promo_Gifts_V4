@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { CrmDeal, CrmDealItem } from '@/types/crmDeals';
 
 const refetchMock = vi.fn();
+const mutateMock = vi.fn();
+const toastSuccessMock = vi.fn();
+const toastErrorMock = vi.fn();
+let mutationPending = false;
 
 type HookState = {
   data: { deal: CrmDeal; items: CrmDealItem[] } | null | undefined;
@@ -18,6 +23,13 @@ let hookState: HookState;
 
 vi.mock('@/hooks/crm/useCrmDeals', () => ({
   useCrmDeal: () => hookState,
+  useUpdateCrmDealStage: () => ({ mutate: mutateMock, isPending: mutationPending }),
+}));
+vi.mock('sonner', () => ({
+  toast: {
+    success: (...args: unknown[]) => toastSuccessMock(...args),
+    error: (...args: unknown[]) => toastErrorMock(...args),
+  },
 }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 
@@ -48,6 +60,7 @@ const deal: CrmDeal = {
   updated_at: '2026-12-20T12:00:00.000Z',
   last_synced_at: '2026-12-20T12:00:00.000Z',
   closed_at: null,
+  stage_source: 'quote',
 };
 
 const item = (overrides: Partial<CrmDealItem> = {}): CrmDealItem => ({
@@ -91,8 +104,26 @@ function renderPage() {
 
 beforeEach(() => {
   refetchMock.mockReset();
+  mutateMock.mockReset();
+  toastSuccessMock.mockReset();
+  toastErrorMock.mockReset();
+  mutationPending = false;
+  // O Select do Radix usa estas APIs de ponteiro, ausentes no jsdom.
+  Element.prototype.hasPointerCapture = vi.fn(
+    () => false,
+  ) as unknown as Element['hasPointerCapture'];
+  Element.prototype.setPointerCapture = vi.fn() as unknown as Element['setPointerCapture'];
+  Element.prototype.releasePointerCapture =
+    vi.fn() as unknown as Element['releasePointerCapture'];
+  Element.prototype.scrollIntoView = vi.fn() as unknown as Element['scrollIntoView'];
   setState({});
 });
+
+const openStageSelect = async () => {
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
+  await user.click(screen.getByTestId('crm-deal-stage-select'));
+  return user;
+};
 
 describe('CrmDealDetailPage', () => {
   it('mostra skeleton durante o carregamento', () => {
@@ -173,4 +204,62 @@ describe('CrmDealDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Negócios/ }));
     expect(screen.getByTestId('deals-list-stub')).toBeInTheDocument();
   });
+
+  it('mostra a etapa atual e que ela veio do orçamento', () => {
+    renderPage();
+    expect(screen.getByTestId('crm-deal-stage-select')).toHaveTextContent('Proposta enviada');
+    expect(screen.getByTestId('crm-deal-stage-source')).toHaveTextContent('Automática (orçamento)');
+  });
+
+  it('indica quando a etapa foi ajustada manualmente no funil', () => {
+    setState({ data: { deal: { ...deal, stage_source: 'manual' }, items: [] } });
+    renderPage();
+    expect(screen.getByTestId('crm-deal-stage-source')).toHaveTextContent('Manual (funil)');
+  });
+
+  it('move o negócio para outra etapa e avisa quando dá certo', async () => {
+    mutateMock.mockImplementation(
+      (input: { dealId: string; stage: string }, opts?: { onSuccess?: (r: unknown) => void }) => {
+        opts?.onSuccess?.({
+          ok: true,
+          deal_id: input.dealId,
+          stage: input.stage,
+          stage_source: 'manual',
+          status: 'open',
+        });
+      },
+    );
+    renderPage();
+    const user = await openStageSelect();
+    await user.click(await screen.findByRole('option', { name: 'Em negociação' }));
+
+    expect(mutateMock).toHaveBeenCalledWith(
+      { dealId: 'deal-1', stage: 'negotiation' },
+      expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) }),
+    );
+    expect(toastSuccessMock).toHaveBeenCalledWith('Negócio movido para Em negociação.');
+  });
+
+  it('mostra o erro do banco quando a mudança de etapa é recusada', async () => {
+    mutateMock.mockImplementation(
+      (_input: unknown, opts?: { onError?: (e: Error) => void }) => {
+        opts?.onError?.(new Error('Você não tem permissão para mover este negócio.'));
+      },
+    );
+    renderPage();
+    const user = await openStageSelect();
+    await user.click(await screen.findByRole('option', { name: 'Ganho' }));
+
+    expect(toastErrorMock).toHaveBeenCalledWith(
+      'Você não tem permissão para mover este negócio.',
+    );
+    expect(toastSuccessMock).not.toHaveBeenCalled();
+  });
+
+  it('desabilita o seletor de etapa enquanto está salvando', () => {
+    mutationPending = true;
+    renderPage();
+    expect(screen.getByTestId('crm-deal-stage-select')).toBeDisabled();
+  });
 });
+
