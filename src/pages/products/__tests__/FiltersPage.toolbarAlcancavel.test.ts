@@ -27,6 +27,20 @@ describe('a barra de ações do catálogo não pode sair da tela', () => {
     expect(pagina).not.toContain('sm:flex-nowrap');
   });
 
+  it('o grupo de busca encolhe e quebra linha em vez de esticar a coluna', () => {
+    // Artefato do P0 (run 50802275384): em 1280px o grupo de busca ficava com
+    // max-content (~628px) numa coluna de ~560px e o grupo Selecionar/Layout
+    // era cortado a leste do viewport. `sm:flex-none` → `sm:flex-initial`
+    // (permite shrink) + `sm:flex-wrap` (permite a quebra) + `min-w-0` nos
+    // itens flex (sem isso o `min-width: auto` trava no max-content).
+    const pagina = ler('src/pages/products/FiltersPage.tsx');
+    expect(pagina).toContain('sm:flex-initial sm:flex-wrap');
+    expect(pagina).not.toContain('gap-2 sm:flex-none');
+    expect(pagina).toContain('className="flex-1 min-w-0"');
+    const busca = ler('src/components/search/SmartSearchInput.tsx');
+    expect(busca).toContain('h-11 min-w-0 border-muted-foreground/20');
+  });
+
   it('o botão de layout continua montado nessa barra', () => {
     const pagina = ler('src/pages/products/FiltersPage.tsx');
     expect(pagina).toContain('<LayoutPopover');
