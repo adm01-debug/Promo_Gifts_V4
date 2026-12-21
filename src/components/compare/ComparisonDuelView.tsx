@@ -150,7 +150,9 @@ export function ComparisonDuelView({ products, formatCurrency, onRemove, onProdu
         {p.name}
       </h3>
       <p className="text-2xl font-bold tabular-nums text-primary">
-        {formatCurrency(Number(p.price ?? 0))}
+        {Number.isFinite(Number(p.price)) && Number(p.price) > 0
+          ? formatCurrency(Number(p.price))
+          : 'Sob consulta'}
       </p>
       {p.supplier?.name && <p className="text-xs text-muted-foreground">por {p.supplier.name}</p>}
     </div>

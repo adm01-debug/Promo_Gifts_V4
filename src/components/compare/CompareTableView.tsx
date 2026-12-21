@@ -135,7 +135,9 @@ export function CompareTableView({
                     {entry.product.name}
                   </span>
                   <span className="text-xs font-bold tabular-nums text-primary">
-                    {formatCurrency(entry.product.price)}
+                    {Number.isFinite(entry.product.price) && entry.product.price > 0
+                      ? formatCurrency(entry.product.price)
+                      : 'Sob consulta'}
                   </span>
                 </div>
               ))}
@@ -233,7 +235,9 @@ export function CompareTableView({
                 label="Preço unitário"
                 products={products}
                 valueFn={(p) => p.price}
-                renderFn={(v) => formatCurrency(v)}
+                renderFn={(v) =>
+                  Number.isFinite(v) && v > 0 ? formatCurrency(v) : 'Sob consulta'
+                }
                 mode="lower-is-better"
                 renderExtra={(p, idx) => (
                   <HistoricalPriceOverlay
@@ -271,7 +275,9 @@ export function CompareTableView({
                 label="Custo total (qtd. mín.)"
                 products={products}
                 valueFn={(p) => Number(p.price ?? 0) * Number(p.minQuantity ?? 1)}
-                renderFn={(v) => formatCurrency(v)}
+                renderFn={(v) =>
+                  Number.isFinite(v) && v > 0 ? formatCurrency(v) : 'Sob consulta'
+                }
                 mode="lower-is-better"
                 subtitle="TCO"
               />

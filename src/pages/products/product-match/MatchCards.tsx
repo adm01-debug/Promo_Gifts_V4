@@ -11,7 +11,7 @@ import { getCdnUrl } from '@/utils/image-utils';
 import { ExternalLink, Users, Tag, Layers, Equal, Link2, FileText } from 'lucide-react';
 
 function formatPrice(value: number) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 'Sob consulta';
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 'Sob consulta';
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 }
 

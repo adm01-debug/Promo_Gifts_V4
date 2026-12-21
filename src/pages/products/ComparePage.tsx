@@ -54,6 +54,10 @@ import { HistoricalPriceOverlay } from '@/components/compare/HistoricalPriceOver
 import { FavoritesClientPicker } from '@/components/favorites/FavoritesClientPicker';
 import { useComparisonShortcuts, useComparisonSync } from '@/hooks/comparison';
 
+/** Preço ausente (sale_price nulo) não pode virar "R$ 0,00": vira "Sob consulta". */
+const priceLabel = (value: number): string =>
+  Number.isFinite(value) && value > 0 ? formatCurrency(value) : 'Sob consulta';
+
 const COMPARE_STATUS_COLORS: Record<string, string> = {
   'in-stock': 'text-success',
   'low-stock': 'text-warning',
@@ -384,7 +388,7 @@ export default function ComparePage() {
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2">
                               <span className="text-lg font-bold text-primary">
-                                {formatCurrency(entry.product.price)}
+                                {priceLabel(entry.product.price)}
                               </span>
                               <HistoricalPriceOverlay
                                 productId={String(entry.variant?.variant_id ?? entry.product.id)}
