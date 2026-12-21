@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "58b88ab12809aaa762953a99af8d21f88bcdaa12",
+  "commit": "c58393a0b88c6e524d86e26d1e8855eea9ca6ff3",
   "branch": "main",
-  "data_commit": "2026-12-21T16:52:47-03:00",
+  "data_commit": "2026-12-21T18:38:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "c58393a0",
+    "data": "2026-12-21",
+    "assunto": "chore: regera grafo do Graphify (graphifyy 0.9.91) (#5646)"
+   },
    {
     "sha": "58b88ab1",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "9c8bfde2",
     "data": "2026-12-17",
     "assunto": "chore(docs): relatório da varredura de órfãos em src (#5534)"
-   },
-   {
-    "sha": "f59f168e",
-    "data": "2026-12-17",
-    "assunto": "chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)"
    }
   ],
-  "arquivos_mudados_7d": 134,
+  "arquivos_mudados_7d": 135,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 159
+    "mudancas": 158
    },
    {
     "pasta": "src/components/quotes",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 67
+    "mudancas": 66
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
