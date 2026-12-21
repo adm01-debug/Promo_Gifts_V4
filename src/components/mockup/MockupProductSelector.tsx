@@ -468,7 +468,7 @@ export function MockupProductSelector({
                                     {product.sku}
                                   </span>
                                   <p className="text-sm font-bold tabular-nums text-foreground">
-                                    {formatCurrency(product.price)}
+                                    {formatProductPrice(product.price, formatCurrency)}
                                   </p>
                                 </div>
                               </div>

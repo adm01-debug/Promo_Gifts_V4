@@ -58,6 +58,8 @@ export function HistoricalPriceOverlay({
   }, [productId, variantId, enabled]);
 
   if (!enabled || oldPrice === null || oldPrice === currentPrice) return null;
+  // Sem preço atual não há variação para exibir (evita "−100%" e "Era R$ 0,00").
+  if (!Number.isFinite(currentPrice) || currentPrice <= 0) return null;
   const diff = currentPrice - oldPrice;
   const pct = (diff / oldPrice) * 100;
   const Icon = diff < 0 ? TrendingDown : diff > 0 ? TrendingUp : Minus;

@@ -29,6 +29,7 @@ import type { CompareVariantInfo } from '@/stores/useComparisonStore';
 // Runtime/UI Product (from useProducts) — distinct from src/types/product.ts (DB-oriented).
 import type { Product } from '@/types/product-catalog';
 import { leadTimeProxy, leadTimeLabel } from '@/lib/comparison-utils';
+import { formatProductPrice } from '@/lib/format';
 
 export interface CompareEntry {
   product: Product;
@@ -60,6 +61,7 @@ export function CompareTableView({
   differencesOnly = false,
 }: CompareTableViewProps) {
   const navigate = useNavigate();
+  const priceFormatter = (v: number) => formatProductPrice(v, formatCurrency);
   const headerSentinelRef = useRef<HTMLDivElement | null>(null);
   const [headerStuck, setHeaderStuck] = useState(false);
   const [hoveredVariant, setHoveredVariant] = useState<Record<number, string | null>>({});
@@ -244,7 +246,7 @@ export function CompareTableView({
                     productId={p.id}
                     variantId={variantIdByIndex[idx]}
                     currentPrice={p.price}
-                    formatCurrency={formatCurrency}
+                    formatCurrency={priceFormatter}
                   />
                 )}
               />
@@ -468,7 +470,7 @@ export function CompareTableView({
                 </TableCell>
                 {products.map((p, idx) => (
                   <TableCell key={`alt-${idx}`} className="align-top">
-                    <OtherSuppliersRow product={p} formatCurrency={formatCurrency} />
+                    <OtherSuppliersRow product={p} formatCurrency={priceFormatter} />
                   </TableCell>
                 ))}
               </TableRow>
