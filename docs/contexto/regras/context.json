@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "147412336b883f945072fd2cbd1b807b2e9a32ee",
+  "sha": "5dab4be7663728582a9b6243637a7ac52f00e57e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-21 11:01 UTC",
+  "generated_at": "2026-12-21 11:43 UTC",
   "files_total": 13105,
   "code_files": 10813,
   "code_lines": 1542449
@@ -581330,10 +581330,29 @@
   }
  },
  "git": {
-  "sha": "147412336b883f945072fd2cbd1b807b2e9a32ee",
+  "sha": "5dab4be7663728582a9b6243637a7ac52f00e57e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5dab4be",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix(db): fotos de área novas entram só onde o produto ainda não tem o arquivo (20261226080000) (#5624)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
+    ]
+   },
+   {
+    "sha": "2816acc",
+    "date": "2026-12-21",
+    "author": "github-actions[bot]",
+    "subject": "chore: ratchet semanal — baselines melhoraram (#5450)",
+    "files": [
+     "bundle-size-baseline.json"
+    ]
+   },
    {
     "sha": "1474123",
     "date": "2026-12-21",
@@ -581624,36 +581643,24 @@
      "scripts/drift-baseline.mjs",
      "tests/scripts/drift-baseline.test.mjs"
     ]
-   },
-   {
-    "sha": "44d8a25",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): remove duas linhas repetidas da 20261226030000 no registro de migrations (#5510)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "66aade7",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): mesmo nome de cor do fornecedor passa a ter um tom único (#5496)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226030000_cores_mesmo_nome_mesmo_tom.sql",
-     "supabase/rollbacks/20261226030000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    9
+   ],
+   [
+    "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
+    2
    ],
    [
     "supabase/baseline/20261224231000_cron_jobs.json",
     2
+   ],
+   [
+    "bundle-size-baseline.json",
+    1
    ],
    [
     "supabase/migrations/20261226090000_indice_hash_das_fotos_volta.sql",
@@ -581717,14 +581724,6 @@
    ],
    [
     "src/hooks/products/useSimilarProducts.test.tsx",
-    1
-   ],
-   [
-    "src/pages/kit-builder/KitBuilderPage.tsx",
-    1
-   ],
-   [
-    "src/pages/kit-builder/KitLibraryPage.tsx",
     1
    ]
   ]

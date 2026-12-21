@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `147412336b883f945072fd2cbd1b807b2e9a32ee` (2026-12-21T07:59:44-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5dab4be7663728582a9b6243637a7ac52f00e57e` (2026-12-21T08:40:02-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -716,15 +716,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58215 nós · 99614 arestas · 3249 comunidades · grafo do commit `14741233`
+- 58215 nós · 99614 arestas · 3249 comunidades · grafo do commit `5dab4be7`
 - comunidades maiores: vitest (1222), ref_components (895), ref_integrations (806), @tanstack/react-query (562), ref_node_child_process (544), ref_hooks (483), sonner (455), react (453), ref_types (449), ref_node_fs (445), react-router-dom (440), ref_utils (390)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
-- supabase/MIGRATIONS_SYNC_LOG.md (78)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (72)
+- supabase/MIGRATIONS_SYNC_LOG.md (79)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (70)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
@@ -1337,6 +1337,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-21 `5dab4be7` fix(db): fotos de área novas entram só onde o produto ainda não tem o arquivo (20261226080000) (#5624)
+- 2026-12-21 `2816acc8` chore: ratchet semanal — baselines melhoraram (#5450)
 - 2026-12-21 `14741233` fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)
 - 2026-12-21 `7ac8ecb5` chore(db): recibo retroativo das migrations R1 110000 e 120000, aplicadas fora do workflow (#5621)
 - 2026-12-19 `262c4a24` docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)
@@ -1350,8 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `64b5e666` fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)
 - 2026-12-17 `92f765cd` fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)
 - 2026-12-17 `4c580c55` chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)
-- 2026-12-17 `2638b979` chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)
-- 2026-12-17 `e36a630b` docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

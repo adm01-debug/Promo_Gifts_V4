@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "147412336b883f945072fd2cbd1b807b2e9a32ee",
+  "commit": "5dab4be7663728582a9b6243637a7ac52f00e57e",
   "branch": "main",
-  "data_commit": "2026-12-21T07:59:44-03:00",
+  "data_commit": "2026-12-21T08:40:02-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5dab4be7",
+    "data": "2026-12-21",
+    "assunto": "fix(db): fotos de área novas entram só onde o produto ainda não tem o arquivo (20261226080000) (#5624)"
+   },
+   {
+    "sha": "2816acc8",
+    "data": "2026-12-21",
+    "assunto": "chore: ratchet semanal — baselines melhoraram (#5450)"
+   },
    {
     "sha": "14741233",
     "data": "2026-12-21",
@@ -121,19 +131,9 @@
     "sha": "24c6eba1",
     "data": "2026-12-16",
     "assunto": "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)"
-   },
-   {
-    "sha": "e5435108",
-    "data": "2026-12-16",
-    "assunto": "fix(db): regra de cor igual ao de-para unificado e 140 variações restantes no tom aprovado (#5512)"
-   },
-   {
-    "sha": "0cf936c1",
-    "data": "2026-12-16",
-    "assunto": "fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)"
    }
   ],
-  "arquivos_mudados_7d": 266,
+  "arquivos_mudados_7d": 267,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 164
+    "mudancas": 162
    },
    {
     "pasta": "src/components/quotes",
@@ -192,8 +192,8 @@
     "mudancas": 79
    },
    {
-    "pasta": "src/pages/quotes",
-    "mudancas": 78
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 79
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 78
+    "mudancas": 79
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 72
+    "mudancas": 70
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 280
+    "commits": 279
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 9
+    "commits": 10
    }
   ]
  },
