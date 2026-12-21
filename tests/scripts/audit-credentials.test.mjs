@@ -168,3 +168,72 @@ describe('audit-credentials.mjs — happy path (unaffected by the fix)', () => {
     expect(audit.stdout).toContain('No new credential issues');
   });
 });
+
+describe('audit-credentials.mjs — handler resolution beyond inline Deno.serve (regression)', () => {
+  it('does not flag resolveCredential inside a named handler declared above Deno.serve(handler)', () => {
+    const root = makeFixtureRoot();
+    writeFunction(
+      root,
+      'foo',
+      [
+        "const serveHandler = async (req: Request) => {",
+        "  const { value: key } = await resolveCredential('RESEND_API_KEY');",
+        "  return new Response(key ?? '');",
+        "};",
+        "export { serveHandler as handler };",
+        "if (import.meta.main) Deno.serve(serveHandler);",
+        '',
+      ].join('\n'),
+    );
+
+    const result = run(root, ['--json']);
+    const parsed = JSON.parse(result.stdout);
+
+    expect(result.status).toBe(0);
+    expect(parsed.new).toHaveLength(0);
+  });
+
+  it('does not flag resolveCredential inside `export async function handler` served by Deno.serve(handler)', () => {
+    const root = makeFixtureRoot();
+    writeFunction(
+      root,
+      'foo',
+      [
+        'export async function handler(req: Request) {',
+        "  const { value: key } = await resolveCredential('CRM_CALLBACK_API_KEY');",
+        "  return new Response(key ?? '');",
+        '}',
+        'Deno.serve(handler);',
+        '',
+      ].join('\n'),
+    );
+
+    const result = run(root, ['--json']);
+    const parsed = JSON.parse(result.stdout);
+
+    expect(result.status).toBe(0);
+    expect(parsed.new).toHaveLength(0);
+  });
+
+  it('still flags resolveCredential declared before the handler (real module scope)', () => {
+    const root = makeFixtureRoot();
+    writeFunction(
+      root,
+      'foo',
+      [
+        "const { value: key } = await resolveCredential('RESEND_API_KEY');",
+        'const serveHandler = async (req: Request) => {',
+        "  return new Response(key ?? '');",
+        '};',
+        'if (import.meta.main) Deno.serve(serveHandler);',
+        '',
+      ].join('\n'),
+    );
+
+    const result = run(root, ['--json']);
+    const parsed = JSON.parse(result.stdout);
+
+    expect(result.status).toBe(1);
+    expect(parsed.new.some((issue) => issue.rule === 'module-scope-credential-read')).toBe(true);
+  });
+});
