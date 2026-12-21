@@ -3446,3 +3446,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261226070000 | [foto_de_area_spot_na_cor_certa](migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql) | 7 |
 | 20261226080000 | [foto_de_area_spot_tamanho_500_e_faltantes](migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql) | 33 |
 | 20261226090000 | [indice_hash_das_fotos_volta](migrations/20261226090000_indice_hash_das_fotos_volta.sql) | 2 |
+| 20261226100000 | [inferencia_de_local_so_aprende_de_manual](migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql) | 1 |

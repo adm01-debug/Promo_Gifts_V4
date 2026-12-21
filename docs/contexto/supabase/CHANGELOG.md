@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-21 13:46 UTC
+
+- **functions** alterado (4): `public.fn_apply_print_profiles(p_limit integer, p_dry_run boolean)`, `public.fn_category_print_template_category(p_category_id uuid)`, `public.fn_category_template_for_product(p_product_id uuid, p_model_category uuid)`, `public.is_admin_or_above(_user_id uuid)`
+- **migrations** adicionado (1): `20261226100000_inferencia_de_local_so_aprende_de_manual`
+
 ## 2026-12-21 12:33 UTC
 
 - **colunas** adicionado (8): `archive.foto_area_tamanho_20261216.canonical_image_id`, `archive.foto_area_tamanho_20261216.content_hash`, `archive.foto_area_tamanho_20261216.file_size_bytes`, `archive.foto_area_tamanho_20261216.guardado_em`, `archive.foto_area_tamanho_20261216.height_px`, `archive.foto_area_tamanho_20261216.id`, `archive.foto_area_tamanho_20261216.is_shared`, `archive.foto_area_tamanho_20261216.width_px`

@@ -62,6 +62,8 @@ BEGIN
       FROM public.print_area_techniques pat
       JOIN public.products px ON px.id = pat.product_id
       WHERE px.category_id = v_prod.category_id AND pat.is_active
+        -- so aprende de local configurado a mao ou vindo de modelo aprovado; copia da propria inferencia nao conta
+        AND COALESCE(pat.notes, '') NOT LIKE 'profile_inference%'
       GROUP BY pat.product_id
     ),
     modal AS (
@@ -86,11 +88,13 @@ BEGIN
              t.max_width, t.max_height, t.is_curved, t.shape, t.technique_order, true,
              'profile_inference v1 (cat='||v_prod.category_id||', conf='||round(v_conf*100)||'%, n='||v_n||')'
       FROM public.print_area_techniques t
-      WHERE t.product_id = v_template AND t.is_active;
+      WHERE t.product_id = v_template AND t.is_active
+        AND COALESCE(t.notes, '') NOT LIKE 'profile_inference%';
       GET DIAGNOSTICS v_areas = ROW_COUNT;
     ELSE
       SELECT count(*) INTO v_areas FROM public.print_area_techniques t
-      WHERE t.product_id = v_template AND t.is_active;
+      WHERE t.product_id = v_template AND t.is_active
+        AND COALESCE(t.notes, '') NOT LIKE 'profile_inference%';
     END IF;
 
     v_applied := v_applied + 1;

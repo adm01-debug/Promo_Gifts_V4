@@ -163524,9 +163524,13 @@
             {
               "file": "supabase/migrations/20260623171803_fix03_redistribuir_cron_15min_jobs.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "216:pipeline-print-profiles"
           ],
@@ -163539,7 +163543,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "b57d698cb6306c96",
+        "definition_sha": "1e4bdd2dbfb94337",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -167592,9 +167596,13 @@
             {
               "file": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_apply_print_profiles",
@@ -167634,9 +167642,13 @@
             {
               "file": "supabase/migrations/20261206233500_marcas_gravacao_reaplica_tecnicas.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.fn_apply_print_profiles",
@@ -206030,7 +206042,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 152,
+          "code_total_files": 153,
           "cron": [],
           "db": [
             "public.admin_health_check_gravacao",
@@ -272738,6 +272750,12 @@
         "statements": 2,
         "statements_sha": "aa66c3391003e2c1",
         "version": "20261226090000"
+      },
+      {
+        "name": "inferencia_de_local_so_aprende_de_manual",
+        "statements": 1,
+        "statements_sha": "13ad34cb8383f1b7",
+        "version": "20261226100000"
       }
     ],
     "policies": [
