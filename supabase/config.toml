@@ -175,3 +175,10 @@ verify_jwt = true
 # (identidade revalidada in-code via authorize — nunca anonimiza outro user).
 [functions.anonymize-user]
 verify_jwt = true
+
+# Malha de eventos do kit promo-tarefas: a autenticacao e a assinatura HMAC (inbox) e o x-cron-secret (despachante).
+[functions.eventos-inbox]
+verify_jwt = false
+
+[functions.eventos-despachante]
+verify_jwt = false
