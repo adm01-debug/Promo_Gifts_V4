@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "61cf85f2e8a491523c2f715bf7d347a175027f4a",
+  "commit": "58b88ab12809aaa762953a99af8d21f88bcdaa12",
   "branch": "main",
-  "data_commit": "2026-12-21T11:29:12-03:00",
+  "data_commit": "2026-12-21T16:52:47-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "58b88ab1",
+    "data": "2026-12-21",
+    "assunto": "chore: Vercel pula o build quando só a documentação muda (#5645)"
+   },
    {
     "sha": "61cf85f2",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "f59f168e",
     "data": "2026-12-17",
     "assunto": "chore(db): fotos de área da SPOT em 500 px no banco e 81 fotos que faltavam (#5529)"
-   },
-   {
-    "sha": "173ae0cb",
-    "data": "2026-12-17",
-    "assunto": "feat(kit-builder): liga VolumeIndicator ao preview do kit (#5526)"
    }
   ],
-  "arquivos_mudados_7d": 195,
+  "arquivos_mudados_7d": 134,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -258,10 +258,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
     "mudancas": 4
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "docs/auditoria/2026-12-14/itens.csv",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/auditoria/2026-12-14/itens.md",
     "mudancas": 3
    }
   ],

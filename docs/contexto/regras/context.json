@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "61cf85f2e8a491523c2f715bf7d347a175027f4a",
+  "sha": "58b88ab12809aaa762953a99af8d21f88bcdaa12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-21 14:57 UTC",
+  "generated_at": "2026-12-21 21:54 UTC",
   "files_total": 13109,
   "code_files": 10817,
   "code_lines": 1542783
@@ -581380,10 +581380,19 @@
   }
  },
  "git": {
-  "sha": "61cf85f2e8a491523c2f715bf7d347a175027f4a",
+  "sha": "58b88ab12809aaa762953a99af8d21f88bcdaa12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "58b88ab",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "chore: Vercel pula o build quando só a documentação muda (#5645)",
+    "files": [
+     "vercel.json"
+    ]
+   },
    {
     "sha": "61cf85f",
     "date": "2026-12-21",
@@ -581683,27 +581692,20 @@
      "supabase/migrations/20261226060000_cores_regra_e_variacoes_restantes.sql",
      "supabase/rollbacks/20261226060000_rollback.sql"
     ]
-   },
-   {
-    "sha": "0cf936c",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql",
-     "supabase/rollbacks/20261226050000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    10
+    9
    ],
    [
     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
     2
+   ],
+   [
+    "vercel.json",
+    1
    ],
    [
     "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
@@ -581771,10 +581773,6 @@
    ],
    [
     "src/lib/rbac/route-matrix-types.ts",
-    1
-   ],
-   [
-    "src/lib/rbac/route-matrix.cobertura.test.ts",
     1
    ]
   ]
