@@ -8,7 +8,7 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useProductsContext } from '@/contexts/ProductsContext';
-import { formatCurrency, formatProductPrice } from '@/lib/format';
+import { formatProductPrice } from '@/lib/format';
 
 interface Props {
   onAddProduct?: (productId: string) => void;

@@ -50,4 +50,18 @@ describe('ProductHoverPreview', () => {
     await user.hover(screen.getByText('Caneca Térmica'));
     expect(screen.getByText('Caneca Térmica')).toBeTruthy();
   });
+
+  it('produto sem preço mostra "Preço a consultar" no hover, não "R$ 0,00"', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ProductHoverPreview product={{ ...PRODUTO, price: 0 } as Product}>
+          <span>Sacola sem preço</span>
+        </ProductHoverPreview>
+      </MemoryRouter>,
+    );
+    await user.hover(screen.getByText('Sacola sem preço'));
+    expect(await screen.findByText('Preço a consultar', {}, { timeout: 2000 })).toBeTruthy();
+    expect(screen.queryByText(/R\$\s?0,00/)).toBeNull();
+  });
 });

@@ -236,7 +236,7 @@ export function CompareTableView({
               <HighlightedNumberRow
                 label="Preço unitário"
                 products={products}
-                valueFn={(p) => p.price}
+                valueFn={(p) => (p.price > 0 ? p.price : NaN)}
                 renderFn={(v) =>
                   Number.isFinite(v) && v > 0 ? formatCurrency(v) : 'Sob consulta'
                 }
@@ -276,7 +276,10 @@ export function CompareTableView({
               <HighlightedNumberRow
                 label="Custo total (qtd. mín.)"
                 products={products}
-                valueFn={(p) => Number(p.price ?? 0) * Number(p.minQuantity ?? 1)}
+                valueFn={(p) => {
+                  const total = Number(p.price ?? 0) * Number(p.minQuantity ?? 1);
+                  return total > 0 ? total : NaN;
+                }}
                 renderFn={(v) =>
                   Number.isFinite(v) && v > 0 ? formatCurrency(v) : 'Sob consulta'
                 }
