@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { openWhatsAppShare } from '../whatsapp';
 
+const ZAPP = 'https://app.zappweb.app.br/?view=inbox&telefone=';
+
 describe('whatsapp.ts - normalização e abertura', () => {
   let openSpy: ReturnType<typeof vi.fn>;
   let originalOpen: typeof window.open;
@@ -22,24 +24,30 @@ describe('whatsapp.ts - normalização e abertura', () => {
     expect(openSpy).toHaveBeenCalledOnce();
   });
 
-  it('adiciona prefixo 55 para celular brasileiro de 11 dígitos', () => {
+  it('com telefone, abre a conversa no Zapp Web V2 e nunca o wa.me', () => {
     const { url } = openWhatsAppShare({ message: 'Oi', phone: '11987654321' });
-    expect(url).toBe('https://wa.me/5511987654321?text=Oi');
+    expect(url).toBe(`${ZAPP}5511987654321&origem=gifts&texto=Oi`);
+    expect(url).not.toContain('wa.me');
   });
 
   it('adiciona prefixo 55 para fixo brasileiro de 10 dígitos', () => {
     const { url } = openWhatsAppShare({ message: 'Oi', phone: '1133334444' });
-    expect(url).toBe('https://wa.me/551133334444?text=Oi');
+    expect(url).toBe(`${ZAPP}551133334444&origem=gifts&texto=Oi`);
   });
 
   it('não duplica prefixo 55 quando já presente', () => {
     const { url } = openWhatsAppShare({ message: 'Oi', phone: '5511987654321' });
-    expect(url).toBe('https://wa.me/5511987654321?text=Oi');
+    expect(url).toBe(`${ZAPP}5511987654321&origem=gifts&texto=Oi`);
   });
 
   it('remove máscara antes de normalizar', () => {
     const { url } = openWhatsAppShare({ message: 'Oi', phone: '(11) 98765-4321' });
-    expect(url).toBe('https://wa.me/5511987654321?text=Oi');
+    expect(url).toBe(`${ZAPP}5511987654321&origem=gifts&texto=Oi`);
+  });
+
+  it('telefone incompleto cai no compartilhamento sem destinatário', () => {
+    const { url } = openWhatsAppShare({ message: 'Oi', phone: '119' });
+    expect(url).toBe('https://wa.me/?text=Oi');
   });
 
   it('codifica mensagens com emojis e quebras de linha', () => {
@@ -67,7 +75,7 @@ describe('whatsapp.ts - normalização e abertura', () => {
     });
     const { opened } = openWhatsAppShare({ message: 'Oi', phone: '11987654321' });
     expect(opened).toBe(true);
-    expect(hrefSetter).toHaveBeenCalledWith('https://wa.me/5511987654321?text=Oi');
+    expect(hrefSetter).toHaveBeenCalledWith(`${ZAPP}5511987654321&origem=gifts&texto=Oi`);
   });
 });
 
