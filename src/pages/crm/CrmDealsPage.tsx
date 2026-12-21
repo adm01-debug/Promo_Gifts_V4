@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   Briefcase,
   Clock,
-  ExternalLink,
   FileText,
   RefreshCw,
   Search,

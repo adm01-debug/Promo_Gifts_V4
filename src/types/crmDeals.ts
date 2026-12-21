@@ -8,14 +8,9 @@
  */
 
 export type CrmDealStage =
-  | 'new'
-  | 'qualified'
-  | 'proposal_sent'
-  | 'negotiation'
-  | 'won'
-  | 'lost';
+  'lost' | 'negotiation' | 'new' | 'proposal_sent' | 'qualified' | 'won';
 
-export type CrmDealStatus = 'open' | 'won' | 'lost';
+export type CrmDealStatus = 'lost' | 'open' | 'won';
 
 export interface CrmDeal {
   id: string;
@@ -126,7 +121,7 @@ export function formatCrmDealNumber(deal: Pick<CrmDeal, 'deal_number'>): string 
 
 /** Nome do cliente com fallbacks: empresa → nome → e-mail → telefone. */
 export function getCrmDealClientLabel(
-  deal: Pick<CrmDeal, 'client_company' | 'client_name' | 'client_email' | 'client_phone'>,
+  deal: Pick<CrmDeal, 'client_company' | 'client_email' | 'client_name' | 'client_phone'>,
 ): string {
   const company = deal.client_company?.trim();
   const name = deal.client_name?.trim();
