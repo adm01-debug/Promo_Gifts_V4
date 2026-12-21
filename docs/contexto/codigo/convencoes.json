@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): inferência de local de gravação só aprende de configuração manual ou modelo aprovado (#5625)",
    "fix(db): fotos de área novas entram só onde o produto ainda não tem o arquivo (20261226080000) (#5624)",
    "chore: ratchet semanal — baselines melhoraram (#5450)",
    "fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)",
-   "chore(db): recibo retroativo das migrations R1 110000 e 120000, aplicadas fora do workflow (#5621)",
-   "docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)"
+   "chore(db): recibo retroativo das migrations R1 110000 e 120000, aplicadas fora do workflow (#5621)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

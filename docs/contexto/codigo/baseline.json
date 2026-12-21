@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5dab4be7663728582a9b6243637a7ac52f00e57e",
+  "commit": "9fa49d8031987bdaa2e4ee0d8dd3704c202c9b18",
   "branch": "main",
-  "data_commit": "2026-12-21T08:40:02-03:00",
+  "data_commit": "2026-12-21T09:29:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "9fa49d80",
+    "data": "2026-12-21",
+    "assunto": "fix(db): inferência de local de gravação só aprende de configuração manual ou modelo aprovado (#5625)"
+   },
    {
     "sha": "5dab4be7",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "1adb04d8",
     "data": "2026-12-16",
     "assunto": "fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)"
-   },
-   {
-    "sha": "24c6eba1",
-    "data": "2026-12-16",
-    "assunto": "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)"
    }
   ],
-  "arquivos_mudados_7d": 267,
+  "arquivos_mudados_7d": 262,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 162
+    "mudancas": 161
    },
    {
     "pasta": "src/components/quotes",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "src/hooks/admin",
-    "mudancas": 105
+    "mudancas": 104
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -188,11 +188,11 @@
     "mudancas": 86
    },
    {
-    "pasta": "src/components/mockup",
-    "mudancas": 79
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 80
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "pasta": "src/components/mockup",
     "mudancas": 79
    }
   ],
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 79
+    "mudancas": 80
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 70
+    "mudancas": 69
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13172,
+  "arquivos_total": 13174,
   "arquivos_codigo": 6643,
   "linhas_codigo": 1209969,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 618,
-  "migrations": 3436,
+  "migrations": 3437,
   "cron_jobs": 192,
   "testes": 3173,
   "workflows": 94,

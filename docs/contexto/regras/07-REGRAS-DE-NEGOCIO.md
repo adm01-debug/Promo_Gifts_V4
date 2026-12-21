@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5dab4be766` · branch `main` · 2026-12-21 11:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9fa49d8031` · branch `main` · 2026-12-21 13:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -7996,4 +7996,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
 | MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
-| … +1779 linhas — lista completa em `context.json` | |
+| … +1781 linhas — lista completa em `context.json` | |
