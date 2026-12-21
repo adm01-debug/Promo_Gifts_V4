@@ -36,7 +36,6 @@ import {
   Filter,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatProductPrice } from '@/lib/format';
 import { useSupplierComparison, type Product, type SupplierComparisonSort } from '@/hooks/products';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -117,8 +116,8 @@ export function SupplierComparisonModal({
     sortBy,
   });
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const formatCurrency = (value: number) => (value > 0 ? brl.format(value) : 'Sob consulta');
 
   const formatPercent = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)}%`;
 
@@ -404,11 +403,7 @@ export function SupplierComparisonModal({
 
         <ScrollArea className="flex-1 p-6">
           <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-5">
-            <KPICard
-              label="Menor Preço"
-              value={formatProductPrice(lowestPrice, formatCurrency)}
-              color="success"
-            />
+            <KPICard label="Menor Preço" value={formatCurrency(lowestPrice)} color="success" />
             <KPICard
               label="Maior Estoque"
               value={`${highestStock.toLocaleString()} un.`}
@@ -708,11 +703,11 @@ function ComparisonRow({
                 isLowestPrice ? 'text-success' : 'text-foreground',
               )}
             >
-              {formatProductPrice(p.price, formatCurrency)}
+              {formatCurrency(p.price)}
             </span>
           </div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
-            Ticket: {formatProductPrice(p.price * p.minQuantity, formatCurrency)}
+            Ticket: {formatCurrency(p.price * p.minQuantity)}
           </span>
         </div>
       </TableCell>
@@ -737,8 +732,8 @@ function ComparisonRow({
             </div>
             {priceDiff !== 0 && (
               <span className="text-[10px] font-bold tabular-nums text-muted-foreground/60">
-                {priceDiff > 0 ? '+' : ''}
-                {formatCurrency(priceDiff)}/un
+                {priceDiff > 0 ? '+' : '-'}
+                {formatCurrency(Math.abs(priceDiff))}/un
               </span>
             )}
           </div>
@@ -839,9 +834,7 @@ function ComparisonCard({
             Preço Unitário
           </p>
           <div className="flex flex-col">
-            <span className="text-xl font-black tabular-nums">
-              {formatProductPrice(p.price, formatCurrency)}
-            </span>
+            <span className="text-xl font-black tabular-nums">{formatCurrency(p.price)}</span>
             {!isBase && (
               <span
                 className={cn(

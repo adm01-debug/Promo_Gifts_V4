@@ -274,11 +274,9 @@ export function ProductDetailHero({
             )}
             <div className="relative flex flex-col gap-4">
               <div>
-                {product.price > 0 && (
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/60 xl:text-[11px]">
-                    A partir de
-                  </p>
-                )}
+                <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/60 xl:text-[11px]">
+                  {product.price > 0 ? 'A partir de' : 'Valor'}
+                </p>
                 <div className="flex items-baseline gap-1.5" data-testid="pdp-price-row">
                   <span
                     data-testid="pdp-price-value"
@@ -286,14 +284,12 @@ export function ProductDetailHero({
                   >
                     {product.price > 0 ? formatCurrency(product.price) : 'Preço a consultar'}
                   </span>
-                  {product.price > 0 && (
-                    <span
-                      data-testid="pdp-price-unit"
-                      className="text-xs font-medium text-muted-foreground/50"
-                    >
-                      /un
-                    </span>
-                  )}
+                  <span
+                    data-testid="pdp-price-unit"
+                    className="text-xs font-medium text-muted-foreground/50"
+                  >
+                    {product.price > 0 && '/un'}
+                  </span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <PriceFreshnessBadge
