@@ -841,6 +841,7 @@ Uso e tamanho em `stats.md`.
 | public.product_images | idx_fk_product_images_variant_id | btree | variant_id | não | sim |  |
 | public.product_images | idx_pi_canonical | btree | canonical_image_id | não | sim | `(canonical_image_id IS NOT NULL)` |
 | public.product_images | idx_pi_cf_sync_status | btree | cf_sync_status | não | sim | `(cf_sync_status <> 'verified'::text)` |
+| public.product_images | idx_pi_content_hash | btree | content_hash | não | sim | `(content_hash IS NOT NULL)` |
 | public.product_images | idx_pi_keyset_cover | btree | id, product_id, variant_id, supplier_code, url_cdn, is_primary, is_og_image, image_type, is_active, organization_id | não | sim |  |
 | public.product_images | idx_product_images_blurhash_null | btree | is_primary, id | não | sim | `((blurhash IS NULL) AND (cf_sync_status = 'verified'::text) AND (deleted_at IS NULL) AND ((format)::text = ANY (ARRAY['jpeg'::text, 'png'::text, 'webp'::text, 'gif'::text])))` |
 | public.product_images | idx_product_images_cf_verified_at | btree | cf_verified_at | não | sim | `((cf_sync_status = 'verified'::text) AND (is_active = true))` |

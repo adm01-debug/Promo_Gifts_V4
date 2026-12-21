@@ -242347,6 +242347,20 @@
       },
       {
         "columns": [
+          "content_hash"
+        ],
+        "definition": "CREATE INDEX idx_pi_content_hash ON public.product_images USING btree (content_hash) WHERE (content_hash IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_pi_content_hash",
+        "predicate": "(content_hash IS NOT NULL)",
+        "schema": "public",
+        "table": "product_images"
+      },
+      {
+        "columns": [
           "id",
           "product_id",
           "variant_id",
@@ -272608,6 +272622,12 @@
         "statements": 7,
         "statements_sha": "6cb210d34378256b",
         "version": "20261226070000"
+      },
+      {
+        "name": "indice_hash_das_fotos_volta",
+        "statements": 2,
+        "statements_sha": "aa66c3391003e2c1",
+        "version": "20261226090000"
       }
     ],
     "policies": [

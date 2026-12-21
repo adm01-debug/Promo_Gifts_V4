@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-21 11:26 UTC
+
+- **indexes** adicionado (1): `public.idx_pi_content_hash`
+- **migrations** adicionado (1): `20261226090000_indice_hash_das_fotos_volta`
+
 ## 2026-12-17 05:02 UTC
 
 - **colunas** adicionado (6): `archive.foto_area_cor_20261216.cor_antes`, `archive.foto_area_cor_20261216.cor_depois`, `archive.foto_area_cor_20261216.guardado_em`, `archive.foto_area_cor_20261216.id`, `archive.foto_area_cor_20261216.var_antes`, `archive.foto_area_cor_20261216.var_depois`

@@ -3444,3 +3444,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261226050000 | [so_marcas_site_402_volta_para_fila](migrations/20261226050000_so_marcas_site_402_volta_para_fila.sql) | 3 |
 | 20261226060000 | [cores_regra_e_variacoes_restantes](migrations/20261226060000_cores_regra_e_variacoes_restantes.sql) | 20 |
 | 20261226070000 | [foto_de_area_spot_na_cor_certa](migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql) | 7 |
+| 20261226090000 | [indice_hash_das_fotos_volta](migrations/20261226090000_indice_hash_das_fotos_volta.sql) | 2 |
