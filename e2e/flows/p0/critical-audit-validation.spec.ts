@@ -105,9 +105,12 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     // Pegar o primeiro produto
     const firstProduct = page.locator('[data-testid="product-card"]').first();
     await expect(firstProduct).toBeVisible();
-    
-    // Clicar para ver detalhes
-    await firstProduct.click();
+
+    // Clicar no NOME abre o detalhe. O centro do card cai no seletor de cores
+    // (`role="radiogroup"`, ProductColorSwatches.tsx) e o ProductCard
+    // intencionalmente não navega nesse alvo — troca a cor. Mesma estratégia
+    // da spec irmã 03b-product-thumb-quickview.spec.ts:254-268.
+    await firstProduct.locator('[data-testid="product-card-name"]').click();
     await expect(page).toHaveURL(/\/produto\//);
     
     // Clicar em "Novo Orçamento" no FAB global.
