@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3435,
+ "migrations": 3436,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -37202,6 +37202,11 @@
     {
      "nome": "idx_pi_canonical",
      "colunas": "canonical_image_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_pi_content_hash",
+     "colunas": "content_hash",
      "unico": false
     },
     {

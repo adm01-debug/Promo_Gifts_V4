@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)",
    "chore(db): recibo retroativo das migrations R1 110000 e 120000, aplicadas fora do workflow (#5621)",
    "docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)",
    "feat(ecossistema): telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 (#5610)",
-   "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)",
-   "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)"
+   "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

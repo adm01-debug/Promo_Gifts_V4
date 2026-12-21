@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7ac8ecb5bd6a0601374c205234da97831a3d6fee",
+  "commit": "147412336b883f945072fd2cbd1b807b2e9a32ee",
   "branch": "main",
-  "data_commit": "2026-12-21T07:51:32-03:00",
+  "data_commit": "2026-12-21T07:59:44-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "14741233",
+    "data": "2026-12-21",
+    "assunto": "fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)"
+   },
    {
     "sha": "7ac8ecb5",
     "data": "2026-12-21",
@@ -126,14 +131,9 @@
     "sha": "0cf936c1",
     "data": "2026-12-16",
     "assunto": "fix(db): itens da Só Marcas parados pelo HTTP 402 voltam à fila do site (#5503)"
-   },
-   {
-    "sha": "71e9cca5",
-    "data": "2026-12-16",
-    "assunto": "chore(db): retrato de rotinas com a conferência de preço pela API (#5514)"
    }
   ],
-  "arquivos_mudados_7d": 264,
+  "arquivos_mudados_7d": 266,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 77
+    "mudancas": 78
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13170,
+  "arquivos_total": 13172,
   "arquivos_codigo": 6643,
   "linhas_codigo": 1209969,
   "rotas": 175,
@@ -326,7 +326,7 @@
   "hooks": 810,
   "edge_functions": 116,
   "tabelas": 618,
-  "migrations": 3435,
+  "migrations": 3436,
   "cron_jobs": 192,
   "testes": 3173,
   "workflows": 94,
