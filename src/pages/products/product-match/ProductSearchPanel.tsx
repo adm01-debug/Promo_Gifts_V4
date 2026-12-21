@@ -17,6 +17,7 @@ import {
 import Fuse from 'fuse.js';
 
 function formatPrice(value: number) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 'Sob consulta';
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 }
 

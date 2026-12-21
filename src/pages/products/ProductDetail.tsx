@@ -137,7 +137,7 @@ export default function ProductDetail() {
         name: it.name,
         sku: it.sku,
         category: it.category_name || product?.category?.name || 'Brindes',
-        priceRange: formatCurrency(it.price),
+        priceRange: it.price > 0 ? formatCurrency(it.price) : 'Sob consulta',
         imageUrl: it.image_url,
         tags: [it.supplier_name].filter(Boolean) as string[],
       })),

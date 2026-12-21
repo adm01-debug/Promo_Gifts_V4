@@ -53,7 +53,9 @@ export function OtherSuppliersRow({ product, formatCurrency, onAddToCompare }: P
               </div>
               <div className="shrink-0 text-right">
                 <p className="font-bold tabular-nums text-primary">
-                  {formatCurrency(alt.product.price)}
+                  {Number.isFinite(alt.product.price) && alt.product.price > 0
+                    ? formatCurrency(alt.product.price)
+                    : 'Sob consulta'}
                 </p>
                 {alt.priceDiff < 0 && (
                   <Badge className="gap-0.5 border-success/30 bg-success/15 text-[9px] text-success hover:bg-success/20">

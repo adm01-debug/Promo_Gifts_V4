@@ -38,6 +38,19 @@ export function formatUnitPrice(value: number): string {
 }
 
 /**
+ * Formata um preço de produto, tratando preço ausente (0/nulo — ex.: sale_price nulo
+ * no catálogo) como "Sob consulta" em vez de exibir "R$ 0,00".
+ */
+export function formatProductPrice(
+  value: number | null | undefined,
+  format: (v: number) => string = formatCurrency,
+): string {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? format(value)
+    : 'Sob consulta';
+}
+
+/**
  * Arredondamento Half-up para 2 casas decimais.
  * SSOT para persistência monetária e cálculos de impostos/margens.
  */
