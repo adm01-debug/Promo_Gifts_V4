@@ -304,9 +304,13 @@ BEGIN
     unit_price = EXCLUDED.unit_price,
     subtotal = EXCLUDED.subtotal;
 
+  -- synced_to_bitrix e mantido como espelho de "sincronizado com o CRM":
+  -- chips/relatorios da tela de orcamentos dependem da coluna e continuam
+  -- funcionando com o CRM interno, sem leitura de coluna legada do Bitrix.
   UPDATE public.quotes
     SET crm_deal_id = v_deal.id,
-        crm_synced_at = now()
+        crm_synced_at = now(),
+        synced_to_bitrix = true
   WHERE id = p_quote_id;
 
   RETURN jsonb_build_object(

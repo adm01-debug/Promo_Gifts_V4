@@ -18,6 +18,9 @@ BEGIN
   IF (SELECT crm_deal_id FROM public.quotes WHERE id = 'aaaaaaaa-0000-0000-0000-000000000001') IS NULL THEN
     RAISE EXCEPTION 'quotes.crm_deal_id nao gravado';
   END IF;
+  IF (SELECT synced_to_bitrix FROM public.quotes WHERE id = 'aaaaaaaa-0000-0000-0000-000000000001') IS NOT TRUE THEN
+    RAISE EXCEPTION 'quotes.synced_to_bitrix nao marcado (chips de sync ficariam errados)';
+  END IF;
   IF (SELECT amount FROM public.crm_deals) <> 1500.00 THEN RAISE EXCEPTION 'valor errado'; END IF;
   v_title := 'Or' || chr(231) || 'amento ORC-1001 ' || chr(8212) || ' Acme Brindes';
   IF (SELECT title FROM public.crm_deals) <> v_title THEN

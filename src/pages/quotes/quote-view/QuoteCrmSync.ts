@@ -136,7 +136,9 @@ export async function syncQuoteToCrm({
       const { error: updateError } = await supabase
         // rls-allow: update por id; RLS valida ownership
         .from('quotes')
-        .update({ status: 'sent' })
+        // synced_to_bitrix é o espelho de "sincronizado com o CRM" usado pelos
+        // chips/relatórios da lista; a RPC grava, mas RLS pode barrar a linha.
+        .update({ status: 'sent', synced_to_bitrix: true })
         .eq('id', quoteId);
       if (updateError) throw updateError;
     } catch (err) {
@@ -152,12 +154,14 @@ export async function syncQuoteToCrm({
     { newValue: dealId ?? undefined },
   );
 
+  const crmFields: Partial<Quote> = {
+    ...(dealId ? { crm_deal_id: dealId } : {}),
+    synced_to_bitrix: true,
+  };
+
   if (!updatePersisted) {
     toast.warning('Enviado ao CRM Promo, mas o status do orçamento não foi atualizado');
-    return {
-      success: true,
-      updatedQuote: dealId ? { crm_deal_id: dealId } : {},
-    };
+    return { success: true, updatedQuote: crmFields };
   }
 
   toast.success(data.message || 'Orçamento enviado ao CRM Promo!');
@@ -166,7 +170,7 @@ export async function syncQuoteToCrm({
     success: true,
     updatedQuote: {
       ...(canTransitionToSent ? { status: 'sent' as const } : {}),
-      ...(dealId ? { crm_deal_id: dealId } : {}),
+      ...crmFields,
     },
   };
 }

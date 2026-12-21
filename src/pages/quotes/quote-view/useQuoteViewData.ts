@@ -246,25 +246,22 @@ export function useQuoteViewData(id: string | undefined) {
     toast.success('WhatsApp aberto!');
   };
 
-  const handleSyncBitrix = async () => {
+  const handleSyncCrm = async () => {
     if (!quote || !proposalData) return;
-    setSyncingTarget((prev) => prev ?? 'bitrix');
+    setSyncingTarget((prev) => prev ?? 'crm');
     try {
-      const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-      const result = await syncQuoteToBitrix({
+      const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+      const result = await syncQuoteToCrm({
         quote,
         proposalData,
-        bitrixCompanyId,
-        userEmail: user?.email,
         logQuoteHistory,
-        onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
       });
       if (result.success && result.updatedQuote) {
         setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
-      toast.error('Erro ao sincronizar com Bitrix24', { description: msg });
+      toast.error('Erro ao enviar ao CRM Promo', { description: msg });
     } finally {
       setSyncingTarget(null);
     }
@@ -292,18 +289,15 @@ export function useQuoteViewData(id: string | undefined) {
     if (!quote || !proposalData) return;
     setSyncingTarget('all');
     try {
-      // Bitrix primeiro (transiciona status→sent). PC em seguida, independente do
+      // CRM Promo primeiro (transiciona status→sent). PC em seguida, independente do
       // resultado — falha em um destino não bloqueia o outro.
       const results = await Promise.allSettled([
         (async () => {
-          const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-          const r = await syncQuoteToBitrix({
+          const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+          const r = await syncQuoteToCrm({
             quote,
             proposalData,
-            bitrixCompanyId,
-            userEmail: user?.email,
             logQuoteHistory,
-            onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
           });
           if (r.success && r.updatedQuote) {
             setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
@@ -339,7 +333,6 @@ export function useQuoteViewData(id: string | undefined) {
     quoteLoadError,
     loadQuote,
     clientCnpj,
-    bitrixCompanyId,
     isGeneratingPDF,
     isSyncing,
     syncingTarget,
@@ -350,7 +343,7 @@ export function useQuoteViewData(id: string | undefined) {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
+    handleSyncCrm,
     handleSyncPromoChampions,
     handleSyncAll,
     // Quotes
