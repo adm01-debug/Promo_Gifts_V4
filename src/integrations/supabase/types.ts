@@ -6673,7 +6673,8 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }      cron_job_timeout_map: {
+      }
+      cron_job_timeout_map: {
         Row: {
           description: string | null
           jobname: string
