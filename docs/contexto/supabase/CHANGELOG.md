@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-21 12:33 UTC
+
+- **colunas** adicionado (8): `archive.foto_area_tamanho_20261216.canonical_image_id`, `archive.foto_area_tamanho_20261216.content_hash`, `archive.foto_area_tamanho_20261216.file_size_bytes`, `archive.foto_area_tamanho_20261216.guardado_em`, `archive.foto_area_tamanho_20261216.height_px`, `archive.foto_area_tamanho_20261216.id`, `archive.foto_area_tamanho_20261216.is_shared`, `archive.foto_area_tamanho_20261216.width_px`
+- **migrations** adicionado (1): `20261226080000_foto_de_area_spot_tamanho_500_e_faltantes`
+- **tabelas** adicionado (1): `archive.foto_area_tamanho_20261216`
+
 ## 2026-12-21 11:26 UTC
 
 - **indexes** adicionado (1): `public.idx_pi_content_hash`

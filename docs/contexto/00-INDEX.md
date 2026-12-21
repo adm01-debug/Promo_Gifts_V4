@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-21 11:48 UTC · HEAD `5dab4be766` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-21 12:40 UTC · HEAD `5dab4be766` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 5 min atrás |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 22 min atrás |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 2 min atrás |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 57 min atrás |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 7 min atrás |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 55 min atrás |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -67,6 +67,7 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/archive/cores_unificadas_20261216.md`
 - `docs/contexto/supabase/tables/archive/favorite_item_reactions.md`
 - `docs/contexto/supabase/tables/archive/foto_area_cor_20261216.md`
+- `docs/contexto/supabase/tables/archive/foto_area_tamanho_20261216.md`
 - `docs/contexto/supabase/tables/archive/magic_up_comments.md`
 - `docs/contexto/supabase/tables/archive/magic_up_public_shares.md`
 - `docs/contexto/supabase/tables/archive/notification_templates.md`
@@ -107,8 +108,7 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/ai_models.md`
 - `docs/contexto/supabase/tables/public/ai_providers.md`
 - `docs/contexto/supabase/tables/public/ai_routing_decisions.md`
-- `docs/contexto/supabase/tables/public/ai_usage_events.md`
-- … +472
+- … +473
 
 </details>
 
