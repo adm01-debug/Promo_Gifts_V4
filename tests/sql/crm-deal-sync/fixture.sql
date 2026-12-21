@@ -1,5 +1,5 @@
--- Espelho m?nimo do schema real que a migration 20261221120000 toca.
--- Cria s? o que ela referencia: auth.uid(), helpers de papel, quotes e quote_items.
+-- Espelho minimo do schema real que a migration 20261221120000 toca.
+-- Cria so o que ela referencia: auth.uid(), helpers de papel, quotes e quote_items.
 
 CREATE SCHEMA IF NOT EXISTS auth;
 
@@ -56,7 +56,7 @@ CREATE ROLE authenticated;
 CREATE ROLE anon;
 CREATE ROLE service_role;
 
--- Fixtures: vendedor dono, vendedor intruso, admin; 2 or?amentos.
+-- Fixtures: vendedor dono, vendedor intruso, admin; 2 orcamentos.
 INSERT INTO public.profiles (id, role) VALUES
   ('11111111-1111-1111-1111-111111111111', 'vendedor'),
   ('22222222-2222-2222-2222-222222222222', 'vendedor'),
@@ -69,7 +69,7 @@ VALUES
    'Maria Souza', 'Acme Brindes', '11111111-1111-1111-1111-111111111111',
    '11111111-1111-1111-1111-111111111111', 'pending', 1500.00),
   ('aaaaaaaa-0000-0000-0000-000000000002', 'ORC-1002', gen_random_uuid(),
-   'Jo?o Lima', NULL, '22222222-2222-2222-2222-222222222222',
+   'Joao Lima', NULL, '22222222-2222-2222-2222-222222222222',
    '22222222-2222-2222-2222-222222222222', 'draft', 300.00);
 
 INSERT INTO public.quote_items (quote_id, product_name, product_sku, quantity, unit_price, subtotal)
