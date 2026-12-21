@@ -278,8 +278,8 @@ BEGIN
   IF v_deal.deleted_at IS NOT NULL THEN
     RAISE EXCEPTION 'reenvio explicito deveria limpar deleted_at';
   END IF;
-  IF v_deal.stage <> 'negotiation' OR v_deal.status <> 'open' OR v_deal.stage_source <> 'quote' THEN
-    RAISE EXCEPTION 'reenvio apos reviver deveria voltar a etapa do orcamento: % / % / %',
+  IF v_deal.stage <> 'negotiation' OR v_deal.status <> 'open' OR v_deal.stage_source <> 'manual' THEN
+    RAISE EXCEPTION 'reenvio nao deveria desfazer etapa manual: % / % / %',
       v_deal.stage, v_deal.status, v_deal.stage_source;
   END IF;
 END $$;
