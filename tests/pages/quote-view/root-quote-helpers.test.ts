@@ -1,4 +1,3 @@
-import type { Dispatch, SetStateAction } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Quote } from '@/hooks/quotes/quoteTypes';
 import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
@@ -15,18 +14,17 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: mocks.from,
   },
 }));
-// A chamada da edge passa pelo wrapper SSOT `invokeEdge` (QuoteActionHandlers.ts:15 e
-// QuoteBitrixSync.ts:12) — nao mais por supabase.functions.invoke. O mock fica na
-// fronteira real, igual ao resto da suite (ex. tests/components/kit-builder/KitAIPromptDialog.test.tsx:13).
+// A chamada da edge passa pelo wrapper SSOT `invokeEdge` (QuoteBitrixSync.ts:12) —
+// nao mais por supabase.functions.invoke. O mock fica na fronteira real, igual ao resto
+// da suite (ex. tests/components/kit-builder/KitAIPromptDialog.test.tsx:13).
 vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge: mocks.invoke }));
 vi.mock('@/utils/proposalPdfReactGenerator', () => ({ generateProposalPDFv2: mocks.pdf, downloadPDF: mocks.download }));
 vi.mock('@/lib/crm-db', () => ({ selectCrmById: mocks.crm }));
 vi.mock('sonner', () => ({ toast: { success: mocks.success, warning: mocks.warning, error: mocks.error } }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: mocks.warnLog, error: mocks.errorLog } }));
 
-import { buildWhatsAppUrl, calcPersTotal, formatCNPJ, formatCurrency, handleDownloadPDF, handleSyncBitrix } from '@/pages/quotes/quote-view/QuoteActionHandlers';
+import { buildWhatsAppUrl, calcPersTotal, formatCNPJ, formatCurrency, handleDownloadPDF } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { syncQuoteToBitrix } from '@/pages/quotes/quote-view/QuoteBitrixSync';
-import { selectCrmById } from '@/lib/crm-db';
 
 const QUOTE_ID = '11111111-1111-4111-8111-111111111111';
 const proposal: ProposalTemplateData = {
@@ -34,8 +32,7 @@ const proposal: ProposalTemplateData = {
   client: { name: 'Cliente' }, seller: { name: 'Vendedor' }, items: [], subtotal: 100, total: 100,
 };
 const pdf = new Blob(['test PDF'], { type: 'application/pdf' });
-// status 'pending': unico status aceito pelos DOIS helpers hoje (handleSyncBitrix recusa
-// 'draft' — QuoteActionHandlers.ts:87-92; syncQuoteToBitrix recusa status final —
+// status 'pending': aceito por syncQuoteToBitrix (recusa status final —
 // QuoteBitrixSync.ts:47-50) e com transicao -> 'sent' valida (quote-status-config.ts:123).
 function quote(overrides: Partial<Quote> = {}): Quote {
   return {
@@ -46,17 +43,12 @@ function quote(overrides: Partial<Quote> = {}): Quote {
     ...overrides,
   };
 }
-type Helper = 'actions' | 'sync';
-const helpers: Helper[] = ['actions', 'sync'];
-async function run(helper: Helper, current = quote(), companyId: string | null = 'company-1') {
+async function run(current = quote(), companyId: string | null = 'company-1') {
   const history = vi.fn<(id: string, action: string, description: string, meta?: Record<string, unknown>) => Promise<void>>().mockResolvedValue();
-  const setQuote = vi.fn<Dispatch<SetStateAction<Quote | null>>>();
   const found = vi.fn();
   const common = { quote: current, proposalData: proposal, bitrixCompanyId: companyId, userEmail: 'seller@example.test', logQuoteHistory: history };
-  const result = helper === 'actions'
-    ? await handleSyncBitrix({ ...common, setQuote, selectCrmById })
-    : await syncQuoteToBitrix({ ...common, onBitrixCompanyIdFound: found });
-  return { result, history, setQuote, found };
+  const result = await syncQuoteToBitrix({ ...common, onBitrixCompanyIdFound: found });
+  return { result, history, found };
 }
 beforeEach(() => {
   vi.resetAllMocks();
@@ -73,10 +65,10 @@ beforeEach(() => {
   mocks.crm.mockResolvedValue({ bitrix_company_id: 'crm-company' });
 });
 
-describe.each(helpers)('%s root quote synchronization', helper => {
+describe('root quote synchronization', () => {
   it('accepts the actual Edge success envelope using ok', async () => {
     mocks.invoke.mockResolvedValue({ data: { ok: true, result: { quote_id: '123' } }, error: null });
-    await run(helper);
+    await run();
     expect(mocks.update).toHaveBeenCalledWith({ status: 'sent', bitrix_quote_id: '123' });
     expect(mocks.success).toHaveBeenCalledWith('Orçamento sincronizado com Bitrix24!');
   });
@@ -85,28 +77,27 @@ describe.each(helpers)('%s root quote synchronization', helper => {
     { ok: true, success: false },
   ])('retains both explicit success envelopes: %j', async flags => {
     mocks.invoke.mockResolvedValue({ data: { ...flags, result: null }, error: null });
-    const result = await run(helper);
+    const result = await run();
     expect(mocks.update).toHaveBeenCalledWith({ status: 'sent' });
     expect(result.history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', expect.any(String), { newValue: undefined });
   });
 
   it.each([{ ok: false }, { ok: false, success: false }])('never treats failure/nonboolean envelopes as success: %j', async flags => {
     mocks.invoke.mockResolvedValue({ data: { ...flags, result: { quote_id: '123' } }, error: null });
-    await expect(run(helper)).rejects.toThrow('Erro desconhecido');
+    await expect(run()).rejects.toThrow('Erro desconhecido');
     expect(mocks.update).not.toHaveBeenCalled();
     expect(mocks.success).not.toHaveBeenCalled();
   });
 
   it.each([undefined, ''])('blocks unsaved quote id %s before any external operation', async id => {
-    const result = await run(helper, quote({ id }), null);
+    const result = await run(quote({ id }), null);
     expect(mocks.error).toHaveBeenCalledWith('Orçamento sem identificador válido');
     expect(mocks.crm).not.toHaveBeenCalled();
     expect(mocks.pdf).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalled();
     expect(mocks.from).not.toHaveBeenCalled();
     expect(result.history).not.toHaveBeenCalled();
-    expect(result.setQuote).not.toHaveBeenCalled();
-    expect(result.result).toEqual(helper === 'sync' ? { success: false } : undefined);
+    expect(result.result).toEqual({ success: false });
   });
 
   it.each([
@@ -114,23 +105,23 @@ describe.each(helpers)('%s root quote synchronization', helper => {
     { company: { bitrix_id: '88' }, expected: '88' },
   ])('retains CRM company fallback and primary-field precedence $expected', async ({ company, expected }) => {
     mocks.crm.mockResolvedValue(company);
-    const result = await run(helper, quote(), null);
+    const result = await run(quote(), null);
     expect(mocks.crm).toHaveBeenCalledWith('companies', 'client-1');
     expect(mocks.invoke.mock.calls[0][1].body.bitrixCompanyId).toBe(expected);
-    if (helper === 'sync') expect(result.found).toHaveBeenCalledExactlyOnceWith(expected);
+    expect(result.found).toHaveBeenCalledExactlyOnceWith(expected);
   });
 
   it.each(['missing', 'rejected'])('stops without a company when CRM is %s', async mode => {
     if (mode === 'missing') mocks.crm.mockResolvedValue({});
     else mocks.crm.mockRejectedValue(new Error('CRM unavailable'));
-    await run(helper, quote(), null);
+    await run(quote(), null);
     expect(mocks.error).toHaveBeenCalledWith('Empresa sem ID Bitrix24', expect.objectContaining({ description: expect.any(String) }));
     expect(mocks.invoke).not.toHaveBeenCalled();
     expect(mocks.pdf).not.toHaveBeenCalled();
   });
 
   it.each([undefined, []])('retains empty/absent item guard', async items => {
-    await run(helper, quote({ items }));
+    await run(quote({ items }));
     expect(mocks.error).toHaveBeenCalledWith('Nenhum produto com ID Bitrix24');
     expect(mocks.pdf).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalled();
@@ -139,7 +130,7 @@ describe.each(helpers)('%s root quote synchronization', helper => {
   it('warns with color names while preserving the complete edge payload for mixed items', async () => {
     const current = quote();
     current.items?.push({ product_id: 'missing', product_name: 'Copo', color_name: 'Azul', quantity: 1, unit_price: 2 });
-    const result = await run(helper, current);
+    const result = await run(current);
     expect(mocks.warning).toHaveBeenCalledExactlyOnceWith('1 produto(s) excluído(s) da sincronização', { description: 'Sem ID Bitrix24: Copo - Azul', duration: 7000 });
     expect(mocks.invoke).toHaveBeenCalledWith('sync-quote-bitrix', { body: {
       quote: current, proposalData: proposal, pdfUrl: 'https://files.example.test/proposal.pdf', filename: 'proposta-ORC001.pdf',
@@ -151,15 +142,7 @@ describe.each(helpers)('%s root quote synchronization', helper => {
   });
 
   it.each(['draft', 'sent'] as const)('generates PDF with draft flag for %s', async status => {
-    if (status === 'draft' && helper === 'actions') {
-      // handleSyncBitrix recusa rascunho ANTES do PDF (QuoteActionHandlers.ts:87-92);
-      // a cobertura de isDraft:true segue viva pelo helper 'sync'.
-      await run(helper, quote({ status }));
-      expect(mocks.error).toHaveBeenCalledWith('Rascunho não pode ser sincronizado', expect.objectContaining({ description: expect.any(String) }));
-      expect(mocks.pdf).not.toHaveBeenCalled();
-      return;
-    }
-    await run(helper, quote({ status }));
+    await run(quote({ status }));
     expect(mocks.pdf).toHaveBeenCalledWith(proposal, { isDraft: status === 'draft' });
   });
 
@@ -167,7 +150,7 @@ describe.each(helpers)('%s root quote synchronization', helper => {
     if (mode === 'pdf') mocks.pdf.mockRejectedValue(new Error('PDF unavailable'));
     else if (mode === 'upload-throw') mocks.upload.mockRejectedValue(new Error('Upload unavailable'));
     else mocks.upload.mockResolvedValue({ error: { message: 'Storage denied' } });
-    await run(helper);
+    await run();
     expect(mocks.invoke).toHaveBeenCalledTimes(1);
     expect(mocks.invoke.mock.calls[0][1].body.pdfUrl).toBeUndefined();
     expect(mocks.success).toHaveBeenCalledWith('Sincronizado');
@@ -180,7 +163,7 @@ describe.each(helpers)('%s root quote synchronization', helper => {
     { data: null, error: null, expected: 'Erro desconhecido' },
   ])('propagates $expected and never marks failure as sent', async response => {
     mocks.invoke.mockResolvedValue(response);
-    await expect(run(helper)).rejects.toThrow(response.expected);
+    await expect(run()).rejects.toThrow(response.expected);
     expect(mocks.update).not.toHaveBeenCalled();
     expect(mocks.success).not.toHaveBeenCalled();
   });
@@ -204,21 +187,13 @@ describe.each(helpers)('%s root quote synchronization', helper => {
     { id: true, expected: undefined }, { id: [], expected: undefined },
   ])('normalizes response id $id without persisting nonfinite values', async ({ id, expected }) => {
     mocks.invoke.mockResolvedValue({ data: { ok: true, result: { quote_id: id } }, error: null });
-    const result = await run(helper);
+    const result = await run();
     const expectedUpdate = { status: 'sent', ...(expected ? { bitrix_quote_id: expected } : {}) };
     expect(mocks.update).toHaveBeenCalledExactlyOnceWith(expectedUpdate);
     expect(mocks.eq).toHaveBeenCalledExactlyOnceWith('id', QUOTE_ID);
     expect(result.history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', expect.any(String), { newValue: expected });
     expect(mocks.success).toHaveBeenCalledWith('Orçamento sincronizado com Bitrix24!');
-    if (helper === 'sync') expect(result.result).toEqual({ success: true, updatedQuote: expectedUpdate });
-    else {
-      const update = result.setQuote.mock.calls[0][0];
-      expect(typeof update).toBe('function');
-      if (typeof update === 'function') {
-        expect(update(quote())).toEqual({ ...quote(), ...expectedUpdate });
-        expect(update(null)).toBeNull();
-      }
-    }
+    expect(result.result).toEqual({ success: true, updatedQuote: expectedUpdate });
   });
 });
 
