@@ -102,7 +102,7 @@ export const CRM_DEAL_SOURCE_LABELS: Record<string, string> = {
 };
 
 export function isCrmDealStage(value: string | null | undefined): value is CrmDealStage {
-  return !!value && (CRM_DEAL_STAGE_ORDER as readonly string[]).includes(value);
+  return !!value && CRM_DEAL_STAGE_ORDER.some((stage) => stage === value);
 }
 
 export function getCrmDealStageLabel(stage: string | null | undefined): string {

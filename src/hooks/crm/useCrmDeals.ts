@@ -8,15 +8,76 @@
  * supervisor); a RLS já restringe o que cada usuário enxerga.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedRpc } from '@/lib/supabase-untyped';
-import type {
-  CrmDeal,
-  CrmDealItem,
-  CrmDealStage,
-  CrmDealStageSource,
-  CrmDealStatus,
-} from '@/types/crmDeals';
+import type { CrmDeal, CrmDealItem, CrmDealStage } from '@/types/crmDeals';
+
+const crmDealStageSchema = z.enum([
+  'new',
+  'qualified',
+  'proposal_sent',
+  'negotiation',
+  'won',
+  'lost',
+]);
+const crmDealStatusSchema = z.enum(['open', 'won', 'lost']);
+const crmDealStageSourceSchema = z.enum(['quote', 'manual']);
+
+const crmDealRowSchema = z.object({
+  id: z.string(),
+  quote_id: z.string(),
+  deal_number: z.coerce.number().nullable(),
+  organization_id: z.string().nullable(),
+  title: z.string(),
+  stage: crmDealStageSchema,
+  status: crmDealStatusSchema,
+  stage_source: crmDealStageSourceSchema,
+  amount: z.coerce.number(),
+  currency: z.string(),
+  quote_number: z.string().nullable(),
+  client_id: z.string().nullable(),
+  contact_id: z.string().nullable(),
+  client_name: z.string().nullable(),
+  client_company: z.string().nullable(),
+  client_email: z.string().nullable(),
+  client_phone: z.string().nullable(),
+  seller_id: z.string().nullable(),
+  pdf_url: z.string().nullable(),
+  source: z.string(),
+  created_by: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  last_synced_at: z.string(),
+  closed_at: z.string().nullable(),
+});
+
+const crmDealItemRowSchema = z.object({
+  id: z.string(),
+  deal_id: z.string(),
+  quote_item_id: z.string().nullable(),
+  product_id: z.string().nullable(),
+  product_sku: z.string().nullable(),
+  product_name: z.string(),
+  color_name: z.string().nullable(),
+  quantity: z.coerce.number(),
+  unit_price: z.coerce.number(),
+  subtotal: z.coerce.number(),
+  created_at: z.string(),
+});
+
+const crmDealStageUpdateResultSchema = z.object({
+  ok: z.boolean(),
+  code: z.string().optional(),
+  error: z.string().optional(),
+  deal_id: z.string().optional(),
+  deal_number: z.coerce.number().nullable().optional(),
+  stage: crmDealStageSchema.optional(),
+  status: crmDealStatusSchema.optional(),
+  stage_source: crmDealStageSourceSchema.optional(),
+  unchanged: z.boolean().optional(),
+  message: z.string().optional(),
+});
 
 export const crmDealsQueryKey = ['crm-deals'] as const;
 
@@ -33,11 +94,16 @@ export function useCrmDeals() {
         .select(
           'id,quote_id,deal_number,organization_id,title,stage,status,stage_source,amount,currency,quote_number,client_id,contact_id,client_name,client_company,client_email,client_phone,seller_id,pdf_url,source,created_by,created_at,updated_at,last_synced_at,closed_at',
         )
+        .is('deleted_at', null)
         .order('created_at', { ascending: false })
         .limit(500);
 
       if (error) throw new Error(error.message);
-      return (data ?? []) as CrmDeal[];
+      const parsed = z.array(crmDealRowSchema).safeParse(data ?? []);
+      if (!parsed.success) {
+        throw new Error('Resposta inválida ao carregar os negócios do CRM Promo.');
+      }
+      return parsed.data;
     },
     staleTime: 30_000,
   });
@@ -60,10 +126,16 @@ export function useCrmDeal(dealId: string | null | undefined) {
           'id,quote_id,deal_number,organization_id,title,stage,status,stage_source,amount,currency,quote_number,client_id,contact_id,client_name,client_company,client_email,client_phone,seller_id,pdf_url,source,created_by,created_at,updated_at,last_synced_at,closed_at',
         )
         .eq('id', dealId)
+        .is('deleted_at', null)
         .maybeSingle();
 
       if (dealError) throw new Error(dealError.message);
       if (!deal) return null;
+
+      const parsedDeal = crmDealRowSchema.safeParse(deal);
+      if (!parsedDeal.success) {
+        throw new Error('Resposta inválida ao carregar o negócio do CRM Promo.');
+      }
 
       const { data: items, error: itemsError } = await supabase
         .from('crm_deal_items')
@@ -75,7 +147,12 @@ export function useCrmDeal(dealId: string | null | undefined) {
 
       if (itemsError) throw new Error(itemsError.message);
 
-      return { deal: deal as CrmDeal, items: (items ?? []) as CrmDealItem[] };
+      const parsedItems = z.array(crmDealItemRowSchema).safeParse(items ?? []);
+      if (!parsedItems.success) {
+        throw new Error('Resposta inválida ao carregar os itens do negócio.');
+      }
+
+      return { deal: parsedDeal.data, items: parsedItems.data };
     },
     enabled: !!dealId,
     staleTime: 30_000,
@@ -87,18 +164,7 @@ export interface UpdateCrmDealStageInput {
   stage: CrmDealStage;
 }
 
-export interface UpdateCrmDealStageResult {
-  ok: boolean;
-  code?: string;
-  error?: string;
-  deal_id?: string;
-  deal_number?: number | null;
-  stage?: CrmDealStage;
-  status?: CrmDealStatus;
-  stage_source?: CrmDealStageSource;
-  unchanged?: boolean;
-  message?: string;
-}
+export type UpdateCrmDealStageResult = z.infer<typeof crmDealStageUpdateResultSchema>;
 
 /**
  * Move o negócio para outra etapa do funil. Fechar em `won`/`lost` zera ou
@@ -117,7 +183,11 @@ export function useUpdateCrmDealStage() {
       if (error) {
         throw new Error(error.message || 'Não foi possível atualizar a etapa do negócio.');
       }
-      const result = (data ?? {}) as UpdateCrmDealStageResult;
+      const parsed = crmDealStageUpdateResultSchema.safeParse(data ?? {});
+      if (!parsed.success) {
+        throw new Error('Resposta inesperada ao atualizar a etapa do negócio.');
+      }
+      const result = parsed.data;
       if (!result.ok) {
         throw new Error(result.error || 'Não foi possível atualizar a etapa do negócio.');
       }

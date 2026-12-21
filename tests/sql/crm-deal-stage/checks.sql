@@ -218,4 +218,70 @@ BEGIN
   END;
 END $$;
 
+\echo '14. soft-delete: coluna/índice existem, RLS esconde o negócio deletado e a RPC nao move'
+DO $$
+DECLARE v_id uuid;
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_name = 'crm_deals' AND column_name = 'deleted_at'
+       AND data_type = 'timestamp with time zone' AND is_nullable = 'YES'
+  ) THEN
+    RAISE EXCEPTION 'coluna crm_deals.deleted_at ausente ou fora do tipo/nullable esperado';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_indexes
+     WHERE schemaname = 'public' AND indexname = 'crm_deals_ativos_idx'
+  ) THEN
+    RAISE EXCEPTION 'indice parcial crm_deals_ativos_idx ausente';
+  END IF;
+  SELECT id INTO v_id FROM public.crm_deals WHERE quote_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+  UPDATE public.crm_deals SET deleted_at = now() WHERE id = v_id;
+  PERFORM set_config('test.deal_id', v_id::text, false);
+END $$;
+
+SET test.uid = '11111111-1111-1111-1111-111111111111';
+SET ROLE authenticated;
+DO $$
+DECLARE v_id uuid := current_setting('test.deal_id')::uuid; v_count integer;
+BEGIN
+  -- a RLS do vendedor precisa esconder o negocio soft-deletado e seus itens
+  SELECT count(*) INTO v_count FROM public.crm_deals
+   WHERE quote_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'RLS deveria esconder negocio soft-deletado do vendedor (viu %)', v_count;
+  END IF;
+  SELECT count(*) INTO v_count FROM public.crm_deal_items WHERE deal_id = v_id;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'itens do negocio soft-deletado continuam visiveis (%)', v_count;
+  END IF;
+  IF public.fn_update_crm_deal_stage(v_id, 'won')->>'code' <> 'NAO_ENCONTRADO' THEN
+    RAISE EXCEPTION 'RPC moveu negocio soft-deletado';
+  END IF;
+END $$;
+RESET ROLE;
+
+\echo '15. reenvio explicito do orcamento reviva o negocio soft-deletado'
+SET test.uid = '11111111-1111-1111-1111-111111111111';
+SET ROLE authenticated;
+DO $$
+DECLARE r jsonb;
+BEGIN
+  r := public.fn_sync_quote_to_crm('aaaaaaaa-0000-0000-0000-000000000001', NULL);
+  IF (r->>'ok')::boolean IS NOT TRUE THEN RAISE EXCEPTION 'reenvio nao revivou: %', r; END IF;
+END $$;
+RESET ROLE;
+DO $$
+DECLARE v_deal public.crm_deals%ROWTYPE;
+BEGIN
+  SELECT * INTO v_deal FROM public.crm_deals WHERE quote_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+  IF v_deal.deleted_at IS NOT NULL THEN
+    RAISE EXCEPTION 'reenvio explicito deveria limpar deleted_at';
+  END IF;
+  IF v_deal.stage <> 'negotiation' OR v_deal.status <> 'open' OR v_deal.stage_source <> 'quote' THEN
+    RAISE EXCEPTION 'reenvio apos reviver deveria voltar a etapa do orcamento: % / % / %',
+      v_deal.stage, v_deal.status, v_deal.stage_source;
+  END IF;
+END $$;
+
 \echo 'TODAS AS CHECAGENS PASSARAM'

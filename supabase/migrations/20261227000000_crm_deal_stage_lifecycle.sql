@@ -159,7 +159,9 @@ BEGIN
         ELSE EXCLUDED.status
       END) = 'open' THEN NULL
       ELSE coalesce(public.crm_deals.closed_at, now())
-    END
+    END,
+    -- Reenvio explícito do orçamento reviva um negócio que estava soft-deletado.
+    deleted_at = NULL
   RETURNING * INTO v_deal;
 
   -- Itens removidos do orçamento saem do negócio.
@@ -243,7 +245,10 @@ BEGIN
       'error', 'Etapa inválida para o negócio.');
   END IF;
 
-  SELECT * INTO v_deal FROM public.crm_deals WHERE id = p_deal_id FOR UPDATE;
+  SELECT * INTO v_deal
+    FROM public.crm_deals
+   WHERE id = p_deal_id AND deleted_at IS NULL
+   FOR UPDATE;
   IF NOT FOUND THEN
     RETURN jsonb_build_object('ok', false, 'code', 'NAO_ENCONTRADO',
       'error', 'Negócio não encontrado.');
