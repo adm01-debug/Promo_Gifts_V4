@@ -27,6 +27,7 @@ import {
   RefreshCw,
   Database,
   Briefcase,
+  Trophy,
   Workflow,
   Plug,
   Webhook,
@@ -59,6 +60,7 @@ import { ConnectionRowSourceBadge } from './ConnectionRowSourceBadge';
 const TYPE_META: Record<string, { label: string; Icon: typeof Database }> = {
   supabase: { label: 'Banco', Icon: Database },
   bitrix24: { label: 'Bitrix24', Icon: Briefcase },
+  promo_champions: { label: 'Promo Champions', Icon: Trophy },
   n8n: { label: 'n8n', Icon: Workflow },
   mcp: { label: 'MCP', Icon: Plug },
   webhook_outbound: { label: 'Webhook', Icon: Webhook },
