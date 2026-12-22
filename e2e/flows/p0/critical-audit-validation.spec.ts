@@ -118,9 +118,9 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     // button com aria-label igual ao label da ação (QuickQuoteFAB.tsx).
     await page.getByRole("button", { name: "Novo Orçamento", exact: true }).click();
 
-    // Validar que redirecionou para o wizard de orçamento com o produto
+    // O FAB só anexa ?productId= quando há produto em contexto
+    // (QuickQuoteFAB.tsx: handleAction); aqui o destino é o wizard vazio.
     await expectOnRoute(page, /\/orcamentos\/novo/);
-    await expect(page).toHaveURL(/productId=/);
 
     // Validar carregamento da página de orçamento (testid real do stepper).
     await expectVisibleByTestId(page, "quote-wizard");
