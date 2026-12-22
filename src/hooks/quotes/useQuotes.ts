@@ -346,6 +346,7 @@ export function useQuotes() {
       await quoteService.logHistory(quoteId, user.id, action, description, options);
     } catch (err) {
       logger.error('Error logging history:', err);
+      log.error('log_quote_history_failed', { quoteId, action, err });
     }
   };
 

@@ -5,6 +5,8 @@ import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGene
 import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import type { Quote } from '@/hooks/quotes';
 import { toast } from 'sonner';
+import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
+import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { normalizeCnpj } from '@/utils/masks';
