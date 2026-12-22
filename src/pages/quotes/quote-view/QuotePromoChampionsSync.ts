@@ -94,7 +94,7 @@ export async function syncQuoteToPromoChampions({
   }
 
   await logQuoteHistory(quoteId, 'sync_success', 'Sincronizado com Promo Champions', {
-    correlation_key: correlationKey,
+    metadata: { correlation_key: correlationKey },
     ...(updatedQuote ? { newValue: 'sent' } : {}),
   });
 

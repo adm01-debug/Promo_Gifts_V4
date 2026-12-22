@@ -16,7 +16,10 @@ vi.mock('@/integrations/supabase/client', () => ({
 // A chamada da edge passa pelo wrapper SSOT `invokeEdge` — nao por
 // supabase.functions.invoke. O mock fica na fronteira real, igual ao resto da suite
 // (ex. tests/components/kit-builder/KitAIPromptDialog.test.tsx:13).
-vi.mock('@/lib/edge/safeInvokeCall', () => ({ invokeEdge: mocks.invoke }));
+vi.mock('@/lib/edge/safeInvokeCall', () => ({
+  invokeEdge: mocks.invoke,
+  newIdempotencyKey: () => 'idem-test-key',
+}));
 vi.mock('@/utils/proposalPdfReactGenerator', () => ({ generateProposalPDFv2: mocks.pdf, downloadPDF: mocks.download }));
 vi.mock('sonner', () => ({ toast: { success: mocks.success, warning: mocks.warning, error: mocks.error } }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: mocks.warnLog, error: mocks.errorLog } }));
@@ -69,7 +72,7 @@ describe('root quote synchronization (Promo Champions)', () => {
     expect(mocks.eq).toHaveBeenCalledExactlyOnceWith('id', QUOTE_ID);
     expect(history).toHaveBeenCalledWith(QUOTE_ID, 'sync_started', 'Sincronização com Promo Champions iniciada');
     expect(history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', 'Sincronizado com Promo Champions', {
-      correlation_key: expect.any(String),
+      metadata: { correlation_key: expect.any(String) },
       newValue: 'sent',
     });
     expect(mocks.success).toHaveBeenCalledWith('Orçamento enviado ao Promo Champions!');
@@ -77,7 +80,7 @@ describe('root quote synchronization (Promo Champions)', () => {
     expect(result).toEqual({ success: true, updatedQuote: { status: 'sent' } });
   });
 
-  it.each(['draft', 'pending', 'expired', 'viewed'] as const)(
+  it.each(['draft', 'pending', 'expired'] as const)(
     'status %s transiciona para sent',
     async (status) => {
       const { result } = await run(quote({ status }));
@@ -86,14 +89,14 @@ describe('root quote synchronization (Promo Champions)', () => {
     },
   );
 
-  it.each(['approved', 'converted', 'cancelled', 'sent'] as const)(
+  it.each(['approved', 'converted', 'cancelled', 'sent', 'viewed'] as const)(
     'status %s não reescreve o status (sem transição válida)',
     async (status) => {
       const { result, history } = await run(quote({ status }));
       expect(mocks.update).not.toHaveBeenCalled();
       expect(result.updatedQuote).toBeUndefined();
       expect(history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', 'Sincronizado com Promo Champions', {
-        correlation_key: expect.any(String),
+        metadata: { correlation_key: expect.any(String) },
       });
     },
   );
