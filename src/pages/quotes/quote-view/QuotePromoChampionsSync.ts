@@ -11,6 +11,9 @@ import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import type { Quote } from '@/hooks/quotes';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+import { isValidQuoteTransition } from '@/lib/quote-status-config';
+import { isQuoteStatus } from '@/types/quote';
+import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 
 interface SyncPromoChampionsParams {
   quote: Quote;
@@ -27,7 +30,7 @@ export async function syncQuoteToPromoChampions({
   quote,
   userEmail,
   logQuoteHistory,
-}: SyncPromoChampionsParams): Promise<{ success: boolean }> {
+}: SyncPromoChampionsParams): Promise<{ success: boolean; updatedQuote?: Partial<Quote> }> {
   if (!quote.id) {
     toast.error('Orçamento sem identificador válido');
     return { success: false };
@@ -72,10 +75,30 @@ export async function syncQuoteToPromoChampions({
     throw new Error(msg);
   }
 
-  await logQuoteHistory(quoteId, 'sync_success', 'Sincronizado com Promo Champions', {
-    correlation_key: correlationKey,
+  // Transição `→ sent` vinha do fluxo Bitrix (removido). Passa pelo caminho único
+  // de escrita de status (CAS): só avança se o status atual permitir; sem isso o
+  // orçamento ficava 'draft'/'pending' na tela mesmo depois de enviado ao CRM.
+  let updatedQuote: Partial<Quote> | undefined;
+  if (isQuoteStatus(quote.status) && isValidQuoteTransition(quote.status, 'sent')) {
+    try {
+      await updateQuoteStatusSafely({
+        quoteId,
+        from: quote.status,
+        to: 'sent',
+        source: 'ui',
+      });
+      updatedQuote = { status: 'sent' };
+    } catch (err) {
+      logger.error('Failed to update quote status after Promo Champions sync', { err, quoteId });
+      toast.warning('Enviado ao Promo Champions, mas o status não foi atualizado para Enviado');
+    }
+  }
+
+  await logQuoteHistory(quoteId, 'sync_success', 'Orçamento enviado ao Promo Champions', {
+    metadata: { correlation_key: correlationKey },
+    ...(updatedQuote ? { newValue: 'sent' } : {}),
   });
 
   toast.success('Orçamento enviado ao Promo Champions!');
-  return { success: true };
+  return { success: true, ...(updatedQuote ? { updatedQuote } : {}) };
 }
