@@ -32,7 +32,10 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await expect(grid).toBeVisible();
 
     // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
-    await page.locator('[data-testid="layout-popover-trigger"]').click();
+    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
+    await layoutTrigger.scrollIntoViewIfNeeded();
+    await expect(layoutTrigger).toBeVisible();
+    await layoutTrigger.click();
     await page.locator('[data-testid="view-mode-list"]').click();
     await page.keyboard.press("Escape");
 
