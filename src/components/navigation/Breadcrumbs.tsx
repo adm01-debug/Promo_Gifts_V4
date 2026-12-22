@@ -34,6 +34,8 @@ const routeLabels: Record<string, string> = {
   produto: 'Produto',
   clientes: 'Clientes',
   orcamentos: 'Orçamentos',
+  crm: 'CRM',
+  negocios: 'Negócios',
   pedidos: 'Pedidos',
   simulador: 'Simulador',
   'mockup-generator': 'Mockups',
