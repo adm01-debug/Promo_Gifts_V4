@@ -8386,6 +8386,7 @@
    "src/components/mockup/MockupProductSelector.tsx",
    "src/components/mockup/MultiAreaManager.tsx",
    "src/components/mockup/TechniqueTooltip.tsx",
+   "src/components/mockup/TemplatePreview.tsx",
    "src/components/mockup/clientLogoFile.ts",
    "src/components/mockup/mockupTechnique.ts",
    "src/components/ui/ConfirmDialog.tsx",

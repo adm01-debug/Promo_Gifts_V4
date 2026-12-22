@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3470,
- "arestas": 13681,
+ "arestas": 13682,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 317
+   "importado_por": 318
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -620,7 +620,7 @@
   "src/components/layout/index.ts",
   "src/components/loading/index.ts",
   "src/components/mobile/index.ts",
-  "src/components/mockup/TemplatePreview.tsx"
+  "src/components/novelties/NoveltiesSection.tsx"
  ],
  "modulos_mais_acoplados": [
   {

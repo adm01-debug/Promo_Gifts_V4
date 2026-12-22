@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1166)",
-   "co-localizado (__tests__) (1132)",
+   "co-localizado (__tests__) (1133)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)",
    "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)",
    "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)",
    "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)",
-   "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)",
-   "chore: regera grafo do Graphify (graphifyy 0.9.91) (#5646)"
+   "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

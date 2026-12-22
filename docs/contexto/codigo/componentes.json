@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 1482,
- "orfaos": 128,
+ "orfaos": 127,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -13733,7 +13733,7 @@
     "MockupConfigPanel"
    ],
    "export_default": null,
-   "linhas": 494,
+   "linhas": 498,
    "dominio": "components/mockup",
    "hooks_locais": [
     "useMediaQuery"
@@ -13973,8 +13973,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/navigation/Breadcrumbs.tsx",

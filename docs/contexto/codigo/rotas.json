@@ -808,6 +808,7 @@
     "dev",
     "dialog",
     "group",
+    "img",
     "listbox",
     "listitem",
     "manager",
@@ -822,7 +823,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 589
+   "arquivos_puxados": 590
   },
   {
    "protegida": false,
@@ -1858,6 +1859,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -1868,7 +1870,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 436
+   "arquivos_puxados": 437
   },
   {
    "protegida": false,
@@ -2635,6 +2637,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -2646,7 +2649,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 531
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -4020,7 +4023,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 680
+   "arquivos_puxados": 681
   },
   {
    "protegida": true,
@@ -4836,6 +4839,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -4850,7 +4854,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 639
+   "arquivos_puxados": 640
   },
   {
    "protegida": true,
@@ -5944,7 +5948,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 600
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -6662,6 +6666,7 @@
     "desconhecido",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -6672,7 +6677,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 449
+   "arquivos_puxados": 450
   },
   {
    "protegida": true,
@@ -7918,6 +7923,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -7928,7 +7934,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 438
+   "arquivos_puxados": 439
   },
   {
    "protegida": true,
@@ -8637,6 +8643,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -8647,7 +8654,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 444
+   "arquivos_puxados": 445
   },
   {
    "protegida": true,
@@ -12356,6 +12363,7 @@
     "dev",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -12367,7 +12375,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 584
+   "arquivos_puxados": 585
   },
   {
    "protegida": true,
@@ -13174,6 +13182,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -13184,7 +13193,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 443
+   "arquivos_puxados": 444
   },
   {
    "protegida": true,
@@ -13869,6 +13878,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -13879,7 +13889,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 439
+   "arquivos_puxados": 440
   },
   {
    "protegida": true,
@@ -14969,6 +14979,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -14979,7 +14990,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 440
+   "arquivos_puxados": 441
   },
   {
    "protegida": false,
@@ -15753,6 +15764,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -15765,7 +15777,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 458
+   "arquivos_puxados": 459
   },
   {
    "protegida": false,
@@ -16462,6 +16474,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -16474,7 +16487,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 469
+   "arquivos_puxados": 470
   },
   {
    "protegida": false,
@@ -17166,6 +17179,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -17177,7 +17191,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 456
+   "arquivos_puxados": 457
   },
   {
    "protegida": false,
@@ -17990,6 +18004,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -18000,7 +18015,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 464
+   "arquivos_puxados": 465
   },
   {
    "protegida": false,
@@ -18770,6 +18785,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -18783,7 +18799,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 539
+   "arquivos_puxados": 540
   },
   {
    "protegida": false,
@@ -19586,6 +19602,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -19596,7 +19613,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 475
+   "arquivos_puxados": 476
   },
   {
    "protegida": false,
@@ -20354,6 +20371,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -20364,7 +20382,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 546
+   "arquivos_puxados": 547
   },
   {
    "protegida": false,
@@ -21113,6 +21131,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -21123,7 +21142,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 470
+   "arquivos_puxados": 471
   },
   {
    "protegida": false,
@@ -21949,7 +21968,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 571
+   "arquivos_puxados": 572
   },
   {
    "protegida": false,
@@ -22631,6 +22650,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -22641,7 +22661,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 436
+   "arquivos_puxados": 437
   },
   {
    "protegida": false,
@@ -23412,6 +23432,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -23425,7 +23446,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 546
+   "arquivos_puxados": 547
   },
   {
    "protegida": false,
@@ -24143,6 +24164,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -24155,7 +24177,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 487
+   "arquivos_puxados": 488
   },
   {
    "protegida": false,
@@ -24860,6 +24882,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -24870,7 +24893,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 448
+   "arquivos_puxados": 449
   },
   {
    "protegida": false,
@@ -25695,6 +25718,7 @@
     "dev",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -25708,7 +25732,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 579
+   "arquivos_puxados": 580
   },
   {
    "protegida": false,
@@ -26498,6 +26522,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -26509,7 +26534,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 488
+   "arquivos_puxados": 489
   },
   {
    "protegida": false,
@@ -27834,6 +27859,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "list",
     "listbox",
     "listitem",
@@ -27848,7 +27874,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 459
+   "arquivos_puxados": 460
   },
   {
    "protegida": false,
@@ -28530,6 +28556,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -28540,7 +28567,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 441
+   "arquivos_puxados": 442
   },
   {
    "protegida": false,
@@ -29404,6 +29431,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "list",
     "listbox",
     "listitem",
@@ -29420,7 +29448,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 494
+   "arquivos_puxados": 495
   },
   {
    "protegida": false,
@@ -30102,6 +30130,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -30112,7 +30141,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 439
+   "arquivos_puxados": 440
   },
   {
    "protegida": false,
@@ -30899,6 +30928,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "list",
     "listbox",
     "listitem",
@@ -30914,7 +30944,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 533
+   "arquivos_puxados": 534
   },
   {
    "protegida": false,
@@ -31770,6 +31800,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -31785,7 +31816,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 709
+   "arquivos_puxados": 710
   },
   {
    "protegida": false,
@@ -32567,6 +32598,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -32579,7 +32611,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 610
+   "arquivos_puxados": 611
   },
   {
    "protegida": false,
@@ -33400,6 +33432,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -33413,7 +33446,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 622
+   "arquivos_puxados": 623
   },
   {
    "protegida": false,
@@ -34142,6 +34175,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -34152,7 +34186,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 523
+   "arquivos_puxados": 524
   },
   {
    "protegida": false,
@@ -34914,6 +34948,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -34924,7 +34959,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 520
+   "arquivos_puxados": 521
   },
   {
    "protegida": false,
@@ -35780,6 +35815,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -35795,7 +35831,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 709
+   "arquivos_puxados": 710
   },
   {
    "protegida": false,
@@ -36614,6 +36650,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -36627,7 +36664,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 622
+   "arquivos_puxados": 623
   },
   {
    "protegida": false,
@@ -37691,7 +37728,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 598
+   "arquivos_puxados": 599
   },
   {
    "protegida": false,
@@ -38491,6 +38528,7 @@
     "dev",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -38504,7 +38542,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 579
+   "arquivos_puxados": 580
   },
   {
    "protegida": false,
@@ -39379,6 +39417,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -39389,7 +39428,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 438
+   "arquivos_puxados": 439
   },
   {
    "protegida": false,
@@ -40160,6 +40199,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "list",
     "listbox",
     "listitem",
@@ -40177,7 +40217,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 542
+   "arquivos_puxados": 543
   },
   {
    "protegida": false,
@@ -41250,6 +41290,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -41260,7 +41301,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 549
+   "arquivos_puxados": 550
   },
   {
    "protegida": false,
@@ -41942,6 +41983,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -41952,7 +41994,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 460
+   "arquivos_puxados": 461
   },
   {
    "protegida": false,
@@ -42684,6 +42726,7 @@
     "combobox",
     "dialog",
     "group",
+    "img",
     "listbox",
     "manager",
     "menu",
@@ -42695,7 +42738,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 476
+   "arquivos_puxados": 477
   },
   {
    "protegida": false,

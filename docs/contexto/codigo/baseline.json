@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5dfd3cad8a4606a6ddbe3b33a500814c3faa07c0",
+  "commit": "f1e68867d4c5c54dfa0480294c6f904f945fbcfd",
   "branch": "main",
-  "data_commit": "2026-12-22T05:34:08Z",
+  "data_commit": "2026-12-22T06:31:20Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f1e68867",
+    "data": "2026-12-22",
+    "assunto": "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)"
+   },
    {
     "sha": "5dfd3cad",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "4c580c55",
     "data": "2026-12-17",
     "assunto": "chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)"
-   },
-   {
-    "sha": "2638b979",
-    "data": "2026-12-17",
-    "assunto": "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)"
    }
   ],
-  "arquivos_mudados_7d": 136,
+  "arquivos_mudados_7d": 139,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/components/mockup",
-    "mudancas": 79
+    "mudancas": 81
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "package.json",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13176,
-  "arquivos_codigo": 6643,
-  "linhas_codigo": 1209969,
+  "arquivos_total": 13178,
+  "arquivos_codigo": 6644,
+  "linhas_codigo": 1210071,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 619,
   "migrations": 3438,
   "cron_jobs": 192,
-  "testes": 3173,
+  "testes": 3174,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1738
+  "docs_md": 1739
  },
  "por_pasta": {
   ".github/scripts": {
@@ -1995,8 +1995,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1792,
-   "linhas": 334928
+   "arquivos": 1793,
+   "linhas": 335030
   },
   "src/config": {
    "arquivos": 1,
@@ -3359,7 +3359,6 @@
    "src/components/inventory/StockCategoryTreeSelect.tsx",
    "src/components/kit-builder/KitTemplates.tsx",
    "src/components/layout/PageHeader.tsx",
-   "src/components/mockup/TemplatePreview.tsx",
    "src/components/novelties/NoveltiesSection.tsx",
    "src/components/personalization/ThemeCustomization.tsx",
    "src/components/products/KitVisualComposition.tsx",
