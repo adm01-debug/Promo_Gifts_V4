@@ -705,6 +705,7 @@ export function useFiltersPageState() {
         cards.push({
           ...product,
           _cardColorId: cc.colorId,
+          _cardColorName: cc.colorName ?? undefined,
           // foto da cor (fallback automático: mantém og/images do produto se cc.image nulo)
           ...(cc.image
             ? {
