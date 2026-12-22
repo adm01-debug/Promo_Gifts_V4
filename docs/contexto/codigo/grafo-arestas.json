@@ -14922,6 +14922,7 @@
    "src/pages/CustomizableDashboard.tsx",
    "src/pages/Index.tsx",
    "src/pages/admin/AdminCadastrosPage.tsx",
+   "src/pages/admin/AdminConexoesPage.tsx",
    "src/pages/admin/AdminConexoesStatusPage.tsx",
    "src/pages/admin/AdminFreteSettingsPage.tsx",
    "src/pages/admin/AdminTelemetriaPage.tsx",
@@ -15349,6 +15350,7 @@
    "src/components/admin/connections/useZoneCollapse.ts",
    "src/components/admin/connections/useZoneVisibility.ts",
    "src/components/seo/PageSEO.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/admin/index.ts"
   ],

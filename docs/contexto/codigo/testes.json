@@ -16038,7 +16038,7 @@
   {
    "arquivo": "src/tests/AdminLayout.test.tsx",
    "tipo": "unit",
-   "linhas": 143,
+   "linhas": 149,
    "testa": [
     "src/components/a11y/AriaLive.tsx",
     "src/components/layout/MainLayout.tsx",
@@ -16048,7 +16048,7 @@
     "src/pages/admin/AdminConexoesPage.tsx",
     "src/pages/admin/AdminConexoesStatusPage.tsx"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/tests/AdminMobileInteraction.test.tsx",
@@ -16253,7 +16253,7 @@
   {
    "arquivo": "src/tests/orphan-mounts.test.ts",
    "tipo": "unit",
-   "linhas": 506,
+   "linhas": 529,
    "testa": [
     "src/components/LoadingScreen.tsx",
     "src/components/inventory/risk/RupturePanelEma.tsx",
@@ -16261,9 +16261,11 @@
     "src/hooks/auth/useAuthHydrationMetrics.ts",
     "src/lib/auth/safeMfaCall.ts",
     "src/lib/supabase/rls-validator.ts",
+    "src/pages/admin/AdminConexoesPage.tsx",
+    "src/pages/admin/AdminConexoesStatusPage.tsx",
     "src/pages/public/QuoteApprovalPage.tsx"
    ],
-   "casos": 43
+   "casos": 45
   },
   {
    "arquivo": "src/tests/PR1318.exhaustive.test.ts",
@@ -28623,8 +28625,8 @@
   "src/pages/admin/AdminAlertasPage.tsx": 1,
   "src/pages/admin/AdminCadastrosPage.tsx": 2,
   "src/pages/admin/AdminCategoriaRevisarPage.tsx": 1,
-  "src/pages/admin/AdminConexoesPage.tsx": 2,
-  "src/pages/admin/AdminConexoesStatusPage.tsx": 1,
+  "src/pages/admin/AdminConexoesPage.tsx": 3,
+  "src/pages/admin/AdminConexoesStatusPage.tsx": 2,
   "src/pages/admin/AdminCurvaAbcPage.tsx": 1,
   "src/pages/admin/AdminDadosBackendPage.tsx": 1,
   "src/pages/admin/AdminDatasComemorativasPage.tsx": 1,

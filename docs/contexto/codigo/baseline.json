@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f1e68867d4c5c54dfa0480294c6f904f945fbcfd",
+  "commit": "7c87c7b31d169f5487b4765bdb1adf4b076ab9c0",
   "branch": "main",
-  "data_commit": "2026-12-22T06:31:20Z",
+  "data_commit": "2026-12-22T10:18:24Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "7c87c7b3",
+    "data": "2026-12-22",
+    "assunto": "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)"
+   },
    {
     "sha": "f1e68867",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "92f765cd",
     "data": "2026-12-17",
     "assunto": "fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)"
-   },
-   {
-    "sha": "4c580c55",
-    "data": "2026-12-17",
-    "assunto": "chore(db): consolida os 19 recibos E15 pendentes no registro de migrations (#5568)"
    }
   ],
-  "arquivos_mudados_7d": 139,
+  "arquivos_mudados_7d": 144,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 124
+    "mudancas": 125
    },
    {
     "pasta": "src/pages/magazine",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 83
+    "mudancas": 82
    },
    {
     "pasta": "src/components/mockup",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 83
+    "mudancas": 82
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package.json",
@@ -316,11 +316,11 @@
  "contagens": {
   "arquivos_total": 13178,
   "arquivos_codigo": 6644,
-  "linhas_codigo": 1210071,
+  "linhas_codigo": 1210115,
   "rotas": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 220,
+  "itens_menu": 221,
   "modulos": 201,
   "componentes": 1482,
   "hooks": 810,
@@ -1996,7 +1996,7 @@
   },
   "src/components": {
    "arquivos": 1793,
-   "linhas": 335030
+   "linhas": 335037
   },
   "src/config": {
    "arquivos": 1,
@@ -2028,7 +2028,7 @@
   },
   "src/lib": {
    "arquivos": 568,
-   "linhas": 82729
+   "linhas": 82730
   },
   "src/logic": {
    "arquivos": 5,
@@ -2040,7 +2040,7 @@
   },
   "src/pages": {
    "arquivos": 485,
-   "linhas": 103874
+   "linhas": 103881
   },
   "src/routes": {
    "arquivos": 17,
@@ -2060,7 +2060,7 @@
   },
   "src/tests": {
    "arquivos": 35,
-   "linhas": 5734
+   "linhas": 5763
   },
   "src/types": {
    "arquivos": 26,

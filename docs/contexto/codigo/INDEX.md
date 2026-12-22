@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f1e68867d4c5c54dfa0480294c6f904f945fbcfd` (2026-12-22T06:31:20Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7c87c7b31d169f5487b4765bdb1adf4b076ab9c0` (2026-12-22T10:18:24Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,11 +36,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13178 |
 | arquivos_codigo | 6644 |
-| linhas_codigo | 1210071 |
+| linhas_codigo | 1210115 |
 | rotas | 175 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
-| itens_menu | 220 |
+| itens_menu | 221 |
 | modulos | 201 |
 | componentes | 1482 |
 | hooks | 810 |
@@ -92,7 +92,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/inventory | 0 | 0 | 48 | 336 | 5 | 54 |
 | components/kit-builder | 0 | 0 | 55 | 331 | 4 | 59 |
 | components/kit-library | 0 | 0 | 9 | 33 | 0 | 9 |
-| components/layout | 4 | 4 | 25 | 574 | 9 | 125 |
+| components/layout | 4 | 4 | 25 | 595 | 12 | 134 |
 | components/magic-up | 0 | 0 | 18 | 279 | 4 | 43 |
 | components/mockup | 0 | 0 | 48 | 286 | 4 | 43 |
 | components/notifications | 0 | 0 | 7 | 32 | 0 | 9 |
@@ -132,7 +132,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/ui | 0 | 0 | 18 | 32 | 0 | 9 |
 | hooks/voice | 0 | 0 | 10 | 1 | 2 | 1 |
 | integrations/supabase | 0 | 0 | 7 | 4 | 0 | 2 |
-| lib | 0 | 0 | 66 | 561 | 9 | 123 |
+| lib | 0 | 0 | 66 | 582 | 12 | 132 |
 | lib/access | 0 | 0 | 6 | 4 | 0 | 3 |
 | lib/auth | 0 | 0 | 19 | 13 | 0 | 5 |
 | lib/backend-data | 0 | 0 | 12 | 7 | 0 | 2 |
@@ -152,7 +152,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/validations | 0 | 0 | 5 | 0 | 0 | 0 |
 | pages | 11 | 8 | 8 | 359 | 5 | 66 |
 | pages/__visual | 0 | 9 | 9 | 297 | 4 | 52 |
-| pages/admin | 94 | 67 | 93 | 639 | 15 | 178 |
+| pages/admin | 95 | 67 | 93 | 639 | 15 | 178 |
 | pages/auth | 7 | 7 | 11 | 13 | 0 | 4 |
 | pages/bi | 5 | 3 | 3 | 315 | 4 | 47 |
 | pages/clients | 3 | 3 | 3 | 292 | 5 | 43 |
@@ -716,16 +716,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58229 nós · 99645 arestas · 3247 comunidades · grafo do commit `f1e68867`
-- comunidades maiores: ref_components (1015), ref_integrations (772), vitest (751), ref_node_child_process (540), @testing-library/react (537), ref_hooks (517), ref_node_fs (498), @tanstack/react-query (497), react (468), react-router-dom (451), ref_utils (408), ref_types (405)
+- 58229 nós · 99646 arestas · 3258 comunidades · grafo do commit `7c87c7b3`
+- comunidades maiores: react (897), ref_node_child_process (592), ref_node_fs (466), vitest (457), ref_integrations (449), @testing-library/react (447), ref_lib (431), lucide-react (411), ref_hooks (405), @tanstack/react-query (403), cors.ts (365), ref_types (364)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
-- supabase/MIGRATIONS_SYNC_LOG.md (83)
+- supabase/MIGRATIONS_SYNC_LOG.md (82)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (65)
-- src/tests/orphan-mounts.test.ts (15)
+- src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md (8)
@@ -1337,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-22 `7c87c7b3` fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)
 - 2026-12-22 `f1e68867` docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)
 - 2026-12-22 `5dfd3cad` chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)
 - 2026-12-22 `1f5feabe` docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)
@@ -1351,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-21 `2816acc8` chore: ratchet semanal — baselines melhoraram (#5450)
 - 2026-12-21 `14741233` fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)
 - 2026-12-21 `7ac8ecb5` chore(db): recibo retroativo das migrations R1 110000 e 120000, aplicadas fora do workflow (#5621)
-- 2026-12-19 `262c4a24` docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

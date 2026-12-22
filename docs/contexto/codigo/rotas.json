@@ -5,7 +5,7 @@
   "urls": 175,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 220,
+  "itens_menu": 221,
   "lazy": 224
  },
  "urls": [
@@ -43256,6 +43256,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
    "resolve_para": "src/pages/auth/Auth.tsx"
+  },
+  {
+   "rotulo": "Badges de Inteligência",
+   "destino": "/admin/badges-inteligencia",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/adminGroup.ts",
+   "resolve_para": "src/pages/admin/IntelligenceBadgeSettingsPage.tsx"
   },
   {
    "rotulo": "Badges Inteligencia",
