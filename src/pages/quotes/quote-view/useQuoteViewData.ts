@@ -267,30 +267,6 @@ export function useQuoteViewData(id: string | undefined) {
     toast.success('WhatsApp aberto!');
   };
 
-  const handleSyncBitrix = async () => {
-    if (!quote || !proposalData) return;
-    setSyncingTarget((prev) => prev ?? 'bitrix');
-    try {
-      const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-      const result = await syncQuoteToBitrix({
-        quote,
-        proposalData,
-        bitrixCompanyId,
-        userEmail: user?.email,
-        logQuoteHistory,
-        onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
-      });
-      if (result.success && result.updatedQuote) {
-        setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'erro desconhecido';
-      toast.error('Erro ao sincronizar com Bitrix24', { description: msg });
-    } finally {
-      setSyncingTarget(null);
-    }
-  };
-
   const handleSyncPromoChampions = async () => {
     if (!quote) return;
     setSyncingTarget((prev) => prev ?? 'pc');
@@ -304,50 +280,6 @@ export function useQuoteViewData(id: string | undefined) {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
       toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
-    } finally {
-      setSyncingTarget(null);
-    }
-  };
-
-  const handleSyncAll = async () => {
-    if (!quote || !proposalData) return;
-    setSyncingTarget('all');
-    try {
-      // Bitrix primeiro (transiciona status→sent). PC em seguida, independente do
-      // resultado — falha em um destino não bloqueia o outro.
-      const results = await Promise.allSettled([
-        (async () => {
-          const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-          const r = await syncQuoteToBitrix({
-            quote,
-            proposalData,
-            bitrixCompanyId,
-            userEmail: user?.email,
-            logQuoteHistory,
-            onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
-          });
-          if (r.success && r.updatedQuote) {
-            setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
-          }
-          return r;
-        })(),
-        (async () => {
-          const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-          return syncQuoteToPromoChampions({
-            quote,
-            userEmail: user?.email,
-            logQuoteHistory,
-          });
-        })(),
-      ]);
-      const failed = results.filter((r) => r.status === 'rejected');
-      if (failed.length === results.length) {
-        toast.error('Falha ao sincronizar em ambos os destinos');
-      } else if (failed.length > 0) {
-        const rejected = failed[0] as PromiseRejectedResult;
-        const msg = rejected.reason instanceof Error ? rejected.reason.message : 'erro parcial';
-        toast.warning('Sincronização parcial', { description: msg });
-      }
     } finally {
       setSyncingTarget(null);
     }
@@ -371,9 +303,7 @@ export function useQuoteViewData(id: string | undefined) {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
     handleSyncPromoChampions,
-    handleSyncAll,
     // Quotes
     fetchQuote,
     logQuoteHistory,
