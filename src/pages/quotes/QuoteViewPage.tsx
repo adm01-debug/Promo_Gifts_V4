@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   ArrowLeft,
+  ChevronDown,
   CreditCard,
   Loader2,
   Package,
@@ -21,6 +22,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
@@ -196,10 +203,10 @@ export default function QuoteViewPage() {
                     substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
                 <Button
                   variant="outline"
-                  onClick={handleSyncPromoChampions}
+                  onClick={handleSyncAll}
                   disabled={isSyncing}
                   data-testid="quote-sync-primary"
-                  className="h-6 justify-center gap-1.5 rounded-full border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
+                  className="h-6 justify-center gap-1.5 rounded-l-full rounded-r-none border-r-0 border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
                 >
                   {isSyncing ? (
                     <Loader2 className="h-3 w-3 animate-spin text-primary" />
