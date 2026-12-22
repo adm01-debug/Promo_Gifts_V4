@@ -1,3 +1,5 @@
+import { Database, Briefcase, Trophy, Workflow, Plug } from 'lucide-react';
+
 /**
  * Contrato canônico de chaves esperadas por feature.
  * Espelha `ALLOWED_SECRETS` em supabase/functions/secrets-manager/index.ts.
