@@ -5,7 +5,6 @@ import { useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { useSalesScope } from '@/lib/auth/visibility-scope';
-import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
@@ -20,7 +19,6 @@ export type {
   QuoteItemPersonalization,
   PersonalizationTechnique,
 } from '@/hooks/quotes/quoteTypes';
-import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
 
 type QuoteHistoryOptions = {
   fieldChanged?: string;
