@@ -80,10 +80,12 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
   const pendingMessage = useOracleVoiceBridge((s) => s.pendingMessage);
   const closeOracle = useOracleVoiceBridge((s) => s.closeOracle);
 
-  // O FAB é montado globalmente (GlobalOverlay) sem props: quando o usuário está
-  // num contexto de produto, o id vem da própria URL (`pid` no catálogo).
-  const urlProductId = new URLSearchParams(location.search).get('pid') ?? undefined;
-  const effectiveProductId = productId ?? urlProductId;
+  // O FAB é montado globalmente (GlobalOverlay) sem props, então o produto vem da
+  // URL onde o usuário está: `?pid=` no catálogo ou `/produto/:id` no detalhe.
+  // QuoteBuilderPage consome `?productId=` (useQuoteBuilderState.helpers.ts:507).
+  const searchProductId = new URLSearchParams(location.search).get('pid') ?? undefined;
+  const pathProductId = /^\/produto\/([0-9a-f-]{36})(?:\/|$)/i.exec(location.pathname)?.[1];
+  const effectiveProductId = productId ?? searchProductId ?? pathProductId;
 
   // React to voice bridge opening the oracle
   useEffect(() => {
