@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1f5feabe2b` · branch `main` · 2026-12-22 05:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5dfd3cad8a` · branch `main` · 2026-12-22 06:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)

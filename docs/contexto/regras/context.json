@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "1f5feabe2bc96e08b1b00cc807ca8a92daa58534",
+  "sha": "5dfd3cad8a4606a6ddbe3b33a500814c3faa07c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-22 05:57 UTC",
+  "generated_at": "2026-12-22 06:30 UTC",
   "files_total": 13109,
   "code_files": 10817,
   "code_lines": 1542783
@@ -581380,10 +581380,19 @@
   }
  },
  "git": {
-  "sha": "1f5feabe2bc96e08b1b00cc807ca8a92daa58534",
+  "sha": "5dfd3cad8a4606a6ddbe3b33a500814c3faa07c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "5dfd3ca",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)",
+    "files": [
+     ".gitleaks.toml"
+    ]
+   },
    {
     "sha": "1f5feab",
     "date": "2026-12-22",
@@ -581679,15 +581688,6 @@
      "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
      "supabase/rollbacks/20261226080000_rollback.sql"
     ]
-   },
-   {
-    "sha": "173ae0c",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(kit-builder): liga VolumeIndicator ao preview do kit (#5526)",
-    "files": [
-     "src/components/kit-builder/KitVisualPreview.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -581702,6 +581702,10 @@
    [
     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
     2
+   ],
+   [
+    ".gitleaks.toml",
+    1
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -581765,10 +581769,6 @@
    ],
    [
     "src/lib/hello-web.ts",
-    1
-   ],
-   [
-    "src/lib/zapp-web.ts",
     1
    ]
   ]

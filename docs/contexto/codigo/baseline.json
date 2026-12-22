@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1f5feabe2bc96e08b1b00cc807ca8a92daa58534",
+  "commit": "5dfd3cad8a4606a6ddbe3b33a500814c3faa07c0",
   "branch": "main",
-  "data_commit": "2026-12-22T00:03:14-03:00",
+  "data_commit": "2026-12-22T05:34:08Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5dfd3cad",
+    "data": "2026-12-22",
+    "assunto": "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)"
+   },
    {
     "sha": "1f5feabe",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "2638b979",
     "data": "2026-12-17",
     "assunto": "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)"
-   },
-   {
-    "sha": "e36a630b",
-    "data": "2026-12-17",
-    "assunto": "docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)"
    }
   ],
-  "arquivos_mudados_7d": 135,
+  "arquivos_mudados_7d": 136,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 138
+    "mudancas": 137
    },
    {
     "pasta": "tests/edge-functions/live",
