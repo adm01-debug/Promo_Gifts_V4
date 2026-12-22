@@ -80,6 +80,11 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
   const pendingMessage = useOracleVoiceBridge((s) => s.pendingMessage);
   const closeOracle = useOracleVoiceBridge((s) => s.closeOracle);
 
+  // O FAB é montado globalmente (GlobalOverlay) sem props: quando o usuário está
+  // num contexto de produto, o id vem da própria URL (`pid` no catálogo).
+  const urlProductId = new URLSearchParams(location.search).get('pid') ?? undefined;
+  const effectiveProductId = productId ?? urlProductId;
+
   // React to voice bridge opening the oracle
   useEffect(() => {
     if (bridgeOpen && !expertOpen) {
@@ -107,10 +112,10 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
       return;
     }
 
-    if (productId && href === '/orcamentos/novo') {
-      navigate(`${href}?productId=${productId}`);
-    } else if (productId && href === '/mockup-generator') {
-      navigate(`${href}?productId=${productId}`);
+    if (effectiveProductId && href === '/orcamentos/novo') {
+      navigate(`${href}?productId=${effectiveProductId}`);
+    } else if (effectiveProductId && href === '/mockup-generator') {
+      navigate(`${href}?productId=${effectiveProductId}`);
     } else {
       navigate(href);
     }
