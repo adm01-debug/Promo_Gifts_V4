@@ -45,28 +45,6 @@ let getBreaker!: (name: string) => { recordSuccess(): void; getState(): string }
 const upstream = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 const originalDeno = (globalThis as Record<string, unknown>).Deno;
 
-// No Deno o motivo do AbortSignal.timeout é um DOMException (instanceof Error)
-// "Signal timed out."; sob jsdom o DOMException não é instanceof Error, então
-// o teste usa um Error com o mesmo name/message.
-function timeoutError(): Error {
-  return Object.assign(new Error('Signal timed out.'), { name: 'TimeoutError' });
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-function post(fn: string, body: unknown, headers: Record<string, string> = {}): Request {
-  return new Request(`https://edge.local/functions/v1/${fn}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer jwt', ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  });
-}
-
 beforeAll(async () => {
   const serve = vi.fn<(h: EdgeHandler) => void>();
   (globalThis as Record<string, unknown>).Deno = {
