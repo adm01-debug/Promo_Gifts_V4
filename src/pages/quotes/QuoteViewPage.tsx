@@ -86,11 +86,8 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-<<<<<<< HEAD
     handleSyncCrm,
     handleSyncAll,
-=======
->>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
     handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
@@ -201,12 +198,9 @@ export default function QuoteViewPage() {
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
-<<<<<<< HEAD
                 {/* Split button: clique principal envia aos dois CRMs proprios;
                     o caret escolhe um destino. O Bitrix24 saiu daqui na
                     substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
-=======
->>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
                 <Button
                   variant="outline"
                   onClick={handleSyncPromoChampions}
@@ -219,7 +213,6 @@ export default function QuoteViewPage() {
                   ) : (
                     <RefreshCw className="h-3 w-3 text-primary" />
                   )}
-<<<<<<< HEAD
                   {syncingTarget === 'all'
                     ? 'Sincronizando...'
                     : syncingTarget === 'crm'
@@ -255,10 +248,6 @@ export default function QuoteViewPage() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-=======
-                  {syncingTarget === 'pc' ? 'Promo Champions...' : 'Sincronizar com Promo Champions'}
-                </Button>
->>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
               </div>
             )}
 

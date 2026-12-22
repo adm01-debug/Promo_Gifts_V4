@@ -557,12 +557,6 @@ export const VerifyEmailSchemaV1 = z.object({
 });
 
 // ===========================================================================
-<<<<<<< HEAD
-=======
-// Bitrix / quote sync
-// ===========================================================================
-// ===========================================================================
->>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
 // webhook-inbound — body is opaque (validated by HMAC + per-slug schema in DB)
 // ===========================================================================
 export const WebhookInboundEnvelopeSchemaV1 = z.object({
