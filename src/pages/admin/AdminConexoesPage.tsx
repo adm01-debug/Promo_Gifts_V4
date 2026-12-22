@@ -6,6 +6,7 @@ import { KeysValidationTab } from '@/components/admin/connections/KeysValidation
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { SupabaseConnectionsTab } from '@/components/admin/connections/SupabaseConnectionsTab';
+import { Bitrix24Tab } from '@/components/admin/connections/Bitrix24Tab';
 import { N8nTab } from '@/components/admin/connections/N8nTab';
 import { McpTab } from '@/components/admin/connections/McpTab';
 import { WebhooksTab } from '@/components/admin/connections/WebhooksTab';
@@ -157,7 +158,7 @@ export default function AdminConexoesPage() {
           <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
             <PageSEO
               title="Conexões | Admin"
-              description="Hub central de integrações externas: Supabase, n8n, MCP, Webhooks, Promo Champions, AI Router."
+              description="Hub central de integrações externas: Supabase, Bitrix24, n8n, MCP, Webhooks, AI Router."
             />
 
             {/* Pulse Bar sticky + Timeline 72h + Incident Strip ficam fora das zonas */}
@@ -281,7 +282,7 @@ export default function AdminConexoesPage() {
                   id="zone-connections"
                   icon={Network}
                   title="Conexões"
-                  description="Visão consolidada de todas as integrações ativas e gestão por tipo (banco, n8n, MCP, webhooks)."
+                  description="Visão consolidada de todas as integrações ativas e gestão por tipo (banco, Bitrix24, n8n, MCP, webhooks)."
                   tone="neutral"
                   highlight={highlightZone === 'zone-connections'}
                   collapsed={collapsed.connections}
@@ -319,6 +320,7 @@ export default function AdminConexoesPage() {
                   <Tabs defaultValue="databases" className="space-y-4 pt-2">
                     <TabsList className="h-auto flex-wrap">
                       <TabsTrigger value="databases">Bancos de Dados</TabsTrigger>
+                      <TabsTrigger value="bitrix24">Bitrix24</TabsTrigger>
                       <TabsTrigger value="n8n">n8n</TabsTrigger>
                       <TabsTrigger value="mcp">MCP (Claude)</TabsTrigger>
                       <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
@@ -327,6 +329,9 @@ export default function AdminConexoesPage() {
                     </TabsList>
                     <TabsContent value="databases">
                       <SupabaseConnectionsTab />
+                    </TabsContent>
+                    <TabsContent value="bitrix24">
+                      <Bitrix24Tab />
                     </TabsContent>
                     <TabsContent value="n8n">
                       <N8nTab />

@@ -61,7 +61,7 @@ describe('ConnectionsOverviewTable Regression Tests', () => {
     {
       key: 'conn-2',
       id: 'conn-2',
-      type: 'n8n',
+      type: 'bitrix24',
       name: 'CRM Integration',
       env_key: 'crm',
       status: 'error',
