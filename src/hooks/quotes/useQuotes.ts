@@ -13,6 +13,9 @@ import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
+import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+
+const log = createClientLogger('quote.useQuotes');
 export type {
   Quote,
   QuoteItem,
@@ -342,6 +345,7 @@ export function useQuotes() {
       await quoteService.logHistory(quoteId, user.id, action, description, options);
     } catch (err) {
       logger.error('Error logging history:', err);
+      log.error('log_quote_history_failed', { quoteId, action }, err);
     }
   };
 
