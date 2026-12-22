@@ -29,12 +29,6 @@ type QuoteHistoryOptions = {
   metadata?: Record<string, unknown>;
 };
 
-type QuoteSyncResponse = {
-  error?: string;
-  bitrix_deal_id?: number | string | null;
-  success?: boolean;
-};
-
 function getErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Erro desconhecido';
 }
@@ -339,47 +333,6 @@ export function useQuotes() {
     }
   };
 
-  const syncQuoteToBitrix = async (quoteId: string): Promise<boolean> => {
-    const log = createClientLogger('quote.syncBitrix', { base: { quoteId } });
-    try {
-      const { data, error: fnError } = await invokeEdge('quote-sync', {
-        body: { action: 'sync_quote', data: { quoteId } },
-        headers: log.headers(),
-        idempotencyKey: newIdempotencyKey(),
-      });
-      if (fnError) throw new Error(fnError.message);
-      const syncData = data as QuoteSyncResponse | null;
-      if (syncData?.error) throw new Error(syncData.error);
-      toast.success('Sincronizado com Bitrix!', {
-        description: `Deal ID: ${syncData?.bitrix_deal_id || 'N/A'}`,
-      });
-      invalidateQuoteCaches(queryClient);
-      return true;
-    } catch (err: unknown) {
-      toast.error('Erro ao sincronizar', { description: getErrorMessage(err) });
-      return false;
-    }
-  };
-
-  const testWebhookConnection = async (): Promise<boolean> => {
-    try {
-      const { data, error: fnError } = await invokeEdge('quote-sync', {
-        body: { action: 'test_webhook', data: {} },
-      });
-      if (fnError) throw new Error(fnError.message);
-      const testData = data as QuoteSyncResponse | null;
-      if (testData?.success) {
-        toast.success('Conexão com N8N estabelecida!');
-        return true;
-      }
-      toast.error('Falha na conexão com N8N');
-      return false;
-    } catch (err: unknown) {
-      toast.error('Erro ao testar webhook', { description: getErrorMessage(err) });
-      return false;
-    }
-  };
-
   const logQuoteHistory = async (
     quoteId: string,
     action: string,
@@ -408,8 +361,6 @@ export function useQuotes() {
     deleteQuote,
     duplicateQuote,
     fetchTechniques,
-    syncQuoteToBitrix,
-    testWebhookConnection,
     logQuoteHistory,
   };
 }

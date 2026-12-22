@@ -251,11 +251,14 @@ export function useQuoteViewData(id: string | undefined) {
     setSyncingTarget((prev) => prev ?? 'pc');
     try {
       const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-      await syncQuoteToPromoChampions({
+      const result = await syncQuoteToPromoChampions({
         quote,
         userEmail: user?.email,
         logQuoteHistory,
       });
+      if (result.updatedQuote) {
+        setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
       toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
