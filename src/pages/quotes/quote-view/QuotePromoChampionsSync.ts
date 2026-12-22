@@ -89,7 +89,7 @@ export async function syncQuoteToPromoChampions({
       });
       updatedQuote = { status: 'sent' };
     } catch (err) {
-      logger.error('Failed to update quote status after Promo Champions sync', { err, quoteId });
+      logger.warn('sync_status_update_failed', { err, quoteId });
       toast.warning('Enviado ao Promo Champions, mas o status não foi atualizado para Enviado');
     }
   }
