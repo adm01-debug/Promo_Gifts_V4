@@ -14,6 +14,11 @@ import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+<<<<<<< HEAD
+=======
+
+const log = createClientLogger('quote.useQuotes');
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
 export type {
   Quote,
   QuoteItem,
@@ -28,7 +33,10 @@ type QuoteHistoryOptions = {
   metadata?: Record<string, unknown>;
 };
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
 function getErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Erro desconhecido';
 }
@@ -334,7 +342,10 @@ export function useQuotes() {
     }
   };
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
   const logQuoteHistory = async (
     quoteId: string,
     action: string,
@@ -346,6 +357,7 @@ export function useQuotes() {
       await quoteService.logHistory(quoteId, user.id, action, description, options);
     } catch (err) {
       logger.error('Error logging history:', err);
+      log.error('log_quote_history_failed', { quoteId, action, err });
     }
   };
 

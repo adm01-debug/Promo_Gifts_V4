@@ -86,8 +86,11 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
+<<<<<<< HEAD
     handleSyncCrm,
     handleSyncAll,
+=======
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
     handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
@@ -198,21 +201,25 @@ export default function QuoteViewPage() {
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
+<<<<<<< HEAD
                 {/* Split button: clique principal envia aos dois CRMs proprios;
                     o caret escolhe um destino. O Bitrix24 saiu daqui na
                     substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
+=======
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
                 <Button
                   variant="outline"
-                  onClick={handleSyncAll}
+                  onClick={handleSyncPromoChampions}
                   disabled={isSyncing}
                   data-testid="quote-sync-primary"
-                  className="h-6 justify-center gap-1.5 rounded-l-full rounded-r-none border-r-0 border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
+                  className="h-6 justify-center gap-1.5 rounded-full border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
                 >
                   {isSyncing ? (
                     <Loader2 className="h-3 w-3 animate-spin text-primary" />
                   ) : (
                     <RefreshCw className="h-3 w-3 text-primary" />
                   )}
+<<<<<<< HEAD
                   {syncingTarget === 'all'
                     ? 'Sincronizando...'
                     : syncingTarget === 'crm'
@@ -248,6 +255,10 @@ export default function QuoteViewPage() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+=======
+                  {syncingTarget === 'pc' ? 'Promo Champions...' : 'Sincronizar com Promo Champions'}
+                </Button>
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
               </div>
             )}
 

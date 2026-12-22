@@ -84,7 +84,11 @@ export const QUOTE_ROW_BADGE_STYLES = {
     className:
       'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
     description:
+<<<<<<< HEAD
       'Orçamento pronto, mas ainda não foi enviado ao CRM da Promo.',
+=======
+      'Orçamento pronto, mas ainda não foi sincronizado com o Promo Champions.',
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
   },
   synced: {
     label: 'Criado/Sincronizado',

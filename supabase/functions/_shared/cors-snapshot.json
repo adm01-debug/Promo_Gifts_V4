@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
   "generated_at": "2026-12-22T10:27:27.097Z",
+=======
+  "generated_at": "2026-12-22T15:18:52.634Z",
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
   "total": 112,
   "counts": {
     "shared": 108,

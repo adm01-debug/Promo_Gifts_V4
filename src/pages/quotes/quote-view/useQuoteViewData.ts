@@ -56,8 +56,12 @@ export function useQuoteViewData(id: string | undefined) {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
+<<<<<<< HEAD
   // Dois destinos proprios (o Bitrix24 saiu): CRM Promo e Promo Champions.
   const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
+=======
+  const [syncingTarget, setSyncingTarget] = useState<'pc' | null>(null);
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
 
@@ -247,6 +251,7 @@ export function useQuoteViewData(id: string | undefined) {
     toast.success('WhatsApp aberto!');
   };
 
+<<<<<<< HEAD
   const handleSyncCrm = async () => {
     if (!quote || !proposalData) return;
     setSyncingTarget((prev) => prev ?? 'crm');
@@ -258,16 +263,34 @@ export function useQuoteViewData(id: string | undefined) {
         logQuoteHistory,
       });
       if (result.success && result.updatedQuote) {
+=======
+  const handleSyncPromoChampions = async () => {
+    if (!quote) return;
+    setSyncingTarget((prev) => prev ?? 'pc');
+    try {
+      const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
+      const result = await syncQuoteToPromoChampions({
+        quote,
+        userEmail: user?.email,
+        logQuoteHistory,
+      });
+      if (result.updatedQuote) {
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
         setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
+<<<<<<< HEAD
       toast.error('Erro ao enviar ao CRM Promo', { description: msg });
+=======
+      toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
     } finally {
       setSyncingTarget(null);
     }
   };
 
+<<<<<<< HEAD
   const handleSyncAll = async () => {
     if (!quote || !proposalData) return;
     setSyncingTarget('all');
@@ -322,6 +345,8 @@ export function useQuoteViewData(id: string | undefined) {
     }
   };
 
+=======
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
   return {
     quote,
     setQuote,
@@ -339,8 +364,11 @@ export function useQuoteViewData(id: string | undefined) {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
+<<<<<<< HEAD
     handleSyncCrm,
     handleSyncAll,
+=======
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
     handleSyncPromoChampions,
     // Quotes
     fetchQuote,
