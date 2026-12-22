@@ -241,7 +241,7 @@ export default function FiltersPage() {
                     </span>
                   </h1>
                 </div>
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-[1_1_auto]">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                   <SmartSearchInput
                     placeholder="Buscar produtos..."
                     products={state.realProducts}
@@ -503,7 +503,7 @@ export default function FiltersPage() {
                     data-testid="superfiltro-toolbar-actions"
                     role="group"
                     aria-label="Ações da listagem: seleção em massa e layout"
-                    className="order-last ml-auto flex min-w-0 shrink items-center gap-2 border-border/60 pl-2 border-l sm:shrink-0 sm:pl-3"
+                    className="order-last ml-auto flex shrink-0 items-center gap-2 pl-2 border-l border-border/60 sm:pl-3"
                   >
 
                     <Tooltip>

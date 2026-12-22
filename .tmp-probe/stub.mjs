@@ -18,6 +18,7 @@ export async function makeCtx(browser, { width = 1280, height = 720, products = 
     if (u.includes('/auth/v1/token')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(session) });
     if (u.includes('/rest/v1/rpc/get_profile_and_roles')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ profile, roles: ['vendedor'] }) });
     if (r.method() === 'HEAD') return route.fulfill({ status: 200, headers: { 'content-range': '*/0' }, body: '' });
+    if (u.includes('/rest/v1/consent_logs')) { const iso2 = new Date().toISOString(); const rows = [{ kind: 'terms', version: '2026-05-16', accepted_at: iso2 }, { kind: 'privacy', version: '2026-05-16', accepted_at: iso2 }]; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single ? rows[0] : rows) }); }
     if (u.includes('/rest/v1/user_onboarding')) { const row = { id: '33333333-3333-3333-3333-333333333333', user_id: uid, has_completed_tour: true, current_step: 5 }; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single ? row : [row]) }); }
     if (u.includes('/rest/v1/profiles')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single ? profile : [profile]) });
     if (u.includes('/rest/v1/products') && !u.includes('count')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(single ? {} : products) });
