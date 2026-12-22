@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "c58393a0b88c6e524d86e26d1e8855eea9ca6ff3",
+  "sha": "890ed40d70710acb78f80f1e365905342ef1e206",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-21 22:49 UTC",
+  "generated_at": "2026-12-21 23:33 UTC",
   "files_total": 13109,
   "code_files": 10817,
   "code_lines": 1542783
@@ -581380,10 +581380,19 @@
   }
  },
  "git": {
-  "sha": "c58393a0b88c6e524d86e26d1e8855eea9ca6ff3",
+  "sha": "890ed40d70710acb78f80f1e365905342ef1e206",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "890ed40",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)",
+    "files": [
+     "vercel.json"
+    ]
+   },
    {
     "sha": "c58393a",
     "date": "2026-12-21",
@@ -581681,15 +581690,6 @@
      "supabase/migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql",
      "supabase/rollbacks/20261226070000_rollback.sql"
     ]
-   },
-   {
-    "sha": "24c6eba",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): snapshot de cron jobs passa a refletir o banco real (#5517)",
-    "files": [
-     "supabase/baseline/20261224200000_cron_jobs.json"
-    ]
    }
   ],
   "hot_files": [
@@ -581698,15 +581698,15 @@
     8
    ],
    [
+    "vercel.json",
+    2
+   ],
+   [
     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
     2
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "vercel.json",
     1
    ],
    [

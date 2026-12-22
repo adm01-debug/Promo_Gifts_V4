@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c58393a0b88c6e524d86e26d1e8855eea9ca6ff3",
+  "commit": "890ed40d70710acb78f80f1e365905342ef1e206",
   "branch": "main",
-  "data_commit": "2026-12-21T18:38:34-03:00",
+  "data_commit": "2026-12-21T19:48:21-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "890ed40d",
+    "data": "2026-12-21",
+    "assunto": "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)"
+   },
    {
     "sha": "c58393a0",
     "data": "2026-12-21",
@@ -126,11 +131,6 @@
     "sha": "5587691a",
     "data": "2026-12-17",
     "assunto": "fix(components): liga extrações idênticas e remove cópias inline (#5538)"
-   },
-   {
-    "sha": "9c8bfde2",
-    "data": "2026-12-17",
-    "assunto": "chore(docs): relatório da varredura de órfãos em src (#5534)"
    }
   ],
   "arquivos_mudados_7d": 135,
@@ -278,6 +278,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "vercel.json",
+    "mudancas": 4
+   },
+   {
     "arquivo": ".env.example",
     "mudancas": 3
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "docs/auditoria/2026-12-14/itens.csv",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "docs/auditoria/2026-12-14/itens.md",
     "mudancas": 3
    }
   ],

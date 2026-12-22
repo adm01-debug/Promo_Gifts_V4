@@ -4892,7 +4892,7 @@
    "rewrites": 2,
    "redirects": 1,
    "headers": 11,
-   "ignore_command": "P=$VERCEL_GIT_PREVIOUS_SHA;git cat-file -e $P||P=@^;git diff --quiet $P :!docs :!*.md&&exit 0;node scripts/check-vercel-promotion-gate.mjs",
+   "ignore_command": "P=$VERCEL_GIT_PREVIOUS_SHA;git cat-file -e $P||P=@^;git diff --quiet $P -- :!docs :!*.md :!graphify-out&&exit 0;node scripts/check-vercel-promotion-gate.mjs",
    "crons": []
   }
  },
