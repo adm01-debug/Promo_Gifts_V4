@@ -14,6 +14,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+
+const log = createClientLogger('quote.useQuotes');
 export type {
   Quote,
   QuoteItem,
