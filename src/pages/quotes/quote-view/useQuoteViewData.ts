@@ -6,7 +6,6 @@ import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuotes, type Quote } from '@/hooks/quotes';
 import { useAuth } from '@/contexts/AuthContext';
-import { selectCrmById } from '@/lib/crm-db';
 import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
@@ -19,12 +18,6 @@ import {
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
-
-type QuoteClientCompany = {
-  cnpj?: string | null;
-  bitrix_company_id?: number | string | null;
-  bitrix_id?: number | string | null;
-};
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
 
@@ -60,11 +53,14 @@ export function useQuoteViewData(id: string | undefined) {
   const [isLoadingQuote, setIsLoadingQuote] = useState(true);
   const [quoteLoadError, setQuoteLoadError] = useState<string | null>(null);
   const [clientCnpj, setClientCnpj] = useState<string | undefined>(undefined);
-  const [bitrixCompanyId, setBitrixCompanyId] = useState<string | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
+<<<<<<< HEAD
   const [syncingTarget, setSyncingTarget] = useState<'pc' | null>(null);
+=======
+  const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
+>>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
 
@@ -80,7 +76,6 @@ export function useQuoteViewData(id: string | undefined) {
     setIsLoadingQuote(true);
     setQuoteLoadError(null);
     setClientCnpj(undefined);
-    setBitrixCompanyId(null);
 
     let data: Quote | null;
     try {
@@ -103,18 +98,6 @@ export function useQuoteViewData(id: string | undefined) {
     setIsLoadingQuote(false);
     // Prefer CNPJ stored on the quote (snapshot at creation) over live company data.
     if (data?.client_cnpj) setClientCnpj(formatCNPJ(data.client_cnpj));
-    if (data?.client_id) {
-      try {
-        const company = await selectCrmById<QuoteClientCompany>('companies', data.client_id);
-        // Do NOT re-populate the CNPJ from the live company: the quote's client_cnpj is the
-        // source of truth and may have been intentionally cleared (clearable-CNPJ migrations
-        // 20260620120000/160000). Re-filling it here would resurrect a CNPJ the user removed.
-        const bId = company?.bitrix_company_id ?? company?.bitrix_id;
-        if (bId && requestId === loadRequestRef.current) setBitrixCompanyId(String(bId));
-      } catch {
-        // Company not found
-      }
-    }
   }, [fetchQuote, id]);
 
   useEffect(() => {
@@ -267,6 +250,7 @@ export function useQuoteViewData(id: string | undefined) {
     toast.success('WhatsApp aberto!');
   };
 
+<<<<<<< HEAD
   const handleSyncPromoChampions = async () => {
     if (!quote) return;
     setSyncingTarget((prev) => prev ?? 'pc');
@@ -275,6 +259,16 @@ export function useQuoteViewData(id: string | undefined) {
       const result = await syncQuoteToPromoChampions({
         quote,
         userEmail: user?.email,
+=======
+  const handleSyncCrm = async () => {
+    if (!quote || !proposalData) return;
+    setSyncingTarget((prev) => prev ?? 'crm');
+    try {
+      const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+      const result = await syncQuoteToCrm({
+        quote,
+        proposalData,
+>>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
         logQuoteHistory,
       });
       if (result.success && result.updatedQuote) {
@@ -282,12 +276,77 @@ export function useQuoteViewData(id: string | undefined) {
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
+<<<<<<< HEAD
+=======
+      toast.error('Erro ao enviar ao CRM Promo', { description: msg });
+    } finally {
+      setSyncingTarget(null);
+    }
+  };
+
+  const handleSyncPromoChampions = async () => {
+    if (!quote) return;
+    setSyncingTarget((prev) => prev ?? 'pc');
+    try {
+      const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
+      await syncQuoteToPromoChampions({
+        quote,
+        userEmail: user?.email,
+        logQuoteHistory,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'erro desconhecido';
+>>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
       toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
     } finally {
       setSyncingTarget(null);
     }
   };
 
+<<<<<<< HEAD
+=======
+  const handleSyncAll = async () => {
+    if (!quote || !proposalData) return;
+    setSyncingTarget('all');
+    try {
+      // CRM Promo primeiro (transiciona status→sent). PC em seguida, independente do
+      // resultado — falha em um destino não bloqueia o outro.
+      const results = await Promise.allSettled([
+        (async () => {
+          const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+          const r = await syncQuoteToCrm({
+            quote,
+            proposalData,
+            logQuoteHistory,
+          });
+          if (r.success && r.updatedQuote) {
+            setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
+          }
+          return r;
+        })(),
+        (async () => {
+          const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
+          return syncQuoteToPromoChampions({
+            quote,
+            userEmail: user?.email,
+            logQuoteHistory,
+          });
+        })(),
+      ]);
+      const failed = results.filter((r) => r.status === 'rejected');
+      if (failed.length === results.length) {
+        toast.error('Falha ao sincronizar em ambos os destinos');
+      } else if (failed.length > 0) {
+        const rejected = failed[0] as PromiseRejectedResult;
+        const msg = rejected.reason instanceof Error ? rejected.reason.message : 'erro parcial';
+        toast.warning('Sincronização parcial', { description: msg });
+      }
+    } finally {
+      setSyncingTarget(null);
+    }
+  };
+
+>>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
   return {
     quote,
     setQuote,
@@ -295,7 +354,6 @@ export function useQuoteViewData(id: string | undefined) {
     quoteLoadError,
     loadQuote,
     clientCnpj,
-    bitrixCompanyId,
     isGeneratingPDF,
     isSyncing,
     syncingTarget,
@@ -306,6 +364,10 @@ export function useQuoteViewData(id: string | undefined) {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
+<<<<<<< HEAD
+=======
+    handleSyncCrm,
+>>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
     handleSyncPromoChampions,
     // Quotes
     fetchQuote,

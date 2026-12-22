@@ -81,6 +81,10 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
+<<<<<<< HEAD
+=======
+    handleSyncCrm,
+>>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
     handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
@@ -203,8 +207,46 @@ export default function QuoteViewPage() {
                   ) : (
                     <RefreshCw className="h-3 w-3 text-primary" />
                   )}
+<<<<<<< HEAD
                   {syncingTarget === 'pc' ? 'Promo Champions...' : 'Enviar ao Promo Champions'}
                 </Button>
+=======
+                  {syncingTarget === 'all'
+                    ? 'Sincronizando tudo...'
+                    : syncingTarget === 'crm'
+                      ? 'CRM Promo...'
+                      : syncingTarget === 'pc'
+                        ? 'Promo Champions...'
+                        : 'Sincronizar tudo'}
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      disabled={isSyncing}
+                      data-testid="quote-sync-menu"
+                      aria-label="Escolher destino da sincronização"
+                      className="h-6 rounded-l-none rounded-r-full border-primary/40 px-1.5 hover:border-primary hover:bg-primary/10"
+                    >
+                      <ChevronDown className="h-3 w-3 text-primary" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    sideOffset={6}
+                    className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
+                  >
+                    <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
+                      <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                      CRM Promo
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
+                      <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                      Promo Champions
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+>>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
               </div>
             )}
 
