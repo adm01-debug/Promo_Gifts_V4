@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-22 17:27 UTC
+
+- **migrations** adicionado (2): `20261221120000_crm_deals_quote_sync`, `20261227000000_crm_deal_stage_lifecycle`
+
 ## 2026-12-22 13:16 UTC
 
 - **colunas** adicionado (39): `public.crm_deal_items.color_name`, `public.crm_deal_items.created_at`, `public.crm_deal_items.deal_id`, `public.crm_deal_items.id`, `public.crm_deal_items.product_id`, `public.crm_deal_items.product_name`, `public.crm_deal_items.product_sku`, `public.crm_deal_items.quantity`, `public.crm_deal_items.quote_item_id`, `public.crm_deal_items.subtotal`, `public.crm_deal_items.unit_price`, `public.crm_deals.amount`, `public.crm_deals.client_company`, `public.crm_deals.client_email`, `public.crm_deals.client_id`, `public.crm_deals.client_name`, `public.crm_deals.client_phone`, `public.crm_deals.closed_at`, `public.crm_deals.contact_id`, `public.crm_deals.created_at`, `public.crm_deals.created_by`, `public.crm_deals.currency`, `public.crm_deals.deal_number`, `public.crm_deals.deleted_at`, `public.crm_deals.id`, `public.crm_deals.last_synced_at`, `public.crm_deals.organization_id`, `public.crm_deals.pdf_url`, `public.crm_deals.quote_id`, `public.crm_deals.quote_number`, `public.crm_deals.seller_id`, `public.crm_deals.source`, `public.crm_deals.stage`, `public.crm_deals.stage_source`, `public.crm_deals.status`, `public.crm_deals.title`, `public.crm_deals.updated_at`, `public.quotes.crm_deal_id`, `public.quotes.crm_synced_at`

@@ -3393,6 +3393,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261220195500 | [medallion_4_3_has_video_v_products_public](migrations/20261220195500_medallion_4_3_has_video_v_products_public.sql) | 0 |
 | 20261221090000 | [fn_promote_padronizacao_backlink_restaurado](migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql) | 0 |
 | 20261221100000 | [alcada_desconto_por_valor](migrations/20261221100000_alcada_desconto_por_valor.sql) | 0 |
+| 20261221120000 | [crm_deals_quote_sync](migrations/20261221120000_crm_deals_quote_sync.sql) | 0 |
 | 20261222100000 | [cnpj_alfanumerico_checks](migrations/20261222100000_cnpj_alfanumerico_checks.sql) | 0 |
 | 20261222110000 | [dar_expected_version_required](migrations/20261222110000_dar_expected_version_required.sql) | 0 |
 | 20261222120000 | [fix_cleanup_webhook_logs_column_and_cron](migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql) | 0 |
@@ -3447,3 +3448,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261226080000 | [foto_de_area_spot_tamanho_500_e_faltantes](migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql) | 33 |
 | 20261226090000 | [indice_hash_das_fotos_volta](migrations/20261226090000_indice_hash_das_fotos_volta.sql) | 2 |
 | 20261226100000 | [inferencia_de_local_so_aprende_de_manual](migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql) | 1 |
+| 20261227000000 | [crm_deal_stage_lifecycle](migrations/20261227000000_crm_deal_stage_lifecycle.sql) | 0 |
