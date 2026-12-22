@@ -22,8 +22,6 @@ const BodySchema = z.object({
 function maskUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   let out = url;
-  // Bitrix: /rest/<userId>/<token>/
-  out = out.replace(/(\/rest\/\d+\/)[A-Za-z0-9]+(\/)/g, "$1••••$2");
   // ?auth=, ?apikey=, ?token=
   out = out.replace(/([?&](?:auth|apikey|api_key|token|access_token|key)=)[^&#]+/gi, "$1••••");
   return out;
