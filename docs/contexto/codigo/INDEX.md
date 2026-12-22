@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7c08dab62167f4484206d4f3f619c0786b341a3c` (2026-12-22T11:09:13Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `91c52d22e8c522386e700192e3514db81b7172cb` (2026-12-22T13:17:21Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6097), SQL (4177), Markdown (1739), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
+- linguagens: TypeScript (6097), SQL (4180), Markdown (1740), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13130 |
+| arquivos_total | 13134 |
 | arquivos_codigo | 6596 |
 | linhas_codigo | 1206674 |
 | rotas | 175 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 3173 |
 | workflows | 94 |
 | scripts | 297 |
-| docs_md | 1739 |
+| docs_md | 1740 |
 
 ## Onde ficam as coisas
 - telas: src/pages (147), src/components (3), api/health.ts (1)
@@ -715,8 +715,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58031 nós · 99216 arestas · 3205 comunidades · grafo do commit `7c08dab6`
-- comunidades maiores: vitest (1222), ref_components (779), react (742), react-router-dom (538), ref_node_child_process (534), ref_hooks (524), ref_node_fs (414), sonner (387), ref_utils (351), cors.ts (328), scripts (326), ref_pages (322)
+- 58033 nós · 99217 arestas · 3311 comunidades · grafo do commit `91c52d22`
+- comunidades maiores: react (642), ref_components (533), lucide-react (527), ref_node_child_process (497), ref_integrations (453), vitest (446), @testing-library/react (439), ref_node_fs (416), @tanstack/react-query (399), sonner (375), ref_hooks (374), ref_lib (362)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -1332,10 +1332,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/motor-v2-test-report.md` — 🧪 Relatório Exaustivo de Testes — Motor V2 (Bronze Layer) (401 linhas)
 - `docs/notifications-module-audit.md` — Auditoria — Módulo "Notificações de Estoque" (sino do header) (110 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — inventário e prova (1148 linhas)
-- subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (33), docs/estado (27), docs/redeploy (27), docs/plans (24), docs/db (15), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/architecture (9), docs/pendencias (9), docs/runbooks (9), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/auditoria (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/reports (3), docs/INCIDENTS (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/graphify (1), docs/incidents (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/storage (1), docs/ux (1), docs/workflows (1)
+- subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (33), docs/estado (27), docs/redeploy (27), docs/plans (24), docs/db (15), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/architecture (9), docs/pendencias (9), docs/runbooks (9), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/auditoria (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/reports (3), docs/INCIDENTS (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/graphify (1), docs/incidents (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-22 `91c52d22` docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)
 - 2026-12-22 `7c08dab6` chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)
 - 2026-12-22 `7c87c7b3` fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)
 - 2026-12-22 `f1e68867` docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-21 `9fa49d80` fix(db): inferência de local de gravação só aprende de configuração manual ou modelo aprovado (#5625)
 - 2026-12-21 `5dab4be7` fix(db): fotos de área novas entram só onde o produto ainda não tem o arquivo (20261226080000) (#5624)
 - 2026-12-21 `2816acc8` chore: ratchet semanal — baselines melhoraram (#5450)
-- 2026-12-21 `14741233` fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

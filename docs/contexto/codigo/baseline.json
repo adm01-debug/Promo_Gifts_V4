@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7c08dab62167f4484206d4f3f619c0786b341a3c",
+  "commit": "91c52d22e8c522386e700192e3514db81b7172cb",
   "branch": "main",
-  "data_commit": "2026-12-22T11:09:13Z",
+  "data_commit": "2026-12-22T13:17:21Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "91c52d22",
+    "data": "2026-12-22",
+    "assunto": "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)"
+   },
    {
     "sha": "7c08dab6",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "ea60a7b0",
     "data": "2026-12-18",
     "assunto": "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)"
-   },
-   {
-    "sha": "64b5e666",
-    "data": "2026-12-17",
-    "assunto": "fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)"
    }
   ],
-  "arquivos_mudados_7d": 198,
+  "arquivos_mudados_7d": 202,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 103
+    "mudancas": 102
    },
    {
     "pasta": "src/components/inventory",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13130,
+  "arquivos_total": 13134,
   "arquivos_codigo": 6596,
   "linhas_codigo": 1206674,
   "rotas": 175,
@@ -331,7 +331,7 @@
   "testes": 3173,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1739
+  "docs_md": 1740
  },
  "por_pasta": {
   ".github/scripts": {

@@ -4,8 +4,8 @@
  "stack": {
   "linguagens": [
    "TypeScript (6097)",
-   "SQL (4177)",
-   "Markdown (1739)",
+   "SQL (4180)",
+   "Markdown (1740)",
    "JavaScript (477)",
    "JSON (168)",
    "YAML (122)",
@@ -4662,6 +4662,10 @@
   },
   {
    "pasta": "docs/promo-champions",
+   "arquivos_md": 1
+  },
+  {
+   "pasta": "docs/resgate-bd-docker",
    "arquivos_md": 1
   },
   {

@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)",
    "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)",
    "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)",
    "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)",
-   "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)",
-   "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)"
+   "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
