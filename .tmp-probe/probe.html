@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="https://cdn.tailwindcss.com"></script>
+</head><body class="p-2">
+
+<!-- caso 1: busca com shrink 0 (atual) + wrapper flex-1 sm:flex-none -->
+<div class="flex flex-wrap items-center gap-3 w-[400px] bg-slate-100 mb-4" style="zoom:1">
+  <div class="min-w-0 flex-1 sm:flex-none"><div class="relative">BUSCA_C0</div></div>
+  <div>BOTAO_C0</div>
+</div>
+
+<!-- caso 2: busca com shrink habilitado -->
+<div class="flex flex-wrap items-center gap-3 w-[400px] bg-slate-100 mb-4">
+  <div class="min-w-0 flex-1 sm:flex-none"><div class="relative w-full">BUSCA_C1</div></div>
+  <div>BOTAO_C1</div>
+</div>
+
+<!-- caso 3: wrapper flex-1 (sem sm:flex-none) -->
+<div class="flex flex-wrap items-center gap-3 w-[400px] bg-slate-100 mb-4">
+  <div class="min-w-0 flex-1"><div class="relative w-full">BUSCA_C2</div></div>
+  <div>BOTAO_C2</div>
+</div>
+
+<script>
+window.addEventListener('load', () => {
+  const out = [];
+  for (const id of ['c0','c1','c2']) {
+    const el = [...document.querySelectorAll('div')].find(d => d.textContent === 'BOTAO_' + id.toUpperCase());
+    const r = el.getBoundingClientRect();
+    out.push(id + ': x=' + Math.round(r.x) + ' right=' + Math.round(r.right));
+  }
+  document.title = out.join(' | ');
+  document.body.insertAdjacentHTML('afterbegin', '<pre id="out">' + out.join('\n') + '</pre>');
+});
+</script>
+</body></html>
