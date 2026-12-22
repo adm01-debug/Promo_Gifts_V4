@@ -426,7 +426,11 @@ export default function FiltersPage() {
                       </div>
                     </SheetContent>
                   </Sheet>
-                  <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    {/* Sem `sm:flex-nowrap`: a toolbar estoura a largura em ~1280px
+                        e os botões "Selecionar"/"Layout" ficavam fora da viewport
+                        (inacessíveis ao usuário e ao clique do P0). `ml-auto` no bloco
+                        de ações mantém os botões na direita quando cabe na linha. */}
                     <Select value={state.sortBy} onValueChange={state.setSortBy}>
                       <Tooltip>
                         <TooltipTrigger asChild>
