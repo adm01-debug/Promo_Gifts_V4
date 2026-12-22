@@ -206798,7 +206798,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 153,
+          "code_total_files": 155,
           "cron": [],
           "db": [
             "public.admin_health_check_gravacao",
@@ -207120,7 +207120,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 41,
+          "code_total_files": 43,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -208130,7 +208130,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 61,
+          "code_total_files": 63,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",

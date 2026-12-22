@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-22 21:15 UTC
+
+- **functions** alterado (3): `public.is_admin_or_above(_user_id uuid)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`
+
 ## 2026-12-22 17:27 UTC
 
 - **migrations** adicionado (2): `20261221120000_crm_deals_quote_sync`, `20261227000000_crm_deal_stage_lifecycle`
