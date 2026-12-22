@@ -108,7 +108,7 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     
     // Clicar para ver detalhes
     await firstProduct.click();
-    await expect(page).toHaveURL(/\/produto\//);
+    await expect(page).toHaveURL(/[?&]pid=/);
     
     // Clicar em "Novo Orçamento" no FAB global.
     const fab = page.locator('[data-testid="quick-quote-fab"]').first();
