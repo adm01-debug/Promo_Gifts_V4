@@ -335,12 +335,7 @@ export function MockupConfigPanel({
                 }
               >
                 {personalizationAreas.length > 1 && (
-                  <TemplatePreview
-                    areas={personalizationAreas}
-                    size="sm"
-                    showTooltips={false}
-                    className="mb-2"
-                  />
+                  <TemplatePreview areas={personalizationAreas} size="sm" showTooltips={false} />
                 )}
                 <MultiAreaManager
                   areas={personalizationAreas}
