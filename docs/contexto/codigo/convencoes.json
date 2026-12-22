@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)",
    "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)",
    "chore: regera grafo do Graphify (graphifyy 0.9.91) (#5646)",
    "chore: Vercel pula o build quando só a documentação muda (#5645)",
-   "chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)",
-   "fix(ci): pull do Postgres volta a funcionar no Gate 2.5 (#5524)"
+   "chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

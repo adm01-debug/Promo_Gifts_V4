@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "890ed40d70710acb78f80f1e365905342ef1e206",
+  "commit": "03236c91b5c18e48ddc6ec8027477749529d3614",
   "branch": "main",
-  "data_commit": "2026-12-21T19:48:21-03:00",
+  "data_commit": "2026-12-21T21:08:10-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "03236c91",
+    "data": "2026-12-21",
+    "assunto": "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)"
+   },
    {
     "sha": "890ed40d",
     "data": "2026-12-21",
@@ -126,11 +131,6 @@
     "sha": "b40fd5fb",
     "data": "2026-12-17",
     "assunto": "fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)"
-   },
-   {
-    "sha": "5587691a",
-    "data": "2026-12-17",
-    "assunto": "fix(components): liga extrações idênticas e remove cópias inline (#5538)"
    }
   ],
   "arquivos_mudados_7d": 135,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 193
+    "mudancas": 192
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "pasta": "src/components/mockup",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 81
+    "mudancas": 82
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",

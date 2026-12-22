@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `890ed40d70710acb78f80f1e365905342ef1e206` (2026-12-21T19:48:21-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `03236c91b5c18e48ddc6ec8027477749529d3614` (2026-12-21T21:08:10-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -716,14 +716,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58215 nós · 99614 arestas · 3249 comunidades · grafo do commit `890ed40d`
+- 58215 nós · 99614 arestas · 3249 comunidades · grafo do commit `03236c91`
 - comunidades maiores: vitest (1222), ref_components (895), ref_integrations (806), @tanstack/react-query (562), ref_node_child_process (544), ref_hooks (483), sonner (455), react (453), ref_types (449), ref_node_fs (445), react-router-dom (440), ref_utils (390)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
-- supabase/MIGRATIONS_SYNC_LOG.md (81)
+- supabase/MIGRATIONS_SYNC_LOG.md (82)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (66)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
@@ -1337,6 +1337,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-21 `03236c91` chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)
 - 2026-12-21 `890ed40d` fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)
 - 2026-12-21 `c58393a0` chore: regera grafo do Graphify (graphifyy 0.9.91) (#5646)
 - 2026-12-21 `58b88ab1` chore: Vercel pula o build quando só a documentação muda (#5645)
@@ -1351,7 +1352,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-18 `8d63b9bf` feat(ecossistema): telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 (#5610)
 - 2026-12-18 `8ad9115e` chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)
 - 2026-12-18 `0fe2f2df` fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)
-- 2026-12-18 `3f416bd1` fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

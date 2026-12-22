@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "890ed40d70710acb78f80f1e365905342ef1e206",
+  "sha": "03236c91b5c18e48ddc6ec8027477749529d3614",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-21 23:33 UTC",
+  "generated_at": "2026-12-22 00:52 UTC",
   "files_total": 13109,
   "code_files": 10817,
   "code_lines": 1542783
@@ -581380,10 +581380,19 @@
   }
  },
  "git": {
-  "sha": "890ed40d70710acb78f80f1e365905342ef1e206",
+  "sha": "03236c91b5c18e48ddc6ec8027477749529d3614",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "03236c9",
+    "date": "2026-12-21",
+    "author": "adm01-debug",
+    "subject": "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "890ed40",
     "date": "2026-12-21",
@@ -581678,17 +581687,6 @@
     "subject": "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)",
     "files": [
      "e2e/flows/p0/critical-audit-validation.spec.ts"
-    ]
-   },
-   {
-    "sha": "1adb04d",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(db): foto de área da SPOT ligada à variação da cor do arquivo (#5522)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226070000_foto_de_area_spot_na_cor_certa.sql",
-     "supabase/rollbacks/20261226070000_rollback.sql"
     ]
    }
   ],
