@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 445,
+ "total": 439,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 348,
+  "lib": 342,
   "python": 10,
   "services": 27,
   "stores": 9,
@@ -756,7 +756,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 533,
+   "usado_por": 530,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -787,7 +787,6 @@
     "hooks/bi",
     "hooks/catalog",
     "hooks/collections",
-    "hooks/common",
     "hooks/comparison",
     "hooks/crm",
     "hooks/customization",
@@ -837,7 +836,7 @@
     "services",
     "utils"
    ],
-   "coberto_por_testes": 54,
+   "coberto_por_testes": 53,
    "orfao": false
   },
   {
@@ -1006,7 +1005,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 68,
+   "usado_por": 67,
    "usado_por_modulos": [
     "components/admin",
     "components/cart",
@@ -1016,7 +1015,6 @@
     "hooks/admin",
     "hooks/catalog",
     "hooks/collections",
-    "hooks/common",
     "hooks/comparison",
     "hooks/favorites",
     "hooks/intelligence",
@@ -2720,7 +2718,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 16,
+   "usado_por": 15,
    "usado_por_modulos": [
     "components/novelties",
     "components/products",
@@ -3267,27 +3265,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/design-policy.ts",
-   "camada": "lib",
-   "exports": [
-    "NO_ORANGE_GLOW_POLICY"
-   ],
-   "export_default": null,
-   "linhas": 21,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/lib/device/deviceInfo.ts",
    "camada": "lib",
    "exports": [
@@ -3774,9 +3751,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "hooks",
     "lib",
     "lib/external-db"
    ],
@@ -6881,7 +6857,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 345,
+   "usado_por": 343,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -8047,7 +8023,7 @@
     "transformRawToTecnicas"
    ],
    "export_default": null,
-   "linhas": 25,
+   "linhas": 22,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -8059,29 +8035,6 @@
    "usado_por": 1,
    "usado_por_modulos": [
     "hooks/tecnicas"
-   ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/lib/personalization/repositories/index.ts",
-   "camada": "lib",
-   "exports": [
-    "PriceTableRepository"
-   ],
-   "export_default": null,
-   "linhas": 13,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib/personalization"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -8113,7 +8066,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_modulos": [
     "lib/personalization"
    ],
@@ -8175,62 +8128,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/personalization/selectors.ts",
-   "camada": "lib",
-   "exports": [
-    "calculateTableScore",
-    "extractColorOptions",
-    "extractQuantityOptions",
-    "extractSizeOptions",
-    "filterTablesByTechnique",
-    "filterTechniquesByCategory",
-    "getUniqueCategories",
-    "getUniqueTechniques",
-    "groupTablesByTechnique",
-    "rankTablesByCriteria",
-    "selectBestTable"
-   ],
-   "export_default": null,
-   "linhas": 297,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib/personalization"
-   ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/lib/personalization/services/index.ts",
-   "camada": "lib",
-   "exports": [
-    "PricingService"
-   ],
-   "export_default": null,
-   "linhas": 16,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib/personalization"
-   ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
    "arquivo": "src/lib/personalization/services/pricing.service.ts",
    "camada": "lib",
    "exports": [
@@ -8257,7 +8154,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
     "lib/personalization"
    ],
@@ -8320,7 +8217,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "usado_por_modulos": [
     "lib/personalization"
    ],
@@ -10018,7 +9915,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_modulos": [
     "hooks/products"
    ],
@@ -10045,7 +9942,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 99,
+   "usado_por": 98,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10095,28 +9992,6 @@
    ],
    "coberto_por_testes": 0,
    "orfao": false
-  },
-  {
-   "arquivo": "src/lib/supabase/rest-client.ts",
-   "camada": "lib",
-   "exports": [
-    "getSupabaseQueryConfig",
-    "headRequestWithFallback"
-   ],
-   "export_default": null,
-   "linhas": 126,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/lib/supabase/rls-validator.ts",
@@ -11001,28 +10876,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/theme-presets-css-vars-patch.ts",
-   "camada": "lib",
-   "exports": [
-    "BUG_04_PATCH",
-    "validateBug04Patch"
-   ],
-   "export_default": null,
-   "linhas": 43,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/lib/theme-presets.ts",
    "camada": "lib",
    "exports": [
@@ -11165,7 +11018,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 693,
+   "usado_por": 685,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -13405,7 +13258,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/products",
     "hooks/products",

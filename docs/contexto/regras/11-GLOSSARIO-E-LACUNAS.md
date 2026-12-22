@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7c87c7b31d` · branch `main` · 2026-12-22 11:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7c08dab621` · branch `main` · 2026-12-22 13:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `order_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `order_item_personalizations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `order_items` | Linhas de produtos de um pedido. product_id é opcional e os campos de nome/SKU/descrição/imagem preservam um snapshot da linha; quote_item_id pode apontar logicamente para a linha de orçamento de origem. Valores de linha não substituem frete/impostos do cabeçalho. | 11 colunas | migration |
-| … +627 linhas — lista completa em `context.json` | | | |
+| … +626 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -382,7 +382,6 @@
 | status | valor `incomplete` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/freight/useKitFreightPlan.ts`<br>`compara:src/lib/freight/fromKit.ts`<br>`compara:src/lib/freight/planFreight.ts`<br>`compara:src/lib/freight/readiness.ts` |
 | status | valor `violations` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitFitsValidation.ts`<br>`escreve:src/hooks/kit-builder/useKitMinQuantityValidation.ts` |
 | status | valor `changed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/kit-builder/revalidation-messages.ts`<br>`compara:src/pages/kit-builder/useKitBuilderQuote.ts`<br>`escreve:src/hooks/kit-builder/useKitPriceValidation.ts` |
-| status | valor `APPLIED` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/theme-presets-css-vars-patch.ts` |
 | status | valor `volumes_demais` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/freight/planFreight.ts`<br>`escreve:src/lib/freight/packSingleProduct.ts` |
 | status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/pricing/supplierCostTier.ts` |
 | status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
@@ -648,7 +647,8 @@
 | tabela | tabela `pg_class` usada no código não existe nas migrations/types do repo | `tests/security/rls-validation.test.ts` |
 | tabela | tabela `pg_policies` usada no código não existe nas migrations/types do repo | `tests/security/rls-ach013-tautologia.test.ts` |
 | tabela | tabela `product_category_assignments` usada no código não existe nas migrations/types do repo | `supabase/functions/categories-api/index.ts`<br>`supabase/functions/expert-chat/index.ts` |
-| … +260 linhas — lista completa em `context.json` | | |
+| tabela | tabela `product_endomarketing` usada no código não existe nas migrations/types do repo | `src/components/admin/products/productMarketingData.ts` |
+| … +259 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

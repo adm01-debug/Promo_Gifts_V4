@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7c87c7b31d169f5487b4765bdb1adf4b076ab9c0",
+  "sha": "7c08dab62167f4484206d4f3f619c0786b341a3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-22 11:09 UTC",
-  "files_total": 13111,
-  "code_files": 10818,
-  "code_lines": 1542929
+  "generated_at": "2026-12-22 13:16 UTC",
+  "files_total": 13063,
+  "code_files": 10770,
+  "code_lines": 1539488
  },
  "version": "1.3.2",
- "facts_hash": "fa864fd415a93b09",
+ "facts_hash": "d7c2f72938701f5b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,8 +1186,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4177,
-   ".ts": 3710,
-   ".tsx": 2435,
+   ".ts": 3673,
+   ".tsx": 2424,
    ".mjs": 470,
    ".py": 27,
    ".js": 7
@@ -124195,7 +124195,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 328
+    "deps_count": 327
    },
    {
     "path": "",
@@ -124804,7 +124804,7 @@
      "log_user_logout",
      "restore_favorite_from_trash"
     ],
-    "deps_count": 227
+    "deps_count": 226
    },
    {
     "path": "",
@@ -124871,7 +124871,7 @@
      "log_user_logout",
      "record_platform_failure"
     ],
-    "deps_count": 234
+    "deps_count": 233
    },
    {
     "path": "",
@@ -125134,7 +125134,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 274
+    "deps_count": 273
    },
    {
     "path": "*",
@@ -125223,7 +125223,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 398
+    "deps_count": 397
    },
    {
     "path": "/admin/permissoes",
@@ -125803,7 +125803,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 274
+    "deps_count": 273
    },
    {
     "path": "/dropbox",
@@ -126030,7 +126030,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 236
+    "deps_count": 235
    },
    {
     "path": "/ferramentas/bi/comparar",
@@ -126077,7 +126077,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 189
+    "deps_count": 188
    },
    {
     "path": "/filtros, /produtos",
@@ -126160,7 +126160,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 429
+    "deps_count": 428
    },
    {
     "path": "/inteligencia-comercial",
@@ -126232,7 +126232,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 298
+    "deps_count": 297
    },
    {
     "path": "/magic-up",
@@ -126354,7 +126354,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 190
+    "deps_count": 189
    },
    {
     "path": "/mockups/historico",
@@ -126484,7 +126484,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 229
+    "deps_count": 228
    },
    {
     "path": "/orcamentos/dashboard",
@@ -126638,7 +126638,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 321
+    "deps_count": 320
    },
    {
     "path": "/orcamentos/templates",
@@ -126844,7 +126844,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 203
+    "deps_count": 200
    },
    {
     "path": "/tendencias",
@@ -132125,7 +132125,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2078,
+  "components_count": 2049,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -134532,22 +134532,6 @@
     "file": "src/hooks/common/useOfflineGuard.ts"
    },
    {
-    "name": "useOrgData",
-    "file": "src/hooks/common/useOrgData.ts"
-   },
-   {
-    "name": "useOrgCreate",
-    "file": "src/hooks/common/useOrgData.ts"
-   },
-   {
-    "name": "useOrgUpdate",
-    "file": "src/hooks/common/useOrgData.ts"
-   },
-   {
-    "name": "useOrgDelete",
-    "file": "src/hooks/common/useOrgData.ts"
-   },
-   {
     "name": "usePrefetchOnHover",
     "file": "src/hooks/common/usePrefetchOnHover.ts"
    },
@@ -135700,10 +135684,6 @@
     "file": "src/hooks/products/useProductPackagingFlags.ts"
    },
    {
-    "name": "useProductPackagingSummary",
-    "file": "src/hooks/products/useProductPackagingSummary.ts"
-   },
-   {
     "name": "useProductPrintPositions",
     "file": "src/hooks/products/useProductPrintPositions.ts"
    },
@@ -136478,10 +136458,6 @@
    {
     "name": "useAvatarUrl",
     "file": "src/hooks/useAvatarUrl.ts"
-   },
-   {
-    "name": "useBridgeStatusBanner",
-    "file": "src/hooks/useBridgeStatusBanner.ts"
    },
    {
     "name": "useDevGate",
@@ -137957,8 +137933,8 @@
   },
   {
    "module": "src/components",
-   "files": 1793,
-   "lines": 335036,
+   "files": 1764,
+   "lines": 333255,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -138021,7 +137997,6 @@
     "workspace_notifications"
    ],
    "exports": [
-    "BridgeStatusBanner.tsx: BridgeStatusBanner",
     "LoadingScreen.tsx: LoadingScreen",
     "RoleBadge.tsx: RoleBadge",
     "ThemeInitializer.tsx: ThemeInitializer",
@@ -138060,15 +138035,16 @@
     "BlockedLogsTab.tsx: BlockedLogsTab",
     "CityWhitelistTab.tsx: CityWhitelistTab",
     "IpWhitelistTab.tsx: IpWhitelistTab",
-    "SecuritySettingsCard.tsx: SecuritySettingsCard"
+    "SecuritySettingsCard.tsx: SecuritySettingsCard",
+    "AttributeDefinitionDialog.tsx: AttributeDefinitionDialog"
    ],
    "docs": [
-    "BridgeStatusBanner.tsx: Banner global de status do external-db-bridge. Escuta o event bus de bridge-status-events e exibe avisos contextuais. Restrito ao gate de infra dev para evitar vazamento de mensagens técnicas em prod.",
     "RoleBadge.tsx: Badge canônico de role — usar em Header, tabelas e qualquer lugar que precise representar visualmente uma role do usuário.",
     "cnpj-render.test.tsx: B3 — Render tests: componentes puros de PDF/HTML que agora mascaram CNPJ. Cobrem os call-sites mais críticos (barra de cliente em propostas + template de aprovação de mockup) sem depender de router/react-query.",
     "AccessSecurityManager.tsx: AccessSecurityManager — Refactored orchestrator Sub-components extracted to ./access-security/",
     "CapacityForecastCard.tsx: CapacityForecastCard — \"Capacidade do banco\" em /admin/observabilidade. Tabela métrica / atual / crescimento por dia / projeção em 90 dias / status, mais o tamanho do banco, lida da RPC `fn_capacity_forecast` (useCapacityForecast).",
-    "CostPriceFreshnessPanel.tsx: Painel de custos de compra fora da validade (/admin/validade-precos). Lê `public.v_compras_catalogo` — a visão de compras por variante × fornecedor que nenhuma tela consumia. Mostra quantos custos passaram da janela configurada e a fila dos mais antigos, com fornecedor, MOQ e lead time, para o compr …"
+    "CostPriceFreshnessPanel.tsx: Painel de custos de compra fora da validade (/admin/validade-precos). Lê `public.v_compras_catalogo` — a visão de compras por variante × fornecedor que nenhuma tela consumia. Mostra quantos custos passaram da janela configurada e a fila dos mais antigos, com fornecedor, MOQ e lead time, para o compr …",
+    "DevAccessAuditAlert.tsx: DevAccessAuditAlert Mostra um alerta no dashboard admin quando um usuário com role `dev` NÃO tem acesso esperado a alguma tabela sensível (telemetria/logs/conexões). Indica possível mismatch de RBAC após migration ou regressão de RLS. Visível apenas para devs. Em ambiente saudável, renderiza um bann …"
    ],
    "deps": [
     "@dnd-kit/core",
@@ -138114,7 +138090,6 @@
     "tests"
    ],
    "file_list": [
-    "src/components/BridgeStatusBanner.tsx",
     "src/components/LoadingScreen.tsx",
     "src/components/RoleBadge.tsx",
     "src/components/ThemeInitializer.test.tsx",
@@ -138193,7 +138168,8 @@
     "src/components/admin/categoria-revisar/__tests__/DeparaCoberturaPanel.test.tsx",
     "src/components/admin/categories-manager/CategoriesManager.tsx",
     "src/components/admin/categories-manager/CategoryCatalogDetails.tsx",
-    "src/components/admin/categories-manager/CategoryConfigManager.tsx"
+    "src/components/admin/categories-manager/CategoryConfigManager.tsx",
+    "src/components/admin/categories-manager/CategoryCopywritingForm.tsx"
    ]
   },
   {
@@ -138319,8 +138295,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 763,
-   "lines": 123805,
+   "files": 752,
+   "lines": 122687,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -138468,7 +138444,6 @@
    "exports": [
     "use-overlay-interactivity.ts: useOverlayInteractivity",
     "useAvatarUrl.ts: useAvatarUrl",
-    "useBridgeStatusBanner.ts: useBridgeStatusBanner",
     "useDevGate.ts: useDevGate",
     "useFutureStockPreference.ts: FUTURE_STOCK_STORAGE_KEY, FUTURE_STOCK_WINDOWS, FutureStockWindow, FutureStockPreference, DEFAULT_FUTURE_STOCK_PREFERENCE, readFutureStockPreference",
     "useHorizontalScroll.ts: useHorizontalScroll",
@@ -138505,7 +138480,8 @@
     "useDpColaboradores.ts: DpColaborador, DP_COLABORADORES_QUERY_KEY, useDpColaboradores, ColaboradorLogado, useColaboradorLogado",
     "useEcoMaterialConfig.ts: ECO_MATERIAL_QUERY_KEY, EcoMaterialRow, EcoBackfillResult, fetchEcoMaterials, useEcoMaterials, useSetEcoMaterial",
     "useFunilProdutos.ts: fetchFunilProdutos, useFunilProdutos",
-    "useGeoBlocking.ts: useGeoBlocking"
+    "useGeoBlocking.ts: useGeoBlocking",
+    "useIPValidation.ts: IPValidationResult, useIPValidation"
    ],
    "docs": [
     "useFutureStockPreference.ts: useFutureStockPreference Persiste a preferência do usuário para o toggle \"Estoque Futuro\" (ligado/desligado + janela de 7/15/30 dias) em localStorage. SSOT do storage key e dos valores válidos para a janela. Defensivo contra SSR, JSON inválido e janelas fora do conjunto permitido.",
@@ -138553,7 +138529,6 @@
    "file_list": [
     "src/hooks/use-overlay-interactivity.ts",
     "src/hooks/useAvatarUrl.ts",
-    "src/hooks/useBridgeStatusBanner.ts",
     "src/hooks/useDevGate.ts",
     "src/hooks/useFutureStockPreference.ts",
     "src/hooks/useHorizontalScroll.ts",
@@ -138630,7 +138605,8 @@
     "src/hooks/admin/useMedallionHealth.ts",
     "src/hooks/admin/useMockupCreditos.ts",
     "src/hooks/admin/useNavigationPatterns.ts",
-    "src/hooks/admin/useNoveltiesPipeline.ts"
+    "src/hooks/admin/useNoveltiesPipeline.ts",
+    "src/hooks/admin/useOpsInfraTelemetry.ts"
    ]
   },
   {
@@ -138683,8 +138659,8 @@
   },
   {
    "module": "src/lib",
-   "files": 569,
-   "lines": 82740,
+   "files": 563,
+   "lines": 82221,
    "tables": [
     "...",
     "categories",
@@ -138713,7 +138689,6 @@
     "crm-db.ts: CrmOrderBy, CrmQuery, CrmResponse, CanonicalDbHealthResult, detectCanonicalDbHealth, CrmBatchQuery",
     "date-utils.ts: formatDate, formatDateTime, formatTime, formatDateRelative, formatDateRelativeFull, formatDateCompact",
     "db-retry.ts: DEFAULT_MAX_ATTEMPTS, isPermanentDbError, isTransientDbError, dbQueryRetry, makeDbQueryRetry",
-    "design-policy.ts: NO_ORANGE_GLOW_POLICY",
     "discount-approval-status-config.ts: DiscountApprovalStatus, DAR_VALID_TRANSITIONS, darDecisionTarget, isValidDiscountApprovalTransition, assertDiscountApprovalTransition",
     "error-kind-inference.ts: inferErrorKind",
     "error-reporter.ts: isTransientEdgeRuntimeError, reportError, installGlobalErrorHandlers",
@@ -138742,7 +138717,8 @@
     "novelty-dates.ts: formatDaysAgoFromTs, formatDaysAgoFromCount, getRecencyVariant",
     "password-reset-status-config.ts: PasswordResetStatus, PASSWORD_RESET_VALID_TRANSITIONS, isValidPasswordResetTransition, assertPasswordResetTransition",
     "print-area-columns.ts: PRINT_AREA_PUBLIC_COLUMNS",
-    "print-area-grouping.ts: groupPrintAreasByComponent, getUniqueTechniques, filterGroupsByTechnique, filterGroupsByComponent, FlattenedTechnique, flattenTechniques"
+    "print-area-grouping.ts: groupPrintAreasByComponent, getUniqueTechniques, filterGroupsByTechnique, filterGroupsByComponent, FlattenedTechnique, flattenTechniques",
+    "product-bounds-detector.ts: ProductBounds, detectProductBounds"
    ],
    "docs": [
     "batch-runner.ts: runBatches — laço de lotes por cursor (keyset) para as RPCs de backfill do catálogo (fn_backfill_product_attributes_safe, reprocess_*). Cada lote devolve `nextCursor`; o laço termina quando o cursor some (fila acabou), quando um lote não processa nada, quando a pessoa para, ou no teto de segurança d …",
@@ -138750,7 +138726,7 @@
     "connections-config.ts: Configuração compartilhada para o hub de conexões em /admin/conexoes. Centralizada para reuso futuro em alertas e jobs cron.",
     "console-filter.ts: Console Filter — Silencia warnings conhecidos e poluição visual no console.",
     "date-utils.ts: src/lib/date-utils.ts",
-    "design-policy.ts: Global Design System Policy: No Orange Glow This policy prohibits the use of \"glow\" effects or large orange halos across the entire system to maintain a clean, high-contrast UI. Rules: 1. NO 'shadow-glow' or 'shadow-glow-focus' classes. 2. NO hardcoded primary/orange shadows (e.g., drop-shadow-[...h …"
+    "error-reporter.ts: Centralized error reporting service. Captures unhandled errors and sends them to frontend_telemetry for monitoring. HISTÓRICO: - Antes (até 2026-06-15): escrevia em admin_audit_log (action='client_error') → contaminava a tabela de auditoria com ruído de dev (42.946 linhas / 60 MB) - Agora: escreve e …"
    ],
    "deps": [
     "@sentry/react",
@@ -138799,7 +138775,6 @@
     "src/lib/crm-db.ts",
     "src/lib/date-utils.ts",
     "src/lib/db-retry.ts",
-    "src/lib/design-policy.ts",
     "src/lib/discount-approval-status-config.ts",
     "src/lib/error-kind-inference.ts",
     "src/lib/error-reporter.ts",
@@ -138844,7 +138819,6 @@
     "src/lib/supplier-colors.ts",
     "src/lib/sw-register.ts",
     "src/lib/textUtils.ts",
-    "src/lib/theme-presets-css-vars-patch.ts",
     "src/lib/theme-presets.test.ts",
     "src/lib/theme-presets.ts",
     "src/lib/to-error-message.ts",
@@ -138867,7 +138841,9 @@
     "src/lib/__tests__/magazine-status-config.transitions.test.ts",
     "src/lib/__tests__/mockup-geometry.test.ts",
     "src/lib/__tests__/mockup-storage.test.ts",
-    "src/lib/__tests__/money.test.ts"
+    "src/lib/__tests__/money.test.ts",
+    "src/lib/__tests__/notifications-metrics.test.ts",
+    "src/lib/__tests__/password-reset-status-config.transitions.test.ts"
    ]
   },
   {
@@ -138896,8 +138872,8 @@
   },
   {
    "module": "src/pages",
-   "files": 485,
-   "lines": 103881,
+   "files": 484,
+   "lines": 103876,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -139456,8 +139432,8 @@
   },
   {
    "module": "src/types",
-   "files": 30,
-   "lines": 4646,
+   "files": 29,
+   "lines": 4628,
    "tables": [],
    "exports": [
     "advancedFilters.ts: ColorOption, CategoryOption, TechniqueOption, SupplierOption, MaterialOption, StockFilterOption",
@@ -139512,7 +139488,6 @@
     "src/types/external-db.ts",
     "src/types/gravacao-database.ts",
     "src/types/gravacao.ts",
-    "src/types/index.ts",
     "src/types/jest-dom.d.ts",
     "src/types/jspdf-autotable.d.ts",
     "src/types/magazine.ts",
@@ -147242,9 +147217,6 @@
    "fn_get_product_ai_context": [
     "supabase/functions/word-magic/index.ts"
    ],
-   "fn_get_product_packaging_summary": [
-    "src/hooks/products/useProductPackagingSummary.ts"
-   ],
    "fn_get_product_properties": [
     "src/hooks/products/useProductProperties.ts"
    ],
@@ -152200,16 +152172,6 @@
     "rules": "disabled=loadingSuppliers"
    },
    {
-    "file": "src/components/ui/LabeledField.tsx",
-    "field": "fieldId",
-    "rules": "required=required"
-   },
-   {
-    "file": "src/components/ui/LabeledField.tsx",
-    "field": "fieldId",
-    "rules": "required=required"
-   },
-   {
     "file": "src/components/ui/input.tsx",
     "field": "resolvedId",
     "rules": "disabled, disabled"
@@ -153230,11 +153192,6 @@
     "file": "src/hooks/products/useProductFreshnessOverride.ts",
     "name": "ALLOWED_FRESHNESS_THRESHOLDS",
     "values": "30, 60, 90"
-   },
-   {
-    "file": "src/hooks/products/useProductPackagingSummary.ts",
-    "name": "FitRating",
-    "values": "good | loose | tight"
    },
    {
     "file": "src/hooks/products/useReplenishments.ts",
@@ -156229,10 +156186,6 @@
     "msg": "Elemento root nao encontrado no DOM"
    },
    {
-    "file": "src/components/BridgeStatusBanner.tsx",
-    "msg": "\n      aria-live="
-   },
-   {
     "file": "src/components/a11y/AccessibilityProvider.tsx",
     "msg": " aria-live="
    },
@@ -158541,14 +158494,6 @@
     "msg": "\n            data-testid="
    },
    {
-    "file": "src/components/ui/LabeledField.tsx",
-    "msg": ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledField.displayName = "
-   },
-   {
-    "file": "src/components/ui/LabeledField.tsx",
-    "msg": ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledTextarea.displayName = "
-   },
-   {
     "file": "src/components/ui/alert.tsx",
     "msg": " className={cn(alertVariants({ variant }), className)} {...props} />\n));\nAlert.displayName = "
    },
@@ -158839,30 +158784,6 @@
    {
     "file": "src/hooks/common/useOfflineGuard.ts",
     "msg": "Sem conexão com a internet"
-   },
-   {
-    "file": "src/hooks/common/useOrgData.ts",
-    "msg": "Erro ao atualizar registro: ${message}"
-   },
-   {
-    "file": "src/hooks/common/useOrgData.ts",
-    "msg": "Erro ao criar registro: ${message}"
-   },
-   {
-    "file": "src/hooks/common/useOrgData.ts",
-    "msg": "Erro ao remover registro: ${message}"
-   },
-   {
-    "file": "src/hooks/common/useOrgData.ts",
-    "msg": "No organization selected"
-   },
-   {
-    "file": "src/hooks/common/useOrgData.ts",
-    "msg": "Registro não retornado após atualização"
-   },
-   {
-    "file": "src/hooks/common/useOrgData.ts",
-    "msg": "Registro não retornado após criação"
    },
    {
     "file": "src/hooks/crm/useCrmCompanies.ts",
@@ -159383,10 +159304,6 @@
    {
     "file": "src/hooks/products/useProductFreshnessOverride.ts",
     "msg": "Validade inválida — use 30, 60 ou 90 dias."
-   },
-   {
-    "file": "src/hooks/products/useProductPackagingSummary.ts",
-    "msg": "Resposta inesperada do servidor."
    },
    {
     "file": "src/hooks/products/useProductSeoAI.ts",
@@ -160175,10 +160092,6 @@
    {
     "file": "src/lib/quotes/status-transition.ts",
     "msg": "Status de orçamento inválido na chamada de transição."
-   },
-   {
-    "file": "src/lib/supabase/rest-client.ts",
-    "msg": "Missing table in query key"
    },
    {
     "file": "src/pages/Simulation.tsx",
@@ -164857,18 +164770,6 @@
     "text": "Botão Todos — aparece apenas quando há seleção ativa (mesmo estilo do ProductColorSwatches) */}"
    },
    {
-    "file": "src/components/ui/LabeledField.tsx",
-    "text": "required"
-   },
-   {
-    "file": "src/components/ui/LabeledField.tsx",
-    "text": "* Text shown in the <label>. Required for accessibility. */"
-   },
-   {
-    "file": "src/components/ui/LabeledField.tsx",
-    "text": "* Marks field as required — appends a red asterisk to the label. */"
-   },
-   {
     "file": "src/components/ui/currency-input.tsx",
     "text": "* Valor mínimo permitido (default 0). */"
    },
@@ -165767,14 +165668,6 @@
    {
     "file": "src/hooks/products/getCategoryIcon.ts",
     "text": "── FALLBACK GENÉRICO (deve ficar ÚLTIMO — é substring de muitas palavras) ─"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "text": "* Importado apenas por: useNovelties.ts (e opcionalmente por testes unitários)."
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "text": "\"expirando\" = expira em ≤ 7 dias"
    },
    {
     "file": "src/hooks/products/sellerCartToasts.ts",
@@ -166797,14 +166690,6 @@
     "text": "Retenta somente erro transitório, até `maxAttempts` tentativas totais."
    },
    {
-    "file": "src/lib/design-policy.ts",
-    "text": "5. Focus states must use standard 'ring-2' without radial halos."
-   },
-   {
-    "file": "src/lib/design-policy.ts",
-    "text": "6. Theme skins must not reintroduce glows via 'applyGxNeonGlow'."
-   },
-   {
     "file": "src/lib/discount-approval-status-config.ts",
     "text": "aprovação de desconto — mesmo padrão de `quote-status-config.ts`."
    },
@@ -167713,14 +167598,6 @@
     "text": "* Pure business rules for personalization calculations, validation,"
    },
    {
-    "file": "src/lib/personalization/selectors.ts",
-    "text": "Filtrar apenas tabelas ativas"
-   },
-   {
-    "file": "src/lib/personalization/selectors.ts",
-    "text": "Se só há um valor, criar opções de 1 até o máximo"
-   },
-   {
     "file": "src/lib/personalization/validators.ts",
     "text": "* Funções puras para validação de parâmetros de personalização."
    },
@@ -167759,10 +167636,6 @@
    {
     "file": "src/lib/personalization/adapters/raw-row.types.ts",
     "text": "Faturamento mínimo"
-   },
-   {
-    "file": "src/lib/personalization/services/index.ts",
-    "text": "* Ponto de entrada para todos os serviços de negócio."
    },
    {
     "file": "src/lib/personalization/services/pricing.service.ts",
@@ -167959,10 +167832,6 @@
    {
     "file": "src/lib/stock/stock-notes.ts",
     "text": "* Converte o payload completo, descartando linhas que não têm o mínimo exigido. */"
-   },
-   {
-    "file": "src/lib/supabase/rest-client.ts",
-    "text": "Don't retry on 404 or explicit forbidden errors"
    },
    {
     "file": "src/lib/suppliers/property-mappings.ts",
@@ -189724,16 +189593,6 @@
     "value": "'18rem'"
    },
    {
-    "file": "src/hooks/useBridgeStatusBanner.ts",
-    "name": "TOAST_ID_DEGRADED",
-    "value": "'bridge-degraded'"
-   },
-   {
-    "file": "src/hooks/useBridgeStatusBanner.ts",
-    "name": "TOAST_ID_UNAVAILABLE",
-    "value": "'bridge-unavailable'"
-   },
-   {
     "file": "src/hooks/useHorizontalScroll.ts",
     "name": "LINE_HEIGHT",
     "value": "16"
@@ -190327,26 +190186,6 @@
     "file": "src/hooks/mockup/useMockupImageUrl.ts",
     "name": "DISPLAY_TTL_SECONDS",
     "value": "60"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "MS_PER_DAY",
-    "value": "1000"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "NOVELTY_DISPLAY_WINDOW_DAYS",
-    "value": "30"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "NOVELTY_FRESH_DAYS",
-    "value": "5"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "NOVELTY_EXPIRING_SOON_DAYS",
-    "value": "7"
    },
    {
     "file": "src/hooks/products/useBackfillAttributes.ts",
@@ -196679,18 +196518,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/effects/SuccessCelebration.tsx",
-    "field": "type",
-    "value": "spring",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/effects/SuccessCelebration.tsx",
-    "field": "type",
-    "value": "spring",
-    "kind": "escreve"
-   },
-   {
     "file": "src/components/errors/EnhancedErrorBoundary.tsx",
     "field": "type",
     "value": "react_error_boundary",
@@ -199523,24 +199350,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/hooks/useBridgeStatusBanner.ts",
-    "field": "type",
-    "value": "degraded",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/useBridgeStatusBanner.ts",
-    "field": "type",
-    "value": "unavailable",
-    "kind": "compara"
-   },
-   {
-    "file": "src/hooks/useBridgeStatusBanner.ts",
-    "field": "type",
-    "value": "recovered",
-    "kind": "compara"
-   },
-   {
     "file": "src/hooks/useQuoteComments.ts",
     "field": "type",
     "value": "quote_comment",
@@ -200187,18 +199996,6 @@
     "field": "status",
     "value": "fulfilled",
     "kind": "compara"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "field": "status",
-    "value": "active",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "field": "stock_status",
-    "value": "in-stock",
-    "kind": "escreve"
    },
    {
     "file": "src/hooks/products/useDiscontinuedProducts.ts",
@@ -201329,12 +201126,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/lib/design-policy.ts",
-    "field": "status",
-    "value": "active",
-    "kind": "escreve"
-   },
-   {
     "file": "src/lib/error-reporter.ts",
     "field": "type",
     "value": "transient_edge_runtime",
@@ -201405,12 +201196,6 @@
     "field": "type",
     "value": "SW_STALE_CHUNK",
     "kind": "compara"
-   },
-   {
-    "file": "src/lib/theme-presets-css-vars-patch.ts",
-    "field": "status",
-    "value": "APPLIED",
-    "kind": "escreve"
    },
    {
     "file": "src/lib/access/log-access-denied.ts",
@@ -209683,30 +209468,6 @@
     "body": "valid: boolean; reason?: string"
    },
    {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "applyNoveltyQualityFilters",
-    "params": "query: NoveltyQuery",
-    "body": ""
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "applyNoveltyPredicate",
-    "params": "query: NoveltyQuery, nowIso: string",
-    "body": ""
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "calcDaysRemaining",
-    "params": "expiresAt: string | null | undefined",
-    "body": "if (!expiresAt) return 0; const exp = new Date(expiresAt).getTime(); if (Number.isNaN(exp)) return 0; const ms = exp - Date.now(); if (ms <= 0) return 0; return Math.ceil(ms / MS_PER_DAY);"
-   },
-   {
-    "file": "src/hooks/products/novelty-core.ts",
-    "name": "calcDaysAsNovelty",
-    "params": "detectedAt: string | null | undefined",
-    "body": "if (!detectedAt) return 0; const det = new Date(detectedAt).getTime(); if (Number.isNaN(det)) return 0; const elapsed = Math.floor((Date.now() - det) / MS_PER_DAY); return elapsed < 0 ? 0 : elapsed;"
-   },
-   {
     "file": "src/hooks/products/useCatalogState.helpers.ts",
     "name": "validateSortOption",
     "params": "s: string | null | undefined",
@@ -210089,12 +209850,6 @@
     "name": "safePriceChanges",
     "params": "velocityData: unknown",
     "body": "if (velocityData === null || typeof velocityData !== 'object') return 0; const record = velocityData as Record<string, unknown>; const val = record.price_changes_30d; if (typeof val === 'number' && Number.isFinite(val)) return val; return 0;"
-   },
-   {
-    "file": "src/lib/theme-presets-css-vars-patch.ts",
-    "name": "validateBug04Patch",
-    "params": "cssVarsToApply: readonly string[]",
-    "body": "return BUG_04_PATCH.tokensToAdd.every((token) => cssVarsToApply.includes(token));"
    },
    {
     "file": "src/lib/theme-presets.ts",
@@ -210659,18 +210414,6 @@
     "name": "validateRpcPayload",
     "params": "contract: RpcContract, payload: unknown",
     "body": "const missing: string[] = []; const resolvedAliases: Record<string, string> = {}; for (const field of contract.requiredFields) { const found = findFieldName(payload, field, contract.aliasMap); if (!found) { missing.push(field); } else if (found !== field) { resolvedAliases[field] = found; } } // Extras: chaves top-level desconhecidas const known = knownTopLevel(contract); const extras = topLevelKeys(payload).filter((k) => !known.has(k)); const ok = missing.length === 0; // Telemetria if (!ok) { …"
-   },
-   {
-    "file": "src/lib/personalization/selectors.ts",
-    "name": "calculateTableScore",
-    "params": "table: PriceTableInput, criteria: TableSelectionCriteria,",
-    "body": "let score = 0; // Base: tabela ativa if (table.isActive) score += 100; // Match por nome if (criteria.techniqueName) { const nameMatch = table.techniqueName .toLowerCase() .includes(criteria.techniqueName.toLowerCase()); if (nameMatch) score += 50; } // Match por código if (criteria.techniqueCode) { const codeMatch = table.tableCode.toLowerCase().includes(criteria.techniqueCode.toLowerCase()); if (codeMatch) score += 50; } // Match por cores if (criteria.colors && table.maxColors !== null) { if …"
-   },
-   {
-    "file": "src/lib/personalization/selectors.ts",
-    "name": "rankTablesByCriteria",
-    "params": "tables: PriceTableInput[], criteria: TableSelectionCriteria,",
-    "body": "return [...tables].sort((a, b) => { const scoreA = calculateTableScore(a, criteria); const scoreB = calculateTableScore(b, criteria); return scoreB - scoreA; });"
    },
    {
     "file": "src/lib/personalization/transformers.ts",
@@ -213211,10 +212954,6 @@
     "line": "staleTime: 10 * 60 * 1000,"
    },
    {
-    "file": "src/hooks/products/novelty-core.ts",
-    "line": "export const MS_PER_DAY = 1000 * 60 * 60 * 24;"
-   },
-   {
     "file": "src/hooks/products/useCatalogFullScanPrefetch.ts",
     "line": "const prefetchTimer = setTimeout(() => { void fetchNextPage().finally(() => { prefetchScheduledRef.current = false; }); }, 1000);"
    },
@@ -215493,14 +215232,6 @@
     "line": "delay: Math.random() * 0.2,"
    },
    {
-    "file": "src/components/effects/SuccessCelebration.tsx",
-    "line": "delay: 0.5 + i * 0.05,"
-   },
-   {
-    "file": "src/components/effects/SuccessCelebration.tsx",
-    "line": "delay: i * 0.3,"
-   },
-   {
     "file": "src/components/expert/chat/ChatMessageList.tsx",
     "line": "delay: i * 0.2,"
    },
@@ -215841,10 +215572,6 @@
     "line": "* templates de kit curados: 0% de cobertura no catálogo ativo (ver"
    },
    {
-    "file": "src/hooks/products/novelty-core.ts",
-    "line": "// A implementação anterior usava `created_at + 30d`, o que: (1) ocultava ~16%"
-   },
-   {
     "file": "src/hooks/products/useNovelties.helpers.ts",
     "line": "// A implementação anterior usava `created_at + 30d`, o que: (1) ocultava ~16%"
    },
@@ -215915,10 +215642,6 @@
    {
     "file": "src/lib/sentry.ts",
     "line": "// Onda 5: aprovado por Joaquim — replay 100% quando dá erro"
-   },
-   {
-    "file": "src/lib/theme-presets-css-vars-patch.ts",
-    "line": "* travados no valor padrão (217 91% 60% = azul)."
    },
    {
     "file": "src/lib/assistant/logoColorToGroups.ts",
@@ -247195,62 +246918,6 @@
     "name": "cleanup: remove listeners ao desmontar (sem state update)"
    },
    {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "useOrgData"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "disabled quando currentOrg=null"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "adiciona filtro organization_id automaticamente"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "aplica filtros extras via options.filters"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "retorna dados do Supabase quando query bem-sucedida"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "configura queryKey com tableName + orgId"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "useOrgCreate"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "injeta organization_id no payload"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "lança erro quando currentOrg=null"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "useOrgUpdate"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "atualiza por id e chama toast.success"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "useOrgDelete"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "deleta por id e chama toast.success"
-   },
-   {
-    "file": "src/hooks/common/__tests__/useOrgData.test.ts",
-    "name": "chama toast.error quando Supabase retorna erro"
-   },
-   {
     "file": "src/hooks/common/__tests__/useSearchHistory.test.ts",
     "name": "useSearchHistory"
    },
@@ -248701,26 +248368,6 @@
    {
     "file": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
     "name": "preserves extra properties via spread"
-   },
-   {
-    "file": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-    "name": "buildMockupToastMessage"
-   },
-   {
-    "file": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-    "name": "returns the technique name in the title"
-   },
-   {
-    "file": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-    "name": "reports revisions remaining when revisionsLeft > 0"
-   },
-   {
-    "file": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-    "name": "reports "
-   },
-   {
-    "file": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-    "name": "reports "
    },
    {
     "file": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
@@ -250205,18 +249852,6 @@
    {
     "file": "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
     "name": "não consulta sem produto, mas consulta sem sessão (RPC pública)"
-   },
-   {
-    "file": "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
-    "name": "parseProductPackagingSummary / useProductPackagingSummary"
-   },
-   {
-    "file": "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
-    "name": "normaliza inclusas e compatíveis (preço null fica null)"
-   },
-   {
-    "file": "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
-    "name": "só consulta quando habilitado (modal aberto)"
    },
    {
     "file": "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
@@ -364862,20 +364497,17 @@
      "recovered": [
       "compara:recovery/src-legacy/src/lib/external-db/bridge-telemetry-client.ts",
       "compara:recovery/src-legacy/src/lib/external-db/cold-start-recorder.ts",
-      "compara:src/hooks/useBridgeStatusBanner.ts",
       "escreve:src/lib/external-db/bridge-status-events.ts",
       "escreve:src/lib/external-db/invoke.ts"
      ],
      "unavailable": [
       "compara:recovery/src-legacy/src/lib/external-db/bridge-telemetry-client.ts",
       "compara:recovery/src-legacy/src/lib/external-db/cold-start-recorder.ts",
-      "compara:src/hooks/useBridgeStatusBanner.ts",
       "escreve:src/lib/external-db/bridge-status-events.ts",
       "escreve:src/lib/external-db/invoke.ts"
      ],
      "degraded": [
       "compara:recovery/src-legacy/src/lib/external-db/cold-start-recorder.ts",
-      "compara:src/hooks/useBridgeStatusBanner.ts",
       "escreve:src/lib/external-db/bridge-status-events.ts",
       "escreve:src/lib/external-db/invoke.ts"
      ],
@@ -364899,7 +364531,6 @@
       "escreve:src/components/collections/CollectionGridCard.tsx",
       "escreve:src/components/collections/ExternalCollectionCard.tsx",
       "escreve:src/components/common/MicroInteractions.tsx",
-      "escreve:src/components/effects/SuccessCelebration.tsx",
       "escreve:src/components/expert/FlowFilterPanel.tsx",
       "escreve:src/components/expert/chat/ChatEmptyState.tsx",
       "escreve:src/components/mobile/SmartMobileNav.tsx",
@@ -365971,9 +365602,7 @@
       "escreve:src/components/admin/connections/N8nTab.tsx",
       "escreve:src/components/admin/security/keys/useMcpKeys.ts",
       "escreve:src/components/workflows/workflowModel.ts",
-      "escreve:src/hooks/products/novelty-core.ts",
       "escreve:src/hooks/products/useNovelties.helpers.ts",
-      "escreve:src/lib/design-policy.ts",
       "filtra:src/components/quotes/QuoteApprovalLinkButton.tsx",
       "filtra:supabase/functions/connections-auto-test/index.ts"
      ],
@@ -366455,9 +366084,6 @@
      "UNKNOWN": [
       "compara:src/hooks/stock/useEmaRiskSummary.ts"
      ],
-     "APPLIED": [
-      "escreve:src/lib/theme-presets-css-vars-patch.ts"
-     ],
      "none": [
       "compara:src/lib/carts/shipping-deadline.ts",
       "compara:src/pages/products/seller-carts/useSellerCartsPage.ts"
@@ -366739,7 +366365,6 @@
     "stock_status": {
      "in-stock": [
       "escreve:recovery/src-legacy/src/hooks/useNovelties.ts",
-      "escreve:src/hooks/products/novelty-core.ts",
       "escreve:src/hooks/products/useNovelties.helpers.ts"
      ]
     },
@@ -402652,13 +402277,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `APPLIED` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:src/lib/theme-presets-css-vars-patch.ts"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `volumes_demais` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/lib/freight/planFreight.ts",
@@ -436015,17 +435633,6 @@
    "lines": 14,
    "doc": "/ <reference types=\"vite/client\" />"
   },
-  "src/components/BridgeStatusBanner.tsx": {
-   "path": "src/components/BridgeStatusBanner.tsx",
-   "lines": 64,
-   "exports": [
-    "const BridgeStatusBanner"
-   ],
-   "errors": [
-    "\n      aria-live="
-   ],
-   "doc": "Banner global de status do external-db-bridge. Escuta o event bus de bridge-status-events e exibe avisos contextuais. Restrito ao gate de infra dev para evitar vazamento de mensagens técnicas em prod."
-  },
   "src/components/LoadingScreen.tsx": {
    "path": "src/components/LoadingScreen.tsx",
    "lines": 33,
@@ -443070,10 +442677,6 @@
     "invoke("
    ]
   },
-  "src/components/admin/products/kit-components/index.ts": {
-   "path": "src/components/admin/products/kit-components/index.ts",
-   "lines": 2
-  },
   "src/components/admin/products/kit-components/types.ts": {
    "path": "src/components/admin/products/kit-components/types.ts",
    "lines": 153,
@@ -446741,10 +446344,6 @@
     "a soma dos materiais de cada produto precisa fechar 100%"
    ]
   },
-  "src/components/audit/index.ts": {
-   "path": "src/components/audit/index.ts",
-   "lines": 2
-  },
   "src/components/audit/__tests__/AuditHistory.a11y.test.tsx": {
    "path": "src/components/audit/__tests__/AuditHistory.a11y.test.tsx",
    "lines": 102,
@@ -448239,10 +447838,6 @@
     "function CategoryTreeNavigation"
    ]
   },
-  "src/components/categories/index.ts": {
-   "path": "src/components/categories/index.ts",
-   "lines": 4
-  },
   "src/components/clients/ClientCard.tsx": {
    "path": "src/components/clients/ClientCard.tsx",
    "lines": 88,
@@ -448566,20 +448161,6 @@
     "class ErrorBoundary"
    ]
   },
-  "src/components/common/GlassElements.tsx": {
-   "path": "src/components/common/GlassElements.tsx",
-   "lines": 184,
-   "exports": [
-    "function GlassCard",
-    "function GlassPanel",
-    "function GlassOverlay",
-    "function GlassButton",
-    "function GlassHeader",
-    "function GlassSidebar",
-    "function GlassInput",
-    "function GlassTooltip"
-   ]
-  },
   "src/components/common/GlobalOfflineAlert.tsx": {
    "path": "src/components/common/GlobalOfflineAlert.tsx",
    "lines": 109,
@@ -448606,15 +448187,6 @@
     "function IntelligenceBadges"
    ],
    "doc": "IntelligenceBadges — renders market intelligence badges on product pages. Data-driven from useProductIntelligenceBadges hook."
-  },
-  "src/components/common/LoadingOverlay.tsx": {
-   "path": "src/components/common/LoadingOverlay.tsx",
-   "lines": 104,
-   "exports": [
-    "function LoadingOverlay",
-    "function InlineLoader",
-    "function SkeletonPulse"
-   ]
   },
   "src/components/common/MicroInteractions.tsx": {
    "path": "src/components/common/MicroInteractions.tsx",
@@ -448793,17 +448365,6 @@
    "lines": 32,
    "exports": [
     "function UnsavedChangesDialog"
-   ]
-  },
-  "src/components/common/UrgencyBadge.tsx": {
-   "path": "src/components/common/UrgencyBadge.tsx",
-   "lines": 101,
-   "exports": [
-    "function UrgencyBadge",
-    "function LimitedStockBadge",
-    "function TrendingBadge",
-    "function FlashSaleBadge",
-    "function LastUnitsBadge"
    ]
   },
   "src/components/common/EntityBadge/EntityBadge.tsx": {
@@ -449602,11 +449163,6 @@
     "/filtros?datasComemorativas="
    ]
   },
-  "src/components/dashboard/index.ts": {
-   "path": "src/components/dashboard/index.ts",
-   "lines": 15,
-   "doc": "Draggable dashboard components"
-  },
   "src/components/dashboard/widget-filters/WidgetFiltersBar.tsx": {
    "path": "src/components/dashboard/widget-filters/WidgetFiltersBar.tsx",
    "lines": 169,
@@ -449788,33 +449344,6 @@
    "exports": [
     "const StarBackground"
    ]
-  },
-  "src/components/effects/SuccessCelebration.tsx": {
-   "path": "src/components/effects/SuccessCelebration.tsx",
-   "lines": 233,
-   "exports": [
-    "function SuccessCelebration"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "spring",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "spring",
-     "kind": "escreve"
-    }
-   ],
-   "percents": [
-    "delay: 0.5 + i * 0.05,",
-    "delay: i * 0.3,"
-   ]
-  },
-  "src/components/effects/index.ts": {
-   "path": "src/components/effects/index.ts",
-   "lines": 5
   },
   "src/components/engraving/EngravingAuditLogPanel.tsx": {
    "path": "src/components/engraving/EngravingAuditLogPanel.tsx",
@@ -450785,11 +450314,6 @@
     "function InlineFilterBar"
    ]
   },
-  "src/components/filters/index.ts": {
-   "path": "src/components/filters/index.ts",
-   "lines": 14,
-   "doc": "Filter components for data management"
-  },
   "src/components/filters/preset-utils.ts": {
    "path": "src/components/filters/preset-utils.ts",
    "lines": 147,
@@ -451106,10 +450630,6 @@
     "* Prazo em dias que o vendedor escolheu no builder; só leitura. */"
    ],
    "doc": "Prazo de produção de um orçamento já salvo (tela de leitura). Reaproveita o mesmo card e o mesmo motor do builder — nada de recálculo paralelo. A diferença é só a origem: aqui os itens vêm do que foi persistido e o prazo em dias é o que o vendedor gravou (`quotes.estimated_delivery_days`), com o sel …"
-  },
-  "src/components/freight-plan/index.ts": {
-   "path": "src/components/freight-plan/index.ts",
-   "lines": 11
   },
   "src/components/freight-plan/productionLeadTimeFromQuote.ts": {
    "path": "src/components/freight-plan/productionLeadTimeFromQuote.ts",
@@ -454930,19 +454450,6 @@
     "function HeaderAvatar"
    ]
   },
-  "src/components/layout/LayoutComponents.tsx": {
-   "path": "src/components/layout/LayoutComponents.tsx",
-   "lines": 239,
-   "exports": [
-    "function Container",
-    "function Section",
-    "function Grid",
-    "function Stack",
-    "function Divider",
-    "function Spacer",
-    "function AnimatedContainer"
-   ]
-  },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
    "lines": 213,
@@ -454959,16 +454466,6 @@
    "exports": [
     "function PageHeader",
     "function PageHeaderCompact"
-   ]
-  },
-  "src/components/layout/PanelComponents.tsx": {
-   "path": "src/components/layout/PanelComponents.tsx",
-   "lines": 225,
-   "exports": [
-    "function SidePanel",
-    "function CollapsibleSidebar",
-    "function ResizablePanelGroup",
-    "function ExpandablePanel"
    ]
   },
   "src/components/layout/ProtectedRoute.test.tsx": {
@@ -455071,11 +454568,6 @@
     "/",
     "/admin/temas"
    ]
-  },
-  "src/components/layout/index.ts": {
-   "path": "src/components/layout/index.ts",
-   "lines": 18,
-   "doc": "Layout Components"
   },
   "src/components/layout/__tests__/AppLogo.alignment.test.tsx": {
    "path": "src/components/layout/__tests__/AppLogo.alignment.test.tsx",
@@ -455551,16 +455043,6 @@
    ],
    "doc": "ConsentGate ? bloqueia o app ate o usuario aceitar a versao vigente dos Termos de Uso e da Politica de Privacidade (LGPD). Registra o aceite em `consent_logs` (imutavel, RLS por `user_id`) e desbloqueia na sequencia. Nao e fechavel por Esc/fora: o aceite e requisito para continuar. Se a leitura do r …"
   },
-  "src/components/loading/LoadingOverlay.tsx": {
-   "path": "src/components/loading/LoadingOverlay.tsx",
-   "lines": 131,
-   "exports": [
-    "function LoadingOverlay",
-    "function Spinner",
-    "function LoadingDots",
-    "function ProgressLoader"
-   ]
-  },
   "src/components/loading/ModernSkeletons.tsx": {
    "path": "src/components/loading/ModernSkeletons.tsx",
    "lines": 756,
@@ -455594,11 +455076,6 @@
    "exports": [
     "function SkeletonMonitor"
    ]
-  },
-  "src/components/loading/index.ts": {
-   "path": "src/components/loading/index.ts",
-   "lines": 25,
-   "doc": "Loading Components"
   },
   "src/components/magic-up/AdImageResult.tsx": {
    "path": "src/components/magic-up/AdImageResult.tsx",
@@ -455828,10 +455305,6 @@
    "percents": [
     "transition={{ delay: index * 0.05 }}"
    ]
-  },
-  "src/components/mobile/index.ts": {
-   "path": "src/components/mobile/index.ts",
-   "lines": 2
   },
   "src/components/mockup/AreaCard.tsx": {
    "path": "src/components/mockup/AreaCard.tsx",
@@ -457802,11 +457275,6 @@
     "const RestartTourButton"
    ]
   },
-  "src/components/onboarding/index.ts": {
-   "path": "src/components/onboarding/index.ts",
-   "lines": 4,
-   "doc": "Onboarding Components"
-  },
   "src/components/pdf/ProposalHtmlTemplate.tsx": {
    "path": "src/components/pdf/ProposalHtmlTemplate.tsx",
    "lines": 181,
@@ -458678,19 +458146,6 @@
     "staleTime: 10 * 60 * 1000, // 10 minutos"
    ]
   },
-  "src/components/personalization/ThemeCustomization.tsx": {
-   "path": "src/components/personalization/ThemeCustomization.tsx",
-   "lines": 62,
-   "exports": [
-    "interface ThemeCustomizationValue",
-    "function ThemeCustomization"
-   ],
-   "doc": "ThemeCustomization — controles para customizar tema visual da personalização (skin do simulador/mockup)."
-  },
-  "src/components/personalization/index.ts": {
-   "path": "src/components/personalization/index.ts",
-   "lines": 3
-  },
   "src/components/presentation/PresentationMode.tsx": {
    "path": "src/components/presentation/PresentationMode.tsx",
    "lines": 378,
@@ -458742,10 +458197,6 @@
     "Recusa da RPC (regra de negócio) mostra o motivo; falha técnica fica genérica."
    ],
    "doc": "QuantityPriceCalculator — Main orchestrator. Sub-components extracted to calculator/ folder."
-  },
-  "src/components/pricing/index.ts": {
-   "path": "src/components/pricing/index.ts",
-   "lines": 3
   },
   "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx": {
    "path": "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx",
@@ -459033,7 +458484,7 @@
   },
   "src/components/pricing/simulator/index.ts": {
    "path": "src/components/pricing/simulator/index.ts",
-   "lines": 19
+   "lines": 16
   },
   "src/components/pricing/simulator/types.ts": {
    "path": "src/components/pricing/simulator/types.ts",
@@ -459089,10 +458540,6 @@
     "* Máximo de sugestões exibidas (padrão: 3) */"
    ],
    "doc": "UpsellPlusPlus — Componente visual de sugestões inteligentes de upsell/cross-sell. Design 10/10 com animações premium via framer-motion."
-  },
-  "src/components/pricing/simulator/upsell/index.ts": {
-   "path": "src/components/pricing/simulator/upsell/index.ts",
-   "lines": 4
   },
   "src/components/pricing/simulator/upsell/upsell-engine.ts": {
    "path": "src/components/pricing/simulator/upsell/upsell-engine.ts",
@@ -460475,10 +459922,6 @@
    ],
    "doc": "ZoomableGallery — Refactored orchestrator Hook + sub-components extracted."
   },
-  "src/components/products/index.ts": {
-   "path": "src/components/products/index.ts",
-   "lines": 6
-  },
   "src/components/products/product-card-format.ts": {
    "path": "src/components/products/product-card-format.ts",
    "lines": 29,
@@ -461411,10 +460854,6 @@
     "function VariationSelector"
    ],
    "doc": "VariationSelector — Etapa 3: Escolha da variação (tabela de preço específica) Mostra as variações disponíveis para um grupo de técnica. Cada variação = 1 product_print_area com seu customization_price_table_id. Se só houver 1 variação, auto-seleciona E mostra o nome como confirmação."
-  },
-  "src/components/products/customization/index.ts": {
-   "path": "src/components/products/customization/index.ts",
-   "lines": 10
   },
   "src/components/products/customization/useTrackedTimeout.ts": {
    "path": "src/components/products/customization/useTrackedTimeout.ts",
@@ -464527,11 +463966,6 @@
     "function SegmentoCheckbox"
    ]
   },
-  "src/components/ramo-atividade/index.ts": {
-   "path": "src/components/ramo-atividade/index.ts",
-   "lines": 5,
-   "doc": "Componentes de Ramo de Atividade"
-  },
   "src/components/replenishments/RecentReplenishmentsWidget.tsx": {
    "path": "src/components/replenishments/RecentReplenishmentsWidget.tsx",
    "lines": 266,
@@ -467523,43 +466957,6 @@
     "function FormActions"
    ]
   },
-  "src/components/ui/LabeledField.tsx": {
-   "path": "src/components/ui/LabeledField.tsx",
-   "lines": 195,
-   "exports": [
-    "type LabeledFieldProps",
-    "const LabeledField",
-    "type LabeledTextareaProps",
-    "const LabeledTextarea"
-   ],
-   "errors": [
-    ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledField.displayName = ",
-    ">\n            {error}\n          </p>\n        )}\n      </div>\n    );\n  },\n);\nLabeledTextarea.displayName = "
-   ],
-   "html_constraints": [
-    {
-     "field": "fieldId",
-     "rules": "required=required"
-    },
-    {
-     "field": "fieldId",
-     "rules": "required=required"
-    }
-   ],
-   "rule_comments": [
-    "required",
-    "* Text shown in the <label>. Required for accessibility. */",
-    "* Marks field as required — appends a red asterisk to the label. */"
-   ]
-  },
-  "src/components/ui/LoadingButton.tsx": {
-   "path": "src/components/ui/LoadingButton.tsx",
-   "lines": 102,
-   "exports": [
-    "const LoadingButton",
-    "const IconButton"
-   ]
-  },
   "src/components/ui/LoadingState.tsx": {
    "path": "src/components/ui/LoadingState.tsx",
    "lines": 172,
@@ -467777,11 +467174,6 @@
   "src/components/ui/hover-card.tsx": {
    "path": "src/components/ui/hover-card.tsx",
    "lines": 36
-  },
-  "src/components/ui/index.ts": {
-   "path": "src/components/ui/index.ts",
-   "lines": 5,
-   "doc": "UI Components Index"
   },
   "src/components/ui/input-otp.tsx": {
    "path": "src/components/ui/input-otp.tsx",
@@ -468849,43 +468241,6 @@
    ],
    "hooks": [
     "useAvatarUrl"
-   ]
-  },
-  "src/hooks/useBridgeStatusBanner.ts": {
-   "path": "src/hooks/useBridgeStatusBanner.ts",
-   "lines": 89,
-   "exports": [
-    "function useBridgeStatusBanner"
-   ],
-   "params": [
-    {
-     "name": "TOAST_ID_DEGRADED",
-     "value": "'bridge-degraded'"
-    },
-    {
-     "name": "TOAST_ID_UNAVAILABLE",
-     "value": "'bridge-unavailable'"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "degraded",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "unavailable",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "recovered",
-     "kind": "compara"
-    }
-   ],
-   "hooks": [
-    "useBridgeStatusBanner"
    ]
   },
   "src/hooks/useDevGate.ts": {
@@ -473373,11 +472728,6 @@
     "padrão continua buscando a lista (painel admin)"
    ]
   },
-  "src/hooks/bi/index.ts": {
-   "path": "src/hooks/bi/index.ts",
-   "lines": 15,
-   "doc": "Exporting all hooks from bi"
-  },
   "src/hooks/bi/useBIDossierExport.ts": {
    "path": "src/hooks/bi/useBIDossierExport.ts",
    "lines": 120,
@@ -474160,7 +473510,7 @@
   },
   "src/hooks/common/index.ts": {
    "path": "src/hooks/common/index.ts",
-   "lines": 20
+   "lines": 19
   },
   "src/hooks/common/useAppBootstrap.ts": {
    "path": "src/hooks/common/useAppBootstrap.ts",
@@ -474384,30 +473734,6 @@
    "doc": "useOfflineGuard — hook para proteger operações de escrita quando offline. Uso: const { isOffline, guardedMutate } = useOfflineGuard(); // Em vez de chamar mutate() diretamente: guardedMutate(() => mutate(payload)); Também expõe `isOffline` para desabilitar botões de submit: <Button disabled={isOffli …",
    "hooks": [
     "useOfflineGuard"
-   ]
-  },
-  "src/hooks/common/useOrgData.ts": {
-   "path": "src/hooks/common/useOrgData.ts",
-   "lines": 165,
-   "exports": [
-    "function useOrgData",
-    "function useOrgCreate",
-    "function useOrgUpdate",
-    "function useOrgDelete"
-   ],
-   "errors": [
-    "Erro ao atualizar registro: ${message}",
-    "Erro ao criar registro: ${message}",
-    "Erro ao remover registro: ${message}",
-    "No organization selected",
-    "Registro não retornado após atualização",
-    "Registro não retornado após criação"
-   ],
-   "hooks": [
-    "useOrgData",
-    "useOrgCreate",
-    "useOrgUpdate",
-    "useOrgDelete"
    ]
   },
   "src/hooks/common/usePrefetchOnHover.ts": {
@@ -474777,31 +474103,6 @@
     "atualiza para offline ao disparar evento offline",
     "atualiza para online ao disparar evento online",
     "cleanup: remove listeners ao desmontar (sem state update)"
-   ]
-  },
-  "src/hooks/common/__tests__/useOrgData.test.ts": {
-   "path": "src/hooks/common/__tests__/useOrgData.test.ts",
-   "lines": 227,
-   "is_test": true,
-   "rule_comments": [
-    "O queryKey deve incluir o tableName e o id da org para cache correto"
-   ],
-   "doc": "eslint-disable @typescript-eslint/require-await",
-   "tests": [
-    "useOrgData",
-    "disabled quando currentOrg=null",
-    "adiciona filtro organization_id automaticamente",
-    "aplica filtros extras via options.filters",
-    "retorna dados do Supabase quando query bem-sucedida",
-    "configura queryKey com tableName + orgId",
-    "useOrgCreate",
-    "injeta organization_id no payload",
-    "lança erro quando currentOrg=null",
-    "useOrgUpdate",
-    "atualiza por id e chama toast.success",
-    "useOrgDelete",
-    "deleta por id e chama toast.success",
-    "chama toast.error quando Supabase retorna erro"
    ]
   },
   "src/hooks/common/__tests__/useSearchHistory.test.ts": {
@@ -475238,11 +474539,6 @@
     "agrupa toggles rápidos em uma única chamada de upsert",
     "emite analytics imediatamente em cada toggle (independente do debounce)"
    ]
-  },
-  "src/hooks/dev/index.ts": {
-   "path": "src/hooks/dev/index.ts",
-   "lines": 2,
-   "doc": "Exporting all hooks from dev"
   },
   "src/hooks/dev/useBridgeMetrics.ts": {
    "path": "src/hooks/dev/useBridgeMetrics.ts",
@@ -475984,11 +475280,6 @@
     "* Preço máximo unitário de venda em R$. Teto de precificação. */"
    ],
    "doc": "Tipos do Sistema de Gravação/Personalização v2 Extraído de useGravacaoV2.ts para modularidade"
-  },
-  "src/hooks/gravacao/index.ts": {
-   "path": "src/hooks/gravacao/index.ts",
-   "lines": 3,
-   "doc": "Exporting all hooks from gravacao"
   },
   "src/hooks/gravacao/useEngravingAuditLog.ts": {
    "path": "src/hooks/gravacao/useEngravingAuditLog.ts",
@@ -479330,7 +478621,7 @@
   },
   "src/hooks/mockup/mockupGenerationService.ts": {
    "path": "src/hooks/mockup/mockupGenerationService.ts",
-   "lines": 633,
+   "lines": 631,
    "exports": [
     "interface Technique",
     "function createDefaultArea",
@@ -479518,15 +478809,6 @@
    ],
    "temporal": [
     "const HISTORY_URL_TTL_SECONDS = 7 * 24 * 60 * 60;"
-   ]
-  },
-  "src/hooks/mockup/mockupToasts.ts": {
-   "path": "src/hooks/mockup/mockupToasts.ts",
-   "lines": 22,
-   "exports": [
-    "function buildMockupToastMessage",
-    "function toastMockupSaved",
-    "function toastMockupError"
    ]
   },
   "src/hooks/mockup/techniquePrompts.ts": {
@@ -479958,7 +479240,7 @@
   },
   "src/hooks/mockup/__tests__/mockupGenerationService.test.ts": {
    "path": "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
-   "lines": 761,
+   "lines": 737,
    "is_test": true,
    "rule_comments": [
     "contains \"laser\" → must resolve to laser, never to the default bucket",
@@ -480021,11 +479303,6 @@
     "coerces id/name to strings",
     "sets code to null when absent",
     "preserves extra properties via spread",
-    "buildMockupToastMessage",
-    "returns the technique name in the title",
-    "reports revisions remaining when revisionsLeft > 0",
-    "reports ",
-    "reports ",
     "generateMockupApi SVG pre-validation",
     "throws before calling the edge function when a logo is a data:image/svg URL",
     "generateMockupApi → edge payload contract",
@@ -480325,94 +479602,6 @@
    "path": "src/hooks/products/index.ts",
    "lines": 65,
    "doc": "Exporting all hooks from products"
-  },
-  "src/hooks/products/novelty-core.ts": {
-   "path": "src/hooks/products/novelty-core.ts",
-   "lines": 362,
-   "exports": [
-    "const fromTable",
-    "const MS_PER_DAY",
-    "const NOVELTY_DISPLAY_WINDOW_DAYS",
-    "const NOVELTY_FRESH_DAYS",
-    "const NOVELTY_EXPIRING_SOON_DAYS",
-    "const NOVELTY_SELECT",
-    "type NoveltyQuery",
-    "const applyNoveltyQualityFilters",
-    "const applyNoveltyPredicate",
-    "function calcDaysRemaining",
-    "function calcDaysAsNovelty",
-    "interface NoveltyWithDetails",
-    "interface NoveltyStatsDisplay",
-    "interface NoveltySupplierBreakdown",
-    "interface RawProduct",
-    "function enrichNovelties",
-    "function toNovelty",
-    "function sortNovelties",
-    "interface UseNoveltiesOptions"
-   ],
-   "params": [
-    {
-     "name": "MS_PER_DAY",
-     "value": "1000"
-    },
-    {
-     "name": "NOVELTY_DISPLAY_WINDOW_DAYS",
-     "value": "30"
-    },
-    {
-     "name": "NOVELTY_FRESH_DAYS",
-     "value": "5"
-    },
-    {
-     "name": "NOVELTY_EXPIRING_SOON_DAYS",
-     "value": "7"
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "escreve"
-    },
-    {
-     "field": "stock_status",
-     "value": "in-stock",
-     "kind": "escreve"
-    }
-   ],
-   "rule_comments": [
-    "* Importado apenas por: useNovelties.ts (e opcionalmente por testes unitários).",
-    "\"expirando\" = expira em ≤ 7 dias"
-   ],
-   "doc": "novelty-core.ts — Tipos, constantes e funções puras do domínio de Novidades. Separado de useNovelties.ts para manter os hooks < 500 LOC (invariante de arquitetura `mem://architecture/component-refactoring-and-modularity`). Importado apenas por: useNovelties.ts (e opcionalmente por testes unitários). …",
-   "calc_fns": [
-    {
-     "name": "applyNoveltyQualityFilters",
-     "params": "query: NoveltyQuery",
-     "body": ""
-    },
-    {
-     "name": "applyNoveltyPredicate",
-     "params": "query: NoveltyQuery, nowIso: string",
-     "body": ""
-    },
-    {
-     "name": "calcDaysRemaining",
-     "params": "expiresAt: string | null | undefined",
-     "body": "if (!expiresAt) return 0; const exp = new Date(expiresAt).getTime(); if (Number.isNaN(exp)) return 0; const ms = exp - Date.now(); if (ms <= 0) return 0; return Math.ceil(ms / MS_PER_DAY);"
-    },
-    {
-     "name": "calcDaysAsNovelty",
-     "params": "detectedAt: string | null | undefined",
-     "body": "if (!detectedAt) return 0; const det = new Date(detectedAt).getTime(); if (Number.isNaN(det)) return 0; const elapsed = Math.floor((Date.now() - det) / MS_PER_DAY); return elapsed < 0 ? 0 : elapsed;"
-    }
-   ],
-   "temporal": [
-    "export const MS_PER_DAY = 1000 * 60 * 60 * 24;"
-   ],
-   "percents": [
-    "// A implementação anterior usava `created_at + 30d`, o que: (1) ocultava ~16%"
-   ]
   },
   "src/hooks/products/sellerCartToasts.ts": {
    "path": "src/hooks/products/sellerCartToasts.ts",
@@ -482692,34 +481881,6 @@
     "useProductPackagingFlags"
    ]
   },
-  "src/hooks/products/useProductPackagingSummary.ts": {
-   "path": "src/hooks/products/useProductPackagingSummary.ts",
-   "lines": 127,
-   "exports": [
-    "type FitRating",
-    "interface IncludedPackaging",
-    "interface CompatiblePackaging",
-    "interface ProductPackagingSummary",
-    "function parseProductPackagingSummary",
-    "const PRODUCT_PACKAGING_SUMMARY_KEY",
-    "function useProductPackagingSummary"
-   ],
-   "rpc": [
-    "fn_get_product_packaging_summary"
-   ],
-   "errors": [
-    "Resposta inesperada do servidor."
-   ],
-   "enums": [
-    {
-     "name": "FitRating",
-     "values": "good | loose | tight"
-    }
-   ],
-   "hooks": [
-    "useProductPackagingSummary"
-   ]
-  },
   "src/hooks/products/useProductPrintPositions.ts": {
    "path": "src/hooks/products/useProductPrintPositions.ts",
    "lines": 97,
@@ -484904,7 +484065,7 @@
   },
   "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts": {
    "path": "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
-   "lines": 253,
+   "lines": 185,
    "is_test": true,
    "tests": [
     "parseLinkResult",
@@ -484917,9 +484078,6 @@
     "devolve as regras da categoria do produto",
     "erro da RPC vira lista vazia (silencioso)",
     "não consulta sem produto, mas consulta sem sessão (RPC pública)",
-    "parseProductPackagingSummary / useProductPackagingSummary",
-    "normaliza inclusas e compatíveis (preço null fica null)",
-    "só consulta quando habilitado (modal aberto)",
     "parsePackagingFlags / useProductPackagingFlags",
     "lê as flags da RPC",
     "consulta com sessão e devolve null quando a RPC falha",
@@ -488672,11 +487830,6 @@
     "não deixa a busca anterior apagar as técnicas que vieram depois"
    ]
   },
-  "src/hooks/simulator/index.ts": {
-   "path": "src/hooks/simulator/index.ts",
-   "lines": 8,
-   "doc": "Exporting all hooks from simulator"
-  },
   "src/hooks/simulator/useLivePricePreview.ts": {
    "path": "src/hooks/simulator/useLivePricePreview.ts",
    "lines": 170,
@@ -490589,11 +489742,6 @@
    ],
    "doc": "voiceFeedbackSounds — Web Audio API-based subtle feedback sounds. Tiny sine-wave tones for state transitions. No external files needed."
   },
-  "src/hooks/voice/index.ts": {
-   "path": "src/hooks/voice/index.ts",
-   "lines": 3,
-   "doc": "Exporting all hooks from voice"
-  },
   "src/hooks/voice/logVoiceCommand.ts": {
    "path": "src/hooks/voice/logVoiceCommand.ts",
    "lines": 38,
@@ -491392,25 +490540,6 @@
     "* `true` apenas para falhas reconhecidamente transitórias. */",
     "Retenta somente erro transitório, até `maxAttempts` tentativas totais."
    ]
-  },
-  "src/lib/design-policy.ts": {
-   "path": "src/lib/design-policy.ts",
-   "lines": 21,
-   "exports": [
-    "const NO_ORANGE_GLOW_POLICY"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "escreve"
-    }
-   ],
-   "rule_comments": [
-    "5. Focus states must use standard 'ring-2' without radial halos.",
-    "6. Theme skins must not reintroduce glows via 'applyGxNeonGlow'."
-   ],
-   "doc": "Global Design System Policy: No Orange Glow This policy prohibits the use of \"glow\" effects or large orange halos across the entire system to maintain a clean, high-contrast UI. Rules: 1. NO 'shadow-glow' or 'shadow-glow-focus' classes. 2. NO hardcoded primary/orange shadows (e.g., drop-shadow-[...h …"
   },
   "src/lib/discount-approval-status-config.ts": {
    "path": "src/lib/discount-approval-status-config.ts",
@@ -492385,31 +491514,6 @@
     "const toTitleCase"
    ],
    "doc": "Palavras que devem permanecer em minúsculo (preposições, artigos, conjunções)"
-  },
-  "src/lib/theme-presets-css-vars-patch.ts": {
-   "path": "src/lib/theme-presets-css-vars-patch.ts",
-   "lines": 43,
-   "exports": [
-    "const BUG_04_PATCH",
-    "function validateBug04Patch"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "APPLIED",
-     "kind": "escreve"
-    }
-   ],
-   "calc_fns": [
-    {
-     "name": "validateBug04Patch",
-     "params": "cssVarsToApply: readonly string[]",
-     "body": "return BUG_04_PATCH.tokensToAdd.every((token) => cssVarsToApply.includes(token));"
-    }
-   ],
-   "percents": [
-    "* travados no valor padrão (217 91% 60% = azul)."
-   ]
   },
   "src/lib/theme-presets.test.ts": {
    "path": "src/lib/theme-presets.test.ts",
@@ -501497,7 +500601,7 @@
   },
   "src/lib/personalization/index.ts": {
    "path": "src/lib/personalization/index.ts",
-   "lines": 25,
+   "lines": 22,
    "rule_comments": [
     "* Pure business rules for personalization calculations, validation,"
    ],
@@ -501527,40 +500631,6 @@
      "name": "validateRpcPayload",
      "params": "contract: RpcContract, payload: unknown",
      "body": "const missing: string[] = []; const resolvedAliases: Record<string, string> = {}; for (const field of contract.requiredFields) { const found = findFieldName(payload, field, contract.aliasMap); if (!found) { missing.push(field); } else if (found !== field) { resolvedAliases[field] = found; } } // Extras: chaves top-level desconhecidas const known = knownTopLevel(contract); const extras = topLevelKeys(payload).filter((k) => !known.has(k)); const ok = missing.length === 0; // Telemetria if (!ok) { …"
-    }
-   ]
-  },
-  "src/lib/personalization/selectors.ts": {
-   "path": "src/lib/personalization/selectors.ts",
-   "lines": 297,
-   "exports": [
-    "function selectBestTable",
-    "function filterTablesByTechnique",
-    "function groupTablesByTechnique",
-    "function filterTechniquesByCategory",
-    "function getUniqueTechniques",
-    "function getUniqueCategories",
-    "function extractColorOptions",
-    "function extractSizeOptions",
-    "function extractQuantityOptions",
-    "function calculateTableScore",
-    "function rankTablesByCriteria"
-   ],
-   "rule_comments": [
-    "Filtrar apenas tabelas ativas",
-    "Se só há um valor, criar opções de 1 até o máximo"
-   ],
-   "doc": "Domain Selectors: Personalização Funções puras para seleção e filtragem de dados.",
-   "calc_fns": [
-    {
-     "name": "calculateTableScore",
-     "params": "table: PriceTableInput, criteria: TableSelectionCriteria,",
-     "body": "let score = 0; // Base: tabela ativa if (table.isActive) score += 100; // Match por nome if (criteria.techniqueName) { const nameMatch = table.techniqueName .toLowerCase() .includes(criteria.techniqueName.toLowerCase()); if (nameMatch) score += 50; } // Match por código if (criteria.techniqueCode) { const codeMatch = table.tableCode.toLowerCase().includes(criteria.techniqueCode.toLowerCase()); if (codeMatch) score += 50; } // Match por cores if (criteria.colors && table.maxColors !== null) { if …"
-    },
-    {
-     "name": "rankTablesByCriteria",
-     "params": "tables: PriceTableInput[], criteria: TableSelectionCriteria,",
-     "body": "return [...tables].sort((a, b) => { const scoreA = calculateTableScore(a, criteria); const scoreB = calculateTableScore(b, criteria); return scoreB - scoreA; });"
     }
    ]
   },
@@ -501788,11 +500858,6 @@
     }
    ]
   },
-  "src/lib/personalization/repositories/index.ts": {
-   "path": "src/lib/personalization/repositories/index.ts",
-   "lines": 13,
-   "doc": "Repositories: Personalização Ponto de entrada para todos os repositórios de dados."
-  },
   "src/lib/personalization/repositories/priceTable.repository.ts": {
    "path": "src/lib/personalization/repositories/priceTable.repository.ts",
    "lines": 243,
@@ -501811,14 +500876,6 @@
     "const PriceTableRepository"
    ],
    "doc": "Repository: Tabelas de Preço Abstrai acesso a dados de tabelas de preço. Único ponto de acesso ao BD externo para tabelas."
-  },
-  "src/lib/personalization/services/index.ts": {
-   "path": "src/lib/personalization/services/index.ts",
-   "lines": 16,
-   "rule_comments": [
-    "* Ponto de entrada para todos os serviços de negócio."
-   ],
-   "doc": "Services: Personalização Ponto de entrada para todos os serviços de negócio."
   },
   "src/lib/personalization/services/pricing.service.ts": {
    "path": "src/lib/personalization/services/pricing.service.ts",
@@ -505076,21 +504133,6 @@
      "id"
     ]
    }
-  },
-  "src/lib/supabase/rest-client.ts": {
-   "path": "src/lib/supabase/rest-client.ts",
-   "lines": 126,
-   "exports": [
-    "function headRequestWithFallback",
-    "function getSupabaseQueryConfig"
-   ],
-   "errors": [
-    "Missing table in query key"
-   ],
-   "rule_comments": [
-    "Don't retry on 404 or explicit forbidden errors"
-   ],
-   "doc": "REST client wrapper for Supabase with HEAD request retry logic. Fixes issues where HEAD requests fail with 403/401 when checking cache."
   },
   "src/lib/supabase/rls-validator.ts": {
    "path": "src/lib/supabase/rls-validator.ts",
@@ -512569,10 +511611,6 @@
     }
    ],
    "doc": "Constantes compartilhadas da galeria de templates."
-  },
-  "src/pages/magazine/templates-gallery/index.ts": {
-   "path": "src/pages/magazine/templates-gallery/index.ts",
-   "lines": 5
   },
   "src/pages/magazine/templates-gallery/mockMagazine.ts": {
    "path": "src/pages/magazine/templates-gallery/mockMagazine.ts",
@@ -520808,11 +519846,6 @@
     }
    ],
    "doc": "Types: Sistema de Gravação e Personalização Tipos para áreas de gravação e técnicas de personalização. Baseado na documentação oficial do backend (DOC_SISTEMA_GRAVACAO_LOVABLE). SSOT: BD Externo (Promobrind) é o master."
-  },
-  "src/types/index.ts": {
-   "path": "src/types/index.ts",
-   "lines": 18,
-   "doc": "src/types/index.ts Central Types Export - SSOT"
   },
   "src/types/jest-dom.d.ts": {
    "path": "src/types/jest-dom.d.ts",
@@ -581434,10 +580467,72 @@
   }
  },
  "git": {
-  "sha": "7c87c7b31d169f5487b4765bdb1adf4b076ab9c0",
+  "sha": "7c08dab62167f4484206d4f3f619c0786b341a3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "7c08dab",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)",
+    "files": [
+     "src/components/BridgeStatusBanner.tsx",
+     "src/components/admin/products/kit-components/index.ts",
+     "src/components/audit/index.ts",
+     "src/components/categories/index.ts",
+     "src/components/common/GlassElements.tsx",
+     "src/components/common/LoadingOverlay.tsx",
+     "src/components/common/UrgencyBadge.tsx",
+     "src/components/dashboard/index.ts",
+     "src/components/effects/SuccessCelebration.tsx",
+     "src/components/effects/index.ts",
+     "src/components/filters/index.ts",
+     "src/components/freight-plan/index.ts",
+     "src/components/layout/LayoutComponents.tsx",
+     "src/components/layout/PanelComponents.tsx",
+     "src/components/layout/index.ts",
+     "src/components/loading/LoadingOverlay.tsx",
+     "src/components/loading/index.ts",
+     "src/components/mobile/index.ts",
+     "src/components/onboarding/index.ts",
+     "src/components/personalization/ThemeCustomization.tsx",
+     "src/components/personalization/index.ts",
+     "src/components/pricing/index.ts",
+     "src/components/pricing/simulator/index.ts",
+     "src/components/pricing/simulator/upsell/index.ts",
+     "src/components/products/customization/index.ts",
+     "src/components/products/index.ts",
+     "src/components/ramo-atividade/index.ts",
+     "src/components/ui/LabeledField.tsx",
+     "src/components/ui/LoadingButton.tsx",
+     "src/components/ui/index.ts",
+     "src/hooks/bi/index.ts",
+     "src/hooks/common/__tests__/useOrgData.test.ts",
+     "src/hooks/common/index.ts",
+     "src/hooks/common/useOrgData.ts",
+     "src/hooks/dev/index.ts",
+     "src/hooks/gravacao/index.ts",
+     "src/hooks/mockup/__tests__/mockupGenerationService.test.ts",
+     "src/hooks/mockup/mockupGenerationService.ts",
+     "src/hooks/mockup/mockupToasts.ts",
+     "src/hooks/products/__tests__/useEmbalagensOrfas.test.ts",
+     "src/hooks/products/novelty-core.ts",
+     "src/hooks/products/useProductPackagingSummary.ts",
+     "src/hooks/simulator/index.ts",
+     "src/hooks/useBridgeStatusBanner.ts",
+     "src/hooks/voice/index.ts",
+     "src/lib/design-policy.ts",
+     "src/lib/personalization/index.ts",
+     "src/lib/personalization/repositories/index.ts",
+     "src/lib/personalization/selectors.ts",
+     "src/lib/personalization/services/index.ts",
+     "src/lib/supabase/rest-client.ts",
+     "src/lib/theme-presets-css-vars-patch.ts",
+     "src/pages/magazine/templates-gallery/index.ts",
+     "src/types/index.ts"
+    ]
+   },
    {
     "sha": "7c87c7b",
     "date": "2026-12-22",
@@ -581732,20 +580827,6 @@
     "files": [
      "supabase/baseline/20261224231000_cron_jobs.json"
     ]
-   },
-   {
-    "sha": "5587691",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(components): liga extrações idênticas e remove cópias inline (#5538)",
-    "files": [
-     "src/components/admin/products/useProductsManager.ts",
-     "src/components/layout/Header.tsx",
-     "src/components/search/useGlobalSearch.ts",
-     "src/lib/rbac/route-matrix.ts",
-     "src/pages/products/ProductDetail.tsx",
-     "src/pages/system/SystemStatusPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -581758,75 +580839,75 @@
     2
    ],
    [
-    "src/components/layout/sidebar/adminGroup.ts",
+    "src/components/BridgeStatusBanner.tsx",
     1
    ],
    [
-    "src/lib/routePrefetch.ts",
+    "src/components/admin/products/kit-components/index.ts",
     1
    ],
    [
-    "src/pages/admin/AdminConexoesPage.tsx",
+    "src/components/audit/index.ts",
     1
    ],
    [
-    "src/tests/AdminLayout.test.tsx",
+    "src/components/categories/index.ts",
     1
    ],
    [
-    "src/tests/orphan-mounts.test.ts",
+    "src/components/common/GlassElements.tsx",
     1
    ],
    [
-    "docs/agentes/resgates/2026-12-22-varredura-orfaos-src-v2.md",
+    "src/components/common/LoadingOverlay.tsx",
     1
    ],
    [
-    "src/components/mockup/MockupConfigPanel.tsx",
+    "src/components/common/UrgencyBadge.tsx",
     1
    ],
    [
-    "src/components/mockup/__tests__/MockupConfigPanel.templatePreview.test.tsx",
+    "src/components/dashboard/index.ts",
     1
    ],
    [
-    ".gitleaks.toml",
+    "src/components/effects/SuccessCelebration.tsx",
     1
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
+    "src/components/effects/index.ts",
     1
    ],
    [
-    "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
+    "src/components/filters/index.ts",
     1
    ],
    [
-    "supabase/rollbacks/20261226110000_rollback.sql",
+    "src/components/freight-plan/index.ts",
     1
    ],
    [
-    ".github/workflows/contract-tests.yml",
+    "src/components/layout/LayoutComponents.tsx",
     1
    ],
    [
-    "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
+    "src/components/layout/PanelComponents.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261226100000_rollback.sql",
+    "src/components/layout/index.ts",
     1
    ],
    [
-    "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql",
+    "src/components/loading/LoadingOverlay.tsx",
     1
    ],
    [
-    "bundle-size-baseline.json",
+    "src/components/loading/index.ts",
     1
    ],
    [
-    "supabase/migrations/20261226090000_indice_hash_das_fotos_volta.sql",
+    "src/components/mobile/index.ts",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 810,
+ "total": 804,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -4506,12 +4506,11 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/hooks/useMagicUpState.ts",
     "src/App.tsx",
     "src/components/common/ScrollToTopButton.tsx",
-    "src/components/loading/LoadingOverlay.tsx",
     "src/hooks/intelligence/useMagicUpState.ts",
     "src/pages/admin/StockDashboardPage.tsx"
    ],
@@ -5658,24 +5657,6 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/dashboard/index.ts"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/components/dashboard/index.ts",
-   "hooks_exportados": [
-    "useDashboardWidgets"
-   ],
-   "linhas": 15,
-   "dominio": "components/dashboard",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
    "usado_por": 0,
    "usado_por_arquivos": [],
    "coberto_por_testes": 0
@@ -5814,22 +5795,6 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/components/filters/index.ts",
-   "hooks_exportados": [
-    "useSavedFilters"
-   ],
-   "linhas": 14,
-   "dominio": "components/filters",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/components/filters/SavedFilters.tsx",
    "hooks_exportados": [
     "useSavedFilters"
@@ -5845,10 +5810,8 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/filters/index.ts"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -6538,12 +6501,11 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/kit-builder/KitOnboardingTour.tsx",
     "src/components/layout/SidebarReorganized.tsx",
-    "src/components/search/VoiceSearchOverlay.tsx",
-    "src/components/ui/index.ts"
+    "src/components/search/VoiceSearchOverlay.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -6566,24 +6528,6 @@
    "usado_por": 0,
    "usado_por_arquivos": [],
    "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/components/ui/index.ts",
-   "hooks_exportados": [
-    "useFocusTrap"
-   ],
-   "linhas": 5,
-   "dominio": "components/ui",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "scripts/ai-context/cenarios.mjs"
-   ],
-   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/ui/sidebar.tsx",
@@ -6820,7 +6764,7 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/hooks/useCurrentOrgId.ts",
     "recovery/src-legacy/src/hooks/useQuotes.ts",
@@ -6828,10 +6772,9 @@
     "src/components/expert/chat/useExpertChat.ts",
     "src/components/providers/AppProviders.tsx",
     "src/hooks/common/useCurrentOrgId.ts",
-    "src/hooks/common/useOrgData.ts",
     "src/hooks/quotes/useQuotes.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/contexts/ProductsContext.tsx",
@@ -8925,10 +8868,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/bi/ExportDossierButton.tsx",
-    "src/hooks/bi/index.ts"
+    "src/components/bi/ExportDossierButton.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -8947,10 +8889,9 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/bi/ChurnRiskBanner.tsx",
-    "src/hooks/bi/index.ts"
+    "src/components/bi/ChurnRiskBanner.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -8968,7 +8909,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 12,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/components/bi/BIAiCopilot.tsx",
     "src/components/bi/BIBriefingMode.tsx",
@@ -8977,7 +8918,6 @@
     "src/components/bi/ClientLookalikes.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
     "src/components/bi/IndustryTrendingProducts.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useBIDossierExport.ts",
     "src/hooks/bi/useClientsComparison.ts",
     "src/lib/bi/dossierPdfGenerator.ts",
@@ -9000,7 +8940,7 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 13,
    "usado_por_arquivos": [
     "src/components/bi/BIAiCopilot.tsx",
     "src/components/bi/BIBriefingMode.tsx",
@@ -9008,7 +8948,6 @@
     "src/components/bi/ClientOverview360.tsx",
     "src/components/bi/EnrichedOrdersTimeline.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useBIDossierExport.ts",
     "src/hooks/bi/useChurnRisk.ts",
     "src/hooks/bi/useClientHealthScore.ts",
@@ -9033,7 +8972,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 11,
+   "usado_por": 10,
    "usado_por_arquivos": [
     "src/components/bi/BIBriefingMode.tsx",
     "src/components/bi/BundleSuggestions.tsx",
@@ -9042,7 +8981,6 @@
     "src/components/bi/ClientHealthHero.tsx",
     "src/components/bi/ClientLookalikes.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useBIDossierExport.ts",
     "src/hooks/bi/useClientsComparison.ts",
     "src/lib/bi/executive-summary.ts"
@@ -9066,13 +9004,12 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/bi/BIAiCopilot.tsx",
     "src/components/bi/BIBriefingMode.tsx",
     "src/components/bi/ClientHealthHero.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useClientsComparison.ts",
     "src/lib/bi/pptxGenerator.ts"
    ],
@@ -9092,9 +9029,8 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useClientBI.ts"
    ],
    "coberto_por_testes": 0
@@ -9120,10 +9056,9 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/bi/ClientComparator.tsx",
-    "src/hooks/bi/index.ts"
+    "src/components/bi/ClientComparator.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -9144,13 +9079,12 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 10,
+   "usado_por": 9,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/pages/BusinessIntelligencePage.tsx",
     "src/components/bi/BIAiCopilot.tsx",
     "src/components/bi/ClientSeasonalityHeatmap.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useClientHealthScore.ts",
     "src/hooks/bi/useClientsComparison.ts",
     "src/lib/bi/dossierPdfGenerator.ts",
@@ -9176,12 +9110,11 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/bi/BIAiCopilot.tsx",
     "src/components/bi/ClientVsIndustryComparison.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useBIDossierExport.ts",
     "src/hooks/bi/useClientHealthScore.ts",
     "src/lib/bi/dossierPdfGenerator.ts",
@@ -9205,14 +9138,13 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 9,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/bi/BIBriefingMode.tsx",
     "src/components/bi/ClientCategoryRadar.tsx",
     "src/components/bi/ClientHealthHero.tsx",
     "src/components/bi/ClientLookalikes.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useBIDossierExport.ts",
     "src/hooks/bi/useClientsComparison.ts",
     "src/lib/bi/executive-summary.ts"
@@ -9233,14 +9165,13 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 9,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/bi/BIAiCopilot.tsx",
     "src/components/bi/BIBriefingMode.tsx",
     "src/components/bi/ClientHealthHero.tsx",
     "src/components/bi/ExecutiveSummaryButton.tsx",
     "src/components/bi/IndustryTrendingProducts.tsx",
-    "src/hooks/bi/index.ts",
     "src/hooks/bi/useBIDossierExport.ts",
     "src/lib/bi/dossierPdfGenerator.ts",
     "src/lib/bi/pptxGenerator.ts"
@@ -9264,10 +9195,9 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/pages/BusinessIntelligencePage.tsx",
-    "src/hooks/bi/index.ts",
     "src/pages/bi/BusinessIntelligencePage.tsx"
    ],
    "coberto_por_testes": 0
@@ -9776,32 +9706,6 @@
     "src/hooks/common/index.ts"
    ],
    "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/hooks/common/useOrgData.ts",
-   "hooks_exportados": [
-    "useOrgCreate",
-    "useOrgData",
-    "useOrgDelete",
-    "useOrgUpdate"
-   ],
-   "linhas": 165,
-   "dominio": "hooks/common",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useOrganization",
-    "useQuery",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/hooks/common/index.ts"
-   ],
-   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/common/usePrefetchOnHover.ts",
@@ -10889,10 +10793,8 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/hooks/gravacao/index.ts"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -14394,26 +14296,6 @@
    "coberto_por_testes": 1
   },
   {
-   "arquivo": "src/hooks/products/useProductPackagingSummary.ts",
-   "hooks_exportados": [
-    "useProductPackagingSummary"
-   ],
-   "linhas": 127,
-   "dominio": "hooks/products",
-   "tabelas": [],
-   "rpcs": [
-    "fn_get_product_packaging_summary"
-   ],
-   "edges": [],
-   "hooks_internos": [
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
-   "coberto_por_testes": 1
-  },
-  {
    "arquivo": "src/hooks/products/useProductPrintPositions.ts",
    "hooks_exportados": [
     "useProductPrintPositions"
@@ -16625,10 +16507,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/simulator/wizard/StepSpecs.tsx",
-    "src/hooks/simulator/index.ts"
+    "src/components/simulator/wizard/StepSpecs.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -16653,7 +16534,7 @@
     "useWizardPricing"
    ],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 13,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/pages/SimuladorWizard.tsx",
     "src/components/simulator/wizard/ConfirmedSummary.tsx",
@@ -16667,7 +16548,6 @@
     "src/components/simulator/wizard/WizardContextBar.tsx",
     "src/components/simulator/wizard/WizardStepIndicator.tsx",
     "src/components/simulator/wizard/specLimits.ts",
-    "src/hooks/simulator/index.ts",
     "src/pages/tools/SimuladorWizard.tsx"
    ],
    "coberto_por_testes": 0
@@ -16707,9 +16587,8 @@
     "useReducer"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/hooks/simulator/index.ts",
     "src/hooks/simulator/useSimulatorWizard.ts"
    ],
    "coberto_por_testes": 1
@@ -16733,11 +16612,10 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "recovery/src-legacy/src/pages/SimuladorWizard.tsx",
     "src/components/simulator/wizard/StepProduct.tsx",
-    "src/hooks/simulator/index.ts",
     "src/pages/tools/SimuladorWizard.tsx"
    ],
    "coberto_por_testes": 0
@@ -16756,9 +16634,8 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/hooks/simulator/index.ts",
     "src/hooks/simulator/useSimulatorWizard.ts"
    ],
    "coberto_por_testes": 1
@@ -16779,9 +16656,8 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/hooks/simulator/index.ts",
     "src/hooks/simulator/useSimulatorWizard.ts"
    ],
    "coberto_por_testes": 0
@@ -17735,29 +17611,6 @@
    "coberto_por_testes": 1
   },
   {
-   "arquivo": "src/hooks/useBridgeStatusBanner.ts",
-   "hooks_exportados": [
-    "useBridgeStatusBanner"
-   ],
-   "linhas": 89,
-   "dominio": "hooks",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useCallback",
-    "useEffect",
-    "useRef",
-    "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/BridgeStatusBanner.tsx"
-   ],
-   "coberto_por_testes": 2
-  },
-  {
    "arquivo": "src/hooks/useDevGate.ts",
    "hooks_exportados": [
     "useDevGate"
@@ -17775,10 +17628,8 @@
     "useSyncExternalStore"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/BridgeStatusBanner.tsx"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 3
   },
   {
@@ -17942,13 +17793,12 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/search/VoiceSearchOverlay.tsx",
     "src/components/search/VoiceSearchOverlayConnected.tsx",
     "src/components/search/voice/VoiceOverlaySections.tsx",
-    "src/components/search/voice/VoiceSuggestionsPanel.tsx",
-    "src/hooks/voice/index.ts"
+    "src/components/search/voice/VoiceSuggestionsPanel.tsx"
    ],
    "coberto_por_testes": 0
   },

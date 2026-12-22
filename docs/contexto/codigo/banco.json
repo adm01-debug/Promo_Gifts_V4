@@ -58661,11 +58661,6 @@
    "usada_em": 1
   },
   {
-   "nome": "fn_get_product_packaging_summary",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
    "nome": "fn_get_product_properties",
    "definida": true,
    "usada_em": 1

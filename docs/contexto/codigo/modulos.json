@@ -50,52 +50,27 @@
   },
   {
    "modulo": "components",
-   "arquivos": 4,
+   "arquivos": 3,
    "testes": 1,
-   "linhas": 187,
+   "linhas": 123,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 2,
    "hooks_locais": [
-    "useAuth",
-    "useAuthHydrationMetrics",
-    "useAuthMFA",
-    "useBridgeStatusBanner",
-    "useDevGate",
-    "useProductsColorsBatch",
-    "useProfileRoles",
     "useTheme"
    ],
    "hooks_definidos": [],
    "edges": [],
-   "tabelas": [
-    "profiles",
-    "user_roles"
-   ],
-   "rpcs": [
-    "get_profile_and_roles",
-    "log_user_logout"
-   ],
+   "tabelas": [],
+   "rpcs": [],
    "buckets": [],
    "canais_realtime": [],
    "env": [
-    "DEV",
-    "MODE",
-    "PROD",
-    "VITE_GOTRUE_CAPTCHA",
-    "VITE_SENTRY_DSN",
-    "VITE_SENTRY_ENVIRONMENT",
-    "VITE_SHOW_DEV_INFRA_MESSAGES",
-    "VITE_SUPABASE_ANON_KEY",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL",
-    "VITE_VERCEL_GIT_COMMIT_SHA"
+    "DEV"
    ],
    "flags": [],
-   "papeis": [
-    "alert"
-   ],
+   "papeis": [],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -108,7 +83,6 @@
    "depende_de_modulos": [
     "components/ui",
     "contexts",
-    "hooks",
     "lib"
    ],
    "pacotes_externos": [
@@ -187,7 +161,6 @@
    },
    "importado_por_outros_modulos": [
     "components/common",
-    "components/loading",
     "components/notifications",
     "components/products",
     "hooks/intelligence",
@@ -262,9 +235,9 @@
   },
   {
    "modulo": "components/admin",
-   "arquivos": 416,
+   "arquivos": 415,
    "testes": 86,
-   "linhas": 89884,
+   "linhas": 89882,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1779,9 +1752,9 @@
   },
   {
    "modulo": "components/audit",
-   "arquivos": 4,
+   "arquivos": 3,
    "testes": 2,
-   "linhas": 733,
+   "linhas": 731,
    "itens_menu": [
     "Audit Suite"
    ],
@@ -3450,9 +3423,9 @@
   },
   {
    "modulo": "components/categories",
-   "arquivos": 3,
+   "arquivos": 2,
    "testes": 0,
-   "linhas": 788,
+   "linhas": 784,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4387,13 +4360,13 @@
   },
   {
    "modulo": "components/common",
-   "arquivos": 28,
+   "arquivos": 25,
    "testes": 5,
-   "linhas": 3974,
+   "linhas": 3585,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 25,
+   "componentes": 22,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -5338,9 +5311,9 @@
   },
   {
    "modulo": "components/dashboard",
-   "arquivos": 10,
+   "arquivos": 9,
    "testes": 0,
-   "linhas": 2156,
+   "linhas": 2141,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5645,7 +5618,6 @@
    ],
    "hooks_definidos": [
     "useDashboardWidgets",
-    "useDashboardWidgets",
     "useInfiniteScroll"
    ],
    "edges": [
@@ -5895,13 +5867,13 @@
   },
   {
    "modulo": "components/effects",
-   "arquivos": 5,
+   "arquivos": 3,
    "testes": 1,
-   "linhas": 562,
+   "linhas": 324,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 3,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -5989,7 +5961,6 @@
    ],
    "pacotes_externos": [
     "framer-motion",
-    "lucide-react",
     "react-router-dom"
    ]
   },
@@ -7105,9 +7076,9 @@
   },
   {
    "modulo": "components/filters",
-   "arquivos": 23,
+   "arquivos": 22,
    "testes": 1,
-   "linhas": 5591,
+   "linhas": 5577,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7397,7 +7368,6 @@
    "hooks_definidos": [
     "useFilterPanelState",
     "useFilterPresets",
-    "useSavedFilters",
     "useSavedFilters"
    ],
    "edges": [
@@ -7553,9 +7523,9 @@
   },
   {
    "modulo": "components/freight-plan",
-   "arquivos": 9,
+   "arquivos": 8,
    "testes": 7,
-   "linhas": 1408,
+   "linhas": 1397,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -9826,9 +9796,9 @@
   },
   {
    "modulo": "components/layout",
-   "arquivos": 25,
+   "arquivos": 22,
    "testes": 20,
-   "linhas": 4004,
+   "linhas": 3522,
    "itens_menu": [
     "Comissões",
     "Comissões",
@@ -9842,7 +9812,7 @@
     "/comissoes"
    ],
    "rotas_http": [],
-   "componentes": 18,
+   "componentes": 16,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -10892,21 +10862,17 @@
   },
   {
    "modulo": "components/loading",
-   "arquivos": 4,
+   "arquivos": 2,
    "testes": 0,
-   "linhas": 1009,
+   "linhas": 853,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 2,
    "hooks_locais": [
-    "useA11y",
-    "useAriaLive",
     "useAuth",
     "useAuthHydrationMetrics",
     "useAuthMFA",
-    "useFocusTrap",
-    "useKeyboardShortcut",
     "useProductsColorsBatch",
     "useProfileRoles"
    ],
@@ -10936,11 +10902,7 @@
     "VITE_VERCEL_GIT_COMMIT_SHA"
    ],
    "flags": [],
-   "papeis": [
-    "alert",
-    "progressbar",
-    "status"
-   ],
+   "papeis": [],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -10956,15 +10918,12 @@
     "pages/mockups"
    ],
    "depende_de_modulos": [
-    "components/a11y",
     "components/ui",
     "config",
     "contexts",
     "lib"
    ],
-   "pacotes_externos": [
-    "lucide-react"
-   ]
+   "pacotes_externos": []
   },
   {
    "modulo": "components/magic-up",
@@ -11430,9 +11389,9 @@
   },
   {
    "modulo": "components/mobile",
-   "arquivos": 3,
+   "arquivos": 2,
    "testes": 0,
-   "linhas": 396,
+   "linhas": 394,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -13493,9 +13452,9 @@
   },
   {
    "modulo": "components/onboarding",
-   "arquivos": 3,
+   "arquivos": 2,
    "testes": 0,
-   "linhas": 296,
+   "linhas": 292,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -13631,13 +13590,13 @@
   },
   {
    "modulo": "components/personalization",
-   "arquivos": 4,
+   "arquivos": 2,
    "testes": 0,
-   "linhas": 777,
+   "linhas": 712,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 2,
    "hooks_locais": [
     "useTheme"
    ],
@@ -13714,9 +13673,9 @@
   },
   {
    "modulo": "components/pricing",
-   "arquivos": 20,
+   "arquivos": 18,
    "testes": 3,
-   "linhas": 3314,
+   "linhas": 3304,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -14210,9 +14169,9 @@
   },
   {
    "modulo": "components/products",
-   "arquivos": 120,
+   "arquivos": 118,
    "testes": 62,
-   "linhas": 27917,
+   "linhas": 27901,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15807,9 +15766,9 @@
   },
   {
    "modulo": "components/ramo-atividade",
-   "arquivos": 4,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 402,
+   "linhas": 397,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17933,13 +17892,13 @@
   },
   {
    "modulo": "components/ui",
-   "arquivos": 61,
+   "arquivos": 58,
    "testes": 12,
-   "linhas": 7702,
+   "linhas": 7400,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 58,
+   "componentes": 56,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -17980,7 +17939,6 @@
    "hooks_definidos": [
     "useFocusTrap",
     "useFormField",
-    "useFocusTrap",
     "useSidebar"
    ],
    "edges": [
@@ -19004,9 +18962,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 10,
+   "arquivos": 9,
    "testes": 1,
-   "linhas": 1222,
+   "linhas": 1133,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19016,7 +18974,6 @@
     "useAuthHydrationMetrics",
     "useAuthMFA",
     "useAvatarUrl",
-    "useBridgeStatusBanner",
     "useDevGate",
     "useFutureStockPreference",
     "useFutureStockShortcut",
@@ -19034,7 +18991,6 @@
    "hooks_definidos": [
     "useOverlayInteractivity",
     "useAvatarUrl",
-    "useBridgeStatusBanner",
     "useDevGate",
     "useFutureStockPreference",
     "useFutureStockShortcut",
@@ -19095,7 +19051,6 @@
     ]
    },
    "importado_por_outros_modulos": [
-    "components",
     "components/admin",
     "components/cart",
     "components/common",
@@ -19803,9 +19758,9 @@
   },
   {
    "modulo": "hooks/bi",
-   "arquivos": 14,
+   "arquivos": 13,
    "testes": 1,
-   "linhas": 2094,
+   "linhas": 2079,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20509,9 +20464,9 @@
   },
   {
    "modulo": "hooks/common",
-   "arquivos": 24,
-   "testes": 12,
-   "linhas": 2295,
+   "arquivos": 23,
+   "testes": 11,
+   "linhas": 2129,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -20821,10 +20776,6 @@
     "useMountedRef",
     "useNetworkStatus",
     "useOfflineGuard",
-    "useOrgCreate",
-    "useOrgData",
-    "useOrgDelete",
-    "useOrgUpdate",
     "usePrefetchOnHover",
     "useSearch",
     "useSearchHistory",
@@ -20984,7 +20935,6 @@
     "hooks/intelligence",
     "hooks/products",
     "hooks/ui",
-    "integrations/supabase",
     "lib",
     "lib/db",
     "lib/edge",
@@ -21613,9 +21563,9 @@
   },
   {
    "modulo": "hooks/dev",
-   "arquivos": 2,
+   "arquivos": 1,
    "testes": 0,
-   "linhas": 80,
+   "linhas": 78,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -22217,9 +22167,9 @@
   },
   {
    "modulo": "hooks/gravacao",
-   "arquivos": 8,
+   "arquivos": 7,
    "testes": 1,
-   "linhas": 1177,
+   "linhas": 1174,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -23205,9 +23155,9 @@
   },
   {
    "modulo": "hooks/mockup",
-   "arquivos": 18,
+   "arquivos": 17,
    "testes": 19,
-   "linhas": 3497,
+   "linhas": 3473,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -23704,9 +23654,9 @@
   },
   {
    "modulo": "hooks/products",
-   "arquivos": 120,
+   "arquivos": 118,
    "testes": 64,
-   "linhas": 20261,
+   "linhas": 19772,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -23948,7 +23898,6 @@
     "useProductLeafCategories",
     "useProductMatch",
     "useProductPackagingFlags",
-    "useProductPackagingSummary",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
     "useProductPrintPositions",
@@ -24192,7 +24141,6 @@
     "useProductLeafCategories",
     "useProductMatch",
     "useProductPackagingFlags",
-    "useProductPackagingSummary",
     "useProductPrintPositions",
     "useProductProperties",
     "useClientTopProducts",
@@ -24365,7 +24313,6 @@
     "fn_get_discontinued_stats",
     "fn_get_ncm_description",
     "fn_get_product_accessories",
-    "fn_get_product_packaging_summary",
     "fn_get_product_properties",
     "fn_get_reposicao_variants_summary",
     "fn_get_similar_products",
@@ -24499,7 +24446,6 @@
      "fn_get_discontinued_stats",
      "fn_get_ncm_description",
      "fn_get_product_accessories",
-     "fn_get_product_packaging_summary",
      "fn_get_product_properties",
      "fn_get_reposicao_variants_summary",
      "fn_get_similar_products",
@@ -25424,9 +25370,9 @@
   },
   {
    "modulo": "hooks/simulator",
-   "arquivos": 9,
+   "arquivos": 8,
    "testes": 2,
-   "linhas": 1482,
+   "linhas": 1474,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26126,9 +26072,9 @@
   },
   {
    "modulo": "hooks/voice",
-   "arquivos": 10,
+   "arquivos": 9,
    "testes": 1,
-   "linhas": 814,
+   "linhas": 811,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26348,7 +26294,6 @@
     "hooks/bi",
     "hooks/catalog",
     "hooks/collections",
-    "hooks/common",
     "hooks/comparison",
     "hooks/crm",
     "hooks/customization",
@@ -26409,9 +26354,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 66,
+   "arquivos": 64,
    "testes": 1,
-   "linhas": 9327,
+   "linhas": 9263,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -29887,9 +29832,9 @@
   },
   {
    "modulo": "lib/personalization",
-   "arquivos": 19,
+   "arquivos": 16,
    "testes": 0,
-   "linhas": 3463,
+   "linhas": 3134,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30805,9 +30750,9 @@
   },
   {
    "modulo": "lib/supabase",
-   "arquivos": 3,
+   "arquivos": 2,
    "testes": 0,
-   "linhas": 301,
+   "linhas": 175,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -37022,9 +36967,9 @@
   },
   {
    "modulo": "pages/magazine",
-   "arquivos": 72,
+   "arquivos": 71,
    "testes": 28,
-   "linhas": 14680,
+   "linhas": 14675,
    "itens_menu": [
     "Magazine",
     "Magazine",
@@ -42379,9 +42324,9 @@
   },
   {
    "modulo": "types",
-   "arquivos": 19,
+   "arquivos": 18,
    "testes": 0,
-   "linhas": 3297,
+   "linhas": 3279,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

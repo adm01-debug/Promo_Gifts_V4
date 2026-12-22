@@ -2,6 +2,17 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-22 13:16 UTC
+
+- **colunas** adicionado (39): `public.crm_deal_items.color_name`, `public.crm_deal_items.created_at`, `public.crm_deal_items.deal_id`, `public.crm_deal_items.id`, `public.crm_deal_items.product_id`, `public.crm_deal_items.product_name`, `public.crm_deal_items.product_sku`, `public.crm_deal_items.quantity`, `public.crm_deal_items.quote_item_id`, `public.crm_deal_items.subtotal`, `public.crm_deal_items.unit_price`, `public.crm_deals.amount`, `public.crm_deals.client_company`, `public.crm_deals.client_email`, `public.crm_deals.client_id`, `public.crm_deals.client_name`, `public.crm_deals.client_phone`, `public.crm_deals.closed_at`, `public.crm_deals.contact_id`, `public.crm_deals.created_at`, `public.crm_deals.created_by`, `public.crm_deals.currency`, `public.crm_deals.deal_number`, `public.crm_deals.deleted_at`, `public.crm_deals.id`, `public.crm_deals.last_synced_at`, `public.crm_deals.organization_id`, `public.crm_deals.pdf_url`, `public.crm_deals.quote_id`, `public.crm_deals.quote_number`, `public.crm_deals.seller_id`, `public.crm_deals.source`, `public.crm_deals.stage`, `public.crm_deals.stage_source`, `public.crm_deals.status`, `public.crm_deals.title`, `public.crm_deals.updated_at`, `public.quotes.crm_deal_id`, `public.quotes.crm_synced_at`
+- **constraints** adicionado (11): `public.crm_deal_items.crm_deal_items_deal_id_fkey`, `public.crm_deal_items.crm_deal_items_pkey`, `public.crm_deal_items.crm_deal_items_quantity_check`, `public.crm_deals.crm_deals_amount_check`, `public.crm_deals.crm_deals_pkey`, `public.crm_deals.crm_deals_quote_id_fkey`, `public.crm_deals.crm_deals_quote_id_key`, `public.crm_deals.crm_deals_stage_check`, `public.crm_deals.crm_deals_stage_source_check`, `public.crm_deals.crm_deals_status_check`, `public.quotes.quotes_crm_deal_id_fkey`
+- **functions** adicionado (2): `public.fn_sync_quote_to_crm(p_quote_id uuid, p_pdf_url text)`, `public.fn_update_crm_deal_stage(p_deal_id uuid, p_stage text)`
+- **functions** alterado (4): `public.fn_get_product_packaging_summary(p_product_id uuid)`, `public.is_admin_or_above(_user_id uuid)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`
+- **grants** adicionado (4): `public.crm_deal_items:authenticated`, `public.crm_deal_items:service_role`, `public.crm_deals:authenticated`, `public.crm_deals:service_role`
+- **indexes** adicionado (12): `public.crm_deal_items_deal_id_idx`, `public.crm_deal_items_deal_quote_item_key`, `public.crm_deal_items_pkey`, `public.crm_deals_ativos_idx`, `public.crm_deals_client_idx`, `public.crm_deals_created_at_idx`, `public.crm_deals_deal_number_key`, `public.crm_deals_pkey`, `public.crm_deals_quote_id_key`, `public.crm_deals_seller_idx`, `public.crm_deals_stage_idx`, `public.quotes_crm_deal_id_idx`
+- **policies (RLS)** adicionado (2): `public.crm_deal_items.crm_deal_items_select_from_deal`, `public.crm_deals.crm_deals_select_linked`
+- **tabelas** adicionado (2): `public.crm_deal_items`, `public.crm_deals`
+
 ## 2026-12-21 13:46 UTC
 
 - **functions** alterado (4): `public.fn_apply_print_profiles(p_limit integer, p_dry_run boolean)`, `public.fn_category_print_template_category(p_category_id uuid)`, `public.fn_category_template_for_product(p_product_id uuid, p_model_category uuid)`, `public.is_admin_or_above(_user_id uuid)`

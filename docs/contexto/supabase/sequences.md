@@ -19,6 +19,7 @@
 | public.asia_upload_mapping_id_seq | bigint | 1 | 1 | não | public.asia_upload_mapping.id |
 | public.audit_log_gravacao_id_seq | bigint | 1 | 1 | não | public.audit_log_gravacao.id |
 | public.classify_functions_registry_id_seq | integer | 1 | 1 | não | public.classify_functions_registry.id |
+| public.crm_deals_deal_number_seq | bigint | 1 | 1 | não | public.crm_deals.deal_number |
 | public.cron_watchdog_log_id_seq | bigint | 1 | 1 | não | public.cron_watchdog_log.id |
 | public.db_connection_snapshots_id_seq | bigint | 1 | 1 | não | public.db_connection_snapshots.id |
 | public.import_pipeline_steps_id_seq | integer | 1 | 1 | não | public.import_pipeline_steps.id |

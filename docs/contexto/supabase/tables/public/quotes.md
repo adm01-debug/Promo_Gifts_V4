@@ -83,6 +83,8 @@
 | 64 | `freight_mix_mode` | `text` | sim |  |  | Escolha do vendedor para o frete: misturar produtos na mesma caixa ou separar. NULL = sem escolha. Produto marcado como "nÃ£o mistura" vence esta escolha. |
 | 65 | `show_freight_plan_to_client` | `boolean` | não | `false` |  | true = o bloco "Volumes estimados para transporte" aparece no PDF e na proposta do cliente. PadrÃ£o false: o plano Ã© interno. |
 | 66 | `issuer_company_id` | `uuid` | sim |  |  | DD-133: empresa que vai faturar; sai no rodape da proposta. NULL = proposta sem CNPJ/razao social. |
+| 67 | `crm_deal_id` | `uuid` | sim |  |  | Negócio do CRM interno gerado pelo envio ao CRM (public.crm_deals.id). |
+| 68 | `crm_synced_at` | `timestamp with time zone` | sim |  |  | Última vez que o orçamento foi enviado ao CRM interno. |
 
 
 ## Constraints
@@ -93,6 +95,7 @@
 | quotes_approval_token_key | UNIQUE | `UNIQUE (approval_token)` |  |  | sim |
 | quotes_assigned_to_fkey | FOREIGN KEY | `FOREIGN KEY (assigned_to) REFERENCES profiles(user_id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES profiles(user_id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| quotes_crm_deal_id_fkey | FOREIGN KEY | `FOREIGN KEY (crm_deal_id) REFERENCES crm_deals(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_freight_mix_mode_check | CHECK | `CHECK (freight_mix_mode IS NULL OR (freight_mix_mode = ANY (ARRAY['misturar'::text, 'separar'::text])))` |  |  | sim |
 | quotes_freight_plan_shape_check | CHECK | `CHECK (freight_plan IS NULL OR jsonb_typeof(freight_plan) = 'object'::text AND pg_column_size(freight_plan) < 262144)` |  |  | sim |
 | quotes_issuer_company_id_fkey | FOREIGN KEY | `FOREIGN KEY (issuer_company_id) REFERENCES issuer_companies(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
@@ -119,6 +122,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.crm_deals | crm_deals_quote_id_fkey | quote_id | CASCADE |
 | public.discount_approval_requests | discount_approval_requests_quote_id_fkey | quote_id | CASCADE |
 | public.kit_quote_requests | kit_quote_requests_quote_id_fkey | quote_id | RESTRICT |
 | public.quote_comments | quote_comments_quote_id_fkey | quote_id | CASCADE |
@@ -147,6 +151,7 @@
 | idx_quotes_user_status | btree | created_by, status | não | sim |  | `CREATE INDEX idx_quotes_user_status ON public.quotes USING btree (created_by, status)` |
 | idx_quotes_valid_until | btree | valid_until | não | sim | `(status <> ALL (ARRAY['expired'::text, 'cancelled'::text, 'converted'::text, 'rejected'::text, 'draft'::text]))` | `CREATE INDEX idx_quotes_valid_until ON public.quotes USING btree (valid_until) WHERE (status <> ALL (ARRAY['expired'::text, 'cancelled'::text, 'converted'::text, 'rejected'::text, 'draft'::text]))` |
 | quotes_approval_token_key | btree | approval_token | sim | sim |  | `CREATE UNIQUE INDEX quotes_approval_token_key ON public.quotes USING btree (approval_token)` |
+| quotes_crm_deal_id_idx | btree | crm_deal_id | não | sim |  | `CREATE INDEX quotes_crm_deal_id_idx ON public.quotes USING btree (crm_deal_id)` |
 | quotes_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX quotes_pkey ON public.quotes USING btree (id)` |
 | quotes_quote_number_key | btree | quote_number | sim | sim |  | `CREATE UNIQUE INDEX quotes_quote_number_key ON public.quotes USING btree (quote_number)` |
 

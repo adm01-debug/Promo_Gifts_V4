@@ -326,6 +326,17 @@ Uso e tamanho em `stats.md`.
 | public.crm_callback_events | idx_crm_callback_events_quote_id | btree | external_quote_id, received_at | não | sim |  |
 | public.crm_callback_events | idx_crm_callback_events_result_received | btree | result, received_at | não | sim |  |
 | public.crm_callback_events | idx_crm_callback_events_type | btree | event_type | não | sim |  |
+| public.crm_deal_items | crm_deal_items_deal_id_idx | btree | deal_id | não | sim |  |
+| public.crm_deal_items | crm_deal_items_deal_quote_item_key | btree | deal_id, quote_item_id | sim | sim |  |
+| public.crm_deal_items | crm_deal_items_pkey | btree | id | sim | sim |  |
+| public.crm_deals | crm_deals_ativos_idx | btree | id | não | sim | `(deleted_at IS NULL)` |
+| public.crm_deals | crm_deals_client_idx | btree | client_id | não | sim |  |
+| public.crm_deals | crm_deals_created_at_idx | btree | created_at | não | sim |  |
+| public.crm_deals | crm_deals_deal_number_key | btree | deal_number | sim | sim |  |
+| public.crm_deals | crm_deals_pkey | btree | id | sim | sim |  |
+| public.crm_deals | crm_deals_quote_id_key | btree | quote_id | sim | sim |  |
+| public.crm_deals | crm_deals_seller_idx | btree | seller_id | não | sim |  |
+| public.crm_deals | crm_deals_stage_idx | btree | stage | não | sim |  |
 | public.crm_seller_identity_links | crm_seller_identity_links_crm_seller_id_key | btree | crm_seller_id | sim | sim |  |
 | public.crm_seller_identity_links | crm_seller_identity_links_pkey | btree | auth_user_id | sim | sim |  |
 | public.cron_job_timeout_map | cron_job_timeout_map_pkey | btree | jobname | sim | sim |  |
@@ -1115,6 +1126,7 @@ Uso e tamanho em `stats.md`.
 | public.quotes | idx_quotes_user_status | btree | created_by, status | não | sim |  |
 | public.quotes | idx_quotes_valid_until | btree | valid_until | não | sim | `(status <> ALL (ARRAY['expired'::text, 'cancelled'::text, 'converted'::text, 'rejected'::text, 'draft'::text]))` |
 | public.quotes | quotes_approval_token_key | btree | approval_token | sim | sim |  |
+| public.quotes | quotes_crm_deal_id_idx | btree | crm_deal_id | não | sim |  |
 | public.quotes | quotes_pkey | btree | id | sim | sim |  |
 | public.quotes | quotes_quote_number_key | btree | quote_number | sim | sim |  |
 | public.ramo_atividade | idx_ramo_atividade_ordem | btree | ordem | não | sim |  |

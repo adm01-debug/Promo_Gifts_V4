@@ -291,6 +291,10 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.cover_types | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.crm_callback_events | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.crm_callback_events | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.crm_deal_items | authenticated | SELECT |
+| public.crm_deal_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.crm_deals | authenticated | SELECT |
+| public.crm_deals | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.crm_seller_identity_links | authenticated | SELECT |
 | public.crm_seller_identity_links | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.cron_job_timeout_map | anon | REFERENCES, TRIGGER |
@@ -1700,6 +1704,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.classify_functions_registry_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.classify_functions_registry_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.classify_functions_registry_id_seq | service_role | USAGE, SELECT, UPDATE |
+| public.crm_deals_deal_number_seq | anon | SELECT, UPDATE |
+| public.crm_deals_deal_number_seq | authenticated | USAGE, SELECT, UPDATE |
+| public.crm_deals_deal_number_seq | service_role | USAGE, SELECT, UPDATE |
 | public.cron_watchdog_log_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.cron_watchdog_log_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.cron_watchdog_log_id_seq | service_role | USAGE, SELECT, UPDATE |

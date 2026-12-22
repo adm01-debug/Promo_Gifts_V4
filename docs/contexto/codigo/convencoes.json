@@ -8,23 +8,23 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1121)",
+   "src/components (1110)",
    "src/pages (240)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (457)",
+   "src/hooks (454)",
    "recovery/src-legacy (196)",
-   "src/components (90)"
+   "src/components (87)"
   ],
   "servicos_logica": [
-   "src/lib (348)",
+   "src/lib (342)",
    "src/utils (35)",
    "src/services (27)"
   ],
   "testes": [
    "tests/ (1166)",
-   "co-localizado (__tests__) (1133)",
+   "co-localizado (__tests__) (1132)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -47,9 +47,9 @@
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
- "barrels_index": 53,
+ "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1482)"
+  ".tsx (1471)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)",
    "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)",
    "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)",
    "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)",
-   "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)",
-   "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)"
+   "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

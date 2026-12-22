@@ -81,6 +81,8 @@
 | public.connection_test_history | connection_id | public.external_connections | id | CASCADE | NO ACTION |
 | public.consent_logs | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.content_articles | author_id | auth.users | id | SET NULL | NO ACTION |
+| public.crm_deal_items | deal_id | public.crm_deals | id | CASCADE | NO ACTION |
+| public.crm_deals | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.crm_seller_identity_links | auth_user_id | auth.users | id | CASCADE | NO ACTION |
 | public.custom_kits | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.device_login_notifications | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -373,6 +375,7 @@
 | public.quote_versions | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quotes | assigned_to | public.profiles | user_id | SET NULL | NO ACTION |
 | public.quotes | created_by | public.profiles | user_id | SET NULL | NO ACTION |
+| public.quotes | crm_deal_id | public.crm_deals | id | SET NULL | NO ACTION |
 | public.quotes | issuer_company_id | public.issuer_companies | id | RESTRICT | NO ACTION |
 | public.quotes | organization_id | public.organizations | id | CASCADE | NO ACTION |
 | public.quotes | parent_quote_id | public.quotes | id | SET NULL | NO ACTION |

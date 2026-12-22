@@ -22588,6 +22588,487 @@
       },
       {
         "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "deal_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quote_item_id",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "product_id",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "product_sku",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "product_name",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "color_name",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quantity",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "unit_price",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "numeric(14,2)"
+      },
+      {
+        "comment": null,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "subtotal",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "numeric(14,2)"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 11,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quote_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": "d",
+        "is_enum": false,
+        "name": "deal_number",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "organization_id",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "title",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": "Etapa do funil: new, qualified, proposal_sent, negotiation, won, lost (derivada de quotes.status no envio).",
+        "default": "'new'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "stage",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": "open enquanto o negócio está em disputa; won/lost quando fecha.",
+        "default": "'open'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "amount",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "numeric(14,2)"
+      },
+      {
+        "comment": null,
+        "default": "'BRL'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "currency",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quote_number",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "client_id",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "contact_id",
+        "nullable": true,
+        "position": 12,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "client_name",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "client_company",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "client_email",
+        "nullable": true,
+        "position": 15,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "client_phone",
+        "nullable": true,
+        "position": 16,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "seller_id",
+        "nullable": true,
+        "position": 17,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "uuid"
+      },
+      {
+        "comment": "Link assinado (7 dias) do PDF da proposta enviado ao cliente.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "pdf_url",
+        "nullable": true,
+        "position": 18,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "'promo_gifts'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "source",
+        "nullable": false,
+        "position": 19,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_by",
+        "nullable": true,
+        "position": 20,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 21,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 22,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "last_synced_at",
+        "nullable": false,
+        "position": 23,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "closed_at",
+        "nullable": true,
+        "position": 24,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Soft-delete: null = negócio ativo. Leitura (RLS/hooks) filtra deleted_at IS NULL.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "deleted_at",
+        "nullable": true,
+        "position": 25,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Origem da etapa atual: quote (derivada do status do orçamento no envio) ou manual (movida na tela de negócios).",
+        "default": "'quote'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "stage_source",
+        "nullable": false,
+        "position": 26,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "text"
+      },
+      {
+        "comment": null,
         "default": null,
         "generated": null,
         "identity": null,
@@ -65485,6 +65966,32 @@
         "schema": "public",
         "table": "quotes",
         "type": "uuid"
+      },
+      {
+        "comment": "Negócio do CRM interno gerado pelo envio ao CRM (public.crm_deals.id).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "crm_deal_id",
+        "nullable": true,
+        "position": 67,
+        "schema": "public",
+        "table": "quotes",
+        "type": "uuid"
+      },
+      {
+        "comment": "Última vez que o orçamento foi enviado ao CRM interno.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "crm_synced_at",
+        "nullable": true,
+        "position": 68,
+        "schema": "public",
+        "table": "quotes",
+        "type": "timestamp with time zone"
       },
       {
         "comment": null,
@@ -129146,6 +129653,180 @@
       },
       {
         "columns": [
+          "deal_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (deal_id) REFERENCES crm_deals(id) ON DELETE CASCADE",
+        "name": "crm_deal_items_deal_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "crm_deals",
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "crm_deal_items_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "quantity"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (quantity > 0)",
+        "name": "crm_deal_items_quantity_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deal_items",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "amount"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (amount >= 0::numeric)",
+        "name": "crm_deals_amount_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "crm_deals_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "quote_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE",
+        "name": "crm_deals_quote_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "quotes",
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "quote_id"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (quote_id)",
+        "name": "crm_deals_quote_id_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "stage"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (stage = ANY (ARRAY['new'::text, 'qualified'::text, 'proposal_sent'::text, 'negotiation'::text, 'won'::text, 'lost'::text]))",
+        "name": "crm_deals_stage_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "stage_source"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (stage_source = ANY (ARRAY['quote'::text, 'manual'::text]))",
+        "name": "crm_deals_stage_source_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['open'::text, 'won'::text, 'lost'::text]))",
+        "name": "crm_deals_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "auth_user_id"
         ],
         "deferrable": false,
@@ -145113,6 +145794,25 @@
         ],
         "ref_schema": "public",
         "ref_table": "profiles",
+        "schema": "public",
+        "table": "quotes",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "crm_deal_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (crm_deal_id) REFERENCES crm_deals(id) ON DELETE SET NULL",
+        "name": "quotes_crm_deal_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "crm_deals",
         "schema": "public",
         "table": "quotes",
         "type": "FOREIGN KEY",
@@ -175374,15 +176074,11 @@
         "callers": {
           "code": [
             {
-              "file": "src/hooks/products/useProductPackagingSummary.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -194623,6 +195319,36 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_quote_id uuid, p_pdf_url text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Envia (ou reenvia) o orçamento ao CRM interno: cria/atualiza crm_deals + crm_deal_items e grava quotes.crm_deal_id. Substituto de sync-quote-bitrix.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "13d86835d96366ef",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_sync_quote_to_crm",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -196488,6 +197214,36 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_deal_id uuid, p_stage text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Move o negócio do CRM interno para outra etapa do funil (new, qualified, proposal_sent, negotiation, won, lost), derivando status/closed_at e marcando stage_source = manual.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "3c9cfb2b3e69bba0",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_update_crm_deal_stage",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -206107,8 +206863,10 @@
             "public.fn_seo_products_status",
             "public.fn_seo_recalc_product",
             "public.fn_standardize_supplier",
+            "public.fn_sync_quote_to_crm",
             "public.fn_system_alerts_list",
             "public.fn_system_health_overview",
+            "public.fn_update_crm_deal_stage",
             "public.get_favorite_list_counts",
             "public.is_manager_or_admin",
             "public.reprocess_all_automations",
@@ -206369,6 +207127,8 @@
             "public.convert_quote_to_order",
             "public.fn_custom_kits_guard_owner",
             "public.fn_run_smoke_tests",
+            "public.fn_sync_quote_to_crm",
+            "public.fn_update_crm_deal_stage",
             "public.soft_delete_quote"
           ],
           "triggers": [],
@@ -207389,6 +208149,8 @@
             "public.fn_rupture_by_level",
             "public.fn_stock_cost_history",
             "public.fn_supplier_risk_breakdown",
+            "public.fn_sync_quote_to_crm",
+            "public.fn_update_crm_deal_stage",
             "public.force_user_logout",
             "public.get_step_up_audit",
             "public.is_admin_or_above",
@@ -221125,6 +221887,24 @@
         },
         {
           "grantee": "anon",
+          "privileges": "SELECT, UPDATE",
+          "schema": "public",
+          "sequence": "crm_deals_deal_number_seq"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "USAGE, SELECT, UPDATE",
+          "schema": "public",
+          "sequence": "crm_deals_deal_number_seq"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "USAGE, SELECT, UPDATE",
+          "schema": "public",
+          "sequence": "crm_deals_deal_number_seq"
+        },
+        {
+          "grantee": "anon",
           "privileges": "USAGE, SELECT, UPDATE",
           "schema": "public",
           "sequence": "cron_watchdog_log_id_seq"
@@ -223188,6 +223968,30 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "crm_callback_events"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "crm_deal_items"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "crm_deal_items"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "crm_deals"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "crm_deals"
         },
         {
           "grantee": "authenticated",
@@ -235128,6 +235932,161 @@
       },
       {
         "columns": [
+          "deal_id"
+        ],
+        "definition": "CREATE INDEX crm_deal_items_deal_id_idx ON public.crm_deal_items USING btree (deal_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deal_items_deal_id_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deal_items"
+      },
+      {
+        "columns": [
+          "deal_id",
+          "quote_item_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX crm_deal_items_deal_quote_item_key ON public.crm_deal_items USING btree (deal_id, quote_item_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deal_items_deal_quote_item_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deal_items"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX crm_deal_items_pkey ON public.crm_deal_items USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deal_items_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deal_items"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE INDEX crm_deals_ativos_idx ON public.crm_deals USING btree (id) WHERE (deleted_at IS NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_ativos_idx",
+        "predicate": "(deleted_at IS NULL)",
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
+          "client_id"
+        ],
+        "definition": "CREATE INDEX crm_deals_client_idx ON public.crm_deals USING btree (client_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_client_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
+          "created_at"
+        ],
+        "definition": "CREATE INDEX crm_deals_created_at_idx ON public.crm_deals USING btree (created_at DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_created_at_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
+          "deal_number"
+        ],
+        "definition": "CREATE UNIQUE INDEX crm_deals_deal_number_key ON public.crm_deals USING btree (deal_number)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_deal_number_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX crm_deals_pkey ON public.crm_deals USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
+          "quote_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX crm_deals_quote_id_key ON public.crm_deals USING btree (quote_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_quote_id_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
+          "seller_id"
+        ],
+        "definition": "CREATE INDEX crm_deals_seller_idx ON public.crm_deals USING btree (seller_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_seller_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
+          "stage"
+        ],
+        "definition": "CREATE INDEX crm_deals_stage_idx ON public.crm_deals USING btree (stage)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "crm_deals_stage_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "crm_deals"
+      },
+      {
+        "columns": [
           "crm_seller_id"
         ],
         "definition": "CREATE UNIQUE INDEX crm_seller_identity_links_crm_seller_id_key ON public.crm_seller_identity_links USING btree (crm_seller_id)",
@@ -246374,6 +247333,20 @@
         "is_valid": true,
         "method": "btree",
         "name": "quotes_approval_token_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "quotes"
+      },
+      {
+        "columns": [
+          "crm_deal_id"
+        ],
+        "definition": "CREATE INDEX quotes_crm_deal_id_idx ON public.quotes USING btree (crm_deal_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "quotes_crm_deal_id_idx",
         "predicate": null,
         "schema": "public",
         "table": "quotes"
@@ -276539,6 +277512,30 @@
       },
       {
         "cmd": "SELECT",
+        "name": "crm_deal_items_select_from_deal",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "crm_deal_items",
+        "using": "(EXISTS ( SELECT 1\n   FROM crm_deals d\n  WHERE (d.id = crm_deal_items.deal_id)))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "crm_deals_select_linked",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "crm_deals",
+        "using": "((deleted_at IS NULL) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR is_supervisor_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = crm_deals.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)) OR (q.assigned_to = ( SELECT auth.uid() AS uid))))))))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
         "name": "Default system policy",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -288345,6 +289342,15 @@
         "cycle": false,
         "data_type": "bigint",
         "increment": 1,
+        "name": "crm_deals_deal_number_seq",
+        "owned_by": "public.crm_deals.deal_number",
+        "schema": "public",
+        "start_value": 1
+      },
+      {
+        "cycle": false,
+        "data_type": "bigint",
+        "increment": 1,
         "name": "cron_watchdog_log_id_seq",
         "owned_by": "public.cron_watchdog_log.id",
         "schema": "public",
@@ -291055,6 +292061,36 @@
         "is_partition": false,
         "kind": "table",
         "name": "crm_callback_events",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Itens do negócio do CRM interno, espelhados de public.quote_items a cada envio.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "crm_deal_items",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Negócio (deal) do CRM interno da Promo Brindes, 1:1 com o orçamento. Substituto do deal do Bitrix24.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "crm_deals",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
