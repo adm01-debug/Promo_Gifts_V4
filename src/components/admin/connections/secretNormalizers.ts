@@ -10,7 +10,6 @@
 const WHITESPACE_RE = /\s/;
 const WHITESPACE_GLOBAL_RE = /\s+/g;
 const BEARER_PREFIX_RE = /^Bearer\s+(.+)$/i;
-const NON_DIGITS_RE = /\D+/g;
 const HMAC_SECRET_NAME_RE = /_HMAC_|_SECRET_|_HMAC$|_SECRET$/;
 
 export interface NormalizationResult {
@@ -91,13 +90,6 @@ function normalizeJwt(raw: string): NormalizationResult {
 
 
 
-function normalizeDigitsOnly(raw: string): NormalizationResult {
-  const changes: string[] = [];
-  const v = trimEdges(raw, changes);
-  const stripped = v.replace(NON_DIGITS_RE, '');
-  if (stripped !== v) changes.push('caracteres não-numéricos removidos');
-  return { value: stripped, changes };
-}
 
 function normalizeN8nBaseUrl(raw: string): NormalizationResult {
   const changes: string[] = [];
