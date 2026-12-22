@@ -106,8 +106,11 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     const firstProduct = page.locator('[data-testid="product-card"]').first();
     await expect(firstProduct).toBeVisible();
     
-    // Clicar para ver detalhes
-    await firstProduct.click();
+    // Clicar para ver detalhes. O clique precisa cair no NOME do produto, não no
+    // centro do card: ali fica o swatch de cor, cujo handler mantém a rota em
+    // /produtos?cor=<cor>&pid=<id> (ProductCard.tsx — seletor de cor) e o teste
+    // caía nesse caminho. Mesmo seletor usado em 03b-product-thumb-quickview.
+    await firstProduct.getByRole("heading").first().click();
     await expect(page).toHaveURL(/\/produto\//);
     
     // Clicar em "Novo Orçamento" no FAB global.
