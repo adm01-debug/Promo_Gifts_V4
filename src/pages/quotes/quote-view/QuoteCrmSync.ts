@@ -18,7 +18,10 @@ import type { Quote } from '@/hooks/quotes';
 import { untypedRpc } from '@/lib/supabase-untyped';
 import { isValidQuoteTransition } from '@/lib/quote-status-config';
 import { isQuoteStatus } from '@/types/quote';
-import { QUOTE_PDF_SIGNED_URL_TTL_SECONDS } from './QuoteBitrixSync';
+// Validade do link do PDF da proposta enviado ao CRM (`pdf_url`). O bucket
+// `art-files` e privado: o link precisa ser assinado (7 dias). Herdado do
+// antigo QuoteBitrixSync (removido junto com o Bitrix24).
+export const QUOTE_PDF_SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 interface SyncCrmParams {
   quote: Quote;
