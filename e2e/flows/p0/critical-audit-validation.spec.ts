@@ -106,8 +106,9 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     const firstProduct = page.locator('[data-testid="product-card"]').first();
     await expect(firstProduct).toBeVisible();
     
-    // Clicar para ver detalhes
-    await firstProduct.click();
+    // Clicar no nome do produto: o centro do card coincide com o swatch de cor,
+    // que mantém a rota em /produtos e não abre o detalhe.
+    await firstProduct.getByRole('heading').first().click();
     await expect(page).toHaveURL(/\/produto\//);
     
     // Clicar em "Novo Orçamento" no FAB global.

@@ -76,6 +76,10 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
   const [voiceInitialMessage, setVoiceInitialMessage] = useState<string | undefined>();
   const navigate = useNavigate();
   const location = useLocation();
+  // O FAB é montado no GlobalOverlay sem props: o produto vem da URL (catálogo ou página do produto).
+  const searchProductId = new URLSearchParams(location.search).get('pid') ?? undefined;
+  const pathProductId = /^\/produto\/([0-9a-fA-F-]{36})/.exec(location.pathname)?.[1];
+  const effectiveProductId = productId ?? searchProductId ?? pathProductId;
   const bridgeOpen = useOracleVoiceBridge((s) => s.isOracleOpen);
   const pendingMessage = useOracleVoiceBridge((s) => s.pendingMessage);
   const closeOracle = useOracleVoiceBridge((s) => s.closeOracle);
@@ -107,10 +111,10 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
       return;
     }
 
-    if (productId && href === '/orcamentos/novo') {
-      navigate(`${href}?productId=${productId}`);
-    } else if (productId && href === '/mockup-generator') {
-      navigate(`${href}?productId=${productId}`);
+    if (effectiveProductId && href === '/orcamentos/novo') {
+      navigate(`${href}?productId=${effectiveProductId}`);
+    } else if (effectiveProductId && href === '/mockup-generator') {
+      navigate(`${href}?productId=${effectiveProductId}`);
     } else {
       navigate(href);
     }
