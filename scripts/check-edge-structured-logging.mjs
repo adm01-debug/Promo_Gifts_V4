@@ -27,7 +27,7 @@ const FN_ROOT = "supabase/functions";
 // Migrar uma edge para o logger SSOT remove-a daqui.
 const LEGACY_ALLOWLIST = new Set([
   "ai-recommendations","analyze-logo-colors","bi-copilot",
-  "bitrix-sync","block-ip-temporarily","categories-api","cleanup-notifications",
+  "block-ip-temporarily","categories-api","cleanup-notifications",
   "cleanup-novelties","cnpj-lookup","collections-watcher",
   "commemorative-dates","comparison-ai-advisor","comparison-price-watcher",
   "connection-tester","connections-auto-test",
@@ -43,10 +43,10 @@ const LEGACY_ALLOWLIST = new Set([
   "mcp-keys-issue","mcp-keys-revoke","mcp-keys-rotate","mcp-keys-update",
   "mcp-server","ownership-audit","ownership-repair","process-queue",
   "process-scheduled-reports","product-webhook","quote-followup-reminders",
-  "quote-sync","rate-limit-check","rls-audit",
+  "rate-limit-check","rls-audit",
   "rls-integration-tests","rls-matrix-export","secrets-manager","semantic-search",
   "send-digest","send-notification","send-scheduled-reports",
-  "send-transactional-email","step-up-verify","sync-quote-bitrix","tests",
+  "send-transactional-email","step-up-verify","tests",
   "trends-insights","validate-access","verify-email","visual-search",
   "voice-agent","webhook-dispatcher","webhook-inbound",
   // ── Test CI edges (Lovable, não-produção, 2026-06-19) — logger overhead desnecessário ──

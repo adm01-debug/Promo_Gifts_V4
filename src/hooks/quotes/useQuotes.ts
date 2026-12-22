@@ -13,6 +13,7 @@ import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
+import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 export type {
   Quote,
   QuoteItem,
@@ -79,6 +80,7 @@ export function useQuotes() {
       )
       .subscribe((status, err) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          createClientLogger('useQuotes').warn('realtime_channel_error', { status, err: String(err) });
           logger.warn('[useQuotes] realtime channel error — falling back to poll', { status, err });
           invalidateAll();
         }
