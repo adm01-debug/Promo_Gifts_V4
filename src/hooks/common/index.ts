@@ -10,7 +10,6 @@ export * from '@/hooks/common/useInfiniteScroll';
 export * from '@/hooks/common/useListUrlState';
 export * from '@/hooks/common/useNetworkStatus';
 export * from '@/hooks/common/useOfflineGuard';
-export * from '@/hooks/common/useOrgData';
 export * from '@/hooks/common/useSearch';
 export * from '@/hooks/common/useSearchHistory';
 export * from '@/hooks/common/useTransactionalEmail';
