@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/table';
 import { EmptyState } from '@/components/common/EmptyState';
 import { toast } from 'sonner';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { useCrmDeal, useUpdateCrmDealStage } from '@/hooks/crm/useCrmDeals';
 import { formatCurrency } from '@/lib/format';
 import { formatDateTime } from '@/lib/date-utils';
@@ -136,7 +137,9 @@ function CrmDealStageControl({ deal }: { deal: CrmDeal }) {
           );
         },
         onError: (err) => {
-          toast.error(err.message);
+          toast.error('Não foi possível mover o negócio.', {
+            description: sanitizeError(err),
+          });
         },
       },
     );
