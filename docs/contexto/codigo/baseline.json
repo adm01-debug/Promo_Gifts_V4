@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "03236c91b5c18e48ddc6ec8027477749529d3614",
+  "commit": "1f5feabe2bc96e08b1b00cc807ca8a92daa58534",
   "branch": "main",
-  "data_commit": "2026-12-21T21:08:10-03:00",
+  "data_commit": "2026-12-22T00:03:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1f5feabe",
+    "data": "2026-12-22",
+    "assunto": "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)"
+   },
    {
     "sha": "03236c91",
     "data": "2026-12-21",
@@ -126,11 +131,6 @@
     "sha": "e36a630b",
     "data": "2026-12-17",
     "assunto": "docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)"
-   },
-   {
-    "sha": "b40fd5fb",
-    "data": "2026-12-17",
-    "assunto": "fix(db): reordena 3 jobs stock* no baseline de cron em ordem byte (#5552)"
    }
   ],
   "arquivos_mudados_7d": 135,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 158
+    "mudancas": 157
    },
    {
     "pasta": "src/components/quotes",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 83
    },
    {
     "pasta": "src/components/mockup",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 83
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 66
+    "mudancas": 65
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "03236c91b5c18e48ddc6ec8027477749529d3614",
+  "sha": "1f5feabe2bc96e08b1b00cc807ca8a92daa58534",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-22 00:52 UTC",
+  "generated_at": "2026-12-22 05:57 UTC",
   "files_total": 13109,
   "code_files": 10817,
   "code_lines": 1542783
@@ -581380,10 +581380,19 @@
   }
  },
  "git": {
-  "sha": "03236c91b5c18e48ddc6ec8027477749529d3614",
+  "sha": "1f5feabe2bc96e08b1b00cc807ca8a92daa58534",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "1f5feab",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "03236c9",
     "date": "2026-12-21",
@@ -581679,21 +581688,12 @@
     "files": [
      "src/components/kit-builder/KitVisualPreview.tsx"
     ]
-   },
-   {
-    "sha": "11506a8",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): P0 espera o param real da URL de /produtos (sortBy) (#5527)",
-    "files": [
-     "e2e/flows/p0/critical-audit-validation.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    9
    ],
    [
     "vercel.json",
