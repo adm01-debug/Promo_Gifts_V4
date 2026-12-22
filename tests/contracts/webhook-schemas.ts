@@ -559,30 +559,6 @@ export const VerifyEmailSchemaV1 = z.object({
 // ===========================================================================
 // Bitrix / quote sync
 // ===========================================================================
-export const BitrixSyncSchemaV1 = z.object({
-  action: z.enum([
-    "get_companies", "get_company", "search_companies",
-    "get_deals", "get_deal_products", "sync_full",
-    "get_stored_clients", "get_stored_deals",
-    "create_deal", "update_deal", "get_sync_logs",
-  ]),
-  data: z.record(z.unknown()).optional(),
-});
-
-export const SyncQuoteBitrixSchemaV1 = z.object({
-  quote: z.record(z.unknown()).optional(),
-  proposalData: z.record(z.unknown()).optional(),
-  pdfUrl: z.string().url().max(2000).optional(),
-  filename: z.string().max(500).optional(),
-  bitrixCompanyId: z.string().max(50).optional(),
-  shippingType: z.string().max(50).optional(),
-  shippingCost: nonNegativeNumber.optional(),
-  sellerEmail: emailSchema.optional(),
-  // Aditivo (2026-12-13): reenvio deliberado do deal, ignorando a janela de
-  // deduplicacao de 10 min mantida em quotes.synced_at. Opcional => v1 segue valido.
-  forceResend: z.boolean().optional(),
-});
-
 // ===========================================================================
 // webhook-inbound — body is opaque (validated by HMAC + per-slug schema in DB)
 // ===========================================================================
@@ -1241,18 +1217,6 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     versions: { v1: VerifyEmailSchemaV1 },
     defaultVersion: "v1",
   },
-  "bitrix-sync": {
-    endpoint: "bitrix-sync",
-    description: "Bitrix CRM sync — companies, deals, products",
-    versions: { v1: BitrixSyncSchemaV1 },
-    defaultVersion: "v1",
-  },
-  "sync-quote-bitrix": {
-    endpoint: "sync-quote-bitrix",
-    description: "Push a quote/proposal to Bitrix as a deal",
-    versions: { v1: SyncQuoteBitrixSchemaV1 },
-    defaultVersion: "v1",
-  },
   "crm-callback-reprocess": {
     endpoint: "crm-callback-reprocess",
     description: "Reprocessa eventos do CRM (single event_id ou batch)",
@@ -1335,7 +1299,6 @@ export const NO_BODY_EXEMPT: ReadonlySet<string> = new Set<string>([
   "process-queue",
   "process-scheduled-reports",
   "quote-followup-reminders",
-  "quote-sync",
   "rls-audit",
   "rls-integration-tests",
   "rls-matrix-export",

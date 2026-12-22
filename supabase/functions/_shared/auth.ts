@@ -81,7 +81,7 @@ export async function authenticateRequest(req: Request): Promise<AuthResult> {
  * codigo gateava por 'agente', um nome que NUNCA existiu em user_roles. Como
  * requireRole nao promovia roles superiores para requisitos de tier-base, isso
  * dava 403 para vendedores E admins, deixando passar apenas 'dev'. As funcoes
- * afetadas: categories-api, quote-sync, bi-copilot, comparison-ai-advisor,
+ * afetadas: categories-api, bi-copilot, comparison-ai-advisor,
  * kit-ai-builder, dropbox-list. O fix abaixo trata 'agente'=='vendedor' como
  * tier-base satisfeita por qualquer usuario interno autenticado.
  */
