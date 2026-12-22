@@ -56,11 +56,8 @@ export function useQuoteViewData(id: string | undefined) {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
-<<<<<<< HEAD
-  const [syncingTarget, setSyncingTarget] = useState<'pc' | null>(null);
-=======
+  // Dois destinos proprios (o Bitrix24 saiu): CRM Promo e Promo Champions.
   const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
->>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
 
@@ -250,16 +247,6 @@ export function useQuoteViewData(id: string | undefined) {
     toast.success('WhatsApp aberto!');
   };
 
-<<<<<<< HEAD
-  const handleSyncPromoChampions = async () => {
-    if (!quote) return;
-    setSyncingTarget((prev) => prev ?? 'pc');
-    try {
-      const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-      const result = await syncQuoteToPromoChampions({
-        quote,
-        userEmail: user?.email,
-=======
   const handleSyncCrm = async () => {
     if (!quote || !proposalData) return;
     setSyncingTarget((prev) => prev ?? 'crm');
@@ -268,7 +255,6 @@ export function useQuoteViewData(id: string | undefined) {
       const result = await syncQuoteToCrm({
         quote,
         proposalData,
->>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
         logQuoteHistory,
       });
       if (result.success && result.updatedQuote) {
@@ -276,49 +262,22 @@ export function useQuoteViewData(id: string | undefined) {
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
-<<<<<<< HEAD
-=======
       toast.error('Erro ao enviar ao CRM Promo', { description: msg });
     } finally {
       setSyncingTarget(null);
     }
   };
 
-  const handleSyncPromoChampions = async () => {
-    if (!quote) return;
-    setSyncingTarget((prev) => prev ?? 'pc');
-    try {
-      const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-      await syncQuoteToPromoChampions({
-        quote,
-        userEmail: user?.email,
-        logQuoteHistory,
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'erro desconhecido';
->>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
-      toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
-    } finally {
-      setSyncingTarget(null);
-    }
-  };
-
-<<<<<<< HEAD
-=======
   const handleSyncAll = async () => {
     if (!quote || !proposalData) return;
     setSyncingTarget('all');
     try {
-      // CRM Promo primeiro (transiciona status→sent). PC em seguida, independente do
-      // resultado — falha em um destino não bloqueia o outro.
+      // CRM Promo primeiro (transiciona status->sent). Champions em seguida,
+      // independente do resultado: falha em um destino nao bloqueia o outro.
       const results = await Promise.allSettled([
         (async () => {
           const { syncQuoteToCrm } = await import('./QuoteCrmSync');
-          const r = await syncQuoteToCrm({
-            quote,
-            proposalData,
-            logQuoteHistory,
-          });
+          const r = await syncQuoteToCrm({ quote, proposalData, logQuoteHistory });
           if (r.success && r.updatedQuote) {
             setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
           }
@@ -326,11 +285,7 @@ export function useQuoteViewData(id: string | undefined) {
         })(),
         (async () => {
           const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-          return syncQuoteToPromoChampions({
-            quote,
-            userEmail: user?.email,
-            logQuoteHistory,
-          });
+          return syncQuoteToPromoChampions({ quote, userEmail: user?.email, logQuoteHistory });
         })(),
       ]);
       const failed = results.filter((r) => r.status === 'rejected');
@@ -346,7 +301,27 @@ export function useQuoteViewData(id: string | undefined) {
     }
   };
 
->>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
+  const handleSyncPromoChampions = async () => {
+    if (!quote) return;
+    setSyncingTarget((prev) => prev ?? 'pc');
+    try {
+      const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
+      const result = await syncQuoteToPromoChampions({
+        quote,
+        userEmail: user?.email,
+        logQuoteHistory,
+      });
+      if (result.success && result.updatedQuote) {
+        setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'erro desconhecido';
+      toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
+    } finally {
+      setSyncingTarget(null);
+    }
+  };
+
   return {
     quote,
     setQuote,
@@ -364,10 +339,8 @@ export function useQuoteViewData(id: string | undefined) {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-<<<<<<< HEAD
-=======
     handleSyncCrm,
->>>>>>> origin/copilot/feat-crm-interno-sync-261221-0743
+    handleSyncAll,
     handleSyncPromoChampions,
     // Quotes
     fetchQuote,
