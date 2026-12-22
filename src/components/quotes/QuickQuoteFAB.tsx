@@ -78,7 +78,7 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
   const location = useLocation();
   // O FAB é montado no GlobalOverlay sem props: o produto vem da URL (catálogo ou página do produto).
   const searchProductId = new URLSearchParams(location.search).get('pid') ?? undefined;
-  const pathProductId = location.pathname.match(/^\/produto\/([0-9a-fA-F-]{36})/)?.[1];
+  const pathProductId = /^\/produto\/([0-9a-fA-F-]{36})/.exec(location.pathname)?.[1];
   const effectiveProductId = productId ?? searchProductId ?? pathProductId;
   const bridgeOpen = useOracleVoiceBridge((s) => s.isOracleOpen);
   const pendingMessage = useOracleVoiceBridge((s) => s.pendingMessage);
