@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 804,
+ "total": 805,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -6075,7 +6075,7 @@
    "hooks_exportados": [
     "useBreadcrumbs"
    ],
-   "linhas": 162,
+   "linhas": 163,
    "dominio": "components/navigation",
    "tabelas": [],
    "rpcs": [],
@@ -10031,6 +10031,33 @@
     "src/pages/products/SellerCartsPage.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/crm/useCrmDeals.ts",
+   "hooks_exportados": [
+    "useCrmDeal",
+    "useCrmDeals",
+    "useUpdateCrmDealStage"
+   ],
+   "linhas": 202,
+   "dominio": "hooks/crm",
+   "tabelas": [
+    "crm_deal_items",
+    "crm_deals"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/hooks/crm/index.ts",
+    "src/pages/crm/CrmDealDetailPage.tsx",
+    "src/pages/crm/CrmDealsPage.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/crm/useProdutoRamoAtividade.ts",
@@ -15891,7 +15918,7 @@
    "hooks_exportados": [
     "useQuotes"
    ],
-   "linhas": 416,
+   "linhas": 369,
    "dominio": "hooks/quotes",
    "tabelas": [],
    "rpcs": [],
@@ -18794,7 +18821,7 @@
    "hooks_exportados": [
     "useQuoteViewData"
    ],
-   "linhas": 384,
+   "linhas": 352,
    "dominio": "pages/quotes",
    "tabelas": [],
    "rpcs": [],

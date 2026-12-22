@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 116,
+ "total": 113,
  "verify_jwt_false": [
   "ai-recommendations",
   "asia-ingestion",
@@ -403,46 +403,6 @@
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
    "testes": 1
-  },
-  {
-   "nome": "bitrix-sync",
-   "entrada": "supabase/functions/bitrix-sync/index.ts",
-   "arquivos": 2,
-   "linhas": 759,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS",
-    "POST"
-   ],
-   "tabelas": [
-    "bitrix_clients",
-    "bitrix_deals",
-    "sync_logs"
-   ],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [
-    "bitrix-contract-supabase.invalid",
-    "bitrix-contract-upstream.invalid",
-    "edge-contract.invalid"
-   ],
-   "usa_shared": [
-    "authorize.ts",
-    "cors.ts",
-    "credentials.ts",
-    "external-fetch.ts",
-    "log-safety.ts"
-   ],
-   "chamada_pelo_front": [],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
-   "testes": 2
   },
   {
    "nome": "block-ip-temporarily",
@@ -3101,43 +3061,6 @@
    "testes": 1
   },
   {
-   "nome": "quote-sync",
-   "entrada": "supabase/functions/quote-sync/index.ts",
-   "arquivos": 1,
-   "linhas": 415,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "profiles",
-    "quote_items",
-    "quotes"
-   ],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "auth.ts",
-    "cors.ts",
-    "credentials.ts",
-    "external-fetch.ts",
-    "zod-validate.ts"
-   ],
-   "chamada_pelo_front": [
-    "recovery/src-legacy/src/hooks/useQuotes.ts"
-   ],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": false,
-   "testes": 2
-  },
-  {
    "nome": "quote-sync-promo-champions",
    "entrada": "supabase/functions/quote-sync-promo-champions/index.ts",
    "arquivos": 1,
@@ -3172,7 +3095,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 3
+   "testes": 4
   },
   {
    "nome": "rate-limit-check",
@@ -3725,43 +3648,6 @@
    "testes": 1
   },
   {
-   "nome": "sync-quote-bitrix",
-   "entrada": "supabase/functions/sync-quote-bitrix/index.ts",
-   "arquivos": 1,
-   "linhas": 323,
-   "verify_jwt": true,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [
-    "profiles",
-    "quotes"
-   ],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "authorize.ts",
-    "cors.ts",
-    "credentials.ts",
-    "external-fetch.ts",
-    "zod-validate.ts"
-   ],
-   "chamada_pelo_front": [
-    "recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts",
-    "recovery/src-legacy/src/pages/quote-view/QuoteBitrixSync.ts"
-   ],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": false,
-   "testes": 2
-  },
-  {
    "nome": "test-inventory-orchestrator",
    "entrada": "supabase/functions/test-inventory-orchestrator/index.ts",
    "arquivos": 1,
@@ -3809,7 +3695,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 70
+   "testes": 68
   },
   {
    "nome": "trends-insights",
@@ -4151,7 +4037,9 @@
   }
  ],
  "chamadas_sem_pasta": [
+  "quote-sync",
   "receive-quote-sync",
-  "receive-quote-webhook"
+  "receive-quote-webhook",
+  "sync-quote-bitrix"
  ]
 }

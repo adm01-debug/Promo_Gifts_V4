@@ -12021,6 +12021,7 @@
   "src/hooks/crm/index.ts": [
    "src/hooks/crm/useClientTopProducts.ts",
    "src/hooks/crm/useCrmCompanies.ts",
+   "src/hooks/crm/useCrmDeals.ts",
    "src/hooks/crm/useProdutoRamoAtividade.ts",
    "src/hooks/crm/useRamoAtividade.ts",
    "src/hooks/crm/useRamoAtividadeFilho.ts",
@@ -12037,6 +12038,11 @@
    "src/lib/sensitive-masking.ts",
    "src/lib/to-error-message.ts",
    "src/types/crm.ts"
+  ],
+  "src/hooks/crm/useCrmDeals.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase-untyped.ts",
+   "src/types/crmDeals.ts"
   ],
   "src/hooks/crm/useProdutoRamoAtividade.ts": [
    "src/lib/db/postgrest.ts"
@@ -13552,7 +13558,6 @@
    "src/hooks/quotes/quoteTypes.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/auth/visibility-scope.ts",
-   "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts",
    "src/lib/telemetry/structuredLogger.ts",
    "src/services/quoteService.ts"
@@ -16266,6 +16271,37 @@
    "src/hooks/collections/index.ts",
    "src/hooks/products/index.ts"
   ],
+  "src/pages/crm/CrmDealDetailPage.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/alert.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/crm/useCrmDeals.ts",
+   "src/lib/date-utils.ts",
+   "src/lib/format.ts",
+   "src/lib/security/sanitize-error.ts",
+   "src/types/crmDeals.ts"
+  ],
+  "src/pages/crm/CrmDealsPage.tsx": [
+   "src/components/common/EmptyState.tsx",
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/alert.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/crm/useCrmDeals.ts",
+   "src/lib/date-utils.ts",
+   "src/lib/format.ts",
+   "src/types/crmDeals.ts"
+  ],
   "src/pages/dev/AlertDialogHarness.tsx": [
    "src/components/ui/alert-dialog.tsx"
   ],
@@ -17528,25 +17564,16 @@
   "src/pages/quotes/quote-view/QuoteActionHandlers.ts": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
    "src/hooks/quotes/index.ts",
-   "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
-   "src/lib/edge/safeInvokeCall.ts",
-   "src/lib/logger.ts",
-   "src/lib/quote-status-config.ts",
-   "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-   "src/types/quote.ts",
    "src/utils/masks.ts",
    "src/utils/proposalPdfReactGenerator.ts"
   ],
-  "src/pages/quotes/quote-view/QuoteBitrixSync.ts": [
+  "src/pages/quotes/quote-view/QuoteCrmSync.ts": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",
    "src/hooks/quotes/index.ts",
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
-   "src/lib/crm-db.ts",
-   "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts",
    "src/lib/quote-status-config.ts",
+   "src/lib/supabase-untyped.ts",
    "src/types/quote.ts",
    "src/utils/proposalPdfReactGenerator.ts"
   ],
@@ -17556,7 +17583,10 @@
   "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts": [
    "src/hooks/quotes/index.ts",
    "src/lib/edge/safeInvokeCall.ts",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/lib/quote-status-config.ts",
+   "src/lib/quotes/status-transition.ts",
+   "src/types/quote.ts"
   ],
   "src/pages/quotes/quote-view/QuoteUnavailableState.tsx": [
    "src/components/ui/button.tsx"
@@ -17578,11 +17608,10 @@
    "src/hooks/quotes/index.ts",
    "src/hooks/quotes/quoteMarkup.ts",
    "src/hooks/quotes/useQuoteIssuerCompany.ts",
-   "src/lib/crm-db.ts",
    "src/lib/freight/index.ts",
    "src/lib/quotes/validity.ts",
    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-   "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+   "src/pages/quotes/quote-view/QuoteCrmSync.ts",
    "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
    "src/utils/proposalPdfReactGenerator.ts"
   ],
@@ -17755,6 +17784,7 @@
    "src/pages/tools/OptimizedImageDemo.tsx",
    "src/routes/admin-routes.tsx",
    "src/routes/client-routes.tsx",
+   "src/routes/crm-routes.tsx",
    "src/routes/product-routes.tsx",
    "src/routes/public-routes.tsx",
    "src/routes/quote-routes.tsx",
@@ -17782,6 +17812,9 @@
   ],
   "src/routes/client-routes.tsx": [
    "src/components/layout/DeprecatedRoute.tsx",
+   "src/routes/lazy-pages.ts"
+  ],
+  "src/routes/crm-routes.tsx": [
    "src/routes/lazy-pages.ts"
   ],
   "src/routes/lazy-pages.ts": [
@@ -17877,6 +17910,8 @@
    "src/pages/collections/B2bCollectionDetailPage.tsx",
    "src/pages/collections/CollectionDetailPage.tsx",
    "src/pages/collections/CollectionsHubPage.tsx",
+   "src/pages/crm/CrmDealDetailPage.tsx",
+   "src/pages/crm/CrmDealsPage.tsx",
    "src/pages/freight/FreightSimulatorPage.tsx",
    "src/pages/kit-builder/KitBuilderPage.tsx",
    "src/pages/kit-builder/KitLibraryPage.tsx",
@@ -18359,17 +18394,6 @@
    "supabase/functions/_shared/log-safety.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/structured-logger.ts"
-  ],
-  "supabase/functions/bitrix-sync/handler_characterization_test.ts": [
-   "supabase/functions/_shared/external-fetch.ts",
-   "supabase/functions/bitrix-sync/index.ts"
-  ],
-  "supabase/functions/bitrix-sync/index.ts": [
-   "supabase/functions/_shared/authorize.ts",
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts",
-   "supabase/functions/_shared/external-fetch.ts",
-   "supabase/functions/_shared/log-safety.ts"
   ],
   "supabase/functions/block-ip-temporarily/index.ts": [
    "supabase/functions/_shared/authorize.ts",
@@ -18902,13 +18926,6 @@
    "supabase/functions/_shared/credentials.ts",
    "supabase/functions/_shared/structured-logger.ts"
   ],
-  "supabase/functions/quote-sync/index.ts": [
-   "supabase/functions/_shared/auth.ts",
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts",
-   "supabase/functions/_shared/external-fetch.ts",
-   "supabase/functions/_shared/zod-validate.ts"
-  ],
   "supabase/functions/rate-limit-check/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/error-response.ts",
@@ -19026,13 +19043,6 @@
    "supabase/functions/_shared/dispatcher-auth.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/structured-logger.ts"
-  ],
-  "supabase/functions/sync-quote-bitrix/index.ts": [
-   "supabase/functions/_shared/authorize.ts",
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/credentials.ts",
-   "supabase/functions/_shared/external-fetch.ts",
-   "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/test-inventory-orchestrator/index.ts": [
    "supabase/functions/_shared/authorize.ts",

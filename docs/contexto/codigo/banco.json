@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3438,
+ "migrations": 3440,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -1189,6 +1189,7 @@
   "fn_sync_product_view_count",
   "fn_sync_products_videos_cache",
   "fn_sync_profile_role_from_user_roles",
+  "fn_sync_quote_to_crm",
   "fn_sync_search_analytics_seller_id",
   "fn_sync_set_image_url",
   "fn_sync_single_product_dimensions",
@@ -1235,6 +1236,7 @@
   "fn_update_all_seo_scores",
   "fn_update_cat_acc_timestamp",
   "fn_update_cat_comm_timestamp",
+  "fn_update_crm_deal_stage",
   "fn_update_prod_comm_timestamp",
   "fn_update_product_dimensions",
   "fn_update_product_search_vector",
@@ -12159,9 +12161,7 @@
    ],
    "criada_em": "20250103080000_complete_schema.sql",
    "usada_no_front": 2,
-   "usada_em_edges": [
-    "bitrix-sync"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "audit_bitrix_clients",
     "update_bitrix_clients_updated_at"
@@ -12274,12 +12274,10 @@
    "fks": [],
    "criada_em": "20251214185703_ccfe43ae-d38d-40bd-a327-56e2c378b26e.sql",
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "bitrix-sync"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "bitrix_sync_logs": {
    "colunas": {
@@ -18388,6 +18386,353 @@
    "triggers": [
     "trg_crm_callback_events_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "crm_deal_items": {
+   "colunas": {
+    "color_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "deal_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "crm_deals"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "product_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_sku": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quantity": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "quote_item_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "subtotal": {
+     "tipo": "numeric(14,2)",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "unit_price": {
+     "tipo": "numeric(14,2)",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "crm_deal_items_select_from_deal",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "crm_deal_items_deal_id_idx",
+     "colunas": "deal_id",
+     "unico": false
+    },
+    {
+     "nome": "crm_deal_items_deal_quote_item_key",
+     "colunas": "deal_id, quote_item_id",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "deal_id->crm_deals"
+   ],
+   "criada_em": "20261221120000_crm_deals_quote_sync.sql",
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "crm_deals": {
+   "colunas": {
+    "amount": {
+     "tipo": "numeric(14,2)",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "client_company": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "client_email": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "client_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "client_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "client_phone": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "closed_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "contact_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": "auth.uid()",
+     "ref": null
+    },
+    "currency": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'BRL'",
+     "ref": null
+    },
+    "deal_number": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": false,
+     "default": "AS IDENTITY",
+     "ref": null
+    },
+    "deleted_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": "NULL",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "last_synced_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "organization_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "pdf_url": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quote_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "quotes"
+    },
+    "quote_number": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "seller_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "source": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'promo_gifts'",
+     "ref": null
+    },
+    "stage": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'new'",
+     "ref": null
+    },
+    "stage_source": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'quote'",
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'open'",
+     "ref": null
+    },
+    "title": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "crm_deals_select_linked",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "crm_deals_ativos_idx",
+     "colunas": "id",
+     "unico": false
+    },
+    {
+     "nome": "crm_deals_client_idx",
+     "colunas": "client_id",
+     "unico": false
+    },
+    {
+     "nome": "crm_deals_created_at_idx",
+     "colunas": "created_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "crm_deals_deal_number_key",
+     "colunas": "deal_number",
+     "unico": true
+    },
+    {
+     "nome": "crm_deals_seller_idx",
+     "colunas": "seller_id",
+     "unico": false
+    },
+    {
+     "nome": "crm_deals_stage_idx",
+     "colunas": "stage",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "quote_id->quotes"
+   ],
+   "criada_em": "20261221120000_crm_deals_quote_sync.sql",
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -43159,9 +43504,7 @@
     "anonymize-user",
     "expert-chat",
     "health-check",
-    "manage-users",
-    "quote-sync",
-    "sync-quote-bitrix"
+    "manage-users"
    ],
    "triggers": [
     "prevent_profile_role_change_trigger",
@@ -44748,7 +45091,6 @@
    "usada_no_front": 19,
    "usada_em_edges": [
     "e2e-cleanup",
-    "quote-sync",
     "quote-sync-promo-champions"
    ],
    "triggers": [
@@ -45293,6 +45635,20 @@
      "default": null,
      "ref": "auth"
     },
+    "crm_deal_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "crm_synced_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "deleted_at": {
      "tipo": "timestamptz",
      "nn": false,
@@ -45833,6 +46189,11 @@
      "nome": "idx_quotes_version",
      "colunas": "parent_quote_id, version",
      "unico": false
+    },
+    {
+     "nome": "quotes_crm_deal_id_idx",
+     "colunas": "crm_deal_id",
+     "unico": false
     }
    ],
    "fks": [
@@ -45842,6 +46203,7 @@
     "client_id->companies",
     "created_by->auth",
     "created_by->profiles",
+    "crm_deal_id->crm_deals",
     "issuer_company_id->issuer_companies",
     "organization_id->organizations",
     "parent_quote_id->quotes",
@@ -45849,7 +46211,7 @@
     "seller_id->profiles"
    ],
    "criada_em": "20250102000000_gifts_production.sql",
-   "usada_no_front": 31,
+   "usada_no_front": 30,
    "usada_em_edges": [
     "crm-db-bridge",
     "e2e-cleanup",
@@ -45859,11 +46221,9 @@
     "notify-quote-client-response",
     "process-scheduled-reports",
     "quote-followup-reminders",
-    "quote-sync",
     "quote-sync-promo-champions",
     "rls-audit",
-    "send-scheduled-reports",
-    "sync-quote-bitrix"
+    "send-scheduled-reports"
    ],
    "triggers": [
     "audit_quotes",
@@ -58341,7 +58701,6 @@
   "mv_material_group_stats",
   "ncm_codes",
   "property_definitions",
-  "sync_logs",
   "v_audit_cobertura_tecnicas",
   "v_commemorative_dates_with_colors",
   "variation_types",

@@ -2286,7 +2286,7 @@
   {
    "arquivo": "scripts/freight-quest-load-test.mjs",
    "descricao": "* scripts/freight-quest-load-test.mjs",
-   "linhas": 374,
+   "linhas": 364,
    "env": [
     "ALLOW_PROD_LOAD",
     "DRY_RUN",
@@ -2338,7 +2338,7 @@
   {
    "arquivo": "scripts/fuzz-testing.mjs",
    "descricao": "* scripts/fuzz-testing.mjs",
-   "linhas": 591,
+   "linhas": 578,
    "env": [
     "ALLOW_PROD_LOAD",
     "DRY_RUN",
@@ -2786,7 +2786,7 @@
   {
    "arquivo": "scripts/massive-load-test.mjs",
    "descricao": null,
-   "linhas": 237,
+   "linhas": 231,
    "env": [
     "ALLOW_PROD_LOAD",
     "DRY_RUN",
@@ -2805,7 +2805,7 @@
   {
    "arquivo": "scripts/migrate-edge-cors-allowlist.mjs",
    "descricao": "* migrate-edge-cors-allowlist",
-   "linhas": 167,
+   "linhas": 166,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

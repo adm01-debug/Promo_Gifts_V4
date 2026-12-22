@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "91c52d22e8c522386e700192e3514db81b7172cb",
+  "sha": "b5d92bbb484d2d96e279a72786522d8f5f88a72a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-22 14:15 UTC",
-  "files_total": 13067,
-  "code_files": 10773,
-  "code_lines": 1539533
+  "generated_at": "2026-12-22 20:48 UTC",
+  "files_total": 13077,
+  "code_files": 10781,
+  "code_lines": 1539905
  },
  "version": "1.3.2",
- "facts_hash": "2b0c272db50eb9cd",
+ "facts_hash": "41cf6416d573b960",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,9 +1185,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4180,
-   ".ts": 3673,
-   ".tsx": 2424,
+   ".sql": 4188,
+   ".ts": 3667,
+   ".tsx": 2430,
    ".mjs": 470,
    ".py": 27,
    ".js": 7
@@ -73074,6 +73074,26 @@
     "raises": [],
     "tables": []
    },
+   "fn_sync_quote_to_crm": {
+    "args": "p_quote_id uuid, p_pdf_url text DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261227000000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_quote public.quotes%ROWTYPE; v_deal public.crm_deals%ROWTYPE; v_items integer; v_stage text; v_status text; v_title text; BEGIN IF v_uid IS NULL THEN RETURN jsonb_build_object('ok', false, 'code', 'NAO_AUTENTICADO', 'error', 'Sessão sem usuário autenticado.'); END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id; IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'code', 'NAO_ENCONTRADO', 'error', 'Orçamento não encontrado.'); END IF; IF NOT ( public.is_admin_or_above(v_uid) OR public.is_coord_or_above(v_uid) OR public.is_supervisor_or_above(v_uid) OR coalesce(v_quote.seller_id = v_uid, false) OR coalesce(v_quote.created_by = v_uid, …",
+    "raises": [],
+    "tables": [
+     "SET",
+     "crm_deal_items",
+     "crm_deals",
+     "quote_items",
+     "quotes",
+     "v_deal",
+     "v_items",
+     "v_quote"
+    ]
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -87671,6 +87691,78 @@
     "src": "supabase/migrations/20261220191000_medallion_1_1_promote_variants_campos_perdidos_e_colisao_sku.sql"
    },
    {
+    "name": "crm_deals_deal_number_key",
+    "table": "crm_deals",
+    "columns": "deal_number",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "crm_deals_stage_idx",
+    "table": "crm_deals",
+    "columns": "stage",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "crm_deals_seller_idx",
+    "table": "crm_deals",
+    "columns": "seller_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "crm_deals_client_idx",
+    "table": "crm_deals",
+    "columns": "client_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "crm_deals_created_at_idx",
+    "table": "crm_deals",
+    "columns": "created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "crm_deals_ativos_idx",
+    "table": "crm_deals",
+    "columns": "id",
+    "unique": false,
+    "where": "WHERE deleted_at IS NULL",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "crm_deal_items_deal_id_idx",
+    "table": "crm_deal_items",
+    "columns": "deal_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "crm_deal_items_deal_quote_item_key",
+    "table": "crm_deal_items",
+    "columns": "deal_id, quote_item_id",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "name": "quotes_crm_deal_id_idx",
+    "table": "quotes",
+    "columns": "crm_deal_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
     "name": "idx_workspace_notifications_undispatched",
     "table": "workspace_notifications",
     "columns": "created_at",
@@ -93397,6 +93489,7 @@
    "supabase/migrations/20261220195500_medallion_4_3_has_video_v_products_public.sql",
    "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
    "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql",
+   "supabase/migrations/20261221120000_crm_deals_quote_sync.sql",
    "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql",
    "supabase/migrations/20261222110000_dar_expected_version_required.sql",
    "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
@@ -93451,6 +93544,7 @@
    "supabase/migrations/20261226090000_indice_hash_das_fotos_volta.sql",
    "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
    "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
+   "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
@@ -93855,6 +93949,7 @@
    "supabase/rollbacks/20261220195500_rollback.sql",
    "supabase/rollbacks/20261221090000_rollback.sql",
    "supabase/rollbacks/20261221100000_rollback.sql",
+   "supabase/rollbacks/20261221120000_rollback.sql",
    "supabase/rollbacks/20261222100000_rollback.sql",
    "supabase/rollbacks/20261222110000_rollback.sql",
    "supabase/rollbacks/20261222120000_rollback.sql",
@@ -93906,6 +94001,7 @@
    "supabase/rollbacks/20261226090000_rollback.sql",
    "supabase/rollbacks/20261226100000_rollback.sql",
    "supabase/rollbacks/20261226110000_rollback.sql",
+   "supabase/rollbacks/20261227000000_rollback.sql",
    "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
    "supabase/sql-legacy/001_notification_system.sql",
    "supabase/sql-legacy/002_notification_preferences.sql",
@@ -94398,6 +94494,8 @@
    "_bkp_pvp_pv_20261213": "enabled",
    "_bkp_pvp_products_20261213": "enabled",
    "_bkp_vss_stock_synced_at_20261213": "enabled",
+   "crm_deals": "enabled",
+   "crm_deal_items": "enabled",
    "magazine_recipient_links": "enabled",
    "magazine_recipient_opens": "enabled",
    "magazine_recipient_open_network": "enabled",
@@ -115390,6 +115488,70 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "crm_deals",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "crm_deal_items",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "crm_deals",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "crm_deal_items",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "crm_deals",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "crm_deal_items",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_sync_quote_to_crm",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_sync_quote_to_crm",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "cleanup_webhook_logs",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -116130,6 +116292,22 @@
     "objkind": "table",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_update_crm_deal_stage",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_update_crm_deal_stage",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql"
    },
    {
     "kind": "revoke",
@@ -124093,7 +124271,16 @@
    "column:mockups.asset_path": "Caminho do mockup dentro do bucket mockup-assets (sem URL). Preferir este campo a mockup_url: a URL é assinada na leitura.",
    "column:mockups.layout_asset_path": "Caminho do layout dentro do bucket mockup-assets.",
    "column:mockups.logo_asset_path": "Caminho do logo aplicado dentro do bucket mockup-assets.",
+   "table:crm_deals": "Negócio (deal) do CRM interno da Promo Brindes, 1:1 com o orçamento. Substituto do deal do Bitrix24.",
+   "column:crm_deals.stage": "Etapa do funil: new, qualified, proposal_sent, negotiation, won, lost (derivada de quotes.status no envio).",
+   "column:crm_deals.status": "open enquanto o negócio está em disputa; won/lost quando fecha.",
+   "column:crm_deals.pdf_url": "Link assinado (7 dias) do PDF da proposta enviado ao cliente.",
+   "column:crm_deals.deleted_at": "Soft-delete: null = negócio ativo. Leitura (RLS/hooks) filtra deleted_at IS NULL.",
+   "table:crm_deal_items": "Itens do negócio do CRM interno, espelhados de public.quote_items a cada envio.",
+   "column:quotes.crm_deal_id": "Negócio do CRM interno gerado pelo envio ao CRM (public.crm_deals.id).",
+   "column:quotes.crm_synced_at": "Última vez que o orçamento foi enviado ao CRM interno.",
    "column:produtos_padronizacao_variantes.supplier_ipi_rate": "IPI (%) informado pelo fornecedor para a variacao. Vai para variant_supplier_sources.supplier_ipi_rate.",
+   "column:crm_deals.stage_source": "Origem da etapa atual: quote (derivada do status do orçamento no envio) ou manual (movida na tela de negócios).",
    "table:_bkp_product_data_archive_20261209120000": "Cópia de segurança do arquivo product_data_archive (rollback da 20261209120000). Imutável; não apagar."
   },
   "types_file": ""
@@ -125164,6 +125351,8 @@
      "categories",
      "category_icons",
      "component_media",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "expert_conversations",
      "expert_messages",
@@ -125223,7 +125412,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 397
+    "deps_count": 398
    },
    {
     "path": "/admin/permissoes",
@@ -125992,6 +126181,8 @@
      "catalog_analytics",
      "category_icons",
      "consent_logs",
+     "crm_deal_items",
+     "crm_deals",
      "favorite_items",
      "frontend_telemetry",
      "order_items",
@@ -126030,17 +126221,20 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 235
+    "deps_count": 237
    },
    {
     "path": "/ferramentas/bi/comparar",
     "file": "recovery/src-legacy/src/pages/ClientComparatorPage.tsx",
     "component": "ClientComparatorPage",
     "tables_transitive": [
+     "...",
      "cart_templates",
      "catalog_analytics",
      "category_icons",
      "consent_logs",
+     "crm_deal_items",
+     "crm_deals",
      "favorite_items",
      "frontend_telemetry",
      "order_items",
@@ -126068,6 +126262,7 @@
      "fn_batch_update_cart_item_sort_order",
      "fn_get_similar_products",
      "fn_log_search_analytics",
+     "fn_my_rpc",
      "get_catalog_bestseller_page",
      "get_client_seasonality",
      "get_client_top_products",
@@ -126077,7 +126272,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 188
+    "deps_count": 191
    },
    {
     "path": "/filtros, /produtos",
@@ -126102,6 +126297,8 @@
      "collections",
      "component_media",
      "consent_logs",
+     "crm_deal_items",
+     "crm_deals",
      "custom_kits",
      "expert_conversations",
      "expert_messages",
@@ -126160,7 +126357,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 428
+    "deps_count": 429
    },
    {
     "path": "/inteligencia-comercial",
@@ -126577,7 +126774,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 176
+    "deps_count": 175
    },
    {
     "path": "/orcamentos/novo",
@@ -127085,41 +127282,6 @@
     "invokes": [],
     "doc": "",
     "errors": [],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
-   },
-   {
-    "name": "bitrix-sync",
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "methods": [
-     "OPTIONS"
-    ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
-    "tables": [
-     "bitrix_clients",
-     "bitrix_deals",
-     "integration_credentials",
-     "sync_logs",
-     "user_roles",
-     "user_token_revocations"
-    ],
-    "env": [
-     "BITRIX24_WEBHOOK_URL",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
-    "errors": [
-     "Bitrix24 API error: ${response.status}",
-     "Bitrix24 companies error: ${companiesResp.status}",
-     "Failed to persist Bitrix clients",
-     "Unknown action: ${action}",
-     "deal data is required",
-     "id and fields are required"
-    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -129069,39 +129231,6 @@
     "idempotency": true
    },
    {
-    "name": "quote-sync",
-    "file": "supabase/functions/quote-sync/index.ts",
-    "methods": [
-     "OPTIONS"
-    ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
-    "tables": [
-     "integration_credentials",
-     "profiles",
-     "quote_items",
-     "quotes",
-     "user_roles",
-     "user_token_revocations"
-    ],
-    "env": [
-     "N8N_QUOTE_WEBHOOK_URL",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
-    "errors": [
-     "CRM database credentials not configured",
-     "CRM database not configured",
-     "N8N webhook failed: ${response.status}",
-     "Quote not found in CRM"
-    ],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
-   },
-   {
     "name": "rate-limit-check",
     "file": "supabase/functions/rate-limit-check/index.ts",
     "methods": [
@@ -129491,32 +129620,6 @@
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
-   },
-   {
-    "name": "sync-quote-bitrix",
-    "file": "supabase/functions/sync-quote-bitrix/index.ts",
-    "methods": [
-     "OPTIONS"
-    ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
-    "tables": [
-     "integration_credentials",
-     "profiles",
-     "quotes",
-     "user_roles",
-     "user_token_revocations"
-    ],
-    "env": [
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
-    "errors": [],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": true
    },
    {
     "name": "test-inventory-orchestrator",
@@ -131128,6 +131231,48 @@
     "file": "src/routes/client-routes.tsx"
    },
    {
+    "path": "/crm/negocios",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx"
+   },
+   {
+    "path": "/crm/negocios",
+    "component": "CrmDealsPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx"
+   },
+   {
+    "path": "/crm/negocios",
+    "component": "CrmDealsPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/crm-routes.tsx"
+   },
+   {
+    "path": "/crm/negocios/:dealId",
+    "component": "CrmDealDetailPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx"
+   },
+   {
+    "path": "/crm/negocios/:dealId",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx"
+   },
+   {
+    "path": "/crm/negocios/:dealId",
+    "component": "CrmDealDetailPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/crm-routes.tsx"
+   },
+   {
     "path": "/dashboard",
     "component": "CustomizableDashboard",
     "guard": "",
@@ -131472,6 +131617,13 @@
    },
    {
     "path": "/orcamentos",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx"
+   },
+   {
+    "path": "/orcamentos",
     "component": "QuotesListPage",
     "guard": "",
     "roles": [],
@@ -131490,6 +131642,20 @@
     "guard": "",
     "roles": [],
     "file": "tests/admin/route-no-error-element.test.tsx"
+   },
+   {
+    "path": "/orcamentos/:id",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx"
+   },
+   {
+    "path": "/orcamentos/:id",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx"
    },
    {
     "path": "/orcamentos/:id",
@@ -134604,6 +134770,18 @@
     "file": "src/hooks/crm/useCrmCompanies.ts"
    },
    {
+    "name": "useCrmDeals",
+    "file": "src/hooks/crm/useCrmDeals.ts"
+   },
+   {
+    "name": "useCrmDeal",
+    "file": "src/hooks/crm/useCrmDeals.ts"
+   },
+   {
+    "name": "useUpdateCrmDealStage",
+    "file": "src/hooks/crm/useCrmDeals.ts"
+   },
+   {
     "name": "useProdutoRamoAtividade",
     "file": "src/hooks/crm/useProdutoRamoAtividade.ts"
    },
@@ -137228,7 +137406,7 @@
   {
    "module": "e2e",
    "files": 643,
-   "lines": 78329,
+   "lines": 78317,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -137247,7 +137425,7 @@
     "stock-rupture-fixture.ts: FX_PRODUCTS, FX_VARIANTS, FX_SUPPLIER_SOURCES, installRuptureFixture",
     "test-base.ts: skipIfQuarantined, E2eResources, test, authSetupProducedNoSession, requireAuth, requireLiveDatabaseAuth",
     "test-user.ts: getTestUserEmail, getTestUserPassword, getTestPrefix, e2eScope, e2eName, isE2eName",
-    "_mocks.ts: mockEdgeFunctionFailure, mockExternalDbOffline, mockCrmBridgeOffline, mockBitrixWebhookFail, mockAllEdgeFunctions5xx, mockSessionExpired",
+    "_mocks.ts: mockEdgeFunctionFailure, mockExternalDbOffline, mockCrmBridgeOffline, mockAllEdgeFunctions5xx, mockSessionExpired",
     "analytics.ts: AnalyticsEvent, readAnalyticsEvents, readAnalyticsEventNames, resetAnalyticsBuffer, assertEventOrder, WaitForEventSequenceOptions",
     "attach-on-failure.ts: DebugContext, MutationLog, setDebugContext, recordCarts, recordItems, recordMutation",
     "auth-uid.ts: getAuthUserId, cartNs",
@@ -137698,7 +137876,7 @@
   {
    "module": "scripts",
    "files": 313,
-   "lines": 69975,
+   "lines": 69945,
    "tables": [
     "a",
     "b",
@@ -137937,7 +138115,7 @@
   {
    "module": "src/components",
    "files": 1764,
-   "lines": 333255,
+   "lines": 333266,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -138298,8 +138476,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 752,
-   "lines": 122687,
+   "files": 754,
+   "lines": 122926,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -138336,6 +138514,8 @@
     "commemorative_date_exclusions",
     "commemorative_dates",
     "crm_callback_events",
+    "crm_deal_items",
+    "crm_deals",
     "custom_kits",
     "discount_approval_requests",
     "eco_material_config",
@@ -138875,8 +139055,8 @@
   },
   {
    "module": "src/pages",
-   "files": 484,
-   "lines": 103876,
+   "files": 488,
+   "lines": 104616,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -139080,14 +139260,15 @@
   },
   {
    "module": "src/routes",
-   "files": 17,
-   "lines": 1767,
+   "files": 18,
+   "lines": 1792,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
     "RoutePrefetcher.tsx: RoutePrefetcher",
     "admin-routes.tsx: adminRoutes",
     "client-routes.tsx: homeAndClientRoutes, notFoundRoute",
+    "crm-routes.tsx: crmRoutes",
     "lazy-pages.ts: Auth, Unauthorized, ResetPassword, ForgotPasswordConfirmation, SSOCallbackPage, TermsPage",
     "product-routes.tsx: productRoutes",
     "public-routes.tsx: publicRoutes",
@@ -139125,6 +139306,7 @@
     "src/routes/admin-routes.guard-contract.test.ts",
     "src/routes/admin-routes.tsx",
     "src/routes/client-routes.tsx",
+    "src/routes/crm-routes.tsx",
     "src/routes/lazy-pages.ts",
     "src/routes/product-routes.tsx",
     "src/routes/public-routes.tsx",
@@ -139435,13 +139617,14 @@
   },
   {
    "module": "src/types",
-   "files": 29,
-   "lines": 4628,
+   "files": 30,
+   "lines": 4869,
    "tables": [],
    "exports": [
     "advancedFilters.ts: ColorOption, CategoryOption, TechniqueOption, SupplierOption, MaterialOption, StockFilterOption",
     "colorSwatch.ts: ColorSwatch, ColorSwatchState",
     "crm.ts: CrmCompany, getCompanyDisplayName, CrmContact, CrmContactEmail, CrmContactPhone, CrmAddress",
+    "crmDeals.ts: CrmDealStage, CrmDealStatus, CrmDealStageSource, CrmDeal, CrmDealItem, CRM_DEAL_STAGE_ORDER",
     "customization.ts: TechniqueOption, MENSAGEM_A_CONFIRMAR, GravacaoLocation, CustomizationOptionsResponse, PriceFaixa, PriceDetalhes",
     "ema-health.ts: EmaHealthStatus, EmaHealthComponentV1, EmaHealthResponseV1",
     "external-db.ts: ExternalProduct, ExternalTechnique, ExternalPrintArea, MockupTechnique",
@@ -139468,7 +139651,7 @@
     "canvas-confetti.d.ts: Ambient type declarations for `canvas-confetti` (v1.9.x). The package ships no bundled types and `@types/canvas-confetti` is not a dependency here, so the default import resolved to `any` (TS7016). These declarations mirror the real public API as the single source of truth, following the same patter …",
     "colorSwatch.ts: Tipos centralizados para o sistema de color swatches Alimentados pelo campo products.color_swatches (JSONB, mantido por triggers) fn_rebuild_color_swatches: P1(product_images/variant_id→CF) → P2(product_images/color_id→CF) → P3(pv.images[0]) → P4(primary_image_url)",
     "crm.ts: Tipos do CRM externo (pgxfvjmuubtbowutlide) Fonte única de verdade para dados de clientes/empresas Schema mapeado diretamente do banco externo real",
-    "customization.ts: Tipos para o fluxo de personalização v6 Baseado no briefing técnico de 12/02/2026. Fonte de dados: RPCs fn_get_product_customization_options e fn_get_customization_price."
+    "crmDeals.ts: Tipos e helpers do CRM interno (negócios) — substituto do Bitrix24. Espelha `public.crm_deals` / `public.crm_deal_items` (migration 20261221120000_crm_deals_quote_sync.sql e o ciclo de vida da etapa em 20261222120000_crm_deal_stage_lifecycle.sql). O negócio nasce do envio de um orçamento ao CRM (`fn …"
    ],
    "deps": [
     "@testing-library/jest-dom",
@@ -139486,6 +139669,7 @@
     "src/types/canvas-confetti.d.ts",
     "src/types/colorSwatch.ts",
     "src/types/crm.ts",
+    "src/types/crmDeals.ts",
     "src/types/customization.ts",
     "src/types/ema-health.ts",
     "src/types/external-db.ts",
@@ -139670,8 +139854,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 309,
-   "lines": 56844,
+   "files": 303,
+   "lines": 55307,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -139684,8 +139868,6 @@
     "ai_usage_logs",
     "ai_workflow_runs",
     "ai_workflows",
-    "bitrix_clients",
-    "bitrix_deals",
     "categories",
     "categories_tree_visual",
     "ci_vitality_alerts",
@@ -139752,7 +139934,6 @@
     "step_up_tokens",
     "supplier_products_raw",
     "suppliers",
-    "sync_logs",
     "system_settings",
     "user_2fa_settings",
     "user_comparisons",
@@ -139923,8 +140104,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3435,
-   "lines": 290375,
+   "files": 3437,
+   "lines": 291031,
    "tables": [
     "...",
     "admin_audit_log",
@@ -140023,8 +140204,8 @@
   },
   {
    "module": "supabase/rollbacks",
-   "files": 456,
-   "lines": 37350,
+   "files": 458,
+   "lines": 37530,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -140199,8 +140380,8 @@
   },
   {
    "module": "tests",
-   "files": 1228,
-   "lines": 196936,
+   "files": 1230,
+   "lines": 196795,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -140719,16 +140900,7 @@
    "bitrix_clients": {
     "select": [
      "recovery/src-legacy/src/hooks/useMockupDraft.ts",
-     "recovery/src-legacy/src/pages/QuotesKanbanPage.tsx",
-     "supabase/functions/bitrix-sync/index.ts"
-    ],
-    "ref": [
-     "supabase/functions/bitrix-sync/index.ts"
-    ]
-   },
-   "bitrix_deals": {
-    "select": [
-     "supabase/functions/bitrix-sync/index.ts"
+     "recovery/src-legacy/src/pages/QuotesKanbanPage.tsx"
     ]
    },
    "bot_detection_log": {
@@ -141055,6 +141227,16 @@
      "supabase/functions/receive-crm-callback/index.test.ts",
      "supabase/functions/receive-crm-callback/index.ts",
      "tests/edge-functions/integration/receive-crm-callback.fuzz.test.ts"
+    ]
+   },
+   "crm_deal_items": {
+    "select": [
+     "src/hooks/crm/useCrmDeals.ts"
+    ]
+   },
+   "crm_deals": {
+    "select": [
+     "src/hooks/crm/useCrmDeals.ts"
     ]
    },
    "crm_seller_identity_links": {
@@ -142417,8 +142599,6 @@
      "supabase/functions/expert-chat/index.ts",
      "supabase/functions/health-check/index.ts",
      "supabase/functions/manage-users/index.ts",
-     "supabase/functions/quote-sync/index.ts",
-     "supabase/functions/sync-quote-bitrix/index.ts",
      "tests/security/rls-validation.test.ts"
     ],
     "update": [
@@ -142551,8 +142731,7 @@
      "src/services/quoteItemsReorder.ts",
      "src/services/quoteService.ts",
      "supabase/functions/e2e-cleanup/index.ts",
-     "supabase/functions/quote-sync-promo-champions/index.ts",
-     "supabase/functions/quote-sync/index.ts"
+     "supabase/functions/quote-sync-promo-champions/index.ts"
     ],
     "update": [
      "e2e/quotes/quote-item-price-immutable.spec.ts",
@@ -142615,10 +142794,8 @@
      "supabase/functions/process-scheduled-reports/index.ts",
      "supabase/functions/quote-followup-reminders/index.ts",
      "supabase/functions/quote-sync-promo-champions/index.ts",
-     "supabase/functions/quote-sync/index.ts",
      "supabase/functions/rls-audit/index.ts",
      "supabase/functions/send-scheduled-reports/index.ts",
-     "supabase/functions/sync-quote-bitrix/index.ts",
      "tests/edge-functions/integration/receive-crm-callback.fuzz.test.ts",
      "tests/integration/discountApprovalFlow.test.ts",
      "tests/integration/freight-quest/quote-freight-integration.test.ts",
@@ -142636,13 +142813,10 @@
      "src/hooks/quotes/useQuoteIssuerCompany.ts",
      "src/hooks/quotes/useQuoteVersions.ts",
      "src/lib/security/rls-denial-logger.ts",
-     "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
      "supabase/functions/crm-db-bridge/index.ts",
      "supabase/functions/quote-sync-promo-champions/index.ts",
-     "supabase/functions/quote-sync/index.ts",
      "supabase/functions/receive-crm-callback/index.ts",
      "supabase/functions/rls-audit/index.ts",
-     "supabase/functions/sync-quote-bitrix/index.ts",
      "tests/edge-functions/integration/receive-crm-callback.fuzz.test.ts"
     ],
     "insert": [
@@ -142664,7 +142838,7 @@
      "src/hooks/quotes/useNextQuoteNumberPreview.ts",
      "src/hooks/quotes/useQuoteBuilderState.ts",
      "src/lib/quotes/status-transition.ts",
-     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+     "src/pages/quotes/quote-view/QuoteCrmSync.ts",
      "src/services/quoteService.ts",
      "tests/scripts/inventario-rotas.test.mjs"
     ]
@@ -143018,11 +143192,6 @@
     "ref": [
      "supabase/migrations/20260611001048_security_fix_suppliers_authenticated_credential_leak.sql",
      "supabase/migrations/20261107180000_security_fix_suppliers_authenticated_credential_leak_v2.sql"
-    ]
-   },
-   "sync_logs": {
-    "select": [
-     "supabase/functions/bitrix-sync/index.ts"
     ]
    },
    "system_kill_switches": {
@@ -143922,6 +144091,47 @@
     "received_at",
     "result"
    ],
+   "crm_deal_items": [
+    "color_name",
+    "created_at",
+    "deal_id",
+    "id",
+    "product_id",
+    "product_name",
+    "product_sku",
+    "quantity",
+    "quote_item_id",
+    "subtotal",
+    "unit_price"
+   ],
+   "crm_deals": [
+    "amount",
+    "client_company",
+    "client_email",
+    "client_id",
+    "client_name",
+    "client_phone",
+    "closed_at",
+    "contact_id",
+    "created_at",
+    "created_by",
+    "currency",
+    "deal_number",
+    "deleted_at",
+    "id",
+    "last_synced_at",
+    "organization_id",
+    "pdf_url",
+    "quote_id",
+    "quote_number",
+    "seller_id",
+    "source",
+    "stage",
+    "stage_source",
+    "status",
+    "title",
+    "updated_at"
+   ],
    "crm_seller_identity_links": [
     "auth_user_id",
     "crm_seller_id"
@@ -144679,7 +144889,6 @@
    "profiles": [
     "avatar_path",
     "avatar_url",
-    "bitrix_id",
     "count",
     "email",
     "full_name",
@@ -144812,6 +145021,8 @@
     "client_response_notes",
     "contact_id",
     "created_at",
+    "crm_deal_id",
+    "crm_synced_at",
     "delivery_time",
     "discount_amount",
     "discount_approval_status",
@@ -145372,9 +145583,6 @@
    ],
    "BATCH_SIZE": [
     "scripts/kit-ai-enrichment.js"
-   ],
-   "BITRIX24_WEBHOOK_URL": [
-    "supabase/functions/bitrix-sync/index.ts"
    ],
    "BRIDGE_PATH": [
     "supabase/functions/crm-db-bridge/scope_integration_test.ts"
@@ -146043,9 +146251,6 @@
    "N8N_PRODUCT_WEBHOOK_SECRET": [
     "scripts/contract-testing.mjs"
    ],
-   "N8N_QUOTE_WEBHOOK_URL": [
-    "supabase/functions/quote-sync/index.ts"
-   ],
    "NAO_DEVERIA_CONTAR": [
     "tests/scripts/inventario-repo.test.mjs"
    ],
@@ -146438,7 +146643,6 @@
     "supabase/functions/asia-ingestion/index.ts",
     "supabase/functions/audit-suite/index.ts",
     "supabase/functions/backfill-image-dimensions/index.ts",
-    "supabase/functions/bitrix-sync/index.ts",
     "supabase/functions/bulk-random-passwords/index.ts",
     "supabase/functions/cart-concurrency/index.ts",
     "supabase/functions/cart-limit/index.ts",
@@ -146487,7 +146691,6 @@
     "supabase/functions/product-webhook/index.ts",
     "supabase/functions/quote-followup-reminders/index.ts",
     "supabase/functions/quote-sync-promo-champions/index.ts",
-    "supabase/functions/quote-sync/index.ts",
     "supabase/functions/receive-crm-callback/index.test.ts",
     "supabase/functions/receive-crm-callback/index.ts",
     "supabase/functions/rls-integration-tests/index.ts",
@@ -146500,7 +146703,6 @@
     "supabase/functions/send-transactional-email/index.ts",
     "supabase/functions/step-up-verify/index.ts",
     "supabase/functions/sync-external-db/index.ts",
-    "supabase/functions/sync-quote-bitrix/index.ts",
     "supabase/functions/test-inventory-orchestrator/index.ts",
     "supabase/functions/tests/crm-callback-contrato-champions_test.ts",
     "supabase/functions/tests/integration/edge/_shared.ts",
@@ -146572,7 +146774,6 @@
     "supabase/functions/asia-ingestion/index.ts",
     "supabase/functions/audit-suite/index.ts",
     "supabase/functions/backfill-image-dimensions/index.ts",
-    "supabase/functions/bitrix-sync/index.ts",
     "supabase/functions/bulk-random-passwords/index.ts",
     "supabase/functions/cart-concurrency/index.ts",
     "supabase/functions/cart-limit/index.ts",
@@ -146630,7 +146831,6 @@
     "supabase/functions/product-webhook/index.ts",
     "supabase/functions/quote-followup-reminders/index.ts",
     "supabase/functions/quote-sync-promo-champions/index.ts",
-    "supabase/functions/quote-sync/index.ts",
     "supabase/functions/receive-crm-callback/index.test.ts",
     "supabase/functions/receive-crm-callback/index.ts",
     "supabase/functions/rls-integration-tests/index.ts",
@@ -146644,7 +146844,6 @@
     "supabase/functions/send-transactional-email/index.ts",
     "supabase/functions/step-up-verify/index.ts",
     "supabase/functions/sync-external-db/index.ts",
-    "supabase/functions/sync-quote-bitrix/index.ts",
     "supabase/functions/test-inventory-orchestrator/index.ts",
     "supabase/functions/tests/crm-callback-contrato-champions_test.ts",
     "supabase/functions/tests/integration/edge/_shared.ts",
@@ -147901,8 +148100,7 @@
    "art-files": [
     "recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts",
     "recovery/src-legacy/src/pages/quote-view/QuoteBitrixSync.ts",
-    "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    "src/pages/quotes/quote-view/QuoteBitrixSync.ts"
+    "src/pages/quotes/quote-view/QuoteCrmSync.ts"
    ],
    "avatars": [
     "tests/scripts/check-supabase-reference-catalog.test.mjs",
@@ -148429,6 +148627,8 @@
    "clients",
    "consent_logs",
    "contacts",
+   "crm_deal_items",
+   "crm_deals",
    "crm_seller_identity_links",
    "customers",
    "customization_price_tables",
@@ -148458,7 +148658,6 @@
    "spot_health_log",
    "stock_notes",
    "supplier_property_mappings",
-   "sync_logs",
    "t",
    "t1",
    "tabela_antiga",
@@ -148552,6 +148751,7 @@
    "auth_login_attempts",
    "binding_colors",
    "binding_types",
+   "bitrix_deals",
    "bitrix_sync_logs",
    "cache_entries",
    "category_accessory_categories",
@@ -148787,10 +148987,6 @@
    },
    {
     "table": "profiles",
-    "column": "bitrix_id"
-   },
-   {
-    "table": "profiles",
     "column": "count"
    },
    {
@@ -148912,6 +149108,14 @@
    {
     "table": "quotes",
     "column": "created_at"
+   },
+   {
+    "table": "quotes",
+    "column": "crm_deal_id"
+   },
+   {
+    "table": "quotes",
+    "column": "crm_synced_at"
    },
    {
     "table": "quotes",
@@ -149590,6 +149794,70 @@
     "chain": []
    },
    {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "crmDealStageSchema",
+    "kind": "enum",
+    "body": "[ 'new', 'qualified', 'proposal_sent', 'negotiation', 'won', 'lost', ]",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "crmDealStatusSchema",
+    "kind": "enum",
+    "body": "['open', 'won', 'lost']",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "crmDealStageSourceSchema",
+    "kind": "enum",
+    "body": "['quote', 'manual']",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "crmDealRowSchema",
+    "kind": "object",
+    "body": "{ id: z.string(), quote_id: z.string(), deal_number: z.coerce.number().nullable(), organization_id: z.string().nullable(), title: z.string(), stage: crmDealStageSchema, status: crmDealStatusSchema, stage_source: crmDealStageSourceSchema, amount: z.coerce.number(), currency: z.string(), quote_number: z.string().nullable(), client_id: z.string().nullable(), contact_id: z.string().nullable(), client_name: z.string().nullable(), client_company: z.string().nullable(), client_email: z.string().nullable(), client_phone: z.string().nullable(), seller_id: z.string().nullable(), pdf_url: z.string().nullable(), source: z.string(), created_by: z.string().nullable(), created_at: z.string(), updated_at: z.string(), last_synced_at: z.string(), closed_at: z.string().nullable(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "crmDealItemRowSchema",
+    "kind": "object",
+    "body": "{ id: z.string(), deal_id: z.string(), quote_item_id: z.string().nullable(), product_id: z.string().nullable(), product_sku: z.string().nullable(), product_name: z.string(), color_name: z.string().nullable(), quantity: z.coerce.number(), unit_price: z.coerce.number(), subtotal: z.coerce.number(), created_at: z.string(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "crmDealStageUpdateResultSchema",
+    "kind": "object",
+    "body": "{ ok: z.boolean(), code: z.string().optional(), error: z.string().optional(), deal_id: z.string().optional(), deal_number: z.coerce.number().nullable().optional(), stage: crmDealStageSchema.optional(), status: crmDealStatusSchema.optional(), stage_source: crmDealStageSourceSchema.optional(), unchanged: z.boolean().optional(), message: z.string().optional(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "parsed",
+    "kind": "array",
+    "body": "crmDealRowSchema",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "name": "parsedItems",
+    "kind": "array",
+    "body": "crmDealItemRowSchema",
+    "refines": [],
+    "chain": []
+   },
+   {
     "file": "src/lib/carts/shipping-deadline.ts",
     "name": "shippingDeadlineSchema",
     "kind": "union",
@@ -149975,6 +150243,14 @@
     "name": "ipSchema",
     "kind": "object",
     "body": "{ ip_address: z .string() .trim() .min(3, 'IP inválido') .max(45, 'IP muito longo') .regex(/^[0-9a-fA-F:./]+$/, 'Use apenas IPv4, IPv6 ou CIDR'), list_type: z.enum(['allow', 'block']), reason: z.string().trim().max(500, 'Máx 500 caracteres').optional().or(z.literal('')), expires_at: z.string().optional().or(z.literal('')), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+    "name": "crmSyncResultSchema",
+    "kind": "object",
+    "body": "{ ok: z.boolean(), code: z.string().optional(), error: z.string().optional(), message: z.string().optional(), deal_id: z.string().optional(), deal_number: z.coerce.number().nullable().optional(), stage: z.string().optional(), status: z.string().optional(), quote_id: z.string().optional(), quote_number: z.string().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -150639,14 +150915,6 @@
     "chain": []
    },
    {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "name": "BitrixSyncSchema",
-    "kind": "object",
-    "body": "{ action: z.enum([ 'get_companies', 'get_company', 'search_companies', 'get_deals', 'get_deal_products', 'sync_full', 'get_stored_clients', 'get_stored_deals', 'create_deal', 'update_deal', 'get_sync_logs', ]), data: z.record(z.unknown()).optional(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
     "file": "supabase/functions/bulk-random-passwords/index.ts",
     "name": "bodySchema",
     "kind": "object",
@@ -151194,38 +151462,6 @@
     "chain": []
    },
    {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "name": "SyncQuoteSchema",
-    "kind": "object",
-    "body": "{ action: z.literal('sync_quote'), data: z.object({ quoteId: z.string().uuid('quoteId must be a valid UUID'), }), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "name": "SyncAllPendingSchema",
-    "kind": "object",
-    "body": "{ action: z.literal('sync_all_pending'), data: z.object({}).optional(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "name": "TestWebhookSchema",
-    "kind": "object",
-    "body": "{ action: z.literal('test_webhook'), data: z.object({}).optional(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "name": "RequestSchema",
-    "kind": "discriminatedUnion",
-    "body": "'action', [ SyncQuoteSchema, SyncAllPendingSchema, TestWebhookSchema, ]",
-    "refines": [],
-    "chain": []
-   },
-   {
     "file": "supabase/functions/quote-sync-promo-champions/index.ts",
     "name": "Body",
     "kind": "object",
@@ -151318,14 +151554,6 @@
     "chain": [
      "refine"
     ]
-   },
-   {
-    "file": "supabase/functions/sync-quote-bitrix/index.ts",
-    "name": "SyncQuoteBitrixSchema",
-    "kind": "object",
-    "body": "{ quote: z.record(z.any()).optional(), proposalData: z.record(z.any()).optional(), pdfUrl: z.string().url().max(2000).optional(), filename: z.string().max(500).optional(), bitrixCompanyId: z.string().max(50).optional(), shippingType: z.string().max(50).optional(), shippingCost: z.number().nonnegative().optional(), sellerEmail: z.string().email().max(255).optional(), // Reenvio deliberado: ignora a janela de deduplicacao (ex.: preco alterado e o // vendedor precisa empurrar o deal de novo antes dos 10 minutos). forceResend: z.boolean().optional(), }",
-    "refines": [],
-    "chain": []
    },
    {
     "file": "supabase/functions/validate-access/index.ts",
@@ -153995,6 +154223,21 @@
     "file": "src/types/crm.ts",
     "name": "SocialPlatform",
     "values": "facebook | instagram | linkedin | outro | telegram | tiktok | twitter | whatsapp | youtube"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "name": "CrmDealStage",
+    "values": "lost | negotiation | new | proposal_sent | qualified | won"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "name": "CrmDealStatus",
+    "values": "lost | open | won"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "name": "CrmDealStageSource",
+    "values": "manual | quote"
    },
    {
     "file": "src/types/ema-health.ts",
@@ -158793,6 +159036,22 @@
     "msg": "Não foi possível carregar a lista de empresas."
    },
    {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "msg": "Resposta inesperada ao atualizar a etapa do negócio."
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "msg": "Resposta inválida ao carregar o negócio do CRM Promo."
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "msg": "Resposta inválida ao carregar os itens do negócio."
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "msg": "Resposta inválida ao carregar os negócios do CRM Promo."
+   },
+   {
     "file": "src/hooks/crm/useRamoAtividade.ts",
     "msg": "Erro ao atualizar"
    },
@@ -159682,18 +159941,6 @@
    },
    {
     "file": "src/hooks/quotes/useQuotes.ts",
-    "msg": "Erro ao sincronizar"
-   },
-   {
-    "file": "src/hooks/quotes/useQuotes.ts",
-    "msg": "Erro ao testar webhook"
-   },
-   {
-    "file": "src/hooks/quotes/useQuotes.ts",
-    "msg": "Falha na conexão com N8N"
-   },
-   {
-    "file": "src/hooks/quotes/useQuotes.ts",
     "msg": "Orçamento não encontrado"
    },
    {
@@ -160345,6 +160592,18 @@
     "msg": "As coleções selecionadas não possuem produtos"
    },
    {
+    "file": "src/pages/crm/CrmDealDetailPage.tsx",
+    "msg": ";\nimport { Skeleton } from "
+   },
+   {
+    "file": "src/pages/crm/CrmDealDetailPage.tsx",
+    "msg": "Não foi possível mover o negócio."
+   },
+   {
+    "file": "src/pages/crm/CrmDealsPage.tsx",
+    "msg": ";\nimport { Skeleton } from "
+   },
+   {
     "file": "src/pages/filters/useFiltersPageState.ts",
     "msg": "Erro ao aplicar filtro de categorias"
    },
@@ -160781,44 +161040,28 @@
     "msg": "Não foi possível restaurar os orçamentos."
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    "msg": "${itemsSemBitrixId.length} produto(s) excluído(s) da sincronização"
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+    "msg": "Enviado ao CRM Promo, mas o status do orçamento não foi atualizado"
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    "msg": "Empresa sem ID Bitrix24"
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+    "msg": "Orçamento em status final não pode ser enviado ao CRM Promo"
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    "msg": "Nenhum produto com ID Bitrix24"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
     "msg": "Orçamento sem identificador válido"
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    "msg": "Rascunho não pode ser sincronizado"
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+    "msg": "Orçamento sem itens"
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "msg": "${itemsSemBitrixId.length} produto(s) excluído(s) da sincronização"
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+    "msg": "Resposta inesperada do servidor ao enviar ao CRM Promo."
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "msg": "Empresa sem ID Bitrix24"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "msg": "Nenhum produto com ID Bitrix24"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "msg": "Orçamento em status final não pode ser sincronizado com o Bitrix24"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "msg": "Orçamento sem identificador válido"
+    "file": "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
+    "msg": "Enviado ao Promo Champions, mas o status não foi atualizado para Enviado"
    },
    {
     "file": "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
@@ -160826,11 +161069,11 @@
    },
    {
     "file": "src/pages/quotes/quote-view/useQuoteViewData.ts",
-    "msg": "Erro ao gerar PDF"
+    "msg": "Erro ao enviar ao CRM Promo"
    },
    {
     "file": "src/pages/quotes/quote-view/useQuoteViewData.ts",
-    "msg": "Erro ao sincronizar com Bitrix24"
+    "msg": "Erro ao gerar PDF"
    },
    {
     "file": "src/pages/quotes/quote-view/useQuoteViewData.ts",
@@ -161161,30 +161404,6 @@
     "msg": "signIn(${email}): ${error.message}"
    },
    {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "msg": "Bitrix24 API error: ${response.status}"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "msg": "Bitrix24 companies error: ${companiesResp.status}"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "msg": "Failed to persist Bitrix clients"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "msg": "Unknown action: ${action}"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "msg": "deal data is required"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "msg": "id and fields are required"
-   },
-   {
     "file": "supabase/functions/bulk-random-passwords/index.ts",
     "msg": "At least one charset must be enabled"
    },
@@ -161459,22 +161678,6 @@
    {
     "file": "supabase/functions/product-webhook/index.ts",
     "msg": "external_ids array is required for delete action"
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "msg": "CRM database credentials not configured"
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "msg": "CRM database not configured"
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "msg": "N8N webhook failed: ${response.status}"
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "msg": "Quote not found in CRM"
    },
    {
     "file": "supabase/functions/rls-integration-tests/index.ts",
@@ -162265,10 +162468,6 @@
    {
     "file": "supabase/functions/ownership-audit/index.ts",
     "value": "supervisor"
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "value": "agente"
    },
    {
     "file": "supabase/functions/rls-integration-tests/index.ts",
@@ -165177,6 +165376,22 @@
     "text": "Retry automático com backoff apenas para erros que parecem temporários"
    },
    {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "text": "* Substituto do Bitrix24: o negócio é criado/atualizado pela RPC"
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "text": "movida pelo funil pela RPC `fn_update_crm_deal_stage` — a permissão de"
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "text": "* Move o negócio para outra etapa do funil. Fechar em `won`/`lost` zera ou"
+   },
+   {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "text": "atualiza a lista e o detalhe do negócio."
+   },
+   {
     "file": "src/hooks/favorites/useFavoriteQuickAdd.ts",
     "text": "Intentionally NOT memoised — must read fresh on every click so that"
    },
@@ -166187,6 +166402,10 @@
    {
     "file": "src/hooks/quotes/quoteTypes.ts",
     "text": "* Desconto efetivo real vs real_subtotal (validado contra alçada). Somente leitura. */"
+   },
+   {
+    "file": "src/hooks/quotes/quoteTypes.ts",
+    "text": "* Negócio do CRM interno (substituto do Bitrix24). */"
    },
    {
     "file": "src/hooks/quotes/quoteTypes.ts",
@@ -168669,6 +168888,14 @@
     "text": "* QuoteProductionLeadTimeSection — liga o card \"Prazo de produção\" ao estado"
    },
    {
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+    "text": "* Chama a RPC `public.fn_sync_quote_to_crm`, que cria/atualiza o negócio"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+    "text": "`quotes.crm_deal_id`. A RPC valida sessão e permissão no banco."
+   },
+   {
     "file": "src/pages/quotes/quote-view/useQuoteViewData.ts",
     "text": "Apenas 'fob_pre' (FOB Pré-negociado) tem custo no total. 'fob' = cliente paga, sem cost."
    },
@@ -168719,6 +168946,10 @@
    {
     "file": "src/routes/client-routes.tsx",
     "text": "* Deve ser montado LAST em AppRoutes para preservar a precedência."
+   },
+   {
+    "file": "src/routes/crm-routes.tsx",
+    "text": "(`fn_sync_quote_to_crm`); `/crm/negocios/:dealId` abre o negócio com itens"
    },
    {
     "file": "src/routes/tools-routes.tsx",
@@ -168865,6 +169096,26 @@
     "text": "Prazo de entrega"
    },
    {
+    "file": "src/types/crmDeals.ts",
+    "text": "20261222120000_crm_deal_stage_lifecycle.sql). O negócio nasce do envio de um"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "text": "* Quem define a etapa do negócio neste momento: o status do orçamento"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "text": "(`quote`, automático) ou uma pessoa movendo o negócio no funil (`manual`)."
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "text": "* Status derivado da etapa do funil — mesma regra da RPC"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "text": "* Número legível do negócio: `NEG-00001` (fallback quando a sequence ainda não gravou). */"
+   },
+   {
     "file": "src/types/customization.ts",
     "text": "máximo de cores (1-3)"
    },
@@ -168931,6 +169182,10 @@
    {
     "file": "src/types/quote.ts",
     "text": "* Prazo de producao em dias uteis calculado/ajustado no construtor (coluna desde 2025). */"
+   },
+   {
+    "file": "src/types/quote.ts",
+    "text": "* Negócio do CRM interno (substituto do Bitrix24), gravado por fn_sync_quote_to_crm. */"
    },
    {
     "file": "src/types/stock.ts",
@@ -169427,30 +169682,6 @@
    {
     "file": "supabase/functions/bi-copilot/index.ts",
     "text": "deve devolver 400/422 mesmo quando a IA não está configurada (503). Só um"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-    "text": "* O modulo registra o handler apenas por Deno.serve. Este teste o intercepta"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-    "text": "sync_full: somente empresas da primeira pagina sao buscadas. Uma falha"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-    "text": "de storage deve interromper o fluxo e jamais produzir success:true."
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "text": "').limit(100);"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "text": "').limit(100);"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "text": "caminho (`.../rest/<id>/<token>/`). Nenhuma mensagem deve devolvê-la, e"
    },
    {
     "file": "supabase/functions/block-ip-temporarily/index.ts",
@@ -169973,22 +170204,6 @@
     "text": "supplier_id must be a valid UUID referencing the suppliers table."
    },
    {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "text": "A failed N8N call must NOT mark the quote as synced — the batch job will retry it."
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "text": "no webhook configured → treat as \"not required\""
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "text": "Only mark synced when N8N either succeeded or was not required."
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
-    "text": "negotiation_markup_percent must NEVER reach external systems — the prefix alone"
-   },
-   {
     "file": "supabase/functions/quote-sync-promo-champions/index.ts",
     "text": "Recusa ANTES de marcar 'sent' e de gastar a cota do rate limit: o"
    },
@@ -170119,22 +170334,6 @@
    {
     "file": "supabase/functions/sync-external-db/index.ts",
     "text": "\").limit(1000);"
-   },
-   {
-    "file": "supabase/functions/sync-quote-bitrix/index.ts",
-    "text": "apenas \"qualquer autenticado\". Defesa-em-profundidade prevista na Onda 10."
-   },
-   {
-    "file": "supabase/functions/sync-quote-bitrix/index.ts",
-    "text": "BUG-CRED-2 FIX (2026-06-28): erro de validação de input → 422, não 500."
-   },
-   {
-    "file": "supabase/functions/sync-quote-bitrix/index.ts",
-    "text": "regra de calcPersTotal no PDF) para a soma das linhas no CRM bater com `total`."
-   },
-   {
-    "file": "supabase/functions/sync-quote-bitrix/index.ts",
-    "text": "500 passa a ser sinal honesto, não mais \"lixeira\" de credencial/validação/upstream."
    },
    {
     "file": "supabase/functions/test-inventory-orchestrator/index.ts",
@@ -170449,6 +170648,14 @@
     "text": "process_pending_batches: limite NULL -> 500 nos dois laços; 'SKIPPED' quando a promoção foi ignorada por lock (e o laço de"
    },
    {
+    "file": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql",
+    "text": "valida a sessão e a permissão (dono do orçamento, admin/coord/supervisor);"
+   },
+   {
+    "file": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql",
+    "text": "cria ou atualiza o negócio (idempotente por `quote_id`);"
+   },
+   {
     "file": "supabase/migrations/20261224100000_kit_collaborator_access.sql",
     "text": "EFEITO MEDIDO: colaborador com permission='edit' comenta num kit que nao"
    },
@@ -170687,6 +170894,18 @@
    {
     "file": "tests/sql/anon-codigo-fornecedor/run-tests.py",
     "text": "na view', 'SELECT * FROM public.v_products_public LIMIT 1', 'anon')"
+   },
+   {
+    "file": "tests/sql/crm-deal-sync/checks.sql",
+    "text": ") FROM public.crm_deals) <> 1 THEN RAISE EXCEPTION 'esperava 1 negocio'; END IF;"
+   },
+   {
+    "file": "tests/sql/crm-deal-sync/checks.sql",
+    "text": ") FROM public.crm_deals) <> 1 THEN RAISE EXCEPTION 'duplicou negocio'; END IF;"
+   },
+   {
+    "file": "tests/sql/crm-deal-sync/checks.sql",
+    "text": ") FROM public.crm_deals) <> 1 THEN RAISE EXCEPTION 'criou negocio sem itens'; END IF;"
    },
    {
     "file": "tests/sql/custom-kits-rls/run-tests.py",
@@ -191856,6 +192075,11 @@
     "value": "3"
    },
    {
+    "file": "src/pages/crm/CrmDealsPage.tsx",
+    "name": "ALL_STAGES",
+    "value": "'all'"
+   },
+   {
     "file": "src/pages/dev/MagazineRingHarness.tsx",
     "name": "DEFAULT_COUNT",
     "value": "6"
@@ -192884,11 +193108,6 @@
     "file": "supabase/functions/semantic-search/index.ts",
     "name": "CLEANUP_INTERVAL",
     "value": "60"
-   },
-   {
-    "file": "supabase/functions/sync-quote-bitrix/index.ts",
-    "name": "RESYNC_WINDOW_MINUTES",
-    "value": "10"
    },
    {
     "file": "supabase/functions/webhook-dispatcher/index.ts",
@@ -204213,46 +204432,28 @@
     "kind": "compara"
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
     "field": "status",
     "value": "sent",
     "kind": "escreve"
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-    "field": "status",
-    "value": "draft",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
     "field": "status",
     "value": "sent",
     "kind": "escreve"
    },
    {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "field": "status",
-    "value": "approved",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "field": "status",
-    "value": "converted",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-    "field": "status",
-    "value": "cancelled",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+    "file": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
     "field": "status",
     "value": "draft",
     "kind": "compara"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
+    "field": "status",
+    "value": "sent",
+    "kind": "escreve"
    },
    {
     "file": "src/pages/quotes/quote-view/useFreightPlanView.ts",
@@ -204601,6 +204802,48 @@
     "field": "type",
     "value": "path",
     "kind": "escreve"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "field": "stage",
+    "value": "won",
+    "kind": "compara"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "field": "stage",
+    "value": "lost",
+    "kind": "compara"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "field": "status",
+    "value": "open",
+    "kind": "compara"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "compara"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "field": "status",
+    "value": "lost",
+    "kind": "compara"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "compara"
+   },
+   {
+    "file": "src/types/crmDeals.ts",
+    "field": "status",
+    "value": "lost",
+    "kind": "compara"
    },
    {
     "file": "src/types/magazine.ts",
@@ -205566,18 +205809,6 @@
     "file": "supabase/functions/bi-copilot/index.ts",
     "field": "role",
     "value": "user",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-    "field": "role",
-    "value": "authenticated",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-    "field": "role",
-    "value": "supervisor",
     "kind": "escreve"
    },
    {
@@ -207076,12 +207307,6 @@
    },
    {
     "file": "supabase/functions/quote-followup-reminders/index.ts",
-    "field": "status",
-    "value": "sent",
-    "kind": "filtra"
-   },
-   {
-    "file": "supabase/functions/quote-sync/index.ts",
     "field": "status",
     "value": "sent",
     "kind": "filtra"
@@ -223499,10 +223724,6 @@
    {
     "file": "e2e/flows/p0/03-quote-blocked.spec.ts",
     "name": "P0 — Orçamento bloqueado"
-   },
-   {
-    "file": "e2e/flows/p0/03-quote-blocked.spec.ts",
-    "name": "bitrix-sync 502: orçamento é salvo localmente e enfileirado para retry"
    },
    {
     "file": "e2e/flows/p0/03-quote-blocked.spec.ts",
@@ -247077,6 +247298,22 @@
     "name": "remove listener quando hasUnsavedChanges muda de true → false"
    },
    {
+    "file": "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
+    "name": "useUpdateCrmDealStage"
+   },
+   {
+    "file": "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
+    "name": "chama a RPC com o negócio e a etapa e invalida lista e detalhe"
+   },
+   {
+    "file": "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
+    "name": "propaga a recusa do banco sem invalidar a tela"
+   },
+   {
+    "file": "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
+    "name": "propaga erro de transporte da RPC"
+   },
+   {
     "file": "src/hooks/customization/__tests__/useCustomizationCollapsePrefs.test.ts",
     "name": "useCustomizationCollapsePrefs"
    },
@@ -267089,6 +267326,106 @@
     "name": "falha ao gravar consentimento nao bloqueia o login"
    },
    {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "CrmDealDetailPage"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "mostra skeleton durante o carregamento"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "mostra erro com ação de tentar novamente"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "mostra não encontrado quando o negócio não existe ou não é visível"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "renderiza os dados do negócio, itens e total"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "expõe o link do PDF da proposta quando existe"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "não mostra link de PDF quando o negócio não tem PDF"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "abre o orçamento de origem ao clicar em Abrir orçamento"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "volta para a lista ao clicar em Negócios"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "mostra a etapa atual e que ela veio do orçamento"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "indica quando a etapa foi ajustada manualmente no funil"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "move o negócio para outra etapa e avisa quando dá certo"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "mostra o erro do banco quando a mudança de etapa é recusada"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+    "name": "desabilita o seletor de etapa enquanto está salvando"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "CrmDealsPage"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "mostra skeleton durante o carregamento"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "mostra erro com ação de tentar novamente"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "mostra estado vazio quando não há negócios"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "lista os negócios com número, título, cliente e valor"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "filtra pela etapa informada na URL"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "filtra pela busca informada na URL"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "mostra estado vazio de filtro quando nada casa"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "abre o orçamento de origem ao clicar em Orçamento"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "abre o detalhe do negócio ao clicar no card"
+   },
+   {
+    "file": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+    "name": "dispara refetch ao clicar em Atualizar"
+   },
+   {
     "file": "src/pages/filters/__tests__/FiltersPage.logic.test.tsx",
     "name": "useFiltersPageState Logic - Extended Validation"
    },
@@ -271681,34 +272018,6 @@
     "name": "não deixa a tela carregando quando a rota não tem id"
    },
    {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    "name": "handleSyncBitrix — fuzz de status"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    "name": "todos os 10 status canônicos: só draft bloqueia"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    "name": "valores esdrúxulos de status (case, whitespace, tipos errados) NÃO são tratados como draft"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    "name": "quote.id ausente bloqueia ANTES do check de draft (precedência preservada)"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    "name": "não muta o quote original ao bloquear rascunho"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    "name": "idempotência: 5 chamadas seguidas com draft não vazam side-effects"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-    "name": "concorrência: 20 chamadas paralelas com draft — zero side-effects"
-   },
-   {
     "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
     "name": "formatCurrency"
    },
@@ -271738,30 +272047,6 @@
    },
    {
     "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "handleSyncBitrix"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "lanca quando Bitrix invoke retorna error"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "chama setQuote apos sync bem-sucedido"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "envia ao sync-quote-bitrix o link ASSINADO do PDF (7 dias), nunca a URL pública"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "BUG-SYNC-STATUS-SILENT-FAIL: loga warning e nao lanca quando CRM status update falha pos-sync"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-    "name": "nao sincroniza quando status e draft (regra de negocio)"
-   },
-   {
-    "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
     "name": "buildWhatsAppUrl"
    },
    {
@@ -271779,6 +272064,46 @@
    {
     "file": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
     "name": "sem telefone cai no seletor de contato do wa.me"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "syncQuoteToCrm"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "envia ao CRM e marca o orçamento como sincronizado"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "recusa status final sem chamar a RPC"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "recusa orçamento sem itens"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "lança e loga sync_error quando a RPC nega permissão"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "lança quando a RPC retorna erro de transporte"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "lança e loga sync_error quando a RPC retorna resposta inesperada"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "segue sem pdf_url quando a geração do PDF falha"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "mantém sucesso mesmo quando o update de status falha"
+   },
+   {
+    "file": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+    "name": "não muda o status quando o orçamento já está em sent"
    },
    {
     "file": "src/pages/quotes/quote-view/__tests__/QuotePdfPreviewTrigger.test.tsx",
@@ -294825,38 +295150,6 @@
     "name": "OPTIONS retorna CORS headers"
    },
    {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "bitrix-sync"
-   },
-   {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "sync deal no Bitrix → 200 + bitrix_deal_id"
-   },
-   {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "sync contato no Bitrix → 200"
-   },
-   {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "Bitrix indisponível → 200 com queued=true (não falha)"
-   },
-   {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "sem Authorization → 401"
-   },
-   {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "payloads malformados"
-   },
-   {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "não retorna 500 para: ${label}"
-   },
-   {
-    "file": "tests/edge-functions/integration/data-ops.test.ts",
-    "name": "OPTIONS retorna CORS headers"
-   },
-   {
     "file": "tests/edge-functions/integration/decommissioned-and-cron.test.ts",
     "name": "mcp-query real tombstone"
    },
@@ -296022,70 +296315,6 @@
    },
    {
     "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "quote-sync"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "payload válido"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "recalculate → 200 + synced=true"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "action=recalculate com itens → 200 + totals calculados"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "action=archive → 200"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "action=send_to_client → 200"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "autenticação"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "sem Authorization → 401"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "token inválido → 401"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "payloads malformados"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "não retorna 500 para: ${label}"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "CORS"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "OPTIONS retorna CORS headers"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "orçamento não encontrado"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "quote_id inexistente → 404"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
-    "name": "erro interno não expõe stack trace"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-flow.test.ts",
     "name": "quote-followup-reminders"
    },
    {
@@ -296129,64 +296358,48 @@
     "name": "OPTIONS retorna CORS headers"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "quote-sync"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "quote-sync-promo-champions"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "happy path — sync com CRM"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "orçamento do vendedor aceito pelo Champions → 200 + ok + correlation_key"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "retorna 200 com external_id quando sync bem-sucedido"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "orçamento inexistente → 404 quote_not_found"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "sync idempotente: segunda chamada com mesmo quote_id retorna mesmo external_id"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "orçamento de outro vendedor → 403 forbidden"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "validação de campos — 400"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "quote_id fora do formato UUID → 400 invalid_body"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "retorna 400 para: ${label}"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "sem bearer token → 401 Unauthorized"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "orçamento inexistente — 404"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "Credential ausente no cofre → 503 service_misconfigured"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "retorna 404 para quote_id que não existe"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "Champions fora do ar → 502 champions_unreachable"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "falha do CRM — 503"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "Champions recusa (422) → repassa status e corpo do Champions"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "retorna 503 quando CRM está offline, não 500"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "orçamento já oficial no Champions → 409 status_oficial_no_champions"
    },
    {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "retorna JSON estruturado (sem stack trace) quando CRM falha"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "autenticação — 401"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "retorna 401 sem service key"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "valores extremos — sem crash"
-   },
-   {
-    "file": "tests/edge-functions/integration/quote-sync.test.ts",
-    "name": "não retorna 500 para: ${label}"
+    "file": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+    "name": "excesso de envios → 429 rate_limit_exceeded"
    },
    {
     "file": "tests/edge-functions/integration/rate-limit-check.test.ts",
@@ -310082,98 +310295,6 @@
    },
    {
     "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "P0 — bitrix-sync (handler real)"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200)"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "payload sem campo obrigatório (action) → 400 "
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "Bitrix 502 → tentativas com backoff + jitter e erro JSON controlado (500) sem vazar o token"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "Bitrix 502 passageiro → 2ª tentativa devolve 200 e o deal é criado"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "Bitrix 400 não é repetido — erro de pedido não é transiente"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "Bitrix 401 → resposta não expõe o token do webhook"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "timeout: fetch abortado pelo AbortSignal.timeout de 10s → erro JSON controlado (500)"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "circuit breaker: 5 respostas 5xx abrem o circuito; a 6ª responde 503 + Retry-After sem tocar no Bitrix"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "credencial http:// nao vaza o token do webhook na resposta"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "create_deal sem data.deal responde 400"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "timeout enfileira para retry — não existe retry_queue nem fila no repo"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "P0 — sync-quote-bitrix (handler real, cria o deal via n8n)"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "200: envia quote_id, company_id, seller_id e produtos ao n8n e repassa o result"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "payload inválido (sellerEmail não é e-mail) → 400 "
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "sem bitrixCompanyId → 422, sem chamar o n8n"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "n8n 500 → 502 com upstream_status, sem derrubar a edge"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "falha de rede/timeout no n8n → 502 controlado"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "webhook do n8n não configurado → 503, sem chamar upstream"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "idempotencia: 2o envio dentro de 10 min nao cria outro deal (deduplicated, sem n8n)"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "envio novo grava synced_to_bitrix, synced_at e o deal_id devolvido pelo n8n"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "n8n falha (502) libera o claim para o vendedor tentar de novo na hora"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
-    "name": "forceResend ignora a janela de deduplicacao e reenvia ao n8n"
-   },
-   {
-    "file": "tests/p0/webhooks-resilience.test.ts",
     "name": "P0 — webhook-inbound (handler real, HMAC)"
    },
    {
@@ -311042,63 +311163,35 @@
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "%s root quote synchronization"
+    "name": "root quote synchronization (Promo Champions)"
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "accepts the actual Edge success envelope using ok"
+    "name": "envia o orçamento à edge e marca o status como sent pelo caminho único"
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "retains both explicit success envelopes: %j"
+    "name": "status %s transiciona para sent"
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "never treats failure/nonboolean envelopes as success: %j"
+    "name": "status %s não reescreve o status (sem transição válida)"
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "blocks unsaved quote id %s before any external operation"
+    "name": "orçamento sem id não chama a edge"
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "retains CRM company fallback and primary-field precedence $expected"
+    "name": "propaga "
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "stops without a company when CRM is %s"
+    "name": "grava sync_error quando a edge recusa a operação"
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "retains empty/absent item guard"
-   },
-   {
-    "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "warns with color names while preserving the complete edge payload for mixed items"
-   },
-   {
-    "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "generates PDF with draft flag for %s"
-   },
-   {
-    "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "preserves edge sync when optional PDF phase fails: %s"
-   },
-   {
-    "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "propagates $expected and never marks failure as sent"
-   },
-   {
-    "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "standalone sync error history"
-   },
-   {
-    "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "keeps the explicit sync_error event when the edge rejects the operation"
-   },
-   {
-    "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
-    "name": "keeps successful edge result when best-effort local update throws"
+    "name": "sucesso remoto é preservado quando a escrita local do status falha"
    },
    {
     "file": "tests/pages/quote-view/root-quote-helpers.test.ts",
@@ -327227,10 +327320,6 @@
    {
     "file": "supabase/functions/_shared/edge-authz-manifest.ts",
     "call": "notify"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-    "call": "invoke("
    },
    {
     "file": "supabase/functions/connections-health-check/index.ts",
@@ -358311,6 +358400,26 @@
     "raises": [],
     "tables": []
    },
+   "fn_sync_quote_to_crm": {
+    "args": "p_quote_id uuid, p_pdf_url text DEFAULT NULL",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/rollbacks/20261227000000_rollback.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_quote public.quotes%ROWTYPE; v_deal public.crm_deals%ROWTYPE; v_items integer; v_stage text; v_status text; v_title text; BEGIN IF v_uid IS NULL THEN RETURN jsonb_build_object('ok', false, 'code', 'NAO_AUTENTICADO', 'error', 'Sessão sem usuário autenticado.'); END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id; IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'code', 'NAO_ENCONTRADO', 'error', 'Orçamento não encontrado.'); END IF; IF NOT ( public.is_admin_or_above(v_uid) OR public.is_coord_or_above(v_uid) OR public.is_supervisor_or_above(v_uid) OR coalesce(v_quote.seller_id = v_uid, false) OR coalesce(v_quote.created_by = v_uid, …",
+    "raises": [],
+    "tables": [
+     "SET",
+     "crm_deal_items",
+     "crm_deals",
+     "quote_items",
+     "quotes",
+     "v_deal",
+     "v_items",
+     "v_quote"
+    ]
+   },
    "update_notification_updated_at": {
     "args": "",
     "returns": "TRIGGER",
@@ -362851,6 +362960,10 @@
     "limit": "1"
    },
    {
+    "file": "src/hooks/crm/useCrmDeals.ts",
+    "limit": "500"
+   },
+   {
     "file": "src/hooks/intelligence/useContextualSuggestions.ts",
     "limit": "1"
    },
@@ -363133,14 +363246,6 @@
    {
     "file": "supabase/functions/audit-suite/index.ts",
     "limit": "1"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "limit": "100"
-   },
-   {
-    "file": "supabase/functions/bitrix-sync/index.ts",
-    "limit": "50"
    },
    {
     "file": "supabase/functions/collections-watcher/index.ts",
@@ -365322,7 +365427,6 @@
       "compara:src/pages/admin/SellerDiscountLimitsAdminPage.tsx",
       "compara:src/pages/quotes/QuotesDashboardPage.tsx",
       "compara:src/pages/quotes/QuotesListPage.tsx",
-      "compara:src/pages/quotes/quote-view/QuoteBitrixSync.ts",
       "compara:src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts",
       "compara:supabase/functions/expert-chat/index.ts",
       "compara:supabase/functions/process-scheduled-reports/index.ts",
@@ -365391,7 +365495,6 @@
       "compara:src/components/quotes/QuoteConvertToOrderButton.tsx",
       "compara:src/components/quotes/QuotesStatusChips.tsx",
       "compara:src/hooks/quotes/useQuoteFunnel.ts",
-      "compara:src/pages/quotes/quote-view/QuoteBitrixSync.ts",
       "compara:src/pages/quotes/quotes-dashboard/useQuotesDashboard.ts",
       "compara:supabase/functions/expert-chat/index.ts",
       "filtra:src/components/quotes/MarginInsightBadge.tsx"
@@ -365555,8 +365658,7 @@
       "compara:src/pages/magazine/pg.ts",
       "compara:src/pages/magazine/useMagazineEditor.ts",
       "compara:src/pages/quotes/QuoteViewPage.tsx",
-      "compara:src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-      "compara:src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+      "compara:src/pages/quotes/quote-view/QuoteCrmSync.ts",
       "compara:src/pages/quotes/quote-view/useQuoteViewData.ts",
       "compara:tests/magazine/browser/verify.mjs",
       "escreve:recovery/src-legacy/src/hooks/useKitAutoSave.ts",
@@ -365618,15 +365720,14 @@
       "compara:supabase/functions/quote-sync-promo-champions/index.ts",
       "escreve:recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts",
       "escreve:recovery/src-legacy/src/pages/quote-view/QuoteBitrixSync.ts",
-      "escreve:src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-      "escreve:src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+      "escreve:src/pages/quotes/quote-view/QuoteCrmSync.ts",
+      "escreve:src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
       "escreve:supabase/functions/process-scheduled-reports/index.ts",
       "escreve:supabase/functions/quote-sync-promo-champions/index.ts",
       "escreve:supabase/functions/send-scheduled-reports/index.ts",
       "filtra:recovery/src-legacy/src/hooks/useSalesHistory.ts",
       "filtra:recovery/src-legacy/src/hooks/useSalesHistoryMacro.ts",
-      "filtra:supabase/functions/quote-followup-reminders/index.ts",
-      "filtra:supabase/functions/quote-sync/index.ts"
+      "filtra:supabase/functions/quote-followup-reminders/index.ts"
      ],
      "novo": [
       "escreve:recovery/src-legacy/src/hooks/useSellerCarts.ts"
@@ -365744,7 +365845,6 @@
       "compara:src/lib/auth/invoke-full-scope.ts",
       "compara:src/lib/inventory/future-stock-stats.ts",
       "compara:src/pages/admin/DevChallengeExamplesPage.tsx",
-      "compara:src/pages/quotes/quote-view/QuoteBitrixSync.ts",
       "escreve:src/components/quotes/QuoteViewActionsMenu.tsx",
       "escreve:src/lib/auth/invoke-full-scope.ts",
       "escreve:src/pages/admin/DevChallengeExamplesPage.tsx",
@@ -366132,7 +366232,8 @@
       "filtra:supabase/functions/magazine-reader-state-write/index.ts"
      ],
      "open": [
-      "compara:src/lib/system/pipeline-observability.ts"
+      "compara:src/lib/system/pipeline-observability.ts",
+      "compara:src/types/crmDeals.ts"
      ],
      "WARNING": [
       "compara:src/lib/system/pipeline-observability.ts"
@@ -366152,6 +366253,12 @@
      "slow": [
       "compara:src/pages/auth/SSOCallbackPage.tsx",
       "compara:supabase/functions/_shared/external-db-telemetry.ts"
+     ],
+     "won": [
+      "compara:src/types/crmDeals.ts"
+     ],
+     "lost": [
+      "compara:src/types/crmDeals.ts"
      ],
      "queued": [
       "compara:supabase/functions/_shared/ci-vitality.ts"
@@ -366271,7 +366378,6 @@
       "compara:src/hooks/auth/useRBAC.tsx",
       "compara:src/lib/auth/visibility-scope.ts",
       "compara:src/pages/admin/AdminUsuariosPage.tsx",
-      "escreve:supabase/functions/bitrix-sync/handler_characterization_test.ts",
       "escreve:tests/edge-functions/live/descriptors.ts"
      ],
      "agent": [
@@ -366321,7 +366427,6 @@
      ],
      "authenticated": [
       "escreve:src/lib/rbac/route-matrix.ts",
-      "escreve:supabase/functions/bitrix-sync/handler_characterization_test.ts",
       "escreve:supabase/functions/crm-db-bridge/scope_integration_test.ts",
       "escreve:tests/edge-functions/live/descriptors.ts"
      ],
@@ -366549,6 +366654,12 @@
      ],
      "preview": [
       "compara:src/components/quotes/PdfGenerationDialog.tsx"
+     ],
+     "won": [
+      "compara:src/types/crmDeals.ts"
+     ],
+     "lost": [
+      "compara:src/types/crmDeals.ts"
      ]
     },
     "state": {
@@ -372320,11 +372431,6 @@
     ]
    },
    {
-    "table": "bitrix_deals",
-    "issue": "RLS ligado sem nenhuma política → só service_role acessa",
-    "files": []
-   },
-   {
     "table": "categories",
     "issue": "RLS ligado sem nenhuma política → só service_role acessa",
     "files": [
@@ -372973,8 +373079,6 @@
    "supabase/functions/asia-ingestion/index.ts",
    "supabase/functions/audit-suite/index.ts",
    "supabase/functions/backfill-image-dimensions/index.ts",
-   "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-   "supabase/functions/bitrix-sync/index.ts",
    "supabase/functions/bulk-random-passwords/index.ts",
    "supabase/functions/cart-concurrency/index.ts",
    "supabase/functions/cart-limit/index.ts",
@@ -373039,7 +373143,6 @@
    "supabase/functions/quote-followup-reminders/index.ts",
    "supabase/functions/quote-sync-promo-champions/index.test.ts",
    "supabase/functions/quote-sync-promo-champions/index.ts",
-   "supabase/functions/quote-sync/index.ts",
    "supabase/functions/receive-crm-callback/index.test.ts",
    "supabase/functions/receive-crm-callback/index.ts",
    "supabase/functions/rls-audit/index.ts",
@@ -373055,7 +373158,6 @@
    "supabase/functions/simulation-orchestrator/handler_characterization_test.ts",
    "supabase/functions/step-up-verify/index.ts",
    "supabase/functions/sync-external-db/index.ts",
-   "supabase/functions/sync-quote-bitrix/index.ts",
    "supabase/functions/test-inventory-orchestrator/index.ts",
    "supabase/functions/tests/crm-callback-alerts-cron_test.ts",
    "supabase/functions/tests/crm-callback-contrato-champions_test.ts",
@@ -373785,6 +373887,7 @@
    "supabase/migrations/20261220193000_medallion_1_5_ingestao_asia_fast_sync_bronze_prata_ouro.sql",
    "supabase/migrations/20261221090000_fn_promote_padronizacao_backlink_restaurado.sql",
    "supabase/migrations/20261221100000_alcada_desconto_por_valor.sql",
+   "supabase/migrations/20261221120000_crm_deals_quote_sync.sql",
    "supabase/migrations/20261222120000_fix_cleanup_webhook_logs_column_and_cron.sql",
    "supabase/migrations/20261222130000_quote_public_approval_portal.sql",
    "supabase/migrations/20261222140000_public_quote_portal.sql",
@@ -373807,6 +373910,7 @@
    "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
    "supabase/migrations/20261226020100_pesos_e_medidas_corrigidos.sql",
    "supabase/migrations/20261226040000_preco_conferido_pela_api.sql",
+   "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql",
    "supabase/rollbacks/20260611014515_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260611124000_fn_dryrun_standardize_supplier_real_rollback.sql",
    "supabase/rollbacks/20260916200000_rollback.sql",
@@ -373934,6 +374038,8 @@
    "tests/sql/anon-codigo-fornecedor/run-tests.py",
    "tests/sql/approved_plan_execution_test.sql",
    "tests/sql/contract_smoke_schema.sql",
+   "tests/sql/crm-deal-stage/fixture.sql",
+   "tests/sql/crm-deal-sync/fixture.sql",
    "tests/sql/custom-kits-rls/fixture.sql",
    "tests/sql/depara-categoria/fixture.sql",
    "tests/sql/esteira/06_desativacao.sql",
@@ -374378,6 +374484,7 @@
    "fn_sync_product_view_count",
    "fn_sync_products_videos_cache",
    "fn_sync_profile_role_from_user_roles",
+   "fn_sync_quote_to_crm",
    "fn_sync_search_analytics_seller_id",
    "fn_sync_set_image_url",
    "fn_sync_sku_promo",
@@ -395624,6 +395731,70 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "crm_deals",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "crm_deal_items",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "crm_deals",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "crm_deal_items",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "crm_deals",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "crm_deal_items",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_sync_quote_to_crm",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_sync_quote_to_crm",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "cleanup_webhook_logs",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -396364,6 +396535,22 @@
     "objkind": "table",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_update_crm_deal_stage",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_update_crm_deal_stage",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql"
    },
    {
     "kind": "revoke",
@@ -402672,11 +402859,6 @@
    },
    {
     "kind": "coluna",
-    "msg": "coluna `bitrix_id` usada no código não existe no schema de `profiles`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
     "msg": "coluna `count` usada no código não existe no schema de `profiles`",
     "where": []
    },
@@ -402828,6 +403010,16 @@
    {
     "kind": "coluna",
     "msg": "coluna `created_at` usada no código não existe no schema de `quotes`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `crm_deal_id` usada no código não existe no schema de `quotes`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `crm_synced_at` usada no código não existe no schema de `quotes`",
     "where": []
    },
    {
@@ -403659,6 +403851,20 @@
    },
    {
     "kind": "tabela",
+    "msg": "tabela `crm_deal_items` usada no código não existe nas migrations/types do repo",
+    "where": [
+     "src/hooks/crm/useCrmDeals.ts"
+    ]
+   },
+   {
+    "kind": "tabela",
+    "msg": "tabela `crm_deals` usada no código não existe nas migrations/types do repo",
+    "where": [
+     "src/hooks/crm/useCrmDeals.ts"
+    ]
+   },
+   {
+    "kind": "tabela",
     "msg": "tabela `crm_seller_identity_links` usada no código não existe nas migrations/types do repo",
     "where": [
      "supabase/functions/crm-db-bridge/index.ts",
@@ -403869,13 +404075,6 @@
    },
    {
     "kind": "tabela",
-    "msg": "tabela `sync_logs` usada no código não existe nas migrations/types do repo",
-    "where": [
-     "supabase/functions/bitrix-sync/index.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
     "msg": "tabela `t` usada no código não existe nas migrations/types do repo",
     "where": [
      "scripts/ai-context/cenarios.mjs",
@@ -404078,11 +404277,6 @@
     "where": [
      "src/hooks/collections/useB2bCollections.ts"
     ]
-   },
-   {
-    "kind": "rls",
-    "msg": "`bitrix_deals`: RLS ligado sem nenhuma política → só service_role acessa",
-    "where": []
    },
    {
     "kind": "rls",
@@ -404742,6 +404936,13 @@
    },
    {
     "kind": "edge",
+    "msg": "edge function `quote-sync` invocada mas não existe em supabase/functions/",
+    "where": [
+     "recovery/src-legacy/src/hooks/useQuotes.ts"
+    ]
+   },
+   {
+    "kind": "edge",
     "msg": "edge function `runtime-fn` invocada mas não existe em supabase/functions/",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -404774,6 +404975,14 @@
     "msg": "edge function `ssot-ignored` invocada mas não existe em supabase/functions/",
     "where": [
      "scripts/__tests__/check-invoke-direct-calls.test.mjs"
+    ]
+   },
+   {
+    "kind": "edge",
+    "msg": "edge function `sync-quote-bitrix` invocada mas não existe em supabase/functions/",
+    "where": [
+     "recovery/src-legacy/src/pages/quote-view/QuoteActionHandlers.ts",
+     "recovery/src-legacy/src/pages/quote-view/QuoteBitrixSync.ts"
     ]
    },
    {
@@ -415240,18 +415449,17 @@
   },
   "e2e/flows/p0/03-quote-blocked.spec.ts": {
    "path": "e2e/flows/p0/03-quote-blocked.spec.ts",
-   "lines": 47,
+   "lines": 41,
    "is_test": true,
    "rule_comments": [
     "Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid."
    ],
-   "doc": "P0 — Orçamento bloqueado: CRM/Bitrix offline durante criação ou aprovação. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
+   "doc": "P0 — Orçamento bloqueado: CRM offline durante criação ou aprovação. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
    "temporal": [
     ").toBeVisible({ timeout: 15_000 });"
    ],
    "tests": [
     "P0 — Orçamento bloqueado",
-    "bitrix-sync 502: orçamento é salvo localmente e enfileirado para retry",
     "crm-db-bridge 503: seletor de empresa cai pra busca local sem travar",
     "aprovação pública: token inválido NÃO expõe outros orçamentos"
    ]
@@ -415394,12 +415602,11 @@
   },
   "e2e/flows/p0/_mocks.ts": {
    "path": "e2e/flows/p0/_mocks.ts",
-   "lines": 65,
+   "lines": 59,
    "exports": [
     "function mockEdgeFunctionFailure",
     "function mockExternalDbOffline",
     "function mockCrmBridgeOffline",
-    "function mockBitrixWebhookFail",
     "function mockAllEdgeFunctions5xx",
     "function mockSessionExpired"
    ],
@@ -432184,7 +432391,7 @@
   },
   "scripts/freight-quest-load-test.mjs": {
    "path": "scripts/freight-quest-load-test.mjs",
-   "lines": 374,
+   "lines": 364,
    "env": [
     "ALLOW_PROD_LOAD",
     "DRY_RUN",
@@ -432275,7 +432482,7 @@
   },
   "scripts/fuzz-testing.mjs": {
    "path": "scripts/fuzz-testing.mjs",
-   "lines": 591,
+   "lines": 578,
    "exports": [
     "function serializeFuzzPayload"
    ],
@@ -432417,11 +432624,6 @@
      "body": "return fieldFuzz({ action: \"simulate\", scenario_id: \"s1\" }, [\"action\", \"scenario_id\"]);"
     },
     {
-     "name": "generateQuoteSyncPayloads",
-     "params": "",
-     "body": "const valid = { quote_id: \"550e8400-e29b-41d4-a716-446655440001\", action: \"recalculate\" }; const p = [...missingFieldsMatrix(valid)]; // UUID corpus para quote_id for (const uuid of UUID_CORPUS) p.push({ ...valid, quote_id: uuid }); // SQL injection em action for (const sql of SQL_INJECTIONS.slice(0, 4)) p.push({ ...valid, action: sql }); // Ações inválidas for (const a of [\"fly\", \"drop\", \"\", null, 0]) p.push({ ...valid, action: a }); p.push({}, valid); return p;"
-    },
-    {
      "name": "generateValidateAccessV2Payloads",
      "params": "",
      "body": "const valid = { user_id: \"550e8400-e29b-41d4-a716-446655440001\", resource: \"quotes\", action: \"read\" }; const p = [...missingFieldsMatrix(valid)]; for (const uuid of UUID_CORPUS) p.push({ ...valid, user_id: uuid }); for (const xss of XSS_PAYLOADS.slice(0, 4)) p.push({ ...valid, resource: xss }); for (const sql of SQL_INJECTIONS.slice(0, 3)) p.push({ ...valid, action: sql }); for (const type of TYPE_CONFUSIONS) p.push({ ...valid, user_id: type }); p.push({}, valid); return p;"
@@ -432435,6 +432637,11 @@
      "name": "generateStepUpVerifyPayloads",
      "params": "",
      "body": "const valid = { [REDACTED], purpose: \"admin_action\" }; const p = [...missingFieldsMatrix(valid)]; for (const sql of SQL_INJECTIONS.slice(0, 4)) p.push({ ...valid, token: sql }); for (const xss of XSS_PAYLOADS.slice(0, 3)) p.push({ ...valid, purpose: xss }); for (const type of TYPE_CONFUSIONS) p.push({ ...valid, token: type }); p.push({}, valid); return p;"
+    },
+    {
+     "name": "generateVerify2faPayloads",
+     "params": "",
+     "body": "const valid = { user_id: \"550e8400-e29b-41d4-a716-446655440001\", code: \"123456\" }; const p = [...missingFieldsMatrix(valid)]; for (const uuid of UUID_CORPUS) p.push({ ...valid, user_id: uuid }); // Código inválido (< 6 dígitos, não numérico, muito longo, SQL) for (const code of [\"12345\", \"abc\", \"\", \"1234567\", \"' OR '1'='1\", null, 0]) { p.push({ ...valid, code }); } p.push({}, valid); return p;"
     }
    ],
    "uses_service_role": true
@@ -432697,7 +432904,7 @@
   },
   "scripts/massive-load-test.mjs": {
    "path": "scripts/massive-load-test.mjs",
-   "lines": 237,
+   "lines": 231,
    "env": [
     "ALLOW_PROD_LOAD",
     "DRY_RUN",
@@ -432735,7 +432942,7 @@
   },
   "scripts/migrate-edge-cors-allowlist.mjs": {
    "path": "scripts/migrate-edge-cors-allowlist.mjs",
-   "lines": 167,
+   "lines": 166,
    "doc": "!/usr/bin/env node",
    "side_effects": [
     ".add(\"getCorsHeaders\""
@@ -454526,7 +454733,7 @@
   },
   "src/components/layout/SidebarReorganized.tsx": {
    "path": "src/components/layout/SidebarReorganized.tsx",
-   "lines": 475,
+   "lines": 482,
    "exports": [
     "const SidebarReorganized"
    ],
@@ -456824,7 +457031,7 @@
   },
   "src/components/navigation/Breadcrumbs.tsx": {
    "path": "src/components/navigation/Breadcrumbs.tsx",
-   "lines": 162,
+   "lines": 163,
    "exports": [
     "interface BreadcrumbItem",
     "function Breadcrumbs",
@@ -462762,9 +462969,9 @@
   },
   "src/components/quotes/QuotesStatusChips.tsx": {
    "path": "src/components/quotes/QuotesStatusChips.tsx",
-   "lines": 439,
+   "lines": 442,
    "exports": [
-    "const isSyncedToBitrix",
+    "const isSyncedToCrm",
     "const isAwaitingDiscountApproval",
     "const isDiscountApproved",
     "const isDiscountRejected",
@@ -474332,7 +474539,7 @@
   },
   "src/hooks/crm/index.ts": {
    "path": "src/hooks/crm/index.ts",
-   "lines": 8,
+   "lines": 9,
    "doc": "Exporting all hooks from crm"
   },
   "src/hooks/crm/useClientTopProducts.ts": {
@@ -474397,6 +474604,156 @@
     "staleTime: 10 * 60 * 1000,",
     "staleTime: 15 * 60 * 1000,",
     "staleTime: 5 * 60 * 1000,"
+   ]
+  },
+  "src/hooks/crm/useCrmDeals.ts": {
+   "path": "src/hooks/crm/useCrmDeals.ts",
+   "lines": 202,
+   "exports": [
+    "const crmDealsQueryKey",
+    "function crmDealQueryKey",
+    "function useCrmDeals",
+    "interface CrmDealWithItems",
+    "function useCrmDeal",
+    "interface UpdateCrmDealStageInput",
+    "type UpdateCrmDealStageResult",
+    "function useUpdateCrmDealStage"
+   ],
+   "tables": [
+    {
+     "table": "crm_deals",
+     "op": "select"
+    },
+    {
+     "table": "crm_deals",
+     "op": "select"
+    },
+    {
+     "table": "crm_deal_items",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "crm_deals": [
+     "amount",
+     "client_company",
+     "client_email",
+     "client_id",
+     "client_name",
+     "client_phone",
+     "closed_at",
+     "contact_id",
+     "created_at",
+     "created_by",
+     "currency",
+     "deal_number",
+     "deleted_at",
+     "id",
+     "last_synced_at",
+     "organization_id",
+     "pdf_url",
+     "quote_id",
+     "quote_number",
+     "seller_id",
+     "source",
+     "stage",
+     "stage_source",
+     "status",
+     "title",
+     "updated_at"
+    ],
+    "crm_deal_items": [
+     "color_name",
+     "created_at",
+     "deal_id",
+     "id",
+     "product_id",
+     "product_name",
+     "product_sku",
+     "quantity",
+     "quote_item_id",
+     "subtotal",
+     "unit_price"
+    ]
+   },
+   "errors": [
+    "Resposta inesperada ao atualizar a etapa do negócio.",
+    "Resposta inválida ao carregar o negócio do CRM Promo.",
+    "Resposta inválida ao carregar os itens do negócio.",
+    "Resposta inválida ao carregar os negócios do CRM Promo."
+   ],
+   "zod": [
+    {
+     "name": "crmDealStageSchema",
+     "kind": "enum",
+     "body": "[ 'new', 'qualified', 'proposal_sent', 'negotiation', 'won', 'lost', ]",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "crmDealStatusSchema",
+     "kind": "enum",
+     "body": "['open', 'won', 'lost']",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "crmDealStageSourceSchema",
+     "kind": "enum",
+     "body": "['quote', 'manual']",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "crmDealRowSchema",
+     "kind": "object",
+     "body": "{ id: z.string(), quote_id: z.string(), deal_number: z.coerce.number().nullable(), organization_id: z.string().nullable(), title: z.string(), stage: crmDealStageSchema, status: crmDealStatusSchema, stage_source: crmDealStageSourceSchema, amount: z.coerce.number(), currency: z.string(), quote_number: z.string().nullable(), client_id: z.string().nullable(), contact_id: z.string().nullable(), client_name: z.string().nullable(), client_company: z.string().nullable(), client_email: z.string().nullable(), client_phone: z.string().nullable(), seller_id: z.string().nullable(), pdf_url: z.string().nullable(), source: z.string(), created_by: z.string().nullable(), created_at: z.string(), updated_at: z.string(), last_synced_at: z.string(), closed_at: z.string().nullable(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "crmDealItemRowSchema",
+     "kind": "object",
+     "body": "{ id: z.string(), deal_id: z.string(), quote_item_id: z.string().nullable(), product_id: z.string().nullable(), product_sku: z.string().nullable(), product_name: z.string(), color_name: z.string().nullable(), quantity: z.coerce.number(), unit_price: z.coerce.number(), subtotal: z.coerce.number(), created_at: z.string(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "crmDealStageUpdateResultSchema",
+     "kind": "object",
+     "body": "{ ok: z.boolean(), code: z.string().optional(), error: z.string().optional(), deal_id: z.string().optional(), deal_number: z.coerce.number().nullable().optional(), stage: crmDealStageSchema.optional(), status: crmDealStatusSchema.optional(), stage_source: crmDealStageSourceSchema.optional(), unchanged: z.boolean().optional(), message: z.string().optional(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "parsed",
+     "kind": "array",
+     "body": "crmDealRowSchema",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "parsedItems",
+     "kind": "array",
+     "body": "crmDealItemRowSchema",
+     "refines": [],
+     "chain": []
+    }
+   ],
+   "rule_comments": [
+    "* Substituto do Bitrix24: o negócio é criado/atualizado pela RPC",
+    "movida pelo funil pela RPC `fn_update_crm_deal_stage` — a permissão de",
+    "* Move o negócio para outra etapa do funil. Fechar em `won`/`lost` zera ou",
+    "atualiza a lista e o detalhe do negócio."
+   ],
+   "doc": "Hooks dos negócios do CRM interno (`public.crm_deals`). Substituto do Bitrix24: o negócio é criado/atualizado pela RPC `fn_sync_quote_to_crm` (enviado pelo orçamento). A etapa também pode ser movida pelo funil pela RPC `fn_update_crm_deal_stage` — a permissão de quem pode mover vive no banco (vended …",
+   "hooks": [
+    "useCrmDeals",
+    "useCrmDeal",
+    "useUpdateCrmDealStage"
+   ],
+   "pagination": [
+    "500"
    ]
   },
   "src/hooks/crm/useProdutoRamoAtividade.ts": {
@@ -474498,6 +474855,17 @@
    "hooks": [
     "useRamosAdministracao",
     "useImpactoProdutos"
+   ]
+  },
+  "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx": {
+   "path": "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
+   "lines": 84,
+   "is_test": true,
+   "tests": [
+    "useUpdateCrmDealStage",
+    "chama a RPC com o negócio e a etapa e invalida lista e detalhe",
+    "propaga a recusa do banco sem invalidar a tela",
+    "propaga erro de transporte da RPC"
    ]
   },
   "src/hooks/customization/useCustomizationCollapsePrefs.ts": {
@@ -485254,7 +485622,7 @@
   },
   "src/hooks/quotes/quoteTypes.ts": {
    "path": "src/hooks/quotes/quoteTypes.ts",
-   "lines": 151,
+   "lines": 154,
    "exports": [
     "interface QuoteItemPersonalization",
     "interface QuoteItem",
@@ -485267,6 +485635,7 @@
     "* Margem de negociação interna 0–50% (default 0). Infla o subtotal apresentado para criar margem psicológica de desconto. NUNCA exposto ao cliente. */",
     "* Subtotal real (sem markup). Calculado pelo trigger; somente leitura. */",
     "* Desconto efetivo real vs real_subtotal (validado contra alçada). Somente leitura. */",
+    "* Negócio do CRM interno (substituto do Bitrix24). */",
     "* ISO timestamp da última resposta de aprovação de desconto (espelho do DAR). */"
    ],
    "doc": "quoteTypes — Tipos de domínio para orçamentos",
@@ -486340,7 +486709,7 @@
   },
   "src/hooks/quotes/useQuotes.ts": {
    "path": "src/hooks/quotes/useQuotes.ts",
-   "lines": 416,
+   "lines": 369,
    "exports": [
     "function useQuotes"
    ],
@@ -486351,9 +486720,6 @@
     "Erro ao criar orçamento",
     "Erro ao duplicar",
     "Erro ao excluir orçamento",
-    "Erro ao sincronizar",
-    "Erro ao testar webhook",
-    "Falha na conexão com N8N",
     "Orçamento não encontrado",
     "Usuario nao autenticado"
    ],
@@ -487225,7 +487591,7 @@
   },
   "src/hooks/quotes/__tests__/useQuotes.test.ts": {
    "path": "src/hooks/quotes/__tests__/useQuotes.test.ts",
-   "lines": 274,
+   "lines": 270,
    "is_test": true,
    "doc": "Testes — useQuotes CRUD principal de orçamentos com Realtime subscription (BUG-NEW-02). 324 linhas de lógica; testes cobrem as invariantes críticas: - Estado inicial quando user=null: queries desabilitadas - Expõe as 14 funções/propriedades esperadas - user=null: disabled queries, sem Realtime subsc …",
    "tests": [
@@ -509233,6 +509599,127 @@
     "useCollectionsPageState"
    ]
   },
+  "src/pages/crm/CrmDealDetailPage.tsx": {
+   "path": "src/pages/crm/CrmDealDetailPage.tsx",
+   "lines": 417,
+   "exports": [
+    "function CrmDealDetailPage"
+   ],
+   "navigates": [
+    "/crm/negocios",
+    "/orcamentos/"
+   ],
+   "errors": [
+    ";\nimport { Skeleton } from ",
+    "Não foi possível mover o negócio."
+   ]
+  },
+  "src/pages/crm/CrmDealsPage.tsx": {
+   "path": "src/pages/crm/CrmDealsPage.tsx",
+   "lines": 357,
+   "exports": [
+    "function CrmDealsPage"
+   ],
+   "navigates": [
+    "/crm/negocios/",
+    "/orcamentos",
+    "/orcamentos/"
+   ],
+   "errors": [
+    ";\nimport { Skeleton } from "
+   ],
+   "params": [
+    {
+     "name": "ALL_STAGES",
+     "value": "'all'"
+    }
+   ]
+  },
+  "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx": {
+   "path": "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+   "lines": 266,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/crm/negocios",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/crm/negocios/:dealId",
+     "component": "CrmDealDetailPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/orcamentos/:id",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "tests": [
+    "CrmDealDetailPage",
+    "mostra skeleton durante o carregamento",
+    "mostra erro com ação de tentar novamente",
+    "mostra não encontrado quando o negócio não existe ou não é visível",
+    "renderiza os dados do negócio, itens e total",
+    "expõe o link do PDF da proposta quando existe",
+    "não mostra link de PDF quando o negócio não tem PDF",
+    "abre o orçamento de origem ao clicar em Abrir orçamento",
+    "volta para a lista ao clicar em Negócios",
+    "mostra a etapa atual e que ela veio do orçamento",
+    "indica quando a etapa foi ajustada manualmente no funil",
+    "move o negócio para outra etapa e avisa quando dá certo",
+    "mostra o erro do banco quando a mudança de etapa é recusada",
+    "desabilita o seletor de etapa enquanto está salvando"
+   ]
+  },
+  "src/pages/crm/__tests__/CrmDealsPage.test.tsx": {
+   "path": "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+   "lines": 183,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/crm/negocios",
+     "component": "CrmDealsPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/crm/negocios/:dealId",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/orcamentos",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/orcamentos/:id",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "tests": [
+    "CrmDealsPage",
+    "mostra skeleton durante o carregamento",
+    "mostra erro com ação de tentar novamente",
+    "mostra estado vazio quando não há negócios",
+    "lista os negócios com número, título, cliente e valor",
+    "filtra pela etapa informada na URL",
+    "filtra pela busca informada na URL",
+    "mostra estado vazio de filtro quando nada casa",
+    "abre o orçamento de origem ao clicar em Orçamento",
+    "abre o detalhe do negócio ao clicar no card",
+    "dispara refetch ao clicar em Atualizar"
+   ]
+  },
   "src/pages/dev/AlertDialogHarness.tsx": {
    "path": "src/pages/dev/AlertDialogHarness.tsx",
    "lines": 62,
@@ -513911,7 +514398,7 @@
   },
   "src/pages/quotes/QuoteViewPage.tsx": {
    "path": "src/pages/quotes/QuoteViewPage.tsx",
-   "lines": 507,
+   "lines": 509,
    "exports": [
     "function QuoteViewPage"
    ],
@@ -514837,42 +515324,13 @@
   },
   "src/pages/quotes/quote-view/QuoteActionHandlers.ts": {
    "path": "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
-   "lines": 239,
+   "lines": 69,
    "exports": [
     "function formatCurrency",
     "function calcPersTotal",
     "function formatCNPJ",
     "function handleDownloadPDF",
-    "function buildWhatsAppUrl",
-    "function handleSyncBitrix"
-   ],
-   "tables": [
-    {
-     "table": "quotes",
-     "op": "ref"
-    }
-   ],
-   "storage": [
-    "art-files"
-   ],
-   "errors": [
-    "${itemsSemBitrixId.length} produto(s) excluído(s) da sincronização",
-    "Empresa sem ID Bitrix24",
-    "Nenhum produto com ID Bitrix24",
-    "Orçamento sem identificador válido",
-    "Rascunho não pode ser sincronizado"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "sent",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "draft",
-     "kind": "compara"
-    }
+    "function buildWhatsAppUrl"
    ],
    "doc": "QuoteViewPage action handlers — extracted for modularity",
    "calc_fns": [
@@ -514888,34 +515346,38 @@
     }
    ]
   },
-  "src/pages/quotes/quote-view/QuoteBitrixSync.ts": {
-   "path": "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
-   "lines": 234,
+  "src/pages/quotes/quote-view/QuoteCrmSync.ts": {
+   "path": "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+   "lines": 192,
    "exports": [
     "const QUOTE_PDF_SIGNED_URL_TTL_SECONDS",
-    "function normalizeBitrixQuoteId",
-    "function syncQuoteToBitrix"
+    "type CrmSyncResult",
+    "function syncQuoteToCrm"
    ],
    "tables": [
     {
      "table": "quotes",
-     "op": "update"
+     "op": "ref"
     }
    ],
-   "table_cols": {
-    "quotes": [
-     "id"
-    ]
-   },
    "storage": [
     "art-files"
    ],
    "errors": [
-    "${itemsSemBitrixId.length} produto(s) excluído(s) da sincronização",
-    "Empresa sem ID Bitrix24",
-    "Nenhum produto com ID Bitrix24",
-    "Orçamento em status final não pode ser sincronizado com o Bitrix24",
-    "Orçamento sem identificador válido"
+    "Enviado ao CRM Promo, mas o status do orçamento não foi atualizado",
+    "Orçamento em status final não pode ser enviado ao CRM Promo",
+    "Orçamento sem identificador válido",
+    "Orçamento sem itens",
+    "Resposta inesperada do servidor ao enviar ao CRM Promo."
+   ],
+   "zod": [
+    {
+     "name": "crmSyncResultSchema",
+     "kind": "object",
+     "body": "{ ok: z.boolean(), code: z.string().optional(), error: z.string().optional(), message: z.string().optional(), deal_id: z.string().optional(), deal_number: z.coerce.number().nullable().optional(), stage: z.string().optional(), status: z.string().optional(), quote_id: z.string().optional(), quote_number: z.string().optional(), }",
+     "refines": [],
+     "chain": []
+    }
    ],
    "status_values": [
     {
@@ -514925,18 +515387,8 @@
     },
     {
      "field": "status",
-     "value": "approved",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "converted",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "cancelled",
-     "kind": "compara"
+     "value": "sent",
+     "kind": "escreve"
     },
     {
      "field": "status",
@@ -514944,7 +515396,11 @@
      "kind": "compara"
     }
    ],
-   "doc": "Bitrix sync logic extracted from QuoteViewPage"
+   "rule_comments": [
+    "* Chama a RPC `public.fn_sync_quote_to_crm`, que cria/atualiza o negócio",
+    "`quotes.crm_deal_id`. A RPC valida sessão e permissão no banco."
+   ],
+   "doc": "Envio do orçamento ao CRM interno da Promo Brindes (substituto do Bitrix24). Chama a RPC `public.fn_sync_quote_to_crm`, que cria/atualiza o negócio (`crm_deals` + `crm_deal_items`) de forma idempotente por `quote_id` e grava `quotes.crm_deal_id`. A RPC valida sessão e permissão no banco. O PDF da pr …"
   },
   "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx": {
    "path": "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx",
@@ -514955,12 +515411,20 @@
   },
   "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts": {
    "path": "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
-   "lines": 82,
+   "lines": 106,
    "exports": [
     "function syncQuoteToPromoChampions"
    ],
    "errors": [
+    "Enviado ao Promo Champions, mas o status não foi atualizado para Enviado",
     "Orçamento sem identificador válido"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "sent",
+     "kind": "escreve"
+    }
    ],
    "doc": "Promo Champions sync ? chama o edge `quote-sync-promo-champions`, que l? o or?amento COMPLETO no banco (cabe?alho + itens + grava??es) e faz POST em `receive-quote-webhook` do Promo Champions com `x-api-key` = `QUOTE_SYNC_API_KEY`. N?o passa pelo `webhook-dispatcher`/`outbound_webhooks`: aquele cana …"
   },
@@ -515024,14 +515488,14 @@
   },
   "src/pages/quotes/quote-view/useQuoteViewData.ts": {
    "path": "src/pages/quotes/quote-view/useQuoteViewData.ts",
-   "lines": 384,
+   "lines": 352,
    "exports": [
     "const QUOTE_VIEW_LOAD_TIMEOUT_MS",
     "function useQuoteViewData"
    ],
    "errors": [
+    "Erro ao enviar ao CRM Promo",
     "Erro ao gerar PDF",
-    "Erro ao sincronizar com Bitrix24",
     "Erro ao sincronizar com Promo Champions",
     "Falha ao sincronizar em ambos os destinos",
     "Não foi possível carregar o orçamento",
@@ -515064,33 +515528,11 @@
     "useQuoteViewData"
    ]
   },
-  "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts": {
-   "path": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
-   "lines": 234,
-   "is_test": true,
-   "rule_comments": [
-    "* Fuzz exaustivo — handleSyncBitrix regra \"só proposta sincroniza\".",
-    "Não deve ter emitido a mensagem de rascunho — a de id vem primeiro."
-   ],
-   "tests": [
-    "handleSyncBitrix — fuzz de status",
-    "todos os 10 status canônicos: só draft bloqueia",
-    "valores esdrúxulos de status (case, whitespace, tipos errados) NÃO são tratados como draft",
-    "quote.id ausente bloqueia ANTES do check de draft (precedência preservada)",
-    "não muta o quote original ao bloquear rascunho",
-    "idempotência: 5 chamadas seguidas com draft não vazam side-effects",
-    "concorrência: 20 chamadas paralelas com draft — zero side-effects"
-   ]
-  },
   "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts": {
    "path": "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
-   "lines": 363,
+   "lines": 82,
    "is_test": true,
-   "rule_comments": [
-    "Quote with one item that HAS a bitrix_product_id (required for itensSincronizaveis check)",
-    "Warning must be logged so the failure is diagnosable"
-   ],
-   "doc": "Testes — QuoteActionHandlers Invariantes testadas: - formatCurrency: formata valor em BRL - calcPersTotal: retorna total_cost diretamente (sem recalcular por qty) - formatCNPJ: formata 14 dígitos corretamente - buildWhatsAppUrl: link de proposta não promete aprovação pública (FT-022) - handleSyncBit …",
+   "doc": "Testes — QuoteActionHandlers Invariantes testadas: - formatCurrency: formata valor em BRL - calcPersTotal: retorna total_cost diretamente (sem recalcular por qty) - formatCNPJ: formata 14 dígitos corretamente - buildWhatsAppUrl: link de proposta não promete aprovação pública (FT-022)",
    "tests": [
     "formatCurrency",
     "formata valor em BRL",
@@ -515099,17 +515541,29 @@
     "formatCNPJ",
     "formata 14 dígitos no padrão CNPJ",
     "retorna o valor original quando nao tem 14 digitos",
-    "handleSyncBitrix",
-    "lanca quando Bitrix invoke retorna error",
-    "chama setQuote apos sync bem-sucedido",
-    "envia ao sync-quote-bitrix o link ASSINADO do PDF (7 dias), nunca a URL pública",
-    "BUG-SYNC-STATUS-SILENT-FAIL: loga warning e nao lanca quando CRM status update falha pos-sync",
-    "nao sincroniza quando status e draft (regra de negocio)",
     "buildWhatsAppUrl",
     "usa o rótulo ",
     "não promete aprovação: /orcamentos/:id é rota protegida",
     "sem link, monta mensagem sem a seção de link",
     "sem telefone cai no seletor de contato do wa.me"
+   ]
+  },
+  "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts": {
+   "path": "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+   "lines": 250,
+   "is_test": true,
+   "doc": "Testes — QuoteCrmSync (substituto do Bitrix24 no envio do orçamento) Invariantes: - recusa status final e orçamento sem itens sem chamar a RPC - sucesso: marca synced_to_bitrix, grava crm_deal_id, transiciona para sent - RPC ok:false / erro de RPC → lança e loga sync_error - falha de PDF não impede …",
+   "tests": [
+    "syncQuoteToCrm",
+    "envia ao CRM e marca o orçamento como sincronizado",
+    "recusa status final sem chamar a RPC",
+    "recusa orçamento sem itens",
+    "lança e loga sync_error quando a RPC nega permissão",
+    "lança quando a RPC retorna erro de transporte",
+    "lança e loga sync_error quando a RPC retorna resposta inesperada",
+    "segue sem pdf_url quando a geração do PDF falha",
+    "mantém sucesso mesmo quando o update de status falha",
+    "não muda o status quando o orçamento já está em sent"
    ]
   },
   "src/pages/quotes/quote-view/__tests__/QuotePdfPreviewTrigger.test.tsx": {
@@ -515609,7 +516063,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 190,
+   "lines": 192,
    "exports": [
     "function AppRoutes"
    ],
@@ -516301,9 +516755,33 @@
     "* Deve ser montado LAST em AppRoutes para preservar a precedência."
    ]
   },
+  "src/routes/crm-routes.tsx": {
+   "path": "src/routes/crm-routes.tsx",
+   "lines": 17,
+   "exports": [
+    "const crmRoutes"
+   ],
+   "routes": [
+    {
+     "path": "/crm/negocios",
+     "component": "CrmDealsPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/crm/negocios/:dealId",
+     "component": "CrmDealDetailPage",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "rule_comments": [
+    "(`fn_sync_quote_to_crm`); `/crm/negocios/:dealId` abre o negócio com itens"
+   ]
+  },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 334,
+   "lines": 340,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -516334,6 +516812,8 @@
     "const QuotesKanbanPage",
     "const QuoteTemplatesPage",
     "const FollowUpsPage",
+    "const CrmDealsPage",
+    "const CrmDealDetailPage",
     "const AdminUsuariosPage",
     "const DiscountRequestDetailPage",
     "const AdminProdutosSemFotoPage",
@@ -516362,9 +516842,7 @@
     "const AdminSessionsPage",
     "const AdminDiagnosticosPage",
     "const AdminDadosBackendPage",
-    "const AdminExternalDbPage",
-    "const AdminVideoVariantsPage",
-    "const AdminAiUsagePage"
+    "const AdminExternalDbPage"
    ],
    "doc": "Centralized lazy-loaded page imports. All page components are loaded via lazyWithRetry for code-splitting and resilient fetch retry on network failures. Organized by area for navigability."
   },
@@ -517891,6 +518369,8 @@
      "client_response_notes",
      "contact_id",
      "created_at",
+     "crm_deal_id",
+     "crm_synced_at",
      "delivery_time",
      "discount_amount",
      "discount_approval_status",
@@ -519761,6 +520241,95 @@
    ],
    "doc": "Tipos do CRM externo (pgxfvjmuubtbowutlide) Fonte única de verdade para dados de clientes/empresas Schema mapeado diretamente do banco externo real"
   },
+  "src/types/crmDeals.ts": {
+   "path": "src/types/crmDeals.ts",
+   "lines": 238,
+   "exports": [
+    "type CrmDealStage",
+    "type CrmDealStatus",
+    "type CrmDealStageSource",
+    "interface CrmDeal",
+    "interface CrmDealItem",
+    "const CRM_DEAL_STAGE_ORDER",
+    "const CRM_DEAL_STAGE_LABELS",
+    "const CRM_DEAL_STAGE_BADGE_CLASS",
+    "const CRM_DEAL_STATUS_LABELS",
+    "const CRM_DEAL_SOURCE_LABELS",
+    "function isCrmDealStage",
+    "function getCrmDealStageLabel",
+    "const CRM_DEAL_STAGE_SOURCE_LABELS",
+    "function getCrmDealStageSourceLabel",
+    "function getCrmDealStatusForStage",
+    "function getCrmDealStatusLabel",
+    "function getCrmDealStageBadgeClass",
+    "function formatCrmDealNumber",
+    "function getCrmDealClientLabel",
+    "function getCrmDealSourceLabel",
+    "function toDealAmount",
+    "interface CrmDealsSummary",
+    "function summarizeCrmDeals",
+    "function matchesCrmDealSearch"
+   ],
+   "enums": [
+    {
+     "name": "CrmDealStage",
+     "values": "lost | negotiation | new | proposal_sent | qualified | won"
+    },
+    {
+     "name": "CrmDealStatus",
+     "values": "lost | open | won"
+    },
+    {
+     "name": "CrmDealStageSource",
+     "values": "manual | quote"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "stage",
+     "value": "won",
+     "kind": "compara"
+    },
+    {
+     "field": "stage",
+     "value": "lost",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "open",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "lost",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "lost",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "20261222120000_crm_deal_stage_lifecycle.sql). O negócio nasce do envio de um",
+    "* Quem define a etapa do negócio neste momento: o status do orçamento",
+    "(`quote`, automático) ou uma pessoa movendo o negócio no funil (`manual`).",
+    "* Status derivado da etapa do funil — mesma regra da RPC",
+    "* Número legível do negócio: `NEG-00001` (fallback quando a sequence ainda não gravou). */"
+   ],
+   "doc": "Tipos e helpers do CRM interno (negócios) — substituto do Bitrix24. Espelha `public.crm_deals` / `public.crm_deal_items` (migration 20261221120000_crm_deals_quote_sync.sql e o ciclo de vida da etapa em 20261222120000_crm_deal_stage_lifecycle.sql). O negócio nasce do envio de um orçamento ao CRM (`fn …"
+  },
   "src/types/customization.ts": {
    "path": "src/types/customization.ts",
    "lines": 205,
@@ -520016,7 +520585,7 @@
   },
   "src/types/quote.ts": {
    "path": "src/types/quote.ts",
-   "lines": 136,
+   "lines": 139,
    "exports": [
     "const QUOTE_STATUSES",
     "const quoteStatusSchema",
@@ -520049,7 +520618,8 @@
     }
    ],
    "rule_comments": [
-    "* Prazo de producao em dias uteis calculado/ajustado no construtor (coluna desde 2025). */"
+    "* Prazo de producao em dias uteis calculado/ajustado no construtor (coluna desde 2025). */",
+    "* Negócio do CRM interno (substituto do Bitrix24), gravado por fn_sync_quote_to_crm. */"
    ],
    "doc": "src/types/quote.ts Orçamentos — SSOT de status (FE) com guard Zod."
   },
@@ -522984,7 +523554,7 @@
   },
   "supabase/functions/_shared/edge-authz-manifest.ts": {
    "path": "supabase/functions/_shared/edge-authz-manifest.ts",
-   "lines": 195,
+   "lines": 192,
    "exports": [
     "type AuthzCategory",
     "interface AuthzEntry",
@@ -525493,86 +526063,6 @@
     "Validação do payload ANTES de tocar credencial/dependência: body malformado",
     "deve devolver 400/422 mesmo quando a IA não está configurada (503). Só um"
    ]
-  },
-  "supabase/functions/bitrix-sync/handler_characterization_test.ts": {
-   "path": "supabase/functions/bitrix-sync/handler_characterization_test.ts",
-   "lines": 452,
-   "status_values": [
-    {
-     "field": "role",
-     "value": "authenticated",
-     "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "supervisor",
-     "kind": "escreve"
-    }
-   ],
-   "rule_comments": [
-    "* O modulo registra o handler apenas por Deno.serve. Este teste o intercepta",
-    "sync_full: somente empresas da primeira pagina sao buscadas. Uma falha",
-    "de storage deve interromper o fluxo e jamais produzir success:true."
-   ],
-   "doc": "Caracterizacao local do handler REAL de bitrix-sync. O modulo registra o handler apenas por Deno.serve. Este teste o intercepta e simula Auth, PostgREST e Bitrix em memoria via fetch. Nao chama o Bitrix, nao usa credenciais reais e nao grava no Supabase. O objetivo e congelar o contrato observado po …",
-   "side_effects": [
-    "invoke("
-   ],
-   "uses_service_role": true
-  },
-  "supabase/functions/bitrix-sync/index.ts": {
-   "path": "supabase/functions/bitrix-sync/index.ts",
-   "lines": 307,
-   "tables": [
-    {
-     "table": "bitrix_clients",
-     "op": "ref"
-    },
-    {
-     "table": "bitrix_clients",
-     "op": "select"
-    },
-    {
-     "table": "bitrix_deals",
-     "op": "select"
-    },
-    {
-     "table": "sync_logs",
-     "op": "select"
-    }
-   ],
-   "env": [
-    "BITRIX24_WEBHOOK_URL",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "errors": [
-    "Bitrix24 API error: ${response.status}",
-    "Bitrix24 companies error: ${companiesResp.status}",
-    "Failed to persist Bitrix clients",
-    "Unknown action: ${action}",
-    "deal data is required",
-    "id and fields are required"
-   ],
-   "zod": [
-    {
-     "name": "BitrixSyncSchema",
-     "kind": "object",
-     "body": "{ action: z.enum([ 'get_companies', 'get_company', 'search_companies', 'get_deals', 'get_deal_products', 'sync_full', 'get_stored_clients', 'get_stored_deals', 'create_deal', 'update_deal', 'get_sync_logs', ]), data: z.record(z.unknown()).optional(), }",
-     "refines": [],
-     "chain": []
-    }
-   ],
-   "rule_comments": [
-    "').limit(100);",
-    "').limit(100);",
-    "caminho (`.../rest/<id>/<token>/`). Nenhuma mensagem deve devolvê-la, e"
-   ],
-   "pagination": [
-    "100",
-    "50"
-   ],
-   "uses_service_role": true
   },
   "supabase/functions/block-ip-temporarily/index.ts": {
    "path": "supabase/functions/block-ip-temporarily/index.ts",
@@ -532178,104 +532668,6 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/quote-sync/index.ts": {
-   "path": "supabase/functions/quote-sync/index.ts",
-   "lines": 415,
-   "tables": [
-    {
-     "table": "quotes",
-     "op": "select"
-    },
-    {
-     "table": "quotes",
-     "op": "select"
-    },
-    {
-     "table": "quote_items",
-     "op": "select"
-    },
-    {
-     "table": "profiles",
-     "op": "select"
-    },
-    {
-     "table": "quotes",
-     "op": "update"
-    }
-   ],
-   "table_cols": {
-    "quotes": [
-     "id",
-     "status",
-     "synced_to_bitrix"
-    ],
-    "quote_items": [
-     "quote_id"
-    ],
-    "profiles": [
-     "full_name",
-     "user_id"
-    ]
-   },
-   "env": [
-    "N8N_QUOTE_WEBHOOK_URL",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "errors": [
-    "CRM database credentials not configured",
-    "CRM database not configured",
-    "N8N webhook failed: ${response.status}",
-    "Quote not found in CRM"
-   ],
-   "zod": [
-    {
-     "name": "SyncQuoteSchema",
-     "kind": "object",
-     "body": "{ action: z.literal('sync_quote'), data: z.object({ quoteId: z.string().uuid('quoteId must be a valid UUID'), }), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "SyncAllPendingSchema",
-     "kind": "object",
-     "body": "{ action: z.literal('sync_all_pending'), data: z.object({}).optional(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "TestWebhookSchema",
-     "kind": "object",
-     "body": "{ action: z.literal('test_webhook'), data: z.object({}).optional(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "RequestSchema",
-     "kind": "discriminatedUnion",
-     "body": "'action', [ SyncQuoteSchema, SyncAllPendingSchema, TestWebhookSchema, ]",
-     "refines": [],
-     "chain": []
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "sent",
-     "kind": "filtra"
-    }
-   ],
-   "role_checks": [
-    "agente"
-   ],
-   "rule_comments": [
-    "A failed N8N call must NOT mark the quote as synced — the batch job will retry it.",
-    "no webhook configured → treat as \"not required\"",
-    "Only mark synced when N8N either succeeded or was not required.",
-    "negotiation_markup_percent must NEVER reach external systems — the prefix alone"
-   ],
-   "uses_service_role": true
-  },
   "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts": {
    "path": "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
    "lines": 121,
@@ -533891,71 +534283,6 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/sync-quote-bitrix/index.ts": {
-   "path": "supabase/functions/sync-quote-bitrix/index.ts",
-   "lines": 323,
-   "tables": [
-    {
-     "table": "profiles",
-     "op": "select"
-    },
-    {
-     "table": "quotes",
-     "op": "select"
-    },
-    {
-     "table": "quotes",
-     "op": "select,update"
-    },
-    {
-     "table": "quotes",
-     "op": "update"
-    },
-    {
-     "table": "quotes",
-     "op": "update"
-    }
-   ],
-   "table_cols": {
-    "profiles": [
-     "bitrix_id",
-     "email"
-    ],
-    "quotes": [
-     "bitrix_deal_id",
-     "bitrix_quote_id",
-     "id",
-     "synced_at",
-     "synced_to_bitrix"
-    ]
-   },
-   "env": [
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "zod": [
-    {
-     "name": "SyncQuoteBitrixSchema",
-     "kind": "object",
-     "body": "{ quote: z.record(z.any()).optional(), proposalData: z.record(z.any()).optional(), pdfUrl: z.string().url().max(2000).optional(), filename: z.string().max(500).optional(), bitrixCompanyId: z.string().max(50).optional(), shippingType: z.string().max(50).optional(), shippingCost: z.number().nonnegative().optional(), sellerEmail: z.string().email().max(255).optional(), // Reenvio deliberado: ignora a janela de deduplicacao (ex.: preco alterado e o // vendedor precisa empurrar o deal de novo antes dos 10 minutos). forceResend: z.boolean().optional(), }",
-     "refines": [],
-     "chain": []
-    }
-   ],
-   "params": [
-    {
-     "name": "RESYNC_WINDOW_MINUTES",
-     "value": "10"
-    }
-   ],
-   "rule_comments": [
-    "apenas \"qualquer autenticado\". Defesa-em-profundidade prevista na Onda 10.",
-    "BUG-CRED-2 FIX (2026-06-28): erro de validação de input → 422, não 500.",
-    "regra de calcPersTotal no PDF) para a soma das linhas no CRM bater com `total`.",
-    "500 passa a ser sinal honesto, não mais \"lixeira\" de credencial/validação/upstream."
-   ],
-   "uses_service_role": true
-  },
   "supabase/functions/test-inventory-orchestrator/index.ts": {
    "path": "supabase/functions/test-inventory-orchestrator/index.ts",
    "lines": 72,
@@ -534033,7 +534360,7 @@
   },
   "supabase/functions/tests/edge_integration.test.ts": {
    "path": "supabase/functions/tests/edge_integration.test.ts",
-   "lines": 13,
+   "lines": 11,
    "is_test": true,
    "rule_comments": [
     "Cada caso é mapeado para uma regra de negócio e reportado no sumário final por função."
@@ -534377,11 +534704,6 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/tests/integration/edge/bitrix-sync/contracts_test.ts": {
-   "path": "supabase/functions/tests/integration/edge/bitrix-sync/contracts_test.ts",
-   "lines": 18,
-   "is_test": true
-  },
   "supabase/functions/tests/integration/edge/cnpj-lookup/validation_test.ts": {
    "path": "supabase/functions/tests/integration/edge/cnpj-lookup/validation_test.ts",
    "lines": 16,
@@ -534404,11 +534726,6 @@
    "env": [
     "SUPABASE_URL"
    ]
-  },
-  "supabase/functions/tests/integration/edge/sync-quote-bitrix/contracts_test.ts": {
-   "path": "supabase/functions/tests/integration/edge/sync-quote-bitrix/contracts_test.ts",
-   "lines": 17,
-   "is_test": true
   },
   "supabase/functions/tests/integration/edge/validate-access/status_test.ts": {
    "path": "supabase/functions/tests/integration/edge/validate-access/status_test.ts",
@@ -550720,6 +551037,15 @@
    "lines": 71,
    "uses_service_role": true
   },
+  "supabase/migrations/20261221120000_crm_deals_quote_sync.sql": {
+   "path": "supabase/migrations/20261221120000_crm_deals_quote_sync.sql",
+   "lines": 341,
+   "rule_comments": [
+    "valida a sessão e a permissão (dono do orçamento, admin/coord/supervisor);",
+    "cria ou atualiza o negócio (idempotente por `quote_id`);"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql": {
    "path": "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql",
    "lines": 23
@@ -551001,6 +551327,11 @@
   "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql": {
    "path": "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
    "lines": 82
+  },
+  "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql": {
+   "path": "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql",
+   "lines": 315,
+   "uses_service_role": true
   },
   "supabase/rollbacks/20260511235950_rollback.sql": {
    "path": "supabase/rollbacks/20260511235950_rollback.sql",
@@ -552755,6 +553086,10 @@
    "path": "supabase/rollbacks/20261221100000_rollback.sql",
    "lines": 9
   },
+  "supabase/rollbacks/20261221120000_rollback.sql": {
+   "path": "supabase/rollbacks/20261221120000_rollback.sql",
+   "lines": 12
+  },
   "supabase/rollbacks/20261222100000_rollback.sql": {
    "path": "supabase/rollbacks/20261222100000_rollback.sql",
    "lines": 16
@@ -552972,6 +553307,10 @@
   "supabase/rollbacks/20261226110000_rollback.sql": {
    "path": "supabase/rollbacks/20261226110000_rollback.sql",
    "lines": 18
+  },
+  "supabase/rollbacks/20261227000000_rollback.sql": {
+   "path": "supabase/rollbacks/20261227000000_rollback.sql",
+   "lines": 168
   },
   "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql": {
    "path": "supabase/rollbacks/rollback_20261025002500_analyze_tables_p03.sql",
@@ -559567,7 +559906,7 @@
   },
   "tests/contracts/webhook-schemas.ts": {
    "path": "tests/contracts/webhook-schemas.ts",
-   "lines": 1350,
+   "lines": 1311,
    "exports": [
     "const uuidSchema",
     "const nonEmptyString",
@@ -562172,7 +562511,7 @@
   },
   "tests/edge-functions/integration/data-ops.test.ts": {
    "path": "tests/edge-functions/integration/data-ops.test.ts",
-   "lines": 449,
+   "lines": 348,
    "is_test": true,
    "params": [
     {
@@ -562180,7 +562519,7 @@
      "value": "\"https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1\""
     }
    ],
-   "doc": "Integration tests — external-db-bridge, sync-external-db, crm-db-bridge, bitrix-sync",
+   "doc": "Integration tests — external-db-bridge, sync-external-db, crm-db-bridge",
    "tests": [
     "external-db-bridge",
     "SELECT com tabela válida → 200 + rows",
@@ -562203,14 +562542,6 @@
     "crm-db-bridge",
     "busca contato no CRM por email → 200 + contact",
     "cria lead no CRM → 200 + crm_id",
-    "sem Authorization → 401",
-    "payloads malformados",
-    "não retorna 500 para: ${label}",
-    "OPTIONS retorna CORS headers",
-    "bitrix-sync",
-    "sync deal no Bitrix → 200 + bitrix_deal_id",
-    "sync contato no Bitrix → 200",
-    "Bitrix indisponível → 200 com queued=true (não falha)",
     "sem Authorization → 401",
     "payloads malformados",
     "não retorna 500 para: ${label}",
@@ -562871,7 +563202,7 @@
   },
   "tests/edge-functions/integration/quote-flow.test.ts": {
    "path": "tests/edge-functions/integration/quote-flow.test.ts",
-   "lines": 299,
+   "lines": 122,
    "is_test": true,
    "params": [
     {
@@ -562879,24 +563210,8 @@
      "value": "\"https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1\""
     }
    ],
-   "doc": "Integration tests — quote-sync + quote-followup-reminders edge functions",
+   "doc": "Integration tests — quote-followup-reminders edge function",
    "tests": [
-    "quote-sync",
-    "payload válido",
-    "recalculate → 200 + synced=true",
-    "action=recalculate com itens → 200 + totals calculados",
-    "action=archive → 200",
-    "action=send_to_client → 200",
-    "autenticação",
-    "sem Authorization → 401",
-    "token inválido → 401",
-    "payloads malformados",
-    "não retorna 500 para: ${label}",
-    "CORS",
-    "OPTIONS retorna CORS headers",
-    "orçamento não encontrado",
-    "quote_id inexistente → 404",
-    "erro interno não expõe stack trace",
     "quote-followup-reminders",
     "payload válido",
     "POST com quote_id válido → 200 + reminder agendado",
@@ -562910,9 +563225,9 @@
     "OPTIONS retorna CORS headers"
    ]
   },
-  "tests/edge-functions/integration/quote-sync.test.ts": {
-   "path": "tests/edge-functions/integration/quote-sync.test.ts",
-   "lines": 165,
+  "tests/edge-functions/integration/quote-sync-promo-champions.test.ts": {
+   "path": "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+   "lines": 170,
    "is_test": true,
    "params": [
     {
@@ -562920,26 +563235,19 @@
      "value": "\"https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1\""
     }
    ],
-   "rule_comments": [
-    "Cobre: sync de orçamento com CRM/Bitrix, status codes, validação de campos,"
-   ],
-   "doc": "Integration tests — quote-sync edge function Cobre: sync de orçamento com CRM/Bitrix, status codes, validação de campos, orçamento inexistente, falha do CRM, idempotência.",
+   "doc": "Integration tests — quote-sync-promo-champions edge function. Contrato de resposta (status, shape) com o Promo Champions simulado; o endpoint é o único caminho de envio de orçamento desde a saída do Bitrix.",
    "tests": [
-    "quote-sync",
-    "happy path — sync com CRM",
-    "retorna 200 com external_id quando sync bem-sucedido",
-    "sync idempotente: segunda chamada com mesmo quote_id retorna mesmo external_id",
-    "validação de campos — 400",
-    "retorna 400 para: ${label}",
-    "orçamento inexistente — 404",
-    "retorna 404 para quote_id que não existe",
-    "falha do CRM — 503",
-    "retorna 503 quando CRM está offline, não 500",
-    "retorna JSON estruturado (sem stack trace) quando CRM falha",
-    "autenticação — 401",
-    "retorna 401 sem service key",
-    "valores extremos — sem crash",
-    "não retorna 500 para: ${label}"
+    "quote-sync-promo-champions",
+    "orçamento do vendedor aceito pelo Champions → 200 + ok + correlation_key",
+    "orçamento inexistente → 404 quote_not_found",
+    "orçamento de outro vendedor → 403 forbidden",
+    "quote_id fora do formato UUID → 400 invalid_body",
+    "sem bearer token → 401 Unauthorized",
+    "Credential ausente no cofre → 503 service_misconfigured",
+    "Champions fora do ar → 502 champions_unreachable",
+    "Champions recusa (422) → repassa status e corpo do Champions",
+    "orçamento já oficial no Champions → 409 status_oficial_no_champions",
+    "excesso de envios → 429 rate_limit_exceeded"
    ]
   },
   "tests/edge-functions/integration/rate-limit-check.test.ts": {
@@ -563539,7 +563847,7 @@
   },
   "tests/edge-functions/live/_authz.ts": {
    "path": "tests/edge-functions/live/_authz.ts",
-   "lines": 170,
+   "lines": 168,
    "exports": [
     "function categoryOf",
     "const VERIFY_JWT_FALSE",
@@ -563758,12 +564066,6 @@
    "lines": 10,
    "is_test": true,
    "doc": "Integração LIVE — bi-copilot Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
-  },
-  "tests/edge-functions/live/bitrix-sync.test.ts": {
-   "path": "tests/edge-functions/live/bitrix-sync.test.ts",
-   "lines": 10,
-   "is_test": true,
-   "doc": "Integração LIVE — bitrix-sync Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
   "tests/edge-functions/live/block-ip-temporarily.test.ts": {
    "path": "tests/edge-functions/live/block-ip-temporarily.test.ts",
@@ -564432,12 +564734,6 @@
    "lines": 10,
    "is_test": true,
    "doc": "Integração LIVE — sync-external-db Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
-  },
-  "tests/edge-functions/live/sync-quote-bitrix.test.ts": {
-   "path": "tests/edge-functions/live/sync-quote-bitrix.test.ts",
-   "lines": 10,
-   "is_test": true,
-   "doc": "Integração LIVE — sync-quote-bitrix Gerado por scripts/gen-edge-live-tests.mjs. Enriqueça o descritor em tests/edge-functions/live/descriptors.ts (não edite este shim)."
   },
   "tests/edge-functions/live/test-inventory-orchestrator.test.ts": {
    "path": "tests/edge-functions/live/test-inventory-orchestrator.test.ts",
@@ -571028,7 +571324,7 @@
   },
   "tests/p0/webhooks-resilience.test.ts": {
    "path": "tests/p0/webhooks-resilience.test.ts",
-   "lines": 620,
+   "lines": 286,
    "is_test": true,
    "params": [
     {
@@ -571037,33 +571333,9 @@
     }
    ],
    "rule_comments": [
-    "ssrf-guard e a validação de HMAC/contrato rodam de verdade.",
-    "Token do webhook Bitrix fica no PATH da URL — não pode aparecer em resposta."
+    "upstream. O ssrf-guard e a validação de HMAC/contrato rodam de verdade."
    ],
    "tests": [
-    "P0 — bitrix-sync (handler real)",
-    "create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200)",
-    "payload sem campo obrigatório (action) → 400 ",
-    "Bitrix 502 → tentativas com backoff + jitter e erro JSON controlado (500) sem vazar o token",
-    "Bitrix 502 passageiro → 2ª tentativa devolve 200 e o deal é criado",
-    "Bitrix 400 não é repetido — erro de pedido não é transiente",
-    "Bitrix 401 → resposta não expõe o token do webhook",
-    "timeout: fetch abortado pelo AbortSignal.timeout de 10s → erro JSON controlado (500)",
-    "circuit breaker: 5 respostas 5xx abrem o circuito; a 6ª responde 503 + Retry-After sem tocar no Bitrix",
-    "credencial http:// nao vaza o token do webhook na resposta",
-    "create_deal sem data.deal responde 400",
-    "timeout enfileira para retry — não existe retry_queue nem fila no repo",
-    "P0 — sync-quote-bitrix (handler real, cria o deal via n8n)",
-    "200: envia quote_id, company_id, seller_id e produtos ao n8n e repassa o result",
-    "payload inválido (sellerEmail não é e-mail) → 400 ",
-    "sem bitrixCompanyId → 422, sem chamar o n8n",
-    "n8n 500 → 502 com upstream_status, sem derrubar a edge",
-    "falha de rede/timeout no n8n → 502 controlado",
-    "webhook do n8n não configurado → 503, sem chamar upstream",
-    "idempotencia: 2o envio dentro de 10 min nao cria outro deal (deduplicated, sem n8n)",
-    "envio novo grava synced_to_bitrix, synced_at e o deal_id devolvido pelo n8n",
-    "n8n falha (502) libera o claim para o vendedor tentar de novo na hora",
-    "forceResend ignora a janela de deduplicacao e reenvia ao n8n",
     "P0 — webhook-inbound (handler real, HMAC)",
     "assinatura HMAC inválida → 401 invalid_signature e nada é gravado",
     "sem assinatura → 401 e nada é gravado",
@@ -571519,24 +571791,17 @@
   },
   "tests/pages/quote-view/root-quote-helpers.test.ts": {
    "path": "tests/pages/quote-view/root-quote-helpers.test.ts",
-   "lines": 301,
+   "lines": 200,
    "is_test": true,
    "tests": [
-    "%s root quote synchronization",
-    "accepts the actual Edge success envelope using ok",
-    "retains both explicit success envelopes: %j",
-    "never treats failure/nonboolean envelopes as success: %j",
-    "blocks unsaved quote id %s before any external operation",
-    "retains CRM company fallback and primary-field precedence $expected",
-    "stops without a company when CRM is %s",
-    "retains empty/absent item guard",
-    "warns with color names while preserving the complete edge payload for mixed items",
-    "generates PDF with draft flag for %s",
-    "preserves edge sync when optional PDF phase fails: %s",
-    "propagates $expected and never marks failure as sent",
-    "standalone sync error history",
-    "keeps the explicit sync_error event when the edge rejects the operation",
-    "keeps successful edge result when best-effort local update throws",
+    "root quote synchronization (Promo Champions)",
+    "envia o orçamento à edge e marca o status como sent pelo caminho único",
+    "status %s transiciona para sent",
+    "status %s não reescreve o status (sem transição válida)",
+    "orçamento sem id não chama a edge",
+    "propaga ",
+    "grava sync_error quando a edge recusa a operação",
+    "sucesso remoto é preservado quando a escrita local do status falha",
     "root PDF and message helpers",
     "downloads generated $status proposal using $filename",
     "propagates a PDF failure without download or success notification",
@@ -577626,6 +577891,29 @@
    "doc": "!/usr/bin/env python3",
    "uses_service_role": true
   },
+  "tests/sql/crm-deal-stage/checks.sql": {
+   "path": "tests/sql/crm-deal-stage/checks.sql",
+   "lines": 287
+  },
+  "tests/sql/crm-deal-stage/fixture.sql": {
+   "path": "tests/sql/crm-deal-stage/fixture.sql",
+   "lines": 82,
+   "uses_service_role": true
+  },
+  "tests/sql/crm-deal-sync/checks.sql": {
+   "path": "tests/sql/crm-deal-sync/checks.sql",
+   "lines": 181,
+   "rule_comments": [
+    ") FROM public.crm_deals) <> 1 THEN RAISE EXCEPTION 'esperava 1 negocio'; END IF;",
+    ") FROM public.crm_deals) <> 1 THEN RAISE EXCEPTION 'duplicou negocio'; END IF;",
+    ") FROM public.crm_deals) <> 1 THEN RAISE EXCEPTION 'criou negocio sem itens'; END IF;"
+   ]
+  },
+  "tests/sql/crm-deal-sync/fixture.sql": {
+   "path": "tests/sql/crm-deal-sync/fixture.sql",
+   "lines": 78,
+   "uses_service_role": true
+  },
   "tests/sql/custom-kits-rls/fixture.sql": {
    "path": "tests/sql/custom-kits-rls/fixture.sql",
    "lines": 272,
@@ -580482,10 +580770,94 @@
   }
  },
  "git": {
-  "sha": "91c52d22e8c522386e700192e3514db81b7172cb",
+  "sha": "b5d92bbb484d2d96e279a72786522d8f5f88a72a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b5d92bb",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)",
+    "files": [
+     ".security/policies-baseline.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "docs/estado/11_INTEGRACOES.md",
+     "docs/integracoes/BITRIX24-SUBSTITUICAO.md",
+     "e2e/flows/p0/03-quote-blocked.spec.ts",
+     "e2e/flows/p0/_mocks.ts",
+     "scripts/check-edge-structured-logging.mjs",
+     "scripts/fix-edge-cors-allowlist.mjs",
+     "scripts/freight-quest-load-test.mjs",
+     "scripts/fuzz-testing.mjs",
+     "scripts/massive-load-test.mjs",
+     "scripts/migrate-edge-cors-allowlist.mjs",
+     "src/components/layout/SidebarReorganized.tsx",
+     "src/components/navigation/Breadcrumbs.tsx",
+     "src/components/quotes/QuotesStatusChips.tsx",
+     "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
+     "src/hooks/crm/index.ts",
+     "src/hooks/crm/useCrmDeals.ts",
+     "src/hooks/quotes/__tests__/useQuotes.test.ts",
+     "src/hooks/quotes/quoteTypes.ts",
+     "src/hooks/quotes/useQuotes.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/crm/CrmDealDetailPage.tsx",
+     "src/pages/crm/CrmDealsPage.tsx",
+     "src/pages/crm/__tests__/CrmDealDetailPage.test.tsx",
+     "src/pages/crm/__tests__/CrmDealsPage.test.tsx",
+     "src/pages/quotes/QuoteViewPage.tsx",
+     "src/pages/quotes/quote-view/QuoteActionHandlers.ts",
+     "src/pages/quotes/quote-view/QuoteBitrixSync.ts",
+     "src/pages/quotes/quote-view/QuoteCrmSync.ts",
+     "src/pages/quotes/quote-view/QuotePromoChampionsSync.ts",
+     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.fuzz.test.ts",
+     "src/pages/quotes/quote-view/__tests__/QuoteActionHandlers.test.ts",
+     "src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts",
+     "src/pages/quotes/quote-view/useQuoteViewData.ts",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/crm-routes.tsx",
+     "src/routes/lazy-pages.ts",
+     "src/services/quoteService.ts",
+     "src/types/crmDeals.ts",
+     "src/types/quote.ts",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/functions/README.md",
+     "supabase/functions/_shared/cors-snapshot.json",
+     "supabase/functions/_shared/edge-authz-manifest.ts",
+     "supabase/functions/_shared/external-fetch.ts",
+     "supabase/functions/bitrix-sync/handler_characterization_test.ts",
+     "supabase/functions/bitrix-sync/index.ts",
+     "supabase/functions/quote-sync/deno.json",
+     "supabase/functions/quote-sync/index.ts",
+     "supabase/functions/sync-quote-bitrix/index.ts",
+     "supabase/functions/tests/edge_integration.test.ts",
+     "supabase/functions/tests/integration/edge/bitrix-sync/contracts_test.ts",
+     "supabase/functions/tests/integration/edge/sync-quote-bitrix/contracts_test.ts",
+     "supabase/migrations/20261221120000_crm_deals_quote_sync.sql",
+     "supabase/migrations/20261227000000_crm_deal_stage_lifecycle.sql",
+     "supabase/rollbacks/20261221120000_rollback.sql",
+     "supabase/rollbacks/20261227000000_rollback.sql",
+     "tests/contracts/webhook-schemas.ts",
+     "tests/edge-functions/integration/data-ops.test.ts",
+     "tests/edge-functions/integration/quote-flow.test.ts",
+     "tests/edge-functions/integration/quote-sync-promo-champions.test.ts",
+     "tests/edge-functions/integration/quote-sync.test.ts",
+     "tests/edge-functions/live/_authz.ts",
+     "tests/edge-functions/live/bitrix-sync.test.ts",
+     "tests/edge-functions/live/sync-quote-bitrix.test.ts",
+     "tests/p0/webhooks-resilience.test.ts",
+     "tests/pages/quote-view/root-quote-helpers.test.ts",
+     "tests/security/edge-authz-role-cases.spec.ts",
+     "tests/sql/crm-deal-stage/checks.sql",
+     "tests/sql/crm-deal-stage/fixture.sql",
+     "tests/sql/crm-deal-stage/run.sh",
+     "tests/sql/crm-deal-sync/checks.sql",
+     "tests/sql/crm-deal-sync/fixture.sql",
+     "tests/sql/crm-deal-sync/run.sh"
+    ]
+   },
    {
     "sha": "91c52d2",
     "date": "2026-12-22",
@@ -580836,96 +581208,87 @@
     "files": [
      "docs/agentes/resgates/2026-12-17-dossie-disposicao-branches-prs.md"
     ]
-   },
-   {
-    "sha": "e36a630",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP (#5571)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    9
+   ],
+   [
+    "audit/supabase-reference-catalog.temporary.json",
+    2
+   ],
+   [
+    "src/pages/quotes/QuoteViewPage.tsx",
+    2
    ],
    [
     "vercel.json",
     2
    ],
    [
-    "docs/resgate-bd-docker/1fb41f3a6611.sql",
+    ".security/policies-baseline.json",
     1
    ],
    [
-    "docs/resgate-bd-docker/5a0791ad036b.sql",
+    "docs/coordenacao/conflitos-semanticos.md",
     1
    ],
    [
-    "docs/resgate-bd-docker/README.md",
+    "docs/estado/11_INTEGRACOES.md",
     1
    ],
    [
-    "docs/resgate-bd-docker/d9aa0ede01f8.sql",
+    "docs/integracoes/BITRIX24-SUBSTITUICAO.md",
     1
    ],
    [
-    "src/components/BridgeStatusBanner.tsx",
+    "e2e/flows/p0/03-quote-blocked.spec.ts",
     1
    ],
    [
-    "src/components/admin/products/kit-components/index.ts",
+    "e2e/flows/p0/_mocks.ts",
     1
    ],
    [
-    "src/components/audit/index.ts",
+    "scripts/check-edge-structured-logging.mjs",
     1
    ],
    [
-    "src/components/categories/index.ts",
+    "scripts/fix-edge-cors-allowlist.mjs",
     1
    ],
    [
-    "src/components/common/GlassElements.tsx",
+    "scripts/freight-quest-load-test.mjs",
     1
    ],
    [
-    "src/components/common/LoadingOverlay.tsx",
+    "scripts/fuzz-testing.mjs",
     1
    ],
    [
-    "src/components/common/UrgencyBadge.tsx",
+    "scripts/massive-load-test.mjs",
     1
    ],
    [
-    "src/components/dashboard/index.ts",
+    "scripts/migrate-edge-cors-allowlist.mjs",
     1
    ],
    [
-    "src/components/effects/SuccessCelebration.tsx",
+    "src/components/layout/SidebarReorganized.tsx",
     1
    ],
    [
-    "src/components/effects/index.ts",
+    "src/components/navigation/Breadcrumbs.tsx",
     1
    ],
    [
-    "src/components/filters/index.ts",
+    "src/components/quotes/QuotesStatusChips.tsx",
     1
    ],
    [
-    "src/components/freight-plan/index.ts",
-    1
-   ],
-   [
-    "src/components/layout/LayoutComponents.tsx",
-    1
-   ],
-   [
-    "src/components/layout/PanelComponents.tsx",
+    "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
     1
    ]
   ]

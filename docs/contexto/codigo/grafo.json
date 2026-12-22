@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3423,
- "arestas": 13562,
+ "nos": 3424,
+ "arestas": 13572,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 795
+   "importado_por": 797
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -14,23 +14,23 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 596
+   "importado_por": 598
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 583
+   "importado_por": 582
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 457
+   "importado_por": 459
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 358
+   "importado_por": 356
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 330
+   "importado_por": 331
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 303
+   "importado_por": 305
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 181
+   "importado_por": 183
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "src/components/seo/PageSEO.tsx",
-   "importado_por": 165
+   "importado_por": 167
   },
   {
    "arquivo": "src/hooks/products/index.ts",
@@ -70,7 +70,11 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 115
+   "importado_por": 112
+  },
+  {
+   "arquivo": "src/lib/supabase-untyped.ts",
+   "importado_por": 103
   },
   {
    "arquivo": "src/lib/db/postgrest.ts",
@@ -81,16 +85,12 @@
    "importado_por": 102
   },
   {
-   "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 100
-  },
-  {
    "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 99
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 91
+   "importado_por": 92
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
@@ -98,7 +98,7 @@
   },
   {
    "arquivo": "src/lib/security/sanitize-error.ts",
-   "importado_por": 80
+   "importado_por": 81
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
@@ -110,11 +110,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 77
+   "importado_por": 75
   },
   {
    "arquivo": "src/lib/edge/safeInvokeCall.ts",
-   "importado_por": 77
+   "importado_por": 74
   },
   {
    "arquivo": "src/types/magazine.ts",
@@ -149,12 +149,12 @@
    "importado_por": 53
   },
   {
-   "arquivo": "src/hooks/admin/index.ts",
-   "importado_por": 52
+   "arquivo": "src/lib/format.ts",
+   "importado_por": 53
   },
   {
-   "arquivo": "src/lib/format.ts",
-   "importado_por": 51
+   "arquivo": "src/hooks/admin/index.ts",
+   "importado_por": 52
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -626,12 +626,12 @@
   {
    "modulo": "lib",
    "depende_de": 22,
-   "importado_por": 117
+   "importado_por": 118
   },
   {
    "modulo": "components/ui",
    "depende_de": 8,
-   "importado_por": 78
+   "importado_por": 79
   },
   {
    "modulo": "contexts",
@@ -656,7 +656,7 @@
   {
    "modulo": "types",
    "depende_de": 4,
-   "importado_por": 52
+   "importado_por": 53
   },
   {
    "modulo": "utils",
@@ -694,19 +694,14 @@
    "importado_por": 26
   },
   {
+   "modulo": "lib/security",
+   "depende_de": 5,
+   "importado_por": 32
+  },
+  {
    "modulo": "services",
    "depende_de": 15,
    "importado_por": 22
-  },
-  {
-   "modulo": "lib/edge",
-   "depende_de": 3,
-   "importado_por": 33
-  },
-  {
-   "modulo": "lib/security",
-   "depende_de": 5,
-   "importado_por": 31
   },
   {
    "modulo": "components/quotes",
@@ -717,6 +712,11 @@
    "modulo": "hooks/ui",
    "depende_de": 8,
    "importado_por": 27
+  },
+  {
+   "modulo": "lib/edge",
+   "depende_de": 3,
+   "importado_por": 32
   },
   {
    "modulo": "lib/telemetry",

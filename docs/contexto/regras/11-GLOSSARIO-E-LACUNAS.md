@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `91c52d22e8` · branch `main` · 2026-12-22 14:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5d92bbb48` · branch `main` · 2026-12-22 20:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `order_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `order_item_personalizations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `order_items` | Linhas de produtos de um pedido. product_id é opcional e os campos de nome/SKU/descrição/imagem preservam um snapshot da linha; quote_item_id pode apontar logicamente para a linha de orçamento de origem. Valores de linha não substituem frete/impostos do cabeçalho. | 11 colunas | migration |
-| … +626 linhas — lista completa em `context.json` | | | |
+| … +629 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -435,7 +435,6 @@
 | status | valor `synced` para `sync_status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/product-webhook/index.ts` |
 | coluna | coluna `avatar_path` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `avatar_url` usada no código não existe no schema de `profiles` |  |
-| coluna | coluna `bitrix_id` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `count` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `admin_notes` usada no código não existe no schema de `discount_approval_requests` |  |
 | coluna | coluna `created_at` usada no código não existe no schema de `discount_approval_requests` |  |
@@ -467,6 +466,8 @@
 | coluna | coluna `client_response_at` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `client_response_notes` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `created_at` usada no código não existe no schema de `quotes` |  |
+| coluna | coluna `crm_deal_id` usada no código não existe no schema de `quotes` |  |
+| coluna | coluna `crm_synced_at` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `discount_approval_status` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `discount_approved_at` usada no código não existe no schema de `quotes` |  |
 | coluna | coluna `estimated_delivery_days` usada no código não existe no schema de `quotes` |  |
@@ -627,6 +628,8 @@
 | tabela | tabela `clients` usada no código não existe nas migrations/types do repo | `tests/scripts/check-cnpj-render.test.mjs` |
 | tabela | tabela `consent_logs` usada no código não existe nas migrations/types do repo | `src/lib/legal/consent.ts`<br>`src/services/consentService.ts`<br>`supabase/functions/anonymize-user/index.ts` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`supabase/functions/expert-chat/index.ts` |
+| tabela | tabela `crm_deal_items` usada no código não existe nas migrations/types do repo | `src/hooks/crm/useCrmDeals.ts` |
+| tabela | tabela `crm_deals` usada no código não existe nas migrations/types do repo | `src/hooks/crm/useCrmDeals.ts` |
 | tabela | tabela `crm_seller_identity_links` usada no código não existe nas migrations/types do repo | `supabase/functions/crm-db-bridge/index.ts`<br>`tests/security/crm-db-bridge-seller-scope.test.ts` |
 | tabela | tabela `customers` usada no código não existe nas migrations/types do repo | `supabase/functions/expert-chat/index.ts` |
 | tabela | tabela `customization_price_tables` usada no código não existe nas migrations/types do repo | `tests/scripts/check-supabase-reference-catalog.test.mjs` |
@@ -645,10 +648,7 @@
 | tabela | tabela `messages` usada no código não existe nas migrations/types do repo | `recovery/RealtimeMessagesExample.tsx` |
 | tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `pg_class` usada no código não existe nas migrations/types do repo | `tests/security/rls-validation.test.ts` |
-| tabela | tabela `pg_policies` usada no código não existe nas migrations/types do repo | `tests/security/rls-ach013-tautologia.test.ts` |
-| tabela | tabela `product_category_assignments` usada no código não existe nas migrations/types do repo | `supabase/functions/categories-api/index.ts`<br>`supabase/functions/expert-chat/index.ts` |
-| tabela | tabela `product_endomarketing` usada no código não existe nas migrations/types do repo | `src/components/admin/products/productMarketingData.ts` |
-| … +259 linhas — lista completa em `context.json` | | |
+| … +262 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

@@ -3,17 +3,17 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (147)",
+   "src/pages (149)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
    "src/components (1110)",
-   "src/pages (240)",
+   "src/pages (242)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (454)",
+   "src/hooks (455)",
    "recovery/src-legacy (196)",
    "src/components (87)"
   ],
@@ -23,8 +23,8 @@
    "src/services (27)"
   ],
   "testes": [
-   "tests/ (1166)",
-   "co-localizado (__tests__) (1132)",
+   "tests/ (1164)",
+   "co-localizado (__tests__) (1135)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1471)"
+  ".tsx (1473)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)",
    "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)",
    "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)",
    "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)",
-   "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)",
-   "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)"
+   "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

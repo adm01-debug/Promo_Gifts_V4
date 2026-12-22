@@ -4,12 +4,12 @@
  "stack": {
   "linguagens": [
    "TypeScript (6097)",
-   "SQL (4180)",
-   "Markdown (1740)",
+   "SQL (4188)",
+   "Markdown (1741)",
    "JavaScript (477)",
-   "JSON (168)",
+   "JSON (167)",
    "YAML (122)",
-   "Shell (30)",
+   "Shell (32)",
    "Python (27)"
   ],
   "linguagem_principal": "TypeScript",
@@ -4649,6 +4649,10 @@
    "arquivos_md": 1
   },
   {
+   "pasta": "docs/integracoes",
+   "arquivos_md": 1
+  },
+  {
    "pasta": "docs/migrations",
    "arquivos_md": 1
   },
@@ -4962,12 +4966,12 @@
     "arquivos": 9
    },
    {
-    "host": "edge-contract.invalid",
+    "host": "example.test",
     "arquivos": 8
    },
    {
-    "host": "example.test",
-    "arquivos": 8
+    "host": "edge-contract.invalid",
+    "arquivos": 7
    },
    {
     "host": "edge.local",
@@ -5270,18 +5274,6 @@
     "arquivos": 1
    },
    {
-    "host": "bitrix-contract-supabase.invalid",
-    "arquivos": 1
-   },
-   {
-    "host": "bitrix-contract-upstream.invalid",
-    "arquivos": 1
-   },
-   {
-    "host": "bitrix-p0.invalid",
-    "arquivos": 1
-   },
-   {
     "host": "bucket.supabase.in",
     "arquivos": 1
    },
@@ -5490,10 +5482,6 @@
     "arquivos": 1
    },
    {
-    "host": "n8n-p0.invalid",
-    "arquivos": 1
-   },
-   {
     "host": "n8n.empresa.com",
     "arquivos": 1
    },
@@ -5523,6 +5511,10 @@
    },
    {
     "host": "other-cdn.com",
+    "arquivos": 1
+   },
+   {
+    "host": "p0.invalid",
     "arquivos": 1
    },
    {
@@ -5798,7 +5790,7 @@
    },
    {
     "papel": "vendedor",
-    "ocorrencias": 29
+    "ocorrencias": 28
    },
    {
     "papel": "listitem",
@@ -5810,7 +5802,7 @@
    },
    {
     "papel": "supervisor",
-    "ocorrencias": 26
+    "ocorrencias": 24
    },
    {
     "papel": "dialog",
@@ -5837,12 +5829,12 @@
     "ocorrencias": 18
    },
    {
-    "papel": "authenticated",
+    "papel": "option",
     "ocorrencias": 14
    },
    {
-    "papel": "option",
-    "ocorrencias": 14
+    "papel": "authenticated",
+    "ocorrencias": 13
    },
    {
     "papel": "img",
@@ -6182,6 +6174,8 @@
    "/colecoes/promo/:slug",
    "/comissoes",
    "/comparar",
+   "/crm/negocios",
+   "/crm/negocios/:dealId",
    "/dashboard",
    "/debug/images",
    "/dropbox",

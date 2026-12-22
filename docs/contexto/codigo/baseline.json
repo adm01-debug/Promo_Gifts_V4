@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "91c52d22e8c522386e700192e3514db81b7172cb",
+  "commit": "b5d92bbb484d2d96e279a72786522d8f5f88a72a",
   "branch": "main",
-  "data_commit": "2026-12-22T13:17:21Z",
+  "data_commit": "2026-12-22T17:46:47-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b5d92bbb",
+    "data": "2026-12-22",
+    "assunto": "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)"
+   },
    {
     "sha": "91c52d22",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "19b61d91",
     "data": "2026-12-18",
     "assunto": "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)"
-   },
-   {
-    "sha": "ea60a7b0",
-    "data": "2026-12-18",
-    "assunto": "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)"
    }
   ],
-  "arquivos_mudados_7d": 202,
+  "arquivos_mudados_7d": 272,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,11 +157,11 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 137
+    "mudancas": 138
    },
    {
     "pasta": "tests/edge-functions/live",
-    "mudancas": 132
+    "mudancas": 135
    },
    {
     "pasta": "src/pages/admin",
@@ -172,12 +172,12 @@
     "mudancas": 109
    },
    {
-    "pasta": "src/hooks/admin",
-    "mudancas": 104
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 105
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 102
+    "pasta": "src/hooks/admin",
+    "mudancas": 104
    },
    {
     "pasta": "src/components/inventory",
@@ -185,15 +185,15 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 86
+    "mudancas": 89
+   },
+   {
+    "pasta": "src/pages/quotes",
+    "mudancas": 87
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
-   },
-   {
-    "pasta": "src/components/mockup",
-    "mudancas": 81
+    "mudancas": 83
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 83
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
@@ -227,10 +227,14 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 6
    },
    {
@@ -242,7 +246,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
+    "arquivo": "tests/contracts/webhook-schemas.ts",
     "mudancas": 5
    },
    {
@@ -274,7 +278,11 @@
     "mudancas": 4
    },
    {
-    "arquivo": "tests/contracts/webhook-schemas.ts",
+    "arquivo": "src/services/quoteService.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "supabase/functions/_shared/cors-snapshot.json",
     "mudancas": 4
    },
    {
@@ -287,14 +295,6 @@
    },
    {
     "arquivo": ".github/workflows/codeql.yml",
-    "mudancas": 3
-   },
-   {
-    "arquivo": ".github/workflows/contract-tests.yml",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "docs/auditoria/2026-12-14/itens.csv",
     "mudancas": 3
    }
   ],
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13134,
+  "arquivos_total": 13144,
   "arquivos_codigo": 6596,
-  "linhas_codigo": 1206674,
-  "rotas": 175,
+  "linhas_codigo": 1205730,
+  "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 221,
-  "modulos": 201,
-  "componentes": 1471,
-  "hooks": 804,
-  "edge_functions": 116,
-  "tabelas": 619,
-  "migrations": 3438,
+  "itens_menu": 222,
+  "modulos": 202,
+  "componentes": 1473,
+  "hooks": 805,
+  "edge_functions": 113,
+  "tabelas": 621,
+  "migrations": 3440,
   "cron_jobs": 192,
-  "testes": 3173,
+  "testes": 3172,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1740
+  "docs_md": 1741
  },
  "por_pasta": {
   ".github/scripts": {
@@ -568,7 +568,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26209
+   "linhas": 26197
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -1636,7 +1636,7 @@
   },
   "scripts/freight-quest-load-test.mjs": {
    "arquivos": 1,
-   "linhas": 374
+   "linhas": 364
   },
   "scripts/fuzz-edge-uploads.mjs": {
    "arquivos": 1,
@@ -1644,7 +1644,7 @@
   },
   "scripts/fuzz-testing.mjs": {
    "arquivos": 1,
-   "linhas": 591
+   "linhas": 578
   },
   "scripts/gen-edge-live-tests.mjs": {
    "arquivos": 1,
@@ -1744,11 +1744,11 @@
   },
   "scripts/massive-load-test.mjs": {
    "arquivos": 1,
-   "linhas": 237
+   "linhas": 231
   },
   "scripts/migrate-edge-cors-allowlist.mjs": {
    "arquivos": 1,
-   "linhas": 167
+   "linhas": 166
   },
   "scripts/mutation-test-magazine.mjs": {
    "arquivos": 1,
@@ -1996,7 +1996,7 @@
   },
   "src/components": {
    "arquivos": 1764,
-   "linhas": 333256
+   "linhas": 333267
   },
   "src/config": {
    "arquivos": 1,
@@ -2019,12 +2019,12 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 752,
-   "linhas": 122687
+   "arquivos": 754,
+   "linhas": 122926
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 67592
+   "linhas": 67740
   },
   "src/lib": {
    "arquivos": 562,
@@ -2039,12 +2039,12 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 484,
-   "linhas": 103876
+   "arquivos": 488,
+   "linhas": 104616
   },
   "src/routes": {
-   "arquivos": 17,
-   "linhas": 1767
+   "arquivos": 18,
+   "linhas": 1792
   },
   "src/services": {
    "arquivos": 56,
@@ -2063,16 +2063,16 @@
    "linhas": 5763
   },
   "src/types": {
-   "arquivos": 25,
-   "linhas": 4463
+   "arquivos": 26,
+   "linhas": 4704
   },
   "src/utils": {
    "arquivos": 64,
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 309,
-   "linhas": 56844
+   "arquivos": 303,
+   "linhas": 55307
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2152,7 +2152,7 @@
   },
   "tests/contracts": {
    "arquivos": 26,
-   "linhas": 5829
+   "linhas": 5790
   },
   "tests/db": {
    "arquivos": 13,
@@ -2167,8 +2167,8 @@
    "linhas": 165
   },
   "tests/edge-functions": {
-   "arquivos": 189,
-   "linhas": 14246
+   "arquivos": 187,
+   "linhas": 13951
   },
   "tests/factory": {
    "arquivos": 2,
@@ -2224,11 +2224,11 @@
   },
   "tests/p0": {
    "arquivos": 11,
-   "linhas": 2269
+   "linhas": 1935
   },
   "tests/pages": {
    "arquivos": 20,
-   "linhas": 4617
+   "linhas": 4516
   },
   "tests/product-form-improvements.test.ts": {
    "arquivos": 1,
@@ -2378,7 +2378,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 66249
+   "linhas": 66397
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -2478,8 +2478,8 @@
   }
  ],
  "qualidade": {
-  "any": 704,
-  "console_log": 1330,
+  "any": 698,
+  "console_log": 1328,
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 103,
@@ -3136,7 +3136,6 @@
    "app-vitals-ingest",
    "audit-suite",
    "bi-copilot",
-   "bitrix-sync",
    "block-ip-temporarily",
    "bulk-random-passwords",
    "cart-concurrency",
@@ -3186,8 +3185,10 @@
    "word-magic"
   ],
   "edges_chamadas_sem_pasta": [
+   "quote-sync",
    "receive-quote-sync",
-   "receive-quote-webhook"
+   "receive-quote-webhook",
+   "sync-quote-bitrix"
   ],
   "tabelas_sem_rls": [
    "_backup_quotes_orgid_null_20260614",
@@ -3237,7 +3238,6 @@
    "mv_material_group_stats",
    "ncm_codes",
    "property_definitions",
-   "sync_logs",
    "v_audit_cobertura_tecnicas",
    "v_commemorative_dates_with_colors",
    "variation_types",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `91c52d22e8c522386e700192e3514db81b7172cb` (2026-12-22T13:17:21Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b5d92bbb484d2d96e279a72786522d8f5f88a72a` (2026-12-22T17:46:47-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6097), SQL (4180), Markdown (1740), JavaScript (477), JSON (168), YAML (122), Shell (30), Python (27)
+- linguagens: TypeScript (6097), SQL (4188), Markdown (1741), JavaScript (477), JSON (167), YAML (122), Shell (32), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13134 |
+| arquivos_total | 13144 |
 | arquivos_codigo | 6596 |
-| linhas_codigo | 1206674 |
-| rotas | 175 |
+| linhas_codigo | 1205730 |
+| rotas | 177 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
-| itens_menu | 221 |
-| modulos | 201 |
-| componentes | 1471 |
-| hooks | 804 |
-| edge_functions | 116 |
-| tabelas | 619 |
-| migrations | 3438 |
+| itens_menu | 222 |
+| modulos | 202 |
+| componentes | 1473 |
+| hooks | 805 |
+| edge_functions | 113 |
+| tabelas | 621 |
+| migrations | 3440 |
 | cron_jobs | 192 |
-| testes | 3173 |
+| testes | 3172 |
 | workflows | 94 |
 | scripts | 297 |
-| docs_md | 1740 |
+| docs_md | 1741 |
 
 ## Onde ficam as coisas
-- telas: src/pages (147), src/components (3), api/health.ts (1)
-- componentes: src/components (1110), src/pages (240), recovery/src-legacy (100)
-- hooks: src/hooks (454), recovery/src-legacy (196), src/components (87)
+- telas: src/pages (149), src/components (3), api/health.ts (1)
+- componentes: src/components (1110), src/pages (242), recovery/src-legacy (100)
+- hooks: src/hooks (455), recovery/src-legacy (196), src/components (87)
 - servicos_logica: src/lib (342), src/utils (35), src/services (27)
-- testes: tests/ (1166), co-localizado (__tests__) (1132), e2e/ (642)
+- testes: tests/ (1164), co-localizado (__tests__) (1135), e2e/ (642)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (7), scripts/graphify (4)
@@ -71,59 +71,59 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|---|---|---|---|---|
 | api | 0 | 5 | 5 | 0 | 0 | 0 |
 | components/access | 1 | 1 | 2 | 0 | 0 | 1 |
-| components/admin | 0 | 0 | 415 | 527 | 11 | 140 |
+| components/admin | 0 | 0 | 415 | 530 | 11 | 142 |
 | components/audit | 1 | 1 | 3 | 21 | 0 | 9 |
 | components/auth | 0 | 0 | 7 | 17 | 0 | 5 |
-| components/bi | 0 | 0 | 22 | 292 | 4 | 43 |
-| components/cart | 0 | 0 | 17 | 283 | 4 | 43 |
-| components/catalog | 0 | 0 | 8 | 323 | 5 | 54 |
-| components/collections | 0 | 0 | 16 | 290 | 5 | 48 |
-| components/common | 0 | 0 | 25 | 300 | 4 | 45 |
-| components/compare | 0 | 0 | 24 | 288 | 5 | 47 |
-| components/dashboard | 0 | 0 | 9 | 296 | 4 | 53 |
+| components/bi | 0 | 0 | 22 | 295 | 4 | 45 |
+| components/cart | 0 | 0 | 17 | 286 | 4 | 45 |
+| components/catalog | 0 | 0 | 8 | 326 | 5 | 56 |
+| components/collections | 0 | 0 | 16 | 293 | 5 | 50 |
+| components/common | 0 | 0 | 25 | 303 | 4 | 47 |
+| components/compare | 0 | 0 | 24 | 291 | 5 | 49 |
+| components/dashboard | 0 | 0 | 9 | 299 | 4 | 55 |
 | components/dev | 0 | 0 | 6 | 21 | 0 | 8 |
 | components/engraving | 0 | 0 | 6 | 54 | 0 | 11 |
-| components/expert | 0 | 0 | 14 | 282 | 5 | 43 |
-| components/favorites | 0 | 0 | 13 | 279 | 4 | 43 |
-| components/filters | 0 | 0 | 22 | 280 | 4 | 44 |
+| components/expert | 0 | 0 | 14 | 285 | 5 | 45 |
+| components/favorites | 0 | 0 | 13 | 282 | 4 | 45 |
+| components/filters | 0 | 0 | 22 | 283 | 4 | 46 |
 | components/freight-plan | 0 | 0 | 8 | 18 | 0 | 10 |
-| components/intelligence | 0 | 0 | 27 | 300 | 4 | 47 |
-| components/inventory | 0 | 0 | 48 | 336 | 5 | 54 |
-| components/kit-builder | 0 | 0 | 55 | 331 | 4 | 59 |
+| components/intelligence | 0 | 0 | 27 | 303 | 4 | 49 |
+| components/inventory | 0 | 0 | 48 | 339 | 5 | 56 |
+| components/kit-builder | 0 | 0 | 55 | 334 | 4 | 61 |
 | components/kit-library | 0 | 0 | 9 | 33 | 0 | 9 |
-| components/layout | 4 | 4 | 22 | 595 | 12 | 134 |
-| components/magic-up | 0 | 0 | 18 | 279 | 4 | 43 |
-| components/mockup | 0 | 0 | 48 | 286 | 4 | 43 |
+| components/layout | 4 | 4 | 22 | 598 | 12 | 136 |
+| components/magic-up | 0 | 0 | 18 | 282 | 4 | 45 |
+| components/mockup | 0 | 0 | 48 | 289 | 4 | 45 |
 | components/notifications | 0 | 0 | 7 | 32 | 0 | 9 |
-| components/novelties | 0 | 0 | 7 | 313 | 5 | 48 |
+| components/novelties | 0 | 0 | 7 | 316 | 5 | 50 |
 | components/pdf | 0 | 0 | 15 | 0 | 0 | 0 |
-| components/pricing | 0 | 0 | 18 | 279 | 4 | 43 |
-| components/products | 0 | 0 | 118 | 334 | 5 | 55 |
-| components/quotes | 0 | 0 | 74 | 348 | 5 | 63 |
-| components/replenishments | 0 | 0 | 9 | 314 | 5 | 48 |
-| components/search | 0 | 0 | 27 | 306 | 5 | 50 |
+| components/pricing | 0 | 0 | 18 | 282 | 4 | 45 |
+| components/products | 0 | 0 | 118 | 337 | 5 | 57 |
+| components/quotes | 0 | 0 | 74 | 351 | 5 | 65 |
+| components/replenishments | 0 | 0 | 9 | 317 | 5 | 50 |
+| components/search | 0 | 0 | 27 | 309 | 5 | 52 |
 | components/security | 0 | 0 | 10 | 52 | 0 | 18 |
 | components/shared | 0 | 0 | 5 | 20 | 0 | 8 |
 | components/simulator | 0 | 0 | 26 | 62 | 0 | 8 |
 | components/system | 0 | 0 | 18 | 38 | 0 | 7 |
 | components/ui | 0 | 0 | 58 | 35 | 1 | 8 |
 | components/workflows | 0 | 0 | 5 | 2 | 1 | 2 |
-| contexts | 0 | 0 | 10 | 315 | 4 | 51 |
+| contexts | 0 | 0 | 10 | 318 | 4 | 53 |
 | hooks | 0 | 0 | 9 | 17 | 0 | 6 |
 | hooks/admin | 0 | 0 | 71 | 130 | 3 | 42 |
 | hooks/auth | 0 | 0 | 11 | 13 | 0 | 5 |
-| hooks/bi | 0 | 0 | 13 | 42 | 0 | 6 |
-| hooks/common | 0 | 0 | 23 | 282 | 4 | 43 |
-| hooks/comparison | 0 | 0 | 6 | 284 | 4 | 45 |
-| hooks/crm | 0 | 0 | 8 | 26 | 0 | 3 |
-| hooks/favorites | 0 | 0 | 10 | 279 | 4 | 43 |
+| hooks/bi | 0 | 0 | 13 | 45 | 0 | 8 |
+| hooks/common | 0 | 0 | 23 | 285 | 4 | 45 |
+| hooks/comparison | 0 | 0 | 6 | 287 | 4 | 47 |
+| hooks/crm | 0 | 0 | 9 | 29 | 0 | 5 |
+| hooks/favorites | 0 | 0 | 10 | 282 | 4 | 45 |
 | hooks/freight | 0 | 0 | 12 | 19 | 0 | 11 |
 | hooks/gravacao | 0 | 0 | 7 | 7 | 0 | 5 |
-| hooks/intelligence | 0 | 0 | 42 | 283 | 4 | 43 |
+| hooks/intelligence | 0 | 0 | 42 | 286 | 4 | 45 |
 | hooks/kit-builder | 0 | 0 | 28 | 31 | 0 | 9 |
-| hooks/mockup | 0 | 0 | 17 | 280 | 4 | 43 |
-| hooks/products | 0 | 0 | 118 | 375 | 4 | 76 |
-| hooks/quotes | 0 | 0 | 38 | 328 | 4 | 55 |
+| hooks/mockup | 0 | 0 | 17 | 283 | 4 | 45 |
+| hooks/products | 0 | 0 | 118 | 378 | 4 | 78 |
+| hooks/quotes | 0 | 0 | 38 | 331 | 4 | 57 |
 | hooks/simulation | 0 | 0 | 17 | 47 | 0 | 6 |
 | hooks/simulator | 0 | 0 | 8 | 54 | 0 | 7 |
 | hooks/stock | 0 | 0 | 18 | 47 | 0 | 14 |
@@ -131,7 +131,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/ui | 0 | 0 | 18 | 32 | 0 | 9 |
 | hooks/voice | 0 | 0 | 9 | 1 | 2 | 1 |
 | integrations/supabase | 0 | 0 | 7 | 4 | 0 | 2 |
-| lib | 0 | 0 | 64 | 582 | 12 | 132 |
+| lib | 0 | 0 | 64 | 585 | 12 | 134 |
 | lib/access | 0 | 0 | 6 | 4 | 0 | 3 |
 | lib/auth | 0 | 0 | 19 | 13 | 0 | 5 |
 | lib/backend-data | 0 | 0 | 12 | 7 | 0 | 2 |
@@ -144,35 +144,36 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/lead-time | 0 | 0 | 7 | 0 | 0 | 0 |
 | lib/ops | 0 | 0 | 8 | 0 | 0 | 0 |
 | lib/personalization | 0 | 0 | 16 | 47 | 0 | 6 |
-| lib/quotes | 0 | 0 | 16 | 314 | 4 | 54 |
+| lib/quotes | 0 | 0 | 16 | 317 | 4 | 56 |
 | lib/security | 0 | 0 | 13 | 4 | 0 | 2 |
 | lib/system | 0 | 0 | 7 | 4 | 0 | 2 |
 | lib/telemetry | 0 | 0 | 17 | 1 | 0 | 1 |
 | lib/validations | 0 | 0 | 5 | 0 | 0 | 0 |
-| pages | 11 | 8 | 8 | 359 | 5 | 66 |
-| pages/__visual | 0 | 9 | 9 | 297 | 4 | 52 |
-| pages/admin | 95 | 67 | 93 | 639 | 15 | 178 |
+| pages | 11 | 8 | 8 | 362 | 5 | 68 |
+| pages/__visual | 0 | 9 | 9 | 300 | 4 | 54 |
+| pages/admin | 95 | 67 | 93 | 642 | 15 | 180 |
 | pages/auth | 7 | 7 | 11 | 13 | 0 | 4 |
-| pages/bi | 5 | 3 | 3 | 315 | 4 | 47 |
-| pages/clients | 3 | 3 | 3 | 292 | 5 | 43 |
-| pages/collections | 4 | 3 | 6 | 319 | 5 | 50 |
+| pages/bi | 5 | 3 | 3 | 318 | 4 | 49 |
+| pages/clients | 3 | 3 | 3 | 295 | 5 | 45 |
+| pages/collections | 4 | 3 | 6 | 322 | 5 | 52 |
+| pages/crm | 1 | 2 | 2 | 5 | 0 | 2 |
 | pages/dev | 0 | 8 | 8 | 2 | 0 | 0 |
-| pages/freight | 2 | 1 | 1 | 303 | 4 | 54 |
-| pages/kit-builder | 1 | 1 | 5 | 331 | 4 | 59 |
+| pages/freight | 2 | 1 | 1 | 306 | 4 | 56 |
+| pages/kit-builder | 1 | 1 | 5 | 334 | 4 | 61 |
 | pages/magazine | 7 | 7 | 71 | 87 | 2 | 15 |
-| pages/magic-up | 0 | 0 | 5 | 279 | 4 | 43 |
-| pages/mockups | 5 | 2 | 10 | 290 | 5 | 43 |
+| pages/magic-up | 0 | 0 | 5 | 282 | 4 | 45 |
+| pages/mockups | 5 | 2 | 10 | 293 | 5 | 45 |
 | pages/orders | 1 | 1 | 1 | 1 | 0 | 2 |
-| pages/products | 15 | 10 | 33 | 366 | 5 | 65 |
+| pages/products | 15 | 10 | 33 | 369 | 5 | 67 |
 | pages/public | 1 | 1 | 1 | 1 | 0 | 0 |
-| pages/quotes | 12 | 10 | 24 | 355 | 4 | 63 |
-| pages/system | 4 | 3 | 4 | 308 | 4 | 47 |
-| pages/tools | 11 | 8 | 9 | 308 | 5 | 54 |
-| routes | 0 | 0 | 9 | 801 | 18 | 206 |
+| pages/quotes | 12 | 10 | 24 | 358 | 4 | 65 |
+| pages/system | 4 | 3 | 4 | 311 | 4 | 49 |
+| pages/tools | 11 | 8 | 9 | 311 | 5 | 56 |
+| routes | 0 | 0 | 10 | 804 | 18 | 208 |
 | services | 0 | 0 | 27 | 47 | 2 | 31 |
 | stores | 0 | 0 | 9 | 0 | 0 | 2 |
-| types | 0 | 0 | 18 | 6 | 0 | 2 |
-| utils | 0 | 0 | 36 | 298 | 5 | 46 |
+| types | 0 | 0 | 19 | 6 | 0 | 2 |
+| utils | 0 | 0 | 36 | 301 | 5 | 48 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx
@@ -294,6 +295,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/comissoes` [tela] → src/components/layout/DeprecatedRoute.tsx
 - `/comparar` [tela] → src/pages/products/ComparePage.tsx
 - `/configuracoes` [redirect] → **ARQUIVO NÃO RESOLVIDO**
+- `/crm/negocios` [tela] → src/pages/crm/CrmDealsPage.tsx
+- `/crm/negocios/:dealId` [tela] → src/pages/crm/CrmDealDetailPage.tsx
 - `/dashboard` [tela] → src/pages/CustomizableDashboard.tsx
 - `/debug/images` [tela] → src/pages/tools/OptimizedImageDemo.tsx
 - `/dropbox` [tela] → src/pages/tools/DropboxBrowserPage.tsx
@@ -382,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `audit-suite` — tabelas: seller_cart_items, seller_carts, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `backfill-image-dimensions` (verify_jwt=false) — tabelas: product_images; chamada por 0 arquivo(s) do front, por SQL/cron
 - `bi-copilot` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `bitrix-sync` — tabelas: bitrix_clients, bitrix_deals, sync_logs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `block-ip-temporarily` — tabelas: admin_audit_log, ip_access_control; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `bulk-random-passwords` — tabelas: admin_audit_log; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `cart-concurrency` — tabelas: seller_cart_items, seller_carts; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -460,7 +462,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `product-visual-search` — tabelas: categories, product_images, products; chamada por 1 arquivo(s) do front
 - `product-webhook` — tabelas: categories, product_sync_logs, products, webhook_request_nonces; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `quote-followup-reminders` (verify_jwt=false) — tabelas: follow_up_reminders, quotes; chamada por 0 arquivo(s) do front, por SQL/cron
-- `quote-sync` — tabelas: profiles, quote_items, quotes; chamada por 1 arquivo(s) do front
 - `quote-sync-promo-champions` — tabelas: quote_items, quotes, request_rate_limits; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `rate-limit-check` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `receive-crm-callback` (verify_jwt=false) — tabelas: crm_callback_events; chamada por 0 arquivo(s) do front
@@ -478,7 +479,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `simulation-orchestrator` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `step-up-verify` — tabelas: step_up_audit_log; chamada por 1 arquivo(s) do front
 - `sync-external-db` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
-- `sync-quote-bitrix` — tabelas: profiles, quotes; chamada por 2 arquivo(s) do front
 - `test-inventory-orchestrator` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `tests` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `trends-insights` — tabelas: product_views, search_analytics; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -687,24 +687,24 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: ElevenLabs, Sentry, Supabase, react-query, zod
-- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, fixture.invalid, api.supabase.com, edge-contract.invalid, example.test, edge.local, x.supabase.co, ai.gateway.lovable.dev, api.ipify.org, api.resend.com
+- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, fixture.invalid, api.supabase.com, example.test, edge-contract.invalid, edge.local, x.supabase.co, ai.gateway.lovable.dev, api.ipify.org, api.resend.com
 - webhooks recebidos: ai-recommendations, asia-ingestion, backfill-image-dimensions, check-login, ci-vitality-monitor, cleanup-notifications, cleanup-novelties, collections-watcher, comparison-price-watcher, connections-auto-test, connections-health-check, crm-callback-alerts, crm-callback-reprocess, crm-db-bridge, e2e-cleanup, external-db-inspect, favorites-watcher, get-visitor-info, image-proxy, log-login-attempt, magazine-import-local, magazine-public-react, magazine-public-view, magazine-reader-state-read, magazine-reader-state-write, mcp-server, ownership-audit, process-queue, process-scheduled-reports, quote-followup-reminders, receive-crm-callback, send-digest, send-notification, send-scheduled-reports, sync-external-db, webhook-dispatcher, webhook-inbound
 - env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, QUOTE_SYNC_API_KEY, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, WEBHOOK_DISPATCHER_SECRET
 
 ## Permissões / papéis
-- papéis no código: alert (101), status (91), dev (48), button (41), group (38), user (37), admin (32), vendedor (29), listitem (27), agente (26), supervisor (26), dialog (22), radio (21), system (21), list (18), radiogroup (18), tooltip (18), authenticated (14), option (14), img (12), combobox (11), region (11), anon (10), tablist (10), progressbar (9), seller (9), tab (9), assistant (8), listbox (8), switch (8), main (7), checkbox (6), manager (6), menu (6), navigation (6), public (6), columnheader (5), document (5), slider (5), alertdialog (3), cell (3), link (3), note (3), presentation (3), toolbar (3), OFFSET (2), PUBLIC (2), agent (2), desconhecido (2), editor (2), grid (2), gridcell (2), log (2), menuitem (2), publico (2), separator (2), service_role (2), table (2), Paperclip (1), Textos (1), banner (1), complementary (1), contentinfo (1), coordenador (1), heading (1), none (1), searchbox (1), spinbutton (1), string (1), sup (1), superadmin_bypass (1), tool (1), x (1)
+- papéis no código: alert (101), status (91), dev (48), button (41), group (38), user (37), admin (32), vendedor (28), listitem (27), agente (26), supervisor (24), dialog (22), radio (21), system (21), list (18), radiogroup (18), tooltip (18), option (14), authenticated (13), img (12), combobox (11), region (11), anon (10), tablist (10), progressbar (9), seller (9), tab (9), assistant (8), listbox (8), switch (8), main (7), checkbox (6), manager (6), menu (6), navigation (6), public (6), columnheader (5), document (5), slider (5), alertdialog (3), cell (3), link (3), note (3), presentation (3), toolbar (3), OFFSET (2), PUBLIC (2), agent (2), desconhecido (2), editor (2), grid (2), gridcell (2), log (2), menuitem (2), publico (2), separator (2), service_role (2), table (2), Paperclip (1), Textos (1), banner (1), complementary (1), contentinfo (1), coordenador (1), heading (1), none (1), searchbox (1), spinbutton (1), string (1), sup (1), superadmin_bypass (1), tool (1), x (1)
 - enums de papel: app_role: admin|manager|vendedor|supervisor|dev|supervisor|dev|agente|coordenador; org_role: owner|admin|member; role_migration_status: pending|running|completed|failed|partial|dry_run; role_migration_item_status: pending|success|failed|skipped|dry_run
-- guards: src/components/admin/telemetry/RegressionGuardrailBanner.tsx, src/components/layout/ProtectedRoute.tsx, src/components/system/RootInteractivityGuard.tsx · rotas protegidas: 56 · públicas: /, /__test/alert-dialog, /__test/cnpj-form, /__test/color-swatches, /__test/confirm-dialog, /__test/dialog, /__test/magazine-ring, /__test/tab-skip, /__test/undo-toast, /__visual/calendar, /__visual/date-picker-field, /__visual/negotiation-markup-card, /__visual/preview-button, /__visual/quote-add-product-button, /__visual/quote-freight-block, /__visual/quote-item-editor-sheet, /__visual/quote-items-list-mobile, /__visual/quote-view-order, /*, /admin/aprovacoes-desconto, /admin/aprovacoes-desconto/:id, /admin/audit-suite, /admin/badges-inteligencia, /admin/comissoes, /admin/ema-health, /admin/kit-templates/metricas, /admin/observabilidade, /admin/performance, /admin/performance-comercial, /admin/permissoes, /admin/plano-compra-ruptura, /admin/qa, /admin/qa/sidebar, /admin/rate-limit, /admin/role-permissoes, /admin/roles, /admin/seguranca/exemplos-challenge, /admin/status, /admin/storage-test, /admin/validade-precos, /aprovacao/:token, /aprovar/:token, /auth/callback, /busca-preco, /calendario-comemorativo, /carrinhos, /carrinhos/:cartId, /clientes, /clientes/:id, /colecoes, /colecoes/:id, /colecoes/promo/:slug, /comissoes, /comparar, /dashboard, /debug/images, /dropbox, /estoque, /external-db-test, /favoritos, /ferramentas/bi, /ferramentas/bi/comparar, /ferramentas/cobertura, /filtros, /forgot-password-confirmation, /inteligencia-comercial, /kit-builder, /magazine, /magazine/:id, /magazine/:id/print, /magazine/print, /magazine/templates, /magic-up, /match, /meus-kits, /mockup-generator, /mockups/historico, /montar-kit, /novidades, /orcamentos, /orcamentos/:id, /orcamentos/:id/editar, /orcamentos/dashboard, /orcamentos/follow-ups, /orcamentos/kanban, /orcamentos/lista, /orcamentos/novo, /orcamentos/templates, /pedidos/:id, /privacidade, /produto/:id, /produtos, /promoflix-playground, /r/:code, /raio-x, /reposicao, /reset-password, /revista-publica/:token, /simulacao, /simulador, /simulador-frete, /simulador-precos, /tendencias, /termos
+- guards: src/components/admin/telemetry/RegressionGuardrailBanner.tsx, src/components/layout/ProtectedRoute.tsx, src/components/system/RootInteractivityGuard.tsx · rotas protegidas: 56 · públicas: /, /__test/alert-dialog, /__test/cnpj-form, /__test/color-swatches, /__test/confirm-dialog, /__test/dialog, /__test/magazine-ring, /__test/tab-skip, /__test/undo-toast, /__visual/calendar, /__visual/date-picker-field, /__visual/negotiation-markup-card, /__visual/preview-button, /__visual/quote-add-product-button, /__visual/quote-freight-block, /__visual/quote-item-editor-sheet, /__visual/quote-items-list-mobile, /__visual/quote-view-order, /*, /admin/aprovacoes-desconto, /admin/aprovacoes-desconto/:id, /admin/audit-suite, /admin/badges-inteligencia, /admin/comissoes, /admin/ema-health, /admin/kit-templates/metricas, /admin/observabilidade, /admin/performance, /admin/performance-comercial, /admin/permissoes, /admin/plano-compra-ruptura, /admin/qa, /admin/qa/sidebar, /admin/rate-limit, /admin/role-permissoes, /admin/roles, /admin/seguranca/exemplos-challenge, /admin/status, /admin/storage-test, /admin/validade-precos, /aprovacao/:token, /aprovar/:token, /auth/callback, /busca-preco, /calendario-comemorativo, /carrinhos, /carrinhos/:cartId, /clientes, /clientes/:id, /colecoes, /colecoes/:id, /colecoes/promo/:slug, /comissoes, /comparar, /crm/negocios, /crm/negocios/:dealId, /dashboard, /debug/images, /dropbox, /estoque, /external-db-test, /favoritos, /ferramentas/bi, /ferramentas/bi/comparar, /ferramentas/cobertura, /filtros, /forgot-password-confirmation, /inteligencia-comercial, /kit-builder, /magazine, /magazine/:id, /magazine/:id/print, /magazine/print, /magazine/templates, /magic-up, /match, /meus-kits, /mockup-generator, /mockups/historico, /montar-kit, /novidades, /orcamentos, /orcamentos/:id, /orcamentos/:id/editar, /orcamentos/dashboard, /orcamentos/follow-ups, /orcamentos/kanban, /orcamentos/lista, /orcamentos/novo, /orcamentos/templates, /pedidos/:id, /privacidade, /produto/:id, /produtos, /promoflix-playground, /r/:code, /raio-x, /reposicao, /reset-password, /revista-publica/:token, /simulacao, /simulador, /simulador-frete, /simulador-precos, /tendencias, /termos
 - feature flags: useEmaRupture, useColorSwatchesV2, ENABLE_NAV_METRICS, FEATURE_GROUPS, FEATURE_ITEMS, FEATURE_X, magic_up, nova-tela, novo-inbox, supplierReliability
 
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 2 — ex.: /kit-builder, /montar-kit
 - componentes_ambiguos: 0
 - menu_sem_destino: 18 — ex.: Ação -> #fab, AI Router -> ai-router, Bem-vindo ao Promo Brindes! -> welcome
-- edges_orfas: 52 — ex.: anonymize-user, app-vitals-ingest, audit-suite
-- edges_chamadas_sem_pasta: 2 — ex.: receive-quote-sync, receive-quote-webhook
+- edges_orfas: 51 — ex.: anonymize-user, app-vitals-ingest, audit-suite
+- edges_chamadas_sem_pasta: 4 — ex.: quote-sync, receive-quote-sync, receive-quote-webhook
 - tabelas_sem_rls: 31 — ex.: _backup_quotes_orgid_null_20260614, _bkp_asia_raw_pre_fix_referencia, _bkp_products_padronizacao_id_20261221
-- tabelas_usadas_sem_definicao: 21 — ex.: ai_models, auto_tag_rules, categories_tree_visual
+- tabelas_usadas_sem_definicao: 20 — ex.: ai_models, auto_tag_rules, categories_tree_visual
 - tabelas_com_drift_migration_vs_types: 0
 - rpcs_sem_definicao: 5 — ex.: fn_list_deactivation_requests, fn_reject_product_deactivation, fn_rupture_health_check
 - componentes_orfaos: 131 — ex.: _resgate/2026-12-14/SecurityLevelsCard.tsx, _resgate/2026-12-14/SecurityLevelsCard2.tsx, docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx
@@ -715,27 +715,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58033 nós · 99217 arestas · 3311 comunidades · grafo do commit `91c52d22`
-- comunidades maiores: react (642), ref_components (533), lucide-react (527), ref_node_child_process (497), ref_integrations (453), vitest (446), @testing-library/react (439), ref_node_fs (416), @tanstack/react-query (399), sonner (375), ref_hooks (374), ref_lib (362)
+- 58058 nós · 99176 arestas · 3257 comunidades · grafo do commit `b5d92bbb`
+- comunidades maiores: vitest (1158), ref_components (993), @tanstack/react-query (854), ref_hooks (534), react-router-dom (526), react (474), ref_node_child_process (463), ref_node_fs (433), ref_utils (422), sonner (418), ref_types (416), ref_contexts (363)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (83)
-- supabase/MIGRATIONS_SYNC_LOG.md (82)
+- supabase/MIGRATIONS_SYNC_LOG.md (83)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (65)
 - src/tests/orphan-mounts.test.ts (16)
 - package.json (14)
 - package-lock.json (13)
 - docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md (8)
-- src/integrations/supabase/types.ts (7)
-- audit/supabase-reference-catalog.temporary.json (6)
+- src/integrations/supabase/types.ts (8)
+- audit/supabase-reference-catalog.temporary.json (7)
+- supabase/functions/_shared/edge-authz-manifest.ts (6)
 - CHANGELOG.md (5)
 - supabase/baseline/20261224231000_cron_jobs.json (5)
-- supabase/functions/_shared/edge-authz-manifest.ts (5)
+- tests/contracts/webhook-schemas.ts (5)
 - tests/edge-functions/live/descriptors.ts (5)
 - docs/qa/hooks-sem-teste.md (4)
-- scripts/drift-baseline.mjs (4)
 
 ## Workflows
 - `_e2e-relevance.yml` — Reusable — E2E Runtime Relevance (workflow_call)
@@ -1332,10 +1332,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/motor-v2-test-report.md` — 🧪 Relatório Exaustivo de Testes — Motor V2 (Bronze Layer) (401 linhas)
 - `docs/notifications-module-audit.md` — Auditoria — Módulo "Notificações de Estoque" (sino do header) (110 linhas)
 - `docs/prod-readiness.md` — Prontidão para produção — inventário e prova (1148 linhas)
-- subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (33), docs/estado (27), docs/redeploy (27), docs/plans (24), docs/db (15), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/architecture (9), docs/pendencias (9), docs/runbooks (9), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/auditoria (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/reports (3), docs/INCIDENTS (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/graphify (1), docs/incidents (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
+- subpastas de docs/: docs/arquivo (92), docs/auditoria-planejado-nao-implementado-2026-11-28 (64), docs/agentes (33), docs/estado (27), docs/redeploy (27), docs/plans (24), docs/db (15), docs/qa (15), docs/audits (13), docs/ci (12), docs/adr (11), docs/auditoria-planejado-nao-executado-2026-10-11 (11), docs/hardening (11), docs/validation (11), docs/architecture (9), docs/pendencias (9), docs/runbooks (9), docs/bugs (6), docs/security (6), docs/operations (5), docs/sessoes (5), docs/suppliers (5), docs/arquitetura (4), docs/audit (4), docs/auditoria (4), docs/testing (4), docs/RUNBOOKS (3), docs/contexto (3), docs/coordenacao (3), docs/design (3), docs/fabrica-vps (3), docs/faxina-261114 (3), docs/observability (3), docs/postmortems (3), docs/reports (3), docs/INCIDENTS (2), docs/contracts (2), docs/edge-functions (2), docs/frete (2), docs/historico (2), docs/incidente-2026-10-13 (2), docs/prompts (2), docs/quotes (2), docs/e2e (1), docs/graphify (1), docs/incidents (1), docs/integracoes (1), docs/migrations (1), docs/orfaos-banco (1), docs/pipelines (1), docs/promo-champions (1), docs/resgate-bd-docker (1), docs/storage (1), docs/ux (1), docs/workflows (1)
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-22 `b5d92bbb` feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)
 - 2026-12-22 `91c52d22` docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)
 - 2026-12-22 `7c08dab6` chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)
 - 2026-12-22 `7c87c7b3` fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-21 `3a3fcc03` fix(ci): pull do Postgres volta a funcionar no Gate 2.5 (#5524)
 - 2026-12-21 `9fa49d80` fix(db): inferência de local de gravação só aprende de configuração manual ou modelo aprovado (#5625)
 - 2026-12-21 `5dab4be7` fix(db): fotos de área novas entram só onde o produto ainda não tem o arquivo (20261226080000) (#5624)
-- 2026-12-21 `2816acc8` chore: ratchet semanal — baselines melhoraram (#5450)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

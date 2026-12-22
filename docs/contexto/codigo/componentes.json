@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1471,
+ "total": 1473,
  "orfaos": 131,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -8838,7 +8838,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 18,
+   "usado_por": 20,
    "orfao": false
   },
   {
@@ -12841,7 +12841,7 @@
     "SidebarReorganized"
    ],
    "export_default": null,
-   "linhas": 475,
+   "linhas": 482,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -13835,7 +13835,7 @@
     "Breadcrumbs"
    ],
    "export_default": null,
-   "linhas": 162,
+   "linhas": 163,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAuth",
@@ -17053,7 +17053,7 @@
     "TOOLTIP_FALLBACK_COPY"
    ],
    "export_default": null,
-   "linhas": 439,
+   "linhas": 442,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useHorizontalScroll"
@@ -17913,7 +17913,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 164,
+   "usado_por": 166,
    "orfao": false
   },
   {
@@ -18761,7 +18761,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 40,
+   "usado_por": 42,
    "orfao": false
   },
   {
@@ -18792,7 +18792,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 596,
+   "usado_por": 598,
    "orfao": false
   },
   {
@@ -18827,7 +18827,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 790,
+   "usado_por": 792,
    "orfao": false
   },
   {
@@ -18861,7 +18861,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 457,
+   "usado_por": 459,
    "orfao": false
   },
   {
@@ -19210,7 +19210,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 330,
+   "usado_por": 331,
    "orfao": false
   },
   {
@@ -19380,7 +19380,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 175,
+   "usado_por": 177,
    "orfao": false
   },
   {
@@ -19488,7 +19488,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 303,
+   "usado_por": 305,
    "orfao": false
   },
   {
@@ -19584,7 +19584,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 91,
+   "usado_por": 92,
    "orfao": false
   },
   {
@@ -21783,6 +21783,39 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/crm/CrmDealDetailPage.tsx",
+   "exports": [
+    "CrmDealDetailPage"
+   ],
+   "export_default": "CrmDealDetailPage",
+   "linhas": 417,
+   "dominio": "pages/crm",
+   "hooks_locais": [
+    "useCrmDeal",
+    "useUpdateCrmDealStage"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/crm/CrmDealsPage.tsx",
+   "exports": [
+    "CrmDealsPage"
+   ],
+   "export_default": "CrmDealsPage",
+   "linhas": 357,
+   "dominio": "pages/crm",
+   "hooks_locais": [
+    "useCrmDeals"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/CustomizableDashboard.tsx",
    "exports": [
     "CustomizableDashboard"
@@ -23576,7 +23609,7 @@
     "QuoteViewPage"
    ],
    "export_default": "QuoteViewPage",
-   "linhas": 507,
+   "linhas": 509,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useDiscountApproval",
@@ -23848,7 +23881,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 190,
+   "linhas": 192,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],
