@@ -64,7 +64,7 @@ export function useQuoteViewData(id: string | undefined) {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
-  const [syncingTarget, setSyncingTarget] = useState<'all' | 'bitrix' | 'pc' | null>(null);
+  const [syncingTarget, setSyncingTarget] = useState<'pc' | null>(null);
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
 
@@ -272,11 +272,14 @@ export function useQuoteViewData(id: string | undefined) {
     setSyncingTarget((prev) => prev ?? 'pc');
     try {
       const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-      await syncQuoteToPromoChampions({
+      const result = await syncQuoteToPromoChampions({
         quote,
         userEmail: user?.email,
         logQuoteHistory,
       });
+      if (result.success && result.updatedQuote) {
+        setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
       toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
