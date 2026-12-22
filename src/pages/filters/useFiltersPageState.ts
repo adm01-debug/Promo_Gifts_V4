@@ -710,8 +710,7 @@ export function useFiltersPageState() {
           ...(cc.image
             ? {
                 og_image_url: cc.image,
-                images: [cc.image, ...product.images.filter((img) => img !== cc.image)],
-              }
+                images: [cc.image, ...product.images.filter((img) => img !== cc.image)],              }
             : {}),
           stock: cc.stock,
           stockStatus: cc.stockStatus,
