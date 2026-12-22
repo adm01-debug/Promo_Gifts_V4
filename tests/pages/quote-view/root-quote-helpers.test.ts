@@ -23,6 +23,7 @@ vi.mock('@/lib/edge/safeInvokeCall', () => ({
 vi.mock('@/utils/proposalPdfReactGenerator', () => ({ generateProposalPDFv2: mocks.pdf, downloadPDF: mocks.download }));
 vi.mock('sonner', () => ({ toast: { success: mocks.success, warning: mocks.warning, error: mocks.error } }));
 vi.mock('@/lib/logger', () => ({ logger: { warn: mocks.warnLog, error: mocks.errorLog } }));
+vi.mock('@/lib/telemetry/quoteStatusTelemetry', () => ({ logInvalidStatusTransition: vi.fn() }));
 
 import { buildWhatsAppUrl, calcPersTotal, formatCNPJ, formatCurrency, handleDownloadPDF } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { syncQuoteToPromoChampions } from '@/pages/quotes/quote-view/QuotePromoChampionsSync';
@@ -53,7 +54,11 @@ beforeEach(() => {
   mocks.upload.mockResolvedValue({ error: null });
   mocks.signedUrl.mockResolvedValue({ data: { signedUrl: 'https://files.example.test/proposal.pdf' }, error: null });
   mocks.storageFrom.mockReturnValue({ upload: mocks.upload, createSignedUrl: mocks.signedUrl });
-  mocks.eq.mockResolvedValue({ error: null });
+  // Cadeia do CAS: .update().eq('id').eq('status').select('id') → { data, error }.
+  mocks.eq.mockImplementation(() => ({
+    eq: mocks.eq,
+    select: () => Promise.resolve({ data: [{ id: QUOTE_ID }], error: null }),
+  }));
   mocks.update.mockReturnValue({ eq: mocks.eq });
   mocks.from.mockReturnValue({ update: mocks.update });
   // envelope de sucesso real da edge: supabase/functions/quote-sync-promo-champions.
@@ -69,9 +74,9 @@ describe('root quote synchronization (Promo Champions)', () => {
       body: expect.objectContaining({ quote_id: QUOTE_ID, seller_email: 'seller@example.test' }),
     });
     expect(mocks.update).toHaveBeenCalledExactlyOnceWith({ status: 'sent' });
-    expect(mocks.eq).toHaveBeenCalledExactlyOnceWith('id', QUOTE_ID);
+    expect(mocks.eq.mock.calls).toEqual([['id', QUOTE_ID], ['status', 'pending']]);
     expect(history).toHaveBeenCalledWith(QUOTE_ID, 'sync_started', 'Sincronização com Promo Champions iniciada');
-    expect(history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', 'Sincronizado com Promo Champions', {
+    expect(history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', 'Orçamento enviado ao Promo Champions', {
       metadata: { correlation_key: expect.any(String) },
       newValue: 'sent',
     });
@@ -95,7 +100,7 @@ describe('root quote synchronization (Promo Champions)', () => {
       const { result, history } = await run(quote({ status }));
       expect(mocks.update).not.toHaveBeenCalled();
       expect(result.updatedQuote).toBeUndefined();
-      expect(history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', 'Sincronizado com Promo Champions', {
+      expect(history).toHaveBeenLastCalledWith(QUOTE_ID, 'sync_success', 'Orçamento enviado ao Promo Champions', {
         metadata: { correlation_key: expect.any(String) },
       });
     },
@@ -134,6 +139,7 @@ describe('root quote synchronization (Promo Champions)', () => {
     mocks.eq.mockRejectedValue(new Error('local update unavailable'));
     const { result } = await run();
     expect(mocks.warning).toHaveBeenCalledWith('Enviado ao Promo Champions, mas o status não foi atualizado para Enviado');
+    expect(mocks.warnLog).toHaveBeenCalledWith('sync_status_update_failed', expect.objectContaining({ quoteId: QUOTE_ID }));
     expect(mocks.success).toHaveBeenCalledWith('Orçamento enviado ao Promo Champions!');
     expect(result).toEqual({ success: true, updatedQuote: undefined });
   });

@@ -90,10 +90,12 @@ export async function syncQuoteToPromoChampions({
     } catch (err) {
       logger.error('Failed to update quote status after Promo Champions sync', { err, quoteId });
       toast.warning('Enviado ao Promo Champions, mas o status não foi atualizado para Enviado');
+      logger.warn('sync_status_update_failed', { err, quoteId });
+
     }
   }
 
-  await logQuoteHistory(quoteId, 'sync_success', 'Sincronizado com Promo Champions', {
+  await logQuoteHistory(quoteId, 'sync_success', 'Orçamento enviado ao Promo Champions', {
     metadata: { correlation_key: correlationKey },
     ...(updatedQuote ? { newValue: 'sent' } : {}),
   });

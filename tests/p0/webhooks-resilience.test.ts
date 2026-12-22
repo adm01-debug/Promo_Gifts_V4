@@ -78,7 +78,6 @@ beforeAll(async () => {
   await import(`${EDGE}/webhook-inbound/index.ts`);
   expect(serve).toHaveBeenCalledTimes(1);
   handlers.inbound = serve.mock.calls[0][0];
-  handlers.inbound = serve.mock.calls[2][0];
 
   const fetchMod = await import(`${EDGE}/_shared/external-fetch.ts`);
   // Hosts .invalid não resolvem: o ssrf-guard real recebe um IP público fixo.
