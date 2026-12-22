@@ -89,6 +89,39 @@ function normalizeJwt(raw: string): NormalizationResult {
   return { value: v, changes };
 }
 
+
+
+function normalizeDigitsOnly(raw: string): NormalizationResult {
+  const changes: string[] = [];
+  const v = trimEdges(raw, changes);
+  const stripped = v.replace(NON_DIGITS_RE, '');
+  if (stripped !== v) changes.push('caracteres não-numéricos removidos');
+  return { value: stripped, changes };
+}
+
+function normalizeN8nBaseUrl(raw: string): NormalizationResult {
+  const changes: string[] = [];
+  let v = trimEdges(raw, changes);
+  v = stripQuotes(v, changes);
+  try {
+    const u = new URL(v);
+    if (u.pathname && u.pathname !== '/' && u.pathname !== '') changes.push('caminho removido');
+    if (u.search) changes.push('query removida');
+    if (u.hash) changes.push('fragmento removido');
+    if (v.endsWith('/')) changes.push('barra final removida');
+    return { value: `${u.protocol}//${u.hostname.toLowerCase()}`, changes };
+  } catch {
+    return { value: v, changes };
+  }
+}
+
+function normalizeMcpUrl(raw: string): NormalizationResult {
+  const changes: string[] = [];
+  let v = trimEdges(raw, changes);
+  v = stripQuotes(v, changes);
+  return { value: v, changes };
+}
+
 function normalizeSecretToken(raw: string): NormalizationResult {
   const changes: string[] = [];
   let v = trimEdges(raw, changes);
