@@ -134,6 +134,12 @@ describe('Admin Layout Standardization', () => {
     expect(screen.getAllByText(/Conexões/i).length).toBeGreaterThan(0);
   });
 
+  it('AdminConexoesPage leva à tela de status da sincronização', async () => {
+    renderWithProviders(<AdminConexoesPage />);
+    const link = await screen.findByTestId('link-conexoes-status', {}, { timeout: 3000 });
+    expect(link).toHaveAttribute('href', '/admin/conexoes/status');
+  });
+
   it('AdminConexoesStatusPage deve renderizar dentro do MainLayout (com sidebar)', async () => {
     renderWithProviders(<AdminConexoesStatusPage />);
     expect(await screen.findByTestId('sidebar', {}, { timeout: 3000 })).toBeInTheDocument();
