@@ -158,7 +158,7 @@ export default function AdminConexoesPage() {
           <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
             <PageSEO
               title="Conexões | Admin"
-              description="Hub central de integrações externas: Supabase, n8n, MCP, Webhooks, Promo Champions, AI Router."
+              description="Hub central de integrações externas: Supabase, n8n, MCP, Webhooks, AI Router."
             />
 
             {/* Pulse Bar sticky + Timeline 72h + Incident Strip ficam fora das zonas */}
