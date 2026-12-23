@@ -10,9 +10,7 @@
 const WHITESPACE_RE = /\s/;
 const WHITESPACE_GLOBAL_RE = /\s+/g;
 const BEARER_PREFIX_RE = /^Bearer\s+(.+)$/i;
-const PROTOCOL_RE = /^https?:\/\//i;
 const TRAILING_SLASHES_RE = /\/+$/;
-const NON_DIGITS_RE = /\D+/g;
 const HMAC_SECRET_NAME_RE = /_HMAC_|_SECRET_|_HMAC$|_SECRET$/;
 
 export interface NormalizationResult {
@@ -91,49 +89,6 @@ function normalizeJwt(raw: string): NormalizationResult {
   return { value: v, changes };
 }
 
-function normalizeBitrixWebhook(raw: string): NormalizationResult {
-  const changes: string[] = [];
-  let v = trimEdges(raw, changes);
-  v = stripQuotes(v, changes);
-  try {
-    const u = new URL(v);
-    if (u.search) changes.push('query removida');
-    if (u.hash) changes.push('fragmento removido');
-    let path = u.pathname;
-    if (!path.endsWith('/')) {
-      path += '/';
-      changes.push('barra final adicionada');
-    }
-    return { value: `${u.protocol}//${u.hostname.toLowerCase()}${path}`, changes };
-  } catch {
-    return { value: v, changes };
-  }
-}
-
-function normalizeBitrixDomain(raw: string): NormalizationResult {
-  const changes: string[] = [];
-  let v = trimEdges(raw, changes);
-  v = stripQuotes(v, changes);
-  const before = v;
-  v = v.replace(PROTOCOL_RE, '');
-  if (v !== before) changes.push('protocolo removido');
-  if (v.endsWith('/')) {
-    v = v.replace(TRAILING_SLASHES_RE, '');
-    changes.push('barra final removida');
-  }
-  const lower = v.toLowerCase();
-  if (lower !== v) changes.push('host normalizado para minúsculas');
-  return { value: lower, changes };
-}
-
-function normalizeDigitsOnly(raw: string): NormalizationResult {
-  const changes: string[] = [];
-  const v = trimEdges(raw, changes);
-  const stripped = v.replace(NON_DIGITS_RE, '');
-  if (stripped !== v) changes.push('caracteres não-numéricos removidos');
-  return { value: stripped, changes };
-}
-
 function normalizeN8nBaseUrl(raw: string): NormalizationResult {
   const changes: string[] = [];
   let v = trimEdges(raw, changes);
@@ -195,10 +150,6 @@ export function normalizeSecret(name: string, raw: string): NormalizationResult 
   ) {
     return normalizeJwt(raw);
   }
-  if (name === 'BITRIX24_WEBHOOK_URL') return normalizeBitrixWebhook(raw);
-  if (name === 'BITRIX24_DOMAIN') return normalizeBitrixDomain(raw);
-  if (name === 'BITRIX24_USER_ID') return normalizeDigitsOnly(raw);
-  if (name === 'BITRIX24_TOKEN') return normalizeSecretToken(raw);
   if (name === 'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL') return normalizeWebhookUrl(raw);
   if (name === 'QUOTE_SYNC_API_KEY') return normalizeSecretToken(raw);
   if (name === 'N8N_BASE_URL') return normalizeN8nBaseUrl(raw);

@@ -23,7 +23,7 @@ describe('useConnectionsOverviewFilters regression tests', () => {
     {
       key: '2',
       id: '2',
-      type: 'bitrix24',
+      type: 'n8n',
       name: 'CRM',
       env_key: 'crm',
       status: 'error',

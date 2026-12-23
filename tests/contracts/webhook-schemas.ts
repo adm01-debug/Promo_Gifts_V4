@@ -1296,7 +1296,6 @@ export const NO_BODY_EXEMPT: ReadonlySet<string> = new Set<string>([
   "process-queue",
   "process-scheduled-reports",
   "quote-followup-reminders",
-  "quote-sync",
   "rls-audit",
   "rls-integration-tests",
   "rls-matrix-export",

@@ -4,7 +4,7 @@
  *
  * Teste de carga e stress para o módulo freight-quest.
  * Simula milhares de requisições simultâneas nos endpoints de webhook,
- * quote-sync, e cálculo de frete.
+ * quote-sync-promo-champions, e cálculo de frete.
  *
  * SLAs:
  *  - P95 latência < 2000ms
