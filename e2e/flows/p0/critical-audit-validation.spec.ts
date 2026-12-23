@@ -2,6 +2,28 @@ import { test, expect } from "../../fixtures/test-base";
 import { gotoAndSettle, expectOnRoute } from "../../helpers/nav";
 import { loginAs } from "../../helpers/auth";
 import { expectVisibleByTestId } from "../../helpers/waits";
+import { switchCatalogView } from "../../catalog/helpers/swatch-view";
+
+/**
+ * Abre o sort da toolbar e escolhe uma opção.
+ *
+ * Abrir o sort já pode deixar a toolbar fora da viewport (o catálogo restaura a
+ * posição de scroll) — aí o `click` de ponteiro entra em retry até o timeout.
+ * Mesmo tratamento de `switchCatalogView`: scroll + foco + Enter no trigger.
+ */
+async function openSortAndPick(
+  page: import("@playwright/test").Page,
+  value: string,
+): Promise<void> {
+  const trigger = page.locator('[data-testid="catalog-sort-trigger"]');
+  const item = page.locator(`[data-testid="catalog-sort-item-${value}"]`);
+  if (!(await item.isVisible().catch(() => false))) {
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+  }
+  await item.click();
+}
 
 test.describe("Auditoria Técnica - Fluxos Críticos", () => {
   test.beforeEach(async ({ page }) => {
@@ -20,21 +42,20 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await gotoAndSettle(page, "/produtos");
     await expectVisibleByTestId(page, "virtualized-product-grid");
 
-    const sortTrigger = page.locator('[data-testid="catalog-sort-trigger"]');
     const grid = page.locator('[data-testid="virtualized-product-grid"]');
 
     // 2. Mudança de Classificação (Sort)
-    await sortTrigger.click();
-    await page.locator('[data-testid="catalog-sort-item-price-asc"]').click();
+    await openSortAndPick(page, "price-asc");
 
     // URL reflete o sort e o container de produtos permanece montado.
     await expect(page).toHaveURL(/[?&]sortBy=price-asc/);
     await expect(grid).toBeVisible();
 
     // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
-    await page.locator('[data-testid="layout-popover-trigger"]').click();
-    await page.locator('[data-testid="view-mode-list"]').click();
-    await page.keyboard.press("Escape");
+    //    O click de ponteiro no trigger entra em retry até o timeout quando a
+    //    toolbar fica fora da viewport (o catálogo restaura a posição de scroll).
+    //    `switchCatalogView` usa o contrato a11y real (scroll + foco + Enter).
+    await switchCatalogView(page, "list");
 
     const listItem = page.locator('[data-testid="product-list-item-thumb"]').first();
     test.skip(
@@ -43,8 +64,7 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     );
 
     // 4. Ao trocar o sort de novo, o viewMode NÃO pode oscilar de volta p/ grid.
-    await sortTrigger.click();
-    await page.locator('[data-testid="catalog-sort-item-price-desc"]').click();
+    await openSortAndPick(page, "price-desc");
     await expect(page).toHaveURL(/[?&]sortBy=price-desc/);
     await expect(listItem).toBeVisible();
   });
