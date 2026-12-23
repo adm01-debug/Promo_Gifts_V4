@@ -89,6 +89,11 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     await expect(page).toHaveURL(/[?&]sortBy=price-desc/);
     await expect(listName).toBeVisible();
     await expect(gridContainer).toBeHidden();
+
+    // Devolve o catalogo ao modo grid antes de sair: `viewMode` fica na URL e
+    // o proximo teste (FAB) navega para /produtos herdando o modo lista.
+    await listModeBtn.click();
+    await expect(gridContainer).toBeVisible({ timeout: 15_000 });
   });
 
   test("Estabilidade Visual: FAB de AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas vs Voltar ao Topo", async ({ page }) => {
@@ -109,7 +114,9 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
         // o ScrollToTopButton escuta window.scrollY e nunca aparece la. O teste
         // usa o detalhe do produto, pagina que rola na window e onde os dois
         // botoes flutuantes coexistem.
-        await gotoAndSettle(page, "/produtos");
+        // Ancora no modo grid: sem isso a URL pode carregar `?viewMode=list`
+        // da navegacao anterior e o `product-card` nao existe.
+        await gotoAndSettle(page, "/produtos?viewMode=grid");
         await page.locator('[data-testid="product-card"]').first().getByRole('heading').first().click();
         await page.waitForURL(/\/produto\//);
         await page.evaluate(() => window.scrollTo(0, 1000));
