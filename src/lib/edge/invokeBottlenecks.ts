@@ -37,7 +37,7 @@ interface CategoryRule {
 
 const RULES: readonly CategoryRule[] = [
   { category: 'auth', patterns: [/^log-login/, /^auth-/, /password/, /mfa/i] },
-  { category: 'crm', patterns: [/^crm-/, /bitrix/, /salespro/] },
+  { category: 'crm', patterns: [/^crm-/, /^quote-sync-promo-champions$/, /salespro/] },
   { category: 'magazine', patterns: [/^magazine/, /revista/] },
   { category: 'magic-up', patterns: [/magic-?up/, /^advertising-/] },
   { category: 'webhook', patterns: [/^webhook-/, /webhook-dispatcher/, /webhook-inbound/] },
