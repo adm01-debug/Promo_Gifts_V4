@@ -48,7 +48,7 @@ oficial do ecossistema).
 | E1 | Aba de conexão do **Promo Champions** no `/admin/conexoes` | `.github/workflows` + secrets = regra 8 (dono) |
 | E2 | Teste de conexão do Champions substituindo o do Bitrix em `connection-test-runner.ts` | depende de E1 |
 | E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | depois de E1/E2 |
-| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`_headers` | só depois de não haver mais consumidor |
+| E4 | ~~Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`_headers`~~ | **Feito (PR #5683)** — `connect-src` sem `bitrix24.com(.br)` nos dois arquivos; `vercel.json` validado como JSON. Aguarda merge (regra 8). |
 | E5 | Remover `sync-quote-bitrix`, `quote-sync`/`testWebhookConnection` e `bitrix-sync` | depois de confirmar no Champions que todo orçamento enviado tem par |
 | E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | é DDL → regra 8 |
-| E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem `external_quote_id` no Champions | precisa do banco do Champions e do Gifts |
+| E7 | ~~Conferir dado: todo orçamento `synced_to_bitrix=true` tem par no Champions~~ | **Feito (2026-12-23)** — consulta de leitura no projeto `doufsxqlfjyuvxuezpln`: 8 orçamentos, **0** com `synced_to_bitrix=true`, **0** com `crm_deal_id`. Nenhum órfão a migrar. |
