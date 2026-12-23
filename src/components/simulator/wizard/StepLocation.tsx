@@ -19,6 +19,9 @@ import {
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { UseSimulatorWizardReturn } from '@/hooks/simulator/useSimulatorWizard';
+import { useProductPrintPositions } from '@/hooks/products/useProductPrintPositions';
+import { usePrintPositionPhotos } from '@/hooks/products/usePrintPositionPhotos';
+import { pickLocationPhoto } from '@/lib/products/printLocationPhotoRules';
 
 interface StepLocationProps {
   wizard: UseSimulatorWizardReturn;
@@ -28,6 +31,13 @@ export function StepLocation({ wizard }: StepLocationProps) {
   // Usa locais filtrados (exclui locais já usados em personalizações)
   const { availableLocationsFiltered, selectedLocation, locationsLoading, personalizations } =
     wizard;
+  // Foto da área de gravação (Spot) por local — mesmo de-para da página do produto.
+  const productId = wizard.selectedProduct?.id;
+  const variantId = wizard.selectedProduct?.variantId;
+  const { data: supplierPositions = [] } = useProductPrintPositions(productId);
+  const temArquivo = supplierPositions.some((p) => p.arquivosArea.length > 0);
+  const { data: fotos } = usePrintPositionPhotos(productId, temArquivo);
+  const colorCode = variantId ? fotos?.colorCodeByVariant[variantId] : null;
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -99,6 +109,12 @@ export function StepLocation({ wizard }: StepLocationProps) {
           <AnimatePresence mode="popLayout">
             {availableLocationsFiltered.map((location, idx) => {
               const isSelected = selectedLocation?.id === location.id;
+              const foto = pickLocationPhoto(
+                location.locationCode,
+                supplierPositions,
+                fotos?.photos ?? [],
+                colorCode,
+              );
 
               return (
                 <motion.button
@@ -135,6 +151,24 @@ export function StepLocation({ wizard }: StepLocationProps) {
                       {location.maxWidthCm || '–'}×{location.maxHeightCm || '–'}cm
                     </span>
                   </div>
+
+                  {foto && (
+                    <div className="mb-3">
+                      <img
+                        src={foto.url}
+                        alt={`Área de gravação — ${location.locationName}`}
+                        width={160}
+                        height={160}
+                        loading="lazy"
+                        className="mx-auto h-40 w-40 rounded-lg border border-border/50 bg-background object-contain"
+                      />
+                      {!foto.corExata && (
+                        <p className="mt-1 text-center text-[10px] text-muted-foreground">
+                          Foto de outra cor do produto; a área de gravação é a mesma.
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {/* Techniques as compact pills with dimensions */}
                   <div className="flex flex-wrap gap-1">

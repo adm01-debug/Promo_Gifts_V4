@@ -36,6 +36,7 @@ describe('parsePrintPositions', () => {
       },
     ]);
     expect(p.rotulo).toBe('Caneta - Corpo');
+    expect(p.arquivosArea).toEqual([]);
     expect(p.areaLabel).toBe('100 x 45');
     expect(p.tecnicas).toEqual([
       { nome: 'Laser', maxCores: 1 },
@@ -70,6 +71,30 @@ describe('parsePrintPositions', () => {
     expect(out[0].rotulo).toBe('Bolsa - Frente');
     expect(out[0].areaLabel).toBeNull();
     expect(out[0].tecnicas[0].maxCores).toBeNull();
+  });
+});
+
+describe('parsePrintPositions — arquivo da foto da área', () => {
+  it('separa a lista de arquivos e ignora vazio', () => {
+    const base = {
+      position_index: 1,
+      composed_location: 'Caneta - Corpo',
+      component: 'Caneta',
+      location: 'Corpo',
+      area_label: null,
+      technique_list: ['Laser'],
+      max_colors: ['1'],
+    };
+    const out = parsePrintPositions([
+      { ...base, id: 'a', area_image: '11104_1_1_1.png, 11104_1_1_2.png' },
+      { ...base, id: 'b', area_image: null },
+      { ...base, id: 'c', area_image: ' ' },
+    ]);
+    expect(out.map((p) => p.arquivosArea)).toEqual([
+      ['11104_1_1_1.png', '11104_1_1_2.png'],
+      [],
+      [],
+    ]);
   });
 });
 
