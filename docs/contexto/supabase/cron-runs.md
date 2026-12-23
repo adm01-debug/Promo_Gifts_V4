@@ -23,9 +23,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:25:00 | succeeded | 0.03 | 1 row |
 | 2026-12-23 00:25:00 | succeeded | 0.20 | 1 row |
 | 2026-12-22 23:25:00 | succeeded | 0.04 | 1 row |
-| 2026-12-22 22:25:00 | succeeded | 0.04 | 1 row |
 
 
 ## 85 · reconcile-stock-gold-daily
@@ -55,99 +55,99 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:19:00 | succeeded | 0.03 | 1 row |
+| 2026-12-23 01:19:00 | succeeded | 0.03 | 1 row |
 | 2026-12-23 00:19:00 | succeeded | 0.04 | 1 row |
-| 2026-12-22 23:19:00 | succeeded | 0.02 | 1 row |
-| 2026-12-22 22:19:00 | succeeded | 0.04 | 1 row |
 
 
 ## 210 · purge-expired-security
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:36:00 | succeeded | 1.20 | 1 row |
-| 2026-12-23 00:21:00 | succeeded | 0.80 | 1 row |
-| 2026-12-23 00:06:00 | succeeded | 0.44 | 1 row |
+| 2026-12-23 02:06:00 | succeeded | 0.60 | 1 row |
+| 2026-12-23 01:51:00 | succeeded | 0.55 | 1 row |
+| 2026-12-23 01:36:00 | succeeded | 0.59 | 1 row |
 
 
 ## 211 · connections-auto-test
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:24:00 | succeeded | 0.08 | 1 row |
 | 2026-12-23 00:24:00 | succeeded | 0.02 | 1 row |
 | 2026-12-22 23:24:00 | succeeded | 0.05 | 1 row |
-| 2026-12-22 22:24:00 | succeeded | 0.03 | 1 row |
 
 
 ## 212 · refresh-mv-supplier-reliability
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:23:00 | succeeded | 0.60 | 1 row |
 | 2026-12-23 00:23:00 | succeeded | 0.48 | 1 row |
 | 2026-12-22 23:23:00 | succeeded | 0.21 | 1 row |
-| 2026-12-22 22:23:00 | succeeded | 0.25 | 1 row |
 
 
 ## 213 · sm-category-enqueue
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-22 08:56:00 | succeeded | 0.06 | 1 row |
-| 2026-12-22 08:41:00 | succeeded | 0.02 | 1 row |
-| 2026-12-22 08:26:00 | succeeded | 0.10 | 1 row |
+| 2026-12-23 02:11:00 | succeeded | 0.07 | 1 row |
+| 2026-12-23 01:56:00 | succeeded | 0.06 | 1 row |
+| 2026-12-23 01:41:00 | succeeded | 0.05 | 1 row |
 
 
 ## 214 · sm-category-collect
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-22 08:57:00 | succeeded | 0.03 | 1 row |
-| 2026-12-22 08:42:00 | succeeded | 0.03 | 1 row |
-| 2026-12-22 08:27:00 | succeeded | 0.00 | 1 row |
+| 2026-12-23 02:12:00 | succeeded | 0.02 | 1 row |
+| 2026-12-23 01:57:00 | succeeded | 0.02 | 1 row |
+| 2026-12-23 01:42:00 | succeeded | 0.09 | 1 row |
 
 
 ## 215 · video-recover-stuck
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:43:00 | succeeded | 0.11 | 1 row |
-| 2026-12-23 00:28:00 | succeeded | 0.15 | 1 row |
-| 2026-12-23 00:13:00 | succeeded | 0.25 | 1 row |
+| 2026-12-23 02:13:00 | succeeded | 0.20 | 1 row |
+| 2026-12-23 01:58:00 | succeeded | 0.21 | 1 row |
+| 2026-12-23 01:43:00 | succeeded | 0.10 | 1 row |
 
 
 ## 216 · pipeline-print-profiles
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:44:00 | succeeded | 0.53 | 1 row |
-| 2026-12-23 00:29:00 | succeeded | 0.35 | 1 row |
-| 2026-12-23 00:14:00 | succeeded | 0.36 | 1 row |
+| 2026-12-23 02:14:00 | succeeded | 0.36 | 1 row |
+| 2026-12-23 01:59:00 | succeeded | 0.71 | 1 row |
+| 2026-12-23 01:44:00 | succeeded | 0.44 | 1 row |
 
 
 ## 217 · process-queue
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:44:00 | succeeded | 0.12 | 1 row |
-| 2026-12-23 00:34:00 | succeeded | 0.05 | 1 row |
-| 2026-12-23 00:24:00 | succeeded | 0.07 | 1 row |
+| 2026-12-23 02:14:00 | succeeded | 0.05 | 1 row |
+| 2026-12-23 02:04:00 | succeeded | 0.07 | 1 row |
+| 2026-12-23 01:54:00 | succeeded | 0.07 | 1 row |
 
 
 ## 219 · sm-url-discover-search
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-22 08:55:00 | succeeded | 0.07 | 1 row |
-| 2026-12-22 08:45:00 | succeeded | 0.08 | 1 row |
-| 2026-12-22 08:35:00 | succeeded | 0.15 | 1 row |
+| 2026-12-23 02:15:00 | succeeded | 0.13 | 1 row |
+| 2026-12-23 02:05:00 | succeeded | 0.18 | 1 row |
+| 2026-12-23 01:55:00 | succeeded | 0.17 | 1 row |
 
 
 ## 221 · cleanup-stale-ai-pending-logs
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:48:00 | succeeded | 0.07 | 1 row |
-| 2026-12-23 00:33:00 | succeeded | 0.05 | 1 row |
-| 2026-12-23 00:18:00 | succeeded | 0.02 | 1 row |
+| 2026-12-23 02:18:00 | succeeded | 0.05 | 1 row |
+| 2026-12-23 02:03:00 | succeeded | 0.02 | 1 row |
+| 2026-12-23 01:48:00 | succeeded | 0.06 | 1 row |
 
 
 ## 222 · backfill-image-dimensions
@@ -163,81 +163,81 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:25:00 | succeeded | 0.13 | 1 row |
-| 2026-12-22 23:55:00 | succeeded | 0.13 | 1 row |
-| 2026-12-22 23:25:00 | succeeded | 0.12 | 1 row |
+| 2026-12-23 01:55:00 | succeeded | 0.21 | 1 row |
+| 2026-12-23 01:25:00 | succeeded | 0.17 | 1 row |
+| 2026-12-23 00:55:00 | succeeded | 0.14 | 1 row |
 
 
 ## 225 · spot-relink-family-images
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:52:00 | succeeded | 0.14 | 1 row |
+| 2026-12-23 01:22:00 | succeeded | 0.14 | 1 row |
 | 2026-12-22 08:52:00 | succeeded | 0.24 | 1 row |
-| 2026-12-22 08:22:00 | succeeded | 0.35 | 1 row |
-| 2026-12-22 07:52:00 | succeeded | 0.18 | 1 row |
 
 
 ## 226 · kit-component-auto-approve
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:26:00 | succeeded | 0.09 | 1 row |
-| 2026-12-22 23:56:00 | succeeded | 0.13 | 1 row |
-| 2026-12-22 23:26:00 | succeeded | 0.04 | 1 row |
+| 2026-12-23 01:56:00 | succeeded | 0.14 | 1 row |
+| 2026-12-23 01:26:00 | succeeded | 0.10 | 1 row |
+| 2026-12-23 00:56:00 | succeeded | 0.10 | 1 row |
 
 
 ## 227 · qa-imageless-products
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:29:00 | succeeded | 0.25 | 1 row |
-| 2026-12-22 23:59:00 | succeeded | 0.53 | 1 row |
-| 2026-12-22 23:29:00 | succeeded | 0.21 | 1 row |
+| 2026-12-23 01:59:00 | succeeded | 0.72 | 1 row |
+| 2026-12-23 01:29:00 | succeeded | 0.14 | 1 row |
+| 2026-12-23 00:59:00 | succeeded | 0.36 | 1 row |
 
 
 ## 228 · cleanup-edge-rate-limits
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:37:00 | succeeded | 0.02 | 1 row |
 | 2026-12-23 00:37:00 | succeeded | 0.07 | 1 row |
 | 2026-12-22 23:37:00 | succeeded | 0.03 | 1 row |
-| 2026-12-22 22:37:00 | succeeded | 0.02 | 1 row |
 
 
 ## 230 · kit-component-auto-promote
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:46:00 | succeeded | 0.06 | 1 row |
 | 2026-12-23 00:46:00 | succeeded | 0.08 | 1 row |
 | 2026-12-22 23:46:00 | succeeded | 0.05 | 1 row |
-| 2026-12-22 22:46:00 | succeeded | 0.09 | 1 row |
 
 
 ## 231 · dashboard-insights-cache-cleanup
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:48:00 | succeeded | 0.03 | 1 row |
 | 2026-12-23 00:48:00 | succeeded | 0.09 | 1 row |
 | 2026-12-22 23:48:00 | succeeded | 0.05 | 1 row |
-| 2026-12-22 22:48:00 | succeeded | 0.04 | 1 row |
 
 
 ## 232 · qa-image-coverage-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:51:00 | succeeded | 0.18 | 1 row |
+| 2026-12-23 00:51:00 | succeeded | 0.28 | 1 row |
 | 2026-12-22 23:51:00 | succeeded | 0.27 | 1 row |
-| 2026-12-22 22:51:00 | succeeded | 0.37 | 1 row |
-| 2026-12-22 21:51:00 | succeeded | 0.22 | 1 row |
 
 
 ## 233 · ai-queue-stuck-cleanup
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:34:00 | succeeded | 0.12 | 1 row |
 | 2026-12-23 00:34:00 | succeeded | 0.36 | 1 row |
 | 2026-12-22 23:34:00 | succeeded | 0.21 | 1 row |
-| 2026-12-22 22:34:00 | succeeded | 0.21 | 1 row |
 
 
 ## 234 · refresh-all-materialized-views
@@ -271,45 +271,45 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:44:00 | succeeded | 0.08 | 1 row |
 | 2026-12-22 19:44:00 | succeeded | 0.20 | 1 row |
 | 2026-12-22 13:44:00 | succeeded | 0.07 | 1 row |
-| 2026-12-22 07:44:00 | succeeded | 0.24 | 1 row |
 
 
 ## 240 · refresh-mv-ema-kpi-by-level
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:16:00 | succeeded | 0.76 | 1 row |
+| 2026-12-23 01:16:00 | succeeded | 0.54 | 1 row |
 | 2026-12-23 00:16:00 | succeeded | 0.60 | 1 row |
-| 2026-12-22 23:16:00 | succeeded | 0.28 | 1 row |
-| 2026-12-22 22:16:00 | succeeded | 0.24 | 1 row |
 
 
 ## 241 · refresh-mv-stock-rupture-alert
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:18:00 | succeeded | 3.44 | 1 row |
+| 2026-12-23 01:18:00 | succeeded | 2.54 | 1 row |
 | 2026-12-23 00:18:00 | succeeded | 2.59 | 1 row |
-| 2026-12-22 23:18:00 | succeeded | 1.66 | 1 row |
-| 2026-12-22 22:18:00 | succeeded | 1.57 | 1 row |
 
 
 ## 244 · refresh-category-ancestors
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:07:00 | succeeded | 0.20 | INSERT 0 1096 |
 | 2026-12-22 01:07:00 | succeeded | 0.25 | INSERT 0 1096 |
 | 2026-12-21 01:07:00 | succeeded | 0.13 | INSERT 0 1096 |
-| 2026-12-20 01:07:00 | succeeded | 0.17 | INSERT 0 1096 |
 
 
 ## 245 · schema-drift-check
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:11:00 | succeeded | 1.53 | 1 row |
 | 2026-12-22 20:11:00 | succeeded | 0.93 | 1 row |
 | 2026-12-22 14:11:00 | succeeded | 1.02 | 1 row |
-| 2026-12-22 08:11:00 | succeeded | 0.88 | 1 row |
 
 
 ## 246 · sync-derived-product-flags
@@ -447,36 +447,36 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-22 08:58:00 | succeeded | 0.01 | 1 row |
-| 2026-12-22 08:48:00 | succeeded | 0.05 | 1 row |
-| 2026-12-22 08:38:00 | succeeded | 0.09 | 1 row |
+| 2026-12-23 02:18:00 | succeeded | 0.14 | 1 row |
+| 2026-12-23 02:08:00 | succeeded | 0.15 | 1 row |
+| 2026-12-23 01:58:00 | succeeded | 0.35 | 1 row |
 
 
 ## 264 · sm-site-scrape-auth
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-22 08:59:00 | succeeded | 0.28 | 1 row |
-| 2026-12-22 08:39:00 | succeeded | 0.37 | 1 row |
-| 2026-12-22 08:19:00 | succeeded | 0.24 | 1 row |
+| 2026-12-23 02:19:00 | succeeded | 1.53 | 1 row |
+| 2026-12-23 01:59:00 | succeeded | 2.47 | 1 row |
+| 2026-12-23 01:39:00 | succeeded | 1.19 | 1 row |
 
 
 ## 265 · spot-stock-fast-sync
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:40:00 | succeeded | 1.73 | 1 row |
 | 2026-12-23 00:40:00 | succeeded | 7.58 | 1 row |
 | 2026-12-22 23:40:00 | succeeded | 2.62 | 1 row |
-| 2026-12-22 22:40:00 | succeeded | 5.30 | 1 row |
 
 
 ## 266 · xbz-enrich-gold-extractors
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:56:00 | succeeded | 1.82 | 1 row |
+| 2026-12-23 01:26:00 | succeeded | 1.60 | 1 row |
 | 2026-12-22 08:56:00 | succeeded | 1.43 | 1 row |
-| 2026-12-22 08:26:00 | succeeded | 1.41 | 1 row |
-| 2026-12-22 07:56:00 | succeeded | 1.35 | 1 row |
 
 
 ## 272 · stock_snapshots_weekly_purge
@@ -492,45 +492,45 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:47:00 | succeeded | 3.54 | 1 row |
 | 2026-12-23 00:47:00 | succeeded | 3.85 | 1 row |
 | 2026-12-22 23:47:00 | succeeded | 2.86 | 1 row |
-| 2026-12-22 22:47:00 | succeeded | 3.35 | 1 row |
 
 
 ## 275 · medallion-promote-tick
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:36:00 | succeeded | 5.52 | 1 row |
-| 2026-12-23 00:06:00 | succeeded | 2.17 | 1 row |
-| 2026-12-22 23:36:00 | succeeded | 3.04 | 1 row |
+| 2026-12-23 02:06:00 | succeeded | 3.81 | 1 row |
+| 2026-12-23 01:36:00 | succeeded | 2.70 | 1 row |
+| 2026-12-23 01:06:00 | succeeded | 5.68 | 1 row |
 
 
 ## 276 · sm-site-scrape
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:41:00 | succeeded | 1.83 | 1 row |
-| 2026-12-23 00:11:00 | succeeded | 1.78 | 1 row |
-| 2026-12-22 23:41:00 | succeeded | 1.78 | 1 row |
+| 2026-12-23 02:11:00 | succeeded | 2.39 | 1 row |
+| 2026-12-23 01:41:00 | succeeded | 0.36 | 1 row |
+| 2026-12-23 01:11:00 | succeeded | 1.58 | 1 row |
 
 
 ## 277 · xbz-stock-sync
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:53:00 | succeeded | 2.05 | 1 row |
+| 2026-12-23 00:53:00 | succeeded | 14.90 | 1 row |
 | 2026-12-22 23:53:00 | succeeded | 2.79 | 1 row |
-| 2026-12-22 22:53:00 | succeeded | 6.44 | 1 row |
-| 2026-12-22 21:53:00 | succeeded | 3.88 | 1 row |
 
 
 ## 278 · asia-image-uploader
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:09:00 | succeeded | 0.43 | 1 row |
+| 2026-12-23 01:09:00 | succeeded | 0.43 | 1 row |
 | 2026-12-22 08:09:00 | succeeded | 0.47 | 1 row |
-| 2026-12-22 07:09:00 | succeeded | 0.17 | 1 row |
-| 2026-12-22 06:09:00 | succeeded | 0.37 | 1 row |
 
 
 ## 281 · pgrst-schema-reload
@@ -571,18 +571,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-22 08:45:00 | succeeded | 1.29 | 1 row |
-| 2026-12-22 08:30:00 | succeeded | 1.55 | 1 row |
-| 2026-12-22 08:15:00 | succeeded | 2.58 | 1 row |
+| 2026-12-23 02:15:00 | succeeded | 10.49 | 1 row |
+| 2026-12-23 02:00:00 | succeeded | 9.86 | 1 row |
+| 2026-12-23 01:45:00 | succeeded | 4.36 | 1 row |
 
 
 ## 328 · image-freshness-watchdog
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:45:00 | succeeded | 3.82 | 1 row |
-| 2026-12-23 00:30:00 | succeeded | 2.97 | 1 row |
-| 2026-12-23 00:15:00 | succeeded | 7.98 | 1 row |
+| 2026-12-23 02:15:00 | succeeded | 15.83 | 1 row |
+| 2026-12-23 02:00:00 | succeeded | 15.67 | 1 row |
+| 2026-12-23 01:45:00 | succeeded | 7.54 | 1 row |
 
 
 ## 329 · supplier-freshness-alert-daily
@@ -598,9 +598,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:30:00 | succeeded | 2.88 | 1 row |
-| 2026-12-23 00:00:00 | succeeded | 4.69 | 1 row |
-| 2026-12-22 23:30:00 | succeeded | 0.25 | 1 row |
+| 2026-12-23 02:00:00 | succeeded | 9.30 | 1 row |
+| 2026-12-23 01:30:00 | succeeded | 0.61 | 1 row |
+| 2026-12-23 01:00:00 | succeeded | 1.90 | 1 row |
 
 
 ## 331 · asia-import-youtube-videos
@@ -625,36 +625,36 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:40:00 | succeeded | 0.17 | 1 row |
-| 2026-12-23 00:30:00 | succeeded | 0.08 | 1 row |
-| 2026-12-23 00:20:00 | succeeded | 0.10 | 1 row |
+| 2026-12-23 02:10:00 | succeeded | 0.18 | 1 row |
+| 2026-12-23 02:00:00 | succeeded | 0.21 | 1 row |
+| 2026-12-23 01:50:00 | succeeded | 0.11 | 1 row |
 
 
 ## 334 · xbz-estoque-parado-alerta
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:33:00 | succeeded | 5.88 | 1 row |
-| 2026-12-23 00:03:00 | succeeded | 6.30 | 1 row |
-| 2026-12-22 23:33:00 | succeeded | 5.50 | 1 row |
+| 2026-12-23 02:03:00 | succeeded | 7.88 | 1 row |
+| 2026-12-23 01:33:00 | succeeded | 4.92 | 1 row |
+| 2026-12-23 01:03:00 | succeeded | 5.60 | 1 row |
 
 
 ## 335 · somarcas-estoque-parado-alerta
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:36:00 | succeeded | 1.17 | 1 row |
-| 2026-12-23 00:06:00 | succeeded | 0.28 | 1 row |
-| 2026-12-22 23:36:00 | succeeded | 0.50 | 1 row |
+| 2026-12-23 02:06:00 | succeeded | 0.35 | 1 row |
+| 2026-12-23 01:36:00 | succeeded | 0.72 | 1 row |
+| 2026-12-23 01:06:00 | succeeded | 1.52 | 1 row |
 
 
 ## 434 · tags-auto-incremental
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:37:00 | succeeded | 0.27 | 1 row |
-| 2026-12-23 00:07:00 | succeeded | 0.15 | 1 row |
-| 2026-12-22 23:37:00 | succeeded | 0.18 | 1 row |
+| 2026-12-23 02:07:00 | succeeded | 0.18 | 1 row |
+| 2026-12-23 01:37:00 | succeeded | 0.27 | 1 row |
+| 2026-12-23 01:07:00 | succeeded | 0.25 | 1 row |
 
 
 ## 435 · mockup-credits-reset-diario
@@ -677,27 +677,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:00:00 | succeeded | 0.03 | DELETE 0 |
+| 2026-12-23 01:00:00 | succeeded | 0.13 | DELETE 0 |
 | 2026-12-23 00:00:00 | succeeded | 0.02 | DELETE 0 |
-| 2026-12-22 23:00:00 | succeeded | 0.03 | DELETE 0 |
-| 2026-12-22 22:00:00 | succeeded | 0.09 | DELETE 0 |
 
 
 ## 531 · cf-recon-dispatch
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:49:00 | succeeded | 0.06 | 1 row |
-| 2026-12-23 00:48:00 | succeeded | 0.11 | 1 row |
-| 2026-12-23 00:47:00 | succeeded | 0.04 | 1 row |
+| 2026-12-23 02:19:00 | succeeded | 0.03 | 1 row |
+| 2026-12-23 02:18:00 | succeeded | 0.05 | 1 row |
+| 2026-12-23 02:17:00 | succeeded | 0.07 | 1 row |
 
 
 ## 532 · cf-recon-collect
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:49:00 | succeeded | 0.05 | 1 row |
-| 2026-12-23 00:48:00 | succeeded | 0.06 | 1 row |
-| 2026-12-23 00:47:00 | succeeded | 0.05 | 1 row |
+| 2026-12-23 02:19:00 | succeeded | 0.06 | 1 row |
+| 2026-12-23 02:18:00 | succeeded | 0.07 | 1 row |
+| 2026-12-23 02:17:00 | succeeded | 0.07 | 1 row |
 
 
 ## 533 · check-dead-letters-daily
@@ -731,9 +731,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:00:00 | succeeded | 1.13 | 1 row |
 | 2026-12-22 02:00:00 | succeeded | 0.62 | 1 row |
 | 2026-12-21 02:00:00 | succeeded | 0.50 | 1 row |
-| 2026-12-20 02:00:00 | succeeded | 0.50 | 1 row |
 
 
 ## 539 · analyze-weekly-supplement
@@ -747,36 +747,36 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:46:00 | succeeded | 0.08 | DELETE 2 |
-| 2026-12-23 00:31:00 | succeeded | 0.01 | DELETE 0 |
-| 2026-12-23 00:16:00 | succeeded | 0.01 | DELETE 0 |
+| 2026-12-23 02:16:00 | succeeded | 0.13 | DELETE 1 |
+| 2026-12-23 02:01:00 | succeeded | 0.02 | DELETE 0 |
+| 2026-12-23 01:46:00 | succeeded | 0.03 | DELETE 1 |
 
 
 ## 541 · asia-stock-sync
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:52:00 | succeeded | 0.03 | 1 row |
+| 2026-12-23 00:52:00 | succeeded | 0.10 | 1 row |
 | 2026-12-22 23:52:00 | succeeded | 0.04 | 1 row |
-| 2026-12-22 22:52:00 | succeeded | 0.10 | 1 row |
-| 2026-12-22 21:52:00 | succeeded | 0.28 | 1 row |
 
 
 ## 542 · auto-block-offenders
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:46:00 | succeeded | 0.55 | 1 row |
-| 2026-12-23 00:31:00 | succeeded | 0.48 | 1 row |
-| 2026-12-23 00:16:00 | succeeded | 0.71 | 1 row |
+| 2026-12-23 02:16:00 | succeeded | 0.81 | 1 row |
+| 2026-12-23 02:01:00 | succeeded | 0.54 | 1 row |
+| 2026-12-23 01:46:00 | succeeded | 0.72 | 1 row |
 
 
 ## 543 · backfill-queue-reap-stuck
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:47:00 | succeeded | 0.32 | 1 row |
-| 2026-12-23 00:32:00 | succeeded | 0.36 | 1 row |
-| 2026-12-23 00:17:00 | succeeded | 0.24 | 1 row |
+| 2026-12-23 02:17:00 | succeeded | 0.21 | 1 row |
+| 2026-12-23 02:02:00 | succeeded | 0.47 | 1 row |
+| 2026-12-23 01:47:00 | succeeded | 0.35 | 1 row |
 
 
 ## 544 · category-resync-weekly
@@ -817,9 +817,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:17:00 | succeeded | 0.02 | 1 row |
+| 2026-12-23 01:17:00 | succeeded | 0.03 | 1 row |
 | 2026-12-23 00:17:00 | succeeded | 0.07 | 1 row |
-| 2026-12-22 23:17:00 | succeeded | 0.03 | 1 row |
-| 2026-12-22 22:17:00 | succeeded | 0.01 | 1 row |
 
 
 ## 550 · cleanup-security-logs
@@ -842,9 +842,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:47:00 | succeeded | 0.01 | 1 row |
 | 2026-12-23 00:47:00 | succeeded | 0.07 | 1 row |
 | 2026-12-22 23:47:00 | succeeded | 0.12 | 1 row |
-| 2026-12-22 22:47:00 | succeeded | 0.05 | 1 row |
 
 
 ## 553 · comparison-price-watcher
@@ -879,9 +879,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:34:00 | succeeded | 2.75 | 1 row |
-| 2026-12-23 00:04:00 | succeeded | 1.56 | 1 row |
-| 2026-12-22 23:34:00 | succeeded | 1.17 | 1 row |
+| 2026-12-23 02:04:00 | succeeded | 1.51 | 1 row |
+| 2026-12-23 01:34:00 | succeeded | 0.41 | 1 row |
+| 2026-12-23 01:04:00 | succeeded | 1.05 | 1 row |
 
 
 ## 560 · favorites-watcher
@@ -940,27 +940,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:12:00 | succeeded | 5.95 | 1 row |
 | 2026-12-22 07:12:00 | succeeded | 2.31 | 1 row |
 | 2026-12-22 04:12:00 | succeeded | 12.27 | 1 row |
-| 2026-12-22 01:12:00 | succeeded | 1.09 | 1 row |
 
 
 ## 568 · kit-ficha-parse-site
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:33:00 | succeeded | 0.67 | 1 row |
 | 2026-12-22 08:33:00 | succeeded | 1.02 | 1 row |
 | 2026-12-22 07:33:00 | succeeded | 0.88 | 1 row |
-| 2026-12-22 06:33:00 | succeeded | 0.88 | 1 row |
 
 
 ## 569 · kit-ficha-promote
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:38:00 | succeeded | 0.09 | 1 row |
 | 2026-12-23 00:38:00 | succeeded | 0.07 | 1 row |
 | 2026-12-22 23:38:00 | succeeded | 0.05 | 1 row |
-| 2026-12-22 22:38:00 | succeeded | 0.13 | 1 row |
 
 
 ## 570 · kit-material-propagate
@@ -994,9 +994,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:05:00 | succeeded | 0.14 | 1 row |
+| 2026-12-23 01:05:00 | succeeded | 0.12 | 1 row |
 | 2026-12-23 00:05:00 | succeeded | 0.10 | 1 row |
-| 2026-12-22 23:05:00 | succeeded | 0.13 | 1 row |
-| 2026-12-22 22:05:00 | succeeded | 0.30 | 1 row |
 
 
 ## 574 · monitor-connections
@@ -1008,9 +1008,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:05:00 | succeeded | 0.37 | 1 row |
+| 2026-12-23 01:05:00 | succeeded | 0.52 | 1 row |
 | 2026-12-23 00:05:00 | succeeded | 0.39 | 1 row |
-| 2026-12-22 23:05:00 | succeeded | 0.24 | 1 row |
-| 2026-12-22 22:05:00 | succeeded | 0.34 | 1 row |
 
 
 ## 576 · novelties-sync-bihourly
@@ -1042,9 +1042,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:15:00 | succeeded | 15.57 | INSERT 0 1 |
+| 2026-12-23 01:15:00 | succeeded | 13.32 | INSERT 0 1 |
 | 2026-12-23 00:15:00 | succeeded | 7.85 | INSERT 0 1 |
-| 2026-12-22 23:15:00 | succeeded | 2.40 | INSERT 0 1 |
-| 2026-12-22 22:15:00 | succeeded | 2.26 | INSERT 0 1 |
 
 
 ## 580 · pipeline-run-log-purge-weekly
@@ -1067,9 +1067,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:05:00 | succeeded | 0.07 | 1 row |
+| 2026-12-23 01:05:00 | succeeded | 0.03 | 1 row |
 | 2026-12-23 00:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-22 23:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-22 22:05:00 | succeeded | 0.07 | 1 row |
 
 
 ## 584 · purge-kit-quote-requests
@@ -1097,9 +1097,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:35:00 | succeeded | 0.17 | 1 row |
-| 2026-12-23 00:20:00 | succeeded | 0.52 | 1 row |
-| 2026-12-23 00:05:00 | succeeded | 0.16 | 1 row |
+| 2026-12-23 02:05:00 | succeeded | 0.22 | 1 row |
+| 2026-12-23 01:50:00 | succeeded | 0.37 | 1 row |
+| 2026-12-23 01:35:00 | succeeded | 0.29 | 1 row |
 
 
 ## 588 · reposicao-backfill-hourly
@@ -1138,9 +1138,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:10:00 | succeeded | 0.19 | 1 row |
+| 2026-12-23 01:10:00 | succeeded | 0.04 | 1 row |
 | 2026-12-23 00:10:00 | succeeded | 0.02 | 1 row |
-| 2026-12-22 23:10:00 | succeeded | 0.05 | 1 row |
-| 2026-12-22 22:10:00 | succeeded | 0.05 | 1 row |
 
 
 ## 593 · seo-recalculate-stale-scores
@@ -1156,9 +1156,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:51:00 | succeeded | 1.68 | 1 row |
+| 2026-12-23 00:51:00 | succeeded | 2.45 | 1 row |
 | 2026-12-22 23:51:00 | succeeded | 1.03 | 1 row |
-| 2026-12-22 22:51:00 | succeeded | 2.02 | 1 row |
-| 2026-12-22 21:51:00 | succeeded | 1.62 | 1 row |
 
 
 ## 595 · sm-url-map-rebuild
@@ -1174,9 +1174,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:57:00 | succeeded | 0.42 | 1 row |
+| 2026-12-23 00:57:00 | succeeded | 0.40 | 1 row |
 | 2026-12-22 23:57:00 | succeeded | 0.37 | 1 row |
-| 2026-12-22 22:57:00 | succeeded | 0.31 | 1 row |
-| 2026-12-22 21:57:00 | succeeded | 0.44 | 1 row |
 
 
 ## 597 · smoke_tests_monthly
@@ -1188,18 +1188,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:05:00 | succeeded | 0.12 | 1 row |
+| 2026-12-23 01:05:00 | succeeded | 0.10 | 1 row |
 | 2026-12-23 00:05:00 | succeeded | 0.11 | 1 row |
-| 2026-12-22 23:05:00 | succeeded | 0.11 | 1 row |
-| 2026-12-22 22:05:00 | succeeded | 0.09 | 1 row |
 
 
 ## 599 · spot-stock-collect-harvest
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:25:00 | succeeded | 0.16 | 1 row |
 | 2026-12-23 00:25:00 | succeeded | 0.39 | 1 row |
 | 2026-12-22 23:25:00 | succeeded | 9.75 | 1 row |
-| 2026-12-22 22:25:00 | succeeded | 0.21 | 1 row |
 
 
 ## 600 · stock_daily_aggregation
@@ -1260,9 +1260,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:57:00 | succeeded | 1.32 | 1 row |
+| 2026-12-23 00:57:00 | succeeded | 2.08 | 1 row |
 | 2026-12-22 23:57:00 | succeeded | 0.67 | 1 row |
-| 2026-12-22 22:57:00 | succeeded | 0.20 | 1 row |
-| 2026-12-22 21:57:00 | succeeded | 0.75 | 1 row |
 
 
 ## 608 · table-size-history-daily
@@ -1315,9 +1315,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:30:00 | succeeded | 0.05 | UPDATE 0 |
 | 2026-12-22 01:30:00 | succeeded | 0.04 | UPDATE 0 |
 | 2026-12-21 01:30:00 | succeeded | 0.01 | UPDATE 0 |
-| 2026-12-20 01:30:00 | succeeded | 0.06 | UPDATE 0 |
 
 
 ## 615 · wraparound-toast-sequence-monitor
@@ -1333,9 +1333,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-22 08:31:00 | succeeded | 3.98 | 1 row |
-| 2026-12-22 08:01:00 | succeeded | 3.12 | 1 row |
-| 2026-12-22 07:31:00 | succeeded | 3.86 | 1 row |
+| 2026-12-23 02:01:00 | succeeded | 13.39 | 1 row |
+| 2026-12-23 01:31:00 | succeeded | 4.63 | 1 row |
+| 2026-12-23 01:01:00 | succeeded | 5.42 | 1 row |
 
 
 ## 617 · frontend-telemetry-retention
@@ -1351,9 +1351,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:23:00 | succeeded | 0.04 | 1 row |
 | 2026-12-23 00:23:00 | succeeded | 0.20 | 1 row |
 | 2026-12-22 23:23:00 | succeeded | 0.09 | 1 row |
-| 2026-12-22 22:23:00 | succeeded | 0.09 | 1 row |
 
 
 ## 620 · snapshot-hardening-daily
@@ -1378,18 +1378,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:48:00 | succeeded | 0.07 | 1 row |
-| 2026-12-23 00:46:00 | succeeded | 0.04 | 1 row |
-| 2026-12-23 00:44:00 | succeeded | 0.09 | 1 row |
+| 2026-12-23 02:18:00 | succeeded | 0.10 | 1 row |
+| 2026-12-23 02:16:00 | succeeded | 0.19 | 1 row |
+| 2026-12-23 02:14:00 | succeeded | 0.03 | 1 row |
 
 
 ## 636 · crm_callback_alerts
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:49:00 | succeeded | 0.07 | 1 row |
-| 2026-12-23 00:48:00 | succeeded | 0.03 | 1 row |
-| 2026-12-23 00:47:00 | succeeded | 0.03 | 1 row |
+| 2026-12-23 02:19:00 | succeeded | 0.06 | 1 row |
+| 2026-12-23 02:18:00 | succeeded | 0.04 | 1 row |
+| 2026-12-23 02:17:00 | succeeded | 0.07 | 1 row |
 
 
 ## 639 · refresh-mv-catalogo
@@ -1414,9 +1414,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 02:15:00 | succeeded | 45.35 | 1 row |
+| 2026-12-23 01:15:00 | succeeded | 45.72 | 1 row |
 | 2026-12-23 00:15:00 | succeeded | 45.26 | 1 row |
-| 2026-12-22 23:15:00 | succeeded | 45.14 | 1 row |
-| 2026-12-22 22:15:00 | succeeded | 45.17 | 1 row |
 
 
 ## 642 · spot-cust-promote-daily
@@ -1441,36 +1441,36 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:43:00 | succeeded | 0.07 | 1 row |
-| 2026-12-23 00:33:00 | succeeded | 0.06 | 1 row |
-| 2026-12-23 00:23:00 | succeeded | 0.13 | 1 row |
+| 2026-12-23 02:13:00 | succeeded | 0.12 | 1 row |
+| 2026-12-23 02:03:00 | succeeded | 0.04 | 1 row |
+| 2026-12-23 01:53:00 | succeeded | 0.04 | 1 row |
 
 
 ## 649 · hash-product-images
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:44:00 | succeeded | 0.06 | 1 row |
-| 2026-12-23 00:34:00 | succeeded | 0.02 | 1 row |
-| 2026-12-23 00:24:00 | succeeded | 0.02 | 1 row |
+| 2026-12-23 02:14:00 | succeeded | 0.08 | 1 row |
+| 2026-12-23 02:04:00 | succeeded | 0.15 | 1 row |
+| 2026-12-23 01:54:00 | succeeded | 0.03 | 1 row |
 
 
 ## 650 · sync-is-stockout-universal
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-23 00:40:00 | succeeded | 0.21 | 1 row |
-| 2026-12-23 00:30:00 | succeeded | 0.11 | 1 row |
-| 2026-12-23 00:20:00 | succeeded | 0.26 | 1 row |
+| 2026-12-23 02:10:00 | succeeded | 0.23 | 1 row |
+| 2026-12-23 02:00:00 | succeeded | 0.63 | 1 row |
+| 2026-12-23 01:50:00 | succeeded | 0.07 | 1 row |
 
 
 ## 765 · ci-vitality-monitor
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:53:00 | failed | 0.01 | ERROR:  Nome de secret nao autorizado: CI_VITALITY_SECRET CONTEXT:  PL/pgSQL function get_edge_function_secret(text) line 14 at RAISE  |
+| 2026-12-23 00:53:00 | failed | 0.03 | ERROR:  Nome de secret nao autorizado: CI_VITALITY_SECRET CONTEXT:  PL/pgSQL function get_edge_function_secret(text) line 14 at RAISE  |
 | 2026-12-22 23:53:00 | failed | 0.02 | ERROR:  Nome de secret nao autorizado: CI_VITALITY_SECRET CONTEXT:  PL/pgSQL function get_edge_function_secret(text) line 14 at RAISE  |
-| 2026-12-22 22:53:00 | failed | 0.01 | ERROR:  Nome de secret nao autorizado: CI_VITALITY_SECRET CONTEXT:  PL/pgSQL function get_edge_function_secret(text) line 14 at RAISE  |
-| 2026-12-22 21:53:00 | failed | 0.03 | ERROR:  Nome de secret nao autorizado: CI_VITALITY_SECRET CONTEXT:  PL/pgSQL function get_edge_function_secret(text) line 14 at RAISE  |
 
 
 ## 766 · ci-vitality-retention
@@ -1504,15 +1504,15 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:50:00 | succeeded | 47.41 | 1 row |
+| 2026-12-23 00:50:00 | succeeded | 49.76 | 1 row |
 | 2026-12-22 07:50:00 | succeeded | 40.50 | 1 row |
-| 2026-12-22 06:50:00 | succeeded | 40.77 | 1 row |
-| 2026-12-22 05:50:00 | succeeded | 52.92 | 1 row |
 
 
 ## 783 · preco-conferido-api
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-23 01:47:00 | succeeded | 5.06 | 1 row |
 | 2026-12-23 00:47:00 | succeeded | 5.44 | 1 row |
 | 2026-12-22 23:47:00 | succeeded | 4.74 | 1 row |
-| 2026-12-22 22:47:00 | succeeded | 2.88 | 1 row |

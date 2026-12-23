@@ -151,6 +151,14 @@ BEGIN
     v_nd1:=CASE WHEN r.raw_data->>'ProximaChegadaData' ~ '^\d{4}-\d{2}-\d{2}' THEN LEFT(r.raw_data->>'ProximaChegadaData',10)::date
                 WHEN r.raw_data->>'ReposicaoDataPrevista' IS NOT NULL AND LEFT(r.raw_data->>'ReposicaoDataPrevista',4)!='0001' THEN LEFT(r.raw_data->>'ReposicaoDataPrevista',10)::date ELSE NULL END;
     v_nq1:=NULLIF(GREATEST(public.fn_safe_int(r.raw_data->>'ProximaChegadaQtd'),0),0);
+    -- 2a e 3a chegadas: os containers vem ordenados por data; quantidades do mesmo dia sao somadas.
+    SELECT max(c.dia) FILTER (WHERE c.n=2), max(c.qtd) FILTER (WHERE c.n=2), max(c.dia) FILTER (WHERE c.n=3), max(c.qtd) FILTER (WHERE c.n=3)
+      INTO v_nd2, v_nq2, v_nd3, v_nq3
+      FROM (SELECT LEFT(x->>'data',10)::date AS dia, SUM(public.fn_safe_int(x->>'quantidade'))::int AS qtd,
+                   row_number() OVER (ORDER BY LEFT(x->>'data',10)::date) AS n
+              FROM jsonb_array_elements(CASE WHEN jsonb_typeof(r.raw_data->'Containers')='array' THEN r.raw_data->'Containers' ELSE '[]'::jsonb END) x
+             WHERE x->>'data' ~ '^\d{4}-\d{2}-\d{2}' AND public.fn_safe_int(x->>'quantidade')>0
+             GROUP BY 1) c;
 
   ELSIF r.supplier_id = v_ASIA THEN
     v_cname:=r.raw_data->>'var_cor_nome'; v_chex:=r.raw_data->>'var_cor_hex';

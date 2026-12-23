@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-23 02:21 UTC
+
+- **functions** alterado (3): `public.fn_promote_variants_of_parent(p_supplier_id uuid, p_parent_reference text)`, `public.fn_safe_int(p text)`, `public.fn_standardize_variant(p_raw_id uuid)`
+- **migrations** adicionado (1): `20261227130000_xbz_segunda_e_terceira_chegada`
+
 ## 2026-12-22 21:15 UTC
 
 - **functions** alterado (3): `public.is_admin_or_above(_user_id uuid)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`

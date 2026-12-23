@@ -101,11 +101,11 @@ BEGIN
         next_quantity_1 = CASE WHEN v_nd[1] IS NULL THEN public.product_variants.next_quantity_1
                                  WHEN v_nq[1] IS NOT NULL THEN v_nq[1]
                                  WHEN public.product_variants.next_date_1 IS NOT DISTINCT FROM v_nd[1] THEN public.product_variants.next_quantity_1 END,
-        next_date_2 = COALESCE(v_nd[2], public.product_variants.next_date_2),
+        next_date_2 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[2] ELSE COALESCE(v_nd[2], public.product_variants.next_date_2) END,
         next_quantity_2 = CASE WHEN v_nd[2] IS NULL THEN public.product_variants.next_quantity_2
                                  WHEN v_nq[2] IS NOT NULL THEN v_nq[2]
                                  WHEN public.product_variants.next_date_2 IS NOT DISTINCT FROM v_nd[2] THEN public.product_variants.next_quantity_2 END,
-        next_date_3 = COALESCE(v_nd[3], public.product_variants.next_date_3),
+        next_date_3 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[3] ELSE COALESCE(v_nd[3], public.product_variants.next_date_3) END,
         next_quantity_3 = CASE WHEN v_nd[3] IS NULL THEN public.product_variants.next_quantity_3
                                  WHEN v_nq[3] IS NOT NULL THEN v_nq[3]
                                  WHEN public.product_variants.next_date_3 IS NOT DISTINCT FROM v_nd[3] THEN public.product_variants.next_quantity_3 END,
@@ -137,11 +137,11 @@ BEGIN
         next_quantity_1 = CASE WHEN v_nd[1] IS NULL THEN product_variants.next_quantity_1
                                  WHEN v_nq[1] IS NOT NULL THEN v_nq[1]
                                  WHEN product_variants.next_date_1 IS NOT DISTINCT FROM v_nd[1] THEN product_variants.next_quantity_1 END,
-        next_date_2 = COALESCE(v_nd[2], product_variants.next_date_2),
+        next_date_2 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[2] ELSE COALESCE(v_nd[2], product_variants.next_date_2) END,
         next_quantity_2 = CASE WHEN v_nd[2] IS NULL THEN product_variants.next_quantity_2
                                  WHEN v_nq[2] IS NOT NULL THEN v_nq[2]
                                  WHEN product_variants.next_date_2 IS NOT DISTINCT FROM v_nd[2] THEN product_variants.next_quantity_2 END,
-        next_date_3 = COALESCE(v_nd[3], product_variants.next_date_3),
+        next_date_3 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[3] ELSE COALESCE(v_nd[3], product_variants.next_date_3) END,
         next_quantity_3 = CASE WHEN v_nd[3] IS NULL THEN product_variants.next_quantity_3
                                  WHEN v_nq[3] IS NOT NULL THEN v_nq[3]
                                  WHEN product_variants.next_date_3 IS NOT DISTINCT FROM v_nd[3] THEN product_variants.next_quantity_3 END,
@@ -199,11 +199,11 @@ BEGIN
         next_quantity_1 = CASE WHEN v_nd[1] IS NULL THEN variant_supplier_sources.next_quantity_1
                                  WHEN v_nq[1] IS NOT NULL THEN v_nq[1]
                                  WHEN variant_supplier_sources.next_date_1 IS NOT DISTINCT FROM v_nd[1] THEN variant_supplier_sources.next_quantity_1 END,
-        next_date_2 = COALESCE(v_nd[2], variant_supplier_sources.next_date_2),
+        next_date_2 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[2] ELSE COALESCE(v_nd[2], variant_supplier_sources.next_date_2) END,
         next_quantity_2 = CASE WHEN v_nd[2] IS NULL THEN variant_supplier_sources.next_quantity_2
                                  WHEN v_nq[2] IS NOT NULL THEN v_nq[2]
                                  WHEN variant_supplier_sources.next_date_2 IS NOT DISTINCT FROM v_nd[2] THEN variant_supplier_sources.next_quantity_2 END,
-        next_date_3 = COALESCE(v_nd[3], variant_supplier_sources.next_date_3),
+        next_date_3 = CASE WHEN p_supplier_id = 'd6718a29-e954-4c1b-bd84-03ea24884900' AND v_nd[1] IS NOT NULL THEN v_nd[3] ELSE COALESCE(v_nd[3], variant_supplier_sources.next_date_3) END,
         next_quantity_3 = CASE WHEN v_nd[3] IS NULL THEN variant_supplier_sources.next_quantity_3
                                  WHEN v_nq[3] IS NOT NULL THEN v_nq[3]
                                  WHEN variant_supplier_sources.next_date_3 IS NOT DISTINCT FROM v_nd[3] THEN variant_supplier_sources.next_quantity_3 END,

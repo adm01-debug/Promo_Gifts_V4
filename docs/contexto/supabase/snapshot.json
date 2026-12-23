@@ -184861,9 +184861,13 @@
             {
               "file": "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261227130000_xbz_segunda_e_terceira_chegada.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 16,
+          "code_total_files": 17,
           "cron": [],
           "db": [
             "public.fn_promote_supplier",
@@ -184879,7 +184883,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "53ac11e2621bdcfc",
+        "definition_sha": "18c195665b4787ab",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -188568,7 +188572,7 @@
               "hits": 7
             }
           ],
-          "code_total_files": 52,
+          "code_total_files": 53,
           "cron": [],
           "db": [
             "public.fn_apply_transform",
@@ -193508,9 +193512,13 @@
             {
               "file": "supabase/migrations/20261225200000_ipi_por_variacao_pela_prata.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261227130000_xbz_segunda_e_terceira_chegada.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 24,
+          "code_total_files": 25,
           "cron": [],
           "db": [
             "public.fn_normalize_silver_all",
@@ -193528,7 +193536,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "84169ecf057b318d",
+        "definition_sha": "7f4296f66dcd054a",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -273739,6 +273747,12 @@
         "name": "crm_deal_stage_lifecycle",
         "statements": null,
         "version": "20261227000000"
+      },
+      {
+        "name": "xbz_segunda_e_terceira_chegada",
+        "statements": 2,
+        "statements_sha": "a5c4b5135213000e",
+        "version": "20261227130000"
       }
     ],
     "policies": [
