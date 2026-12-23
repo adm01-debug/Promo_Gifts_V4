@@ -87,9 +87,13 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
       // (net::ERR_ABORTED at /produtos).
       await test.step(`Validando viewport: ${vp.name}`, async () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
+        // Em /produtos quem rola e o container interno do grid, nao a window:
+        // o ScrollToTopButton escuta window.scrollY e nunca aparece la. O teste
+        // usa o detalhe do produto, pagina que rola na window e onde os dois
+        // botoes flutuantes coexistem.
         await gotoAndSettle(page, "/produtos");
-
-        // Scroll para baixo para ativar os botÃƒÂµes flutuantes
+        await page.locator('[data-testid="product-card"]').first().getByRole('heading').first().click();
+        await page.waitForURL(/\/produto\//);
         await page.evaluate(() => window.scrollTo(0, 1000));
  // Aguarda transiÃƒÂ§ÃƒÂ£o CSS
 
