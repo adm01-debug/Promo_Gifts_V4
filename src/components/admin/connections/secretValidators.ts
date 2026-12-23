@@ -1,7 +1,5 @@
 import type { SecretStatus } from '@/hooks/admin';
 
-const POSITIVE_INT_RE = /^[1-9][0-9]*$/;
-const ALPHANUMERIC_TOKEN_RE = /^[a-z0-9]{10,60}$/i;
 const WHITESPACE_RE = /\s/;
 
 export interface ValidatorRule {

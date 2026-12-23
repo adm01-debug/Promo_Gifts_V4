@@ -89,9 +89,6 @@ function normalizeJwt(raw: string): NormalizationResult {
   return { value: v, changes };
 }
 
-
-
-
 function normalizeN8nBaseUrl(raw: string): NormalizationResult {
   const changes: string[] = [];
   let v = trimEdges(raw, changes);

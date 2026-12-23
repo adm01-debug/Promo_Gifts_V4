@@ -94,7 +94,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       {
         name: 'QUOTE_SYNC_API_KEY',
         severity: 'required',
-        impact: 'Sem a chave, o quote-sync-promo-champions responde 503 e o Champions rejeita com 401.',
+        impact:
+          'Sem a chave, o quote-sync-promo-champions responde 503 e o Champions rejeita com 401.',
       },
     ],
   },
@@ -132,4 +133,3 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     ],
   },
 ];
-

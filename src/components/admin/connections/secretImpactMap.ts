@@ -88,10 +88,7 @@ export const SECRET_IMPACT_MAP: Readonly<Record<string, SecretImpact>> = {
   // Promo Champions (CRM interno, sucessor do Bitrix24)
   PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL: {
     system: 'Promo Champions — recepção de orçamentos',
-    screens: [
-      '/orcamentos/:id (Enviar ao CRM)',
-      '/admin/conexoes → aba Promo Champions',
-    ],
+    screens: ['/orcamentos/:id (Enviar ao CRM)', '/admin/conexoes → aba Promo Champions'],
     flows: [
       'Envio do orçamento (cliente, itens, gravações) ao Promo Champions',
       'Criação/atualização da cotação e da venda no CRM interno',
