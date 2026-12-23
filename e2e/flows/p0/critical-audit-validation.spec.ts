@@ -2,6 +2,7 @@ import { test, expect } from "../../fixtures/test-base";
 import { gotoAndSettle, expectOnRoute } from "../../helpers/nav";
 import { loginAs } from "../../helpers/auth";
 import { expectVisibleByTestId } from "../../helpers/waits";
+import { switchCatalogView } from "../../catalog/helpers/swatch-view";
 
 test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
   test.beforeEach(async ({ page }) => {
@@ -57,18 +58,11 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // helper de produção `switchCatalogView` (e2e/catalog/helpers) usa.
     const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
     await expect(layoutTrigger).toBeVisible({ timeout: 15_000 });
-    await layoutTrigger.scrollIntoViewIfNeeded();
-    await layoutTrigger.focus();
-    await page.keyboard.press("Enter");
-
-    const listModeBtn = page.locator('[data-testid="view-mode-list"]');
-    await expect(listModeBtn).toBeVisible({ timeout: 10_000 });
-    await listModeBtn.click();
-    await expect(listModeBtn).toHaveAttribute("aria-pressed", "true");
-    await page.keyboard.press("Escape");
-
-    // Prova que a troca pegou: o container virtualizado (exclusivo do modo
-    // grid) desmonta e a lista de produtos entra no lugar.
+    // Troca pelo helper de produção: ele abre o popover por foco + Enter e, no
+    // passo que realmente funciona, clica na opção antes de qualquer
+    // `toBeVisible` — as opções do portal são animadas e o click por
+    // coordenada entra em retry até o timeout do teste (3 runtimes perdidos).
+    await switchCatalogView(page, "list");
     await expect(gridContainer).toBeHidden({ timeout: 15_000 });
     const listName = page.locator('[data-testid="product-list-name"]').first();
 
@@ -92,7 +86,7 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
 
     // Devolve o catalogo ao modo grid antes de sair: `viewMode` fica na URL e
     // o proximo teste (FAB) navega para /produtos herdando o modo lista.
-    await listModeBtn.click();
+    await switchCatalogView(page, "grid");
     await expect(gridContainer).toBeVisible({ timeout: 15_000 });
   });
 
@@ -117,6 +111,9 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
         // Ancora no modo grid: sem isso a URL pode carregar `?viewMode=list`
         // da navegacao anterior e o `product-card` nao existe.
         await gotoAndSettle(page, "/produtos?viewMode=grid");
+        // Espera o container de grid antes de clicar: com `viewMode` vindo da
+        // URL o primeiro paint pode ainda ser a lista e o card só monta depois.
+        await expectVisibleByTestId(page, "virtualized-product-grid");
         await page.locator('[data-testid="product-card"]').first().getByRole('heading').first().click();
         await page.waitForURL(/\/produto\//);
         await page.evaluate(() => window.scrollTo(0, 1000));
@@ -153,7 +150,10 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
   });
 
   test("Fluxo Completo: CatÃƒÂ¡logo -> Detalhe -> Novo OrÃƒÂ§amento", async ({ page }) => {
-    await gotoAndSettle(page, "/produtos");
+    // Âncora no grid: `viewMode` vive na URL e um teste anterior pode ter
+    // deixado `?viewMode=list`, onde `product-card` não existe.
+    await gotoAndSettle(page, "/produtos?viewMode=grid");
+    await expectVisibleByTestId(page, "virtualized-product-grid");
     
     // Pegar o primeiro produto
     const firstProduct = page.locator('[data-testid="product-card"]').first();
@@ -162,7 +162,11 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // Clicar no nome do produto: o centro do card coincide com o swatch de cor,
     // que mantÃƒÂ©m a rota em /produtos e nÃƒÂ£o abre o detalhe.
     await firstProduct.getByRole('heading').first().click();
+    // Contrato do catálogo: o detalhe abre em `/produto/<id>` E carrega
+    // `?pid=<id>` (ProductCard.tsx:597/615). O FAB global lê esse `pid` da URL
+    // (QuickQuoteFAB.tsx `effectiveProductId`) para anexar `productId=` ao menu.
     await expect(page).toHaveURL(/\/produto\//);
+    await expect(page).toHaveURL(/[?&]pid=[0-9a-fA-F-]{36}/);
     
     // Clicar em "Novo Orçamento" no FAB global: o item do menu tem
     // `aria-label` com o mesmo texto do NavLink do sidebar (strict mode
