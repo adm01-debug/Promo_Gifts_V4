@@ -1,6 +1,7 @@
 import {
   Database,
   Briefcase,
+  Trophy,
   Workflow,
   Plug,
   Webhook,
@@ -30,6 +31,7 @@ import type {
 const TYPE_OPTIONS: { value: string; label: string; icon: typeof Database }[] = [
   { value: 'supabase', label: 'Supabase', icon: Database },
   { value: 'bitrix24', label: 'Bitrix24', icon: Briefcase },
+  { value: 'promo_champions', label: 'Promo Champions', icon: Trophy },
   { value: 'n8n', label: 'n8n', icon: Workflow },
   { value: 'mcp', label: 'MCP', icon: Plug },
   { value: 'webhook_outbound', label: 'Webhook Outbound', icon: Webhook },
