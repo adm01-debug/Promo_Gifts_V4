@@ -269,7 +269,7 @@ export async function handleLogLoginAttempt(req: Request): Promise<Response> {
       if (error.code && CLIENT_PAYLOAD_SQLSTATES.has(error.code)) {
         log.warn("db_rejected_payload", { code: error.code, error: error.message });
         return new Response(
-          JSON.stringify({ error: "Payload rejeitado pelo banco", sqlstate: error.code }),
+          JSON.stringify({ error: "Payload rejeitado pelo banco" }),
           {
             status: 400,
             headers: {

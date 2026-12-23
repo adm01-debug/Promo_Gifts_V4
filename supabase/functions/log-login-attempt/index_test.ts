@@ -339,7 +339,7 @@ for (const s of CLIENT_PAYLOAD_SQLSTATES) {
       last = await callHandler(makeReq({ email: "u@e.com", success: true }));
     }
     assertEquals(last.status, 400);
-    assertEquals((last.body as { sqlstate: string }).sqlstate, s.code);
+    assertEquals((last.body as { error: string }).error, "Payload rejeitado pelo banco");
   });
 }
 
