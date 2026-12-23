@@ -9,7 +9,7 @@ import { runConnectionTest } from "../_shared/connection-test-runner.ts";
 
 const BodySchema = z.object({
   action: z.enum(["test", "last_test", "test_history", "last_test_full", "consecutive_failures_overview"]).optional().default("test"),
-  type: z.enum(["supabase", "bitrix24", "n8n", "mcp", "webhook_outbound"]),
+  type: z.enum(["supabase", "bitrix24", "promo_champions", "n8n", "mcp", "webhook_outbound"]),
   config: z.record(z.string()).optional(),
   connection_id: z.string().uuid().optional(),
   env_key: z.enum(["promobrind", "crm"]).optional(),
