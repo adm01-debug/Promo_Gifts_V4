@@ -8,10 +8,11 @@ Foram preservados aqui para nao se perder nada antes da limpeza desses volumes. 
 sondas descartaveis (`dbg*`, `trg1`, `nova3`...). Outros podem ser trabalho real; revisar e, se for o
 caso, transformar em migration propria.
 
-Backup completo (esquema + dados logicos de todos os bancos auditados): `D:\Backups\docker-db-dumps-20261221`.
 
 | Arquivo (hash do esquema) | Bancos que o continham | Objetos |
 |---|---|---|
-| `1fb41f3a6611.sql` | 1 | FUNCTION:_dbg2 |
-| `5a0791ad036b.sql` | 1 | FUNCTION:_dbg |
-| `d9aa0ede01f8.sql` | 1 | FUNCTION:pg_extension_extname_check |
+| `5a545b8cdab7.sql` | 1 | FUNCTION:check_query_denials |
+| `5faab3b61960.sql` | 1 | POLICY:uo_self |
+
+| `5a545b8cdab7.sql` | 1 | FUNCTION:check_query_denials |
+| `5faab3b61960.sql` | 1 | POLICY:uo_self |
