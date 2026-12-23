@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Database,
   Briefcase,
+  Trophy,
   Workflow,
   Plug,
 } from 'lucide-react';
@@ -121,6 +122,25 @@ const FEATURE_GROUPS: FeatureGroup[] = [
         name: 'BITRIX24_TOKEN',
         severity: 'required',
         impact: 'Token de autenticação do webhook Bitrix24.',
+      },
+    ],
+  },
+  {
+    id: 'promo_champions',
+    label: 'Promo Champions',
+    description: 'CRM interno (sucessor do Bitrix24) que recebe orçamentos, itens e gravações.',
+    Icon: Trophy,
+    uiSurfaces: ['Enviar ao CRM', '/admin/conexoes › Promo Champions'],
+    keys: [
+      {
+        name: 'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL',
+        severity: 'optional',
+        impact: 'Sem URL configurada, usa o endereço público do projeto atual do Promo Champions.',
+      },
+      {
+        name: 'QUOTE_SYNC_API_KEY',
+        severity: 'required',
+        impact: 'Sem a chave, o quote-sync-promo-champions responde 503 e o Champions rejeita com 401.',
       },
     ],
   },
