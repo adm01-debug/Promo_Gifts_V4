@@ -1790,9 +1790,9 @@
   {
    "arquivo": "e2e/flows/20-all-features-smoke.spec.ts",
    "tipo": "e2e",
-   "linhas": 387,
+   "linhas": 417,
    "testa": [],
-   "casos": 15
+   "casos": 16
   },
   {
    "arquivo": "e2e/flows/21-feature-matrix.spec.ts",
@@ -2711,7 +2711,7 @@
   {
    "arquivo": "e2e/helpers/waits.ts",
    "tipo": "e2e",
-   "linhas": 360,
+   "linhas": 435,
    "testa": [],
    "casos": 1
   },

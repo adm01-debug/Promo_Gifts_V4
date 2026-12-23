@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6e7976a7f603e4aff58efb90a6601dea283d0f44",
+  "sha": "f4764032609db0c5ece66be319134d31a1075c04",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-23 07:16 UTC",
+  "generated_at": "2026-12-23 08:18 UTC",
   "files_total": 13085,
   "code_files": 10785,
-  "code_lines": 1540079
+  "code_lines": 1540184
  },
  "version": "1.3.2",
- "facts_hash": "aa57569c84706582",
+ "facts_hash": "83085d8f96def07f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -137410,7 +137410,7 @@
   {
    "module": "e2e",
    "files": 643,
-   "lines": 78317,
+   "lines": 78422,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -413785,7 +413785,7 @@
   },
   "e2e/flows/20-all-features-smoke.spec.ts": {
    "path": "e2e/flows/20-all-features-smoke.spec.ts",
-   "lines": 387,
+   "lines": 417,
    "is_test": true,
    "env": [
     "CI",
@@ -416526,7 +416526,7 @@
   },
   "e2e/helpers/waits.ts": {
    "path": "e2e/helpers/waits.ts",
-   "lines": 360,
+   "lines": 435,
    "exports": [
     "interface WaitOpts",
     "function waitForTestIdVisible",
@@ -416558,6 +416558,9 @@
      "name": "DEFAULT_POLL_INTERVAL",
      "value": "200"
     }
+   ],
+   "rule_comments": [
+    "* A segunda chance reexecuta APENAS esta condição, sem novo `page.goto`:"
    ]
   },
   "e2e/magazine/magazine-ring-focus.spec.ts": {
@@ -580793,10 +580796,20 @@
   }
  },
  "git": {
-  "sha": "6e7976a7f603e4aff58efb90a6601dea283d0f44",
+  "sha": "f4764032609db0c5ece66be319134d31a1075c04",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f476403",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): a espera do titulo reporta URL e titulos reais (diagnostico do Gate 3) (#5666)",
+    "files": [
+     "e2e/flows/20-all-features-smoke.spec.ts",
+     "e2e/helpers/waits.ts"
+    ]
+   },
    {
     "sha": "6e7976a",
     "date": "2026-12-23",
@@ -581225,15 +581238,6 @@
      "tests/sql/quote-status-transitions/fixture.sql",
      "tests/sql/quote-status-transitions/run-tests.py"
     ]
-   },
-   {
-    "sha": "19b61d9",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)",
-    "files": [
-     "supabase/functions/_shared/authorize.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -581256,6 +581260,14 @@
    [
     "vercel.json",
     2
+   ],
+   [
+    "e2e/flows/20-all-features-smoke.spec.ts",
+    1
+   ],
+   [
+    "e2e/helpers/waits.ts",
+    1
    ],
    [
     "docs/resgate-bd-docker/5a545b8cdab7.sql",
@@ -581307,14 +581319,6 @@
    ],
    [
     "docs/estado/11_INTEGRACOES.md",
-    1
-   ],
-   [
-    "docs/integracoes/BITRIX24-SUBSTITUICAO.md",
-    1
-   ],
-   [
-    "e2e/flows/p0/03-quote-blocked.spec.ts",
     1
    ]
   ]

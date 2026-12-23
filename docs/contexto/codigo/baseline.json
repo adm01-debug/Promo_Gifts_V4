@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6e7976a7f603e4aff58efb90a6601dea283d0f44",
+  "commit": "f4764032609db0c5ece66be319134d31a1075c04",
   "branch": "main",
-  "data_commit": "2026-12-23T07:05:45Z",
+  "data_commit": "2026-12-23T04:53:11-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f4764032",
+    "data": "2026-12-23",
+    "assunto": "fix(e2e): a espera do titulo reporta URL e titulos reais (diagnostico do Gate 3) (#5666)"
+   },
    {
     "sha": "6e7976a7",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "262c4a24",
     "data": "2026-12-19",
     "assunto": "docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)"
-   },
-   {
-    "sha": "8d63b9bf",
-    "data": "2026-12-18",
-    "assunto": "feat(ecossistema): telefone do Gifts abre o Hello V3 e WhatsApp abre o Zapp Web V2 (#5610)"
    }
   ],
-  "arquivos_mudados_7d": 251,
+  "arquivos_mudados_7d": 253,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -246,10 +246,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "tests/contracts/webhook-schemas.ts",
-    "mudancas": 5
-   },
-   {
     "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 5
    },
@@ -286,6 +282,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "tests/contracts/webhook-schemas.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "vercel.json",
     "mudancas": 4
    },
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13152,
   "arquivos_codigo": 6596,
-  "linhas_codigo": 1205730,
+  "linhas_codigo": 1205835,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -568,7 +568,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26197
+   "linhas": 26227
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -588,7 +588,7 @@
   },
   "e2e/helpers": {
    "arquivos": 39,
-   "linhas": 5423
+   "linhas": 5498
   },
   "e2e/initial-load.spec.ts": {
    "arquivos": 1,
