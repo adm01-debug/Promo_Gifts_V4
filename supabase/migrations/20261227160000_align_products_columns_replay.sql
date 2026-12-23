@@ -1,3 +1,5 @@
+-- Rollback: supabase/rollbacks/20261227160000_rollback.sql
+--
 -- ============================================================
 -- REPLAY FIX: colunas de public.products que nunca nasceram de migration
 -- ============================================================
