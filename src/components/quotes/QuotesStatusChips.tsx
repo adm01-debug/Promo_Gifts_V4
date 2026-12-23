@@ -11,12 +11,7 @@ import { useHorizontalScroll } from '@/hooks/useHorizontalScroll';
 import { cn } from '@/lib/utils';
 import type { Quote } from '@/hooks/quotes/quoteTypes';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface QuotesStatusChipsProps {
   quotes: Quote[];
@@ -81,10 +76,8 @@ export const QUOTE_ROW_BADGE_STYLES = {
   },
   unsynced: {
     label: 'Criado (Não Sincronizado)',
-    className:
-      'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
-    description:
-      'Orçamento pronto, mas ainda não foi enviado ao CRM da Promo.',
+    className: 'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
+    description: 'Orçamento pronto, mas ainda não foi sincronizado com o Promo Champions.',
   },
   synced: {
     label: 'Criado/Sincronizado',
@@ -94,17 +87,14 @@ export const QUOTE_ROW_BADGE_STYLES = {
   },
   awaiting: {
     label: 'Aguardando Aprovação',
-    className:
-      'border-orange-500/40 bg-orange-500/10 text-orange-600 dark:text-orange-300',
+    className: 'border-orange-500/40 bg-orange-500/10 text-orange-600 dark:text-orange-300',
     description:
       'Orçamento com desconto acima do limite padrão da empresa, enviado para autorização do Gestor Comercial.',
   },
   approved: {
     label: 'Desconto Aprovado',
-    className:
-      'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
-    description:
-      'Seu desconto foi liberado pelo gerente. Pode mandar o orçamento para o cliente!',
+    className: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
+    description: 'Seu desconto foi liberado pelo gerente. Pode mandar o orçamento para o cliente!',
   },
   rejected: {
     label: 'Desconto Rejeitado',
@@ -120,8 +110,7 @@ export const QUOTE_ROW_BADGE_STYLES = {
   },
   expired_discount: {
     label: 'Desconto Expirado',
-    className:
-      'border-amber-600/40 bg-amber-600/10 text-amber-700 dark:text-amber-300',
+    className: 'border-amber-600/40 bg-amber-600/10 text-amber-700 dark:text-amber-300',
     description:
       'A aprovação do desconto venceu. Peça uma nova liberação para o gerente antes de mandar para o cliente.',
   },
@@ -133,8 +122,7 @@ export const QUOTE_ROW_BADGE_STYLES = {
   viewed: {
     label: 'Visualizado',
     className: 'border-info/40 bg-info/10 text-info',
-    description:
-      'O cliente abriu seu orçamento. Bom momento para dar um toque e tirar dúvidas.',
+    description: 'O cliente abriu seu orçamento. Bom momento para dar um toque e tirar dúvidas.',
   },
   quote_approved: {
     label: 'Aprovado',
@@ -148,16 +136,13 @@ export const QUOTE_ROW_BADGE_STYLES = {
   },
   cancelled: {
     label: 'Cancelado',
-    className:
-      'border-muted-foreground/30 bg-muted/50 text-muted-foreground line-through',
-    description:
-      'Você cancelou este orçamento. Ele não aparece mais no fluxo ativo de vendas.',
+    className: 'border-muted-foreground/30 bg-muted/50 text-muted-foreground line-through',
+    description: 'Você cancelou este orçamento. Ele não aparece mais no fluxo ativo de vendas.',
   },
   quote_rejected: {
     label: 'Rejeitado',
     className: 'border-destructive/40 bg-destructive/10 text-destructive',
-    description:
-      'O cliente recusou o orçamento. Vale entender o motivo para acertar na próxima.',
+    description: 'O cliente recusou o orçamento. Vale entender o motivo para acertar na próxima.',
   },
 } as const;
 
@@ -239,14 +224,12 @@ const CHIPS: ChipDef[] = [
   {
     key: 'unsynced',
     label: 'Criado (Não Sincronizado)',
-    match: (q) =>
-      q.status === 'pending' && !isSyncedToCrm(q) && !hasDiscountWorkflow(q),
+    match: (q) => q.status === 'pending' && !isSyncedToCrm(q) && !hasDiscountWorkflow(q),
   },
   {
     key: 'created_synced',
     label: 'Criado/Sincronizado',
-    match: (q) =>
-      q.status === 'pending' && isSyncedToCrm(q) && !hasDiscountWorkflow(q),
+    match: (q) => q.status === 'pending' && isSyncedToCrm(q) && !hasDiscountWorkflow(q),
   },
   {
     key: 'pending_approval',
@@ -271,8 +254,9 @@ const CHIPS: ChipDef[] = [
   { key: 'expired', label: 'Expirado', match: (q) => q.status === 'expired' },
 ];
 
-export const QUOTE_CHIP_MATCHERS: Record<string, (q: Quote) => boolean> =
-  Object.fromEntries(CHIPS.map((c) => [c.key, c.match]));
+export const QUOTE_CHIP_MATCHERS: Record<string, (q: Quote) => boolean> = Object.fromEntries(
+  CHIPS.map((c) => [c.key, c.match]),
+);
 
 /**
  * Texto amigável (voltado para vendedor) exibido como tooltip ao passar
@@ -340,9 +324,8 @@ export function QuotesStatusChips({ quotes, value, onChange, rightSlot }: Quotes
   useHorizontalScroll(containerRef);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    const buttons = containerRef.current?.querySelectorAll<HTMLButtonElement>(
-      'button[data-chip-key]',
-    );
+    const buttons =
+      containerRef.current?.querySelectorAll<HTMLButtonElement>('button[data-chip-key]');
     if (!buttons || buttons.length === 0) return;
     let next = -1;
     if (e.key === 'ArrowRight') next = (idx + 1) % buttons.length;
@@ -356,86 +339,86 @@ export function QuotesStatusChips({ quotes, value, onChange, rightSlot }: Quotes
 
   return (
     <TooltipProvider delayDuration={250}>
-    <div className="sticky top-[calc(var(--header-h,56px)+var(--breadcrumb-h,0px))] z-20 -mx-1 border-b border-border/40 bg-background/85 px-1 py-2 backdrop-blur-md">
-      <div className="flex items-center gap-2">
-        <div
-          ref={containerRef}
-          role="toolbar"
-          aria-label="Filtrar orçamentos por status e sincronização"
-          aria-orientation="horizontal"
-          className="scrollbar-thin flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto"
-        >
-          {visibleChips.map(({ key, label }, idx) => {
-            const isActive = value === key;
-            const count = counts[key] || 0;
-            const isApproved = key === 'discount_approved';
-            const isRejected = key === 'discount_rejected';
-            const isPendingApproval = key === 'pending_approval';
-            const isDiscountExpiredChip = key === 'discount_expired';
-            const accentBorder = isApproved
-              ? 'border-emerald-500/40'
-              : isRejected
-                ? 'border-destructive/40'
-                : isPendingApproval
-                  ? 'border-amber-500/40'
-                  : isDiscountExpiredChip
-                    ? 'border-amber-500/30'
-                    : 'border-border/60';
-            const ariaLabel = isPendingApproval
-              ? `${label} (aguardando aprovação de desconto), ${count} ${count === 1 ? 'orçamento' : 'orçamentos'}`
-              : `${label}, ${count} ${count === 1 ? 'orçamento' : 'orçamentos'}`;
+      <div className="sticky top-[calc(var(--header-h,56px)+var(--breadcrumb-h,0px))] z-20 -mx-1 border-b border-border/40 bg-background/85 px-1 py-2 backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <div
+            ref={containerRef}
+            role="toolbar"
+            aria-label="Filtrar orçamentos por status e sincronização"
+            aria-orientation="horizontal"
+            className="scrollbar-thin flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto"
+          >
+            {visibleChips.map(({ key, label }, idx) => {
+              const isActive = value === key;
+              const count = counts[key] || 0;
+              const isApproved = key === 'discount_approved';
+              const isRejected = key === 'discount_rejected';
+              const isPendingApproval = key === 'pending_approval';
+              const isDiscountExpiredChip = key === 'discount_expired';
+              const accentBorder = isApproved
+                ? 'border-emerald-500/40'
+                : isRejected
+                  ? 'border-destructive/40'
+                  : isPendingApproval
+                    ? 'border-amber-500/40'
+                    : isDiscountExpiredChip
+                      ? 'border-amber-500/30'
+                      : 'border-border/60';
+              const ariaLabel = isPendingApproval
+                ? `${label} (aguardando aprovação de desconto), ${count} ${count === 1 ? 'orçamento' : 'orçamentos'}`
+                : `${label}, ${count} ${count === 1 ? 'orçamento' : 'orçamentos'}`;
 
-            return (
-              <Tooltip key={key} delayDuration={250}>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    data-chip-key={key}
-                    data-testid={`quotes-chip-${key}`}
-                    onClick={() => onChange(key)}
-                    onKeyDown={(e) => handleKeyDown(e, idx)}
-                    aria-pressed={isActive}
-                    aria-label={ariaLabel}
-                    className={cn(
-                      'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all',
-                      'whitespace-nowrap border outline-none',
-                      'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                      isActive
-                        ? 'border-primary bg-primary text-primary-foreground shadow-sm'
-                        : cn(
-                            'bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
-                            accentBorder,
-                          ),
-                    )}
-                  >
-                    <span aria-hidden="true">{label}</span>
-                    <span
-                      aria-hidden="true"
+              return (
+                <Tooltip key={key} delayDuration={250}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      data-chip-key={key}
+                      data-testid={`quotes-chip-${key}`}
+                      onClick={() => onChange(key)}
+                      onKeyDown={(e) => handleKeyDown(e, idx)}
+                      aria-pressed={isActive}
+                      aria-label={ariaLabel}
                       className={cn(
-                        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums',
+                        'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all',
+                        'whitespace-nowrap border outline-none',
+                        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                         isActive
-                          ? 'bg-primary-foreground/20 text-primary-foreground'
-                          : 'bg-muted text-foreground/70',
+                          ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                          : cn(
+                              'bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                              accentBorder,
+                            ),
                       )}
                     >
-                      {count}
-                    </span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent
-                  side="bottom"
-                  data-testid={`quotes-chip-tooltip-${key}`}
-                  className="max-w-[260px] text-xs"
-                >
-                  {getChipTooltip(key)}
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
+                      <span aria-hidden="true">{label}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums',
+                          isActive
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : 'bg-muted text-foreground/70',
+                        )}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="bottom"
+                    data-testid={`quotes-chip-tooltip-${key}`}
+                    className="max-w-[260px] text-xs"
+                  >
+                    {getChipTooltip(key)}
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </div>
+          {rightSlot ? <div className="shrink-0">{rightSlot}</div> : null}
         </div>
-        {rightSlot ? <div className="shrink-0">{rightSlot}</div> : null}
       </div>
-    </div>
     </TooltipProvider>
   );
 }

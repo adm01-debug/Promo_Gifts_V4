@@ -10,7 +10,7 @@
  *  5. URL vazia
  *  6. URL sem https
  *
- * Plus: webhook Bitrix24, n8n e webhook_outbound.
+ * Plus: n8n e webhook_outbound.
  */
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { validateUrlFormat } from "./connection-test-runner.ts";
@@ -81,23 +81,6 @@ Deno.test("validateUrlFormat: URL com whitespace → URL_MALFORMED com 'whitespa
   );
   assert(result !== null);
   assert(result.includes("whitespace"));
-});
-
-// =====================================================================
-// Bitrix24
-// =====================================================================
-
-Deno.test("validateUrlFormat: Bitrix24 webhook válido → null", () => {
-  assertEquals(
-    validateUrlFormat("https://promo.bitrix24.com/rest/1/abc/", "bitrix24"),
-    null,
-  );
-});
-
-Deno.test("validateUrlFormat: Bitrix24 sem https → URL_MALFORMED", () => {
-  const result = validateUrlFormat("http://promo.bitrix24.com/rest/1/abc/", "bitrix24");
-  assert(result !== null);
-  assert(result.startsWith("URL_MALFORMED:"));
 });
 
 // =====================================================================

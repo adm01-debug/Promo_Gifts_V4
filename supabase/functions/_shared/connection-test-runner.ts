@@ -62,7 +62,6 @@ export interface RunResult {
 /** Stable display name when auto-registering a connection from the first test. */
 function defaultConnectionName(type: ConnectionType, env_key?: "promobrind" | "crm"): string {
   if (type === "supabase") return env_key === "crm" ? "Catálogo CRM" : env_key === "promobrind" ? "Catálogo Promobrind" : "Supabase";
-  if (type === "bitrix24") return "Bitrix24";
   if (type === "promo_champions") return "Promo Champions";
   if (type === "n8n") return "n8n";
   if (type === "mcp") return "MCP Server";
@@ -144,11 +143,6 @@ export function validateUrlFormat(url: string, type: ConnectionType): string | n
       return `URL_MALFORMED: esperado https://<project_ref>.supabase.co (project_ref com 20 chars alfanuméricos), recebido "${url.slice(0, 60)}${url.length > 60 ? "…" : ""}"`;
     }
   }
-  if (type === "bitrix24") {
-    if (!/^https:\/\//i.test(url)) {
-      return "URL_MALFORMED: webhook Bitrix24 deve começar com https://";
-    }
-  }
   if (type === "promo_champions") {
     if (!/^https:\/\//i.test(url)) {
       return "URL_MALFORMED: URL do Promo Champions deve começar com https://";
@@ -178,72 +172,6 @@ async function pingSupabase(url: string, key: string, timeoutMs: number) {
     });
     await res.text();
     return { ok: res.ok, status: res.status, latency_ms: Date.now() - start };
-  } finally { cancel(); }
-}
-
-async function pingBitrix(webhookUrl: string, timeoutMs: number) {
-  const start = Date.now();
-  const { signal, cancel } = withTimeout(timeoutMs);
-  try {
-    const url = webhookUrl.replace(/\/$/, "") + "/crm.contact.fields.json";
-    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
-    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
-    const res = await fetch(url, { signal, redirect: "manual" });
-    const body = await res.text();
-    let parsed: unknown = null;
-    try { parsed = JSON.parse(body); } catch { /* ignore */ }
-    return {
-      ok: res.ok && !!parsed && !(parsed as Record<string, unknown>).error,
-      status: res.status,
-      latency_ms: Date.now() - start,
-      error: (parsed as { error?: string })?.error,
-    };
-  } finally { cancel(); }
-}
-
-// Mesmo destino padrão do `quote-sync-promo-champions` (projeto atual do Promo
-// Champions). URL pública, não é segredo; sobrescrita por
-// PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL no cofre.
-const PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK =
-  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook";
-
-/**
- * Sonda a conexão com o Promo Champions (CRM interno) usando a mesma porta do
- * sync de orçamentos (`receive-quote-webhook`, header `x-api-key`).
- *
- * O endpoint valida a chave ANTES do contrato do payload. Mandamos um corpo
- * fora do contrato (`action: "connection_test"`): com a chave certa ele
- * responde 422 VALIDATION_ERROR sem gravar nada; com chave errada, 401. Assim
- * o teste prova runtime + credencial sem criar orçamento nem tocar no banco.
- */
-async function pingPromoChampions(webhookUrl: string, apiKey: string, timeoutMs: number) {
-  const start = Date.now();
-  const { signal, cancel } = withTimeout(timeoutMs);
-  try {
-    const guard = await assertSafeFetchTarget(webhookUrl, { allowHttp: allowHttpFromEnv() });
-    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
-    const res = await fetch(webhookUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "x-correlation-key": `connection-test-${crypto.randomUUID()}`,
-      },
-      body: JSON.stringify({ action: "connection_test" }),
-      signal,
-      redirect: "manual",
-    });
-    const body = await res.text();
-    let parsed: unknown = null;
-    try { parsed = JSON.parse(body); } catch { /* ignore */ }
-    const keyAccepted = res.status === 422 && (parsed as { code?: string })?.code === "VALIDATION_ERROR";
-    return {
-      ok: res.ok || keyAccepted,
-      status: res.status,
-      latency_ms: Date.now() - start,
-      message: keyAccepted ? "Chave aceita — sonda sem efeito colateral" : undefined,
-      error: res.ok || keyAccepted ? undefined : (parsed as { error?: string })?.error,
-    };
   } finally { cancel(); }
 }
 
@@ -306,15 +234,6 @@ export async function runConnectionTest(opts: RunOptions): Promise<RunResult> {
         result = { ok: false, error: urlErr, error_kind: "config" };
       } else {
         result = await pingSupabase(url, key, timeoutMs);
-      }
-    } else if (type === "bitrix24") {
-      const url = config.webhook_url || (await getCredential("BITRIX24_WEBHOOK_URL", service)) || "";
-      if (!url) throw new Error("Webhook URL ausente");
-      const urlErr = validateUrlFormat(url, type);
-      if (urlErr) {
-        result = { ok: false, error: urlErr, error_kind: "config" };
-      } else {
-        result = await pingBitrix(url, timeoutMs);
       }
     } else if (type === "promo_champions") {
       const url = config.url ||
@@ -400,7 +319,7 @@ export async function runConnectionTest(opts: RunOptions): Promise<RunResult> {
     }).then(() => undefined, (e) => console.error("history insert failed", e));
   } else if (created_by) {
     // Auto-register the connection on the first test (success OR fail).
-    // Covers all types — not just supabase/env_key — so bitrix24, n8n, mcp and
+    // Covers all types — not just supabase/env_key — so n8n, mcp and
     // webhook_outbound also get a row + active status after the first
     // "Testar conexão" instead of staying invisible to cron / health-check.
     const upsertPayload: Record<string, unknown> = {

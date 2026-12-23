@@ -31,25 +31,24 @@ describe("validateSecret — guarda de sufixo mínimo (4 chars)", () => {
     expect(validateSecret("RANDOM_GENERIC_NAME", "abcd").ok).toBe(true);
   });
 
-  it("guarda de 4 chars vence sobre validador específico (BITRIX24_TOKEN exige 10+)", () => {
-    // BITRIX24_TOKEN exige 10–60 alfanumérico — valor "ab" (2 chars) deve cair
-    // primeiro na guarda inviolável de 4 chars, com mensagem de sufixo, e não
-    // na mensagem do validador específico.
-    const r = validateSecret("BITRIX24_TOKEN", "ab");
+  it("guarda de 4 chars vence sobre validador específico (N8N_API_KEY exige 20+)", () => {
+    // N8N_API_KEY exige ≥20 chars — valor "ab" (2 chars) deve cair primeiro na
+    // guarda inviolável de 4 chars, com mensagem de sufixo.
+    const r = validateSecret("N8N_API_KEY", "ab");
     expect(r.ok).toBe(false);
     expect(r.message).toContain("••••XXXX");
-    expect(r.message).not.toContain("alfanumérico");
+    expect(r.message).not.toContain("espaço");
   });
 
   it("validador específico ainda funciona quando valor passa do mínimo de 4", () => {
-    // 5 chars: passa da guarda mas ainda é inválido para BITRIX24_TOKEN (exige 10+)
-    const r = validateSecret("BITRIX24_TOKEN", "abcde");
+    // 5 chars: passa da guarda mas ainda é inválido para N8N_API_KEY (≥20)
+    const r = validateSecret("N8N_API_KEY", "abcde");
     expect(r.ok).toBe(false);
-    expect(r.message).toContain("alfanumérico");
+    expect(r.message).toContain("≥20 chars");
   });
 
-  it("BITRIX24_USER_ID com '12' (2 chars) cai na guarda de sufixo", () => {
-    const r = validateSecret("BITRIX24_USER_ID", "12");
+  it("N8N_BASE_URL com '12' (2 chars) cai na guarda de sufixo", () => {
+    const r = validateSecret("N8N_BASE_URL", "12");
     expect(r.ok).toBe(false);
     expect(r.message).toContain("••••XXXX");
   });

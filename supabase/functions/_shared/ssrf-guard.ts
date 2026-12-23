@@ -1,6 +1,6 @@
 /**
  * ssrf-guard — bloqueio de Server-Side Request Forgery para fetches cuja URL vem
- * de configuracao do usuario (integracao n8n / webhook / Bitrix24).
+ * de configuracao do usuario (integracao n8n / webhook / webhook_outbound).
  *
  * Diferente de `url-allowlist.ts` (allowlist fixa de CDNs de catalogo) e de
  * `generate-mockup/fetch-guard.ts` (hosts fixos do projeto), aqui os hosts SAO
