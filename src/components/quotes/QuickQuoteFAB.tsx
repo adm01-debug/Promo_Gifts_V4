@@ -1,5 +1,5 @@
 import { useState, useEffect, Suspense } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { FileText, Plus, Wand2, Calculator, ShoppingCart, Bot } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -70,16 +70,18 @@ interface QuickQuoteFABProps {
 
 const HIDDEN_FAB_PATHS = ['/orcamentos/novo', '/auth', '/mockup-generator'];
 
-export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuoteFABProps) {
+export function QuickQuoteFAB({ productId: productIdProp, productName: _productName }: QuickQuoteFABProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [expertOpen, setExpertOpen] = useState(false);
   const [voiceInitialMessage, setVoiceInitialMessage] = useState<string | undefined>();
   const navigate = useNavigate();
   const location = useLocation();
-  // O FAB é montado no GlobalOverlay sem props: o produto vem da URL (catálogo ou página do produto).
-  const searchProductId = new URLSearchParams(location.search).get('pid') ?? undefined;
-  const pathProductId = /^\/produto\/([0-9a-fA-F-]{36})/.exec(location.pathname)?.[1];
-  const effectiveProductId = productId ?? searchProductId ?? pathProductId;
+  // O FAB é montado uma única vez, global (GlobalOverlay.tsx), e ninguém passa
+  // `productId`: as duas rotas de `handleAction` que montam `?productId=` nunca
+  // rodavam e "Novo Orçamento" abria o wizard sem o produto. Como a montagem é
+  // global, o produto corrente vem da própria rota (`/produto/:id`).
+  const rotaDoProduto = useMatch('/produto/:id');
+  const productId = productIdProp ?? rotaDoProduto?.params.id;
   const bridgeOpen = useOracleVoiceBridge((s) => s.isOracleOpen);
   const pendingMessage = useOracleVoiceBridge((s) => s.pendingMessage);
   const closeOracle = useOracleVoiceBridge((s) => s.closeOracle);
@@ -111,10 +113,10 @@ export function QuickQuoteFAB({ productId, productName: _productName }: QuickQuo
       return;
     }
 
-    if (effectiveProductId && href === '/orcamentos/novo') {
-      navigate(`${href}?productId=${effectiveProductId}`);
-    } else if (effectiveProductId && href === '/mockup-generator') {
-      navigate(`${href}?productId=${effectiveProductId}`);
+    if (productId && href === '/orcamentos/novo') {
+      navigate(`${href}?productId=${productId}`);
+    } else if (productId && href === '/mockup-generator') {
+      navigate(`${href}?productId=${productId}`);
     } else {
       navigate(href);
     }

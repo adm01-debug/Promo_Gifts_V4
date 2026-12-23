@@ -198,6 +198,10 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // l.642: o clique no título navega sem os params de cor). O `?pid=` só é
     // anexado quando o card inteiro é clicado.
     await expect(page).toHaveURL(/\/produto\/[0-9a-fA-F-]{36}/);
+    // O FAB global (GlobalOverlay) não recebe `productId`: ele lê o :id da
+    // rota /produto/:id (QuickQuoteFAB `useMatch`, resgate da #5648).
+    const productIdNaRota = page.url().match(/\/produto\/([0-9a-fA-F-]{36})/)?.[1];
+    expect(productIdNaRota, 'rota do detalhe sem id de produto').toBeTruthy();
     
     // Clicar em "Novo Orçamento" no FAB global: o item do menu tem
     // `aria-label` com o mesmo texto do NavLink do sidebar (strict mode
@@ -211,6 +215,8 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
 
     // Validar que redirecionou para o wizard de orÃƒÂ§amento com o produto
     await expectOnRoute(page, /\/orcamentos\/novo/);
+    // O produto escolhido no catálogo chega ao wizard pelo FAB.
+    await expect(page).toHaveURL(new RegExp(`productId=${productIdNaRota}`));
     await expect(page).toHaveURL(/productId=/);
 
     // Validar carregamento da pÃƒÂ¡gina de orÃƒÂ§amento (testid real do stepper).
