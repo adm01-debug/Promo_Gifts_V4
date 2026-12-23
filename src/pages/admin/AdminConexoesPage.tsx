@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { SupabaseConnectionsTab } from '@/components/admin/connections/SupabaseConnectionsTab';
 import { Bitrix24Tab } from '@/components/admin/connections/Bitrix24Tab';
+import { PromoChampionsTab } from '@/components/admin/connections/PromoChampionsTab';
 import { N8nTab } from '@/components/admin/connections/N8nTab';
 import { McpTab } from '@/components/admin/connections/McpTab';
 import { WebhooksTab } from '@/components/admin/connections/WebhooksTab';
@@ -321,6 +322,7 @@ export default function AdminConexoesPage() {
                     <TabsList className="h-auto flex-wrap">
                       <TabsTrigger value="databases">Bancos de Dados</TabsTrigger>
                       <TabsTrigger value="bitrix24">Bitrix24</TabsTrigger>
+                      <TabsTrigger value="promo_champions">Promo Champions</TabsTrigger>
                       <TabsTrigger value="n8n">n8n</TabsTrigger>
                       <TabsTrigger value="mcp">MCP (Claude)</TabsTrigger>
                       <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
@@ -332,6 +334,9 @@ export default function AdminConexoesPage() {
                     </TabsContent>
                     <TabsContent value="bitrix24">
                       <Bitrix24Tab />
+                    </TabsContent>
+                    <TabsContent value="promo_champions">
+                      <PromoChampionsTab />
                     </TabsContent>
                     <TabsContent value="n8n">
                       <N8nTab />
