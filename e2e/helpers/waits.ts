@@ -47,14 +47,43 @@ export async function waitForTestIdVisible(
   } catch (err) {
     // Diagnóstico: sem a URL e os títulos presentes, um timeout de 150s não
     // diz se a página ficou presa em /login, num 404 ou no esqueleto.
+    // O texto da landing prova que o React montou, mas NÃO diz se a queda para
+    // /auth veio de sessão ausente (`!user` no ProtectedRoute) ou de um erro de
+    // hidratação. O estado da sessão no localStorage separa os dois casos.
     const diag = await page
-      .evaluate(() => ({
-        url: location.pathname + location.search,
-        titles: Array.from(document.querySelectorAll('[data-testid^="page-title-"]')).map(
-          (el) => el.getAttribute('data-testid'),
-        ),
-        text: (document.body?.innerText ?? '').slice(0, 200),
-      }))
+      .evaluate(() => {
+        const keys = Object.keys(localStorage).filter(
+          (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
+        );
+        const session = keys.map((k) => {
+          try {
+            const raw = JSON.parse(localStorage.getItem(k) ?? 'null') as {
+              access_token?: string;
+              refresh_token?: string;
+              expires_at?: number;
+            } | null;
+            return {
+              key: k,
+              hasAccess: !!raw?.access_token,
+              hasRefresh: !!raw?.refresh_token,
+              expiresInSec: raw?.expires_at
+                ? raw.expires_at - Math.floor(Date.now() / 1000)
+                : null,
+            };
+          } catch {
+            return { key: k, unparseable: true };
+          }
+        });
+        return {
+          url: location.pathname + location.search,
+          titles: Array.from(document.querySelectorAll('[data-testid^="page-title-"]')).map(
+            (el) => el.getAttribute('data-testid'),
+          ),
+          text: (document.body?.innerText ?? '').slice(0, 200),
+          session,
+          hasLoading: !!document.querySelector('[data-state="loading"]'),
+        };
+      })
       .catch(() => null);
     throw new Error(
       `[waitForTestIdVisible] testid="${testId}" não ficou visível em ${timeout}ms` +
@@ -63,6 +92,8 @@ export async function waitForTestIdVisible(
         (diag
           ? `\n  url: ${diag.url}` +
             `\n  títulos presentes: ${diag.titles.join(', ') || '(nenhum)'}` +
+            `\n  loader preso: ${diag.hasLoading ? 'sim' : 'não'}` +
+            `\n  sessão: ${diag.session.length ? JSON.stringify(diag.session) : '(nenhuma chave sb-*-auth-token)'}` +
             `\n  texto: ${diag.text.replace(/\s+/g, ' ')}`
           : ''),
     );
