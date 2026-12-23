@@ -484,7 +484,14 @@ async function main() {
   const e043Violations = addedAll.filter(
     (p) =>
       isPublicOpenPolicy(p) &&
-      !isAddedPlanned(p, plannedKeys),
+      !isAddedPlanned(p, plannedKeys) &&
+      // Gate 1.13 ficou cronicamente vermelho porque a propria baseline assinada ja
+      // continha 27 policies abertas (SELECT ref_*_public/_read_all) e, como o hash
+      // cobre so qual/with_check, toda re-assinatura legitima (mudanca de cmd/roles)
+      // as trazia como "novas" - falha sem PR e sem migration. Baseline assinada =
+      // aprovacao do PO: policy que o baseline ja carrega nao e adicao nova (o
+      // qual/with_check dessas 27 continua sendo comparado em `changed`).
+      !baselineByKey.has(policyKey(p)),
   );
   const addedNonE043 = addedAll.filter((p) => !isPublicOpenPolicy(p));
   // E048: verifica cmd além do nome na chave de tolerância (fallback para chave legada sem cmd).
