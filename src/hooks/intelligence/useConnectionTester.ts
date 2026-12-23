@@ -5,7 +5,6 @@ import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
 export type ConnectionType =
-  | 'bitrix24'
   | 'mcp'
   | 'n8n'
   | 'promo_champions'
