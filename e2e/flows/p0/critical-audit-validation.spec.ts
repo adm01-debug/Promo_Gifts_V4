@@ -41,13 +41,26 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     // janela de CI baixa (720px) ele fica sob o header e/ou fora do viewport, e
     // o clique nunca estabiliza. Viewport alto + scroll do gatilho resolvem.
     await page.setViewportSize({ width: 1280, height: 1000 });
-    // O gatilho fica num container `sticky` que rola junto com a página: ele
-    // entra no viewport e volta a sair no instante do clique. `force` ignora a
-    // checagem "outside of the viewport" (o Popover abre por portal, então não
-    // depende do botão continuar visível).
+    // O gatilho vive num container `sticky`: ele entra no viewport e sai de
+    // novo no instante do clique, então nem `scrollIntoView` nem `force`
+    // funcionam (o clique é por coordenada). O Radix abre o Popover ao
+    // `pointerdown`; disparar o evento direto no elemento é determinístico e
+    // reflete exatamente o que o usuário faz (mousedown + mouseup).
     const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
-    await layoutTrigger.scrollIntoViewIfNeeded();
-    await layoutTrigger.click({ force: true });
+    await layoutTrigger.dispatchEvent('pointerdown', {
+      button: 0,
+      buttons: 1,
+      isPrimary: true,
+      pointerId: 1,
+      pointerType: 'mouse',
+    });
+    await layoutTrigger.dispatchEvent('pointerup', {
+      button: 0,
+      buttons: 0,
+      isPrimary: true,
+      pointerId: 1,
+      pointerType: 'mouse',
+    });
     const listModeBtn = page.getByRole('button', { name: 'Lista', exact: true });
     await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
     await listModeBtn.click();
