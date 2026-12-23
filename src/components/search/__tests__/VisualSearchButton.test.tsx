@@ -22,8 +22,11 @@ vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: 
 
 import { VisualSearchButton } from '../VisualSearchButton';
 
-function imageFile(name = 'foto.png', size = 10) {
-  const file = new File(['x'.repeat(size)], name, { type: 'image/png' });
+// Bytes iniciais de um PNG real (89 50 4e 47): o upload confere o magic number.
+const BYTES_PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+
+function imageFile(name = 'foto.png', content: BlobPart = BYTES_PNG) {
+  const file = new File([content], name, { type: 'image/png' });
   return file;
 }
 
@@ -46,19 +49,44 @@ describe('VisualSearchButton', () => {
     expect(screen.getByText('Arraste uma imagem ou clique para selecionar')).toBeInTheDocument();
   });
 
-  it('rejeita arquivo que não é imagem', () => {
+  it('rejeita arquivo que não é imagem', async () => {
     const { input } = openDialog();
     fireEvent.change(input, { target: { files: [new File(['a'], 'a.txt', { type: 'text/plain' })] } });
-    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Arquivo inválido' }));
+    await waitFor(() =>
+      expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Arquivo inválido' })),
+    );
     expect(h.invokeEdge).not.toHaveBeenCalled();
   });
 
-  it('rejeita imagem maior que 10MB', () => {
+  it('rejeita imagem maior que 10MB', async () => {
     const { input } = openDialog();
     const big = imageFile();
     Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
     fireEvent.change(input, { target: { files: [big] } });
-    expect(h.toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Arquivo muito grande' }));
+    await waitFor(() =>
+      expect(h.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Arquivo inválido',
+          description: 'Arquivo excede o limite de 10MB.',
+          variant: 'destructive',
+        }),
+      ),
+    );
+    expect(h.invokeEdge).not.toHaveBeenCalled();
+  });
+
+  it('rejeita .png cujo conteúdo não é PNG', async () => {
+    const { input } = openDialog();
+    fireEvent.change(input, { target: { files: [imageFile('foto.png', 'MZ\x90\x00')] } });
+    await waitFor(() =>
+      expect(h.toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Arquivo inválido',
+          description: expect.stringContaining('não corresponde'),
+        }),
+      ),
+    );
+    expect(h.invokeEdge).not.toHaveBeenCalled();
   });
 
   it('envia a imagem para a IA e devolve os produtos encontrados', async () => {

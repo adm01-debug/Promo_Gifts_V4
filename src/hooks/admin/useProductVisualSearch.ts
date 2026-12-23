@@ -21,6 +21,13 @@ import { validateFile } from '@/lib/security/file-validation';
 /** Teto do contrato da edge function (`imageBase64.max(10_000_000)`). */
 export const MAX_BASE64_CHARS = 10_000_000;
 
+/**
+ * Teto do arquivo, em MiB, que cabe nesse contrato: o data URL tem ~4/3 do
+ * tamanho do arquivo, então 10M chars ≈ 7,15 MiB. 7 MiB vira ~9,79M chars e
+ * entra com folga — é o mesmo limite que a mensagem de erro promete.
+ */
+const MAX_FILE_MB = 7;
+
 export type MatchType = 'exact_hash' | 'keyword' | 'visual_similar';
 
 export interface VisualMatch {
@@ -130,12 +137,14 @@ export function useProductVisualSearch() {
     mutationKey: ['product-visual-search'],
     mutationFn: async (file: File): Promise<VisualSearchResult> => {
       const validation = await validateFile(file, {
-        maxSizeMb: 5,
+        maxSizeMb: MAX_FILE_MB,
         allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
         allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
       });
       if (!validation.valid) throw new Error(validation.error || 'Arquivo inválido');
 
+      // Rede de segurança do contrato da função: com MAX_FILE_MB este teto não
+      // é alcançado, mas segue aqui caso o limite de arquivo mude.
       const imageBase64 = await lerArquivoComoBase64(file);
       if (imageBase64.length > MAX_BASE64_CHARS) {
         throw new Error('Imagem grande demais (limite ~7 MB). Use uma foto menor.');

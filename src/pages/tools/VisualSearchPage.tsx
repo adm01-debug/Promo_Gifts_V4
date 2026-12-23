@@ -475,7 +475,7 @@ export default function VisualSearchPage() {
           id="visual-search-input" 
           type="file" 
           className="hidden" 
-          accept="image/*" 
+          accept="image/jpeg,image/png,image/webp,image/gif" 
           capture="environment"
           onChange={handleFileUpload} 
         />

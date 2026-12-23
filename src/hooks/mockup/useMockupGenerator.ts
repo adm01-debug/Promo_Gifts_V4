@@ -24,6 +24,12 @@ import { mockupSelection } from './mockupSelectionSnapshot';
 import { useLogoColorAnalysisByArea, usePositionHistory } from '@/hooks/simulation';
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { getMockupWizardStep } from '@/components/mockup/mockupWizardStep';
+import {
+  LOGO_ALLOWED_EXTENSIONS,
+  LOGO_ALLOWED_TYPES,
+  LOGO_MAX_BYTES,
+} from '@/components/mockup/AreaCard';
+import { validateFile } from '@/lib/security/file-validation';
 import { showMockupSuccessToast } from '@/components/mockup/MockupSuccessToast';
 import type { TechniqueColorConfig } from '@/components/mockup/techniqueColorUtils';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
@@ -410,18 +416,22 @@ export function useMockupGenerator() {
 
   const handleAreaLogoUpload = useCallback(
     async (areaId: string, file: File) => {
-      if (!file.type.startsWith('image/')) {
-        toast.error('Por favor, selecione uma imagem válida');
-        return;
-      }
       // BUG-SVG-UPLOAD FIX: reject SVGs at upload time — the edge function
       // (assertNotSvg) rejects them at generation, but early rejection gives cleaner UX.
       if (file.type === 'image/svg+xml') {
         toast.error('Logos SVG não são suportados. Converta para PNG ou JPG e tente novamente.');
         return;
       }
-      if (file.size > 10 * 1024 * 1024) {
-        toast.error('A imagem deve ter no máximo 10MB');
+      // Validação no sink: vale para o seletor da AreaCard, para o arraste do
+      // MultiAreaManager e para a logo vinda do CRM. Confere extensão, tipo e os
+      // primeiros bytes — um .exe renomeado para .png para aqui.
+      const validation = await validateFile(file, {
+        maxSizeMb: LOGO_MAX_BYTES / (1024 * 1024),
+        allowedExtensions: LOGO_ALLOWED_EXTENSIONS,
+        allowedMimeTypes: LOGO_ALLOWED_TYPES,
+      });
+      if (!validation.valid) {
+        toast.error(validation.error || 'Por favor, selecione uma imagem válida');
         return;
       }
       let processedFile = file;

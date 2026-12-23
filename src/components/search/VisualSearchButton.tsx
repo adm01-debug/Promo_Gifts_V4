@@ -255,7 +255,7 @@ export function VisualSearchButton({ onResultsFound }: VisualSearchProps) {
                   <input
                     id="visual-search-input"
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
                     className="hidden"
                     onChange={handleInputChange}
                     disabled={isLoading}
