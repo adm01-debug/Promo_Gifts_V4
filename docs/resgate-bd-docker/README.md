@@ -13,3 +13,6 @@ caso, transformar em migration propria.
 |---|---|---|
 | `5a545b8cdab7.sql` | 1 | FUNCTION:check_query_denials |
 | `5faab3b61960.sql` | 1 | POLICY:uo_self |
+
+| `5a545b8cdab7.sql` | 1 | FUNCTION:check_query_denials |
+| `5faab3b61960.sql` | 1 | POLICY:uo_self |
