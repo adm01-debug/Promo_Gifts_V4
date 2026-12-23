@@ -52,6 +52,14 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+    path: '/kit/:token',
+    label: 'Kit compartilhado por token (link público do vendedor)',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
     path: '/r/:code',
     label: 'Revista digital enviada ao cliente (link por cliente)',
     guard: 'public',
