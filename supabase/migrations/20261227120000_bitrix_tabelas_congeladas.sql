@@ -1,5 +1,7 @@
 -- E6 do mapa de substituicao do Bitrix24 (docs/integracoes/BITRIX24-SUBSTITUICAO.md).
 --
+-- Rollback: supabase/rollbacks/20261227120000_rollback.sql
+--
 -- As tres tabelas abaixo guardavam a copia local do CRM do Bitrix. Nenhum codigo
 -- do aplicativo le ou escreve nelas: o CRM proprio (crm_deals / crm_deal_items) e
 -- o Promo Champions (quote-sync-promo-champions) assumiram o fluxo, e as edges
