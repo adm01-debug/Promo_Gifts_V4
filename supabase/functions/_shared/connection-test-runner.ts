@@ -62,7 +62,6 @@ export interface RunResult {
 /** Stable display name when auto-registering a connection from the first test. */
 function defaultConnectionName(type: ConnectionType, env_key?: "promobrind" | "crm"): string {
   if (type === "supabase") return env_key === "crm" ? "Catálogo CRM" : env_key === "promobrind" ? "Catálogo Promobrind" : "Supabase";
-  if (type === "bitrix24") return "Bitrix24";
   if (type === "promo_champions") return "Promo Champions";
   if (type === "n8n") return "n8n";
   if (type === "mcp") return "MCP Server";
@@ -181,26 +180,6 @@ async function pingSupabase(url: string, key: string, timeoutMs: number) {
   } finally { cancel(); }
 }
 
-async function pingBitrix(webhookUrl: string, timeoutMs: number) {
-  const start = Date.now();
-  const { signal, cancel } = withTimeout(timeoutMs);
-  try {
-    const url = webhookUrl.replace(/\/$/, "") + "/crm.contact.fields.json";
-    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
-    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
-    const res = await fetch(url, { signal, redirect: "manual" });
-    const body = await res.text();
-    let parsed: unknown = null;
-    try { parsed = JSON.parse(body); } catch { /* ignore */ }
-    return {
-      ok: res.ok && !!parsed && !(parsed as Record<string, unknown>).error,
-      status: res.status,
-      latency_ms: Date.now() - start,
-      error: (parsed as { error?: string })?.error,
-    };
-  } finally { cancel(); }
-}
-
 // Mesmo destino padrão do `quote-sync-promo-champions` (projeto atual do Promo
 // Champions). URL pública, não é segredo; sobrescrita por
 // PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL no cofre.
@@ -306,15 +285,6 @@ export async function runConnectionTest(opts: RunOptions): Promise<RunResult> {
         result = { ok: false, error: urlErr, error_kind: "config" };
       } else {
         result = await pingSupabase(url, key, timeoutMs);
-      }
-    } else if (type === "bitrix24") {
-      const url = config.webhook_url || (await getCredential("BITRIX24_WEBHOOK_URL", service)) || "";
-      if (!url) throw new Error("Webhook URL ausente");
-      const urlErr = validateUrlFormat(url, type);
-      if (urlErr) {
-        result = { ok: false, error: urlErr, error_kind: "config" };
-      } else {
-        result = await pingBitrix(url, timeoutMs);
       }
     } else if (type === "promo_champions") {
       const url = config.url ||
