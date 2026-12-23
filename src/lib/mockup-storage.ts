@@ -14,7 +14,7 @@ export const MOCKUP_ASSETS_BUCKET = 'mockup-assets';
 
 /**
  * TTL das URLs assinadas exibidas/compartilhadas. 7 dias — mesmo valor do PDF do
- * orçamento (`QUOTE_PDF_SIGNED_URL_TTL_SECONDS`): abre no e-mail/WhatsApp/Bitrix de
+ * orçamento (`QUOTE_PDF_SIGNED_URL_TTL_SECONDS`): abre no e-mail/WhatsApp/Promo Champions de
  * quem recebeu, e é reemitida a cada leitura.
  */
 export const MOCKUP_ASSET_SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 7;

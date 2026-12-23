@@ -1,10 +1,15 @@
 /**
  * QuoteViewPage action handlers — extracted for modularity
  */
+<<<<<<< HEAD
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
+=======
+>>>>>>> 2ab233f24e (chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5))
 import type { Quote } from '@/hooks/quotes';
 import { toast } from 'sonner';
+import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
+import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { normalizeCnpj } from '@/utils/masks';

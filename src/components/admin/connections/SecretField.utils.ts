@@ -10,7 +10,6 @@ export function mapConnectionToTester(
 ): { type: ConnectionType; envKey?: 'crm' | 'promobrind' } | null {
   if (!connectionId) return null;
   if (connectionId === 'n8n') return { type: 'n8n' };
-  if (connectionId === 'bitrix24') return { type: 'bitrix24' };
   if (connectionId === 'mcp') return { type: 'mcp' };
   if (connectionId === 'promobrind' || connectionId === 'crm') {
     return { type: 'supabase', envKey: connectionId };
