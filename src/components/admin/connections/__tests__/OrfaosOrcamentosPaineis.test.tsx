@@ -178,7 +178,11 @@ describe('SpotCustomizationStatusCard', () => {
       }),
     );
     render(<SpotCustomizationStatusCard />);
-    expect(screen.getByText(/Bronze em dia, mas os preços por produto \(gold\) estão parados há 180 dias/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Bronze em dia, mas os preços por produto \(gold\) estão parados há 180 dias/,
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText(/não estão sendo atualizados/)).toBeInTheDocument();
   });
 
