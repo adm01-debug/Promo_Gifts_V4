@@ -44,7 +44,9 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
     await layoutTrigger.scrollIntoViewIfNeeded();
     await layoutTrigger.click();
-    await page.locator('[data-testid="view-mode-list"]').click();
+    const listModeBtn = page.getByRole('button', { name: 'Lista', exact: true });
+    await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
+    await listModeBtn.click();
     await page.keyboard.press("Escape");
 
     const listItem = page.locator('[data-testid="product-list-item-thumb"]').first();
