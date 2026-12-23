@@ -330,9 +330,6 @@ export default function AdminConexoesPage() {
                     <TabsContent value="databases">
                       <SupabaseConnectionsTab />
                     </TabsContent>
-                    <TabsContent value="bitrix24">
-                      <Bitrix24Tab />
-                    </TabsContent>
                     <TabsContent value="promo_champions">
                       <PromoChampionsTab />
                     </TabsContent>
