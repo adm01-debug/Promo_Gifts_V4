@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bc074ef90b9f2194445a5f9d9e9dce22e93bf920` (2026-12-23T00:28:19Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c88dde3ad451c2a56fa85efd8da6936658b12793` (2026-12-23T01:17:18Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6097), SQL (4188), Markdown (1741), JavaScript (477), JSON (167), YAML (122), Shell (32), Python (27)
+- linguagens: TypeScript (6097), SQL (4190), Markdown (1741), JavaScript (477), JSON (167), YAML (122), Shell (32), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13144 |
+| arquivos_total | 13146 |
 | arquivos_codigo | 6596 |
 | linhas_codigo | 1205730 |
 | rotas | 177 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 805 |
 | edge_functions | 113 |
 | tabelas | 621 |
-| migrations | 3440 |
+| migrations | 3441 |
 | cron_jobs | 192 |
 | testes | 3172 |
 | workflows | 94 |
@@ -715,7 +715,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58058 nós · 99176 arestas · 3257 comunidades · grafo do commit `bc074ef9`
+- 58058 nós · 99176 arestas · 3257 comunidades · grafo do commit `c88dde3a`
 - comunidades maiores: vitest (1158), ref_components (993), @tanstack/react-query (854), ref_hooks (534), react-router-dom (526), react (474), ref_node_child_process (463), ref_node_fs (433), ref_utils (422), sonner (418), ref_types (416), ref_contexts (363)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -1336,6 +1336,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-23 `c88dde3a` feat(db): guarda a 2ª e a 3ª chegada de mercadoria da XBZ (#5649)
 - 2026-12-23 `bc074ef9` fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)
 - 2026-12-22 `b5d92bbb` feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)
 - 2026-12-22 `91c52d22` docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-21 `58b88ab1` chore: Vercel pula o build quando só a documentação muda (#5645)
 - 2026-12-21 `61cf85f2` chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)
 - 2026-12-21 `3a3fcc03` fix(ci): pull do Postgres volta a funcionar no Gate 2.5 (#5524)
-- 2026-12-21 `9fa49d80` fix(db): inferência de local de gravação só aprende de configuração manual ou modelo aprovado (#5625)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

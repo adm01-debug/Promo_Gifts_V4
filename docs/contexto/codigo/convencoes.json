@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): guarda a 2ª e a 3ª chegada de mercadoria da XBZ (#5649)",
    "fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)",
    "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)",
    "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)",
-   "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)",
-   "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)"
+   "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
