@@ -42,7 +42,6 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await gotoAndSettle(page, "/produtos");
     await expectVisibleByTestId(page, "virtualized-product-grid");
 
-    const sortTrigger = page.locator('[data-testid="catalog-sort-trigger"]');
     const grid = page.locator('[data-testid="virtualized-product-grid"]');
 
     // 2. Mudança de Classificação (Sort)
