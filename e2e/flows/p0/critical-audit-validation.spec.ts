@@ -41,15 +41,10 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     await expect(grid).toBeVisible();
 
     // 3. MudanÃ§a de ViewMode (Grid -> Lista) via popover de layout.
-    //
-    // O Radix abre o Popover no `pointerdown`; disparar o evento direto no
-    // elemento Ã© determinÃ­stico e Ã© exatamente o que o usuÃ¡rio faz
-    // (mousedown + mouseup), sem depender de hit-testing por coordenada.
-    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
-    const pointer = { isPrimary: true, pointerId: 1, pointerType: 'mouse', button: 0 };
-    await layoutTrigger.dispatchEvent('pointerdown', { ...pointer, buttons: 1 });
-    await layoutTrigger.dispatchEvent('pointerup', { ...pointer, buttons: 0 });
-    const listModeBtn = page.getByRole('button', { name: 'Lista', exact: true });
+    // O gatilho de layout fica dentro de `Tooltip asChild` -> `<span>` e nao tem
+    // `aria-label`/testid no botao de modo. O testid estavel e `view-mode-list`.
+    await page.locator('[data-testid="layout-popover-trigger"]').click();
+    const listModeBtn = page.locator('[data-testid="view-mode-list"]');
     await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
     await listModeBtn.click();
     await page.keyboard.press("Escape");
