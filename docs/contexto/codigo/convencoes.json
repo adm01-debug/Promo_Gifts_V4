@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: inventário do estado real 2026-W52 (#5630)",
+   "feat(conexoes): tipo promo_champions no testador e aba Promo Champions (absorve #5639) (#5656)",
    "fix(catalogo): P0 verde de verdade — FAB leva o produto da rota e o toolbar não esconde a busca (#5665)",
    "fix(e2e): a espera do titulo reporta URL e titulos reais (diagnostico do Gate 3) (#5666)",
-   "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5655)",
-   "chore(bundle): ratchet do chunk query-vendor (73727 -> 44136) (#5664)",
-   "chore(design): auditoria de design e plano de 150 etapas (#5663)"
+   "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5655)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

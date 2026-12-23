@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3e64348123434f8a6ba21c63f2bb346f55881cc3",
+  "commit": "b7563bfb11836e5ebcdb85955aff62da5c52d6f7",
   "branch": "main",
-  "data_commit": "2026-12-23T05:21:28-03:00",
+  "data_commit": "2026-12-23T09:51:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b7563bfb",
+    "data": "2026-12-23",
+    "assunto": "chore: inventário do estado real 2026-W52 (#5630)"
+   },
+   {
+    "sha": "6e7a1de1",
+    "data": "2026-12-23",
+    "assunto": "feat(conexoes): tipo promo_champions no testador e aba Promo Champions (absorve #5639) (#5656)"
+   },
    {
     "sha": "3e643481",
     "data": "2026-12-23",
@@ -121,23 +131,13 @@
     "sha": "2816acc8",
     "data": "2026-12-21",
     "assunto": "chore: ratchet semanal — baselines melhoraram (#5450)"
-   },
-   {
-    "sha": "14741233",
-    "data": "2026-12-21",
-    "assunto": "fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)"
-   },
-   {
-    "sha": "7ac8ecb5",
-    "data": "2026-12-21",
-    "assunto": "chore(db): recibo retroativo das migrations R1 110000 e 120000, aplicadas fora do workflow (#5621)"
    }
   ],
-  "arquivos_mudados_7d": 278,
+  "arquivos_mudados_7d": 276,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 524
+    "mudancas": 523
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 154
+    "mudancas": 152
    },
    {
     "pasta": "src/components/quotes",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 62
+    "mudancas": 60
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 279
+    "commits": 278
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 10
+    "commits": 11
    }
   ]
  },

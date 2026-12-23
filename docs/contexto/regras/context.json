@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3e64348123434f8a6ba21c63f2bb346f55881cc3",
+  "sha": "b7563bfb11836e5ebcdb85955aff62da5c52d6f7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-23 08:22 UTC",
+  "generated_at": "2026-12-23 10:15 UTC",
   "files_total": 13090,
   "code_files": 10790,
   "code_lines": 1540933
@@ -581040,10 +581040,28 @@
   }
  },
  "git": {
-  "sha": "3e64348123434f8a6ba21c63f2bb346f55881cc3",
+  "sha": "b7563bfb11836e5ebcdb85955aff62da5c52d6f7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b7563bf",
+    "date": "2026-12-23",
+    "author": "github-actions[bot]",
+    "subject": "chore: inventário do estado real 2026-W52 (#5630)",
+    "files": [
+     "inventario/estado/banco.json",
+     "inventario/estado/edges.json",
+     "inventario/estado/rotas.json"
+    ]
+   },
+   {
+    "sha": "6e7a1de",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "feat(conexoes): tipo promo_champions no testador e aba Promo Champions (absorve #5639) (#5656)",
+    "files": []
+   },
    {
     "sha": "3e64348",
     "date": "2026-12-23",
@@ -581481,20 +581499,6 @@
      "src/lib/rbac/route-matrix.cobertura.test.ts",
      "src/lib/rbac/route-matrix.public.ts"
     ]
-   },
-   {
-    "sha": "0fe2f2d",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)",
-    "files": []
-   },
-   {
-    "sha": "3f416bd",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)",
-    "files": []
    }
   ],
   "hot_files": [
@@ -581517,6 +581521,18 @@
    [
     "vercel.json",
     2
+   ],
+   [
+    "inventario/estado/banco.json",
+    1
+   ],
+   [
+    "inventario/estado/edges.json",
+    1
+   ],
+   [
+    "inventario/estado/rotas.json",
+    1
    ],
    [
     "e2e/flows/p0/critical-audit-validation.spec.ts",
@@ -581564,18 +581580,6 @@
    ],
    [
     "src/components/products/VirtualizedProductGrid.tsx",
-    1
-   ],
-   [
-    "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/QuickQuoteFAB.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
     1
    ]
   ]
