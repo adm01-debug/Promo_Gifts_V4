@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3c5ad4fded50d318c878dcd63b0422725872bcb2",
+  "sha": "6e7976a7f603e4aff58efb90a6601dea283d0f44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-23 05:16 UTC",
-  "files_total": 13083,
-  "code_files": 10783,
-  "code_lines": 1540004
+  "generated_at": "2026-12-23 07:16 UTC",
+  "files_total": 13085,
+  "code_files": 10785,
+  "code_lines": 1540079
  },
  "version": "1.3.2",
- "facts_hash": "9336890672ae6a3c",
+ "facts_hash": "aa57569c84706582",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1185,7 +1185,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4190,
+   ".sql": 4192,
    ".ts": 3667,
    ".tsx": 2430,
    ".mjs": 470,
@@ -137342,8 +137342,8 @@
   },
   {
    "module": "docs",
-   "files": 25,
-   "lines": 6778,
+   "files": 27,
+   "lines": 6853,
    "tables": [
     "profiles",
     "quote_comments",
@@ -137398,6 +137398,8 @@
     "docs/promo-champions/receive-quote-sync.ts",
     "docs/resgate-bd-docker/1fb41f3a6611.sql",
     "docs/resgate-bd-docker/5a0791ad036b.sql",
+    "docs/resgate-bd-docker/5a545b8cdab7.sql",
+    "docs/resgate-bd-docker/5faab3b61960.sql",
     "docs/resgate-bd-docker/d9aa0ede01f8.sql",
     "docs/sql/crm_callback_alerts_cron.sql",
     "docs/sql/crm_callback_events_retention.sql",
@@ -406951,6 +406953,17 @@
    "path": "docs/resgate-bd-docker/5a0791ad036b.sql",
    "lines": 19
   },
+  "docs/resgate-bd-docker/5a545b8cdab7.sql": {
+   "path": "docs/resgate-bd-docker/5a545b8cdab7.sql",
+   "lines": 68,
+   "temporal": [
+    "v_janela interval := interval '15 minutes';"
+   ]
+  },
+  "docs/resgate-bd-docker/5faab3b61960.sql": {
+   "path": "docs/resgate-bd-docker/5faab3b61960.sql",
+   "lines": 7
+  },
   "docs/resgate-bd-docker/d9aa0ede01f8.sql": {
    "path": "docs/resgate-bd-docker/d9aa0ede01f8.sql",
    "lines": 8
@@ -580780,10 +580793,21 @@
   }
  },
  "git": {
-  "sha": "3c5ad4fded50d318c878dcd63b0422725872bcb2",
+  "sha": "6e7976a7f603e4aff58efb90a6601dea283d0f44",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6e7976a",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5655)",
+    "files": [
+     "docs/resgate-bd-docker/5a545b8cdab7.sql",
+     "docs/resgate-bd-docker/5faab3b61960.sql",
+     "docs/resgate-bd-docker/README.md"
+    ]
+   },
    {
     "sha": "3c5ad4f",
     "date": "2026-12-23",
@@ -581210,19 +581234,6 @@
     "files": [
      "supabase/functions/_shared/authorize.ts"
     ]
-   },
-   {
-    "sha": "ea60a7b",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(seo): painel de auditoria lê a fonte viva e product_seo entra no catálogo (#5575)",
-    "files": [
-     "audit/supabase-reference-catalog.temporary.json",
-     "src/components/seo/SeoAuditSnapshotPanel.tsx",
-     "src/components/seo/__tests__/SeoAuditSnapshotPanel.test.tsx",
-     "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
-     "src/hooks/products/useSeoAuditSnapshot.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -581231,11 +581242,11 @@
     9
    ],
    [
-    "bundle-size-baseline.json",
+    "docs/resgate-bd-docker/README.md",
     2
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
+    "bundle-size-baseline.json",
     2
    ],
    [
@@ -581245,6 +581256,14 @@
    [
     "vercel.json",
     2
+   ],
+   [
+    "docs/resgate-bd-docker/5a545b8cdab7.sql",
+    1
+   ],
+   [
+    "docs/resgate-bd-docker/5faab3b61960.sql",
+    1
    ],
    [
     "docs/auditoria-design/AUDITORIA.md",
@@ -581279,6 +581298,10 @@
     1
    ],
    [
+    "audit/supabase-reference-catalog.temporary.json",
+    1
+   ],
+   [
     "docs/coordenacao/conflitos-semanticos.md",
     1
    ],
@@ -581292,18 +581315,6 @@
    ],
    [
     "e2e/flows/p0/03-quote-blocked.spec.ts",
-    1
-   ],
-   [
-    "e2e/flows/p0/_mocks.ts",
-    1
-   ],
-   [
-    "scripts/check-edge-structured-logging.mjs",
-    1
-   ],
-   [
-    "scripts/fix-edge-cors-allowlist.mjs",
     1
    ]
   ]
