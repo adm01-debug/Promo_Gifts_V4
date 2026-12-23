@@ -48,7 +48,15 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // clique por coordenada no trigger sticky nunca estabiliza no CI.
     const gridContainer = page.locator('[data-testid="virtualized-product-grid"]');
     await expect(gridContainer).toBeVisible();
-    await page.getByRole("button", { name: "Lista", exact: true }).click();
+    const listModeBtn = page.getByRole("button", { name: "Lista", exact: true });
+    await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
+    // O botao vive dentro da barra `sticky top-0` do container de scroll
+    // (VirtualizedProductGrid.tsx): o clique por coordenada entra em retry ate
+    // o timeout porque o scrollIntoView deixa o alvo fora da janela visivel.
+    // Foco + Enter exercita o contrato a11y real, sem `force: true`.
+    await listModeBtn.scrollIntoViewIfNeeded();
+    await listModeBtn.focus();
+    await page.keyboard.press("Enter");
 
     // Prova que a troca pegou: o container virtualizado (exclusivo do modo
     // grid) desmonta e a lista de produtos entra no lugar.
