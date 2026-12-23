@@ -12,6 +12,7 @@ import { type User, type Session, type AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { checkLoginAllowed, recordFailedAttempt, clearLoginAttempts } from '@/lib/auth/rate-limit';
+import { isCredentialRefusal } from '@/lib/auth/is-credential-refusal';
 import { toast } from 'sonner';
 import {
   getRandomGreeting,
@@ -432,9 +433,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data, error } = await authService.signIn(email, password, {
         captchaToken,
       });
-      if (error) {
+      const credentialRefused = isCredentialRefusal(error);
+      if (credentialRefused) {
         recordFailedAttempt(email);
-      } else {
+      } else if (!error) {
         clearLoginAttempts(email);
       }
 
@@ -442,7 +444,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Só falhas são logadas aqui — a linha success VERIFICADA é escrita
       // pelo caller DEPOIS do gate de IP (ensureIPAllowed), senão um login
       // bloqueado por IP zerava o contador do par (Devin Review SEC_0002).
-      if (error) {
+      if (error && credentialRefused) {
         logAttempt(attemptUserId, false, error.message);
       }
 

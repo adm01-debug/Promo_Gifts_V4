@@ -11,7 +11,7 @@
 // contagem por alguns segundos.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "./cors.ts";
-import { getClientIp } from "./bot-protection.ts";
+import { getRealClientIp } from "./client-ip.ts";
 
 export interface PublicRateLimit {
   /** Nome da edge; vai para `_endpoint` da RPC. */
@@ -64,7 +64,7 @@ export async function enforcePublicRateLimit(
   }
 
   const { data, error } = await source.rpc("check_rate_limit", {
-    _identifier: `ip:${getClientIp(req)}`,
+    _identifier: `ip:${getRealClientIp(req) ?? "unknown"}`,
     _endpoint: options.endpoint,
     _max_requests: options.maxRequests,
     _window_seconds: options.windowSeconds,

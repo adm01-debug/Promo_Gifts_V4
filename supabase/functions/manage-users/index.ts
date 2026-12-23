@@ -1,3 +1,4 @@
+import { getRealClientIp } from "../_shared/client-ip.ts";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { z } from "npm:zod@3.23.8";
@@ -378,14 +379,7 @@ Deno.serve(async (req) => {
         return jsonRes(corsHeaders, { error: 'Falha ao revogar sessões' }, 400);
       }
 
-      // IP derivado da conexão: o gateway anexa o IP real como ÚLTIMO
-      // elemento do x-forwarded-for — o primeiro e x-real-ip são forjáveis
-      // (mesmo padrão de log-login-attempt, Devin Review SEC_0001).
-      const xff = req.headers.get('x-forwarded-for');
-      const ipAddress =
-        (xff?.split(',').pop()?.trim() || req.headers.get('cf-connecting-ip')) ??
-        req.headers.get('x-real-ip') ??
-        null;
+      const ipAddress = getRealClientIp(req);
 
       const { error: auditError } = await supabaseAdmin
         .from('admin_audit_log')
