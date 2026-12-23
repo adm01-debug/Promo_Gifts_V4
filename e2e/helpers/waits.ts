@@ -45,10 +45,26 @@ export async function waitForTestIdVisible(
   try {
     await loc.waitFor({ state: "visible", timeout });
   } catch (err) {
+    // Diagnóstico: sem a URL e os títulos presentes, um timeout de 150s não
+    // diz se a página ficou presa em /login, num 404 ou no esqueleto.
+    const diag = await page
+      .evaluate(() => ({
+        url: location.pathname + location.search,
+        titles: Array.from(document.querySelectorAll('[data-testid^="page-title-"]')).map(
+          (el) => el.getAttribute('data-testid'),
+        ),
+        text: (document.body?.innerText ?? '').slice(0, 200),
+      }))
+      .catch(() => null);
     throw new Error(
       `[waitForTestIdVisible] testid="${testId}" não ficou visível em ${timeout}ms` +
-        (opts.message ? ` — ${opts.message}` : "") +
-        `\n  causa: ${(err as Error).message}`,
+        (opts.message ? ` — ${opts.message}` : '') +
+        `\n  causa: ${(err as Error).message}` +
+        (diag
+          ? `\n  url: ${diag.url}` +
+            `\n  títulos presentes: ${diag.titles.join(', ') || '(nenhum)'}` +
+            `\n  texto: ${diag.text.replace(/\s+/g, ' ')}`
+          : ''),
     );
   }
   return loc;
