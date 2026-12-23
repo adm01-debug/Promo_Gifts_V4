@@ -3,6 +3,34 @@ import { gotoAndSettle, expectOnRoute } from "../../helpers/nav";
 import { loginAs } from "../../helpers/auth";
 import { expectVisibleByTestId } from "../../helpers/waits";
 
+/**
+ * Abre o catálogo no modo grid de forma determinística.
+ *
+ * `viewMode` vive na URL (useFiltersPageState FIX-9) e o `ProtectedRoute`
+ * restaura a última rota protegida no primeiro paint: navegar direto para
+ * `/produtos?viewMode=grid` ora monta o grid, ora fica em lista. Partir de
+ * `/produtos` (sem param = grid), clicar em "Lista" e voltar em "Grid" grava
+ * `?viewMode=grid` no router, que é o estado que os testes precisam.
+ */
+async function anchorGrid(page: import("@playwright/test").Page): Promise<void> {
+  await gotoAndSettle(page, "/produtos");
+  if (await page.getByTestId("virtualized-product-grid").isVisible().catch(() => false)) return;
+  const trigger = page.getByTestId("layout-popover-trigger");
+  await expect(trigger).toBeVisible({ timeout: 15_000 });
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await page.getByTestId("view-mode-list").dispatchEvent("click");
+  await page.keyboard.press("Escape");
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("view-mode-grid")).toBeVisible({ timeout: 10_000 });
+  await page.getByTestId("view-mode-grid").dispatchEvent("click");
+  await page.keyboard.press("Escape");
+  await expectVisibleByTestId(page, "virtualized-product-grid");
+}
+
 test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
   test.beforeEach(async ({ page }) => {
     // Garantir que estamos logados para acessar rotas protegidas
@@ -25,8 +53,7 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // `viewMode` é persistido na URL (useFiltersPageState FIX-9): sem
     // forçar grid, um run anterior ou um redirect pode reintroduzir
     // `?viewMode=list` e o container virtualizado nunca monta.
-    await gotoAndSettle(page, "/produtos?viewMode=grid");
-    await expectVisibleByTestId(page, "virtualized-product-grid");
+    await anchorGrid(page);
 
     // Os controles de sort sÃ£o renderizados no `InlineFilterBar`, DENTRO do
     // container de scroll do grid â€” por isso o seletor Ã© global (page) e nÃ£o
@@ -119,10 +146,7 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
         // botoes flutuantes coexistem.
         // Ancora no modo grid: sem isso a URL pode carregar `?viewMode=list`
         // da navegacao anterior e o `product-card` nao existe.
-        await gotoAndSettle(page, "/produtos?viewMode=grid");
-        // Espera o container de grid antes de clicar: com `viewMode` vindo da
-        // URL o primeiro paint pode ainda ser a lista e o card só monta depois.
-        await expectVisibleByTestId(page, "virtualized-product-grid");
+        await anchorGrid(page);
         await page.locator('[data-testid="product-card"]').first().getByRole('heading').first().click();
         await page.waitForURL(/\/produto\//);
         await page.evaluate(() => window.scrollTo(0, 1000));
@@ -161,8 +185,7 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
   test("Fluxo Completo: CatÃƒÂ¡logo -> Detalhe -> Novo OrÃƒÂ§amento", async ({ page }) => {
     // Âncora no grid: `viewMode` vive na URL e um teste anterior pode ter
     // deixado `?viewMode=list`, onde `product-card` não existe.
-    await gotoAndSettle(page, "/produtos?viewMode=grid");
-    await expectVisibleByTestId(page, "virtualized-product-grid");
+    await anchorGrid(page);
     
     // Pegar o primeiro produto
     const firstProduct = page.locator('[data-testid="product-card"]').first();
