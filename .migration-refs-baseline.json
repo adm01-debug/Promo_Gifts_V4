@@ -1874,6 +1874,10 @@
       "ref": "qa/migrations-draft/PR_COMMENT.md"
     },
     {
+      "file": "scripts/check-migrations.mjs",
+      "ref": "supabase/migrations/ledger.json"
+    },
+    {
       "file": "scripts/check-no-db-push.mjs",
       "ref": "supabase/migrations/20260623120000_harden_get_favorite_list_counts_revoke_anon.sql"
     },
@@ -1884,6 +1888,30 @@
     {
       "file": "src/lib/feature-flags.ts",
       "ref": "qa/migrations-draft/2026-07-12_magazines.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contrato.test.ts",
+      "ref": "supabase/migrations/20261214100100_recebe_pagamento_solicitado.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261207010000_supply_pede_pagamento_ao_finance.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261207015300_chave_pix_fornecedor.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261207130100_colaborador_eventos_e_leitura.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261209190000_barramento_produtor_cadastro.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261214100100_recebe_pagamento_solicitado.sql"
     },
     {
       "file": "tests/scripts/build-migration-ledger-manifest.test.mjs",
