@@ -31,26 +31,20 @@ describe("validateSecret — guarda de sufixo mínimo (4 chars)", () => {
     expect(validateSecret("RANDOM_GENERIC_NAME", "abcd").ok).toBe(true);
   });
 
-  it("guarda de 4 chars vence sobre validador específico (BITRIX24_TOKEN exige 10+)", () => {
-    // BITRIX24_TOKEN exige 10–60 alfanumérico — valor "ab" (2 chars) deve cair
-    // primeiro na guarda inviolável de 4 chars, com mensagem de sufixo, e não
-    // na mensagem do validador específico.
-    const r = validateSecret("BITRIX24_TOKEN", "ab");
+  it("guarda de 4 chars vence sobre validador especifico (QUOTE_SYNC_API_KEY exige 16+)", () => {
+    // QUOTE_SYNC_API_KEY exige >=16 chars — valor "ab" (2 chars) deve cair
+    // primeiro na guarda inviolavel de 4 chars, com mensagem de sufixo, e nao
+    // na mensagem do validador especifico.
+    const r = validateSecret("QUOTE_SYNC_API_KEY", "ab");
     expect(r.ok).toBe(false);
-    expect(r.message).toContain("••••XXXX");
-    expect(r.message).not.toContain("alfanumérico");
+    expect(r.message).toContain("sufixo mascarado");
+    expect(r.message).not.toContain("16 chars");
   });
 
-  it("validador específico ainda funciona quando valor passa do mínimo de 4", () => {
-    // 5 chars: passa da guarda mas ainda é inválido para BITRIX24_TOKEN (exige 10+)
-    const r = validateSecret("BITRIX24_TOKEN", "abcde");
+  it("validador especifico ainda funciona quando valor passa do minimo de 4", () => {
+    // 5 chars: passa da guarda mas ainda e invalido para QUOTE_SYNC_API_KEY (exige 16+)
+    const r = validateSecret("QUOTE_SYNC_API_KEY", "abcde");
     expect(r.ok).toBe(false);
-    expect(r.message).toContain("alfanumérico");
-  });
-
-  it("BITRIX24_USER_ID com '12' (2 chars) cai na guarda de sufixo", () => {
-    const r = validateSecret("BITRIX24_USER_ID", "12");
-    expect(r.ok).toBe(false);
-    expect(r.message).toContain("••••XXXX");
+    expect(r.message).toContain("16 chars");
   });
 });
