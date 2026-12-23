@@ -45,5 +45,9 @@ describe('a barra de ações do catálogo não pode sair da tela', () => {
     // em 1280px, empurrando "Selecionar"/"Layout" para fora da viewport.
     expect(pagina).toContain('flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 xl:basis-auto');
     expect(pagina).not.toContain('sm:flex-none');
+    // `min-w-0` nos itens flex deixa o campo encolher antes de qualquer quebra.
+    expect(pagina).toContain('className="flex-1 min-w-0"');
+    const busca = ler('src/components/search/SmartSearchInput.tsx');
+    expect(busca).toContain('h-11 min-w-0 border-muted-foreground/20');
   });
 });

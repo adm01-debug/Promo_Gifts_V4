@@ -268,7 +268,7 @@ export default function FiltersPage() {
                       state.handleFilterChange({ ...state.filters, search: result.label });
                     }}
                     onSearch={(q) => state.handleFilterChange({ ...state.filters, search: q })}
-                    className="flex-1"
+                    className="flex-1 min-w-0"
                   />
 
                   {/* History clock — always visible, disabled/muted when empty */}
