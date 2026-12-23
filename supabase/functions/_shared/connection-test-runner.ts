@@ -143,11 +143,6 @@ export function validateUrlFormat(url: string, type: ConnectionType): string | n
       return `URL_MALFORMED: esperado https://<project_ref>.supabase.co (project_ref com 20 chars alfanuméricos), recebido "${url.slice(0, 60)}${url.length > 60 ? "…" : ""}"`;
     }
   }
-  if (type === "bitrix24") {
-    if (!/^https:\/\//i.test(url)) {
-      return "URL_MALFORMED: webhook Bitrix24 deve começar com https://";
-    }
-  }
   if (type === "promo_champions") {
     if (!/^https:\/\//i.test(url)) {
       return "URL_MALFORMED: URL do Promo Champions deve começar com https://";
@@ -370,7 +365,7 @@ export async function runConnectionTest(opts: RunOptions): Promise<RunResult> {
     }).then(() => undefined, (e) => console.error("history insert failed", e));
   } else if (created_by) {
     // Auto-register the connection on the first test (success OR fail).
-    // Covers all types — not just supabase/env_key — so bitrix24, n8n, mcp and
+    // Covers all types — not just supabase/env_key — so n8n, mcp and
     // webhook_outbound also get a row + active status after the first
     // "Testar conexão" instead of staying invisible to cron / health-check.
     const upsertPayload: Record<string, unknown> = {

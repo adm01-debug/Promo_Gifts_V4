@@ -74,12 +74,6 @@ Deno.test("validateUrlFormat: URL sem https → URL_MALFORMED", () => {
   assert(result.startsWith("URL_MALFORMED:"));
 });
 
-Deno.test("validateUrlFormat: Bitrix24 sem https → URL_MALFORMED", () => {
-  const result = validateUrlFormat("http://promo.bitrix24.com/rest/1/abc/", "bitrix24");
-  assert(result !== null);
-  assert(result.startsWith("URL_MALFORMED:"));
-});
-
 // =====================================================================
 // n8n
 // =====================================================================
