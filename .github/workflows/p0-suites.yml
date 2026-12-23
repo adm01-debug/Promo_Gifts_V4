@@ -24,7 +24,12 @@ permissions:
 
 concurrency:
   group: p0-suites-${{ github.ref }}
-  cancel-in-progress: false
+  # wf-consolida 2026-12-23: era `false`, entao cada novo envio numa PR EMPILHAVA
+  # mais uma execucao em vez de substituir a anterior — com 98 PRs abertas no repo e
+  # o teto de execucoes simultaneas sendo da CONTA (compartilhado por 28 sistemas),
+  # isso somava fila que ninguem ia ler. Agora cancela a anterior em PR, igual ao
+  # resto do repo; em `schedule` nada muda (continua sem cancelar).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
