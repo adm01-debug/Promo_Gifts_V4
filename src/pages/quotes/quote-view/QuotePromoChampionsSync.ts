@@ -75,9 +75,8 @@ export async function syncQuoteToPromoChampions({
     throw new Error(msg);
   }
 
-  // Transição `→ sent` vinha do fluxo Bitrix (removido). Passa pelo caminho único
-  // de escrita de status (CAS): só avança se o status atual permitir; sem isso o
-  // orçamento ficava 'draft'/'pending' na tela mesmo depois de enviado ao CRM.
+  // A transição para `sent` era feita pelo sync do Bitrix24. Ao substituí-lo,
+  // ela passa a ocorrer aqui — pelo caminho único de escrita de status.
   let updatedQuote: Partial<Quote> | undefined;
   if (isQuoteStatus(quote.status) && isValidQuoteTransition(quote.status, 'sent')) {
     try {
@@ -89,8 +88,10 @@ export async function syncQuoteToPromoChampions({
       });
       updatedQuote = { status: 'sent' };
     } catch (err) {
-      logger.warn('sync_status_update_failed', { err, quoteId });
+      logger.error('Failed to update quote status after Promo Champions sync', { err, quoteId });
       toast.warning('Enviado ao Promo Champions, mas o status não foi atualizado para Enviado');
+      logger.warn('sync_status_update_failed', { err, quoteId });
+
     }
   }
 
@@ -100,5 +101,5 @@ export async function syncQuoteToPromoChampions({
   });
 
   toast.success('Orçamento enviado ao Promo Champions!');
-  return { success: true, ...(updatedQuote ? { updatedQuote } : {}) };
+  return { success: true, updatedQuote };
 }
