@@ -52,6 +52,22 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+    path: '/crm/negocios',
+    label: 'CRM — negócios (pipeline de deals próprio)',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'ops',
+  },
+  {
+    path: '/crm/negocios/:dealId',
+    label: 'CRM — detalhe de um negócio',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    category: 'ops',
+  },
+  {
     path: '/r/:code',
     label: 'Revista digital enviada ao cliente (link por cliente)',
     guard: 'public',
