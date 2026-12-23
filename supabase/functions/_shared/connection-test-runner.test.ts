@@ -10,7 +10,7 @@
  *  5. URL vazia
  *  6. URL sem https
  *
- * Plus: webhook Bitrix24, n8n e webhook_outbound.
+ * Plus: webhook n8n, webhook_outbound e Promo Champions.
  */
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { validateUrlFormat } from "./connection-test-runner.ts";
