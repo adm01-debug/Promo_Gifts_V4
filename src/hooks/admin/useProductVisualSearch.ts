@@ -23,10 +23,11 @@ export const MAX_BASE64_CHARS = 10_000_000;
 
 /**
  * Teto do arquivo, em MiB, que cabe nesse contrato: o data URL tem ~4/3 do
- * tamanho do arquivo, então 10M chars ≈ 7,15 MiB. 7 MiB vira ~9,79M chars e
- * entra com folga — é o mesmo limite que a mensagem de erro promete.
+ * tamanho do arquivo, então 10M chars ≈ 7,15 MiB. 7,15 MiB vira ~10,0M chars e
+ * ainda entra — é o mesmo limite que a mensagem de erro promete. Arredondar
+ * para 7 recusaria fotos que a tela aceitava antes.
  */
-const MAX_FILE_MB = 7;
+const MAX_FILE_MB = 7.15;
 
 export type MatchType = 'exact_hash' | 'keyword' | 'visual_similar';
 
@@ -147,7 +148,7 @@ export function useProductVisualSearch() {
       // é alcançado, mas segue aqui caso o limite de arquivo mude.
       const imageBase64 = await lerArquivoComoBase64(file);
       if (imageBase64.length > MAX_BASE64_CHARS) {
-        throw new Error('Imagem grande demais (limite ~7 MB). Use uma foto menor.');
+        throw new Error('Imagem grande demais (limite ~7,15 MB). Use uma foto menor.');
       }
 
       const { data, error } = await supabase.functions.invoke('product-visual-search', {

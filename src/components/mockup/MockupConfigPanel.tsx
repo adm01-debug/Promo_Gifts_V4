@@ -67,7 +67,7 @@ interface MockupConfigPanelProps {
   activeAreaId: string | null;
   onAreasChange: (areas: PersonalizationArea[]) => void;
   onActiveAreaChange: (id: string | null) => void;
-  onLogoUpload: (areaId: string, file: File) => void;
+  onLogoUpload: (areaId: string, file: File) => Promise<boolean>;
   onLogoRemove?: (areaId: string) => void;
   areaErrors?: Record<string, string>;
   retryingAreaIds?: string[];

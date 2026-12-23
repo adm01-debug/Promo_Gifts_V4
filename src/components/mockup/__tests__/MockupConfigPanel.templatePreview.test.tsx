@@ -61,7 +61,7 @@ function renderPanel(personalizationAreas: PersonalizationArea[]) {
         activeAreaId={null}
         onAreasChange={() => {}}
         onActiveAreaChange={() => {}}
-        onLogoUpload={() => {}}
+        onLogoUpload={() => Promise.resolve(true)}
         productLocations={null}
         logoColorAnalysis={{
           colors: [],

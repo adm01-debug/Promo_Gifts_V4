@@ -414,13 +414,14 @@ export function useMockupGenerator() {
     [activeAreaId, positionHistory],
   );
 
+  /** Devolve `false` quando o arquivo é recusado — o arraste só festeja com `true`. */
   const handleAreaLogoUpload = useCallback(
-    async (areaId: string, file: File) => {
+    async (areaId: string, file: File): Promise<boolean> => {
       // BUG-SVG-UPLOAD FIX: reject SVGs at upload time — the edge function
       // (assertNotSvg) rejects them at generation, but early rejection gives cleaner UX.
       if (file.type === 'image/svg+xml') {
         toast.error('Logos SVG não são suportados. Converta para PNG ou JPG e tente novamente.');
-        return;
+        return false;
       }
       // Validação no sink: vale para o seletor da AreaCard, para o arraste do
       // MultiAreaManager e para a logo vinda do CRM. Confere extensão, tipo e os
@@ -432,7 +433,7 @@ export function useMockupGenerator() {
       });
       if (!validation.valid) {
         toast.error(validation.error || 'Por favor, selecione uma imagem válida');
-        return;
+        return false;
       }
       let processedFile = file;
       if (needsConversion(file)) {
@@ -443,7 +444,7 @@ export function useMockupGenerator() {
         } catch (err) {
           logger.error('Conversion error:', err);
           toast.error('Erro ao converter imagem. Tente usar PNG ou JPG.');
-          return;
+          return false;
         }
       }
       const reader = new FileReader();
@@ -459,6 +460,7 @@ export function useMockupGenerator() {
         toast.error('Erro ao ler o arquivo de imagem. Tente novamente.');
       };
       reader.readAsDataURL(processedFile);
+      return true;
     },
     [logoColorAnalysis],
   );
