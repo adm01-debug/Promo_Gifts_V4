@@ -43,17 +43,17 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // 3. MudanÃ§a de ViewMode (Grid -> Lista) via popover de layout.
     // O gatilho de layout vive num header `sticky` (FiltersPage.tsx:203-205):
     // o auto-scroll do Playwright empurra o botao para fora do viewport e o
-    // clique nunca estabiliza. O `dispatchEvent` leva o pointerdown direto ao
-    // elemento, sem hit-testing por coordenada — que e o que o Radix escuta.
+    // clique por coordenada nunca estabiliza. Disparo a sequencia de ponteiro
+    // direto no elemento, que e o caminho sem hit-testing por coordenada.
     const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
-    await layoutTrigger.dispatchEvent('pointerdown', {
+    const pointer = { isPrimary: true, pointerId: 1, pointerType: 'mouse', button: 0 };
+    await layoutTrigger.dispatchEvent('pointerdown', { ...pointer, buttons: 1 });
+    await layoutTrigger.dispatchEvent('pointerup', { ...pointer, buttons: 0 });
+    await layoutTrigger.dispatchEvent('click', {
       bubbles: true,
       cancelable: true,
-      isPrimary: true,
-      pointerId: 1,
-      pointerType: 'mouse',
+      detail: 1,
       button: 0,
-      buttons: 1,
     });
     const listModeBtn = page.locator('[data-testid="view-mode-list"]');
     await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
