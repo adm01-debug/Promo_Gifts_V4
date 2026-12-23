@@ -40,35 +40,29 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     await expect(page).toHaveURL(/[?&]sortBy=price-asc/);
     await expect(grid).toBeVisible();
 
-    // 3. MudanÃ§a de ViewMode (Grid -> Lista) via popover de layout.
-    // O gatilho de layout vive num header `sticky` (FiltersPage.tsx:203-205):
-    // o auto-scroll do Playwright empurra o botao para fora do viewport e o
-    // clique por coordenada nunca estabiliza. Disparo a sequencia de ponteiro
-    // direto no elemento, que e o caminho sem hit-testing por coordenada.
-    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
-    const pointer = { isPrimary: true, pointerId: 1, pointerType: 'mouse', button: 0 };
-    await layoutTrigger.dispatchEvent('pointerdown', { ...pointer, buttons: 1 });
-    await layoutTrigger.dispatchEvent('pointerup', { ...pointer, buttons: 0 });
-    await layoutTrigger.dispatchEvent('click', {
-      bubbles: true,
-      cancelable: true,
-      detail: 1,
-      button: 0,
-    });
-    const listModeBtn = page.locator('[data-testid="view-mode-list"]');
-    await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
-    await listModeBtn.click();
-    await page.keyboard.press("Escape");
+    // 3. Mudança de ViewMode (Grid -> Lista).
+    // CONTRATO REAL: em /produtos a barra de filtros e o `InlineFilterBar`
+    // (StickyFilterBar.tsx), que expoe os botoes `aria-label="LayoutGrid"` e
+    // `aria-label="Lista"`. O `LayoutPopover` (`layout-popover-trigger` +
+    // `view-mode-*`) so e renderizado em Novidades, Reposicoes e Mockup, e o
+    // clique por coordenada no trigger sticky nunca estabiliza no CI.
+    const gridContainer = page.locator('[data-testid="virtualized-product-grid"]');
+    await expect(gridContainer).toBeVisible();
+    await page.getByRole("button", { name: "Lista", exact: true }).click();
 
-    const listItem = page.locator('[data-testid="product-list-item-thumb"]').first();
-    // `waitFor` lanÃ§a em timeout (nÃ£o retorna false) e, sem o catch, o skip
+    // Prova que a troca pegou: o container virtualizado (exclusivo do modo
+    // grid) desmonta e a lista de produtos entra no lugar.
+    await expect(gridContainer).toBeHidden({ timeout: 15_000 });
+    const listName = page.locator('[data-testid="product-list-name"]').first();
+
+        // `waitFor` lanÃ§a em timeout (nÃ£o retorna false) e, sem o catch, o skip
     // nunca acontecia: o teste falhava em vez de pular quando o ambiente nÃ£o
     // tem produtos.
-    await listItem
+    await listName
       .waitFor({ state: "visible", timeout: 20_000 })
       .catch(() => {});
     test.skip(
-      !(await listItem.isVisible()),
+      !(await listName.isVisible()),
       "CatÃ¡logo sem produtos no modo lista (dados ausentes no ambiente)",
     );
 
@@ -76,7 +70,8 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     await sortTrigger.click();
     await page.locator('[data-testid="catalog-sort-item-price-desc"]').click();
     await expect(page).toHaveURL(/[?&]sortBy=price-desc/);
-    await expect(listItem).toBeVisible();
+    await expect(listName).toBeVisible();
+    await expect(gridContainer).toBeHidden();
   });
 
   test("Estabilidade Visual: FAB de AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas vs Voltar ao Topo", async ({ page }) => {
