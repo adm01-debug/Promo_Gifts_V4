@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { type AppRole, type UserWithRole } from './types';
 import { isDuplicateAccountError } from '@/lib/auth/is-duplicate-account-error';
+import { validateFile } from '@/lib/security/file-validation';
 import {
   AVATARS_BUCKET,
   DEFAULT_SIGNED_URL_TTL_SECONDS,
@@ -229,8 +230,13 @@ export function useUserManagement() {
   };
 
   const handleAvatarUpload = async (userId: string, file: File) => {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Imagem deve ter no máximo 5MB');
+    const validation = await validateFile(file, {
+      maxSizeMb: 5,
+      allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+    });
+    if (!validation.valid) {
+      toast.error(validation.error || 'Arquivo inválido');
       return null;
     }
     try {

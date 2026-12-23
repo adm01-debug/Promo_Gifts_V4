@@ -31,6 +31,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@/lib/format';
+import { validateFile } from '@/lib/security/file-validation';
 import { cn } from '@/lib/utils';
 import { ExternalCategoryFilter } from '@/components/filters/ExternalCategoryFilter';
 import { ColorSwatchBar, type ColorFilterSelection } from '@/components/filters/ColorGroupFilter';
@@ -262,7 +263,7 @@ export default function VisualSearchPage() {
 
   const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-  const handleFile = (file: File) => {
+  const handleFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       toast.error('Formato inválido. Selecione uma imagem (JPG, PNG, WEBP, GIF).');
       return;
@@ -273,6 +274,16 @@ export default function VisualSearchPage() {
         `Imagem muito grande (${(file.size / 1024 / 1024).toFixed(1)} MB). O limite é 5 MB.`,
         { description: 'Redimensione ou comprima a imagem e tente novamente.' }
       );
+      return;
+    }
+
+    const validation = await validateFile(file, {
+      maxSizeMb: MAX_UPLOAD_SIZE_BYTES / (1024 * 1024),
+      allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+    });
+    if (!validation.valid) {
+      toast.error(validation.error || 'Arquivo inválido');
       return;
     }
 
@@ -287,7 +298,7 @@ export default function VisualSearchPage() {
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) handleFile(file);
+    if (file) void handleFile(file);
   };
 
   const processImage = async (base64: string, manualKeywords?: string) => {
@@ -589,7 +600,7 @@ export default function VisualSearchPage() {
                       e.preventDefault();
                       setIsDragging(false);
                       const file = e.dataTransfer.files?.[0];
-                      if (file) handleFile(file);
+                      if (file) void handleFile(file);
                     }}
                     onClick={() => fileInputRef.current?.click()}
                   >
@@ -833,7 +844,7 @@ export default function VisualSearchPage() {
                   e.preventDefault();
                   setIsDragging(false);
                   const file = e.dataTransfer.files?.[0];
-                  if (file) handleFile(file);
+                  if (file) void handleFile(file);
                 }}
                 onClick={() => fileInputRef.current?.click()}
                 className={cn(

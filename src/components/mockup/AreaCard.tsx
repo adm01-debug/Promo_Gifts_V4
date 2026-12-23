@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Trash2, MapPin, Upload, RefreshCw, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { validateFile } from '@/lib/security/file-validation';
 import type { PersonalizationArea } from './MultiAreaManager';
 
 // Regra única do logo do mockup (SVG fora: a edge generate-mockup rejeita SVG).
@@ -50,19 +51,29 @@ export const AreaCard = memo(
     onLogoRemove,
     onRemove,
   }: AreaCardProps) => {
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       e.stopPropagation();
-      const file = e.target.files?.[0];
+      const input = e.target;
+      const file = input.files?.[0];
       if (file) {
         const invalid = validateLogoFile(file);
         if (invalid) {
           toast.error(invalid);
         } else {
-          onLogoUpload(file);
+          const validation = await validateFile(file, {
+            maxSizeMb: LOGO_MAX_BYTES / (1024 * 1024),
+            allowedExtensions: LOGO_ALLOWED_EXTENSIONS,
+            allowedMimeTypes: LOGO_ALLOWED_TYPES,
+          });
+          if (!validation.valid) {
+            toast.error(validation.error || LOGO_FORMAT_ERROR);
+          } else {
+            onLogoUpload(file);
+          }
         }
       }
       // Reset input so the same file can be re-selected
-      e.target.value = '';
+      input.value = '';
     };
 
     return (

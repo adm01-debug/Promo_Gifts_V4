@@ -24,6 +24,7 @@ const MAGIC_NUMBERS: Record<string, string[]> = {
   'image/jpeg': ['ffd8ff'],
   'image/png': ['89504e47'],
   'image/webp': ['52494646'], // RIFF (seguido por WEBP)
+  'image/gif': ['47494638'], // GIF8
   'application/pdf': ['25504446'], // %PDF
 };
 

@@ -3,6 +3,7 @@ import { searchCrm } from '@/lib/crm-db';
 import { applyPixMask, validatePixKey } from '@/utils/pixMask';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { validateFile } from '@/lib/security/file-validation';
 import { validateCnpj, maskCep, normalizeCnpj } from '@/utils/masks';
 import { assertPersistableCnpj } from '@/utils/cnpj-schema';
 import { assertPersistableCep, assertPersistablePhoneBr } from '@/utils/br-schemas';
@@ -237,12 +238,13 @@ export function useNewSupplierForm(onCreated: (id: string) => void) {
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Selecione uma imagem');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Máximo 2MB');
+    const validation = await validateFile(file, {
+      maxSizeMb: 2,
+      allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
+      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+    });
+    if (!validation.valid) {
+      toast.error(validation.error || 'Arquivo inválido');
       return;
     }
     setUploadingLogo(true);

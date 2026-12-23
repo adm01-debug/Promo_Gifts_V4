@@ -16,6 +16,7 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
+import { validateFile } from '@/lib/security/file-validation';
 
 /** Teto do contrato da edge function (`imageBase64.max(10_000_000)`). */
 export const MAX_BASE64_CHARS = 10_000_000;
@@ -128,6 +129,13 @@ export function useProductVisualSearch() {
   return useMutation({
     mutationKey: ['product-visual-search'],
     mutationFn: async (file: File): Promise<VisualSearchResult> => {
+      const validation = await validateFile(file, {
+        maxSizeMb: 5,
+        allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
+        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+      });
+      if (!validation.valid) throw new Error(validation.error || 'Arquivo inválido');
+
       const imageBase64 = await lerArquivoComoBase64(file);
       if (imageBase64.length > MAX_BASE64_CHARS) {
         throw new Error('Imagem grande demais (limite ~7 MB). Use uma foto menor.');
