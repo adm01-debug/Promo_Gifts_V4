@@ -27,6 +27,26 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain('<ExecutiveSummaryButton');
   });
 
+  it('o simulador de preco monta as sugestoes de upsell apos o resultado', () => {
+    const host = ler('src/components/pricing/ProductPriceSimulator.tsx');
+    expect(host).toContain('UpsellPlusPlus');
+    expect(host).toContain('<UpsellPlusPlus');
+    expect(host).toContain('availableTechniques={availableTechniques}');
+    // Sem handler os cartoes viram botao morto: cada sugestao tem que agir.
+    expect(host).toContain('onSuggestionClick={handleUpsellClick}');
+    // As tecnicas vem achatadas das print areas do produto selecionado.
+    expect(host).toContain('flattenProductTechniques(printAreas)');
+  });
+
+  it('a preferencia que promete as sugestoes de upsell continua ligada', () => {
+    // showUpsellSuggestions nasceu com default true e ficou 9 dias sem nenhum
+    // consumidor. Se alguem trocar o default, o cartao some da tela sem aviso.
+    const prefs = ler('src/hooks/simulation/useSimulatorPreferences.ts');
+    expect(prefs).toContain('showUpsellSuggestions: true');
+    const host = ler('src/components/pricing/ProductPriceSimulator.tsx');
+    expect(host).toContain('preferences.showUpsellSuggestions &&');
+  });
+
   it('/estoque monta o painel preditivo de ruptura', () => {
     const pagina = ler('src/pages/admin/StockDashboardPage.tsx');
     expect(pagina).toContain("import('@/components/inventory/risk/RupturePanelEma')");

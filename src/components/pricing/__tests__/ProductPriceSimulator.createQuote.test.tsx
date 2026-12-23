@@ -11,6 +11,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const navigate = vi.fn();
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: [] }) }));
+vi.mock('@/hooks/simulation/useSimulatorPreferences', () => ({
+  useSimulatorPreferences: () => ({ preferences: { showUpsellSuggestions: false } }),
+}));
 vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: vi.fn() }));
 const rpc = vi.fn();
 vi.mock('@/lib/external-rpc', () => ({ invokeExternalRpc: (...a: unknown[]) => rpc(...a) }));
@@ -49,6 +52,8 @@ vi.mock('@/components/pricing/simulator', () => ({
       tech
     </button>
   ),
+  UpsellPlusPlus: () => null,
+  flattenProductTechniques: () => [],
   CustomizationOptions: ({
     onColorsChange,
     onSizeChange,
