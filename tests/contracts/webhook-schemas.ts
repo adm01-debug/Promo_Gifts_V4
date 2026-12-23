@@ -557,9 +557,6 @@ export const VerifyEmailSchemaV1 = z.object({
 });
 
 // ===========================================================================
-// Bitrix / quote sync
-// ===========================================================================
-// ===========================================================================
 // webhook-inbound — body is opaque (validated by HMAC + per-slug schema in DB)
 // ===========================================================================
 export const WebhookInboundEnvelopeSchemaV1 = z.object({

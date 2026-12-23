@@ -22,12 +22,13 @@ export class CircuitOpenError extends Error {
  * Destino recusado por nao ser https.
  *
  * A mensagem NAO carrega a URL. A URL de um webhook costuma ter o segredo no
- * proprio caminho (ex.: `https://<host>/webhook/<id>/<token>/`), e as edge
+ * proprio caminho (ex.: `https://<host>/hooks/<token>`), e 10 edge
  * functions que chamam `fetchWithBreaker` devolvem `err.message` no corpo da
- * resposta de erro (quote-sync-promo-champions, expert-chat, cnpj-lookup,
+ * resposta de erro (expert-chat, cnpj-lookup,
  * dropbox-list, elevenlabs-tts, elevenlabs-scribe-token, get-visitor-info,
- * send-transactional-email). Com a URL na mensagem, bastava uma credencial
- * salva como `http://` para o token sair na resposta — documentado por `tests/p0/webhooks-resilience.test.ts` ("credencial http://
+ * send-transactional-email). Com a URL na mensagem, bastava
+ * uma credencial salva como `http://` para o token sair na resposta —
+ * documentado por `tests/p0/webhooks-resilience.test.ts` ("credencial http://
  * faz a resposta vazar o token do webhook").
  *
  * `maskLogText` de `_shared/log-safety.ts` nao resolve isso: ele mascara JWT,

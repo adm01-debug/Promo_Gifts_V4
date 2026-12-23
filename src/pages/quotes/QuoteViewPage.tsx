@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   ArrowLeft,
+  ChevronDown,
   CreditCard,
   Loader2,
   Package,
@@ -21,6 +22,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
@@ -79,6 +86,8 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
+    handleSyncCrm,
+    handleSyncAll,
     handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
@@ -189,20 +198,56 @@ export default function QuoteViewPage() {
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
+                {/* Split button: clique principal envia aos dois CRMs proprios;
+                    o caret escolhe um destino. O Bitrix24 saiu daqui na
+                    substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
                 <Button
                   variant="outline"
-                  onClick={handleSyncPromoChampions}
+                  onClick={handleSyncAll}
                   disabled={isSyncing}
                   data-testid="quote-sync-primary"
-                  className="h-6 justify-center gap-1.5 rounded-full border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
+                  className="h-6 justify-center gap-1.5 rounded-l-full rounded-r-none border-r-0 border-primary/40 px-2.5 text-[11px] hover:border-primary hover:bg-primary/10"
                 >
                   {isSyncing ? (
                     <Loader2 className="h-3 w-3 animate-spin text-primary" />
                   ) : (
                     <RefreshCw className="h-3 w-3 text-primary" />
                   )}
-                  {syncingTarget === 'pc' ? 'Promo Champions...' : 'Sincronizar com Promo Champions'}
+                  {syncingTarget === 'all'
+                    ? 'Sincronizando...'
+                    : syncingTarget === 'crm'
+                      ? 'CRM Promo...'
+                      : syncingTarget === 'pc'
+                        ? 'Promo Champions...'
+                        : 'Enviar aos CRMs'}
                 </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      disabled={isSyncing}
+                      data-testid="quote-sync-menu"
+                      aria-label="Escolher destino da sincronizacao"
+                      className="h-6 rounded-l-none rounded-r-full border-primary/40 px-1.5 hover:border-primary hover:bg-primary/10"
+                    >
+                      <ChevronDown className="h-3 w-3 text-primary" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    sideOffset={6}
+                    className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
+                  >
+                    <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
+                      <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                      CRM Promo
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
+                      <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                      Promo Champions
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             )}
 

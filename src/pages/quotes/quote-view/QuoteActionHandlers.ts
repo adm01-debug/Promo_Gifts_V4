@@ -1,6 +1,8 @@
 /**
  * QuoteViewPage action handlers — extracted for modularity
  */
+import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
+import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
 import type { Quote } from '@/hooks/quotes';
 import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';

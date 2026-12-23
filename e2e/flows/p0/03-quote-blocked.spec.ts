@@ -1,5 +1,5 @@
 /**
- * P0 — Orçamento bloqueado: CRM (Promo Champions) offline durante criação.
+ * P0 — Orçamento bloqueado: CRM offline durante criação ou aprovação.
  * Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.
  */
 import { test, expect } from "../../fixtures/test-base";

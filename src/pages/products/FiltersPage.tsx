@@ -427,8 +427,6 @@ export default function FiltersPage() {
                     </SheetContent>
                   </Sheet>
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    {/* Sem `sm:flex-nowrap`: em ~1280px a linha estourava e os
-                        botões Selecionar/Layout saíam da viewport. */}
                     <Select value={state.sortBy} onValueChange={state.setSortBy}>
                       <Tooltip>
                         <TooltipTrigger asChild>

@@ -56,7 +56,8 @@ export function useQuoteViewData(id: string | undefined) {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
-  const [syncingTarget, setSyncingTarget] = useState<'pc' | null>(null);
+  // Dois destinos proprios (o Bitrix24 saiu): CRM Promo e Promo Champions.
+  const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
 
@@ -246,6 +247,60 @@ export function useQuoteViewData(id: string | undefined) {
     toast.success('WhatsApp aberto!');
   };
 
+  const handleSyncCrm = async () => {
+    if (!quote || !proposalData) return;
+    setSyncingTarget((prev) => prev ?? 'crm');
+    try {
+      const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+      const result = await syncQuoteToCrm({
+        quote,
+        proposalData,
+        logQuoteHistory,
+      });
+      if (result.success && result.updatedQuote) {
+        setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'erro desconhecido';
+      toast.error('Erro ao enviar ao CRM Promo', { description: msg });
+    } finally {
+      setSyncingTarget(null);
+    }
+  };
+
+  const handleSyncAll = async () => {
+    if (!quote || !proposalData) return;
+    setSyncingTarget('all');
+    try {
+      // CRM Promo primeiro (transiciona status->sent). Champions em seguida,
+      // independente do resultado: falha em um destino nao bloqueia o outro.
+      const results = await Promise.allSettled([
+        (async () => {
+          const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+          const r = await syncQuoteToCrm({ quote, proposalData, logQuoteHistory });
+          if (r.success && r.updatedQuote) {
+            setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
+          }
+          return r;
+        })(),
+        (async () => {
+          const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
+          return syncQuoteToPromoChampions({ quote, userEmail: user?.email, logQuoteHistory });
+        })(),
+      ]);
+      const failed = results.filter((r) => r.status === 'rejected');
+      if (failed.length === results.length) {
+        toast.error('Falha ao sincronizar em ambos os destinos');
+      } else if (failed.length > 0) {
+        const rejected = failed[0] as PromiseRejectedResult;
+        const msg = rejected.reason instanceof Error ? rejected.reason.message : 'erro parcial';
+        toast.warning('Sincronização parcial', { description: msg });
+      }
+    } finally {
+      setSyncingTarget(null);
+    }
+  };
+
   const handleSyncPromoChampions = async () => {
     if (!quote) return;
     setSyncingTarget((prev) => prev ?? 'pc');
@@ -256,7 +311,7 @@ export function useQuoteViewData(id: string | undefined) {
         userEmail: user?.email,
         logQuoteHistory,
       });
-      if (result.updatedQuote) {
+      if (result.success && result.updatedQuote) {
         setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
       }
     } catch (err: unknown) {
@@ -284,6 +339,8 @@ export function useQuoteViewData(id: string | undefined) {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
+    handleSyncCrm,
+    handleSyncAll,
     handleSyncPromoChampions,
     // Quotes
     fetchQuote,
