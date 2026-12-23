@@ -45,10 +45,26 @@ export async function waitForTestIdVisible(
   try {
     await loc.waitFor({ state: "visible", timeout });
   } catch (err) {
+    // Diagnóstico: sem a URL e os títulos presentes, um timeout de 150s não
+    // diz se a página ficou presa em /login, num 404 ou no esqueleto.
+    const diag = await page
+      .evaluate(() => ({
+        url: location.pathname + location.search,
+        titles: Array.from(document.querySelectorAll('[data-testid^="page-title-"]')).map(
+          (el) => el.getAttribute('data-testid'),
+        ),
+        text: (document.body?.innerText ?? '').slice(0, 200),
+      }))
+      .catch(() => null);
     throw new Error(
       `[waitForTestIdVisible] testid="${testId}" não ficou visível em ${timeout}ms` +
-        (opts.message ? ` — ${opts.message}` : "") +
-        `\n  causa: ${(err as Error).message}`,
+        (opts.message ? ` — ${opts.message}` : '') +
+        `\n  causa: ${(err as Error).message}` +
+        (diag
+          ? `\n  url: ${diag.url}` +
+            `\n  títulos presentes: ${diag.titles.join(', ') || '(nenhum)'}` +
+            `\n  texto: ${diag.text.replace(/\s+/g, ' ')}`
+          : ''),
     );
   }
   return loc;
@@ -226,6 +242,14 @@ export interface GotoRetryOpts {
   waitUntil?: "load" | "domcontentloaded" | "networkidle" | "commit";
   /** Espera entre tentativas (ms). Default: 500. */
   intervalMs?: number;
+  /**
+   * Condição de readiness. Quando informada, o retry também cobre a espera:
+   * um blip DEPOIS do `goto` (rede lenta, chunk tardio, primeiro paint travado)
+   * não consome o timeout inteiro sem uma segunda chance. Sem isso, o smoke
+   * serializado morria com 150s gastos num único teste — 01-Dashboard em um
+   * run e 07-Favoritos no seguinte, com o mesmo commit.
+   */
+  ready?: () => Promise<void>;
 }
 
 /**
@@ -234,6 +258,8 @@ export interface GotoRetryOpts {
  *
  * Erros NÃO transitórios (assertion, sintaxe) propagam imediatamente para
  * preservar diagnóstico. NÃO retenta status HTTP — use mocks/fixtures.
+ * Com `ready` informado, a espera também entra no retry; o erro de readiness
+ * da última tentativa sobe intacto (é ele que carrega o diagnóstico).
  */
 export async function gotoWithRetry(
   page: Page,
@@ -249,6 +275,18 @@ export async function gotoWithRetry(
   for (let i = 1; i <= attempts; i++) {
     try {
       await page.goto(url, { waitUntil, timeout });
+      // Readiness: só na última tentativa o erro sobe como está (com o
+      // diagnóstico de URL/títulos); antes disso, recarrega e tenta de novo.
+      if (opts.ready) {
+        try {
+          await opts.ready();
+        } catch (readyErr) {
+          if (i === attempts) throw readyErr;
+          lastErr = readyErr;
+          await new Promise((r) => setTimeout(r, interval));
+          continue;
+        }
+      }
       return;
     } catch (err) {
       lastErr = err;
@@ -354,6 +392,8 @@ export async function gotoAndWaitReady(
   url: string,
   opts: GotoRetryOpts & PageReadyOpts = {},
 ): Promise<void> {
-  await gotoWithRetry(page, url, opts);
-  await waitForPageReady(page, opts);
+  await gotoWithRetry(page, url, {
+    ...opts,
+    ready: () => waitForPageReady(page, opts),
+  });
 }
