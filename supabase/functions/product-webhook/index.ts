@@ -10,6 +10,10 @@ import {
   type ProductWebhookV1Payload,
   type ProductWebhookV2Payload,
 } from '../_shared/contracts/schemas/product-webhook.ts';
+import {
+  collectCategoryNames,
+  resolveCategoryId,
+} from '../_shared/resolve-category.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -480,28 +484,85 @@ async function upsertProducts(
         existingRows.filter((row) => row.sku).map((row) => [row.sku as string, row]),
       );
 
-      const bitrixIds = Array.from(
+      // Resolução de categoria do catálogo próprio, em ordem de confiança:
+      //   1. alias de origem externa (category_external_aliases) — substitui o lookup
+      //      que dependia de categories.bitrix_id;
+      //   2. nome normalizado da categoria (category_name / subcategory do payload).
+      // categories.bitrix_id continua consultado só como último recurso, para não perder
+      // produtos de emissores antigos que ainda mandam o id numérico.
+      const legacyCategoryIds = Array.from(
         new Set(
           rawChunk
             .map((raw) => raw.category_id)
             .filter((id): id is number => typeof id === 'number'),
         ),
       );
-      const categoryByBitrixId = new Map<number, string>();
-      if (bitrixIds.length > 0) {
+      const rawCategoryNames = collectCategoryNames(rawChunk);
+
+      const categoryByLegacyId = new Map<number, string>();
+      const categoryByAlias = new Map<string, string>();
+      const categoryByName = new Map<string, string>();
+
+      if (legacyCategoryIds.length > 0) {
         const { data: categoryRows, error: categoryError } = await supabase
           .from('categories')
           .select('id,bitrix_id')
-          .in('bitrix_id', bitrixIds)
+          .in('bitrix_id', legacyCategoryIds)
           .is('deleted_at', null);
         chunkRoundtrips += 1;
         if (categoryError) throw categoryError;
         for (const row of categoryRows ?? []) {
-          if (row.bitrix_id !== null && !categoryByBitrixId.has(row.bitrix_id)) {
-            categoryByBitrixId.set(row.bitrix_id, row.id);
+          if (row.bitrix_id !== null && !categoryByLegacyId.has(row.bitrix_id)) {
+            categoryByLegacyId.set(row.bitrix_id, row.id);
           }
         }
       }
+
+      if (rawCategoryNames.length > 0) {
+        type AliasRow = { source: string; external_key: string; category_id: string };
+        const aliasQuery = supabase
+          .from('category_external_aliases' as never)
+          .select('source,external_key,category_id')
+          .in('external_key', rawCategoryNames);
+        const { data: aliasRows, error: aliasError } = (await aliasQuery) as {
+          data: AliasRow[] | null;
+          error: { message: string } | null;
+        };
+        chunkRoundtrips += 1;
+        if (aliasError) {
+          // Tabela ainda não aplicada em algum ambiente: degrada para busca por nome.
+          errors.push(`alias de categoria indisponível: ${aliasError.message}`);
+        } else {
+          for (const row of aliasRows ?? []) {
+            if (row.external_key && !categoryByAlias.has(row.external_key)) {
+              categoryByAlias.set(row.external_key as string, row.category_id as string);
+            }
+          }
+        }
+
+        const unmatched = rawCategoryNames.filter((name) => !categoryByAlias.has(name));
+        if (unmatched.length > 0) {
+          const { data: nameRows, error: nameError } = await supabase
+            .from('categories')
+            .select('id,name')
+            .in('name', unmatched)
+            .is('deleted_at', null);
+          chunkRoundtrips += 1;
+          if (nameError) throw nameError;
+          for (const row of nameRows ?? []) {
+            if (row.name && !categoryByName.has(row.name)) {
+              categoryByName.set(row.name, row.id);
+            }
+          }
+        }
+      }
+
+      const resolveCategory = (raw: (typeof rawChunk)[number]): string | null =>
+        resolveCategoryId(raw, {
+          byAlias: categoryByAlias,
+          byName: categoryByName,
+          byLegacyId: categoryByLegacyId,
+        });
 
       let chunkCreated = 0;
       let chunkUpdated = 0;
@@ -515,10 +576,7 @@ async function upsertProducts(
         // Leaving it in the upsert payload 400s the entire chunk (PGRST204), so strip it.
         delete (item as Record<string, unknown>).variations;
         const existing = existingBySku.get(item.sku);
-        const rawCategoryId = rawChunk[itemIndex].category_id;
-        const resolvedCategoryId =
-          item.category_id ??
-          (typeof rawCategoryId === 'number' ? categoryByBitrixId.get(rawCategoryId) ?? null : null);
+        const resolvedCategoryId = item.category_id ?? resolveCategory(rawChunk[itemIndex]);
         item.category_id = resolvedCategoryId ?? existing?.category_id ?? null;
         item.supplier_id = item.supplier_id ?? existing?.supplier_id ?? null;
 
