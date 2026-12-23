@@ -19,9 +19,9 @@
       "currentBytes": 39646
     },
     "query-vendor": {
-      "maxBytes": 73727,
+      "maxBytes": 44136,
       "label": "TanStack Query",
-      "currentBytes": 77586
+      "currentBytes": 36780
     },
     "supabase-vendor": {
       "maxBytes": 257301,
