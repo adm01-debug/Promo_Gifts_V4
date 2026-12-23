@@ -1,6 +1,5 @@
 import type { SecretStatus } from '@/hooks/admin';
 
-const ALPHANUMERIC_TOKEN_RE = /^[a-z0-9]{10,60}$/i;
 const WHITESPACE_RE = /\s/;
 
 export interface ValidatorRule {

@@ -6,8 +6,11 @@ import { resolveSupabaseConnectionStatus } from '../connectionStatus';
 describe('Módulo Conexão - Testes de Lógica e Sanidade', () => {
   describe('Normalização de Secrets (Pre-Flight)', () => {
     it('deve remover aspas envolventes de URLs e tokens', () => {
-      const res = normalizeSecret('BITRIX24_WEBHOOK_URL', '"https://test.bitrix24.com/rest/"');
-      expect(res.value).toBe('https://test.bitrix24.com/rest/');
+      const res = normalizeSecret(
+        'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL',
+        '"https://abc.supabase.co/functions/v1/receive-quote-webhook"',
+      );
+      expect(res.value).toBe('https://abc.supabase.co/functions/v1/receive-quote-webhook');
       expect(res.changes).toContain('aspas envolventes removidas');
     });
 
