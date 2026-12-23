@@ -31,6 +31,7 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // modo de carregamento (isLoading) ou no layout legado sem filter bar.
     const sortTrigger = page.locator('[data-testid="catalog-sort-trigger"]').first();
     const grid = page.locator('[data-testid="virtualized-product-grid"]');
+    const gridContainer = grid;
 
     // 2. MudanÃ§a de ClassificaÃ§Ã£o (Sort)
     await sortTrigger.click();
@@ -40,23 +41,28 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     await expect(page).toHaveURL(/[?&]sortBy=price-asc/);
     await expect(grid).toBeVisible();
 
-    // 3. Mudança de ViewMode (Grid -> Lista).
-    // CONTRATO REAL: em /produtos a barra de filtros e o `InlineFilterBar`
-    // (StickyFilterBar.tsx), que expoe os botoes `aria-label="LayoutGrid"` e
-    // `aria-label="Lista"`. O `LayoutPopover` (`layout-popover-trigger` +
-    // `view-mode-*`) so e renderizado em Novidades, Reposicoes e Mockup, e o
-    // clique por coordenada no trigger sticky nunca estabiliza no CI.
-    const gridContainer = page.locator('[data-testid="virtualized-product-grid"]');
-    await expect(gridContainer).toBeVisible();
-    const listModeBtn = page.getByRole("button", { name: "Lista", exact: true });
-    await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
-    // O botao vive dentro da barra `sticky top-0` do container de scroll
-    // (VirtualizedProductGrid.tsx): o clique por coordenada entra em retry ate
-    // o timeout porque o scrollIntoView deixa o alvo fora da janela visivel.
-    // Foco + Enter exercita o contrato a11y real, sem `force: true`.
-    await listModeBtn.scrollIntoViewIfNeeded();
-    await listModeBtn.focus();
+    // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
+    // CONTRATO REAL (verificado no código): o `LayoutPopover` é renderizado
+    // pelo FiltersPage.tsx (~l.556, sem condicional), com o gatilho
+    // `layout-popover-trigger` e os botões `view-mode-<mode>` no portal. A
+    // `InlineFilterBar` do VirtualizedProductGrid NÃO aparece aqui porque
+    // FiltersPage passa `showFilterBar={false}` (l.645) — procurar o botão
+    // "Lista" nunca acha nada.
+    // O gatilho vive num header `sticky`; o clique por coordenada entra em
+    // retry até o timeout (“element is outside of the viewport”). Foco + Enter
+    // é o caminho a11y real do Radix Trigger — o mesmo fallback que o
+    // helper de produção `switchCatalogView` (e2e/catalog/helpers) usa.
+    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
+    await expect(layoutTrigger).toBeVisible({ timeout: 15_000 });
+    await layoutTrigger.scrollIntoViewIfNeeded();
+    await layoutTrigger.focus();
     await page.keyboard.press("Enter");
+
+    const listModeBtn = page.locator('[data-testid="view-mode-list"]');
+    await expect(listModeBtn).toBeVisible({ timeout: 10_000 });
+    await listModeBtn.click();
+    await expect(listModeBtn).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
 
     // Prova que a troca pegou: o container virtualizado (exclusivo do modo
     // grid) desmonta e a lista de produtos entra no lugar.
