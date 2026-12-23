@@ -7,6 +7,7 @@ import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { getFallback } from '@/components/layout/SkeletonLoaders';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { adminRoutes } from './admin-routes';
+import { crmRoutes } from './crm-routes';
 import { homeAndClientRoutes, notFoundRoute } from './client-routes';
 import { productRoutes } from './product-routes';
 import { publicRoutes } from './public-routes';
@@ -176,6 +177,7 @@ export function AppRoutes() {
           <Route element={<ProtectedAppLayout />}>
             {productRoutes}
             {quoteRoutes}
+            {crmRoutes}
             {adminRoutes}
             {toolsRoutes}
             {homeAndClientRoutes}

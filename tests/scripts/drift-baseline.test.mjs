@@ -151,6 +151,18 @@ describe('sanitizeReplayMigration', () => {
     }
   });
 
+  // A 20261226030000 confere os 17 tons de destino; o shadow do replay não tem dados.
+  it('neutraliza no replay a conferência de tons da 20261226030000 e preserva o resto', () => {
+    const fileName = '20261226030000_cores_mesmo_nome_mesmo_tom.sql';
+    const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');
+    const conferencia =
+      'IF (SELECT count(*) FROM _alvo a WHERE (SELECT count(*) FROM public.color_variations v WHERE v.name = a.nome AND v.is_active) <> 1) > 0 THEN';
+    const out = sanitizeReplayMigration(fileName, sql);
+    expect(out).not.toContain(conferencia);
+    expect(out.replace('IF false THEN -- replay: shadow sem dados, conferência só vale em produção', conferencia)).toBe(sql);
+    expect(() => sanitizeReplayMigration(fileName, 'SELECT 1;')).toThrow(/conferência de dados/);
+  });
+
   it('pula no replay a migration só de dados (shadow sem linhas) e falha fechado se ela ganhar DDL', () => {
     const fileName = '20261211011000_corrige_categoria_38_produtos.sql';
     const sql = readFileSync(join('supabase', 'migrations', fileName), 'utf8');

@@ -1,26 +1,24 @@
 {
- "gerado_em": "2026-12-07T18:52:26.983Z",
- "total": 111,
+ "gerado_em": "2026-12-21T12:56:18.529Z",
+ "total": 115,
  "sem_chamador": [
   "asia-ingestion",
   "bitrix-sync",
   "bulk-random-passwords",
-  "crm-callback-alerts",
+  "cart-concurrency",
+  "cart-limit",
+  "cart-rls",
   "e2e-cleanup",
   "health-check",
   "load-test",
   "magazine-public-react",
   "mcp-query",
   "migrate-helper",
-  "mockup-assistant",
+  "notify-quote-client-response",
   "product-webhook",
   "rate-limit-check",
   "receive-crm-callback",
   "send-notification",
-  "test-cart-concurrency",
-  "test-cart-limit",
-  "test-cart-rls",
-  "test-contract-orchestrator",
   "test-inventory-orchestrator",
   "verify-email",
   "word-magic"
@@ -80,7 +78,24 @@
    "sem_chamador": false
   },
   "anonymize-user": {
-   "linhas": 430,
+   "linhas": 454,
+   "segredos_lidos": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 1,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 1
+   },
+   "sem_chamador": false
+  },
+  "app-vitals-ingest": {
+   "linhas": 105,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -219,7 +234,7 @@
    "sem_chamador": false
   },
   "bulk-random-passwords": {
-   "linhas": 238,
+   "linhas": 239,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -232,6 +247,57 @@
     "cron": [],
     "e2e": 0,
     "ci_config": 1
+   },
+   "sem_chamador": true
+  },
+  "cart-concurrency": {
+   "linhas": 107,
+   "segredos_lidos": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
+   },
+   "sem_chamador": true
+  },
+  "cart-limit": {
+   "linhas": 91,
+   "segredos_lidos": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 1,
+    "ci_config": 0
+   },
+   "sem_chamador": true
+  },
+  "cart-rls": {
+   "linhas": 133,
+   "segredos_lidos": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
    },
    "sem_chamador": true
   },
@@ -256,9 +322,10 @@
    "sem_chamador": false
   },
   "check-login": {
-   "linhas": 182,
+   "linhas": 195,
    "segredos_lidos": [
     "CF_ORIGIN_SECRET",
+    "CSRF_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL",
     "TURNSTILE_SECRET_KEY"
@@ -273,6 +340,27 @@
    },
    "sem_chamador": false
   },
+  "ci-vitality-monitor": {
+   "linhas": 214,
+   "segredos_lidos": [
+    "CI_VITALITY_REPO",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL",
+    "WEBHOOK_DISPATCHER_SECRET"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 1,
+    "outras_edges": 0,
+    "cron": [
+     "ci-vitality-monitor"
+    ],
+    "e2e": 0,
+    "ci_config": 1
+   },
+   "sem_chamador": false
+  },
   "cleanup-notifications": {
    "linhas": 69,
    "segredos_lidos": [
@@ -283,7 +371,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 0,
+    "migrations": 1,
     "outras_edges": 0,
     "cron": [
      "cleanup-notifications"
@@ -306,7 +394,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 0,
+    "migrations": 1,
     "outras_edges": 0,
     "cron": [
      "cleanup-novelties"
@@ -317,7 +405,7 @@
    "sem_chamador": false
   },
   "cnpj-lookup": {
-   "linhas": 164,
+   "linhas": 185,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "CNPJA_API_KEY",
@@ -340,7 +428,7 @@
    "sem_chamador": false
   },
   "collections-watcher": {
-   "linhas": 152,
+   "linhas": 172,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -409,7 +497,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 0,
+    "migrations": 1,
     "outras_edges": 0,
     "cron": [
      "comparison-price-watcher"
@@ -485,7 +573,7 @@
    "sem_chamador": false
   },
   "connections-hub-audit": {
-   "linhas": 240,
+   "linhas": 242,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -519,7 +607,7 @@
    "sem_chamador": false
   },
   "crm-callback-alerts": {
-   "linhas": 206,
+   "linhas": 222,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -531,16 +619,18 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 0,
+    "migrations": 1,
     "outras_edges": 0,
-    "cron": [],
+    "cron": [
+     "crm_callback_alerts"
+    ],
     "e2e": 0,
     "ci_config": 1
    },
-   "sem_chamador": true
+   "sem_chamador": false
   },
   "crm-callback-reprocess": {
-   "linhas": 194,
+   "linhas": 174,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -584,6 +674,26 @@
   "detect-new-device": {
    "linhas": 152,
    "segredos_lidos": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 2,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
+   },
+   "sem_chamador": false
+  },
+  "dp-colaboradores-bridge": {
+   "linhas": 120,
+   "segredos_lidos": [
+    "EXTERNAL_DP_SERVICE_ROLE_KEY",
+    "EXTERNAL_DP_URL",
+    "LOG_CREDENTIAL_RESOLUTION",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -634,7 +744,7 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 6,
+    "e2e": 8,
     "ci_config": 3
    },
    "sem_chamador": true
@@ -661,7 +771,7 @@
    "sem_chamador": false
   },
   "elevenlabs-tts": {
-   "linhas": 136,
+   "linhas": 149,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "CSRF_SECRET",
@@ -735,7 +845,7 @@
    "chamada_em": {
     "src": 1,
     "migrations": 4,
-    "outras_edges": 1,
+    "outras_edges": 0,
     "cron": [],
     "e2e": 31,
     "ci_config": 1
@@ -773,7 +883,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 0,
+    "migrations": 1,
     "outras_edges": 0,
     "cron": [
      "favorites-watcher"
@@ -786,6 +896,26 @@
   "force-global-logout": {
    "linhas": 111,
    "segredos_lidos": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 1,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
+   },
+   "sem_chamador": false
+  },
+  "freight-quote": {
+   "linhas": 206,
+   "segredos_lidos": [
+    "ALLOW_HTTP_FETCH",
+    "LOGGI_FREIGHT_QUOTE_URL",
+    "LOGGI_SERVICE_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -818,7 +948,7 @@
    "sem_chamador": false
   },
   "generate-ad-image": {
-   "linhas": 388,
+   "linhas": 436,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "CSRF_SECRET",
@@ -879,7 +1009,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 3,
+    "migrations": 4,
     "outras_edges": 0,
     "cron": [
      "generate-blurhashes"
@@ -890,7 +1020,7 @@
    "sem_chamador": false
   },
   "generate-mockup": {
-   "linhas": 574,
+   "linhas": 582,
    "segredos_lidos": [
     "ANON_KEY",
     "SUPABASE_ANON_KEY",
@@ -978,7 +1108,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 4,
+    "migrations": 5,
     "outras_edges": 0,
     "cron": [
      "hash-product-images"
@@ -1045,7 +1175,7 @@
    "sem_chamador": false
   },
   "kit-ai-builder": {
-   "linhas": 256,
+   "linhas": 273,
    "segredos_lidos": [
     "AI_ROUTER_DISABLE",
     "ALLOW_HTTP_FETCH",
@@ -1234,7 +1364,7 @@
    "sem_chamador": false
   },
   "manage-users": {
-   "linhas": 488,
+   "linhas": 503,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1419,12 +1549,30 @@
     "SUPABASE_URL"
    ],
    "chamada_em": {
-    "src": 0,
+    "src": 1,
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
     "e2e": 0,
     "ci_config": 1
+   },
+   "sem_chamador": false
+  },
+  "notify-quote-client-response": {
+   "linhas": 118,
+   "segredos_lidos": [
+    "LOG_CREDENTIAL_RESOLUTION",
+    "PROMO_CHAMPIONS_WEBHOOK_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 0,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
    },
    "sem_chamador": true
   },
@@ -1441,7 +1589,7 @@
     "migrations": 0,
     "outras_edges": 0,
     "cron": [],
-    "e2e": 1,
+    "e2e": 2,
     "ci_config": 1
    },
    "sem_chamador": false
@@ -1463,7 +1611,7 @@
    "sem_chamador": false
   },
   "process-queue": {
-   "linhas": 83,
+   "linhas": 84,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1494,7 +1642,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 1,
+    "migrations": 2,
     "outras_edges": 0,
     "cron": [
      "process-scheduled-reports"
@@ -1592,10 +1740,11 @@
    "sem_chamador": false
   },
   "quote-sync-promo-champions": {
-   "linhas": 345,
+   "linhas": 596,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
-    "PROMO_CHAMPIONS_WEBHOOK_SECRET",
+    "PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL",
+    "QUOTE_SYNC_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1696,8 +1845,34 @@
    },
    "sem_chamador": false
   },
+  "run-workflow": {
+   "linhas": 315,
+   "segredos_lidos": [
+    "AI_ROUTER_DISABLE",
+    "ANON_KEY",
+    "EXTERNAL_PROMOBRIND_SERVICE_ROLE_KEY",
+    "EXTERNAL_PROMOBRIND_URL",
+    "EXTERNAL_SUPABASE_SERVICE_KEY",
+    "EXTERNAL_SUPABASE_SERVICE_ROLE_KEY",
+    "EXTERNAL_SUPABASE_URL",
+    "LOG_CREDENTIAL_RESOLUTION",
+    "LOVABLE_API_KEY",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "chamada_em": {
+    "src": 1,
+    "migrations": 0,
+    "outras_edges": 0,
+    "cron": [],
+    "e2e": 0,
+    "ci_config": 0
+   },
+   "sem_chamador": false
+  },
   "secrets-manager": {
-   "linhas": 433,
+   "linhas": 437,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "SUPABASE_ANON_KEY",
@@ -1715,7 +1890,7 @@
    "sem_chamador": false
   },
   "secure-upload": {
-   "linhas": 405,
+   "linhas": 406,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "SUPABASE_ANON_KEY",
@@ -1769,7 +1944,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 0,
+    "migrations": 1,
     "outras_edges": 0,
     "cron": [
      "send-digest"
@@ -1780,7 +1955,7 @@
    "sem_chamador": false
   },
   "send-notification": {
-   "linhas": 120,
+   "linhas": 149,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1798,7 +1973,7 @@
    "sem_chamador": true
   },
   "send-scheduled-reports": {
-   "linhas": 204,
+   "linhas": 205,
    "segredos_lidos": [
     "LOG_CREDENTIAL_RESOLUTION",
     "RESEND_API_KEY",
@@ -1809,7 +1984,7 @@
    ],
    "chamada_em": {
     "src": 0,
-    "migrations": 1,
+    "migrations": 2,
     "outras_edges": 0,
     "cron": [
      "send-scheduled-reports"
@@ -1820,7 +1995,7 @@
    "sem_chamador": false
   },
   "send-transactional-email": {
-   "linhas": 175,
+   "linhas": 190,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -1857,7 +2032,7 @@
    "sem_chamador": false
   },
   "step-up-verify": {
-   "linhas": 417,
+   "linhas": 420,
    "segredos_lidos": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1895,7 +2070,7 @@
    "sem_chamador": false
   },
   "sync-quote-bitrix": {
-   "linhas": 223,
+   "linhas": 323,
    "segredos_lidos": [
     "ALLOW_HTTP_FETCH",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -1913,76 +2088,6 @@
     "ci_config": 0
    },
    "sem_chamador": false
-  },
-  "test-cart-concurrency": {
-   "linhas": 109,
-   "segredos_lidos": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "chamada_em": {
-    "src": 0,
-    "migrations": 0,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 0,
-    "ci_config": 0
-   },
-   "sem_chamador": true
-  },
-  "test-cart-limit": {
-   "linhas": 94,
-   "segredos_lidos": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "chamada_em": {
-    "src": 0,
-    "migrations": 0,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 0,
-    "ci_config": 0
-   },
-   "sem_chamador": true
-  },
-  "test-cart-rls": {
-   "linhas": 140,
-   "segredos_lidos": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "chamada_em": {
-    "src": 0,
-    "migrations": 0,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 0,
-    "ci_config": 0
-   },
-   "sem_chamador": true
-  },
-  "test-contract-orchestrator": {
-   "linhas": 102,
-   "segredos_lidos": [
-    "LOG_CREDENTIAL_RESOLUTION",
-    "SIMULATION_BYPASS_KEY",
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "chamada_em": {
-    "src": 0,
-    "migrations": 0,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 0,
-    "ci_config": 0
-   },
-   "sem_chamador": true
   },
   "test-inventory-orchestrator": {
    "linhas": 72,
@@ -2130,7 +2235,7 @@
    "sem_chamador": false
   },
   "webhook-dispatcher": {
-   "linhas": 457,
+   "linhas": 490,
    "segredos_lidos": [
     "ANON_KEY",
     "LOG_CREDENTIAL_RESOLUTION",
@@ -2141,7 +2246,7 @@
    ],
    "chamada_em": {
     "src": 2,
-    "migrations": 6,
+    "migrations": 7,
     "outras_edges": 0,
     "cron": [],
     "e2e": 0,
@@ -2159,7 +2264,7 @@
    "chamada_em": {
     "src": 1,
     "migrations": 0,
-    "outras_edges": 1,
+    "outras_edges": 0,
     "cron": [],
     "e2e": 1,
     "ci_config": 2
@@ -2191,24 +2296,6 @@
     "ci_config": 1
    },
    "sem_chamador": true
-  },
-  "xbz-image-uploader": {
-   "linhas": 65,
-   "segredos_lidos": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL",
-    "WEBHOOK_DISPATCHER_SECRET"
-   ],
-   "chamada_em": {
-    "src": 0,
-    "migrations": 1,
-    "outras_edges": 0,
-    "cron": [],
-    "e2e": 0,
-    "ci_config": 0
-   },
-   "sem_chamador": false
   }
  }
 }
