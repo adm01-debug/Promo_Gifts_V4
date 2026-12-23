@@ -75,7 +75,48 @@ const REVIEWED_SECURITY_DEFINER_VIEWS = new Set([
   // secret_value, notes ou metadata. REVOKE em PUBLIC/anon, GRANT SELECT so
   // para authenticated. security_invoker=true deixaria a pagina admin sem dados.
   "public.v_integration_credentials_metadata",
+  // Revisadas em 2026-12-21 (gate live vermelho por 10 ERROR security_definer_view
+  // + 1 auth_users_exposed na main). Criterio medido com a chave publica (anon)
+  // no REST em 2026-12-21: 401 permission denied em todas as views internas
+  // (v_system_health_dashboard, vw_system_health_quick, vw_rupture_*,
+  // vw_ai_enrichment_status) e nas _bkp_*; 200 somente nas publicas por contrato.
+  //
+  // (a) Publicas do site (contrato ZD-09, migration 20261212010000, restauradas
+  //     em 20261223100000): projecao de preco/tecnica publicada, sem custo,
+  //     margem ou fornecedor. security_invoker=true quebraria a leitura anon
+  //     porque as tabelas-base nao tem GRANT para anon.
+  "public.v_products_min_price",
+  "public.v_site_price_bands",
+  "public.v_site_product_techniques",
+  // (b) Internas com security_invoker=false deliberado e guarda de papel dentro
+  //     do proprio corpo:
+  //     vw_rupture_live_divergence / vw_rupture_gap_purchase /
+  //     vw_rupture_confidence_audit: migration 20261207042000 — leem a matview
+  //     mv_stock_rupture_alert (sem GRANT para authenticated) e exigem
+  //     public.can_view_all_sales() no WHERE; vendedor recebe 0 linha em vez de
+  //     erro. security_invoker=true deixaria o painel de ruptura sem dados.
+  //     v_system_health_dashboard / vw_system_health_quick: migration
+  //     20261214130000 — filtro public.is_admin_or_above(auth.uid()) no WHERE
+  //     (auth.uid() IS NULL para cron/service_role).
+  "public.vw_rupture_live_divergence",
+  "public.vw_rupture_gap_purchase",
+  "public.vw_rupture_confidence_audit",
+  "public.v_system_health_dashboard",
+  "public.vw_system_health_quick",
+  // (c) vw_ai_enrichment_status: sem consumidor no app (so tipos), anon e
+  //     authenticated sem SELECT desde 20260716000030 (medido: 401 no REST);
+  //     lida so por service_role/cron do pipeline de IA.
+  "public.vw_ai_enrichment_status",
 ]);
+
+// auth_users_exposed: o advisor acusa qualquer view de public que cite
+// auth.users, mesmo com SELECT restrito e gate por papel. Revisada em
+// 2026-12-21: public.v_system_health_dashboard so referencia auth.users na
+// contagem agregada 'total_users' (count(*) FROM auth.users, conforme a
+// migration-mirror 20261019000000); nao projeta e-mail, nome nem credencial.
+// anon sem SELECT (401 no REST em 2026-12-21) e, desde 20261214130000, o corpo
+// exige public.is_admin_or_above(auth.uid()). Uma view nova continua bloqueando.
+const REVIEWED_AUTH_USERS_VIEWS = new Set(["public.v_system_health_dashboard"]);
 
 export function runCatalogChecks({ spawn = spawnSync, logger = console } = {}) {
   for (const script of CATALOG_CHECKS) {
@@ -197,6 +238,11 @@ export async function runLinter({
   const unreviewed = errors.filter((finding) => {
     const object = `${finding.metadata?.schema || ""}.${finding.metadata?.name || ""}`;
     const fnName = finding.metadata?.name || "";
+
+    // auth_users_exposed: revisadas via REVIEWED_AUTH_USERS_VIEWS
+    if (finding.name === "auth_users_exposed") {
+      return !REVIEWED_AUTH_USERS_VIEWS.has(object);
+    }
 
     // security_definer_view: revisadas via REVIEWED_SECURITY_DEFINER_VIEWS
     if (finding.name === "security_definer_view") {
