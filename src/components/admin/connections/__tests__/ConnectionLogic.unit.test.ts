@@ -6,8 +6,11 @@ import { resolveSupabaseConnectionStatus } from '../connectionStatus';
 describe('Módulo Conexão - Testes de Lógica e Sanidade', () => {
   describe('Normalização de Secrets (Pre-Flight)', () => {
     it('deve remover aspas envolventes de URLs e tokens', () => {
-      const res = normalizeSecret('BITRIX24_WEBHOOK_URL', '"https://test.bitrix24.com/rest/"');
-      expect(res.value).toBe('https://test.bitrix24.com/rest/');
+      const res = normalizeSecret(
+        'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL',
+        '"https://abc.supabase.co/functions/v1/receive-quote-webhook"',
+      );
+      expect(res.value).toBe('https://abc.supabase.co/functions/v1/receive-quote-webhook');
       expect(res.changes).toContain('aspas envolventes removidas');
     });
 
@@ -26,10 +29,13 @@ describe('Módulo Conexão - Testes de Lógica e Sanidade', () => {
       expect(res.changes).toContain('barra final removida');
     });
 
-    it('deve forçar barra final em Webhooks do Bitrix24', () => {
-      const res = normalizeSecret('BITRIX24_WEBHOOK_URL', 'https://test.bitrix24.com/rest/1/abc');
-      expect(res.value).toBe('https://test.bitrix24.com/rest/1/abc/');
-      expect(res.changes).toContain('barra final adicionada');
+    it('deve remover barra final duplicada ao colar URLs no cofre', () => {
+      const res = normalizeSecret(
+        'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL',
+        'https://abc.supabase.co/functions/v1/receive-quote-webhook/',
+      );
+      expect(res.value).toBe('https://abc.supabase.co/functions/v1/receive-quote-webhook');
+      expect(res.changes).toContain('barra final removida');
     });
   });
 
