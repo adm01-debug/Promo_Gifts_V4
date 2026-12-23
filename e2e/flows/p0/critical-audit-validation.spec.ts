@@ -2,14 +2,13 @@ import { test, expect } from "../../fixtures/test-base";
 import { gotoAndSettle, expectOnRoute } from "../../helpers/nav";
 import { loginAs } from "../../helpers/auth";
 import { expectVisibleByTestId } from "../../helpers/waits";
-import { switchCatalogView } from "../../catalog/helpers/swatch-view";
 
 /**
  * Abre o sort da toolbar e escolhe uma opção.
  *
  * Abrir o sort já pode deixar a toolbar fora da viewport (o catálogo restaura a
  * posição de scroll) — aí o `click` de ponteiro entra em retry até o timeout.
- * Mesmo tratamento de `switchCatalogView`: scroll + foco + Enter no trigger.
+ * Mesmo tratamento dado ao trigger do layout: scroll + foco + Enter.
  */
 async function openSortAndPick(
   page: import("@playwright/test").Page,
@@ -104,7 +103,16 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     // run 51252835105). `dispatchEvent` entrega o evento ao handler React
     // (`onClick` → `setViewMode`) sem geometria — o mesmo efeito que o usuário
     // produz, e o teste prova o resultado pelo estado da UI (grid desmonta).
-    await switchCatalogView(page, "list");
+    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
+    await expect(layoutTrigger).toBeVisible({ timeout: 15_000 });
+    await layoutTrigger.scrollIntoViewIfNeeded();
+    await layoutTrigger.focus();
+    await page.keyboard.press("Enter");
+    const listModeBtn = page.locator('[data-testid="view-mode-list"]');
+    await expect(listModeBtn).toBeVisible({ timeout: 10_000 });
+    await listModeBtn.dispatchEvent("click");
+    await page.keyboard.press("Escape");
+    await expect(gridContainer).toBeHidden({ timeout: 15_000 });
     const listName = page.locator('[data-testid="product-list-name"]').first();
 
     // `waitFor` lança em timeout (não retorna false) e, sem o catch, o skip
@@ -126,7 +134,6 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
 
     // Devolve o catalogo ao modo grid antes de sair: `viewMode` fica na URL e
     // o proximo teste (FAB) navega para /produtos herdando o modo lista.
-    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
     await layoutTrigger.scrollIntoViewIfNeeded();
     await layoutTrigger.focus();
     await page.keyboard.press("Enter");
