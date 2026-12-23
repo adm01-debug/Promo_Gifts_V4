@@ -67,7 +67,7 @@ export function FreightQuotePanel({ plan }: FreightQuotePanelProps) {
   const cepsValidos = CEP_RE.test(origem) && CEP_RE.test(destino);
   const cotando = state.kind === 'quoting';
   const podeCotar =
-    plan !== null && plan.status === 'ok' && cepsValidos && valor.trim().length > 0 && !cotando;
+    plan?.status === 'ok' && cepsValidos && valor.trim().length > 0 && !cotando;
 
   const cotar = () => {
     if (plan === null) return;
