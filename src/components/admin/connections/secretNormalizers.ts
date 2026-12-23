@@ -195,10 +195,7 @@ export function normalizeSecret(name: string, raw: string): NormalizationResult 
   ) {
     return normalizeJwt(raw);
   }
-  if (name === 'BITRIX24_WEBHOOK_URL') return normalizeBitrixWebhook(raw);
-  if (name === 'BITRIX24_DOMAIN') return normalizeBitrixDomain(raw);
-  if (name === 'BITRIX24_USER_ID') return normalizeDigitsOnly(raw);
-  if (name === 'BITRIX24_TOKEN') return normalizeSecretToken(raw);
+  if (name === 'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL') return normalizeHttpsUrl(raw);
   if (name === 'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL') return normalizeWebhookUrl(raw);
   if (name === 'QUOTE_SYNC_API_KEY') return normalizeSecretToken(raw);
   if (name === 'N8N_BASE_URL') return normalizeN8nBaseUrl(raw);
