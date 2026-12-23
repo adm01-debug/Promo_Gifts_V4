@@ -29,13 +29,22 @@ describe('componentes prontos continuam montados', () => {
 
   it('o simulador de preco monta as sugestoes de upsell apos o resultado', () => {
     const host = ler('src/components/pricing/ProductPriceSimulator.tsx');
-    expect(host).toContain('UpsellPlusPlus');
-    expect(host).toContain('<UpsellPlusPlus');
-    expect(host).toContain('availableTechniques={availableTechniques}');
-    // Sem handler os cartoes viram botao morto: cada sugestao tem que agir.
-    expect(host).toContain('onSuggestionClick={handleUpsellClick}');
+    expect(host).toContain("from './simulator/upsell/UpsellSection'");
+    expect(host).toContain('<UpsellSection');
+    // O host passa o handler de nova gravacao: sem ele o cartao viraria botao morto.
+    expect(host).toContain('onAddEngraving={handleStartAddEngraving}');
+    expect(host).toContain('onQuantityChange={setQuantity}');
+  });
+
+  it('a secao de upsell liga cartao, tecnicas e acao de cada sugestao', () => {
+    const secao = ler('src/components/pricing/simulator/upsell/UpsellSection.tsx');
+    expect(secao).toContain('<UpsellPlusPlus');
     // As tecnicas vem achatadas das print areas do produto selecionado.
-    expect(host).toContain('flattenProductTechniques(printAreas)');
+    expect(secao).toContain('flattenProductTechniques(printAreas)');
+    expect(secao).toContain('onSuggestionClick={handleSuggestionClick}');
+    // Cada tipo de sugestao precisa de acao real.
+    expect(secao).toContain("suggestion.type === 'quantity_tier'");
+    expect(secao).toContain('onAddEngraving()');
   });
 
   it('a preferencia que promete as sugestoes de upsell continua ligada', () => {
@@ -43,8 +52,8 @@ describe('componentes prontos continuam montados', () => {
     // consumidor. Se alguem trocar o default, o cartao some da tela sem aviso.
     const prefs = ler('src/hooks/simulation/useSimulatorPreferences.ts');
     expect(prefs).toContain('showUpsellSuggestions: true');
-    const host = ler('src/components/pricing/ProductPriceSimulator.tsx');
-    expect(host).toContain('preferences.showUpsellSuggestions &&');
+    const secao = ler('src/components/pricing/simulator/upsell/UpsellSection.tsx');
+    expect(secao).toContain('preferences.showUpsellSuggestions');
   });
 
   it('/estoque monta o painel preditivo de ruptura', () => {

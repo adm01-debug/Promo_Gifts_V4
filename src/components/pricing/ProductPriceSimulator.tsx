@@ -7,8 +7,6 @@ import {
   isDimensionRequiredError,
   useCustomizationPriceCalculator,
 } from '@/hooks/simulation/useCustomizationPrice';
-import { useExternalPrintAreas } from '@/hooks/simulation';
-import { useSimulatorPreferences } from '@/hooks/simulation/useSimulatorPreferences';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,10 +18,6 @@ import {
   ProductVariantSelector,
   TechniqueSelector,
   CustomizationOptions,
-  UpsellPlusPlus,
-  flattenProductTechniques,
-  QUANTITY_TIERS,
-  type UpsellSuggestion,
   formatCurrency,
   type Product,
   type ProductTechnique,
@@ -33,6 +27,7 @@ import {
 } from './simulator';
 import { EngravingList } from './simulator/EngravingList';
 import { MultiEngravingResult } from './simulator/MultiEngravingResult';
+import { UpsellSection } from './simulator/upsell/UpsellSection';
 
 interface ProductPriceSimulatorProps {
   className?: string;
@@ -127,10 +122,6 @@ export function ProductPriceSimulator({ className }: ProductPriceSimulatorProps)
 
   const MAX_ENGRAVINGS = 5;
 
-  const { preferences } = useSimulatorPreferences();
-  const { data: printAreas } = useExternalPrintAreas(selectedProduct?.id ?? null);
-  const availableTechniques = useMemo(() => flattenProductTechniques(printAreas), [printAreas]);
-
   // Fetch real variants from external DB
   const { data: dbVariants } = useQuery({
     queryKey: ['simulator-variants', selectedProduct?.id],
@@ -200,20 +191,6 @@ export function ProductPriceSimulator({ className }: ProductPriceSimulatorProps)
     setCurrentSizeOption(null);
     setCurrentTableCode(null);
   }, []);
-
-  const handleUpsellClick = useCallback(
-    (suggestion: UpsellSuggestion) => {
-      if (suggestion.type === 'quantity_tier') {
-        const nextTier = QUANTITY_TIERS.find((t) => t > quantity);
-        if (nextTier) setQuantity(nextTier);
-        return;
-      }
-      if (suggestion.type === 'add_position' || suggestion.type === 'technique_upgrade') {
-        handleStartAddEngraving();
-      }
-    },
-    [quantity, handleStartAddEngraving],
-  );
 
   const handleCancelAddEngraving = useCallback(() => {
     setMode('list');
@@ -492,20 +469,13 @@ export function ProductPriceSimulator({ className }: ProductPriceSimulatorProps)
               onQuantityChange={setQuantity}
             />
 
-            {preferences.showUpsellSuggestions && (
-              <UpsellPlusPlus
-                product={{
-                  id: selectedProduct.id,
-                  name: selectedProduct.name,
-                  price: selectedProduct.price,
-                  category_name: selectedProduct.category_name,
-                }}
-                currentEngravings={engravings}
-                availableTechniques={availableTechniques}
-                quantity={quantity}
-                onSuggestionClick={handleUpsellClick}
-              />
-            )}
+            <UpsellSection
+              product={selectedProduct}
+              engravings={engravings}
+              quantity={quantity}
+              onQuantityChange={setQuantity}
+              onAddEngraving={handleStartAddEngraving}
+            />
 
             {/* #9 — CTA Criar Orçamento */}
             <Button
