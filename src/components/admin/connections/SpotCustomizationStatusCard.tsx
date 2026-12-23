@@ -42,9 +42,9 @@ export function SpotCustomizationStatusCard() {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <span>
                   {isSpotBronzeStale(data)
-                    ? (data.raw_age_days === null
-                        ? 'Nenhum lote de preço de gravação recebido.'
-                        : `Último lote há ${data.raw_age_days} dias (limite ${SPOT_CUSTOMIZATION_STALE_DAYS}).`)
+                    ? data.raw_age_days === null
+                      ? 'Nenhum lote de preço de gravação recebido.'
+                      : `Último lote há ${data.raw_age_days} dias (limite ${SPOT_CUSTOMIZATION_STALE_DAYS}).`
                     : `Bronze em dia, mas os preços por produto (gold) estão parados há ${idadeEmDias(data.prices_last_updated_at) ?? '?'} dias (limite ${SPOT_CUSTOMIZATION_STALE_DAYS}) — a promoção não está rodando.`}{' '}
                   Os preços de gravação da Spot não estão sendo atualizados.
                 </span>
