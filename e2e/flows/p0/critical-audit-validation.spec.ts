@@ -36,7 +36,14 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await expect(grid).toBeVisible();
 
     // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
-    await page.locator('[data-testid="layout-popover-trigger"]').click();
+    //
+    // O popover só é renderizado em `>= sm` e vive numa barra `sticky`. Numa
+    // janela de CI baixa (720px) ele fica sob o header e/ou fora do viewport, e
+    // o clique nunca estabiliza. Viewport alto + scroll do gatilho resolvem.
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
+    await layoutTrigger.scrollIntoViewIfNeeded();
+    await layoutTrigger.click();
     await page.locator('[data-testid="view-mode-list"]').click();
     await page.keyboard.press("Escape");
 
