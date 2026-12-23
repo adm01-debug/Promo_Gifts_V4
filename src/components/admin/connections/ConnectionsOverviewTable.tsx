@@ -26,7 +26,6 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   RefreshCw,
   Database,
-  Briefcase,
   Workflow,
   Plug,
   Webhook,

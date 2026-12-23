@@ -1,4 +1,4 @@
-import { Database, Briefcase, Trophy, Workflow, Plug } from 'lucide-react';
+import { Database, Trophy, Workflow, Plug } from 'lucide-react';
 
 /**
  * Contrato canônico de chaves esperadas por feature.

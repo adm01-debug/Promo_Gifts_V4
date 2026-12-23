@@ -1,6 +1,5 @@
 import {
   Database,
-  Briefcase,
   Trophy,
   Workflow,
   Plug,
