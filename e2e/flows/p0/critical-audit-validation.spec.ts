@@ -20,7 +20,11 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await gotoAndSettle(page, "/produtos");
     await expectVisibleByTestId(page, "virtualized-product-grid");
 
-    const sortTrigger = page.locator('[data-testid="catalog-sort-trigger"]');
+    // Os controles de sort são renderizados no `InlineFilterBar`, DENTRO do
+    // container de scroll do grid — por isso o seletor é global (page) e não
+    // ancorado em `[data-testid="virtualized-product-grid"]`, que só existe no
+    // modo de carregamento (isLoading) ou no layout legado sem filter bar.
+    const sortTrigger = page.locator('[data-testid="catalog-sort-trigger"]').first();
     const grid = page.locator('[data-testid="virtualized-product-grid"]');
 
     // 2. Mudança de Classificação (Sort)
@@ -37,8 +41,14 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await page.keyboard.press("Escape");
 
     const listItem = page.locator('[data-testid="product-list-item-thumb"]').first();
+    // `waitFor` lança em timeout (não retorna false) e, sem o catch, o skip
+    // nunca acontecia: o teste falhava em vez de pular quando o ambiente não
+    // tem produtos.
+    await listItem
+      .waitFor({ state: "visible", timeout: 20_000 })
+      .catch(() => {});
     test.skip(
-      !(await listItem.waitFor({ state: "visible", timeout: 20_000 }).then(() => true).catch(() => false)),
+      !(await listItem.isVisible()),
       "Catálogo sem produtos no modo lista (dados ausentes no ambiente)",
     );
 
