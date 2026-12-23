@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b5d92bbb484d2d96e279a72786522d8f5f88a72a",
+  "commit": "bc074ef90b9f2194445a5f9d9e9dce22e93bf920",
   "branch": "main",
-  "data_commit": "2026-12-22T17:46:47-03:00",
+  "data_commit": "2026-12-23T00:28:19Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "bc074ef9",
+    "data": "2026-12-23",
+    "assunto": "fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)"
+   },
    {
     "sha": "b5d92bbb",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "e2d63032",
     "data": "2026-12-18",
     "assunto": "chore(test+edge): orçamento, kit, suítes SQL, contrato Champions e snapshots (6 PRs) (#5574)"
-   },
-   {
-    "sha": "19b61d91",
-    "data": "2026-12-18",
-    "assunto": "fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita (#5577)"
    }
   ],
-  "arquivos_mudados_7d": 272,
+  "arquivos_mudados_7d": 262,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 157
+    "mudancas": 156
    },
    {
     "pasta": "src/components/quotes",
@@ -207,19 +207,19 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 65
+    "mudancas": 64
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
     "mudancas": 16
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "package-lock.json",
     "mudancas": 14
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 13
+    "arquivo": "package.json",
+    "mudancas": 14
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",

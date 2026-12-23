@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b5d92bbb484d2d96e279a72786522d8f5f88a72a",
+  "sha": "bc074ef90b9f2194445a5f9d9e9dce22e93bf920",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-22 20:48 UTC",
+  "generated_at": "2026-12-23 00:47 UTC",
   "files_total": 13077,
   "code_files": 10781,
   "code_lines": 1539905
@@ -580770,10 +580770,19 @@
   }
  },
  "git": {
-  "sha": "b5d92bbb484d2d96e279a72786522d8f5f88a72a",
+  "sha": "bc074ef90b9f2194445a5f9d9e9dce22e93bf920",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "bc074ef",
+    "date": "2026-12-22",
+    "author": "adm01-debug",
+    "subject": "fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "b5d92bb",
     "date": "2026-12-22",
@@ -581199,15 +581208,6 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "2638b97",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas (#5570)",
-    "files": [
-     "docs/agentes/resgates/2026-12-17-dossie-disposicao-branches-prs.md"
-    ]
    }
   ],
   "hot_files": [
@@ -581226,6 +581226,10 @@
    [
     "vercel.json",
     2
+   ],
+   [
+    "package-lock.json",
+    1
    ],
    [
     ".security/policies-baseline.json",
@@ -581285,10 +581289,6 @@
    ],
    [
     "src/components/quotes/QuotesStatusChips.tsx",
-    1
-   ],
-   [
-    "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
     1
    ]
   ]
