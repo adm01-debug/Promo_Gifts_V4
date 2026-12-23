@@ -3093,6 +3093,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/admin/connections/KeysValidationTab.tsx": [
+   "src/components/admin/connections/keysValidationGroups.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -3149,6 +3150,24 @@
    "src/lib/security/sanitize-error.ts"
   ],
   "src/components/admin/connections/N8nTab.tsx": [
+   "src/components/admin/connections/ConnectionStatusBadge.tsx",
+   "src/components/admin/connections/ConnectionTestDetailsDialog.tsx",
+   "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
+   "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
+   "src/components/admin/connections/LastTestLine.tsx",
+   "src/components/admin/connections/RefreshFromDbButton.tsx",
+   "src/components/admin/connections/RetestButton.tsx",
+   "src/components/admin/connections/RetestCooldownSelector.tsx",
+   "src/components/admin/connections/SecretField.tsx",
+   "src/components/admin/connections/TestProgressIndicator.tsx",
+   "src/components/admin/connections/secretValidators.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/admin/index.ts",
+   "src/hooks/intelligence/index.ts"
+  ],
+  "src/components/admin/connections/PromoChampionsTab.tsx": [
+   "src/components/admin/connections/ConnectionPreflightAlert.tsx",
    "src/components/admin/connections/ConnectionStatusBadge.tsx",
    "src/components/admin/connections/ConnectionTestDetailsDialog.tsx",
    "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
@@ -15142,6 +15161,7 @@
    "src/components/admin/connections/KeysValidationTab.tsx",
    "src/components/admin/connections/McpTab.tsx",
    "src/components/admin/connections/N8nTab.tsx",
+   "src/components/admin/connections/PromoChampionsTab.tsx",
    "src/components/admin/connections/SecretsManagerHealthPanel.tsx",
    "src/components/admin/connections/SeverityFilterContext.tsx",
    "src/components/admin/connections/SeverityFilterToolbar.tsx",

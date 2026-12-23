@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f4764032609db0c5ece66be319134d31a1075c04",
+  "sha": "3e64348123434f8a6ba21c63f2bb346f55881cc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-23 08:18 UTC",
-  "files_total": 13085,
-  "code_files": 10785,
-  "code_lines": 1540184
+  "generated_at": "2026-12-23 08:22 UTC",
+  "files_total": 13090,
+  "code_files": 10790,
+  "code_lines": 1540933
  },
  "version": "1.3.2",
- "facts_hash": "83085d8f96def07f",
+ "facts_hash": "6d195b119974662c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,8 +1186,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4192,
-   ".ts": 3667,
-   ".tsx": 2430,
+   ".ts": 3669,
+   ".tsx": 2433,
    ".mjs": 470,
    ".py": 27,
    ".js": 7
@@ -131794,6 +131794,13 @@
    },
    {
     "path": "/produto/:id",
+    "component": "QuickQuoteFAB",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx"
+   },
+   {
+    "path": "/produto/:id",
     "component": "ValidProductIdRoute",
     "guard": "",
     "roles": [],
@@ -131805,6 +131812,13 @@
     "guard": "",
     "roles": [],
     "file": "src/routes/product-routes.tsx"
+   },
+   {
+    "path": "/produtos",
+    "component": "QuickQuoteFAB",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx"
    },
    {
     "path": "/produtos",
@@ -132293,7 +132307,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2049,
+  "components_count": 2053,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -137410,7 +137424,7 @@
   {
    "module": "e2e",
    "files": 643,
-   "lines": 78422,
+   "lines": 78519,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -138118,8 +138132,8 @@
   },
   {
    "module": "src/components",
-   "files": 1764,
-   "lines": 333266,
+   "files": 1768,
+   "lines": 333744,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -138481,7 +138495,7 @@
   {
    "module": "src/hooks",
    "files": 754,
-   "lines": 122926,
+   "lines": 122932,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -139059,8 +139073,8 @@
   },
   {
    "module": "src/pages",
-   "files": 488,
-   "lines": 104616,
+   "files": 489,
+   "lines": 104675,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -139622,7 +139636,7 @@
   {
    "module": "src/types",
    "files": 30,
-   "lines": 4869,
+   "lines": 4878,
    "tables": [],
    "exports": [
     "advancedFilters.ts: ColorOption, CategoryOption, TechniqueOption, SupplierOption, MaterialOption, StockFilterOption",
@@ -139859,7 +139873,7 @@
   {
    "module": "supabase/functions",
    "files": 303,
-   "lines": 55307,
+   "lines": 55407,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -150980,7 +150994,7 @@
     "file": "supabase/functions/connection-tester/index.ts",
     "name": "BodySchema",
     "kind": "object",
-    "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"bitrix24\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
+    "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"bitrix24\", \"promo_champions\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -152684,6 +152698,11 @@
     "values": "health | operation"
    },
    {
+    "file": "src/components/admin/connections/keysValidationGroups.ts",
+    "name": "Severity",
+    "values": "optional | recommended | required"
+   },
+   {
     "file": "src/components/admin/connections/secretErrors.ts",
     "name": "SecretErrorCategory",
     "values": "conflict | network | permission | rate_limit | server | timeout | unknown | validation | whitelist"
@@ -153281,7 +153300,7 @@
    {
     "file": "src/hooks/intelligence/useConnectionTester.ts",
     "name": "ConnectionType",
-    "values": "bitrix24 | mcp | n8n | supabase | webhook_outbound"
+    "values": "bitrix24 | mcp | n8n | promo_champions | supabase | webhook_outbound"
    },
    {
     "file": "src/hooks/intelligence/useConnectionTester.ts",
@@ -154366,7 +154385,7 @@
    {
     "file": "supabase/functions/_shared/connection-timeouts.ts",
     "name": "ConnectionType",
-    "values": "supabase | bitrix24 | n8n | mcp | webhook_outbound"
+    "values": "supabase | bitrix24 | promo_champions | n8n | mcp | webhook_outbound"
    },
    {
     "file": "supabase/functions/_shared/createEdge.ts",
@@ -161305,6 +161324,10 @@
    },
    {
     "file": "supabase/functions/_shared/connection-test-runner.ts",
+    "msg": "QUOTE_SYNC_API_KEY ausente — configure no cofre do projeto (mesmo valor do Promo Champions)"
+   },
+   {
+    "file": "supabase/functions/_shared/connection-test-runner.ts",
     "msg": "URL ausente"
    },
    {
@@ -163318,6 +163341,10 @@
    {
     "file": "src/components/admin/connections/ZoneSection.tsx",
     "text": "* Tom semântico do header — afeta apenas o ícone + barra lateral */"
+   },
+   {
+    "file": "src/components/admin/connections/keysValidationGroups.ts",
+    "text": "limite de 500 linhas do gate de tamanho de arquivo."
    },
    {
     "file": "src/components/admin/connections/pendingDestructiveCounts.ts",
@@ -195424,6 +195451,12 @@
     "kind": "escreve"
    },
    {
+    "file": "src/components/admin/connections/PromoChampionsTab.tsx",
+    "field": "status",
+    "value": "active",
+    "kind": "escreve"
+   },
+   {
     "file": "src/components/admin/connections/RotateSecretConfirmDialog.tsx",
     "field": "type",
     "value": "spring",
@@ -195457,6 +195490,12 @@
     "file": "src/components/admin/connections/SecretField.utils.ts",
     "field": "type",
     "value": "bitrix24",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/admin/connections/SecretField.utils.ts",
+    "field": "type",
+    "value": "promo_champions",
     "kind": "escreve"
    },
    {
@@ -205332,6 +205371,12 @@
    {
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "field": "type",
+    "value": "promo_champions",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/connection-test-runner.ts",
+    "field": "type",
     "value": "n8n",
     "kind": "compara"
    },
@@ -205362,6 +205407,12 @@
    {
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "field": "type",
+    "value": "promo_champions",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/connection-test-runner.ts",
+    "field": "type",
     "value": "n8n",
     "kind": "compara"
    },
@@ -205381,6 +205432,12 @@
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "field": "type",
     "value": "bitrix24",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/connection-test-runner.ts",
+    "field": "type",
+    "value": "promo_champions",
     "kind": "compara"
    },
    {
@@ -223867,19 +223924,19 @@
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Auditoria Técnica - Fluxos Críticos"
+    "name": "Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos"
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Fluxo: Login -> Catálogo -> Filtros -> Estabilidade de Layout"
+    "name": "Fluxo: Login -> CatÃ¡logo -> Filtros -> Estabilidade de Layout"
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Estabilidade Visual: FAB de Ações Rápidas vs Voltar ao Topo"
+    "name": "Estabilidade Visual: FAB de AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas vs Voltar ao Topo"
    },
    {
     "file": "e2e/flows/p0/critical-audit-validation.spec.ts",
-    "name": "Fluxo Completo: Catálogo -> Detalhe -> Novo Orçamento"
+    "name": "Fluxo Completo: CatÃƒÂ¡logo -> Detalhe -> Novo OrÃƒÂ§amento"
    },
    {
     "file": "e2e/freight/simulator.spec.ts",
@@ -239206,6 +239263,18 @@
     "name": "lista o título e a contagem quando há posições"
    },
    {
+    "file": "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
+    "name": "VirtualizedProductGrid — cor do card no fan-out"
+   },
+   {
+    "file": "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
+    "name": "entrega a cor do próprio card, não a primeira cor do produto"
+   },
+   {
+    "file": "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
+    "name": "card sem fan-out não define cor"
+   },
+   {
     "file": "src/components/products/__tests__/swatchSizing.adversarial.test.ts",
     "name": "swatchSizing — robustez a inputs adversariais (hardening)"
    },
@@ -240168,6 +240237,22 @@
    {
     "file": "src/components/quotes/__tests__/PdfGenerationDialog.print.test.tsx",
     "name": "help dialog: botão "
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
+    "name": "QuickQuoteFAB leva o produto corrente para o orçamento"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
+    "name": "na rota /produto/:id, "
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
+    "name": "fora da página de produto, continua abrindo o wizard sem parâmetro"
+   },
+   {
+    "file": "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
+    "name": "a prop explícita vence o id da rota"
    },
    {
     "file": "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx",
@@ -269714,6 +269799,26 @@
     "name": "clicar em "
    },
    {
+    "file": "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
+    "name": "a barra de ações do catálogo não pode sair da tela"
+   },
+   {
+    "file": "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
+    "name": "a linha de controles quebra em vez de transbordar"
+   },
+   {
+    "file": "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
+    "name": "o botão de layout continua montado nessa barra"
+   },
+   {
+    "file": "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
+    "name": "o body segue com overflow-x: clip — a correção é não transbordar, não soltar a guarda"
+   },
+   {
+    "file": "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
+    "name": "o grupo de busca, ordenacao e acoes quebra linha em vez de encolher"
+   },
+   {
     "file": "src/pages/products/__tests__/ProductDetail.intelligence.test.ts",
     "name": "ProductDetail monta ProductIntelligence"
    },
@@ -276396,6 +276501,18 @@
    {
     "file": "supabase/functions/_shared/connection-test-runner.test.ts",
     "name": "validateUrlFormat: mcp aceita qualquer string não-vazia (sem regra específica)"
+   },
+   {
+    "file": "supabase/functions/_shared/connection-test-runner.test.ts",
+    "name": "validateUrlFormat: promo_champions https → null"
+   },
+   {
+    "file": "supabase/functions/_shared/connection-test-runner.test.ts",
+    "name": "validateUrlFormat: promo_champions sem https → URL_MALFORMED"
+   },
+   {
+    "file": "supabase/functions/_shared/connection-test-runner.test.ts",
+    "name": "validateUrlFormat: promo_champions vazia → URL_MALFORMED"
    },
    {
     "file": "supabase/functions/_shared/createEdge.test.ts",
@@ -364684,6 +364801,10 @@
       "compara:supabase/functions/_shared/connection-test-runner.ts",
       "escreve:src/components/admin/connections/SecretField.utils.ts"
      ],
+     "promo_champions": [
+      "compara:supabase/functions/_shared/connection-test-runner.ts",
+      "escreve:src/components/admin/connections/SecretField.utils.ts"
+     ],
      "mcp": [
       "compara:supabase/functions/_shared/connection-test-runner.ts",
       "escreve:src/components/admin/connections/SecretField.utils.ts"
@@ -365709,6 +365830,7 @@
       "escreve:src/components/admin/connections/Bitrix24Tab.tsx",
       "escreve:src/components/admin/connections/ConnectionStatusBadge.tsx",
       "escreve:src/components/admin/connections/N8nTab.tsx",
+      "escreve:src/components/admin/connections/PromoChampionsTab.tsx",
       "escreve:src/components/admin/security/keys/useMcpKeys.ts",
       "escreve:src/components/workflows/workflowModel.ts",
       "escreve:src/hooks/products/useNovelties.helpers.ts",
@@ -373034,8 +373156,8 @@
    "src/components/admin/connections/ConnectionRowSourceBadge.tsx",
    "src/components/admin/connections/DataSourceDebugTab.tsx",
    "src/components/admin/connections/ExpectedKeysMatchPanel.tsx",
-   "src/components/admin/connections/KeysValidationTab.tsx",
    "src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx",
+   "src/components/admin/connections/keysValidationGroups.ts",
    "src/components/admin/connections/secretImpactMap.ts",
    "src/components/admin/connections/secretNormalizers.ts",
    "src/components/admin/connections/secretValidators.ts",
@@ -415629,19 +415751,24 @@
   },
   "e2e/flows/p0/critical-audit-validation.spec.ts": {
    "path": "e2e/flows/p0/critical-audit-validation.spec.ts",
-   "lines": 129,
+   "lines": 226,
    "is_test": true,
-   "rule_comments": [
-    "4. Ao trocar o sort de novo, o viewMode NÃO pode oscilar de volta p/ grid."
-   ],
    "temporal": [
-    "!(await listItem.waitFor({ state: \"visible\", timeout: 20_000 }).then(() => true).catch(() => false)),"
+    ".waitFor({ state: \"visible\", timeout: 20_000 })",
+    "await expect(fab).toBeVisible({ timeout: 15_000 });",
+    "await expect(gridContainer).toBeHidden({ timeout: 15_000 });",
+    "await expect(gridContainer).toBeVisible({ timeout: 15_000 });",
+    "await expect(gridModeBtn).toBeVisible({ timeout: 10_000 });",
+    "await expect(layoutTrigger).toBeVisible({ timeout: 15_000 });",
+    "await expect(listModeBtn).toBeVisible({ timeout: 10_000 });",
+    "await expect(page.getByTestId(\"view-mode-grid\")).toBeVisible({ timeout: 10_000 });",
+    "await expect(trigger).toBeVisible({ timeout: 15_000 });"
    ],
    "tests": [
-    "Auditoria Técnica - Fluxos Críticos",
-    "Fluxo: Login -> Catálogo -> Filtros -> Estabilidade de Layout",
-    "Estabilidade Visual: FAB de Ações Rápidas vs Voltar ao Topo",
-    "Fluxo Completo: Catálogo -> Detalhe -> Novo Orçamento"
+    "Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos",
+    "Fluxo: Login -> CatÃ¡logo -> Filtros -> Estabilidade de Layout",
+    "Estabilidade Visual: FAB de AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas vs Voltar ao Topo",
+    "Fluxo Completo: CatÃƒÂ¡logo -> Detalhe -> Novo OrÃƒÂ§amento"
    ]
   },
   "e2e/freight/simulator.spec.ts": {
@@ -438068,7 +438195,7 @@
   },
   "src/components/admin/connections/ConnectionsOverviewFilters.tsx": {
    "path": "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
-   "lines": 273,
+   "lines": 275,
    "exports": [
     "function ConnectionsOverviewFilters"
    ],
@@ -438685,7 +438812,7 @@
   },
   "src/components/admin/connections/KeysValidationTab.tsx": {
    "path": "src/components/admin/connections/KeysValidationTab.tsx",
-   "lines": 599,
+   "lines": 465,
    "exports": [
     "function KeysValidationTab"
    ],
@@ -438745,8 +438872,7 @@
      "value": "ok",
      "kind": "compara"
     }
-   ],
-   "uses_service_role": true
+   ]
   },
   "src/components/admin/connections/KpiExplainTooltip.tsx": {
    "path": "src/components/admin/connections/KpiExplainTooltip.tsx",
@@ -438858,6 +438984,20 @@
    "lines": 183,
    "exports": [
     "function N8nTab"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "active",
+     "kind": "escreve"
+    }
+   ]
+  },
+  "src/components/admin/connections/PromoChampionsTab.tsx": {
+   "path": "src/components/admin/connections/PromoChampionsTab.tsx",
+   "lines": 186,
+   "exports": [
+    "function PromoChampionsTab"
    ],
    "status_values": [
     {
@@ -438979,7 +439119,7 @@
   },
   "src/components/admin/connections/SecretField.utils.ts": {
    "path": "src/components/admin/connections/SecretField.utils.ts",
-   "lines": 75,
+   "lines": 76,
    "exports": [
     "function mapConnectionToTester",
     "function formatRelative",
@@ -438995,6 +439135,11 @@
     {
      "field": "type",
      "value": "bitrix24",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "promo_champions",
      "kind": "escreve"
     },
     {
@@ -439429,7 +439574,7 @@
   },
   "src/components/admin/connections/ZoneCommandPalette.tsx": {
    "path": "src/components/admin/connections/ZoneCommandPalette.tsx",
-   "lines": 238,
+   "lines": 244,
    "exports": [
     "interface ZoneCommandEntry",
     "const DEFAULT_MODULES",
@@ -439515,6 +439660,26 @@
    ],
    "doc": "incidentZoneMapping — Onda 14 Mapeia incidentes para a zona semântica relevante de /admin/conexoes: - \"health\" → questões de saúde imediata (conexão caída, webhook auto-disabled, falhas de teste). - \"operation\" → questões operacionais/cron (auto-test parado, janela de falha, secret stale/rotação). U …"
   },
+  "src/components/admin/connections/keysValidationGroups.ts": {
+   "path": "src/components/admin/connections/keysValidationGroups.ts",
+   "lines": 165,
+   "exports": [
+    "type Severity",
+    "type ExpectedKey",
+    "type FeatureGroup",
+    "const FEATURE_GROUPS"
+   ],
+   "enums": [
+    {
+     "name": "Severity",
+     "values": "optional | recommended | required"
+    }
+   ],
+   "rule_comments": [
+    "limite de 500 linhas do gate de tamanho de arquivo."
+   ],
+   "uses_service_role": true
+  },
   "src/components/admin/connections/pendingDestructiveCounts.ts": {
    "path": "src/components/admin/connections/pendingDestructiveCounts.ts",
    "lines": 47,
@@ -439581,7 +439746,7 @@
   },
   "src/components/admin/connections/secretImpactMap.ts": {
    "path": "src/components/admin/connections/secretImpactMap.ts",
-   "lines": 221,
+   "lines": 245,
    "exports": [
     "interface SecretImpact",
     "const SECRET_IMPACT_MAP",
@@ -439597,7 +439762,7 @@
   },
   "src/components/admin/connections/secretNormalizers.ts": {
    "path": "src/components/admin/connections/secretNormalizers.ts",
-   "lines": 197,
+   "lines": 211,
    "exports": [
     "interface NormalizationResult",
     "function normalizeSecret"
@@ -439624,7 +439789,7 @@
   },
   "src/components/admin/connections/secretValidators.ts": {
    "path": "src/components/admin/connections/secretValidators.ts",
-   "lines": 291,
+   "lines": 307,
    "exports": [
     "interface ValidatorRule",
     "interface ValidationResult",
@@ -439652,7 +439817,7 @@
   },
   "src/components/admin/connections/secretWhitelist.ts": {
    "path": "src/components/admin/connections/secretWhitelist.ts",
-   "lines": 98,
+   "lines": 102,
    "exports": [
     "const ALLOWED_SECRET_NAMES",
     "const ALLOWED_SECRET_PREFIXES",
@@ -460130,7 +460295,7 @@
   },
   "src/components/products/VirtualizedProductGrid.tsx": {
    "path": "src/components/products/VirtualizedProductGrid.tsx",
-   "lines": 471,
+   "lines": 472,
    "exports": [
     "const VirtualizedProductGrid"
    ],
@@ -460957,6 +461122,17 @@
     "não renderiza nada quando não há posições",
     "mostra skeleton enquanto carrega",
     "lista o título e a contagem quando há posições"
+   ]
+  },
+  "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx": {
+   "path": "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
+   "lines": 99,
+   "is_test": true,
+   "doc": "FAN-OUT DE COR — o card de um produto filtrado por cor precisa abrir o detalhe NA cor daquele card. Regressão coberta: `VirtualizedProductGrid` montava o deep-link com `product.colors[0].name`, ou seja, a primeira cor do produto — todos os cards de cor do mesmo produto caíam no mesmo `?cor=`. A cor …",
+   "tests": [
+    "VirtualizedProductGrid — cor do card no fan-out",
+    "entrega a cor do próprio card, não a primeira cor do produto",
+    "card sem fan-out não define cor"
    ]
   },
   "src/components/products/__tests__/swatchSizing.adversarial.test.ts": {
@@ -462094,7 +462270,7 @@
   },
   "src/components/quotes/QuickQuoteFAB.tsx": {
    "path": "src/components/quotes/QuickQuoteFAB.tsx",
-   "lines": 230,
+   "lines": 236,
    "exports": [
     "function QuickQuoteFAB"
    ],
@@ -463416,6 +463592,40 @@
     "cenário watchdog-timeout: iframe.onload nunca dispara → help ",
     "emite print_start com browser detectado",
     "help dialog: botão "
+   ]
+  },
+  "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx": {
+   "path": "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
+   "lines": 88,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/produto/:id",
+     "component": "QuickQuoteFAB",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/produtos",
+     "component": "QuickQuoteFAB",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/produto/:id",
+     "component": "QuickQuoteFAB",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "rule_comments": [
+    "e o P0 `critical-audit-validation.spec.ts:140` (`toHaveURL(/productId=/)`)"
+   ],
+   "tests": [
+    "QuickQuoteFAB leva o produto corrente para o orçamento",
+    "na rota /produto/:id, ",
+    "fora da página de produto, continua abrindo o wizard sem parâmetro",
+    "a prop explícita vence o id da rota"
    ]
   },
   "src/components/quotes/__tests__/QuoteApprovalLinkButton.test.tsx": {
@@ -476527,7 +476737,7 @@
   },
   "src/hooks/intelligence/useConnectionTester.ts": {
    "path": "src/hooks/intelligence/useConnectionTester.ts",
-   "lines": 173,
+   "lines": 179,
    "exports": [
     "type ConnectionType",
     "type ErrorKind",
@@ -476540,7 +476750,7 @@
    "enums": [
     {
      "name": "ConnectionType",
-     "values": "bitrix24 | mcp | n8n | supabase | webhook_outbound"
+     "values": "bitrix24 | mcp | n8n | promo_champions | supabase | webhook_outbound"
     },
     {
      "name": "ErrorKind",
@@ -506506,7 +506716,7 @@
   },
   "src/pages/admin/AdminConexoesPage.tsx": {
    "path": "src/pages/admin/AdminConexoesPage.tsx",
-   "lines": 403,
+   "lines": 408,
    "exports": [
     "function AdminConexoesPage"
    ],
@@ -513270,6 +513480,21 @@
     "FiltersPage / erro de catálogo (etapa 075)",
     "com erro ativo NÃO mostra ",
     "clicar em "
+   ]
+  },
+  "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts": {
+   "path": "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
+   "lines": 54,
+   "is_test": true,
+   "rule_comments": [
+    "* Guarda do P0 `critical-audit-validation.spec.ts:46`."
+   ],
+   "tests": [
+    "a barra de ações do catálogo não pode sair da tela",
+    "a linha de controles quebra em vez de transbordar",
+    "o botão de layout continua montado nessa barra",
+    "o body segue com overflow-x: clip — a correção é não transbordar, não soltar a guarda",
+    "o grupo de busca, ordenacao e acoes quebra linha em vez de encolher"
    ]
   },
   "src/pages/products/__tests__/ProductDetail.intelligence.test.ts": {
@@ -520566,7 +520791,7 @@
   },
   "src/types/product-catalog.ts": {
    "path": "src/types/product-catalog.ts",
-   "lines": 292,
+   "lines": 301,
    "exports": [
     "interface ProductColor",
     "interface Product",
@@ -523079,7 +523304,7 @@
   },
   "supabase/functions/_shared/connection-test-runner.test.ts": {
    "path": "supabase/functions/_shared/connection-test-runner.test.ts",
-   "lines": 147,
+   "lines": 176,
    "is_test": true,
    "doc": "Testes para `validateUrlFormat` em connection-test-runner.ts (Issue 2 do post-mortem 2026-05-22 — CRM bridge URL malformada). Cobre os 6 cenários da spec original: 1. URL Supabase válida 2. URL do Dashboard (anti-padrão #1 que causou o incidente) 3. URL com trailing slash 4. URL com path 5. URL vazi …",
    "tests": [
@@ -523098,12 +523323,15 @@
     "validateUrlFormat: n8n sem protocolo → URL_MALFORMED",
     "validateUrlFormat: webhook_outbound https → null",
     "validateUrlFormat: webhook_outbound sem protocolo → URL_MALFORMED",
-    "validateUrlFormat: mcp aceita qualquer string não-vazia (sem regra específica)"
+    "validateUrlFormat: mcp aceita qualquer string não-vazia (sem regra específica)",
+    "validateUrlFormat: promo_champions https → null",
+    "validateUrlFormat: promo_champions sem https → URL_MALFORMED",
+    "validateUrlFormat: promo_champions vazia → URL_MALFORMED"
    ]
   },
   "supabase/functions/_shared/connection-test-runner.ts": {
    "path": "supabase/functions/_shared/connection-test-runner.ts",
-   "lines": 383,
+   "lines": 447,
    "exports": [
     "type TriggeredBy",
     "type ErrorKind",
@@ -523146,6 +523374,7 @@
    },
    "errors": [
     "Base URL ausente",
+    "QUOTE_SYNC_API_KEY ausente — configure no cofre do projeto (mesmo valor do Promo Champions)",
     "URL ausente",
     "URL/key ausente — configure as credenciais primeiro",
     "Webhook URL ausente"
@@ -523178,6 +523407,11 @@
     },
     {
      "field": "type",
+     "value": "promo_champions",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
      "value": "n8n",
      "kind": "compara"
     },
@@ -523203,6 +523437,11 @@
     },
     {
      "field": "type",
+     "value": "promo_champions",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
      "value": "n8n",
      "kind": "compara"
     },
@@ -523219,6 +523458,11 @@
     {
      "field": "type",
      "value": "bitrix24",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "promo_champions",
      "kind": "compara"
     },
     {
@@ -523258,7 +523502,7 @@
   },
   "supabase/functions/_shared/connection-timeouts.ts": {
    "path": "supabase/functions/_shared/connection-timeouts.ts",
-   "lines": 28,
+   "lines": 29,
    "exports": [
     "type ConnectionType",
     "const DEFAULT_TIMEOUTS_MS",
@@ -523269,7 +523513,7 @@
    "enums": [
     {
      "name": "ConnectionType",
-     "values": "supabase | bitrix24 | n8n | mcp | webhook_outbound"
+     "values": "supabase | bitrix24 | promo_champions | n8n | mcp | webhook_outbound"
     }
    ],
    "params": [
@@ -526941,7 +527185,7 @@
     {
      "name": "BodySchema",
      "kind": "object",
-     "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"bitrix24\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
+     "body": "{ action: z.enum([\"test\", \"last_test\", \"test_history\", \"last_test_full\", \"consecutive_failures_overview\"]).optional().default(\"test\"), type: z.enum([\"supabase\", \"bitrix24\", \"promo_champions\", \"n8n\", \"mcp\", \"webhook_outbound\"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum([\"promobrind\", \"crm\"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }",
      "refines": [],
      "chain": []
     }
@@ -533522,7 +533766,7 @@
   },
   "supabase/functions/secrets-manager/index.ts": {
    "path": "supabase/functions/secrets-manager/index.ts",
-   "lines": 437,
+   "lines": 443,
    "tables": [
     {
      "table": "user_roles",
@@ -580796,10 +581040,45 @@
   }
  },
  "git": {
-  "sha": "f4764032609db0c5ece66be319134d31a1075c04",
+  "sha": "3e64348123434f8a6ba21c63f2bb346f55881cc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3e64348",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "fix(catalogo): P0 verde de verdade — FAB leva o produto da rota e o toolbar não esconde a busca (#5665)",
+    "files": [
+     "e2e/flows/p0/critical-audit-validation.spec.ts",
+     "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
+     "src/components/admin/connections/KeysValidationTab.tsx",
+     "src/components/admin/connections/PromoChampionsTab.tsx",
+     "src/components/admin/connections/SecretField.utils.ts",
+     "src/components/admin/connections/ZoneCommandPalette.tsx",
+     "src/components/admin/connections/keysValidationGroups.ts",
+     "src/components/admin/connections/secretImpactMap.ts",
+     "src/components/admin/connections/secretNormalizers.ts",
+     "src/components/admin/connections/secretValidators.ts",
+     "src/components/admin/connections/secretWhitelist.ts",
+     "src/components/products/VirtualizedProductGrid.tsx",
+     "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
+     "src/components/quotes/QuickQuoteFAB.tsx",
+     "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
+     "src/components/search/SmartSearchInput.tsx",
+     "src/hooks/intelligence/useConnectionTester.ts",
+     "src/pages/admin/AdminConexoesPage.tsx",
+     "src/pages/filters/useFiltersPageState.ts",
+     "src/pages/products/FiltersPage.tsx",
+     "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
+     "src/types/product-catalog.ts",
+     "supabase/functions/_shared/connection-test-runner.test.ts",
+     "supabase/functions/_shared/connection-test-runner.ts",
+     "supabase/functions/_shared/connection-timeouts.ts",
+     "supabase/functions/connection-tester/index.ts",
+     "supabase/functions/secrets-manager/index.ts"
+    ]
+   },
    {
     "sha": "f476403",
     "date": "2026-12-23",
@@ -581216,34 +581495,16 @@
     "author": "adm01-debug",
     "subject": "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)",
     "files": []
-   },
-   {
-    "sha": "e2d6303",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "chore(test+edge): orçamento, kit, suítes SQL, contrato Champions e snapshots (6 PRs) (#5574)",
-    "files": [
-     "src/components/kit-builder/PersonalizationConfig.tsx",
-     "src/components/quotes/__tests__/__snapshots__/NegotiationMarkupCard.visualA11y.test.tsx.snap",
-     "src/hooks/products/useSimilarProducts.test.tsx",
-     "src/pages/kit-builder/KitBuilderPage.tsx",
-     "src/pages/kit-builder/KitLibraryPage.tsx",
-     "src/pages/quotes/QuoteViewPage.tsx",
-     "src/pages/quotes/quote-view/QuotePdfPreviewTrigger.tsx",
-     "src/pages/quotes/quote-view/__tests__/QuotePdfPreviewTrigger.test.tsx",
-     "supabase/functions/quote-sync-promo-champions/champions-contrato.test.ts",
-     "supabase/functions/quote-sync-promo-champions/index.test.ts",
-     "supabase/functions/tests/champions-quote-sync-contrato.ts",
-     "tests/sql/quote-discount-invariant/run-tests.py",
-     "tests/sql/quote-status-transitions/fixture.sql",
-     "tests/sql/quote-status-transitions/run-tests.py"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     9
+   ],
+   [
+    "src/pages/admin/AdminConexoesPage.tsx",
+    2
    ],
    [
     "docs/resgate-bd-docker/README.md",
@@ -581254,71 +581515,67 @@
     2
    ],
    [
-    "src/pages/quotes/QuoteViewPage.tsx",
-    2
-   ],
-   [
     "vercel.json",
     2
    ],
    [
-    "e2e/flows/20-all-features-smoke.spec.ts",
+    "e2e/flows/p0/critical-audit-validation.spec.ts",
     1
    ],
    [
-    "e2e/helpers/waits.ts",
+    "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
     1
    ],
    [
-    "docs/resgate-bd-docker/5a545b8cdab7.sql",
+    "src/components/admin/connections/KeysValidationTab.tsx",
     1
    ],
    [
-    "docs/resgate-bd-docker/5faab3b61960.sql",
+    "src/components/admin/connections/PromoChampionsTab.tsx",
     1
    ],
    [
-    "docs/auditoria-design/AUDITORIA.md",
+    "src/components/admin/connections/SecretField.utils.ts",
     1
    ],
    [
-    "docs/auditoria-design/BRIEFING.md",
+    "src/components/admin/connections/ZoneCommandPalette.tsx",
     1
    ],
    [
-    "docs/auditoria-design/PADRAO-ALVO.md",
+    "src/components/admin/connections/keysValidationGroups.ts",
     1
    ],
    [
-    "docs/auditoria-design/PLANO-150.md",
+    "src/components/admin/connections/secretImpactMap.ts",
     1
    ],
    [
-    "supabase/migrations/20261227130000_xbz_segunda_e_terceira_chegada.sql",
+    "src/components/admin/connections/secretNormalizers.ts",
     1
    ],
    [
-    "supabase/rollbacks/20261227130000_rollback.sql",
+    "src/components/admin/connections/secretValidators.ts",
     1
    ],
    [
-    "package-lock.json",
+    "src/components/admin/connections/secretWhitelist.ts",
     1
    ],
    [
-    ".security/policies-baseline.json",
+    "src/components/products/VirtualizedProductGrid.tsx",
     1
    ],
    [
-    "audit/supabase-reference-catalog.temporary.json",
+    "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
     1
    ],
    [
-    "docs/coordenacao/conflitos-semanticos.md",
+    "src/components/quotes/QuickQuoteFAB.tsx",
     1
    ],
    [
-    "docs/estado/11_INTEGRACOES.md",
+    "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
     1
    ]
   ]

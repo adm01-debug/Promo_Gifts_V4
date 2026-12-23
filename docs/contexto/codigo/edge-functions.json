@@ -3291,7 +3291,7 @@
    "nome": "secrets-manager",
    "entrada": "supabase/functions/secrets-manager/index.ts",
    "arquivos": 1,
-   "linhas": 437,
+   "linhas": 443,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

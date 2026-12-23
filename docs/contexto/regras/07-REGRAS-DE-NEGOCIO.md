@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f476403260` · branch `main` · 2026-12-23 08:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3e64348123` · branch `main` · 2026-12-23 08:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1695,6 +1695,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `popular` | escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts` |
 | `type` | `price_drop` | escreve, filtra | `supabase/functions/comparison-price-watcher/index.ts` |
 | `type` | `product` | compara, escreve | `recovery/src-legacy/src/components/command/commandActions.tsx`<br>`recovery/src-legacy/src/hooks/useSearch.ts`<br>`recovery/src-legacy/src/pages/FiltersPage.tsx`<br>`src/components/search/AdvancedSearch.tsx`<br>`src/components/search/SearchResultGroups.tsx`<br>… +5 |
+| `type` | `promo_champions` | compara, escreve | `src/components/admin/connections/SecretField.utils.ts`<br>`supabase/functions/_shared/connection-test-runner.ts` |
 | `type` | `promotion` | compara, escreve | `recovery/src-legacy/src/components/search/SmartSuggestions.tsx`<br>`src/components/novelties/NoveltyProductGrid.tsx`<br>`src/components/products/ProductCard.tsx`<br>`src/components/products/ProductStatusBadge.tsx`<br>`src/components/products/useProductStatusNavigation.ts` |
 | `type` | `quantity_tier` | escreve | `src/components/pricing/simulator/upsell/upsell-engine.ts` |
 | `type` | `quarterly` | compara | `recovery/src-legacy/src/hooks/useSalesGoals.ts`<br>`src/hooks/intelligence/useSalesGoals.ts` |
@@ -1764,7 +1765,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `WARN` | compara | `src/components/inventory/StockHeroRiskBanner.tsx`<br>`src/hooks/admin/usePublicContract.ts` |
 | `status` | `WARNING` | compara | `src/lib/system/pipeline-observability.ts` |
 | `status` | `aborted_rate_limit` | compara | `src/lib/ops/infra-diagnostics.ts` |
-| `status` | `active` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useNovelties.ts`<br>`src/components/admin/connections/Bitrix24Tab.tsx`<br>`src/components/admin/connections/ConnectionStatusBadge.tsx`<br>`src/components/admin/connections/DataSourceDebugTab.tsx`<br>`src/components/admin/connections/N8nTab.tsx`<br>… +12 |
+| `status` | `active` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useNovelties.ts`<br>`src/components/admin/connections/Bitrix24Tab.tsx`<br>`src/components/admin/connections/ConnectionStatusBadge.tsx`<br>`src/components/admin/connections/DataSourceDebugTab.tsx`<br>`src/components/admin/connections/N8nTab.tsx`<br>… +13 |
 | `status` | `aging` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts`<br>`src/utils/stock-freshness.ts` |
 | `status` | `aligned` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `all` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/connections/ConnectionsOverviewFilters.tsx`<br>`src/components/admin/connections/WebhookOutboxPanel.tsx`<br>… +15 |
@@ -1858,8 +1859,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `reprocessed` | escreve | `supabase/functions/crm-callback-reprocess/index.ts` |
 | `status` | `revoked` | compara | `src/components/admin/security/keys/McpKeyRow.tsx`<br>`src/components/admin/security/keys/useMcpKeys.ts` |
 | `status` | `running` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/telemetry/OptimizationQueuePanel.tsx`<br>`src/components/mockup/MockupCompletionStates.tsx`<br>`supabase/functions/run-workflow/index.ts`<br>`tests/p0/_mocks.ts` |
-| `status` | `saved` | compara | `src/components/quotes/QuoteAutoSave.tsx` |
-| … +170 linhas — lista completa em `context.json` | | | |
+| … +171 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1920,6 +1920,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TestProgressPhase | completed \| failed \| idle \| running | `src/components/admin/connections/TestProgressIndicator.tsx` |
 | ConnectionStatus | active \| error \| unconfigured | `src/components/admin/connections/connectionStatus.ts` |
 | TargetZone | health \| operation | `src/components/admin/connections/incidentZoneMapping.ts` |
+| Severity | optional \| recommended \| required | `src/components/admin/connections/keysValidationGroups.ts` |
 | SecretErrorCategory | conflict \| network \| permission \| rate_limit \| server \| timeout \| unknown \| validation \| whitelist | `src/components/admin/connections/secretErrors.ts` |
 | MetricTone | default \| destructive \| success \| warning | `src/components/admin/connections/useIntegrationsHealthCard.ts` |
 | PulseSeverity | P0 \| P1 \| P2 | `src/components/admin/connections/usePulseBarStatus.ts` |
@@ -2039,7 +2040,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AI_GENERATION_STATS_QUERY_KEY | 'ai-generation-stats' | `src/hooks/intelligence/useAiGenerationStats.ts` |
 | AiApiFormat | anthropic_native \| custom \| google_native \| openai_compatible | `src/hooks/intelligence/useAiRouter.ts` |
 | AiRoutingPeriod | day \| month \| week | `src/hooks/intelligence/useAiRoutingDecisions.ts` |
-| ConnectionType | bitrix24 \| mcp \| n8n \| supabase \| webhook_outbound | `src/hooks/intelligence/useConnectionTester.ts` |
+| ConnectionType | bitrix24 \| mcp \| n8n \| promo_champions \| supabase \| webhook_outbound | `src/hooks/intelligence/useConnectionTester.ts` |
 | ErrorKind | auth \| config \| dns \| http \| network \| timeout \| unknown | `src/hooks/intelligence/useConnectionTester.ts` |
 | OverviewStatusFilter | all \| fail \| ok | `src/hooks/intelligence/useConnectionsOverviewFilters.ts` |
 | OverviewWindowFilter | 1h \| 5m \| 7d \| 24h \| any \| never | `src/hooks/intelligence/useConnectionsOverviewFilters.ts` |
@@ -2164,8 +2165,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
 | PersonalizationSource | price_table \| registered | `src/lib/lead-time/types.ts` |
 | ProductionLeadTimeStatus | dados_insuficientes \| ok | `src/lib/lead-time/types.ts` |
-| BatchToastKind | error \| success \| warning | `src/lib/magic-up/batch-outcome.ts` |
-| … +117 linhas — lista completa em `context.json` | | |
+| … +118 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2767,7 +2767,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **BodySchema** (`supabase/functions/connection-tester/index.ts`, z.object):
   ```ts
-  { action: z.enum(["test", "last_test", "test_history", "last_test_full", "consecutive_failures_overview"]).optional().default("test"), type: z.enum(["supabase", "bitrix24", "n8n", "mcp", "webhook_outbound"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum(["promobrind", "crm"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }
+  { action: z.enum(["test", "last_test", "test_history", "last_test_full", "consecutive_failures_overview"]).optional().default("test"), type: z.enum(["supabase", "bitrix24", "promo_champions", "n8n", "mcp", "webhook_outbound"]), config: z.record(z.string()).optional(), connection_id: z.string().uuid().optional(), env_key: z.enum(["promobrind", "crm"]).optional(), limit: z.number().int().min(1).max(50).optional(), timeout_ms: z.number().int().min(1000).max(30000).optional(), id: z.string().uuid().optional(), }
   ```
 - **BodySchema** (`supabase/functions/crm-callback-reprocess/index.ts`, z.union):
   ```ts
@@ -7051,7 +7051,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1609 linhas — lista completa em `context.json` | |
+| … +1610 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7184,7 +7184,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27638 testes em 2823 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27653 testes em 2826 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7488,7 +7488,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/hooks/quotes/__tests__/useQuoteBuilderStateHelpers.money.test.ts` | 20 | buildSimulatorQuoteItem · sem produto nao cria item · leva preco unitario e minimo do fornecedor para o item · produto sem preco entra com zero, nunca undefined … |
 | `src/lib/analytics/__tests__/mfaNavigationAnalytics.test.ts` | 20 | inferGoBackOrigin · idx > 0 → internal · rota lembrada presente → internal mesmo com idx 0 · referrer da mesma origem → internal … |
-| … +2523 linhas — lista completa em `context.json` | | |
+| … +2526 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7841,6 +7841,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * True se URL + Service estão presentes (mínimo para testar). */ | `src/components/admin/connections/TestAllConnectionsButton.tsx` |
 | Invalida apenas as queryKeys relevantes da zona via React Query e | `src/components/admin/connections/ZoneRefreshButton.tsx` |
 | * Tom semântico do header — afeta apenas o ícone + barra lateral */ | `src/components/admin/connections/ZoneSection.tsx` |
+| limite de 500 linhas do gate de tamanho de arquivo. | `src/components/admin/connections/keysValidationGroups.ts` |
 | Extraído de IntegrationsHealthCard.tsx para manter os arquivos sob o limite | `src/components/admin/connections/pendingDestructiveCounts.ts` |
 | Erro de leitura não pode virar "0 registros": a confirmação afirmaria que não há | `src/components/admin/connections/pendingDestructiveCounts.ts` |
 | All Connections components must use these helpers so the user | `src/components/admin/connections/secretErrors.ts` |
@@ -7970,5 +7971,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
-| MUST be declared before all useEffect hooks that reference it. | `src/components/expert/chat/useExpertChat.ts` |
-| … +1775 linhas — lista completa em `context.json` | |
+| … +1776 linhas — lista completa em `context.json` | |

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1473,
+ "total": 1474,
  "orfaos": 131,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -3029,7 +3029,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -3069,7 +3069,7 @@
     "ConnectionsOverviewFilters"
    ],
    "export_default": null,
-   "linhas": 273,
+   "linhas": 275,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -3127,7 +3127,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -3144,7 +3144,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "orfao": false
   },
   {
@@ -3160,7 +3160,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -3177,7 +3177,7 @@
     "external_connections"
    ],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -3597,7 +3597,7 @@
     "KeysValidationTab"
    ],
    "export_default": null,
-   "linhas": 599,
+   "linhas": 465,
    "dominio": "components/admin",
    "hooks_locais": [
     "useSecretsManager"
@@ -3650,7 +3650,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -3720,6 +3720,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/admin/connections/PromoChampionsTab.tsx",
+   "exports": [
+    "PromoChampionsTab"
+   ],
+   "export_default": null,
+   "linhas": 186,
+   "dominio": "components/admin",
+   "hooks_locais": [
+    "useConnectionTester",
+    "useSecretsManager"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/admin/connections/RefreshFromDbButton.tsx",
    "exports": [
     "RefreshFromDbButton"
@@ -3732,7 +3749,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -3748,7 +3765,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -3764,7 +3781,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -3855,7 +3872,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -4030,7 +4047,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -4091,7 +4108,7 @@
     "ZoneCommandPalette"
    ],
    "export_default": null,
-   "linhas": 238,
+   "linhas": 244,
    "dominio": "components/admin",
    "hooks_locais": [
     "useZoneCommandPaletteShortcut"
@@ -16108,7 +16125,7 @@
     "VirtualizedProductGrid"
    ],
    "export_default": null,
-   "linhas": 471,
+   "linhas": 472,
    "dominio": "components/products",
    "hooks_locais": [
     "useProductsColorsBatch",
@@ -16460,7 +16477,7 @@
     "QuickQuoteFAB"
    ],
    "export_default": null,
-   "linhas": 230,
+   "linhas": 236,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useOracleVoiceBridge"
@@ -18827,7 +18844,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 792,
+   "usado_por": 793,
    "orfao": false
   },
   {
@@ -18861,7 +18878,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 459,
+   "usado_por": 460,
    "orfao": false
   },
   {
@@ -20230,7 +20247,7 @@
     "AdminConexoesPage"
    ],
    "export_default": "AdminConexoesPage",
-   "linhas": 403,
+   "linhas": 408,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useFocusContext",

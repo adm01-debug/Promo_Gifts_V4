@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f476403260` · branch `main` · 2026-12-23 08:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3e64348123` · branch `main` · 2026-12-23 08:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -416,8 +416,8 @@
 - `src/components/admin/connections/ConnectionRowSourceBadge.tsx`
 - `src/components/admin/connections/DataSourceDebugTab.tsx`
 - `src/components/admin/connections/ExpectedKeysMatchPanel.tsx`
-- `src/components/admin/connections/KeysValidationTab.tsx`
 - `src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx`
+- `src/components/admin/connections/keysValidationGroups.ts`
 - `src/components/admin/connections/secretImpactMap.ts`
 - `src/components/admin/connections/secretNormalizers.ts`
 - `src/components/admin/connections/secretValidators.ts`

@@ -235,13 +235,13 @@
   },
   {
    "modulo": "components/admin",
-   "arquivos": 415,
+   "arquivos": 417,
    "testes": 86,
-   "linhas": 89882,
+   "linhas": 90166,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 327,
+   "componentes": 328,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -829,6 +829,7 @@
     "materials-api",
     "mcp-server",
     "product-visual-search",
+    "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -1114,6 +1115,7 @@
      "crm-db-bridge",
      "manage-users",
      "mcp-server",
+     "receive-quote-webhook",
      "secrets-manager",
      "webhook-inbound"
     ],
@@ -10512,6 +10514,7 @@
     "materials-api",
     "mcp-server",
     "product-visual-search",
+    "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -12090,6 +12093,7 @@
     "materials-api",
     "mcp-server",
     "product-visual-search",
+    "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -14286,8 +14290,8 @@
   {
    "modulo": "components/products",
    "arquivos": 118,
-   "testes": 62,
-   "linhas": 27901,
+   "testes": 63,
+   "linhas": 27902,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -15316,8 +15320,8 @@
   {
    "modulo": "components/quotes",
    "arquivos": 74,
-   "testes": 48,
-   "linhas": 15003,
+   "testes": 49,
+   "linhas": 15009,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -22485,7 +22489,7 @@
    "modulo": "hooks/intelligence",
    "arquivos": 42,
    "testes": 11,
-   "linhas": 9489,
+   "linhas": 9495,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -27168,6 +27172,7 @@
     "materials-api",
     "mcp-server",
     "product-visual-search",
+    "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -32402,7 +32407,7 @@
    "modulo": "pages/admin",
    "arquivos": 93,
    "testes": 29,
-   "linhas": 23667,
+   "linhas": 23672,
    "itens_menu": [
     "Acesso & Bots",
     "Acessos Negados",
@@ -33242,6 +33247,7 @@
     "mcp-keys-update",
     "mcp-server",
     "product-visual-search",
+    "receive-quote-webhook",
     "rls-matrix-export",
     "run-workflow",
     "secrets-manager",
@@ -38537,7 +38543,7 @@
   {
    "modulo": "pages/products",
    "arquivos": 33,
-   "testes": 29,
+   "testes": 30,
    "linhas": 8612,
    "itens_menu": [
     "Carrinhos",
@@ -41721,6 +41727,7 @@
     "mcp-keys-update",
     "mcp-server",
     "product-visual-search",
+    "receive-quote-webhook",
     "rls-matrix-export",
     "run-workflow",
     "secrets-manager",
@@ -42716,7 +42723,7 @@
    "modulo": "types",
    "arquivos": 19,
    "testes": 0,
-   "linhas": 3520,
+   "linhas": 3529,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

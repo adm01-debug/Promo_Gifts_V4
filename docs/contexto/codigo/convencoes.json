@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1110)",
+   "src/components (1111)",
    "src/pages (242)",
    "recovery/src-legacy (100)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1164)",
-   "co-localizado (__tests__) (1135)",
+   "co-localizado (__tests__) (1138)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1473)"
+  ".tsx (1474)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(catalogo): P0 verde de verdade — FAB leva o produto da rota e o toolbar não esconde a busca (#5665)",
    "fix(e2e): a espera do titulo reporta URL e titulos reais (diagnostico do Gate 3) (#5666)",
    "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5655)",
    "chore(bundle): ratchet do chunk query-vendor (73727 -> 44136) (#5664)",
-   "chore(design): auditoria de design e plano de 150 etapas (#5663)",
-   "feat(db): guarda a 2ª e a 3ª chegada de mercadoria da XBZ (#5649)"
+   "chore(design): auditoria de design e plano de 150 etapas (#5663)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

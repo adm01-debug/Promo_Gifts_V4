@@ -5963,6 +5963,7 @@
     "elevenlabs-tts",
     "materials-api",
     "mcp-server",
+    "receive-quote-webhook",
     "secrets-manager",
     "voice-agent",
     "webhook-inbound"
@@ -5996,7 +5997,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 598
+   "arquivos_puxados": 600
   },
   {
    "protegida": true,

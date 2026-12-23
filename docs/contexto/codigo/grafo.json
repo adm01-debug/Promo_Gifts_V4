@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3424,
- "arestas": 13572,
+ "nos": 3426,
+ "arestas": 13590,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 797
+   "importado_por": 798
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 459
+   "importado_por": 460
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 318
+   "importado_por": 320
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -77,11 +77,11 @@
    "importado_por": 103
   },
   {
-   "arquivo": "src/lib/db/postgrest.ts",
-   "importado_por": 102
+   "arquivo": "src/types/product-catalog.ts",
+   "importado_por": 103
   },
   {
-   "arquivo": "src/types/product-catalog.ts",
+   "arquivo": "src/lib/db/postgrest.ts",
    "importado_por": 102
   },
   {
@@ -101,11 +101,11 @@
    "importado_por": 81
   },
   {
-   "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 77
+   "arquivo": "src/hooks/intelligence/index.ts",
+   "importado_por": 78
   },
   {
-   "arquivo": "src/hooks/intelligence/index.ts",
+   "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 77
   },
   {
@@ -145,16 +145,16 @@
    "importado_por": 55
   },
   {
+   "arquivo": "src/hooks/admin/index.ts",
+   "importado_por": 53
+  },
+  {
    "arquivo": "src/lib/external-db/index.ts",
    "importado_por": 53
   },
   {
    "arquivo": "src/lib/format.ts",
    "importado_por": 53
-  },
-  {
-   "arquivo": "src/hooks/admin/index.ts",
-   "importado_por": 52
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
