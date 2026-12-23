@@ -26,7 +26,7 @@ em `b7563bfb1` (a v2/#5534-delta foi feita em `03236c9`, 1 commit atrás nas rot
 | teste | 1223 |
 | alcançáveis (não-teste) | 2556 |
 | órfãos (knip) | 58 |
-| A / B / C / D / não verificado | 0 / 54 / 1 / 2 / 1 |
+| A / B / C / D | 0 / 54 / 2 / 2 |
 
 Por pasta (órfãos): `components/products/customization` 4 · `components/quotes` 4 · `components/admin` 3 ·
 `components/admin/connections` 2 · `components/admin/personalization` 3 · `components/categories` 2 ·
@@ -43,26 +43,35 @@ ligadas (ver seção seguinte).
   em `src/components/mockup/MockupConfigPanel.tsx:32,338`, com teste de regressão dedicado
   (`src/components/mockup/__tests__/MockupConfigPanel.templatePreview.test.tsx`, cujo cabeçalho cita
   explicitamente a varredura de órfãos como motivo). Não precisa de ação.
-- **`src/components/personalization/TechniqueSLACard.tsx` → segue NÃO VERIFICADO, e a minha primeira
-  tentativa de fechar este item (cometida nesta mesma sessão, antes desta revisão) estava **errada**: eu
-  tinha escrito que o "irmão vivo" era `src/components/personalization/TechniqueSelector.tsx` — mas esse
-  arquivo é ele próprio outro órfão (mesmo nome, pasta diferente do `TechniqueSelector.tsx` que de fato é
-  vivo em `src/components/pricing/simulator/TechniqueSelector.tsx`, reexportado por
-  `src/components/pricing/simulator/index.ts:12` e montado em
-  `src/components/pricing/ProductPriceSimulator.tsx:409` via o barrel `./simulator`). É exatamente a
-  armadilha de nome-duplicado-em-pasta-diferente que a v2 já tinha avisado para outros 2 casos (seção
-  "Correções"), só que agora num terceiro caso que nem a v1 nem a v2 pegaram.
-  - O `TechniqueSelector.tsx` genuinamente vivo (`pricing/simulator/`) **não tem** os campos de SLA/custo
-    (`setup_cost`, `estimated_days`, cálculo de total por quantidade) que o `TechniqueSLACard.tsx` tem —
-    não é duplicata funcional dele.
-  - `TechniqueSLACard.tsx` foi "criado" (`git log --diff-filter=A`) no commit `39e75837` (2026-11-28,
-    PR #4215), mas a mensagem desse commit é só sobre validação de preço no servidor para kits
-    (`fn_kit_quote_assert_server_price`) — nada sobre uma tela de seleção de técnica com SLA. Indício de
-    que o arquivo entrou como resíduo de um merge/squash (comum neste repo, ver a quantidade de PRs
-    "resgate" abertas), não como parte deliberada daquela PR.
-  - Não encontrei, com confiança suficiente para agir, qual tela deveria montar este componente. Mantenho
-    como NÃO VERIFICADO — ligar sem uma evidência real de destino seria chute, não "seguir a evidência"
-    como a missão pede. Fica para o dono decidir onde (ou se) encaixar, ou apagar como morto.
+- **`src/components/personalization/TechniqueSLACard.tsx` → C (morto), fechado nesta sessão.** Passei por
+  3 hipóteses antes de chegar na evidência real — registro as 2 erradas para quem for auditar este
+  relatório:
+  1. Primeira tentativa (errada): citei `src/components/personalization/TechniqueSelector.tsx` como
+     "irmão vivo" — mas esse arquivo é ele próprio outro órfão (é o `TechniqueSelector.tsx` genuinamente
+     vivo que fica em `src/components/pricing/simulator/`, reexportado por
+     `src/components/pricing/simulator/index.ts:12` e montado em
+     `src/components/pricing/ProductPriceSimulator.tsx:409` via o barrel `./simulator`). Mesma armadilha
+     de nome-duplicado-em-pasta-diferente que a v2 avisou para 2 outros casos — aqui num terceiro caso que
+     nem a v1 nem a v2 pegaram.
+  2. Segunda tentativa (inconclusiva): o `TechniqueSelector.tsx` genuinamente vivo não tem os campos de
+     SLA/custo do `TechniqueSLACard.tsx`, então não é duplicata funcional — cheguei a marcar como NÃO
+     VERIFICADO.
+  3. **Evidência real**: `git show 39e75837 --stat` (o commit que criou o arquivo, PR #4215) mostra que
+     `TechniqueSLACard.tsx` entrou junto de **uma leva inteira de ~60 arquivos sob
+     `src/lib/personalization/` e `src/components/personalization/`** — adapters, calculators,
+     repositories, services, rpc-contracts, validators, transformers — uma camada alternativa de
+     personalização inteira. A v1 (17/12) já tinha documentado, para os arquivos irmãos dessa mesma leva,
+     exatamente esse veredito: `lib/personalization/repositories/index.ts` e
+     `priceTable.repository.ts` = C ("camada repository/alternativa nunca adotada"); a #5541 (já mergeada)
+     manteve esses dois de propósito, pelo mesmo motivo. `TechniqueSLACard.tsx` é a peça de UI dessa
+     mesma camada alternativa — a trilha que ficou viva (`ConfigurationPanelV6`/`LocationPanel`/
+     `TechniqueCard.tsx`, mantida pelo dono) nunca foi migrada para usar nada dela. Conferido: o
+     `TechniqueCard.tsx` vivo (montado em `LocationPanel.tsx`, por sua vez em
+     `src/components/products/ProductCustomizationOptions.tsx:621`) não tem nenhum campo de SLA/custo e
+     recebe as técnicas prontas via prop (`location.options`), não busca dados próprios como o
+     `TechniqueSLACard.tsx` (que faz seu próprio `dbInvoke` em `personalization_techniques`) — são
+     arquiteturas de dados diferentes, confirmando que não é um "encaixe esquecido" na tela viva, e sim a
+     mesma decisão já tomada e registrada para o resto da leva.
 
 ## Os 2 itens A (features perdidas) da v1 — destino final
 
@@ -85,10 +94,11 @@ verificado").
 
 ## Itens B/C/D (não tocados, fora do escopo de FASE 3)
 
-Mesma triagem da v1 (56 dos 58) + v2 (2 dos 58): 55 B (duplicata/substituído), 1 C (`security-audit.ts`,
-canário documentado na allowlist), 2 D (`hooks/__tests__/index.ts` barrel de teste; `pages/magazine/blue-premium.css`
-tema desativado documentado). Lista completa arquivo-a-arquivo já está nos relatórios de 17/12 e 22/12; não
-repito aqui para não duplicar. Nenhum deletado, renomeado ou refatorado nesta sessão (fora de escopo — decisão
+54 B (duplicata/substituído, triagem da v1), 2 C (`security-audit.ts`, canário documentado na allowlist;
+`TechniqueSLACard.tsx`, camada alternativa de personalização nunca adotada — ver seção acima), 2 D
+(`hooks/__tests__/index.ts` barrel de teste; `pages/magazine/blue-premium.css` tema desativado
+documentado). Lista completa arquivo-a-arquivo dos 54 B está nos relatórios de 17/12 e 22/12; não repito
+aqui para não duplicar. Nenhum deletado, renomeado ou refatorado nesta sessão (fora de escopo — decisão
 do dono já registrada na v1/#5541 para B/C, e #5541 já mergeou).
 
 PRs relacionadas a B/C ainda abertas, não tocadas (fora do meu escopo de FASE 3 — são limpeza B/C, não A):
