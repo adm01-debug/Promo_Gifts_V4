@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
         _resource_type: "magazine",
         _resource_id: tokenHash,
         _attempted_token: tokenHash,
-        _ip: ip,
+        _ip: ipHash,
         _ua: req.headers.get("user-agent") ?? "",
         _reason: "not_found_or_unpublished",
       }).then(() => {}, (e: unknown) => log.warn("record_failure_error", { err: String(e) }));

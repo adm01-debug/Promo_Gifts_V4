@@ -283,12 +283,12 @@ t("missing SUPABASE_SERVICE_ROLE_KEY → 200 fallback (missing_env OU internal_e
 });
 
 
-/* Matriz SQLSTATE — 15 códigos, todos devem virar 200 fallback db_insert_failed */
+/* Matriz SQLSTATE de INFRAESTRUTURA — todos viram 200 fallback db_insert_failed
+   e contam falha no breaker. Erro causado pelo payload do chamador fica na
+   matriz CLIENT_PAYLOAD_SQLSTATES abaixo (400, sem breaker). */
 const SQLSTATES = [
   { code: "23502", label: "not-null" },
-  { code: "23503", label: "FK" },
   { code: "23505", label: "unique" },
-  { code: "23514", label: "check" },
   { code: "23P01", label: "exclusion" },
   { code: "42501", label: "RLS" },
   { code: "42703", label: "undef col" },
@@ -316,6 +316,32 @@ for (const s of SQLSTATES) {
   });
 }
 
+
+/* Erro causado pelo payload do chamador → 400 e breaker INTACTO. Sem isso um
+   anônimo repetindo payload inválido abriria o breaker e derrubaria o registro
+   de tentativas de login de todo mundo. */
+const CLIENT_PAYLOAD_SQLSTATES = [
+  { code: "23503", label: "FK" },
+  { code: "23514", label: "check" },
+  { code: "22P02", label: "cast inválido" },
+];
+
+for (const s of CLIENT_PAYLOAD_SQLSTATES) {
+  t(`SQLSTATE ${s.code} (${s.label}) → 400 e não alimenta o breaker`, async () => {
+    withMock({
+      insertMode: { kind: "sqlstate", code: s.code, message: `simulated ${s.label}` },
+      rateLimitMode: { kind: "allow" },
+    });
+    // BREAKER_THRESHOLD(5) + 1 tentativas: se contassem como falha, a última
+    // viria 200 fallback breaker_open em vez de 400.
+    let last = { status: 0, body: null as unknown };
+    for (let i = 0; i < 6; i++) {
+      last = await callHandler(makeReq({ email: "u@e.com", success: true }));
+    }
+    assertEquals(last.status, 400);
+    assertEquals((last.body as { sqlstate: string }).sqlstate, s.code);
+  });
+}
 
 t("PostgREST 500 → 200 fallback db_insert_failed", async () => {
   withMock({ insertMode: { kind: "http_5xx", status: 500 }, rateLimitMode: { kind: "allow" } });
