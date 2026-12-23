@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "c88dde3ad451c2a56fa85efd8da6936658b12793",
+  "sha": "3c5ad4fded50d318c878dcd63b0422725872bcb2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-23 01:44 UTC",
-  "files_total": 13079,
+  "generated_at": "2026-12-23 05:16 UTC",
+  "files_total": 13083,
   "code_files": 10783,
   "code_lines": 1540004
  },
@@ -580780,10 +580780,31 @@
   }
  },
  "git": {
-  "sha": "c88dde3ad451c2a56fa85efd8da6936658b12793",
+  "sha": "3c5ad4fded50d318c878dcd63b0422725872bcb2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3c5ad4f",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "chore(bundle): ratchet do chunk query-vendor (73727 -> 44136) (#5664)",
+    "files": [
+     "bundle-size-baseline.json"
+    ]
+   },
+   {
+    "sha": "2c15a6b",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "chore(design): auditoria de design e plano de 150 etapas (#5663)",
+    "files": [
+     "docs/auditoria-design/AUDITORIA.md",
+     "docs/auditoria-design/BRIEFING.md",
+     "docs/auditoria-design/PADRAO-ALVO.md",
+     "docs/auditoria-design/PLANO-150.md"
+    ]
+   },
    {
     "sha": "c88dde3",
     "date": "2026-12-22",
@@ -581202,30 +581223,16 @@
      "src/hooks/products/__tests__/useSeoAuditSnapshot.test.ts",
      "src/hooks/products/useSeoAuditSnapshot.ts"
     ]
-   },
-   {
-    "sha": "64b5e66",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura (#5569)",
-    "files": [
-     "tests/edge-functions/live/ci-vitality-monitor.test.ts"
-    ]
-   },
-   {
-    "sha": "92f765c",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(security): versao legada de 19 digitos deixa de anular a tolerancia do gate (#5567)",
-    "files": [
-     "scripts/check-policies-baseline.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     9
+   ],
+   [
+    "bundle-size-baseline.json",
+    2
    ],
    [
     "audit/supabase-reference-catalog.temporary.json",
@@ -581238,6 +581245,22 @@
    [
     "vercel.json",
     2
+   ],
+   [
+    "docs/auditoria-design/AUDITORIA.md",
+    1
+   ],
+   [
+    "docs/auditoria-design/BRIEFING.md",
+    1
+   ],
+   [
+    "docs/auditoria-design/PADRAO-ALVO.md",
+    1
+   ],
+   [
+    "docs/auditoria-design/PLANO-150.md",
+    1
    ],
    [
     "supabase/migrations/20261227130000_xbz_segunda_e_terceira_chegada.sql",
@@ -581281,26 +581304,6 @@
    ],
    [
     "scripts/fix-edge-cors-allowlist.mjs",
-    1
-   ],
-   [
-    "scripts/freight-quest-load-test.mjs",
-    1
-   ],
-   [
-    "scripts/fuzz-testing.mjs",
-    1
-   ],
-   [
-    "scripts/massive-load-test.mjs",
-    1
-   ],
-   [
-    "scripts/migrate-edge-cors-allowlist.mjs",
-    1
-   ],
-   [
-    "src/components/layout/SidebarReorganized.tsx",
     1
    ]
   ]

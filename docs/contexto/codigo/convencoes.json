@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(bundle): ratchet do chunk query-vendor (73727 -> 44136) (#5664)",
+   "chore(design): auditoria de design e plano de 150 etapas (#5663)",
    "feat(db): guarda a 2ª e a 3ª chegada de mercadoria da XBZ (#5649)",
    "fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)",
-   "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)",
-   "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)",
-   "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)"
+   "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

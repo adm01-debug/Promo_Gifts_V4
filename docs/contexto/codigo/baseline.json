@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c88dde3ad451c2a56fa85efd8da6936658b12793",
+  "commit": "3c5ad4fded50d318c878dcd63b0422725872bcb2",
   "branch": "main",
-  "data_commit": "2026-12-23T01:17:18Z",
+  "data_commit": "2026-12-23T04:46:14Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3c5ad4fd",
+    "data": "2026-12-23",
+    "assunto": "chore(bundle): ratchet do chunk query-vendor (73727 -> 44136) (#5664)"
+   },
+   {
+    "sha": "2c15a6b4",
+    "data": "2026-12-23",
+    "assunto": "chore(design): auditoria de design e plano de 150 etapas (#5663)"
+   },
    {
     "sha": "c88dde3a",
     "data": "2026-12-23",
@@ -121,19 +131,9 @@
     "sha": "8ad9115e",
     "data": "2026-12-18",
     "assunto": "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)"
-   },
-   {
-    "sha": "0fe2f2df",
-    "data": "2026-12-18",
-    "assunto": "fix(kit): medida da gravação volta a acompanhar o digitado ao trocar de técnica (#5536)"
-   },
-   {
-    "sha": "3f416bd1",
-    "data": "2026-12-18",
-    "assunto": "fix(edge): move o contrato do webhook Champions para fora do pacote publicado (#5546)"
    }
   ],
-  "arquivos_mudados_7d": 264,
+  "arquivos_mudados_7d": 251,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 83
+    "mudancas": 82
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 83
+    "mudancas": 82
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13146,
+  "arquivos_total": 13150,
   "arquivos_codigo": 6596,
   "linhas_codigo": 1205730,
   "rotas": 177,
@@ -331,7 +331,7 @@
   "testes": 3172,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1741
+  "docs_md": 1745
  },
  "por_pasta": {
   ".github/scripts": {
