@@ -336,6 +336,7 @@ function generateSimulationOrchestratorPayloads() {
 
 // ── Novas funções críticas: UUID_CORPUS + missingFieldsMatrix ────────────────
 
+
 function generateValidateAccessV2Payloads() {
   const valid = { user_id: "550e8400-e29b-41d4-a716-446655440001", resource: "quotes", action: "read" };
   const p = [...missingFieldsMatrix(valid)];

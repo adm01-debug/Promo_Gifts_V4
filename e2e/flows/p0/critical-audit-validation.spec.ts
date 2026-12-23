@@ -32,34 +32,6 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await expect(grid).toBeVisible();
 
     // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
-    // DIAGNOSTICO TEMPORARIO (remover): mede por que o clique falha no CI.
-    console.log(
-      "DIAG-LAYOUT " +
-        JSON.stringify(
-          await page.evaluate(() => {
-            const el = document.querySelector('[data-testid="layout-popover-trigger"]') as HTMLElement | null;
-            if (!el) return { missing: true };
-            const r = el.getBoundingClientRect();
-            const chain: string[] = [];
-            let n: HTMLElement | null = el.parentElement;
-            while (n && chain.length < 8) {
-              const cs = getComputedStyle(n);
-              chain.push(
-                `${n.tagName}.${String(n.className).slice(0, 40)}|w=${n.clientWidth}|sw=${n.scrollWidth}|ox=${cs.overflowX}|oy=${cs.overflowY}`,
-              );
-              n = n.parentElement;
-            }
-            return {
-              rect: { x: r.x, y: r.y, w: r.width, h: r.height },
-              vw: window.innerWidth,
-              vh: window.innerHeight,
-              scrollX: window.scrollX,
-              scrollY: window.scrollY,
-              chain,
-            };
-          }),
-        ),
-    );
     await page.locator('[data-testid="layout-popover-trigger"]').click();
     await page.locator('[data-testid="view-mode-list"]').click();
     await page.keyboard.press("Escape");
