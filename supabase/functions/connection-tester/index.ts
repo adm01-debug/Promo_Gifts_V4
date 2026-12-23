@@ -9,7 +9,7 @@ import { runConnectionTest } from "../_shared/connection-test-runner.ts";
 
 const BodySchema = z.object({
   action: z.enum(["test", "last_test", "test_history", "last_test_full", "consecutive_failures_overview"]).optional().default("test"),
-  type: z.enum(["supabase", "bitrix24", "promo_champions", "n8n", "mcp", "webhook_outbound"]),
+  type: z.enum(["supabase", "promo_champions", "n8n", "mcp", "webhook_outbound"]),
   config: z.record(z.string()).optional(),
   connection_id: z.string().uuid().optional(),
   env_key: z.enum(["promobrind", "crm"]).optional(),
@@ -22,8 +22,6 @@ const BodySchema = z.object({
 function maskUrl(url: string | null | undefined): string | null {
   if (!url) return null;
   let out = url;
-  // Bitrix: /rest/<userId>/<token>/
-  out = out.replace(/(\/rest\/\d+\/)[A-Za-z0-9]+(\/)/g, "$1••••$2");
   // ?auth=, ?apikey=, ?token=
   out = out.replace(/([?&](?:auth|apikey|api_key|token|access_token|key)=)[^&#]+/gi, "$1••••");
   return out;

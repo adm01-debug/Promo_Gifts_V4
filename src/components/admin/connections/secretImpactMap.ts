@@ -62,7 +62,7 @@ const CRM_FULL: SecretImpact = {
   ],
   flows: [
     'Busca de empresas/contatos no carrinho e orçamento',
-    'Sincronização de orçamento com Bitrix24/SalesPro',
+    'Sincroniza??o de or?amento com o Promo Champions',
     'Aprovação pública e assinatura eletrônica (lookup de cliente)',
   ],
   severity: 'high',
