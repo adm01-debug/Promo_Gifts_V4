@@ -2,7 +2,6 @@ import { test, expect } from "../../fixtures/test-base";
 import { gotoAndSettle, expectOnRoute } from "../../helpers/nav";
 import { loginAs } from "../../helpers/auth";
 import { expectVisibleByTestId } from "../../helpers/waits";
-import { switchCatalogView } from "../../catalog/helpers/swatch-view";
 
 test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
   test.beforeEach(async ({ page }) => {
@@ -52,17 +51,21 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // `InlineFilterBar` do VirtualizedProductGrid NÃO aparece aqui porque
     // FiltersPage passa `showFilterBar={false}` (l.645) — procurar o botão
     // "Lista" nunca acha nada.
-    // O gatilho vive num header `sticky`; o clique por coordenada entra em
-    // retry até o timeout (“element is outside of the viewport”). Foco + Enter
-    // é o caminho a11y real do Radix Trigger — o mesmo fallback que o
-    // helper de produção `switchCatalogView` (e2e/catalog/helpers) usa.
+    // O gatilho vive num header `sticky` e o popover do Radix rola junto com a
+    // página: o clique por coordenada em `view-mode-list` entra em retry
+    // eterno com "element is outside of the viewport" (339 tentativas em 270s,
+    // run 51252835105). `dispatchEvent` entrega o evento ao handler React
+    // (`onClick` → `setViewMode`) sem geometria — o mesmo efeito que o usuário
+    // produz, e o teste prova o resultado pelo estado da UI (grid desmonta).
     const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
     await expect(layoutTrigger).toBeVisible({ timeout: 15_000 });
-    // Troca pelo helper de produção: ele abre o popover por foco + Enter e, no
-    // passo que realmente funciona, clica na opção antes de qualquer
-    // `toBeVisible` — as opções do portal são animadas e o click por
-    // coordenada entra em retry até o timeout do teste (3 runtimes perdidos).
-    await switchCatalogView(page, "list");
+    await layoutTrigger.scrollIntoViewIfNeeded();
+    await layoutTrigger.focus();
+    await page.keyboard.press("Enter");
+    const listModeBtn = page.locator('[data-testid="view-mode-list"]');
+    await expect(listModeBtn).toBeVisible({ timeout: 10_000 });
+    await listModeBtn.dispatchEvent("click");
+    await page.keyboard.press("Escape");
     await expect(gridContainer).toBeHidden({ timeout: 15_000 });
     const listName = page.locator('[data-testid="product-list-name"]').first();
 
@@ -86,7 +89,13 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
 
     // Devolve o catalogo ao modo grid antes de sair: `viewMode` fica na URL e
     // o proximo teste (FAB) navega para /produtos herdando o modo lista.
-    await switchCatalogView(page, "grid");
+    await layoutTrigger.scrollIntoViewIfNeeded();
+    await layoutTrigger.focus();
+    await page.keyboard.press("Enter");
+    const gridModeBtn = page.locator('[data-testid="view-mode-grid"]');
+    await expect(gridModeBtn).toBeVisible({ timeout: 10_000 });
+    await gridModeBtn.dispatchEvent("click");
+    await page.keyboard.press("Escape");
     await expect(gridContainer).toBeVisible({ timeout: 15_000 });
   });
 
@@ -162,11 +171,10 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // Clicar no nome do produto: o centro do card coincide com o swatch de cor,
     // que mantÃƒÂ©m a rota em /produtos e nÃƒÂ£o abre o detalhe.
     await firstProduct.getByRole('heading').first().click();
-    // Contrato do catálogo: o detalhe abre em `/produto/<id>` E carrega
-    // `?pid=<id>` (ProductCard.tsx:597/615). O FAB global lê esse `pid` da URL
-    // (QuickQuoteFAB.tsx `effectiveProductId`) para anexar `productId=` ao menu.
-    await expect(page).toHaveURL(/\/produto\//);
-    await expect(page).toHaveURL(/[?&]pid=[0-9a-fA-F-]{36}/);
+    // O heading abre o PDP pela rota canônica `/produto/<id>` (ProductCard.tsx
+    // l.642: o clique no título navega sem os params de cor). O `?pid=` só é
+    // anexado quando o card inteiro é clicado.
+    await expect(page).toHaveURL(/\/produto\/[0-9a-fA-F-]{36}/);
     
     // Clicar em "Novo Orçamento" no FAB global: o item do menu tem
     // `aria-label` com o mesmo texto do NavLink do sidebar (strict mode
