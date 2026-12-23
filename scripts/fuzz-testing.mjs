@@ -336,18 +336,6 @@ function generateSimulationOrchestratorPayloads() {
 
 // ── Novas funções críticas: UUID_CORPUS + missingFieldsMatrix ────────────────
 
-function generateQuoteSyncPayloads() {
-  const valid = { quote_id: "550e8400-e29b-41d4-a716-446655440001", action: "recalculate" };
-  const p = [...missingFieldsMatrix(valid)];
-  // UUID corpus para quote_id
-  for (const uuid of UUID_CORPUS) p.push({ ...valid, quote_id: uuid });
-  // SQL injection em action
-  for (const sql of SQL_INJECTIONS.slice(0, 4)) p.push({ ...valid, action: sql });
-  // Ações inválidas
-  for (const a of ["fly", "drop", "", null, 0]) p.push({ ...valid, action: a });
-  p.push({}, valid);
-  return p;
-}
 
 function generateValidateAccessV2Payloads() {
   const valid = { user_id: "550e8400-e29b-41d4-a716-446655440001", resource: "quotes", action: "read" };
@@ -414,7 +402,6 @@ const FUNCTION_SPECS = [
   { name: "generate-product-seo", endpoint: "generate-product-seo",          authRequired: true,  gen: generateProductSeoPayloads },
   { name: "kit-ai-builder",    endpoint: "kit-ai-builder",                   authRequired: true,  gen: generateKitAiBuilderPayloads },
   { name: "magic-up-score",    endpoint: "magic-up-score",                   authRequired: true,  gen: generateMagicUpScorePayloads },
-  { name: "quote-sync",        endpoint: "quote-sync",                       authRequired: true,  gen: generateQuoteSyncPayloads },
   { name: "block-ip",          endpoint: "block-ip-temporarily",             authRequired: true,  gen: generateBlockIpPayloads },
   { name: "step-up-verify",    endpoint: "step-up-verify",                   authRequired: true,  gen: generateStepUpVerifyPayloads },
   { name: "verify-2fa",        endpoint: "verify-2fa-token",                 authRequired: true,  gen: generateVerify2faPayloads },

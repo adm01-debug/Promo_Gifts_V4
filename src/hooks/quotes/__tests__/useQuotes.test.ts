@@ -58,8 +58,6 @@ vi.mock('@/services/quoteService', () => ({
     deleteQuote: vi.fn().mockResolvedValue({}),
     duplicateQuote: vi.fn().mockResolvedValue({}),
     fetchQuote: vi.fn().mockResolvedValue(null),
-    syncQuoteToBitrix: vi.fn().mockResolvedValue({}),
-    testWebhookConnection: vi.fn().mockResolvedValue({}),
     logQuoteHistory: vi.fn().mockResolvedValue({}),
   },
 }));
@@ -143,8 +141,6 @@ describe('estado inicial com usuario autenticado', () => {
     expect(typeof r.deleteQuote).toBe('function');
     expect(typeof r.duplicateQuote).toBe('function');
     expect(typeof r.fetchTechniques).toBe('function');
-    expect(typeof r.syncQuoteToBitrix).toBe('function');
-    expect(typeof r.testWebhookConnection).toBe('function');
     expect(typeof r.logQuoteHistory).toBe('function');
     expect(Array.isArray(r.quotes)).toBe(true);
     expect(Array.isArray(r.techniques)).toBe(true);

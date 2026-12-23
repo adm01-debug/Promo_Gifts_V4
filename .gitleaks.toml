@@ -49,6 +49,16 @@ paths = [
   '''src/services/__tests__/.*''',
   # Amostras de payload para testes de webhook (mock data)
   '''src/lib/webhook-events-payload-samples\.ts''',
+  # Dossies e dados da analise de branches — mesma natureza de `analise-prs/.*`
+  # acima (que ja e isento), mas a pasta ficou de fora. Origem da issue #4928
+  # (1 falso positivo/dia no SARIF do `gitleaks-history-audit`).
+  # Os 5 findings do run 50746552077 (SARIF conferido) sao todos de dossies desta
+  # pasta que citam a string REDIGIDA literalmente: `AKIA<exemplo-redigido>` em
+  # `dossies/recuperado__fix-gitleaks-{gate-261024-1930,allowlist-261101-2209}.md`.
+  # Nenhum valor operacional: as chaves AKIA reais do repo vivem em
+  # `docs/redeploy/*` e em `dados/vereditos-160-branches.json` (fixture
+  # `AKIA1234567890ABCDEF`, linha unica de 632 KB que o CLI nao consegue casar).
+  '''analise-branches/.*''',
   # Teste de credenciais da edge function (fixture)
   '''supabase/functions/_shared/credentials\.test\.ts''',
   # Migrations 20261022194* — contêm REVOKE ALL ON TABLE ... FROM anon (DDL de
