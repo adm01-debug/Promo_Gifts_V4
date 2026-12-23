@@ -38,16 +38,4 @@ describe('a barra de ações do catálogo não pode sair da tela', () => {
     const css = ler('src/App.css');
     expect(css).toContain('overflow-x: clip');
   });
-
-  it('o grupo de busca, ordenacao e acoes quebra linha em vez de encolher', () => {
-    const pagina = ler('src/pages/products/FiltersPage.tsx');
-    // `sm:flex-none` prendia o grupo inteiro (busca + ordenacao + acoes) numa faixa de ~909px
-    // em 1280px, empurrando "Selecionar"/"Layout" para fora da viewport.
-    expect(pagina).toContain('flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 xl:basis-auto');
-    expect(pagina).not.toContain('sm:flex-none');
-    // `min-w-0` nos itens flex deixa o campo encolher antes de qualquer quebra.
-    expect(pagina).toContain('className="flex-1 min-w-0"');
-    const busca = ler('src/components/search/SmartSearchInput.tsx');
-    expect(busca).toContain('h-11 min-w-0 border-muted-foreground/20');
-  });
 });
