@@ -279,6 +279,10 @@ export interface GotoRetryOpts {
    * não consome o timeout inteiro sem uma segunda chance. Sem isso, o smoke
    * serializado morria com 150s gastos num único teste — 01-Dashboard em um
    * run e 07-Favoritos no seguinte, com o mesmo commit.
+   *
+   * A segunda chance reexecuta APENAS esta condição, sem novo `page.goto`:
+   * renavegar para `/` reinicia o bootstrap do app e o `ProtectedRoute`
+   * chega a montar sem sessão, caindo em `/auth` (regressão do Gate 3).
    */
   ready?: () => Promise<void>;
 }
@@ -306,16 +310,16 @@ export async function gotoWithRetry(
   for (let i = 1; i <= attempts; i++) {
     try {
       await page.goto(url, { waitUntil, timeout });
-      // Readiness: só na última tentativa o erro sobe como está (com o
-      // diagnóstico de URL/títulos); antes disso, recarrega e tenta de novo.
+      // Readiness: uma nova tentativa SÓ da espera, na mesma página. Renavegar
+      // aqui reinicia o bootstrap do app e derruba a sessão recém-restaurada
+      // (`ProtectedRoute` → `/auth`), que foi a regressão do Gate 3.
       if (opts.ready) {
         try {
           await opts.ready();
         } catch (readyErr) {
-          if (i === attempts) throw readyErr;
           lastErr = readyErr;
           await new Promise((r) => setTimeout(r, interval));
-          continue;
+          await opts.ready();
         }
       }
       return;
