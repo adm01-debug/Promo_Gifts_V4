@@ -3,31 +3,36 @@ import { gotoAndSettle, expectOnRoute } from "../../helpers/nav";
 import { loginAs } from "../../helpers/auth";
 import { expectVisibleByTestId } from "../../helpers/waits";
 
-test.describe("Auditoria Técnica - Fluxos Críticos", () => {
+test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
   test.beforeEach(async ({ page }) => {
     // Garantir que estamos logados para acessar rotas protegidas
     await loginAs(page);
   });
 
-  test("Fluxo: Login -> Catálogo -> Filtros -> Estabilidade de Layout", async ({ page }) => {
+  test("Fluxo: Login -> CatÃ¡logo -> Filtros -> Estabilidade de Layout", async ({ page }) => {
     // Contrato real da UI (os testids antigos `product-grid`, `product-list` e
-    // `sort-select-trigger` só existiam em mocks de testes unitários):
+    // `sort-select-trigger` sÃ³ existiam em mocks de testes unitÃ¡rios):
     //   container ........ virtualized-product-grid (src/components/products/VirtualizedProductGrid.tsx)
-    //   sort ............. catalog-sort-trigger + catalog-sort-item-<value> (CatalogToolbar.tsx)
+    //   sort ............. catalog-sort-trigger + catalog-sort-item-<value> (CatalogToolbar.tsx / FiltersPage.tsx)
     //   view mode ........ layout-popover-trigger + view-mode-<mode> (LayoutPopover.tsx)
-    //   param de URL ..... ?sortBy=price-asc (useFiltersPageState.ts — /produtos)
+    //   param de URL ..... ?sortBy=price-asc (useFiltersPageState.ts â€” /produtos)
     //   item em lista .... product-list-item-thumb
+    //
+    // Janela alta de propÃ³sito: o container do grid Ã© `h-full` e os controles
+    // vivem numa barra `sticky`. Com os 720px padrÃ£o do CI o gatilho fica
+    // metade fora da tela e o clique nunca estabiliza (flake histÃ³rico).
+    await page.setViewportSize({ width: 1280, height: 1000 });
     await gotoAndSettle(page, "/produtos");
     await expectVisibleByTestId(page, "virtualized-product-grid");
 
-    // Os controles de sort são renderizados no `InlineFilterBar`, DENTRO do
-    // container de scroll do grid — por isso o seletor é global (page) e não
-    // ancorado em `[data-testid="virtualized-product-grid"]`, que só existe no
+    // Os controles de sort sÃ£o renderizados no `InlineFilterBar`, DENTRO do
+    // container de scroll do grid â€” por isso o seletor Ã© global (page) e nÃ£o
+    // ancorado em `[data-testid="virtualized-product-grid"]`, que sÃ³ existe no
     // modo de carregamento (isLoading) ou no layout legado sem filter bar.
     const sortTrigger = page.locator('[data-testid="catalog-sort-trigger"]').first();
     const grid = page.locator('[data-testid="virtualized-product-grid"]');
 
-    // 2. Mudança de Classificação (Sort)
+    // 2. MudanÃ§a de ClassificaÃ§Ã£o (Sort)
     await sortTrigger.click();
     await page.locator('[data-testid="catalog-sort-item-price-asc"]').click();
 
@@ -35,57 +40,40 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await expect(page).toHaveURL(/[?&]sortBy=price-asc/);
     await expect(grid).toBeVisible();
 
-    // 3. Mudança de ViewMode (Grid -> Lista) via popover de layout.
+    // 3. MudanÃ§a de ViewMode (Grid -> Lista) via popover de layout.
     //
-    // O popover só é renderizado em `>= sm` e vive numa barra `sticky`. Numa
-    // janela de CI baixa (720px) ele fica sob o header e/ou fora do viewport, e
-    // o clique nunca estabiliza. Viewport alto + scroll do gatilho resolvem.
-    await page.setViewportSize({ width: 1280, height: 1000 });
-    // O gatilho vive num container `sticky`: ele entra no viewport e sai de
-    // novo no instante do clique, então nem `scrollIntoView` nem `force`
-    // funcionam (o clique é por coordenada). O Radix abre o Popover ao
-    // `pointerdown`; disparar o evento direto no elemento é determinístico e
-    // reflete exatamente o que o usuário faz (mousedown + mouseup).
+    // O Radix abre o Popover no `pointerdown`; disparar o evento direto no
+    // elemento Ã© determinÃ­stico e Ã© exatamente o que o usuÃ¡rio faz
+    // (mousedown + mouseup), sem depender de hit-testing por coordenada.
     const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
-    await layoutTrigger.dispatchEvent('pointerdown', {
-      button: 0,
-      buttons: 1,
-      isPrimary: true,
-      pointerId: 1,
-      pointerType: 'mouse',
-    });
-    await layoutTrigger.dispatchEvent('pointerup', {
-      button: 0,
-      buttons: 0,
-      isPrimary: true,
-      pointerId: 1,
-      pointerType: 'mouse',
-    });
+    const pointer = { isPrimary: true, pointerId: 1, pointerType: 'mouse', button: 0 };
+    await layoutTrigger.dispatchEvent('pointerdown', { ...pointer, buttons: 1 });
+    await layoutTrigger.dispatchEvent('pointerup', { ...pointer, buttons: 0 });
     const listModeBtn = page.getByRole('button', { name: 'Lista', exact: true });
     await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
     await listModeBtn.click();
     await page.keyboard.press("Escape");
 
     const listItem = page.locator('[data-testid="product-list-item-thumb"]').first();
-    // `waitFor` lança em timeout (não retorna false) e, sem o catch, o skip
-    // nunca acontecia: o teste falhava em vez de pular quando o ambiente não
+    // `waitFor` lanÃ§a em timeout (nÃ£o retorna false) e, sem o catch, o skip
+    // nunca acontecia: o teste falhava em vez de pular quando o ambiente nÃ£o
     // tem produtos.
     await listItem
       .waitFor({ state: "visible", timeout: 20_000 })
       .catch(() => {});
     test.skip(
       !(await listItem.isVisible()),
-      "Catálogo sem produtos no modo lista (dados ausentes no ambiente)",
+      "CatÃ¡logo sem produtos no modo lista (dados ausentes no ambiente)",
     );
 
-    // 4. Ao trocar o sort de novo, o viewMode NÃO pode oscilar de volta p/ grid.
+    // 4. Ao trocar o sort de novo, o viewMode NÃƒO pode oscilar de volta p/ grid.
     await sortTrigger.click();
     await page.locator('[data-testid="catalog-sort-item-price-desc"]').click();
     await expect(page).toHaveURL(/[?&]sortBy=price-desc/);
     await expect(listItem).toBeVisible();
   });
 
-  test("Estabilidade Visual: FAB de Ações Rápidas vs Voltar ao Topo", async ({ page }) => {
+  test("Estabilidade Visual: FAB de AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas vs Voltar ao Topo", async ({ page }) => {
     const viewports = [
       { width: 320, height: 568, name: "Mobile Small" },
       { width: 375, height: 812, name: "Mobile iPhone" },
@@ -95,25 +83,25 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
 
     for (const vp of viewports) {
       // `test.step` devolve Promise: sem await os 4 viewports disparavam em
-      // paralelo e as navegações concorrentes abortavam entre si
+      // paralelo e as navegaÃƒÂ§ÃƒÂµes concorrentes abortavam entre si
       // (net::ERR_ABORTED at /produtos).
       await test.step(`Validando viewport: ${vp.name}`, async () => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await gotoAndSettle(page, "/produtos");
 
-        // Scroll para baixo para ativar os botões flutuantes
+        // Scroll para baixo para ativar os botÃƒÂµes flutuantes
         await page.evaluate(() => window.scrollTo(0, 1000));
- // Aguarda transição CSS
+ // Aguarda transiÃƒÂ§ÃƒÂ£o CSS
 
-        // `aria-label="Ações rápidas"` também é usado pelo ProductCardActions
-        // de cada card: só o testid identifica o FAB global.
+        // `aria-label="AÃƒÂ§ÃƒÂµes rÃƒÂ¡pidas"` tambÃƒÂ©m ÃƒÂ© usado pelo ProductCardActions
+        // de cada card: sÃƒÂ³ o testid identifica o FAB global.
         const fab = page.locator('[data-testid="quick-quote-fab"]').first();
         const scrollToTop = page.locator('[data-testid="scroll-to-top"]').first();
 
         await expect(fab).toBeVisible();
         await expect(scrollToTop).toBeVisible();
 
-        // Verificar sobreposição (BoundingBox)
+        // Verificar sobreposiÃƒÂ§ÃƒÂ£o (BoundingBox)
         const fabBox = await fab.boundingBox();
         const scrollBox = await scrollToTop.boundingBox();
 
@@ -125,17 +113,17 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
             fabBox.y > scrollBox.y + scrollBox.height
           );
           
-          expect(hasOverlap, `Botões estão se sobrepondo em ${vp.name}`).toBeFalsy();
+          expect(hasOverlap, `BotÃƒÂµes estÃƒÂ£o se sobrepondo em ${vp.name}`).toBeFalsy();
           
-          // Verificar distância mínima (ex: 10px)
+          // Verificar distÃƒÂ¢ncia mÃƒÂ­nima (ex: 10px)
           const distance = Math.abs(fabBox.y - scrollBox.y);
-          expect(distance, `Distância insuficiente entre botões em ${vp.name}`).toBeGreaterThan(40);
+          expect(distance, `DistÃƒÂ¢ncia insuficiente entre botÃƒÂµes em ${vp.name}`).toBeGreaterThan(40);
         }
       });
     }
   });
 
-  test("Fluxo Completo: Catálogo -> Detalhe -> Novo Orçamento", async ({ page }) => {
+  test("Fluxo Completo: CatÃƒÂ¡logo -> Detalhe -> Novo OrÃƒÂ§amento", async ({ page }) => {
     await gotoAndSettle(page, "/produtos");
     
     // Pegar o primeiro produto
@@ -143,23 +131,23 @@ test.describe("Auditoria Técnica - Fluxos Críticos", () => {
     await expect(firstProduct).toBeVisible();
     
     // Clicar no nome do produto: o centro do card coincide com o swatch de cor,
-    // que mantém a rota em /produtos e não abre o detalhe.
+    // que mantÃƒÂ©m a rota em /produtos e nÃƒÂ£o abre o detalhe.
     await firstProduct.getByRole('heading').first().click();
     await expect(page).toHaveURL(/\/produto\//);
     
-    // Clicar em "Novo Orçamento" no FAB global.
+    // Clicar em "Novo OrÃƒÂ§amento" no FAB global.
     const fab = page.locator('[data-testid="quick-quote-fab"]').first();
     await fab.click();
-    // `text=Novo Orçamento` casava 2 nós (o rótulo do FAB e o link do sidebar
-    // "Novo Orçamento Alt+N") e estourava em strict mode. O item do FAB é um
-    // button com aria-label igual ao label da ação (QuickQuoteFAB.tsx).
-    await page.getByRole("button", { name: "Novo Orçamento", exact: true }).click();
+    // `text=Novo OrÃƒÂ§amento` casava 2 nÃƒÂ³s (o rÃƒÂ³tulo do FAB e o link do sidebar
+    // "Novo OrÃƒÂ§amento Alt+N") e estourava em strict mode. O item do FAB ÃƒÂ© um
+    // button com aria-label igual ao label da aÃƒÂ§ÃƒÂ£o (QuickQuoteFAB.tsx).
+    await page.getByRole("button", { name: "Novo OrÃƒÂ§amento", exact: true }).click();
 
-    // Validar que redirecionou para o wizard de orçamento com o produto
+    // Validar que redirecionou para o wizard de orÃƒÂ§amento com o produto
     await expectOnRoute(page, /\/orcamentos\/novo/);
     await expect(page).toHaveURL(/productId=/);
 
-    // Validar carregamento da página de orçamento (testid real do stepper).
+    // Validar carregamento da pÃƒÂ¡gina de orÃƒÂ§amento (testid real do stepper).
     await expectVisibleByTestId(page, "quote-wizard");
   });
 });
