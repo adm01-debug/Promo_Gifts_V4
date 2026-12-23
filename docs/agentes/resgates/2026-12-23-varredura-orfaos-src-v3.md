@@ -26,7 +26,7 @@ em `b7563bfb1` (a v2/#5534-delta foi feita em `03236c9`, 1 commit atrás nas rot
 | teste | 1223 |
 | alcançáveis (não-teste) | 2556 |
 | órfãos (knip) | 58 |
-| A / B / C / D | 0 / 55 / 1 / 2 |
+| A / B / C / D / não verificado | 0 / 54 / 1 / 2 / 1 |
 
 Por pasta (órfãos): `components/products/customization` 4 · `components/quotes` 4 · `components/admin` 3 ·
 `components/admin/connections` 2 · `components/admin/personalization` 3 · `components/categories` 2 ·
@@ -37,18 +37,32 @@ Por pasta (órfãos): `components/products/customization` 4 · `components/quote
 encontradas nesta linha de investigação (03/12-17/12) eram **rotas sem menu**, não arquivos, e já foram
 ligadas (ver seção seguinte).
 
-## Os 2 itens "NÃO VERIFICADO" da v2 — resolvidos
+## Os 2 itens "NÃO VERIFICADO" da v2
 
-- **`src/components/personalization/TechniqueSLACard.tsx` → B (confirmado).** A v2 duvidou porque a v1 citou
-  o caminho errado (`pricing/simulator/TechniqueSelector.tsx`, que não existe). O irmão vivo real é
-  `src/components/personalization/TechniqueSelector.tsx` (mesma pasta), que tem os mesmos campos
-  (`setup_cost`, `estimated_days`/SLA, filtro por SLA, cálculo de custo total) e está montado em
-  `src/components/pricing/ProductPriceSimulator.tsx:409`. Confirmado por grep: `TechniqueSLACard` não tem
-  nenhum importador em `src/`.
 - **`src/components/mockup/TemplatePreview.tsx` → já LIGADO**, entre a v2 (22/12) e hoje: importado e montado
   em `src/components/mockup/MockupConfigPanel.tsx:32,338`, com teste de regressão dedicado
   (`src/components/mockup/__tests__/MockupConfigPanel.templatePreview.test.tsx`, cujo cabeçalho cita
   explicitamente a varredura de órfãos como motivo). Não precisa de ação.
+- **`src/components/personalization/TechniqueSLACard.tsx` → segue NÃO VERIFICADO, e a minha primeira
+  tentativa de fechar este item (cometida nesta mesma sessão, antes desta revisão) estava **errada**: eu
+  tinha escrito que o "irmão vivo" era `src/components/personalization/TechniqueSelector.tsx` — mas esse
+  arquivo é ele próprio outro órfão (mesmo nome, pasta diferente do `TechniqueSelector.tsx` que de fato é
+  vivo em `src/components/pricing/simulator/TechniqueSelector.tsx`, reexportado por
+  `src/components/pricing/simulator/index.ts:12` e montado em
+  `src/components/pricing/ProductPriceSimulator.tsx:409` via o barrel `./simulator`). É exatamente a
+  armadilha de nome-duplicado-em-pasta-diferente que a v2 já tinha avisado para outros 2 casos (seção
+  "Correções"), só que agora num terceiro caso que nem a v1 nem a v2 pegaram.
+  - O `TechniqueSelector.tsx` genuinamente vivo (`pricing/simulator/`) **não tem** os campos de SLA/custo
+    (`setup_cost`, `estimated_days`, cálculo de total por quantidade) que o `TechniqueSLACard.tsx` tem —
+    não é duplicata funcional dele.
+  - `TechniqueSLACard.tsx` foi "criado" (`git log --diff-filter=A`) no commit `39e75837` (2026-11-28,
+    PR #4215), mas a mensagem desse commit é só sobre validação de preço no servidor para kits
+    (`fn_kit_quote_assert_server_price`) — nada sobre uma tela de seleção de técnica com SLA. Indício de
+    que o arquivo entrou como resíduo de um merge/squash (comum neste repo, ver a quantidade de PRs
+    "resgate" abertas), não como parte deliberada daquela PR.
+  - Não encontrei, com confiança suficiente para agir, qual tela deveria montar este componente. Mantenho
+    como NÃO VERIFICADO — ligar sem uma evidência real de destino seria chute, não "seguir a evidência"
+    como a missão pede. Fica para o dono decidir onde (ou se) encaixar, ou apagar como morto.
 
 ## Os 2 itens A (features perdidas) da v1 — destino final
 
