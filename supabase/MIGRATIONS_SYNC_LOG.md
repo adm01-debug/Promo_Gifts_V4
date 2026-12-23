@@ -1721,3 +1721,9 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | version | arquivo | status |
 |---|---|---|
 | `20261106232045` | `fix_handle_updated_at_search_path` | pendente — fixa `search_path = public`; aplicar via `db-apply-migration.yml` após merge da PR |
+
+## 2026-11-27 — P03: remove `pg_temp` do search_path das SECURITY DEFINER
+
+| version | arquivo | status |
+|---|---|---|
+| `20261127170000` | `security_definer_remove_pg_temp` | pendente — 44 `ALTER FUNCTION ... SET search_path` sem `pg_temp`, sem `transaction: none`; aplicar via `db-apply-migration.yml` após merge da PR |
