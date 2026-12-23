@@ -22,7 +22,10 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     // vivem numa barra `sticky`. Com os 720px padrÃ£o do CI o gatilho fica
     // metade fora da tela e o clique nunca estabiliza (flake histÃ³rico).
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await gotoAndSettle(page, "/produtos");
+    // `viewMode` é persistido na URL (useFiltersPageState FIX-9): sem
+    // forçar grid, um run anterior ou um redirect pode reintroduzir
+    // `?viewMode=list` e o container virtualizado nunca monta.
+    await gotoAndSettle(page, "/produtos?viewMode=grid");
     await expectVisibleByTestId(page, "virtualized-product-grid");
 
     // Os controles de sort sÃ£o renderizados no `InlineFilterBar`, DENTRO do
