@@ -41,15 +41,10 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     await expect(grid).toBeVisible();
 
     // 3. MudanÃ§a de ViewMode (Grid -> Lista) via popover de layout.
-    //
-    // O Radix abre o Popover no `pointerdown`; disparar o evento direto no
-    // elemento Ã© determinÃ­stico e Ã© exatamente o que o usuÃ¡rio faz
-    // (mousedown + mouseup), sem depender de hit-testing por coordenada.
-    const layoutTrigger = page.locator('[data-testid="layout-popover-trigger"]');
-    const pointer = { isPrimary: true, pointerId: 1, pointerType: 'mouse', button: 0 };
-    await layoutTrigger.dispatchEvent('pointerdown', { ...pointer, buttons: 1 });
-    await layoutTrigger.dispatchEvent('pointerup', { ...pointer, buttons: 0 });
-    const listModeBtn = page.getByRole('button', { name: 'Lista', exact: true });
+    // O gatilho de layout fica dentro de `Tooltip asChild` -> `<span>` e nao tem
+    // `aria-label`/testid no botao de modo. O testid estavel e `view-mode-list`.
+    await page.locator('[data-testid="layout-popover-trigger"]').click();
+    const listModeBtn = page.locator('[data-testid="view-mode-list"]');
     await expect(listModeBtn).toBeVisible({ timeout: 15_000 });
     await listModeBtn.click();
     await page.keyboard.press("Escape");
@@ -139,13 +134,15 @@ test.describe("Auditoria TÃƒÂ©cnica - Fluxos CrÃƒÂ­ticos", () => {
     await firstProduct.getByRole('heading').first().click();
     await expect(page).toHaveURL(/\/produto\//);
     
-    // Clicar em "Novo OrÃƒÂ§amento" no FAB global.
+    // Clicar em "Novo Orçamento" no FAB global: o item do menu tem
+    // `aria-label` com o mesmo texto do NavLink do sidebar (strict mode
+    // encontraria 2). Uso `aria-expanded` para provar que o menu abriu.
     const fab = page.locator('[data-testid="quick-quote-fab"]').first();
+    await expect(fab).toBeVisible({ timeout: 15_000 });
     await fab.click();
-    // `text=Novo OrÃƒÂ§amento` casava 2 nÃƒÂ³s (o rÃƒÂ³tulo do FAB e o link do sidebar
-    // "Novo OrÃƒÂ§amento Alt+N") e estourava em strict mode. O item do FAB ÃƒÂ© um
-    // button com aria-label igual ao label da aÃƒÂ§ÃƒÂ£o (QuickQuoteFAB.tsx).
-    await page.getByRole("button", { name: "Novo OrÃƒÂ§amento", exact: true }).click();
+    await expect(fab).toHaveAttribute('aria-expanded', 'true');
+
+    await page.getByRole("button", { name: "Novo Orçamento", exact: true }).click();
 
     // Validar que redirecionou para o wizard de orÃƒÂ§amento com o produto
     await expectOnRoute(page, /\/orcamentos\/novo/);
