@@ -17,8 +17,8 @@
  * Exit codes: 0 (ok/static-pass), 1 (falta recibo), 2 (erro)
  */
 
-import { readFileSync, existsSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
   CHECK_RESULT_STATUS,
@@ -87,6 +87,10 @@ export function isOlderThan24h(version, firstSeen = {}) {
   if (typeof realDate === 'string') {
     const appliedAt = Date.parse(realDate);
     if (!Number.isNaN(appliedAt)) {
+      // Data no FUTURO não é data de aplicação: trata como ausente (fail-closed).
+      // Sem isto, uma data futura no JSON tiraria a version do gate para sempre —
+      // o arquivo viraria allowlist.
+      if (appliedAt > Date.now()) return true;
       return Date.now() - appliedAt > 24 * 60 * 60 * 1000;
     }
   }
@@ -302,8 +306,20 @@ async function main() {
 // main() só roda quando o script é EXECUTADO. Sem esta guarda, importar o módulo
 // (é o que os testes das funções puras fazem) dispararia o gate — e concludeCheck
 // chama process.exit, derrubando o runner no meio da coleta.
-const isMain =
-  Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  const resolve = (p) => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return p;
+    }
+  };
+  // realpath nos DOIS lados: import.meta.url já vem resolvido pelo loader ESM, então
+  // comparar com argv[1] cru faz o gate sair calado (exit 0) quando o caminho de
+  // invocação passa por symlink.
+  return resolve(fileURLToPath(import.meta.url)) === resolve(path.resolve(process.argv[1]));
+})();
 
 if (isMain) {
   main().catch((err) => {

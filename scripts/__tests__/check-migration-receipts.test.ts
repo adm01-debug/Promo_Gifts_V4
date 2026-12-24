@@ -217,3 +217,16 @@ describe('validateSyncLogIntegrity', () => {
     expect(validateSyncLogIntegrity('| `20261130120000` | aplicada |\n')).toEqual([]);
   });
 });
+
+describe('clamp de data futura (o JSON não pode virar allowlist)', () => {
+  it('data no futuro é tratada como ausente: version continua no escopo', () => {
+    const futuro = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    expect(isOlderThan24h('20261224100000', { '20261224100000': futuro })).toBe(true);
+    expect(isOlderThan24h('20261224100000', { '20261224100000': '2099-01-01T00:00:00Z' })).toBe(true);
+  });
+
+  it('data real de 2h continua FORA do escopo (carência legítima preservada)', () => {
+    const duasHoras = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+    expect(isOlderThan24h('20261224100000', { '20261224100000': duasHoras })).toBe(false);
+  });
+});
