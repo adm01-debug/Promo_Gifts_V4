@@ -9,21 +9,25 @@
     },
     {
       "detalhe": [
-        "archive._cleanup_manifest"
+        "archive._cleanup_manifest",
+        "archive.cores_regra_20261216",
+        "archive.cores_unificadas_20261216",
+        "archive.foto_area_cor_20261216",
+        "archive.foto_area_tamanho_20261216",
+        "archive.pesos_medidas_20261216",
+        "archive.sm_site_402_20261216"
       ],
       "tipo": "tabela_sem_rls_fora_de_public"
     },
     {
       "detalhe": [
+        "asia-image-uploader (19.6% em 7d)",
         "check-dead-letters-daily (100% em 7d)",
         "ci-vitality-monitor (100% em 7d)",
-        "expire-stale-password-reset-requests (71.4% em 7d)",
-        "image-freshness-watchdog (11% em 7d)",
-        "purge-expired-restock-dates (14.3% em 7d)",
-        "reconcile-category-products-count (44.4% em 7d)",
+        "notebook-specs-daily (14.3% em 7d)",
         "refresh-all-materialized-views (28.6% em 7d)",
-        "spot-stock-fast-sync (73.8% em 7d)",
-        "xbz-stock-sync (20.8% em 7d)"
+        "seo-recalculate-stale-scores (14.3% em 7d)",
+        "sync-derived-product-flags (14.3% em 7d)"
       ],
       "tipo": "cron_falhando"
     },
@@ -60,9 +64,9 @@
     },
     "historico": {
       "bytes": 82124800,
-      "linhas": 52855,
-      "mais_antigo": "2026-11-29T04:01:00Z",
-      "mais_de_7_dias": 22143
+      "linhas": 87153,
+      "mais_antigo": "2026-12-06T04:01:00Z",
+      "mais_de_7_dias": 28772
     },
     "horas_paradas_7d": [],
     "jobs": [
@@ -72,7 +76,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -100,7 +104,7 @@
         "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0.6,
-        "ultima_falha": "2026-12-10T12:34:00Z"
+        "ultima_falha": "2026-12-16T11:34:00Z"
       },
       {
         "agenda": "0 8 * * *",
@@ -108,10 +112,10 @@
         "chama": [
           "public.fn_alert_products_without_images"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 16,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "alert-products-without-images",
@@ -129,7 +133,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "alert-supplier-settings-incomplete",
@@ -147,7 +151,7 @@
         "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "analyze-dictionaries-daily",
@@ -171,10 +175,10 @@
           "public.xbz_gallery_staging",
           "public.xbz_upload_mapping"
         ],
-        "duracao_max_s_7d": null,
+        "duracao_max_s_7d": 12,
         "edges": [],
         "execucoes_24h": 0,
-        "execucoes_7d": 0,
+        "execucoes_7d": 1,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "analyze-weekly-supplement",
@@ -189,7 +193,7 @@
         "chama": [
           "public.fn_anon_catalog_grant_audit_run"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 4,
         "execucoes_7d": 28,
@@ -207,17 +211,17 @@
         "chama": [
           "public.anon_insert_rate"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 266,
+        "execucoes_7d": 671,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 3,
         "nome": "anon-insert-rate-purge",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 3,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0.4,
-        "ultima_falha": "2026-12-14T00:31:00Z"
+        "ultima_falha": "2026-12-18T05:01:00Z"
       },
       {
         "agenda": "20 4 * * 0",
@@ -243,17 +247,17 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 196,
+        "execucoes_7d": 336,
         "falhas_24h": 0,
         "falhas_7d": 1,
         "nome": "asia-enqueue-new-products",
         "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.5,
-        "ultima_falha": "2026-12-11T05:21:00Z"
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-17T19:55:00Z"
       },
       {
         "agenda": "9 1-8 * * *",
@@ -262,17 +266,17 @@
           "public.fn_asia_run_image_cycle",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 60,
+        "duracao_max_s_7d": 16,
         "edges": [],
         "execucoes_24h": 8,
         "execucoes_7d": 56,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 11,
         "nome": "asia-image-uploader",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 19.6,
+        "ultima_falha": "2026-12-20T03:09:00Z"
       },
       {
         "agenda": "8 10 * * *",
@@ -284,7 +288,7 @@
         "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "asia-import-youtube-videos",
@@ -299,10 +303,10 @@
         "chama": [
           "public.fn_process_asia_stock_pending"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "asia-stock-sync",
@@ -318,17 +322,17 @@
           "public.auto_block_extreme_offenders",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 8,
+        "duracao_max_s_7d": 24,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 266,
+        "execucoes_7d": 671,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 3,
         "nome": "auto-block-offenders",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 3,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0.4,
-        "ultima_falha": "2026-12-14T00:31:00Z"
+        "ultima_falha": "2026-12-18T05:01:00Z"
       },
       {
         "agenda": "52 9-23/2 * * *",
@@ -338,7 +342,7 @@
           "public.get_edge_function_secret",
           "public.get_edge_functions_base_url"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 1,
         "edges": [
           "backfill-image-dimensions"
         ],
@@ -358,10 +362,10 @@
         "chama": [
           "public.fn_backfill_queue_reap_stuck"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 8,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 266,
+        "execucoes_7d": 671,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "backfill-queue-reap-stuck",
@@ -376,10 +380,10 @@
         "chama": [
           "public.fn_backfill_supplier_external_id"
         ],
-        "duracao_max_s_7d": 19,
+        "duracao_max_s_7d": 93,
         "edges": [],
         "execucoes_24h": 4,
-        "execucoes_7d": 11,
+        "execucoes_7d": 28,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "backfill-supplier-external-id",
@@ -394,7 +398,7 @@
         "chama": [
           "public.fn_resync_all_category_counts"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -412,17 +416,17 @@
         "chama": [
           "public.fn_cf_recon_collect"
         ],
-        "duracao_max_s_7d": 6,
+        "duracao_max_s_7d": 15,
         "edges": [],
         "execucoes_24h": 1440,
-        "execucoes_7d": 3982,
-        "falhas_24h": 0,
-        "falhas_7d": 11,
+        "execucoes_7d": 10074,
+        "falhas_24h": 1,
+        "falhas_7d": 18,
         "nome": "cf-recon-collect",
-        "startup_timeout_7d": 11,
+        "startup_timeout_7d": 18,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.3,
-        "ultima_falha": "2026-12-14T00:31:00Z"
+        "taxa_falha_7d_pct": 0.2,
+        "ultima_falha": "2026-12-21T11:36:00Z"
       },
       {
         "agenda": "* * * * *",
@@ -433,14 +437,14 @@
         "duracao_max_s_7d": 8,
         "edges": [],
         "execucoes_24h": 1440,
-        "execucoes_7d": 3982,
-        "falhas_24h": 0,
-        "falhas_7d": 11,
+        "execucoes_7d": 10074,
+        "falhas_24h": 1,
+        "falhas_7d": 19,
         "nome": "cf-recon-dispatch",
-        "startup_timeout_7d": 11,
+        "startup_timeout_7d": 19,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.3,
-        "ultima_falha": "2026-12-14T00:31:00Z"
+        "taxa_falha_7d_pct": 0.2,
+        "ultima_falha": "2026-12-21T11:36:00Z"
       },
       {
         "agenda": "0 8 * * *",
@@ -451,14 +455,14 @@
         "duracao_max_s_7d": null,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 1,
-        "falhas_7d": 3,
+        "falhas_7d": 7,
         "nome": "check-dead-letters-daily",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 100,
-        "ultima_falha": "2026-12-15T08:00:00Z"
+        "ultima_falha": "2026-12-21T08:00:00Z"
       },
       {
         "agenda": "53 * * * *",
@@ -472,14 +476,14 @@
           "ci-vitality-monitor"
         ],
         "execucoes_24h": 24,
-        "execucoes_7d": 36,
+        "execucoes_7d": 168,
         "falhas_24h": 24,
-        "falhas_7d": 36,
+        "falhas_7d": 168,
         "nome": "ci-vitality-monitor",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 2,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 100,
-        "ultima_falha": "2026-12-15T09:53:00Z"
+        "ultima_falha": "2026-12-21T12:53:00Z"
       },
       {
         "agenda": "27 4 * * *",
@@ -491,7 +495,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "ci-vitality-retention",
@@ -525,10 +529,10 @@
         "chama": [
           "public.cleanup_expired_auth_sessions"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-expired-auth-sessions",
@@ -538,50 +542,13 @@
         "ultima_falha": null
       },
       {
-        "agenda": "25 2 * * *",
-        "ativo": true,
-        "chama": [
-          "public.cleanup_expired_collection_trash",
-          "public.fn_cron_safe_run"
-        ],
-        "duracao_max_s_7d": 0,
-        "edges": [],
-        "execucoes_24h": 1,
-        "execucoes_7d": 3,
-        "falhas_24h": 0,
-        "falhas_7d": 0,
-        "nome": "cleanup-expired-collections-trash",
-        "startup_timeout_7d": 0,
-        "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
-      },
-      {
-        "agenda": "15 2 * * *",
-        "ativo": true,
-        "chama": [
-          "public.favorite_items_trash"
-        ],
-        "duracao_max_s_7d": 0,
-        "edges": [],
-        "execucoes_24h": 1,
-        "execucoes_7d": 3,
-        "falhas_24h": 0,
-        "falhas_7d": 0,
-        "nome": "cleanup-expired-favorites-trash",
-        "startup_timeout_7d": 0,
-        "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
-      },
-      {
         "agenda": "0 * * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-expired-token-revocations",
@@ -602,7 +569,7 @@
           "cleanup-notifications"
         ],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-notifications",
@@ -623,7 +590,7 @@
           "cleanup-novelties"
         ],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-novelties",
@@ -638,10 +605,10 @@
         "chama": [
           "public.cleanup_expired_webhook_request_nonces"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-product-webhook-nonces-hourly",
@@ -657,17 +624,17 @@
           "public.clean_old_rate_limits",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 7,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "cleanup-request-rate-limits",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-18T02:23:00Z"
       },
       {
         "agenda": "30 3 * * *",
@@ -675,10 +642,10 @@
         "chama": [
           "public.cleanup_security_logs"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-security-logs",
@@ -712,17 +679,17 @@
           "public.ai_usage_logs",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 6,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 671,
+        "execucoes_7d": 672,
         "falhas_24h": 0,
-        "falhas_7d": 3,
+        "falhas_7d": 0,
         "nome": "cleanup-stale-ai-pending-logs",
-        "startup_timeout_7d": 3,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.4,
-        "ultima_falha": "2026-12-10T18:18:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "47 * * * *",
@@ -733,7 +700,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-webhook-delivery-locks-hourly",
@@ -751,7 +718,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "cleanup-webhook-logs-daily",
@@ -767,7 +734,7 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 3,
         "edges": [
           "collections-watcher"
         ],
@@ -787,7 +754,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 13,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -811,7 +778,7 @@
           "comparison-price-watcher"
         ],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "comparison-price-watcher",
@@ -827,19 +794,19 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 1,
         "edges": [
           "connections-auto-test"
         ],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "connections-auto-test",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-17T19:24:00Z"
       },
       {
         "agenda": "19 * * * *",
@@ -848,7 +815,7 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 0,
         "edges": [
           "connections-health-check"
         ],
@@ -870,19 +837,19 @@
           "public.get_edge_function_secret",
           "public.get_edge_functions_base_url"
         ],
-        "duracao_max_s_7d": 12,
+        "duracao_max_s_7d": 9,
         "edges": [
           "crm-callback-alerts"
         ],
         "execucoes_24h": 1440,
-        "execucoes_7d": 2285,
-        "falhas_24h": 0,
-        "falhas_7d": 5,
+        "execucoes_7d": 10074,
+        "falhas_24h": 1,
+        "falhas_7d": 19,
         "nome": "crm_callback_alerts",
-        "startup_timeout_7d": 5,
+        "startup_timeout_7d": 19,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0.2,
-        "ultima_falha": "2026-12-14T00:31:00Z"
+        "ultima_falha": "2026-12-21T11:36:00Z"
       },
       {
         "agenda": "0 4 * * 0",
@@ -890,7 +857,7 @@
         "chama": [
           "cron.job_run_details"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -912,7 +879,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "daily-expire-quotes",
@@ -946,17 +913,17 @@
         "chama": [
           "public.fn_alert_dispatcher_failures"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 7,
         "edges": [],
         "execucoes_24h": 144,
-        "execucoes_7d": 216,
+        "execucoes_7d": 1007,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 3,
         "nome": "dispatcher-failure-alert",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 3,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-18T04:53:00Z"
       },
       {
         "agenda": "0 3 * * 0",
@@ -1004,7 +971,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 1,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "expire-discount-approval-requests",
@@ -1019,7 +986,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -1043,12 +1010,12 @@
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
-        "falhas_7d": 5,
+        "falhas_7d": 0,
         "nome": "expire-stale-password-reset-requests",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 71.4,
-        "ultima_falha": "2026-12-13T06:07:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "11 4 * * *",
@@ -1075,17 +1042,17 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 10,
+        "duracao_max_s_7d": 31,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 133,
+        "execucoes_7d": 336,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "fantasmas-deactivate-guard",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-16T11:34:00Z"
       },
       {
         "agenda": "20 6 * * *",
@@ -1099,7 +1066,7 @@
           "favorites-watcher"
         ],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "favorites-watcher",
@@ -1117,10 +1084,29 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "fix_price_verified_drift_daily",
+        "startup_timeout_7d": 0,
+        "statement_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "50 0-7 * * *",
+        "ativo": true,
+        "chama": [
+          "public.fn_cron_safe_run",
+          "public.fn_enfileirar_fotos_da_api"
+        ],
+        "duracao_max_s_7d": 64,
+        "edges": [],
+        "execucoes_24h": 8,
+        "execucoes_7d": 41,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "fotos-api-enfileirar",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0,
@@ -1133,10 +1119,10 @@
           "public.fn_cron_safe_run",
           "public.frontend_telemetry"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 13,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "frontend-telemetry-retention",
@@ -1159,7 +1145,7 @@
           "generate-blurhashes"
         ],
         "execucoes_24h": 8,
-        "execucoes_7d": 21,
+        "execucoes_7d": 56,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "generate-blurhashes",
@@ -1177,19 +1163,19 @@
           "public.get_edge_function_secret",
           "public.get_edge_functions_base_url"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 3,
         "edges": [
           "hash-product-images"
         ],
         "execucoes_24h": 144,
-        "execucoes_7d": 216,
+        "execucoes_7d": 1007,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 3,
         "nome": "hash-product-images",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 3,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-17T19:24:00Z"
       },
       {
         "agenda": "*/15 * * * *",
@@ -1198,17 +1184,17 @@
           "public.fn_cron_safe_run",
           "public.fn_image_freshness_watchdog"
         ],
-        "duracao_max_s_7d": 95,
+        "duracao_max_s_7d": 105,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 464,
+        "execucoes_7d": 672,
         "falhas_24h": 0,
-        "falhas_7d": 51,
+        "falhas_7d": 6,
         "nome": "image-freshness-watchdog",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 11,
-        "ultima_falha": "2026-12-11T08:00:00Z"
+        "taxa_falha_7d_pct": 0.9,
+        "ultima_falha": "2026-12-18T02:15:00Z"
       },
       {
         "agenda": "0 4 * * 0",
@@ -1234,17 +1220,17 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 8,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 48,
         "execucoes_7d": 336,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "kit-component-auto-approve",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.3,
-        "ultima_falha": "2026-12-11T09:56:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "46 * * * *",
@@ -1252,17 +1238,17 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "kit-component-auto-promote",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-17T20:46:00Z"
       },
       {
         "agenda": "20 */6 * * *",
@@ -1270,10 +1256,10 @@
         "chama": [
           "public.fn_refresh_kit_component_variant_skus"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 4,
-        "execucoes_7d": 11,
+        "execucoes_7d": 28,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-component-variant-skus-refresh",
@@ -1291,7 +1277,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-enrich-daily",
@@ -1307,10 +1293,10 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_ficha_run_batch"
         ],
-        "duracao_max_s_7d": 10,
+        "duracao_max_s_7d": 14,
         "edges": [],
         "execucoes_24h": 3,
-        "execucoes_7d": 9,
+        "execucoes_7d": 21,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-ficha-fetch",
@@ -1326,10 +1312,10 @@
           "public.fn_cron_safe_run",
           "public.fn_parse_xbz_ficha_site_batch"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 30,
         "edges": [],
         "execucoes_24h": 8,
-        "execucoes_7d": 24,
+        "execucoes_7d": 56,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-ficha-parse-site",
@@ -1348,7 +1334,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-ficha-promote",
@@ -1366,7 +1352,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 4,
-        "execucoes_7d": 11,
+        "execucoes_7d": 28,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-material-propagate",
@@ -1381,10 +1367,10 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 2,
-        "execucoes_7d": 14,
+        "execucoes_7d": 13,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "kit-sync-personalization-notes",
@@ -1402,7 +1388,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "magazine-cleanup-nightly",
@@ -1420,7 +1406,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "magazine-partition-maintenance",
@@ -1435,10 +1421,10 @@
         "chama": [
           "public.magazine_rollup_view_counts"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "magazine-view-rollup-hourly",
@@ -1472,17 +1458,17 @@
           "public.fn_cron_safe_run",
           "public.fn_pipeline_promote_tick"
         ],
-        "duracao_max_s_7d": 86,
+        "duracao_max_s_7d": 72,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 335,
-        "falhas_24h": 0,
-        "falhas_7d": 1,
+        "execucoes_7d": 336,
+        "falhas_24h": 1,
+        "falhas_7d": 2,
         "nome": "medallion-promote-tick",
         "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.3,
-        "ultima_falha": "2026-12-13T20:06:00Z"
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-21T11:36:00Z"
       },
       {
         "agenda": "44 3 * * *",
@@ -1493,7 +1479,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "mockup-credits-reset-diario",
@@ -1526,26 +1512,26 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 14,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "notebook-specs-daily",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 14.3,
+        "ultima_falha": "2026-12-18T05:07:00Z"
       },
       {
         "agenda": "5 * * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 11,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "novelties-safeguard-hourly",
@@ -1560,10 +1546,10 @@
         "chama": [
           "public.fn_sync_product_novelties"
         ],
-        "duracao_max_s_7d": 10,
+        "duracao_max_s_7d": 9,
         "edges": [],
         "execucoes_24h": 12,
-        "execucoes_7d": 34,
+        "execucoes_7d": 84,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "novelties-sync-bihourly",
@@ -1580,7 +1566,7 @@
         ],
         "duracao_max_s_7d": 1,
         "edges": [],
-        "execucoes_24h": 0,
+        "execucoes_24h": 1,
         "execucoes_7d": 1,
         "falhas_24h": 0,
         "falhas_7d": 0,
@@ -1616,7 +1602,7 @@
         ],
         "duracao_max_s_7d": 0,
         "edges": [],
-        "execucoes_24h": 0,
+        "execucoes_24h": 1,
         "execucoes_7d": 1,
         "falhas_24h": 0,
         "falhas_7d": 0,
@@ -1632,10 +1618,10 @@
         "chama": [
           "public.fn_run_pipeline_health_check"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 53,
         "edges": [],
         "execucoes_24h": 6,
-        "execucoes_7d": 17,
+        "execucoes_7d": 42,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "pipeline-health-check-4h",
@@ -1651,17 +1637,17 @@
           "public.fn_pipeline_health",
           "public.pipeline_run_log"
         ],
-        "duracao_max_s_7d": 35,
+        "duracao_max_s_7d": 58,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "pipeline-health-hourly",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-18T02:15:00Z"
       },
       {
         "agenda": "14,29,44,59 * * * *",
@@ -1670,17 +1656,17 @@
           "public.fn_apply_print_profiles",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 12,
+        "duracao_max_s_7d": 7,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 670,
+        "execucoes_7d": 671,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 2,
         "nome": "pipeline-print-profiles",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 2,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.1,
-        "ultima_falha": "2026-12-10T13:14:00Z"
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-17T07:59:00Z"
       },
       {
         "agenda": "0 4 * * 0",
@@ -1707,7 +1693,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "populate-novelties-from-supplier",
@@ -1723,7 +1709,7 @@
           "public.fn_cron_safe_run",
           "public.fn_generate_market_insights_cache"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 4,
         "execucoes_7d": 28,
@@ -1739,10 +1725,29 @@
         "agenda": "47 * * * *",
         "ativo": true,
         "chama": [
+          "public.fn_confirmar_preco_pela_api",
+          "public.fn_cron_safe_run"
+        ],
+        "duracao_max_s_7d": 92,
+        "edges": [],
+        "execucoes_24h": 24,
+        "execucoes_7d": 117,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "preco-conferido-api",
+        "startup_timeout_7d": 0,
+        "statement_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "47 * * * *",
+        "ativo": true,
+        "chama": [
           "public.fn_cron_safe_run",
           "public.process_pending_batches"
         ],
-        "duracao_max_s_7d": 89,
+        "duracao_max_s_7d": 64,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -1761,19 +1766,19 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 16,
+        "duracao_max_s_7d": 3,
         "edges": [
           "process-queue"
         ],
         "execucoes_24h": 144,
-        "execucoes_7d": 1006,
+        "execucoes_7d": 1007,
         "falhas_24h": 0,
-        "falhas_7d": 5,
+        "falhas_7d": 3,
         "nome": "process-queue",
-        "startup_timeout_7d": 5,
+        "startup_timeout_7d": 3,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.5,
-        "ultima_falha": "2026-12-11T09:54:00Z"
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-17T19:24:00Z"
       },
       {
         "agenda": "5 * * * *",
@@ -1782,33 +1787,15 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 1,
         "edges": [
           "process-scheduled-reports"
         ],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "process-scheduled-reports",
-        "startup_timeout_7d": 0,
-        "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
-      },
-      {
-        "agenda": "17 3 * * *",
-        "ativo": true,
-        "chama": [
-          "public.purge_old_crm_callback_events"
-        ],
-        "duracao_max_s_7d": 0,
-        "edges": [],
-        "execucoes_24h": 1,
-        "execucoes_7d": 3,
-        "falhas_24h": 0,
-        "falhas_7d": 0,
-        "nome": "purge_crm_callback_events_daily",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0,
@@ -1821,17 +1808,17 @@
           "public.fn_cron_safe_run",
           "public.fn_purge_expired_restock_dates"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 11,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "purge-expired-restock-dates",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 14.3,
-        "ultima_falha": "2026-12-09T06:13:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "6,21,36,51 * * * *",
@@ -1840,17 +1827,17 @@
           "public.fn_cron_safe_run",
           "public.purge_expired_security_data"
         ],
-        "duracao_max_s_7d": 22,
+        "duracao_max_s_7d": 9,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 671,
-        "falhas_24h": 0,
-        "falhas_7d": 4,
+        "execucoes_7d": 672,
+        "falhas_24h": 1,
+        "falhas_7d": 1,
         "nome": "purge-expired-security",
-        "startup_timeout_7d": 4,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.6,
-        "ultima_falha": "2026-12-13T20:06:00Z"
+        "taxa_falha_7d_pct": 0.1,
+        "ultima_falha": "2026-12-21T11:36:00Z"
       },
       {
         "agenda": "23 3 * * 0",
@@ -1931,17 +1918,17 @@
           "public.fn_cron_safe_run",
           "public.fn_qa_check_image_coverage"
         ],
-        "duracao_max_s_7d": 29,
+        "duracao_max_s_7d": 25,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 2,
+        "falhas_7d": 0,
         "nome": "qa-image-coverage-hourly",
-        "startup_timeout_7d": 2,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 1.2,
-        "ultima_falha": "2026-12-12T18:51:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "29,59 * * * *",
@@ -1949,17 +1936,17 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 12,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 335,
+        "execucoes_7d": 336,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "qa-imageless-products",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-17T07:59:00Z"
       },
       {
         "agenda": "17 9 * * *",
@@ -1968,7 +1955,7 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 0,
         "edges": [
           "quote-followup-reminders"
         ],
@@ -1989,17 +1976,17 @@
           "public.fn_cron_safe_run",
           "public.fn_reconcile_category_products_count"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 6,
         "edges": [],
         "execucoes_24h": 96,
-        "execucoes_7d": 266,
+        "execucoes_7d": 672,
         "falhas_24h": 0,
-        "falhas_7d": 118,
+        "falhas_7d": 2,
         "nome": "reconcile-category-products-count",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 2,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 44.4,
-        "ultima_falha": "2026-12-13T21:20:00Z"
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-17T19:35:00Z"
       },
       {
         "agenda": "10 5 * * *",
@@ -2026,7 +2013,7 @@
           "public.fn_cron_safe_run",
           "public.fn_refresh_mv_analytics"
         ],
-        "duracao_max_s_7d": 450,
+        "duracao_max_s_7d": 375,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2036,7 +2023,7 @@
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 28.6,
-        "ultima_falha": "2026-12-12T09:38:00Z"
+        "ultima_falha": "2026-12-18T09:38:00Z"
       },
       {
         "agenda": "30 */6 * * *",
@@ -2083,12 +2070,12 @@
         "execucoes_24h": 6,
         "execucoes_7d": 42,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "refresh-backfill-queue-expiry",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 2.4,
-        "ultima_falha": "2026-12-09T12:33:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "7 1 * * *",
@@ -2115,10 +2102,10 @@
           "public.fn_cron_safe_run",
           "public.fn_refresh_mv_catalogo"
         ],
-        "duracao_max_s_7d": 6,
+        "duracao_max_s_7d": 34,
         "edges": [],
         "execucoes_24h": 12,
-        "execucoes_7d": 18,
+        "execucoes_7d": 84,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "refresh-mv-catalogo",
@@ -2134,7 +2121,7 @@
           "public.fn_cron_safe_run",
           "public.mv_ema_kpi_by_level"
         ],
-        "duracao_max_s_7d": 16,
+        "duracao_max_s_7d": 9,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2144,7 +2131,7 @@
         "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0.6,
-        "ultima_falha": "2026-12-10T12:16:00Z"
+        "ultima_falha": "2026-12-17T21:16:00Z"
       },
       {
         "agenda": "42 */6 * * *",
@@ -2153,17 +2140,17 @@
           "public.fn_cron_safe_run",
           "public.mv_product_images_audit"
         ],
-        "duracao_max_s_7d": 87,
+        "duracao_max_s_7d": 16,
         "edges": [],
         "execucoes_24h": 4,
         "execucoes_7d": 28,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "refresh-mv-product-images-audit",
         "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 3.6,
-        "ultima_falha": "2026-12-10T12:42:05Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "37 */4 * * *",
@@ -2172,7 +2159,7 @@
           "internal.mv_product_leaf_category",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 8,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 6,
         "execucoes_7d": 42,
@@ -2191,17 +2178,17 @@
           "public.fn_cron_safe_run",
           "public.mv_stock_rupture_alert"
         ],
-        "duracao_max_s_7d": 64,
+        "duracao_max_s_7d": 45,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "refresh-mv-stock-rupture-alert",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.6,
-        "ultima_falha": "2026-12-10T18:18:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "23 * * * *",
@@ -2210,17 +2197,17 @@
           "public.fn_cron_safe_run",
           "public.mv_supplier_reliability"
         ],
-        "duracao_max_s_7d": 18,
+        "duracao_max_s_7d": 10,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 2,
+        "falhas_7d": 1,
         "nome": "refresh-mv-supplier-reliability",
-        "startup_timeout_7d": 2,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 1.2,
-        "ultima_falha": "2026-12-11T09:23:00Z"
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-18T02:23:00Z"
       },
       {
         "agenda": "42 */4 * * *",
@@ -2228,10 +2215,10 @@
         "chama": [
           "public.fn_reposicao_backfill_today"
         ],
-        "duracao_max_s_7d": 40,
+        "duracao_max_s_7d": 72,
         "edges": [],
         "execucoes_24h": 6,
-        "execucoes_7d": 17,
+        "execucoes_7d": 42,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "reposicao-backfill-hourly",
@@ -2265,14 +2252,14 @@
         "duracao_max_s_7d": 6,
         "edges": [],
         "execucoes_24h": 144,
-        "execucoes_7d": 409,
+        "execucoes_7d": 1008,
         "falhas_24h": 0,
-        "falhas_7d": 3,
+        "falhas_7d": 0,
         "nome": "retry-failed-webhook-deliveries-10min",
-        "startup_timeout_7d": 3,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.7,
-        "ultima_falha": "2026-12-13T19:10:01Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "5 0 * * *",
@@ -2281,7 +2268,7 @@
         "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "revoke-truncate-daily",
@@ -2298,7 +2285,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sync_local_drift_to_schema_drift_log"
         ],
-        "duracao_max_s_7d": 35,
+        "duracao_max_s_7d": 15,
         "edges": [],
         "execucoes_24h": 4,
         "execucoes_7d": 28,
@@ -2321,7 +2308,7 @@
         "edges": [
           "send-digest"
         ],
-        "execucoes_24h": 0,
+        "execucoes_24h": 1,
         "execucoes_7d": 1,
         "falhas_24h": 0,
         "falhas_7d": 0,
@@ -2338,19 +2325,19 @@
           "net.http_post",
           "public.get_edge_function_secret"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 5,
         "edges": [
           "send-scheduled-reports"
         ],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "send-scheduled-reports",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 1.5,
-        "ultima_falha": "2026-12-13T19:10:01Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "13 5 * * *",
@@ -2358,7 +2345,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 30,
+        "duracao_max_s_7d": 27,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2374,17 +2361,17 @@
         "agenda": "30 5 * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 39,
+        "duracao_max_s_7d": 78,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "seo-recalculate-stale-scores",
         "startup_timeout_7d": 0,
-        "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "statement_timeout_7d": 1,
+        "taxa_falha_7d_pct": 14.3,
+        "ultima_falha": "2026-12-18T05:30:00Z"
       },
       {
         "agenda": "12,27,42,57 1-8 * * *",
@@ -2393,17 +2380,17 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_category_collect"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 32,
         "execucoes_7d": 224,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "sm-category-collect",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.4,
-        "ultima_falha": "2026-12-09T06:12:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "11,26,41,56 1-8 * * *",
@@ -2412,7 +2399,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_category_enqueue"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 4,
         "edges": [],
         "execucoes_24h": 32,
         "execucoes_7d": 224,
@@ -2431,7 +2418,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_session_check"
         ],
-        "duracao_max_s_7d": 14,
+        "duracao_max_s_7d": 16,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2450,17 +2437,17 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_site_tick"
         ],
-        "duracao_max_s_7d": 14,
+        "duracao_max_s_7d": 48,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 197,
+        "execucoes_7d": 335,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "sm-site-scrape",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.5,
-        "ultima_falha": "2026-12-14T00:11:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "19,39,59 1-8 * * *",
@@ -2469,17 +2456,17 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_site_tick"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 29,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "sm-site-scrape-auth",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-17T07:59:00Z"
       },
       {
         "agenda": "51 * * * *",
@@ -2488,17 +2475,17 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_stock_guard"
         ],
-        "duracao_max_s_7d": 11,
+        "duracao_max_s_7d": 68,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "sm-stock-guard",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 1.5,
-        "ultima_falha": "2026-12-12T18:51:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "8,18,28,38,48,58 1-8 * * *",
@@ -2507,7 +2494,7 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_url_discover_collect"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 8,
         "edges": [],
         "execucoes_24h": 48,
         "execucoes_7d": 336,
@@ -2526,17 +2513,17 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_url_discover_via_search"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 48,
         "execucoes_7d": 336,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "sm-url-discover-search",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-18T02:15:00Z"
       },
       {
         "agenda": "30 3 * * *",
@@ -2544,10 +2531,10 @@
         "chama": [
           "public.fn_sm_url_map_build"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 10,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sm-url-map-rebuild",
@@ -2563,10 +2550,10 @@
           "public.fn_cron_safe_run",
           "public.fn_sm_variant_coherence_guard"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sm-variant-coherence-guard",
@@ -2603,7 +2590,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "snapshot-hardening-daily",
@@ -2619,17 +2606,17 @@
           "public.fn_alerta_estoque_fornecedor_parado",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 14,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 136,
-        "falhas_24h": 0,
+        "execucoes_7d": 336,
+        "falhas_24h": 1,
         "falhas_7d": 1,
         "nome": "somarcas-estoque-parado-alerta",
         "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.7,
-        "ultima_falha": "2026-12-13T20:06:00Z"
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-21T11:36:00Z"
       },
       {
         "agenda": "15 * * * *",
@@ -2638,17 +2625,17 @@
           "public.fn_cron_safe_run",
           "public.fn_spot_catalog_collect_sync"
         ],
-        "duracao_max_s_7d": 46,
+        "duracao_max_s_7d": 56,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 37,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "spot-catalog-daily-sync",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.6,
+        "ultima_falha": "2026-12-18T02:15:00Z"
       },
       {
         "agenda": "0 6 * * *",
@@ -2657,10 +2644,10 @@
           "public.fn_cron_safe_run",
           "public.fn_spot_customization_promote_tick"
         ],
-        "duracao_max_s_7d": 10,
+        "duracao_max_s_7d": 34,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "spot-cust-promote-daily",
@@ -2676,10 +2663,10 @@
           "public.fn_cron_safe_run",
           "public.fn_spot_customization_sync_tick"
         ],
-        "duracao_max_s_7d": null,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 0,
-        "execucoes_7d": 0,
+        "execucoes_7d": 12,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "spot-cust-weekly-sync",
@@ -2695,10 +2682,10 @@
           "public.fn_alerta_estoque_spot_parado",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 89,
+        "duracao_max_s_7d": 61,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 228,
+        "execucoes_7d": 336,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "spot-estoque-parado-alerta",
@@ -2713,7 +2700,7 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 10,
+        "duracao_max_s_7d": 29,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2731,17 +2718,17 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 16,
         "execucoes_7d": 112,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "spot-relink-family-images",
-        "startup_timeout_7d": 1,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.9,
-        "ultima_falha": "2026-12-11T05:23:09Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "45 4 * * *",
@@ -2749,10 +2736,10 @@
         "chama": [
           "public.fn_spot_removed_sweep_scheduled"
         ],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 7,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 2,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "spot-removed-sweep",
@@ -2768,10 +2755,10 @@
           "public.fn_cron_safe_run",
           "public.fn_spot_stock_collect_dispatch"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 67,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "spot-stock-collect-dispatch",
@@ -2787,10 +2774,10 @@
           "public.fn_cron_safe_run",
           "public.fn_spot_stock_collect_harvest"
         ],
-        "duracao_max_s_7d": 43,
+        "duracao_max_s_7d": 76,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "spot-stock-collect-harvest",
@@ -2806,17 +2793,17 @@
           "public.fn_cron_safe_run",
           "public.fn_spot_stock_fast_sync"
         ],
-        "duracao_max_s_7d": 31,
+        "duracao_max_s_7d": 99,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 124,
+        "falhas_7d": 0,
         "nome": "spot-stock-fast-sync",
-        "startup_timeout_7d": 3,
+        "startup_timeout_7d": 0,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 73.8,
-        "ultima_falha": "2026-12-13T19:40:00Z"
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "25 * * * *",
@@ -2824,7 +2811,7 @@
         "chama": [
           "public.fn_spr_requeue_failed"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
@@ -2842,10 +2829,10 @@
         "chama": [
           "public.fn_aggregate_stock_daily"
         ],
-        "duracao_max_s_7d": 21,
+        "duracao_max_s_7d": 27,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "stock_daily_aggregation",
@@ -2861,7 +2848,7 @@
           "public.fn_cron_safe_run",
           "public.fn_purge_old_stock_snapshots"
         ],
-        "duracao_max_s_7d": 9,
+        "duracao_max_s_7d": 16,
         "edges": [],
         "execucoes_24h": 1,
         "execucoes_7d": 7,
@@ -2879,10 +2866,10 @@
         "chama": [
           "public.fn_aggregate_stock_daily"
         ],
-        "duracao_max_s_7d": 22,
+        "duracao_max_s_7d": 32,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "stock-daily-backfill-today",
@@ -2898,10 +2885,10 @@
           "public.fn_cron_safe_run",
           "public.fn_supplier_freshness_check"
         ],
-        "duracao_max_s_7d": 43,
+        "duracao_max_s_7d": 19,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 5,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "supplier-freshness-alert-daily",
@@ -2919,7 +2906,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "supplier-history-default-partition-alert",
@@ -2938,7 +2925,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "supplier-history-partition-maintenance",
@@ -2959,21 +2946,21 @@
         "execucoes_24h": 1,
         "execucoes_7d": 7,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "sync-derived-product-flags",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 14.3,
+        "ultima_falha": "2026-12-18T02:23:00Z"
       },
       {
         "agenda": "10 3 * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sync-dynamic-collections",
@@ -2986,10 +2973,10 @@
         "agenda": "10 3 * * *",
         "ativo": true,
         "chama": [],
-        "duracao_max_s_7d": 1,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sync-is-new-expires-at",
@@ -3005,10 +2992,10 @@
           "public.fn_cron_safe_run",
           "public.fn_sync_is_stockout_all"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 19,
         "edges": [],
         "execucoes_24h": 144,
-        "execucoes_7d": 217,
+        "execucoes_7d": 1008,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sync-is-stockout-universal",
@@ -3023,10 +3010,10 @@
         "chama": [
           "public.fn_refresh_supplier_sync_timestamps"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 53,
         "edges": [],
         "execucoes_24h": 24,
-        "execucoes_7d": 66,
+        "execucoes_7d": 168,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "sync-supplier-timestamps-hourly",
@@ -3044,7 +3031,7 @@
         "duracao_max_s_7d": 1,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "table-size-history-daily",
@@ -3060,17 +3047,17 @@
           "public.fn_backfill_all_product_tags",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 6,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 134,
+        "execucoes_7d": 336,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "tags-auto-incremental",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.3,
+        "ultima_falha": "2026-12-18T05:07:00Z"
       },
       {
         "agenda": "0 2 * * 6",
@@ -3099,7 +3086,7 @@
           "public.user_search_history",
           "public.video_validation_log"
         ],
-        "duracao_max_s_7d": 40,
+        "duracao_max_s_7d": 28,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -3120,7 +3107,7 @@
           "public.stock_daily_summary",
           "public.stock_snapshots"
         ],
-        "duracao_max_s_7d": 19,
+        "duracao_max_s_7d": 23,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -3156,7 +3143,7 @@
         "chama": [
           "public.products"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 6,
         "edges": [],
         "execucoes_24h": 0,
         "execucoes_7d": 1,
@@ -3174,10 +3161,10 @@
         "chama": [
           "public.request_rate_limits"
         ],
-        "duracao_max_s_7d": 0,
+        "duracao_max_s_7d": 2,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "vacuum-request-rate-limits",
@@ -3211,7 +3198,7 @@
         "duracao_max_s_7d": 0,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "video-botcheck-heal",
@@ -3227,17 +3214,17 @@
           "public.fn_cron_safe_run",
           "public.fn_video_queue_recover_stuck"
         ],
-        "duracao_max_s_7d": 14,
+        "duracao_max_s_7d": 5,
         "edges": [],
         "execucoes_24h": 96,
         "execucoes_7d": 671,
         "falhas_24h": 0,
-        "falhas_7d": 5,
+        "falhas_7d": 1,
         "nome": "video-recover-stuck",
-        "startup_timeout_7d": 5,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0.7,
-        "ultima_falha": "2026-12-13T20:43:00Z"
+        "taxa_falha_7d_pct": 0.1,
+        "ultima_falha": "2026-12-15T18:58:00Z"
       },
       {
         "agenda": "*/2 * * * *",
@@ -3246,17 +3233,17 @@
           "public.fn_cron_safe_run",
           "public.fn_process_webhook_outbox_batch"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 7,
         "edges": [],
         "execucoes_24h": 720,
-        "execucoes_7d": 1142,
-        "falhas_24h": 0,
-        "falhas_7d": 2,
+        "execucoes_7d": 5037,
+        "falhas_24h": 1,
+        "falhas_7d": 10,
         "nome": "webhook-outbox-processor",
-        "startup_timeout_7d": 2,
+        "startup_timeout_7d": 10,
         "statement_timeout_7d": 0,
         "taxa_falha_7d_pct": 0.2,
-        "ultima_falha": "2026-12-14T00:08:00Z"
+        "ultima_falha": "2026-12-21T11:36:00Z"
       },
       {
         "agenda": "0 6 * * *",
@@ -3264,10 +3251,10 @@
         "chama": [
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 2,
+        "duracao_max_s_7d": 3,
         "edges": [],
         "execucoes_24h": 1,
-        "execucoes_7d": 3,
+        "execucoes_7d": 7,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "wraparound-toast-sequence-monitor",
@@ -3283,7 +3270,7 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_enrich_gold_extractors"
         ],
-        "duracao_max_s_7d": 7,
+        "duracao_max_s_7d": 9,
         "edges": [],
         "execucoes_24h": 16,
         "execucoes_7d": 112,
@@ -3302,10 +3289,10 @@
           "public.fn_alerta_estoque_fornecedor_parado",
           "public.fn_cron_safe_run"
         ],
-        "duracao_max_s_7d": 49,
+        "duracao_max_s_7d": 46,
         "edges": [],
         "execucoes_24h": 48,
-        "execucoes_7d": 136,
+        "execucoes_7d": 336,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "xbz-estoque-parado-alerta",
@@ -3321,17 +3308,17 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_run_image_cycle"
         ],
-        "duracao_max_s_7d": 25,
+        "duracao_max_s_7d": 83,
         "edges": [],
         "execucoes_24h": 32,
-        "execucoes_7d": 160,
+        "execucoes_7d": 224,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 1,
         "nome": "xbz-image-cycle",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 0.4,
+        "ultima_falha": "2026-12-18T02:15:00Z"
       },
       {
         "agenda": "1,31 1-8 * * *",
@@ -3340,17 +3327,17 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_site_tick"
         ],
-        "duracao_max_s_7d": 9,
+        "duracao_max_s_7d": 31,
         "edges": [],
         "execucoes_24h": 16,
-        "execucoes_7d": 48,
+        "execucoes_7d": 111,
         "falhas_24h": 0,
-        "falhas_7d": 0,
+        "falhas_7d": 2,
         "nome": "xbz-site-scrape",
-        "startup_timeout_7d": 0,
+        "startup_timeout_7d": 1,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 0,
-        "ultima_falha": null
+        "taxa_falha_7d_pct": 1.8,
+        "ultima_falha": "2026-12-18T05:01:00Z"
       },
       {
         "agenda": "53 * * * *",
@@ -3359,17 +3346,17 @@
           "public.fn_cron_safe_run",
           "public.fn_xbz_stock_fast_sync_v3"
         ],
-        "duracao_max_s_7d": 120,
+        "duracao_max_s_7d": 71,
         "edges": [],
         "execucoes_24h": 24,
         "execucoes_7d": 168,
         "falhas_24h": 0,
-        "falhas_7d": 35,
+        "falhas_7d": 3,
         "nome": "xbz-stock-sync",
         "startup_timeout_7d": 2,
         "statement_timeout_7d": 0,
-        "taxa_falha_7d_pct": 20.8,
-        "ultima_falha": "2026-12-13T20:53:00Z"
+        "taxa_falha_7d_pct": 1.8,
+        "ultima_falha": "2026-12-18T04:53:00Z"
       }
     ]
   },
@@ -3390,667 +3377,667 @@
         "slug": "ai-recommendations",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 317
+        "versao": 318
       },
       {
         "slug": "analyze-logo-colors",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 277
+        "versao": 278
       },
       {
         "slug": "anonymize-user",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 32
+        "versao": 33
       },
       {
         "slug": "asia-ingestion",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 144
+        "versao": 145
       },
       {
         "slug": "audit-suite",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 152
+        "versao": 153
       },
       {
         "slug": "backfill-image-dimensions",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 143
+        "versao": 144
       },
       {
         "slug": "bi-copilot",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 280
+        "versao": 281
       },
       {
         "slug": "bitrix-sync",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 285
+        "versao": 286
       },
       {
         "slug": "block-ip-temporarily",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 306
+        "versao": 307
       },
       {
         "slug": "bulk-random-passwords",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 247
+        "versao": 248
       },
       {
         "slug": "categories-api",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 299
+        "versao": 300
       },
       {
         "slug": "check-login",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 148
+        "versao": 149
       },
       {
         "slug": "cleanup-notifications",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 330
+        "versao": 331
       },
       {
         "slug": "cleanup-novelties",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 322
+        "versao": 323
       },
       {
         "slug": "cnpj-lookup",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 291
+        "versao": 292
       },
       {
         "slug": "collections-watcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 318
+        "versao": 319
       },
       {
         "slug": "commemorative-dates",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 302
+        "versao": 303
       },
       {
         "slug": "comparison-ai-advisor",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 296
+        "versao": 297
       },
       {
         "slug": "comparison-price-watcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 306
+        "versao": 307
       },
       {
         "slug": "connection-tester",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 297
+        "versao": 298
       },
       {
         "slug": "connections-auto-test",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 314
+        "versao": 315
       },
       {
         "slug": "connections-health-check",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 328
+        "versao": 329
       },
       {
         "slug": "connections-hub-audit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 290
+        "versao": 291
       },
       {
         "slug": "cors-audit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 287
+        "versao": 288
       },
       {
         "slug": "crm-callback-alerts",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 92
+        "versao": 93
       },
       {
         "slug": "crm-callback-reprocess",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 90
+        "versao": 91
       },
       {
         "slug": "crm-db-bridge",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 321
+        "versao": 322
       },
       {
         "slug": "detect-new-device",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 294
+        "versao": 295
       },
       {
         "slug": "dropbox-list",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 306
+        "versao": 307
       },
       {
         "slug": "e2e-cleanup",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 316
+        "versao": 317
       },
       {
         "slug": "elevenlabs-scribe-token",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 296
+        "versao": 297
       },
       {
         "slug": "elevenlabs-tts",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 291
+        "versao": 292
       },
       {
         "slug": "ema-pipeline-health",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 36
+        "versao": 37
       },
       {
         "slug": "expert-chat",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 280
+        "versao": 281
       },
       {
         "slug": "external-db-bridge",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 307
+        "versao": 308
       },
       {
         "slug": "external-db-inspect",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 305
+        "versao": 306
       },
       {
         "slug": "favorites-watcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 326
+        "versao": 327
       },
       {
         "slug": "force-global-logout",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 296
       },
       {
         "slug": "full-op-diagnostics",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 281
+        "versao": 282
       },
       {
         "slug": "generate-ad-image",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 306
+        "versao": 307
       },
       {
         "slug": "generate-ad-prompt",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 297
+        "versao": 298
       },
       {
         "slug": "generate-blurhashes",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 134
+        "versao": 135
       },
       {
         "slug": "generate-mockup",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 287
+        "versao": 288
       },
       {
         "slug": "generate-product-seo",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 294
       },
       {
         "slug": "get-visitor-info",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 294
+        "versao": 295
       },
       {
         "slug": "github-credentials-test",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 296
+        "versao": 297
       },
       {
         "slug": "hash-product-images",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 134
+        "versao": 135
       },
       {
         "slug": "health-check",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 296
       },
       {
         "slug": "image-proxy",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 309
+        "versao": 310
       },
       {
         "slug": "intelligence-substitute-applied",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 46
+        "versao": 47
       },
       {
         "slug": "kit-ai-builder",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 308
+        "versao": 309
       },
       {
         "slug": "kit-identity-suggest",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 284
+        "versao": 285
       },
       {
         "slug": "load-test",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 200
+        "versao": 201
       },
       {
         "slug": "log-login-attempt",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 295
+        "versao": 296
       },
       {
         "slug": "magazine-import-local",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 60
+        "versao": 61
       },
       {
         "slug": "magazine-public-react",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 57
+        "versao": 58
       },
       {
         "slug": "magazine-public-view",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 59
+        "versao": 60
       },
       {
         "slug": "magazine-reader-state-read",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 63
+        "versao": 64
       },
       {
         "slug": "magazine-reader-state-write",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 58
+        "versao": 59
       },
       {
         "slug": "magic-up-score",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 289
+        "versao": 290
       },
       {
         "slug": "manage-users",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 289
+        "versao": 290
       },
       {
         "slug": "market-intelligence-insights",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 298
+        "versao": 299
       },
       {
         "slug": "materials-api",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 296
       },
       {
         "slug": "mcp-keys-issue",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 294
+        "versao": 295
       },
       {
         "slug": "mcp-keys-revoke",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 296
+        "versao": 297
       },
       {
         "slug": "mcp-keys-rotate",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 290
+        "versao": 291
       },
       {
         "slug": "mcp-keys-update",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 298
+        "versao": 299
       },
       {
         "slug": "mcp-query",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 28
+        "versao": 29
       },
       {
         "slug": "mcp-server",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 320
+        "versao": 321
       },
       {
         "slug": "migrate-helper",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 35
+        "versao": 36
       },
       {
         "slug": "mockup-assistant",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 10
+        "versao": 11
       },
       {
         "slug": "ownership-audit",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 313
+        "versao": 314
       },
       {
         "slug": "ownership-repair",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 296
       },
       {
         "slug": "process-queue",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 317
+        "versao": 318
       },
       {
         "slug": "process-scheduled-reports",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 322
+        "versao": 323
       },
       {
         "slug": "product-visual-search",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 37
+        "versao": 38
       },
       {
         "slug": "product-webhook",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 285
+        "versao": 286
       },
       {
         "slug": "quote-followup-reminders",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 314
+        "versao": 315
       },
       {
         "slug": "quote-sync",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 286
+        "versao": 287
       },
       {
         "slug": "quote-sync-promo-champions",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 82
+        "versao": 83
       },
       {
         "slug": "rate-limit-check",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 291
+        "versao": 292
       },
       {
         "slug": "receive-crm-callback",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 93
+        "versao": 94
       },
       {
         "slug": "rls-audit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 291
+        "versao": 292
       },
       {
         "slug": "rls-integration-tests",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 287
+        "versao": 288
       },
       {
         "slug": "rls-matrix-export",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 280
+        "versao": 281
       },
       {
         "slug": "secrets-manager",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 303
+        "versao": 304
       },
       {
         "slug": "secure-upload",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 299
+        "versao": 300
       },
       {
         "slug": "semantic-search",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 288
+        "versao": 289
       },
       {
         "slug": "send-digest",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 311
+        "versao": 312
       },
       {
         "slug": "send-notification",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 323
+        "versao": 324
       },
       {
         "slug": "send-scheduled-reports",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 316
+        "versao": 317
       },
       {
         "slug": "send-transactional-email",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 294
       },
       {
         "slug": "simulation-orchestrator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 226
+        "versao": 227
       },
       {
         "slug": "step-up-verify",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 293
+        "versao": 294
       },
       {
         "slug": "sync-external-db",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 267
+        "versao": 268
       },
       {
         "slug": "sync-quote-bitrix",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 298
+        "versao": 299
       },
       {
         "slug": "test-cart-concurrency",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 133
+        "versao": 134
       },
       {
         "slug": "test-cart-limit",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 135
+        "versao": 136
       },
       {
         "slug": "test-cart-rls",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 131
+        "versao": 132
       },
       {
         "slug": "test-contract-orchestrator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 244
+        "versao": 245
       },
       {
         "slug": "test-inventory-orchestrator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 239
+        "versao": 240
       },
       {
         "slug": "trends-insights",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 295
+        "versao": 296
       },
       {
         "slug": "validate-access",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 299
+        "versao": 300
       },
       {
         "slug": "verify-2fa-token",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 205
+        "versao": 206
       },
       {
         "slug": "verify-email",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 289
+        "versao": 290
       },
       {
         "slug": "visual-search",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 290
+        "versao": 291
       },
       {
         "slug": "voice-agent",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 294
+        "versao": 295
       },
       {
         "slug": "webhook-dispatcher",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 321
+        "versao": 322
       },
       {
         "slug": "webhook-inbound",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 317
+        "versao": 318
       },
       {
         "slug": "word-magic",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 142
+        "versao": 143
       },
       {
         "slug": "xbz-image-uploader",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 17
+        "versao": 18
       }
     ],
     "publicadas_sem_codigo_no_repo": [
@@ -4063,7 +4050,7 @@
   },
   "fonte": "scripts/inventario/banco.sql + acesso a tabelas em src/ e supabase/functions/ + edge functions publicadas (scripts/inventario/gerar-banco.mjs)",
   "format_version": 1,
-  "medido_em": "2026-12-15T10:21:37Z",
+  "medido_em": "2026-12-21T12:55:31Z",
   "objetos": {
     "funcoes_security_definer": [
       "admin_active_sessions",
@@ -4239,6 +4226,7 @@
       "fn_cleanup_webhook_dispatcher_log",
       "fn_color_link_all_suppliers",
       "fn_compute_and_record_drift",
+      "fn_confirmar_preco_pela_api",
       "fn_correct_promo_code",
       "fn_cron_safe_run",
       "fn_cron_watchdog",
@@ -4265,6 +4253,7 @@
       "fn_dryrun_standardize_supplier",
       "fn_ema_coverage_stats",
       "fn_ema_kpi_by_level",
+      "fn_enfileirar_fotos_da_api",
       "fn_enqueue_ai_enrichment",
       "fn_enrich_asia_components_batch",
       "fn_enrich_kits_daily",
@@ -4627,6 +4616,7 @@
       "fn_xbz_enrich_stock_batch",
       "fn_xbz_ficha_run_batch",
       "fn_xbz_harvest_image_batch",
+      "fn_xbz_ingest_ficha_api",
       "fn_xbz_link_images_to_colors",
       "fn_xbz_link_video",
       "fn_xbz_populate_images_from_site",
@@ -4805,16 +4795,16 @@
     ],
     "mviews": [
       "internal.mv_product_leaf_category",
-      "public.mv_stock_rupture_alert",
-      "analytics.categories_tree_visual",
       "analytics.mv_product_cards",
       "analytics.mv_product_compositions",
+      "analytics.categories_tree_visual",
       "analytics.mv_media_health",
       "analytics.mv_product_intelligence",
       "analytics.mv_material_group_stats",
       "analytics.mv_stock_velocity",
-      "public.mv_product_images_audit",
+      "public.mv_stock_rupture_alert",
       "public.mv_supplier_reliability",
+      "public.mv_product_images_audit",
       "public.mv_ema_kpi_by_level"
     ],
     "views": [
@@ -4829,13 +4819,13 @@
       "supplier_stricker.v_customization_by_technique",
       "supplier_stricker.v_images_by_product",
       "supplier_stricker.v_products_complete",
-      "public.mv_product_compositions",
-      "public.v_supplier_freshness",
       "classification_audit.v_gaps_acionaveis",
       "prod_audit.v_category_suggestions_review",
       "classification_audit.v_kits_para_revisao",
       "supplier_stricker.v_stock_by_product",
-      "public.vw_products_min_quantity",
+      "public.vw_media_stats_by_type",
+      "public.mv_product_compositions",
+      "public.v_supplier_freshness",
       "public.v_compras_precos_variante",
       "public.v_system_health_dashboard",
       "public.vw_system_health_quick",
@@ -4887,7 +4877,6 @@
       "public.v_needs_enrichment",
       "public.v_integration_credentials_metadata",
       "public.vw_image_type_dropblockers",
-      "public.v_system_alerts",
       "public.vw_product_all_packaging_options",
       "public.v_site_price_bands",
       "public.vw_packaging_health",
@@ -4922,7 +4911,6 @@
       "public.vw_sitemap_all",
       "public.vw_duplicate_images",
       "public.vw_color_mapping",
-      "public.v_cf_image_remediation",
       "public.v_product_images_quality_gap",
       "public.v_super_filtro_options",
       "public.v_products_ai_coverage",
@@ -4930,7 +4918,6 @@
       "public.somarcas_catalogo_publico",
       "public.v_slow_queries_analysis",
       "public.v_price_history_safe",
-      "public.vw_property_statistics",
       "public.vw_somarcas_materials",
       "public.v_color_coverage_monitor",
       "public.v_color_nuances_public",
@@ -4940,8 +4927,6 @@
       "public.vw_supplier_field_mappings_summary",
       "public.vw_products_by_property_category",
       "public.vw_supplier_category_coverage",
-      "public.v_gravacao_cobertura",
-      "public.mv_product_cards",
       "public.v_dimensions_source_divergence",
       "public.v_variants_with_commemorative_dates",
       "public.vw_novelty_health",
@@ -5005,29 +4990,34 @@
       "public.vw_category_completeness",
       "public.vw_somarcas_pending",
       "public.vw_sitemap_products",
+      "public.vw_products_min_quantity",
       "public.vw_sitemap_categories",
       "public.vw_asia_products_low_stock",
-      "public.vw_products_seo_status",
-      "public.v_stock_velocity_safe",
-      "public.vw_supplier_products_raw_errors",
       "public.vw_seo_dashboard",
       "public.v_kit_component_completeness",
       "public.v_db_health_audit",
       "public.v_product_properties_public",
-      "public.vw_media_stats_by_type",
       "public.v_video_validation_recent",
       "public.v_top_patterns",
       "public.v_kit_max_quantity",
       "public.vw_orphan_active_variants",
       "public.vw_product_images_health",
       "public.v_connection_health",
-      "public.v_kit_with_components",
-      "public.vw_ai_enrichment_status",
-      "public.v_products_public_test",
+      "public.vw_products_seo_status",
+      "public.v_stock_velocity_safe",
+      "public.v_system_alerts",
+      "public.vw_supplier_products_raw_errors",
       "public.vw_packaging_suppliers",
+      "public.vw_property_statistics",
+      "public.v_gravacao_cobertura",
       "public.mv_material_group_stats",
       "public.v_site_product_techniques",
       "public.v_webhook_delivery_stats",
+      "public.v_cf_image_remediation",
+      "public.v_kit_with_components",
+      "public.vw_ai_enrichment_status",
+      "public.v_products_public_test",
+      "public.mv_product_cards",
       "public.v_commemorative_dates_calendar",
       "public.vw_category_variation_types",
       "public.vw_super_filtro_health",
@@ -5077,10 +5067,34 @@
       "rls": true
     },
     {
+      "linhas_estimadas": 681,
+      "nome": "archive.cores_regra_20261216",
+      "policies": 0,
+      "rls": false
+    },
+    {
+      "linhas_estimadas": 6620,
+      "nome": "archive.cores_unificadas_20261216",
+      "policies": 0,
+      "rls": false
+    },
+    {
       "linhas_estimadas": 0,
       "nome": "archive.favorite_item_reactions",
       "policies": 3,
       "rls": true
+    },
+    {
+      "linhas_estimadas": 1402,
+      "nome": "archive.foto_area_cor_20261216",
+      "policies": 0,
+      "rls": false
+    },
+    {
+      "linhas_estimadas": 11947,
+      "nome": "archive.foto_area_tamanho_20261216",
+      "policies": 0,
+      "rls": false
     },
     {
       "linhas_estimadas": 0,
@@ -5107,6 +5121,12 @@
       "rls": true
     },
     {
+      "linhas_estimadas": 602,
+      "nome": "archive.pesos_medidas_20261216",
+      "policies": 0,
+      "rls": false
+    },
+    {
       "linhas_estimadas": 0,
       "nome": "archive.product_search_logs",
       "policies": 2,
@@ -5129,6 +5149,12 @@
       "nome": "archive.seo_audit_log",
       "policies": 1,
       "rls": true
+    },
+    {
+      "linhas_estimadas": 1250,
+      "nome": "archive.sm_site_402_20261216",
+      "policies": 0,
+      "rls": false
     },
     {
       "linhas_estimadas": 10,
@@ -5209,13 +5235,13 @@
       "rls": true
     },
     {
-      "linhas_estimadas": 202,
+      "linhas_estimadas": 276,
       "nome": "ops.pgss_history",
       "policies": 0,
       "rls": true
     },
     {
-      "linhas_estimadas": 8481,
+      "linhas_estimadas": 11241,
       "nome": "ops.table_size_history",
       "policies": 0,
       "rls": true
@@ -5360,8 +5386,8 @@
     }
   ],
   "resumo": {
-    "cron_ativos": 172,
-    "cron_jobs": 176,
+    "cron_ativos": 171,
+    "cron_jobs": 175,
     "extensoes": [
       "http",
       "hypopg",
@@ -5382,16 +5408,16 @@
       "uuid-ossp",
       "wrappers"
     ],
-    "funcoes_public": 1545,
-    "funcoes_security_definer": 738,
-    "ledger_registros": 3421,
-    "ledger_versao_max": "20261224231000",
+    "funcoes_public": 1550,
+    "funcoes_security_definer": 741,
+    "ledger_registros": 3442,
+    "ledger_versao_max": "20261226090000",
     "max_connections": 90,
     "policies": 1119,
     "postgres": "17.6",
     "tabelas_public": 460,
     "tabelas_sem_rls": 2,
-    "tamanho_bytes": 6481349779,
+    "tamanho_bytes": 6726380691,
     "triggers_public": 504,
     "views_public": 209
   },
@@ -6094,9 +6120,9 @@
       }
     },
     {
-      "bytes": 16203776,
+      "bytes": 16433152,
       "citada_no_banco": true,
-      "linhas": 21266,
+      "linhas": 21427,
       "linhas_exatas": true,
       "nome": "admin_audit_log",
       "particao": false,
@@ -6130,7 +6156,7 @@
     {
       "bytes": 3465216,
       "citada_no_banco": true,
-      "linhas": 8067,
+      "linhas": 8077,
       "linhas_exatas": true,
       "nome": "ai_enrichment_queue",
       "particao": false,
@@ -6196,9 +6222,9 @@
       }
     },
     {
-      "bytes": 245760,
+      "bytes": 253952,
       "citada_no_banco": true,
-      "linhas": 197,
+      "linhas": 208,
       "linhas_exatas": true,
       "nome": "ai_routing_decisions",
       "particao": false,
@@ -6232,7 +6258,7 @@
     {
       "bytes": 237568,
       "citada_no_banco": true,
-      "linhas": 209,
+      "linhas": 220,
       "linhas_exatas": true,
       "nome": "ai_usage_logs",
       "particao": false,
@@ -6315,9 +6341,9 @@
       }
     },
     {
-      "bytes": 327680,
+      "bytes": 352256,
       "citada_no_banco": true,
-      "linhas": 596,
+      "linhas": 621,
       "linhas_exatas": true,
       "nome": "anon_catalog_grant_audit_log",
       "particao": false,
@@ -6334,7 +6360,7 @@
     {
       "bytes": 147456,
       "citada_no_banco": true,
-      "linhas": 0,
+      "linhas": 11,
       "linhas_exatas": true,
       "nome": "anon_insert_rate",
       "particao": false,
@@ -6383,9 +6409,9 @@
       }
     },
     {
-      "bytes": 1671168,
+      "bytes": 2170880,
       "citada_no_banco": true,
-      "linhas": 382,
+      "linhas": 1000,
       "linhas_exatas": true,
       "nome": "asia_image_import_queue",
       "particao": false,
@@ -6400,9 +6426,9 @@
       }
     },
     {
-      "bytes": 5447680,
+      "bytes": 6340608,
       "citada_no_banco": true,
-      "linhas": 21502,
+      "linhas": 21568,
       "linhas_exatas": true,
       "nome": "asia_upload_mapping",
       "particao": false,
@@ -6502,9 +6528,9 @@
       }
     },
     {
-      "bytes": 3407872,
+      "bytes": 3432448,
       "citada_no_banco": true,
-      "linhas": 6523,
+      "linhas": 6552,
       "linhas_exatas": true,
       "nome": "b2b_collection_products",
       "particao": false,
@@ -6570,9 +6596,9 @@
       }
     },
     {
-      "bytes": 127582208,
+      "bytes": 128073728,
       "citada_no_banco": true,
-      "linhas": 125351,
+      "linhas": 126078,
       "linhas_exatas": true,
       "nome": "bot_detection_log",
       "particao": false,
@@ -6980,7 +7006,7 @@
     {
       "bytes": 360448,
       "citada_no_banco": true,
-      "linhas": 292,
+      "linhas": 297,
       "linhas_exatas": true,
       "nome": "color_equivalences",
       "particao": false,
@@ -7182,7 +7208,7 @@
       }
     },
     {
-      "bytes": 139264,
+      "bytes": 163840,
       "citada_no_banco": true,
       "linhas": 3,
       "linhas_exatas": true,
@@ -7371,7 +7397,7 @@
     {
       "bytes": 229376,
       "citada_no_banco": true,
-      "linhas": 75,
+      "linhas": 77,
       "linhas_exatas": true,
       "nome": "custom_kits",
       "particao": false,
@@ -7420,9 +7446,9 @@
       }
     },
     {
-      "bytes": 1368064,
+      "bytes": 3579904,
       "citada_no_banco": false,
-      "linhas": 3577,
+      "linhas": 7161,
       "linhas_exatas": true,
       "nome": "device_login_notifications",
       "particao": false,
@@ -7541,7 +7567,7 @@
     {
       "bytes": 237568,
       "citada_no_banco": true,
-      "linhas": 0,
+      "linhas": 32,
       "linhas_exatas": true,
       "nome": "edge_rate_limits",
       "particao": false,
@@ -7813,7 +7839,7 @@
     {
       "bytes": 113319936,
       "citada_no_banco": true,
-      "linhas": 27190,
+      "linhas": 29595,
       "linhas_exatas": true,
       "nome": "frontend_telemetry",
       "particao": false,
@@ -7864,7 +7890,7 @@
     {
       "bytes": 32768,
       "citada_no_banco": true,
-      "linhas": 3,
+      "linhas": 9,
       "linhas_exatas": true,
       "nome": "hardening_health_snapshots",
       "particao": false,
@@ -8000,7 +8026,7 @@
     {
       "bytes": 73728,
       "citada_no_banco": true,
-      "linhas": 103,
+      "linhas": 106,
       "linhas_exatas": true,
       "nome": "ingestion_run_log",
       "particao": false,
@@ -8238,7 +8264,7 @@
     {
       "bytes": 1941504,
       "citada_no_banco": true,
-      "linhas": 4271,
+      "linhas": 4275,
       "linhas_exatas": true,
       "nome": "kit_component_variant_skus",
       "particao": false,
@@ -8289,7 +8315,7 @@
     {
       "bytes": 57344,
       "citada_no_banco": true,
-      "linhas": 54,
+      "linhas": 55,
       "linhas_exatas": true,
       "nome": "kit_save_requests",
       "particao": false,
@@ -8372,9 +8398,9 @@
       }
     },
     {
-      "bytes": 75186176,
+      "bytes": 84500480,
       "citada_no_banco": true,
-      "linhas": 72223,
+      "linhas": 78858,
       "linhas_exatas": true,
       "nome": "login_attempts",
       "particao": false,
@@ -8406,9 +8432,9 @@
       }
     },
     {
-      "bytes": 7012352,
+      "bytes": 7659520,
       "citada_no_banco": true,
-      "linhas": 3057,
+      "linhas": 3350,
       "linhas_exatas": true,
       "nome": "magazine_items",
       "particao": false,
@@ -8442,7 +8468,7 @@
     {
       "bytes": 0,
       "citada_no_banco": true,
-      "linhas": 2951,
+      "linhas": 3238,
       "linhas_exatas": true,
       "nome": "magazine_public_view_events",
       "particao": false,
@@ -8542,9 +8568,9 @@
       }
     },
     {
-      "bytes": 819200,
+      "bytes": 958464,
       "citada_no_banco": false,
-      "linhas": 1385,
+      "linhas": 1672,
       "linhas_exatas": true,
       "nome": "magazine_public_view_events_2026_12",
       "particao": true,
@@ -8746,9 +8772,9 @@
       }
     },
     {
-      "bytes": 3309568,
+      "bytes": 3629056,
       "citada_no_banco": true,
-      "linhas": 3518,
+      "linhas": 3813,
       "linhas_exatas": true,
       "nome": "magazines",
       "particao": false,
@@ -9018,9 +9044,9 @@
       }
     },
     {
-      "bytes": 303104,
+      "bytes": 319488,
       "citada_no_banco": true,
-      "linhas": 1830,
+      "linhas": 1890,
       "linhas_exatas": true,
       "nome": "medallion_coverage_snapshots",
       "particao": false,
@@ -9547,7 +9573,7 @@
     {
       "bytes": 81920,
       "citada_no_banco": true,
-      "linhas": 1,
+      "linhas": 2,
       "linhas_exatas": true,
       "nome": "password_reset_requests",
       "particao": false,
@@ -9647,7 +9673,7 @@
       }
     },
     {
-      "bytes": 221184,
+      "bytes": 229376,
       "citada_no_banco": true,
       "linhas": 42,
       "linhas_exatas": true,
@@ -9683,7 +9709,7 @@
     {
       "bytes": 3727360,
       "citada_no_banco": true,
-      "linhas": 2312,
+      "linhas": 2279,
       "linhas_exatas": true,
       "nome": "pipeline_run_log",
       "particao": false,
@@ -9698,9 +9724,9 @@
       }
     },
     {
-      "bytes": 1400832,
+      "bytes": 1728512,
       "citada_no_banco": true,
-      "linhas": 3522,
+      "linhas": 4402,
       "linhas_exatas": true,
       "nome": "price_history",
       "particao": false,
@@ -9717,7 +9743,7 @@
     {
       "bytes": 13287424,
       "citada_no_banco": true,
-      "linhas": 31765,
+      "linhas": 31783,
       "linhas_exatas": true,
       "nome": "print_area_techniques",
       "particao": false,
@@ -9734,7 +9760,7 @@
     {
       "bytes": 11485184,
       "citada_no_banco": true,
-      "linhas": 8112,
+      "linhas": 8139,
       "linhas_exatas": true,
       "nome": "product_ai_content",
       "particao": false,
@@ -9802,7 +9828,7 @@
     {
       "bytes": 11460608,
       "citada_no_banco": true,
-      "linhas": 38895,
+      "linhas": 38985,
       "linhas_exatas": true,
       "nome": "product_category_assignments",
       "particao": false,
@@ -9902,9 +9928,9 @@
       }
     },
     {
-      "bytes": 8421376,
+      "bytes": 8429568,
       "citada_no_banco": true,
-      "linhas": 35240,
+      "linhas": 35257,
       "linhas_exatas": true,
       "nome": "product_commemorative_dates",
       "particao": false,
@@ -9970,7 +9996,7 @@
       }
     },
     {
-      "bytes": 34144256,
+      "bytes": 34168832,
       "citada_no_banco": true,
       "linhas": 33056,
       "linhas_exatas": true,
@@ -9987,9 +10013,9 @@
       }
     },
     {
-      "bytes": 9355264,
+      "bytes": 25559040,
       "citada_no_banco": true,
-      "linhas": 9666,
+      "linhas": 26092,
       "linhas_exatas": true,
       "nome": "product_data_archive",
       "particao": false,
@@ -10123,9 +10149,9 @@
       }
     },
     {
-      "bytes": 2146304,
+      "bytes": 2162688,
       "citada_no_banco": true,
-      "linhas": 8523,
+      "linhas": 8550,
       "linhas_exatas": true,
       "nome": "product_fiscal",
       "particao": false,
@@ -10225,9 +10251,9 @@
       }
     },
     {
-      "bytes": 152420352,
+      "bytes": 180609024,
       "citada_no_banco": true,
-      "linhas": 73150,
+      "linhas": 76197,
       "linhas_exatas": true,
       "nome": "product_images",
       "particao": false,
@@ -10276,9 +10302,9 @@
       }
     },
     {
-      "bytes": 5185536,
+      "bytes": 5324800,
       "citada_no_banco": true,
-      "linhas": 14571,
+      "linhas": 14596,
       "linhas_exatas": true,
       "nome": "product_materials",
       "particao": false,
@@ -10312,7 +10338,7 @@
     {
       "bytes": 598016,
       "citada_no_banco": true,
-      "linhas": 914,
+      "linhas": 915,
       "linhas_exatas": true,
       "nome": "product_notebook_specs",
       "particao": false,
@@ -10329,7 +10355,7 @@
     {
       "bytes": 5881856,
       "citada_no_banco": true,
-      "linhas": 2350,
+      "linhas": 2355,
       "linhas_exatas": true,
       "nome": "product_novelties",
       "particao": false,
@@ -10363,7 +10389,7 @@
     {
       "bytes": 4816896,
       "citada_no_banco": true,
-      "linhas": 10160,
+      "linhas": 10161,
       "linhas_exatas": true,
       "nome": "product_packaging_compatibility",
       "particao": false,
@@ -10397,7 +10423,7 @@
     {
       "bytes": 2506752,
       "citada_no_banco": true,
-      "linhas": 8442,
+      "linhas": 8469,
       "linhas_exatas": true,
       "nome": "product_physical",
       "particao": false,
@@ -10463,9 +10489,9 @@
       }
     },
     {
-      "bytes": 20594688,
+      "bytes": 21184512,
       "citada_no_banco": true,
-      "linhas": 34208,
+      "linhas": 39805,
       "linhas_exatas": true,
       "nome": "product_properties",
       "particao": false,
@@ -10482,7 +10508,7 @@
     {
       "bytes": 49152,
       "citada_no_banco": true,
-      "linhas": 56,
+      "linhas": 83,
       "linhas_exatas": true,
       "nome": "product_publication_holds",
       "particao": false,
@@ -10516,7 +10542,7 @@
     {
       "bytes": 58556416,
       "citada_no_banco": true,
-      "linhas": 154812,
+      "linhas": 156311,
       "linhas_exatas": true,
       "nome": "product_relationships",
       "particao": false,
@@ -10531,9 +10557,9 @@
       }
     },
     {
-      "bytes": 27131904,
+      "bytes": 28434432,
       "citada_no_banco": true,
-      "linhas": 8543,
+      "linhas": 8570,
       "linhas_exatas": true,
       "nome": "product_seo",
       "particao": false,
@@ -10544,7 +10570,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 3
       }
     },
     {
@@ -10582,9 +10608,9 @@
       }
     },
     {
-      "bytes": 2220032,
+      "bytes": 2260992,
       "citada_no_banco": true,
-      "linhas": 8543,
+      "linhas": 8570,
       "linhas_exatas": true,
       "nome": "product_supply",
       "particao": false,
@@ -10599,9 +10625,9 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": true,
-      "linhas": 2,
+      "linhas": 8,
       "linhas_exatas": true,
       "nome": "product_sync_logs",
       "particao": false,
@@ -10618,7 +10644,7 @@
     {
       "bytes": 12107776,
       "citada_no_banco": true,
-      "linhas": 53990,
+      "linhas": 54031,
       "linhas_exatas": true,
       "nome": "product_tags",
       "particao": false,
@@ -10650,9 +10676,9 @@
       }
     },
     {
-      "bytes": 39960576,
+      "bytes": 40067072,
       "citada_no_banco": true,
-      "linhas": 21426,
+      "linhas": 21521,
       "linhas_exatas": true,
       "nome": "product_variants",
       "particao": false,
@@ -10667,9 +10693,9 @@
       }
     },
     {
-      "bytes": 1892352,
+      "bytes": 1925120,
       "citada_no_banco": true,
-      "linhas": 1088,
+      "linhas": 1530,
       "linhas_exatas": true,
       "nome": "product_videos",
       "particao": false,
@@ -10686,7 +10712,7 @@
     {
       "bytes": 1228800,
       "citada_no_banco": true,
-      "linhas": 3610,
+      "linhas": 3629,
       "linhas_exatas": true,
       "nome": "product_views",
       "particao": false,
@@ -10701,9 +10727,9 @@
       }
     },
     {
-      "bytes": 232521728,
+      "bytes": 233684992,
       "citada_no_banco": true,
-      "linhas": 8543,
+      "linhas": 8570,
       "linhas_exatas": true,
       "nome": "products",
       "particao": false,
@@ -10752,9 +10778,9 @@
       }
     },
     {
-      "bytes": 39575552,
+      "bytes": 39632896,
       "citada_no_banco": true,
-      "linhas": 8541,
+      "linhas": 8569,
       "linhas_exatas": true,
       "nome": "produtos_padronizacao",
       "particao": false,
@@ -10769,9 +10795,9 @@
       }
     },
     {
-      "bytes": 47783936,
+      "bytes": 48152576,
       "citada_no_banco": true,
-      "linhas": 21355,
+      "linhas": 21452,
       "linhas_exatas": true,
       "nome": "produtos_padronizacao_variantes",
       "particao": false,
@@ -10786,9 +10812,9 @@
       }
     },
     {
-      "bytes": 9199616,
+      "bytes": 14106624,
       "citada_no_banco": true,
-      "linhas": 3090,
+      "linhas": 5325,
       "linhas_exatas": true,
       "nome": "produtos_site_padronizacao",
       "particao": false,
@@ -10854,9 +10880,9 @@
       }
     },
     {
-      "bytes": 4440064,
+      "bytes": 4587520,
       "citada_no_banco": true,
-      "linhas": 4272,
+      "linhas": 4419,
       "linhas_exatas": true,
       "nome": "qa_image_coverage_log",
       "particao": false,
@@ -11077,7 +11103,7 @@
     {
       "bytes": 81920,
       "citada_no_banco": true,
-      "linhas": 6,
+      "linhas": 15,
       "linhas_exatas": true,
       "nome": "recently_viewed_products",
       "particao": false,
@@ -11092,9 +11118,9 @@
       }
     },
     {
-      "bytes": 5226496,
+      "bytes": 5201920,
       "citada_no_banco": true,
-      "linhas": 123,
+      "linhas": 104,
       "linhas_exatas": true,
       "nome": "request_rate_limits",
       "particao": false,
@@ -11296,9 +11322,9 @@
       }
     },
     {
-      "bytes": 3702784,
+      "bytes": 4128768,
       "citada_no_banco": true,
-      "linhas": 722,
+      "linhas": 746,
       "linhas_exatas": true,
       "nome": "schema_drift_log",
       "particao": false,
@@ -11347,9 +11373,9 @@
       }
     },
     {
-      "bytes": 3801088,
+      "bytes": 4210688,
       "citada_no_banco": true,
-      "linhas": 699,
+      "linhas": 723,
       "linhas_exatas": true,
       "nome": "schema_signature_drift_log",
       "particao": false,
@@ -11536,7 +11562,7 @@
     {
       "bytes": 131072,
       "citada_no_banco": true,
-      "linhas": 49,
+      "linhas": 50,
       "linhas_exatas": true,
       "nome": "sm_category_pages",
       "particao": false,
@@ -11551,9 +11577,9 @@
       }
     },
     {
-      "bytes": 860160,
+      "bytes": 868352,
       "citada_no_banco": true,
-      "linhas": 1515,
+      "linhas": 1516,
       "linhas_exatas": true,
       "nome": "sm_site_url_map",
       "particao": false,
@@ -11602,9 +11628,9 @@
       }
     },
     {
-      "bytes": 65536,
+      "bytes": 114688,
       "citada_no_banco": true,
-      "linhas": 37,
+      "linhas": 182,
       "linhas_exatas": true,
       "nome": "spot_catalog_collect_log",
       "particao": false,
@@ -11619,9 +11645,9 @@
       }
     },
     {
-      "bytes": 73728,
+      "bytes": 81920,
       "citada_no_banco": true,
-      "linhas": 191,
+      "linhas": 197,
       "linhas_exatas": true,
       "nome": "spot_health_log",
       "particao": false,
@@ -11636,9 +11662,9 @@
       }
     },
     {
-      "bytes": 163840,
+      "bytes": 212992,
       "citada_no_banco": true,
-      "linhas": 424,
+      "linhas": 716,
       "linhas_exatas": true,
       "nome": "spot_stock_collect_log",
       "particao": false,
@@ -11721,9 +11747,9 @@
       }
     },
     {
-      "bytes": 1737170944,
+      "bytes": 1838809088,
       "citada_no_banco": true,
-      "linhas": 3713771,
+      "linhas": 3837329,
       "linhas_exatas": false,
       "nome": "stock_daily_summary",
       "particao": false,
@@ -11757,8 +11783,8 @@
     {
       "bytes": 828710912,
       "citada_no_banco": true,
-      "linhas": 186355,
-      "linhas_exatas": true,
+      "linhas": 202085,
+      "linhas_exatas": false,
       "nome": "stock_snapshots",
       "particao": false,
       "particionada": false,
@@ -11772,9 +11798,9 @@
       }
     },
     {
-      "bytes": 2162688,
+      "bytes": 6414336,
       "citada_no_banco": true,
-      "linhas": 8048,
+      "linhas": 24474,
       "linhas_exatas": true,
       "nome": "stock_snapshots_archive",
       "particao": false,
@@ -11874,7 +11900,7 @@
       }
     },
     {
-      "bytes": 162422784,
+      "bytes": 163176448,
       "citada_no_banco": true,
       "linhas": 46879,
       "linhas_exatas": true,
@@ -11910,7 +11936,7 @@
     {
       "bytes": 139264,
       "citada_no_banco": true,
-      "linhas": 199,
+      "linhas": 204,
       "linhas_exatas": true,
       "nome": "supplier_field_mappings",
       "particao": false,
@@ -11927,7 +11953,7 @@
     {
       "bytes": 65536,
       "citada_no_banco": true,
-      "linhas": 5,
+      "linhas": 6,
       "linhas_exatas": true,
       "nome": "supplier_freshness_alert_log",
       "particao": false,
@@ -11961,7 +11987,7 @@
     {
       "bytes": 9781248,
       "citada_no_banco": true,
-      "linhas": 1053,
+      "linhas": 1091,
       "linhas_exatas": true,
       "nome": "supplier_import_batches",
       "particao": false,
@@ -12010,9 +12036,9 @@
       }
     },
     {
-      "bytes": 394878976,
+      "bytes": 394960896,
       "citada_no_banco": true,
-      "linhas": 21521,
+      "linhas": 21602,
       "linhas_exatas": true,
       "nome": "supplier_products_raw",
       "particao": false,
@@ -12029,7 +12055,7 @@
     {
       "bytes": 0,
       "citada_no_banco": true,
-      "linhas": 905193,
+      "linhas": 937182,
       "linhas_exatas": false,
       "nome": "supplier_products_raw_history",
       "particao": false,
@@ -12080,7 +12106,7 @@
     {
       "bytes": 738852864,
       "citada_no_banco": false,
-      "linhas": 495730,
+      "linhas": 496396,
       "linhas_exatas": false,
       "nome": "supplier_products_raw_history_p2026_09",
       "particao": true,
@@ -12097,7 +12123,7 @@
     {
       "bytes": 525950976,
       "citada_no_banco": false,
-      "linhas": 348649,
+      "linhas": 348405,
       "linhas_exatas": false,
       "nome": "supplier_products_raw_history_p2026_10",
       "particao": true,
@@ -12129,9 +12155,9 @@
       }
     },
     {
-      "bytes": 40992768,
+      "bytes": 103915520,
       "citada_no_banco": false,
-      "linhas": 24164,
+      "linhas": 64369,
       "linhas_exatas": true,
       "nome": "supplier_products_raw_history_p2026_12",
       "particao": true,
@@ -12367,9 +12393,9 @@
       }
     },
     {
-      "bytes": 9658368,
+      "bytes": 10493952,
       "citada_no_banco": true,
-      "linhas": 25908,
+      "linhas": 31082,
       "linhas_exatas": true,
       "nome": "supplier_replenishment_events",
       "particao": false,
@@ -12877,9 +12903,9 @@
       }
     },
     {
-      "bytes": 85409792,
+      "bytes": 85483520,
       "citada_no_banco": true,
-      "linhas": 21426,
+      "linhas": 21521,
       "linhas_exatas": true,
       "nome": "variant_supplier_sources",
       "particao": false,
@@ -13166,9 +13192,9 @@
       }
     },
     {
-      "bytes": 11862016,
+      "bytes": 13754368,
       "citada_no_banco": true,
-      "linhas": 7949,
+      "linhas": 11660,
       "linhas_exatas": true,
       "nome": "workspace_notifications",
       "particao": false,
@@ -13183,9 +13209,9 @@
       }
     },
     {
-      "bytes": 12075008,
+      "bytes": 14942208,
       "citada_no_banco": true,
-      "linhas": 18624,
+      "linhas": 21368,
       "linhas_exatas": true,
       "nome": "xbz_gallery_staging",
       "particao": false,
@@ -13200,9 +13226,9 @@
       }
     },
     {
-      "bytes": 13680640,
+      "bytes": 14106624,
       "citada_no_banco": true,
-      "linhas": 42840,
+      "linhas": 45728,
       "linhas_exatas": true,
       "nome": "xbz_upload_mapping",
       "particao": false,
