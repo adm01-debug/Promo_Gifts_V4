@@ -6535,6 +6535,148 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_deal_items: {
+        Row: {
+          color_name: string | null
+          created_at: string
+          deal_id: string
+          id: string
+          product_id: string | null
+          product_name: string
+          product_sku: string | null
+          quantity: number
+          quote_item_id: string | null
+          subtotal: number
+          unit_price: number
+        }
+        Insert: {
+          color_name?: string | null
+          created_at?: string
+          deal_id: string
+          id?: string
+          product_id?: string | null
+          product_name: string
+          product_sku?: string | null
+          quantity?: number
+          quote_item_id?: string | null
+          subtotal?: number
+          unit_price?: number
+        }
+        Update: {
+          color_name?: string | null
+          created_at?: string
+          deal_id?: string
+          id?: string
+          product_id?: string | null
+          product_name?: string
+          product_sku?: string | null
+          quantity?: number
+          quote_item_id?: string | null
+          subtotal?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_deal_items_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "crm_deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_deals: {
+        Row: {
+          amount: number
+          client_company: string | null
+          client_email: string | null
+          client_id: string | null
+          client_name: string | null
+          client_phone: string | null
+          closed_at: string | null
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          deal_number: number | null
+          id: string
+          last_synced_at: string
+          organization_id: string | null
+          pdf_url: string | null
+          quote_id: string
+          quote_number: string | null
+          seller_id: string | null
+          source: string
+          stage: string
+          stage_source: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          client_company?: string | null
+          client_email?: string | null
+          client_id?: string | null
+          client_name?: string | null
+          client_phone?: string | null
+          closed_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          deal_number?: number | null
+          id?: string
+          last_synced_at?: string
+          organization_id?: string | null
+          pdf_url?: string | null
+          quote_id: string
+          quote_number?: string | null
+          seller_id?: string | null
+          source?: string
+          stage?: string
+          stage_source?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          client_company?: string | null
+          client_email?: string | null
+          client_id?: string | null
+          client_name?: string | null
+          client_phone?: string | null
+          closed_at?: string | null
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          deal_number?: number | null
+          id?: string
+          last_synced_at?: string
+          organization_id?: string | null
+          pdf_url?: string | null
+          quote_id?: string
+          quote_number?: string | null
+          seller_id?: string | null
+          source?: string
+          stage?: string
+          stage_source?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_deals_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: true
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cron_job_timeout_map: {
         Row: {
           description: string | null
@@ -36840,6 +36982,8 @@ export type Database = {
           converted_to_order_id: string | null
           created_at: string | null
           created_by: string | null
+          crm_deal_id: string | null
+          crm_synced_at: string | null
           delivery_time: string | null
           discount_amount: number | null
           discount_approval_status: string | null
@@ -36906,6 +37050,8 @@ export type Database = {
           converted_to_order_id?: string | null
           created_at?: string | null
           created_by?: string | null
+          crm_deal_id?: string | null
+          crm_synced_at?: string | null
           delivery_time?: string | null
           discount_amount?: number | null
           discount_approval_status?: string | null
@@ -36972,6 +37118,8 @@ export type Database = {
           converted_to_order_id?: string | null
           created_at?: string | null
           created_by?: string | null
+          crm_deal_id?: string | null
+          crm_synced_at?: string | null
           delivery_time?: string | null
           discount_amount?: number | null
           discount_approval_status?: string | null
