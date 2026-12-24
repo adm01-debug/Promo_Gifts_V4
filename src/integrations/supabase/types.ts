@@ -6667,11 +6667,12 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+        }
         Relationships: [
           {
             foreignKeyName: "crm_deals_quote_id_fkey"
             columns: ["quote_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
