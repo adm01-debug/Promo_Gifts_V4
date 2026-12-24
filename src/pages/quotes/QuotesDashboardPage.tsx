@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import {
   BarChart,
   Bar,
@@ -327,34 +327,39 @@ export default function QuotesDashboardPage() {
                 <CardTitle className="text-lg">Evolução Mensal</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="h-64">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={s.metrics.monthlyData}>
-                      <XAxis dataKey="month" />
-                      <YAxis />
-                      <ChartTooltip content={<ChartTooltipContent />} />
-                      <Bar
-                        dataKey="total"
-                        name="Total"
-                        fill="hsl(var(--primary))"
-                        radius={[4, 4, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="approved"
-                        name="Aprovados"
-                        fill="hsl(var(--success))"
-                        radius={[4, 4, 0, 0]}
-                      />
-                      <Bar
-                        dataKey="rejected"
-                        name="Rejeitados"
-                        fill="hsl(var(--destructive))"
-                        radius={[4, 4, 0, 0]}
-                      />
-                      <Legend />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                <ChartContainer
+                  className="aspect-auto h-64 w-full"
+                  config={{
+                    total: { label: 'Total' },
+                    approved: { label: 'Aprovados' },
+                    rejected: { label: 'Rejeitados' },
+                  }}
+                >
+                  <BarChart data={s.metrics.monthlyData}>
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar
+                      dataKey="total"
+                      name="Total"
+                      fill="hsl(var(--primary))"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="approved"
+                      name="Aprovados"
+                      fill="hsl(var(--success))"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="rejected"
+                      name="Rejeitados"
+                      fill="hsl(var(--destructive))"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Legend />
+                  </BarChart>
+                </ChartContainer>
               </CardContent>
             </Card>
           )}

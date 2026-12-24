@@ -194,12 +194,42 @@ test.describe("@smoke Funcionalidades principais (gate de CI)", () => {
     await page.goto("/produtos");
     await page.waitForLoadState("domcontentloaded");
     expect(/\/login/.test(page.url()), "storageState não autenticou").toBe(false);
-    const hasToken = await page.evaluate(() =>
-      Object.keys(localStorage).some(
+    const token = await page.evaluate(() => {
+      const key = Object.keys(localStorage).find(
         (k) => k.startsWith("sb-") && k.endsWith("-auth-token"),
-      ),
-    );
-    expect(hasToken, "auth token ausente no storageState").toBe(true);
+      );
+      if (!key) return null;
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) ?? "null") as {
+          access_token?: string;
+        } | null;
+        return raw?.access_token ?? null;
+      } catch {
+        return null;
+      }
+    });
+    expect(token, "auth token ausente no storageState").toBeTruthy();
+
+    // Existir a chave não prova sessão: um access_token já expirado ou de conta
+    // removida permanece no localStorage e o `ProtectedRoute` derruba a primeira
+    // rota autenticada para /auth, gastando 150 s × 2 tentativas até o timeout.
+    // A pergunta direta ao GoTrue resolve em uma chamada e falha aqui, na hora.
+    const supabaseUrl = process.env.VITE_SUPABASE_URL;
+    if (!supabaseUrl) {
+      test.skip(true, "VITE_SUPABASE_URL ausente — validação da sessão contra o GoTrue indisponível");
+      return;
+    }
+    const verify = await page.request.get(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        apikey: process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "",
+        Authorization: `Bearer ${token}`,
+      },
+      failOnStatusCode: false,
+    });
+    expect(
+      verify.status(),
+      `o access_token do storageState não é aceito pelo GoTrue (HTTP ${verify.status()}) — auth.setup gravou sessão inválida/expirada`,
+    ).toBe(200);
   });
 
   // ----- Geração automática a partir do catálogo -----

@@ -23,7 +23,6 @@ Edges `authenticated` ou `supervisor` com **zero invocações no front** (`funct
 | Função                       | Categoria     | Rationale                       |
 | ---------------------------- | ------------- | ------------------------------- |
 | `ai-recommendations`         | authenticated | Recomendações IA do user logado |
-| `bitrix-sync`                | supervisor    | Sync no CRM externo — admin/dev |
 | `elevenlabs-tts`             | authenticated | TTS do user                     |
 | `expert-chat`                | authenticated | Chat IA do user                 |
 | `generate-mockup-nanobanana` | authenticated | Mockup IA do user               |
@@ -73,11 +72,9 @@ _Total potencialmente órfãs: **7**_
 | `kit-identity-suggest`         | Sugestão visual do user                                                                                                                    |  142 |               1 |
 | `magic-up-score`               | Scoring criativo do user                                                                                                                   |  120 |        **0 ⚠️** |
 | `market-intelligence-insights` | BI insights                                                                                                                                |  413 |               1 |
-| `quote-sync`                   | Sync do orçamento do próprio vendedor                                                                                                      |  344 |               2 |
 | `secure-upload`                | Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório) |  196 |               2 |
 | `send-transactional-email`     | Envio de e-mail trans (user logado)                                                                                                        |  201 |               1 |
 | `step-up-verify`               | MFA step-up — quem está fazendo                                                                                                            |  369 |               4 |
-| `sync-quote-bitrix`            | Sync do orçamento do vendedor                                                                                                              |  319 |               2 |
 | `trends-insights`              | Insights do BI                                                                                                                             |  200 |               1 |
 | `validate-access`              | Validação de acesso pós-login                                                                                                              |  229 |               1 |
 | `voice-agent`                  | Voice agent do user                                                                                                                        |  121 |        **0 ⚠️** |
@@ -86,7 +83,6 @@ _Total potencialmente órfãs: **7**_
 
 | Função                 | Propósito                                    | LOC | Callers (front) |
 | ---------------------- | -------------------------------------------- | --: | --------------: |
-| `bitrix-sync`          | Sync no CRM externo — admin/dev              | 637 |        **0 ⚠️** |
 | `block-ip-temporarily` | Bloqueio de IP — has_role inline             |  94 |               1 |
 | `manage-users`         | Gestão de usuários via has_role inline       | 267 |               3 |
 | `ownership-repair`     | Reparo de órfãos — has_role inline + dry-run |  90 |               1 |
@@ -153,7 +149,6 @@ _Total potencialmente órfãs: **7**_
 | `expert-chat`                  | 1302 | authenticated |
 | `crm-db-bridge`                | 1003 | scoped        |
 | `e2e-cleanup`                  |  668 | dev           |
-| `bitrix-sync`                  |  637 | supervisor    |
 | `mcp-server`                   |  505 | scoped        |
 | `materials-api`                |  448 | public        |
 | `secrets-manager`              |  427 | dev           |

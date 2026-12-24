@@ -29,7 +29,7 @@ Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "fake-service-role-key");
 Deno.env.set("QUOTE_SYNC_API_KEY", API_KEY);
 
 const mod = await import("./index.ts");
-const { CHAMPIONS_QUOTE_SYNC_CONTRACT } = await import("./champions-contrato.ts");
+const { CHAMPIONS_QUOTE_SYNC_CONTRACT } = await import("../tests/champions-quote-sync-contrato.ts");
 // Contrato real: index.ts:61 resolve o secret por resolveCredential(), que cacheia
 // a resolucao por 60s no isolate — inclusive a NEGATIVA (credentials.ts:521 + :30).
 // Logo, Deno.env.delete/set nao basta; e preciso invalidar o cache, como ja faz
