@@ -26,7 +26,7 @@ const FILES = [
   "connections-health-check", "connections-auto-test", "connection-tester",
   "kit-ai-builder", "kit-identity-suggest", "comparison-ai-advisor",
   "comparison-price-watcher", "market-intelligence-insights",
-  "ownership-repair", "ownership-audit", "rls-matrix-export", "quote-sync",
+  "ownership-repair", "ownership-audit", "rls-matrix-export",
   "github-credentials-test", "block-ip-temporarily", "force-global-logout",
   "send-transactional-email", "mcp-server",
 ];

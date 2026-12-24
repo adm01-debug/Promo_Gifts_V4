@@ -148,7 +148,6 @@ exports[`NegotiationMarkupCard — snapshots visuais por viewport > snapshot em 
       </span>
     </div>
     <span
-      aria-disabled="false"
       aria-label="Margem de negociação em porcentagem"
       class="relative flex w-full touch-none select-none items-center"
       data-orientation="horizontal"
@@ -459,7 +458,6 @@ exports[`NegotiationMarkupCard — snapshots visuais por viewport > snapshot em 
       </span>
     </div>
     <span
-      aria-disabled="false"
       aria-label="Margem de negociação em porcentagem"
       class="relative flex w-full touch-none select-none items-center"
       data-orientation="horizontal"
