@@ -108,8 +108,6 @@ export const DESTRUCTIVE = new Set<string>([
   "cleanup-notifications",
   "cleanup-novelties",
   // Sync com sistemas externos (escrita)
-  "bitrix-sync",
-  "sync-quote-bitrix",
   "sync-external-db",
   "external-db-bridge",
   "crm-db-bridge",
