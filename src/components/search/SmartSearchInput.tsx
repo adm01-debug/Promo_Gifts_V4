@@ -227,7 +227,7 @@ export const SmartSearchInput = forwardRef<HTMLDivElement, SmartSearchInputProps
                 role="combobox"
                 autoComplete="off"
                 className={cn(
-                  'h-11 border-muted-foreground/20 bg-background/80 pl-10 pr-20 backdrop-blur-sm transition-all duration-300 ease-out',
+                  'h-11 min-w-0 border-muted-foreground/20 bg-background/80 pl-10 pr-20 backdrop-blur-sm transition-all duration-300 ease-out',
                   isFocused
                     ? 'border-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.1)] ring-0'
                     : 'hover:border-muted-foreground/40',
