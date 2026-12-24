@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-15T10:22:12.026Z",
+ "gerado_em": "2026-12-21T12:56:13.963Z",
  "total": 170,
  "total_producao": 151,
  "sem_tela_resolvida": [],
@@ -652,10 +652,8 @@
    "hooks": [],
    "dados": {
     "tabelas": [
-     "admin_settings",
      "attribute_definitions",
      "attribute_groups",
-     "audit_log",
      "cart_templates",
      "catalog_analytics",
      "categories",
@@ -673,8 +671,6 @@
      "customization_price_tables",
      "device_login_notifications",
      "eco_material_config",
-     "geo_allowed_countries",
-     "kit_templates",
      "login_attempts",
      "material_types",
      "notifications",
@@ -705,9 +701,6 @@
      "profiles",
      "property_definitions",
      "quote_items",
-     "role_migration_batches",
-     "role_migration_items",
-     "security_settings",
      "seller_cart_items",
      "seller_carts",
      "shipping_boxes",
@@ -720,8 +713,6 @@
      "target_audiences",
      "tecnica_gravacao",
      "tecnicas_gravacao",
-     "user_ip_allowlist",
-     "user_known_devices",
      "user_onboarding",
      "v_catalog_stats",
      "v_kit_component_complete",
@@ -740,7 +731,6 @@
      "supplier-logos"
     ],
     "rpcs": [
-     "admin_execute_role_migration_batch",
      "admin_health_check_gravacao",
      "fn_add_supplier_mapping",
      "fn_admin_classification_apply",
@@ -775,17 +765,12 @@
      "cnpj-lookup",
      "connection-tester",
      "crm-db-bridge",
-     "detect-new-device",
      "external-db-bridge",
      "generate-product-seo",
-     "get-visitor-info",
-     "log-login-attempt",
      "product-visual-search",
-     "secrets-manager",
-     "send-transactional-email",
-     "validate-access"
+     "send-transactional-email"
     ],
-    "arquivos_lidos": 435
+    "arquivos_lidos": 431
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -841,7 +826,7 @@
    "dados": {
     "tabelas": [
      "product_qa_image_alerts",
-     "seo_audit_log",
+     "product_seo",
      "v_suppliers_public"
     ],
     "buckets": [],
@@ -3432,7 +3417,7 @@
     "edges": [
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 55
+    "arquivos_lidos": 56
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3548,7 +3533,7 @@
     "buckets": [],
     "rpcs": [],
     "edges": [],
-    "arquivos_lidos": 3
+    "arquivos_lidos": 4
    },
    "arquivo": "src/routes/admin-routes.tsx"
   },
@@ -3955,7 +3940,7 @@
      "send-transactional-email",
      "visual-search"
     ],
-    "arquivos_lidos": 430
+    "arquivos_lidos": 432
    },
    "arquivo": "src/routes/client-routes.tsx"
   },
@@ -4562,7 +4547,7 @@
      "visual-search",
      "voice-agent"
     ],
-    "arquivos_lidos": 439
+    "arquivos_lidos": 441
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4762,7 +4747,7 @@
      "send-transactional-email",
      "voice-agent"
     ],
-    "arquivos_lidos": 461
+    "arquivos_lidos": 462
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -4926,7 +4911,7 @@
      "visual-search",
      "voice-agent"
     ],
-    "arquivos_lidos": 439
+    "arquivos_lidos": 441
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5010,7 +4995,7 @@
      "image-proxy",
      "materials-api"
     ],
-    "arquivos_lidos": 327
+    "arquivos_lidos": 328
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5279,7 +5264,7 @@
      "magic-up-score",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 342
+    "arquivos_lidos": 343
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -5889,7 +5874,7 @@
      "materials-api",
      "voice-agent"
     ],
-    "arquivos_lidos": 375
+    "arquivos_lidos": 376
    },
    "arquivo": "src/routes/product-routes.tsx"
   },
@@ -6525,7 +6510,7 @@
      "send-transactional-email",
      "sync-quote-bitrix"
     ],
-    "arquivos_lidos": 382
+    "arquivos_lidos": 384
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -6639,7 +6624,7 @@
      "send-transactional-email",
      "sync-quote-bitrix"
     ],
-    "arquivos_lidos": 382
+    "arquivos_lidos": 384
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -7089,6 +7074,10 @@
     {
      "hook": "useQuoteViewData",
      "arquivo": "src/pages/quotes/quote-view/useQuoteViewData.ts"
+    },
+    {
+     "hook": "useFreightPlanView",
+     "arquivo": "src/pages/quotes/quote-view/useFreightPlanView.ts"
     }
    ],
    "dados": {
@@ -7167,7 +7156,7 @@
      "send-transactional-email",
      "sync-quote-bitrix"
     ],
-    "arquivos_lidos": 333
+    "arquivos_lidos": 338
    },
    "arquivo": "src/routes/quote-routes.tsx"
   },
@@ -7649,6 +7638,10 @@
      "arquivo": "src/hooks/kit-builder/useKitItemReplaceTarget.ts"
     },
     {
+     "hook": "useKitMakerGuide",
+     "arquivo": "src/components/kit-builder/KitMakerGuideHost.tsx"
+    },
+    {
      "hook": "useKitBoxSwapConfirm",
      "arquivo": "src/components/kit-builder/KitBoxSwapConfirm.tsx"
     },
@@ -7749,7 +7742,7 @@
      "step-up-verify",
      "verify-2fa-token"
     ],
-    "arquivos_lidos": 360
+    "arquivos_lidos": 362
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -7824,7 +7817,7 @@
     "edges": [
      "kit-identity-suggest"
     ],
-    "arquivos_lidos": 85
+    "arquivos_lidos": 86
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8396,7 +8389,7 @@
      "crm-db-bridge",
      "send-transactional-email"
     ],
-    "arquivos_lidos": 204
+    "arquivos_lidos": 206
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -8897,7 +8890,7 @@
      "magazine-import-local",
      "magazine-public-view"
     ],
-    "arquivos_lidos": 80
+    "arquivos_lidos": 81
    },
    "arquivo": "src/routes/tools-routes.tsx"
   },
@@ -9077,7 +9070,7 @@
     "edges": [
      "crm-db-bridge"
     ],
-    "arquivos_lidos": 43
+    "arquivos_lidos": 44
    },
    "arquivo": "src/routes/tools-routes.tsx"
   }
