@@ -1,5 +1,5 @@
 /**
- * P0 — Orçamento bloqueado: CRM/Bitrix offline durante criação ou aprovação.
+ * P0 — Orçamento bloqueado: CRM offline durante criação ou aprovação.
  * Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.
  */
 import { test, expect } from "../../fixtures/test-base";
@@ -7,15 +7,9 @@ import { Sel } from "../../fixtures/selectors";
 import { gotoAndSettle } from "../../helpers/nav";
 import { loginAs } from "../../helpers/auth";
 import { e2eName } from "../../fixtures/test-user";
-import { mockBitrixWebhookFail, mockCrmBridgeOffline } from "./_mocks";
+import { mockCrmBridgeOffline } from "./_mocks";
 
 test.describe("P0 — Orçamento bloqueado", () => {
-  test.skip("bitrix-sync 502: orçamento é salvo localmente e enfileirado para retry", async ({ page }) => {
-    await mockBitrixWebhookFail(page);
-    await page.goto("/orcamentos/novo");
-    await expect(page.locator(Sel.app.toast).or(page.locator(Sel.app.errorBanner))).toBeVisible();
-  });
-
   test("crm-db-bridge 503: seletor de empresa cai pra busca local sem travar", async ({ page }) => {
     // `/orcamentos/novo` é rota protegida: sem sessão o ProtectedRoute manda
     // para /auth e o seletor de empresa nunca monta (o teste queimava os 120s
