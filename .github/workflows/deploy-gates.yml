@@ -1186,6 +1186,7 @@ jobs:
           [[ "$R_SSOT"      == "success" ]] || fail_gate "Gate 0 SSOT falhou (${R_SSOT})"
           [[ "$R_DEP_AUDIT" == "success" ]] || fail_gate "Gate 0.5 Dependency Audit falhou (${R_DEP_AUDIT})"
           ok_gate "$R_LINT"  "Gate 1 Lint+TypeScript"
+          ok_gate "$R_STATIC" "Static checks (consolidado)"
           ok_gate "$R_UNIT"  "Gate 2 Unit Tests"
           [[ "$R_SEO"       == "success" ]] || fail_gate "Gate 5 SEO Sanity falhou (${R_SEO})"
           ok_gate "$R_BUILD" "Gate 6 Build"
