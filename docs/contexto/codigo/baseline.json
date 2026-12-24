@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a34677b5ae23fb14a8edf2fdf87ddd9029c0b102",
+  "commit": "b3c77372f281ccba6bf2c7173645de3bbd9a6b98",
   "branch": "main",
-  "data_commit": "2026-12-23T23:15:06Z",
+  "data_commit": "2026-12-24T07:55:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b3c77372",
+    "data": "2026-12-24",
+    "assunto": "fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)"
+   },
    {
     "sha": "a34677b5",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "3a3fcc03",
     "data": "2026-12-21",
     "assunto": "fix(ci): pull do Postgres volta a funcionar no Gate 2.5 (#5524)"
-   },
-   {
-    "sha": "9fa49d80",
-    "data": "2026-12-21",
-    "assunto": "fix(db): inferência de local de gravação só aprende de configuração manual ou modelo aprovado (#5625)"
    }
   ],
-  "arquivos_mudados_7d": 236,
+  "arquivos_mudados_7d": 235,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 147
+    "mudancas": 145
    },
    {
     "pasta": "src/components/quotes",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 81
+    "mudancas": 80
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 59
+    "mudancas": 58
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -248,6 +248,10 @@
    {
     "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 5
+   },
+   {
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 4
    },
    {
     "arquivo": "docs/qa/hooks-sem-teste.md",
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "tests/contracts/webhook-schemas.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "vercel.json",
     "mudancas": 4
    }
   ],

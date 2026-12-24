@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a34677b5ae23fb14a8edf2fdf87ddd9029c0b102",
+  "sha": "b3c77372f281ccba6bf2c7173645de3bbd9a6b98",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-24 08:45 UTC",
+  "generated_at": "2026-12-24 14:38 UTC",
   "files_total": 13090,
   "code_files": 10790,
   "code_lines": 1540938
@@ -581040,10 +581040,19 @@
   }
  },
  "git": {
-  "sha": "a34677b5ae23fb14a8edf2fdf87ddd9029c0b102",
+  "sha": "b3c77372f281ccba6bf2c7173645de3bbd9a6b98",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "b3c7737",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md"
+    ]
+   },
    {
     "sha": "a34677b",
     "date": "2026-12-23",
@@ -581483,21 +581492,16 @@
     "files": [
      "supabase/MIGRATIONS_SYNC_LOG.md"
     ]
-   },
-   {
-    "sha": "262c4a2",
-    "date": "2026-12-19",
-    "author": "adm01-debug",
-    "subject": "docs(runbook): restaura o runbook de reconciliacao do Cloudflare Images (#5597)",
-    "files": [
-     "docs/runbooks/CF_RECONCILIATION.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     9
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    2
    ],
    [
     "docs/integracoes/BITRIX24-SUBSTITUICAO.md",
@@ -581569,10 +581573,6 @@
    ],
    [
     "src/components/admin/connections/secretImpactMap.ts",
-    1
-   ],
-   [
-    "src/components/admin/connections/secretNormalizers.ts",
     1
    ]
   ]

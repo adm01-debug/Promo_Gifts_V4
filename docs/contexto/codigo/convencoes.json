@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)",
    "docs(integracoes): estado real das etapas de substituicao do Bitrix (#5706)",
    "fix(orcamentos): consertar o painel que caía ao abrir com dados (#5674)",
    "chore: inventário do estado real 2026-W52 (#5630)",
-   "feat(conexoes): tipo promo_champions no testador e aba Promo Champions (absorve #5639) (#5656)",
-   "fix(catalogo): P0 verde de verdade — FAB leva o produto da rota e o toolbar não esconde a busca (#5665)"
+   "feat(conexoes): tipo promo_champions no testador e aba Promo Champions (absorve #5639) (#5656)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
