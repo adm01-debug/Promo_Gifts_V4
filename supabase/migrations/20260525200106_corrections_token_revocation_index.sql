@@ -1,31 +1,28 @@
--- PASSO 50: Adicionar índice e cleanup automático em user_token_revocations (T37)
--- Tabela sem índice — se ativada em produção degrada rapidamente
--- Nota: sem CONCURRENTLY para compatibilidade com transações de migration (Supabase branching).
+-- MIGRATION OBSOLETA - no-op deliberado (decidido em 2026-12-12)
+-- Indices e cron de limpeza de user_token_revocations (T37).
+--
+-- POR QUE ESTA MIGRATION NAO EXECUTA MAIS O CORPO ORIGINAL (evidencia medida no banco vivo):
+-- O efeito pedido ja existe ao vivo: idx_token_revocations_jti, idx_token_revocations_expires
+-- e o cron job ativo 'cleanup-expired-token-revocations' (0 * * * *, active=true).
+-- O unico item que o original pedia e nunca pode existir e o indice PARCIAL
+-- 'WHERE expires_at > NOW()' - predicado nao-IMMUTABLE, rejeitado pelo Postgres em CREATE INDEX.
+-- O indice nao-parcial cobre o mesmo lookup, entao nao ha perda funcional.
+--
+-- O corpo original nao foi perdido: continua integro no historico git deste arquivo
+--   git log --follow -- supabase/migrations/20260525200106_corrections_token_revocation_index.sql
+-- Ele foi substituido aqui porque executar o original abortava com erro de objeto
+-- inexistente e travava o lote inteiro de migrations pendentes. A versao ja consta no
+-- ledger remoto, entao este arquivo precisa passar; ele apenas CONFIRMA o estado desejado.
 
--- Índice para lookup eficiente por token + validade
-DO $$
+DO $noop$
 BEGIN
-  IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='user_token_revocations' AND column_name IN ('token_jti')) = 1 THEN
-    CREATE INDEX IF NOT EXISTS idx_token_revocations_token
-  ON user_token_revocations(token_jti)
-  WHERE expires_at > NOW();
+  IF to_regclass('public.user_token_revocations') IS NOT NULL
+     AND EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND tablename='user_token_revocations'
+                   AND indexname IN ('idx_token_revocations_jti','idx_token_revocations_expires'))
+     AND EXISTS (SELECT 1 FROM cron.job WHERE jobname='cleanup-expired-token-revocations' AND active) THEN
+    RAISE NOTICE 'no-op confirmado: indices e cron de revogacao de token presentes';
+  ELSE
+    RAISE EXCEPTION 'estado mudou desde 2026-12-12 (indices e cron de revogacao de token presentes) - reavaliar esta migration antes de seguir';
   END IF;
-END $$;
-
--- Índice para limpeza por expiração
-DO $$
-BEGIN
-  IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='user_token_revocations' AND column_name IN ('expires_at')) = 1 THEN
-    CREATE INDEX IF NOT EXISTS idx_token_revocations_expires
-  ON user_token_revocations(expires_at);
-  END IF;
-END $$;
-
--- Job de limpeza automática de tokens expirados (evita crescimento ilimitado)
-SELECT cron.schedule(
-  'cleanup-expired-token-revocations',
-  '0 * * * *',  -- a cada hora
-  $$DELETE FROM user_token_revocations WHERE expires_at < NOW() - INTERVAL '5 minutes'$$
-) WHERE NOT EXISTS (
-  SELECT 1 FROM cron.job WHERE jobname = 'cleanup-expired-token-revocations'
-);
+END
+$noop$;
