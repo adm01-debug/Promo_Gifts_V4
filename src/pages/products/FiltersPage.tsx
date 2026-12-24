@@ -241,7 +241,7 @@ export default function FiltersPage() {
                     </span>
                   </h1>
                 </div>
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+                <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 xl:basis-auto">
                   <SmartSearchInput
                     placeholder="Buscar produtos..."
                     products={state.realProducts}
@@ -268,7 +268,7 @@ export default function FiltersPage() {
                       state.handleFilterChange({ ...state.filters, search: result.label });
                     }}
                     onSearch={(q) => state.handleFilterChange({ ...state.filters, search: q })}
-                    className="flex-1"
+                    className="flex-1 min-w-0"
                   />
 
                   {/* History clock — always visible, disabled/muted when empty */}
@@ -426,7 +426,7 @@ export default function FiltersPage() {
                       </div>
                     </SheetContent>
                   </Sheet>
-                  <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <Select value={state.sortBy} onValueChange={state.setSortBy}>
                       <Tooltip>
                         <TooltipTrigger asChild>
