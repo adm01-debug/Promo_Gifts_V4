@@ -35,8 +35,11 @@ type ChipDef = {
 /**
  * Normaliza `synced_to_bitrix` — em dados legados o campo pode vir `null`/`undefined`.
  * Tratamos qualquer valor não-`true` como NÃO sincronizado.
+ *
+ * A coluna é legada (nome do Bitrix), mas hoje é gravada pelo CRM interno
+ * (`fn_sync_quote_to_crm`), então o significado em tela é "enviado ao CRM".
  */
-export const isSyncedToBitrix = (q: Pick<Quote, 'synced_to_bitrix'>): boolean =>
+export const isSyncedToCrm = (q: Pick<Quote, 'synced_to_bitrix'>): boolean =>
   q.synced_to_bitrix === true;
 
 export const isAwaitingDiscountApproval = (q: Quote): boolean =>
@@ -81,7 +84,7 @@ export const QUOTE_ROW_BADGE_STYLES = {
     className:
       'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
     description:
-      'Orçamento pronto, mas ainda não foi sincronizado com o Bitrix24.',
+      'Orçamento pronto, mas ainda não foi enviado ao CRM da Promo.',
   },
   synced: {
     label: 'Criado/Sincronizado',
@@ -187,7 +190,7 @@ export function getQuoteRowBadge(q: Quote): QuoteRowBadge {
     case 'draft':
       return withKey('draft');
     case 'pending':
-      return isSyncedToBitrix(q) ? withKey('synced') : withKey('unsynced');
+      return isSyncedToCrm(q) ? withKey('synced') : withKey('unsynced');
     case 'sent':
       return withKey('sent');
     case 'viewed':
@@ -237,13 +240,13 @@ const CHIPS: ChipDef[] = [
     key: 'unsynced',
     label: 'Criado (Não Sincronizado)',
     match: (q) =>
-      q.status === 'pending' && !isSyncedToBitrix(q) && !hasDiscountWorkflow(q),
+      q.status === 'pending' && !isSyncedToCrm(q) && !hasDiscountWorkflow(q),
   },
   {
     key: 'created_synced',
     label: 'Criado/Sincronizado',
     match: (q) =>
-      q.status === 'pending' && isSyncedToBitrix(q) && !hasDiscountWorkflow(q),
+      q.status === 'pending' && isSyncedToCrm(q) && !hasDiscountWorkflow(q),
   },
   {
     key: 'pending_approval',

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-18T04:27:59.822Z",
-  "total": 116,
+  "generated_at": "2026-12-24T02:49:47.769Z",
+  "total": 113,
   "counts": {
-    "shared": 112,
+    "shared": 109,
     "inline": 0,
     "none": 4
   },
@@ -65,14 +65,6 @@
     },
     {
       "name": "bi-copilot",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "bitrix-sync",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -704,14 +696,6 @@
       "allowOrigin": null
     },
     {
-      "name": "quote-sync",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "quote-sync-promo-champions",
       "mode": "shared",
       "allowHeaders": [],
@@ -841,14 +825,6 @@
     },
     {
       "name": "sync-external-db",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "sync-quote-bitrix",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

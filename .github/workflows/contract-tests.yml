@@ -112,6 +112,12 @@ jobs:
 
           echo "::warning::GHCR indisponível/limitado; tentando a tag oficial no Docker Hub"
           echo "SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io" >> "$GITHUB_ENV"
+          # O `docker login ghcr.io` acima grava credencial de x-access-token, que
+          # o Docker tambem envia em requisicoes anonimas ao Docker Hub. Isso faz
+          # o pull da imagem publica retornar "unauthorized: incorrect username
+          # or password" (exit 125). Limpar o config devolve o acesso anonimo.
+          docker logout docker.io || true
+          docker logout ghcr.io || true
           for attempt in 1 2 3; do
             if docker pull "$dockerhub_image"; then
               echo "Imagem PostgreSQL obtida do Docker Hub (tentativa $attempt)"
