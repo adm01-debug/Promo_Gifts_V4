@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # E14: PRs só de documentação não têm código a compilar/testar. Sem este
+    # filtro eram 11 jobs de runner por PR de docs (fila do Actions saturada).
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'CHANGELOG*'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 permissions:
