@@ -3345,7 +3345,7 @@ banco canonico: todas esperam `db-apply-migration.yml` com aprovacao do dono.
 
 | versao | arquivo | sha256 | status |
 |---|---|---|---|
-| `20261223120000` | `20261223120000_expira_reset_senha_status_valido.sql` | `c5d3b4e56c0981184fe08fe09f18b54f660b600c1e9bbfe3f360f370659c223b` | pendente — aplicar via `db-apply-migration.yml` (`version=20261223120000`), aprovada pelo dono no chat em 12/12/2026. `expire_stale_password_reset_requests()` passa a gravar `rejected` (aceito pelo CHECK) em vez de `expired`; rollback em `supabase/rollbacks/20261223120000_rollback.sql`. |
+| `20261223120000` | `20261223120000_expira_reset_senha_status_valido.sql` | `c5d3b4e56c0981184fe08fe09f18b54f660b600c1e9bbfe3f360f370659c223b` | aplicada em produção (confirmada em `supabase_migrations.schema_migrations` em 2026-12-24T16:5xZ) — aprovada pelo dono no chat em 12/12/2026. `expire_stale_password_reset_requests()` passa a gravar `rejected` (aceito pelo CHECK) em vez de `expired`; CONFERIDO no banco: o CHECK de `password_reset_requests.status` aceita `pending/approved/rejected`, sem `expired`. Rollback em `supabase/rollbacks/20261223120000_rollback.sql`. |
 
 ## 2026-12-13 ? search_path restaurado em producao (bug que derrubou busca e escrita de produto)
 
