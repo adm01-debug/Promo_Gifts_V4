@@ -28,6 +28,12 @@ name: Static Checks
 #   supabase-linter-gate.yml (validação da allowlist estática, que era o modo PR)
 # =============================================================================
 
+# Consolidado 2026-12-24: os steps deste arquivo tambem rodam no job
+# `static-checks` de deploy-gates.yml, que dispara nos mesmos eventos. O job
+# daqui fica desativado (`if: false`) para nao abrir um 5o workflow por PR —
+# medido: 40-56min de FILA por PR, com todos os jobs a 0min de execucao.
+# Mantido no arquivo (e nao removido) porque `deploy-ready` continua exigindo
+# este check como rede de seguranca ate o job novo ter historico verde.
 on:
   # Sem filtro de branch: lint-untyped-from.yml rodava em PR para qualquer base
   # (PRs empilhados); manter o superset evita perder a checagem nesses PRs.
@@ -50,7 +56,9 @@ defaults:
 
 jobs:
   static-checks:
-    name: Static checks (deploy-gates)
+    name: Static checks (consolidado)
+    # Desativado: a checagem roda no job `static-checks` de deploy-gates.yml.
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
