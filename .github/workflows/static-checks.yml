@@ -56,8 +56,10 @@ defaults:
 
 jobs:
   static-checks:
-    name: Static checks (consolidado)
+    name: Static checks (legado, desativado)
     # Desativado: a checagem roda no job `static-checks` de deploy-gates.yml.
+    # Mantido no arquivo (job existe, mas nunca executa) para nao perder o
+    # historico da consolidacao de 2026-11-13 descrita no cabecalho.
     if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 20
