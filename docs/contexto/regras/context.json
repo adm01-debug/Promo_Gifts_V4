@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b7563bfb11836e5ebcdb85955aff62da5c52d6f7",
+  "sha": "8e6d7f714d3d4cad4284729f5bfb157a6d3b5bb2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-23 10:15 UTC",
+  "generated_at": "2026-12-24 01:02 UTC",
   "files_total": 13090,
   "code_files": 10790,
-  "code_lines": 1540933
+  "code_lines": 1540938
  },
  "version": "1.3.2",
- "facts_hash": "6d195b119974662c",
+ "facts_hash": "206633ac281951ae",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -139074,7 +139074,7 @@
   {
    "module": "src/pages",
    "files": 489,
-   "lines": 104675,
+   "lines": 104680,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -514690,7 +514690,7 @@
   },
   "src/pages/quotes/QuotesDashboardPage.tsx": {
    "path": "src/pages/quotes/QuotesDashboardPage.tsx",
-   "lines": 415,
+   "lines": 420,
    "exports": [
     "function QuotesDashboardPage"
    ],
@@ -581040,10 +581040,20 @@
   }
  },
  "git": {
-  "sha": "b7563bfb11836e5ebcdb85955aff62da5c52d6f7",
+  "sha": "8e6d7f714d3d4cad4284729f5bfb157a6d3b5bb2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "8e6d7f7",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "fix(orcamentos): consertar o painel que caía ao abrir com dados (#5674)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "src/pages/quotes/QuotesDashboardPage.tsx"
+    ]
+   },
    {
     "sha": "b7563bf",
     "date": "2026-12-23",
@@ -581488,23 +581498,16 @@
      "src/lib/hello-web.ts",
      "src/lib/zapp-web.ts"
     ]
-   },
-   {
-    "sha": "8ad9115",
-    "date": "2026-12-18",
-    "author": "adm01-debug",
-    "subject": "chore(security): matriz RBAC ganha guarda de cobertura e perde 2 arquivos órfãos (#5605)",
-    "files": [
-     "src/lib/rbac/route-matrix-types.ts",
-     "src/lib/rbac/route-matrix.cobertura.test.ts",
-     "src/lib/rbac/route-matrix.public.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     9
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    2
    ],
    [
     "src/pages/admin/AdminConexoesPage.tsx",
@@ -581521,6 +581524,10 @@
    [
     "vercel.json",
     2
+   ],
+   [
+    "src/pages/quotes/QuotesDashboardPage.tsx",
+    1
    ],
    [
     "inventario/estado/banco.json",
@@ -581572,14 +581579,6 @@
    ],
    [
     "src/components/admin/connections/secretValidators.ts",
-    1
-   ],
-   [
-    "src/components/admin/connections/secretWhitelist.ts",
-    1
-   ],
-   [
-    "src/components/products/VirtualizedProductGrid.tsx",
     1
    ]
   ]

@@ -23562,7 +23562,7 @@
     "QuotesDashboardPage"
    ],
    "export_default": "QuotesDashboardPage",
-   "linhas": 415,
+   "linhas": 420,
    "dominio": "pages/quotes",
    "hooks_locais": [
     "useQuotesDashboard"
