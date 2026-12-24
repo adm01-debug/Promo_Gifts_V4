@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b3c77372f281ccba6bf2c7173645de3bbd9a6b98",
+  "commit": "fcb1eb6ee73187972939d6052eb327ebdacc21c4",
   "branch": "main",
-  "data_commit": "2026-12-24T07:55:09Z",
+  "data_commit": "2026-12-24T14:43:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "fcb1eb6e",
+    "data": "2026-12-24",
+    "assunto": "docs(audit): confirma varredura de órfãos v3 — 0 feature perdida nova (#5689)"
+   },
    {
     "sha": "b3c77372",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "61cf85f2",
     "data": "2026-12-21",
     "assunto": "chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)"
-   },
-   {
-    "sha": "3a3fcc03",
-    "data": "2026-12-21",
-    "assunto": "fix(ci): pull do Postgres volta a funcionar no Gate 2.5 (#5524)"
    }
   ],
-  "arquivos_mudados_7d": 235,
+  "arquivos_mudados_7d": 236,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -254,10 +254,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "docs/qa/hooks-sem-teste.md",
-    "mudancas": 4
-   },
-   {
     "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
     "mudancas": 4
    },
@@ -296,6 +292,10 @@
    {
     "arquivo": "tests/contracts/webhook-schemas.ts",
     "mudancas": 4
+   },
+   {
+    "arquivo": "vercel.json",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13157,
+  "arquivos_total": 13158,
   "arquivos_codigo": 6601,
   "linhas_codigo": 1206589,
   "rotas": 177,
@@ -331,7 +331,7 @@
   "testes": 3175,
   "workflows": 94,
   "scripts": 297,
-  "docs_md": 1745
+  "docs_md": 1746
  },
  "por_pasta": {
   ".github/scripts": {
