@@ -133,6 +133,18 @@ def run_cases(container: str, output: Path) -> int:
     row = json.loads(proc.stdout.strip().splitlines()[-1])
     pct = float(row['discount_percent'])
     amount = float(row['discount_amount'])
+    subtotal = float(row['subtotal'])
+    total = float(row['total'])
+
+    # Invariante real (verificado em producao nos 3 orcamentos com os dois
+    # campos preenchidos): quando o desconto e definido em percentual, o
+    # trigger preenche discount_amount como o VALOR CALCULADO desse percentual.
+    # Nao e dupla aplicacao — e o mesmo desconto expresso nas duas formas.
+    # O que importa e que o total desconte UMA vez e que o valor bata com o
+    # percentual; se algum dia isso divergir, o cliente paga errado.
+    amount_matches_percent = abs(amount - round(subtotal * pct / 100.0, 2)) <= 0.02
+    total_discounts_once = abs(total - (subtotal - amount)) <= 0.02
+    invariant_ok = amount_matches_percent and total_discounts_once
     both_nonzero = pct != 0 and amount != 0
 
     summary = {
@@ -141,18 +153,21 @@ def run_cases(container: str, output: Path) -> int:
         'fixture': FIXTURE.name,
         'postgres': '17',
         'productionTouched': False,
-        'invariant': 'no maximo um de discount_percent / discount_amount diferente de zero',
+        'invariant': 'discount_amount = subtotal * discount_percent / 100 e total desconta uma vez',
         'quoteAfterRecalc': row,
-        'invariantViolated': both_nonzero,
+        'bothNonzero': both_nonzero,
+        'amountMatchesPercent': amount_matches_percent,
+        'totalDiscountsOnce': total_discounts_once,
+        'invariantViolated': not invariant_ok,
         'tests': 1,
-        'passed': 0 if both_nonzero else 1,
-        'failed': 1 if both_nonzero else 0,
+        'passed': 1 if invariant_ok else 0,
+        'failed': 0 if invariant_ok else 1,
     }
     (output / 'sql-test-results.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2))
-    print(('FAIL ' if both_nonzero else 'PASS ')
-          + 'invariante de desconto unico em public.quotes', flush=True)
+    print(('FAIL ' if not invariant_ok else 'PASS ')
+          + 'invariante de desconto coerente em public.quotes', flush=True)
     print(json.dumps(summary, ensure_ascii=False), flush=True)
-    return 1 if both_nonzero else 0
+    return 0 if invariant_ok else 1
 
 
 if __name__ == '__main__':

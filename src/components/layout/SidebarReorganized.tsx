@@ -27,6 +27,7 @@ import {
   CalendarDays,
   ChevronsDownUp,
   BookOpen,
+  Briefcase,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -80,6 +81,12 @@ const navGroups: NavGroup[] = [
         label: 'Follow-ups',
         href: '/orcamentos/follow-ups',
         tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
+      },
+      {
+        icon: Briefcase,
+        label: 'Negócios',
+        href: '/crm/negocios',
+        tooltip: 'Acompanhe no CRM interno os negócios gerados pelos orçamentos.',
       },
       {
         icon: ShoppingCart,

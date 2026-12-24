@@ -119,6 +119,30 @@ export const SECRET_IMPACT_MAP: Readonly<Record<string, SecretImpact>> = {
     severity: 'high',
   },
 
+  // Promo Champions (CRM interno, sucessor do Bitrix24)
+  PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL: {
+    system: 'Promo Champions — recepção de orçamentos',
+    screens: [
+      '/orcamentos/:id (Enviar ao CRM)',
+      '/admin/conexoes → aba Promo Champions',
+    ],
+    flows: [
+      'Envio do orçamento (cliente, itens, gravações) ao Promo Champions',
+      'Criação/atualização da cotação e da venda no CRM interno',
+      'Sem a URL configurada, usa o endereço público do projeto atual do Champions',
+    ],
+    severity: 'high',
+  },
+  QUOTE_SYNC_API_KEY: {
+    system: 'Promo Champions — autenticação do webhook de orçamentos',
+    screens: ['/orcamentos/:id (Enviar ao CRM)', '/admin/conexoes → aba Promo Champions'],
+    flows: [
+      'Autenticação do header x-api-key em receive-quote-webhook',
+      'Sem a chave (ou com valor divergente), o Champions responde 401 e o orçamento não chega',
+    ],
+    severity: 'high',
+  },
+
   // n8n (automações)
   N8N_BASE_URL: {
     system: 'n8n — automações e workflows',

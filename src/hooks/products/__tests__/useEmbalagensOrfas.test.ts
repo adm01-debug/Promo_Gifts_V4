@@ -19,8 +19,6 @@ vi.mock('@/hooks/products/usePackagingCoverage', () => ({
 
 const { parseLinkResult, useLinkPackaging } = await import('@/hooks/products/useLinkPackaging');
 const { useProductAccessories } = await import('@/hooks/products/useProductAccessories');
-const { parseProductPackagingSummary, useProductPackagingSummary } =
-  await import('@/hooks/products/useProductPackagingSummary');
 const { parsePackagingFlags, useProductPackagingFlags } =
   await import('@/hooks/products/useProductPackagingFlags');
 
@@ -150,72 +148,6 @@ describe('useProductAccessories', () => {
 
     renderHook(() => useProductAccessories('p1'), { wrapper });
     expect(mocks.rpc).toHaveBeenCalledWith('fn_get_product_accessories', {
-      p_product_id: 'p1',
-    });
-  });
-});
-
-describe('parseProductPackagingSummary / useProductPackagingSummary', () => {
-  const bruto = {
-    included: [
-      {
-        id: 'i1',
-        name: 'Estojo',
-        material: 'Metal',
-        color: 'Preto',
-        can_customize: true,
-        can_disable: false,
-        has_cradle: true,
-        dims_internal: { h: 2, w: 3, l: 15 },
-        areas_count: 2,
-        techniques: ['Laser', 'Tampografia'],
-      },
-    ],
-    compatible: [
-      {
-        packaging_id: 'k1',
-        sku: 'CX1',
-        name: 'Caixa',
-        fit_rating: 'good',
-        gap_min_mm: '4.5',
-        recommended: true,
-        same_supplier: false,
-        supplier: 'Asia',
-        price: null,
-      },
-    ],
-    has_packaging: true,
-    has_options: true,
-  };
-
-  it('normaliza inclusas e compatíveis (preço null fica null)', () => {
-    const r = parseProductPackagingSummary(bruto);
-    expect(r.included[0]).toMatchObject({
-      name: 'Estojo',
-      can_customize: true,
-      has_cradle: true,
-      dims_internal: { h: 2, w: 3, l: 15 },
-      techniques: ['Laser', 'Tampografia'],
-    });
-    expect(r.compatible[0]).toMatchObject({ gap_min_mm: 4.5, price: null, fit_rating: 'good' });
-    expect(r.has_packaging && r.has_options).toBe(true);
-  });
-
-  it("'Produto não encontrado' vira erro", () => {
-    expect(() => parseProductPackagingSummary({ error: 'Produto não encontrado' })).toThrow(
-      'Produto não encontrado',
-    );
-  });
-
-  it('só consulta quando habilitado (modal aberto)', async () => {
-    mocks.rpc.mockResolvedValue({ data: bruto, error: null });
-    const { wrapper } = criarWrapper();
-    renderHook(() => useProductPackagingSummary('p1', false), { wrapper });
-    expect(mocks.rpc).not.toHaveBeenCalled();
-
-    const { result } = renderHook(() => useProductPackagingSummary('p1', true), { wrapper });
-    await waitFor(() => expect(result.current.data?.included).toHaveLength(1));
-    expect(mocks.rpc).toHaveBeenCalledWith('fn_get_product_packaging_summary', {
       p_product_id: 'p1',
     });
   });

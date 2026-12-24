@@ -1,31 +1,15 @@
-const BRAZIL_COUNTRY_CODE = '55';
-
-function normalizePhoneForWhatsApp(phone?: string | null) {
-  if (!phone) return '';
-
-  const digits = phone.replace(/\D/g, '');
-  if (!digits) return '';
-
-  if (digits.startsWith(BRAZIL_COUNTRY_CODE) && digits.length >= 12) {
-    return digits;
-  }
-
-  if (digits.length === 10 || digits.length === 11) {
-    return `${BRAZIL_COUNTRY_CODE}${digits}`;
-  }
-
-  return digits;
-}
+import { buildZappConversaUrl } from '@/lib/zapp-web';
 
 export function openWhatsAppShare({ message, phone }: { message: string; phone?: string | null }): {
   url: string;
   opened: boolean;
 } {
-  const encodedMessage = encodeURIComponent(message);
-  const normalizedPhone = normalizePhoneForWhatsApp(phone);
-  const url = normalizedPhone
-    ? `https://wa.me/${normalizedPhone}?text=${encodedMessage}`
-    : `https://wa.me/?text=${encodedMessage}`;
+  // Com telefone, a conversa vai para o Zapp Web V2 (caixa de entrada da
+  // empresa). Sem telefone, segue o `wa.me/?text=`: e o compartilhamento em que
+  // o usuario escolhe o destinatario na hora, e o Zapp precisa de um numero.
+  const url =
+    buildZappConversaUrl(phone, { texto: message }) ??
+    `https://wa.me/?text=${encodeURIComponent(message)}`;
 
   let opened = false;
   if (typeof window !== 'undefined') {
