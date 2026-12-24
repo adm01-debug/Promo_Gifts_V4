@@ -503,3 +503,26 @@ describe('a barra de vistos recentemente deixa de ser orfa', () => {
     expect(pagina).toContain('addToRecentlyViewed(product.id)');
   });
 });
+
+describe('telas com rota e sem caminho no menu', () => {
+  it('o menu Admin leva a /admin/badges-inteligencia', () => {
+    const menu = ler('src/components/layout/sidebar/adminGroup.ts');
+    const rotas = ler('src/routes/admin-routes.tsx');
+    expect(rotas).toContain('path="/admin/badges-inteligencia"');
+    expect(menu).toContain("href: '/admin/badges-inteligencia'");
+  });
+});
+
+describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
+  it('/admin/conexoes pre-carrega AdminConexoesPage, nao a tela de status', () => {
+    // routePrefetch.ts mapeava '/admin/conexoes' para AdminConexoesStatusPage:
+    // passar o mouse no item "Conexoes" da sidebar aquecia o chunk da tela de
+    // status e a tela de Conexoes seguia carregando fria. As duas rotas existem
+    // (admin-routes.tsx:193-194) e cada uma tem o proprio chunk.
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage')");
+    expect(mapa).toContain(
+      "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
+    );
+  });
+});
