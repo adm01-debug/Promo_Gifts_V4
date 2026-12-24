@@ -603,6 +603,30 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC do banco do Departamento Pessoal, não do Gifts: a edge supabase/functions/dp-colaboradores-bridge/index.ts chama via cliente externo (EXTERNAL_DP_URL), e a definição está em supabase/migrations/20261206140000_dp_promo_colaboradores_publicos.sql, marcada no ledger para aplicar no banco do DP. Nunca vai existir no pg_catalog do Gifts; remover esta exceção quando a migration sair da pasta do Gifts e o scanner reconhecer o cliente externo."
+    },
+    {
+      "kind": "rpc",
+      "name": "eventos_reservar_lote",
+      "file": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "RPC do barramento de eventos do kit promo-tarefas, definida em supabase/migrations/20270101000000_promo_eventos_receptor.sql (linha 253). A migration esta na main mas ainda NAO foi aplicada ao banco Gifts, por isso o objeto nao aparece no pg_catalog vivo. Remover esta excecao assim que a migration for deployada."
+    },
+    {
+      "kind": "rpc",
+      "name": "eventos_finalizar",
+      "file": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "RPC do barramento de eventos do kit promo-tarefas, definida em supabase/migrations/20270101000000_promo_eventos_receptor.sql (linha 304). A migration esta na main mas ainda NAO foi aplicada ao banco Gifts, por isso o objeto nao aparece no pg_catalog vivo. Remover esta excecao assim que a migration for deployada."
+    },
+    {
+      "kind": "rpc",
+      "name": "eventos_receber",
+      "file": "supabase/functions/_shared/promo-tarefas/eventos.ts",
+      "occurrences": 1,
+      "stage": 105,
+      "reason": "RPC do barramento de eventos do kit promo-tarefas, definida em supabase/migrations/20270101000000_promo_eventos_receptor.sql (linha 339). A migration esta na main mas ainda NAO foi aplicada ao banco Gifts, por isso o objeto nao aparece no pg_catalog vivo. Remover esta excecao assim que a migration for deployada."
     }
   ],
   "dynamic_baseline": [
