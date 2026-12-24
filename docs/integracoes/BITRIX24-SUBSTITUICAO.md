@@ -41,14 +41,34 @@ oficial do ecossistema).
   repositório com a sua suíte de testes, para a etapa de remoção definitiva
   (quando os secrets e o n8n também saírem). Nada os chama a partir da tela.
 
-## 3. Pendências até o desligamento completo
+## 3. Estado de cada etapa (medido na `main` em 21/12/2026)
 
-| Etapa | O que | Por que não foi feito agora |
+| Etapa | O que | Estado | Evidência |
+|---|---|---|---|
+| E1 | Aba de conexão do **Promo Champions** no `/admin/conexoes` | ✅ feito | `src/components/admin/connections/PromoChampionsTab.tsx` existe e está roteada em `AdminConexoesPage.tsx` (montagem da aba + `connections-hub` da página) |
+| E2 | Teste de conexão do Champions no lugar do Bitrix | ✅ feito | `supabase/functions/_shared/connection-test-runner.ts` trata `promo_champions`; `connection-tester/index.ts` repassa o tipo |
+| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | 🟡 em PR | #5699 (`feat/bitrix-e3-e4-secrets`) — remove de `secretWhitelist.ts`, `secrets-manager/index.ts` e apaga `Bitrix24Tab.tsx` |
+| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | 🟡 em PR | #5699 — mesma PR |
+| E5 | Remover `sync-quote-bitrix`, `quote-sync`/`testWebhookConnection` e `bitrix-sync` | ✅ feito | as três funções **não existem mais** em `supabase/functions/`; `QuoteCrmSync.ts` registra a troca pelo CRM interno |
+| E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | 🟡 em PR | #5700 (`20261227120000_bitrix_tabelas_congeladas.sql`). **Em produção essas tabelas não existem** (`information_schema.tables` com `bitrix%` retornou 0 linhas), então a migration é inócua lá e só protege ambientes que ainda as tenham |
+| E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem par no Champions | ✅ feito (leitura em produção, 21/12/2026) | `quotes`: 8 linhas, **0** com `synced_to_bitrix=true`. Nada a migrar |
+| E8 | Webhook de produto resolver categoria **sem** `categories.bitrix_id` | 🟡 em PR | #5703 — `_shared/resolve-category.ts` + `category_external_aliases`; antes o webhook só sabia achar a categoria pelo id numérico do Bitrix |
+
+A E8 não existia no plano original: apareceu na E7, ao rastrear quem ainda lê uma coluna `bitrix_*`.
+Era uma **dependência viva** — produto novo enviado por outro emissor sem o id do Bitrix era rejeitado.
+
+## 4. Colunas `bitrix_*` que continuam existindo
+
+Medido em produção em 21/12/2026. Nenhuma é lida pela interface; são legado de sincronização.
+
+| Coluna | Linhas preenchidas | Quem lê |
 |---|---|---|
-| E1 | Aba de conexão do **Promo Champions** no `/admin/conexoes` | `.github/workflows` + secrets = regra 8 (dono) |
-| E2 | Teste de conexão do Champions substituindo o do Bitrix em `connection-test-runner.ts` | depende de E1 |
-| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | depois de E1/E2 |
-| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`_headers` | só depois de não haver mais consumidor |
-| E5 | Remover `sync-quote-bitrix`, `quote-sync`/`testWebhookConnection` e `bitrix-sync` | depois de confirmar no Champions que todo orçamento enviado tem par |
-| E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | é DDL → regra 8 |
-| E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem `external_quote_id` no Champions | precisa do banco do Champions e do Gifts |
+| `products.bitrix_product_id` | 6.080 | ninguém (só fixtures de teste) |
+| `product_variants.bitrix_product_id` | 16.329 | `useExternalVariantStock.ts` seleciona, mas não usa o valor |
+| `categories.bitrix_id` | 434 | **só** `product-webhook` (deixa de depender na #5703) |
+| `profiles.bitrix_id` | 8 | `anonymize-user` (zera o campo ao anonimizar) |
+| `quote_items.bitrix_product_id` | 3 | ninguém |
+| `quotes.bitrix_quote_id`/`bitrix_deal_id`/`synced_to_bitrix` | 0 marcados | `QuotesStatusChips.tsx` (só para exibir status legado) |
+
+Não são removidas agora: apagar coluna é DDL destrutivo e não há ganho funcional. Ficam registradas para a
+limpeza final, quando a #5703 estiver em produção e ninguém mais precisar do rastro.
