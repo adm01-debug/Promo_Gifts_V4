@@ -6602,8 +6602,8 @@ export type Database = {
           id: string
           last_synced_at: string
           organization_id: string | null
-          pdf_url: string | null
-          quote_id: string
+          quote_deleted_at: string | null
+          quote_id: string | null
           quote_number: string | null
           seller_id: string | null
           source: string
@@ -6657,7 +6657,8 @@ export type Database = {
           last_synced_at?: string
           organization_id?: string | null
           pdf_url?: string | null
-          quote_id?: string
+          quote_deleted_at?: string | null
+          quote_id?: string | null
           quote_number?: string | null
           seller_id?: string | null
           source?: string
@@ -6666,7 +6667,6 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
-        }
         Relationships: [
           {
             foreignKeyName: "crm_deals_quote_id_fkey"
