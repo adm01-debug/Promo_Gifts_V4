@@ -1,5 +1,5 @@
--- Migration: 20261225160000_rotinas_que_falham_em_silencio
--- Rollback: supabase/rollbacks/20261225160000_rollback.sql
+-- Migration: 20261227140000_rotinas_que_falham_em_silencio
+-- Rollback: supabase/rollbacks/20261227140000_rollback.sql
 --
 -- Tres rotinas agendadas falham em toda execucao (medido em producao, 15/12/2026, somente leitura):
 --   1. process-queue (a cada 10 min): a edge devolve 500 em 144 de 144 chamadas por dia. Em
