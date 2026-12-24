@@ -128,16 +128,6 @@ function buildEndpoints(baseUrl) {
       weight: 2,
     },
     {
-      label: "quote-sync",
-      url: `${baseUrl}/functions/v1/quote-sync`,
-      method: "POST",
-      body: {
-        action: "sync_quote",
-        data: { quoteId: "550e8400-e29b-41d4-a716-446655440001" },
-      },
-      weight: 2,
-    },
-    {
       label: "cnpj-lookup",
       url: `${baseUrl}/functions/v1/cnpj-lookup`,
       method: "POST",
