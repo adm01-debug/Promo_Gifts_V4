@@ -430,9 +430,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         GOTRUE_CAPTCHA_ENABLED && opts?.getCaptchaToken
           ? ((await opts.getCaptchaToken().catch(() => null)) ?? undefined)
           : undefined;
-      const { data, error } = await authService.signIn(email, password, {
-        captchaToken,
-      });
+      const { data, error } = await authService.signIn(email, password, { captchaToken });
       const credentialRefused = isCredentialRefusal(error);
       if (credentialRefused) {
         recordFailedAttempt(email);
