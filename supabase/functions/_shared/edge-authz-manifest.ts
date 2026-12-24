@@ -69,6 +69,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "materials-api": { category: "public", rationale: "Catálogo de materiais público" },
   "product-webhook": { category: "public", rationale: "Webhook de produto — HMAC inline", enforcedBy: "custom", skipAnonBypassTest: true },
   "webhook-inbound": { category: "public", rationale: "Webhook inbound — assinatura HMAC", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos — assinatura HMAC, recusa POST sem assinatura válida", enforcedBy: "custom", skipAnonBypassTest: true },
   "semantic-search": { category: "public", rationale: "Busca semântica — rate-limited, sem dados sensíveis", skipAnonBypassTest: true },
   "detect-new-device": { category: "public", rationale: "Detecção de novo dispositivo no login" },
   "dropbox-list": { category: "public", rationale: "Listagem Dropbox — token público" },
@@ -114,6 +115,8 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // (orienta por texto, NÃO gera imagem). verify_jwt=true (config.toml).
   "mockup-assistant": { category: "authenticated", rationale: "Assistente Matheus — JWT user, IA Flash sem geração de imagem", enforcedBy: "custom" },
   "voice-agent": { category: "authenticated", rationale: "Voice agent do user" },
+  "quote-sync": { category: "authenticated", rationale: "Sync do orçamento do próprio vendedor" },
+  "sync-quote-bitrix": { category: "authenticated", rationale: "Sync do orçamento do vendedor" },
   "trends-insights": { category: "authenticated", rationale: "Insights do BI" },
   "comparison-ai-advisor": { category: "authenticated", rationale: "Conselheiro IA na comparação" },
   "market-intelligence-insights": { category: "authenticated", rationale: "BI insights" },
@@ -125,6 +128,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "secure-upload": { category: "authenticated", rationale: "Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
 
   // ---------------- Supervisor (admin) ----------------
+  "bitrix-sync": { category: "supervisor", rationale: "Sync no CRM externo — admin/dev", enforcedBy: "shared-authorize" },
   "run-workflow": { category: "supervisor", rationale: "Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth", enforcedBy: "shared-authorize" },
   "manage-users": { category: "supervisor", rationale: "Gestão de usuários via has_role inline", enforcedBy: "custom" },
   "block-ip-temporarily": { category: "supervisor", rationale: "Bloqueio de IP — has_role inline", enforcedBy: "custom" },

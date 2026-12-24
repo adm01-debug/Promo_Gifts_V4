@@ -18,13 +18,15 @@ GRANT ALL ON public.user_notification_preferences TO service_role;
 ALTER TABLE public.user_notification_preferences ENABLE ROW LEVEL SECURITY;
 
 -- Policies
-CREATE POLICY "Users can manage their own notification preferences" 
+DROP POLICY IF EXISTS "Users can manage their own notification preferences" ON public.user_notification_preferences;
+CREATE POLICY "Users can manage their own notification preferences"
 ON public.user_notification_preferences 
 FOR ALL 
 USING (auth.uid() = user_id)
 WITH CHECK (auth.uid() = user_id);
 
 -- Update trigger for user_notification_preferences
+DROP TRIGGER IF EXISTS update_user_notification_preferences_updated_at ON public.user_notification_preferences;
 CREATE TRIGGER update_user_notification_preferences_updated_at
 BEFORE UPDATE ON public.user_notification_preferences
 FOR EACH ROW

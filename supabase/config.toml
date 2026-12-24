@@ -175,3 +175,8 @@ verify_jwt = true
 # (identidade revalidada in-code via authorize — nunca anonimiza outro user).
 [functions.anonymize-user]
 verify_jwt = true
+
+# Barramento de eventos do ecossistema (kit promo-tarefas). A entrada nao usa JWT:
+# recusa qualquer POST sem assinatura HMAC valida (PROMO_EVENTOS_WEBHOOK_SECRETS).
+[functions.eventos-inbox]
+verify_jwt = false
