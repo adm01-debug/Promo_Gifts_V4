@@ -526,8 +526,7 @@ export function StockFilterToolbar({
                 }
                 className={cn(
                   'relative gap-2 font-normal text-muted-foreground hover:text-foreground',
-                  isRuptureRiskActive &&
-                    'border-border/60 text-foreground [&_svg]:text-primary',
+                  isRuptureRiskActive && 'border-border/60 text-foreground [&_svg]:text-primary',
                 )}
               >
                 <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -609,7 +608,6 @@ export function StockFilterToolbar({
           </PopoverContent>
         </Popover>
 
-
         {/* 2. Smart Quantity Filter (Tiragem) */}
         <StockHelpTooltip
           title="Preciso de X unidades"
@@ -622,6 +620,7 @@ export function StockFilterToolbar({
             <Input
               type="number"
               placeholder="Preciso de X un..."
+              aria-label="Quantidade do pedido para comparar cobertura de estoque"
               value={quantityInput}
               onChange={(e) => setQuantityInput(e.target.value)}
               className="pl-9"

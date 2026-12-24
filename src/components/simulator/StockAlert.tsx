@@ -1,5 +1,10 @@
 // src/components/simulator/StockAlert.tsx
-// Melhoria #7: Alertas de estoque/disponibilidade
+// Alertas de estoque/disponibilidade do simulador.
+//
+// O estoque vem de `products.stock_quantity` do catálogo (o mesmo campo que
+// `useExternalProductSearch` já traz em PRODUCT_SELECT), carregado no produto do
+// wizard em StepProduct. Sem esse número o status é 'unknown' e NADA é exibido:
+// é melhor não dizer nada do que mostrar disponibilidade que não foi medida.
 
 import { useMemo } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -8,38 +13,38 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { AlertTriangle, PackageX, Package, CheckCircle2, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { m as motion } from 'framer-motion';
-import type { Product } from '@/types/simulation';
 
 interface StockInfo {
   available: number;
-  reserved: number;
   status: 'in_stock' | 'low_stock' | 'out_of_stock' | 'unknown';
 }
 
+/** Mínimo que o alerta precisa — serve tanto SelectedProduct quanto o card da busca. */
+export interface StockAwareProduct {
+  stock?: number | null;
+}
+
 interface StockAlertProps {
-  product: Product | undefined;
+  product: StockAwareProduct | null | undefined;
   quantity: number;
   className?: string;
 }
 
-// Simula informação de estoque (em produção, viria da API Promobrind)
-function getStockInfo(product: Product | undefined): StockInfo {
-  if (!product) {
-    return { available: 0, reserved: 0, status: 'unknown' };
+/** Abaixo disso o estoque é tratado como limitado e o vendedor é avisado. */
+export const LOW_STOCK_THRESHOLD = 100;
+
+export function getStockInfo(product: StockAwareProduct | null | undefined): StockInfo {
+  const raw = product?.stock;
+  if (raw === undefined || raw === null || !Number.isFinite(raw)) {
+    return { available: 0, status: 'unknown' };
   }
 
-  // Simulação baseada em padrões do produto
-  // Em produção, isso viria de uma API real
-  const hash = product.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const baseStock = (hash % 500) + 50;
-  const reserved = Math.floor(baseStock * 0.1);
-  const available = baseStock - reserved;
-
+  const available = Math.max(0, Math.trunc(raw));
   let status: StockInfo['status'] = 'in_stock';
   if (available <= 0) status = 'out_of_stock';
-  else if (available < 100) status = 'low_stock';
+  else if (available < LOW_STOCK_THRESHOLD) status = 'low_stock';
 
-  return { available, reserved, status };
+  return { available, status };
 }
 
 export function StockAlert({ product, quantity, className }: StockAlertProps) {
@@ -162,11 +167,6 @@ export function StockBadge({ product, quantity, className }: StockAlertProps) {
               <Package className="h-3.5 w-3.5" />
               Estoque: {stockInfo.available} disponíveis
             </p>
-            {stockInfo.reserved > 0 && (
-              <p className="text-xs text-muted-foreground">
-                {stockInfo.reserved} unidades reservadas
-              </p>
-            )}
             {quantity > stockInfo.available && (
               <p className="text-xs text-destructive">
                 Faltam {quantity - stockInfo.available} unidades

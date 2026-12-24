@@ -1,0 +1,40 @@
+-- Migration: 20261202040000_drop_mal_public_select_active
+-- Remove a policy inerte `mal_public_select_active` de mockup_approval_links.
+--
+-- Contexto: e o item (1) da migration 20261008230000
+-- (`restringir_anon_mockup_approval_links`), que nunca foi aplicada e NAO deve
+-- ser aplicada como esta -- os itens (2) e (3) dela causariam regressao hoje
+-- (ver o recibo de "superada" em supabase/MIGRATIONS_SYNC_LOG.md). Este arquivo
+-- resgata so a parte que ainda faz sentido.
+--
+-- Estado vivo conferido em 2026-12-02:
+--   * `anon` NAO tem nenhum grant de tabela em public.mockup_approval_links
+--     (information_schema.role_table_grants devolve so `authenticated`:
+--     SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER). O REVOKE do item (1)
+--     da 20261008230000 ja aconteceu por outro caminho.
+--   * A policy `mal_public_select_active` (`TO anon`, `USING (is_active = true)`)
+--     continua existindo. Sem GRANT para anon ela e INERTE: anon nao chega a
+--     avaliar policy porque o privilegio de tabela falta antes.
+--   * A tabela tem 0 linhas.
+--   * O tripwire `fn_verify_anon_catalog_grants` (v5, 2026-11-25) ja trata
+--     mockup_approval_links como objeto sensivel, e hoje devolve 0 linhas.
+--
+-- Por que remover algo inerte: defesa em profundidade. A policy e o unico
+-- vestigio que, no dia em que alguem reconceder SELECT a anon por engano (ou
+-- por uma migration de catalogo que mexa em grants em lote), volta a liberar
+-- leitura anonima de `public_token` e `client_notes` sem mais nenhuma barreira.
+-- Dropar a policy torna esse reconceder inofensivo por si so.
+--
+-- Nao toca grants, nao toca as outras 4 policies (mal_authenticated_select,
+-- mal_insert_own_jobs, mal_update_own_or_admin, mal_delete_admin), nao toca o
+-- tripwire. Idempotente.
+--
+-- Rollback: supabase/rollbacks/20261202040000_rollback.sql
+-- approved-by: adm01-debug
+--
+-- Verificacao pos-apply (deve devolver 0 linhas):
+--   SELECT policyname FROM pg_policies
+--   WHERE schemaname='public' AND tablename='mockup_approval_links'
+--     AND policyname='mal_public_select_active';
+
+DROP POLICY IF EXISTS "mal_public_select_active" ON public.mockup_approval_links;

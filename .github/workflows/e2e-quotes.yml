@@ -268,8 +268,8 @@ jobs:
     env:
       CI: 'true'
       FORCE_COLOR: '0'
-      VITE_SUPABASE_URL: ${{ github.event_name == 'pull_request' && 'https://doufsxqlfjyuvxuezpln.supabase.co' || secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ github.event_name == 'pull_request' && 'sb_publishable_tjH5qAbZ0e5HTTd872NijQ_s9m6JvYU' || secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       E2E_MOCK_AUTH: ${{ github.event_name == 'pull_request' && '1' || '0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

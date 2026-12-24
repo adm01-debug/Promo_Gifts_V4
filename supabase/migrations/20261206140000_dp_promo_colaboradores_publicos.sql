@@ -1,0 +1,51 @@
+-- Função que o Promo Brindes usa para saber nome/cargo/departamento/situação de
+-- seus colaboradores. Vive no banco do Departamento Pessoal (frjbfeamybqsejlvmqbl),
+-- não neste. Este arquivo é o registro versionado dela; aplicar com o script
+-- scripts/apply-dp-promo-colaboradores.mjs (ver docs/agentes/resgates).
+--
+-- Decisões:
+--  * SECURITY DEFINER porque `colaboradores` tem RLS e o chamador é o service role
+--    da edge function; definer permite o SELECT sem depender de policy de anon.
+--  * `SET search_path TO 'public', 'pg_temp'` — nomear pg_temp é exigência da
+--    guarda E066 (ver 20261119051500); ausência vira vetor de shadowing.
+--  * Colunas escolhidas a dedo: CPF, salário, dados bancários, endereço e telefone
+--    NÃO saem daqui. O Promo só precisa de quem é, o que faz e se está ativo.
+--  * Filtra `public.colaboradores`; empresa/tenant fica a cargo do schema do DP.
+
+CREATE OR REPLACE FUNCTION public.promo_colaboradores_publicos()
+RETURNS TABLE (
+  nome text,
+  email text,
+  cargo text,
+  departamento text,
+  status text,
+  data_admissao date,
+  gestor_nome text
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT
+    c.nome,
+    c.email,
+    c.cargo,
+    c.departamento,
+    COALESCE(c.status, 'ativo') AS status,
+    c.data_admissao,
+    g.nome AS gestor_nome
+  FROM public.colaboradores c
+  LEFT JOIN public.colaboradores g ON g.id = c.gestor_id
+  WHERE c.data_demissao IS NULL;
+$function$;
+
+REVOKE ALL ON FUNCTION public.promo_colaboradores_publicos() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.promo_colaboradores_publicos() FROM anon;
+REVOKE ALL ON FUNCTION public.promo_colaboradores_publicos() FROM authenticated;
+-- Só o service role da edge function (que também é o role do PostgREST com a
+-- chave de serviço) executa. Nada é exposto a visitante.
+GRANT EXECUTE ON FUNCTION public.promo_colaboradores_publicos() TO service_role;
+
+COMMENT ON FUNCTION public.promo_colaboradores_publicos() IS
+  'Lista reduzida de colaboradores ativos para consumo do Promo Brindes via edge function dp-colaboradores-bridge. Sem CPF, salário, dados bancários, endereço ou telefone.';

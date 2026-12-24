@@ -10,7 +10,12 @@ import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useListUrlState } from '@/hooks/common/useListUrlState';
-import { useComparisonStore, type CompareVariantInfo } from '@/stores/useComparisonStore';
+import {
+  compareItemKey,
+  useComparisonStore,
+  type CompareVariantInfo,
+} from '@/stores/useComparisonStore';
+import { SortableColumnWrapper } from '@/components/compare/SortableColumnWrapper';
 import type { Product, ProductColor } from '@/types/product-catalog';
 import { formatCurrency } from '@/lib/format';
 import { getCatalogStockStatusLabel } from '@/lib/catalog-stock-status';
@@ -40,8 +45,12 @@ import { ComparisonDuelView } from '@/components/compare/ComparisonDuelView';
 import { ComparisonMobileView } from '@/components/compare/ComparisonMobileView';
 import { ComparisonPresentationLauncher } from '@/components/compare/ComparisonPresentationLauncher';
 import { SimilarProductsRail } from '@/components/compare/SimilarProductsRail';
+import { FocusModeToggle } from '@/components/compare/FocusModeToggle';
+import { ComparisonShortcutsCheatsheet } from '@/components/compare/ComparisonShortcutsCheatsheet';
 import { CompareEmptyStateSmart } from '@/components/compare/CompareEmptyStateSmart';
 import { RecentComparisonsSidebar } from '@/components/compare/RecentComparisonsSidebar';
+import { ImageZoomCell } from '@/components/compare/ImageZoomCell';
+import { HistoricalPriceOverlay } from '@/components/compare/HistoricalPriceOverlay';
 import { FavoritesClientPicker } from '@/components/favorites/FavoritesClientPicker';
 import { useComparisonShortcuts, useComparisonSync } from '@/hooks/comparison';
 
@@ -92,6 +101,7 @@ export default function ComparePage() {
   const compareItems = useComparisonStore((s) => s.compareItems);
   const removeByIndex = useComparisonStore((s) => s.removeByIndex);
   const clearCompare = useComparisonStore((s) => s.clearCompare);
+  const reorderCompare = useComparisonStore((s) => s.reorderCompare);
   const compareCount = useComparisonStore((s) => s.compareCount);
   const { getProductsByIds, products: _cacheSignal } = useProductsContext();
 
@@ -131,6 +141,18 @@ export default function ComparePage() {
   }, [compareItems, getProductsByIds, _cacheSignal]);
 
   const products: Product[] = useMemo(() => compareEntries.map((e) => e.product), [compareEntries]);
+
+  // SortableColumnWrapper (drag-and-drop horizontal) existia pronto e nenhuma tela
+  // o montava. A ordem das colunas é a ordem do array já persistido pela store, então
+  // arrastar não muda o formato guardado — só a posição.
+  const compareKeys = useMemo(
+    () => compareEntries.map((e) => compareItemKey(e.product.id, e.variant)),
+    [compareEntries],
+  );
+  const entryByKey = useMemo(
+    () => new Map(compareEntries.map((e) => [compareItemKey(e.product.id, e.variant), e])),
+    [compareEntries],
+  );
 
   // Score, radar and AI advisor reason at the product level. Deduping by id
   // prevents the same product (added under two variants) from colliding on
@@ -259,7 +281,13 @@ export default function ComparePage() {
               Criar orçamento
             </Button>
             <ComparisonPresentationLauncher products={products} formatCurrency={formatCurrency} />
-            <ExportComparisonButton products={products} formatCurrency={formatCurrency} />
+            <ExportComparisonButton
+              products={products}
+              formatCurrency={formatCurrency}
+              clientId={client?.id ?? null}
+            />
+            <FocusModeToggle />
+            <ComparisonShortcutsCheatsheet />
             <Button
               variant="outline"
               size="sm"
@@ -331,7 +359,9 @@ export default function ComparePage() {
                   products={products}
                   onProductClick={(id) => navigate(`/produto/${id}`)}
                 />
-                <div
+                <SortableColumnWrapper
+                  ids={compareKeys}
+                  onReorder={reorderCompare}
                   className={cn(
                     'grid gap-4',
                     products.length === 2 && 'grid-cols-2',
@@ -339,7 +369,9 @@ export default function ComparePage() {
                     products.length >= 4 && 'grid-cols-2 lg:grid-cols-4',
                   )}
                 >
-                  {compareEntries.map((entry) => {
+                  {(key) => {
+                    const entry = entryByKey.get(key);
+                    if (!entry) return null;
                     const status = getStockStatusLabel(entry.product.stockStatus);
                     return (
                       <div
@@ -349,10 +381,17 @@ export default function ComparePage() {
                         className="card-lift space-y-3 rounded-xl border-[1.5px] border-primary/20 bg-card p-4 transition-all duration-300 hover:border-primary/50 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary"
                       >
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-lg font-bold text-primary">
-                              {formatCurrency(entry.product.price)}
-                            </span>
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg font-bold text-primary">
+                                {formatCurrency(entry.product.price)}
+                              </span>
+                              <HistoricalPriceOverlay
+                                productId={String(entry.variant?.variant_id ?? entry.product.id)}
+                                currentPrice={entry.product.price}
+                                formatCurrency={formatCurrency}
+                              />
+                            </div>
                             {entry.variant?.color_name && (
                               <Badge
                                 variant="secondary"
@@ -376,6 +415,13 @@ export default function ComparePage() {
                             <X className="h-4 w-4 text-muted-foreground hover:text-destructive" />
                           </button>
                         </div>
+                        {entry.product.images?.[0] && (
+                          <ImageZoomCell
+                            src={entry.product.images[0]}
+                            alt={entry.product.name ?? ''}
+                            className="aspect-square rounded-lg border border-border/30 bg-muted/20"
+                          />
+                        )}
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Mín:</span>
@@ -412,8 +458,8 @@ export default function ComparePage() {
                         </Button>
                       </div>
                     );
-                  })}
-                </div>
+                  }}
+                </SortableColumnWrapper>
               </TabsContent>
 
               <TabsContent value="table">

@@ -47,7 +47,22 @@ ORDER BY signature;
 
 const CONTRACTS = {
   'create_quote_transactional(jsonb,jsonb)': {
-    bodyMd5: '54d09802f6eaf0504a09e30cd2ce30c7',
+    // 2026-11-21: corpo passou a incluir as 3 colunas de frete
+    // (freight_plan, freight_mix_mode, show_freight_plan_to_client)
+    // mantendo todo o contrato transacional (baseline 20261015140000).
+    // 2026-12-04: a migration 20261130013904 (P0 #61) passou a chamar
+    // fn_quote_assert_server_price antes de gravar itens.
+    // 2026-12-07: hash realinhado ao corpo que esta em producao. Medido ao
+    // vivo em pg_proc: md5(prosrc)=3021a1f9e3fe578e56829797451e6222, com
+    // fn_quote_assert_server_price(jsonb) presente e chamada pelo corpo. O
+    // hash anterior era do corpo de antes do apply de 2026-12-04, e reprovava
+    // o gate em toda PR.
+    // 2026-12-13: hash e proconfig realinhados ao que esta em producao.
+    // A 20261223090000 (aplicada em 12/12) acrescentou estimated_delivery_days
+    // ao INSERT: md5(prosrc)=7966a449ffbd96bf4bc2b4893334be1a. O search_path
+    // foi achatado para `public` pela 20260529192405, aplicada em 12/12; a
+    // 20261223130000 devolve `public, extensions`.
+    bodyMd5: '7966a449ffbd96bf4bc2b4893334be1a',
     proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',
@@ -58,12 +73,30 @@ const CONTRACTS = {
     ],
   },
   'increment_quote_version()': {
+    // 2026-12-13: search_path realinhado a producao. A 20260527193640,
+    // aplicada em 12/12, achatou para `public`; a 20261223130000 devolve o
+    // valor de 11/12 (`pg_catalog, public`). md5 inalterado.
     bodyMd5: 'f1ebe660a6db383225a8d885642759b1',
     proconfig: 'search_path=pg_catalog, public',
     markers: ['has_explicit_bump'],
   },
   'update_quote_transactional(uuid,jsonb,jsonb,integer)': {
-    bodyMd5: '40613079070aceb2054b4c7124cffe12',
+    // 2026-11-21: corpo passou a incluir as 3 colunas de frete
+    // (freight_plan, freight_mix_mode, show_freight_plan_to_client)
+    // mantendo todo o contrato transacional (baseline 20261015140000).
+    // 2026-12-04: a migration 20261202134500 passou a chamar
+    // fn_quote_assert_server_price (fecha o P0 #61) e trocou o coalesce de
+    // client_cnpj por CASE WHEN _quote_patch ? 'client_cnpj'. Aplicada em
+    // producao em 2026-12-04.
+    // 2026-12-07: hash realinhado ao corpo que esta em producao. Medido ao
+    // vivo em pg_proc: md5(prosrc)=25b59340d63bf228ba230871ba61a83b, com a chamada de
+    // fn_quote_assert_server_price e o CASE WHEN _quote_patch ? 'client_cnpj'
+    // presentes. O hash anterior era do corpo de antes do apply.
+    // 2026-12-13: hash realinhado ao corpo em producao depois da
+    // 20261223090000 (estimated_delivery_days no SET):
+    // md5(prosrc)=7bb2459ad9a9d42d1d85b90d44dcb287. search_path volta a
+    // `public, extensions` com a 20261223130000.
+    bodyMd5: '7bb2459ad9a9d42d1d85b90d44dcb287',
     proconfig: 'search_path=public',
     markers: [
       'has_product_variant_id',

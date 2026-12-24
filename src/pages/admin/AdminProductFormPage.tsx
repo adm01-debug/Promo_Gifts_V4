@@ -12,6 +12,8 @@
 import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { FREIGHT_QUERY_KEYS } from '@/hooks/freight/keys';
 import {
   fetchPromobrindProductById,
   getProductImageUrl,
@@ -23,6 +25,11 @@ import { useAuditLog, fetchAuditHistory } from '@/hooks/admin';
 import { toast } from 'sonner';
 import type { ProductFormData } from '@/components/admin/products/ProductFormSchema';
 import { ORGANIZATION_ID } from '@/components/admin/products/new-supplier/types';
+import { fetchShipsSeparately } from '@/services/productShipsSeparatelyService';
+import {
+  isMissingPriceFreshnessThresholdColumn,
+  withoutPriceFreshnessThreshold,
+} from '@/components/admin/products/priceFreshnessFallback';
 import { Loader2, ArrowLeft, History, Pencil, Copy, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -38,21 +45,6 @@ const ProductFormFullscreen = lazyWithRetry(() =>
 const AuditHistory = lazyWithRetry(() =>
   import('@/components/audit/AuditHistory').then((m) => ({ default: m.AuditHistory })),
 );
-
-const PRICE_FRESHNESS_THRESHOLD_COLUMN = 'price_freshness_threshold_days';
-
-function isMissingPriceFreshnessThresholdColumn(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return /price_freshness_threshold_days|column products\.price_freshness_threshold_days does not exist/i.test(
-    message,
-  );
-}
-
-function withoutPriceFreshnessThreshold(data: Record<string, unknown>): Record<string, unknown> {
-  const fallbackData = { ...data };
-  delete fallbackData[PRICE_FRESHNESS_THRESHOLD_COLUMN];
-  return fallbackData;
-}
 
 /**
  * Convert a multi-line textarea value into a clean Postgres text[] (one entry per
@@ -71,6 +63,7 @@ function splitLines(value: string | null | undefined): string[] | null {
 export default function AdminProductFormPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const isEdit = !!id && id !== 'novo';
 
   const [product, setProduct] = useState<PromobrindProduct | null>(null);
@@ -113,7 +106,7 @@ export default function AdminProductFormPage() {
       try {
         const fullProduct = await fetchPromobrindProductById(id);
         if (fullProduct) {
-          setProduct(fullProduct);
+          setProduct({ ...fullProduct, ships_separately: await fetchShipsSeparately(id) });
         } else {
           toast.error('Produto não encontrado');
           navigate('/admin/cadastros');
@@ -207,6 +200,7 @@ export default function AdminProductFormPage() {
       allows_personalization: p.allows_personalization ?? true,
       has_gift_box: p.has_gift_box ?? false,
       has_optional_packaging: p.has_optional_packaging ?? false,
+      ships_separately: p.ships_separately ?? false,
       ncm_code: p.ncm_code ?? '',
       ean: p.ean ?? '',
       gtin: p.gtin ?? '',
@@ -289,7 +283,8 @@ export default function AdminProductFormPage() {
       // fix_version: safecostprice-round-20260627
       const roundedCostPrice =
         typeof data.cost_price === 'number' ? Math.round(data.cost_price * 100) / 100 : null;
-      const safeCostPrice = roundedCostPrice !== null && roundedCostPrice > 0 ? roundedCostPrice : null;
+      const safeCostPrice =
+        roundedCostPrice !== null && roundedCostPrice > 0 ? roundedCostPrice : null;
       const fitLen = (s: string | null | undefined, min: number, max: number): string | null => {
         const v = (s ?? '').toString().trim();
         return v.length >= min && v.length <= max ? v : null;
@@ -351,6 +346,7 @@ export default function AdminProductFormPage() {
         allows_personalization: data.allows_personalization,
         has_gift_box: data.has_gift_box,
         has_optional_packaging: data.has_optional_packaging,
+        ships_separately: data.ships_separately,
         packing_type: data.packing_type || null,
         height_cm: data.height_cm ?? null,
         width_cm: data.width_cm ?? null,
@@ -422,26 +418,45 @@ export default function AdminProductFormPage() {
 
       let savedProductData = productData;
 
+      // Guarda de concorrência: o UPDATE só aplica se o updated_at lido no início da
+      // edição ainda for o atual. 0 linhas afetadas = outra pessoa salvou o produto
+      // durante a edição; sem isso o último que salvar apaga o trabalho do outro.
+      const baselineUpdatedAt = product?.updated_at ?? null;
+      const concurrencyScope = baselineUpdatedAt
+        ? { filters: { updated_at: baselineUpdatedAt } }
+        : {};
+      let updatedRecord: PromobrindProduct | null = null;
+
       if (isEdit && product) {
         try {
-          await dbInvokeSingle<PromobrindProduct>({
+          updatedRecord = await dbInvokeSingle<PromobrindProduct>({
             table: 'products',
             operation: 'update',
             id: product.id,
             data: productData,
+            ...concurrencyScope,
           });
         } catch (error) {
           if (!isMissingPriceFreshnessThresholdColumn(error)) throw error;
           savedProductData = withoutPriceFreshnessThreshold(productData);
-          await dbInvokeSingle<PromobrindProduct>({
+          updatedRecord = await dbInvokeSingle<PromobrindProduct>({
             table: 'products',
             operation: 'update',
             id: product.id,
             data: savedProductData,
+            ...concurrencyScope,
           });
           toast.warning(
             'Produto salvo. A validade do preço usará 60 dias até a coluna existir no banco.',
           );
+        }
+
+        if (baselineUpdatedAt && !updatedRecord) {
+          toast.error(
+            'Este produto foi alterado por outra pessoa enquanto você editava. Recarregue a página para ver a versão atual e salve novamente.',
+            { duration: 8000 },
+          );
+          return false;
         }
 
         const { oldFields, newFields } = getChangedFields(
@@ -466,9 +481,12 @@ export default function AdminProductFormPage() {
           });
         }
 
+        // Medidas em cache (plano de volumes do orçamento) ficariam velhas por até 5 min.
+        void queryClient.invalidateQueries({ queryKey: FREIGHT_QUERY_KEYS.productMeasuresAll });
         toast.success('Produto atualizado com sucesso');
         const refreshed = await fetchPromobrindProductById(product.id);
-        if (refreshed) setProduct(refreshed);
+        // a view v_products_public não traz ships_separately: mantém o valor salvo
+        if (refreshed) setProduct({ ...refreshed, ships_separately: data.ships_separately });
       } else {
         let newProduct: PromobrindProduct | null;
         try {
@@ -490,6 +508,7 @@ export default function AdminProductFormPage() {
           );
         }
 
+        void queryClient.invalidateQueries({ queryKey: FREIGHT_QUERY_KEYS.productMeasuresAll });
         if (newProduct) {
           await logAction({
             action: 'INSERT',

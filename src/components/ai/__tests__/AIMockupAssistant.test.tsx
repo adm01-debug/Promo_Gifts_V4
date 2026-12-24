@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi, describe, it, expect, afterEach } from 'vitest';
+import { vi, describe, it, expect, afterEach, beforeEach } from 'vitest';
 
 vi.mock('framer-motion', () => {
   const Div = ({
@@ -18,42 +18,81 @@ vi.mock('framer-motion', () => {
   };
 });
 
+const invokeEdge = vi.fn();
+vi.mock('@/lib/edge/safeInvokeCall', () => ({
+  invokeEdge: (...args: unknown[]) => invokeEdge(...args),
+}));
+
 import { AIMockupAssistant } from '../AIMockupAssistant';
 
+beforeEach(() => {
+  invokeEdge.mockReset();
+});
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function openAssistant() {
+async function openAssistant(props: Parameters<typeof AIMockupAssistant>[0] = {}) {
   const user = userEvent.setup();
-  render(<AIMockupAssistant />);
+  render(<AIMockupAssistant {...props} />);
   await user.click(screen.getByRole('button'));
   return user;
 }
 
-describe('AIMockupAssistant — texto livre sem backend', () => {
-  it('em produção oculta o campo de texto livre e mantém as ações rápidas', async () => {
+describe('AIMockupAssistant — texto livre responde pela edge mockup-assistant', () => {
+  it('em produção o campo de texto livre continua disponível', async () => {
     vi.stubEnv('DEV', false);
-    const user = await openAssistant();
-
-    expect(screen.queryByPlaceholderText('Pergunte sobre o mockup...')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Enviar pergunta' })).not.toBeInTheDocument();
-
-    const quick = screen.getByRole('button', { name: /Melhor posição/ });
-    expect(screen.getByRole('button', { name: /Tamanho ideal/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Cores sugeridas/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Dicas gerais/ })).toBeInTheDocument();
-
-    await user.click(quick);
-    expect(screen.getByText(/Posicione a logo no centro-alto/)).toBeInTheDocument();
-    expect(screen.queryByText(/está em desenvolvimento\. Em breve/)).not.toBeInTheDocument();
-  });
-
-  it('em DEV mantém o campo de texto livre', async () => {
-    vi.stubEnv('DEV', true);
     await openAssistant();
 
     expect(screen.getByPlaceholderText('Pergunte sobre o mockup...')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Enviar pergunta' })).toBeInTheDocument();
+  });
+
+  it('envia a pergunta com o contexto da tela e mostra a resposta da IA', async () => {
+    invokeEdge.mockResolvedValue({
+      data: { answer: 'Centralize a logo na faixa superior.' },
+      error: null,
+      requestId: 'r',
+    });
+
+    const user = await openAssistant({ productName: 'Caneca', techniqueName: 'Laser' });
+    await user.type(screen.getByPlaceholderText('Pergunte sobre o mockup...'), 'Onde coloco?');
+    await user.click(screen.getByRole('button', { name: 'Enviar pergunta' }));
+
+    await waitFor(() =>
+      expect(screen.getByText('Centralize a logo na faixa superior.')).toBeInTheDocument(),
+    );
+
+    const [fnName, options] = invokeEdge.mock.calls[0];
+    expect(fnName).toBe('mockup-assistant');
+    expect(options.body).toMatchObject({
+      message: 'Onde coloco?',
+      context: { productName: 'Caneca', techniqueName: 'Laser' },
+    });
+  });
+
+  it('falha da IA mostra aviso honesto, não conteúdo fixo de "em desenvolvimento"', async () => {
+    invokeEdge.mockResolvedValue({
+      data: null,
+      error: { message: 'upstream 502' },
+      requestId: 'r',
+    });
+
+    const user = await openAssistant();
+    await user.type(screen.getByPlaceholderText('Pergunte sobre o mockup...'), 'Oi');
+    await user.click(screen.getByRole('button', { name: 'Enviar pergunta' }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/Não consegui falar com o assistente agora/)).toBeInTheDocument(),
+    );
+    expect(screen.queryByText(/está em desenvolvimento/)).not.toBeInTheDocument();
+  });
+
+  it('ações rápidas continuam com a dica local, sem chamar a IA', async () => {
+    const user = await openAssistant();
+    await user.click(screen.getByRole('button', { name: /Melhor posição/ }));
+
+    expect(screen.getByText(/Posicione a logo no centro-alto/)).toBeInTheDocument();
+    expect(invokeEdge).not.toHaveBeenCalled();
   });
 });

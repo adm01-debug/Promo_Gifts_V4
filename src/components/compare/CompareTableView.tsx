@@ -16,12 +16,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { X, Check, Minus, Crown, AlertTriangle } from 'lucide-react';
+import { X, Check, Minus } from 'lucide-react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useComparisonHighlight, highlightClasses } from './ComparisonHighlights';
 import { PriceSparkline } from './PriceSparkline';
+import { HighlightedNumberRow, SimpleRow } from './CompareRows';
 import { StockRiskBadge } from './StockRiskBadge';
+import { ImageZoomCell } from './ImageZoomCell';
+import { HistoricalPriceOverlay } from './HistoricalPriceOverlay';
 import { OtherSuppliersRow } from './OtherSuppliersRow';
 import type { CompareVariantInfo } from '@/stores/useComparisonStore';
 // Runtime/UI Product (from useProducts) — distinct from src/types/product.ts (DB-oriented).
@@ -61,6 +63,10 @@ export function CompareTableView({
   const headerSentinelRef = useRef<HTMLDivElement | null>(null);
   const [headerStuck, setHeaderStuck] = useState(false);
   const [hoveredVariant, setHoveredVariant] = useState<Record<number, string | null>>({});
+  const variantIdByIndex = useMemo(
+    () => entries.map((e) => e.variant?.variant_id ?? undefined),
+    [entries],
+  );
 
   // Sticky thumbnails: IntersectionObserver on top of table
   useEffect(() => {
@@ -74,25 +80,28 @@ export function CompareTableView({
     return () => observer.disconnect();
   }, []);
 
-  const eq = useMemo(() => ({
-    sku: allEqual(products.map((p) => p.sku)),
-    category: allEqual(products.map((p) => p.category?.name)),
-    supplier: allEqual(products.map((p) => p.supplier?.name)),
-    isKit: allEqual(products.map((p) => p.isKit)),
-    materials: allEqual(products.map((p) => (p.materials ?? []).slice().sort().join('|'))),
-    publico: allEqual(products.map((p) => (p.tags?.publicoAlvo ?? []).slice().sort().join('|'))),
-    datas: allEqual(
-      products.map((p) => (p.tags?.datasComemorativas ?? []).slice().sort().join('|')),
-    ),
-    description: allEqual(products.map((p) => p.description ?? '')),
-    weight: allEqual(products.map((p) => p.dimensions?.weight_g ?? null)),
-    dims: allEqual(
-      products.map(
-        (p) =>
-          `${p.dimensions?.height_cm ?? ''}x${p.dimensions?.width_cm ?? ''}x${p.dimensions?.length_cm ?? ''}`,
+  const eq = useMemo(
+    () => ({
+      sku: allEqual(products.map((p) => p.sku)),
+      category: allEqual(products.map((p) => p.category?.name)),
+      supplier: allEqual(products.map((p) => p.supplier?.name)),
+      isKit: allEqual(products.map((p) => p.isKit)),
+      materials: allEqual(products.map((p) => (p.materials ?? []).slice().sort().join('|'))),
+      publico: allEqual(products.map((p) => (p.tags?.publicoAlvo ?? []).slice().sort().join('|'))),
+      datas: allEqual(
+        products.map((p) => (p.tags?.datasComemorativas ?? []).slice().sort().join('|')),
       ),
-    ),
-  }), [products]);
+      description: allEqual(products.map((p) => p.description ?? '')),
+      weight: allEqual(products.map((p) => p.dimensions?.weight_g ?? null)),
+      dims: allEqual(
+        products.map(
+          (p) =>
+            `${p.dimensions?.height_cm ?? ''}x${p.dimensions?.width_cm ?? ''}x${p.dimensions?.length_cm ?? ''}`,
+        ),
+      ),
+    }),
+    [products],
+  );
 
   const showRow = (key: keyof typeof eq) => !differencesOnly || !eq[key];
 
@@ -161,12 +170,11 @@ export function CompareTableView({
                           <X className="h-3 w-3 text-muted-foreground hover:text-destructive" />
                         </button>
                         <div className="flex flex-col items-center gap-2">
-                          <img
+                          <ImageZoomCell
                             src={hoveredVariant[entry.index] ?? entry.product.images[0]}
                             alt={entry.product.name}
-                            className="h-24 w-24 cursor-pointer rounded-lg object-cover transition-all hover:ring-2 hover:ring-primary"
+                            className="h-24 w-24 cursor-pointer rounded-lg transition-all hover:ring-2 hover:ring-primary"
                             onClick={() => navigate(`/produto/${entry.product.id}`)}
-                            loading="lazy"
                           />
                           <span className="line-clamp-2 text-sm font-medium text-foreground">
                             {entry.product.name}
@@ -227,6 +235,14 @@ export function CompareTableView({
                 valueFn={(p) => p.price}
                 renderFn={(v) => formatCurrency(v)}
                 mode="lower-is-better"
+                renderExtra={(p, idx) => (
+                  <HistoricalPriceOverlay
+                    productId={p.id}
+                    variantId={variantIdByIndex[idx]}
+                    currentPrice={p.price}
+                    formatCurrency={formatCurrency}
+                  />
+                )}
               />
 
               {/* Price trend row (sparkline 30d) */}
@@ -466,81 +482,5 @@ export function CompareTableView({
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
     </div>
-  );
-}
-
-function SimpleRow({
-  label,
-  products,
-  render,
-}: {
-  label: string;
-  products: Product[];
-  render: (p: Product) => React.ReactNode;
-}) {
-  return (
-    <TableRow>
-      <TableCell className="sticky left-0 bg-muted/50 font-medium">{label}</TableCell>
-      {products.map((p, idx) => (
-        <TableCell key={`cell-${idx}`} className="text-center">
-          {render(p)}
-        </TableCell>
-      ))}
-    </TableRow>
-  );
-}
-
-function HighlightedNumberRow({
-  label,
-  products,
-  valueFn,
-  renderFn,
-  mode,
-  subtitle,
-}: {
-  label: string;
-  products: Product[];
-  valueFn: (p: Product) => number;
-  renderFn: (v: number) => string;
-  mode: 'higher-is-better' | 'lower-is-better';
-  subtitle?: string;
-}) {
-  const values = products.map(valueFn);
-  const highlights = useComparisonHighlight(values, mode);
-  return (
-    <TableRow>
-      <TableCell className="sticky left-0 bg-muted/50 font-medium">
-        <div>
-          <div>{label}</div>
-          {subtitle && (
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-              {subtitle}
-            </div>
-          )}
-        </div>
-      </TableCell>
-      {products.map((_, idx) => (
-        <TableCell
-          key={`cell-${idx}`}
-          className={cn('text-center', highlightClasses[highlights[idx]])}
-        >
-          <div className="flex items-center justify-center gap-1">
-            {highlights[idx] === 'best' && <Crown className="h-3.5 w-3.5 text-success" />}
-            <span
-              className={cn(
-                highlights[idx] === 'best'
-                  ? 'font-semibold text-success'
-                  : highlights[idx] === 'worst'
-                    ? 'text-destructive'
-                    : '',
-              )}
-            >
-              {renderFn(values[idx])}
-            </span>
-            {highlights[idx] === 'worst' && <AlertTriangle className="h-3 w-3 text-destructive" />}
-          </div>
-        </TableCell>
-      ))}
-    </TableRow>
   );
 }

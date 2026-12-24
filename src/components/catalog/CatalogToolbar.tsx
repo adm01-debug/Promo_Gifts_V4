@@ -1,4 +1,4 @@
-import React, { Suspense, memo } from 'react';
+import { Suspense, memo } from 'react';
 import { SORT_OPTIONS } from '@/constants/filters';
 import { Filter, ArrowUpDown, CheckSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';

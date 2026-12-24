@@ -13,20 +13,13 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import {
-  assertDiscountApprovalTransition,
-  darDecisionTarget,
-  type DiscountApprovalStatus,
-} from '@/lib/discount-approval-status-config';
+import { createRespondToApproval } from '@/hooks/quotes/discountApprovalResponder';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, XCircle, ShieldAlert } from 'lucide-react';
-import { toast } from 'sonner';
-import { sanitizeError } from '@/lib/security/sanitize-error';
-import { logger } from '@/lib/logger';
 import { DiscountApprovalAuditTrail } from './DiscountApprovalAuditTrail';
 import {
   DiscountApprovalFilterBar,
@@ -60,7 +53,7 @@ type DiscountApprovalQueueRow =
   };
 
 export function DiscountApprovalQueue() {
-  const { isAdmin, rolesLoaded } = useAuth();
+  const { isAdmin, rolesLoaded, user } = useAuth();
   const qc = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -124,51 +117,32 @@ export function DiscountApprovalQueue() {
 
   const isLoading = !rolesLoaded || queryLoading;
 
-  const respond = useMutation({
-    mutationFn: async ({
-      id,
-      quoteId,
-      approved,
-    }: {
-      id: string;
-      quoteId: string;
-      approved: boolean;
-    }) => {
-      // Máquina do DAR (src/lib/discount-approval-status-config.ts): só
-      // pending -> approved/rejected; uma linha já decidida não pode ser
-      // re-decidida (espelha a validação da RPC respond_discount_approval_transactional).
-      const targetStatus = darDecisionTarget(approved);
-      const row = flat.find((r) => r.id === id);
-      if (row) assertDiscountApprovalTransition(row.status as DiscountApprovalStatus, targetStatus);
-      const { data: u } = await supabase.auth.getUser();
-      const { error } = await supabase
-        // rls-allow: admin-only via has_role; RLS filtra
-        .from('discount_approval_requests')
-        .update({
-          status: targetStatus,
-          admin_id: u.user?.id ?? null,
-          admin_notes: notes[id] ?? null,
-          responded_at: new Date().toISOString(),
-        })
-        .eq('id', id);
-      if (error) throw error;
+  // FIX 2026-12-12 (revalidação anexo-a linha 48 / B-7): antes fazia 2
+  // .update() diretos (discount_approval_requests + quotes) sem guarda de
+  // concorrência no banco — dois admins decidindo a mesma solicitação ao
+  // mesmo tempo podiam gravar os dois. A RPC já pronta em produção
+  // respond_discount_approval_transactional faz as duas escritas numa
+  // transação com FOR UPDATE + optimistic locking (version) + replay
+  // idempotente; respondToApproval (mesma função usada por
+  // useDiscountApproval/DiscountRequestDetailPage) já encapsula a chamada,
+  // o fallback retrocompatível e as mensagens de erro específicas por
+  // código Postgres (23514/40001/P0002).
+  const respondToApproval = useMemo(
+    () =>
+      createRespondToApproval({
+        user,
+        invalidateWidget: () => qc.invalidateQueries({ queryKey: ['discount-approval-queue'] }),
+      }),
+    [user, qc],
+  );
 
-      // BUG-045: transition quote out of pending_approval after admin decides.
-      // approved → 'pending' (ready to send); rejected → 'draft' (needs discount adjustment).
-      // Without this the quote is stuck in pending_approval indefinitely.
-      const { error: qErr } = await supabase
-        // rls-allow: admin-only via has_role; RLS filtra
-        .from('quotes')
-        .update({ status: approved ? 'pending' : 'draft' })
-        .eq('id', quoteId);
-      if (qErr) logger.warn('[DiscountApprovalQueue] quote status update failed', qErr);
+  const respond = useMutation({
+    mutationFn: async ({ id, approved }: { id: string; quoteId: string; approved: boolean }) => {
+      const row = flat.find((r) => r.id === id);
+      const ok = await respondToApproval(id, approved, notes[id], row?.version);
+      if (!ok) throw new Error('discount-approval-respond-failed');
     },
     onMutate: ({ id }) => setProcessingId(id),
-    onSuccess: () => {
-      toast.success('Resposta registrada');
-      qc.invalidateQueries({ queryKey: ['discount-approval-queue'] });
-    },
-    onError: (e: unknown) => toast.error(sanitizeError(e)),
     onSettled: () => setProcessingId(null),
   });
 

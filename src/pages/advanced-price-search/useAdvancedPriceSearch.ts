@@ -9,7 +9,15 @@ import {
   type ViewMode,
   DEFAULT_FILTERS,
 } from '@/pages/advanced-price-search/types';
-import type { Product, ProductColor } from '@/types/product-catalog';
+import type { Product, ProductColor, ProductFilters } from '@/types/product-catalog';
+
+/**
+ * Teto de itens carregados na busca. Com 8.098 produtos ativos o cat?logo inteiro
+ * n?o cabe numa requisi??o; a faixa de pre?o e o termo de busca v?o ao servidor para
+ * que o corte aconte?a depois do filtro, e `resultsTruncated` avisa quando o limite
+ * ainda ? atingido.
+ */
+export const PRICE_SEARCH_LIMIT = 3000;
 
 export function useAdvancedPriceSearch() {
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
@@ -19,6 +27,15 @@ export function useAdvancedPriceSearch() {
   // a isso, não a cada tecla digitada em searchQuery — evita refetch a cada
   // caractere.
   const [committedQuery, setCommittedQuery] = useState('');
+  // Snapshot da faixa de pre?o/tipo no clique de "Buscar". A faixa vai ao servidor
+  // (ver `searchFilters` abaixo); se lesse `filters` ao vivo, cada tecla digitada no
+  // campo de pre?o dispararia um novo fetch de milhares de produtos.
+  const [committedPriceRange, setCommittedPriceRange] = useState<[number, number]>(
+    DEFAULT_FILTERS.priceRange,
+  );
+  const [committedPriceType, setCommittedPriceType] = useState<SearchFilters['priceType']>(
+    DEFAULT_FILTERS.priceType,
+  );
 
   // FIX 2026-08-15: useProducts() sem argumento nenhum disparava paginação
   // client-side ilimitada (até 7.406 produtos, ~37 requisições sequenciais)
@@ -30,10 +47,30 @@ export function useAdvancedPriceSearch() {
   // caminho de request único e limitado); passar `search` quando preenchido
   // filtra no servidor via ILIKE, cobrindo o catálogo inteiro pra esse termo
   // (não só os primeiros N alfabéticos).
-  const { data: products = [], isLoading: loadingProducts } = useProducts({
-    search: committedQuery || undefined,
-    limit: 3000,
-  });
+  const searchFilters = useMemo<ProductFilters>(() => {
+    const [rangeMin, rangeMax] = committedPriceRange;
+    // O pre?o comparado ao teto nunca ? menor que `sale_price` (personaliza??o e
+    // handling s? somam), ent?o filtrar `sale_price <= teto` no servidor n?o descarta
+    // nada v?lido. O piso s? ? seguro quando o pre?o comparado ? o pr?prio
+    // `sale_price`, ou seja, no modo sem personaliza??o.
+    const comparedToSalePrice = committedPriceType === 'without_personalization';
+    const serverMax = rangeMax > 0 && Number.isFinite(rangeMax) ? rangeMax : null;
+    const serverMin = comparedToSalePrice && rangeMin > 0 ? rangeMin : null;
+    return {
+      search: committedQuery || undefined,
+      limit: PRICE_SEARCH_LIMIT,
+      maxPrice: serverMax ?? undefined,
+      minPrice: serverMin ?? undefined,
+      // `maxPrice`/`minPrice` acima continuam valendo como corte local (preço
+      // personalizado). Aqui a mesma faixa vai na consulta: sem isso o corte valia
+      // só para as PRICE_SEARCH_LIMIT linhas carregadas.
+      serverFilters:
+        serverMin !== null || serverMax !== null
+          ? { sale_price: { op: 'between', value: [serverMin, serverMax] } }
+          : undefined,
+    };
+  }, [committedQuery, committedPriceRange, committedPriceType]);
+  const { data: products = [], isLoading: loadingProducts } = useProducts(searchFilters);
   const { data: techniques, isLoading: loadingTechniques } = useExternalTechniques();
 
   const { data: priceTables = [], isLoading: loadingPriceTables } = useQuery({
@@ -171,12 +208,16 @@ export function useAdvancedPriceSearch() {
   // input quando "Buscar" foi clicado, não o texto sendo digitado agora.
   const runSearch = () => {
     setCommittedQuery(filters.searchQuery);
+    setCommittedPriceRange(filters.priceRange);
+    setCommittedPriceType(filters.priceType);
     setIsSearching(true);
   };
 
   const resetSearch = () => {
     setFilters(DEFAULT_FILTERS);
     setCommittedQuery('');
+    setCommittedPriceRange(DEFAULT_FILTERS.priceRange);
+    setCommittedPriceType(DEFAULT_FILTERS.priceType);
     setIsSearching(false);
   };
 
@@ -189,6 +230,7 @@ export function useAdvancedPriceSearch() {
     runSearch,
     resetSearch,
     filteredProducts,
+    resultsTruncated: products.length >= PRICE_SEARCH_LIMIT,
     categories,
     availableColors,
     techniques,

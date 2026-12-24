@@ -8,7 +8,7 @@
  * Cobre múltiplos papéis para garantir que as permissões sejam respeitadas pós-login.
  */
 import { test, expect } from "./fixtures/test-base";
-import { loginAs, logout, Role as AuthRole } from "./helpers/auth";
+import { loginAs, logout, Role as AuthRole, LOGIN_URL_RE } from "./helpers/auth";
 import { gotoAndSettle } from "./helpers/nav";
 
 test.describe("Deep Linking & Auth Flow Integrity", () => {
@@ -33,7 +33,7 @@ test.describe("Deep Linking & Auth Flow Integrity", () => {
 
       // 4. Clica em "Ir para o Login"
       await page.locator('button:has-text("Ir para o Login")').click();
-      await expect(page).toHaveURL(/\/login/);
+      await expect(page).toHaveURL(LOGIN_URL_RE);
 
       // 5. Realiza o login com o papel correspondente
       // O helper loginAs já faz o login via UI se detectar que está na tela de login

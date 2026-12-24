@@ -22,7 +22,9 @@ function resolveProductImageUrl(product: ExternalProductForKit): string | null {
 }
 
 function resolveProductPrice(product: ExternalProductForKit): number | null {
-  const price = product.sale_price ?? product.base_price;
+  // Preço do kit = products.sale_price (fonte única; o servidor rejeita qualquer
+  // outro valor — migration 20261128220000). Sem sale_price não há preço.
+  const price = product.sale_price;
   return typeof price === 'number' && Number.isFinite(price) && price >= 0 ? price : null;
 }
 
@@ -101,6 +103,16 @@ export function transformToKitBox(product: ExternalProductForKit): KitBox | null
     materials: resolveAllProductMaterials(product),
     finish: product.packaging_finish || undefined,
     weight: isKnownItemWeight(product.weight_g) ? product.weight_g : undefined,
+    // D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catálogo
+    // (`products.box_weight_kg`), não de shipping_boxes (caixa de transporte do
+    // frete, outro conceito). `box_weight_kg` é a carga útil máxima em kg; em
+    // gramas para bater com itemsWeight em validate-composition.ts:50.
+    maxWeight:
+      typeof product.box_weight_kg === 'number' &&
+      Number.isFinite(product.box_weight_kg) &&
+      product.box_weight_kg > 0
+        ? Math.round(product.box_weight_kg * 1000)
+        : undefined,
   };
 }
 
@@ -142,13 +154,14 @@ export function transformToKitItem(
     weight: isKnownItemWeight(product.weight_g) ? product.weight_g : undefined,
     material: resolveProductMaterial(product),
     category: resolvedCategory,
+    // 8.035 of the 8.098 kit-builder products declare colours. The composition
+    // restriction (`allowed_variant_ids`) is almost never populated, so this
+    // flag is what lets the badge offer a colour/size choice.
+    hasVariantOptions: Array.isArray(product.colors) && product.colors.length > 0,
     quantity: 1,
     isOptional: false,
     isReplaceable: product.is_replaceable === true,
     // Missing catalog metadata must not be interpreted as permission to print.
     allowsPersonalization: product.allows_personalization === true,
-    allowedVariantIds: Array.isArray(product.allowed_variant_ids)
-      ? product.allowed_variant_ids.filter((id): id is string => typeof id === 'string')
-      : undefined,
   };
 }

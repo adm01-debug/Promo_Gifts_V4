@@ -212,6 +212,12 @@ export default function AdminUsuariosPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Button asChild variant="outline" className="gap-2">
+                    <Link to="/admin/limites-desconto">
+                      <Percent className="h-4 w-4" />
+                      Limites de Desconto
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" className="gap-2">
                     <Link to="/admin/usuarios/promover">
                       <ArrowUpCircle className="h-4 w-4" />
                       Promover Agente
@@ -227,6 +233,7 @@ export default function AdminUsuariosPage() {
                 <div className="relative max-w-sm">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
+                  aria-label="Buscar por nome ou email"
                     placeholder="Buscar por nome ou email..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}

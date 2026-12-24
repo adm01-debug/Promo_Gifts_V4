@@ -1,8 +1,10 @@
 import { Navigate, Route } from 'react-router-dom';
 import {
+  B2bCollectionDetailPage,
   CartsListPage,
   CollectionDetailPage,
   CollectionsPage,
+  CommemorativeCalendarPage,
   ComparePage,
   FavoritesPage,
   FiltersPage,
@@ -34,11 +36,13 @@ export const productRoutes = (
     <Route path="/filtros" element={<FiltersPage />} />
     <Route path="/novidades" element={<NoveltiesPage />} />
     <Route path="/reposicao" element={<ReplenishmentsPage />} />
+    <Route path="/calendario-comemorativo" element={<CommemorativeCalendarPage />} />
     <Route path="/favoritos" element={<FavoritesPage />} />
     <Route path="/carrinhos" element={<CartsListPage />} />
     <Route path="/carrinhos/:cartId" element={<SellerCartsPage />} />
     <Route path="/comparar" element={<ComparePage />} />
     <Route path="/colecoes" element={<CollectionsPage />} />
+    <Route path="/colecoes/promo/:slug" element={<B2bCollectionDetailPage />} />
     <Route path="/colecoes/:id" element={<CollectionDetailPage />} />
   </>
 );

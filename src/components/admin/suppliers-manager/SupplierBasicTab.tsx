@@ -13,7 +13,8 @@ import {
 import { ImagePlus, Loader2, Search, X } from 'lucide-react';
 import { maskCnpj, maskPhone, ESTADOS_BR, normalizeCnpj, validateCnpj } from '@/utils/masks';
 import { type Supplier } from './types';
-import React from 'react';
+import type React from 'react';
+import { StorageImage } from '@/components/storage/StorageImage';
 
 interface SupplierBasicTabProps {
   editingSupplier: Partial<Supplier>;
@@ -65,7 +66,7 @@ export function SupplierBasicTab({
         <div className="relative shrink-0">
           {editingSupplier.logo_url ? (
             <div className="relative h-20 w-20 overflow-hidden rounded-lg border border-border bg-muted">
-              <img
+              <StorageImage
                 src={editingSupplier.logo_url}
                 alt="Logo"
                 className="h-full w-full object-contain"
@@ -154,9 +155,9 @@ export function SupplierBasicTab({
               onChange={(e) => updateField('cnpj', normalizeCnpj(e.target.value))}
               className={`${fieldClass} flex-1 font-mono`}
               maxLength={18}
-              inputMode="numeric"
+              inputMode="text"
               aria-invalid={(() => {
-                const d = (editingSupplier.cnpj ?? '').replace(/\D/g, '');
+                const d = normalizeCnpj(editingSupplier.cnpj ?? '');
                 return d.length > 0 && (d.length !== 14 || !validateCnpj(d));
               })()}
               aria-describedby="admin-cnpj-error"
@@ -167,7 +168,7 @@ export function SupplierBasicTab({
               size="sm"
               className="h-9 shrink-0 px-2.5"
               disabled={
-                fetchingCnpj || (editingSupplier.cnpj?.replace(/\D/g, '') ?? '').length !== 14
+                fetchingCnpj || normalizeCnpj(editingSupplier.cnpj ?? '').length !== 14
               }
               onClick={handleCnpjLookup}
             >
@@ -179,7 +180,7 @@ export function SupplierBasicTab({
             </Button>
           </div>
           {(() => {
-            const d = (editingSupplier.cnpj ?? '').replace(/\D/g, '');
+            const d = normalizeCnpj(editingSupplier.cnpj ?? '');
             if (d.length === 0) return null;
             if (d.length !== 14) {
               return (

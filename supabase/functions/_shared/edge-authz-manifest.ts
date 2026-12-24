@@ -75,6 +75,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "elevenlabs-scribe-token": { category: "public", rationale: "Token temporário para ElevenLabs scribe" },
   "elevenlabs-tts": { category: "public", rationale: "TTS público via ElevenLabs" },
   "check-login": { category: "public", rationale: "Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn()", skipAnonBypassTest: true },
+  "notify-quote-client-response": { category: "public", rationale: "Portal público de aprovação: recebe só o token de aprovação e só publica se ele já foi respondido; assina o envelope com HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET e não devolve dado sensível", enforcedBy: "custom", skipAnonBypassTest: true },
   // ---------------- Autenticadas (JWT obrigatório) ----------------
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
@@ -83,6 +84,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "process-scheduled-reports": { category: "authenticated", rationale: "Processamento dos relatórios agendados" },
   "process-queue": { category: "authenticated", rationale: "Fila de jobs do user" },
   "webhook-dispatcher": { category: "authenticated", rationale: "Dispatcher de webhooks com autenticação" },
+  "freight-quote": { category: "authenticated", rationale: "Cotacao de frete do vendedor: JWT valido + rate limit 60/min; a x-service-key da Loggi fica so no servidor" },
   "connections-hub-audit": { category: "authenticated", rationale: "Auditoria de conexões do user" },
   "connections-auto-test": { category: "authenticated", rationale: "Teste automático de conexões do user" },
   "connections-health-check": { category: "authenticated", rationale: "Health check das conexões do user" },
@@ -112,8 +114,6 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // (orienta por texto, NÃO gera imagem). verify_jwt=true (config.toml).
   "mockup-assistant": { category: "authenticated", rationale: "Assistente Matheus — JWT user, IA Flash sem geração de imagem", enforcedBy: "custom" },
   "voice-agent": { category: "authenticated", rationale: "Voice agent do user" },
-  "quote-sync": { category: "authenticated", rationale: "Sync do orçamento do próprio vendedor" },
-  "sync-quote-bitrix": { category: "authenticated", rationale: "Sync do orçamento do vendedor" },
   "trends-insights": { category: "authenticated", rationale: "Insights do BI" },
   "comparison-ai-advisor": { category: "authenticated", rationale: "Conselheiro IA na comparação" },
   "market-intelligence-insights": { category: "authenticated", rationale: "BI insights" },
@@ -125,7 +125,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "secure-upload": { category: "authenticated", rationale: "Upload com scan VirusTotal anti-malware — exige JWT (uso de SERVICE_ROLE_KEY interno; auditoria em file_scan_logs com user_id obrigatório)" },
 
   // ---------------- Supervisor (admin) ----------------
-  "bitrix-sync": { category: "supervisor", rationale: "Sync no CRM externo — admin/dev", enforcedBy: "shared-authorize" },
+  "run-workflow": { category: "supervisor", rationale: "Executor de workflows multiagente de /admin/workflows — requireRole(auth, admin) inline via _shared/auth", enforcedBy: "shared-authorize" },
   "manage-users": { category: "supervisor", rationale: "Gestão de usuários via has_role inline", enforcedBy: "custom" },
   "block-ip-temporarily": { category: "supervisor", rationale: "Bloqueio de IP — has_role inline", enforcedBy: "custom" },
   "ownership-repair": { category: "supervisor", rationale: "Reparo de órfãos — has_role(admin|dev) dentro da RPC repair_ownership_orphans + JWT exigido no handler", enforcedBy: "custom", roleCheckInRpc: true },
@@ -159,10 +159,10 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "mcp-keys-revoke": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
   "mcp-keys-rotate": { category: "dev", rationale: "MCP keys — has_role(dev) + step-up token", enforcedBy: "custom" },
   "mcp-keys-update": { category: "dev", rationale: "MCP keys — has_role(dev) inline", enforcedBy: "custom" },
-  "test-contract-orchestrator": { category: "dev", rationale: "Teste de contratos — authorize(dev), sem provisionamento de webhook em runtime (E026)" },
   "test-inventory-orchestrator": { category: "dev", rationale: "Teste de inventario — authorize(dev), oráculo fechado (E027)" },
   "load-test": { category: "dev", rationale: "Load testing utility — sem auth no caller; uso dev/CI only", enforcedBy: "custom" },
 
+  "app-vitals-ingest": { category: "authenticated", rationale: "Coletor de Web Vitals — JWT Bearer obrigatório (verify_jwt: true); user_id vem do JWT", enforcedBy: "jwt" },
   "verify-2fa-token": { category: "authenticated", rationale: "Verificação TOTP server-side — JWT Bearer obrigatório (verify_jwt: true)", enforcedBy: "jwt" },
 
   // ---------------- Scoped (auth custom) ----------------
@@ -178,13 +178,14 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "asia-ingestion": { category: "service", rationale: "Sync paginado catálogo ASIA — cron/service via x-cron-secret (ASIA_INGESTION_CRON_SECRET)", enforcedBy: "custom" },
   "backfill-image-dimensions": { category: "service", rationale: "Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET)", enforcedBy: "custom" },
   "generate-blurhashes": { category: "service", rationale: "Gera blurhashes — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
+  "ci-vitality-monitor": { category: "service", rationale: "Monitor de vitalidade da CI (anexo A linha 476) — cron via authorizeCron (x-cron-secret: CI_VITALITY_SECRET)", enforcedBy: "custom" },
   "hash-product-images": { category: "service", rationale: "Hash perceptual de imagens — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
-  "xbz-image-uploader": { category: "service", rationale: "Upload imagens XBZ para Cloudflare Images — cron via authorizeCron (x-cron-secret: XBZ_IMAGE_UPLOADER_CRON_SECRET)", enforcedBy: "custom" },
   "audit-suite": { category: "dev", rationale: "Suite de auditoria — authorize(dev) + finally cleanup (E022/E023)" },
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },
+  "dp-colaboradores-bridge": { category: "authenticated", rationale: "Lista reduzida de colaboradores do Departamento Pessoal (promo_colaboradores_publicos, sem CPF/salário/banco): exige Bearer e valida com auth.getUser() antes de usar a chave do DP", enforcedBy: "custom" },
 
-  // ---------------- Test CI edges (não-produção, Lovable 2026-06-19) ----------------
-  "test-cart-concurrency": { category: "dev", rationale: "Teste CI de concorrência de carrinho — authorize(dev) + senha aleatória (E024)" },
-  "test-cart-limit": { category: "dev", rationale: "Teste CI de limite de carrinho — authorize(dev) + senha aleatória (E024)" },
-  "test-cart-rls": { category: "dev", rationale: "Teste CI de RLS de carrinho — authorize(dev) + senha aleatória (E025)" },
+  // ---------------- Utilitarios de diagnostico (dev/CI, Lovable 2026-06-19; renomeados de test-* em 2026-12-13) ----------------
+  "cart-concurrency": { category: "dev", rationale: "Diagnostico de concorrencia de carrinho — authorize(dev) + senha aleatoria (E024)" },
+  "cart-limit": { category: "dev", rationale: "Diagnostico do limite de carrinho — authorize(dev) + senha aleatoria (E024)" },
+  "cart-rls": { category: "dev", rationale: "Diagnostico de RLS de carrinho — authorize(dev) + senha aleatoria (E025)" },
 };

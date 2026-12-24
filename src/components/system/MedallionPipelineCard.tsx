@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMedallionHealth } from '@/hooks/admin/useMedallionHealth';
+import { MedallionCoverageDrift } from '@/components/system/MedallionCoverageDrift';
 import { cn } from '@/lib/utils';
 
 const CAMADA_BADGE: Record<string, string> = {
@@ -145,6 +146,8 @@ export function MedallionPipelineCard() {
                 </div>
               )}
             </div>
+
+            <MedallionCoverageDrift regressions={data.regressions} history={data.history} />
           </>
         )}
       </CardContent>

@@ -5,21 +5,21 @@ import { useCallback, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOrganization } from '@/contexts/OrganizationContext';
 import { useSalesScope } from '@/lib/auth/visibility-scope';
-import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
+import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 export type {
   Quote,
   QuoteItem,
   QuoteItemPersonalization,
   PersonalizationTechnique,
 } from '@/hooks/quotes/quoteTypes';
-import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
 
 type QuoteHistoryOptions = {
   fieldChanged?: string;
@@ -28,11 +28,6 @@ type QuoteHistoryOptions = {
   metadata?: Record<string, unknown>;
 };
 
-type QuoteSyncResponse = {
-  error?: string;
-  bitrix_deal_id?: number | string | null;
-  success?: boolean;
-};
 
 function getErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Erro desconhecido';
@@ -67,7 +62,7 @@ export function useQuotes() {
     // (GlobalErrorBoundary / ProtectedRoute). Um tópico único garante sempre um canal novo.
     const channelTopic = `quotes-realtime-${userId}-${Math.random().toString(36).slice(2)}-${Date.now()}`;
     const invalidateAll = () => {
-      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      invalidateQuoteCaches(queryClient);
     };
     const channel = supabase
       .channel(channelTopic)
@@ -85,6 +80,7 @@ export function useQuotes() {
       )
       .subscribe((status, err) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          createClientLogger('useQuotes').warn('realtime_channel_error', { status, err: String(err) });
           logger.warn('[useQuotes] realtime channel error — falling back to poll', { status, err });
           invalidateAll();
         }
@@ -137,7 +133,7 @@ export function useQuotes() {
       return quoteService.createQuote(quote, items, userId, orgId, approvalSellerNotes);
     },
     onSuccess: (newQuote) => {
-      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      invalidateQuoteCaches(queryClient);
       toast.success('Orçamento criado!', { description: `Número: ${newQuote.quote_number}` });
     },
     onError: (err: unknown) => {
@@ -165,7 +161,7 @@ export function useQuotes() {
       approvalSellerNotes?: string;
     }) => quoteService.updateQuote(quoteId, quote, items, expectedVersion, approvalSellerNotes),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      invalidateQuoteCaches(queryClient);
       toast.success('Orçamento atualizado!');
     },
     onError: (err: unknown) => {
@@ -177,18 +173,18 @@ export function useQuotes() {
     mutationFn: ({ quoteId, status }: { quoteId: string; status: Quote['status'] }) =>
       quoteService.updateQuoteStatus(quoteId, status),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      invalidateQuoteCaches(queryClient);
       toast.success('Status atualizado');
     },
-    onError: () => {
-      toast.error('Erro ao atualizar status');
+    onError: (err: unknown) => {
+      toast.error('Erro ao atualizar status', { description: getErrorMessage(err) });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (quoteId: string) => quoteService.deleteQuote(quoteId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      invalidateQuoteCaches(queryClient);
       // NÃO disparamos toast aqui — o caller (useQuotesListPage / QuoteViewPage)
       // é responsável por exibir `showUndoToast` COM botão de Desfazer usando
       // o snapshot capturado ANTES do DELETE. Emitir um `toast.success` aqui
@@ -322,6 +318,9 @@ export function useQuotes() {
           shipping_cost: original.shipping_cost,
           // BUG-NEW-01 FIX: preserve negotiation_markup_percent when duplicating.
           negotiation_markup_percent: original.negotiation_markup_percent ?? 0,
+          freight_plan: original.freight_plan,
+          freight_mix_mode: original.freight_mix_mode,
+          show_freight_plan_to_client: original.show_freight_plan_to_client,
           // internal_notes removido: campo descontinuado na UI (apenas observações vão na proposta).
           valid_until: original.valid_until,
         },
@@ -335,46 +334,6 @@ export function useQuotes() {
     }
   };
 
-  const syncQuoteToBitrix = async (quoteId: string): Promise<boolean> => {
-    const log = createClientLogger('quote.syncBitrix', { base: { quoteId } });
-    try {
-      const { data, error: fnError } = await invokeEdge('quote-sync', {
-        body: { action: 'sync_quote', data: { quoteId } },
-        headers: log.headers(),
-        idempotencyKey: newIdempotencyKey(),
-      });
-      if (fnError) throw new Error(fnError.message);
-      const syncData = data as QuoteSyncResponse | null;
-      if (syncData?.error) throw new Error(syncData.error);
-      toast.success('Sincronizado com Bitrix!', {
-        description: `Deal ID: ${syncData?.bitrix_deal_id || 'N/A'}`,
-      });
-      queryClient.invalidateQueries({ queryKey: ['quotes'] });
-      return true;
-    } catch (err: unknown) {
-      toast.error('Erro ao sincronizar', { description: getErrorMessage(err) });
-      return false;
-    }
-  };
-
-  const testWebhookConnection = async (): Promise<boolean> => {
-    try {
-      const { data, error: fnError } = await invokeEdge('quote-sync', {
-        body: { action: 'test_webhook', data: {} },
-      });
-      if (fnError) throw new Error(fnError.message);
-      const testData = data as QuoteSyncResponse | null;
-      if (testData?.success) {
-        toast.success('Conexão com N8N estabelecida!');
-        return true;
-      }
-      toast.error('Falha na conexão com N8N');
-      return false;
-    } catch (err: unknown) {
-      toast.error('Erro ao testar webhook', { description: getErrorMessage(err) });
-      return false;
-    }
-  };
 
   const logQuoteHistory = async (
     quoteId: string,
@@ -404,8 +363,6 @@ export function useQuotes() {
     deleteQuote,
     duplicateQuote,
     fetchTechniques,
-    syncQuoteToBitrix,
-    testWebhookConnection,
     logQuoteHistory,
   };
 }

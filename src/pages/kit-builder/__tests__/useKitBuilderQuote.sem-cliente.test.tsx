@@ -80,6 +80,20 @@ describe('useKitBuilderQuote — aviso de orçamento salvo sem cliente', () => {
     expect(navigateMock).toHaveBeenCalledWith('/orcamentos/quote-1');
   });
 
+  it('não grava o placeholder `Cliente a definir` em client_name', async () => {
+    const { result } = renderHook(() => useKitBuilderQuote());
+
+    await act(async () => {
+      await result.current.handleAddToQuote(buildKitState(), 1, { client_name: '   ' });
+    });
+
+    const [, args] = vi.mocked(supabase.rpc).mock.calls[0] as [
+      string,
+      { _quote: { client_name: string } },
+    ];
+    expect(args._quote.client_name).toBe('');
+  });
+
   it('avisa também quando o nome do cliente é só espaço em branco', async () => {
     const { result } = renderHook(() => useKitBuilderQuote());
 

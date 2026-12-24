@@ -36,22 +36,28 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
+import { StorageImage } from '@/components/common/StorageImage';
 import { cn } from '@/lib/utils';
+import { useDimensionDrafts } from '@/components/kit-builder/useDimensionDrafts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   formatCurrency,
   getKitItemLineId,
+  isPersonalizationConfigured,
   type KitBox,
   type KitItem,
   type KitItemPersonalization,
 } from '@/lib/kit-builder';
 import { useProductCustomizationOptions } from '@/hooks/products';
+import { areaFaceLabel, deriveAreaFace } from '@/lib/kit-builder/area-face';
 import {
   buildKitMockupRequest,
   medidasAutoritativas,
+  percentNaFace,
   recusaPorMedidasAusentes,
   type MedidasProdutoCm,
 } from '@/components/kit-builder/kitMockupDimensions';
+import { ArtPositionPicker } from '@/components/kit-builder/ArtPositionPicker';
 
 /**
  * Switching the print area is independent of the technique grid, but a technique
@@ -96,6 +102,7 @@ import { generateMockupApi } from '@/hooks/mockup/mockupGenerationService';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
+import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
 
 interface PersonalizationConfigProps {
   box: KitBox | null;
@@ -158,6 +165,10 @@ export function reconcilePersonalizationForTechnique(
       ? (clampConfiguredDimension(personalization.height, technique.efetiva_altura_max) ??
         technique.efetiva_altura_max)
       : undefined,
+    // A posicao escolhida vale para a area anterior; a nova area pode ter outro
+    // ponto de gravacao, entao volta ao centro ate o vendedor escolher de novo.
+    artPositionX: undefined,
+    artPositionY: undefined,
     estimatedPrice: undefined,
     pricedQuantity: undefined,
     setupCost: undefined,
@@ -178,6 +189,8 @@ function kitMockupInputFingerprint(
   personalization: KitItemPersonalization,
 ): string {
   return JSON.stringify({
+    artPositionX: personalization.artPositionX ?? null,
+    artPositionY: personalization.artPositionY ?? null,
     artworkColors: personalization.artworkColors ?? [],
     artworkUrl: personalization.artworkUrl ?? null,
     displayName,
@@ -267,6 +280,12 @@ function ItemPersonalizationCard({
       t.technique_id === personalization.techniqueId &&
       (!personalization.positionCode || t.location_code === personalization.positionCode),
   );
+
+  // Medidas digitadas: o texto fica preservado para não esconder valor acima do limite.
+  const widthLimit = currentTech?.usa_dimensao ? currentTech.efetiva_largura_max : 0;
+  const heightLimit = currentTech?.usa_dimensao ? currentTech.efetiva_altura_max : 0;
+  const { widthDraft, heightDraft, widthError, heightError, handleDimensionChange } =
+    useDimensionDrafts(personalization, onChange, widthLimit, heightLimit);
 
   // Reactive price from real RPC
   const { price: priceData, loading: priceLoading } = useCustomizationPriceReactive(
@@ -398,11 +417,46 @@ function ItemPersonalizationCard({
       ? techniques.filter((tech) => tech.location_code === selectedAreaCode)
       : techniques;
 
+  const areaLabel = (name: string, code: string) => {
+    const label = areaFaceLabel(deriveAreaFace(code, name));
+    if (!label) return name;
+    return `${name} (${label})`;
+  };
+
   const handleAreaChange = (code: string) => {
     const area = areaOptions.find((candidate) => candidate.code === code);
     if (!area) return;
     onChange(reconcilePersonalizationForArea(personalization, area, currentTech?.location_code));
   };
+
+  // A área cadastrada pode desaparecer do catálogo (tabela de preço desativada).
+  // Sem esta guarda a configuração continua apontando para uma área inexistente,
+  // com preço e técnica que já não existem.
+  const staleAreaResetRef = useRef(false);
+  useEffect(() => {
+    if (staleAreaResetRef.current) return;
+    if (loadingTechniques || areaOptions.length === 0) return;
+    const code = personalization.positionCode;
+    if (!code || areaOptions.some((area) => area.code === code)) return;
+    staleAreaResetRef.current = true;
+    toast.warning(
+      `A área "${personalization.positionName ?? code}" não está mais disponível para este produto. Escolha outra área.`,
+    );
+    onChangeRef.current({
+      ...personalizationRef.current,
+      positionCode: undefined,
+      positionName: undefined,
+      position: undefined,
+      techniqueId: undefined,
+      techniqueName: undefined,
+      techniqueCode: undefined,
+      estimatedPrice: undefined,
+      pricedQuantity: undefined,
+      setupCost: undefined,
+      totalPrice: undefined,
+      generatedMockupUrl: undefined,
+    });
+  }, [areaOptions, loadingTechniques, personalization.positionCode, personalization.positionName]);
 
   return (
     <Card className={cn(personalization.enabled && 'border-primary/50 bg-primary/5')}>
@@ -504,7 +558,7 @@ function ItemPersonalizationCard({
                       <SelectContent>
                         {areaOptions.map((area) => (
                           <SelectItem key={area.code} value={area.code}>
-                            {area.name}
+                            {areaLabel(area.name, area.code)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -627,27 +681,18 @@ function ItemPersonalizationCard({
                         </span>
                       </Label>
                       <Input
-                        type="number"
-                        step="0.1"
-                        max={currentTech.efetiva_largura_max}
+                        type="text"
+                        inputMode="decimal"
+                        aria-invalid={widthError ? true : undefined}
                         placeholder={`Até ${currentTech.efetiva_largura_max}cm`}
-                        value={personalization.width || ''}
-                        onChange={(e) => {
-                          const value = Number.parseFloat(e.target.value);
-                          onChange({
-                            ...personalization,
-                            width:
-                              Number.isFinite(value) && value > 0
-                                ? Math.min(value, currentTech.efetiva_largura_max)
-                                : undefined,
-                            estimatedPrice: undefined,
-                            pricedQuantity: undefined,
-                            setupCost: undefined,
-                            totalPrice: undefined,
-                            generatedMockupUrl: undefined,
-                          });
-                        }}
+                        value={widthDraft}
+                        onChange={(e) => handleDimensionChange('width', e.target.value)}
                       />
+                      {widthError && (
+                        <p className="text-xs text-destructive" role="alert">
+                          {widthError}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-2">
                       <Label>
@@ -657,27 +702,18 @@ function ItemPersonalizationCard({
                         </span>
                       </Label>
                       <Input
-                        type="number"
-                        step="0.1"
-                        max={currentTech.efetiva_altura_max}
+                        type="text"
+                        inputMode="decimal"
+                        aria-invalid={heightError ? true : undefined}
                         placeholder={`Até ${currentTech.efetiva_altura_max}cm`}
-                        value={personalization.height || ''}
-                        onChange={(e) => {
-                          const value = Number.parseFloat(e.target.value);
-                          onChange({
-                            ...personalization,
-                            height:
-                              Number.isFinite(value) && value > 0
-                                ? Math.min(value, currentTech.efetiva_altura_max)
-                                : undefined,
-                            estimatedPrice: undefined,
-                            pricedQuantity: undefined,
-                            setupCost: undefined,
-                            totalPrice: undefined,
-                            generatedMockupUrl: undefined,
-                          });
-                        }}
+                        value={heightDraft}
+                        onChange={(e) => handleDimensionChange('height', e.target.value)}
                       />
+                      {heightError && (
+                        <p className="text-xs text-destructive" role="alert">
+                          {heightError}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -716,6 +752,8 @@ function ItemPersonalizationCard({
                   dimensoes={dimensoes}
                   personalization={personalization}
                   onChange={onChange}
+                  maxWidthCm={currentTech?.efetiva_largura_max}
+                  maxHeightCm={currentTech?.efetiva_altura_max}
                 />
               )}
             </div>
@@ -796,17 +834,36 @@ interface PersonalizationPreviewProps {
   personalization: KitItemPersonalization;
   onChange: (config: KitItemPersonalization) => void;
   savedArtworkUrls?: string[];
+  /** Medidas máximas da área de gravação (cm), quando a técnica as informa. */
+  maxWidthCm?: number | null;
+  maxHeightCm?: number | null;
 }
 
-function PersonalizationPreview({
+export function PersonalizationPreview({
   displayName,
   imageUrl,
   dimensoes,
   personalization,
   onChange,
   savedArtworkUrls = [],
+  maxWidthCm,
+  maxHeightCm,
 }: PersonalizationPreviewProps) {
-  const [side, setSide] = useState<'back' | 'front'>('front');
+  const areaFace = useMemo(
+    () =>
+      deriveAreaFace(
+        personalization.positionCode ?? personalization.position,
+        personalization.positionName,
+      ),
+    [personalization.positionCode, personalization.position, personalization.positionName],
+  );
+  const [side, setSide] = useState<'back' | 'front'>(areaFace ?? 'front');
+
+  // A face da prévia segue a área de gravação cadastrada: sem isso o vendedor
+  // abre "Frente" com uma área de verso selecionada e configura no lado errado.
+  useEffect(() => {
+    if (areaFace) setSide(areaFace);
+  }, [areaFace]);
   const [zoom, setZoom] = useState(1);
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -881,7 +938,6 @@ function PersonalizationPreview({
             src={imageUrl}
             alt={`${side === 'front' ? 'Frente' : 'Verso'} de ${displayName}`}
             className="h-full w-full object-cover"
-            style={{ transform: side === 'back' ? 'scaleX(-1)' : undefined }}
           />
         ) : (
           <div className="flex h-full items-center justify-center">
@@ -889,23 +945,48 @@ function PersonalizationPreview({
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent" />
-        {!personalization.generatedMockupUrl && personalization.artworkUrl ? (
-          <div className="absolute inset-x-[22%] top-[35%] flex aspect-square items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]">
-            <img
+        {!personalization.generatedMockupUrl && personalization.artworkUrl && side === 'front' ? (
+          <div
+            className="absolute flex aspect-square w-[42%] items-center justify-center overflow-hidden rounded border border-primary/40 bg-background/15 p-2 shadow-lg backdrop-blur-[1px]"
+            style={{
+              left: `${percentNaFace(personalization.artPositionX)}%`,
+              top: `${percentNaFace(personalization.artPositionY)}%`,
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
+            {/* personalization-images é bucket privado: a URL devolvida pelo
+                upload responde 400. StorageImage assina no render. */}
+            <StorageImage
               src={personalization.artworkUrl}
               alt="Arte enviada para personalização"
               className="h-full w-full object-contain"
             />
           </div>
-        ) : !personalization.generatedMockupUrl ? (
-          <div className="absolute inset-x-[12%] top-[39%] rounded border border-dashed border-primary/50 bg-background/70 px-2 py-3 text-center text-xs font-medium text-muted-foreground backdrop-blur-sm">
+        ) : !personalization.generatedMockupUrl && side === 'front' ? (
+          <div
+            className="absolute w-[60%] rounded border border-dashed border-primary/50 bg-background/70 px-2 py-3 text-center text-xs font-medium text-muted-foreground backdrop-blur-sm"
+            style={{
+              left: '50%',
+              top: '50%',
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
             Envie ou reutilize uma arte
+          </div>
+        ) : null}
+        {/* O cat?logo guarda UMA foto por produto: o lado B n?o tem imagem real.
+            Antes o verso era a mesma foto espelhada (scaleX(-1)), o que dava ao
+            cliente a impress?o de ver a traseira do item. Agora o verso aparece
+            sem espelhamento e diz explicitamente que a imagem ? ilustrativa. */}
+        {!personalization.generatedMockupUrl && imageUrl && side === 'back' ? (
+          <div className="absolute inset-x-[8%] bottom-[14%] rounded border border-dashed border-muted-foreground/50 bg-background/85 px-2 py-2 text-center text-[11px] font-medium text-muted-foreground backdrop-blur-sm">
+            Imagem ilustrativa: o cat?logo n?o tem foto do verso deste item
           </div>
         ) : null}
       </div>
       {personalization.positionName && (
         <span className="absolute bottom-2 left-2 rounded bg-background/85 px-2 py-1 text-[10px] font-medium">
-          {personalization.positionName} · {side === 'front' ? 'Frente' : 'Verso'}
+          {personalization.positionName} · {areaFaceLabel(areaFace ?? side)}
         </span>
       )}
     </div>
@@ -936,17 +1017,26 @@ function PersonalizationPreview({
       </div>
 
       <div className="grid grid-cols-2 rounded-md bg-secondary p-1" aria-label="Lado da prévia">
-        {(['front', 'back'] as const).map((value) => (
-          <Button
-            key={value}
-            type="button"
-            size="sm"
-            variant={side === value ? 'default' : 'ghost'}
-            onClick={() => setSide(value)}
-          >
-            {value === 'front' ? 'Frente' : 'Verso'}
-          </Button>
-        ))}
+        {(['front', 'back'] as const).map((value) => {
+          const areaIsOnSameFace = areaFace === value;
+          return (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={side === value ? 'default' : 'ghost'}
+              onClick={() => setSide(value)}
+              title={
+                areaIsOnSameFace ? 'Face da área de gravação selecionada' : 'Outra face do produto'
+              }
+            >
+              {value === 'front' ? 'Frente' : 'Verso'}
+              {areaIsOnSameFace && (
+                <span className="sr-only"> (face da área de gravação selecionada)</span>
+              )}
+            </Button>
+          );
+        })}
       </div>
 
       <div className="relative">
@@ -982,6 +1072,22 @@ function PersonalizationPreview({
         </div>
       </div>
 
+      <ArtPositionPicker
+        x={personalization.artPositionX}
+        y={personalization.artPositionY}
+        positionName={personalization.positionName}
+        maxWidthCm={maxWidthCm}
+        maxHeightCm={maxHeightCm}
+        onChange={(x, y) =>
+          onChange({
+            ...personalization,
+            artPositionX: x,
+            artPositionY: y,
+            generatedMockupUrl: undefined,
+          })
+        }
+      />
+
       <MockupSwitchNotice />
 
       <Button
@@ -1015,21 +1121,20 @@ function PersonalizationPreview({
             <Images className="h-3.5 w-3.5" /> Artes usadas neste kit
           </p>
           <div className="flex gap-2 overflow-x-auto pb-1">
+            {/* `personalization-images` é bucket privado: o endpoint
+                /object/public/ devolve 404 incondicional
+                (useSignedPersonalizationImageUrl.ts:9-17), então o <img src={url}>
+                cru que havia aqui nunca mostrava a miniatura. O thumbnail assina a
+                URL — é componente próprio porque o hook roda por item do .map(). */}
             {savedArtworkUrls.map((url) => (
-              <button
+              <SavedArtworkThumbnail
                 key={url}
-                type="button"
+                url={url}
+                selected={personalization.artworkUrl === url}
                 onClick={() =>
                   onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
                 }
-                className={cn(
-                  'h-12 w-12 shrink-0 overflow-hidden rounded border bg-background p-1',
-                  personalization.artworkUrl === url && 'border-primary ring-2 ring-primary/30',
-                )}
-                aria-label="Reutilizar arte salva"
-              >
-                <img src={url} alt="Arte salva" className="h-full w-full object-contain" />
-              </button>
+              />
             ))}
           </div>
         </div>
@@ -1069,13 +1174,7 @@ function PersonalizationSummaryPanel({ targets }: { targets: PersonalizationTarg
       </CardHeader>
       <CardContent className="space-y-2">
         {targets.map((target) => {
-          const configured =
-            target.personalization.enabled &&
-            Boolean(target.personalization.techniqueId) &&
-            Number.isFinite(target.personalization.estimatedPrice) &&
-            (target.personalization.estimatedPrice ?? 0) > 0 &&
-            Number.isFinite(target.personalization.totalPrice) &&
-            target.personalization.pricedQuantity === target.quantity;
+          const configured = isPersonalizationConfigured(target.personalization, target.quantity);
           // FT-107: estado inválido — técnica selecionada mas preço retornou 0 ou negativo
           const invalid =
             target.personalization.enabled &&
@@ -1304,12 +1403,10 @@ export function PersonalizationConfig({
               </CardHeader>
               <CardContent className="space-y-2">
                 {targets.map((target) => {
-                  const configured =
-                    target.personalization.enabled &&
-                    Boolean(target.personalization.techniqueId) &&
-                    Number.isFinite(target.personalization.estimatedPrice) &&
-                    Number.isFinite(target.personalization.totalPrice) &&
-                    target.personalization.pricedQuantity === target.quantity;
+                  const configured = isPersonalizationConfigured(
+                    target.personalization,
+                    target.quantity,
+                  );
                   return (
                     <button
                       key={target.key}

@@ -34,6 +34,8 @@ const ALLOWLIST = new Set([
   'secrets.BRANCH_PROTECTION_READ_TOKEN',
   // Allowlistado em check-workflow-contracts (Gate 4 opcional)
   'secrets.LHCI_GITHUB_APP_TOKEN',
+  // Tem fallback: ${{ secrets.RECIBO_TOKEN || github.token }} (job receipt de db-apply-migration.yml)
+  'secrets.RECIBO_TOKEN',
 ]);
 
 const isScanEdge = process.argv.includes('--scan-edge');

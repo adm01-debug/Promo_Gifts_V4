@@ -39,7 +39,7 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 import { logger } from '@/lib/logger';
-import { toErrorMessage } from '@/lib/to-error-message';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 interface RepairAction {
   table: string;
@@ -102,7 +102,10 @@ export function OwnershipRepairDialog({ reportId, hasIssues }: Props) {
       return result;
     } catch (e) {
       logger.error('Ownership repair failed', e);
-      toast.error(`Falha no reparo: ${toErrorMessage(e)}`);
+      // sanitizeError mascara 401/403 e códigos sensíveis antes de ir para a
+      // tela; toErrorMessage repassa a mensagem crua do backend. Resgatado da
+      // PR #815.
+      toast.error(`Falha no reparo: ${sanitizeError(e)}`);
       return null;
     } finally {
       setRunning(false);

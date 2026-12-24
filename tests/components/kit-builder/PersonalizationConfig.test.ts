@@ -5,6 +5,7 @@ import {
   buildKitMockupRequest,
   type FlatTechnique,
 } from '@/components/kit-builder/PersonalizationConfig';
+import { isPersonalizationConfigured } from '@/lib/kit-builder';
 import {
   medidasAutoritativas,
   recusaPorMedidasAusentes,
@@ -131,14 +132,14 @@ describe('PersonalizationConfig price inputs', () => {
 
   describe('medidas reais do produto no payload do mockup', () => {
     const completo = {
-        enabled: true,
-        techniqueId: 'laser',
-        techniqueName: 'Laser',
-        techniqueCode: 'LASER',
-        positionName: 'Frente',
-        width: 4,
-        height: 2,
-        artworkUrl: 'https://cdn.test/logo.png',
+      enabled: true,
+      techniqueId: 'laser',
+      techniqueName: 'Laser',
+      techniqueCode: 'LASER',
+      positionName: 'Frente',
+      width: 4,
+      height: 2,
+      artworkUrl: 'https://cdn.test/logo.png',
     };
 
     it('leva as medidas do produto para a edge, em cm', () => {
@@ -157,13 +158,40 @@ describe('PersonalizationConfig price inputs', () => {
     });
 
     it('uma dimensao sozinha e preservada (a outra a edge infere)', () => {
-      const soLargura = buildKitMockupRequest(
-        'Caneca',
-        'https://cdn.test/caneca.jpg',
-        completo,
-        { widthCm: 8.5 },
-      );
+      const soLargura = buildKitMockupRequest('Caneca', 'https://cdn.test/caneca.jpg', completo, {
+        widthCm: 8.5,
+      });
       expect(soLargura).toMatchObject({ productWidthCm: 8.5, productHeightCm: null });
+    });
+
+    it('arte sem posicao escolhida vai para o centro da face', () => {
+      const req = buildKitMockupRequest('Caneca', 'https://cdn.test/caneca.jpg', completo);
+      expect(req?.areas[0]).toMatchObject({ positionX: 50, positionY: 50 });
+    });
+
+    it('posicao escolhida pelo vendedor vai no payload da edge', () => {
+      const req = buildKitMockupRequest('Caneca', 'https://cdn.test/caneca.jpg', {
+        ...completo,
+        artPositionX: 25,
+        artPositionY: 75,
+      });
+      expect(req?.areas[0]).toMatchObject({ positionX: 25, positionY: 75 });
+    });
+
+    it('posicao fora de 0-100 ou invalida cai no limite, como a edge faz', () => {
+      const fora = buildKitMockupRequest('Caneca', 'https://cdn.test/caneca.jpg', {
+        ...completo,
+        artPositionX: 340,
+        artPositionY: -20,
+      });
+      expect(fora?.areas[0]).toMatchObject({ positionX: 100, positionY: 0 });
+
+      const invalida = buildKitMockupRequest('Caneca', 'https://cdn.test/caneca.jpg', {
+        ...completo,
+        artPositionX: Number.NaN,
+        artPositionY: Number.POSITIVE_INFINITY,
+      });
+      expect(invalida?.areas[0]).toMatchObject({ positionX: 50, positionY: 50 });
     });
 
     it('estimativa da UI (dimensionsKnown false) NAO vira medida real', () => {
@@ -215,5 +243,56 @@ describe('recusaPorMedidasAusentes — o kit-builder recusa antes de chamar a ed
     const dimensoes = medidasAutoritativas({ dimensionsKnown: false }, 8.5, 9.5);
     expect(dimensoes).toBeUndefined();
     expect(recusaPorMedidasAusentes(dimensoes)).not.toBeNull();
+  });
+});
+
+// FT-107 — a condição de "personalização concluída" vivia duplicada em dois
+// lugares de PersonalizationConfig ("Resumo da personalização" e a lista "Itens
+// do seu kit") e as cópias divergiram: a da lista não tinha o termo
+// `estimatedPrice > 0`, então mostrava "Personalização concluída" em verde na
+// mesma linha que o resumo classificava como "Inválido". Agora é uma função só,
+// exportada, e estes casos travam o contrato.
+describe('isPersonalizationConfigured', () => {
+  const base = {
+    enabled: true,
+    techniqueId: 'tech-laser',
+    estimatedPrice: 12.5,
+    totalPrice: 125,
+    pricedQuantity: 10,
+  };
+
+  it('aceita linha com técnica, preço firme e quantidade precificada igual à atual', () => {
+    expect(isPersonalizationConfigured(base, 10)).toBe(true);
+  });
+
+  it('recusa preço zero — era exatamente a divergência entre resumo e lista', () => {
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: 0 }, 10)).toBe(false);
+  });
+
+  it('recusa preço negativo', () => {
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: -1 }, 10)).toBe(false);
+  });
+
+  it('recusa personalização desligada', () => {
+    expect(isPersonalizationConfigured({ ...base, enabled: false }, 10)).toBe(false);
+  });
+
+  it('recusa sem técnica escolhida', () => {
+    expect(isPersonalizationConfigured({ ...base, techniqueId: null }, 10)).toBe(false);
+  });
+
+  it('recusa preço não finito (null, undefined, NaN)', () => {
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: null }, 10)).toBe(false);
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: undefined }, 10)).toBe(false);
+    expect(isPersonalizationConfigured({ ...base, estimatedPrice: Number.NaN }, 10)).toBe(false);
+    expect(isPersonalizationConfigured({ ...base, totalPrice: null }, 10)).toBe(false);
+  });
+
+  it('recusa quando a quantidade mudou depois da precificação', () => {
+    expect(isPersonalizationConfigured(base, 20)).toBe(false);
+  });
+
+  it('recusa quando a área nunca foi precificada', () => {
+    expect(isPersonalizationConfigured({ ...base, pricedQuantity: null }, 10)).toBe(false);
   });
 });

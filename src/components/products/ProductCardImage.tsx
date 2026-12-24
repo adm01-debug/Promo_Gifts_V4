@@ -22,7 +22,7 @@
  * roteando o fallback pelo edge function image-proxy (que tem CORS configurado).
  */
 import { memo } from 'react';
-import { Package } from 'lucide-react';
+import { Package, Video } from 'lucide-react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { resolveNoveltyDaysRemaining } from '@/lib/products/novelty-days';
@@ -56,6 +56,11 @@ interface ProductCardImageProps {
   activeColorName?: string | null;
   /** Color-specific image URL (may differ from cardImageUrl when a color is selected) */
   colorSpecificImage?: string | null;
+  /**
+   * Imagem da cor escolhida na bolinha (ColorSwatchPicker V2). Quando presente, manda na foto do card:
+   * vence a miniatura do mini-carrossel e desliga a foto "todas as cores" do hover.
+   */
+  selectedColorImage?: string | null;
   /** Whether the main image has finished loading */
   imageLoaded: boolean;
   /** Whether the card is currently hovered */
@@ -98,6 +103,7 @@ export const ProductCardImage = memo(
     cardSrcSet,
     activeColorName: _activeColorName,
     colorSpecificImage: _colorSpecificImage,
+    selectedColorImage = null,
     imageLoaded: _imageLoaded,
     isHovered,
     computedImageScale,
@@ -118,8 +124,11 @@ export const ProductCardImage = memo(
   }: ProductCardImageProps) => {
     // Resolve the active image: prefer the variant-specific image (if a color is
     // selected in the carousel), otherwise fall back to the card image URL.
-    const activeVariant = hasMultipleVariants ? allMatchingVariants[safeVariantIdx] : null;
-    const activeSrc = activeVariant?.image || cardImageUrl;
+    // GUARD: cor escolhida na bolinha vence o mini-carrossel. Antes, o item 0 do carrossel (miniatura carregada no
+    // hover) prendia a foto na primeira cor: o clique trocava o estoque e nao a imagem.
+    const activeVariant =
+      hasMultipleVariants && !selectedColorImage ? allMatchingVariants[safeVariantIdx] : null;
+    const activeSrc = selectedColorImage || activeVariant?.image || cardImageUrl;
 
     // ───────────────────────────────────────────────────────────────────────
     // Hover image: set_image_url (todas as cores juntas)
@@ -130,7 +139,7 @@ export const ProductCardImage = memo(
     // ───────────────────────────────────────────────────────────────────────
     const setImageRaw = product.set_image_url ?? null;
     const setImageSrc = setImageRaw ? getCdnUrl(setImageRaw, 'card') : null;
-    const hasSetHover = Boolean(setImageSrc) && !hasMultipleVariants;
+    const hasSetHover = Boolean(setImageSrc) && !hasMultipleVariants && !selectedColorImage;
 
     // Derive badge flags from the product object
     const featured = product.featured;
@@ -138,6 +147,7 @@ export const ProductCardImage = memo(
     const isKit = isProductKit(product, { categoryName, categoryPath });
     const onSale = product.onSale;
     const hasPackaging = product.hasCommercialPackaging === true;
+    const hasVideo = product.hasVideo === true;
     // Status de estoque para badges. Fallback defensivo: quando `product.stockStatus`
     // vem ausente/inválido ou divergente de `product.stock` (ex.: marcado como
     // "low-stock" porém quantidade = 0), derivamos do número via SSOT
@@ -212,7 +222,7 @@ export const ProductCardImage = memo(
                     // de chegar ao browser. Sem isso, OptimizedImage tentava carregar
                     // diretamente a URL original → bloqueada por CORS policy.
                     getProxiedImageUrl(
-                      deriveOriginalUrl(activeSrc) || product.primary_image_fallback_url
+                      deriveOriginalUrl(activeSrc) || product.primary_image_fallback_url,
                     ) || null
                   }
                   blurhash={cardImageBlurhash}
@@ -305,6 +315,18 @@ export const ProductCardImage = memo(
                 }}
                 onClick={() => onStatusClick?.('packaging')}
               />
+            )}
+
+            {hasVideo && (
+              <Badge
+                variant="secondary"
+                className="gap-1 px-1.5 py-0.5 text-[10px]"
+                aria-label="Produto com vídeo"
+                data-testid="card-video-badge"
+              >
+                <Video className="h-3 w-3" aria-hidden="true" />
+                Vídeo
+              </Badge>
             )}
           </div>
 

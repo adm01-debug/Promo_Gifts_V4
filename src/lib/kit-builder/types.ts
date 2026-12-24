@@ -101,6 +101,12 @@ export interface KitItem {
   personalizationNotes?: string;
   // Variantes permitidas para troca
   allowedVariantIds?: string[];
+  /**
+   * The product itself has colour/size variants in the catalog (`products.colors`).
+   * Used to offer the variant selector when the composition carries no
+   * `allowed_variant_ids`, which is the normal case in production.
+   */
+  hasVariantOptions?: boolean;
   // Personalização configurada
   personalization?: KitItemPersonalization;
 }
@@ -117,6 +123,14 @@ export interface KitItemPersonalization {
   positionCode?: string;
   /** Human-readable application area. Kept separately from `position` for legacy snapshots. */
   positionName?: string;
+  /**
+   * Posição da arte na face do produto, em % (0–100), como a edge `generate-mockup`
+   * consome (`positionX`/`positionY`). Sem valor, a arte fica no centro (50/50).
+   * Antes o mockup aprovava sempre no centro, ignorando o local escolhido pelo
+   * vendedor; agora a posição escolhida vai no payload e no registro do mockup.
+   */
+  artPositionX?: number;
+  artPositionY?: number;
   /** @deprecated Legacy display-only area name; use positionCode/positionName for new writes. */
   position?: string;
   /**
@@ -137,6 +151,11 @@ export interface KitItemPersonalization {
   totalPrice?: number;
   /** Exact quantity used by the RPC. A different quantity invalidates all persisted prices. */
   pricedQuantity?: number;
+  /**
+   * Medida digitada acima do máximo da técnica/área. Bloqueia a revisão do kit
+   * enquanto o vendedor não corrigir; o valor usado no preço já vai limitado.
+   */
+  dimensionIssue?: string;
 }
 
 export interface KitPersonalization {
@@ -202,6 +221,40 @@ export interface KitState {
   // Status
   isValid: boolean;
   validationErrors: string[];
+  /**
+   * Mesmas pendências de `validationErrors`, tipadas (categoria + destino de
+   * correção). Opcional para não quebrar estados montados fora do builder.
+   */
+  validationIssues?: KitValidationIssue[];
+}
+
+/** Categoria de uma pendência que impede revisar/orçar o kit. */
+export type KitValidationCategory = 'cadastral' | 'financeira' | 'fisica' | 'personalizacao';
+
+/** Passo do builder onde a pendência é corrigida. */
+export type KitValidationTarget = 'box' | 'items' | 'personalization';
+
+export type KitValidationCode =
+  | 'box_dimensions_unknown'
+  | 'box_missing'
+  | 'item_dimensions_unknown'
+  | 'item_incompatible'
+  | 'items_missing'
+  | 'kit_name_missing'
+  | 'personalization_dimension_exceeded'
+  | 'personalization_incomplete'
+  | 'personalization_price_pending'
+  | 'price_unknown'
+  | 'volume_exceeded'
+  | 'weight_exceeded';
+
+export interface KitValidationIssue {
+  code: KitValidationCode;
+  category: KitValidationCategory;
+  message: string;
+  target: KitValidationTarget;
+  /** Linha da composição envolvida, quando a pendência é de um item. */
+  lineId?: string;
 }
 
 // ============================================
@@ -327,11 +380,6 @@ export interface ExternalProductForKit {
   id: string;
   name: string;
   sku: string;
-  /**
-   * Legacy fallback retained only for isolated fixtures and historical rows.
-   * The public Gold product view exposes `sale_price`, not `base_price`.
-   */
-  base_price?: number | null;
   sale_price?: number | null;
   image_url: string | null;
   primary_image_url: string | null;
@@ -368,6 +416,8 @@ export interface ExternalProductForKit {
   box_length_cm?: number | null;
   box_width_cm?: number | null;
   box_height_cm?: number | null;
+  // Carga útil máxima da caixa de brinde em kg (fonte do maxWeight, D1 2026-11-21)
+  box_weight_kg?: number | null;
   internal_length_cm?: number | null;
   internal_width_cm?: number | null;
   internal_height_cm?: number | null;

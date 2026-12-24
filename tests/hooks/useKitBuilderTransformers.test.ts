@@ -6,8 +6,7 @@ const product = (overrides: Partial<ExternalProductForKit> = {}): ExternalProduc
   id: 'product-1',
   name: 'Garrafa',
   sku: 'GAR-01',
-  base_price: 42.5,
-  sale_price: null,
+  sale_price: 42.5,
   image_url: null,
   primary_image_url: null,
   width_cm: 7,
@@ -17,12 +16,11 @@ const product = (overrides: Partial<ExternalProductForKit> = {}): ExternalProduc
   category_name: 'Bebidas',
   allows_personalization: true,
   is_replaceable: true,
-  allowed_variant_ids: ['variant-black', 'variant-blue'],
   ...overrides,
 });
 
 describe('transformToKitItem', () => {
-  it('preserva categoria, preço-base e metadados explícitos do catálogo', () => {
+  it('preserva categoria, preço de venda e metadados explícitos do catálogo', () => {
     const item = transformToKitItem(product());
     expect(item).not.toBeNull();
     if (!item) throw new Error('Expected a priced catalog product');
@@ -31,7 +29,6 @@ describe('transformToKitItem', () => {
     expect(item.category).toBe('Bebidas');
     expect(item.allowsPersonalization).toBe(true);
     expect(item.isReplaceable).toBe(true);
-    expect(item.allowedVariantIds).toEqual(['variant-black', 'variant-blue']);
   });
 
   it('não presume permissão de personalização quando o catálogo não a declarou', () => {
@@ -44,8 +41,13 @@ describe('transformToKitItem', () => {
 
   it('does not convert an absent sale price into a free kit item', () => {
     expect(
-      transformToKitItem(product({ sale_price: undefined, base_price: undefined })),
+      transformToKitItem(product({ sale_price: undefined })),
     ).toBeNull();
+  });
+
+  it('não usa preço-base legado quando falta sale_price (fonte única = sale_price)', () => {
+    const legacy = { ...product({ sale_price: null }), base_price: 42.5 } as ExternalProductForKit;
+    expect(transformToKitItem(legacy)).toBeNull();
   });
 
   it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(

@@ -26,7 +26,7 @@ type Map = Record<string, boolean>;
  * — após migrar, remove as chaves legadas. Exportada para uso em testes.
  */
 export function migrateLegacyCollapseKeys(storage: Storage = window.localStorage): Map {
-  let merged: Map = {};
+  let merged: Map;
   try {
     const rawNew = storage.getItem(LS_KEY);
     merged = rawNew ? (JSON.parse(rawNew) as Map) : {};

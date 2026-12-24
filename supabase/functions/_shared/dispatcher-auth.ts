@@ -21,8 +21,10 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-export type AppRole = "dev" | "supervisor" | "agente";
-const ROLE_RANK: Record<AppRole, number> = { agente: 1, supervisor: 2, dev: 3 };
+// Modelo de papeis canonico em _shared/roles.ts (cobre os 7 valores do enum
+// `app_role`). Re-exportado aqui por compatibilidade dos consumidores.
+import { APP_ROLES, ROLE_RANK, type AppRole } from "./roles.ts";
+export { ROLE_RANK, type AppRole } from "./roles.ts";
 
 export type DispatcherAuthMode = "secret" | "user_jwt";
 export type CronAuthMode = "secret" | "secret_vault";
@@ -184,7 +186,7 @@ export async function authorizeDispatcher(
       return { ok: false, response: jsonResponse({ error: "role_lookup_failed" }, 500, corsHeaders) };
     }
 
-    const userRoles = (roles ?? []).map((r) => r.role as AppRole).filter((r) => r in ROLE_RANK);
+    const userRoles = (roles ?? []).map((r) => r.role as AppRole).filter((r) => (APP_ROLES as readonly string[]).includes(r));
     const highestRole: AppRole | null = userRoles.length
       ? userRoles.reduce<AppRole>((acc, r) => (ROLE_RANK[r] > ROLE_RANK[acc] ? r : acc), userRoles[0])
       : null;

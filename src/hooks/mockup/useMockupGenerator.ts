@@ -38,6 +38,7 @@ import {
   generateMockupApi,
   downloadMockupAsPdf,
   deleteMockupFromDb,
+  isMockupInUseError,
 } from '@/hooks/mockup/mockupGenerationService';
 import { fetchRecentMockupHistory } from '@/hooks/mockup/mockupHistoryAdapter';
 import { buildHistoryClients } from '@/hooks/mockup/mockupHistoryClients';
@@ -641,7 +642,11 @@ export function useMockupGenerator() {
       toast.success('Mockup excluído');
     } catch (error) {
       logger.error('Error deleting mockup:', error);
-      toast.error('Erro ao excluir mockup');
+      if (isMockupInUseError(error)) {
+        toast.error('Mockup em uso', { description: error.message });
+      } else {
+        toast.error('Erro ao excluir mockup');
+      }
     } finally {
       setDeleteDialogOpen(false);
       setMockupToDelete(null);

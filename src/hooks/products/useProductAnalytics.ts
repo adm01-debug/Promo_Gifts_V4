@@ -53,13 +53,17 @@ export function useProductAnalytics() {
       if (!user?.id || !searchTerm.trim()) return;
 
       try {
-        // BUG-ANALYTICS-SEARCH-SILENT-FAIL FIX: bare await swallowed RLS/constraint errors.
-        const { error: searchErr } = await supabase.from('search_analytics').insert({
-          search_term: searchTerm.toLowerCase().trim(),
-          results_count: resultsCount,
-          user_id: user.id,
+        // O insert direto em search_analytics pulava fn_log_search_analytics e deixava
+        // user_search_history (historico pessoal) sempre vazia. A RPC faz o insert em
+        // search_analytics, o upsert no historico, o debounce por termo+usuario e
+        // sanitiza results_count (>2000 vira o sentinel -1 que a BI ja filtra).
+        // BUG-ANALYTICS-SEARCH-SILENT-FAIL FIX: Supabase JS v2 nao lanca para erro de DB.
+        const { error: searchErr } = await supabase.rpc('fn_log_search_analytics', {
+          p_search_term: searchTerm,
+          p_results_count: resultsCount,
+          p_search_context: 'catalog',
         });
-        if (searchErr) logger.warn('[analytics] trackSearch insert failed', searchErr);
+        if (searchErr) logger.warn('[analytics] trackSearch rpc failed', searchErr);
       } catch (error) {
         logger.warn('[analytics] trackSearch unexpected error', error);
       }

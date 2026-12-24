@@ -15,17 +15,22 @@
  *   BUG-27: handlePageChange passa advancedFilters explicitamente (não depende de closure)
  *   BUG-29: comentário no useEffect inicial com [] documenta a intencionalidade
  */
-import { dbInvokeSingle, dbInvokeDelete } from '@/lib/db/postgrest';
+import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
-import { useAuditLog } from '@/hooks/admin';
+import { useProductDeactivationRequest } from './useProductDeactivationRequest';
 import type { ProductFilters } from '../products/ProductFiltersBar';
 import type { ExternalProduct } from '@/types/external-db';
 
 import { logger } from '@/lib/logger';
 const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
+
+export {
+  DELETE_BUTTON_DEACTIVATION_REASON,
+  deactivationRequestErrorMessage,
+} from './useProductDeactivationRequest';
 
 export interface AdminProduct {
   id: string;
@@ -148,7 +153,6 @@ export function useProductsManager() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<AdminProduct | null>(null);
 
-  const { logAction } = useAuditLog();
   const totalPages = totalCount ? Math.ceil(totalCount / pageSize) : 1;
   const fetchSeqRef = useRef(0);
 
@@ -173,6 +177,21 @@ export function useProductsManager() {
           serverFilters.is_active = activeFilters.is_active;
           serverFilters.active = activeFilters.is_active;
         }
+        // Pre?o e kit v?o na consulta: antes eram aplicados s? na p?gina carregada, ent?o o
+        // resultado e a contagem ignoravam o resto do cat?logo. `between` aceita piso/teto na
+        // mesma coluna; limite ausente n?o vira predicado daquele lado.
+        const priceMin =
+          typeof activeFilters.price_min === 'number' && activeFilters.price_min > 0
+            ? activeFilters.price_min
+            : null;
+        const priceMax =
+          typeof activeFilters.price_max === 'number' && activeFilters.price_max > 0
+            ? activeFilters.price_max
+            : null;
+        if (priceMin !== null || priceMax !== null) {
+          serverFilters.sale_price = { op: 'between', value: [priceMin, priceMax] };
+        }
+        if (activeFilters.is_kit) serverFilters.is_kit = true;
 
         const result = await fetchPromobrindProducts({
           search: search || undefined,
@@ -341,6 +360,8 @@ export function useProductsManager() {
     [pageSize, searchTerm, fetchProducts],
   );
 
+  // Rede de seguran?a: o servidor j? entrega filtrado (resultado e contagem no cat?logo
+  // inteiro), mas manter o corte local protege contra payload divergente do fornecedor.
   const displayedProducts = useMemo(() => {
     let filtered = products;
     const { price_min, price_max, is_kit } = advancedFilters;
@@ -374,29 +395,8 @@ export function useProductsManager() {
     setIsDeleteOpen(true);
   };
 
-  const handleDelete = async () => {
-    if (!selectedProduct) return;
-    try {
-      await dbInvokeDelete({ table: 'products', id: selectedProduct.id });
-      await logAction({
-        action: 'DELETE',
-        entityType: 'products',
-        entityId: selectedProduct.id,
-        oldValues: {
-          sku: selectedProduct.sku,
-          name: selectedProduct.name,
-          price: selectedProduct.price,
-        },
-        newValues: null,
-      });
-      toast.success('Produto excluído com sucesso');
-      setIsDeleteOpen(false);
-      fetchProducts(currentPage, pageSize, searchTerm);
-    } catch (error: unknown) {
-      logger.error('Error deleting product:', error);
-      toast.error('Erro ao excluir produto');
-    }
-  };
+  // Não apaga: cria um pedido de desativação pendente (aguarda aprovação humana).
+  const handleDelete = useProductDeactivationRequest(selectedProduct, setIsDeleteOpen);
 
   const toggleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {

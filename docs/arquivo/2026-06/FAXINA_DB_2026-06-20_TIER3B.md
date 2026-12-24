@@ -2,7 +2,7 @@
 
 **Projeto:** `doufsxqlfjyuvxuezpln` (Gestão de Produtos — SSOT de produção)
 **Continuação de:** `FAXINA_DB_2026-06-20.md` (Tier 1) e `FAXINA_DB_2026-06-20_TIER3.md` (Tier 3).
-**Migration:** `supabase/migrations/20260620190000_faxina_tier3b_b1_archive_dead_fns_views.sql`
+**Migration:** `supabase/migrations/20260620190002_faxina_tier3b_b1_archive_dead_fns_views.sql`
 **Reversão:** `scripts/faxina-rollback.sql` (dirigida por `archive._cleanup_manifest`).
 
 ---

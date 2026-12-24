@@ -31,12 +31,17 @@ import {
   Loader2,
   Clock,
   Zap,
+  History,
+  ChevronDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
+  OPTIMIZATION_RUNS_LIMIT,
   useOptimizationQueue,
+  useOptimizationRuns,
   type OptimizationItem,
 } from '@/pages/admin/telemetry/useOptimizationQueue';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -68,21 +73,122 @@ const OPTIMIZATION_STATUS_CONFIG: Record<
   skipped: { label: 'Ignorado', cls: 'bg-muted text-muted-foreground', Icon: Clock },
 };
 
-function StatusBadge({ status }: { status: OptimizationItem['status'] }) {
+function isOptimizationStatus(status: string): status is OptimizationItem['status'] {
+  return Object.hasOwn(OPTIMIZATION_STATUS_CONFIG, status);
+}
+
+function StatusBadge({ status }: { status: string }) {
   // Fallback defensivo para status fora do union (pode acontecer com dados
   // legados, hooks mockados parcialmente em testes, ou novos status no DB
   // antes do client ser atualizado).
-  const entry = OPTIMIZATION_STATUS_CONFIG[status] ?? {
-    label: String(status ?? '—'),
-    cls: 'bg-muted text-muted-foreground',
-    Icon: Clock,
-  };
+  const entry = isOptimizationStatus(status)
+    ? OPTIMIZATION_STATUS_CONFIG[status]
+    : {
+        label: String(status ?? '—'),
+        cls: 'bg-muted text-muted-foreground',
+        Icon: Clock,
+      };
   const { label, cls, Icon } = entry;
   return (
     <Badge variant="outline" className={cn('gap-1 text-[10px]', cls)}>
       <Icon className={cn('h-3 w-3', status === 'running' && 'animate-spin')} aria-hidden />
       {label}
     </Badge>
+  );
+}
+
+function formatRunDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR');
+}
+
+function formatRunDuration(ms: number | null): string {
+  if (ms === null || ms === undefined) return '—';
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`;
+}
+
+/** Histórico imutável de execuções (optimization_queue_runs), carregado só quando expandido. */
+function OptimizationRunsHistory({ titles }: { titles: Map<string, string> }) {
+  const [open, setOpen] = useState(false);
+  const { data: runs = [], isLoading, isError, error, refetch } = useOptimizationRuns(open);
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen} className="mt-4 border-t pt-3">
+      <CollapsibleTrigger asChild>
+        <Button variant="ghost" size="sm" className="gap-1.5 text-xs">
+          <History className="h-3.5 w-3.5" />
+          Histórico de execuções
+          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} />
+        </Button>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-2">
+        {isLoading ? (
+          <p className="py-2 text-xs text-muted-foreground">Carregando histórico…</p>
+        ) : isError ? (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+          >
+            <span>
+              Falha ao carregar o histórico:{' '}
+              {error instanceof Error ? error.message : 'erro desconhecido'}
+            </span>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar de novo
+            </Button>
+          </div>
+        ) : runs.length === 0 ? (
+          <p className="py-2 text-xs text-muted-foreground">Nenhuma execução registrada.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <p className="mb-1 text-[11px] text-muted-foreground">
+              Últimas {OPTIMIZATION_RUNS_LIMIT} execuções
+            </p>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b bg-muted/30">
+                  {['Data', 'Item', 'Status', 'Guardrail', 'Duração', 'Executor', 'Notas'].map(
+                    (h) => (
+                      <th
+                        key={h}
+                        className="p-2 text-left text-xs font-medium text-muted-foreground"
+                      >
+                        {h}
+                      </th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {runs.map((run) => (
+                  <tr key={run.id} className="border-b border-border/30">
+                    <td className="whitespace-nowrap p-2 text-[11px] text-muted-foreground">
+                      {formatRunDate(run.created_at)}
+                    </td>
+                    <td className="p-2 text-xs font-medium">
+                      {titles.get(run.queue_id) ?? 'Item removido da fila'}
+                    </td>
+                    <td className="p-2">
+                      <StatusBadge status={run.status} />
+                    </td>
+                    <td className="p-2 text-xs text-muted-foreground">
+                      {run.guardrail_status ?? '—'}
+                    </td>
+                    <td className="p-2 text-xs tabular-nums text-muted-foreground">
+                      {formatRunDuration(run.duration_ms)}
+                    </td>
+                    <td className="p-2 font-mono text-[11px] text-muted-foreground">
+                      {run.executed_by ? run.executed_by.slice(0, 8) : '—'}
+                    </td>
+                    <td className="p-2 text-[11px] text-muted-foreground">{run.notes ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
@@ -341,6 +447,7 @@ export function OptimizationQueuePanel() {
             </table>
           </div>
         )}
+        <OptimizationRunsHistory titles={new Map(items.map((it) => [it.id, it.title]))} />
       </CardContent>
     </Card>
   );

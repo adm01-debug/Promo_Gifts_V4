@@ -213,9 +213,12 @@ export function buildAuthedRouteSuite(spec: AuthedRouteSpec) {
       // REST projection can also be a column/RLS denial while the session is
       // still valid; that must surface an actionable catalog error, not force
       // a misleading logout assertion.
+      // A mensagem renderizada varia por tela: "Falha ao carregar estoque",
+      // "Erro ao carregar", "Acesso negado", etc. O critério é que a tela
+      // exponha um estado de erro acionável em vez de ficar vazia/muda.
       const expectedCopy = spec.primary.kind === "fn"
-        ? /sessão|login|autentica/i
-        : /acesso|não foi possível|tente novamente|erro/i;
+        ? /sessão|login|autentica|falha|erro/i
+        : /acesso|não foi possível|tente novamente|tentar novamente|falha|erro/i;
       const msg = await page.getByText(expectedCopy).first().isVisible().catch(() => false);
       expect(redirected || msg).toBeTruthy();
     });

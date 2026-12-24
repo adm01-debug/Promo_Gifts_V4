@@ -450,6 +450,7 @@ export function auditSupabaseReferences(references, catalog) {
   const dynamicSeen = new Map();
   const errors = [];
   const acknowledged = [];
+  const consumedExceptions = new Set();
 
   for (const reference of literal) {
     const available = reference.kind === 'relation'
@@ -465,6 +466,7 @@ export function auditSupabaseReferences(references, catalog) {
     const occurrence = (literalSeen.get(key) ?? 0) + 1;
     literalSeen.set(key, occurrence);
     if (budget >= occurrence) {
+      consumedExceptions.add(key);
       acknowledged.push({ ...reference, reason: 'known_exception' });
     } else {
       errors.push({ ...reference, reason: 'missing_catalog_object' });
@@ -483,13 +485,19 @@ export function auditSupabaseReferences(references, catalog) {
     }
   }
 
+  const orphanExceptions = (normalizedCatalog.exceptions ?? [])
+    .filter((entry) => !consumedExceptions.has(`${entry.kind}|${entry.name}|${entry.file}`))
+    .map((entry) => ({ kind: entry.kind, name: entry.name, file: entry.file }));
+
   const ignored = references.filter((reference) => reference.classification !== 'canonical');
   return {
-    ok: errors.length === 0,
+    ok: errors.length === 0 && orphanExceptions.length === 0,
     errors,
     acknowledged,
+    orphanExceptions,
     ignored,
     summary: {
+      orphan_exceptions: orphanExceptions.length,
       scanned: references.length,
       canonical_literals: literal.length,
       canonical_dynamic: dynamic.length,
@@ -529,6 +537,16 @@ export function runCli({ root = ROOT, catalogPath = DEFAULT_CATALOG_PATH, json =
   );
   if (audit.acknowledged.length) {
     console.warn(`⚠️ ${audit.acknowledged.length} ocorrência(s) legada(s) reconhecida(s) pelo catálogo temporário.`);
+  }
+  if (audit.orphanExceptions.length) {
+    console.error(`\n❌ ${audit.orphanExceptions.length} exceção(ões) órfã(s) no catálogo (objeto já catalogado ou referência inexistente):`);
+    for (const orphan of audit.orphanExceptions) {
+      console.error(`  ${orphan.file} → ${orphan.kind} ${orphan.name}`);
+    }
+    console.error(
+      '\nRemova a exceção: ela não é consumida e mascara a evidência de que o objeto existe. ' +
+        'Exceção só vale para objeto realmente ausente do catálogo e ainda referenciado pelo arquivo.\n',
+    );
   }
   if (audit.errors.length) {
     console.error(`\n❌ ${audit.errors.length} referência(s) Supabase não coberta(s) pelo catálogo:`);

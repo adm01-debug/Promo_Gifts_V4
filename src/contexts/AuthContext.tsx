@@ -46,6 +46,7 @@ export interface Profile {
   full_name: string | null;
   role: string | null;
   avatar_url: string | null;
+  avatar_path?: string | null; // bucket privado `avatars` — exibe via URL assinada
   phone: string | null;
   department: string | null;
   is_active: boolean | null;

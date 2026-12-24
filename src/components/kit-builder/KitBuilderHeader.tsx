@@ -27,7 +27,9 @@ import {
   AlertTriangle,
   type LucideIcon,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { KitCollaborationDialog } from '@/components/kit-builder/KitCollaborationDialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -54,6 +56,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { KitAIPromptDialog } from '@/components/kit-builder/KitAIPromptDialog';
 import { KitIdentityPicker } from '@/components/kit-builder/KitIdentityPicker';
+import { IdentitySuggestionButton } from '@/components/kit-builder/IdentitySuggestionButton';
 import { useRBAC } from '@/hooks/auth';
 import { useTemplateSnapshot } from '@/hooks/kit-builder';
 import type {
@@ -99,7 +102,13 @@ interface KitBuilderHeaderProps {
   isAutoSaving: boolean;
   lastSavedAt: Date | null;
   autoSaveError?: string | null;
-  onRetryAutoSave?: () => void;
+  /**
+   * True when the last autosave failed with a PostgreSQL serialization
+   * conflict (another user saved the same kit first). The retry replays the
+   * pending snapshot against the revision the database now holds.
+   */
+  isConflictError?: boolean;
+  onRetryAutoSave?: () => Promise<void> | void;
   hasContent: boolean;
   isExistingKit: boolean;
   canUndo: boolean;
@@ -117,8 +126,12 @@ interface KitBuilderHeaderProps {
     composition: KitAIComposition,
     requestedQuantity?: number,
   ) => void;
+  /** Adds the AI suggestion to the kit that is already built. */
+  onAIAppend?: (suggestion: KitAISuggestionBrief, composition: KitAIComposition) => void;
   /** Full kit state — used by admin "Save as system template" snapshot. */
   kitState?: KitState;
+  /** Quantidade escolhida no builder, usada ao salvar uma variante (P/M/G). */
+  kitQuantity?: number;
   /** When set, header indicates we are editing a system template (admin mode). */
   templateId?: string;
   currentKitId?: string;
@@ -134,6 +147,7 @@ export function KitBuilderHeader({
   isAutoSaving,
   lastSavedAt,
   autoSaveError,
+  isConflictError = false,
   onRetryAutoSave,
   hasContent,
   isExistingKit,
@@ -146,16 +160,19 @@ export function KitBuilderHeader({
   onRedo,
   onReset,
   onAIApply,
+  onAIAppend,
   aiCatalogItems,
   aiCatalogBoxes,
   kitState,
+  kitQuantity,
   templateId,
-  currentKitId: _currentKitId,
+  currentKitId,
   currentStep,
 }: KitBuilderHeaderProps) {
   const navigate = useNavigate();
   const { isAdmin } = useRBAC();
   const { saveAsTemplate, isSavingTemplate } = useTemplateSnapshot();
+  const [collaborationOpen, setCollaborationOpen] = useState(false);
   const SaveIcon = isSaving ? Loader2 : lastSavedAt && !isAutoSaving ? Check : Save;
 
   const identityColor = identity?.color || '#3B82F6';
@@ -259,10 +276,32 @@ export function KitBuilderHeader({
                   variant="outline"
                   size="sm"
                   className="h-5 gap-1 border-warning/40 px-1.5 text-[10px] text-warning hover:text-warning"
-                  onClick={onRetryAutoSave}
-                  title={autoSaveError}
+                  onClick={() => {
+                    onRetryAutoSave?.();
+                  }}
+                  title={
+                    isConflictError
+                      ? 'Outro usuário salvou este kit antes. As suas últimas alterações ainda não foram gravadas.'
+                      : autoSaveError
+                  }
+                  aria-label={
+                    isConflictError
+                      ? 'Conflito de edição: tentar salvar novamente'
+                      : 'Rascunho não salvo: tentar salvar novamente'
+                  }
+                  data-testid={
+                    isConflictError ? 'kit-autosave-conflict-banner' : 'kit-autosave-error-banner'
+                  }
                 >
-                  <AlertTriangle className="h-2.5 w-2.5" /> Rascunho não salvo — tentar novamente
+                  {isConflictError ? (
+                    <>
+                      <AlertTriangle className="h-2.5 w-2.5" /> Conflito de edição — tentar novamente
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle className="h-2.5 w-2.5" /> Rascunho não salvo — tentar novamente
+                    </>
+                  )}
                 </Button>
               )}
               {isValid && hasContent && !isAutoSaving && (
@@ -310,6 +349,22 @@ export function KitBuilderHeader({
 
             <KitIdentityPicker identity={identity} onChange={onIdentityChange} />
 
+            <IdentitySuggestionButton
+              kitName={kitName}
+              items={kitState?.items ?? []}
+              description={identity?.description}
+              current={identity}
+              onApply={(next) =>
+                onIdentityChange({
+                  color: next.color ?? identity?.color ?? '#3B82F6',
+                  icon: next.icon ?? identity?.icon ?? 'Package',
+                  tag: next.tag ?? identity?.tag ?? '',
+                  description: identity?.description ?? '',
+                  isFavorite: identity?.isFavorite ?? false,
+                })
+              }
+            />
+
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -327,6 +382,27 @@ export function KitBuilderHeader({
                 <TooltipContent>Abrir biblioteca de kits</TooltipContent>
               </Tooltip>
             </TooltipProvider>
+
+            {currentKitId && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCollaborationOpen(true)}
+                      className="gap-2"
+                      aria-label="Abrir colaboração do kit"
+                      data-testid="kit-collaboration-trigger"
+                    >
+                      <Users className="h-4 w-4" />
+                      <span className="hidden md:inline">Colaboração</span>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>Convidar colaboradores e ver comentários</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
 
             {isAdmin && kitState && hasContent && (
               <TooltipProvider>
@@ -401,11 +477,21 @@ export function KitBuilderHeader({
                 catalogBoxes={aiCatalogBoxes}
                 hasExistingItems={hasContent}
                 onApply={onAIApply}
+                onAppend={onAIAppend}
               />
             </div>
           </div>
         </div>
       </div>
+      {currentKitId && (
+        <KitCollaborationDialog
+          open={collaborationOpen}
+          onOpenChange={setCollaborationOpen}
+          kitId={currentKitId}
+          kitState={kitState}
+          kitQuantity={kitQuantity}
+        />
+      )}
     </header>
   );
 }

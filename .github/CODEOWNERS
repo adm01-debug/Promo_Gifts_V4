@@ -79,7 +79,6 @@ e2e/**/*-snapshots/                            @adm01-debug
 # (E72 — garante que nenhum PR altere migrations sem revisão)
 # ============================================================
 supabase/migrations/                           @adm01-debug
-supabase/MIGRATIONS_SYNC_LOG.md               @adm01-debug
 supabase/baseline/                             @adm01-debug
 scripts/drift-baseline.mjs                     @adm01-debug
 docs/db/                                       @adm01-debug
@@ -109,3 +108,9 @@ src/types/                                      @adm01-debug
 # Catch-all: qualquer arquivo não coberto pelas regras acima requer aprovação.
 # Garante que src/components, src/hooks, src/pages, src/services tenham dono.
 *                                               @adm01-debug
+
+# Registro de migrations SEM dono (decisão do dono, 08/12/2026): os recibos do db-apply-migration.yml
+# (PR do github-actions que só toca este arquivo) entram sozinhos com o CI verde, sem clique.
+# Fica DEPOIS do catch-all de propósito: no CODEOWNERS vale a última regra que casa.
+# PR de agente continua exigindo o dono porque toda migration nova toca supabase/migrations/.
+supabase/MIGRATIONS_SYNC_LOG.md

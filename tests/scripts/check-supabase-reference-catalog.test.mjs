@@ -102,6 +102,50 @@ describe('check-supabase-reference-catalog', () => {
     ]);
   });
 
+  it('falha com exceção órfã: objeto já catalogado ou referência que não existe no arquivo', () => {
+    const refs = scanSupabaseReferences(
+      `
+        supabase.from('products');
+      `,
+      'src/hooks/useStock.ts',
+    );
+    const result = auditSupabaseReferences(refs, {
+      relations: ['products', 'stock_notes'],
+      rpcs: [],
+      exceptions: [
+        { kind: 'relation', name: 'stock_notes', file: 'src/hooks/useStock.ts', occurrences: 1 },
+        { kind: 'rpc', name: 'fn_ema_pipeline_health', file: 'src/hooks/useStock.ts', occurrences: 1 },
+      ],
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.summary.orphan_exceptions).toBe(2);
+    expect(result.orphanExceptions.map((entry) => entry.name)).toEqual([
+      'stock_notes',
+      'fn_ema_pipeline_health',
+    ]);
+  });
+
+  it('aceita exceção consumida e não a reporta como órfã', () => {
+    const refs = scanSupabaseReferences(
+      `
+        supabase.from('stock_notes');
+      `,
+      'src/hooks/useStock.ts',
+    );
+    const result = auditSupabaseReferences(refs, {
+      relations: [],
+      rpcs: [],
+      exceptions: [
+        { kind: 'relation', name: 'stock_notes', file: 'src/hooks/useStock.ts', occurrences: 1 },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.orphanExceptions).toEqual([]);
+    expect(result.acknowledged.map((reference) => reference.reason)).toEqual(['known_exception']);
+  });
+
   it('aceita alias apenas pelo wrapper e destino documentados no catálogo', () => {
     const refs = scanSupabaseReferences(
       `

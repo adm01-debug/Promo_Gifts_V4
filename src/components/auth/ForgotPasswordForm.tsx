@@ -30,7 +30,7 @@ const authButtonClass = (...parts: Array<string | false | null | undefined>) =>
 export function ForgotPasswordForm({ onBack }: ForgotPasswordFormProps) {
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { createRequest } = usePasswordResetRequests();
+  const { createRequest } = usePasswordResetRequests({ autoFetch: false });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 

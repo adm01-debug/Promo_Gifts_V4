@@ -10,7 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ProductsProvider } from '@/contexts/ProductsContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
-import React from 'react';
+import type React from 'react';
 
 // Mock @/hooks/products como módulo SINTÉTICO (sem importActual — Supabase
 // clients e queries fazem worker OOM). Todos os hooks que useCatalogState

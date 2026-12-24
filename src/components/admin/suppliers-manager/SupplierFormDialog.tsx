@@ -30,7 +30,7 @@ import { applyPixMask, pixPlaceholder, validatePixKey } from '@/utils/pixMask';
 import { type Supplier, type SupplierContact, type PixKey, CONTACT_ROLES } from './types';
 import { SupplierBasicTab } from './SupplierBasicTab';
 import { SupplierAddressTab } from './SupplierAddressTab';
-import React from 'react';
+import type React from 'react';
 
 interface SupplierFormDialogProps {
   editingSupplier: Partial<Supplier> | null;

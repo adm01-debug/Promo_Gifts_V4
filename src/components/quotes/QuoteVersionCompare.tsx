@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
@@ -19,6 +19,8 @@ import { ptBR } from 'date-fns/locale';
 import type { QuoteVersion } from '@/hooks/quotes';
 import { getQuoteStatusLabel } from '@/lib/quote-status-config';
 import { formatCurrency } from '@/lib/format';
+import { parseStoredFreightPlan } from '@/lib/freight';
+import type { Json } from '@/integrations/supabase/types';
 
 interface QuoteItem {
   id: string;
@@ -44,6 +46,7 @@ interface QuoteDetail {
   delivery_time: string | null;
   notes: string | null;
   created_at: string | null;
+  freight_plan?: Json | null;
   items: QuoteItem[];
 }
 
@@ -85,6 +88,30 @@ function DiffBadge({
   );
 }
 
+/** Resumo legível do plano de volumes: "G: 3, P: 1" ou "—". */
+function planSummary(plan: unknown): string {
+  const parsed = parseStoredFreightPlan(plan);
+  if (parsed.status !== 'ok') return '—';
+  const codes = Object.entries(parsed.plan.totals.boxesByCode);
+  if (codes.length === 0) return '—';
+  return codes.map(([code, qty]) => `${code}: ${qty}`).join(', ');
+}
+
+/** Linha de diferença pontual entre dois planos de volumes (string vs string). */
+function PlanDiffRow({ left, right }: { left: unknown; right: unknown }) {
+  const leftSummary = planSummary(left);
+  const rightSummary = planSummary(right);
+  if (leftSummary === rightSummary) return null;
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <span className="text-muted-foreground">Volumes:</span>
+      <span>{leftSummary}</span>
+      <ArrowRight className="h-3 w-3 text-muted-foreground" />
+      <span>{rightSummary}</span>
+    </div>
+  );
+}
+
 export function QuoteVersionCompare({
   open,
   onOpenChange,
@@ -97,6 +124,18 @@ export function QuoteVersionCompare({
   const [rightDetail, setRightDetail] = useState<QuoteDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Guarda de desmontagem: `loadDetails` é assíncrono e o efeito roda a cada
+  // troca de versão. Sair da tela com o fetch em voo fazia `setLoading(false)`
+  // disparar depois do unmount — no navegador é só um warning descartado, mas
+  // em teste vira unhandled rejection e derruba o exit code da suíte.
+  const mountedRef = useRef(true);
+  useEffect(
+    () => () => {
+      mountedRef.current = false;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (versions.length >= 2) {
@@ -125,6 +164,7 @@ export function QuoteVersionCompare({
           return null;
         }),
       ]);
+      if (!mountedRef.current) return;
       if (!left || !right) {
         setLoadError('Não foi possível carregar uma das versões para comparação.');
         toast.error('Falha ao carregar versões para comparação');
@@ -133,10 +173,11 @@ export function QuoteVersionCompare({
       setRightDetail(right);
     } catch (err) {
       logger.error('[QuoteVersionCompare] Unexpected error:', err);
+      if (!mountedRef.current) return;
       setLoadError('Erro inesperado ao comparar versões.');
       toast.error('Erro ao comparar versões');
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
   }
 
@@ -145,7 +186,7 @@ export function QuoteVersionCompare({
       // rls-allow: lookup por id específico; RLS valida ownership
       .from('quotes')
       .select(
-        'id, quote_number, version, status, subtotal, total, discount_amount, discount_percent, shipping_cost, payment_terms, delivery_time, notes, created_at',
+        'id, quote_number, version, status, subtotal, total, discount_amount, discount_percent, shipping_cost, payment_terms, delivery_time, notes, created_at, freight_plan',
       )
       .eq('id', id)
       .single();
@@ -292,6 +333,7 @@ export function QuoteVersionCompare({
                     format={(v) => `${v}%`}
                   />
                 </div>
+                <PlanDiffRow left={leftDetail.freight_plan} right={rightDetail.freight_plan} />
               </CardContent>
             </Card>
 

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema",
+  "description": "SSOT da política de GitHub Actions do repositório (Settings → Actions → General → Actions permissions). Consumido por scripts/check-actions-policy.mjs. Existe porque em 2026-12-01 a política foi para `local_only` e TODA a CI do repo passou a terminar em `startup_failure` por ~7h, sem nenhum check vermelho para avisar — ver docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md.",
+  "enabled": true,
+  "allowed_actions": "selected",
+  "selected_actions": {
+    "github_owned_allowed": true,
+    "verified_allowed": false,
+    "patterns_allowed": [
+      "anchore/sbom-action@*",
+      "crazy-max/ghaction-github-labeler@*",
+      "denoland/setup-deno@*",
+      "dorny/paths-filter@*",
+      "gitleaks/gitleaks-action@*",
+      "googleapis/release-please-action@*",
+      "oven-sh/setup-bun@*",
+      "supabase/setup-cli@*"
+    ],
+    "transitive_patterns": [
+      "oven-sh/setup-bun@*"
+    ]
+  },
+  "_notas": {
+    "allowed_actions": "`selected` é o alvo (AGENTS.md: \"action de terceiro só da lista liberada em Settings → Actions\"). `local_only` recusa `actions/checkout` e derruba 100% dos runs antes de o job iniciar. `all` passaria, mas abre a cadeia de suprimentos do CI (A-35/A-37, E96).",
+    "github_owned_allowed": "cobre `actions/*` e `github/*` (codeql-action), usados em praticamente todo workflow.",
+    "verified_allowed": "false de propósito: o criador verificado do Marketplace é um conjunto aberto; o controle aqui é a lista explícita.",
+    "patterns_allowed": "derivado dos `uses:` de .github/workflows/** e .github/actions/**, MAIS as dependências transitivas das actions permitidas. Toda action de terceiro NOVA precisa entrar aqui E em Settings, senão o workflow que a usa termina em `startup_failure`.",
+    "oven-sh/setup-bun": "NÃO aparece em nenhum `uses:` deste repositório: é dependência INTERNA de `supabase/setup-cli` (action composta). A allowlist do GitHub vale para actions aninhadas também, então sem este padrão o `Gate E40 - Schema Drift Check` morre em `startup_failure` com \"The action oven-sh/setup-bun@... is not allowed\" — medido na PR #4384 em 2026-12-02. `scripts/check-actions-policy.mjs` NÃO consegue descobrir dependências transitivas (vivem no repositório da action de terceiro), então entradas como esta só aparecem empiricamente, quando um job falha. Ao adicionar uma action de terceiro composta, rode o workflow que a usa antes de considerar a allowlist completa."
+  }
+}

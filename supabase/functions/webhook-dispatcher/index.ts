@@ -19,6 +19,12 @@ import { authorizeDispatcher } from "../_shared/dispatcher-auth.ts";
 import { assertSwitchEnabled } from "../_shared/kill_switch.ts";
 import { getCredential } from "../_shared/credentials.ts";
 import { getBreaker } from "../_shared/circuit-breaker.ts";
+// QA Etapa 043 (ACH-009): url-allowlist conectada em modo observador.
+// Registra would-block sem bloquear. Etapa 044 liga o bloqueio efetivo.
+import { validateExternalUrl } from "../_shared/url-allowlist.ts";
+// Métrica por tentativa → webhook_delivery_metrics (painel "Saúde da Aplicação").
+import { endpointHost, recordDeliveryMetric } from "../_shared/delivery-metrics.ts";
+import { getOrCreateRequestId } from "../_shared/request-id.ts";
 
 const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 
@@ -26,6 +32,11 @@ const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 
 // Circuit breaker: 5 falhas consecutivas → desativa o webhook
 const CIRCUIT_BREAKER_THRESHOLD = 5;
+
+// E091 / item 229 do catalogo: fetch de webhook sem timeout pendurava a
+// entrega ate o runtime matar a funcao, e o breaker nunca registrava a falha.
+// Alinhado ao default de `_shared/external-fetch.ts` (10s).
+const WEBHOOK_FETCH_TIMEOUT_MS = 10_000;
 
 async function hmacSign(payload: string, secret: string): Promise<string> {
   const enc = new TextEncoder();
@@ -59,6 +70,8 @@ Deno.serve(async (req) => {
       });
     }
   }
+
+  const requestId = getOrCreateRequestId(req);
 
   try {
     // Validação de contrato (v1 default, v2 via accept-version).
@@ -157,9 +170,30 @@ Deno.serve(async (req) => {
       // fix_version=2026-07-09-webhook-header-compat: lê signature_header do registro (x-webhook-signature para Champions V2)
       const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
       if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
+      // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
+      const _allowlistCheckTest = validateExternalUrl(hook.url);
+      const _hostTest = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
+      if (!_allowlistCheckTest.ok) {
+        console.error(JSON.stringify({
+          level: "error", context: "allowlist", mode: "enforce",
+          verdict: "blocked", host: _hostTest,
+          reason: _allowlistCheckTest.reason, test_mode: true,
+        }));
+        return new Response(JSON.stringify({
+          ok: false,
+          error: "allowlist_blocked",
+          host: _hostTest,
+          reason: _allowlistCheckTest.reason,
+          message: `Destino bloqueado pela allowlist: ${_hostTest}. Adicione o host à allowlist para habilitar entregas.`,
+        }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      } else {
+        console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
+          host: _hostTest, test_mode: true }));
+      }
       const start = Date.now();
       try {
-        const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson });
+        const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
+          signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
         const respText = (await res.text()).slice(0, 4000);
         return new Response(JSON.stringify({
           ok: true,
@@ -273,8 +307,18 @@ Deno.serve(async (req) => {
       try { breakerHost = new URL(hook.url).host; } catch { /* url malformada — cai no fetch e falha */ }
       const breaker = getBreaker(`webhook:${breakerHost}`);
 
+      const metricEndpoint = endpointHost(hook.url);
+      const bodyBytes = new TextEncoder().encode(bodyJson).length;
+      // Uma linha de métrica por tentativa (não lança; ver _shared/delivery-metrics.ts).
+      const track = (m: { http_status?: number | null; duration_ms?: number | null; success: boolean; error_class?: string; error_message?: string }) =>
+        recordDeliveryMetric(supabase, {
+          request_id: requestId, direction: "outbound", source: "webhook-dispatcher",
+          event_type: event, endpoint: metricEndpoint, attempt, payload_bytes: bodyBytes, ...m,
+        });
+
       while (attempt < max && !success) {
         attempt++;
+        let metricRecorded = false;
 
         // Se o circuito está aberto para este host, não tenta a chamada HTTP:
         // registramos falha "circuit_open" na tabela de deliveries e saímos do
@@ -285,6 +329,7 @@ Deno.serve(async (req) => {
             status_code: null, response_body_truncated: "circuit_open",
             attempt, success: false, error_message: `circuit_open:${breakerHost}`,
           });
+          await track({ success: false, error_class: "CircuitOpen", error_message: `circuit_open:${breakerHost}` });
           break;
         }
 
@@ -302,8 +347,37 @@ Deno.serve(async (req) => {
           const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
           if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
 
-          const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson });
+          // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
+          const _allowlistCheck = validateExternalUrl(hook.url);
+          const _host = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
+          if (!_allowlistCheck.ok) {
+            console.error(JSON.stringify({
+              level: "error", context: "allowlist", mode: "enforce",
+              verdict: "blocked", host: _host,
+              reason: _allowlistCheck.reason, webhook_id: hook.id, event,
+            }));
+            await supabase.from("webhook_deliveries").insert({
+              webhook_id: hook.id, event, payload: payload ?? null, payload_hash: phash,
+              status_code: null, response_body_truncated: `allowlist_blocked:${_host}`,
+              attempt, success: false,
+              error_message: `allowlist_blocked: host '${_host}' não está na allowlist. Adicione-o para habilitar entregas.`,
+            });
+            await track({ success: false, error_class: "AllowlistBlocked", error_message: `allowlist_blocked:${_host}` });
+            break; // não tenta retry — a URL é a causa, não a rede
+          } else {
+            console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
+              host: _host, webhook_id: hook.id }));
+          }
+
+          const fetchStartedAt = performance.now();
+          const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
+            signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
           const respText = (await res.text()).slice(0, 4000);
+          metricRecorded = true;
+          await track({
+            http_status: res.status, duration_ms: performance.now() - fetchStartedAt, success: res.ok,
+            error_class: res.ok ? undefined : "HttpError", error_message: res.ok ? undefined : `HTTP ${res.status}`,
+          });
 
           const { error: insertErr } = await supabase.from("webhook_deliveries").insert({
             webhook_id: hook.id,
@@ -352,6 +426,9 @@ Deno.serve(async (req) => {
             status_code: null, response_body_truncated: msg.slice(0, 4000),
             attempt, success: false, error_message: msg,
           });
+          if (!metricRecorded) {
+            await track({ success: false, error_class: err instanceof Error ? err.name : "Error", error_message: msg });
+          }
           if (attempt < max) {
             const delay = (backoff[attempt - 1] ?? 30) * 1000;
             await new Promise((r) => setTimeout(r, delay));

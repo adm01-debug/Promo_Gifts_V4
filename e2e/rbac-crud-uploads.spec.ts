@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures/test-base";
-import { loginAs } from "./helpers/auth";
+import { loginAs, LOGIN_URL_RE } from "./helpers/auth";
 import { gotoAndSettle } from "./helpers/nav";
 import { Sel } from "./fixtures/selectors";
 
@@ -56,7 +56,7 @@ test.describe("RBAC: CRUD & Media Upload Protection", () => {
       const protectedRoutes = ["/admin/cadastros", "/produtos", "/orcamentos"];
       for (const route of protectedRoutes) {
         await page.goto(route);
-        await expect(page).toHaveURL(/\/login/);
+        await expect(page).toHaveURL(LOGIN_URL_RE);
       }
     });
   });

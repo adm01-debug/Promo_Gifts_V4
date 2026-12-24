@@ -1,0 +1,33 @@
+{
+  "onda": "1c",
+  "lido_em": "2026-12-10",
+  "observacao_leitura_1": {
+    "fonte": "git log origin/main (apos git fetch origin main) no worktree",
+    "head_visto": "01d84c4f6",
+    "mensagem": "fix(storage): personalization-images e bucket privado — secure-upload devolvia link morto (#4856)",
+    "ancestrais_proximos_vistos": ["25cde3914 (#4852)", "5cf7fd18c (#4855)", "db7c872f2 (#4857)", "bf8f543f3 (#4858)", "00e5788b0 (#4860)"]
+  },
+  "observacao_leitura_2": {
+    "fonte": "GitHub REST API get_branch + git ls-remote origin main, poucos minutos depois",
+    "head_visto": "6e69ee3971a94c34dd32ebb40b980f3f33f3e2bb",
+    "mensagem": "chore(security): allowlist de falsos positivos em analise-branches e graphify-out (#4542)",
+    "nota": "6e69ee397 e ANCESTRAL do que foi visto na leitura 1 (e o commit anterior a #4536/#4494/#4856/#4852 etc.) — ou seja, a leitura 2 mostra main varios commits ATRAS da leitura 1."
+  },
+  "checks_6e69ee397": [
+    {"nome": "Gate E40 - Schema Drift Check", "status": "completed", "conclusion": "skipped"},
+    {"nome": "Gate 3 - E2E Smoke", "status": "completed", "conclusion": "success"},
+    {"nome": "Gate 1 - Lint + TypeScript", "status": "in_progress", "conclusion": null},
+    {"nome": "Static checks (consolidado)", "status": "completed", "conclusion": "success"},
+    {"nome": "demais 16 checks", "conclusion": "success ou skipped"}
+  ],
+  "combined_status_6e69ee397": {
+    "vercel_deployment": "failure (Deployment has failed — dpl_7F72aBpyJWuGXMSnwT791LwhmESj)",
+    "vercel_deployments_meta": "success (No required projects to validate)"
+  },
+  "anomalia": "CONFIRMADO via GitHub REST compare API (nao e cache/eventual-consistency): GET /repos/adm01-debug/Promo_Gifts_V4/compare/6e69ee3971a94c34dd32ebb40b980f3f33f3e2bb...00e5788b02148a02d21fd54c5615f279c91f2615 devolve status=\"behind\", ahead_by=0, behind_by=8, merge_base_commit=00e5788b0 (ou seja, 00e5788b0 e ancestral comum, e o HEAD atual de main — 6e69ee397 — esta 8 commits ATRAS dele, sem nenhum commit divergente proprio). 00e5788b0 (#4860) foi commitado em 2026-12-10T10:48:01-03:00; 6e69ee397 (#4542) foi commitado em 2026-12-10T11:43:45Z, ou seja DEPOIS, cronologicamente, mas sem conter 00e5788b0 na sua ancestralidade. Isso so e possivel se 'main' foi movido (reset/force-push) para um ponto ANTERIOR a 00e5788b0 entre 10:48 e 11:43 UTC-3 do dia 2026-12-10, e a PR #4542 foi squash-mergeada em cima desse estado revertido. branch protection de main mostra required_status_checks.enforcement_level='non_admins' — ou seja, qualquer sessao autenticada como admin (adm01-debug, usada por todas as sessoes de agente) pode ter feito isso, violando AGENTS.md regra Git #1 ('nunca force-push em main'). CONSEQUENCIA: o fix do deadlock do Gate 1 (#4860, que desbloqueava quase toda PR aberta) NAO ESTA MAIS em main — o deadlock pode voltar a bloquear qualquer PR nova/atualizada. NAO tomei nenhuma acao sobre main (nem reverter, nem forcar de volta) — fica para o dono decidir, com prioridade maxima.",
+  "pr_4860": {
+    "titulo": "chore(ci): consolida os 3 fixes de Gate 1 presos em deadlock circular",
+    "commit": "00e5788b0",
+    "relevancia": "Resolve o Gate 1.13.3 (E055, recibo de migration) que bloqueava Gate Final em praticamente todas as 98 PRs do range 4750-4854 desta onda. So aparece como ancestral de main na 'leitura 1'; se main de fato retrocedeu, este fix pode ter sido perdido/revertido e o deadlock pode voltar a bloquear todas as PRs do range."
+  }
+}

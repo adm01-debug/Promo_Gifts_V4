@@ -5,21 +5,13 @@ import { ptBR } from 'date-fns/locale';
 import {
   ArrowLeft,
   ChevronDown,
-  Copy,
   CreditCard,
-  Edit2,
-  Eye,
-  History,
   Loader2,
-  MoreHorizontal,
   Package,
   RefreshCw,
   Shield,
   Truck,
-  Trash2,
-  Undo2,
 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { PageSEO } from '@/components/seo/PageSEO';
 import {
   formatPaymentTerms,
@@ -30,15 +22,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { QuoteHistoryPanel } from '@/components/quotes/QuoteHistoryPanel';
+import { QuoteCommentsSection } from '@/components/quotes/QuoteCommentsSection';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
@@ -49,32 +39,28 @@ import {
   useQuotes,
 } from '@/hooks/quotes';
 import { QuoteStatusTimeline } from '@/components/quotes/QuoteStatusTimeline';
-
+import { QuoteValidityBanner } from '@/components/quotes/QuoteValidityBanner';
 import { QuoteMobileActionBar } from '@/components/quotes/QuoteMobileActionBar';
-
 import { QuoteVersionHistory } from '@/components/quotes/QuoteVersionHistory';
-
 import { QuoteClientInfo } from '@/components/quotes/QuoteClientInfo';
 import { QuoteItemsTable } from '@/components/quotes/QuoteItemsTable';
 import { QuoteTotalsSummary } from '@/components/quotes/QuoteTotalsSummary';
 import { qvType, qvSpacing } from '@/components/quotes/quote-view-typography';
 import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
-import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
+import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
+import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
+import { QuoteViewActionsMenu } from '@/components/quotes/QuoteViewActionsMenu';
+import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
+import { QuotePdfPreviewTrigger } from '@/pages/quotes/quote-view/QuotePdfPreviewTrigger';
+import { QuoteViewLoadingState } from '@/pages/quotes/quote-view/QuoteViewLoadingState';
+import { statusConfig } from '@/pages/quotes/quote-view/quoteStatusBadge';
+import { useFreightPlanView } from '@/pages/quotes/quote-view/useFreightPlanView';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
-
-const statusConfig = Object.fromEntries(
-  Object.entries(QUOTE_STATUS_CONFIG).map(([k, v]) => [
-    k,
-    { label: v.label, variant: v.badgeVariant },
-  ]),
-) as Record<
-  string,
-  { label: string; variant: 'default' | 'destructive' | 'outline' | 'secondary' }
->;
 
 export default function QuoteViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -82,6 +68,7 @@ export default function QuoteViewPage() {
   const { getApprovalStatus } = useDiscountApproval();
   const [approvalRequest, setApprovalRequest] = useState<DiscountApprovalRequest | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [approvalOpen, setApprovalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const {
@@ -91,6 +78,7 @@ export default function QuoteViewPage() {
     quoteLoadError,
     loadQuote,
     clientCnpj,
+    issuerCompany,
     isGeneratingPDF,
     isSyncing,
     syncingTarget,
@@ -98,9 +86,9 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
-    handleSyncPromoChampions,
+    handleSyncCrm,
     handleSyncAll,
+    handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
     deleteQuote,
@@ -117,6 +105,8 @@ export default function QuoteViewPage() {
     [quote],
   );
 
+  const freightPlanView = useFreightPlanView(quote);
+
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
       getApprovalStatus(id).then(setApprovalRequest);
@@ -124,12 +114,7 @@ export default function QuoteViewPage() {
   }, [id, quote?.status, getApprovalStatus]);
 
   if (isLoadingQuote) {
-    return (
-      <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-[600px] w-full" />
-      </div>
-    );
+    return <QuoteViewLoadingState />;
   }
 
   if (!quote) {
@@ -155,7 +140,6 @@ export default function QuoteViewPage() {
         noIndex
       />
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-2.5 px-3 py-2.5 pb-24 sm:space-y-3 sm:px-4 sm:py-3 md:pb-5 lg:px-6 xl:px-8 print:max-w-none print:px-0 print:py-0">
-        {/* Status Timeline (topo da página, sem moldura) */}
         <div className="w-full print:hidden">
           <QuoteStatusTimeline
             status={quote.status}
@@ -164,9 +148,10 @@ export default function QuoteViewPage() {
             clientResponseAt={quote.client_response_at}
             isSyncing={isSyncing}
           />
+          {/* Avisa expiração/expira em N dias (RN-05) */}
+          <QuoteValidityBanner validUntil={quote.valid_until ?? undefined} status={quote.status} />
         </div>
 
-        {/* Header */}
         <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center print:hidden">
           <div className="flex items-center gap-2.5">
             <Button
@@ -205,23 +190,17 @@ export default function QuoteViewPage() {
                 proposalData={proposalData}
                 quoteNumber={quote.quote_number}
                 quoteStatus={quote.status}
-                trigger={
-                  <Button
-                    variant="outline"
-                    data-testid="pdf-preview-trigger"
-                    aria-label="Abrir preview da proposta para exportar PDF"
-                    className="group relative h-6 min-w-[78px] animate-[preview-breath_6s_ease-in-out_infinite] justify-center gap-1.5 overflow-hidden rounded-full border-primary/40 px-2.5 text-[11px] shadow-[0_0_6px_hsl(var(--primary)/0.2)] transition-all duration-500 before:absolute before:inset-0 before:translate-x-[-120%] before:rounded-full before:bg-[linear-gradient(110deg,transparent_30%,hsl(var(--primary)/0.35)_50%,transparent_70%)] before:transition-transform before:duration-700 before:ease-out after:absolute after:inset-0 after:animate-[preview-breath-border_6s_ease-in-out_infinite] after:rounded-full after:border after:border-primary/25 hover:animate-none hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_14px_hsl(var(--primary)/0.5)] hover:before:translate-x-[120%] hover:after:animate-none hover:after:border-primary/0 focus-visible:animate-none focus-visible:shadow-[0_0_14px_hsl(var(--primary)/0.5)] focus-visible:after:animate-none motion-reduce:animate-none after:motion-reduce:animate-none"
-                  >
-                    <Eye className="relative z-10 h-3 w-3 text-primary transition-transform duration-300 group-hover:scale-125 group-hover:drop-shadow-[0_0_4px_hsl(var(--primary))]" />
-                    <span className="relative z-10 tracking-wide">Preview</span>
-                  </Button>
-                }
+                trigger={<QuotePdfPreviewTrigger />}
               />
             )}
 
+            <QuoteConvertToOrderButton quote={quote} />
+
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
-                {/* Split button: clique principal sincroniza tudo; caret abre menu */}
+                {/* Split button: clique principal envia aos dois CRMs proprios;
+                    o caret escolhe um destino. O Bitrix24 saiu daqui na
+                    substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
                 <Button
                   variant="outline"
                   onClick={handleSyncAll}
@@ -235,12 +214,12 @@ export default function QuoteViewPage() {
                     <RefreshCw className="h-3 w-3 text-primary" />
                   )}
                   {syncingTarget === 'all'
-                    ? 'Sincronizando tudo...'
-                    : syncingTarget === 'bitrix'
-                      ? 'Bitrix...'
+                    ? 'Sincronizando...'
+                    : syncingTarget === 'crm'
+                      ? 'CRM Promo...'
                       : syncingTarget === 'pc'
                         ? 'Promo Champions...'
-                        : 'Sincronizar tudo'}
+                        : 'Enviar aos CRMs'}
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -248,7 +227,7 @@ export default function QuoteViewPage() {
                       variant="outline"
                       disabled={isSyncing}
                       data-testid="quote-sync-menu"
-                      aria-label="Escolher destino da sincronização"
+                      aria-label="Escolher destino da sincronizacao"
                       className="h-6 rounded-l-none rounded-r-full border-primary/40 px-1.5 hover:border-primary hover:bg-primary/10"
                     >
                       <ChevronDown className="h-3 w-3 text-primary" />
@@ -259,9 +238,9 @@ export default function QuoteViewPage() {
                     sideOffset={6}
                     className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
                   >
-                    <DropdownMenuItem onClick={handleSyncBitrix} disabled={isSyncing}>
+                    <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
-                      Bitrix24
+                      CRM Promo
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
@@ -272,114 +251,15 @@ export default function QuoteViewPage() {
               </div>
             )}
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="h-7 w-7 rounded-full border-primary/40 hover:border-primary hover:bg-primary/10"
-                  aria-label="Mais opções"
-                >
-                  <MoreHorizontal className="h-4 w-4 text-primary" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                sideOffset={6}
-                className="w-44 rounded-lg p-1.5 text-[12px] leading-tight tracking-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2 [&_svg]:h-3.5 [&_svg]:w-3.5"
-              >
-                {quote.status === 'sent' && (
-                  <DropdownMenuItem
-                    onClick={async () => {
-                      try {
-                        // BUG-REVERT-SILENT-FAIL FIX: Supabase .update() does NOT throw on RLS
-                        // denial or DB errors — it returns { error }. Without destructuring, an
-                        // RLS rejection was silently swallowed and the success toast fired anyway,
-                        // misleading the seller into thinking the status was reverted when it wasn't.
-                        const { error: revertErr } = await supabase
-                          // rls-allow: lookup por id; RLS valida ownership
-                          .from('quotes')
-                          .update({ status: 'pending' } as never)
-                          .eq('id', quote.id ?? '');
-                        if (revertErr) throw revertErr;
-                        await logQuoteHistory(
-                          quote.id ?? '',
-                          'status_change',
-                          'Status revertido para Pendente',
-                          { oldValue: quote.status, newValue: 'pending' },
-                        );
-                        setQuote((prev) => (prev ? { ...prev, status: 'pending' } : prev));
-                        toast.success('Sincronização cancelada');
-                      } catch (err: unknown) {
-                        const msg = err instanceof Error ? err.message : 'Erro';
-                        toast.error('Erro ao cancelar', { description: msg });
-                      }
-                    }}
-                    className="text-destructive focus:text-destructive"
-                  >
-                    <Undo2 className="mr-2 h-4 w-4" /> Cancelar Sincronização
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onClick={() => navigate(`/orcamentos/${id}/editar`)}>
-                  <Edit2 className="mr-2 h-4 w-4" /> Editar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={async () => {
-                    const newQuote = await duplicateQuote(quote.id ?? '');
-                    if (!newQuote?.id) {
-                      toast.error('Não foi possível duplicar o orçamento.');
-                      return;
-                    }
-                    const newId = newQuote.id;
-                    // Paridade com a exclusão: toast único com Desfazer (undo =
-                    // deletar a cópia recém-criada). 8s de janela.
-                    showUndoToast({
-                      title: 'Orçamento duplicado',
-                      description: 'Você pode desfazer esta ação.',
-                      duration: 8000,
-                      onUndo: async () => {
-                        const ok = await deleteQuote(newId);
-                        if (ok) toast.success('Duplicação desfeita.');
-                        else toast.error('Não foi possível desfazer a duplicação.');
-                      },
-                    });
-                    navigate(`/orcamentos/${newId}`);
-                  }}
-                  data-testid="quote-actions-duplicate"
-                >
-                  <Copy className="mr-2 h-4 w-4" /> Duplicar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    if (!quote?.id) return;
-                    setDeleteOpen(true);
-                  }}
-                  className="text-destructive focus:text-destructive"
-                  data-testid="quote-actions-delete"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" /> Excluir
-                </DropdownMenuItem>
-                <Sheet>
-                  <SheetTrigger asChild>
-                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                      <History className="mr-2 h-4 w-4" /> Histórico
-                    </DropdownMenuItem>
-                  </SheetTrigger>
-                  <SheetContent className="flex flex-col gap-0 sm:max-w-md">
-                    <SheetHeader className="border-b border-border/40 pb-4">
-                      <SheetTitle className="flex items-center gap-2 text-base font-semibold">
-                        <History className="h-4 w-4 text-primary" aria-hidden="true" />
-                        Histórico de Alterações
-                      </SheetTitle>
-                    </SheetHeader>
-                    <div className="flex-1 overflow-hidden pt-4">
-                      <QuoteHistoryPanel quoteId={quote.id ?? ''} />
-                    </div>
-                  </SheetContent>
-                </Sheet>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <QuoteViewActionsMenu
+              quote={quote}
+              quoteId={id}
+              setQuote={setQuote}
+              logQuoteHistory={logQuoteHistory}
+              duplicateQuote={duplicateQuote}
+              deleteQuote={deleteQuote}
+              onDeleteRequest={() => setDeleteOpen(true)}
+            />
           </div>
         </div>
 
@@ -417,6 +297,16 @@ export default function QuoteViewPage() {
               clientEmail={quote.client_email}
               clientPhone={quote.client_phone}
               clientCnpj={clientCnpj}
+              quoteId={quote.id}
+              quoteNumber={quote.quote_number}
+              quoteStatus={quote.status}
+              issuerCompany={{
+                companies: issuerCompany.companies,
+                selectedId: issuerCompany.selectedId,
+                isLoading: issuerCompany.isLoading,
+                isSaving: issuerCompany.isSaving,
+                onChange: issuerCompany.onChange,
+              }}
             />
             <Separator />
             <QuoteItemsTable items={displayItems as never} />
@@ -496,6 +386,27 @@ export default function QuoteViewPage() {
               </>
             )}
 
+            {freightPlanView && (
+              <>
+                <Separator />
+                <FreightPlanPanel plan={freightPlanView.plan} products={freightPlanView.products} />
+              </>
+            )}
+
+            {(quote.items?.length ?? 0) > 0 && (
+              <>
+                <Separator />
+                <QuoteProductionLeadTimeSection
+                  quote={{
+                    delivery_time: quote.delivery_time,
+                    items: quote.items,
+                    approved_on: quote.client_response_at?.slice(0, 10) ?? null,
+                    estimated_delivery_days: quote.estimated_delivery_days,
+                  }}
+                />
+              </>
+            )}
+
             {quote.notes && (
               <>
                 <Separator />
@@ -508,6 +419,7 @@ export default function QuoteViewPage() {
           </CardContent>
         </Card>
 
+        {id && <QuoteCommentsSection key={id} quoteId={id} />}
         {id && <QuoteVersionHistory quoteId={id} currentQuoteId={id} />}
 
         {proposalData && (
@@ -520,10 +432,16 @@ export default function QuoteViewPage() {
       <QuoteMobileActionBar
         onDownloadPDF={handleDownloadPDF}
         onWhatsApp={handleWhatsAppShare}
-        onSync={quote.status === 'draft' ? undefined : handleSyncAll}
+        onSync={quote.status === 'draft' ? undefined : handleSyncPromoChampions}
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
+      />
+
+      <QuoteApprovalLinkDialog
+        quoteId={quote?.id ?? null}
+        open={approvalOpen}
+        onOpenChange={setApprovalOpen}
       />
 
       <ConfirmDialog

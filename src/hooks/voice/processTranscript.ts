@@ -43,7 +43,7 @@ export async function processVoiceTranscript(transcript: string): Promise<VoiceA
     return validateAction(data as VoiceAgentAction);
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error('timeout');
+      throw new Error('timeout', { cause: err });
     }
     throw err;
   } finally {

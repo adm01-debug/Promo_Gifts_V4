@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useQuoteBuilderState } from '@/hooks/quotes/useQuoteBuilderState';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import React from 'react';
+import type React from 'react';
 
 // Mock dependencies
 vi.mock('react-router-dom', () => ({
@@ -26,7 +26,11 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 // Mock hooks de @/hooks/quotes (factory unico — multiplos vi.mock no mesmo path se sobrescrevem; so o ultimo vence)
 vi.mock('@/hooks/quotes', () => ({
-  useSellerDiscountLimits: vi.fn(() => ({ myLimit: 10 })),
+  useSellerDiscountLimits: vi.fn(() => ({
+    myLimit: 10,
+    myApprovalThreshold: 10,
+    myBlockingThreshold: null,
+  })),
   useDiscountApproval: vi.fn(() => ({ requestApproval: vi.fn() })),
   useQuotes: vi.fn(() => ({
     createQuote: vi.fn(),

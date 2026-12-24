@@ -539,9 +539,17 @@ Deno.serve(async (req) => {
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { data: urlData } = supabase.storage.from("mockup-assets").getPublicUrl(filePath);
-    const mockupUrl = urlData?.publicUrl;
-    if (!mockupUrl) {
+    // P0 #5: bucket mockup-assets é privado — getPublicUrl() devolveria uma URL
+    // que o navegador nunca consegue buscar. A URL assinada (7 dias, mesmo prazo
+    // documentado em docs/PLANO_MOCKUP_50_ETAPAS_2026-10-08.md etapa 34 para
+    // "compartilhar") cobre a prévia imediata no app; a exibição posterior no
+    // histórico sempre re-assina a partir do caminho (ver extractMockupStoragePath).
+    const { data: urlData, error: signErr } = await supabase.storage
+      .from("mockup-assets")
+      .createSignedUrl(filePath, 7 * 24 * 60 * 60);
+    const mockupUrl = urlData?.signedUrl;
+    if (signErr || !mockupUrl) {
+      console.error("[generate-mockup] sign url error:", signErr);
       return new Response(
         JSON.stringify({ error: "url_resolution_failed" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });

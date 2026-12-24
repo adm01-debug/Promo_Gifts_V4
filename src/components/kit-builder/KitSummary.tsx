@@ -9,15 +9,21 @@ import { Textarea } from '@/components/ui/textarea';
 import { AlertTriangle } from 'lucide-react';
 import { KitMarginSimulator } from './KitMarginSimulator';
 import { KitVisualPreview } from './KitVisualPreview';
+import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { DiscontinuedItemsAlert } from './DiscontinuedItemsAlert';
-import { FreightEstimator } from './FreightEstimator';
 import { useKitStockValidation, type KitStockStatus } from '@/hooks/kit-builder';
 import {
   calculateTotalKitPrice,
-  summarizeKitWeight,
+  getKitItemLineId,
   type KitIdentity,
   type KitState,
+  type KitValidationTarget,
 } from '@/lib/kit-builder';
+import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
+import { useKitFreightPlan, type LeadTimeQuoteItemInput } from '@/hooks/freight';
+import type { FreightKit } from '@/lib/freight/fromKit';
+import type { FreightPlan } from '@/lib/freight';
 import { KitIdentificationCard } from './kit-summary/KitIdentificationCard';
 import { KitStatsCards } from './kit-summary/KitStatsCards';
 import { KitCompositionCard } from './kit-summary/KitCompositionCard';
@@ -33,6 +39,9 @@ import type { KitPriceRefresh } from '@/hooks/kit-builder/useKitCatalogPriceRefr
 
 const NOTES_MAX_LENGTH = 500;
 
+/** O resumo do kit mostra o prazo: quem grava é o construtor do orçamento. */
+const ignoreEstimatedDeliveryDaysChange = () => undefined;
+
 interface KitSummaryProps {
   kitState: KitState;
   kitQuantity: number;
@@ -40,7 +49,7 @@ interface KitSummaryProps {
   onKitNameChange: (name: string) => void;
   onKitQuantityChange: (quantity: number) => void;
   onAddToQuote?: () => void;
-  onExportPDF?: () => void;
+  onExportPDF?: (freightPlan?: FreightPlan | null) => void;
   isAddingToQuote?: boolean;
   currentKitId?: string;
   quoteClient?: Partial<ClientData>;
@@ -51,6 +60,8 @@ interface KitSummaryProps {
   onNotesChange?: (notes: string) => void;
   /** Navigates back to the box step, preserving state. */
   onEditBox?: () => void;
+  /** Navega ao passo onde a pendência do checklist é corrigida. */
+  onFixIssue?: (target: KitValidationTarget) => void;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
   priceRefresh?: KitPriceRefresh;
@@ -77,6 +88,7 @@ export function KitSummary({
   notes = '',
   onNotesChange,
   onEditBox,
+  onFixIssue,
   onSaveDraft,
   isSavingDraft,
   priceRefresh,
@@ -85,13 +97,42 @@ export function KitSummary({
   const pricesKnown = hasKnownKitPrices(kitState);
   const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  // `totalWeight` soma apenas os pesos conhecidos (nunca assume 0 para um
-  // item sem peso cadastrado); esta contagem existe para o FreightEstimator
-  // avisar quando o total exibido é parcial, não a composição completa.
-  const itemsWithUnknownWeight = useMemo(
-    () => summarizeKitWeight(items, box).unknownWeightCount,
-    [items, box],
+  const freightKit = useMemo<FreightKit>(
+    () => ({
+      box: box ? { id: box.id, name: box.name } : null,
+      items: items.map((item) => ({ id: item.id, name: item.name, quantity: item.quantity })),
+    }),
+    [box, items],
   );
+  const freightPlan = useKitFreightPlan(freightKit, kitQuantity);
+  // Prazo de produção do kit: o vendedor via isso só depois de gerar o orçamento.
+  const leadTimeItems = useMemo<LeadTimeQuoteItemInput[]>(
+    () =>
+      items.map((item) => {
+        const config =
+          personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id];
+        return {
+          productId: item.id,
+          quantity: item.quantity * kitQuantity,
+          personalizations:
+            config?.enabled && config.techniqueId
+              ? [
+                  {
+                    techniqueId: config.techniqueId,
+                    locationCode: config.positionCode ?? null,
+                    quantity: null,
+                  },
+                ]
+              : [],
+        };
+      }),
+    [items, personalization.items, kitQuantity],
+  );
+  const leadTimeProductNames = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const item of items) names.set(item.id, item.name);
+    return names;
+  }, [items]);
   const personalizedCount =
     (personalization.box.enabled ? 1 : 0) +
     Object.values(personalization.items).filter((p) => p.enabled).length;
@@ -226,8 +267,13 @@ export function KitSummary({
             itemsCount={items.length}
             personalizedCount={personalizedCount}
           />
-          <KitValidationChecklist kitState={kitState} stockStatus={stockStatus} />
+          <KitValidationChecklist
+            kitState={kitState}
+            stockStatus={stockStatus}
+            onFixIssue={onFixIssue}
+          />
           <KitVisualPreview kitState={kitState} />
+          <SimilarKitsWidget currentSkus={items.map((i) => i.sku)} />
           <KitPresentablePreview
             kitState={kitState}
             kitQuantity={kitQuantity}
@@ -242,17 +288,31 @@ export function KitSummary({
             onKitQuantityChange={onKitQuantityChange}
             priceRefresh={priceRefresh}
           />
-          {pricesKnown && (
+          {/* Sem o preço da gravação, a margem seria simulada sobre um total incompleto. */}
+          {pricesKnown && pricing.personalizationPriced && (
             <KitMarginSimulator
               unitPrice={pricing.unitPrice}
               totalPrice={pricing.total}
               kitQuantity={kitQuantity}
             />
           )}
-          <FreightEstimator
-            totalWeightGrams={kitState.totalWeight}
-            kitQuantity={kitQuantity}
-            itemsWithUnknownWeight={itemsWithUnknownWeight}
+          <FreightPlanPanel
+            plan={freightPlan.plan}
+            isLoading={freightPlan.isLoading}
+            error={freightPlan.error?.message ?? null}
+            products={freightPlan.products}
+            unavailable={freightPlan.unavailable}
+            className="bg-card"
+          />
+          <ProductionLeadTimeCard
+            items={leadTimeItems}
+            approvedOn={null}
+            productNames={leadTimeProductNames}
+            deliveryMode="prazo"
+            requestedDate={null}
+            estimatedDeliveryDays={null}
+            onEstimatedDeliveryDaysChange={ignoreEstimatedDeliveryDaysChange}
+            readOnly
           />
         </aside>
       </div>
@@ -316,7 +376,7 @@ export function KitSummary({
           total={pricing.total}
           items={items}
           onAddToQuote={onAddToQuote}
-          onExportPDF={onExportPDF}
+          onExportPDF={onExportPDF ? () => onExportPDF(freightPlan.plan) : undefined}
           onSaveDraft={onSaveDraft}
           isSavingDraft={isSavingDraft}
         />

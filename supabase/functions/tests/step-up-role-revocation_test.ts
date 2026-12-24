@@ -148,6 +148,90 @@ for (const fn of SENSITIVE_FUNCTIONS) {
 }
 
 // ============================================================================
+// 2b. HARDENING 20261209000001 — escrita direta fechada e senha só via edge
+// ============================================================================
+
+const HARDENING_MIGRATION = new URL(
+  "../../migrations/20261209000001_step_up_fecha_escrita_direta.sql",
+  import.meta.url,
+);
+
+Deno.test("step-up hardening: authenticated perde INSERT/UPDATE e as policies de escrita própria", async () => {
+  const sql = await Deno.readTextFile(HARDENING_MIGRATION);
+  for (const table of ["step_up_challenges", "step_up_tokens", "step_up_audit_log"]) {
+    assert(
+      new RegExp(`REVOKE\\s+INSERT,\\s*UPDATE\\s+ON\\s+public\\.${table}\\s+FROM\\s+authenticated`, "i").test(sql),
+      `${table}: falta REVOKE INSERT, UPDATE FROM authenticated — usuário dev escreveria desafio/token direto.`,
+    );
+  }
+  for (
+    const policy of [
+      "step_up_challenges_insert_own",
+      "step_up_challenges_update_own",
+      "step_up_tokens_insert_own",
+      "step_up_tokens_update_own",
+    ]
+  ) {
+    assert(
+      new RegExp(`DROP\\s+POLICY\\s+IF\\s+EXISTS\\s+${policy}\\s`, "i").test(sql),
+      `falta DROP POLICY ${policy}`,
+    );
+  }
+  assertStringIncludes(sql, "trg_step_up_challenges_guard_flags");
+  assertStringIncludes(sql, "step_up_tokens_challenge_id_fkey");
+});
+
+Deno.test("step-up hardening: fluxo vivo é SECURITY DEFINER com search_path fixo e pg_temp", async () => {
+  const sql = await Deno.readTextFile(HARDENING_MIGRATION);
+  for (
+    const fn of [
+      "request_step_up_challenge",
+      "verify_step_up_otp",
+      "consume_step_up_token",
+      "step_up_token_revoke",
+      "revoke_user_step_up",
+      "mark_step_up_password_verified",
+    ]
+  ) {
+    const m = sql.match(
+      new RegExp(`CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+public\\.${fn}\\s*\\([\\s\\S]*?AS\\s+\\$\\$`, "i"),
+    );
+    assert(m, `${fn}: definição não encontrada na migration de hardening`);
+    assert(/SECURITY\s+DEFINER/i.test(m[0]), `${fn}: deve ser SECURITY DEFINER`);
+    assert(/SET\s+search_path\s*=\s*[^$]*pg_temp/i.test(m[0]), `${fn}: search_path fixo com pg_temp`);
+  }
+});
+
+Deno.test("step-up hardening: mark_step_up_password_verified(uuid, uuid) é só service_role", async () => {
+  const sql = await Deno.readTextFile(HARDENING_MIGRATION);
+  assert(
+    /REVOKE\s+EXECUTE\s+ON\s+FUNCTION\s+public\.mark_step_up_password_verified\(uuid,\s*uuid\)\s+FROM\s+PUBLIC,\s*anon,\s*authenticated/i
+      .test(sql),
+    "a versão com _user_id não pode ficar executável por authenticated",
+  );
+  assert(
+    /GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+public\.mark_step_up_password_verified\(uuid,\s*uuid\)\s+TO\s+service_role\s*;/i
+      .test(sql),
+    "a versão com _user_id deve ser concedida só a service_role",
+  );
+  assert(
+    /REVOKE\s+EXECUTE\s+ON\s+FUNCTION\s+public\.mark_step_up_password_verified\(uuid\)\s+FROM\s+PUBLIC,\s*anon,\s*authenticated/i
+      .test(sql),
+    "a versão antiga (1 argumento, sem checar senha) deve perder EXECUTE de authenticated",
+  );
+});
+
+Deno.test("step-up-verify: marca a senha como verificada com o client service_role e o user.id autenticado", async () => {
+  const src = await Deno.readTextFile(new URL("../step-up-verify/index.ts", import.meta.url));
+  const idx = src.search(/\.rpc\(\s*["']mark_step_up_password_verified["']/);
+  assert(idx >= 0, "step-up-verify: chamada a mark_step_up_password_verified não encontrada");
+  const window = src.slice(Math.max(0, idx - 40), idx + 200);
+  assert(/admin\.rpc\(/.test(window), "mark_step_up_password_verified deve usar o client admin (service_role)");
+  assert(!/userClient\.rpc\(\s*["']mark_step_up_password_verified["']/.test(src), "não pode usar userClient");
+  assert(/_user_id:\s*user\.id/.test(window), "deve informar _user_id: user.id (já autenticado pela senha)");
+});
+
+// ============================================================================
 // 3. HTTP SMOKE — chamada anônima retorna false (fail-closed)
 // ============================================================================
 

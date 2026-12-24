@@ -15,12 +15,20 @@ import {
   type KitItemPersonalization,
   type KitState,
 } from '@/lib/kit-builder';
+import { KIT_UNPRICED_PERSONALIZATION_MESSAGE } from '@/lib/kit-builder/pricing-availability';
+import { roundMoney } from '@/lib/kit-builder/money';
 import type { Json } from '@/integrations/supabase/types';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import { validateKitStockForQuote } from '@/hooks/kit-builder/useKitStockValidation';
 import { validateKitPricesForQuote } from '@/hooks/kit-builder/useKitPriceValidation';
 import { validateKitMinQuantityForQuote } from '@/hooks/kit-builder/useKitMinQuantityValidation';
 import { validateKitFitsForQuote } from '@/hooks/kit-builder/useKitFitsValidation';
+import {
+  clearRetryReceipt,
+  fingerprintKey,
+  writeRetryReceipt,
+  type RetryableQuoteOperation,
+} from './useKitBuilderQuote.retry';
 
 export interface KitQuoteClient {
   client_cnpj?: string;
@@ -31,34 +39,7 @@ export interface KitQuoteClient {
   client_phone?: string;
 }
 
-interface RetryableQuoteOperation {
-  id: string;
-  fingerprint: string;
-  kitGroupId: string;
-  sourceKitId: string | null;
-}
-
 class KitQuoteValidationError extends Error {}
-
-const QUOTE_RETRY_STORAGE_PREFIX = 'kit-maker:quote-retry:';
-
-/**
- * Session-scoped retry receipts survive a refresh after the server commits but
- * before the browser receives the response. Both key and value contain only
- * a compact hash and operation identifiers, never client/quote details.
- *
- * The database still owns correctness: if a (very unlikely) hash collision
- * selected the wrong request id, create_kit_quote_transactional rejects the
- * different payload hash instead of producing a second quote.
- */
-function fingerprintKey(fingerprint: string): string {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < fingerprint.length; index += 1) {
-    hash ^= fingerprint.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return `${QUOTE_RETRY_STORAGE_PREFIX}${(hash >>> 0).toString(16)}`;
-}
 
 function readRetryReceipt(fingerprint: string): RetryableQuoteOperation | null {
   try {
@@ -82,22 +63,6 @@ function readRetryReceipt(fingerprint: string): RetryableQuoteOperation | null {
     // Storage can be disabled by the browser. In-memory retry remains safe.
   }
   return null;
-}
-
-function writeRetryReceipt(operation: RetryableQuoteOperation): void {
-  try {
-    globalThis.sessionStorage?.setItem(operation.fingerprint, JSON.stringify(operation));
-  } catch {
-    // An unavailable storage must not prevent a commercially valid submission.
-  }
-}
-
-function clearRetryReceipt(fingerprint: string): void {
-  try {
-    globalThis.sessionStorage?.removeItem(fingerprint);
-  } catch {
-    // Best-effort cleanup only; the server checks the full payload hash.
-  }
 }
 
 function toPersonalizationPayload(
@@ -158,9 +123,12 @@ function itemPersonalizationCost(
     throw new Error('Preço de personalização indisponível para criação do orçamento');
   }
   const quantity = item.quantity * kitQuantity;
-  return personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice)
-    ? (personalization.totalPrice ?? 0)
-    : personalization.estimatedPrice * quantity;
+  // Centavos por linha, como `fn_kit_quote_assert_server_price` soma o total.
+  return roundMoney(
+    personalization.pricedQuantity === quantity && Number.isFinite(personalization.totalPrice)
+      ? (personalization.totalPrice ?? 0)
+      : personalization.estimatedPrice * quantity,
+  );
 }
 
 export function useKitBuilderQuote() {
@@ -204,13 +172,16 @@ export function useKitBuilderQuote() {
       const itemsRef = kitState.items;
       const personRef = kitState.personalization;
       const pricing = calculateTotalKitPrice(boxRef, itemsRef, personRef, kitQuantity);
+      if (!pricing.personalizationPriced) {
+        throw new KitQuoteValidationError(KIT_UNPRICED_PERSONALIZATION_MESSAGE);
+      }
       const quotePayload = {
         seller_id: user.id,
         status: 'draft',
         // Empty string lets the `set_quote_number` BEFORE INSERT trigger generate it.
         quote_number: '',
         client_id: client.client_id || null,
-        client_name: client.client_name?.trim() || 'Cliente a definir',
+        client_name: client.client_name?.trim() || '',
         client_company: client.client_company?.trim() || null,
         client_email: client.client_email?.trim() || null,
         client_phone: client.client_phone?.trim() || null,
@@ -246,7 +217,7 @@ export function useKitBuilderQuote() {
           product_id: boxRef.id,
           quantity: boxQty,
           unit_price: boxRef.price,
-          subtotal: boxRef.price * boxQty,
+          subtotal: roundMoney(boxRef.price * boxQty),
           sort_order: 0,
           notes: 'Caixa/embalagem do kit',
           color_name: null,
@@ -258,10 +229,23 @@ export function useKitBuilderQuote() {
               )
             : [],
           personalization_cost: personRef.box.enabled
-            ? personRef.box.pricedQuantity === kitQuantity &&
-              Number.isFinite(personRef.box.totalPrice)
-              ? (personRef.box.totalPrice ?? 0)
-              : (personRef.box.estimatedPrice ?? 0) * kitQuantity
+            ? (() => {
+                if (
+                  typeof personRef.box.estimatedPrice !== 'number' ||
+                  !Number.isFinite(personRef.box.estimatedPrice) ||
+                  personRef.box.estimatedPrice < 0
+                ) {
+                  throw new Error(
+                    'Preço de personalização da caixa indisponível para criação do orçamento',
+                  );
+                }
+                return roundMoney(
+                  personRef.box.pricedQuantity === kitQuantity &&
+                    Number.isFinite(personRef.box.totalPrice)
+                    ? (personRef.box.totalPrice ?? 0)
+                    : personRef.box.estimatedPrice * kitQuantity,
+                );
+              })()
             : 0,
           personalizations: personRef.box.enabled
             ? [toPersonalizationPayload(personRef.box, kitQuantity)]
@@ -278,7 +262,7 @@ export function useKitBuilderQuote() {
           product_id: item.id,
           quantity: itemQty,
           unit_price: item.price,
-          subtotal: item.price * itemQty,
+          subtotal: roundMoney(item.price * itemQty),
           sort_order: index + 1,
           notes: item.isOptional ? 'Item opcional' : null,
           color_name: item.selectedColor?.name || null,
@@ -443,15 +427,23 @@ export function useKitBuilderQuote() {
       });
       const quote = data;
 
-      if (quoteError) throw quoteError;
+      if (quoteError) {
+        // O servidor recusa (SQLSTATE 23514) quando algum preço enviado não
+        // confere com o catálogo; a mensagem já diz qual item mudou, então ela
+        // vai para o vendedor em vez do texto genérico.
+        if (quoteError.code === '23514') {
+          throw new KitQuoteValidationError(quoteError.message);
+        }
+        throw quoteError;
+      }
       if (!quote?.id) throw new Error('A criação transacional não retornou o orçamento');
 
       retryableRequestRef.current = null;
       clearRetryReceipt(operation.fingerprint);
       toast.success(`Orçamento criado com sucesso!`);
-      // O payload grava o placeholder `Cliente a definir` quando nenhum cliente
-      // foi escolhido. Sem este aviso no momento do salvamento, o vendedor só
-      // descobre depois, na lista, sem saber de qual orçamento se trata.
+      // O payload grava cliente vazio quando nenhum cliente foi escolhido (a
+      // lista e o PDF já tratam o vazio). Sem este aviso no momento do
+      // salvamento, o vendedor só descobre depois, na lista.
       if (!client.client_name?.trim()) {
         toast.warning(
           'Orçamento salvo sem cliente definido. Edite o orçamento para associar um cliente.',

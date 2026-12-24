@@ -36,7 +36,7 @@ autoriza migration, DDL, deploy nem script de infraestrutura.
 
 ## REGRA #11 — Vercel CLI
 
-- `.vercel/project.json` (versionado) ancora o projeto `prj_9UfugNYCuboH2R0XB04Jv8PpjDpZ` (team `juca1`).
+- `.vercel/project.json` (versionado) ancora o projeto `prj_9UfugNYCuboH2R0XB04Jv8PpjDpZ` (team `promo-brindes-2027`).
   Não apagar nem sobrescrever.
 - `vercel link`, `vercel pull`, `vercel env pull`, `vc link` só no raiz do repo, depois de conferir `pwd` e o
   `projectId` em `.vercel/project.json`. Fora do raiz (worktree, `/tmp`) o CLI não acha o arquivo e cria

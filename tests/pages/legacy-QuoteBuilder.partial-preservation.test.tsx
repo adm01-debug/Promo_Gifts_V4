@@ -285,6 +285,17 @@ function mountHook() {
   );
 }
 
+// QuoteBuilderPage monta ProductionLeadTimeCard (useFreightSettings → useQuery), que exige
+// um QueryClientProvider ancestral — mesmo requisito de mountHook() acima.
+function renderPage() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <QuoteBuilderPage />
+    </QueryClientProvider>,
+  );
+}
+
 beforeEach(() => {
   Object.values(state).forEach((value) => {
     if (vi.isMockFunction(value)) value.mockClear();
@@ -300,13 +311,13 @@ afterEach(cleanup);
 
 describe('legacy QuoteBuilder — fiação que permanece na página', () => {
   it('keeps the commercial payment-method field wired to the builder state', () => {
-    render(<QuoteBuilderPage />);
+    renderPage();
     expect(screen.getByText(/Forma \| Pagamento/)).toBeInTheDocument();
     expect(screen.getByTestId('payment-method-select')).toBeInTheDocument();
   });
 
   it('connects autosave dirty changes to the existing navigation guard', () => {
-    render(<QuoteBuilderPage />);
+    renderPage();
     act(() => captured.autoSave?.onChange?.(true));
     expect(captured.guard).toHaveBeenLastCalledWith({ hasUnsavedChanges: true });
     act(() => captured.autoSave?.onChange?.(false));

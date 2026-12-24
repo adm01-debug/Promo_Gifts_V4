@@ -4,6 +4,7 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCredential } from "./credentials.ts";
 import { resolveTimeout, type ConnectionType } from "./connection-timeouts.ts";
+import { allowHttpFromEnv, assertSafeFetchTarget } from "./ssrf-guard.ts";
 
 export type { ConnectionType };
 export type TriggeredBy = "manual" | "cron" | "webhook";
@@ -62,6 +63,7 @@ export interface RunResult {
 function defaultConnectionName(type: ConnectionType, env_key?: "promobrind" | "crm"): string {
   if (type === "supabase") return env_key === "crm" ? "Catálogo CRM" : env_key === "promobrind" ? "Catálogo Promobrind" : "Supabase";
   if (type === "bitrix24") return "Bitrix24";
+  if (type === "promo_champions") return "Promo Champions";
   if (type === "n8n") return "n8n";
   if (type === "mcp") return "MCP Server";
   if (type === "webhook_outbound") return "Webhook (saída)";
@@ -147,6 +149,11 @@ export function validateUrlFormat(url: string, type: ConnectionType): string | n
       return "URL_MALFORMED: webhook Bitrix24 deve começar com https://";
     }
   }
+  if (type === "promo_champions") {
+    if (!/^https:\/\//i.test(url)) {
+      return "URL_MALFORMED: URL do Promo Champions deve começar com https://";
+    }
+  }
   if (type === "n8n") {
     if (!/^https?:\/\//i.test(url)) {
       return "URL_MALFORMED: n8n base URL deve começar com http(s)://";
@@ -167,6 +174,7 @@ async function pingSupabase(url: string, key: string, timeoutMs: number) {
     const res = await fetch(`${url}/rest/v1/?apikey=${key}`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       signal,
+      redirect: "manual",
     });
     await res.text();
     return { ok: res.ok, status: res.status, latency_ms: Date.now() - start };
@@ -178,7 +186,9 @@ async function pingBitrix(webhookUrl: string, timeoutMs: number) {
   const { signal, cancel } = withTimeout(timeoutMs);
   try {
     const url = webhookUrl.replace(/\/$/, "") + "/crm.contact.fields.json";
-    const res = await fetch(url, { signal });
+    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
+    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
+    const res = await fetch(url, { signal, redirect: "manual" });
     const body = await res.text();
     let parsed: unknown = null;
     try { parsed = JSON.parse(body); } catch { /* ignore */ }
@@ -191,14 +201,62 @@ async function pingBitrix(webhookUrl: string, timeoutMs: number) {
   } finally { cancel(); }
 }
 
+// Mesmo destino padrão do `quote-sync-promo-champions` (projeto atual do Promo
+// Champions). URL pública, não é segredo; sobrescrita por
+// PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL no cofre.
+const PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK =
+  "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook";
+
+/**
+ * Sonda a conexão com o Promo Champions (CRM interno) usando a mesma porta do
+ * sync de orçamentos (`receive-quote-webhook`, header `x-api-key`).
+ *
+ * O endpoint valida a chave ANTES do contrato do payload. Mandamos um corpo
+ * fora do contrato (`action: "connection_test"`): com a chave certa ele
+ * responde 422 VALIDATION_ERROR sem gravar nada; com chave errada, 401. Assim
+ * o teste prova runtime + credencial sem criar orçamento nem tocar no banco.
+ */
+async function pingPromoChampions(webhookUrl: string, apiKey: string, timeoutMs: number) {
+  const start = Date.now();
+  const { signal, cancel } = withTimeout(timeoutMs);
+  try {
+    const guard = await assertSafeFetchTarget(webhookUrl, { allowHttp: allowHttpFromEnv() });
+    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
+    const res = await fetch(webhookUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "x-correlation-key": `connection-test-${crypto.randomUUID()}`,
+      },
+      body: JSON.stringify({ action: "connection_test" }),
+      signal,
+      redirect: "manual",
+    });
+    const body = await res.text();
+    let parsed: unknown = null;
+    try { parsed = JSON.parse(body); } catch { /* ignore */ }
+    const keyAccepted = res.status === 422 && (parsed as { code?: string })?.code === "VALIDATION_ERROR";
+    return {
+      ok: res.ok || keyAccepted,
+      status: res.status,
+      latency_ms: Date.now() - start,
+      message: keyAccepted ? "Chave aceita — sonda sem efeito colateral" : undefined,
+      error: res.ok || keyAccepted ? undefined : (parsed as { error?: string })?.error,
+    };
+  } finally { cancel(); }
+}
+
 async function pingN8n(baseUrl: string, apiKey: string | undefined, timeoutMs: number) {
   const start = Date.now();
   const { signal, cancel } = withTimeout(timeoutMs);
   try {
     const url = baseUrl.replace(/\/$/, "") + "/healthz";
+    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
+    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
     const headers: Record<string, string> = {};
     if (apiKey) headers["X-N8N-API-KEY"] = apiKey;
-    const res = await fetch(url, { headers, signal });
+    const res = await fetch(url, { headers, signal, redirect: "manual" });
     await res.text();
     return { ok: res.ok, status: res.status, latency_ms: Date.now() - start };
   } finally { cancel(); }
@@ -208,11 +266,14 @@ async function pingWebhook(url: string, timeoutMs: number) {
   const start = Date.now();
   const { signal, cancel } = withTimeout(timeoutMs);
   try {
+    const guard = await assertSafeFetchTarget(url, { allowHttp: allowHttpFromEnv() });
+    if (!guard.ok) return { ok: false, status: 0, latency_ms: Date.now() - start, error: `URL_BLOCKED: ${guard.reason}` };
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Connection-Test": "1" },
       body: JSON.stringify({ event: "connection.test", timestamp: new Date().toISOString() }),
       signal,
+      redirect: "manual",
     });
     await res.text();
     return { ok: res.ok, status: res.status, latency_ms: Date.now() - start };
@@ -254,6 +315,18 @@ export async function runConnectionTest(opts: RunOptions): Promise<RunResult> {
         result = { ok: false, error: urlErr, error_kind: "config" };
       } else {
         result = await pingBitrix(url, timeoutMs);
+      }
+    } else if (type === "promo_champions") {
+      const url = config.url ||
+        (await getCredential("PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL", service)) ||
+        PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL_FALLBACK;
+      const key = config.api_key || (await getCredential("QUOTE_SYNC_API_KEY", service)) || "";
+      if (!key) throw new Error("QUOTE_SYNC_API_KEY ausente — configure no cofre do projeto (mesmo valor do Promo Champions)");
+      const urlErr = validateUrlFormat(url, type);
+      if (urlErr) {
+        result = { ok: false, error: urlErr, error_kind: "config" };
+      } else {
+        result = await pingPromoChampions(url, key, timeoutMs);
       }
     } else if (type === "n8n") {
       const base = config.base_url || (await getCredential("N8N_BASE_URL", service)) || "";

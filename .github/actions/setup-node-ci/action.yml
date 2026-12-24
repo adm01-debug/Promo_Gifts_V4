@@ -57,3 +57,13 @@ runs:
         else
           npm ci --no-audit --no-fund
         fi
+
+    # Gate que faltava em 14/12: `npm ci` aceita lockfile consistente, mas a Vercel roda
+    # `npm install` e RE-RESOLVE os peers. Mede o mesmo caminho antes do merge.
+    - name: Peer resolution dry-run (caminho da Vercel)
+      if: inputs.install != 'false' && inputs.skip-install != 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        set -euo pipefail
+        npm install --dry-run --no-audit --no-fund

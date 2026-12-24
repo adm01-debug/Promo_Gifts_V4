@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useProductEngravingOptions } from '@/hooks/products/useProductEngravingOptions';
 import type { GravacaoLocation } from '@/types/customization';
+import { SupplierPrintPositions } from './SupplierPrintPositions';
 
 interface ProductEngravingSectionProps {
   productId: string;
@@ -153,7 +154,10 @@ export const ProductEngravingSection = memo(
 
                   <div className="flex flex-wrap gap-2">
                     {loc.options.map((opt) => {
-                      const dims = formatDimensions(opt.efetiva_largura_max, opt.efetiva_altura_max);
+                      const dims = formatDimensions(
+                        opt.efetiva_largura_max,
+                        opt.efetiva_altura_max,
+                      );
                       return (
                         <div
                           key={opt.technique_id}
@@ -182,6 +186,8 @@ export const ProductEngravingSection = memo(
               );
             })}
           </div>
+
+          <SupplierPrintPositions productId={productId} />
         </div>
       </section>
     );

@@ -24,43 +24,14 @@ import {
   Fingerprint,
 } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
-import { MedallionPipelineCard } from '@/components/system/MedallionPipelineCard';
+import { PipelineObservabilitySection } from '@/components/system/PipelineObservabilitySection';
 import { cn } from '@/lib/utils';
-
-interface StatusItem {
-  name: string;
-  status: 'error' | 'loading' | 'ok' | 'warning';
-  message: string;
-  icon: React.ReactNode;
-}
-
-interface CrmTableCheck {
-  name: string;
-  status: 'error' | 'loading' | 'ok';
-  rowCount?: number;
-  message: string;
-}
-
-interface RlsCheck {
-  table: string;
-  status: 'error' | 'ok' | 'warning';
-  msg: string;
-  code?: string;
-  httpStatus: number;
-  suggestion: string;
-}
-
-const CRM_CRITICAL_TABLES = [
-  'companies',
-  'contacts',
-  'contact_emails',
-  'contact_phones',
-  'company_addresses',
-  'company_social_media',
-  'customers',
-  'suppliers',
-  'carriers',
-];
+import {
+  CRM_CRITICAL_TABLES,
+  type CrmTableCheck,
+  type RlsCheck,
+  type StatusItem,
+} from '@/pages/system/system-status-checks';
 
 export default function SystemStatusPage() {
   const { user, roles } = useAuth();
@@ -562,8 +533,8 @@ export default function SystemStatusPage() {
           </CardContent>
         </Card>
 
-        {/* Pipeline Medallion (Bronze → Prata → Ouro) */}
-        <MedallionPipelineCard />
+        {/* Pipeline Medallion (Bronze → Prata → Ouro) + contrato público Gold↔front */}
+        <PipelineObservabilitySection />
 
         {/* CRM External Tables Health */}
         <Card>

@@ -11,6 +11,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useInitialEditorStep } from '@/pages/magazine/hooks/useInitialEditorStep';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -52,7 +53,12 @@ import { ProductsStep } from './components/steps/ProductsStep';
 import { ContentStep } from './components/steps/ContentStep';
 import { DesignStep } from './components/steps/DesignStep';
 import { LayoutStep } from './components/steps/LayoutStep';
-import { canPublish, validateStep, type StepId, type StepValidation } from './utils/stepValidation';
+import {
+  canPublish,
+  validateStep,
+  type StepId,
+  type StepValidation,
+} from './utils/stepValidation';
 import { TEMPLATE_REGISTRY } from './components/templates/TemplateRegistry';
 import type { MagazineTemplateId } from '@/types/magazine';
 import { useBluePremiumTheme } from './hooks/useBluePremiumTheme';
@@ -198,6 +204,12 @@ export default function MagazineEditorPage() {
     const idx = pages.findIndex((p) => p.items.some((it) => it.id === highlightedItemId));
     if (idx >= 0) setPreviewIdx(idx);
   }, [highlightedItemId, pages]);
+
+  // Abre no primeiro passo com pendência (revista completa abre na geração).
+  // `?applyTemplate` tem precedência: aquele efeito já leva para "Design".
+  // Mesmo comportamento, agora no hook que ja existia para isso e que nenhuma
+  // tela importava (`src/pages/magazine/hooks/useInitialEditorStep.ts`).
+  useInitialEditorStep(magazine, STEPS, setStep, searchParams.has('applyTemplate'));
 
   // ── CORREÇÃO React #310 (2026-07-16) ──────────────────────────────
   // `publishable` e `useMagazinePublish` PRECISAM rodar incondicionalmente.

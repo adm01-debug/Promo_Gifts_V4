@@ -52,6 +52,7 @@ import { toast } from 'sonner';
 import { showUndoToast } from '@/utils/undoToast';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { CollectionEmptyState } from './CollectionEmptyState';
 
 type SortOption = 'added' | 'name' | 'sku';
 type ViewMode = 'grid' | 'list' | 'table';
@@ -239,6 +240,7 @@ export default function CollectionDetailPage() {
           quantity: 1,
           color_name: variantMap.get(p.id)?.color_name || null,
           color_hex: variantMap.get(p.id)?.color_hex || null,
+          min_quantity: p.minQuantity ?? null,
         })),
       },
     });
@@ -365,6 +367,7 @@ export default function CollectionDetailPage() {
           quantity: 1,
           color_name: variantMap.get(p.id)?.color_name || null,
           color_hex: variantMap.get(p.id)?.color_hex || null,
+          min_quantity: p.minQuantity ?? null,
         })),
       },
     });
@@ -536,7 +539,11 @@ export default function CollectionDetailPage() {
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="products" className="space-y-4" style={swatchSizeStyle(viewMode, gridColumns)}>
+            <TabsContent
+              value="products"
+              className="space-y-4"
+              style={swatchSizeStyle(viewMode, gridColumns)}
+            >
               {products.length > 0 ? (
                 filteredProducts.length > 0 ? (
                   manageMode ? (
@@ -684,16 +691,7 @@ export default function CollectionDetailPage() {
             )}
           </div>
         ) : (
-          <div className="rounded-xl border-[1.5px] border-dashed border-primary/10 bg-muted/20 py-16 text-center">
-            <Package className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-            <h3 className="mb-2 font-display text-lg font-semibold text-foreground">
-              Nenhum produto nesta coleção
-            </h3>
-            <p className="mx-auto mb-6 max-w-md text-muted-foreground">
-              Esta coleção do catálogo ainda não possui produtos vinculados.
-            </p>
-            <Button onClick={() => navigate('/colecoes')}>Voltar para coleções</Button>
-          </div>
+          <CollectionEmptyState onBack={() => navigate('/colecoes')} />
         )}
       </div>
 
@@ -704,7 +702,6 @@ export default function CollectionDetailPage() {
           onClose={() => setShowPresentation(false)}
         />
       )}
-
     </>
   );
 }

@@ -46,6 +46,28 @@ function refineMfaError(
   return base;
 }
 
+/** Título curto de toast por tipo de erro de MFA (a descrição vem de userMessage). */
+export function mfaErrorTitle(kind: MfaErrorKind): string {
+  switch (kind) {
+    case 'expired_challenge':
+      return 'Código expirado';
+    case 'factor_locked':
+      return 'Autenticador bloqueado';
+    case 'invalid_code':
+      return 'Código inválido';
+    case 'network':
+      return 'Sem conexão';
+    case 'ratelimit':
+      return 'Muitas tentativas';
+    case 'server':
+      return 'Erro no servidor';
+    case 'timeout':
+      return 'Tempo esgotado';
+    default:
+      return 'Falha na verificação';
+  }
+}
+
 export async function safeMfaCall<T>(
   call: () => Promise<{
     data?: T;

@@ -1,5 +1,11 @@
 import { AlertTriangle } from 'lucide-react';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { CurrencyInput } from '@/components/ui/currency-input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -8,6 +14,7 @@ import {
   NegotiationMarkupCard,
   NegotiationPriceComparison,
 } from '@/components/quotes/NegotiationMarkupCard';
+import { MarginInsightBadge } from '@/components/quotes/MarginInsightBadge';
 import { getDiscountValidationMessage } from '@/lib/quotes/discount-validation-messages';
 
 interface QuoteBuilderSummaryPricingProps {
@@ -20,10 +27,15 @@ interface QuoteBuilderSummaryPricingProps {
   handleDiscountTypeChange: (next: 'amount' | 'percent') => void;
   isDiscountExceeded?: boolean;
   maxDiscountPercent?: number | null;
+  /** P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */
+  maxApprovalPercent?: number | null;
+  isDiscountBeyondApproval?: boolean;
   negotiationMarkup?: number;
   setNegotiationMarkup?: (v: number) => void;
   realSubtotal?: number;
   realDiscountPercent?: number;
+  /** Margem real da proposta em %; omitido vale 0. */
+  currentMarginPercent?: number;
   formatCurrency: (v: number) => string;
 }
 
@@ -37,13 +49,24 @@ export function QuoteBuilderSummaryPricing({
   handleDiscountTypeChange,
   isDiscountExceeded,
   maxDiscountPercent,
+  maxApprovalPercent,
+  isDiscountBeyondApproval = false,
   negotiationMarkup = 0,
   setNegotiationMarkup,
   realSubtotal = 0,
   realDiscountPercent = 0,
+  /** Margem real da proposta em % (subtotal real menos custo, sobre o real). */
+  currentMarginPercent = 0,
   formatCurrency,
 }: QuoteBuilderSummaryPricingProps) {
   if (items.length === 0) return null;
+
+  const apparentDiscountPercent =
+    discountType === 'percent'
+      ? discountValue
+      : realSubtotal > 0
+        ? (discountAmount / presentedSubtotal) * 100
+        : 0;
 
   return (
     <>
@@ -63,31 +86,35 @@ export function QuoteBuilderSummaryPricing({
                   <p className="mb-1 font-semibold">Como aplicar o desconto</p>
                   <ul className="space-y-0.5 text-muted-foreground">
                     <li>
-                      <span className="font-medium text-foreground">%</span> sobre o subtotal
-                      — ex.: 5 = 5%.
+                      <span className="font-medium text-foreground">%</span> sobre o subtotal — ex.:
+                      5 = 5%.
                     </li>
                     <li>
-                      <span className="font-medium text-foreground">R$</span> valor fixo —
-                      ex.: 50,00.
+                      <span className="font-medium text-foreground">R$</span> valor fixo — ex.:
+                      50,00.
                     </li>
                   </ul>
                   {maxDiscountPercent !== null && maxDiscountPercent !== undefined && (
                     <p className="mt-1.5 border-t border-border/40 pt-1 text-[11px]">
-                      {isDiscountExceeded ? (
+                      {isDiscountBeyondApproval ? (
+                        <>
+                          <span className="font-semibold text-destructive">
+                            Acima da alçada máxima ({maxApprovalPercent}%).
+                          </span>{' '}
+                          Nem a aprovação do gestor libera este desconto — reduza para até{' '}
+                          {maxApprovalPercent}%.
+                        </>
+                      ) : isDiscountExceeded ? (
                         <>
                           <span className="font-semibold text-amber-500">
                             Acima do seu limite ({maxDiscountPercent}%).
                           </span>{' '}
-                          Será enviado ao gestor comercial para aprovação antes do envio ao
-                          cliente.
+                          Será enviado ao gestor comercial para aprovação antes do envio ao cliente.
                         </>
                       ) : (
                         <>
                           Limite sem aprovação do gestor:{' '}
-                          <span className="font-bold text-foreground">
-                            {maxDiscountPercent}%
-                          </span>
-                          .
+                          <span className="font-bold text-foreground">{maxDiscountPercent}%</span>.
                         </>
                       )}
                     </p>
@@ -101,9 +128,7 @@ export function QuoteBuilderSummaryPricing({
                       <span className="inline-flex">
                         <Select
                           value={discountType}
-                          onValueChange={(v) =>
-                            handleDiscountTypeChange(v as 'amount' | 'percent')
-                          }
+                          onValueChange={(v) => handleDiscountTypeChange(v as 'amount' | 'percent')}
                         >
                           <SelectTrigger
                             data-testid="quote-discount-type-select"
@@ -190,9 +215,7 @@ export function QuoteBuilderSummaryPricing({
                 {validation.title && (
                   <p className="text-xs font-semibold leading-tight">{validation.title}</p>
                 )}
-                <p className="text-[11px] leading-snug opacity-90">
-                  {validation.description}
-                </p>
+                <p className="text-[11px] leading-snug opacity-90">{validation.description}</p>
                 {validation.callToAction && (
                   <p className="text-[11px] font-medium leading-snug">
                     → {validation.callToAction}
@@ -215,10 +238,7 @@ export function QuoteBuilderSummaryPricing({
           >
             <div className="flex justify-between text-destructive">
               <span className="font-medium">Desconto aplicado</span>
-              <span
-                className="font-semibold tabular-nums"
-                data-testid="discount-effective-amount"
-              >
+              <span className="font-semibold tabular-nums" data-testid="discount-effective-amount">
                 -{formatCurrency(discountAmount)}
               </span>
             </div>
@@ -236,6 +256,18 @@ export function QuoteBuilderSummaryPricing({
         )}
       </div>
 
+      {realSubtotal > 0 && (
+        <div className="px-4 pt-3">
+          {/* Margem da proposta contra a mediana do próprio vendedor:
+              verde = acima do histórico, âmbar = abaixo. */}
+          <MarginInsightBadge
+            currentMarginPercent={currentMarginPercent}
+            realMarginPercent={realDiscountPercent}
+            markupPercent={negotiationMarkup ?? 0}
+          />
+        </div>
+      )}
+
       {/* Negotiation Markup + Price Comparison (lado a lado) */}
       {setNegotiationMarkup && (
         <div className="px-4 pt-3">
@@ -245,18 +277,16 @@ export function QuoteBuilderSummaryPricing({
                 value={negotiationMarkup}
                 onChange={setNegotiationMarkup}
                 realSubtotal={realSubtotal}
-                apparentDiscountPercent={
-                  discountType === 'percent'
-                    ? discountValue
-                    : realSubtotal > 0
-                      ? (discountAmount /
-                          (realSubtotal * (1 + (negotiationMarkup || 0) / 100))) *
-                        100
-                      : 0
-                }
+                apparentDiscountPercent={apparentDiscountPercent}
                 realDiscountPercent={realDiscountPercent}
                 maxDiscountPercent={maxDiscountPercent ?? null}
                 hidePriceComparison
+              />
+              <MarginInsightBadge
+                className="mt-1.5"
+                currentMarginPercent={apparentDiscountPercent}
+                realMarginPercent={realDiscountPercent}
+                markupPercent={negotiationMarkup ?? 0}
               />
             </div>
             {negotiationMarkup > 0 && (
@@ -267,13 +297,11 @@ export function QuoteBuilderSummaryPricing({
                     discountType === 'percent'
                       ? discountValue
                       : realSubtotal > 0
-                        ? (discountAmount /
-                            (realSubtotal * (1 + (negotiationMarkup || 0) / 100))) *
-                          100
+                        ? (discountAmount / presentedSubtotal) * 100
                         : 0
                   }
                   realDiscountPercent={realDiscountPercent}
-                  presentedSubtotal={realSubtotal * (1 + negotiationMarkup / 100)}
+                  presentedSubtotal={presentedSubtotal}
                   isOverLimit={
                     maxDiscountPercent !== null &&
                     maxDiscountPercent !== undefined &&

@@ -16,6 +16,7 @@
  *   - `grupo_tecnica`         ← `technique_group`, `group_code`
  *   - `gravacao_largura_max`  ← `print_max_width`
  *   - `gravacao_altura_max`   ← `print_max_height`
+ *   - `a_confirmar`           (tabela de preço desligada → sem preço)
  */
 
 import type {
@@ -84,6 +85,7 @@ function adaptOption(raw: Raw): TechniqueOption {
     usa_dimensao: toBool(pick(raw, 'usa_dimensao', 'uses_dimension', 'price_by_area')),
     cobra_por_cor: toBool(pick(raw, 'cobra_por_cor', 'charges_per_color', 'price_by_color')),
     max_cores: toNumber(pick(raw, 'max_cores', 'max_colors'), 1),
+    a_confirmar: toBool(pick(raw, 'a_confirmar')),
   };
 }
 

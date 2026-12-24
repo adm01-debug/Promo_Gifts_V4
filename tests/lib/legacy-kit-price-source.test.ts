@@ -95,6 +95,7 @@ import {
   hasKnownKitPrice,
   hasKnownKitPrices,
   formatKitLinePrice,
+  resolveKitCatalogPrice,
 } from '@/lib/kit-builder/pricing-availability';
 import { buildKitPersistencePayload } from '@/lib/kit-builder/persistence';
 import { resolveKitAICompositions } from '@/lib/kit-builder/ai-composition';
@@ -124,14 +125,14 @@ function requireItem(source: ExternalProductForKit): KitItem {
 
 describe('legacy Gold price source preserves unknown and factual zero distinctly', () => {
   it('keeps a missing-price product out of the kit instead of pricing it at zero', () => {
-    const source = { ...product, sale_price: null, base_price: null };
+    const source = { ...product, sale_price: null };
     expect(transformToKitItem(source)).toBeNull();
     expect(transformToKitBox(source)).toBeNull();
     expect(source.sale_price).toBeNull();
   });
   it('preserves a genuine zero selling price rather than falling back to an unrelated base value', () => {
-    expect(transformToKitItem({ ...product, sale_price: 0, base_price: 99 })?.price).toBe(0);
-    expect(transformToKitBox({ ...product, sale_price: 0, base_price: 99 })?.price).toBe(0);
+    expect(transformToKitItem({ ...product, sale_price: 0 })?.price).toBe(0);
+    expect(transformToKitBox({ ...product, sale_price: 0 })?.price).toBe(0);
   });
   it('does not convert an invalid negative price into a legitimate zero', () => {
     expect(transformToKitItem({ ...product, sale_price: -7 })).toBeNull();
@@ -146,13 +147,17 @@ describe('legacy Gold price source preserves unknown and factual zero distinctly
       expect(formatKitLinePrice({ price, priceKnown: false })).toBe('Preço inválido');
     },
   );
-  it('uses an actual base price only when the sale price is absent', () => {
-    const fromBase = requireItem({ ...product, sale_price: null, base_price: 0 });
-    expect(fromBase.price).toBe(0);
-    expect(hasKnownKitPrice(fromBase)).toBe(true);
-    const fromSale = requireItem({ ...product, sale_price: 12, base_price: 0 });
+  it('never falls back to a legacy base price when the sale price is absent', () => {
+    // Preço do kit = products.sale_price (migration 20261128220000 rejeita
+    // qualquer outro valor no servidor). base_price legado não vira preço.
+    const legacy = { ...product, sale_price: null, base_price: 9 } as ExternalProductForKit;
+    expect(transformToKitItem(legacy)).toBeNull();
+    expect(transformToKitBox(legacy)).toBeNull();
+    expect(resolveKitCatalogPrice(legacy)).toEqual({ price: 0, priceKnown: false });
+    const fromSale = requireItem({ ...product, sale_price: 12 });
     expect(fromSale.price).toBe(12);
     expect(hasKnownKitPrice(fromSale)).toBe(true);
+    expect(resolveKitCatalogPrice({ sale_price: 12 })).toEqual({ price: 12, priceKnown: true });
   });
   it('excludes unavailable financial facts from AI while retaining genuine zero compositions', () => {
     const item = requireItem({

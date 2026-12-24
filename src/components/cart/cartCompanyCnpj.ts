@@ -15,6 +15,35 @@
  */
 import { isNormalizedCnpj, maskCnpj, normalizeCnpj } from '@/utils/masks';
 
+/** Rótulo que registros legados gravam antes do número ("CNPJ: 11.222..."). */
+const ROTULO_CNPJ = /^\s*CNPJ\s*[:-]?\s*/i;
+
+/**
+ * Campo do CRM que já deveria conter um CNPJ: mantém a tolerância do SSOT
+ * (`normalizeCnpj` corta em 14), só tira antes o rótulo legado — que desde o
+ * CNPJ alfanumérico (IN RFB 2229) era absorvido como conteúdo e transformava
+ * "CNPJ: 38.457.038/0001-60" em `CN.PJ3.845/7038-00`.
+ */
+function cnpjDoCrm(value: string | null | undefined): string | null {
+  const digitos = normalizeCnpj((value ?? '').replace(ROTULO_CNPJ, ''));
+  return isNormalizedCnpj(digitos) ? digitos : null;
+}
+
+/**
+ * `company_location` é texto livre: guarda CNPJ nos carrinhos novos e ramo de
+ * atividade nos legados. Com letras valendo como conteúdo, qualquer nome de 14
+ * caracteres passava por CNPJ — "Peças Auto Motiva" aparecia como
+ * `PE.ASA.UTO/MOTI-VA` em fonte monoespaçada, como se fosse o documento.
+ *
+ * Aqui a régua é a da própria IN: todo o conteúdo alfanumérico tem de caber em
+ * 14 caracteres (sem truncar) e os dois últimos, os DVs, são sempre numéricos.
+ */
+function cnpjDeTextoLivre(value: string | null | undefined): string | null {
+  const semRotulo = (value ?? '').replace(ROTULO_CNPJ, '');
+  const conteudo = semRotulo.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  return /^[0-9A-Z]{12}[0-9]{2}$/.test(conteudo) ? conteudo : null;
+}
+
 export interface CartCompanyCnpjInput {
   company_id: string;
   company_location: string | null;
@@ -36,15 +65,14 @@ export function resolveCartCompanyCnpj(
   cnpjByCompanyId: ReadonlyMap<string, string | null | undefined>,
 ): CartCompanyCnpjDisplay {
   // 1) Lookup via CRM (fonte preferida — sempre atualizada)
-  const crmRaw = cnpjByCompanyId.get(cart.company_id);
-  const crmDigits = normalizeCnpj(crmRaw);
-  if (isNormalizedCnpj(crmDigits)) {
+  const crmDigits = cnpjDoCrm(cnpjByCompanyId.get(cart.company_id));
+  if (crmDigits) {
     return { display: maskCnpj(crmDigits), isCnpj: true };
   }
 
   // 2) `company_location` armazenou CNPJ (carrinhos novos)
-  const locDigits = normalizeCnpj(cart.company_location);
-  if (isNormalizedCnpj(locDigits)) {
+  const locDigits = cnpjDeTextoLivre(cart.company_location);
+  if (locDigits) {
     return { display: maskCnpj(locDigits), isCnpj: true };
   }
 

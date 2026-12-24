@@ -3,7 +3,8 @@
  * Table + Calculator extracted to sub-components.
  */
 import { dbInvoke } from '@/lib/db/postgrest';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useMountedRef } from '@/hooks/common/useMountedRef';
 import { ChevronDown, ChevronUp, Calculator } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -11,6 +12,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { cn } from '@/lib/utils';
 import { PriceTiersTable } from './inline-price/PriceTiersTable';
 import { QuantityCalculator } from './inline-price/QuantityCalculator';
+import { buildSupplierCostTiers, selectSupplierCostTier } from '@/lib/pricing/supplierCostTier';
 
 import { logger } from '@/lib/logger';
 interface PriceTableRow {
@@ -54,19 +56,16 @@ const extractPriceTiersFromSource = (
   const baseCost = source.cost_price_1 ?? source.cost_price ?? null;
   const markupRatio = baseCost && baseCost > 0 ? basePrice / baseCost : 1;
 
-  for (let i = 1; i <= 5; i++) {
-    const costPrice = source[`cost_price_${i}` as keyof SupplierSourcePricing] as number | null;
-    const qty = source[`min_qty_${i}` as keyof SupplierSourcePricing] as number | null;
-    if (costPrice !== null && costPrice > 0) {
-      const quantity = qty !== null && qty > 0 ? qty : i === 1 ? 1 : i * 50;
-      const salePrice = costPrice * markupRatio;
-      tiers.push({
-        quantity,
-        unitPrice: Number(salePrice.toFixed(2)),
-        total: Number((salePrice * quantity).toFixed(2)),
-        discount: 0,
-      });
-    }
+  // DD-134 (decisão do dono, 08/12/2026): só entram faixas com quantidade e preço reais;
+  // preço sem quantidade (ex.: Só Marcas cost_price_2) não vira faixa com quantidade inventada.
+  for (const { minQty, cost } of buildSupplierCostTiers(source)) {
+    const salePrice = cost * markupRatio;
+    tiers.push({
+      quantity: minQty,
+      unitPrice: Number(salePrice.toFixed(2)),
+      total: Number((salePrice * minQty).toFixed(2)),
+      discount: 0,
+    });
   }
   tiers.sort((a, b) => a.quantity - b.quantity);
   const refPrice = tiers.length > 0 ? tiers[0].unitPrice : basePrice;
@@ -109,6 +108,8 @@ export function InlinePriceCalculator({
     setCustomQuantity((prev) => Math.max(prev, minQuantity));
   }, [minQuantity]);
   const [isLoading, setIsLoading] = useState(false);
+  const requestTokenRef = useRef(0);
+  const mountedRef = useMountedRef();
 
   useEffect(() => {
     async function fetchPriceTiers() {
@@ -116,6 +117,10 @@ export function InlinePriceCalculator({
         setPriceTiers([]);
         return;
       }
+      // Troca rápida de variante: só a busca mais recente pode gravar as faixas,
+      // senão a resposta atrasada da variante anterior mostra o preço errado.
+      const token = ++requestTokenRef.current;
+      const isCurrent = () => requestTokenRef.current === token && mountedRef.current;
       setIsLoading(true);
       try {
         const variantFilters: Record<string, unknown> = { product_id: productId, is_active: true };
@@ -127,6 +132,7 @@ export function InlinePriceCalculator({
           filters: variantFilters,
         });
         const variants = variantResponse?.records ?? [];
+        if (!isCurrent()) return;
         if (variants.length === 0) {
           setPriceTiers([]);
           setIsLoading(false);
@@ -141,6 +147,7 @@ export function InlinePriceCalculator({
           filters: { variant_id: targetVariantId, is_active: true, is_preferred: true },
         });
         const sources = sourceResponse?.records ?? [];
+        if (!isCurrent()) return;
         if (sources.length > 0) {
           setPriceTiers(
             extractPriceTiersFromSource(sources[0] as SupplierSourcePricing, basePrice),
@@ -150,9 +157,10 @@ export function InlinePriceCalculator({
         }
       } catch (error) {
         logger.error('Error fetching price tiers:', error);
+        if (!isCurrent()) return;
         setPriceTiers([]);
       } finally {
-        setIsLoading(false);
+        if (isCurrent()) setIsLoading(false);
       }
     }
     fetchPriceTiers();
@@ -160,14 +168,22 @@ export function InlinePriceCalculator({
     // mas estava na dep list — causava re-fetch desnecessário ao trocar variante.
     // O reset de customQuantity é tratado pelo useEffect acima.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productId, variantId, basePrice]);
+  }, [productId, variantId, basePrice, mountedRef]);
 
   const getCustomPrice = (qty: number) => {
-    if (priceTiers.length === 0) return { unitPrice: basePrice, discount: 0 };
-    const tier = [...priceTiers].reverse().find((t) => qty >= t.quantity);
-    return tier
-      ? { unitPrice: tier.unitPrice, discount: tier.discount || 0 }
-      : { unitPrice: priceTiers[0]?.unitPrice || basePrice, discount: 0 };
+    if (priceTiers.length === 0) return { unitPrice: basePrice, discount: 0, toConfirm: false };
+    // DD-134 (decisão do dono, 08/12/2026): fora da faixa conhecida o preço é "a confirmar";
+    // nunca se usa, em silêncio, o preço de outra faixa.
+    const result = selectSupplierCostTier(
+      priceTiers.map((t) => ({ minQty: t.quantity, cost: t.unitPrice, discount: t.discount })),
+      qty,
+    );
+    if (result.status === 'to_confirm') return { unitPrice: 0, discount: 0, toConfirm: true };
+    return {
+      unitPrice: result.tier.cost,
+      discount: result.tier.discount || 0,
+      toConfirm: false,
+    };
   };
 
   const customPriceInfo = getCustomPrice(customQuantity);
@@ -194,6 +210,7 @@ export function InlinePriceCalculator({
           unitPrice={customPriceInfo.unitPrice}
           total={customTotal}
           discount={customPriceInfo.discount}
+          priceToConfirm={customPriceInfo.toConfirm}
           formatPrice={formatPrice}
           isLoading={isLoading}
           onAddToQuote={onAddToQuote}
@@ -238,6 +255,7 @@ export function InlinePriceCalculator({
               unitPrice={customPriceInfo.unitPrice}
               total={customTotal}
               discount={customPriceInfo.discount}
+              priceToConfirm={customPriceInfo.toConfirm}
               formatPrice={formatPrice}
               isLoading={isLoading}
               onAddToQuote={onAddToQuote}

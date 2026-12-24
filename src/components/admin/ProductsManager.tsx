@@ -26,7 +26,6 @@ import { Badge } from '@/components/ui/badge';
 import {
   Plus,
   Pencil,
-  Trash2,
   Loader2,
   Search,
   Package,
@@ -41,6 +40,7 @@ import {
   Boxes,
 } from 'lucide-react';
 import { BulkImportDialog } from './products/BulkImportDialog';
+import { ProductSkuTag } from './products/ProductSkuTag';
 import { cn } from '@/lib/utils';
 import { m as motion } from 'framer-motion';
 import { ProductFiltersBar } from './products/ProductFiltersBar';
@@ -321,9 +321,7 @@ export function ProductsManager() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <span className="rounded bg-muted/50 px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-                            {product.sku}
-                          </span>
+                          <ProductSkuTag product={product} />
                         </TableCell>
                         <TableCell>
                           <div className="max-w-[280px]">
@@ -397,12 +395,13 @@ export function ProductsManager() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label="Excluir"
+                              aria-label="Pedir desativação"
+                              title="Pedir desativação (aguarda aprovação)"
                               data-testid="admin-delete-btn"
                               className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                               onClick={() => s.openDeleteDialog(product)}
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <PowerOff className="h-3.5 w-3.5" />
                             </Button>
                           </div>
                         </TableCell>
@@ -479,14 +478,15 @@ export function ProductsManager() {
         </CardContent>
       </Card>
 
-      {/* Delete Dialog */}
+      {/* Pedido de desativação (produto não se apaga; aguarda aprovação humana) */}
       <ConfirmDialog
         open={s.isDeleteOpen}
         onOpenChange={s.setIsDeleteOpen}
-        variant="destructive"
-        title="Excluir produto?"
-        description={`Tem certeza que deseja excluir o produto "${s.selectedProduct?.name ?? ''}" (${s.selectedProduct?.sku ?? ''})? Esta ação não pode ser desfeita.`}
-        confirmLabel="Excluir"
+        variant="warning"
+        icon={PowerOff}
+        title="Pedir desativação do produto?"
+        description={`O produto "${s.selectedProduct?.name ?? ''}" (${s.selectedProduct?.sku ?? ''}) não será apagado. Será criado um pedido de desativação, que aguarda aprovação de um administrador em Produtos descontinuados. Até a aprovação, o produto continua ativo no site.`}
+        confirmLabel="Pedir desativação"
         cancelLabel="Cancelar"
         onConfirm={s.handleDelete}
         testId="admin-confirm-delete-dialog"

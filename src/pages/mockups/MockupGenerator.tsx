@@ -554,6 +554,9 @@ export default function MockupGenerator() {
                   )}
 
                   <AIMockupAssistant
+                    productName={mg.selectedProduct?.name}
+                    techniqueName={mg.selectedTechnique?.name}
+                    hasLogo={mg.hasLogo}
                     onApplySuggestion={(suggestion) => {
                       if (suggestion.techniqueId) {
                         const tech = mg.techniques.find((t) => t.id === suggestion.techniqueId);

@@ -122,6 +122,11 @@ export interface MagazineClientBranding {
   category: MagazineCategory | null;
 }
 
+/** Patch parcial de branding: `colors` também aceita só parte das cores. */
+export type MagazineClientBrandingPatch = Partial<Omit<MagazineClientBranding, 'colors'>> & {
+  colors?: Partial<MagazineClientBranding['colors']>;
+};
+
 /** Validação só-observabilidade do JSONB `branding` — mesmo motivo/uso do content settings acima. */
 export const magazineClientBrandingSchema = z
   .object({

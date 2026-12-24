@@ -14,12 +14,12 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
   '/favoritos': () => import('@/pages/products/FavoritesPage'),
   '/comparar': () => import('@/pages/products/ComparePage'),
   '/carrinhos': () => import('@/pages/products/SellerCartsPage'),
-  '/colecoes': () => import('@/pages/collections/CollectionsPage'),
+  '/colecoes': () => import('@/pages/collections/CollectionsHubPage'),
   '/orcamentos': () => import('@/pages/quotes/QuotesListPage'),
   '/orcamentos/novo': () => import('@/pages/quotes/QuoteBuilderPage'),
   '/orcamentos/kanban': () => import('@/pages/quotes/QuotesKanbanPage'),
   '/orcamentos/dashboard': () => import('@/pages/quotes/QuotesDashboardPage'),
-  
+
   '/simulador': () => import('@/pages/tools/SimuladorWizard'),
   '/simulador-precos': () => import('@/pages/tools/PriceSimulatorPage'),
   '/estoque': () => import('@/pages/admin/StockDashboardPage'),
@@ -34,7 +34,9 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
   '/admin/usuarios': () => import('@/pages/admin/AdminUsuariosPage'),
   '/admin/telemetria': () => import('@/pages/admin/AdminTelemetriaPage'),
   '/admin/cadastros': () => import('@/pages/admin/AdminCadastrosPage'),
-  '/admin/conexoes': () => import('@/pages/admin/AdminConexoesStatusPage'),
+  '/admin/frete': () => import('@/pages/admin/AdminFreteSettingsPage'),
+  '/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage'),
+  '/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage'),
 };
 
 const prefetched = new Set<string>();

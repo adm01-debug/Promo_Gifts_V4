@@ -6,7 +6,6 @@
  */
 import type { ColorSwatch } from './colorSwatch';
 
-
 /** Variação de cor de um produto com hex real, grupo cromático e imagem da variação. */
 export interface ProductColor {
   name: string;
@@ -30,6 +29,8 @@ export interface Product {
   shortDescription: string;
   price: number;
   sale_price?: number;
+  /** Vai sempre em caixa própria no frete (`products.ships_separately`). */
+  shipsSeparately?: boolean;
   /** Preço de comparação / preço original antes do desconto. */
   comparePrice?: number | null;
   category_id?: string | null;
@@ -153,6 +154,8 @@ export interface Product {
    */
   color_swatches?: ColorSwatch[] | null;
   has_colors?: boolean | null;
+  /** Medallion 4.3: produto tem ao menos um vídeo (v_products_public.has_video). */
+  hasVideo?: boolean | null;
 
   /**
    * FAN-OUT DE COR: quando o filtro de cor está ativo, um produto pode aparecer
@@ -162,6 +165,15 @@ export interface Product {
    * undefined = card normal (1 por produto, sem fan-out).
    */
   _cardColorId?: string;
+
+  /**
+   * Nome da cor do card quando há fan-out (mesma origem de `_cardColorId`,
+   * vindo de `colorFanoutMap`). Existe porque a coluna `colors` do produto não
+   * identifica qual cor aquele card representa — ela traz todas. Usado pelo
+   * clique do card em `VirtualizedProductGrid` para montar o deep-link `?cor=`.
+   * undefined = card normal (1 por produto, sem fan-out).
+   */
+  _cardColorName?: string;
 }
 
 /** Componente individual de um kit de brindes (kit nativo do fornecedor ou kit montado). */
@@ -251,6 +263,13 @@ export interface ProductFilters {
   maxPrice?: number;
   inStock?: boolean;
   limit?: number;
+  /**
+   * Filtros que precisam ser resolvidos na consulta (antes do `limit`), no formato
+   * do motor external-db (`{ coluna: valor | { op, value } }`). Serve para faixas
+   * que hoje só eram aplicadas depois do fetch e por isso valiam apenas para a
+   * página carregada.
+   */
+  serverFilters?: Record<string, unknown>;
   // União das opções de ambos os lados do merge (main + PR) — `| string` mantém
   // permissivo, mas preservamos todos os literais para autocomplete/intenção.
   sortBy?:

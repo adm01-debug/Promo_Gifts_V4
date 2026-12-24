@@ -5,6 +5,7 @@ import {
   logout,
   expectAuthenticated,
   expectUnauthenticated,
+  LOGIN_URL_RE,
 } from "../../helpers/auth";
 import { gotoAndSettle } from "../../helpers/nav";
 
@@ -27,12 +28,12 @@ test.describe("P0 — Auth E2E (login/logout/sessão/expiração)", () => {
     await expectUnauthenticated(page);
 
     await page.goto("/produtos").catch(() => {});
-    await expect(page).toHaveURL(/\/login/, { timeout: 10_000 });
+    await expect(page).toHaveURL(LOGIN_URL_RE, { timeout: 10_000 });
   });
 
   test("sessão inativa: acesso direto à rota protegida deve redirecionar para /login", async ({ page }) => {
     await page.goto("/produtos");
-    await expect(page).toHaveURL(/\/login/, { timeout: 10_000 });
+    await expect(page).toHaveURL(LOGIN_URL_RE, { timeout: 10_000 });
   });
 
   test("credenciais inválidas exibem mensagem de erro padrão", async ({ page }) => {
@@ -53,9 +54,12 @@ test.describe("P0 — Auth E2E (login/logout/sessão/expiração)", () => {
     await page.locator(Sel.login.password).first().fill("SenhaInvalida@2026!");
     await page.locator(Sel.login.submit).first().click();
 
-    await expect(page.getByText("Erro ao entrar")).toBeVisible();
-    await expect(page.getByText("Email ou senha incorretos")).toBeVisible();
-    await expect(page).toHaveURL(/\/login/);
+    // Copy SSOT: src/pages/auth/loginErrorCopy.ts (branch `Invalid login credentials` / 400).
+    await expect(page.getByText("E-mail ou Senha Incorretos")).toBeVisible();
+    await expect(
+      page.getByText("Não encontramos uma conta com esses dados", { exact: false }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(LOGIN_URL_RE);
   });
 
   test("expiração de token/sessão: refresh 401 derruba sessão e exige novo login", async ({ page }) => {
@@ -78,7 +82,7 @@ test.describe("P0 — Auth E2E (login/logout/sessão/expiração)", () => {
     await page.reload();
     await page.goto("/dashboard").catch(() => {});
 
-    await expect(page).toHaveURL(/\/login/, { timeout: 10_000 });
+    await expect(page).toHaveURL(LOGIN_URL_RE, { timeout: 10_000 });
     await expect(page.getByText(/sessão|session|expirad/i)).toBeVisible({ timeout: 5_000 }).catch(() => {});
   });
 });

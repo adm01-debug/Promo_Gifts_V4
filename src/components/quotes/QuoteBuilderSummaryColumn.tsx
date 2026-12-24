@@ -2,13 +2,10 @@
  * QuoteBuilderSummaryColumn — Coluna 3: Resumo com cards de itens, desconto e CTAs
  */
 
-import { Badge } from '@/components/ui/badge';
+import { QuoteStalePriceFilter } from '@/components/quotes/QuoteStalePriceFilter';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
-  AlertTriangle,
-  CheckCircle2,
   ChevronsDownUp,
   ChevronsUpDown,
   Layers,
@@ -18,7 +15,6 @@ import {
   Shield,
   ShoppingCart,
   Plus,
-  X,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -32,6 +28,8 @@ import { useQuoteSummaryState } from './useQuoteSummaryState';
 import { QuoteBuilderSummaryItems } from './QuoteBuilderSummaryItems';
 import { QuoteBuilderSummaryPricing } from './QuoteBuilderSummaryPricing';
 import { QuoteBuilderSummaryDialogs } from './QuoteBuilderSummaryDialogs';
+import { QuoteDiscountOverApprovalButton } from './QuoteDiscountOverApprovalButton';
+import { getMissingFieldLabels, QuoteMissingFieldsPopover } from './QuoteMissingFieldsPopover';
 
 interface Props {
   items: QuoteItem[];
@@ -55,10 +53,15 @@ interface Props {
   onSave: (status: 'draft' | 'pending_approval' | 'pending', sellerNotes?: string) => void;
   maxDiscountPercent?: number | null;
   isDiscountExceeded?: boolean;
+  /** P0 #56: alçada acima da qual o desconto está bloqueado mesmo com aprovação. */
+  maxApprovalPercent?: number | null;
+  isDiscountBeyondApproval?: boolean;
   negotiationMarkup?: number;
   setNegotiationMarkup?: (v: number) => void;
   realSubtotal?: number;
   realDiscountPercent?: number;
+  /** Margem real da proposta em % (o que sobra depois do custo). */
+  currentMarginPercent?: number;
   /** Marca um item como "preço confirmado com fornecedor" — suprime alerta stale. */
   confirmItemPrice?: (index: number) => void;
   /** Marca todos os itens com preço aging/stale como confirmados. */
@@ -100,10 +103,13 @@ export function QuoteBuilderSummaryColumn({
   onSave,
   maxDiscountPercent,
   isDiscountExceeded,
+  maxApprovalPercent,
+  isDiscountBeyondApproval = false,
   negotiationMarkup = 0,
   setNegotiationMarkup,
   realSubtotal = 0,
   realDiscountPercent = 0,
+  currentMarginPercent = 0,
   confirmItemPrice,
   confirmAllStalePrices,
   shippingType,
@@ -310,43 +316,12 @@ export function QuoteBuilderSummaryColumn({
           </div>
 
           {/* Stale price filter */}
-          {staleCount > 0 && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-3">
-              <button
-                type="button"
-                onClick={() => setShowOnlyStale((v) => !v)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-xl border-[1.5px] px-2.5 py-1 text-xs font-medium transition-all',
-                  showOnlyStale
-                    ? 'border-warning bg-warning/15 text-warning shadow-sm'
-                    : 'border-warning/40 bg-warning/5 text-warning hover:bg-warning/10',
-                )}
-                aria-pressed={showOnlyStale}
-                aria-label={`Mostrar apenas ${staleCount} item(ns) com preço a confirmar`}
-              >
-                <AlertTriangle className="h-3.5 w-3.5" />
-                <span>Preços a confirmar</span>
-                <Badge
-                  variant="secondary"
-                  className="h-4 border-0 bg-warning px-1.5 text-[10px] text-warning-foreground"
-                >
-                  {staleCount}
-                </Badge>
-                {showOnlyStale && <X className="ml-0.5 h-3 w-3" aria-hidden="true" />}
-              </button>
-              {confirmAllStalePrices && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 gap-1.5 border-warning/40 px-2.5 text-xs text-warning hover:bg-warning/10 hover:text-warning"
-                  onClick={() => setConfirmAllOpen(true)}
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Confirmar todos
-                </Button>
-              )}
-            </div>
-          )}
+          <QuoteStalePriceFilter
+            staleCount={staleCount}
+            showOnlyStale={showOnlyStale}
+            onToggle={() => setShowOnlyStale((v) => !v)}
+            onConfirmAll={confirmAllStalePrices ? () => setConfirmAllOpen(true) : undefined}
+          />
 
           {/* Product Cards */}
           <QuoteBuilderSummaryItems
@@ -382,11 +357,14 @@ export function QuoteBuilderSummaryColumn({
             presentedSubtotal={presentedSubtotal}
             handleDiscountTypeChange={handleDiscountTypeChange}
             isDiscountExceeded={isDiscountExceeded}
+            maxApprovalPercent={maxApprovalPercent}
+            isDiscountBeyondApproval={isDiscountBeyondApproval}
             maxDiscountPercent={maxDiscountPercent}
             negotiationMarkup={negotiationMarkup}
             setNegotiationMarkup={setNegotiationMarkup}
             realSubtotal={realSubtotal}
             realDiscountPercent={realDiscountPercent}
+            currentMarginPercent={currentMarginPercent}
             formatCurrency={formatCurrency}
           />
 
@@ -434,61 +412,17 @@ export function QuoteBuilderSummaryColumn({
             </div>
 
             {(() => {
-              const missingLabels = !isFormValid
-                ? (
-                    [
-                      ['empresa', 'Empresa'],
-                      ['contato', 'Contato'],
-                      ['forma_pagamento', 'Forma de Pagamento'],
-                      ['prazo_pagamento', 'Prazo de Pagamento'],
-                      ['prazo_entrega', 'Prazo de Entrega'],
-                      ['frete', 'Frete'],
-                      ['valor_frete', 'Valor do Frete'],
-                      ['itens', 'Itens do Orçamento'],
-                    ] as const
-                  )
-                    .filter(([key]) => validationErrors.includes(key))
-                    .map(([, label]) => label)
-                : [];
+              const missingLabels = getMissingFieldLabels(validationErrors, isFormValid);
 
               return (
                 <div className="flex w-full items-stretch gap-2">
-                  {missingLabels.length > 0 && (
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="lg"
-                          aria-label={`${missingLabels.length} campo(s) obrigatório(s) pendente(s)`}
-                          data-testid="quote-missing-fields-trigger"
-                          className="relative h-12 w-12 shrink-0 border-destructive/40 bg-destructive/5 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        >
-                          <AlertTriangle className="h-5 w-5" />
-                          <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground">
-                            {missingLabels.length}
-                          </span>
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent
-                        side="top"
-                        align="start"
-                        sideOffset={8}
-                        className="z-50 w-64 border-destructive/40 bg-popover p-3 text-popover-foreground shadow-xl backdrop-blur-none"
-                        data-testid="quote-missing-fields-popover"
-                      >
-                        <p className="mb-1.5 flex items-center gap-1 text-xs font-semibold text-destructive">
-                          <AlertTriangle className="h-3.5 w-3.5" /> Campos obrigatórios pendentes
-                        </p>
-                        <ul className="list-inside list-disc space-y-0.5 text-xs text-foreground">
-                          {missingLabels.map((label) => (
-                            <li key={label}>{label}</li>
-                          ))}
-                        </ul>
-                      </PopoverContent>
-                    </Popover>
-                  )}
-                  {isDiscountExceeded ? (
+                  <QuoteMissingFieldsPopover missingLabels={missingLabels} />
+                  {isDiscountBeyondApproval ? (
+                    <QuoteDiscountOverApprovalButton
+                      maxApprovalPercent={maxApprovalPercent}
+                      disabled={quotesLoading}
+                    />
+                  ) : isDiscountExceeded ? (
                     <Button
                       size="lg"
                       data-testid="quote-request-approval-button"

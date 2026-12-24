@@ -465,6 +465,74 @@ function isAllowedPptxPropagation(vulnerability) {
   );
 }
 
+// glob / rimraf — GHSA-c6wh-w8c3-cv3g ("Absolute `ignore` pattern silently
+// bypassed when `root`/`cwd` path contains braces"), advisory publicada em
+// 2026-12-05, faixa afetada `<=14.0.5`.
+//
+// Cadeia de propagação inteiramente dev/build-time — NUNCA chega ao bundle de
+// produção:
+//   @lhci/cli@0.16.1 (devDependency) → chrome-launcher → rimraf@3.0.2 → glob@7.2.3
+//
+// O chrome-launcher só usa rimraf para apagar o diretório de perfil temporário
+// do Chrome em execuções locais de Lighthouse CI. O padrão `ignore` que a
+// advisory explora é sempre escrito no código/configuração do repositório,
+// nunca recebido de input de usuário, e o caminho do perfil é gerado por
+// `os.tmpdir()`, sem chaves.
+//
+// Não existe fix não-breaking: `npm audit fix --force` rebaixaria @lhci/cli
+// para 0.3.3 (semver-major). Aceito como risco transitório, mesmo padrão do
+// E206 (minimatch). A exceção é exata por pacote, severidade, range, `isDirect`
+// e grafo via/effects — advisory, severidade ou caminho diferente FALHA o gate.
+// Revisit by RISK_REVIEW_DEADLINE. (E208 — 2026-12-05)
+const GLOB_BRACES_ADVISORY_URL = 'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g';
+const GLOB_BRACES_ADVISORY_SOURCE = 1251594;
+
+export const REVIEWED_GLOB_BRACES_VIA = new Map([
+  ['glob', ['glob']],
+  ['rimraf', ['glob']],
+]);
+export const REVIEWED_GLOB_BRACES_EFFECTS = new Map([
+  ['glob', ['rimraf']],
+  ['rimraf', ['chrome-launcher']],
+]);
+export const REVIEWED_GLOB_BRACES_RANGES = new Map([
+  ['glob', '<=14.0.5'],
+  ['rimraf', '2.3.0 - 3.0.2 || 4.2.0 - 6.1.3'],
+]);
+
+function isAllowedGlobBracesChainPackage(packageName, vulnerability) {
+  if (!REVIEWED_GLOB_BRACES_VIA.has(packageName) || vulnerability.severity !== 'moderate') {
+    return false;
+  }
+  if (vulnerability.isDirect !== false) return false;
+  if (vulnerability.range !== REVIEWED_GLOB_BRACES_RANGES.get(packageName)) return false;
+
+  const expectedVia = REVIEWED_GLOB_BRACES_VIA.get(packageName);
+  const expectedEffects = REVIEWED_GLOB_BRACES_EFFECTS.get(packageName);
+  const via = vulnerability.via ?? [];
+  const effects = vulnerability.effects ?? [];
+
+  const viaMatches =
+    Array.isArray(via) &&
+    via.length === expectedVia.length &&
+    via.every((entry, i) => {
+      if (typeof entry === 'string') return entry === expectedVia[i];
+      return (
+        typeof entry === 'object' &&
+        entry?.source === GLOB_BRACES_ADVISORY_SOURCE &&
+        entry?.url === GLOB_BRACES_ADVISORY_URL &&
+        entry?.severity === 'moderate'
+      );
+    });
+  if (!viaMatches) return false;
+
+  return (
+    Array.isArray(effects) &&
+    effects.length === expectedEffects.length &&
+    effects.every((entry, i) => entry === expectedEffects[i])
+  );
+}
+
 // picomatch — GHSA-fc5q-39xc-vjpf (ReDoS por extglob repetido de ramo único),
 // advisory publicada em 2026-11-17, faixa afetada `<=4.0.7`.
 //
@@ -623,6 +691,10 @@ export function evaluateAuditReport(report, now = new Date()) {
       continue;
     }
     if (isAllowedPicomatchChainPackage(packageName, vulnerability)) {
+      accepted.push(packageName);
+      continue;
+    }
+    if (isAllowedGlobBracesChainPackage(packageName, vulnerability)) {
       accepted.push(packageName);
       continue;
     }

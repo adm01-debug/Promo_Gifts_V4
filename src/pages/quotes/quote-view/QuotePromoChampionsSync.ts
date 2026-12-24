@@ -1,12 +1,19 @@
 /**
- * Promo Champions sync — dispara evento `quote.sent` via webhook-dispatcher.
- * Reaproveita a infra do outbound_webhooks (registro em /admin/conexoes).
- * Idempotência é garantida pelo próprio dispatcher via correlation key do payload.
+ * Promo Champions sync ? chama o edge `quote-sync-promo-champions`, que l? o
+ * or?amento COMPLETO no banco (cabe?alho + itens + grava??es) e faz POST em
+ * `receive-quote-webhook` do Promo Champions com `x-api-key` =
+ * `QUOTE_SYNC_API_KEY`. N?o passa pelo `webhook-dispatcher`/`outbound_webhooks`:
+ * aquele canal entrega evento magro, sem itens, e o Champions recusa converter
+ * or?amento sem itens em pedido. Idempot?ncia l?: upsert por `external_quote_id`
+ * + `x-correlation-key` derivada de `quote.id` + `updated_at`.
  */
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import type { Quote } from '@/hooks/quotes';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+import { isValidQuoteTransition } from '@/lib/quote-status-config';
+import { isQuoteStatus } from '@/types/quote';
+import { updateQuoteStatusSafely } from '@/lib/quotes/status-transition';
 
 interface SyncPromoChampionsParams {
   quote: Quote;
@@ -23,7 +30,7 @@ export async function syncQuoteToPromoChampions({
   quote,
   userEmail,
   logQuoteHistory,
-}: SyncPromoChampionsParams): Promise<{ success: boolean }> {
+}: SyncPromoChampionsParams): Promise<{ success: boolean; updatedQuote?: Partial<Quote> }> {
   if (!quote.id) {
     toast.error('Orçamento sem identificador válido');
     return { success: false };
@@ -68,10 +75,31 @@ export async function syncQuoteToPromoChampions({
     throw new Error(msg);
   }
 
-  await logQuoteHistory(quoteId, 'sync_success', 'Sincronizado com Promo Champions', {
-    correlation_key: correlationKey,
+  // A transição para `sent` era feita pelo sync do Bitrix24. Ao substituí-lo,
+  // ela passa a ocorrer aqui — pelo caminho único de escrita de status.
+  let updatedQuote: Partial<Quote> | undefined;
+  if (isQuoteStatus(quote.status) && isValidQuoteTransition(quote.status, 'sent')) {
+    try {
+      await updateQuoteStatusSafely({
+        quoteId,
+        from: quote.status,
+        to: 'sent',
+        source: 'ui',
+      });
+      updatedQuote = { status: 'sent' };
+    } catch (err) {
+      logger.error('Failed to update quote status after Promo Champions sync', { err, quoteId });
+      toast.warning('Enviado ao Promo Champions, mas o status não foi atualizado para Enviado');
+      logger.warn('sync_status_update_failed', { err, quoteId });
+
+    }
+  }
+
+  await logQuoteHistory(quoteId, 'sync_success', 'Orçamento enviado ao Promo Champions', {
+    metadata: { correlation_key: correlationKey },
+    ...(updatedQuote ? { newValue: 'sent' } : {}),
   });
 
   toast.success('Orçamento enviado ao Promo Champions!');
-  return { success: true };
+  return { success: true, updatedQuote };
 }

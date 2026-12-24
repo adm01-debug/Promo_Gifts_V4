@@ -29,6 +29,8 @@ import {
   getDescendantIds,
   updateCategory,
 } from './categoryMutations';
+import { CategoryCatalogDetails } from './CategoryCatalogDetails';
+import { CategoryHealthPanel } from './CategoryHealthPanel';
 
 const ROOT = '__none__';
 
@@ -155,6 +157,9 @@ export function CategoriesManager() {
 
   return (
     <div className="space-y-4">
+      {/* Auditoria da arvore (fn_categories_health_check + fn_audit_category_health) */}
+      <CategoryHealthPanel />
+
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -236,6 +241,12 @@ export function CategoriesManager() {
                 </SelectContent>
               </Select>
             </div>
+            {/* Cores e atributos vinculados à categoria (somente leitura): o painel
+                existia pronto e nenhuma tela o montava. */}
+            {editing && (
+              <CategoryCatalogDetails categoryId={editing.id} categorySlug={editing.slug} />
+            )}
+
             <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"

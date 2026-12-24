@@ -95,4 +95,42 @@ describe('QuantityCalculator — botão "Orçar N un" (PM-05)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Orçar 500 un$/ }));
     expect(onAddToQuote).toHaveBeenCalledWith(500, 8);
   });
+
+  // DD-134 (decisão do dono, 08/12/2026): fora da faixa do fornecedor = preço a confirmar.
+  it('Só Marcas: quantidade abaixo da referência mostra "Preço a confirmar" e não deixa orçar', async () => {
+    const rows: Record<string, unknown[]> = {
+      product_variants: [{ id: 'var-1' }],
+      // Preço sem quantidade (cost_price_2) não pode virar faixa.
+      variant_supplier_sources: [{ id: 'src-1', cost_price_1: 5, min_qty_1: 25, cost_price_2: 6 }],
+    };
+    vi.mocked(dbInvoke).mockImplementation(<T,>(opts: InvokeOptions) =>
+      Promise.resolve({ records: (rows[opts.table] ?? []) as T[], count: null }),
+    );
+    const onAddToQuote = vi.fn();
+    render(
+      <TooltipProvider>
+        <InlinePriceCalculator
+          productId="prod-1"
+          productName="Caneca"
+          basePrice={10}
+          minQuantity={1}
+          defaultOpen
+          onAddToQuote={onAddToQuote}
+        />
+      </TooltipProvider>,
+    );
+    await waitFor(() => expect(screen.getAllByText(/10,00/).length).toBeGreaterThan(0));
+    fireEvent.change(screen.getByLabelText('Quantidade'), { target: { value: '24' } });
+    expect(screen.getByText('Preço a confirmar')).toBeTruthy();
+    const botao = screen.getByRole('button', { name: /^Orçar 24 un$/ }) as HTMLButtonElement;
+    expect(botao.disabled).toBe(true);
+    fireEvent.click(botao);
+    expect(onAddToQuote).not.toHaveBeenCalled();
+
+    // Na quantidade de referência volta a ter preço: custo 5 × markup (10/5) = R$ 10,00/un.
+    fireEvent.change(screen.getByLabelText('Quantidade'), { target: { value: '25' } });
+    expect(screen.queryByText('Preço a confirmar')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Orçar 25 un$/ }));
+    expect(onAddToQuote).toHaveBeenCalledWith(25, 10);
+  });
 });

@@ -30,6 +30,7 @@ vi.mock('../ConfigurationPanelV6', () => ({
       data-initial-width={props.initialWidth ?? ''}
       data-initial-height={props.initialHeight ?? ''}
       data-initial-colors={props.initialColors ?? ''}
+      data-a-confirmar={String(!!props.technique.a_confirmar)}
     >
       <button
         type="button"
@@ -426,5 +427,36 @@ describe('LocationPanel — fluxo Trocar técnica', () => {
     const panel = screen.getByTestId('config-panel');
     expect(panel).toHaveAttribute('data-technique-id', 'tech-lim');
     expect(panel).toHaveAttribute('data-initial-colors', '1');
+  });
+
+  it("técnica de tabela desligada aparece com 'Gravação a confirmar com a produção' e chega ao painel com a_confirmar", () => {
+    const techOff = makeTechnique({
+      technique_id: 'tech-off',
+      tecnica_nome: 'Decalque',
+      grupo_tecnica: 'DECALQUE',
+      a_confirmar: true,
+    });
+    const loc: GravacaoLocation = { ...location, options: [techA, techOff] };
+
+    render(<LocationPanel location={loc} quantity={100} onPriceCalculated={vi.fn()} />);
+
+    // Lista: a técnica desligada NÃO some e mostra a etiqueta; a ligada não mostra.
+    expect(screen.getByText('Decalque')).toBeInTheDocument();
+    expect(screen.getByTestId('customization-technique-a-confirmar-tech-off')).toHaveTextContent(
+      'Gravação a confirmar com a produção',
+    );
+    expect(
+      screen.queryByTestId('customization-technique-a-confirmar-tech-A'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId('customization-technique-card-tech-off')).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('Gravação a confirmar com a produção'),
+    );
+
+    // Selecionar leva a_confirmar até o painel de configuração.
+    fireEvent.click(screen.getByText('Decalque'));
+    const panel = screen.getByTestId('config-panel');
+    expect(panel).toHaveAttribute('data-technique-id', 'tech-off');
+    expect(panel).toHaveAttribute('data-a-confirmar', 'true');
   });
 });

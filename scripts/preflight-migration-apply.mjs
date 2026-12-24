@@ -28,8 +28,15 @@
  * Com `--expect-applied` (modo pós-aplicação, chamado pelo job `post-check`):
  *   inverte a checagem 2 — falha se `version` NÃO estiver no ledger.
  *
+ * Com `--repair-only` (job `preflight` quando `inputs.mode == 'repair-only'`):
+ *   a checagem 2 exige que `version` JÁ ESTEJA no ledger (repair-only só
+ *   registra uma migration que foi aplicada fora do workflow; "ainda não
+ *   aplicada" é erro, não "já aplicada" — E015/E051. Antes desta flag, o
+ *   preflight padrão bloqueava QUALQUER repair-only com "reaplicação
+ *   bloqueada", inclusive o caso que o modo existe para tratar.)
+ *
  * Uso:
- *   node scripts/preflight-migration-apply.mjs --version=<version> [--require-live] [--expect-applied]
+ *   node scripts/preflight-migration-apply.mjs --version=<version> [--require-live] [--expect-applied|--repair-only]
  *
  * Exit codes: 0 (passed/static-pass), 1 (failed), 2 (inconclusive/erro).
  */
@@ -62,6 +69,12 @@ const NON_TX_DDL = [
 const CONCURRENTLY_PATTERNS = [
   /\bCONCURRENTLY\b/i,
 ];
+/**
+ * `CONCURRENTLY` dentro de um literal nao executa — EXCETO quando o literal e o
+ * comando passado a `EXECUTE` (plpgsql / `EXECUTE IMMEDIATE`, inclusive via
+ * `format(...)`). Nesses casos o DDL roda de verdade e continua reprovado.
+ */
+const DYNAMIC_CONCURRENTLY_PATTERNS = [/\bEXECUTE\b[^\n;]{0,200}?CONCURRENTLY/i];
 // `i`: `begin;`/`commit;` minúsculos também conflitam com psql -1. `END;` fica de fora de
 // propósito (fecha bloco PL/pgSQL em qualquer corpo de função).
 const TOP_LEVEL_TX_PATTERNS = [
@@ -134,6 +147,26 @@ export function parseOptOut(sqlContent, headLines = 40) {
 }
 
 /**
+ * Remove literais de string SQL (`'...'`, com escape `''`, e `$tag$...$tag$`)
+ * preservando o restante do texto.
+ *
+ * Motivo: o gate de CONCURRENTLY roda sobre o SQL com comentarios removidos,
+ * mas uma string literal continua visivel. Um `COMMENT ON VIEW ... IS
+ * '... refresh CONCURRENTLY ...'` documentando o comportamento real bloqueava
+ * a migration por engano — medido no run 45912213400 da
+ * `20261126230000_doc_mv_product_compositions_refresh_concurrently.sql`.
+ *
+ * `CONCURRENTLY` so executa como comando, nunca de dentro de um literal, entao
+ * remover literais nao abre buraco: `CREATE INDEX CONCURRENTLY` real continua
+ * sendo acusado (coberto por teste).
+ */
+export function stripSqlStringLiterals(sql) {
+  return String(sql)
+    .replace(/\$([A-Za-z_][A-Za-z0-9_]*)?\$[\s\S]*?\$\1\$/g, "''")
+    .replace(/'(?:[^']|'')*'/g, "''");
+}
+
+/**
  * Detecta DDL que bloqueia a aplicação (E63).
  * Retorna um array de strings descrevendo cada problema.
  *
@@ -149,9 +182,15 @@ export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false
   // detectExtensionWithoutSchema), senão um `/* ... DROP TABLE x; ... */`
   // documentando histórico (sem IF EXISTS) bloqueia a migration por engano.
   const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Literais de string nao executam nada: um CONCURRENTLY dentro de COMMENT
+  // documental nao e DDL nao-transacional (ver stripSqlStringLiterals).
+  const executableNoStrings = stripSqlStringLiterals(executable);
 
   if (!hasTransactionNoneOptOut) {
-    if (CONCURRENTLY_PATTERNS.some((re) => re.test(executable))) {
+    if (
+      CONCURRENTLY_PATTERNS.some((re) => re.test(executableNoStrings)) ||
+      DYNAMIC_CONCURRENTLY_PATTERNS.some((re) => re.test(executable))
+    ) {
       blocking.push(
         'CONCURRENTLY detectado: não é transacional e conflita com psql -1. ' +
         'Adicione "-- transaction: none" + "-- approved-by:" no cabeçalho para opt-out.',
@@ -186,6 +225,7 @@ export function detectBlockingDdl(sqlContent, { hasTransactionNoneOptOut = false
 const argv = process.argv.slice(2);
 const REQUIRE_LIVE = shouldRequireLive(argv);
 const EXPECT_APPLIED = argv.includes('--expect-applied');
+const REPAIR_ONLY = argv.includes('--repair-only');
 const versionArg = argv.find((a) => a.startsWith('--version='));
 const VERSION = versionArg ? versionArg.slice('--version='.length) : null;
 
@@ -283,12 +323,88 @@ export function detectExtensionWithoutSchema(sqlContent) {
   return results;
 }
 
+/** Padrões de comando destrutivo (E07x — sem número de erro fixo ainda atribuído). */
+const DESTRUCTIVE_PATTERNS = [
+  { kind: 'DROP TABLE', re: /DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:"?\w+"?\.)?"?(\w+)"?/gi },
+  {
+    kind: 'DROP COLUMN',
+    re: /ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:"?\w+"?\.)?"?(\w+)"?\s+DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?"?(\w+)"?/gi,
+  },
+  { kind: 'TRUNCATE', re: /TRUNCATE\s+(?:TABLE\s+)?(?:ONLY\s+)?(?:"?\w+"?\.)?"?(\w+)"?/gi },
+  {
+    kind: 'ALTER COLUMN TYPE',
+    re: /ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:"?\w+"?\.)?"?(\w+)"?\s+ALTER\s+COLUMN\s+"?\w+"?\s+(?:SET\s+DATA\s+)?TYPE\b/gi,
+  },
+];
+
+/** Tabela de backup criada no mesmo arquivo — convenções já em uso no repo: `_backup_*`, `_bkp_*`, `*_bkp_<data>`. */
+const BACKUP_TABLE_RE = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"?(?:\w+"?\.)?"?\w*(?:backup|bkp)\w*"?/i;
+
+/**
+ * Opt-out de backup, mesmo padrão de `parseOptOut` (transaction/approved-by):
+ * `-- destructive: no-backup-needed` + `-- justification: <motivo>`, ambas no
+ * cabeçalho (primeiras `headLines` linhas).
+ */
+function parseDestructiveOptOut(sqlContent, headLines = 40) {
+  const lines = sqlContent.split('\n').slice(0, headLines);
+  const noBackupNeeded = lines.some((l) => /^\s*--\s*destructive\s*:\s*no-backup-needed\s*(?:$|\(|—|-\s)/i.test(l));
+  const justification = lines.some((l) => /^\s*--\s*justification\s*:\s*\S/.test(l));
+  return noBackupNeeded && justification;
+}
+
+/**
+ * Detecta DROP TABLE, DROP COLUMN, TRUNCATE, DELETE sem WHERE e ALTER COLUMN
+ * ... TYPE (potencialmente com perda) sem uma tabela de backup criada no mesmo
+ * arquivo nem o opt-out de cabeçalho. Retorna array de strings (uma por
+ * comando destrutivo achado), vazio quando não há achado OU quando backup/
+ * opt-out cobre o arquivo inteiro.
+ *
+ * Verificação por ARQUIVO, não por tabela: exigir que o backup cubra
+ * exatamente a tabela destruída pediria casar o nome da tabela dentro do nome
+ * da tabela de backup, frágil (abreviações, datas, sufixos). Uma migration
+ * destrutiva sem NENHUM `CREATE TABLE` com "backup" ou "bkp" no nome, nem opt-out, já é o caso
+ * que importa bloquear; refinar por tabela fica para quando houver um caso
+ * real de arquivo com múltiplas destrutivas e backup parcial.
+ */
+export function detectDestructiveWithoutBackup(sqlContent) {
+  const executable = sqlContent.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const executableNoStrings = stripSqlStringLiterals(executable);
+
+  const findings = [];
+  for (const { kind, re } of DESTRUCTIVE_PATTERNS) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(executableNoStrings)) !== null) {
+      const table = kind === 'DROP COLUMN' ? `${m[1]}.${m[2]}` : m[1];
+      findings.push(`${kind}: ${table}`);
+    }
+  }
+  // DELETE sem WHERE — por statement (split por `;`), para não confundir um
+  // DELETE sem WHERE com outro DELETE do mesmo arquivo que tem WHERE.
+  for (const stmt of executableNoStrings.split(';')) {
+    const del = /DELETE\s+FROM\s+(?:ONLY\s+)?(?:"?\w+"?\.)?"?(\w+)"?/i.exec(stmt);
+    if (del && !/\bWHERE\b/i.test(stmt)) {
+      findings.push(`DELETE sem WHERE: ${del[1]}`);
+    }
+  }
+
+  if (findings.length === 0) return [];
+  if (parseDestructiveOptOut(sqlContent) || BACKUP_TABLE_RE.test(executableNoStrings)) return [];
+
+  return findings.map(
+    (f) =>
+      `Comando destrutivo sem backup nem opt-out: ${f}. Crie uma tabela de backup no mesmo arquivo ` +
+      '(ex.: CREATE TABLE _backup_<tabela>_<data> AS SELECT * FROM <tabela>;) ou adicione no cabeçalho ' +
+      '"-- destructive: no-backup-needed" + "-- justification: <motivo>".',
+  );
+}
+
 /**
  * Função pura central — decide passed/failed a partir de fatos já coletados
  * (arquivos encontrados, conteúdo do arquivo, presença no ledger). Sem I/O,
  * testável por mutação (mesmo padrão de computeViolations em E22).
  */
-export function evaluatePreflight({ version, files, sqlContent, isInLedger, expectApplied, rollbackExists = undefined }) {
+export function evaluatePreflight({ version, files, sqlContent, isInLedger, expectApplied, repairOnly = false, rollbackExists = undefined }) {
   const problems = [];
 
   if (!VERSION_RE.test(version || '')) {
@@ -319,6 +435,17 @@ export function evaluatePreflight({ version, files, sqlContent, isInLedger, expe
   if (expectApplied) {
     if (!isInLedger) {
       problems.push(`version ${version} ainda NÃO aparece em supabase_migrations.schema_migrations após a aplicação.`);
+    }
+  } else if (repairOnly) {
+    // E051/E015: repair-only só registra no ledger uma migration que já foi
+    // aplicada fora do workflow. "Já está no ledger" é o caso esperado, não
+    // um erro — o contrário (ainda não aplicada) é que bloqueia, pois não há
+    // o que reconciliar.
+    if (!isInLedger) {
+      problems.push(
+        `version ${version} NÃO está em supabase_migrations.schema_migrations — repair-only só registra ` +
+        'uma migration que já foi aplicada fora do workflow. Use mode=apply se ela ainda não foi aplicada.',
+      );
     }
   } else if (isInLedger) {
     problems.push(`version ${version} já está em supabase_migrations.schema_migrations — reaplicação bloqueada.`);
@@ -372,6 +499,10 @@ export function evaluatePreflight({ version, files, sqlContent, isInLedger, expe
         'Use CREATE EXTENSION IF NOT EXISTS "' + ext + '" WITH SCHEMA extensions;',
       );
     }
+
+    // Comando destrutivo (DROP TABLE/COLUMN, TRUNCATE, DELETE sem WHERE, ALTER
+    // COLUMN TYPE) sem backup nem opt-out — bloqueia.
+    problems.push(...detectDestructiveWithoutBackup(sqlContent));
   }
 
   return {
@@ -428,6 +559,7 @@ async function main() {
     sqlContent,
     isInLedger,
     expectApplied: EXPECT_APPLIED,
+    repairOnly: REPAIR_ONLY,
   });
 
   const details = {
@@ -437,6 +569,7 @@ async function main() {
     nonTransactionalDdl: result.nonTransactionalDdl,
     warnings: result.warnings,
     expectApplied: EXPECT_APPLIED,
+    repairOnly: REPAIR_ONLY,
   };
 
   if (!result.ok) {

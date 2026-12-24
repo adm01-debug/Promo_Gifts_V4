@@ -1,5 +1,7 @@
 // Exporting all hooks from intelligence
 export * from '@/hooks/intelligence/useAIRecommendations';
+export * from '@/hooks/intelligence/useAiGenerationStats';
+export * from '@/hooks/intelligence/useAiRoutingDecisions';
 export * from '@/hooks/intelligence/useAiRouter';
 export * from '@/hooks/intelligence/useAiUsage';
 export * from '@/hooks/intelligence/useCommemorativeDates';

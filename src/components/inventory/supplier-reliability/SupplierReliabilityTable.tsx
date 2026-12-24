@@ -50,7 +50,7 @@ export function SupplierReliabilityTable({
       : [...suppliers];
     const dir = sortDir === 'asc' ? 1 : -1;
     filtered.sort((a, b) => {
-      let cmp = 0;
+      let cmp: number;
       switch (sortKey) {
         case 'name':
           // Guard: supplierName pode ser null/undefined em dados sujos

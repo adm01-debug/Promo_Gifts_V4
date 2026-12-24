@@ -33,7 +33,13 @@ export interface TechniqueOption {
   usa_dimensao: boolean;
   cobra_por_cor: boolean;
   max_cores: number; // máximo de cores (1-3)
+
+  /** Tabela de preço desligada: técnica sem preço, a produção confirma. */
+  a_confirmar?: boolean;
 }
+
+/** Texto exibido para técnica sem preço (tabela de preço desligada). */
+export const MENSAGEM_A_CONFIRMAR = 'Gravação a confirmar com a produção';
 
 /** Local de gravação */
 export interface GravacaoLocation {
@@ -137,6 +143,8 @@ export interface MarkupInfo {
 export interface CustomizationPriceResponseV6 {
   success: boolean;
   error?: string;
+  /** `success:false` porque a tabela de preço está desligada (sem preço). */
+  a_confirmar?: boolean;
 
   // Identificação da tabela / técnica
   tabela?: string; // "FIBER-PL-01"

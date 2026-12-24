@@ -199,7 +199,11 @@ const fixture = vi.hoisted(() => ({
   header: null as ComponentProps<typeof KitBuilderHeader> | null,
   hero: null as ComponentProps<typeof KitHeroPricingCard> | null,
 }));
-vi.mock('@/hooks/kit-builder', () => ({ useKitBuilderPageState: () => fixture }));
+vi.mock('@/hooks/kit-builder', () => ({
+  useKitBuilderPageState: () => fixture,
+  // KitBuilder monta SimilarKitsWidget, que consome useSimilarKits do mesmo módulo.
+  useSimilarKits: () => ({ data: [], isLoading: false }),
+}));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/utils/kitPdfGenerator', () => ({ exportKitPdf: vi.fn() }));
 vi.mock('@/components/kit-builder/KitBuilderHeader', () => ({
@@ -222,7 +226,7 @@ vi.mock('@/components/kit-builder', () => ({
     onAddToQuote: () => void;
   }) => (
     <>
-      <button type="button" onClick={onExportPDF}>
+      <button type="button" onClick={() => onExportPDF()}>
         Exportar PDF real
       </button>
       <button type="button" onClick={onAddToQuote}>

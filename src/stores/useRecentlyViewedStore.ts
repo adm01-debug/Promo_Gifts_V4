@@ -1,5 +1,12 @@
 import { create } from 'zustand';
 import { logger } from '@/lib/logger';
+import {
+  clearRemoteRecentlyViewed,
+  deleteRemoteRecentlyViewed,
+  mergeRecentlyViewed,
+  runInBackground,
+  upsertRemoteRecentlyViewed,
+} from '@/services/recentlyViewedSync';
 
 const STORAGE_KEY = 'recently-viewed-products';
 const MAX_ITEMS = 10;
@@ -18,6 +25,8 @@ interface RecentlyViewedActions {
   addToRecentlyViewed: (productId: string) => void;
   removeFromRecentlyViewed: (productId: string) => void;
   clearRecentlyViewed: () => void;
+  /** Mescla o histórico do servidor (login) com o local, por viewedAt, limitado a MAX_ITEMS. */
+  mergeRemote: (remote: RecentlyViewedItem[]) => void;
 }
 
 interface RecentlyViewedStore extends RecentlyViewedState, RecentlyViewedActions {
@@ -89,17 +98,30 @@ export const useRecentlyViewedStore = create<RecentlyViewedStore>((set, get) => 
       );
       saveToStorage(next);
       set({ items: next, itemCount: next.length });
+      const viewedAt = next[0].viewedAt;
+      runInBackground(
+        (userId) => upsertRemoteRecentlyViewed(userId, [{ productId, viewedAt }]),
+        'upsert',
+      );
     },
 
     removeFromRecentlyViewed: (productId: string) => {
       const next = get().items.filter((item) => item.productId !== productId);
       saveToStorage(next);
       set({ items: next, itemCount: next.length });
+      runInBackground((userId) => deleteRemoteRecentlyViewed(userId, productId), 'delete');
     },
 
     clearRecentlyViewed: () => {
       saveToStorage([]);
       set({ items: [], itemCount: 0 });
+      runInBackground((userId) => clearRemoteRecentlyViewed(userId), 'clear');
+    },
+
+    mergeRemote: (remote: RecentlyViewedItem[]) => {
+      const next = mergeRecentlyViewed(get().items, remote, MAX_ITEMS);
+      saveToStorage(next);
+      set({ items: next, itemCount: next.length });
     },
   };
 });

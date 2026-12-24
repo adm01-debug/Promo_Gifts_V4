@@ -46,8 +46,8 @@ const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/[a-z0-9-]+-1be35a65-1f65-4c2b-9a79-7d563930aacd\.lovable\.app$/i,
   // Apenas o preview ID canônico do projeto Lovable
   /^https:\/\/id-preview--1be35a65-1f65-4c2b-9a79-7d563930aacd\.lovable\.app$/i,
-  // Apenas deployments Vercel do time -juca1 (mesmo padrão de image-proxy)
-  /^https:\/\/[\w-]+-juca1\.vercel\.app$/i,
+  // Apenas deployments Vercel do time -promo-brindes-2027 (mesmo padrão de image-proxy)
+  /^https:\/\/[\w-]+-promo-brindes-2027\.vercel\.app$/i,
   /^https:\/\/[a-z0-9-]+\.atomicabr\.com\.br$/i,
   /^http:\/\/localhost(?::\d+)?$/i,
   /^http:\/\/127\.0\.0\.1(?::\d+)?$/i,

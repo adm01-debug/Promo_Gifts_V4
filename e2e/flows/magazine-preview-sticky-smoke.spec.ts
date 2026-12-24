@@ -45,7 +45,11 @@ test.describe("@smoke Magazine Editor — preview sticky/aligned", () => {
             return false;
           const stickyHeight = (stickyEl as HTMLElement).getBoundingClientRect().height;
           const asideBottomDoc = aside.getBoundingClientRect().bottom + window.scrollY;
-          return asideBottomDoc > 520 + stickyHeight + 20;
+          const topOffset = Number.parseFloat(getComputedStyle(stickyEl).top) || 0;
+          const pinScroll =
+            (stickyEl as HTMLElement).getBoundingClientRect().top + window.scrollY - topOffset;
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          return maxScroll >= pinScroll + 24 && asideBottomDoc > pinScroll + stickyHeight + 20;
         },
         undefined,
         { timeout: 60_000 },
@@ -71,19 +75,40 @@ test.describe("@smoke Magazine Editor — preview sticky/aligned", () => {
       `preview desalinhado da coluna principal (main=${mainTop0}, aside=${asideTop0})`,
     ).toBeLessThan(4);
 
-    await page.evaluate(() => window.scrollTo({ top: 520, behavior: "instant" as ScrollBehavior }));
+    // Ponto de pinning = posição estática do painel menos o `top` do sticky. Rolar a partir
+    // dele (e não um valor fixo) mantém o teste válido quando o conteúdo acima do aside cresce.
+    const targetScroll = await page.evaluate(() => {
+      const aside = document.querySelector('[data-testid="magazine-preview-aside"]');
+      let stickyEl: Element | null = null;
+      for (const el of Array.from(aside?.querySelectorAll<Element>("*") ?? [])) {
+        if (getComputedStyle(el).position === "sticky") {
+          stickyEl = el;
+          break;
+        }
+      }
+      const topOffset = stickyEl ? Number.parseFloat(getComputedStyle(stickyEl).top) || 0 : 0;
+      const pinScroll = stickyEl
+        ? stickyEl.getBoundingClientRect().top + window.scrollY - topOffset
+        : 520;
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+      return Math.min(Math.max(pinScroll + 120, 520), maxScroll);
+    });
+    await page.evaluate(
+      (top) => window.scrollTo({ top, behavior: "instant" as ScrollBehavior }),
+      targetScroll,
+    );
     await expect
       .poll(() => page.evaluate(() => window.scrollY), {
         timeout: 5_000,
         message: await page.evaluate(
           () =>
-            `página não rolou até 500px: scrollHeight=${document.documentElement.scrollHeight}, ` +
+            `página não rolou até o ponto de pinning: scrollHeight=${document.documentElement.scrollHeight}, ` +
             `innerHeight=${window.innerHeight} (rolagem máxima=${
               document.documentElement.scrollHeight - window.innerHeight
             }px)`,
         ),
       })
-      .toBeGreaterThanOrEqual(500);
+      .toBeGreaterThanOrEqual(Math.min(500, targetScroll));
 
     const heroTop1 = await hero.evaluate((el) => el.getBoundingClientRect().top);
     const stickyCardTop = await page
@@ -101,11 +126,11 @@ test.describe("@smoke Magazine Editor — preview sticky/aligned", () => {
     expect(heroTop1, "hero não rolou").toBeLessThan(-100);
     expect(
       stickyCardTop,
-      `preview não ficou sticky (top=${stickyCardTop}, scrollY=520)`,
+      `preview não ficou sticky (top=${stickyCardTop}, scrollY=${targetScroll})`,
     ).toBeGreaterThanOrEqual(0);
     expect(
       stickyCardTop,
-      `preview está sticky mas acima do ponto de pinning (top=${stickyCardTop}, scrollY=520)`,
+      `preview está sticky mas acima do ponto de pinning (top=${stickyCardTop}, scrollY=${targetScroll})`,
     ).toBeLessThan(24);
   });
 });

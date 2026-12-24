@@ -6,15 +6,25 @@
 import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { BarChart3, ChevronLeft, AlertTriangle, Check, RefreshCw } from 'lucide-react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { formatCurrency } from '@/lib/format';
 import { toast } from 'sonner';
+import { useCrmCompanySelector } from '@/hooks/crm/useCrmCompanies';
 import { useNavigate } from 'react-router-dom';
 import type { UseSimulatorWizardReturn } from '@/hooks/simulator/useSimulatorWizard';
 import type { TechniqueComparisonResult } from '@/types/domain/simulator-wizard';
 import { ComparisonCard } from './ComparisonCard';
+import { NicheRecommendationBadge } from '../NicheRecommendationBadge';
 import { ConfirmedSummary } from './ConfirmedSummary';
+import { StockAlert } from '../StockAlert';
 
 interface StepComparisonProps {
   wizard: UseSimulatorWizardReturn;
@@ -29,6 +39,8 @@ export function StepComparison({ wizard }: StepComparisonProps) {
     engravingSpecs: _engravingSpecs,
   } = wizard;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const { data: companies = [] } = useCrmCompanySelector();
+  const selectedClient = companies.find((c) => c.id === wizard.clientCompanyId) ?? null;
 
   const availableResults = comparisonResults.filter((r) => r.isAvailable);
   const unavailableResults = comparisonResults.filter((r) => !r.isAvailable);
@@ -117,6 +129,9 @@ export function StepComparison({ wizard }: StepComparisonProps) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
+      {/* Estoque: a tiragem comparada pode não caber no que a fábrica tem */}
+      <StockAlert product={wizard.selectedProduct} quantity={wizard.quantity} />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -135,6 +150,22 @@ export function StepComparison({ wizard }: StepComparisonProps) {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Select
+            value={wizard.clientCompanyId ?? 'none'}
+            onValueChange={(v) => wizard.selectClientCompany(v === 'none' ? null : v)}
+          >
+            <SelectTrigger className="h-9 w-[220px]" aria-label="Cliente do comparativo">
+              <SelectValue placeholder="Cliente (opcional)" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sem cliente</SelectItem>
+              {companies.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {availableResults.length > 1 && (
             <Button variant="outline" size="sm" className="gap-2" onClick={handleSelectAll}>
               {selectedIds.size === availableResults.length
@@ -169,6 +200,15 @@ export function StepComparison({ wizard }: StepComparisonProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.08 }}
               >
+                {selectedClient && (
+                  <div className="mb-2 flex justify-end">
+                    <NicheRecommendationBadge
+                      techniqueCode={result.techniqueCode}
+                      clientRamo={selectedClient.ramo}
+                      clientNicho={selectedClient.nicho}
+                    />
+                  </div>
+                )}
                 <ComparisonCard
                   result={result}
                   onSelect={toggleTechnique}

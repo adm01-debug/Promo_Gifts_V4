@@ -134,6 +134,40 @@ describe('Financial availability is visible without inventing zero prices', () =
     assertNoFakeZero();
     expect(screen.getAllByText(/Não informado/).length).toBeGreaterThan(1);
   });
+  it('shows personalization as pending instead of a silent R$ 0 total (P0 #51)', () => {
+    const pricedKit: KitState = {
+      ...kit,
+      box: { ...box, price: 10, priceKnown: true },
+      items: [{ ...item, price: 5, priceKnown: true }],
+      personalization: { box: { enabled: true, techniqueName: 'Laser' }, items: {} },
+    };
+    render(<KitPricingCard kitState={pricedKit} kitQuantity={2} onKitQuantityChange={vi.fn()} />);
+    expect(screen.getByText('Personalização').nextSibling).toHaveTextContent('Preço pendente');
+    expect(screen.getByRole('status')).toHaveTextContent('Aguarde o preço da gravação');
+    expect(screen.getByTestId('kit-summary-total')).toHaveTextContent('Preço pendente');
+    assertNoFakeZero();
+  });
+  it.each([
+    [{ enabled: true, techniqueName: 'Laser' }, 'Preço pendente'],
+    [{ enabled: true, techniqueName: 'Laser', estimatedPrice: 2 }, 'R$ 2,00'],
+  ])('composition personalization row: %o -> %s (P0 #51)', (boxPersonalization, expected) => {
+    const pricedKit: KitState = {
+      ...kit,
+      box: { ...box, price: 10, priceKnown: true },
+      items: [{ ...item, price: 5, priceKnown: true }],
+      personalization: { box: boxPersonalization, items: {} },
+    };
+    render(
+      <MemoryRouter>
+        <TooltipProvider>
+          <KitCompositionCard kitState={pricedKit} kitQuantity={2} stockByProduct={new Map()} />
+        </TooltipProvider>
+      </MemoryRouter>,
+    );
+    const row = screen.getByText(/Personalização \(1 item\)/).closest('tr');
+    expect(row?.lastElementChild?.textContent?.replace(/\s/g, ' ')).toBe(expected);
+    assertNoFakeZero();
+  });
   it('offers the catalog refresh action only while prices are unknown', () => {
     const refresh = vi.fn();
     const view = render(

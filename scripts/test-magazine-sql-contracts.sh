@@ -28,8 +28,8 @@ for migration in "${MIGRATIONS[@]}"; do
 done
 
 "${PSQL[@]}" -f tests/magazine/sql/magazine_rpc_expand_compatibility.sql
-"${PSQL[@]}" -f qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql
-"${PSQL[@]}" -f qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql
+"${PSQL[@]}" -f supabase/migrations/20261201060003_magazine_rpc_only_contract.sql
+"${PSQL[@]}" -f supabase/migrations/20261201060003_magazine_rpc_only_contract.sql
 "${PSQL[@]}" -f tests/magazine/sql/magazine_rpc_scenarios.sql
 "${PSQL[@]}" -f tests/magazine/sql/magazine_import_local_v2_scenarios.sql
 "${PSQL[@]}" -f tests/magazine/sql/magazine_rpc_v2_scenarios.sql

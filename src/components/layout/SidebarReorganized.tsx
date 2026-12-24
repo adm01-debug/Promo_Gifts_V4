@@ -3,13 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Package,
-  Users,
   Heart,
   GitCompare,
   FolderOpen,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   Calculator,
   Sparkles,
   FileText,
@@ -19,23 +17,17 @@ import {
   RefreshCw,
   DollarSign,
   Plus,
-  Activity,
-  Gauge,
-  Truck,
-  Palette,
-  Brain,
-  Workflow,
   Layers,
   SlidersHorizontal,
   Boxes,
   ImagePlus,
   BarChart3,
   Crosshair,
-  Settings,
-  Plug,
+  AlarmClock,
+  CalendarDays,
   ChevronsDownUp,
-  Cloud,
   BookOpen,
+  Briefcase,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -44,8 +36,15 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SidebarBrandHeader } from './sidebar/SidebarBrandHeader';
 import { FocusTrap } from '@/components/ui/FocusTrap';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
+import { adminGroup } from './sidebar/adminGroup';
+import { intelligenceGroup } from './sidebar/intelligenceGroup';
 import { SidebarNavGroup, type NavGroup } from './sidebar/SidebarNavGroup';
+import {
+  PENDING_DISCOUNT_APPROVALS_QUERY_KEY,
+  withPendingApprovalBadge,
+} from './sidebar/pending-approval-badge';
 import { RestrictedRouteNotice } from './sidebar/RestrictedRouteNotice';
+import { useNavShortcuts } from './sidebar/useNavShortcuts';
 import { isDevOnlyPath, isAdminOnlyPath } from '@/lib/navigation/restricted-routes';
 import { isNavItemActive } from '@/lib/navigation/active-match';
 
@@ -76,6 +75,18 @@ const navGroups: NavGroup[] = [
         exact: true,
         shortcut: 'Alt+O',
         tooltip: 'Acompanhe todas as suas propostas: abertas, aprovadas e em negociação.',
+      },
+      {
+        icon: AlarmClock,
+        label: 'Follow-ups',
+        href: '/orcamentos/follow-ups',
+        tooltip: 'Veja quais propostas o cliente não abriu ou não respondeu e cobre o retorno.',
+      },
+      {
+        icon: Briefcase,
+        label: 'Negócios',
+        href: '/crm/negocios',
+        tooltip: 'Acompanhe no CRM interno os negócios gerados pelos orçamentos.',
       },
       {
         icon: ShoppingCart,
@@ -130,6 +141,12 @@ const navGroups: NavGroup[] = [
         label: 'Coleções',
         href: '/colecoes',
         tooltip: 'Organize seleções de produtos por cliente, campanha ou tema e compartilhe.',
+      },
+      {
+        icon: CalendarDays,
+        label: 'Calendário de Datas',
+        href: '/calendario-comemorativo',
+        tooltip: 'Veja as datas comemorativas do ano e os produtos já ligados a cada uma.',
       },
       {
         icon: Heart,
@@ -191,6 +208,12 @@ const navGroups: NavGroup[] = [
         tooltip: 'Calcule o preço final com gravação e quantidade antes de enviar a proposta.',
       },
       {
+        icon: Boxes,
+        label: 'Simulador de Frete',
+        href: '/simulador-frete',
+        tooltip: 'Simule caixas, pesos e volumes do frete antes de fechar o orçamento.',
+      },
+      {
         icon: BarChart3,
         label: 'Preços por Tiragem',
         href: '/simulador-precos',
@@ -210,177 +233,8 @@ const navGroups: NavGroup[] = [
       },
     ],
   },
-  {
-    id: 'intelligence',
-    label: 'Insights',
-    icon: Brain,
-    defaultOpen: false,
-    items: [
-      {
-        icon: Brain,
-        label: 'Inteligência de Mercado',
-        href: '/inteligencia-comercial',
-        tooltip: 'Descubra os produtos mais procurados e venda o que está bombando agora.',
-      },
-      // NOTE: '/estoque' removido deste grupo -- duplicata com catalog/Estoque.
-      // href único por item evita que computeOpenGroups abra dois grupos simultaneamente
-      // (root cause do stack overflow em 25/05/2026).
-      {
-        icon: Activity,
-        label: 'Tendências',
-        href: '/tendencias',
-        tooltip: 'Acompanhe o que está em alta e antecipe a próxima campanha do seu cliente.',
-      },
-    ],
-  },
-  {
-    id: 'admin',
-    label: 'Admin',
-    icon: ShieldCheck,
-    adminOnly: true,
-    defaultOpen: false,
-    items: [
-      {
-        icon: Users,
-        label: 'Usuários',
-        href: '/admin/usuarios',
-        adminOnly: true,
-        tooltip: 'Gerencie a equipe: cadastre vendedores, defina permissões e alçadas.',
-      },
-      {
-        icon: Settings,
-        label: 'Configurações',
-        href: '/configuracoes',
-        adminOnly: true,
-        tooltip: 'Ajuste preferências da sua conta e do funcionamento do sistema.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Segurança',
-        href: '/admin/seguranca',
-        devOnly: true,
-        tooltip: 'Controle acessos e proteja os dados sensíveis dos seus clientes.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Acesso & Bots',
-        href: '/admin/seguranca-acesso',
-        devOnly: true,
-        tooltip: 'Bloqueie acessos indevidos e proteja o catálogo contra cópias automáticas.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Sessões',
-        href: '/admin/sessoes',
-        devOnly: true,
-        tooltip: 'Veja sessões de login ativas e revogue o acesso de um usuário.',
-      },
-      {
-        icon: Plug,
-        label: 'Conexões',
-        href: '/admin/conexoes',
-        devOnly: true,
-        tooltip: 'Conecte o sistema ao seu CRM e às ferramentas que a equipe já usa.',
-      },
-      {
-        icon: FolderOpen,
-        label: 'Cadastros',
-        href: '/admin/cadastros',
-        adminOnly: true,
-        tooltip: 'Mantenha produtos, fornecedores e gravações sempre atualizados.',
-        children: [
-          {
-            icon: Package,
-            label: 'Produtos',
-            href: '/admin/cadastros?tab=products',
-            tooltip: 'Cadastre e edite os produtos que aparecem no catálogo de vendas.',
-          },
-          {
-            icon: Truck,
-            label: 'Fornecedores',
-            href: '/admin/cadastros?tab=suppliers',
-            tooltip: 'Gerencie seus parceiros e prazos para prometer entregas com confiança.',
-          },
-          {
-            icon: Palette,
-            label: 'Gravação',
-            href: '/admin/cadastros?tab=personalizacao',
-            tooltip: 'Configure técnicas e cores de gravação para precificar a personalização.',
-          },
-        ],
-      },
-      {
-        icon: Sparkles,
-        label: 'Prompts IA',
-        href: '/admin/prompts-ia',
-        devOnly: true,
-        tooltip: 'Ajuste como a IA responde para deixar o atendimento com a sua cara.',
-      },
-      {
-        icon: Workflow,
-        label: 'Workflows IA',
-        href: '/admin/workflows',
-        devOnly: true,
-        tooltip: 'Automatize tarefas repetitivas e libere tempo para focar em vender.',
-      },
-      {
-        icon: Activity,
-        label: 'Telemetria',
-        href: '/admin/telemetria',
-        devOnly: true,
-        tooltip: 'Acompanhe a saúde do sistema para garantir que nada atrapalhe sua venda.',
-      },
-      {
-        icon: Gauge,
-        label: 'Performance UX',
-        href: '/admin/client-performance',
-        devOnly: true,
-        tooltip: 'Veja se o sistema está rápido para sua equipe atender sem travamentos.',
-      },
-      {
-        icon: DollarSign,
-        label: 'Validade de Preços',
-        href: '/admin/validade-precos',
-        devOnly: true,
-        tooltip: 'Garanta que os preços enviados ao cliente estejam sempre atualizados.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Auditoria RBAC',
-        href: '/admin/rbac-rotas',
-        devOnly: true,
-        tooltip: 'Confira quem pode acessar o quê e mantenha a operação organizada.',
-      },
-      {
-        icon: Activity,
-        label: 'Status do Sistema',
-        href: '/admin/status',
-        devOnly: true,
-        tooltip: 'Veja em tempo real se está tudo funcionando para vender sem surpresas.',
-      },
-      {
-        icon: SlidersHorizontal,
-        label: 'Observabilidade',
-        href: '/admin/observabilidade',
-        devOnly: true,
-        tooltip: 'Acompanhe métricas de uso e identifique oportunidades de melhoria.',
-      },
-      {
-        icon: Cloud,
-        label: 'Cloudflare Images',
-        href: '/admin/cloudflare-images',
-        devOnly: true,
-        tooltip: 'Gerencie as imagens do catálogo para uma vitrine sempre rápida e bonita.',
-      },
-      {
-        icon: ShieldCheck,
-        label: 'Audit Suite',
-        href: '/admin/audit-suite',
-        devOnly: true,
-        tooltip: 'Visualize relatórios de auditoria e rastreamento de ações no sistema.',
-      },
-    ],
-  },
+  intelligenceGroup,
+  adminGroup,
 ];
 
 /**
@@ -432,7 +286,7 @@ export const SidebarReorganized = React.memo(
     // page load. Sem esses flags, React Query v5 aborta o fetch em voo quando
     // enabled transita, e o browser loga "Falha ao carregar Buscar: HEAD".
     const { data: pendingApprovalCount } = useQuery({
-      queryKey: ['pending-discount-approvals-count'],
+      queryKey: PENDING_DISCOUNT_APPROVALS_QUERY_KEY,
       queryFn: async () => {
         const { count } = await supabase
           // rls-allow: admin-only badge query, guarded by `enabled: isAdmin`
@@ -445,7 +299,10 @@ export const SidebarReorganized = React.memo(
         return count || 0;
       },
       enabled: rolesLoaded && Boolean(isAdmin), // rolesLoaded garante JWT pronto — FIX 2026-06-18 BUG-DAR-401
-      refetchInterval: 30_000,
+      // Etapa 090 / ACH-037: mesma chave e mesmas opcoes do DiscountApprovalHeaderBadge.
+      // Antes eram 30 s aqui e 60 s no header — mas com queryKey igual o React Query ja
+      // compartilha UM observer, entao o intervalo efetivo passa a ser o do header (60 s).
+      refetchInterval: 60_000,
       staleTime: 15_000,
       retry: 0,
       retryOnMount: false,
@@ -453,20 +310,10 @@ export const SidebarReorganized = React.memo(
       refetchOnReconnect: false, // BUG-SIDEBAR-ABORT: evita abort extra ao reconectar
     });
 
-    const enrichedNavGroups = useMemo(() => {
-      if (!isAdmin || !pendingApprovalCount) return navGroups;
-      return navGroups.map((group) => {
-        if (group.id !== 'admin') return group;
-        return {
-          ...group,
-          items: group.items.map((item) =>
-            item.href === '/admin/usuarios?tab=discounts'
-              ? { ...item, badge: pendingApprovalCount }
-              : item,
-          ),
-        };
-      });
-    }, [isAdmin, pendingApprovalCount]);
+    const enrichedNavGroups = useMemo(
+      () => withPendingApprovalBadge(navGroups, pendingApprovalCount, Boolean(isAdmin)),
+      [isAdmin, pendingApprovalCount],
+    );
 
     const toggleCollapse = () => setIsCollapsed((c) => !c);
 
@@ -480,34 +327,7 @@ export const SidebarReorganized = React.memo(
       });
     };
 
-    useEffect(() => {
-      const shortcutMap: Record<string, string> = {};
-      navGroups.forEach((g) =>
-        g.items.forEach((item) => {
-          if (item.shortcut) {
-            shortcutMap[item.shortcut.replace('Alt+', '').toLowerCase()] = item.href;
-          }
-        }),
-      );
-      const handler = (e: KeyboardEvent) => {
-        if (e.altKey && !e.ctrlKey && !e.metaKey) {
-          const target = e.target as HTMLElement;
-          if (
-            target.tagName === 'INPUT' ||
-            target.tagName === 'TEXTAREA' ||
-            target.isContentEditable
-          )
-            return;
-          const href = shortcutMap[e.key.toLowerCase()];
-          if (href) {
-            e.preventDefault();
-            navigate(href);
-          }
-        }
-      };
-      window.addEventListener('keydown', handler);
-      return () => window.removeEventListener('keydown', handler);
-    }, [navigate]);
+    useNavShortcuts(navGroups, navigate);
 
     const hasAnyGroupOpen = Object.values(openGroups).some(Boolean);
 

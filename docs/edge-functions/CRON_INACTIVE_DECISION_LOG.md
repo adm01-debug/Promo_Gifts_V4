@@ -83,3 +83,19 @@
 **Problema:** `XBZ_IMAGE_UPLOADER_CRON_SECRET` não está no allowlist de `get_edge_function_secret` → EXCEPTION a cada execução. `fn_cron_safe_run` captura silenciosamente → cron mostra `succeeded` mas função nunca é chamada. A edge function também não existe no repo nem entre as 109 funções deployadas.  
 **Migration criada:** `20261027220000_deactivate_xbz_image_uploader_cron.sql` — desativa o cron  
 **Para reativar:** criar função, adicionar secret ao vault e ao allowlist, deployar.
+
+### 8.1. Atualização 2026-12-14 — stub removido do repo
+
+O stub `supabase/functions/xbz-image-uploader/index.ts` (criado em 2026-12-05) foi **removido do repositório**. Motivos, todos verificados:
+
+| Evidência | Resultado |
+|---|---|
+| Corpo do arquivo | Só cabeçalho e `TODO: implementar a lógica de upload`; a resposta era `{ processed: 0, message: 'not_implemented' }` |
+| Tabela consultada | `xbz_image_import_staging` — **não existe** em produção (`GET /rest/v1/xbz_image_import_staging` → `HTTP 404`) |
+| Deploy real | Instância deployada devolve `HTTP 401 service_misconfigured` (o secret `XBZ_IMAGE_UPLOADER_CRON_SECRET` nunca existiu), logo nunca processou uma imagem |
+| Chamador | Nenhum. O job `xbz-image-uploader` nao existe em `cron.job`: ausente nos 3 snapshots de producao de 2026-12-05/08/10 e substituido pela familia `xbz-image-cycle` (ver abaixo) |
+| Referências no código | Nenhuma (`config.toml`, `src/`, `scripts/` não citam a função) |
+
+A esteira real de imagens XBZ é 100% no banco, sem edge function: `fn_xbz_run_image_cycle` (harvest + recover_stale + dispatch) → `fn_xbz_dispatch_image_batch` chama via `pg_net` o worker `cloudflare-deploy-mcp.adm01.workers.dev` (tool `cf_images_upload_url`) → `fn_xbz_harvest_image_batch` grava `cloudflare_image_id`, `cloudflare_url` e `status='uploaded'` em `xbz_gallery_staging` (18.594 linhas `uploaded` em produção, 3 `error` por origem 404). Recriar a função só faz sentido se essa esteira for movida para fora do banco.
+
+O ciclo acima **esta agendado**: migration `20261209100000_imagens_fila_quarentena_cron_xbz_alerta.sql:318-324` agenda `xbz-image-cycle` (`*/15 1-8 * * *`) chamando `fn_xbz_run_image_cycle(50, 0)` via `fn_cron_safe_run(78, ...)`, e o baseline de producao mais recente (`supabase/baseline/20261224200000_cron_jobs.json`) o lista com `active=true`. Logo a remocao do stub nao deixa nenhuma esteira orfa.

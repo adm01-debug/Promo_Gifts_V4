@@ -87,7 +87,10 @@ const supabaseStub = () => ({
       },
     }),
   }),
-  storage: { from: () => ({ upload: async () => (S.uploadError ? { error: S.uploadError } : { error: null }), getPublicUrl: () => ({ data: { publicUrl: S.publicUrl } }) }) },
+  // O bucket "mockup-assets" e privado (index.ts:542): a edge assina a URL com
+  // createSignedUrl em vez de montar a publica. `S.publicUrl = null` continua
+  // sendo o gatilho de url_resolution_failed.
+  storage: { from: () => ({ upload: async () => (S.uploadError ? { error: S.uploadError } : { error: null }), createSignedUrl: async () => ({ data: S.publicUrl ? { signedUrl: S.publicUrl } : null, error: null }) }) },
 });
 
 let handler: Handler;

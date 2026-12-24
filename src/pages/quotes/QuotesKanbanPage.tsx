@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { QuoteKanbanBoard } from '@/components/quotes/QuoteKanbanBoard';
+import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -23,7 +24,7 @@ interface Client {
 
 export default function QuotesKanbanPage() {
   const navigate = useNavigate();
-  const { quotes, isLoading } = useQuotes();
+  const { quotes, isLoading, error, fetchQuotes } = useQuotes();
   const [selectedClientId, setSelectedClientId] = useState<string>('all');
   const [clients, setClients] = useState<Client[]>([]);
 
@@ -182,7 +183,23 @@ export default function QuotesKanbanPage() {
         )}
 
         {/* Kanban Board */}
-        <QuoteKanbanBoard quotes={filteredQuotes} />
+        {error ? (
+          <div data-testid="quotes-kanban-error">
+            <EmptyState
+              variant="error"
+              title="Não foi possível carregar os orçamentos"
+              description={error}
+              action={{
+                label: 'Tentar novamente',
+                onClick: () => {
+                  fetchQuotes();
+                },
+              }}
+            />
+          </div>
+        ) : (
+          <QuoteKanbanBoard quotes={filteredQuotes} />
+        )}
 
         {/* Legend */}
         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">

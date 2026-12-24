@@ -35,6 +35,8 @@ export function KitCompositionCard({
     Object.values(personalization.items).filter((p) => p.enabled).length;
   const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
   const personalizationPerKit = kitQuantity > 0 ? pricing.personalizationPrice / kitQuantity : 0;
+  // Personalização sem preço não vira R$ 0: mesmo texto do KitPricingCard.
+  const personalizationPriced = pricing.personalizationPriced;
 
   const handleOpenMockup = (productId: string, techniqueName?: string) => {
     const params = new URLSearchParams();
@@ -101,6 +103,9 @@ export function KitCompositionCard({
           </div>
         )}
         <table className="w-full text-sm">
+          <caption className="sr-only">
+            Composição do kit: produto, quantidade por kit, preço unitário e total no kit
+          </caption>
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">
               <th className="py-2 font-medium">Produto</th>
@@ -214,7 +219,7 @@ export function KitCompositionCard({
                 <td className="py-2 text-center">{personalizedCount}x</td>
                 <td className="py-2 text-right">—</td>
                 <td className="py-2 text-right font-medium">
-                  {formatCurrency(personalizationPerKit)}
+                  {personalizationPriced ? formatCurrency(personalizationPerKit) : 'Preço pendente'}
                 </td>
               </tr>
             )}

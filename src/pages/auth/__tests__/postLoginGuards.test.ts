@@ -7,11 +7,25 @@
  *   - IP sem restrição ou permitido → passa;
  *   - validateAndRedirect(ipChecked=true) não re-checa IP e não escreve
  *     success (o caller escreve — dedup de login_attempts);
- *   - exceção no meio → fail-open com navegação.
+ *   - exceção no meio → fail-open com navegação;
+ *   - todo login registra o dispositivo (detect-new-device) — antes só o
+ *     callback SSO chamava e user_known_devices ficava vazia.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createPostLoginGuards } from '@/pages/auth/postLoginGuards';
 import type { IPValidationResult } from '@/hooks/admin/useIPValidation';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { recordTermsConsent } from '@/services/consentService';
+
+vi.mock('@/lib/edge/safeInvokeCall', () => ({
+  invokeEdge: vi.fn(() => Promise.resolve({ data: null, error: null, requestId: 'r' })),
+}));
+
+// O aceite dos Termos (consent_logs) tambem e fire-and-forget; mockado para o
+// teste nao abrir cliente Supabase real nem depender da migration aplicada.
+vi.mock('@/services/consentService', () => ({
+  recordTermsConsent: vi.fn(() => Promise.resolve({ ok: true, id: 'consent-1' })),
+}));
 
 function makeDeps(overrides: Partial<Parameters<typeof createPostLoginGuards>[0]> = {}) {
   const deps = {
@@ -173,5 +187,45 @@ describe('validateAndRedirect', () => {
     await vi.advanceTimersByTimeAsync(600);
     expect(await promise).toBe(true);
     expect(deps.navigate).toHaveBeenCalledWith('/home', { replace: true });
+  });
+});
+
+
+describe('registro de dispositivo', () => {
+  it('ensureIPAllowed registra o dispositivo do login', async () => {
+    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
+    await ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com');
+
+    expect(invokeEdge).toHaveBeenCalledWith('detect-new-device', {
+      body: expect.objectContaining({
+        userId: '11111111-1111-4111-8111-111111111111',
+        userEmail: 'a@b.com',
+        deviceInfo: expect.objectContaining({ fingerprint: expect.any(String) }),
+      }),
+    });
+  });
+
+  it('falha do registro não derruba o login (IP permitido segue)', async () => {
+    vi.mocked(invokeEdge).mockReturnValueOnce(Promise.reject(new Error('edge down')));
+    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
+    await expect(
+      ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com'),
+    ).resolves.toBe(true);
+  });
+});
+
+describe('consentimento no login (LGPD)', () => {
+  it('registra o aceite dos Termos em todo login com sessao ativa', async () => {
+    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
+    await ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com');
+    expect(recordTermsConsent).toHaveBeenCalledTimes(1);
+  });
+
+  it('falha ao gravar consentimento nao bloqueia o login', async () => {
+    vi.mocked(recordTermsConsent).mockRejectedValueOnce(new Error('rpc down'));
+    const { ensureIPAllowed } = createPostLoginGuards(makeDeps());
+    await expect(
+      ensureIPAllowed('11111111-1111-4111-8111-111111111111', 'a@b.com'),
+    ).resolves.toBe(true);
   });
 });

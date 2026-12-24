@@ -231,17 +231,25 @@ describe('ficha de aprovação que falha: avisa o vendedor e libera o pedido', (
 
     expect(src).toMatch(/onFailed\?: \(recordId: string, motivo: string\) => void/);
 
-    // trava de loop, upload, gravação do layout_url e catch
+    // trava de loop, upload, assinatura da URL (bucket privado, P0 #5), gravação do layout_url e catch
     expect(src).toMatch(/loop de captura apos/);
     expect(src).toMatch(/onFailed\?\.\(currentRecordId, `upload:/);
+    expect(src).toMatch(/onFailed\?\.\(currentRecordId, `sign:/);
     expect(src).toMatch(/onFailed\?\.\(currentRecordId, `layout_url:/);
     expect(src).toMatch(/err instanceof Error \? err\.message : String\(err\)/);
 
-    // 4 chamadas de onFailed, uma por saída de falha
-    expect(src.match(/onFailed\?\./g)?.length).toBe(4);
+    // 5 chamadas de onFailed, uma por saída de falha
+    expect(src.match(/onFailed\?\./g)?.length).toBe(5);
 
     // Nenhum `return;` logo depois de um logger.error sem avisar antes
-    expect(src).not.toMatch(/logger\.error\('Layout auto-capture upload error:', uploadError\);\s*\n\s*return;/);
-    expect(src).not.toMatch(/logger\.error\('Layout auto-capture DB update error:', updateError\);\s*\n\s*return;/);
+    expect(src).not.toMatch(
+      /logger\.error\('Layout auto-capture upload error:', uploadError\);\s*\n\s*return;/,
+    );
+    expect(src).not.toMatch(
+      /logger\.error\('Layout auto-capture sign url error:', signError\);\s*\n\s*return;/,
+    );
+    expect(src).not.toMatch(
+      /logger\.error\('Layout auto-capture DB update error:', updateError\);\s*\n\s*return;/,
+    );
   });
 });

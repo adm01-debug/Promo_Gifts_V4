@@ -3,6 +3,7 @@
  * Tipografia via SSOT `quote-view-typography` (consistência com cliente/itens).
  */
 import { formatCurrency } from '@/lib/format';
+import { discountAmountFor } from '@/lib/money';
 import type { QuoteItem } from './QuoteItemsTable';
 import { qvSpacing, qvType } from './quote-view-typography';
 
@@ -27,7 +28,7 @@ export function QuoteTotalsSummary({
   }, 0);
   const fullSubtotal = productSubtotal + personalizationTotal;
   const discountValue = discountPercent
-    ? Math.round(fullSubtotal * (discountPercent / 100) * 100) / 100
+    ? discountAmountFor(fullSubtotal, discountPercent)
     : discountAmount || 0;
   // Apenas 'fob_pre' (FOB Pré-negociado) tem custo repassado no orçamento.
   // 'fob' = FOB puro (frete por conta do cliente, sem cost no orçamento).

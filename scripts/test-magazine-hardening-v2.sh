@@ -27,7 +27,7 @@ if [[ -n "${legacy_callers}" ]]; then
 fi
 
 cleanup() {
-  docker rm -f "${container_name}" >/dev/null 2>&1 || true
+  docker rm -f -v "${container_name}" >/dev/null 2>&1 || true
   find "${race_dir}" -type f -delete 2>/dev/null || true
   rmdir "${race_dir}" 2>/dev/null || true
 }
@@ -92,8 +92,8 @@ if [[ "$("${psql_base[@]}" -Atq -c "
   echo "Magazine duplicate-request FK indexes are incomplete" >&2
   exit 1
 fi
-"${psql_base[@]}" -f /workspace/qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql >/dev/null
-"${psql_base[@]}" -f /workspace/qa/migrations-draft/2026-09-09_magazine_rpc_only_contract.sql >/dev/null
+"${psql_base[@]}" -f /workspace/supabase/migrations/20261201060003_magazine_rpc_only_contract.sql >/dev/null
+"${psql_base[@]}" -f /workspace/supabase/migrations/20261201060003_magazine_rpc_only_contract.sql >/dev/null
 
 # Exercise the contracted surface as the real authenticated role, not postgres.
 role_select_count=$("${psql_base[@]}" -Atq -c "

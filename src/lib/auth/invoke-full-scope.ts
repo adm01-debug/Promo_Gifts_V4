@@ -102,7 +102,7 @@ export async function invokeFullScopeFunction<
     });
 
     // Detecta step-up errors e exibe toast com CTA "Refazer verificação".
-    let stepUpKind: 'dev_role_required' | 'step_up_invalid' | 'step_up_required' | null = null;
+    let stepUpKind: 'dev_role_required' | 'step_up_invalid' | 'step_up_required' | null;
     const handled = handleStepUpError(data, error, () => {
       // Quando o usuário clica em "Refazer verificação", refaz o fluxo
       // completo (novo challenge + novo invoke). Resultado descartado —

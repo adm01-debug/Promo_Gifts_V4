@@ -3,7 +3,7 @@
  * A IA devolve intenção semântica; itens, caixas, preços e compatibilidade são
  * resolvidos pelo catálogo carregado e aplicados só após confirmação humana.
  */
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { z } from 'zod';
 import {
   Dialog,
@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Select,
   SelectContent,
@@ -73,6 +75,11 @@ interface KitAIPromptDialogProps {
     composition: KitAIComposition,
     requestedQuantity?: number,
   ) => void;
+  /**
+   * Adds the suggestion to the kit that already exists. Without it the only
+   * option is replacing the whole composition.
+   */
+  onAppend?: (suggestion: Suggestion, composition: KitAIComposition) => void;
 }
 
 const AUDIENCES = ['Colaboradores', 'Clientes', 'Evento', 'Clientes VIP'];
@@ -158,6 +165,7 @@ export function KitAIPromptDialog({
   catalogBoxes = [],
   hasExistingItems = false,
   onApply,
+  onAppend,
 }: KitAIPromptDialogProps) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
@@ -175,6 +183,18 @@ export function KitAIPromptDialog({
     [catalogBoxes, catalogItems, suggestion],
   );
   const activeAlternative = alternatives[alternativeIndex] ?? alternatives[0] ?? null;
+  /**
+   * Encaixe não verificado: `resolveKitAICompositions` marca `fitStatus`
+   * diferente de `compatible` quando peso/medidas do catálogo não bastam
+   * para provar que a composição cabe. Aplicar sem aviso mandava ao cliente
+   * um kit que pode não fechar. Exigimos ciência explícita.
+   */
+  const [fitAcknowledged, setFitAcknowledged] = useState(false);
+  useEffect(() => {
+    setFitAcknowledged(false);
+  }, [alternativeIndex, suggestion]);
+  const fitVerified = activeAlternative?.fitStatus === 'compatible';
+  const applyBlocked = !!activeAlternative && !fitVerified && !fitAcknowledged;
 
   const clearForm = () => {
     setPrompt('');
@@ -253,7 +273,7 @@ export function KitAIPromptDialog({
   };
 
   const handleApply = () => {
-    if (!suggestion || !activeAlternative) return;
+    if (!suggestion || !activeAlternative || applyBlocked) return;
     const requestedQuantity = Number.parseInt(quantity, 10);
     onApply(
       suggestion,
@@ -265,6 +285,13 @@ export function KitAIPromptDialog({
     setOpen(false);
     clearForm();
     toast.success('Composição aplicada — revise variantes, estoque e valores antes de continuar.');
+  };
+
+  const handleAppend = () => {
+    if (!suggestion || !activeAlternative || !onAppend || applyBlocked) return;
+    onAppend(suggestion, activeAlternative);
+    setOpen(false);
+    clearForm();
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -507,18 +534,56 @@ export function KitAIPromptDialog({
                         {formatCurrency(activeAlternative.unitPrice)}/kit
                       </Badge>
                     </div>
+                    {!fitVerified && (
+                      <Alert variant="default" className="border-warning/50 bg-warning/5">
+                        <AlertTitle className="text-sm">Encaixe não verificado</AlertTitle>
+                        <AlertDescription className="space-y-2 text-xs">
+                          <p>
+                            O catálogo não tem medidas ou peso suficientes para provar que esta
+                            composição cabe na caixa sugerida. Confira item por item antes de enviar
+                            ao cliente.
+                          </p>
+                          <label className="flex items-start gap-2 font-medium">
+                            <Checkbox
+                              checked={fitAcknowledged}
+                              onCheckedChange={(checked) => setFitAcknowledged(checked === true)}
+                              data-testid="kit-ai-fit-acknowledge"
+                            />
+                            <span>Estou ciente e quero usar esta composição assim mesmo</span>
+                          </label>
+                        </AlertDescription>
+                      </Alert>
+                    )}
                     <div className="border-t pt-4">
                       <p className="mb-3 text-xs text-muted-foreground">
                         Estoque e preço comercial serão novamente validados antes do orçamento.
                       </p>
                       {hasExistingItems && (
                         <p className="mb-2 text-xs font-medium text-warning">
-                          ⚠ Isso substituirá a composição atual do kit.
+                          ⚠ O kit atual tem itens: escolha acrescentar ou substituir tudo.
                         </p>
                       )}
-                      <Button onClick={handleApply} className="w-full">
-                        {hasExistingItems ? 'Substituir e usar esta composição' : 'Usar esta composição'}
-                      </Button>
+                      {hasExistingItems && onAppend ? (
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <Button onClick={handleAppend} className="w-full" disabled={applyBlocked}>
+                            Adicionar ao kit atual
+                          </Button>
+                          <Button
+                            onClick={handleApply}
+                            variant="outline"
+                            className="w-full"
+                            disabled={applyBlocked}
+                          >
+                            Substituir tudo
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button onClick={handleApply} className="w-full" disabled={applyBlocked}>
+                          {hasExistingItems
+                            ? 'Substituir e usar esta composição'
+                            : 'Usar esta composição'}
+                        </Button>
+                      )}
                     </div>
                   </>
                 ) : (

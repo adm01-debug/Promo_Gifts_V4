@@ -6,9 +6,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { McpKeysList } from '@/components/admin/security/keys/McpKeysList';
 import { McpAuditFeed } from '@/components/admin/security/keys/audit/McpAuditFeed';
 import { StepUpAttemptsPanel } from '@/components/admin/security/keys/audit/StepUpAttemptsPanel';
+import { StepUpVerificationsPanel } from '@/components/admin/security/keys/audit/StepUpVerificationsPanel';
+import { FullScopeGrantsCard } from '@/components/admin/security/keys/FullScopeGrantsCard';
+import { McpViolationsPanel } from '@/components/admin/security/keys/audit/McpViolationsPanel';
 import { AutoRevocationsPanel } from '@/components/admin/security/keys/audit/AutoRevocationsPanel';
 import { FullOpDiagnosticsPanel } from '@/components/admin/security/keys/diagnostics/FullOpDiagnosticsPanel';
 import { RlsAuditPanel } from '@/components/admin/security/RlsAuditPanel';
+import { CorsAuditPanel } from '@/components/admin/security/CorsAuditPanel';
 
 export default function AdminSegurancaChavesPage() {
   return (
@@ -49,9 +53,12 @@ export default function AdminSegurancaChavesPage() {
             <TabsTrigger value="keys">Chaves</TabsTrigger>
             <TabsTrigger value="audit">Histórico de auditoria</TabsTrigger>
             <TabsTrigger value="stepup">Tentativas FULL bloqueadas</TabsTrigger>
+            <TabsTrigger value="grantors">Quem emite acesso total</TabsTrigger>
+            <TabsTrigger value="violations">Violações de acesso</TabsTrigger>
             <TabsTrigger value="auto-revoke">Auto-revogações</TabsTrigger>
             <TabsTrigger value="diagnostics">Diagnóstico</TabsTrigger>
             <TabsTrigger value="rls-audit">Auditoria RLS</TabsTrigger>
+            <TabsTrigger value="cors-audit">Auditoria CORS</TabsTrigger>
           </TabsList>
           <TabsContent value="keys" className="m-0">
             <McpKeysList />
@@ -59,8 +66,15 @@ export default function AdminSegurancaChavesPage() {
           <TabsContent value="audit" className="m-0">
             <McpAuditFeed />
           </TabsContent>
-          <TabsContent value="stepup" className="m-0">
+          <TabsContent value="stepup" className="m-0 space-y-4">
             <StepUpAttemptsPanel />
+            <StepUpVerificationsPanel />
+          </TabsContent>
+          <TabsContent value="grantors" className="m-0">
+            <FullScopeGrantsCard />
+          </TabsContent>
+          <TabsContent value="violations" className="m-0">
+            <McpViolationsPanel />
           </TabsContent>
           <TabsContent value="auto-revoke" className="m-0">
             <AutoRevocationsPanel />
@@ -70,6 +84,9 @@ export default function AdminSegurancaChavesPage() {
           </TabsContent>
           <TabsContent value="rls-audit" className="m-0">
             <RlsAuditPanel />
+          </TabsContent>
+          <TabsContent value="cors-audit" className="m-0">
+            <CorsAuditPanel />
           </TabsContent>
         </Tabs>
       </div>

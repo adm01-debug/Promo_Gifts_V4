@@ -17,6 +17,7 @@
  * (teste 95) — vide `mem://testing/e2e-smoke-tag-isolation.md`.
  */
 import { test, expect } from "../../fixtures/test-base";
+import { LOGIN_URL_RE } from "../../helpers/auth";
 import { waitRouteReady } from "../../routes/_shared";
 
 test.describe("P0 — Password recovery", () => {
@@ -42,12 +43,15 @@ test.describe("P0 — Password recovery", () => {
     await page.goto("/reset-password");
     await waitRouteReady(page);
 
+    // `isVisible()` não espera: o route é lazy e o estado "Link inválido ou
+    // expirado" só monta depois da hidratação — por isso é preciso waitFor.
     const hasInvalidMsg = await page
       .getByText(/inválido|expirado|link.+inválido|sem.+permiss/i)
       .first()
-      .isVisible()
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .then(() => true)
       .catch(() => false);
-    const redirected = /\/login/.test(page.url());
+    const redirected = LOGIN_URL_RE.test(page.url());
 
     // Pelo menos UMA das defesas precisa estar ativa.
     expect(hasInvalidMsg || redirected, "sem token, recovery não pode habilitar update").toBeTruthy();
@@ -118,9 +122,14 @@ test.describe("P0 — Password recovery", () => {
     await page.goto("/login");
     // Tenta acessar fluxo de "esqueceu a senha" — se o link existir.
     const forgot = page.locator('[data-testid="login-forgot-link"]').first();
-    if (!(await forgot.isVisible().catch(() => false))) {
-      expect(false, "[E108] link de esqueceu-senha não exposto na UI").toBeTruthy();
-    }
+    // Mesma armadilha do teste acima: o form de login é lazy, `isVisible()`
+    // respondia false antes da hidratação e reprovava um link que existe
+    // (src/pages/auth/Auth.tsx, data-testid="login-forgot-link").
+    const forgotShown = await forgot
+      .waitFor({ state: "visible", timeout: 15_000 })
+      .then(() => true)
+      .catch(() => false);
+    expect(forgotShown, "[E108] link de esqueceu-senha não exposto na UI").toBeTruthy();
     await forgot.click();
 
     const emailInput = page.locator('input[type="email"]').first();

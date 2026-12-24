@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false  # E32
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -75,7 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false  # E32
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -112,6 +112,12 @@ jobs:
 
           echo "::warning::GHCR indisponível/limitado; tentando a tag oficial no Docker Hub"
           echo "SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io" >> "$GITHUB_ENV"
+          # O `docker login ghcr.io` acima grava credencial de x-access-token, que
+          # o Docker tambem envia em requisicoes anonimas ao Docker Hub. Isso faz
+          # o pull da imagem publica retornar "unauthorized: incorrect username
+          # or password" (exit 125). Limpar o config devolve o acesso anonimo.
+          docker logout docker.io || true
+          docker logout ghcr.io || true
           for attempt in 1 2 3; do
             if docker pull "$dockerhub_image"; then
               echo "Imagem PostgreSQL obtida do Docker Hub (tentativa $attempt)"

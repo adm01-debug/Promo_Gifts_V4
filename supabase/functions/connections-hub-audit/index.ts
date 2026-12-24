@@ -145,8 +145,10 @@ Deno.serve(async (req: Request) => {
     //
     // retry_failed_webhook_deliveries() reenvia de verdade (net.http_post) todo webhook
     // falhado na última hora; cleanup_webhook_logs() faz DELETE real em webhook_deliveries/
-    // inbound_webhook_events (>90 dias). Ambas já rodam via cron (10min / diário) — a
-    // auditoria NÃO as re-executa por padrão (check marcado ok sem rodar a RPC). As duas
+    // inbound_webhook_events/webhook_delivery_metrics (>90 dias). O agendamento no pg_cron
+    // (10min / diário) vem da migration 20261208120000_fix_cleanup_webhook_logs_column_and_cron.sql;
+    // até ela ser aplicada as duas funções não rodam sozinhas. A auditoria NÃO as
+    // re-executa por padrão (check marcado ok sem rodar a RPC). As duas
     // só rodam de novo aqui com confirmação explícita do usuário (confirm:true +
     // action:"retry_and_cleanup" no body), disparada por um segundo clique no front.
     const cronChecks: CheckResult[] = [];

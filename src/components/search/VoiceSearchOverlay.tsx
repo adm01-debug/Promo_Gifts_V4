@@ -16,6 +16,7 @@ import { FloatingParticles } from './voice/FloatingParticles';
 import { VoiceTranscriptPanel } from './voice/VoiceTranscriptPanel';
 import { VoiceSuggestionsPanel } from './voice/VoiceSuggestionsPanel';
 import type { VoiceHistoryEntry } from '@/hooks/voice/useVoiceHistory';
+import { FocusTrap } from '@/components/ui/FocusTrap';
 
 interface VoiceSearchOverlayProps {
   isOpen: boolean;
@@ -241,119 +242,121 @@ export const VoiceSearchOverlay = React.forwardRef<HTMLDivElement, VoiceSearchOv
                 transition={{ type: 'spring', damping: 25, stiffness: 250 }}
                 className="pointer-events-auto relative w-full max-w-xs"
               >
-                <motion.div
-                  className="relative flex max-h-[90vh] w-full flex-col items-center gap-4 overflow-hidden rounded-3xl px-6 py-7"
-                  style={{ background: 'rgba(8,8,18,0.95)' }}
-                  animate={{
-                    boxShadow: [
-                      borderGlow.shadowDim,
-                      borderGlow.shadowBright,
-                      borderGlow.shadowDim,
-                    ],
-                    borderColor: [
-                      borderGlow.borderDim,
-                      borderGlow.borderBright,
-                      borderGlow.borderDim,
-                    ],
-                    border: `1.5px solid ${borderGlow.border}`,
-                  }}
-                  transition={{
-                    boxShadow: { duration: 3.5, repeat: Infinity, ease: 'easeInOut' },
-                    borderColor: { duration: 3.5, repeat: Infinity, ease: 'easeInOut' },
-                    border: { duration: 0.8, ease: 'easeInOut' },
-                  }}
-                >
-                  {/* Title */}
+                <FocusTrap active={isOpen} autoFocus returnFocus>
                   <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.15 }}
-                    className="space-y-1 text-center"
-                  >
-                    <h2 className="font-display text-sm font-semibold tracking-wide text-white/70">
-                      {showBooting
-                        ? bootingTimedOut
-                          ? 'Microfone indisponível'
-                          : 'Ativando microfone…'
-                        : meta.title}
-                    </h2>
-                    <p className="text-[11px] tracking-wider text-white/30">
-                      {showBooting
-                        ? bootingTimedOut
-                          ? 'Verifique as permissões do navegador'
-                          : 'Preparando sua conversa por voz'
-                        : meta.subtitle}
-                    </p>
-                  </motion.div>
-
-                  {/* Clickable Orb */}
-                  <motion.div
-                    className="cursor-pointer select-none"
-                    onClick={handleOrbClick}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    role="button"
-                    aria-label={
-                      showBooting
-                        ? 'Ativando microfone'
-                        : phase === 'listening'
-                          ? 'Parar de ouvir'
-                          : phase === 'processing'
-                            ? 'Processando comando'
-                            : phase === 'speaking'
-                              ? 'Parar resposta'
-                              : 'Iniciar microfone'
-                    }
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleOrbClick();
-                      }
+                    className="relative flex max-h-[90vh] w-full flex-col items-center gap-4 overflow-hidden rounded-3xl px-6 py-7"
+                    style={{ background: 'rgba(8,8,18,0.95)' }}
+                    animate={{
+                      boxShadow: [
+                        borderGlow.shadowDim,
+                        borderGlow.shadowBright,
+                        borderGlow.shadowDim,
+                      ],
+                      borderColor: [
+                        borderGlow.borderDim,
+                        borderGlow.borderBright,
+                        borderGlow.borderDim,
+                      ],
+                      border: `1.5px solid ${borderGlow.border}`,
+                    }}
+                    transition={{
+                      boxShadow: { duration: 3.5, repeat: Infinity, ease: 'easeInOut' },
+                      borderColor: { duration: 3.5, repeat: Infinity, ease: 'easeInOut' },
+                      border: { duration: 0.8, ease: 'easeInOut' },
                     }}
                   >
-                    <VoiceOrb phase={phase} isBooting={showBooting} />
+                    {/* Title */}
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.15 }}
+                      className="space-y-1 text-center"
+                    >
+                      <h2 className="font-display text-sm font-semibold tracking-wide text-white/70">
+                        {showBooting
+                          ? bootingTimedOut
+                            ? 'Microfone indisponível'
+                            : 'Ativando microfone…'
+                          : meta.title}
+                      </h2>
+                      <p className="text-[11px] tracking-wider text-white/30">
+                        {showBooting
+                          ? bootingTimedOut
+                            ? 'Verifique as permissões do navegador'
+                            : 'Preparando sua conversa por voz'
+                          : meta.subtitle}
+                      </p>
+                    </motion.div>
+
+                    {/* Clickable Orb */}
+                    <motion.div
+                      className="cursor-pointer select-none"
+                      onClick={handleOrbClick}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                      role="button"
+                      aria-label={
+                        showBooting
+                          ? 'Ativando microfone'
+                          : phase === 'listening'
+                            ? 'Parar de ouvir'
+                            : phase === 'processing'
+                              ? 'Processando comando'
+                              : phase === 'speaking'
+                                ? 'Parar resposta'
+                                : 'Iniciar microfone'
+                      }
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleOrbClick();
+                        }
+                      }}
+                    >
+                      <VoiceOrb phase={phase} isBooting={showBooting} />
+                    </motion.div>
+
+                    {/* Spectrum waveform */}
+                    <AnimatePresence mode="wait">
+                      {isWaveformActive && (
+                        <motion.div
+                          key="spectrum"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                        >
+                          <SpectrumWaveform
+                            colors={colors}
+                            isActive={isWaveformActive}
+                            isSpeaking={phase === 'speaking'}
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Transcript + Response + Error */}
+                    <VoiceTranscriptPanel
+                      phase={phase}
+                      partialTranscript={partialTranscript}
+                      finalTranscript={finalTranscript}
+                      agentResponse={agentResponse}
+                      error={error}
+                      currentAction={currentAction}
+                    />
+
+                    {/* Suggestions + Text Input + Footer */}
+                    <VoiceSuggestionsPanel
+                      phase={phase}
+                      isBooting={showBooting}
+                      recentCommands={recentCommands}
+                      onCommandSelect={onCommandSelect}
+                      onSimulateCommand={onSimulateCommand}
+                      onClose={onClose}
+                    />
                   </motion.div>
-
-                  {/* Spectrum waveform */}
-                  <AnimatePresence mode="wait">
-                    {isWaveformActive && (
-                      <motion.div
-                        key="spectrum"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                      >
-                        <SpectrumWaveform
-                          colors={colors}
-                          isActive={isWaveformActive}
-                          isSpeaking={phase === 'speaking'}
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Transcript + Response + Error */}
-                  <VoiceTranscriptPanel
-                    phase={phase}
-                    partialTranscript={partialTranscript}
-                    finalTranscript={finalTranscript}
-                    agentResponse={agentResponse}
-                    error={error}
-                    currentAction={currentAction}
-                  />
-
-                  {/* Suggestions + Text Input + Footer */}
-                  <VoiceSuggestionsPanel
-                    phase={phase}
-                    isBooting={showBooting}
-                    recentCommands={recentCommands}
-                    onCommandSelect={onCommandSelect}
-                    onSimulateCommand={onSimulateCommand}
-                    onClose={onClose}
-                  />
-                </motion.div>
+                </FocusTrap>
               </motion.div>
             </div>
 

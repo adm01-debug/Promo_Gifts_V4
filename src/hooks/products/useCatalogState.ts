@@ -1,7 +1,7 @@
 /**
  * useCatalogState — all catalog page state & logic extracted from Index.tsx
  */
-import { useState, useMemo, useEffect, useRef, useCallback, type MouseEvent } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useCatalogRealStats } from '@/hooks/products/useCatalogRealStats';
 import { useColorEnrichment } from '@/hooks/products/useColorEnrichment';
 import { useExternalCategoriesQuery } from '@/hooks/products/useExternalCategoriesQuery';
@@ -11,7 +11,12 @@ import { useProductsByMaterial } from '@/hooks/products/useProductsByMaterial';
 import { useProductsByColor } from '@/hooks/products/useProductsByColor';
 import { useProductsByMetadata } from '@/hooks/products/useProductsByMetadata';
 import { useProductsBySize } from '@/hooks/products/useProductsBySize';
+import { useProductsByTechnique } from '@/hooks/products/useProductsByTechnique';
 import { useProductsCatalog } from '@/hooks/products/useProductsLightweight';
+import {
+  catalogNeedsFullScan,
+  useCatalogFullScanPrefetch,
+} from '@/hooks/products/useCatalogFullScanPrefetch';
 import { useSupplierSalesRanking } from '@/hooks/products/useSupplierSalesRanking';
 import type { Product } from '@/types/product-catalog';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -27,8 +32,8 @@ import { useDebounce } from '@/hooks/common/useDebounce';
 import { useSearch } from '@/hooks/common/useSearch';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { useFavoriteQuickAdd } from '@/hooks/favorites';
+import { useCatalogFavoriteHandlers } from '@/hooks/products/useCatalogFavoriteHandlers';
 import { useComparisonStore } from '@/stores/useComparisonStore';
-import { useToast } from '@/hooks/ui/use-toast';
 import { usePromoSalesRanking } from '@/hooks/intelligence/usePromoSalesRanking';
 import { usePromoSales90dByProduct } from '@/hooks/intelligence/usePromoSales90dByProduct';
 import { useCatalogFiltering } from '@/hooks/products/useCatalogFiltering';
@@ -64,7 +69,6 @@ export function useCatalogState() {
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { toast } = useToast();
   const isFavorite = useFavoritesStore((s) => s.isFavorite);
   const baseToggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
   const favoriteCount = useFavoritesStore((s) => s.favoriteCount);
@@ -106,6 +110,8 @@ export function useCatalogState() {
   // before initialization" e derruba a página. Lemos via ref — sempre o valor
   // atual, sincronizado por effect após as declarações reais.
   const filteredProductsRef = useRef<Product[]>([]);
+  // Ultimo termo ja registrado em search_analytics (1 linha por termo).
+  const trackedSearchTermRef = useRef<string>('');
   const searchQueryRef = useRef('');
 
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
@@ -265,6 +271,8 @@ export function useCatalogState() {
     hasNextPage,
     fetchNextPage,
     refetch: refetchCatalog,
+    isError: isCatalogError,
+    error: catalogError,
   } = useProductsCatalog({
     search: debouncedServerSearch,
     categories: filters.categories,
@@ -278,41 +286,6 @@ export function useCatalogState() {
   }, [catalogData]);
 
   const totalEstimate = catalogData?.pages?.[0]?.totalEstimate ?? null;
-
-  // BUG-CS-03 FIX: Guard against multiple simultaneous prefetch calls.
-  // Original enqueued a new requestIdleCallback every time hasNextPage changed,
-  // causing duplicated fetchNextPage calls.
-  const prefetchScheduledRef = useRef(false);
-
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && !prefetchScheduledRef.current) {
-      prefetchScheduledRef.current = true;
-      if ('requestIdleCallback' in window) {
-        // BUG-CS-04 FIX (2026-06-21): capturar handle para cancelar no cleanup.
-        // Sem isto, se o componente desmontar enquanto o callback está pendente,
-        // fetchNextPage() é chamado após desmontagem. React-query tolera, mas
-        // cancelar é mais correto e evita trabalho desnecessário.
-        const idleHandle = window.requestIdleCallback(() => {
-          fetchNextPage().finally(() => {
-            prefetchScheduledRef.current = false;
-          });
-        });
-        return () => {
-          window.cancelIdleCallback(idleHandle);
-          prefetchScheduledRef.current = false;
-        };
-      }
-      const prefetchTimer = setTimeout(() => {
-        fetchNextPage().finally(() => {
-          prefetchScheduledRef.current = false;
-        });
-      }, 1000);
-      return () => {
-        clearTimeout(prefetchTimer);
-        prefetchScheduledRef.current = false;
-      };
-    }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   useEffect(() => {
     if (realProducts.length > 0) registerProducts(realProducts);
@@ -386,6 +359,15 @@ export function useCatalogState() {
     error: sizeFilterError,
   } = useProductsBySize(filters.sizes || []);
 
+  // Técnicas server-side (fn_products_by_technique): o catálogo leve não traz
+  // técnicas no produto. Mesmo padrão de material/tamanho (Set de IDs).
+  const {
+    productIds: techniqueFilteredProductIds,
+    hasFilter: hasTechniqueFilter,
+    isLoading: isLoadingTechniqueFilter,
+    error: techniqueFilterError,
+  } = useProductsByTechnique(filters.techniques || []);
+
   useExternalCategoriesQuery();
   const { data: realStats } = useCatalogRealStats();
 
@@ -395,25 +377,20 @@ export function useCatalogState() {
     isLoadingCategoryFilter ||
     isLoadingColorFilter ||
     isLoadingMetadataFilter ||
-    isLoadingSizeFilter;
+    isLoadingSizeFilter ||
+    isLoadingTechniqueFilter;
   const isInitialCatalogLoad =
     (isLoadingProducts || isFetchingProducts) && realProducts.length === 0;
 
   useEffect(() => {
     setSearchQuery(searchQueryFromUrl);
     if (searchQueryFromUrl.trim()) {
-      // resultsCount via ref para evitar TDZ (filteredProducts é declarado abaixo)
-      trackSearch({
-        searchTerm: searchQueryFromUrl,
-        resultsCount: filteredProductsRef.current.length,
-        filtersUsed: { sortBy },
-      });
       updatePreferences({
         lastSearchTerm: searchQueryFromUrl,
         lastSearchSortBy: sortBy,
       });
     }
-  }, [searchQueryFromUrl, trackSearch, sortBy, updatePreferences]);
+  }, [searchQueryFromUrl, sortBy, updatePreferences]);
 
   // BUG-SORT-01 FIX: Validar o sort param da URL antes de sincronizar com o state.
   // BUG-URL-01 FIX: Normalizar a URL — remover param default (?sort=newest) e
@@ -463,6 +440,27 @@ export function useCatalogState() {
 
   const activeFiltersCount = useMemo(() => countActiveFilters(filters), [filters]);
 
+  // Perf (Medallion 4.1): sem filtro/busca e com ordem do servidor, a próxima
+  // página só vem pelo loadMore (scroll). O prefetch total fica só para o que
+  // é cruzado no cliente — senão produto filtrado de página não baixada some.
+  useCatalogFullScanPrefetch({
+    enabled: catalogNeedsFullScan({
+      hasClientSideFilter:
+        activeFiltersCount > 0 ||
+        hasCategoryFilter ||
+        hasColorFilter ||
+        hasMaterialFilter ||
+        hasMetadataFilter ||
+        hasSizeFilter ||
+        hasTechniqueFilter,
+      search: debouncedSearch,
+      sortBy,
+    }),
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  });
+
   const debouncedSearchQuery = debouncedSearch;
   const { results: fuzzySearchResults, hasSearch: hasFuzzySearch } = useProductFuzzySearch(
     realProducts,
@@ -495,6 +493,10 @@ export function useCatalogState() {
     sizeFilteredProductIds,
     isLoadingSizeFilter,
     sizeFilterError,
+    hasTechniqueFilter,
+    techniqueFilteredProductIds,
+    isLoadingTechniqueFilter,
+    techniqueFilterError,
     promoSalesMap,
     promoSales90dMap,
     supplierSalesMap,
@@ -505,6 +507,29 @@ export function useCatalogState() {
   useEffect(() => {
     filteredProductsRef.current = filteredProducts;
   }, [filteredProducts]);
+
+  // BUG-SEARCH-COUNT FIX: o registro em search_analytics saia do effect que
+  // sincroniza o termo da URL, lendo filteredProductsRef no instante da troca —
+  // a contagem da busca ANTERIOR (ou 0 com o ref vazio), sem re-executar quando
+  // os resultados chegavam. Grava uma vez por termo, com a busca ja resolvida.
+  useEffect(() => {
+    const termo = searchQueryFromUrl.trim();
+    if (!termo || isLoading || isInitialCatalogLoad) return;
+    if (trackedSearchTermRef.current === termo) return;
+    trackedSearchTermRef.current = termo;
+    trackSearch({
+      searchTerm: searchQueryFromUrl,
+      resultsCount: filteredProducts.length,
+      filtersUsed: { sortBy },
+    });
+  }, [
+    searchQueryFromUrl,
+    isLoading,
+    isInitialCatalogLoad,
+    filteredProducts.length,
+    sortBy,
+    trackSearch,
+  ]);
 
   // GAP-2 FIX (PR #689 review): snapshot dos produtos exibidos enquanto NÃO há
   // transição. Antes, o snapshot ficava [] para sempre e displayFilteredProducts
@@ -701,33 +726,8 @@ export function useCatalogState() {
     setShareProduct(product);
   }, []);
 
-  const handleFavoriteProduct = useCallback(
-    (product: Product, e?: MouseEvent) => {
-      const result = favQuickAdd.handleFavoriteClick(product, { shiftKey: e?.shiftKey });
-      if (!result.resolved && result.reason === 'picker-needed') {
-        const target = favQuickAdd.defaultList;
-        if (target) {
-          void favQuickAdd.addToList(target.id, product);
-          toast({
-            title: 'Adicionado aos Favoritos',
-            description: `Salvo em "${target.name}". Use Shift+clique para confirmar a lista padrao sem confirmacao.`,
-          });
-        } else {
-          toggleFavorite(product.id);
-        }
-      }
-    },
-    [favQuickAdd, toggleFavorite, toast],
-  );
-
-  // BUG-KBD-01 FIX: handleFavoriteProduct estava nas deps do keyboard useEffect.
-  // Como depende de favQuickAdd/toggleFavorite/toast, era recriada com frequencia,
-  // causando re-registro desnecessario do listener a cada render do catalogo.
-  // Solucao: capturar a versao mais recente em ref sem adicionar deps instaveis.
-  const handleFavoriteProductRef = useRef(handleFavoriteProduct);
-  useEffect(() => {
-    handleFavoriteProductRef.current = handleFavoriteProduct;
-  }, [handleFavoriteProduct]);
+  const { favoritePicker, handleFavoriteProduct, handleFavoriteAdd, handleFavoriteProductRef } =
+    useCatalogFavoriteHandlers(favQuickAdd);
 
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // FIX: cleanup searchDebounceRef no unmount
@@ -762,8 +762,9 @@ export function useCatalogState() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // BUG-KBD-01 FIX: handleFavoriteProduct removido das deps — era instavel.
-    // handleFavoriteProductRef.current e sempre atual sem triggerar re-registro.
-  }, [activeProductId, paginatedProducts, navigate, selectionMode]);
+    // handleFavoriteProductRef.current e sempre atual sem triggerar re-registro
+    // (o objeto do ref vem de useCatalogFavoriteHandlers e tem identidade estavel).
+  }, [activeProductId, paginatedProducts, navigate, selectionMode, handleFavoriteProductRef]);
 
   return {
     filters,
@@ -790,6 +791,8 @@ export function useCatalogState() {
     isLoadingMore,
     isInitialCatalogLoad,
     isLoading,
+    isCatalogError,
+    catalogError,
     isBackgroundFetching: isFetchingNextPage,
     paginatedProducts,
     filteredProducts,
@@ -800,6 +803,8 @@ export function useCatalogState() {
     handleViewProduct,
     handleShareProduct,
     handleFavoriteProduct,
+    handleFavoriteAdd,
+    favoritePicker,
     handleSearch,
     isFavorite,
     toggleFavorite,

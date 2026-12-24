@@ -420,3 +420,72 @@ describe('dependency audit policy', () => {
     );
   });
 });
+
+describe('glob/rimraf braces advisory (E208)', () => {
+  const globBracesReport = {
+    vulnerabilities: {
+      glob: {
+        severity: 'moderate',
+        isDirect: false,
+        effects: ['rimraf'],
+        range: '<=14.0.5',
+        fixAvailable: { name: '@lhci/cli', version: '0.3.3', isSemVerMajor: true },
+        via: [
+          {
+            source: 1251594,
+            name: 'glob',
+            dependency: 'glob',
+            severity: 'moderate',
+            range: '<=14.0.5',
+            url: 'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g',
+          },
+        ],
+      },
+      rimraf: {
+        severity: 'moderate',
+        isDirect: false,
+        effects: ['chrome-launcher'],
+        range: '2.3.0 - 3.0.2 || 4.2.0 - 6.1.3',
+        fixAvailable: { name: '@lhci/cli', version: '0.3.3', isSemVerMajor: true },
+        via: ['glob'],
+      },
+    },
+  };
+
+  it('accepts the reviewed dev-only glob/rimraf chain', () => {
+    expect(evaluateAuditReport(globBracesReport, new Date('2026-12-05T12:00:00Z'))).toEqual({
+      passed: true,
+      accepted: ['glob', 'rimraf'],
+      violations: [],
+    });
+  });
+
+  it.each([
+    ['glob promoted to direct', 'glob', 'isDirect', true],
+    ['glob with a reordered effect chain', 'glob', 'effects', ['chrome-launcher']],
+    ['rimraf promoted to direct', 'rimraf', 'isDirect', true],
+    ['rimraf with a new consumer', 'rimraf', 'effects', ['chrome-launcher', 'vite']],
+    ['glob with a widened range', 'glob', 'range', '<=15.0.0'],
+    ['rimraf with a narrowed range', 'rimraf', 'range', '3.0.2'],
+  ])('fails closed for changed topology: %s', (_label, pkg, field, value) => {
+    const report = structuredClone(globBracesReport);
+    report.vulnerabilities[pkg][field] = value;
+    const result = evaluateAuditReport(report, new Date('2026-12-05T12:00:00Z'));
+    expect(result.passed).toBe(false);
+  });
+
+  it('fails closed when the advisory is not the reviewed one', () => {
+    const report = structuredClone(globBracesReport);
+    report.vulnerabilities.glob.via[0].url =
+      'https://github.com/advisories/GHSA-0000-0000-0000';
+    const result = evaluateAuditReport(report, new Date('2026-12-05T12:00:00Z'));
+    expect(result.passed).toBe(false);
+  });
+
+  it('fails closed when the severity escalates', () => {
+    const report = structuredClone(globBracesReport);
+    report.vulnerabilities.glob.severity = 'high';
+    const result = evaluateAuditReport(report, new Date('2026-12-05T12:00:00Z'));
+    expect(result.passed).toBe(false);
+  });
+});

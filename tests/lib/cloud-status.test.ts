@@ -10,16 +10,21 @@ vi.mock('@/lib/logger', () => ({
 // - from().select().eq().limit() → restSignal (checkRest usa supabase.from, não fetch)
 const getSessionMock = vi.fn();
 const limitMock = vi.fn();
+const fromMock = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     auth: { getSession: () => getSessionMock() },
-    from: () => ({
-      select: () => ({
-        eq: () => ({
+    from: (table: string) => {
+      fromMock(table);
+      return {
+        select: () => ({
+          eq: () => ({
+            limit: () => limitMock(),
+          }),
           limit: () => limitMock(),
         }),
-      }),
-    }),
+      };
+    },
   },
 }));
 
@@ -40,6 +45,7 @@ beforeEach(() => {
   getSessionMock.mockReset();
   pingHealthMock.mockReset();
   limitMock.mockReset();
+  fromMock.mockReset();
   loggerWarnMock.mockReset();
   localStorage.clear();
   // Default: REST signal healthy
@@ -47,6 +53,25 @@ beforeEach(() => {
 });
 
 describe('cloud-status', () => {
+  it('REST probe: sem sessão sonda o catálogo público (anon não lê system_settings)', async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    pingHealthMock.mockResolvedValue({ ok: true, ms: 100 });
+
+    const snap = await probeCloudStatus(true);
+    expect(fromMock).toHaveBeenCalledWith('categories');
+    expect(fromMock).not.toHaveBeenCalledWith('system_settings');
+    expect(snap.status).toBe('healthy');
+  });
+
+  it('REST probe: com sessão mantém a consulta a system_settings', async () => {
+    getSessionMock.mockResolvedValue({ data: { session: { user: { id: 'u1' } } }, error: null });
+    pingHealthMock.mockResolvedValue({ ok: true, ms: 100 });
+
+    const snap = await probeCloudStatus(true);
+    expect(fromMock).toHaveBeenCalledWith('system_settings');
+    expect(snap.status).toBe('healthy');
+  });
+
   it('returns healthy when all 3 signals pass with low latency', async () => {
     getSessionMock.mockResolvedValue({ error: null });
     pingHealthMock.mockResolvedValue({ ok: true, ms: 100 });
@@ -96,7 +121,8 @@ describe('cloud-status', () => {
     await probeCloudStatus(false);
     await probeCloudStatus(false);
 
-    expect(getSessionMock).toHaveBeenCalledTimes(1);
+    // 2 = checkAuth + escolha da sonda REST na única sondagem real (as 2 seguintes vêm do cache)
+    expect(getSessionMock).toHaveBeenCalledTimes(2);
     expect(pingHealthMock).toHaveBeenCalledTimes(1);
     // limitMock (REST) should also be called once (cached)
     expect(limitMock).toHaveBeenCalledTimes(1);
@@ -107,11 +133,9 @@ describe('cloud-status', () => {
     pingHealthMock.mockResolvedValue({ ok: true, ms: 100 });
     limitMock.mockResolvedValue({ data: [], error: null });
 
-    const setItemSpy = vi
-      .spyOn(Storage.prototype, 'setItem')
-      .mockImplementation(() => {
-        throw new Error('quota exceeded');
-      });
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota exceeded');
+    });
 
     const snap = await probeCloudStatus(true);
 

@@ -6,7 +6,7 @@ import { TooltipProvider } from '../components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import React from 'react';
+import type React from 'react';
 
 const { mockProducts } = vi.hoisted(() => ({
   mockProducts: [
@@ -122,8 +122,15 @@ vi.mock('@/contexts/ProductsContext', () => {
     ProductsContext: Context,
   };
 });
+// `lists` e `membership` entram aqui porque o `useFavoritePicker` real (importado
+// direto do arquivo, fora deste mock) le os dois de `useFavoriteQuickAdd` para
+// montar o QuickListPicker da Index. Sem eles, `lists.map` quebra a montagem.
 vi.mock('@/hooks/favorites', () => ({
-  useFavoriteQuickAdd: vi.fn(() => ({ handleQuickAdd: vi.fn() })),
+  useFavoriteQuickAdd: vi.fn(() => ({
+    handleQuickAdd: vi.fn(),
+    lists: [],
+    membership: new Map<string, Set<string>>(),
+  })),
 }));
 vi.mock('@/hooks/intelligence/useSparklineSales', () => ({
   useSparklineSales: vi.fn(() => ({ data: new Map() })),

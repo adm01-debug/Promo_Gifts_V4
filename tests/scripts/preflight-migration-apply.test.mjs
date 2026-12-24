@@ -14,6 +14,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   detectBlockingDdl,
+  detectDestructiveWithoutBackup,
   detectNonTransactionalDdl,
   detectSecurityDefinerWithoutPgTemp,
   evaluatePreflight,
@@ -246,6 +247,40 @@ describe('detectBlockingDdl (E63)', () => {
     ).toEqual([]);
   });
 
+  it('nao bloqueia CONCURRENTLY dentro de literal de COMMENT', () => {
+    // Caso medido no run 45912213400: a migration 20261126230000 documenta no
+    // COMMENT que o cron 47 usa refresh CONCURRENTLY. Nao ha DDL aqui.
+    const sql = `COMMENT ON VIEW public.mv_product_compositions IS
+  'VIEW publica (refresh CONCURRENTLY pelo cron 47). NAO rode REFRESH aqui.';`;
+    expect(detectBlockingDdl(sql)).toEqual([]);
+  });
+
+  it('nao bloqueia CONCURRENTLY dentro de corpo dollar-quoted', () => {
+    const sql = `CREATE OR REPLACE FUNCTION public.f() RETURNS text
+LANGUAGE sql AS $fn$ SELECT 'CONCURRENTLY'::text $fn$;`;
+    expect(detectBlockingDdl(sql)).toEqual([]);
+  });
+
+  it('continua bloqueando CONCURRENTLY real ao lado de um literal', () => {
+    const sql = `COMMENT ON VIEW public.v IS 'refresh CONCURRENTLY';
+CREATE INDEX CONCURRENTLY idx ON public.t(a);`;
+    const r = detectBlockingDdl(sql);
+    expect(r.length).toBe(1);
+    expect(r[0].toLowerCase()).toContain('concurrently');
+  });
+
+  it('bloqueia CONCURRENTLY passado a EXECUTE dinamico', () => {
+    const sql = `DO $do$ BEGIN EXECUTE 'CREATE INDEX CONCURRENTLY idx ON public.t(a)'; END $do$;`;
+    const r = detectBlockingDdl(sql);
+    expect(r.length).toBeGreaterThan(0);
+    expect(r[0].toLowerCase()).toContain('concurrently');
+  });
+
+  it('bloqueia CONCURRENTLY dinamico via format()', () => {
+    const sql = `DO $do$ BEGIN EXECUTE format('CREATE INDEX CONCURRENTLY %I ON public.t(a)', 'idx'); END $do$;`;
+    expect(detectBlockingDdl(sql).length).toBeGreaterThan(0);
+  });
+
   it('bloqueia BEGIN de topo sem opt-out', () => {
     const r = detectBlockingDdl('BEGIN;\nSELECT 1;\nCOMMIT;');
     expect(r.some((m) => m.toLowerCase().includes('begin'))).toBe(true);
@@ -302,6 +337,35 @@ describe('evaluatePreflight — --expect-applied (pós-aplicação)', () => {
     });
     expect(result.ok).toBe(false);
     expect(result.problems.some((p) => p.includes('NÃO aparece'))).toBe(true);
+  });
+});
+
+describe('evaluatePreflight — --repair-only (registra sem aplicar SQL)', () => {
+  it('passa quando a versão já está no ledger (caso que repair-only existe para tratar)', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}CREATE VIEW public.x AS SELECT 1;`,
+      isInLedger: true,
+      expectApplied: false,
+      repairOnly: true,
+      rollbackExists: true,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.problems).toEqual([]);
+  });
+
+  it('falha quando a versão NÃO está no ledger (nada para reconciliar)', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}CREATE VIEW public.x AS SELECT 1;`,
+      isInLedger: false,
+      expectApplied: false,
+      repairOnly: true,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.some((p) => p.includes('NÃO está em'))).toBe(true);
   });
 });
 
@@ -401,5 +465,90 @@ describe('parseOptOut — mutações que sobreviviam (âncoras e marcadores)', (
   });
   it('transaction: none-ish não vale como opt-out', () => {
     expect(parseOptOut('-- transaction: none-ish\n').transactionNone).toBe(false);
+  });
+});
+
+// ─── detectDestructiveWithoutBackup ─────────────────────────────────────────
+
+describe('detectDestructiveWithoutBackup', () => {
+  it('devolve [] para SQL sem comando destrutivo', () => {
+    expect(detectDestructiveWithoutBackup('CREATE VIEW public.x AS SELECT 1;')).toEqual([]);
+  });
+
+  it('bloqueia DROP TABLE sem backup nem opt-out', () => {
+    const findings = detectDestructiveWithoutBackup('DROP TABLE IF EXISTS public.pedidos;');
+    expect(findings.length).toBe(1);
+    expect(findings[0]).toContain('DROP TABLE: pedidos');
+  });
+
+  it('bloqueia DROP COLUMN sem backup nem opt-out', () => {
+    const findings = detectDestructiveWithoutBackup('ALTER TABLE public.quotes DROP COLUMN legacy_field;');
+    expect(findings[0]).toContain('DROP COLUMN: quotes.legacy_field');
+  });
+
+  it('bloqueia TRUNCATE sem backup nem opt-out', () => {
+    expect(detectDestructiveWithoutBackup('TRUNCATE public.logs;').length).toBe(1);
+  });
+
+  it('bloqueia ALTER COLUMN ... TYPE sem backup nem opt-out', () => {
+    expect(detectDestructiveWithoutBackup('ALTER TABLE public.t ALTER COLUMN x TYPE integer;').length).toBe(1);
+  });
+
+  it('bloqueia DELETE FROM sem WHERE', () => {
+    const findings = detectDestructiveWithoutBackup('DELETE FROM public.rate_limits;');
+    expect(findings[0]).toContain('DELETE sem WHERE: rate_limits');
+  });
+
+  it('NÃO bloqueia DELETE FROM com WHERE', () => {
+    expect(detectDestructiveWithoutBackup("DELETE FROM public.rate_limits WHERE created_at < now() - interval '1 day';")).toEqual([]);
+  });
+
+  it('passa quando o arquivo cria uma tabela _backup_*', () => {
+    const sql = 'CREATE TABLE public._backup_pedidos_20261210 AS SELECT * FROM public.pedidos;\nDROP TABLE public.pedidos;';
+    expect(detectDestructiveWithoutBackup(sql)).toEqual([]);
+  });
+
+  it('passa quando o arquivo cria uma tabela *_bkp_* (convenção alternativa já em uso no repo)', () => {
+    const sql = 'CREATE TABLE public.pedidos_bkp_20261210 AS SELECT * FROM public.pedidos;\nTRUNCATE public.pedidos;';
+    expect(detectDestructiveWithoutBackup(sql)).toEqual([]);
+  });
+
+  it('passa com o opt-out completo de cabeçalho', () => {
+    const sql = '-- destructive: no-backup-needed\n-- justification: tabela de scratch, 0 linhas em produção\nDROP TABLE public.scratch;';
+    expect(detectDestructiveWithoutBackup(sql)).toEqual([]);
+  });
+
+  it('opt-out só com "no-backup-needed" sem justification não vale', () => {
+    const sql = '-- destructive: no-backup-needed\nDROP TABLE public.scratch;';
+    expect(detectDestructiveWithoutBackup(sql).length).toBe(1);
+  });
+
+  it('DROP TABLE dentro de comentário não conta', () => {
+    expect(detectDestructiveWithoutBackup('-- histórico: DROP TABLE public.old;\nCREATE VIEW public.x AS SELECT 1;')).toEqual([]);
+  });
+
+  it('evaluatePreflight bloqueia migration destrutiva sem backup', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}DROP TABLE public.pedidos;`,
+      isInLedger: false,
+      expectApplied: false,
+      rollbackExists: true,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problems.some((p) => p.includes('Comando destrutivo sem backup'))).toBe(true);
+  });
+
+  it('evaluatePreflight passa quando a migration destrutiva tem backup no mesmo arquivo', () => {
+    const result = evaluatePreflight({
+      version: '20260101000000',
+      files: ['20260101000000_x.sql'],
+      sqlContent: `${ROLLBACK_HEADER}CREATE TABLE public._backup_pedidos_20260101 AS SELECT * FROM public.pedidos;\nDROP TABLE IF EXISTS public.pedidos;`,
+      isInLedger: false,
+      expectApplied: false,
+      rollbackExists: true,
+    });
+    expect(result.ok).toBe(true);
   });
 });

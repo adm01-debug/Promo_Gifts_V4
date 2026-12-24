@@ -113,4 +113,35 @@ describe("useCustomizationPriceReactive", () => {
     });
     expect(result.current.loading).toBe(false);
   });
+
+  it("expõe aConfirmar quando a RPC devolve tabela desligada (sem preço)", async () => {
+    mockedRpc.mockResolvedValueOnce({
+      success: false,
+      a_confirmar: true,
+      error: "Gravação a confirmar com a produção",
+      codigo_tabela: "DECALQUE-01",
+      tecnica_nome: "Decalque",
+    });
+    const { result } = renderHookWithProviders(() =>
+      useCustomizationPriceReactive("tech-1", 100),
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+      await Promise.resolve();
+    });
+    expect(result.current.price).toBeNull();
+    expect(result.current.aConfirmar).toBe(true);
+    expect(result.current.error).toBe("Gravação a confirmar com a produção");
+  });
+
+  it("aConfirmar fica false quando a RPC devolve preço normal", async () => {
+    const { result } = renderHookWithProviders(() =>
+      useCustomizationPriceReactive("tech-1", 100),
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+      await Promise.resolve();
+    });
+    expect(result.current.aConfirmar).toBe(false);
+  });
 });

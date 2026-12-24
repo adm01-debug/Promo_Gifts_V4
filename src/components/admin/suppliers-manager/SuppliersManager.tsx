@@ -10,34 +10,45 @@ import { SupplierListHeader } from './SupplierListHeader';
 import { SupplierTable } from './SupplierTable';
 import { SupplierFormDialog } from './SupplierFormDialog';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SupplierPropertyMappingsTab } from '@/components/admin/cadastros/SupplierPropertyMappingsTab';
 
 export function SuppliersManager() {
   const m = useSuppliersManager();
 
   return (
-    <div className="space-y-4">
-      <SupplierListHeader
-        search={m.search}
-        setSearch={m.setSearch}
-        filterType={m.filterType}
-        setFilterType={m.setFilterType}
-        filterStatus={m.filterStatus}
-        setFilterStatus={m.setFilterStatus}
-        loading={m.loading}
-        totalCount={m.suppliers.length}
-        filteredCount={m.filtered.length}
-        showFilteredBadge={!!(m.search || m.filterType !== 'all' || m.filterStatus !== 'all')}
-        onRefresh={m.fetchSuppliers}
-        onNew={m.handleNew}
-      />
-      <SupplierTable
-        suppliers={m.filtered}
-        loading={m.loading}
-        search={m.search}
-        deleting={m.deleting}
-        onEdit={m.handleEdit}
-        onDelete={m.handleDelete}
-      />
+    <Tabs defaultValue="lista" className="space-y-4">
+      <TabsList>
+        <TabsTrigger value="lista">Fornecedores</TabsTrigger>
+        <TabsTrigger value="mapeamento-propriedades">Mapeamento de propriedades</TabsTrigger>
+      </TabsList>
+      <TabsContent value="lista" className="space-y-4">
+        <SupplierListHeader
+          search={m.search}
+          setSearch={m.setSearch}
+          filterType={m.filterType}
+          setFilterType={m.setFilterType}
+          filterStatus={m.filterStatus}
+          setFilterStatus={m.setFilterStatus}
+          loading={m.loading}
+          totalCount={m.suppliers.length}
+          filteredCount={m.filtered.length}
+          showFilteredBadge={!!(m.search || m.filterType !== 'all' || m.filterStatus !== 'all')}
+          onRefresh={m.fetchSuppliers}
+          onNew={m.handleNew}
+        />
+        <SupplierTable
+          suppliers={m.filtered}
+          loading={m.loading}
+          search={m.search}
+          deleting={m.deleting}
+          onEdit={m.handleEdit}
+          onDelete={m.handleDelete}
+        />
+      </TabsContent>
+      <TabsContent value="mapeamento-propriedades">
+        <SupplierPropertyMappingsTab />
+      </TabsContent>
       <SupplierFormDialog
         editingSupplier={m.editingSupplier}
         setEditingSupplier={m.setEditingSupplier}
@@ -101,6 +112,6 @@ export function SuppliersManager() {
         onCancel={m.cancelDelete}
         testId="admin-confirm-delete-dialog"
       />
-    </div>
+    </Tabs>
   );
 }

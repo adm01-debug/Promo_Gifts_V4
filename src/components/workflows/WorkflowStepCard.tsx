@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { GripVertical, Trash2, Settings2, ArrowRight, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { WorkflowStep } from './WorkflowCanvas';
+import type { WorkflowStep } from './workflowModel';
 import { STEP_TYPES, AI_MODELS } from './workflowConstants';
 
 interface SortableStepProps {

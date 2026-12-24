@@ -13,6 +13,7 @@
  * chegou a existir em `useQuoteAutoSave` (QuoteAutoSave.tsx:370) mas tinha zero
  * consumidores. Este módulo é a metade que faltava.
  */
+import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
 import { logger } from '@/lib/logger';
 import { quoteDraftRecoverySchema } from '@/lib/quotes/quoteDraftRecovery';
 import { syncValidityDaysFromDate } from '@/hooks/quotes/useQuoteBuilderState.helpers';
@@ -36,47 +37,13 @@ type BuilderState = ReturnType<typeof useQuoteBuilderState>;
  */
 export type QuoteDraftSnapshot = Pick<
   BuilderState,
-  | 'clientId'
-  | 'companyInfo'
-  | 'contactId'
-  | 'contactInfo'
-  | 'deliveryDate'
-  | 'deliveryMode'
-  | 'deliveryTime'
-  | 'discountType'
-  | 'discountValue'
-  | 'items'
-  | 'negotiationMarkup'
-  | 'notes'
-  | 'paymentMethod'
-  | 'paymentTerms'
-  | 'shippingCost'
-  | 'shippingType'
-  | 'validityDays'
-  | 'validUntil'
+  'clientId' | 'companyInfo' | 'contactId' | 'contactInfo' | 'deliveryDate' | 'deliveryMode' | 'deliveryTime' | 'discountType' | 'discountValue' | 'estimatedDeliveryDays' | 'freightMixMode' | 'items' | 'negotiationMarkup' | 'notes' | 'paymentMethod' | 'paymentTerms' | 'shippingCost' | 'shippingType' | 'showFreightPlanToClient' | 'validityDays' | 'validUntil'
 >;
 
 /** Setters já expostos pelo useQuoteBuilderState; nenhum setter novo é necessário. */
 export type QuoteDraftApplyTarget = Pick<
   BuilderState,
-  | 'handleDeliveryDateChange'
-  | 'handleDeliveryModeChange'
-  | 'setClientId'
-  | 'setCompanyInfo'
-  | 'setContactId'
-  | 'setContactInfo'
-  | 'setDeliveryTime'
-  | 'setDiscountType'
-  | 'setDiscountValue'
-  | 'setItems'
-  | 'setNegotiationMarkup'
-  | 'setNotes'
-  | 'setPaymentMethod'
-  | 'setPaymentTerms'
-  | 'setShippingCost'
-  | 'setShippingType'
-  | 'setValidityDays'
-  | 'setValidUntil'
+  'handleDeliveryDateChange' | 'handleDeliveryModeChange' | 'setClientId' | 'setCompanyInfo' | 'setContactId' | 'setContactInfo' | 'setDeliveryTime' | 'setDiscountType' | 'setDiscountValue' | 'setEstimatedDeliveryDays' | 'setFreightMixMode' | 'setItems' | 'setNegotiationMarkup' | 'setNotes' | 'setPaymentMethod' | 'setPaymentTerms' | 'setShippingCost' | 'setShippingType' | 'setShowFreightPlanToClient' | 'setValidityDays' | 'setValidUntil'
 >;
 
 export type RecoveredQuoteDraft = ReturnType<typeof quoteDraftRecoverySchema.parse>;
@@ -116,7 +83,7 @@ export type EstadoRascunho =
  * senão ele acha que não havia nada para recuperar.
  */
 export function inspectStoredQuoteDraft(storageKey: string): EstadoRascunho {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = localStorage.getItem(storageKey);
   } catch (err) {
@@ -169,10 +136,13 @@ function comparable(snapshot: {
   paymentMethod?: string | null;
   paymentTerms?: string | null;
   deliveryTime?: string | null;
+  estimatedDeliveryDays?: number | null;
   shippingType?: string | null;
   shippingCost?: number | null;
   notes?: string | null;
   items?: unknown[] | null;
+  freightMixMode?: unknown;
+  showFreightPlanToClient?: unknown;
 }): string {
   const text = (value?: string | null) => value ?? '';
   const num = (value?: number | null) => value ?? 0;
@@ -189,10 +159,15 @@ function comparable(snapshot: {
     text(snapshot.paymentMethod),
     text(snapshot.paymentTerms),
     text(snapshot.deliveryTime),
+    num(snapshot.estimatedDeliveryDays),
     text(snapshot.shippingType),
     num(snapshot.shippingCost),
     text(snapshot.notes),
     snapshot.items ?? [],
+    // Campo ausente (rascunho antigo) e o padrão do builder têm de comparar iguais,
+    // senão o diálogo de recuperação abriria para todo rascunho salvo antes da etapa 46.
+    parseFreightMixMode(snapshot.freightMixMode),
+    parseShowFreightPlan(snapshot.showFreightPlanToClient),
   ]);
 }
 
@@ -222,6 +197,10 @@ export function applyDraftToBuilder(draft: RecoveredQuoteDraft, s: QuoteDraftApp
   if (typeof draft.discountValue === 'number') s.setDiscountValue(draft.discountValue);
   if (typeof draft.negotiationMarkup === 'number' && draft.negotiationMarkup > 0) {
     s.setNegotiationMarkup(draft.negotiationMarkup);
+  }
+  {
+    const prazo = draft.estimatedDeliveryDays;
+    if (prazo !== null && prazo !== undefined) s.setEstimatedDeliveryDays(prazo);
   }
   if (draft.paymentMethod) s.setPaymentMethod(draft.paymentMethod);
   if (draft.paymentTerms) s.setPaymentTerms(draft.paymentTerms);
@@ -261,6 +240,12 @@ export function applyDraftToBuilder(draft: RecoveredQuoteDraft, s: QuoteDraftApp
 
   if (draft.shippingType) s.setShippingType(draft.shippingType);
   if (typeof draft.shippingCost === 'number') s.setShippingCost(draft.shippingCost);
+  if (draft.freightMixMode !== undefined) {
+    s.setFreightMixMode(parseFreightMixMode(draft.freightMixMode));
+  }
+  if (draft.showFreightPlanToClient !== undefined) {
+    s.setShowFreightPlanToClient(parseShowFreightPlan(draft.showFreightPlanToClient));
+  }
 
   if (draft.validUntil) {
     s.setValidUntil(draft.validUntil);

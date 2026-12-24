@@ -2,7 +2,7 @@
   "rows": [
     {
       "signature": "create_quote_transactional(jsonb,jsonb)",
-      "body_md5": "54d09802f6eaf0504a09e30cd2ce30c7",
+      "body_md5": "7966a449ffbd96bf4bc2b4893334be1a",
       "security_invoker": true,
       "owner": "postgres",
       "proconfig": "search_path=public",
@@ -38,7 +38,7 @@
     },
     {
       "signature": "update_quote_transactional(uuid,jsonb,jsonb,integer)",
-      "body_md5": "40613079070aceb2054b4c7124cffe12",
+      "body_md5": "7bb2459ad9a9d42d1d85b90d44dcb287",
       "security_invoker": true,
       "owner": "postgres",
       "proconfig": "search_path=public",

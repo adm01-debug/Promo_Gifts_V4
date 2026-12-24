@@ -22,6 +22,9 @@ import { reportSilentEmpty } from './silent-empty-report';
 import { recordBridgeCall, estimatePayloadBytes } from '@/lib/telemetry/bridgeCallMetrics';
 import { newRequestId } from '@/lib/telemetry/requestId';
 import type { InvokeOptions, InvokeResult } from './bridge';
+import { EmptyWriteScopeError } from './rest-native-errors';
+
+export { EmptyWriteScopeError };
 
 // ── Read whitelist ────────────────────────────────────────────────────────────
 const REST_NATIVE_SAFE_TABLES = new Set<string>([
@@ -504,7 +507,16 @@ function applyFilters(query: RestQuery, filters?: Record<string, unknown>): Rest
       const opVal = (val as { value?: unknown }).value;
       if (op === 'gte') query = query.gte(col, opVal);
       else if (op === 'lte') query = query.lte(col, opVal);
-      else if (op === 'gt') query = query.gt(col, opVal);
+      else if (op === 'between') {
+        // Faixa fechada em uma única chave: `applyFilters` aceita um operador por coluna,
+        // então piso e teto da mesma coluna precisam chegar juntos. Limite ausente
+        // (null/undefined) simplesmente não vira predicado daquele lado.
+        const [lo, hi] = Array.isArray(opVal)
+          ? (opVal as [unknown, unknown])
+          : [undefined, undefined];
+        if (lo !== null && lo !== undefined) query = query.gte(col, lo);
+        if (hi !== null && hi !== undefined) query = query.lte(col, hi);
+      } else if (op === 'gt') query = query.gt(col, opVal);
       else if (op === 'lt') query = query.lt(col, opVal);
       else if (op === 'like') query = query.like(col, opVal);
       else if (op === 'ilike') query = query.ilike(col, opVal);
@@ -730,11 +742,7 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
     const emptyKey = Object.entries(options.filters).find(
       ([, v]) => Array.isArray(v) && (v as unknown[]).length === 0,
     )?.[0];
-    if (emptyKey) {
-      throw new Error(
-        `rest-native: ${options.operation} on '${table}' with empty-array filter '${emptyKey}' — zero rows would be affected; fix the call-site.`,
-      );
-    }
+    if (emptyKey) throw new EmptyWriteScopeError(table, options.operation, emptyKey);
   }
   const client = supabase as unknown as RestWriteClient;
   const tbl = client.from(table);

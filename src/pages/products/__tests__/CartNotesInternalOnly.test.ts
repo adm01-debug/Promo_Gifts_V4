@@ -27,7 +27,7 @@ function readIfExists(p: string): string {
 }
 
 function walk(dir: string, out: string[] = []): string[] {
-  let entries: string[] = [];
+  let entries: string[];
   try {
     entries = readdirSync(dir);
   } catch {

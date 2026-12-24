@@ -11,6 +11,9 @@ import {
   Pin,
   Building2,
   ArrowRight,
+  Scale,
+  Archive,
+  ArchiveRestore,
 } from 'lucide-react';
 import { TruncatedTooltip } from '@/components/ui/truncated-tooltip';
 import { Card, CardContent } from '@/components/ui/card';
@@ -55,8 +58,15 @@ interface Props {
   onDelete?: () => void;
   onToggleFavorite?: () => void;
   onTogglePin?: () => void;
+  /** L420 — manda o kit para a lixeira lógica ('archived') ou o reativa. */
+  onToggleArchive?: () => void;
   onUseTemplate?: () => void;
   isBusy?: boolean;
+
+  /** Seleção múltipla para comparar kits lado a lado. */
+  selectable?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
 }
 
 export function KitCard({
@@ -67,8 +77,12 @@ export function KitCard({
   onDelete,
   onToggleFavorite,
   onTogglePin,
+  onToggleArchive,
   onUseTemplate,
   isBusy,
+  selectable,
+  selected,
+  onToggleSelect,
 }: Props) {
   const Icon = getKitTemplateIcon(data.icon);
   const displayName = data.name || 'Nome não informado';
@@ -153,6 +167,20 @@ export function KitCard({
           </div>
 
           <div className="flex shrink-0 items-center gap-0.5">
+            {selectable && onToggleSelect && (
+              <Button
+                variant={selected ? 'default' : 'outline'}
+                size="icon"
+                className="h-8 w-8"
+                onClick={onToggleSelect}
+                aria-label={
+                  selected ? `Remover ${displayName} da comparação` : `Comparar ${displayName}`
+                }
+                aria-pressed={selected}
+              >
+                <Scale className="h-4 w-4" />
+              </Button>
+            )}
             {variant === 'mine' && onTogglePin && (
               <TooltipProvider>
                 <Tooltip>
@@ -254,15 +282,39 @@ export function KitCard({
                   {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  onClick={onDuplicate}
-                  aria-label="Duplicar"
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={onDuplicate}
+                        disabled={isBusy}
+                        aria-label="Duplicar"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Duplicar kit</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+                {onToggleArchive && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={onToggleArchive}
+                    aria-label={data.status === 'archived' ? 'Reativar kit' : 'Arquivar kit'}
+                    title={data.status === 'archived' ? 'Reativar kit' : 'Arquivar kit'}
+                  >
+                    {data.status === 'archived' ? (
+                      <ArchiveRestore className="h-4 w-4" />
+                    ) : (
+                      <Archive className="h-4 w-4" />
+                    )}
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="icon"

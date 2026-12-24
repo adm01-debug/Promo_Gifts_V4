@@ -108,8 +108,6 @@ export const DESTRUCTIVE = new Set<string>([
   "cleanup-notifications",
   "cleanup-novelties",
   // Sync com sistemas externos (escrita)
-  "bitrix-sync",
-  "sync-quote-bitrix",
   "sync-external-db",
   "external-db-bridge",
   "crm-db-bridge",
@@ -130,16 +128,16 @@ export const DESTRUCTIVE = new Set<string>([
   // Secrets
   "secrets-manager",
   // Utilitários de teste — criam e deletam registros no DB
-  "test-cart-concurrency",
-  "test-cart-limit",
-  "test-cart-rls",
+  "cart-concurrency",
+  "cart-limit",
+  "cart-rls",
 ]);
 
 /**
  * Funções que ACEITAM corpo inválido de propósito (caem em valores padrão e executam:
  * auditorias, diagnósticos, testes de carga/carrinho). Para elas o teste de "input inválido"
  * NÃO usa JWT: autenticado, a chamada executaria a função de verdade em produção a cada CI
- * (as test-cart-* criam/apagam registros). Medido em 2026-11-11, quando E2E_DEV_EMAIL passou
+ * (as cart-* criam/apagam registros). Medido em 2026-11-11, quando E2E_DEV_EMAIL passou
  * a existir: todas respondiam 200 a JSON quebrado/null/número.
  */
 export const LENIENT_BODY = new Set<string>([
@@ -152,13 +150,13 @@ export const LENIENT_BODY = new Set<string>([
   "rls-audit",
   "rls-integration-tests",
   "rls-matrix-export",
-  "test-cart-concurrency",
-  "test-cart-limit",
-  "test-cart-rls",
+  "cart-concurrency",
+  "cart-limit",
+  "cart-rls",
   "test-inventory-orchestrator",
   // não leem o corpo: autenticadas, chamariam integrações reais (external-db-bridge, API do GitHub)
   "github-credentials-test",
-  "test-contract-orchestrator",
+  "contract-check",
 ]);
 
 /** Funções que suportam dry-run seguro (read-only quando dry_run=true). */

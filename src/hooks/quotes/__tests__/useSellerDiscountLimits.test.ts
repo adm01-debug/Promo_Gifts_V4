@@ -14,9 +14,25 @@
  *   - fetchAllLimits: carrega lista completa
  *   - estado inicial: limits=[], myLimit=null, isLoading=false
  */
+import { createElement, useRef, type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useSellerDiscountLimits } from '../useSellerDiscountLimits';
+
+// Wrapper de teste: provê um QueryClient isolado por render tree.
+function TestProviders({ children }: { children: ReactNode }) {
+  const clientRef = useRef<QueryClient | null>(null);
+  if (!clientRef.current) {
+    clientRef.current = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
+    });
+  }
+  return createElement(QueryClientProvider, { client: clientRef.current }, children);
+}
+
+const renderHookWithProviders = (hook: () => ReturnType<typeof useSellerDiscountLimits>) =>
+  renderHook(hook, { wrapper: TestProviders });
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 const mockMaybeSingle = vi.fn();
@@ -67,14 +83,14 @@ beforeEach(() => {
 // ── Estado inicial ────────────────────────────────────────────────────────────
 describe('estado inicial', () => {
   it('limits=[], myLimit=null, isLoading=false', () => {
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     expect(result.current.limits).toEqual([]);
     expect(result.current.myLimit).toBeNull();
     expect(result.current.isLoading).toBe(false);
   });
 
   it('expõe as 5 funções esperadas', () => {
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     expect(typeof result.current.fetchAllLimits).toBe('function');
     expect(typeof result.current.fetchMyLimit).toBe('function');
     expect(typeof result.current.setLimit).toBe('function');
@@ -86,12 +102,59 @@ describe('estado inicial', () => {
 describe('fetchMyLimit', () => {
   it('carrega myLimit do DB no mount', async () => {
     const eqFn = vi.fn().mockReturnValue({
-      maybeSingle: vi.fn().mockResolvedValue({ data: { max_discount_percent: 15 } }),
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 15, approval_required_above: null } }),
     });
     mockSelect.mockReturnValue({ eq: eqFn });
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     await waitFor(() => expect(result.current.myLimit).toBe(15));
+  });
+
+  // P0 #56: a coluna `approval_required_above` existia no banco mas o hook só lia
+  // `max_discount_percent`, então a alçada de bloqueio nunca chegava ao builder.
+  it('P0 #56: expõe approval_required_above como myBlockingThreshold', async () => {
+    const eqFn = vi.fn().mockReturnValue({
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 10, approval_required_above: 10 } }),
+    });
+    mockSelect.mockReturnValue({ eq: eqFn });
+
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
+    await waitFor(() => expect(result.current.myLimit).toBe(10));
+    expect(result.current.myBlockingThreshold).toBe(10);
+    expect(result.current.myApprovalThreshold).toBe(10);
+  });
+
+  it('P0 #56: myBlockingThreshold fica null quando a coluna não foi preenchida', async () => {
+    const eqFn = vi.fn().mockReturnValue({
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 10, approval_required_above: null } }),
+    });
+    mockSelect.mockReturnValue({ eq: eqFn });
+
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
+    await waitFor(() => expect(result.current.myLimit).toBe(10));
+    expect(result.current.myBlockingThreshold).toBeNull();
+    // Sem alçada de bloqueio, quem manda é o limite de aprovação.
+    expect(result.current.myApprovalThreshold).toBe(10);
+  });
+
+  it('P0 #56: alçada de bloqueio menor que o limite vira myApprovalThreshold', async () => {
+    const eqFn = vi.fn().mockReturnValue({
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValue({ data: { max_discount_percent: 100, approval_required_above: 10 } }),
+    });
+    mockSelect.mockReturnValue({ eq: eqFn });
+
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
+    await waitFor(() => expect(result.current.myLimit).toBe(100));
+    expect(result.current.myBlockingThreshold).toBe(10);
+    expect(result.current.myApprovalThreshold).toBe(10);
   });
 
   it('myLimit = null quando user nao tem limite cadastrado', async () => {
@@ -100,7 +163,7 @@ describe('fetchMyLimit', () => {
     });
     mockSelect.mockReturnValue({ eq: eqFn });
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     await waitFor(() => expect(mockSelect).toHaveBeenCalled());
     expect(result.current.myLimit).toBeNull();
   });
@@ -110,7 +173,7 @@ describe('fetchMyLimit', () => {
     vi.mocked(useAuth).mockReturnValueOnce({ user: null } as never);
     const { supabase } = await import('@/integrations/supabase/client');
 
-    renderHook(() => useSellerDiscountLimits());
+    renderHookWithProviders(() => useSellerDiscountLimits());
     await new Promise((r) => {
       setTimeout(r, 50);
     });
@@ -127,7 +190,7 @@ describe('fetchMyLimit', () => {
     mockSelect.mockReturnValue({ eq: eqFn });
 
     const { logger } = await import('@/lib/logger');
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     await waitFor(() => expect(mockSelect).toHaveBeenCalled());
 
     expect(vi.mocked(logger.error)).toHaveBeenCalledWith(
@@ -144,7 +207,7 @@ describe('setLimit', () => {
     const { supabase } = await import('@/integrations/supabase/client');
     mockUpsert.mockReturnValue({ error: null });
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     await act(async () => {
       await result.current.setLimit('seller-abc', 20, 'aprovado pela diretoria');
     });
@@ -165,7 +228,7 @@ describe('setLimit', () => {
     mockUpsert.mockReturnValue({ error: null });
     const { toast } = await import('sonner');
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     let outcome: boolean | undefined;
     await act(async () => {
       outcome = await result.current.setLimit('s1', 15);
@@ -179,7 +242,7 @@ describe('setLimit', () => {
     mockUpsert.mockReturnValue({ error: { message: 'RLS denied' } });
     const { toast } = await import('sonner');
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     let outcome: boolean | undefined;
     await act(async () => {
       outcome = await result.current.setLimit('s1', 99);
@@ -193,7 +256,7 @@ describe('setLimit', () => {
     const { useAuth } = await import('@/contexts/AuthContext');
     vi.mocked(useAuth).mockReturnValue({ user: null } as never);
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     let outcome: boolean | undefined;
     await act(async () => {
       outcome = await result.current.setLimit('s1', 15);
@@ -215,7 +278,7 @@ describe('deleteLimit', () => {
     } as never);
     const { toast } = await import('sonner');
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     let outcome: boolean | undefined;
     await act(async () => {
       outcome = await result.current.deleteLimit('limit-123');
@@ -234,7 +297,7 @@ describe('deleteLimit', () => {
     } as never);
     const { toast } = await import('sonner');
 
-    const { result } = renderHook(() => useSellerDiscountLimits());
+    const { result } = renderHookWithProviders(() => useSellerDiscountLimits());
     let outcome: boolean | undefined;
     await act(async () => {
       outcome = await result.current.deleteLimit('limit-999');

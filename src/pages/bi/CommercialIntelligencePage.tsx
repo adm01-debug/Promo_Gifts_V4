@@ -12,6 +12,8 @@ import { TrendingProducts } from '@/components/intelligence/TrendingProducts';
 import { ProductRankingSearch } from '@/components/intelligence/ProductRankingSearch';
 import { CategoryRanking } from '@/components/intelligence/CategoryRanking';
 import { SupplierSales } from '@/components/intelligence/SupplierSales';
+import { TopClients } from '@/components/intelligence/TopClients';
+import { SegmentAnalysis } from '@/components/intelligence/SegmentAnalysis';
 import { GoldSyncBadge } from '@/components/intelligence/GoldSyncBadge';
 import { ZeroResultDiagnosisCallout } from '@/components/intelligence/ZeroResultDiagnosisCallout';
 import { SectionErrorBoundary } from '@/components/errors/SectionErrorBoundary';
@@ -308,6 +310,27 @@ export default function CommercialIntelligencePage() {
         <div className="animate-fade-in" style={{ animationDelay: '350ms' }}>
           <SectionErrorBoundary section="sales-overview" label="as vendas internas">
             <SalesOverviewChart days={filters.days} productId={filters.productId} />
+          </SectionErrorBoundary>
+        </div>
+
+        {/* 6+7. Melhores Clientes + Analise por Segmento */}
+        <div
+          className="grid animate-fade-in grid-cols-1 gap-6 lg:grid-cols-2"
+          style={{ animationDelay: '400ms' }}
+        >
+          <SectionErrorBoundary section="top-clients" label="os melhores clientes">
+            <TopClients
+              days={filters.days}
+              categoryId={filters.categoryId}
+              supplierId={filters.supplierId}
+            />
+          </SectionErrorBoundary>
+          <SectionErrorBoundary section="segment-analysis" label="a analise por segmento">
+            <SegmentAnalysis
+              days={filters.days}
+              categoryId={filters.categoryId}
+              supplierId={filters.supplierId}
+            />
           </SectionErrorBoundary>
         </div>
       </div>

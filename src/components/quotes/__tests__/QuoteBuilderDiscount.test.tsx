@@ -3,6 +3,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QuoteBuilderSummaryColumn } from '../QuoteBuilderSummaryColumn';
 
+vi.mock('@/components/quotes/MarginInsightBadge', () => ({
+  MarginInsightBadge: () => null,
+}));
+
 describe('QuoteBuilderSummaryColumn Discount Logic', () => {
   const defaultProps = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

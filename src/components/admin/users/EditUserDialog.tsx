@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useAvatarUrl } from '@/hooks/useAvatarUrl';
 import { Loader2, Camera, X } from 'lucide-react';
 import { type UserWithRole } from './types';
 
@@ -34,6 +35,10 @@ export function EditUserDialog({
   onRemoveAvatar,
 }: EditUserDialogProps) {
   const [form, setForm] = useState({ full_name: '', email: '', is_active: true, avatar_url: '' });
+  // URL assinada do caminho gravado: reabrir o diálogo não depende de URL antiga.
+  const signedAvatarUrl = useAvatarUrl(user?.avatar_path, user?.avatar_url);
+  const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+  const displayAvatarUrl = uploadedUrl ?? signedAvatarUrl;
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [initialized, setInitialized] = useState<string | null>(null);
@@ -46,6 +51,7 @@ export function EditUserDialog({
       is_active: user.is_active !== false,
       avatar_url: user.avatar_url || '',
     });
+    setUploadedUrl(null);
     setInitialized(user.user_id);
   }
 
@@ -58,7 +64,10 @@ export function EditUserDialog({
     if (!user || !e.target.files?.[0]) return;
     setIsUploading(true);
     const url = await onUploadAvatar(user.user_id, e.target.files[0]);
-    if (url) setForm((f) => ({ ...f, avatar_url: url }));
+    if (url) {
+      setUploadedUrl(url);
+      setForm((f) => ({ ...f, avatar_url: url }));
+    }
     setIsUploading(false);
   };
 
@@ -66,7 +75,10 @@ export function EditUserDialog({
     if (!user) return;
     setIsUploading(true);
     const ok = await onRemoveAvatar(user.user_id);
-    if (ok) setForm((f) => ({ ...f, avatar_url: '' }));
+    if (ok) {
+      setUploadedUrl(null);
+      setForm((f) => ({ ...f, avatar_url: '' }));
+    }
     setIsUploading(false);
   };
 
@@ -96,7 +108,7 @@ export function EditUserDialog({
           <div className="flex flex-col items-center gap-3">
             <div className="group relative">
               <Avatar className="h-20 w-20 border-2 border-border">
-                <AvatarImage src={form.avatar_url || undefined} alt={form.full_name} />
+                <AvatarImage src={displayAvatarUrl || undefined} alt={form.full_name} />
                 <AvatarFallback className="bg-muted text-xl">
                   {(form.full_name || '?').charAt(0).toUpperCase()}
                 </AvatarFallback>
@@ -122,7 +134,7 @@ export function EditUserDialog({
             </div>
             <div className="flex items-center gap-2">
               <Label className="text-xs text-muted-foreground">Foto do Usuário</Label>
-              {form.avatar_url && (
+              {displayAvatarUrl && (
                 <Button
                   variant="ghost"
                   size="sm"

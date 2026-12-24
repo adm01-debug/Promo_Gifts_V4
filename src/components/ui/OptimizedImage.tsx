@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { ImageOff, Loader2 } from 'lucide-react';
 import { getBlurhashDominantColor } from '@/utils/image-utils';
 import { deriveSpotOriginalUrlFromWorker } from '@/utils/imageProxy';
+import { useStorageImageUrl } from '@/lib/storage/signed-url';
 
 interface OptimizedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackClassName?: string;
@@ -48,6 +49,8 @@ export function OptimizedImage({
   const [fallbackStage, setFallbackStage] = useState<0 | 1 | 2>(0);
   const error = fallbackStage === 2;
   const [isInView, setIsInView] = useState(priority);
+  // Buckets privados devolvem URL /object/public que nao carrega; assina antes de exibir.
+  const signedSrc = useStorageImageUrl(src);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const { localPlaceholder, detectionRule } = useMemo(() => {
@@ -150,7 +153,7 @@ export function OptimizedImage({
   const activeSrc = !isInView
     ? undefined
     : fallbackStage === 0
-      ? src
+      ? (signedSrc ?? src)
       : fallbackStage === 1
         ? (resolvedUrlOriginal ?? undefined)
         : undefined;

@@ -6,22 +6,18 @@ import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useQuotes, type Quote } from '@/hooks/quotes';
 import { useAuth } from '@/contexts/AuthContext';
-import { selectCrmById } from '@/lib/crm-db';
 import { toast } from 'sonner';
 import { generateProposalPDFv2, downloadPDF } from '@/utils/proposalPdfReactGenerator';
 import { type ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
+import { parseStoredFreightPlan } from '@/lib/freight';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import {
-  formatCurrency as formatCurrencyHelper,
+  buildWhatsAppUrl,
   calcPersTotal,
   formatCNPJ,
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
-
-type QuoteClientCompany = {
-  cnpj?: string | null;
-  bitrix_company_id?: number | string | null;
-  bitrix_id?: number | string | null;
-};
+import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
 
@@ -38,7 +34,10 @@ async function withQuoteLoadTimeout<T>(promise: Promise<T>): Promise<T> {
     return await Promise.race([
       promise,
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new QuoteViewLoadTimeoutError()), QUOTE_VIEW_LOAD_TIMEOUT_MS);
+        timer = setTimeout(
+          () => reject(new QuoteViewLoadTimeoutError()),
+          QUOTE_VIEW_LOAD_TIMEOUT_MS,
+        );
       }),
     ]);
   } finally {
@@ -54,9 +53,11 @@ export function useQuoteViewData(id: string | undefined) {
   const [isLoadingQuote, setIsLoadingQuote] = useState(true);
   const [quoteLoadError, setQuoteLoadError] = useState<string | null>(null);
   const [clientCnpj, setClientCnpj] = useState<string | undefined>(undefined);
-  const [bitrixCompanyId, setBitrixCompanyId] = useState<string | null>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-  const [syncingTarget, setSyncingTarget] = useState<'all' | 'bitrix' | 'pc' | null>(null);
+  // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
+  const issuerCompany = useQuoteIssuerCompany(quote?.id);
+  // Dois destinos proprios (o Bitrix24 saiu): CRM Promo e Promo Champions.
+  const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
   const isSyncing = syncingTarget !== null;
   const loadRequestRef = useRef(0);
 
@@ -72,7 +73,6 @@ export function useQuoteViewData(id: string | undefined) {
     setIsLoadingQuote(true);
     setQuoteLoadError(null);
     setClientCnpj(undefined);
-    setBitrixCompanyId(null);
 
     let data: Quote | null;
     try {
@@ -95,18 +95,6 @@ export function useQuoteViewData(id: string | undefined) {
     setIsLoadingQuote(false);
     // Prefer CNPJ stored on the quote (snapshot at creation) over live company data.
     if (data?.client_cnpj) setClientCnpj(formatCNPJ(data.client_cnpj));
-    if (data?.client_id) {
-      try {
-        const company = await selectCrmById<QuoteClientCompany>('companies', data.client_id);
-        // Do NOT re-populate the CNPJ from the live company: the quote's client_cnpj is the
-        // source of truth and may have been intentionally cleared (clearable-CNPJ migrations
-        // 20260620120000/160000). Re-filling it here would resurrect a CNPJ the user removed.
-        const bId = company?.bitrix_company_id ?? company?.bitrix_id;
-        if (bId && requestId === loadRequestRef.current) setBitrixCompanyId(String(bId));
-      } catch {
-        // Company not found
-      }
-    }
   }, [fetchQuote, id]);
 
   useEffect(() => {
@@ -161,7 +149,7 @@ export function useQuoteViewData(id: string | undefined) {
         : '',
       validUntil: quote.valid_until
         ? format(parseISO(quote.valid_until), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-        : '30 dias',
+        : `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`,
       client: {
         name: quote.client_company || quote.client_name || 'Não especificado',
         phone: quote.client_phone || undefined,
@@ -213,8 +201,12 @@ export function useQuoteViewData(id: string | undefined) {
       notes: quote.notes || undefined,
       paymentTerms: quote.payment_terms || undefined,
       deliveryTime: quote.delivery_time || undefined,
+      freightPlan: quote.freight_plan ? parseStoredFreightPlan(quote.freight_plan) : null,
+      showFreightPlanToClient: quote.show_freight_plan_to_client === true,
+      // Sem empresa escolhida = null: o rodapé sai sem CNPJ e sem razão social.
+      issuer: issuerCompany.issuer,
     };
-  }, [quote, user, profile, clientCnpj]);
+  }, [quote, user, profile, clientCnpj, issuerCompany.issuer]);
 
   // ── Action Handlers ──
   const handleDownloadPDF = async () => {
@@ -250,45 +242,60 @@ export function useQuoteViewData(id: string | undefined) {
   };
 
   const handleWhatsAppShare = () => {
-    const lines = [
-      `📋 *Proposta Comercial ${quote?.quote_number ?? ''}*`,
-      '',
-      `💰 Valor Total: *${formatCurrencyHelper(quote?.total || 0)}*`,
-    ];
-    if (quote?.valid_until) {
-      lines.push(
-        `📅 Válida até: ${format(parseISO(quote.valid_until), 'dd/MM/yyyy', { locale: ptBR })}`,
-      );
-    }
-    lines.push('', 'Qualquer dúvida, estou à disposição! 😊');
-    const message = encodeURIComponent(lines.join('\n'));
-    const phone = quote?.client_phone?.replace(/\D/g, '') ?? '';
-    const url = phone
-      ? `https://wa.me/55${phone}?text=${message}`
-      : `https://wa.me/?text=${message}`;
-    window.open(url, '_blank');
+    if (!quote) return;
+    window.open(buildWhatsAppUrl(quote, approvalLink), '_blank');
     toast.success('WhatsApp aberto!');
   };
 
-  const handleSyncBitrix = async () => {
+  const handleSyncCrm = async () => {
     if (!quote || !proposalData) return;
-    setSyncingTarget((prev) => prev ?? 'bitrix');
+    setSyncingTarget((prev) => prev ?? 'crm');
     try {
-      const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-      const result = await syncQuoteToBitrix({
+      const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+      const result = await syncQuoteToCrm({
         quote,
         proposalData,
-        bitrixCompanyId,
-        userEmail: user?.email,
         logQuoteHistory,
-        onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
       });
       if (result.success && result.updatedQuote) {
         setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
-      toast.error('Erro ao sincronizar com Bitrix24', { description: msg });
+      toast.error('Erro ao enviar ao CRM Promo', { description: msg });
+    } finally {
+      setSyncingTarget(null);
+    }
+  };
+
+  const handleSyncAll = async () => {
+    if (!quote || !proposalData) return;
+    setSyncingTarget('all');
+    try {
+      // CRM Promo primeiro (transiciona status->sent). Champions em seguida,
+      // independente do resultado: falha em um destino nao bloqueia o outro.
+      const results = await Promise.allSettled([
+        (async () => {
+          const { syncQuoteToCrm } = await import('./QuoteCrmSync');
+          const r = await syncQuoteToCrm({ quote, proposalData, logQuoteHistory });
+          if (r.success && r.updatedQuote) {
+            setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
+          }
+          return r;
+        })(),
+        (async () => {
+          const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
+          return syncQuoteToPromoChampions({ quote, userEmail: user?.email, logQuoteHistory });
+        })(),
+      ]);
+      const failed = results.filter((r) => r.status === 'rejected');
+      if (failed.length === results.length) {
+        toast.error('Falha ao sincronizar em ambos os destinos');
+      } else if (failed.length > 0) {
+        const rejected = failed[0] as PromiseRejectedResult;
+        const msg = rejected.reason instanceof Error ? rejected.reason.message : 'erro parcial';
+        toast.warning('Sincronização parcial', { description: msg });
+      }
     } finally {
       setSyncingTarget(null);
     }
@@ -299,60 +306,17 @@ export function useQuoteViewData(id: string | undefined) {
     setSyncingTarget((prev) => prev ?? 'pc');
     try {
       const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-      await syncQuoteToPromoChampions({
+      const result = await syncQuoteToPromoChampions({
         quote,
         userEmail: user?.email,
         logQuoteHistory,
       });
+      if (result.success && result.updatedQuote) {
+        setQuote((prev) => (prev ? { ...prev, ...result.updatedQuote } : prev));
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'erro desconhecido';
       toast.error('Erro ao sincronizar com Promo Champions', { description: msg });
-    } finally {
-      setSyncingTarget(null);
-    }
-  };
-
-  const handleSyncAll = async () => {
-    if (!quote || !proposalData) return;
-    setSyncingTarget('all');
-    try {
-      // Bitrix primeiro (transiciona status→sent). PC em seguida, independente do
-      // resultado — falha em um destino não bloqueia o outro.
-      const results = await Promise.allSettled([
-        (async () => {
-          const { syncQuoteToBitrix } = await import('./QuoteBitrixSync');
-          const r = await syncQuoteToBitrix({
-            quote,
-            proposalData,
-            bitrixCompanyId,
-            userEmail: user?.email,
-            logQuoteHistory,
-            onBitrixCompanyIdFound: (newId) => setBitrixCompanyId(newId),
-          });
-          if (r.success && r.updatedQuote) {
-            setQuote((prev) => (prev ? { ...prev, ...r.updatedQuote } : prev));
-          }
-          return r;
-        })(),
-        (async () => {
-          const { syncQuoteToPromoChampions } = await import('./QuotePromoChampionsSync');
-          return syncQuoteToPromoChampions({
-            quote,
-            userEmail: user?.email,
-            logQuoteHistory,
-          });
-        })(),
-      ]);
-      const failed = results.filter((r) => r.status === 'rejected');
-      if (failed.length === results.length) {
-        toast.error('Falha ao sincronizar em ambos os destinos');
-      } else if (failed.length > 0) {
-        const rejected = failed[0] as PromiseRejectedResult;
-        const msg = rejected.reason instanceof Error
-          ? rejected.reason.message
-          : 'erro parcial';
-        toast.warning('Sincronização parcial', { description: msg });
-      }
     } finally {
       setSyncingTarget(null);
     }
@@ -365,19 +329,19 @@ export function useQuoteViewData(id: string | undefined) {
     quoteLoadError,
     loadQuote,
     clientCnpj,
-    bitrixCompanyId,
     isGeneratingPDF,
     isSyncing,
     syncingTarget,
     proposalData,
+    issuerCompany,
     approvalLink,
     // Actions
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
-    handleSyncPromoChampions,
+    handleSyncCrm,
     handleSyncAll,
+    handleSyncPromoChampions,
     // Quotes
     fetchQuote,
     logQuoteHistory,
@@ -385,4 +349,3 @@ export function useQuoteViewData(id: string | undefined) {
     deleteQuote,
   };
 }
-

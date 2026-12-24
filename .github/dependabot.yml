@@ -18,6 +18,20 @@ updates:
       prefix: "chore(deps)"
       include: "scope"
     groups:
+      # E178b: o toolchain de lint (eslint + @eslint/js + plugins) sobe junto ou nao sobe.
+      # Foi assim que 14/12 quebrou: @eslint/js@10 entrou sozinho com eslint@9 e o
+      # `npm install` da Vercel passou a falhar com ERESOLVE em todo deploy.
+      eslint-toolchain:
+        applies-to: version-updates
+        patterns:
+          - "eslint"
+          - "@eslint/js"
+          - "eslint-plugin-*"
+          - "@typescript-eslint/*"
+        update-types:
+          - "minor"
+          - "patch"
+          - "major"
       production-minor-patch:
         applies-to: version-updates
         dependency-type: "production"
@@ -43,6 +57,16 @@ updates:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@vitejs/*"
+        update-types: ["version-update:semver-major"]
+      # Peer chain capa o eslint em 9 (eslint-plugin-react ^9.7, jsx-a11y ^9):
+      # major aqui exige subir o toolchain inteiro, nao vem por PR automatico.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-plugin-*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@typescript-eslint/*"
         update-types: ["version-update:semver-major"]
 
   # GitHub Actions — workflows + composite actions (E73)

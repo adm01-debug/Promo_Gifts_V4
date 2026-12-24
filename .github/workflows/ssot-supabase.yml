@@ -9,6 +9,12 @@ on:
       - 'scripts/validate-supabase-config.mjs'
       - 'scripts/guard-canonical-project.mjs'
       - 'scripts/check-docs-supabase-hosts.mjs'
+      - 'scripts/generate-doc-counts.mjs'
+      - 'STATUS.md'
+      - 'README.md'
+      - 'scripts/check-security-headers.mjs'
+      - 'vercel.json'
+      - 'public/_headers'
       - 'scripts/ssot-report*.mjs'
       - 'scripts/validate-ssot-report.mjs'
       - 'schemas/ssot-report.schema.json'
@@ -42,7 +48,7 @@ jobs:
 
         with:
           persist-credentials: false  # E32
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -58,6 +64,12 @@ jobs:
 
       - name: Gate 2 — supabase hosts nos .md
         run: npm run ssot:hosts
+
+      - name: Gate 4 — números de docs em sincronia (Q23)
+        run: npm run docs:counts:check
+
+      - name: Gate 3 — headers de segurança (vercel.json × public/_headers)
+        run: npm run check:security-headers
 
       - name: Agregador — relatório unificado (JSON)
         if: always()

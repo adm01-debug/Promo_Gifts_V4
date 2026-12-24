@@ -36,6 +36,21 @@ export function medidasAutoritativas(
   return { widthCm, heightCm };
 }
 
+/** Centro da face: posição usada quando o vendedor não escolheu outra. */
+export const DEFAULT_ART_POSITION_PERCENT = 50;
+
+/**
+ * Normaliza a posição escolhida para o intervalo que a edge aceita (0..100).
+ *
+ * A edge (`generate-mockup/index.ts`) faz `Math.max(0, Math.min(100, ...))`; repetir
+ * a regra aqui mantém prévia e resultado com o MESMO número para qualquer entrada
+ * antiga (snapshot salvo antes desta feature, `NaN` de input vazio etc.).
+ */
+export function percentNaFace(value: number | null | undefined): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_ART_POSITION_PERCENT;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
 export function buildKitMockupRequest(
   displayName: string,
   imageUrl: string | null,
@@ -72,8 +87,8 @@ export function buildKitMockupRequest(
       {
         id: globalThis.crypto.randomUUID(),
         name: personalization.positionName || personalization.position || 'Frente',
-        positionX: 50,
-        positionY: 50,
+        positionX: percentNaFace(personalization.artPositionX),
+        positionY: percentNaFace(personalization.artPositionY),
         logoWidth: personalization.width || 5,
         logoHeight: personalization.height || 5,
         logoPreview: personalization.artworkUrl,

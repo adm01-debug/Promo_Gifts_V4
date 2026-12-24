@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
+import { useRecentlyViewedSync } from '@/hooks/products/useRecentlyViewedSync';
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +22,7 @@ export function RecentlyViewedPopover({ maxVisible = 10 }: RecentlyViewedPopover
   const { items, itemCount, removeFromRecentlyViewed, clearRecentlyViewed } =
     useRecentlyViewedStore();
   const { getProductsByIds } = useProductsContext();
+  useRecentlyViewedSync();
 
   const products = useMemo(
     () => getProductsByIds(items.map((i) => i.productId)).slice(0, maxVisible),

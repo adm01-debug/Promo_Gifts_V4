@@ -557,30 +557,6 @@ export const VerifyEmailSchemaV1 = z.object({
 });
 
 // ===========================================================================
-// Bitrix / quote sync
-// ===========================================================================
-export const BitrixSyncSchemaV1 = z.object({
-  action: z.enum([
-    "get_companies", "get_company", "search_companies",
-    "get_deals", "get_deal_products", "sync_full",
-    "get_stored_clients", "get_stored_deals",
-    "create_deal", "update_deal", "get_sync_logs",
-  ]),
-  data: z.record(z.unknown()).optional(),
-});
-
-export const SyncQuoteBitrixSchemaV1 = z.object({
-  quote: z.record(z.unknown()).optional(),
-  proposalData: z.record(z.unknown()).optional(),
-  pdfUrl: z.string().url().max(2000).optional(),
-  filename: z.string().max(500).optional(),
-  bitrixCompanyId: z.string().max(50).optional(),
-  shippingType: z.string().max(50).optional(),
-  shippingCost: nonNegativeNumber.optional(),
-  sellerEmail: emailSchema.optional(),
-});
-
-// ===========================================================================
 // webhook-inbound — body is opaque (validated by HMAC + per-slug schema in DB)
 // ===========================================================================
 export const WebhookInboundEnvelopeSchemaV1 = z.object({
@@ -777,7 +753,88 @@ export const ReceiveCrmCallbackSchemaV1 = z.object({
     .default({}),
 });
 
+// ===========================================================================
+// run-workflow (motor de execucao de workflows de agentes)
+// ===========================================================================
+export const RunWorkflowStepSchemaV1 = z.object({
+  id: z.string(),
+  name: z.string().default(""),
+  type: z.enum(["agent", "condition", "output", "tool"]),
+  description: z.string().optional().default(""),
+  agentModel: z.string().optional().nullable(),
+  prompt: z.string().optional().nullable(),
+  config: z.record(z.unknown()).optional().default({}),
+});
+
+export const RunWorkflowSchemaV1 = z.object({
+  workflow_id: z.string().uuid(),
+  input: z.string().max(4000).optional().default(""),
+});
+
+// ===========================================================================
+// app-vitals-ingest — lote de Web Vitals (supabase/functions/app-vitals-ingest/index.ts)
+// ===========================================================================
+export const AppVitalsIngestSchemaV1 = z.object({
+  metrics: z
+    .array(
+      z.object({
+        name: z.enum(["cls", "inp_approx", "lcp", "ttfb"]),
+        value: z.number().finite().min(0).max(1_000_000),
+        rating: z.enum(["good", "needs-improvement", "poor"]).optional(),
+        route: z.string().max(512).optional(),
+        request_id: z.string().max(128).optional(),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+
+// ===========================================================================
+// dp-colaboradores-bridge (ponte de leitura do Departamento Pessoal externo)
+// ===========================================================================
+export const DpColaboradoresBridgeSchemaV1 = z.object({
+  action: z.enum(["list", "by_email"]).optional().default("list"),
+  email: z.string().max(320).optional(),
+});
+
+// ===========================================================================
+// notify-quote-client-response (avisa o Promo Champions da resposta do cliente)
+// ===========================================================================
+export const NotifyQuoteClientResponseSchemaV1 = z.object({
+  token: z.string().min(8).max(256),
+});
+
+// ===========================================================================
+// freight-quote (supabase/functions/freight-quote/index.ts)
+// ===========================================================================
+const CEP_BR = /^\d{5}-\d{3}$/;
+const DATA_ISO_BR = /^\d{4}-\d{2}-\d{2}$/;
+
+export const FreightQuoteSchemaV1 = z.object({
+  origin_cep: z.string().regex(CEP_BR, "origin_cep deve estar no formato 00000-000"),
+  destination_cep: z.string().regex(CEP_BR, "destination_cep deve estar no formato 00000-000"),
+  declared_value_brl: z.number().positive("declared_value_brl deve ser maior que zero"),
+  volumes: z
+    .array(
+      z.object({
+        height_cm: z.number().positive(),
+        width_cm: z.number().positive(),
+        length_cm: z.number().positive(),
+        weight_g: z.number().int().positive(),
+      }),
+    )
+    .min(1, "volumes precisa de ao menos um item"),
+  ready_date: z.string().regex(DATA_ISO_BR, "ready_date deve estar no formato AAAA-MM-DD").optional(),
+});
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
+  "run-workflow": {
+    endpoint: "run-workflow",
+    description: "Executa um workflow de agentes (steps agent/condition/output/tool)",
+    versions: { v1: RunWorkflowSchemaV1 },
+    defaultVersion: "v1",
+  },
+
   "product-webhook": {
     endpoint: "product-webhook",
     description: "Sync product catalog from n8n / external ERP",
@@ -825,6 +882,30 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "check-login",
     description: "Pre-authentication check — verifica se email/IP pode logar",
     versions: { v1: CheckLoginSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "dp-colaboradores-bridge": {
+    endpoint: "dp-colaboradores-bridge",
+    description: "Ponte de leitura dos colaboradores do DP externo (list | by_email)",
+    versions: { v1: DpColaboradoresBridgeSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "freight-quote": {
+    endpoint: "freight-quote",
+    description: "Cotação de frete do vendedor (CEP origem/destino + volumes) via transportadora",
+    versions: { v1: FreightQuoteSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "notify-quote-client-response": {
+    endpoint: "notify-quote-client-response",
+    description: "Avisa o Promo Champions que o cliente aprovou/recusou o orcamento",
+    versions: { v1: NotifyQuoteClientResponseSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "app-vitals-ingest": {
+    endpoint: "app-vitals-ingest",
+    description: "Lote de Web Vitals reais (cls/inp_approx/lcp/ttfb) gravado em public.app_vitals",
+    versions: { v1: AppVitalsIngestSchemaV1 },
     defaultVersion: "v1",
   },
   "anonymize-user": {
@@ -1133,18 +1214,6 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     versions: { v1: VerifyEmailSchemaV1 },
     defaultVersion: "v1",
   },
-  "bitrix-sync": {
-    endpoint: "bitrix-sync",
-    description: "Bitrix CRM sync — companies, deals, products",
-    versions: { v1: BitrixSyncSchemaV1 },
-    defaultVersion: "v1",
-  },
-  "sync-quote-bitrix": {
-    endpoint: "sync-quote-bitrix",
-    description: "Push a quote/proposal to Bitrix as a deal",
-    versions: { v1: SyncQuoteBitrixSchemaV1 },
-    defaultVersion: "v1",
-  },
   "crm-callback-reprocess": {
     endpoint: "crm-callback-reprocess",
     description: "Reprocessa eventos do CRM (single event_id ou batch)",
@@ -1234,7 +1303,7 @@ export const NO_BODY_EXEMPT: ReadonlySet<string> = new Set<string>([
   "secure-upload",
   "send-digest",
   "send-scheduled-reports",
-  "test-contract-orchestrator",
+  "contract-check",
   "test-inventory-orchestrator",
   "rate-limit-check",
   "magazine-reader-state-read",

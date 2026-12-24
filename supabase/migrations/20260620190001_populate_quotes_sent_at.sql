@@ -1,3 +1,4 @@
+-- Rollback: supabase/rollbacks/20260620190001_rollback.sql
 -- Populate quotes.sent_at so the quote-followup-reminders cron actually fires.
 --
 -- Bug: the edge fn filters `.not('sent_at','is',null).lte('sent_at', twoDaysAgo)`, but
@@ -10,7 +11,7 @@ create or replace function public.set_quote_sent_at()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
 begin
   -- Stamp the first time a quote enters 'sent' (covers INSERT-as-sent and UPDATE-to-sent),
@@ -22,6 +23,10 @@ begin
   return new;
 end;
 $$;
+
+-- Trigger functions are invoked by the trigger machinery, never called directly, so no role
+-- needs EXECUTE on them. Required by the SECURITY DEFINER ACL gate (lints Supabase 0028/0029).
+revoke execute on function public.set_quote_sent_at() from public, anon, authenticated;
 
 drop trigger if exists trg_set_quote_sent_at on public.quotes;
 create trigger trg_set_quote_sent_at

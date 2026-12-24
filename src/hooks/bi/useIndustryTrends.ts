@@ -75,7 +75,7 @@ export function useIndustryTrends(ramoAtividade?: string | null) {
       }
 
       // 1) Buscar empresas do mesmo ramo no CRM
-      let companyIds: string[] = [];
+      let companyIds: string[];
       try {
         const companies = await selectCrm<{ id: string }>('companies', {
           select: 'id',

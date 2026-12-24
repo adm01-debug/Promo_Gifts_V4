@@ -25,6 +25,7 @@ import {
   type MarketingLink,
   type ProductMarketingData,
 } from './productMarketingData';
+import { CategoryMarketingSuggestions } from './CategoryMarketingSuggestions';
 
 interface ProductMarketingSectionProps {
   productId: string;
@@ -186,6 +187,13 @@ export function ProductMarketingSection({ productId }: ProductMarketingSectionPr
 
   return (
     <div className="space-y-3">
+      <CategoryMarketingSuggestions
+        productId={productId}
+        data={data}
+        onApplied={async (keys) => {
+          await Promise.all(keys.map((key) => reloadLinks(key)));
+        }}
+      />
       {totalSelected > 0 && (
         <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
           <div className="mb-2 flex items-center justify-between">

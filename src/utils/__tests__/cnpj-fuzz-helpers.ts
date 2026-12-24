@@ -14,8 +14,13 @@ export function mulberry32(seed: number) {
   };
 }
 
+/** Valor do caractere no CNPJ alfanumérico: '0'..'9' → 0..9, 'A'..'Z' → 17..41. */
+function charValue(ch: string): number {
+  return ch.charCodeAt(0) - 48;
+}
+
 function calcDv(slice: string, weights: number[]): number {
-  const sum = weights.reduce((s, w, i) => s + parseInt(slice[i], 10) * w, 0);
+  const sum = weights.reduce((s, w, i) => s + charValue(slice[i]) * w, 0);
   const r = sum % 11;
   return r < 2 ? 0 : 11 - r;
 }
@@ -43,12 +48,21 @@ const ZWSP = '\u200B';
 const NBSP = '\u00A0';
 const RTL = '\u202E';
 
-export function mutate(cnpj: string, kind: MutationKind, rand: () => number): { value: string; expectValid: boolean } {
+export function mutate(
+  cnpj: string,
+  kind: MutationKind,
+  rand: () => number,
+): { value: string; expectValid: boolean; expected?: string } {
   const digits = cnpj.replace(/\D/g, '');
   switch (kind) {
     case 'inject-letter': {
-      const i = Math.floor(rand() * digits.length);
-      return { value: `${digits.slice(0, i)}X${digits.slice(i)}`, expectValid: true }; // letra é limpa pelo normalize
+      // CNPJ alfanumérico: letra vale como caractere, então recalcula os DVs (que continuam numéricos).
+      const i = Math.floor(rand() * 12);
+      const base = `${digits.slice(0, i)}X${digits.slice(i + 1, 12)}`;
+      const d1 = calcDv(base, W1);
+      const d2 = calcDv(base + d1, W2);
+      const value = base + d1 + d2;
+      return { value, expectValid: true, expected: value };
     }
     case 'break-dv': {
       const last = (parseInt(digits[13], 10) + 1) % 10;
@@ -75,7 +89,7 @@ export function mutate(cnpj: string, kind: MutationKind, rand: () => number): { 
 }
 
 export function randomMask(cnpj: string, rand: () => number): string {
-  const d = cnpj.replace(/\D/g, '').padEnd(14, '0').slice(0, 14);
+  const d = cnpj.replace(/[^0-9A-Z]/gi, '').toUpperCase().padEnd(14, '0').slice(0, 14);
   const styles = [
     `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`,
     `${d.slice(0, 2)} ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8, 12)} ${d.slice(12)}`,

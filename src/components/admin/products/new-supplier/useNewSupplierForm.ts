@@ -266,7 +266,7 @@ export function useNewSupplierForm(onCreated: (id: string) => void) {
   };
 
   const handleCnpjLookup = async () => {
-    const digits = cnpj.replace(/\D/g, '');
+    const digits = normalizeCnpj(cnpj);
     if (!validateCnpj(digits)) {
       setCnpjError('CNPJ inválido');
       return;

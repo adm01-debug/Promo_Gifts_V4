@@ -16,6 +16,8 @@ import {
 } from '@/pages/admin/telemetry/useAppHealth';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { WebVitalsCard } from './WebVitalsCard';
+import { fmtMs, statusTone } from './appHealthFormat';
 
 // ============================================================================
 // AppHealthDashboard — KPIs de saúde da plataforma
@@ -34,24 +36,12 @@ const WINDOW_OPTIONS: { value: HealthWindow; label: string }[] = [
   { value: 1440, label: '24h' },
 ];
 
-function fmtMs(n: number | null | undefined) {
-  if (n === null || n === undefined) return '—';
-  if (n >= 1000) return `${(n / 1000).toFixed(2)}s`;
-  return `${n}ms`;
-}
-
-function statusTone(rate: number, warn = 1, danger = 5) {
-  if (rate >= danger) return 'destructive';
-  if (rate >= warn) return 'warning';
-  return 'muted';
-}
-
 export function AppHealthDashboard() {
   const [windowMinutes, setWindowMinutes] = useState<HealthWindow>(60);
   const [requestIdQuery, setRequestIdQuery] = useState('');
   const [lookupResult, setLookupResult] = useState<RequestIdLookup | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
-  const { data, isLoading, isFetching, refetch } = useAppHealth(windowMinutes);
+  const { data, isLoading, isFetching, error, refetch } = useAppHealth(windowMinutes);
 
   const lookupCardRef = useRef<HTMLDivElement | null>(null);
 
@@ -442,6 +432,8 @@ export function AppHealthDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <WebVitalsCard rows={data?.web_vitals} isLoading={isLoading} error={error} />
     </section>
   );
 }

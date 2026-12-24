@@ -36,8 +36,8 @@ jobs:
     env:
       CI: "true"
       # Preview/staging Supabase — SSOT canônico (doufsxqlfjyuvxuezpln)
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://doufsxqlfjyuvxuezpln.supabase.co' }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tjH5qAbZ0e5HTTd872NijQ_s9m6JvYU' }}
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
       # Segredos reais — o job falha antes do Playwright rodar se ausentes.
       CRM_CALLBACK_API_KEY: ${{ secrets.CRM_CALLBACK_API_KEY }}
       V4_CALLBACK_URL: ${{ secrets.V4_CALLBACK_URL }}

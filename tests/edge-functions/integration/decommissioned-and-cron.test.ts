@@ -27,7 +27,6 @@ const mocks = vi.hoisted(() => ({
 const registered: EdgeHandler[] = [];
 let mcpQuery: EdgeHandler;
 let migrateHelper: EdgeHandler;
-let imageUploader: EdgeHandler;
 
 beforeAll(() => {
   const deno = {
@@ -58,7 +57,7 @@ beforeAll(() => {
       }),
     },
   };
-  for (const name of ['mcp-query', 'migrate-helper', 'xbz-image-uploader']) {
+  for (const name of ['mcp-query', 'migrate-helper']) {
     const sourcePath = resolve(`supabase/functions/${name}/index.ts`);
     const compiled = ts.transpileModule(readFileSync(sourcePath, 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -81,8 +80,8 @@ beforeAll(() => {
       { filename: sourcePath, timeout: 1000 },
     );
   }
-  expect(registered).toHaveLength(3);
-  [mcpQuery, migrateHelper, imageUploader] = registered;
+  expect(registered).toHaveLength(2);
+  [mcpQuery, migrateHelper] = registered;
 });
 
 beforeEach(() => {
@@ -141,57 +140,6 @@ describe('migrate-helper real handler', () => {
     expect(response.status).toBe(200);
     expect(mocks.authorize).not.toHaveBeenCalled();
     expect(mocks.createClient).not.toHaveBeenCalled();
-  });
-});
-
-describe('xbz-image-uploader real cron handler', () => {
-  it.each(['GET', 'PUT', 'DELETE', 'OPTIONS'])(
-    '%s é rejeitado antes de autenticação e banco',
-    async (method) => {
-      const response = await imageUploader(request(method));
-      expect(response.status).toBe(405);
-      expect(await response.json()).toMatchObject({ error: 'method_not_allowed' });
-      expect(mocks.authorizeCron).not.toHaveBeenCalled();
-      expect(mocks.createClient).not.toHaveBeenCalled();
-    },
-  );
-  it('POST sem credencial cron é rejeitado sem consultar banco', async () => {
-    mocks.authorizeCron.mockResolvedValue({
-      ok: false,
-      response: new Response('Unauthorized', { status: 401 }),
-    });
-    const response = await imageUploader(request('POST'));
-    expect(response.status).toBe(401);
-    expect(mocks.createClient).not.toHaveBeenCalled();
-  });
-  it('POST autorizado conta os pendentes sem fingir processamento', async () => {
-    mocks.queryLimit.mockResolvedValue({ data: [{ id: 'one' }, { id: 'two' }], error: null });
-    const response = await imageUploader(request('POST'));
-    expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
-      ok: true,
-      pending: 2,
-      processed: 0,
-      message: 'not_implemented',
-    });
-    expect(mocks.authorizeCron).toHaveBeenCalledWith(
-      expect.any(Request),
-      expect.objectContaining({
-        secretEnvName: 'XBZ_IMAGE_UPLOADER_CRON_SECRET',
-        headerName: 'x-cron-secret',
-      }),
-    );
-    expect(mocks.queryFrom).toHaveBeenCalledWith('xbz_image_import_staging');
-    expect(mocks.querySelect).toHaveBeenCalledWith('id, image_url');
-    expect(mocks.queryIs).toHaveBeenCalledWith('cloudflare_id', null);
-    expect(mocks.queryLimit).toHaveBeenCalledWith(20);
-    expect(mocks.network).not.toHaveBeenCalled();
-  });
-  it('falha da consulta retorna 500 em vez de contagem falsa', async () => {
-    mocks.queryLimit.mockResolvedValue({ data: null, error: { message: 'database unavailable' } });
-    const response = await imageUploader(request('POST'));
-    expect(response.status).toBe(500);
-    expect(await response.json()).toMatchObject({ error: 'select_failed' });
   });
 });
 

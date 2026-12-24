@@ -9,9 +9,11 @@ import { CatalogHeader } from '@/components/catalog/CatalogHeader';
 import { CatalogToolbar } from '@/components/catalog/CatalogToolbar';
 import { CatalogActiveFilters } from '@/components/catalog/CatalogActiveFilters';
 import { CatalogContent } from '@/components/catalog/CatalogContent';
+import { HomeHighlights } from '@/components/home/HomeHighlights';
 import { useCatalogState } from '@/hooks/products/useCatalogState';
 import { useVoiceFilterApply } from '@/hooks/products/useVoiceFilterApply';
 import type { FilterState } from '@/components/filters/FilterPanel';
+import { QuickListPicker } from '@/components/favorites/QuickListPicker';
 import type { ExternalVariantStock } from '@/hooks/products/useExternalVariantStock';
 
 export default function Index() {
@@ -108,6 +110,13 @@ export default function Index() {
           onSelect={handleHeaderSelect}
         />
 
+        {/* Faixa de Destaques — só no catálogo limpo (sem busca nem filtro),
+            para não empurrar os resultados para baixo quando o usuário está
+            procurando algo específico. Fonte: vw_novelties_home_highlights. */}
+        {!catalog.hasActiveCatalogConstraints && catalog.searchQuery.trim() === '' && (
+          <HomeHighlights />
+        )}
+
         {/* Toolbar: Filters + Sort + Stats + Layout — sticky abaixo do Header global.
             Usa --header-h + --breadcrumb-h (definidos por Header/MainLayout) para
             acompanhar a altura dinâmica em qualquer rota. */}
@@ -173,6 +182,8 @@ export default function Index() {
           activeFiltersCount={catalog.activeFiltersCount}
           onViewModeChange={catalog.setViewMode}
           scrollResetKey={catalog.scrollResetKey}
+          isCatalogError={catalog.isCatalogError}
+          onRetryCatalog={catalog.refetchCatalog}
         />
       </div>
 
@@ -221,6 +232,23 @@ export default function Index() {
           }
         />
       )}
+
+      {/* Favoritar com 2+ listas abre este seletor (useFavoritePicker ->
+          handleFavoriteProduct). ProductCard chama onFavorite(product) sem o
+          MouseEvent, então não há o coração clicado para ancorar o Popover. */}
+      <QuickListPicker
+        open={!!catalog.favoritePicker.product}
+        onOpenChange={(next) => {
+          if (!next) catalog.favoritePicker.close();
+        }}
+        lists={catalog.favoritePicker.lists}
+        existingListIds={catalog.favoritePicker.existingListIds}
+        onPick={catalog.favoritePicker.pick}
+        onCreateAndPick={catalog.favoritePicker.createAndPick}
+        productName={catalog.favoritePicker.product?.name}
+      >
+        <span aria-hidden className="pointer-events-none fixed left-1/2 top-16 h-0 w-0" />
+      </QuickListPicker>
     </>
   );
 }

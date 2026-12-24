@@ -25,6 +25,16 @@ export interface KitComponent {
   width_mm: number | null;
   length_mm: number | null;
   weight_g: number | null;
+  diameter_mm: number | null;
+  pkg_ext_length_mm: number | null;
+  pkg_ext_width_mm: number | null;
+  pkg_ext_height_mm: number | null;
+  pkg_int_length_mm: number | null;
+  pkg_int_width_mm: number | null;
+  pkg_int_height_mm: number | null;
+  pkg_material: string | null;
+  /** missing | partial | complete (preenchido pela esteira de enriquecimento). */
+  enrichment_status: string | null;
   supplier_component_code: string | null;
   notes: string | null;
   is_active: boolean;
@@ -45,6 +55,14 @@ export interface ComponentFormData {
   width_mm: number | null;
   length_mm: number | null;
   weight_g: number | null;
+  diameter_mm: number | null;
+  pkg_ext_length_mm: number | null;
+  pkg_ext_width_mm: number | null;
+  pkg_ext_height_mm: number | null;
+  pkg_int_length_mm: number | null;
+  pkg_int_width_mm: number | null;
+  pkg_int_height_mm: number | null;
+  pkg_material: string;
   is_optional: boolean;
   is_packaging: boolean;
   is_replaceable: boolean;
@@ -104,6 +122,14 @@ export const EMPTY_FORM: ComponentFormData = {
   width_mm: null,
   length_mm: null,
   weight_g: null,
+  diameter_mm: null,
+  pkg_ext_length_mm: null,
+  pkg_ext_width_mm: null,
+  pkg_ext_height_mm: null,
+  pkg_int_length_mm: null,
+  pkg_int_width_mm: null,
+  pkg_int_height_mm: null,
+  pkg_material: '',
   is_optional: false,
   is_packaging: false,
   is_replaceable: false,

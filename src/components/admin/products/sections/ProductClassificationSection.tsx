@@ -29,6 +29,7 @@ interface Props {
   productId?: string;
   isEdit: boolean;
   productName: string;
+  productDescription?: string;
   productSku: string;
   gender?: string;
   onGenderChange?: (value: string) => void;
@@ -106,6 +107,7 @@ export default function ProductClassificationSection({
   productId,
   isEdit,
   productName,
+  productDescription,
   productSku,
   gender,
   onGenderChange,
@@ -176,7 +178,11 @@ export default function ProductClassificationSection({
           disabled={!showFullContent}
         >
           {savedProductId ? (
-            <ProductMaterialsSection productId={savedProductId} />
+            <ProductMaterialsSection
+              productId={savedProductId}
+              productName={productName}
+              productDescription={productDescription}
+            />
           ) : (
             <DisabledPlaceholder />
           )}

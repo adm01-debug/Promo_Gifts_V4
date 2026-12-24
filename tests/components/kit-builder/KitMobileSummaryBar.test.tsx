@@ -34,4 +34,43 @@ describe('KitMobileSummaryBar', () => {
     expect(trigger.querySelector('button')).toBeNull();
     expect(trigger.querySelector('[aria-hidden="true"]')).not.toBeNull();
   });
+
+  it('mostra "Preço pendente" com personalização habilitada sem preço (P0 #51)', () => {
+    renderWithProviders(
+      <KitMobileSummaryBar
+        kitState={{
+          ...kitState,
+          personalization: { box: { enabled: true, techniqueName: 'Laser' }, items: {} },
+        }}
+        kitQuantity={3}
+      >
+        <p>Conteúdo do resumo</p>
+      </KitMobileSummaryBar>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Abrir resumo do kit' });
+    expect(trigger).toHaveTextContent('Preço pendente');
+    expect(trigger).not.toHaveTextContent(/R\$\s*125,00/);
+  });
+
+  it('mantém o total quando a personalização tem preço', () => {
+    renderWithProviders(
+      <KitMobileSummaryBar
+        kitState={{
+          ...kitState,
+          personalization: {
+            box: { enabled: true, techniqueName: 'Laser', estimatedPrice: 2 },
+            items: {},
+          },
+        }}
+        kitQuantity={3}
+      >
+        <p>Conteúdo do resumo</p>
+      </KitMobileSummaryBar>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Abrir resumo do kit' });
+    expect(trigger).toHaveTextContent(/R\$\s*125,00/);
+    expect(trigger).not.toHaveTextContent('Preço pendente');
+  });
 });

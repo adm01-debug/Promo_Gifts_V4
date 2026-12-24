@@ -14,7 +14,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useQuoteBuilderState } from '@/hooks/quotes/useQuoteBuilderState';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import type React from 'react';
 
 vi.mock('sonner', () => ({
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
@@ -51,7 +51,11 @@ vi.mock('@/hooks/quotes', () => ({
     fetchQuote: vi.fn(),
     isLoading: false,
   }),
-  useSellerDiscountLimits: () => ({ myLimit: 10 }),
+  useSellerDiscountLimits: () => ({
+    myLimit: 10,
+    myApprovalThreshold: 10,
+    myBlockingThreshold: null,
+  }),
   useDiscountApproval: () => ({ requestApproval: vi.fn() }),
   useQuoteItems: () => ({
     items: FIXED_ITEMS,

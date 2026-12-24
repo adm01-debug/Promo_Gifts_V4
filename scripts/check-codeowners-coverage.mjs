@@ -50,7 +50,7 @@ const GATE_FILES = [
   '.outline-none-baseline.json',
   '.security/supabase-linter-baseline.json',
   'docs/TYPES_INVENTORY_REMOVAL_ALLOWLIST.json',
-  'supabase/MIGRATIONS_SYNC_LOG.md',
+  // supabase/MIGRATIONS_SYNC_LOG.md saiu (08/12/2026): sem dono de propósito, para os recibos entrarem sem clique.
   'docs/db/POLITICA_DDL.md',
   'docs/ci/SEGREDOS.md',
 ];

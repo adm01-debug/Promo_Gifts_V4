@@ -14,7 +14,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Product } from '@/hooks/products';
 import type { BulkVariantSelection, BulkWizardMode } from '@/components/catalog/BulkVariantWizard';
-import { useFavoritesStore } from '@/stores/useFavoritesStore';
+import { useFavoriteBulkAdd } from '@/hooks/favorites/useFavoriteBulkAdd';
 import { useComparisonStore } from '@/stores/useComparisonStore';
 import { toast } from 'sonner';
 
@@ -39,6 +39,7 @@ export function useEntitySelectionMode<TEntity extends SelectableEntity>({
   entityToProduct,
 }: UseEntitySelectionModeParams<TEntity>) {
   const navigate = useNavigate();
+  const { addMany: addFavoritesMany } = useFavoriteBulkAdd();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
   const [cartModalOpen, setCartModalOpen] = useState(false);
@@ -132,26 +133,30 @@ export function useEntitySelectionMode<TEntity extends SelectableEntity>({
         );
         clearSelection();
       } else if (wizardMode === 'favorite') {
-        const { addFavorite, isFavorite: isFav } = useFavoritesStore.getState();
-        let added = 0;
-        selections.forEach((s) => {
-          if (!isFav(s.product.id)) {
-            addFavorite(
-              s.product.id,
-              s.variant
-                ? {
-                    color_name: s.variant.color_name,
-                    color_hex: s.variant.color_hex,
-                    size_code: s.variant.size_code,
-                    variant_id: s.variant.id,
-                    thumbnail: s.variant.selected_thumbnail,
-                  }
-                : undefined,
+        void addFavoritesMany(
+          selections.map((s) => ({
+            productId: s.product.id,
+            variant: s.variant
+              ? {
+                  color_name: s.variant.color_name,
+                  color_hex: s.variant.color_hex,
+                  size_code: s.variant.size_code,
+                  variant_id: s.variant.id,
+                  thumbnail: s.variant.selected_thumbnail,
+                }
+              : undefined,
+            priceAtSave: s.product.sale_price ?? s.product.price ?? null,
+          })),
+        ).then((result) => {
+          toast.success(
+            `${result.added} produto${result.added > 1 ? 's' : ''} favoritado${result.added > 1 ? 's' : ''}`,
+          );
+          if (result.error) {
+            toast.warning(
+              'Favoritos salvos so neste navegador - a sincronizacao com a nuvem falhou',
             );
-            added++;
           }
         });
-        toast.success(`${added} produto${added > 1 ? 's' : ''} favoritado${added > 1 ? 's' : ''}`);
         clearSelection();
       } else if (wizardMode === 'compare') {
         const { addToCompare, isInCompare: isComp } = useComparisonStore.getState();
@@ -182,7 +187,7 @@ export function useEntitySelectionMode<TEntity extends SelectableEntity>({
         setCollectionModalOpen(true);
       }
     },
-    [wizardMode, navigate, clearSelection],
+    [wizardMode, navigate, clearSelection, addFavoritesMany],
   );
 
   // BUG-09 FIX: previously bulkCartProducts and selectedProducts were two

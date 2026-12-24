@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { getCdnUrl } from '@/utils/image-utils';
 import { ProductStickyHeader } from '@/components/products/ProductStickyHeader';
+import { ProductSectionNav } from '@/components/products/ProductSectionNav';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
 const SimilarProducts = lazyWithRetry(() =>
@@ -40,7 +41,6 @@ const ProductEngravingSection = lazyWithRetry(() =>
     default: m.ProductEngravingSection,
   })),
 );
-
 import {
   useProduct,
   useProductAnalytics,
@@ -51,18 +51,28 @@ import {
 import type { ProductForRecommendation } from '@/hooks/intelligence';
 import { useToast } from '@/hooks/ui';
 import type { Product, ProductVariation } from '@/types/product-catalog';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { useProductViewCount } from '@/hooks/products/useProductViewCount';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FloatingCompareBar } from '@/components/compare/FloatingCompareBar';
 import { MobileProductActions } from '@/components/mobile/MobileProductActions';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
+import { RecentlyViewedBar } from '@/components/products/RecentlyViewedBar';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import { ProductDetailHero } from '@/pages/products/product-detail/ProductDetailHero';
+import {
+  BundleSuggestionCard,
+  type BundleSuggestion,
+} from '@/components/cart/BundleSuggestionCard';
+import { supabase } from '@/integrations/supabase/client';
+import { ProductIntelligence } from '@/components/products/ProductIntelligence';
+import { useSellerCartContext } from '@/contexts/SellerCartContext';
+import { ProductPriceHistorySection } from '@/pages/products/product-detail/ProductPriceHistorySection';
+import { ProductDetailExtras } from '@/pages/products/product-detail/ProductDetailExtras';
 import { ScrollToTopButton } from '@/components/common/ScrollToTopButton';
 import { formatCurrency } from '@/lib/format';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProductDetailSkeleton, ModalSkeleton } from '@/components/layout/SkeletonLoaders';
+import { buildProductJsonLd } from '@/pages/products/product-detail/buildProductJsonLd';
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -81,9 +91,42 @@ export default function ProductDetail() {
   const [futureStockOpen, setFutureStockOpen] = useState(false);
   const [packagingModalOpen, setPackagingModalOpen] = useState(false);
   const { addToRecentlyViewed } = useRecentlyViewedStore();
+  const { carts, addToActiveCart } = useSellerCartContext();
+
+  /**
+   * A RPC `get_bundle_suggestions` não devolve preço: o valor é lido do catálogo
+   * no clique, para o carrinho nunca receber item com preço inventado.
+   */
+  const addSuggestedToCart = useCallback(
+    async (s: BundleSuggestion) => {
+      const { data: row } = await supabase
+        .from('products')
+        .select('id,sale_price,sku,min_quantity,primary_image_url')
+        .eq('id', s.product_id)
+        .maybeSingle();
+      const price = row?.sale_price ?? 0;
+      if (!row || price <= 0) {
+        toast({
+          title: 'Preço indisponível',
+          description: `${s.product_name} está sem preço no catálogo. Abra o produto para ver o valor atual.`,
+        });
+        return;
+      }
+      await addToActiveCart({
+        product_id: s.product_id,
+        product_name: s.product_name,
+        product_sku: row.sku || undefined,
+        product_image_url: s.product_image_url || row.primary_image_url || undefined,
+        product_price: price,
+        quantity: row.min_quantity && row.min_quantity > 1 ? row.min_quantity : 1,
+      });
+    },
+    [addToActiveCart, toast],
+  );
 
   const { data, isLoading, isError } = useProduct(id || '');
   const product = data as Product | null | undefined;
+  const priceHistoryVariantId = selectedVariation?.id ?? product?.variations?.[0]?.id ?? null;
   const { data: supplierTrust } = useSupplierTrust(id);
   const { data: similarItems = [] } = useSimilarProducts(product);
 
@@ -101,75 +144,21 @@ export default function ProductDetail() {
     [similarItems, product?.category?.name],
   );
 
-  // FIX BUG-VW-01 (2026-06-21): product_views SELECT RLS limits non-admin users to
-  // only their own rows → regular users always saw their own visit count (1–5),
-  // not the global total. products.view_count is maintained by a SECURITY DEFINER
-  // trigger (fn_sync_product_view_count) which bypasses RLS and always reflects
-  // the correct all-user all-time total. Reading from products is both correct and
-  // one round-trip cheaper (no COUNT over N rows, just a single column read).
-  const { data: viewCount = 0 } = useQuery({
-    queryKey: ['product-view-count', id],
-    queryFn: async () => {
-      const { data: row } = await supabase
-        .from('products')
-        .select('view_count')
-        .eq('id', id ?? '')
-        .maybeSingle();
-      // TS2339: view_count exists in the DB (migration 20250103080000, maintained by
-      // fn_sync_product_view_count trigger) but types.ts is stale and lacks the column.
-      // Type assertion bridges the gap until types are regenerated.
-      return (row as { view_count: number | null } | null)?.view_count ?? 0;
-    },
-    enabled: !!id,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: viewCount = 0 } = useProductViewCount(id);
 
-  const jsonLd = useMemo(() => {
-    if (!product) return null;
-    const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
+  // ProductSectionNav existia pronto (scroll-spy) e nenhuma tela o montava: a ficha
+  // do produto só podia ser percorrida rolando no braço. As abas cobrem apenas as
+  // seções cuja presença esta página conhece — SimilarProducts some quando não há
+  // semelhantes, e o componente já se esconde sozinho com menos de 2 abas.
+  const sectionTabs = useMemo(() => {
+    const tabs = [{ id: 'sec-descricao', label: 'Descrição' }];
+    if (similarItems.length > 0) tabs.push({ id: 'sec-semelhantes', label: 'Semelhantes' });
+    tabs.push({ id: 'sec-historico', label: 'Histórico' });
+    tabs.push({ id: 'sec-inteligencia', label: 'Inteligência' });
+    return tabs;
+  }, [similarItems.length]);
 
-    // Ensure images are absolute URLs
-    const absoluteImages = (product.images || [])
-      .filter(Boolean)
-      .map((img) =>
-        img.startsWith('http') ? img : `${origin}${img.startsWith('/') ? '' : '/'}${img}`,
-      );
-
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: product.name,
-      description: product.description || `${product.name} - Brinde Promocional`,
-      sku: product.sku,
-      mpn: product.sku,
-      image: absoluteImages,
-      url: currentUrl,
-      brand: {
-        '@type': 'Brand',
-        name: product.supplier?.name || product.brand || 'Promo Gifts',
-      },
-      offers: {
-        '@type': 'Offer',
-        price: product.price ?? 0,
-        priceCurrency: 'BRL',
-        priceValidUntil: nextYear.toISOString().split('T')[0],
-        itemCondition: 'https://schema.org/NewCondition',
-        availability:
-          product.stockStatus === 'in-stock'
-            ? 'https://schema.org/InStock'
-            : product.stockStatus === 'out-of-stock'
-              ? 'https://schema.org/OutOfStock'
-              : 'https://schema.org/LimitedAvailability',
-        seller: { '@type': 'Organization', name: 'Promo Gifts' },
-        url: currentUrl,
-      },
-      category: product.category?.name,
-      material: product.materials?.join(', '),
-    };
-  }, [product]);
+  const jsonLd = useMemo(() => (product ? buildProductJsonLd(product) : null), [product]);
 
   useEffect(() => {
     if (product) {
@@ -348,6 +337,14 @@ export default function ProductDetail() {
       />
 
       <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-4 px-3 py-3 sm:px-4 sm:py-4 lg:px-6 xl:px-8">
+        {/* No desktop o ProductStickyHeader é fixed top-0 com h-14 (56px): o offset
+            garante que a barra de seções nunca fique sob ele, mesmo se --header-h
+            medir menos que isso. */}
+        <ProductSectionNav
+          tabs={sectionTabs}
+          className="md:top-[max(var(--header-h,56px),3.5rem)]"
+        />
+
         <ProductDetailHero
           product={product}
           id={id || ''}
@@ -366,6 +363,15 @@ export default function ProductDetail() {
           hasErrorNiches={isError}
         />
 
+        {carts.length > 0 && (
+          <BundleSuggestionCard
+            productId={product.id}
+            onAdd={(s) => {
+              addSuggestedToCart(s).catch(() => undefined);
+            }}
+          />
+        )}
+
         <Suspense fallback={null}>
           <ProductEngravingSection
             productId={product.id}
@@ -377,7 +383,14 @@ export default function ProductDetail() {
           />
         </Suspense>
 
+        {/* Barra "Vistos recentemente": o store e o sync com o servidor ja
+            existiam (ProductDetail alimenta em :91) e a barra nunca era
+            montada — so o popover do catalogo aparecia. */}
         <div className="border-t border-border/60 pt-6 xl:pt-8">
+          <RecentlyViewedBar maxVisible={6} />
+        </div>
+
+        <div id="sec-semelhantes" className="scroll-mt-28 border-t border-border/60 pt-6 xl:pt-8">
           <Suspense
             fallback={
               <div className="flex h-48 items-center justify-center">
@@ -409,7 +422,10 @@ export default function ProductDetail() {
           </div>
         )}
 
-        <div className="grid gap-4 border-t border-border/60 pt-6 md:grid-cols-2 xl:gap-6 xl:pt-8">
+        <div
+          id="sec-historico"
+          className="grid scroll-mt-28 gap-4 border-t border-border/60 pt-6 md:grid-cols-2 xl:gap-6 xl:pt-8"
+        >
           <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
             <StockHistoryChart productId={product.id} productName={product.name} />
           </Suspense>
@@ -421,6 +437,20 @@ export default function ProductDetail() {
             />
           </Suspense>
         </div>
+
+        <div id="sec-inteligencia" className="scroll-mt-28">
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+            <ProductIntelligence productId={product.id} productSku={product.sku} />
+          </Suspense>
+        </div>
+
+        <ProductPriceHistorySection variantId={priceHistoryVariantId} />
+
+        <ProductDetailExtras
+          productId={product.id}
+          categoryId={product.category_id ?? null}
+          categoryName={product.category_name ?? null}
+        />
 
         <Suspense fallback={<ModalSkeleton />}>
           <SupplierComparisonModal
@@ -446,6 +476,7 @@ export default function ProductDetail() {
           <PackagingModal
             isOpen={packagingModalOpen}
             onClose={() => setPackagingModalOpen(false)}
+            productId={product.id}
             packingType={
               (product.packagingContext === 'with_customization'
                 ? product.repackingType || product.packingType

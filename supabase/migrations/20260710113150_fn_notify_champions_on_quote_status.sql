@@ -10,7 +10,7 @@
 -- Esta função assina com WEBHOOK_DISPATCHER_SECRET (vault Gifts).
 -- AÇÃO MANUAL necessária no Champions V2 dashboard:
 --   Edge Functions → receive-quote-sync → Secrets →
---   PROMOGIFTS_WEBHOOK_SECRET = 4aszZ/Nh0cInRX0RVTkt+YGqA8BObghWsoAjEOGB7g8=
+--   PROMOGIFTS_WEBHOOK_SECRET = <REDIGIDO>
 
 CREATE OR REPLACE FUNCTION public.fn_notify_champions_on_quote_status()
 RETURNS TRIGGER

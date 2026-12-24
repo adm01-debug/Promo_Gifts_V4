@@ -89,6 +89,12 @@ export const DEFAULT_MODULES: ZoneCommandEntry[] = [
   { zone: 'connections', label: 'Bitrix24', hint: 'Conexões › Aba', keywords: ['crm', 'bitrix'] },
   {
     zone: 'connections',
+    label: 'Promo Champions',
+    hint: 'Conexões › Aba',
+    keywords: ['crm', 'champions', 'orçamento'],
+  },
+  {
+    zone: 'connections',
     label: 'n8n',
     hint: 'Conexões › Aba',
     keywords: ['workflow', 'automação'],

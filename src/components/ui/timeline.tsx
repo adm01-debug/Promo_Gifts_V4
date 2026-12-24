@@ -8,7 +8,7 @@
  *
  * Tokens semânticos apenas — primary/border/background, sem cores hardcoded.
  */
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '@/lib/utils';
 
 interface TimelineLineProps extends React.HTMLAttributes<HTMLDivElement> {

@@ -8,9 +8,10 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "./cors.ts";
 import { isTokenRevoked } from "./token-revocation.ts";
 
-// Roles reais em user_roles: 'vendedor' (tier-base), 'admin' (== supervisor),
-// 'dev'. 'agente'/'supervisor' sao aliases historicos mantidos por compat.
-export type AppRole = "dev" | "supervisor" | "admin" | "agente" | "vendedor";
+// Modelo de papeis canonico em _shared/roles.ts (cobre os 7 valores do enum
+// `app_role`). Re-exportado aqui por compatibilidade dos consumidores.
+import { ROLE_RANK as RANKS, roleRank as rankOf, type AppRole } from "./roles.ts";
+export { ROLE_RANK, type AppRole } from "./roles.ts";
 
 export interface AuthorizeOptions {
   /** Mínimo exigido (hierárquico). Omita para apenas exigir authenticated. */
@@ -36,17 +37,6 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-// Ranking hierarquico. 'vendedor' e 'agente' sao a mesma tier-base (1);
-// 'admin' e 'supervisor' sao a mesma tier (2); 'dev' no topo (3).
-// BUGFIX: antes faltavam 'vendedor'/'admin' aqui, fazendo ROLE_RANK[role]
-// retornar undefined para usuarios reais -> comparacoes NaN instaveis.
-const ROLE_RANK: Record<AppRole, number> = {
-  vendedor: 1,
-  agente: 1,
-  supervisor: 2,
-  admin: 2,
-  dev: 3,
-};
 
 function jsonResponse(
   body: unknown,
@@ -179,10 +169,9 @@ export async function authorize(
     };
   }
 
-  // Normaliza roles desconhecidas para rank 0 (sem privilegio) de forma segura.
-  const rankOf = (
-    r: AppRole | string | null,
-  ): number => (r != null && r in ROLE_RANK ? ROLE_RANK[r as AppRole] : 0);
+  // rankOf vem de roles.ts (SSOT): roles desconhecidas caem em rank 0 (sem
+  // privilegio). Nao redefinir localmente — uma constante sombreando o import
+  // vira recursao infinita (RangeError) em toda chamada de authorize().
 
   const userRoles = (roles ?? []).map((r) => r.role as AppRole);
   const highestRole: AppRole | null = userRoles.length

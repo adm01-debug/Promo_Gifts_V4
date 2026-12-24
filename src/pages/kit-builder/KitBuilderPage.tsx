@@ -20,11 +20,15 @@ import { KitHeroPricingCard } from '@/components/kit-builder/KitHeroPricingCard'
 import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog';
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
-import { KitMakerGuideDialog } from '@/components/kit-builder/KitMakerGuideDialog';
+import { useKitMakerGuide } from '@/components/kit-builder/KitMakerGuideHost';
+import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
+import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { toast } from 'sonner';
 import { exportKitPdf } from '@/utils/kitPdfGenerator';
-import type { KitMakerGuideChapterId } from '@/lib/kit-builder';
+import type { FreightPlan } from '@/lib/freight';
+import { formatCurrency, getKitItemLineId, type KitItem } from '@/lib/kit-builder';
+import { summarizeReplacementPrice } from '@/lib/kit-builder/replace-item';
 
 const KitIsometricPreview = lazy(() =>
   import('@/components/kit-builder/KitIsometricPreview').then((m) => ({
@@ -32,16 +36,30 @@ const KitIsometricPreview = lazy(() =>
   })),
 );
 
+/** FT-129: troca de item precisa mostrar o efeito no preço, não só concluir em silêncio. */
+function announceReplacementPrice(previous: KitItem | undefined, next: KitItem) {
+  const summary = summarizeReplacementPrice(previous, next);
+  if (!summary) {
+    toast('Item trocado', {
+      description: 'A quantidade da linha foi mantida. Preço do substituto ainda não confirmado.',
+    });
+    return;
+  }
+  const variation =
+    summary.deltaTotal === 0
+      ? 'sem alteração de preço'
+      : `${summary.deltaTotal > 0 ? '+' : '-'}${formatCurrency(Math.abs(summary.deltaTotal))} no total`;
+  toast('Item trocado', {
+    description: `${summary.quantity} un. mantidas. ${formatCurrency(summary.previousUnitPrice)} → ${formatCurrency(summary.nextUnitPrice)} por unidade, ${variation}.`,
+  });
+}
+
 export default function KitBuilderPage() {
   const { state, actions, meta } = useKitBuilderPageState();
   const { handleSaveKit, redo, undo } = actions;
+  const boxSwap = useKitBoxSwapConfirm(state.kitState, actions.selectBox);
   const [tourOpen, setTourOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-  const [guideChapter, setGuideChapter] = useState<KitMakerGuideChapterId>('items');
-  const openGuide = (chapter: KitMakerGuideChapterId) => {
-    setGuideChapter(chapter);
-    setGuideOpen(true);
-  };
+  const { openGuide, guideDialog } = useKitMakerGuide();
 
   const isSummary = state.wizardState.currentStep === 'summary';
   const usesFullWorkspace = ['items', 'personalization', 'summary'].includes(
@@ -52,8 +70,20 @@ export default function KitBuilderPage() {
     state.wizardState.currentStep,
   );
 
-  const handleExportPDF = () => {
-    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity });
+  // Mesmo card de preço na coluna lateral e na barra mobile.
+  const heroPricing = (
+    <KitHeroPricingCard
+      pricesKnown={hasKnownKitPrices(state.kitState)}
+      unitPrice={meta.pricing.unitPrice}
+      total={meta.pricing.total}
+      kitQuantity={state.kitQuantity}
+      isValid={state.kitState.isValid}
+      hasContent={!!state.kitState.box || state.kitState.items.length > 0}
+    />
+  );
+
+  const handleExportPDF = (freightPlan?: FreightPlan | null) => {
+    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, freightPlan });
   };
 
   // Restore unsaved edits from beforeunload backup once hydration finishes.
@@ -232,12 +262,9 @@ export default function KitBuilderPage() {
         noIndex
       />
       {!state.isLanding && <KitShortcutsDialog />}
+      {boxSwap.confirmDialog}
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
-      <KitMakerGuideDialog
-        open={guideOpen}
-        onOpenChange={setGuideOpen}
-        initialChapter={guideChapter}
-      />
+      {guideDialog}
 
       {state.isLanding ? (
         <KitMakerLanding
@@ -296,11 +323,13 @@ export default function KitBuilderPage() {
             isAutoSaving={meta.isAutoSaving}
             lastSavedAt={meta.lastSavedAt}
             autoSaveError={meta.autoSaveError}
+            isConflictError={meta.isConflictError}
             onRetryAutoSave={() => {
               void actions.retryAutoSave();
             }}
             hasContent={!!state.kitState.box || state.kitState.items.length > 0}
             isExistingKit={!!(state.currentKitId || state.autoSavedKitId)}
+            kitQuantity={state.kitQuantity}
             canUndo={actions.canUndo}
             canRedo={actions.canRedo}
             identity={state.kitState.identity}
@@ -311,6 +340,7 @@ export default function KitBuilderPage() {
             onReset={actions.resetKit}
             kitState={state.kitState}
             onAIApply={actions.applyAISuggestion}
+            onAIAppend={actions.appendAISuggestion}
             aiCatalogItems={state.allAvailableItems}
             aiCatalogBoxes={state.allAvailableBoxes}
             currentStep={state.wizardState.currentStep}
@@ -337,7 +367,8 @@ export default function KitBuilderPage() {
                       <BoxSelector
                         selectedBox={state.kitState.box}
                         kitItems={state.kitState.items}
-                        onSelect={actions.selectBox}
+                        kitName={state.kitState.name}
+                        onSelect={boxSwap.handleSelectBox}
                         onClear={actions.clearBox}
                         boxes={state.availableBoxes}
                         allBoxes={state.allAvailableBoxes}
@@ -383,9 +414,12 @@ export default function KitBuilderPage() {
                         canProceed={state.wizardState.canProceed}
                         replaceTarget={replaceTarget}
                         onReplaceItem={(oldItemId, newItem) => {
-                          actions.removeItem(oldItemId);
-                          const result = actions.addItem(newItem);
+                          const previous = state.kitState.items.find(
+                            (item) => getKitItemLineId(item) === oldItemId,
+                          );
+                          const result = actions.replaceItem(oldItemId, newItem);
                           setReplaceItemTarget(null);
+                          if (result.fits) announceReplacementPrice(previous, newItem);
                           actions.goToStep('personalization');
                           return result;
                         }}
@@ -433,6 +467,7 @@ export default function KitBuilderPage() {
                         notes={state.kitState.notes}
                         onNotesChange={actions.setNotes}
                         onEditBox={() => actions.goToStep('box')}
+                        onFixIssue={actions.goToStep}
                         onSaveDraft={actions.handleSaveKit}
                         isSavingDraft={meta.isSaving}
                         priceRefresh={meta.priceRefresh}
@@ -461,13 +496,10 @@ export default function KitBuilderPage() {
 
               {!usesFullWorkspace && (
                 <div className="space-y-6 lg:col-span-1">
-                  <KitHeroPricingCard
-                    pricesKnown={hasKnownKitPrices(state.kitState)}
-                    unitPrice={meta.pricing.unitPrice}
-                    total={meta.pricing.total}
-                    kitQuantity={state.kitQuantity}
-                    isValid={state.kitState.isValid}
-                    hasContent={!!state.kitState.box || state.kitState.items.length > 0}
+                  {heroPricing}
+                  <SimilarKitsWidget
+                    currentSkus={state.kitState.items.map((it) => it.sku).filter(Boolean)}
+                    excludeId={state.currentKitId ?? undefined}
                   />
                   <Suspense
                     fallback={<div className="aspect-square animate-pulse rounded-2xl bg-muted" />}
@@ -479,14 +511,7 @@ export default function KitBuilderPage() {
             </div>
           </div>
           <KitMobileSummaryBar kitState={state.kitState} kitQuantity={state.kitQuantity}>
-            <KitHeroPricingCard
-              pricesKnown={hasKnownKitPrices(state.kitState)}
-              unitPrice={meta.pricing.unitPrice}
-              total={meta.pricing.total}
-              kitQuantity={state.kitQuantity}
-              isValid={state.kitState.isValid}
-              hasContent={!!state.kitState.box || state.kitState.items.length > 0}
-            />
+            {heroPricing}
             <Button className="w-full" onClick={() => actions.goToStep('summary')}>
               Abrir revisão do kit
             </Button>

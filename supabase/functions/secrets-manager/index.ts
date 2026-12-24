@@ -30,6 +30,21 @@ const ALLOWED_SECRETS = new Set<string>([
   "GITHUB_TOKEN",
   "GITHUB_REPO",
   "GITHUB_DEFAULT_BRANCH",
+  // Consumidas por elevenlabs-tts / elevenlabs-scribe-token e
+  // send-transactional-email via resolveCredential(). Sem elas aqui a rotação
+  // pela UI é impossível e o serviço fica preso em 503.
+  "ELEVENLABS_API_KEY",
+  "RESEND_API_KEY",
+  // Colaboradores e cargos vivem no Departamento Pessoal. Consumidas por
+  // dp-colaboradores-bridge; sem elas a rota /admin/colaboradores fica em 503.
+  "EXTERNAL_DP_URL",
+  "EXTERNAL_DP_SERVICE_ROLE_KEY",
+  // Promo Champions (CRM interno, sucessor do Bitrix24). Consumidas por
+  // quote-sync-promo-champions e pela sonda de conexão do connection-tester.
+  // Sem elas aqui, a URL/chave só existiriam em env e não poderiam ser
+  // cadastradas/rotacionadas em /admin/conexoes.
+  "PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL",
+  "QUOTE_SYNC_API_KEY",
 ]);
 
 const ALLOWED_PREFIXES = [

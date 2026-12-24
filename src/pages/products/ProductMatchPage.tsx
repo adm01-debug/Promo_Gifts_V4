@@ -9,7 +9,6 @@ import {
   type MatchResult,
   type Product,
 } from '@/hooks/products';
-import { MOCK_MATCH_PRODUCTS } from '@/data/mock-match-products';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -47,11 +46,7 @@ export default function ProductMatchPage() {
     return map;
   }, [categoriesData]);
 
-  // Em produção nunca exibimos mock; o mock é apenas para preview em desenvolvimento.
-  const browseProducts = useMemo(
-    () => (dbProducts.length > 0 ? dbProducts : import.meta.env.DEV ? MOCK_MATCH_PRODUCTS : []),
-    [dbProducts],
-  );
+  const browseProducts = dbProducts;
 
   // Pool de match = navegação + cohort da categoria + o próprio selecionado (dedup).
   const matchPool = useMemo(() => {

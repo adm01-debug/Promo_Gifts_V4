@@ -1,87 +1,285 @@
 /**
- * P0 — Webhooks: Bitrix24, n8n, MCP devem ser resilientes a falhas upstream.
+ * P0 — webhook-inbound (entrada HMAC) resiliente a falhas upstream.
  *
- * Cobertura: retry/backoff, idempotência, payload inválido, timeout, 5xx.
- * Mocks em `_mocks.ts`.
+ * Testa o HANDLER REAL da edge function: o `index.ts` é importado com um
+ * `Deno.serve` capturado e chamado com `Request` reais. Só ficam simulados o
+ * que é Deno-only ou externo: auth (`authorize`), credenciais
+ * (`resolveCredential`), bot-protection, o cliente Supabase e o `fetch` do
+ * upstream. O ssrf-guard e a validação de HMAC/contrato rodam de verdade.
+ *
+ * Handlers cobertos:
+ *   - webhook-inbound (supabase/functions/webhook-inbound/index.ts) — HMAC
+ *
+ * Os testes das edges `bitrix-sync`, `sync-quote-bitrix` e `quote-sync` foram
+ * removidos junto com as funções (substituição do Bitrix24 — E5).
  */
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  mockEdgeFunctionFetch,
-  resetExternalMocks,
-  bitrixWebhookOk,
-  bitrixWebhook5xx,
-  bitrixWebhookTimeout,
-  n8nWebhookOk,
-  n8nWebhookFail,
-  mcpGatewayUnauthorized,
-} from "./_mocks";
+import { createHmac } from 'node:crypto';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const BITRIX_PATH = "/bitrix-sync";
-const N8N_PATH = "/n8n-trigger";
-const MCP_PATH = "/connector-gateway";
+type EdgeHandler = (req: Request) => Promise<Response>;
 
-describe("P0 — Webhooks resilientes", () => {
-  beforeEach(() => {
-    mockEdgeFunctionFetch({});
+const shared = vi.hoisted(() => ({
+  authorize: vi.fn(),
+  resolveCredential: vi.fn(),
+  botProtection: vi.fn(),
+  makeClient: vi.fn(),
+  env: {} as Record<string, string | undefined>,
+}));
+
+vi.mock('../../supabase/functions/_shared/authorize.ts', () => ({ authorize: shared.authorize }));
+vi.mock('../../supabase/functions/_shared/credentials.ts', () => ({
+  resolveCredential: shared.resolveCredential,
+}));
+vi.mock('../../supabase/functions/_shared/bot-protection.ts', () => ({
+  runBotProtection: shared.botProtection,
+}));
+vi.mock('@supabase/supabase-js', () => ({
+  createClient: (...args: unknown[]) => shared.makeClient(...args),
+}));
+
+const HMAC_SECRET = 'hmac-secret-p0';
+
+const handlers: Record<'inbound', EdgeHandler> = {} as never;
+const EDGE = '../../supabase/functions';
+let getBreaker!: (name: string) => { recordSuccess(): void; getState(): string };
+const upstream = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
+const originalDeno = (globalThis as Record<string, unknown>).Deno;
+
+beforeAll(async () => {
+  const serve = vi.fn<(h: EdgeHandler) => void>();
+  (globalThis as Record<string, unknown>).Deno = {
+    serve,
+    env: { get: (k: string) => shared.env[k] },
+  };
+  // Especificador não-literal: o tsc de tests (tsconfig.eslint.json) não entra
+  // no código Deno das edges (Deno global, `npm:`), que não tipa sob Node.
+  await import(`${EDGE}/webhook-inbound/index.ts`);
+  expect(serve).toHaveBeenCalledTimes(1);
+  handlers.inbound = serve.mock.calls[0][0];
+
+  const fetchMod = await import(`${EDGE}/_shared/external-fetch.ts`);
+  // Hosts .invalid não resolvem: o ssrf-guard real recebe um IP público fixo.
+  fetchMod.__setSsrfResolverForTests(() => Promise.resolve(['93.184.216.34']));
+  const breakerMod = await import(`${EDGE}/_shared/circuit-breaker.ts`);
+  getBreaker = breakerMod.getBreaker;
+});
+
+afterAll(() => {
+  (globalThis as Record<string, unknown>).Deno = originalDeno;
+});
+
+beforeEach(() => {
+  shared.env = {
+    SUPABASE_URL: 'https://supabase-p0.invalid',
+    SUPABASE_SERVICE_ROLE_KEY: 'service-role-p0',
+  };
+  shared.authorize.mockReset().mockResolvedValue({
+    ok: true,
+    user: { id: 'u-1', email: 'vendedor@promo.test' },
+    role: 'supervisor',
   });
-  afterEach(() => resetExternalMocks());
+  shared.resolveCredential.mockReset().mockImplementation(async (name: string) => ({
+    value: `https://p0.invalid/${name}`,
+    source: 'env',
+  }));
+  shared.botProtection.mockReset().mockResolvedValue({ allowed: true });
+  shared.makeClient.mockReset().mockImplementation(() => fakeClient());
+  upstream.mockReset();
+  quotesStore.clear();
+  inboundStore.events.length = 0;
+  vi.stubGlobal('fetch', upstream);
+  // Os handlers logam erro/aviso nos caminhos de falha; o teste os intercepta.
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  getBreaker('bitrix').recordSuccess();
+});
 
-  // ─── Bitrix24 ──────────────────────────────────────────────────────────
-  it.todo("bitrix-sync: cria deal com sucesso (200)", async () => {
-    mockEdgeFunctionFetch({ [BITRIX_PATH]: bitrixWebhookOk });
-    const res = await fetch(`https://x/functions/v1${BITRIX_PATH}`, { method: "POST" });
-    const data = await res.json();
-    expect(data.result.ID).toBe("12345");
-  });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
-  it.skip("bitrix-sync: faz retry 3x com backoff exponencial em 502", async () => {
-    // TODO(P0): implementar/validar política de retry com jitter.
-    let attempts = 0;
-    mockEdgeFunctionFetch({
-      [BITRIX_PATH]: {
-        status: 502,
-        body: bitrixWebhook5xx.body,
-      },
+// ─── Cliente Supabase em memória ───────────────────────────────────────────
+interface InboundEvent {
+  id: string;
+  endpoint_id: string;
+  idempotency_key: string | null;
+  payload: unknown;
+}
+
+const inboundStore: { events: InboundEvent[] } = { events: [] };
+
+// Estado de sincronizacao do orcamento com o CRM (quotes.synced_*), em memoria.
+interface QuoteSyncRow {
+  synced_at: string | null;
+  synced_to_bitrix: boolean | null;
+  bitrix_deal_id: string | null;
+  bitrix_quote_id: string | null;
+}
+const quotesStore = new Map<string, QuoteSyncRow>();
+
+function fakeClient() {
+  return {
+    rpc: vi.fn(async () => ({ data: null, error: null })),
+    from(table: string) {
+      const filters: Record<string, unknown> = {};
+      const query = {
+        select: () => query,
+        eq: (col: string, val: unknown) => {
+          filters[col] = val;
+          return query;
+        },
+        maybeSingle: async () => ({ data: lookup(table, filters), error: null }),
+        insert: (row: Omit<InboundEvent, 'id'>) => ({
+          select: () => ({
+            single: async () => {
+              const id = `evt-${inboundStore.events.length + 1}`;
+              inboundStore.events.push({ id, ...row });
+              return { data: { id }, error: null };
+            },
+          }),
+        }),
+        update: (patch: Record<string, unknown>) => {
+          const target: Record<string, unknown> = {};
+          const updater = {
+            isClaim: false,
+            eq: (col: string, val: unknown) => {
+              target[col] = val;
+              return updater;
+            },
+            // `.or(...)` e exclusivo do claim de idempotencia da edge.
+            or: (_expr: string) => {
+              updater.isClaim = true;
+              return updater;
+            },
+            apply: () => {
+              const id = String(target.id);
+              const current = quotesStore.get(id);
+              if (!current) return false;
+              if (updater.isClaim) {
+                const syncedAt = current.synced_at ? Date.parse(current.synced_at) : NaN;
+                const withinWindow = Number.isFinite(syncedAt) && Date.now() - syncedAt < 10 * 60_000;
+                if (withinWindow) return false;
+              }
+              quotesStore.set(id, { ...current, ...(patch as Partial<QuoteSyncRow>) });
+              return true;
+            },
+            select: async () => {
+              const claimed = updater.apply();
+              return { data: claimed ? [{ id: String(target.id) }] : [], error: null };
+            },
+            then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+              updater.apply();
+              return Promise.resolve({ data: null, error: null }).then(resolve, reject);
+            },
+          };
+          return updater;
+        },
+      };
+      return query;
+    },
+  };
+}
+
+function lookup(table: string, filters: Record<string, unknown>): unknown {
+  if (table === 'profiles') return { bitrix_id: 7 };
+  if (table === 'quotes') return quotesStore.get(String(filters.id)) ?? null;
+  if (table === 'inbound_webhook_endpoints' && filters.slug === 'bitrix-deals') {
+    return {
+      id: 'ep-1',
+      slug: 'bitrix-deals',
+      source_system: 'bitrix24',
+      hmac_secret_ref: 'WEBHOOK_HMAC_BITRIX',
+      allowed_events: null,
+      allowed_ips: null,
+    };
+  }
+  if (table === 'integration_credentials' && filters.secret_name === 'WEBHOOK_HMAC_BITRIX') {
+    return { secret_value: HMAC_SECRET };
+  }
+  if (table === 'inbound_webhook_events') {
+    const hit = inboundStore.events.find(
+      (e) => e.endpoint_id === filters.endpoint_id && e.idempotency_key === filters.idempotency_key,
+    );
+    return hit ? { id: hit.id } : null;
+  }
+  return null;
+}
+
+// ─── webhook-inbound (HMAC) ────────────────────────────────────────────────
+describe('P0 — webhook-inbound (handler real, HMAC)', () => {
+  const sign = (raw: string, secret = HMAC_SECRET) =>
+    `sha256=${createHmac('sha256', secret).update(raw).digest('hex')}`;
+  const envelope = {
+    event: 'deal.updated',
+    occurred_at: '2026-12-01T10:00:00.000Z',
+    data: { deal_id: 777 },
+    idempotency_key: '6f1c1d8e-2b1a-4c3d-9e8f-0a1b2c3d4e5f',
+  };
+  const inbound = (raw: string, headers: Record<string, string>) =>
+    new Request('https://edge.local/functions/v1/webhook-inbound?slug=bitrix-deals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: raw,
     });
-    // Esperado: 3 tentativas antes de falhar.
-    try {
-      await fetch(`https://x/functions/v1${BITRIX_PATH}`, { method: "POST" });
-    } catch {
-      attempts++;
-    }
-    expect(attempts).toBeGreaterThanOrEqual(1);
+
+  beforeEach(() => {
+    inboundStore.events = [];
   });
 
-  it.skip("bitrix-sync: aborta após timeout de 25s e enfileira para retry", async () => {
-    mockEdgeFunctionFetch({ [BITRIX_PATH]: bitrixWebhookTimeout });
-    // TODO(P0): validar AbortController + persistência em retry_queue.
+  it('assinatura HMAC inválida → 401 invalid_signature e nada é gravado', async () => {
+    const raw = JSON.stringify(envelope);
+
+    const res = await handlers.inbound(
+      inbound(raw, { 'x-webhook-signature': sign(raw, 'segredo-errado') }),
+    );
+
+    expect(res.status).toBe(401);
+    expect((await res.json()).code).toBe('invalid_signature');
+    expect(inboundStore.events).toHaveLength(0);
   });
 
-  it.skip("bitrix-sync: idempotência — mesmo quote_id não cria 2 deals");
+  it('sem assinatura → 401 e nada é gravado', async () => {
+    const res = await handlers.inbound(inbound(JSON.stringify(envelope), {}));
 
-  it.todo("bitrix-sync: rejeita payload sem campos obrigatórios (400)");
-
-  // ─── n8n ───────────────────────────────────────────────────────────────
-  it.todo("n8n-trigger: dispara workflow e retorna executionId", async () => {
-    mockEdgeFunctionFetch({ [N8N_PATH]: n8nWebhookOk });
-    const res = await fetch(`https://x/functions/v1${N8N_PATH}`, { method: "POST" });
-    const data = await res.json();
-    expect(data.executionId).toMatch(/^exec_/);
+    expect(res.status).toBe(401);
+    expect(inboundStore.events).toHaveLength(0);
   });
 
-  it.skip("n8n-trigger: erro 500 do workflow não derruba edge function", async () => {
-    mockEdgeFunctionFetch({ [N8N_PATH]: n8nWebhookFail });
-    const res = await fetch(`https://x/functions/v1${N8N_PATH}`, { method: "POST" });
-    expect(res.status).toBe(500);
+  it('assinatura válida → 200 e grava 1 evento', async () => {
+    const raw = JSON.stringify(envelope);
+
+    const res = await handlers.inbound(inbound(raw, { 'x-webhook-signature': sign(raw) }));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      ok: true,
+      duplicate: false,
+      event: 'deal.updated',
+      source: 'bitrix24',
+    });
+    expect(inboundStore.events).toHaveLength(1);
   });
 
-  // ─── MCP Gateway ───────────────────────────────────────────────────────
-  it.skip("connector-gateway: 401 não expõe API key na resposta", async () => {
-    mockEdgeFunctionFetch({ [MCP_PATH]: mcpGatewayUnauthorized });
-    const res = await fetch(`https://x/functions/v1${MCP_PATH}`);
-    const data = await res.json();
-    expect(JSON.stringify(data)).not.toMatch(/api[_-]?key|secret/i);
+  it('reentrega com o mesmo idempotency_key → 200 duplicate:true, sem 2ª gravação', async () => {
+    const raw = JSON.stringify(envelope);
+    const first = await handlers.inbound(inbound(raw, { 'x-webhook-signature': sign(raw) }));
+    expect((await first.json()).duplicate).toBe(false);
+
+    const second = await handlers.inbound(inbound(raw, { 'x-webhook-signature': sign(raw) }));
+
+    expect(second.status).toBe(200);
+    expect(await second.json()).toMatchObject({ duplicate: true, original_event_id: 'evt-1' });
+    expect(inboundStore.events).toHaveLength(1);
   });
 
-  it.skip("webhook handler: rejeita assinatura HMAC inválida");
+  it('assinado mas sem campo obrigatório (occurred_at) → 422 e nada é gravado', async () => {
+    const { occurred_at: _omit, ...semData } = envelope;
+    const raw = JSON.stringify(semData);
+
+    const res = await handlers.inbound(inbound(raw, { 'x-webhook-signature': sign(raw) }));
+
+    expect(res.status).toBe(422);
+    expect(inboundStore.events).toHaveLength(0);
+  });
 });

@@ -39,7 +39,16 @@ export function KitIdentificationCard({
               placeholder="Ex: Kit Boas-Vindas Premium"
               value={kitName}
               onChange={(e) => onKitNameChange(e.target.value)}
+              required
+              aria-required="true"
+              aria-invalid={!kitName.trim()}
+              aria-describedby={!kitName.trim() ? 'kit-name-error' : undefined}
             />
+            {!kitName.trim() && (
+              <p id="kit-name-error" role="alert" className="text-xs text-destructive">
+                O nome do kit aparece no orçamento do cliente e é como você reencontra este kit.
+              </p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="kit-qty">Quantidade de Kits</Label>

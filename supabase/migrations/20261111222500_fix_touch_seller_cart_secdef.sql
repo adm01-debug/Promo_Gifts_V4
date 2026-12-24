@@ -12,12 +12,13 @@
 -- Correção: mesma lógica, executada como dono (SECURITY DEFINER) com
 -- search_path fixo. Função de trigger não é invocável via RPC; REVOKE por
 -- hardening.
+-- Rollback: supabase/rollbacks/20261111222500_rollback.sql
 
 CREATE OR REPLACE FUNCTION public.touch_seller_cart_on_item_change()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO pg_catalog, public
+SET search_path TO pg_catalog, public, pg_temp
 AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN

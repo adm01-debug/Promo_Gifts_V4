@@ -126,7 +126,9 @@ Deno.serve(async (req: Request) => {
     }
 
     // E028: autorização via JWT com role dev (substitui x-admin-token estático)
-    const authResult = await authorize(req, { requireRole: 'dev' });
+    // E030: reset em massa de senhas é a operação mais destrutiva de auth — exige
+    // sessão elevada (MFA/TOTP, claim aal=aal2), não só o papel dev.
+    const authResult = await authorize(req, { requireRole: 'dev', requireAal2: true });
     if (!authResult.ok) return authResult.response;
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -204,17 +206,16 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // E028: registrar execução apply em admin_audit_log
-    if (mode === 'apply') {
-      await admin.from("admin_audit_log").insert({
-        user_id: authResult.user.id,
-        action: "bulk_password_reset",
-        resource_type: "auth",
-        details: { count: updatedUsers.length, maxUsers, pwLength },
-        ip_address: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null,
-        user_agent: req.headers.get("user-agent") || null,
-      });
-    }
+    // E028: auditar as duas modalidades. dry_run também enumera contas, então a
+    // tentativa precisa ficar registrada mesmo quando nada é alterado (E030).
+    await admin.from("admin_audit_log").insert({
+      user_id: authResult.user.id,
+      action: mode === 'apply' ? "bulk_password_reset" : "bulk_password_reset_dry_run",
+      resource_type: "auth",
+      details: { mode, count: updatedUsers.length, maxUsers, pwLength },
+      ip_address: req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null,
+      user_agent: req.headers.get("user-agent") || null,
+    });
 
     // E029: dry_run não expõe lista de usuários/emails — só contagem
     const responsePayload = mode === 'apply'

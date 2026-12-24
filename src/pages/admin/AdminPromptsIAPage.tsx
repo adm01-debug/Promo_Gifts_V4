@@ -1,4 +1,5 @@
 import { MockupPromptManager } from '@/components/admin/MockupPromptManager';
+import { MockupCreditosPanel } from '@/components/admin/mockup-creditos/MockupCreditosPanel';
 import { Brain } from 'lucide-react';
 import { PageSEO } from '@/components/seo/PageSEO';
 
@@ -24,12 +25,14 @@ export default function AdminPromptsIAPage() {
               Prompts IA
             </h1>
             <p className="text-muted-foreground">
-              Gerencie prompts do gerador de mockups e modelos de IA
+              Histórico dos prompts do gerador de mockups (a geração atual não usa IA)
             </p>
           </div>
         </div>
 
         <MockupPromptManager />
+
+        <MockupCreditosPanel />
       </div>
     </>
   );

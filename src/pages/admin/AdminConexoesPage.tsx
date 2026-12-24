@@ -1,16 +1,20 @@
-import { Plug, Activity, Settings2, Network, Brain } from 'lucide-react';
+import { Plug, Activity, Settings2, Network, Brain, History } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { DataSourceDebugTab } from '@/components/admin/connections/DataSourceDebugTab';
 import { KeysValidationTab } from '@/components/admin/connections/KeysValidationTab';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { SupabaseConnectionsTab } from '@/components/admin/connections/SupabaseConnectionsTab';
 import { Bitrix24Tab } from '@/components/admin/connections/Bitrix24Tab';
+import { PromoChampionsTab } from '@/components/admin/connections/PromoChampionsTab';
 import { N8nTab } from '@/components/admin/connections/N8nTab';
 import { McpTab } from '@/components/admin/connections/McpTab';
 import { WebhooksTab } from '@/components/admin/connections/WebhooksTab';
 import { IntegrationsHealthCard } from '@/components/admin/connections/IntegrationsHealthCard';
 import { SecretsManagerHealthPanel } from '@/components/admin/connections/SecretsManagerHealthPanel';
 import { ExternalConnectionsSyncLogPanel } from '@/components/admin/connections/ExternalConnectionsSyncLogPanel';
+import { SpotCustomizationStatusCard } from '@/components/admin/connections/SpotCustomizationStatusCard';
 import { ConnectionsOverviewTable } from '@/components/admin/connections/ConnectionsOverviewTable';
 import { SmokeTestChecklist } from '@/components/admin/connections/SmokeTestChecklist';
 import { AutoTestIntervalCard } from '@/components/admin/connections/AutoTestIntervalCard';
@@ -180,6 +184,11 @@ export default function AdminConexoesPage() {
               <ZoneCommandTrigger onOpen={() => setPaletteOpen(true)} />
               <GlobalRefreshFromDbButton onRefreshed={handleGlobalRefreshed} />
               <TestAllConnectionsButton />
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/admin/conexoes/status" data-testid="link-conexoes-status">
+                  <History className="mr-1 h-4 w-4" aria-hidden="true" /> Status da sincronização
+                </Link>
+              </Button>
               <SmokeTestChecklist availableSecrets={secrets} />
             </header>
 
@@ -232,6 +241,7 @@ export default function AdminConexoesPage() {
                   <IntegrationsHealthCard secrets={secrets} />
                   <SecretsManagerHealthPanel />
                   <ExternalConnectionsSyncLogPanel />
+                  <SpotCustomizationStatusCard />
                 </ZoneSection>
               )}
 
@@ -312,6 +322,7 @@ export default function AdminConexoesPage() {
                     <TabsList className="h-auto flex-wrap">
                       <TabsTrigger value="databases">Bancos de Dados</TabsTrigger>
                       <TabsTrigger value="bitrix24">Bitrix24</TabsTrigger>
+                      <TabsTrigger value="promo_champions">Promo Champions</TabsTrigger>
                       <TabsTrigger value="n8n">n8n</TabsTrigger>
                       <TabsTrigger value="mcp">MCP (Claude)</TabsTrigger>
                       <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
@@ -323,6 +334,9 @@ export default function AdminConexoesPage() {
                     </TabsContent>
                     <TabsContent value="bitrix24">
                       <Bitrix24Tab />
+                    </TabsContent>
+                    <TabsContent value="promo_champions">
+                      <PromoChampionsTab />
                     </TabsContent>
                     <TabsContent value="n8n">
                       <N8nTab />

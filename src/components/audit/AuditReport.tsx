@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { ProductCompositionAuditPanel } from '@/components/audit/ProductCompositionAuditPanel';
 
 interface AuditResult {
   name: string;
@@ -67,6 +68,9 @@ export function AuditReport() {
           </Button>
         </CardHeader>
       </Card>
+
+      {/* Auditoria de dados do catalogo (v_product_compositions_public) */}
+      <ProductCompositionAuditPanel />
 
       {report && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

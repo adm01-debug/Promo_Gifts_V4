@@ -118,14 +118,14 @@ export function BasicDataTab({ form }: BasicDataTabProps) {
               placeholder="00.000.000/0000-00"
               className={`${fieldClass} flex-1 font-mono ${form.cnpjError ? 'border-destructive' : ''}`}
               maxLength={18}
-              inputMode="numeric"
+              inputMode="text"
             />
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="h-9 shrink-0 px-2.5"
-              disabled={form.fetchingCnpj || form.cnpj.replace(/\D/g, '').length !== 14}
+              disabled={form.fetchingCnpj || normalizeCnpj(form.cnpj).length !== 14}
               onClick={form.handleCnpjLookup}
             >
               {form.fetchingCnpj ? (

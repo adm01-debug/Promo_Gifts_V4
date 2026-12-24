@@ -51,6 +51,7 @@ export interface OptimizationItem {
 }
 
 const QUEUE_KEY = ['admin', 'optimization-queue'];
+const RUNS_KEY = ['admin', 'optimization-queue-runs'];
 
 export function useOptimizationQueue() {
   const queryClient = useQueryClient();
@@ -77,21 +78,23 @@ export function useOptimizationQueue() {
     // no arranque, mas retoma polling após primeiro sucesso E mantém recovery
     // automático a cada 10s mesmo em caso de erro subsequente.
     refetchInterval: (query) => (query.state.dataUpdatedAt === 0 ? false : 10_000),
-    queryFn: async () => { // BUG-OQ-ABORT FIX (2026-06-23): removido { signal } + .abortSignal(signal). Idêntico ao BUG-DAR-ABORT.
+    queryFn: async () => {
+      // BUG-OQ-ABORT FIX (2026-06-23): removido { signal } + .abortSignal(signal). Idêntico ao BUG-DAR-ABORT.
       const { data, error } = await supabase
         .from('optimization_queue' as never)
         .select('*')
         .order('priority', { ascending: true })
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: true });
       if (error) throw error;
       return (data ?? []) as unknown as OptimizationItem[];
     },
   });
 
-  const invalidate = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: QUEUE_KEY }),
-    [queryClient],
-  );
+  const invalidate = useCallback(() => {
+    // complete_optimization grava uma linha em optimization_queue_runs: atualiza o histórico junto.
+    void queryClient.invalidateQueries({ queryKey: RUNS_KEY });
+    return queryClient.invalidateQueries({ queryKey: QUEUE_KEY });
+  }, [queryClient]);
 
   const enqueue = useCallback(
     async (input: {
@@ -348,4 +351,43 @@ export function useOptimizationQueue() {
     autoRun,
     counts: { pending, done, blocked, total: items.length },
   };
+}
+
+/** Linha do histórico imutável de execuções (`optimization_queue_runs`, escrita por complete_optimization). */
+export interface OptimizationRun {
+  id: string;
+  queue_id: string;
+  status: string;
+  notes: string | null;
+  guardrail_status: string | null;
+  duration_ms: number | null;
+  executed_by: string | null;
+  created_at: string;
+}
+
+export const OPTIMIZATION_RUNS_LIMIT = 50;
+
+/**
+ * Últimas 50 execuções da fila. Só consulta quando `enabled` (seção expandida) e papel admin
+ * (policy "Admins manage optimization runs" = is_admin()).
+ */
+export function useOptimizationRuns(enabled: boolean) {
+  const { rolesLoaded, isAdmin } = useAuth();
+  return useQuery<OptimizationRun[]>({
+    queryKey: RUNS_KEY,
+    enabled: enabled && rolesLoaded && Boolean(isAdmin),
+    staleTime: 10_000,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('optimization_queue_runs')
+        .select(
+          'id, queue_id, status, notes, guardrail_status, duration_ms, executed_by, created_at',
+        )
+        .order('created_at', { ascending: false })
+        .limit(OPTIMIZATION_RUNS_LIMIT);
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
 }

@@ -52,7 +52,6 @@ export interface GoldProductRow {
   cost_price: number | null;
   sale_price: number | null;
   stock_quantity: number | null;
-  active: boolean | null;
   created_at: string | null;
   updated_at: string | null;
   suggested_price: number | null;
@@ -191,7 +190,6 @@ export interface GoldProductRow {
   auto_material: string | null;
   classification_confidence: number | null;
   price_updated_at: string | null;
-  external_id: string | null;
   price_freshness_threshold_days: number | null;
   set_image_url: string | null;
   is_seasonal: boolean | null;

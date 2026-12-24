@@ -3,7 +3,7 @@
  * Monta o useQuoteBuilderState REAL (useAutoSaveQuote + useQuoteItems reais) e o
  * QuoteAutoSave REAL, replicando a fiação do QuoteBuilderPage (draftRestoredAt → serverSavedAt).
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { render, act, cleanup } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -38,7 +38,11 @@ vi.mock('@/hooks/quotes', async (orig) => {
       fetchQuote: vi.fn(),
       isLoading: false,
     }),
-    useSellerDiscountLimits: () => ({ myLimit: 50 }),
+    useSellerDiscountLimits: () => ({
+      myLimit: 50,
+      myApprovalThreshold: 50,
+      myBlockingThreshold: null,
+    }),
   };
 });
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));

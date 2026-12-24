@@ -2,7 +2,7 @@
  * CartCompanyPickerDialog - Modal de seleção de empresa com Recentes/Favoritas/Buscar.
  * Substitui o picker inline que empurrava conteúdo. Usa localStorage para persistência leve.
  */
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Fuse from 'fuse.js';
 import { Building2, Search, Loader2, Star, Clock, Globe } from 'lucide-react';
@@ -112,17 +112,15 @@ export function CartCompanyPickerDialog({
         orderBy: { column: 'razao_social', ascending: true },
         limit: 200,
       });
-      return companies.map(
-        (c): CompanyItem => ({
-          id: c.id,
-          name: getCompanyDisplayName(c),
-          razao_social: c.razao_social,
-          nome_fantasia: c.nome_fantasia || null,
-          ramo: c.ramo_atividade || null,
-          cnpj: c.cnpj || null,
-          logo_url: c.logo_url || null,
-        }),
-      );
+      return companies.map((c): CompanyItem => ({
+        id: c.id,
+        name: getCompanyDisplayName(c),
+        razao_social: c.razao_social,
+        nome_fantasia: c.nome_fantasia || null,
+        ramo: c.ramo_atividade || null,
+        cnpj: c.cnpj || null,
+        logo_url: c.logo_url || null,
+      }));
     },
     staleTime: 15 * 60 * 1000,
     enabled: open,
@@ -148,17 +146,15 @@ export function CartCompanyPickerDialog({
           deduped.push(c);
         }
       }
-      return deduped.map(
-        (c): CompanyItem => ({
-          id: c.id,
-          name: getCompanyDisplayName(c),
-          razao_social: c.razao_social,
-          nome_fantasia: c.nome_fantasia || null,
-          ramo: c.ramo_atividade || null,
-          cnpj: c.cnpj || null,
-          logo_url: c.logo_url || null,
-        }),
-      );
+      return deduped.map((c): CompanyItem => ({
+        id: c.id,
+        name: getCompanyDisplayName(c),
+        razao_social: c.razao_social,
+        nome_fantasia: c.nome_fantasia || null,
+        ramo: c.ramo_atividade || null,
+        cnpj: c.cnpj || null,
+        logo_url: c.logo_url || null,
+      }));
     },
     enabled: open && debouncedSearch.length >= 3,
   });
@@ -314,7 +310,14 @@ export function CartCompanyPickerDialog({
             ? 'text-warning'
             : 'text-muted-foreground/40 opacity-0 hover:text-warning group-hover:opacity-100',
         )}
-        aria-label={isFavorite(company.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+        // Sem o nome, todos os botões de estrela da lista se anunciam igual no
+        // leitor de tela: "Adicionar aos favoritos" repetido N vezes, sem dizer
+        // de quê. Resgatado da PR #1075, fechada sem merge.
+        aria-label={
+          isFavorite(company.id)
+            ? `Remover ${company.name} dos favoritos`
+            : `Adicionar ${company.name} aos favoritos`
+        }
       >
         <Star
           aria-hidden="true"

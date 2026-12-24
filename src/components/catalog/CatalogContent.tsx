@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { CatalogBulkModals } from './CatalogBulkModals';
 import { useCatalogSelection } from './useCatalogSelection';
 import type { Product } from '@/types/product-catalog';
+import type { FavoriteVariantInfo } from '@/stores/useFavoritesStore';
 import type { ViewMode } from '@/hooks/products/useCatalogState';
 import type { ColumnCount } from '@/components/products/ColumnSelector';
 import { SparklineSalesProvider } from '@/hooks/intelligence/useSparklineSales';
@@ -36,6 +37,8 @@ interface CatalogContentProps {
   handleViewProduct: (p: Product) => void;
   handleShareProduct: (p: Product) => void;
   handleFavoriteProduct: (p: Product) => void;
+  /** FIX B-4: favoritar com variante pelo card — ver useCatalogState.handleFavoriteAdd */
+  handleFavoriteAdd?: (p: Product, variant?: FavoriteVariantInfo) => void;
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
   isInCompare: (id: string) => boolean;
@@ -57,6 +60,10 @@ interface CatalogContentProps {
   onViewModeChange?: (mode: ViewMode) => void;
   /** BUG-SCROLL-01 FIX: chave de reset de scroll — ver useCatalogState e VirtualizedProductGrid */
   scrollResetKey?: string;
+  /** Erro de carga do catálogo (etapa 074): separa erro real de "nenhum resultado" */
+  isCatalogError?: boolean;
+  /** Refetch do catálogo quando o usuário clica em "Tentar novamente" (etapa 074) */
+  onRetryCatalog?: () => void;
 }
 
 export const CatalogContent = memo(
@@ -77,6 +84,7 @@ export const CatalogContent = memo(
     handleViewProduct: _handleViewProduct,
     handleShareProduct,
     handleFavoriteProduct: _handleFavoriteProduct,
+    handleFavoriteAdd,
     isFavorite,
     toggleFavorite,
     isInCompare,
@@ -96,6 +104,8 @@ export const CatalogContent = memo(
     activeFiltersCount = 0,
     onViewModeChange,
     scrollResetKey,
+    isCatalogError = false,
+    onRetryCatalog,
   }: CatalogContentProps) => {
     const selection = useCatalogSelection(paginatedProducts, selectionMode, onSelectedCountChange);
     const { selectedIds, toggleSelect: onToggleSelect } = selection;
@@ -143,6 +153,21 @@ export const CatalogContent = memo(
       );
     }
 
+    if (isCatalogError) {
+      return (
+        <EmptyState
+          variant="error"
+          title="Não foi possível carregar os produtos"
+          description="Ocorreu um erro ao buscar o catálogo. Tente novamente."
+          action={
+            onRetryCatalog
+              ? { label: 'Tentar novamente', onClick: onRetryCatalog }
+              : undefined
+          }
+        />
+      );
+    }
+
     if (shouldShowEmptyState) {
       return (
         <EmptyState
@@ -184,6 +209,7 @@ export const CatalogContent = memo(
                 onProductClick={handleProductClick}
                 isFavorited={isFavorite}
                 onToggleFavorite={toggleFavorite}
+                onFavoriteAdd={handleFavoriteAdd}
                 isInCompare={isInCompare}
                 onToggleCompare={onToggleCompare}
                 canAddToCompare={canAddToCompare}
@@ -231,6 +257,7 @@ export const CatalogContent = memo(
                 onShareProduct={handleShareProduct}
                 isFavorite={isFavorite}
                 onToggleFavorite={toggleFavorite}
+                onFavoriteAdd={handleFavoriteAdd}
                 isInCompare={isInCompare}
                 onToggleCompare={onToggleCompare}
                 canAddToCompare={canAddToCompare}

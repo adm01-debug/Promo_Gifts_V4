@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-08T03:21:44.263Z",
-  "total": 110,
+  "generated_at": "2026-12-22T10:27:27.097Z",
+  "total": 112,
   "counts": {
-    "shared": 105,
+    "shared": 108,
     "inline": 0,
-    "none": 5
+    "none": 4
   },
   "functions": [
     {
@@ -25,6 +25,14 @@
     },
     {
       "name": "anonymize-user",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "app-vitals-ingest",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -64,14 +72,6 @@
       "allowOrigin": null
     },
     {
-      "name": "bitrix-sync",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "block-ip-temporarily",
       "mode": "shared",
       "allowHeaders": [],
@@ -88,6 +88,30 @@
       "allowOrigin": null
     },
     {
+      "name": "cart-concurrency",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cart-limit",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cart-rls",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "categories-api",
       "mode": "shared",
       "allowHeaders": [],
@@ -97,6 +121,14 @@
     },
     {
       "name": "check-login",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "ci-vitality-monitor",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -232,6 +264,14 @@
       "allowOrigin": null
     },
     {
+      "name": "dp-colaboradores-bridge",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "dropbox-list",
       "mode": "shared",
       "allowHeaders": [],
@@ -305,6 +345,14 @@
     },
     {
       "name": "force-global-logout",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "freight-quote",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -568,6 +616,22 @@
       "allowOrigin": null
     },
     {
+      "name": "mockup-assistant",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "notify-quote-client-response",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "ownership-audit",
       "mode": "shared",
       "allowHeaders": [],
@@ -624,14 +688,6 @@
       "allowOrigin": null
     },
     {
-      "name": "quote-sync",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "quote-sync-promo-champions",
       "mode": "shared",
       "allowHeaders": [],
@@ -673,6 +729,14 @@
     },
     {
       "name": "rls-matrix-export",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "run-workflow",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
@@ -760,46 +824,6 @@
       "allowOrigin": null
     },
     {
-      "name": "sync-quote-bitrix",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-concurrency",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-limit",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-cart-rls",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "test-contract-orchestrator",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
       "name": "test-inventory-orchestrator",
       "mode": "shared",
       "allowHeaders": [],
@@ -874,14 +898,6 @@
     {
       "name": "word-magic",
       "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "xbz-image-uploader",
-      "mode": "none",
       "allowHeaders": [],
       "exposeHeaders": [],
       "allowMethods": null,

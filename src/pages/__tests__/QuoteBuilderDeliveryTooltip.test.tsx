@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import QuoteBuilderPage from '../quotes/QuoteBuilderPage';
 import { BrowserRouter } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -125,12 +126,15 @@ vi.mock('@/components/quotes/QuoteBuilderProductSearch', () => ({
 }));
 
 const renderPage = () => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <BrowserRouter>
-      <TooltipProvider delayDuration={0}>
-        <QuoteBuilderPage />
-      </TooltipProvider>
-    </BrowserRouter>,
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <TooltipProvider delayDuration={0}>
+          <QuoteBuilderPage />
+        </TooltipProvider>
+      </BrowserRouter>
+    </QueryClientProvider>,
   );
 };
 

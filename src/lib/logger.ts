@@ -12,6 +12,8 @@
 // (notably Playwright's test collector) can import this module before Vite runs.
 const isDev = import.meta.env?.DEV ?? false;
 
+import { stripTokens } from '@/lib/auth/token-audit';
+
 const SENSITIVE_KEY_RE = /(token|secret|password|authorization|cookie|api[_-]?key|jwt)/i;
 
 /** Error properties are non-enumerable; serialize explicitly so logs keep message/stack. */
@@ -39,7 +41,9 @@ function redactValue(value: unknown): unknown {
     }
     return out;
   }
-  return value;
+  // Chave sensível pega o campo nomeado; o token dentro de uma mensagem de
+  // erro não tem chave — só conteúdo. `stripTokens` fecha esse caminho.
+  return typeof value === 'string' ? stripTokens(value) : value;
 }
 
 type LogLevel = 'debug' | 'error' | 'info' | 'warn';
@@ -54,7 +58,7 @@ interface LogEntry {
 function formatEntry(level: LogLevel, message: string, data?: Record<string, unknown>): LogEntry {
   return {
     level,
-    message,
+    message: stripTokens(message),
     timestamp: new Date().toISOString(),
     ...(data && Object.keys(data).length > 0
       ? { data: redactValue(data) as Record<string, unknown> }

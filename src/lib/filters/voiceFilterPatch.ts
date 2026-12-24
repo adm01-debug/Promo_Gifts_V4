@@ -27,10 +27,17 @@ export function applyVoiceFilterPatch(previous: FilterState, filters: VoiceFilte
   if (filters.material) next.materiais = append(previous.materiais, filters.material);
   if (filters.gender) next.gender = append(previous.gender, filters.gender);
   if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo);
-  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-    const min = filters.minPrice ?? previous.priceRange[0];
-    const max = filters.maxPrice ?? previous.priceRange[1];
-    next.priceRange = min > max && max < 9999 ? [max, min] : [min, max];
+  // Preço ditado por voz: min e max entram juntos; NaN/Infinity do reconhecimento
+  // são ignorados e negativos caem para 0. 9999 é o sentinela de "sem teto".
+  const PRICE_SENTINEL = 9999;
+  const hasMin = Number.isFinite(filters.minPrice);
+  const hasMax = Number.isFinite(filters.maxPrice);
+  if (hasMin || hasMax) {
+    const rawMin = hasMin ? Number(filters.minPrice) : previous.priceRange[0];
+    const rawMax = hasMax ? Number(filters.maxPrice) : previous.priceRange[1];
+    const lo = Math.max(0, rawMin);
+    const hi = Math.max(0, rawMax);
+    next.priceRange = lo > hi && hi !== PRICE_SENTINEL ? [hi, lo] : [lo, hi];
   }
   if (filters.minStock !== undefined) next.minStock = filters.minStock;
   if (filters.inStock !== undefined) next.inStock = filters.inStock;

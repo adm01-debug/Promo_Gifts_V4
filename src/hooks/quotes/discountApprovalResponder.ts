@@ -6,7 +6,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logRlsDenial } from '@/lib/security/rls-denial-logger';
 import { logger } from '@/lib/logger';
-import { darDecisionTarget } from '@/lib/discount-approval-status-config';
+import {
+  assertDiscountApprovalTransition,
+  darDecisionTarget,
+} from '@/lib/discount-approval-status-config';
 interface ResponderDeps {
   user: { id: string } | null;
   invalidateWidget: () => void;
@@ -46,23 +49,29 @@ export function createRespondToApproval({
 }: ResponderDeps): RespondToApproval {
   return async (requestId, approved, adminNotes, expectedVersion) => {
     if (!user) return false;
+    // L632: decidir sem a versão lida é a janela do duplo clique/duas abas —
+    // o segundo gestor grava decisão sobre decisão. A RPC recusa sem versão;
+    // aqui barramos antes da viagem e explicamos o que fazer.
+    if (expectedVersion === undefined || !Number.isFinite(expectedVersion)) {
+      toast.error(
+        'Recarregue a fila de aprovações antes de decidir: a solicitação precisa ser relida.',
+        { duration: 8000 },
+      );
+      return false;
+    }
     try {
       if (typeof supabase.rpc === 'function') {
+        // A versão lida vai SEMPRE: é ela que fecha a corrida entre dois
+        // gestores (ver L632).
         const rpcArgs = {
           _request_id: requestId,
           _approved: approved,
           _admin_notes: adminNotes?.trim() || undefined,
+          _expected_version: expectedVersion,
         };
-        // Só envia quando a linha lida tem version — antes do apply da
-        // migration o 4º arg não existe na assinatura e a chamada
-        // quebraria; sem ele a RPC segue o caminho retrocompatível.
-        // (types.ts ainda não lista _expected_version — Object.assign
-        // evita excess-property check até o types ser regerado.)
         const { error } = await supabase.rpc(
           'respond_discount_approval_transactional',
-          expectedVersion === undefined
-            ? rpcArgs
-            : Object.assign(rpcArgs, { _expected_version: expectedVersion }),
+          rpcArgs,
         );
         if (error) {
           await logRlsDenial(error, {
@@ -84,6 +93,11 @@ export function createRespondToApproval({
         ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
         : null;
 
+      // Etapa 101 (ACH-088): a guarda do DAR roda no ponto de escrita do FE,
+      // antes do UPDATE. Este e o fallback (o caminho canonico e a RPC
+      // respond_discount_approval_transactional, que valida no banco).
+      assertDiscountApprovalTransition('pending', darDecisionTarget(approved));
+
       let fallbackQuery = supabase
         // rls-allow: fluxo de aprovação admin/seller; RLS filtra por papel
         .from('discount_approval_requests')
@@ -100,9 +114,7 @@ export function createRespondToApproval({
       // divergência de version → PGRST116 em .single() → erro.
       // .filter aceita coluna não presente nos types gerados (version
       // só entra no types.ts após o apply da migration).
-      if (expectedVersion !== undefined) {
-        fallbackQuery = fallbackQuery.filter('version', 'eq', expectedVersion);
-      }
+      fallbackQuery = fallbackQuery.filter('version', 'eq', expectedVersion);
       const { data: request, error: updateError } = await fallbackQuery.select().single();
       if (updateError) {
         await logRlsDenial(updateError, {

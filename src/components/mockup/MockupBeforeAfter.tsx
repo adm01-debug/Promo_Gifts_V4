@@ -35,7 +35,7 @@ export function MockupBeforeAfter({ beforeImage, afterImage, className }: Mockup
 
   // Teclado: setas movem 1 ponto, Home/End vão aos extremos (WAI-ARIA APG slider).
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    let next: number | null = null;
+    let next: number | null;
     switch (e.key) {
       case 'ArrowLeft':
       case 'ArrowDown':

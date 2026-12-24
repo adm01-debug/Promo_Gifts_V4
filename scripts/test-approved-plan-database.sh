@@ -13,17 +13,22 @@ cleanup() { docker rm -f "${container_name}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
+readonly password="approved_plan_test_only"
+
 docker run -d --name "${container_name}" \
-  -e POSTGRES_PASSWORD=approved_plan_test_only \
+  -e POSTGRES_PASSWORD="${password}" \
   -e POSTGRES_DB=approved_plan_test \
   -v "$(pwd):/workspace:ro" "${image}" >/dev/null
 
+# O entrypoint oficial sobe um servidor temporario (socket local, sem TCP) para
+# criar o POSTGRES_DB e depois o derruba para subir o definitivo. Consultar pelo
+# socket pegava o temporario e a chamada seguinte morria com "the database system
+# is shutting down". O servidor definitivo e o unico que escuta TCP, entao a
+# espera so libera quando ele esta de pe.
 database_ready=false
-for _attempt in $(seq 1 60); do
-  # `pg_isready -d` only checks whether PostgreSQL accepts connections; during
-  # first boot it can return success before POSTGRES_DB has been created. A
-  # real query against the target database closes that initialization race.
-  if docker exec "${container_name}" psql -U postgres -d approved_plan_test \
+for _attempt in $(seq 1 120); do
+  if docker exec -e PGPASSWORD="${password}" "${container_name}" \
+    psql -h 127.0.0.1 -U postgres -d approved_plan_test \
     -Atq -c 'SELECT 1' 2>/dev/null | grep -qx '1'; then
     database_ready=true
     break
@@ -32,7 +37,7 @@ for _attempt in $(seq 1 60); do
 done
 
 if [[ "${database_ready}" != "true" ]]; then
-  echo "PostgreSQL target database did not become queryable within 60 seconds" >&2
+  echo "PostgreSQL target database did not become queryable within 120 seconds" >&2
   docker logs "${container_name}" >&2 || true
   exit 1
 fi
@@ -81,9 +86,9 @@ fi
 
 decision_request=$("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${seller}'; SELECT (request_discount_approval_transactional('${decision_quote}','decision-race')).id;" | tail -1)
 set +e
-("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',true,'approve-race')).status;" >"${race_dir}/approve" 2>"${race_dir}/approve.err") &
+("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',true,'approve-race',(SELECT version FROM discount_approval_requests WHERE id='${decision_request}'))).status;" >"${race_dir}/approve" 2>"${race_dir}/approve.err") &
 pid_approve=$!
-("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',false,'reject-race')).status;" >"${race_dir}/reject" 2>"${race_dir}/reject.err") &
+("${psql_base[@]}" -Atq -c "SET request.jwt.claim.sub='${admin}'; SELECT (respond_discount_approval_transactional('${decision_request}',false,'reject-race',(SELECT version FROM discount_approval_requests WHERE id='${decision_request}'))).status;" >"${race_dir}/reject" 2>"${race_dir}/reject.err") &
 pid_reject=$!
 wait "${pid_approve}"; rc_approve=$?
 wait "${pid_reject}"; rc_reject=$?

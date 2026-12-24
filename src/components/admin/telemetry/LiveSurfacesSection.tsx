@@ -48,6 +48,18 @@ const PlatformFailureCards = lazy(() =>
   })),
 );
 
+const LongTaskWatchdogCard = lazy(() =>
+  import('@/components/admin/telemetry/LongTaskWatchdogCard').then((m) => ({
+    default: m.LongTaskWatchdogCard,
+  })),
+);
+
+const RecurringErrorsCard = lazy(() =>
+  import('@/components/admin/telemetry/RecurringErrorsCard').then((m) => ({
+    default: m.RecurringErrorsCard,
+  })),
+);
+
 export function LiveSurfacesSection() {
   return (
     <>
@@ -86,6 +98,21 @@ export function LiveSurfacesSection() {
       <SectionErrorBoundary section="telemetry.PlatformFailureCards" label="falhas de plataforma">
         <Suspense fallback={<CardSkeleton height={140} label="Carregando falhas de plataforma" />}>
           <PlatformFailureCards />
+        </Suspense>
+      </SectionErrorBoundary>
+
+      {/* Travadas da main thread (PerformanceObserver longtask) correlacionadas com
+          as chamadas de bridge em voo. O watchdog existia sem nenhum consumidor. */}
+      <SectionErrorBoundary section="telemetry.LongTaskWatchdogCard" label="travadas da interface">
+        <Suspense fallback={<CardSkeleton height={200} label="Carregando travadas da interface" />}>
+          <LongTaskWatchdogCard />
+        </Suspense>
+      </SectionErrorBoundary>
+
+      {/* Erros que se repetem na última hora (loop de erro / pico de tráfego indevido) */}
+      <SectionErrorBoundary section="telemetry.RecurringErrorsCard" label="erros recorrentes">
+        <Suspense fallback={<CardSkeleton height={120} label="Carregando erros recorrentes" />}>
+          <RecurringErrorsCard />
         </Suspense>
       </SectionErrorBoundary>
     </>

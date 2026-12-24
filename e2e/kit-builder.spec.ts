@@ -77,11 +77,18 @@ test.describe("Kit Builder", () => {
       'aria-current',
       'step',
     );
-    const firstItem = page.locator('[data-testid="item-option"]').first();
+    // Só itens com as 3 medidas no catálogo: o card exibe "L × A × P cm" apenas
+    // quando dimensionsKnown (ItemCard.getItemAttributes). Item sem medida vira
+    // `item_dimensions_unknown` e trava o kit na personalização — regra correta
+    // do app, mas o teste dependia da ordem alfabética do catálogo real.
+    const measuredItems = page
+      .locator('[data-testid="item-option"]')
+      .filter({ hasText: /\d+(?:\.\d+)? × \d+(?:\.\d+)? × \d+(?:\.\d+)? cm/ });
+    const firstItem = measuredItems.first();
     await expect(firstItem).toBeVisible({ timeout: 10000 });
     await firstItem.click(); // Add first item
 
-    const secondItem = page.locator('[data-testid="item-option"]').nth(1);
+    const secondItem = measuredItems.nth(1);
     await secondItem.click(); // Add second item
 
     // Update quantity

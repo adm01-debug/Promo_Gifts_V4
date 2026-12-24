@@ -173,6 +173,7 @@ export default function RolesPage() {
                     <div className="space-y-2">
                       <Label>Nome</Label>
                       <Input
+                      aria-label="Nome da role"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="ex: manager"

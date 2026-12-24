@@ -22,6 +22,7 @@
 -- depois desta migration NÃO herda mais EXECUTE automático nesta função.
 --
 -- Ver docs/E17_SECDEF_ANON_2026-09-16.md para as 11 decisões completas.
+-- Rollback: supabase/rollbacks/20260916200000_rollback.sql
 
 DO $precondition$
 BEGIN

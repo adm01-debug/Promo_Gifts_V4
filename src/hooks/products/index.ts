@@ -41,6 +41,7 @@ export * from '@/hooks/products/useProducts';
 export * from '@/hooks/products/useProductsByCategory';
 export * from '@/hooks/products/useProductsByColor';
 export * from '@/hooks/products/useProductsByMaterial';
+export * from '@/hooks/products/useProductsByTechnique';
 export * from '@/hooks/products/useProductSeoAI';
 export * from '@/hooks/products/useProductsLightweight';
 export * from '@/hooks/products/useProductSupplierSources';

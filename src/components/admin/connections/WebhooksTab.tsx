@@ -18,6 +18,8 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { FailedDeliveriesPanel } from './FailedDeliveriesPanel';
+import { ChampionsDeliveriesPanel } from './ChampionsDeliveriesPanel';
+import { WebhookOutboxPanel } from './WebhookOutboxPanel';
 import { InboundEventsPanel } from './InboundEventsPanel';
 import { EventsMultiSelect } from './EventsMultiSelect';
 import { WebhookPlaygroundPanel } from './WebhookPlaygroundPanel';
@@ -151,6 +153,8 @@ export function WebhooksTab() {
         <TabsTrigger value="inbound">Entrada</TabsTrigger>
         <TabsTrigger value="events">Eventos recebidos</TabsTrigger>
         <TabsTrigger value="failed">Entregas falhas</TabsTrigger>
+        <TabsTrigger value="champions">Entregas Champions</TabsTrigger>
+        <TabsTrigger value="outbox">Fila de saída</TabsTrigger>
       </TabsList>
 
       <TabsContent value="outbound" className="space-y-4">
@@ -418,6 +422,14 @@ export function WebhooksTab() {
 
       <TabsContent value="failed" className="space-y-4">
         <FailedDeliveriesPanel />
+      </TabsContent>
+
+      <TabsContent value="champions" className="space-y-4">
+        <ChampionsDeliveriesPanel />
+      </TabsContent>
+
+      <TabsContent value="outbox" className="space-y-4">
+        <WebhookOutboxPanel />
       </TabsContent>
     </Tabs>
   );

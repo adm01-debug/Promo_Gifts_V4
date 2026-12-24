@@ -12,6 +12,7 @@ import { Package, Hash, MapPin, Palette, Ruler, Pencil, Check } from 'lucide-rea
 import { m as motion } from 'framer-motion';
 import { formatCurrency } from '@/lib/format';
 import type { UseSimulatorWizardReturn } from '@/hooks/simulator/useSimulatorWizard';
+import { StockBadge } from '../StockAlert';
 
 interface WizardContextBarProps {
   wizard: UseSimulatorWizardReturn;
@@ -115,6 +116,9 @@ export function WizardContextBar({ wizard }: WizardContextBarProps) {
             <Pencil className="ml-0.5 h-2.5 w-2.5 opacity-50" />
           </Badge>
         )}
+
+        {/* Estoque do catálogo — não renderiza nada quando a fonte não informou */}
+        <StockBadge product={selectedProduct} quantity={quantity} />
 
         {/* Unit price */}
         <Badge variant="outline" className="gap-1 text-xs">

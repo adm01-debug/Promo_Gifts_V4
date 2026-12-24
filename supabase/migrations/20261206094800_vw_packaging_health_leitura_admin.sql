@@ -1,0 +1,55 @@
+-- =============================================================================
+-- vw_packaging_health: liberar leitura para authenticated
+-- =============================================================================
+--
+-- ACHADO (verificado em producao, projeto doufsxqlfjyuvxuezpln, 2026-12-06)
+--
+-- A view public.vw_packaging_health existe, esta correta e calcula 27 metricas
+-- reais de embalagem (cobertura de compatibilidade, materiais, dimensoes
+-- internas, areas de gravacao, tecnicas, faixas de folga configuradas).
+-- Executada com privilegio de postgres ela devolve, hoje:
+--
+--   produtos_ativos_total  = 8033
+--   produtos_com_compat    = 2151   (cobertura_compat_pct = 26.8)
+--   produtos_sem_compat    = 5882
+--   pip_total              = 1316   (pip_com_material = 1184, 90.0%)
+--   compat_total           = 10154  (tight 1459 / good 2197 / loose 6038)
+--   compat_recomendados    = 2054   (compat_recom_pct = 20.2)
+--
+-- Mas NENHUMA tela consegue le-la. Os GRANTs da view sao apenas:
+--
+--   postgres     : SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+--   service_role : SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER
+--
+-- Nao existe GRANT para authenticated nem para anon, e PostgREST atende o
+-- navegador como authenticated/anon. Resultado: trabalho de banco pronto e
+-- inalcancavel pela UI.
+--
+-- POR QUE ESTE GRANT NAO AMPLIA EXPOSICAO
+--
+-- A view tem security_invoker=true (confirmado em pg_class.reloptions), ou
+-- seja a RLS das tabelas de origem continua valendo para quem consulta. As 8
+-- tabelas que ela le ja estao todas acessiveis a authenticated, com politica
+-- SELECT permissiva, e todas negadas a anon:
+--
+--   included_packaging_print_areas   RLS on · auth_read_ippa (USING true)
+--   included_packaging_techniques    RLS on · auth_read_ipt (USING true)
+--   packaging_compatibility_config   RLS on · auth_read_packaging_compatibility_config (USING true)
+--   packagings                       RLS on · auth_read_packagings (USING true)
+--   product_included_packagings      RLS on · product_included_packagings_public_read (USING true)
+--   product_packaging_compatibility  RLS on · product_packaging_compatibility_public_read (USING true)
+--   products                         RLS on · products_authenticated_read (is_active AND NOT is_deleted ...)
+--   supplier_packagings              RLS on · auth_read_supplier_packagings (USING true)
+--
+-- Os mesmos numeros ja podem ser obtidos hoje por consulta tabela a tabela. O
+-- GRANT apenas evita que a conta seja feita no navegador. anon continua sem
+-- acesso, de proposito: nenhum dado de embalagem e publico.
+--
+-- Nao toca nenhuma linha de dado. Reversivel por
+-- supabase/rollbacks/20261206094800_rollback.sql.
+-- =============================================================================
+
+GRANT SELECT ON public.vw_packaging_health TO authenticated;
+
+COMMENT ON VIEW public.vw_packaging_health IS
+  'Snapshot agregado da saude de embalagem (cobertura de compatibilidade, materiais, dimensoes internas, areas de gravacao, tecnicas e faixas de folga). security_invoker=true: a RLS das tabelas de origem vale para quem consulta. Leitura liberada para authenticated em 2026-12-06 (migration 20261206094800) porque a view existia sem nenhum GRANT de aplicacao e por isso nenhuma tela conseguia le-la; anon permanece sem acesso. Consumida por /admin/embalagens.';

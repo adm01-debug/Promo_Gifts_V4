@@ -1,0 +1,40 @@
+-- Rollback de 20261222160000_espelhar_remocoes_de_funcoes_feitas_em_producao.sql
+--
+-- Esta migration e NO-OP em producao por desenho: as 9 funcoes que ela dropa
+-- ja nao existem no banco canonico (removidas fora do fluxo de migration). O
+-- ganho dela e so no replay completo (supabase db reset / branch de preview /
+-- ensaio de restauracao), que hoje nasce com 9 funcoes que producao nao tem.
+--
+-- Nao existe comando de reverter: desfazer significa RECRIAR as 9 funcoes, o que
+-- exige os corpos anteriores. Caminho de restauracao, se alguma delas passar a
+-- ser necessaria: reaplicar a migration que a criou originalmente (listada no
+-- cabecalho da migration) num ambiente descartavel, extrair o corpo vivo e
+-- escrever aqui o CREATE OR REPLACE correspondente. Funcoes espelhadas:
+--   create_default_print_areas_for_product(uuid)
+--   create_quote_version(uuid, text)
+--   fn_apply_asia_properties_to_product(uuid)
+--   fn_expire_product_novelties()
+--   get_color_filters()
+--   li_increment_api_usage(uuid, integer)
+--   populate_media_from_products()
+--   reset_credit_limits()
+--   update_media_timestamp()
+--
+-- Origem de cada uma (onde o corpo antigo continua recuperavel):
+--   create_default_print_areas_for_product -> 20250103070000_complete_catalog_structure.sql
+--   create_quote_version                   -> 20251228000005_quote_versioning.sql
+--   fn_apply_asia_properties_to_product    -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   fn_expire_product_novelties            -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   get_color_filters                      -> 20260109125132_c8eb2ca4-378d-455c-b380-0f1b3b55efd6.sql
+--   li_increment_api_usage                 -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   populate_media_from_products           -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--   reset_credit_limits                    -> 20250103090000_mockup_ai_complete.sql
+--   update_media_timestamp                 -> 20260513000000_reconcile_orphan_functions_from_prod.sql
+--
+-- NAO RECRIE fn_expire_product_novelties sem corrigir a causa: ela filtrava por
+-- products.created_at em vez de expires_at e expirou 6016 produtos validos
+-- indevidamente. Recriar como estava repete o estrago.
+--
+-- O proprio migration faz DROP condicional (so quando pg_depend mostra zero
+-- dependentes) e sem CASCADE, entao reaplicar e no-op.
+SELECT 1;

@@ -1,5 +1,62 @@
 {
-  "description": "PLANO_DBA E22 — allowlist de GRANTs de INSERT/UPDATE/DELETE para `anon` em tabelas `public`. Deliberadamente vazia: o P1 de 2026-07-16 fechou em 0 tabelas (docs/SCHEMA_REFERENCE.md §8.5) e não há exceção legítima conhecida. Qualquer entrada aqui reabre parte do P1 e deve ter justificativa auditável.",
+  "description": "PLANO_DBA E22 - allowlist de GRANTs de INSERT/UPDATE/DELETE para `anon` em tabelas `public`. Ate 2026-12-04 estava deliberadamente vazia (P1 de 2026-07-16). As 7 entradas abaixo nao sao grants amplos: sao INSERT nominal, reconcedido linha a linha pela migration 20261204233000, em tabelas cujo fluxo de captura e publico (visitante sem sessao) e cujo WITH CHECK da policy correspondente restringe o que o anonimo pode gravar. Qualquer tabela fora desta lista que reapareca com escrita reabre o P1. Referencia: docs/SCHEMA_REFERENCE.md §8.5.",
   "documented_in": "docs/SCHEMA_REFERENCE.md#8.5",
-  "grants": []
+  "grants": [
+    {
+      "table_name": "frontend_telemetry",
+      "privilege_type": "INSERT",
+      "reason": "erros e telemetria de visitante sem sessao (src/lib/error-reporter.ts:101, src/services/telemetryService.ts:121); 125.644 das 135.236 linhas sem user_id, ultima em 2026-12-05T02:04Z",
+      "policy": "frontend_telemetry_insert_anon (WITH CHECK: user_id IS NULL + limites de tamanho)",
+      "reviewed_at": "2026-12-05",
+      "migration": "20261205023000"
+    },
+    {
+      "table_name": "catalog_analytics",
+      "privilege_type": "INSERT",
+      "reason": "src/hooks/products/useProductAnalytics.ts:79 (visitante navegando catalogo)",
+      "policy": "anon_insert_catalog_analytics (WITH CHECK: user_id IS NULL)",
+      "reviewed_at": "2026-12-05",
+      "migration": "20261205023000"
+    },
+    {
+      "table_name": "product_views",
+      "privilege_type": "INSERT",
+      "reason": "src/hooks/products/useProductAnalytics.ts e intelligence/* (visitante vendo produto)",
+      "policy": "anon_can_insert_product_views (WITH CHECK: seller_id IS NULL)",
+      "reviewed_at": "2026-12-05",
+      "migration": "20261205023000"
+    },
+    {
+      "table_name": "search_analytics",
+      "privilege_type": "INSERT",
+      "reason": "src/components/search/useGlobalSearch.ts:783 (busca de visitante)",
+      "policy": "anon_can_insert_search_analytics (WITH CHECK: user_id IS NULL)",
+      "reviewed_at": "2026-12-05",
+      "migration": "20261205023000"
+    },
+    {
+      "table_name": "analytics_events",
+      "privilege_type": "INSERT",
+      "reason": "policy ae_insert_anon com WITH CHECK (user_id IS NULL); 3 linhas anonimas registradas em 2026-01-05",
+      "policy": "ae_insert_anon (WITH CHECK: user_id IS NULL)",
+      "reviewed_at": "2026-12-05",
+      "migration": "20261205023000"
+    },
+    {
+      "table_name": "kill_switch_hits",
+      "privilege_type": "INSERT",
+      "reason": "src/lib/external-db/kill-switch-telemetry.ts:67 (report de falha do fornecedor antes do login)",
+      "policy": "kill_switch_hits_insert_validated (WITH CHECK: switch_name/source NOT NULL, janela occurred_at, limites de tamanho)",
+      "reviewed_at": "2026-12-05",
+      "migration": "20261205023000"
+    },
+    {
+      "table_name": "favorite_item_reactions",
+      "privilege_type": "INSERT",
+      "reason": "reacao em lista de favoritos compartilhada (link publico com shared_token valido): o visitante sem sessao precisa poder gravar; a policy aplica DEFAULT PRIVILEGES de 2026-11-23 e restringe o INSERT",
+      "policy": "Public can insert reactions on shared lists (WITH CHECK: favorite_lists.shared_token NOT NULL e nao expirado)",
+      "reviewed_at": "2026-12-05",
+      "migration": "20261205023000"
+    }
+  ]
 }

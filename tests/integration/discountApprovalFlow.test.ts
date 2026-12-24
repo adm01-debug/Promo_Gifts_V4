@@ -275,7 +275,7 @@ describe("E2E: Admin aprova solicitação", () => {
 
     let success = false;
     await act(async () => {
-      success = await result.current.respondToApproval(REQUEST_ID, true, "Aprovado");
+      success = await result.current.respondToApproval(REQUEST_ID, true, "Aprovado", 1);
     });
 
     expect(success).toBe(true);
@@ -288,6 +288,7 @@ describe("E2E: Admin aprova solicitação", () => {
         _request_id: REQUEST_ID,
         _approved: true,
         _admin_notes: "Aprovado",
+        _expected_version: 1,
       },
     }]);
   });
@@ -301,7 +302,7 @@ describe("E2E: Admin aprova solicitação", () => {
 
     let success = true;
     await act(async () => {
-      success = await result.current.respondToApproval(REQUEST_ID, true, "Aprovado");
+      success = await result.current.respondToApproval(REQUEST_ID, true, "Aprovado", 1);
     });
 
     expect(success).toBe(false);
@@ -326,7 +327,7 @@ describe("E2E: Admin rejeita solicitação", () => {
 
     let success = false;
     await act(async () => {
-      success = await result.current.respondToApproval(REQUEST_ID, false, "Margem insuficiente");
+      success = await result.current.respondToApproval(REQUEST_ID, false, "Margem insuficiente", 1);
     });
 
     expect(success).toBe(true);
@@ -339,6 +340,7 @@ describe("E2E: Admin rejeita solicitação", () => {
         _request_id: REQUEST_ID,
         _approved: false,
         _admin_notes: "Margem insuficiente",
+        _expected_version: 1,
       },
     }]);
   });

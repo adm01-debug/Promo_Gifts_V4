@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Palette, Settings, DollarSign, FolderOpen, Layers, Package } from 'lucide-react';
+import { EngravingHealthHeader } from '@/components/engraving/EngravingHealthHeader';
 import { TechniquesPanel } from '@/components/engraving/TechniquesPanel';
 import { PricingPanel } from '@/components/engraving/PricingPanel';
+import { OfficialPriceTablesPanel } from '@/components/engraving/OfficialPriceTablesPanel';
 import { ProductGroupsManager } from '@/components/admin/ProductGroupsManager';
 import { GroupPersonalizationManager } from '@/components/admin/GroupPersonalizationManager';
 import { ProductPersonalizationManager } from '@/components/admin/personalization-manager';
@@ -20,6 +22,7 @@ export function EngravingRegistrationContent() {
         path="/gravacoes"
         noIndex
       />
+      <EngravingHealthHeader />
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full max-w-4xl grid-cols-6">
           <TabsTrigger value="techniques" className="flex items-center gap-2">
@@ -52,7 +55,8 @@ export function EngravingRegistrationContent() {
           <TechniquesPanel />
         </TabsContent>
 
-        <TabsContent value="pricing">
+        <TabsContent value="pricing" className="space-y-4">
+          <OfficialPriceTablesPanel />
           <PricingPanel />
         </TabsContent>
 

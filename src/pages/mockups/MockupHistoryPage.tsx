@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedFrom } from '@/lib/supabase-untyped';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +22,7 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { useDebounce } from '@/hooks/common';
 import { MockupHistorySkeleton } from '@/components/loading/ModernSkeletons';
 import { DiagnosticProfiler } from '@/components/dev/DiagnosticProfiler';
-import { deleteMockupFromDb } from '@/hooks/mockup/mockupGenerationService';
+import { deleteMockupFromDb, resolveMockupFieldUrl } from '@/hooks/mockup/mockupGenerationService';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -65,9 +65,10 @@ export default function MockupHistoryPage() {
     queryKey: ['mockup-history', userId, page, debouncedSearch],
     queryFn: async () => {
       if (!userId) return { mockups: [], totalCount: 0 };
-      let query = supabase
-        .from('generated_mockups')
+      // `deleted_at` ainda não está nos types gerados: untypedFrom permite filtrar a lixeira (L1164).
+      let query = untypedFrom('generated_mockups')
         .select('*', { count: 'exact' })
+        .is('deleted_at', null)
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .range((page - 1) * pageSize, page * pageSize - 1);
@@ -85,18 +86,24 @@ export default function MockupHistoryPage() {
       const { data: queryData, error, count } = await query;
       if (error) throw error;
       // Map area_config JSONB fields into the flat shape the component uses.
-      const mockups = (queryData ?? []).map((row) => {
-        const cfg = (row.area_config ?? {}) as Record<string, unknown>;
-        return {
-          ...row,
-          client_name: (cfg.clientName as string | null) ?? null,
-          location_name: row.area_name ?? null,
-          logo_width_cm: (cfg.logoWidth as number | null) ?? null,
-          logo_height_cm: (cfg.logoHeight as number | null) ?? null,
-          colors_count: (cfg.colorsCount as number | null) ?? null,
-          layout_url: null,
-        } as unknown as GeneratedMockup;
-      });
+      // P0 #5: bucket mockup-assets privado — mockup_url guardado pode ser URL
+      // pública legada ou já assinada (expirável); sempre re-assina na leitura.
+      const mockups = await Promise.all(
+        (queryData ?? []).map(async (row) => {
+          const cfg = (row.area_config ?? {}) as Record<string, unknown>;
+          const mockupUrl = await resolveMockupFieldUrl(row.mockup_url);
+          return {
+            ...row,
+            mockup_url: mockupUrl ?? row.mockup_url,
+            client_name: (cfg.clientName as string | null) ?? null,
+            location_name: row.area_name ?? null,
+            logo_width_cm: (cfg.logoWidth as number | null) ?? null,
+            logo_height_cm: (cfg.logoHeight as number | null) ?? null,
+            colors_count: (cfg.colorsCount as number | null) ?? null,
+            layout_url: null,
+          } as unknown as GeneratedMockup;
+        }),
+      );
       return { mockups, totalCount: count || 0 };
     },
     enabled: !!userId,

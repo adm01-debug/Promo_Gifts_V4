@@ -120,3 +120,51 @@ export const QUOTE_FIELD_LABELS: Record<string, string> = {
 
 export type QuoteFormData = z.infer<typeof quoteFormSchema>;
 export type QuoteItemData = z.infer<typeof quoteItemSchema>;
+
+/**
+ * Quantidade mínima de pedido (MOQ) do fornecedor.
+ *
+ * O catálogo já traz `min_quantity` por produto e o builder usa esse valor como
+ * quantidade inicial ao adicionar o item (`useQuoteItems.addProductWithColor`),
+ * mas nada impedia o vendedor de baixar a quantidade abaixo do mínimo e enviar a
+ * proposta — o pedido não podia ser produzido pelo preço cotado.
+ */
+export interface MinQuantityViolation {
+  productName: string;
+  quantity: number;
+  minQuantity: number;
+}
+
+export function findItemsBelowMinQuantity(
+  items: readonly {
+    product_name?: string | null;
+    quantity: number;
+    min_quantity?: number | null;
+  }[],
+): MinQuantityViolation[] {
+  const violations: MinQuantityViolation[] = [];
+  for (const item of items) {
+    const min = item.min_quantity;
+    // Mínimo ausente ou <= 1 não restringe nada.
+    if (typeof min !== 'number' || !Number.isFinite(min) || min <= 1) continue;
+    const quantity = Number(item.quantity);
+    if (!Number.isFinite(quantity) || quantity >= min) continue;
+    violations.push({
+      productName: item.product_name?.trim() || 'Item sem nome',
+      quantity,
+      minQuantity: Math.floor(min),
+    });
+  }
+  return violations;
+}
+
+export function formatMinQuantityViolations(
+  violations: readonly MinQuantityViolation[],
+): string {
+  return violations
+    .map(
+      (violation) =>
+        `"${violation.productName}" pede no mínimo ${violation.minQuantity} (no orçamento: ${violation.quantity})`,
+    )
+    .join('; ');
+}

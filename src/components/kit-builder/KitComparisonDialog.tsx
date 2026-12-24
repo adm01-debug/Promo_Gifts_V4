@@ -32,7 +32,7 @@ interface KitItemData {
   [key: string]: unknown;
 }
 
-interface KitForComparison {
+export interface KitForComparison {
   id: string;
   name: string;
   kit_type: string;
@@ -45,6 +45,48 @@ interface KitForComparison {
   personalization_price: number;
   total_price: number;
   volume_usage_percent: number;
+  /** Plano de volumes do frete (etapa 53): caixas usadas por código e peso bruto. */
+  freight?: {
+    boxesByCode?: Record<string, number>;
+    grossWeightG?: number;
+  } | null;
+}
+
+const KIT_TYPE_LABELS: Record<string, string> = {
+  montado: 'Montado',
+  original: 'Original',
+  simples: 'Simples',
+};
+
+/** Converte a linha de `custom_kits` no payload do diálogo (campos já existentes na tabela). */
+export function toComparisonKit(k: {
+  id: string;
+  name: string;
+  kit_type: string | null;
+  status: string;
+  box_data: Record<string, unknown> | null;
+  items_data: Record<string, unknown>[];
+  kit_quantity: number;
+  box_price: number;
+  items_price: number;
+  personalization_price: number;
+  total_price: number;
+  volume_usage_percent: number;
+}): KitForComparison {
+  return {
+    id: k.id,
+    name: k.name,
+    kit_type: k.kit_type ?? 'standard',
+    status: k.status,
+    box_data: (k.box_data ?? {}) as KitBoxData,
+    items_data: k.items_data ?? [],
+    kit_quantity: Number(k.kit_quantity) || 0,
+    box_price: Number(k.box_price) || 0,
+    items_price: Number(k.items_price) || 0,
+    personalization_price: Number(k.personalization_price) || 0,
+    total_price: Number(k.total_price) || 0,
+    volume_usage_percent: Number(k.volume_usage_percent) || 0,
+  };
 }
 
 interface KitComparisonDialogProps {
@@ -81,13 +123,7 @@ export function KitComparisonDialog({ open, onOpenChange, kits }: KitComparisonD
     {
       label: 'Tipo',
       icon: <Box className="h-3.5 w-3.5" />,
-      getValue: (k: KitForComparison) =>
-        (
-          ({ montado: 'Montado', original: 'Original', simples: 'Simples' }) as Record<
-            string,
-            string
-          >
-        )[k.kit_type] || k.kit_type,
+      getValue: (k: KitForComparison) => KIT_TYPE_LABELS[k.kit_type] || k.kit_type,
     },
     {
       label: 'Embalagem',
@@ -112,6 +148,22 @@ export function KitComparisonDialog({ open, onOpenChange, kits }: KitComparisonD
       label: 'Ocupação',
       icon: null,
       getValue: (k: KitForComparison) => `${Math.round(Number(k.volume_usage_percent))}%`,
+    },
+    {
+      label: 'Volumes',
+      icon: null,
+      getValue: (k: KitForComparison) => {
+        const byCode = k.freight?.boxesByCode;
+        if (!byCode || Object.keys(byCode).length === 0) return '—';
+        const summary = Object.entries(byCode)
+          .sort(([codeA], [codeB]) => codeA.localeCompare(codeB))
+          .map(([code, quantas]) => `${quantas}× ${code}`)
+          .join(' + ');
+        const grossG = k.freight?.grossWeightG;
+        if (typeof grossG !== 'number') return summary;
+        const peso = grossG >= 1000 ? `${(grossG / 1000).toFixed(1)}kg` : `${grossG}g`;
+        return `${summary} · ${peso}`;
+      },
     },
     { label: 'Qtd Kits', icon: null, getValue: (k: KitForComparison) => `${k.kit_quantity}` },
     {

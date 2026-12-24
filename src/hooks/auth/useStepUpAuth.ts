@@ -39,11 +39,23 @@ const INITIAL_STATE: StepUpState = {
   error: null,
 };
 
+/**
+ * Códigos que a edge devolve e que não podem chegar crus na tela.
+ * `otp_email_dispatch_failed` existe desde 2026-12-02: antes, quando o envio do
+ * OTP falhava, a edge devolvia 200 e o usuário ficava esperando um código que
+ * nunca foi enviado.
+ */
+const ERRO_LEGIVEL: Record<string, string> = {
+  otp_email_dispatch_failed:
+    'Não conseguimos enviar o código de confirmação para o seu e-mail. Tente de novo em instantes; se continuar, avise o administrador.',
+  challenge_failed: 'Não foi possível iniciar a verificação. Tente de novo.',
+};
+
 function readError(data: unknown, fallback: string): string {
   if (data && typeof data === 'object') {
     const obj = data as { error?: unknown; message?: unknown };
-    if (typeof obj.error === 'string') return obj.error;
-    if (typeof obj.message === 'string') return obj.message;
+    if (typeof obj.error === 'string') return ERRO_LEGIVEL[obj.error] ?? obj.error;
+    if (typeof obj.message === 'string') return ERRO_LEGIVEL[obj.message] ?? obj.message;
   }
   return fallback;
 }

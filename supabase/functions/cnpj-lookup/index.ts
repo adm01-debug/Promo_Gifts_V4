@@ -10,12 +10,17 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 // BUG-014 FIX: import resolveCredential for SSOT credential resolution.
 import { resolveCredential } from '../_shared/credentials.ts';
 
+// CNPJ alfanumérico (Receita, jul/2026): 12 primeiras posições 0-9A-Z, DVs
+// numéricos. A CNPJÁ aceita o documento nesse formato.
 const CnpjBodySchema = z.object({
   cnpj: z
     .string()
     .min(1, 'CNPJ é obrigatório')
-    .transform((v) => v.replace(/\D/g, ''))
-    .refine((v) => v.length === 14, 'CNPJ deve ter 14 dígitos'),
+    .transform((v) => v.toUpperCase().replace(/[^0-9A-Z]/g, ''))
+    .refine(
+      (v) => /^[0-9A-Z]{12}[0-9]{2}$/.test(v),
+      'CNPJ deve ter 14 caracteres (2 últimos numéricos)',
+    ),
 });
 
 Deno.serve(async (req) => {
@@ -86,9 +91,25 @@ Deno.serve(async (req) => {
       });
     }
 
-    const response = await fetchWithBreaker('cnpja', `https://api.cnpja.com/office/${cnpjDigits}`, {
-      headers: { Authorization: apiKey },
-    });
+    // Consulta interativa (formulario de cadastro): 10s e o teto que o vendedor
+    // espera. Sem `signal` do chamador o fetchWithBreaker usa os 15s do servico e
+    // repete o timeout mais 2x ? um upstream pendurado segurava o form por ~46s.
+    let response: Response;
+    try {
+      response = await fetchWithBreaker('cnpja', `https://api.cnpja.com/office/${cnpjDigits}`, {
+        headers: { Authorization: apiKey },
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch (fetchErr) {
+      const name = (fetchErr as Error)?.name;
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        return new Response(
+          JSON.stringify({ error: 'Consulta de CNPJ demorou demais (10s). Tente novamente.' }),
+          { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        );
+      }
+      throw fetchErr;
+    }
 
     if (!response.ok) {
       // BUG-A06 FIX: Read AND use the error body instead of silently discarding it.

@@ -246,15 +246,41 @@ Deno.serve(async (req) => {
     .select("id")
     .maybeSingle();
 
-  // conflito de idempotência (unique violation)
+  // conflito de idempotência (unique violation): pode ser duplicado real
+  // (já aplicado com sucesso) ou reenvio do CRM após um 500 nosso — nesse
+  // caso a linha existente tem result="error" e precisa ser reprocessada,
+  // não descartada (senão o evento se perde até alguém rodar reprocess
+  // manualmente em crm-callback-reprocess).
+  let eventId: string | undefined;
   if (insertRes.error && (insertRes.error as any).code === "23505") {
-    log.info("crm_callback_duplicate", ctx);
-    return log.respond(json(200, { status: "duplicate_ignored" }));
-  }
-  // CHECK constraint violation (event_type fora da whitelist do banco).
-  // Só chega aqui se whitelist do código e do DB divergirem — sinaliza
-  // drift de schema e devolve 422 (semantic) em vez de 500 opaco.
-  if (insertRes.error && (insertRes.error as any).code === "23514") {
+    const existing = await supabase
+      .from("crm_callback_events")
+      .select("id, result")
+      .eq("external_quote_id", body.external_quote_id)
+      .eq("event_type", body.event_type)
+      .eq("occurred_at", body.occurred_at)
+      .maybeSingle();
+
+    if (existing.error || !existing.data) {
+      log.error("crm_callback_duplicate_lookup_failed", { ...ctx, err: existing.error });
+      return log.respond(json(500, { error: "internal_error", message: "duplicate_lookup_failed" }));
+    }
+
+    if (existing.data.result !== "error") {
+      log.info("crm_callback_duplicate", ctx);
+      return log.respond(json(200, { status: "duplicate_ignored" }));
+    }
+
+    log.info("crm_callback_retry_after_error", { ...ctx, event_id: existing.data.id });
+    await supabase
+      .from("crm_callback_events")
+      .update({ result: "applied", error_message: null })
+      .eq("id", existing.data.id);
+    eventId = existing.data.id as string;
+  } else if (insertRes.error && (insertRes.error as any).code === "23514") {
+    // CHECK constraint violation (event_type fora da whitelist do banco).
+    // Só chega aqui se whitelist do código e do DB divergirem — sinaliza
+    // drift de schema e devolve 422 (semantic) em vez de 500 opaco.
     log.error("crm_callback_check_violation", {
       ...ctx,
       constraint: (insertRes.error as any).details ?? null,
@@ -266,12 +292,12 @@ Deno.serve(async (req) => {
         hint: "event_type rejeitado pelo CHECK do banco — schema drift entre edge e DB.",
       }),
     );
-  }
-  if (insertRes.error) {
+  } else if (insertRes.error) {
     log.error("crm_callback_insert_failed", { ...ctx, err: insertRes.error });
     return log.respond(json(500, { error: "internal_error", message: "audit_insert_failed" }));
+  } else {
+    eventId = insertRes.data?.id as string | undefined;
   }
-  const eventId = insertRes.data?.id as string | undefined;
 
   // 5) aplicar efeito no quotes via RPC fn_apply_crm_callback
   // fix_version=2026-07-09-rcb-build6 ANTI-REGRESSÃO

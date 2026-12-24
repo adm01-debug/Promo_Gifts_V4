@@ -162,13 +162,25 @@ Pipeline recomendado:
 
 ## 8) Checklist de adoção
 
-- [ ] Existe fábrica determinística única para IDs/datas.
-- [ ] Todo teste usa namespace por `RUN_ID + WORKER_ID`.
-- [ ] Reset é idempotente e validado por asserts.
-- [ ] Smoke usa dataset mínimo isolado.
-- [ ] Full usa dataset extensivo separado do smoke.
-- [ ] Não há `waitForTimeout` para sincronização funcional.
-- [ ] Flakes em retry geram ticket automático de estabilização.
+- [x] Existe fábrica determinística única para IDs/datas — `tests/factory/index.ts`
+      (`testId`, `testUuid`, `testEmail`, `testCode`, relógio congelável via `setClock`/`TEST_FIXED_NOW`).
+- [x] Todo teste usa namespace por `RUN_ID + WORKER_ID` — `namespacePrefix()` compõe
+      `${TEST_RUN_ID}-w${TEST_WORKER_ID}`; `TEST_RUN_ID` ausente vira id memoizado por processo,
+      então duas chamadas no mesmo teste nunca divergem.
+- [x] Reset é idempotente e validado por asserts — `resetTargets()` devolve só o que carrega o
+      namespace desta run/worker; `belongsToNamespace()` é o assert correspondente.
+- [x] Smoke usa dataset mínimo isolado — `TEST_DATASET` default `smoke`, `datasetSize() === 1`.
+- [x] Full usa dataset extensivo separado do smoke — `TEST_DATASET=full`, `datasetSize() === 25`;
+      `buildRecords()` respeita o dataset ativo.
+- [ ] Não há `waitForTimeout` para sincronização funcional — **317 ocorrências** medidas
+      (`grep -rn waitForTimeout --include=*.ts --include=*.tsx src/ tests/ e2e/ | wc -l`).
+      A infraestrutura determinística já existe (`e2e/helpers/waits.ts`: `waitForTestIdVisible`,
+      `pollUntil`, `waitForPageReady`); a migração caso a caso segue aberta.
+- [ ] Flakes em retry geram ticket automático de estabilização — fora do escopo da fábrica de dados.
+
+> **Contrato coberto por teste:** `tests/factory/factory.test.ts` (24 casos) prova isolamento entre
+> workers e entre execuções, estabilidade intracorrida, formato de UUID v4, relógio congelável e
+> separação smoke × full.
 
 ---
 

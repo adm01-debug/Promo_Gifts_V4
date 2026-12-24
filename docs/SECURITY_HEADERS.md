@@ -53,13 +53,14 @@ em mesmo-origem:
 Defesa principal contra XSS:
 
 - `default-src 'self'`: por padrão, só carrega de promogifts.com.br
-- `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.gpteng.co https://vercel.live https://*.vercel.app`
+- `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://*.vercel.app`
   - `unsafe-inline` + `unsafe-eval` são necessários por React + Vite dev/prod
-  - Whitelist: gpteng (Lovable dev tools), Vercel preview
+  - Whitelist: Vercel preview. `cdn.gpteng.co` (editor Lovable) foi removido — o app publicado nao usa
 - `connect-src` whitelist:
   - `*.supabase.co wss://*.supabase.co` (DB)
   - `*.ingest.sentry.io *.glitchtip.io` (error monitoring)
   - `*.elevenlabs.io wss://*.elevenlabs.io` (voice features)
+  - `viacep.com.br` (autofill de CEP em `src/utils/viacep.ts`)
   - `api.cnpja.com` (CNPJ lookup)
   - `*.bitrix24.com.br *.bitrix24.com` (CRM integration)
 - `frame-ancestors 'none'`: ninguém pode embed esse site
@@ -81,12 +82,15 @@ npm run build && npx serve dist/  # check via curl -I
 curl -sI https://www.promogifts.com.br/ | grep -iE 'content-security|x-frame|permissions-policy'
 ```
 
-## CI guard (futuro)
+## CI guard
 
-Sugestão: criar `scripts/check-security-headers.mjs` que:
-1. Parse `vercel.json` e `public/_headers`
-2. Falha CI se houver divergência entre eles
-3. Falha CI se algum header essencial sumir
+`scripts/check-security-headers.mjs` (ligado em `.github/workflows/ssot-supabase.yml`, job
+`ssot-gates`, passo "Gate 3 — headers de segurança"):
+1. Parse `vercel.json` (fonte autoritativa) e `public/_headers` (espelho documental)
+2. Falha CI se o valor de um header essencial divergir entre os dois arquivos
+3. Falha CI se algum dos 6 headers essenciais sumir de qualquer um dos lados
+
+Rodar localmente: `npm run check:security-headers`. Testes: `tests/scripts/check-security-headers.test.mjs`.
 
 ## Histórico de mudanças significativas
 

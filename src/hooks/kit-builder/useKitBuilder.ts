@@ -1,11 +1,11 @@
-import { getKitValidationErrors } from '@/lib/kit-builder/validate-composition';
+import { getKitValidationIssues } from '@/lib/kit-builder/validate-composition';
 /**
  * Kit Builder Hook
  * Gerencia o estado completo do montador de kits
  * Queries are isolated in useKitBuilderQueries to prevent React fiber corruption.
  */
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import {
   type KitBox,
@@ -29,9 +29,22 @@ import {
   checkItemFits,
   calculateTotalKitPrice,
 } from '@/lib/kit-builder';
+import {
+  checkKitItemReplacement,
+  replaceKitItemLine,
+  carryPersonalizationToReplacement,
+} from '@/lib/kit-builder/replace-item';
+import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-composition';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
 import type { KitOrigin } from '@/lib/kit-builder/types';
+import {
+  canAdvanceFromStep,
+  canGoToStep,
+  getWizardSteps,
+  type StepAdvanceContext,
+} from '@/hooks/kit-builder/wizard-navigation';
+import { usePersonalizationReview } from '@/hooks/kit-builder/personalization-review';
 
 // ============================================
 // HOOK PRINCIPAL
@@ -67,7 +80,15 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
   const [currentStep, setCurrentStep] = useState<KitBuilderStep>(
     initialFlow === 'items-first' ? 'items' : 'box',
   );
-  const [personalizationReviewed, setPersonalizationReviewed] = useState(false);
+  const {
+    personalizationReviewed,
+    personalizationEverReviewed,
+    markReviewed,
+    resetReview,
+    setItemPersonalization,
+    setBoxPersonalization,
+    replacePersonalization,
+  } = usePersonalizationReview(personalization, setPersonalization, selectedItems);
   const [kitOrigin, setKitOrigin] = useState<KitOrigin | undefined>(undefined);
 
   // Queries isoladas em hook separado
@@ -111,7 +132,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       kitQuantity,
     );
 
-    const validationErrors = getKitValidationErrors({
+    const validationIssues = getKitValidationIssues({
+      name: kitName,
       box: selectedBox,
       items: selectedItems,
       personalization,
@@ -119,6 +141,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       volumeUsagePercent,
       itemsWeight,
     });
+    const validationErrors = validationIssues.map((issue) => issue.message);
 
     return {
       name: kitName,
@@ -139,6 +162,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       totalPrice: pricing.total,
       isValid: validationErrors.length === 0,
       validationErrors,
+      validationIssues,
     };
   }, [
     kitName,
@@ -160,26 +184,23 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     return steps;
   }, [selectedBox, selectedItems.length, personalizationReviewed]);
 
+  const stepAdvanceContext = useMemo(
+    (): StepAdvanceContext => ({
+      hasBox: selectedBox !== null,
+      selectedItemsCount: selectedItems.length,
+      volumeUsagePercent: kitState.volumeUsagePercent,
+      hasIncompatibleItem:
+        kitState.validationIssues?.some((issue) => issue.code === 'item_incompatible') ?? false,
+      hasPersonalizationIssue:
+        kitState.validationIssues?.some((issue) => issue.target === 'personalization') ?? false,
+      hasNonPersonalizationIssue:
+        kitState.validationIssues?.some((issue) => issue.target !== 'personalization') ?? false,
+    }),
+    [selectedBox, selectedItems.length, kitState],
+  );
+
   const wizardState = useMemo((): KitBuilderWizardState => {
-    let canProceed = false;
-    switch (currentStep) {
-      case 'box':
-        canProceed = selectedBox !== null;
-        break;
-      case 'items':
-        canProceed =
-          selectedItems.length > 0 &&
-          (!selectedBox ||
-            (kitState.volumeUsagePercent <= 100 &&
-              !kitState.validationErrors.some((error) => error.includes('não é compatível'))));
-        break;
-      case 'personalization':
-        canProceed = kitState.isValid;
-        break;
-      case 'summary':
-        canProceed = kitState.isValid;
-        break;
-    }
+    const canProceed = canAdvanceFromStep(currentStep, stepAdvanceContext);
 
     return {
       currentStep,
@@ -187,15 +208,35 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       canProceed,
       flow,
     };
-  }, [currentStep, completedSteps, selectedBox, selectedItems, kitState, flow]);
+  }, [currentStep, completedSteps, stepAdvanceContext, flow]);
 
   // ============================================
   // AÇÕES
   // ============================================
 
-  const selectBox = useCallback((box: KitBox) => {
-    setSelectedBox(box);
-  }, []);
+  const selectBox = useCallback(
+    (box: KitBox) => {
+      const changedBox = selectedBox?.id !== box.id;
+      setSelectedBox(box);
+      if (!changedBox) return;
+      // Trocar a embalagem invalida a personalização cotada para a anterior: a
+      // área, a técnica e o preço foram calculados para outro produto. Manter a
+      // configuração fazia o orçamento cobrar gravação de uma área que não
+      // existe na caixa nova. O gate de `validate-composition` volta a exigir
+      // técnica, área e preço antes de revisar.
+      const { techniqueId, positionCode, positionName, position } = personalization.box;
+      if (!techniqueId && !positionCode && !positionName && !position) return;
+      toast.warning('Personalização da caixa precisa ser refeita', {
+        description:
+          'A área, a técnica e o preço da gravação são da embalagem anterior e não valem para esta.',
+      });
+      setPersonalization((current) => ({
+        ...current,
+        box: { enabled: current.box.enabled, artworkUrl: current.box.artworkUrl },
+      }));
+    },
+    [selectedBox, personalization.box],
+  );
 
   const clearBox = useCallback(() => {
     setSelectedBox(null);
@@ -272,12 +313,78 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     [selectedBox, selectedItems],
   );
 
+  /** Troca a linha preservando quantidade e arte; antes (remove+add) voltava a 1 un. e perdia a arte. */
+  const replaceItem = useCallback(
+    (oldItemId: string, newItem: KitItem): CompatibilityResult => {
+      const result = checkKitItemReplacement(selectedItems, selectedBox, oldItemId, newItem);
+      if (!result.fits) return result;
+
+      setSelectedItems((prev) => replaceKitItemLine(prev, oldItemId, newItem));
+      setPersonalization((prev) => carryPersonalizationToReplacement(prev, oldItemId, newItem));
+      return result;
+    },
+    [selectedBox, selectedItems],
+  );
+
+  // Espelhos para `removeItem` poder desfazer sem depender da identidade dos
+  // estados (manter deps vazias evita invalidar memoizacoes a cada digitacao).
+  const selectedItemsRef = useRef(selectedItems);
+  selectedItemsRef.current = selectedItems;
+  const personalizationRef = useRef(personalization);
+  personalizationRef.current = personalization;
+
+  /**
+   * ACH-073: reduzir a quantidade de 1 remove a linha e a personalizacao dela sem
+   * aviso. O item volta para a posicao original e a personalizacao e restaurada
+   * quando o vendedor escolhe "Desfazer" no toast.
+   */
   const removeItem = useCallback((itemId: string) => {
     const matchesLine = (item: KitItem) => getKitItemLineId(item) === itemId;
+    const index = selectedItemsRef.current.findIndex(matchesLine);
+    const removedItem = index >= 0 ? selectedItemsRef.current[index] : undefined;
+    // Snapshots antigos chaveiam a personalizacao pelo id do produto; limpar as duas
+    // chaves evita configuracao orfa no rascunho.
+    const clearedKeys = removedItem
+      ? Array.from(new Set([itemId, removedItem.id, removedItem.lineId].filter(Boolean) as string[]))
+      : [itemId];
+    const removedPersonalization: Record<string, KitItemPersonalization> = {};
+    clearedKeys.forEach((key) => {
+      const config = personalizationRef.current.items[key];
+      if (config) removedPersonalization[key] = config;
+    });
+
     setSelectedItems((prev) => prev.filter((item) => !matchesLine(item)));
     setPersonalization((prev) => {
-      const { [itemId]: _removedLine, ...rest } = prev.items;
-      return { ...prev, items: rest };
+      const nextItems = { ...prev.items };
+      clearedKeys.forEach((key) => delete nextItems[key]);
+      return { ...prev, items: nextItems };
+    });
+
+    if (!removedItem) return;
+
+    const restoredKeys = Object.keys(removedPersonalization);
+
+    toast('Item removido', {
+      description: restoredKeys.length > 0
+        ? 'A personalizacao configurada foi removida junto.'
+        : undefined,
+      action: {
+        label: 'Desfazer',
+        onClick: () => {
+          setSelectedItems((prev) => {
+            if (prev.some(matchesLine)) return prev;
+            const next = [...prev];
+            next.splice(Math.min(index, next.length), 0, removedItem);
+            return next;
+          });
+          if (restoredKeys.length > 0) {
+            setPersonalization((prev) => ({
+              ...prev,
+              items: { ...prev.items, ...removedPersonalization },
+            }));
+          }
+        },
+      },
     });
   }, []);
 
@@ -406,59 +513,30 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     });
   }, []);
 
-  const setItemPersonalization = useCallback(
-    (itemId: string, config: KitItemPersonalization) => {
-      const selectedItem =
-        selectedItems.find((item) => getKitItemLineId(item) === itemId) ??
-        selectedItems.find((item) => item.id === itemId);
-      const canonicalLineId = selectedItem ? getKitItemLineId(selectedItem) : itemId;
-      setPersonalization((prev) => ({
-        ...prev,
-        items: {
-          ...prev.items,
-          [canonicalLineId]: config,
-        },
-      }));
-    },
-    [selectedItems],
-  );
-
-  const setBoxPersonalization = useCallback((config: KitItemPersonalization) => {
-    setPersonalization((prev) => ({
-      ...prev,
-      box: config,
-    }));
-  }, []);
-
   const goToStep = useCallback(
     (step: KitBuilderStep) => {
-      if (step !== currentStep && !completedSteps.includes(step)) return;
+      // Personalização já revisada segue navegável mesmo pendente (ex.: volta de "Trocar item").
+      const reachable =
+        canGoToStep(step, currentStep, completedSteps, flow) ||
+        (step === 'personalization' && personalizationEverReviewed);
+      if (!reachable) return;
       setCurrentStep(step);
     },
-    [completedSteps, currentStep],
+    [completedSteps, currentStep, flow, personalizationEverReviewed],
   );
 
   const nextStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
-    const canAdvance =
-      (currentStep === 'box' && selectedBox !== null) ||
-      (currentStep === 'items' && selectedItems.length > 0 && (!selectedBox || kitState.isValid)) ||
-      currentStep === 'personalization';
+    const canAdvance = canAdvanceFromStep(currentStep, stepAdvanceContext);
     if (canAdvance && currentIndex < steps.length - 1) {
-      if (currentStep === 'personalization') setPersonalizationReviewed(true);
+      if (currentStep === 'personalization') markReviewed();
       setCurrentStep(steps[currentIndex + 1]);
     }
-  }, [currentStep, flow, selectedBox, selectedItems.length, kitState.isValid]);
+  }, [currentStep, flow, stepAdvanceContext, markReviewed]);
 
   const prevStep = useCallback(() => {
-    const steps: KitBuilderStep[] =
-      flow === 'items-first'
-        ? ['items', 'box', 'personalization', 'summary']
-        : ['box', 'items', 'personalization', 'summary'];
+    const steps = getWizardSteps(flow);
     const currentIndex = steps.indexOf(currentStep);
     if (currentIndex > 0) {
       setCurrentStep(steps[currentIndex - 1]);
@@ -483,24 +561,33 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     setKitQuantityState(1);
     setNotes('');
     setIdentity({ color: '#3B82F6', icon: 'Package', tag: '', description: '', isFavorite: false });
-    setPersonalizationReviewed(false);
+    resetReview();
     setCurrentStep(flow === 'items-first' ? 'items' : 'box');
-  }, [flow]);
+  }, [flow, resetReview]);
 
-  const startNewFlow = useCallback((nextFlow: KitBuilderFlow, origin?: KitOrigin) => {
-    setKitName('');
-    setKitType('montado');
-    setSelectedBox(null);
-    setSelectedItems([]);
-    setPersonalization({ box: { enabled: false }, items: {} });
-    setKitQuantityState(1);
-    setNotes('');
-    setIdentity({ color: '#3B82F6', icon: 'Package', tag: '', description: '', isFavorite: false });
-    setPersonalizationReviewed(false);
-    setKitOrigin(origin);
-    setFlow(nextFlow);
-    setCurrentStep(nextFlow === 'items-first' ? 'items' : 'box');
-  }, []);
+  const startNewFlow = useCallback(
+    (nextFlow: KitBuilderFlow, origin?: KitOrigin) => {
+      setKitName('');
+      setKitType('montado');
+      setSelectedBox(null);
+      setSelectedItems([]);
+      setPersonalization({ box: { enabled: false }, items: {} });
+      setKitQuantityState(1);
+      setNotes('');
+      setIdentity({
+        color: '#3B82F6',
+        icon: 'Package',
+        tag: '',
+        description: '',
+        isFavorite: false,
+      });
+      resetReview();
+      setKitOrigin(origin);
+      setFlow(nextFlow);
+      setCurrentStep(nextFlow === 'items-first' ? 'items' : 'box');
+    },
+    [resetReview],
+  );
 
   /** Load a saved kit (from custom_kits JSONB snapshots) into the wizard */
   const loadKit = useCallback(
@@ -550,29 +637,32 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       if (data.flow === 'box-first' || data.flow === 'items-first') {
         setFlow(data.flow);
       }
-      setPersonalizationReviewed(true);
+      markReviewed();
       setCurrentStep('summary');
     },
-    [],
+    [markReviewed],
   );
 
   /**
    * Restaura um snapshot completo (undo/redo). Diferente de `loadKit`, NÃO
    * força o passo "summary" — undo/redo preserva o passo atual do usuário.
    */
-  const restoreKitSnapshot = useCallback((snap: KitSnapshot) => {
-    setKitName(snap.name);
-    setKitType(snap.kitType);
-    setSelectedBox(snap.box);
-    setSelectedItems(snap.items.map(normalizeKitItemLine));
-    setPersonalization(snap.personalization ?? { box: { enabled: false }, items: {} });
-    setKitQuantityState(
-      Number.isSafeInteger(snap.kitQuantity) && snap.kitQuantity > 0 ? snap.kitQuantity : 1,
-    );
-    setNotes(snap.notes || '');
-    if (snap.identity) setIdentity(snap.identity);
-    if (snap.flow === 'box-first' || snap.flow === 'items-first') setFlow(snap.flow);
-  }, []);
+  const restoreKitSnapshot = useCallback(
+    (snap: KitSnapshot) => {
+      setKitName(snap.name);
+      setKitType(snap.kitType);
+      setSelectedBox(snap.box);
+      setSelectedItems(snap.items.map(normalizeKitItemLine));
+      replacePersonalization(snap.personalization ?? { box: { enabled: false }, items: {} });
+      setKitQuantityState(
+        Number.isSafeInteger(snap.kitQuantity) && snap.kitQuantity > 0 ? snap.kitQuantity : 1,
+      );
+      setNotes(snap.notes || '');
+      if (snap.identity) setIdentity(snap.identity);
+      if (snap.flow === 'box-first' || snap.flow === 'items-first') setFlow(snap.flow);
+    },
+    [replacePersonalization],
+  );
 
   const applyAIComposition = useCallback(
     (composition: KitAIComposition, requestedQuantity?: number) => {
@@ -585,11 +675,35 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       if (requestedQuantity && Number.isSafeInteger(requestedQuantity) && requestedQuantity > 0) {
         setKitQuantityState(requestedQuantity);
       }
-      setPersonalizationReviewed(false);
+      resetReview();
       setFlow('items-first');
       setCurrentStep('items');
     },
-    [],
+    [resetReview],
+  );
+
+  /**
+   * Adds an AI-suggested composition to the kit that already exists instead of
+   * replacing it. Returns which lines were accepted and which did not fit, so the
+   * UI can be explicit about what was actually added.
+   */
+  const appendAIComposition = useCallback(
+    (composition: KitAIComposition) => {
+      const merged = mergeAICompositionIntoKit(
+        selectedItems,
+        composition.items,
+        selectedBox,
+        (item, others, quantity) =>
+          selectedBox
+            ? checkItemFits(item, selectedBox, others, quantity)
+            : { fits: true, reason: '' },
+      );
+
+      setSelectedItems(merged.items);
+      resetReview();
+      return merged;
+    },
+    [resetReview, selectedBox, selectedItems],
   );
 
   // ============================================
@@ -686,6 +800,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     selectBox,
     clearBox,
     addItem,
+    replaceItem,
     removeItem,
     clearItems,
     updateItemQuantity,
@@ -708,6 +823,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     loadKit,
     restoreKitSnapshot,
     applyAIComposition,
+    appendAIComposition,
     flow,
   };
 }

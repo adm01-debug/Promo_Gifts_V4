@@ -28,7 +28,7 @@ Total auditado: **130 tabelas** com `n_live_tup = 0` em `pg_stat_user_tables`.
 | `packagings` | Feature de embalagem não implementada; sem FK ativa |
 | `supplier_packagings` | Idem — sem uso |
 | `product_search_logs` | Substituída por `search_analytics` e `search_queries` |
-| `video_validation_log` | Log de validação de vídeo — pipeline removido |
+| `video_validation_log` | Log de validação de vídeo — ATIVA (2.201 linhas; gatilho `trg_validate_video_on_insert/on_update`), lida na galeria de vídeos do produto; não dropar |
 | `seo_audit_log` | Log de auditoria SEO — feature nunca lançada |
 | `role_migration_batches` | Migration de roles concluída; tabela de controle descartável |
 | `role_migration_items` | Idem |

@@ -397,7 +397,55 @@ ORDER BY jobname;
 
 </details>
 
-### 8.5 GRANT de escrita para anon (P1 — FECHADO, esperado: 0)
+### 8.5 GRANT de escrita para anon (esperado: 0)
+
+Use **esta** query. Ela não depende de quem está consultando: `information_schema.role_table_grants`
+é uma view filtrada por "o grantor ou o grantee é um papel habilitado na sessão". Medido em
+PostgreSQL 17.11: sessão de superusuário vê o GRANT de qualquer grantor; sessão sem relação com
+o grantor nem com o grantee **não vê a linha** — e a resposta do gate não pode mudar conforme o
+papel da sessão.
+
+Estado de 24/11: o dump do vivo (`supabase db dump --linked`) lista escrita de `anon` em 221
+tabelas de `public`. A medição de 14/11 deu 0 (run `43609177864`): `pg_dump` lê `pg_class.relacl`
+e não inventa ACL, então os privilégios foram (re)introduzidos nessa janela — a janela de DDL que o
+assistente do Supabase aplicou em 23/11 (`supabase/MIGRATIONS_SYNC_LOG.md`), o risco que
+`docs/INCIDENTE_2026-10-13_BASELINE.md` já alertava.
+
+```sql
+SELECT c.relname AS table_name, p.priv AS privilege_type
+FROM pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+CROSS JOIN (VALUES ('INSERT'), ('UPDATE'), ('DELETE')) AS p(priv)
+WHERE n.nspname = 'public'
+  AND c.relkind IN ('r', 'p', 'f')
+  AND has_table_privilege('anon', c.oid, p.priv)
+ORDER BY table_name, privilege_type;
+```
+
+`has_table_privilege()` lê `pg_class.relacl` direto (inclui grant a `PUBLIC`) e é imune
+ao filtro. Gate permanente: `node scripts/check-anon-write-grants.mjs --require-live`.
+**Estado de 05/12/2026 — 0 grants amplos, 7 `INSERT` nominais.** A
+`20261204233000` derrubou as 56 tabelas com `anon=awdxtm`; a `20261205023000`
+documentou na `.security/anon-write-grants-allowlist.json` as 7 em que o
+`INSERT` é legítimo porque **o fluxo de captura é público** (visitante sem
+sessão) e a policy correspondente tem `WITH CHECK` restritivo:
+
+| tabela | policy de INSERT anon | `WITH CHECK` | por quê |
+|---|---|---|---|
+| `frontend_telemetry` | `frontend_telemetry_insert_anon` | `user_id IS NULL` + limites de tamanho | erros/telemetria de visitante — 125.644 das 135.236 linhas sem `user_id` |
+| `catalog_analytics` | `anon_insert_catalog_analytics` | `user_id IS NULL` | visitante navegando o catálogo |
+| `product_views` | `anon_can_insert_product_views` | `seller_id IS NULL` | visitante vendo produto |
+| `search_analytics` | `anon_can_insert_search_analytics` | `user_id IS NULL` | busca de visitante |
+| `analytics_events` | `ae_insert_anon` | `user_id IS NULL` | eventos do site público |
+| `kill_switch_hits` | `kill_switch_hits_insert_validated` | `switch_name`/`source` NOT NULL, janela de 1h | report de falha antes do login |
+| `favorite_item_reactions` | `Public can insert reactions on shared lists` | lista com `shared_token` válido | reação em lista compartilhada (link público) |
+
+Nenhuma delas tem `SELECT`, `UPDATE` ou `DELETE` para `anon`. A allowlist
+**recusa grant amplo**: se o número de tabelas subir, o gate acusa e a
+correção é revogar por migration — nunca acrescentar entrada.
+
+<details><summary>Query antiga (cega — arquivada para histórico)</summary>
+
 ```sql
 SELECT DISTINCT table_name, privilege_type
 FROM information_schema.role_table_grants
@@ -405,6 +453,8 @@ WHERE table_schema='public' AND grantee='anon'
   AND privilege_type IN ('INSERT','UPDATE','DELETE')
 ORDER BY table_name;
 ```
+
+</details>
 
 ### 8.6 Views sem security_invoker (hoje: 8, ver P6)
 ```sql

@@ -9,7 +9,12 @@ import {
   TermsPage,
   PrivacyPage,
   PublicMagazineView,
+  RecipientMagazineView,
+  MagazinePrintPage,
+  QuoteApprovalPage,
+  PublicQuoteApprovalPage,
 } from './lazy-pages';
+import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
 
 // Dev-only harnesses. The import itself is gated so production builds neither
 // expose the public routes nor ship their implementation chunks.
@@ -54,6 +59,21 @@ export const publicRoutes = (
     <Route path="/termos" element={<TermsPage />} />
     <Route path="/privacidade" element={<PrivacyPage />} />
     <Route path="/revista-publica/:token" element={<PublicMagazineView />} />
+    <Route path="/r/:code" element={<RecipientMagazineView />} />
+    {/* Portal de aprovação de orçamento — cliente responde sem login, via token */}
+    <Route path="/aprovar/:token" element={<QuoteApprovalPage />} />
+    {/* Endereço usado nos links de aprovação montados pelo sistema
+        (`QuoteApprovalLinkDialog`, e-mail `quote_approval_link` e WhatsApp):
+        sem esta rota o cliente que recebe o link cai em página não encontrada. */}
+    <Route path="/aprovacao/:token" element={<PublicQuoteApprovalPage />} />
+    <Route
+      path="/magazine/print"
+      element={
+        <MagazineErrorBoundary>
+          <MagazinePrintPage />
+        </MagazineErrorBoundary>
+      }
+    />
     {ColorSwatchesHarness && (
       <Route path="/__test/color-swatches" element={<ColorSwatchesHarness />} />
     )}

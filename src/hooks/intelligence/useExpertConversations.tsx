@@ -139,21 +139,15 @@ export function useExpertConversations(clientId?: string) {
     content: string,
   ) => {
     try {
-      const { error } = await supabase.from('expert_messages').insert({
-        conversation_id: conversationId,
-        role,
-        content,
+      // Uma chamada só: grava a mensagem, confere o dono da conversa (seller_id = auth.uid())
+      // e atualiza updated_at (SECURITY INVOKER: a RLS do usuário continua valendo).
+      const { error } = await supabase.rpc('expert_chat_send_message', {
+        _conv_id: conversationId,
+        _role: role,
+        _content: content,
       });
 
       if (error) throw error;
-
-      // Update conversation updated_at (best-effort — non-fatal if it fails)
-      // BUG-EXPERTCHAT-UPDATEDATEAT-SILENT-FAIL FIX: bare await swallowed RLS errors.
-      const { error: tsErr } = await supabase
-        .from('expert_conversations')
-        .update({ updated_at: new Date().toISOString() })
-        .eq('id', conversationId);
-      if (tsErr) logger.warn('[expert-chat] updated_at timestamp update failed:', tsErr);
     } catch (error) {
       logger.error('Error saving message:', error);
     }

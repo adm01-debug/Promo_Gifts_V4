@@ -186,7 +186,7 @@ jobs:
         with:
           persist-credentials: false  # E32
       - name: Dependency Review — falha em deps com CVE severity ≥ high (E97)
-        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
           allow-licenses: MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, CC0-1.0, Unlicense, CC-BY-4.0, Python-2.0
@@ -281,6 +281,15 @@ jobs:
         env:
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+      # Anexo A linha 18 (revalidação 2026-12-12) — o script existe desde
+      # antes mas nunca estava wired em nenhum workflow nem no package.json;
+      # um commit que trunca um arquivo gerado (ex.: types.ts do Supabase)
+      # entrava sem aviso. fetch-depth: 0 já garantido pelo checkout do job.
+      - name: Gate 1.9 — Arquivos gerados protegidos contra truncamento (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+        run: node scripts/check-generated-files-protected.mjs --gate
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       # E55 — Detecta arquivos texto encodados acidentalmente em base64.
       # Heurística: linha ≥ 200 chars de alfabeto base64 puro em arquivo texto.
       # Integrado ao gate para bloquear via "Gate Final - Deploy Ready".
@@ -349,6 +358,17 @@ jobs:
           # Cobertura do manifest de autorização — o script existia órfão
           # de workflow (achado da validação exaustiva 2026-10).
           node scripts/check-edge-authorization.mjs
+
+      # Gate 1.12.1 ? Matriz RBAC_ROUTES x roteador real (bloqueante).
+      # A matriz de /admin/rbac-routes era documentacao sem verificacao: em
+      # 13/12/2026 tinha 79 rotas reais ausentes, 4 caminhos apontando para URL
+      # inexistente e guard/role divergentes. O gate compara RBAC_ROUTES com os
+      # `path` declarados em src/routes/*.tsx (respeitando blocos de guard) e
+      # falha em rota nova sem classificacao. Ignora harness de dev
+      # (/__visual, /__test, /debug) e o catch-all.
+      - name: Gate 1.12.1 ? Matriz RBAC_ROUTES vs roteador (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true'
+        run: node scripts/check-rbac-route-matrix.mjs
       # Gate 1.13 — comparação live obrigatória em push e PRs do mesmo repositório.
       # Forks não recebem SUPABASE_ACCESS_TOKEN; neles roda apenas a validação estática.
       # Dependabot é o mesmo caso: PR do próprio repo, mas o GitHub serve a ele o cofre
@@ -491,8 +511,19 @@ jobs:
       - name: Gate E118h — schema-reference-drift (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
         run: node scripts/check-schema-reference-drift.mjs
-      - name: Gate E118i — public-views-drift (bloqueante)
-        if: needs.changes.outputs.docs_only != 'true'
+      # QA etapa 005 (2026-11-24): o passo rodava sem credencial, entao o live
+      # fetch caia em static-pass e uma view NOVA com GRANT SELECT para anon
+      # passava despercebida. Agora exige live no mesmo padrao do Gate 1.13:
+      # fork/Dependabot (que nao recebem SUPABASE_ACCESS_TOKEN) seguem no modo
+      # estatico; o resto compara contrato + anon-select-allowlist com o banco.
+      - name: Gate E118i — public-views-drift live (bloqueante)
+        if: needs.changes.outputs.docs_only != 'true' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: node scripts/check-public-views-drift.mjs --require-live
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+      - name: Gate E118i — public-views-drift estatico em PR de fork ou do Dependabot
+        if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]')
         run: node scripts/check-public-views-drift.mjs
       - name: Gate E118j — proposed-configs (bloqueante)
         if: needs.changes.outputs.docs_only != 'true'
@@ -571,6 +602,8 @@ jobs:
 
       - name: Validate discount approval, grants and trigger races on PG17
         run: scripts/test-approved-plan-database.sh
+      - name: Validate discount amount threshold on PG17 (L95)
+        run: scripts/test-quote-discount-amount-threshold.sh
       - name: Validate guarded quote RPC proposals on pinned isolated PG17
         run: npm run test:quote-rpc:postgres
       # Suspenso em 2026-11-17 (#3761) porque 2 das 55 assercoes reprovavam no CI
@@ -581,6 +614,10 @@ jobs:
       # e so entao sonda com `SELECT 1`. Reativado aqui.
       - name: Validate device-trust contract on isolated PG17
         run: npm run test:device-trust:postgres
+      # De-para de categoria da importacao (20261208210000/230000/233000): extracao dos 4 formatos,
+      # destino mais fundo, codigos ignorados, nunca rebaixa, locked_fields, WARNING em erro e painel.
+      - name: Validate category de-para engine on isolated PG17
+        run: npm run test:depara-categoria:postgres
       - name: Block frontend promotion until canonical quote RPC contract is live
         run: npm run check:quote-rpc:canonical -- --require-live
         env:
@@ -627,8 +664,8 @@ jobs:
     # auth.setup.ts (playwright.config.ts). O bloqueio apenas migraria do Gate E23 para o
     # Gate 3. Achado P1 do Codex Review na PR #3700.
     env:
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://doufsxqlfjyuvxuezpln.supabase.co' }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tjH5qAbZ0e5HTTd872NijQ_s9m6JvYU' }}
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -659,8 +696,8 @@ jobs:
       - name: Run Playwright smoke tests
         if: needs.e2e-relevance.outputs.relevant != 'false'
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://doufsxqlfjyuvxuezpln.supabase.co' }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_tjH5qAbZ0e5HTTd872NijQ_s9m6JvYU' }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           E2E_USER_EMAIL: ${{ secrets.E2E_USER_EMAIL }}
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
@@ -778,6 +815,30 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           STRICT: '1'
 
+  sensitive-rls-gate:
+    name: Gate Q05 - RLS de tabelas sensiveis (anon bloqueado)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [ssot-gate]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # E32
+      - name: Setup Node CI
+        uses: ./.github/actions/setup-node-ci
+        with:
+          skip-install: 'true'
+      # Fecha os dois testes P0 de RLS que viviam como it.skip sem corpo
+      # (tests/p0/rls-data-integrity.test.ts). Fonte canonica: pg_policies +
+      # pg_class.relrowsecurity do banco canonico; a reducao das migrations fica
+      # como fallback (sem credencial) e como checagem secundaria de divergencia.
+      # Forks nao recebem SUPABASE_ACCESS_TOKEN: neles roda so a fonte estatica.
+      - name: Gate Q05 - RLS das tabelas sensiveis no banco canonico
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
+        run: npm run check:sensitive-rls
+
   build:
     name: Gate 6 - Build
     runs-on: ubuntu-24.04
@@ -837,7 +898,7 @@ jobs:
       # Skipped em PRs e workflow_dispatch — sem impacto no tempo de CI de PRs.
       - name: Generate SBOM (E99)
         if: needs.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           artifact-name: sbom-${{ github.run_id }}.spdx.json
           path: dist/
@@ -959,6 +1020,7 @@ jobs:
       # lighthouse removido de needs (Gate 4 optional, continue-on-error:true — E03)
       - seo-sanity
       - restore-cart-rpc-gate
+      - sensitive-rls-gate  # Q05
       - build
       - check-schema-paths   # E040
       - schema-drift-gate    # E040
@@ -974,6 +1036,7 @@ jobs:
           R_E2E:           ${{ needs.e2e-smoke.result }}
           R_SEO:           ${{ needs.seo-sanity.result }}
           R_RESTORE:       ${{ needs.restore-cart-rpc-gate.result }}
+          R_SENSITIVE_RLS: ${{ needs.sensitive-rls-gate.result }}
           R_BUILD:         ${{ needs.build.result }}
           R_SECRET_SCAN:   ${{ needs.secret-scan.result }}
           R_SCHEMA_DRIFT:  ${{ needs.schema-drift-gate.result }}
@@ -1034,6 +1097,10 @@ jobs:
             [[ "$R_RESTORE" == "success" ]] || \
               fail_gate "Gate 5.5 restore-cart falhou (${R_RESTORE}) — fora de fork/Dependabot"
           fi
+
+          # ── Gate Q05: RLS de tabelas sensiveis — nunca skippa (sem secrets) ──
+          [[ "$R_SENSITIVE_RLS" == "success" ]] || \
+            fail_gate "Gate Q05 RLS sensivel falhou (${R_SENSITIVE_RLS})"
 
           # ── Gate 3 e2e-smoke: skip só em docs-only ou PR de fork sem secrets ──
           if [[ "$R_E2E" == "skipped" ]]; then

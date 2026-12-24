@@ -65,6 +65,18 @@ export const SECRET_VALIDATORS: Record<string, ValidatorRule> = {
     hint: 'Formato esperado: https://<projeto>.supabase.co',
     minLength: 25,
   },
+  EXTERNAL_DP_URL: {
+    test: (v) => urlEndsWithSupabase(v).ok,
+    message: 'URL deve ser https://abc.supabase.co (sem barra final).',
+    hint: 'Formato esperado: https://<projeto>.supabase.co',
+    minLength: 25,
+  },
+  EXTERNAL_DP_SERVICE_ROLE_KEY: {
+    test: isJwt,
+    message: 'Service Role Key deve ser um JWT (eyJ…, ≥100 chars).',
+    hint: 'Token JWT do Supabase (eyJ…)',
+    minLength: 100,
+  },
   EXTERNAL_CRM_URL: {
     test: (v) => urlEndsWithSupabase(v).ok,
     message: 'URL deve ser https://abc.supabase.co (sem barra final).',
@@ -120,6 +132,22 @@ export const SECRET_VALIDATORS: Record<string, ValidatorRule> = {
   BITRIX24_TOKEN: {
     test: (v) => ALPHANUMERIC_TOKEN_RE.test(v),
     message: 'Token deve ser alfanumérico (10–60 caracteres).',
+  },
+  PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL: {
+    test: (v) => {
+      const u = isHttpsUrl(v);
+      if (!u) return false;
+      if (v.endsWith('/')) return false;
+      return true;
+    },
+    message: 'URL deve começar com https:// e não terminar em barra.',
+    hint: 'Ex: https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook',
+    minLength: 30,
+  },
+  QUOTE_SYNC_API_KEY: {
+    test: (v) => v.length >= 16 && !WHITESPACE_RE.test(v),
+    message: 'Chave do Promo Champions deve ter ≥16 chars e nenhum espaço.',
+    minLength: 16,
   },
   N8N_BASE_URL: {
     test: (v) => {
@@ -183,7 +211,11 @@ export function validateSecret(name: string, value: string): ValidationResult {
     return { ok: true, hint: rule.hint };
   }
   // Specialized message for Supabase URLs
-  if (name === 'EXTERNAL_PROMOBRIND_URL' || name === 'EXTERNAL_CRM_URL') {
+  if (
+    name === 'EXTERNAL_PROMOBRIND_URL' ||
+    name === 'EXTERNAL_CRM_URL' ||
+    name === 'EXTERNAL_DP_URL'
+  ) {
     const detail = urlEndsWithSupabase(value);
     if (!detail.ok) return { ok: false, message: detail.message, hint: rule.hint };
   }

@@ -145,6 +145,78 @@
       "reason": "Partição mensal de supplier_products_raw_history removida pela rotina normal de retenção (fn_purge_spr_history, 90 dias, cron diário às 03:30 — migration 20260604231642). Confirmado contra pg_catalog: partições vivas vão de p2026_07 a p2027_01, p2026_06 ausente. Não relacionado ao incidente 2026-10-13. Reintroduzida nesta entrada após ter sido perdida silenciosamente num conflito de merge entre os PRs #2143 e #2145 (ambos editaram o array `entries` então vazio; a resolução manual do conflito manteve só a versão do #2143) — ver REGRA #3 do CLAUDE.md.",
       "approvedBy": "comercial@aquarellaprint.com.br",
       "date": "2026-10-13"
+    },
+    {
+      "schema": "public",
+      "category": "Tables",
+      "name": "consent_logs",
+      "member": [
+        "Row",
+        "ip_address"
+      ],
+      "reason": "Colunas ip_address/metadata de consent_logs não existem no schema vivo (conferido em pg_catalog): consent_logs(granted bool NOT NULL, source text NOT NULL DEFAULT 'web', ip inet, accepted_at timestamptz NOT NULL DEFAULT now()). Removidas do types.ts junto com a entrada na forma antiga do insert (src/lib/legal/consent.ts), que falhava em runtime por omitir granted. Consumidores usam os nomes novos (src/services/consentService.ts).",
+      "approvedBy": "comercial@aquarellaprint.com.br",
+      "date": "2026-12-14"
+    },
+    {
+      "schema": "public",
+      "category": "Tables",
+      "name": "consent_logs",
+      "member": [
+        "Insert",
+        "ip_address"
+      ],
+      "reason": "Colunas ip_address/metadata de consent_logs não existem no schema vivo (conferido em pg_catalog): consent_logs(granted bool NOT NULL, source text NOT NULL DEFAULT 'web', ip inet, accepted_at timestamptz NOT NULL DEFAULT now()). Removidas do types.ts junto com a entrada na forma antiga do insert (src/lib/legal/consent.ts), que falhava em runtime por omitir granted. Consumidores usam os nomes novos (src/services/consentService.ts).",
+      "approvedBy": "comercial@aquarellaprint.com.br",
+      "date": "2026-12-14"
+    },
+    {
+      "schema": "public",
+      "category": "Tables",
+      "name": "consent_logs",
+      "member": [
+        "Update",
+        "ip_address"
+      ],
+      "reason": "Colunas ip_address/metadata de consent_logs não existem no schema vivo (conferido em pg_catalog): consent_logs(granted bool NOT NULL, source text NOT NULL DEFAULT 'web', ip inet, accepted_at timestamptz NOT NULL DEFAULT now()). Removidas do types.ts junto com a entrada na forma antiga do insert (src/lib/legal/consent.ts), que falhava em runtime por omitir granted. Consumidores usam os nomes novos (src/services/consentService.ts).",
+      "approvedBy": "comercial@aquarellaprint.com.br",
+      "date": "2026-12-14"
+    },
+    {
+      "schema": "public",
+      "category": "Tables",
+      "name": "consent_logs",
+      "member": [
+        "Row",
+        "metadata"
+      ],
+      "reason": "Colunas ip_address/metadata de consent_logs não existem no schema vivo (conferido em pg_catalog): consent_logs(granted bool NOT NULL, source text NOT NULL DEFAULT 'web', ip inet, accepted_at timestamptz NOT NULL DEFAULT now()). Removidas do types.ts junto com a entrada na forma antiga do insert (src/lib/legal/consent.ts), que falhava em runtime por omitir granted. Consumidores usam os nomes novos (src/services/consentService.ts).",
+      "approvedBy": "comercial@aquarellaprint.com.br",
+      "date": "2026-12-14"
+    },
+    {
+      "schema": "public",
+      "category": "Tables",
+      "name": "consent_logs",
+      "member": [
+        "Insert",
+        "metadata"
+      ],
+      "reason": "Colunas ip_address/metadata de consent_logs não existem no schema vivo (conferido em pg_catalog): consent_logs(granted bool NOT NULL, source text NOT NULL DEFAULT 'web', ip inet, accepted_at timestamptz NOT NULL DEFAULT now()). Removidas do types.ts junto com a entrada na forma antiga do insert (src/lib/legal/consent.ts), que falhava em runtime por omitir granted. Consumidores usam os nomes novos (src/services/consentService.ts).",
+      "approvedBy": "comercial@aquarellaprint.com.br",
+      "date": "2026-12-14"
+    },
+    {
+      "schema": "public",
+      "category": "Tables",
+      "name": "consent_logs",
+      "member": [
+        "Update",
+        "metadata"
+      ],
+      "reason": "Colunas ip_address/metadata de consent_logs não existem no schema vivo (conferido em pg_catalog): consent_logs(granted bool NOT NULL, source text NOT NULL DEFAULT 'web', ip inet, accepted_at timestamptz NOT NULL DEFAULT now()). Removidas do types.ts junto com a entrada na forma antiga do insert (src/lib/legal/consent.ts), que falhava em runtime por omitir granted. Consumidores usam os nomes novos (src/services/consentService.ts).",
+      "approvedBy": "comercial@aquarellaprint.com.br",
+      "date": "2026-12-14"
     }
   ]
 }

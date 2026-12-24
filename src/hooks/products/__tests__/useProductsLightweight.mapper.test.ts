@@ -20,7 +20,6 @@ const baseProduct: LightweightProduct = {
   main_category_id: null,
   brand: null,
   is_active: true,
-  active: true,
   stock_quantity: 10,
   min_quantity: 1,
   is_kit: false,

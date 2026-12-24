@@ -4,14 +4,17 @@ import { z } from "npm:zod@3.23.8";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { safeJson } from "../_shared/json-parser.ts";
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
+import { createRoleSchema } from "./authz.ts";
 
 const uuidSchema = z.string().uuid();
 const emailSchema = z.string().email().max(255);
 // Hierarquia atual: dev > supervisor > vendedor (=agente). admin/manager
 // permanecem aceitos como aliases legados de supervisor.
-const roleSchema = z.enum(['dev', 'supervisor', 'coordenador', 'agente', 'vendedor', 'admin', 'manager']);
+// O cadastro NÃO atribui admin/manager: is_admin() os aceita (20261224230000) e a
+// guarda desta função só exige supervisor+, então seria escalada de privilégio.
 const promotionRoleSchema = z.enum(['supervisor', 'coordenador', 'agente', 'vendedor']);
 
 const CreateSchema = z.object({
@@ -19,7 +22,7 @@ const CreateSchema = z.object({
   email: emailSchema,
   password: z.string().min(8).max(128),
   full_name: z.string().max(200).optional().default(''),
-  role: roleSchema.optional(),
+  role: createRoleSchema.optional(),
 });
 
 const UpdateEmailSchema = z.object({
@@ -41,6 +44,9 @@ const UpdateProfileSchema = z.object({
   email: emailSchema.nullable().optional(),
   is_active: z.boolean().optional(),
   avatar_url: z.string().url().max(2048).nullable().optional(),
+  // Bucket vatars é privado (20261206080000): o caminho é a fonte da verdade e
+  // a URL gravada é uma URL assinada, que não bate com o prefixo público.
+  avatar_path: z.string().max(512).nullable().optional(),
 });
 
 const DeleteSchema = z.object({
@@ -218,7 +224,16 @@ Deno.serve(async (req) => {
 
     if (payload.action === 'update_profile') {
       const avatarPrefix = `${supabaseUrl}/storage/v1/object/public/avatars/`;
-      if (payload.avatar_url && !payload.avatar_url.startsWith(avatarPrefix)) {
+      const avatarOwner = payload.avatar_path?.split('/')[0];
+      if (payload.avatar_path && avatarOwner !== payload.user_id) {
+        return jsonRes(corsHeaders, { error: 'Caminho de foto inválido' }, 400);
+      }
+      if (
+        payload.avatar_url &&
+        !payload.avatar_url.startsWith(avatarPrefix) &&
+        // From 20261206080000 the bucket is private, so uploads register a signed URL.
+        !payload.avatar_url.includes('/storage/v1/object/sign/avatars/')
+      ) {
         return jsonRes(corsHeaders, { error: 'URL de foto inválida' }, 400);
       }
 
@@ -253,6 +268,7 @@ Deno.serve(async (req) => {
       if (payload.email !== undefined) updates.email = payload.email;
       if (payload.is_active !== undefined) updates.is_active = payload.is_active;
       if (payload.avatar_url !== undefined) updates.avatar_url = payload.avatar_url;
+      if (payload.avatar_path !== undefined) updates.avatar_path = payload.avatar_path;
       if (Object.keys(updates).length === 0) {
         return jsonRes(corsHeaders, { error: 'Nenhum campo para atualizar' }, 400);
       }
@@ -273,7 +289,36 @@ Deno.serve(async (req) => {
         return jsonRes(corsHeaders, { error: 'Usuário não encontrado' }, 404);
       }
 
-      return jsonRes(corsHeaders, { success: true });
+      // P1 (2026-12-02): desativar sem encerrar sessão deixava funcionário
+      // desligado logado e operando até o refresh token expirar sozinho.
+      // `fn_revoke_sessions_on_deactivate` (migration 20261202144500) só aceita
+      // alvo com is_active = false — e o update acima acabou de gravar isso,
+      // nesta ordem de propósito.
+      //
+      // Chamada com callerClient (JWT do caller): a guarda interna usa
+      // auth.uid(), que com service role seria NULL.
+      //
+      // A RPC dev-only admin_revoke_user_sessions não serve aqui: exige papel
+      // dev + aal=aal2, e quem desativa é supervisor+.
+      let sessionsRevoked: boolean | null = null;
+      if (payload.is_active === false) {
+        const { error: revokeErr } = await callerClient.rpc(
+          'fn_revoke_sessions_on_deactivate',
+          { _user_id: payload.user_id },
+        );
+        sessionsRevoked = !revokeErr;
+        if (revokeErr) {
+          // NÃO derruba a desativação: o perfil já está inativo, que é o
+          // efeito principal. Mas o chamador tem de saber que a sessão segue
+          // viva, senão volta o silêncio que criou este bug.
+          log.error('falha ao revogar sessões após desativar usuário', {
+            target_user_id: payload.user_id,
+            error: revokeErr.message,
+          });
+        }
+      }
+
+      return jsonRes(corsHeaders, { success: true, sessions_revoked: sessionsRevoked });
     }
 
     if (payload.action === 'delete') {
@@ -390,7 +435,7 @@ Deno.serve(async (req) => {
         .select('role')
         .eq('user_id', payload.user_id);
       if (targetErr) {
-        return jsonRes(corsHeaders, { error: targetErr.message }, 500);
+        return safeErrorResponse(targetErr, { corsHeaders, logLabel: "[manage-users] fetch user_roles error", publicMessage: "db_error" });
       }
       const previousRole = targetRows?.[0]?.role ?? 'vendedor';
       const normalizedPrev =
@@ -419,7 +464,7 @@ Deno.serve(async (req) => {
           .insert({ user_id: payload.user_id, role: payload.new_role }));
       }
       if (upsertErr) {
-        return jsonRes(corsHeaders, { error: upsertErr.message }, 500);
+        return safeErrorResponse(upsertErr, { corsHeaders, logLabel: "[manage-users] upsert user_roles error", publicMessage: "db_error" });
       }
 
       // Auditoria
@@ -452,7 +497,6 @@ Deno.serve(async (req) => {
     return jsonRes(corsHeaders, { error: 'Ação inválida' }, 400);
 
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'Erro interno';
-    return jsonRes(corsHeaders, { error: msg }, 500);
+    return safeErrorResponse(error, { corsHeaders, logLabel: "[manage-users] unhandled error", publicMessage: "internal_error" });
   }
 });

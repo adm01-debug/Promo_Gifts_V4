@@ -51,6 +51,8 @@ export interface Quote {
   valid_until: string | null; // ISO date
   payment_terms: string | null;
   delivery_time: string | null;
+  /** Prazo de producao em dias uteis calculado/ajustado no construtor (coluna desde 2025). */
+  estimated_delivery_days?: number | null;
   shipping_type: string | null; // 'cif' (cortesia) | 'fob' (cliente paga) | 'fob_pre' (pré-negociado com cost)
   shipping_cost: number | null;
   notes: string | null; // Notas para cliente
@@ -59,6 +61,9 @@ export interface Quote {
   bitrix_quote_id: string | null;
   synced_to_bitrix: boolean | null;
   synced_at: string | null;
+  /** Negócio do CRM interno (substituto do Bitrix24), gravado por fn_sync_quote_to_crm. */
+  crm_deal_id?: string | null;
+  crm_synced_at?: string | null;
   client_response: ClientResponse | null;
   client_response_at: string | null;
   client_response_notes: string | null;

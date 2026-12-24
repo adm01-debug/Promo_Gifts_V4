@@ -20,6 +20,7 @@ import {
   logout,
   expectAuthenticated,
   expectUnauthenticated,
+  LOGIN_URL_RE,
 } from "../../helpers/auth";
 import { mockSessionExpired } from "./_mocks";
 
@@ -45,7 +46,7 @@ test.describe("P0 — Auth lifecycle (login/logout/refresh)", () => {
       expectFail: true,
     });
     expect(ok).toBe(false);
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(LOGIN_URL_RE);
     await expect(page.locator(Sel.login.submit).first()).toBeEnabled({ timeout: 5_000 });
   });
 
@@ -63,7 +64,7 @@ test.describe("P0 — Auth lifecycle (login/logout/refresh)", () => {
     // Pode redirecionar imediato OU exigir nova ação — em todo caso, a
     // próxima navegação a uma rota protegida deve cair em /login.
     await page.goto("/produtos").catch(() => {});
-    await expect(page).toHaveURL(/\/login/, { timeout: 10_000 });
+    await expect(page).toHaveURL(LOGIN_URL_RE, { timeout: 10_000 });
   });
 
   test("negativo: back após logout NÃO restaura acesso a rota protegida", async ({ page }) => {
@@ -77,7 +78,7 @@ test.describe("P0 — Auth lifecycle (login/logout/refresh)", () => {
 
     await page.goBack().catch(() => {});
     // Mesmo que o back devolva ao path anterior, o guard deve recolocar em /login.
-    await expect(page).toHaveURL(/\/login/, { timeout: 8_000 });
+    await expect(page).toHaveURL(LOGIN_URL_RE, { timeout: 8_000 });
   });
 
   test("positivo: storage limpo após logout (sem tokens residuais)", async ({ page }) => {

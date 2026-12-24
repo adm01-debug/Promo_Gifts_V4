@@ -75,8 +75,26 @@ export function MagicUpBatchGenerationPanel({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {queue.map((item) => (
-                <Badge key={item.id} variant="secondary" className="text-[10px]">
+                <Badge
+                  key={item.id}
+                  variant={
+                    item.status === 'failed'
+                      ? 'destructive'
+                      : item.status === 'done'
+                        ? 'default'
+                        : 'secondary'
+                  }
+                  className="text-[10px]"
+                  title={
+                    item.status === 'failed'
+                      ? 'Esta variação ficou sem imagem'
+                      : item.status === 'done'
+                        ? 'Imagem gerada'
+                        : 'Ainda não executada'
+                  }
+                >
                   {item.label}
+                  {item.status === 'failed' ? ' · sem imagem' : ''}
                 </Badge>
               ))}
             </div>

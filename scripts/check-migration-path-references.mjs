@@ -27,7 +27,7 @@
 
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { join, relative, extname } from 'node:path';
+import { join, relative, extname, sep } from 'node:path';
 
 const ROOT = process.cwd();
 const BASELINE_PATH = join(ROOT, '.migration-refs-baseline.json');
@@ -59,6 +59,13 @@ const IGNORE_RELATIVE_DIRS = new Set([
   // criou — arquivo que por definição não existe na main. Sem isto, resgatar os dossiês
   // faz o gate reprovar 23 referências corretas.
   'analise-prs',
+  // docs/auditoria-planejado-nao-implementado-*/ é o mesmo caso (E13.3): auditoria
+  // recuperada dos agentes que lista, de propósito, cada migration citada em
+  // branch/PR nunca mergeada — caminho que por definição não existe na main.
+  // Escopo exato da pasta: docs/ de auditoria continuam sendo documentos históricos,
+  // e o restante de docs/ segue varrido normalmente.
+  'docs/auditoria-planejado-nao-implementado-2026-11-28',
+  'docs/auditoria-planejado-nao-executado-2026-10-11',
 ]);
 // Arquivos que só falam de paths (README/snapshot meta), varremos normal —
 // mas ignoramos o próprio SELF para não recursivar em exemplos.
@@ -74,7 +81,7 @@ const SELF = 'scripts/check-migration-path-references.mjs';
 // Só não casa quando o char anterior é [A-Za-z0-9_] (ex.: `xsupabase/...`),
 // que é o caso que o delimitador existe para proteger.
 const PATH_RE =
-  /(?:^|[^\w])(supabase\/migrations(?:-snapshot)?\/[A-Za-z0-9_./*-]+|qa\/migrations-draft\/[A-Za-z0-9_./*-]+)/g;
+  /(?:^|[^\w])((?:supabase\/migrations(?:-snapshot)?|qa\/migrations-draft)\/[A-Za-z0-9_./*-]+)/g;
 
 // Referências "base" que sempre existem se o dir existir — não são citação de arquivo.
 const BASE_PATHS = new Set([
@@ -106,11 +113,11 @@ function walk(dir) {
     let st;
     try { st = statSync(full); } catch { continue; }
     if (st.isDirectory()) {
-      const rel = relative(ROOT, full);
+      const rel = relative(ROOT, full).split(sep).join('/');
       if (IGNORE_DIRS.has(entry) || IGNORE_RELATIVE_DIRS.has(rel)) continue;
       walk(full);
     } else if (st.isFile()) {
-      const rel = relative(ROOT, full);
+      const rel = relative(ROOT, full).split(sep).join('/');
       if (rel === SELF) continue;
       if (!TRACKED.has(rel)) continue;
       if (!EXT_ALLOW.has(extname(entry))) continue;
@@ -137,6 +144,7 @@ function scanFile(full, rel) {
     while ((m = PATH_RE.exec(line)) !== null) {
       const raw = m[1].replace(/[.,;:)`"'\]>]+$/, '');
       if (BASE_PATHS.has(raw) || BASE_PATHS.has(raw + '/')) continue;
+      if (raw.includes('...') || raw.includes('\u2026')) continue;   // truncado
       if (raw.includes('*') || raw.includes('**')) continue;         // glob
       if (/\{[^}]+\}/.test(raw)) continue;                            // template
       if (/<[^>]+>/.test(raw)) continue;                              // placeholder

@@ -11,9 +11,10 @@ import { createSupabaseMock } from '../../helpers/supabase-mock';
 import type { KitState } from '@/lib/kit-builder/types';
 import { dbInvoke } from '@/lib/db/postgrest';
 
-const { validateKitStockForQuote, validateKitFitsForQuote } = vi.hoisted(() => ({
+const { validateKitStockForQuote, validateKitFitsForQuote, pricingFlags } = vi.hoisted(() => ({
   validateKitStockForQuote: vi.fn().mockResolvedValue({ status: 'available', alerts: [] }),
   validateKitFitsForQuote: vi.fn().mockResolvedValue({ status: 'ok' }),
+  pricingFlags: { personalizationPriced: true },
 }));
 
 vi.mock('@/hooks/kit-builder/useKitStockValidation', () => ({ validateKitStockForQuote }));
@@ -36,6 +37,7 @@ vi.mock('@/lib/kit-builder', () => ({
     boxPrice: 150,
     itemsPrice: 100,
     personalizationPrice: 0,
+    personalizationPriced: pricingFlags.personalizationPriced,
     subtotal: 250,
     total: 250,
     unitPrice: 250,
@@ -199,6 +201,26 @@ describe('useKitBuilderQuote — payloads', () => {
 
     const rpc = mock.calls.rpc.find((call) => call.fn === 'create_kit_quote_transactional');
     expect((rpc!.args?._quote as { notes: string }).notes).toBe('Kit: [PROMO] Kit teste');
+  });
+
+  it('bloqueia o orçamento quando há personalização sem preço (P0 #51)', async () => {
+    pricingFlags.personalizationPriced = false;
+    try {
+      const useHook = await loadHook({ user: { id: USER_ID } });
+      const { result } = renderHook(() => useHook());
+
+      await act(async () => {
+        await result.current.handleAddToQuote(KIT_STATE, 3, {});
+      });
+
+      expect(mock.calls.rpc).toHaveLength(0);
+      const { toast } = await import('sonner');
+      expect(toast.error).toHaveBeenCalledWith(
+        expect.stringContaining('Há personalização sem preço'),
+      );
+    } finally {
+      pricingFlags.personalizationPriced = true;
+    }
   });
 
   it('faz fail-closed quando a leitura final de estoque é inconclusiva', async () => {
