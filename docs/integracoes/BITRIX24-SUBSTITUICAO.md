@@ -47,8 +47,8 @@ oficial do ecossistema).
 |---|---|---|---|
 | E1 | Aba de conexão do **Promo Champions** no `/admin/conexoes` | ✅ feito | `src/components/admin/connections/PromoChampionsTab.tsx` existe e está roteada em `AdminConexoesPage.tsx` (montagem da aba + `connections-hub` da página) |
 | E2 | Teste de conexão do Champions no lugar do Bitrix | ✅ feito | `supabase/functions/_shared/connection-test-runner.ts` trata `promo_champions`; `connection-tester/index.ts` repassa o tipo |
-| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | 🟡 em PR | #5699 (`feat/bitrix-e3-e4-secrets`) — remove de `secretWhitelist.ts`, `secrets-manager/index.ts` e apaga `Bitrix24Tab.tsx` |
-| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | 🟡 em PR | #5699 — mesma PR |
+| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | 🟡 em PR | #5740 — remove de `secretWhitelist.ts`, `secrets-manager/index.ts` e apaga `Bitrix24Tab.tsx` |
+| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | 🟡 em PR | #5740 — `connect-src` sem `bitrix24.com(.br)` nos dois arquivos |
 | E5 | Remover `sync-quote-bitrix`, `quote-sync`/`testWebhookConnection` e `bitrix-sync` | ✅ feito | as três funções **não existem mais** em `supabase/functions/`; `QuoteCrmSync.ts` registra a troca pelo CRM interno |
 | E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | 🟡 em PR | #5700 (`20261227120000_bitrix_tabelas_congeladas.sql`). **Em produção essas tabelas não existem** (`information_schema.tables` com `bitrix%` retornou 0 linhas), então a migration é inócua lá e só protege ambientes que ainda as tenham |
 | E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem par no Champions | ✅ feito (leitura em produção, 21/12/2026) | `quotes`: 8 linhas, **0** com `synced_to_bitrix=true`. Nada a migrar |

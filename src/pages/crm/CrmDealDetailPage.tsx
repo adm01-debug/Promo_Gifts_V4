@@ -137,9 +137,9 @@ function CrmDealStageControl({ deal }: { deal: CrmDeal }) {
           );
         },
         onError: (err) => {
-          toast.error('Não foi possível mover o negócio.', {
-            description: sanitizeError(err),
-          });
+          // O motivo da recusa (permissão de etapa, negócio fechado) vem do banco
+          // e precisa chegar ao vendedor em primeiro plano, não como detalhe.
+          toast.error(sanitizeError(err));
         },
       },
     );
