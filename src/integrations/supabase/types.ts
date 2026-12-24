@@ -6602,6 +6602,7 @@ export type Database = {
           id: string
           last_synced_at: string
           organization_id: string | null
+          pdf_url: string | null
           quote_deleted_at: string | null
           quote_id: string | null
           quote_number: string | null
