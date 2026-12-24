@@ -86,9 +86,9 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
-    handleSyncPromoChampions,
+    handleSyncCrm,
     handleSyncAll,
+    handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
     deleteQuote,
@@ -198,7 +198,9 @@ export default function QuoteViewPage() {
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
-                {/* Split button: clique principal sincroniza tudo; caret abre menu */}
+                {/* Split button: clique principal envia aos dois CRMs proprios;
+                    o caret escolhe um destino. O Bitrix24 saiu daqui na
+                    substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
                 <Button
                   variant="outline"
                   onClick={handleSyncAll}
@@ -212,12 +214,12 @@ export default function QuoteViewPage() {
                     <RefreshCw className="h-3 w-3 text-primary" />
                   )}
                   {syncingTarget === 'all'
-                    ? 'Sincronizando tudo...'
-                    : syncingTarget === 'bitrix'
-                      ? 'Bitrix...'
+                    ? 'Sincronizando...'
+                    : syncingTarget === 'crm'
+                      ? 'CRM Promo...'
                       : syncingTarget === 'pc'
                         ? 'Promo Champions...'
-                        : 'Sincronizar tudo'}
+                        : 'Enviar aos CRMs'}
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -225,7 +227,7 @@ export default function QuoteViewPage() {
                       variant="outline"
                       disabled={isSyncing}
                       data-testid="quote-sync-menu"
-                      aria-label="Escolher destino da sincronização"
+                      aria-label="Escolher destino da sincronizacao"
                       className="h-6 rounded-l-none rounded-r-full border-primary/40 px-1.5 hover:border-primary hover:bg-primary/10"
                     >
                       <ChevronDown className="h-3 w-3 text-primary" />
@@ -236,9 +238,9 @@ export default function QuoteViewPage() {
                     sideOffset={6}
                     className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
                   >
-                    <DropdownMenuItem onClick={handleSyncBitrix} disabled={isSyncing}>
+                    <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
-                      Bitrix24
+                      CRM Promo
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
@@ -430,7 +432,7 @@ export default function QuoteViewPage() {
       <QuoteMobileActionBar
         onDownloadPDF={handleDownloadPDF}
         onWhatsApp={handleWhatsAppShare}
-        onSync={quote.status === 'draft' ? undefined : handleSyncAll}
+        onSync={quote.status === 'draft' ? undefined : handleSyncPromoChampions}
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}
