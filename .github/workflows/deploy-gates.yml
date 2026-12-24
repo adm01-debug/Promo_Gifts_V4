@@ -839,6 +839,35 @@ jobs:
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
         run: npm run check:sensitive-rls
 
+  legacy-suites:
+    name: Gate 2.8 - Suites reconectadas (hooks, price, cloud, theme)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: [ssot-gate, changes]
+    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
+    steps:
+      - name: E14 — bypass docs-only PR
+        if: needs.changes.outputs.docs_only == 'true'
+        run: |
+          echo "## ✅ Gate 2.8 — Suites reconectadas (docs-only bypass)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.docs_only != 'true'
+        with:
+          persist-credentials: false  # E32
+      - name: Setup Node CI
+        if: needs.changes.outputs.docs_only != 'true'
+        uses: ./.github/actions/setup-node-ci
+      # Reconecta as suites que ficaram orfas quando ci.yml foi desativado em 2026-11-14.
+      - name: Hook tests (smoke + funcionais)
+        if: needs.changes.outputs.docs_only != 'true'
+        run: TZ=America/Sao_Paulo npx vitest run tests/hooks/ --reporter=dot
+      - name: Price Freshness — testes + gate de cobertura
+        if: needs.changes.outputs.docs_only != 'true'
+        run: npm run test:price-freshness
+      - name: Cloud Status — testes + gate de cobertura
+        if: needs.changes.outputs.docs_only != 'true'
+        run: npm run test:cloud-status-coverage
+
   build:
     name: Gate 6 - Build
     runs-on: ubuntu-24.04
@@ -1014,6 +1043,7 @@ jobs:
       - dependency-review
       - lint-typecheck
       - unit-tests
+      - legacy-suites
       - database-integrity
       - e2e-smoke
       - secret-scan
