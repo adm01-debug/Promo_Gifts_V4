@@ -727,7 +727,17 @@ jobs:
     name: Gate 4 - Lighthouse CI
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [ssot-gate]
+    # E90: gate OPACIONAL (continue-on-error) — não aloca runner em toda PR.
+    # Antes: todo PR ocupava 1 runner só para rodar o "Check if src/ changed" e
+    # sair com skip. Com ~99 PRs abertas isso consumia a fila inteira. Agora o
+    # mesmo filtro de path roda no nível do JOB (src/**, index.html, vercel.json,
+    # vite.config.*, .lighthouserc.json); o step "Check if src/ changed" abaixo fica
+    # como segunda guarda (ex.: push/dispatch sem base sha). O check
+    # "Gate 4 - Lighthouse CI" continua existindo (skipped quando fora do escopo),
+    # então a proteção de branch não muda.
+    if: |
+      github.event_name != 'pull_request' || needs.changes.outputs.docs_only != 'true'
+    needs: [ssot-gate, changes]
     # Gate opcional (CLAUDE.md) — falha não bloqueia deploy-ready.
     continue-on-error: true
     env:
