@@ -194,6 +194,128 @@ jobs:
           # contexto.yml — não entra no bundle nem é distribuído. Exceção por pacote; a lista acima não muda.
           allow-dependencies-licenses: pkg:pypi/psycopg
 
+  static-checks:
+    name: Static checks (consolidado)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: [ssot-gate, changes]
+    # Consolidado 2026-12-24 (era .github/workflows/static-checks.yml, workflow separado
+    # com checkout + npm ci proprios). Cada PR abria 5 workflows; com o Actions alocando
+    # ~1 runner por vez neste repo, o 5o workflow custava 40-56 min de FILA por PR medida.
+    # Aqui reaproveita o mesmo setup-node-ci e roda em paralelo aos demais jobs.
+    # Mantem o `name` do check para nao quebrar branch protection nem consumidores.
+    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
+    steps:
+      - name: Detectar mudanca em migrations (recibo E48)
+        id: paths
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            migrations:
+              - 'supabase/migrations/**'
+              - 'supabase/MIGRATIONS_SYNC_LOG.md'
+              - 'scripts/check-migrations-sync-log-gate.mjs'
+              - '.github/workflows/static-checks.yml'
+              - '.github/workflows/deploy-gates.yml'
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false  # E32
+          # check-migrations-sync-log-gate.mjs compara origin/<base>...HEAD:
+          # precisa do historico completo (`fetch-depth: 0`).
+          fetch-depth: 0
+
+      - name: Setup Node CI (setup-node + cache npm + npm ci)
+        id: setup
+        uses: ./.github/actions/setup-node-ci
+        with:
+          ignore-scripts: 'true'
+
+      - name: No prod leak em config de dev/teste
+        if: ${{ !cancelled() }}
+        run: node scripts/check-no-prod-leak.mjs
+
+      - name: select() columns vs types.ts
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/check-select-columns.mjs
+
+      - name: untypedFrom x types.ts
+        if: ${{ !cancelled() }}
+        run: bash scripts/lint-untyped-from.sh
+
+      - name: Ghost required checks (required-checks.json x jobs)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/check-required-checks.mjs
+
+      - name: 'Actions allowlist (uses: x .github/actions-policy.json)'
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/check-actions-policy.mjs --static-only
+
+      - name: Sitemap - testes do coletor sem rede
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s tests/scripts -p test_production_sitemap_probe.py
+
+      - name: Supabase linter - allowlist estatica lint-0029
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          ALLOWLIST=".security/lint-0029-allowlist.json"
+          if [ ! -f "$ALLOWLIST" ]; then
+            echo "::error::${ALLOWLIST} nao encontrado - allowlist ausente."
+            exit 1
+          fi
+          node --input-type=module <<'EOF'
+            import { readFileSync } from 'fs';
+            const b = JSON.parse(readFileSync('.security/lint-0029-allowlist.json', 'utf8'));
+            if (!Array.isArray(b.functions)) {
+              console.error('Allowlist invalida: campo functions ausente');
+              process.exit(1);
+            }
+            const at = b.description ?? 'N/A';
+            console.log(`Allowlist estatica valida: ${b.functions.length} funcoes documentadas (${at})`);
+          EOF
+
+      - name: Automacao local - perfis, aliases e encadeamentos
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/automation.mjs doctor --static
+      - name: Automacao local - suites registradas
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: node scripts/automation.mjs test
+
+      - name: Unit - OptimizedImage + URL state
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          TZ: America/Sao_Paulo
+        run: >-
+          npx vitest run
+          src/components/ui/__tests__/OptimizedImage.test.tsx
+          src/hooks/common/__tests__/useListUrlState.test.tsx
+          src/hooks/common/__tests__/useListUrlState.fuzz.test.tsx
+          src/pages/quotes/__tests__/useQuotesListPage.urlState.test.tsx
+
+      - name: actionlint + shellcheck
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          curl -sSL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" \
+            -ignore 'SC2129' \
+            -ignore 'property "run_started_at" is not defined'
+
+      - name: Recibo de migration em MIGRATIONS_SYNC_LOG.md
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.paths.outputs.migrations == 'true' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --unshallow origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}" 2>/dev/null || \
+            git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          node scripts/check-migrations-sync-log-gate.mjs
+
   lint-typecheck:
     name: Gate 1 - Lint + TypeScript
     runs-on: ubuntu-24.04
@@ -1013,6 +1135,7 @@ jobs:
       - dependency-audit
       - dependency-review
       - lint-typecheck
+      - static-checks
       - unit-tests
       - database-integrity
       - e2e-smoke
@@ -1031,6 +1154,7 @@ jobs:
           R_DEP_AUDIT:     ${{ needs.dependency-audit.result }}
           R_DEP_REVIEW:    ${{ needs.dependency-review.result }}
           R_LINT:          ${{ needs.lint-typecheck.result }}
+          R_STATIC:        ${{ needs.static-checks.result }}
           R_UNIT:          ${{ needs.unit-tests.result }}
           R_DB_INT:        ${{ needs.database-integrity.result }}
           R_E2E:           ${{ needs.e2e-smoke.result }}
@@ -1062,6 +1186,7 @@ jobs:
           [[ "$R_SSOT"      == "success" ]] || fail_gate "Gate 0 SSOT falhou (${R_SSOT})"
           [[ "$R_DEP_AUDIT" == "success" ]] || fail_gate "Gate 0.5 Dependency Audit falhou (${R_DEP_AUDIT})"
           ok_gate "$R_LINT"  "Gate 1 Lint+TypeScript"
+          ok_gate "$R_STATIC" "Static checks (consolidado)"
           ok_gate "$R_UNIT"  "Gate 2 Unit Tests"
           [[ "$R_SEO"       == "success" ]] || fail_gate "Gate 5 SEO Sanity falhou (${R_SEO})"
           ok_gate "$R_BUILD" "Gate 6 Build"
