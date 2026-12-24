@@ -35,6 +35,36 @@ env:
   TZ: America/Sao_Paulo
 
 jobs:
+  # 2026-12-24: lista de paths de gatilho do `e2e-critical-flows.yml`, que já
+  # executa `npm run test:e2e:critical`. Serve para o job `critical-e2e` deste
+  # workflow não repetir o mesmo teste quando o outro já vai rodar.
+  changes:
+    name: Detectar mudanças (sobreposição com e2e-critical-flows)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      covered_by_e2e_critical_flows: ${{ steps.filter.outputs.covered }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            covered:
+              - 'e2e/catalog.spec.ts'
+              - 'e2e/kit-builder.spec.ts'
+              - 'e2e/login.spec.ts'
+              - 'e2e/mockup-generate.spec.ts'
+              - 'e2e/fixtures/**'
+              - 'playwright.config.ts'
+              - 'src/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - '.github/workflows/e2e-critical-flows.yml'
+
   smoke:
     name: Smoke tests (rotas + health-check)
     runs-on: ubuntu-24.04
@@ -278,11 +308,24 @@ jobs:
           path: coverage/
           retention-days: 14
 
+  # 2026-12-24: este job rodava `npm run test:e2e:critical` em TODA PR, e o
+  # `e2e-critical-flows.yml` já roda o MESMO comando nos PRs que tocam
+  # src/**, os 4 specs, fixtures, playwright.config.ts ou package*.json —
+  # eram 2 jobs de Playwright e 2 `npm ci` pelo mesmo teste.
+  #
+  # Nada de cobertura se perde: fica aqui o caso que o outro workflow NÃO cobre
+  # (PR que mexe em supabase/, tests/ ou scripts/ sem tocar as paths dele).
+  # Quando as paths coincidem, só o e2e-critical-flows roda — ele é superior
+  # (cache de browsers do Playwright + setup-node-ci compartilhado).
   critical-e2e:
     name: Critical Flows E2E
     timeout-minutes: 20
     runs-on: ubuntu-24.04
-    needs: quality
+    needs: [quality, changes]
+    # skip-antes-de-instalar: só decide se o job sobe, não adiciona tempo.
+    if: >-
+      github.event_name != 'pull_request' ||
+      needs.changes.outputs.covered_by_e2e_critical_flows != 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
