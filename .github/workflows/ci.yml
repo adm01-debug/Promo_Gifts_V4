@@ -35,6 +35,37 @@ env:
   TZ: America/Sao_Paulo
 
 jobs:
+  # 2026-12-24: espelha a lista `code:` de deploy-gates.yml (mesma definição de
+  # "PR que mexe em código"). Existe para o critical-e2e parar de subir
+  # Playwright + npm ci em PR que só tocou documentação.
+  changes:
+    name: Detectar mudanças (código vs docs)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3d7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          filters: |
+            code:
+              - 'src/**'
+              - 'scripts/**'
+              - 'supabase/**'
+              - 'tests/**'
+              - 'e2e/**'
+              - 'playwright/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'tsconfig*.json'
+              - 'vite.config.*'
+              - 'playwright.config.*'
+
   smoke:
     name: Smoke tests (rotas + health-check)
     runs-on: ubuntu-24.04
@@ -289,7 +320,7 @@ jobs:
     name: Critical Flows E2E
     timeout-minutes: 20
     runs-on: ubuntu-24.04
-    needs: quality
+    needs: [quality, changes]
     # Em PR, só roda quando há chance real de impacto em runtime/E2E.
     # Em push/dispatch roda sempre (CI estrito, E21).
     if: >-
