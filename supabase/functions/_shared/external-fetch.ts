@@ -22,11 +22,11 @@ export class CircuitOpenError extends Error {
  * Destino recusado por nao ser https.
  *
  * A mensagem NAO carrega a URL. A URL de um webhook costuma ter o segredo no
- * proprio caminho (ex.: Bitrix24 `https://<host>/rest/<id>/<token>/`), e 10 edge
+ * proprio caminho (ex.: `https://<host>/hooks/<token>`), e 10 edge
  * functions que chamam `fetchWithBreaker` devolvem `err.message` no corpo da
- * resposta de erro (bitrix-sync, quote-sync, expert-chat, cnpj-lookup,
+ * resposta de erro (expert-chat, cnpj-lookup,
  * dropbox-list, elevenlabs-tts, elevenlabs-scribe-token, get-visitor-info,
- * send-transactional-email, sync-quote-bitrix). Com a URL na mensagem, bastava
+ * send-transactional-email). Com a URL na mensagem, bastava
  * uma credencial salva como `http://` para o token sair na resposta —
  * documentado por `tests/p0/webhooks-resilience.test.ts` ("credencial http://
  * faz a resposta vazar o token do webhook").
