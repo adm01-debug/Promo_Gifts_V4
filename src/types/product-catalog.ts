@@ -165,6 +165,15 @@ export interface Product {
    * undefined = card normal (1 por produto, sem fan-out).
    */
   _cardColorId?: string;
+
+  /**
+   * Nome da cor do card quando há fan-out (mesma origem de `_cardColorId`,
+   * vindo de `colorFanoutMap`). Existe porque a coluna `colors` do produto não
+   * identifica qual cor aquele card representa — ela traz todas. Usado pelo
+   * clique do card em `VirtualizedProductGrid` para montar o deep-link `?cor=`.
+   * undefined = card normal (1 por produto, sem fan-out).
+   */
+  _cardColorName?: string;
 }
 
 /** Componente individual de um kit de brindes (kit nativo do fornecedor ou kit montado). */

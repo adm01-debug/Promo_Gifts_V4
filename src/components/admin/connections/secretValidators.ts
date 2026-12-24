@@ -133,6 +133,22 @@ export const SECRET_VALIDATORS: Record<string, ValidatorRule> = {
     test: (v) => ALPHANUMERIC_TOKEN_RE.test(v),
     message: 'Token deve ser alfanumérico (10–60 caracteres).',
   },
+  PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL: {
+    test: (v) => {
+      const u = isHttpsUrl(v);
+      if (!u) return false;
+      if (v.endsWith('/')) return false;
+      return true;
+    },
+    message: 'URL deve começar com https:// e não terminar em barra.',
+    hint: 'Ex: https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook',
+    minLength: 30,
+  },
+  QUOTE_SYNC_API_KEY: {
+    test: (v) => v.length >= 16 && !WHITESPACE_RE.test(v),
+    message: 'Chave do Promo Champions deve ter ≥16 chars e nenhum espaço.',
+    minLength: 16,
+  },
   N8N_BASE_URL: {
     test: (v) => {
       const u = isHttpsUrl(v);

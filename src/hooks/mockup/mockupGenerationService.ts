@@ -628,5 +628,3 @@ export function buildTechniqueList(techniquesRaw: unknown[]): Technique[] {
       code: t.code ? String(t.code) : null,
     }));
 }
-
-export { buildMockupToastMessage, toastMockupError, toastMockupSaved } from './mockupToasts';

@@ -144,3 +144,32 @@ Deno.test("validateUrlFormat: mcp aceita qualquer string não-vazia (sem regra e
   // só valida cenários comuns (vazio + whitespace) e segue.
   assertEquals(validateUrlFormat("qualquer-coisa", "mcp"), null);
 });
+
+// =====================================================================
+// promo_champions (CRM interno)
+// =====================================================================
+
+Deno.test("validateUrlFormat: promo_champions https → null", () => {
+  assertEquals(
+    validateUrlFormat(
+      "https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook",
+      "promo_champions",
+    ),
+    null,
+  );
+});
+
+Deno.test("validateUrlFormat: promo_champions sem https → URL_MALFORMED", () => {
+  const result = validateUrlFormat(
+    "usyxfpqlsspldubptrdl.supabase.co/functions/v1/receive-quote-webhook",
+    "promo_champions",
+  );
+  assert(result !== null);
+  assert(result.startsWith("URL_MALFORMED:"));
+});
+
+Deno.test("validateUrlFormat: promo_champions vazia → URL_MALFORMED", () => {
+  const result = validateUrlFormat("", "promo_champions");
+  assert(result !== null);
+  assert(result.startsWith("URL_MALFORMED:"));
+});

@@ -6,8 +6,10 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, Phone, Layers } from 'lucide-react';
+import { AlertTriangle, Phone, MessageCircle, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { buildHelloChamadaUrl } from '@/lib/hello-web';
+import { buildZappConversaUrl } from '@/lib/zapp-web';
 import { useChurnRisk } from '@/hooks/bi/useChurnRisk';
 import { useClientCategoryAffinity } from '@/hooks/bi/useClientCategoryAffinity';
 
@@ -24,6 +26,14 @@ export function ChurnRiskBanner({ clientId, clientName, clientPhone }: Props) {
 
   const isHigh = risk.severity === 'high';
   const favorite = cats.favorite;
+  const helloUrl = buildHelloChamadaUrl(clientPhone, { ref: clientId, nome: clientName });
+  const zappUrl = buildZappConversaUrl(clientPhone, {
+    ref: clientId,
+    nome: clientName,
+    texto: favorite
+      ? `Olá ${clientName}! Tudo bem? Faz um tempo que não conversamos — preparei novidades em ${favorite.label} para você.`
+      : `Olá ${clientName}! Tudo bem? Faz um tempo que não conversamos — preparei algumas novidades para você.`,
+  });
   const reactivationHook =
     favorite && risk.daysSinceLastOrder !== null
       ? `Última categoria forte: "${favorite.label}" (${favorite.revenueSharePct.toFixed(0)}% do histórico) — gancho natural de reativação.`
@@ -77,26 +87,28 @@ export function ChurnRiskBanner({ clientId, clientName, clientPhone }: Props) {
           )}
           <p className="mt-1.5 text-xs font-medium text-foreground/80">➜ {risk.suggestedAction}</p>
         </div>
-        {clientPhone && (
-          <Button
-            size="sm"
-            variant={isHigh ? 'default' : 'outline'}
-            className={cn('shrink-0 gap-2', isHigh && 'bg-red-600 text-white hover:bg-red-700')}
-            asChild
-          >
-            <a
-              href={`https://wa.me/${clientPhone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                favorite
-                  ? `Olá ${clientName}! Tudo bem? Faz um tempo que não conversamos — preparei novidades em ${favorite.label} para você.`
-                  : `Olá ${clientName}! Tudo bem? Faz um tempo que não conversamos — preparei algumas novidades para você.`,
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
+        {helloUrl && (
+          <div className="flex shrink-0 gap-2">
+            <Button
+              size="sm"
+              variant={isHigh ? 'default' : 'outline'}
+              className={cn('gap-2', isHigh && 'bg-red-600 text-white hover:bg-red-700')}
+              asChild
             >
-              <Phone className="h-4 w-4" />
-              Ligar / WhatsApp
-            </a>
-          </Button>
+              <a href={helloUrl} target="_blank" rel="noopener noreferrer">
+                <Phone className="h-4 w-4" />
+                Ligar
+              </a>
+            </Button>
+            {zappUrl && (
+              <Button size="sm" variant="outline" className="gap-2" asChild>
+                <a href={zappUrl} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp
+                </a>
+              </Button>
+            )}
+          </div>
         )}
       </CardContent>
     </Card>

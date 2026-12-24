@@ -38,12 +38,7 @@ import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
 import { StorageImage } from '@/components/common/StorageImage';
 import { cn } from '@/lib/utils';
-import {
-  clampDimensionValue,
-  combineDimensionMessages,
-  dimensionLimitMessage,
-  parseDimensionInput,
-} from '@/lib/kit-builder/dimension-input';
+import { useDimensionDrafts } from '@/components/kit-builder/useDimensionDrafts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   formatCurrency,
@@ -289,73 +284,8 @@ function ItemPersonalizationCard({
   // Medidas digitadas: o texto fica preservado para não esconder valor acima do limite.
   const widthLimit = currentTech?.usa_dimensao ? currentTech.efetiva_largura_max : 0;
   const heightLimit = currentTech?.usa_dimensao ? currentTech.efetiva_altura_max : 0;
-  const [widthDraft, setWidthDraft] = useState('');
-  const [heightDraft, setHeightDraft] = useState('');
-  const lastEmittedDimensions = useRef<{ width?: number; height?: number }>({});
-
-  useEffect(() => {
-    if (lastEmittedDimensions.current.width === personalization.width) return;
-    setWidthDraft(personalization.width ? String(personalization.width) : '');
-  }, [personalization.width]);
-
-  useEffect(() => {
-    if (lastEmittedDimensions.current.height === personalization.height) return;
-    setHeightDraft(personalization.height ? String(personalization.height) : '');
-  }, [personalization.height]);
-
-  const widthError =
-    widthLimit > 0 ? dimensionLimitMessage(widthDraft, widthLimit, 'largura') : null;
-  const heightError =
-    heightLimit > 0 ? dimensionLimitMessage(heightDraft, heightLimit, 'altura') : null;
-  const dimensionIssue = combineDimensionMessages(widthError, heightError);
-
-  // Repassa a pendência de medida para o builder bloquear a revisão do kit.
-  const dimensionIssueRef = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    const current = dimensionIssueRef.current;
-    if (current === dimensionIssue) return;
-    dimensionIssueRef.current = dimensionIssue;
-    const stored = personalizationRef.current.dimensionIssue;
-    if (!dimensionIssue && !stored) return;
-    onChangeRef.current({ ...personalizationRef.current, dimensionIssue });
-  }, [dimensionIssue]);
-
-  const handleDimensionChange = (dimension: 'height' | 'width', raw: string) => {
-    const limit = dimension === 'width' ? widthLimit : heightLimit;
-    const parsed = parseDimensionInput(raw);
-    const nextWidth =
-      dimension === 'width' ? clampDimensionValue(parsed, limit) : personalization.width;
-    const nextHeight =
-      dimension === 'height' ? clampDimensionValue(parsed, limit) : personalization.height;
-    if (dimension === 'width') setWidthDraft(raw);
-    else setHeightDraft(raw);
-
-    const nextWidthError =
-      dimension === 'width'
-        ? dimensionLimitMessage(raw, limit, 'largura')
-        : widthLimit > 0
-          ? dimensionLimitMessage(widthDraft, widthLimit, 'largura')
-          : null;
-    const nextHeightError =
-      dimension === 'height'
-        ? dimensionLimitMessage(raw, limit, 'altura')
-        : heightLimit > 0
-          ? dimensionLimitMessage(heightDraft, heightLimit, 'altura')
-          : null;
-
-    lastEmittedDimensions.current = { width: nextWidth, height: nextHeight };
-    onChange({
-      ...personalization,
-      width: nextWidth,
-      height: nextHeight,
-      dimensionIssue: combineDimensionMessages(nextWidthError, nextHeightError),
-      estimatedPrice: undefined,
-      pricedQuantity: undefined,
-      setupCost: undefined,
-      totalPrice: undefined,
-      generatedMockupUrl: undefined,
-    });
-  };
+  const { widthDraft, heightDraft, widthError, heightError, handleDimensionChange } =
+    useDimensionDrafts(personalization, onChange, widthLimit, heightLimit);
 
   // Reactive price from real RPC
   const { price: priceData, loading: priceLoading } = useCustomizationPriceReactive(

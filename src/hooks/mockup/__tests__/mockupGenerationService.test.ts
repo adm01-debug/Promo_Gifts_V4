@@ -107,7 +107,6 @@ import {
   generateMockupApi,
   validateSvgLogo,
   buildTechniqueList,
-  buildMockupToastMessage,
   type Technique,
 } from '@/hooks/mockup/mockupGenerationService';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
@@ -655,29 +654,6 @@ describe('buildTechniqueList', () => {
   it('preserves extra properties via spread', () => {
     const list = buildTechniqueList([{ id: '1', name: 'X', price: 9.99 }]);
     expect((list[0] as Record<string, unknown>).price).toBe(9.99);
-  });
-});
-
-// ─── buildMockupToastMessage (pure) ──────────────────────────────
-describe('buildMockupToastMessage', () => {
-  it('returns the technique name in the title', () => {
-    const { title } = buildMockupToastMessage('Bordado');
-    expect(title).toContain('Bordado');
-  });
-
-  it('reports revisions remaining when revisionsLeft > 0', () => {
-    const { description } = buildMockupToastMessage('Silk', 3);
-    expect(description).toMatch(/3 revisões/);
-  });
-
-  it('reports "Resultado final" when revisionsLeft is 0', () => {
-    const { description } = buildMockupToastMessage('Silk', 0);
-    expect(description).toMatch(/final/i);
-  });
-
-  it('reports "Resultado final" when revisionsLeft is absent', () => {
-    const { description } = buildMockupToastMessage('Silk');
-    expect(description).toMatch(/final/i);
   });
 });
 

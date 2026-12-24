@@ -29,6 +29,7 @@ import type { Technique } from './mockupTechnique';
 import { MockupClientSelector } from './MockupClientSelector';
 import { MockupProductSelector, type MockupProductSelection } from './MockupProductSelector';
 import { MultiAreaManager, type PersonalizationArea } from './MultiAreaManager';
+import { TemplatePreview } from './TemplatePreview';
 import { ArtFileUpload, type ArtFileAttachment } from './ArtFileUpload';
 import { LogoColorAnalyzer } from './LogoColorAnalyzer';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -333,6 +334,9 @@ export function MockupConfigPanel({
                     : undefined
                 }
               >
+                {personalizationAreas.length > 1 && (
+                  <TemplatePreview areas={personalizationAreas} size="sm" showTooltips={false} />
+                )}
                 <MultiAreaManager
                   areas={personalizationAreas}
                   activeAreaId={activeAreaId}
