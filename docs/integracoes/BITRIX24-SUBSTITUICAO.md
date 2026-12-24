@@ -47,7 +47,7 @@ oficial do ecossistema).
 ## 3. Estado de cada etapa (medido na `main` em 24/12/2026)
 
 > Recontagem de 24/12/2026. A medição original era de 21/12/2026. O que mudou
-> desde então: as PRs #5699 e #5700 foram absorvidas pela **#5744** (o
+> desde então: as PRs #5699 e #5700 foram absorvidas pela **#5764** (o
 > descomissionamento inteiro numa PR só), e os gates de CI que as barravam
 > foram corrigidos em PRs próprias (#5764 para o ratchet de file-size, #5766
 > para o catálogo de referências PostgREST).
@@ -56,10 +56,10 @@ oficial do ecossistema).
 |---|---|---|---|
 | E1 | Aba de conexão do **Promo Champions** no `/admin/conexoes` | ✅ feito | `src/components/admin/connections/PromoChampionsTab.tsx` existe e está roteada em `AdminConexoesPage.tsx` (montagem da aba + `connections-hub` da página) |
 | E2 | Teste de conexão do Champions no lugar do Bitrix | ✅ feito | `supabase/functions/_shared/connection-test-runner.ts` trata `promo_champions`; `connection-tester/index.ts` repassa o tipo |
-| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | 🟡 em PR | **#5744** (`feat/consolida-3-duplicatas-261224-0515`, absorveu a #5699) — remove de `connections/secretWhitelist.ts`, `secrets-manager/index.ts` e apaga `Bitrix24Tab.tsx`. Na `main` de hoje `Bitrix24Tab.tsx` **ainda existe e ainda é montada** em `AdminConexoesPage.tsx` |
-| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | 🟡 em PR | **#5744** — mesma PR. Na `main` de hoje `connect-src` ainda tem `https://*.bitrix24.com.br https://*.bitrix24.com` em `public/_headers:24` e `vercel.json:135` |
+| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | 🟡 em PR | **#5764** (`feat/consolida-3-duplicatas-261224-0515`, absorveu a #5699 e a #5744) — remove de `connections/secretWhitelist.ts`, `secrets-manager/index.ts` e apaga `Bitrix24Tab.tsx`. Na `main` de hoje `Bitrix24Tab.tsx` **ainda existe e ainda é montada** em `AdminConexoesPage.tsx` |
+| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | 🟡 em PR | **#5764** — mesma PR. Na `main` de hoje `connect-src` ainda tem `https://*.bitrix24.com.br https://*.bitrix24.com` em `public/_headers:24` e `vercel.json:135` |
 | E5 | Remover `sync-quote-bitrix`, `quote-sync`/`testWebhookConnection` e `bitrix-sync` | ✅ feito | as três funções **não existem mais** em `supabase/functions/`; `QuoteCrmSync.ts` registra a troca pelo CRM interno |
-| E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | 🟡 em PR | **#5744** (absorveu a #5700): `20261227120000_bitrix_tabelas_congeladas.sql` + rollback. **Em produção essas tabelas não existem** (`information_schema.tables` com `bitrix%` retornou 0 linhas em 21/12), então a migration é inócua lá e só protege ambientes que ainda as tenham |
+| E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | 🟡 em PR | **#5764** (absorveu a #5700 e a #5744): `20261227120000_bitrix_tabelas_congeladas.sql` + rollback. **Em produção essas tabelas não existem** (`information_schema.tables` com `bitrix%` retornou 0 linhas em 21/12), então a migration é inócua lá e só protege ambientes que ainda as tenham |
 | E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem par no Champions | ✅ feito (leitura em produção, 21/12/2026) | `quotes`: 8 linhas, **0** com `synced_to_bitrix=true`. Nada a migrar |
 | E8 | Webhook de produto resolver categoria **sem** `categories.bitrix_id` | 🟡 em PR | **#5703** — `_shared/resolve-category.ts` + `category_external_aliases`; antes o webhook só sabia achar a categoria pelo id numérico do Bitrix. Gate 1.3 estava vermelho por falso positivo do catálogo de referências; corrigido na **#5766** |
 
@@ -70,13 +70,13 @@ Era uma **dependência viva** — produto novo enviado por outro emissor sem o i
 
 ```
 #5764 (baseline do ratchet) ─┐
-                             ├─→ #5744 (E3/E4/E6)  ─→ main
+                             ├─→ #5764 (E3/E4/E6)  ─→ main
 #5766 (catálogo PostgREST) ──┤
                              └─→ #5703 (E8)        ─→ main
 ```
 
 - **#5764** e **#5766** são só de gate de CI: não mudam comportamento de produto.
-- **#5744** remove superfície (a aba `Bitrix24Tab`) e congela tabelas — é DDL.
+- **#5764** remove superfície (a aba `Bitrix24Tab`) e congela tabelas — é DDL.
 - **#5703** é a única com dependência de comportamento: sem ela, produto novo que
   não venha do Bitrix é rejeitado por falta de categoria.
 - Fora do Gifts, a última saída por Bitrix do ecossistema é
