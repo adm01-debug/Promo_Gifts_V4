@@ -45,10 +45,57 @@ export async function waitForTestIdVisible(
   try {
     await loc.waitFor({ state: "visible", timeout });
   } catch (err) {
+    // Diagnóstico: sem a URL e os títulos presentes, um timeout de 150s não
+    // diz se a página ficou presa em /login, num 404 ou no esqueleto.
+    // O texto da landing prova que o React montou, mas NÃO diz se a queda para
+    // /auth veio de sessão ausente (`!user` no ProtectedRoute) ou de um erro de
+    // hidratação. O estado da sessão no localStorage separa os dois casos.
+    const diag = await page
+      .evaluate(() => {
+        const keys = Object.keys(localStorage).filter(
+          (k) => k.startsWith('sb-') && k.endsWith('-auth-token'),
+        );
+        const session = keys.map((k) => {
+          try {
+            const raw = JSON.parse(localStorage.getItem(k) ?? 'null') as {
+              access_token?: string;
+              refresh_token?: string;
+              expires_at?: number;
+            } | null;
+            return {
+              key: k,
+              hasAccess: !!raw?.access_token,
+              hasRefresh: !!raw?.refresh_token,
+              expiresInSec: raw?.expires_at
+                ? raw.expires_at - Math.floor(Date.now() / 1000)
+                : null,
+            };
+          } catch {
+            return { key: k, unparseable: true };
+          }
+        });
+        return {
+          url: location.pathname + location.search,
+          titles: Array.from(document.querySelectorAll('[data-testid^="page-title-"]')).map(
+            (el) => el.getAttribute('data-testid'),
+          ),
+          text: (document.body?.innerText ?? '').slice(0, 200),
+          session,
+          hasLoading: !!document.querySelector('[data-state="loading"]'),
+        };
+      })
+      .catch(() => null);
     throw new Error(
       `[waitForTestIdVisible] testid="${testId}" não ficou visível em ${timeout}ms` +
-        (opts.message ? ` — ${opts.message}` : "") +
-        `\n  causa: ${(err as Error).message}`,
+        (opts.message ? ` — ${opts.message}` : '') +
+        `\n  causa: ${(err as Error).message}` +
+        (diag
+          ? `\n  url: ${diag.url}` +
+            `\n  títulos presentes: ${diag.titles.join(', ') || '(nenhum)'}` +
+            `\n  loader preso: ${diag.hasLoading ? 'sim' : 'não'}` +
+            `\n  sessão: ${diag.session.length ? JSON.stringify(diag.session) : '(nenhuma chave sb-*-auth-token)'}` +
+            `\n  texto: ${diag.text.replace(/\s+/g, ' ')}`
+          : ''),
     );
   }
   return loc;
@@ -226,6 +273,18 @@ export interface GotoRetryOpts {
   waitUntil?: "load" | "domcontentloaded" | "networkidle" | "commit";
   /** Espera entre tentativas (ms). Default: 500. */
   intervalMs?: number;
+  /**
+   * Condição de readiness. Quando informada, o retry também cobre a espera:
+   * um blip DEPOIS do `goto` (rede lenta, chunk tardio, primeiro paint travado)
+   * não consome o timeout inteiro sem uma segunda chance. Sem isso, o smoke
+   * serializado morria com 150s gastos num único teste — 01-Dashboard em um
+   * run e 07-Favoritos no seguinte, com o mesmo commit.
+   *
+   * A segunda chance reexecuta APENAS esta condição, sem novo `page.goto`:
+   * renavegar para `/` reinicia o bootstrap do app e o `ProtectedRoute`
+   * chega a montar sem sessão, caindo em `/auth` (regressão do Gate 3).
+   */
+  ready?: () => Promise<void>;
 }
 
 /**
@@ -234,6 +293,8 @@ export interface GotoRetryOpts {
  *
  * Erros NÃO transitórios (assertion, sintaxe) propagam imediatamente para
  * preservar diagnóstico. NÃO retenta status HTTP — use mocks/fixtures.
+ * Com `ready` informado, a espera também entra no retry; o erro de readiness
+ * da última tentativa sobe intacto (é ele que carrega o diagnóstico).
  */
 export async function gotoWithRetry(
   page: Page,
@@ -249,6 +310,18 @@ export async function gotoWithRetry(
   for (let i = 1; i <= attempts; i++) {
     try {
       await page.goto(url, { waitUntil, timeout });
+      // Readiness: uma nova tentativa SÓ da espera, na mesma página. Renavegar
+      // aqui reinicia o bootstrap do app e derruba a sessão recém-restaurada
+      // (`ProtectedRoute` → `/auth`), que foi a regressão do Gate 3.
+      if (opts.ready) {
+        try {
+          await opts.ready();
+        } catch (readyErr) {
+          lastErr = readyErr;
+          await new Promise((r) => setTimeout(r, interval));
+          await opts.ready();
+        }
+      }
       return;
     } catch (err) {
       lastErr = err;
@@ -354,6 +427,8 @@ export async function gotoAndWaitReady(
   url: string,
   opts: GotoRetryOpts & PageReadyOpts = {},
 ): Promise<void> {
-  await gotoWithRetry(page, url, opts);
-  await waitForPageReady(page, opts);
+  await gotoWithRetry(page, url, {
+    ...opts,
+    ready: () => waitForPageReady(page, opts),
+  });
 }
