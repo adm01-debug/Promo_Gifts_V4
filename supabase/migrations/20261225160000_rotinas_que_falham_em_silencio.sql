@@ -52,11 +52,18 @@ BEGIN
   END IF;
   EXECUTE replace(v_def, 'AND created_at >=', 'AND received_at >=');
 
-  -- 3. nome novo na lista aceita
+  -- 3. nome novo na lista aceita.
+  -- Ancorado em 'XBZ_IMAGE_UPLOADER_CRON_SECRET' (ultimo item da allowlist vigente desde
+  -- 20261027233000); 'ASIA_INGESTION_CRON_SECRET' foi removido por 20261027230000_cleanup e nao
+  -- serve de ancora. Idempotente: se CI_VITALITY_SECRET ja esta na lista, nao faz nada.
   v_def := pg_get_functiondef('public.get_edge_function_secret(text)'::regprocedure);
-  IF length(v_def) - length(replace(v_def, '''ASIA_INGESTION_CRON_SECRET''', '')) <> length('''ASIA_INGESTION_CRON_SECRET''') THEN
-    RAISE EXCEPTION 'lista de segredos em formato inesperado';
+  IF position('''CI_VITALITY_SECRET''' in v_def) > 0 THEN
+    RAISE NOTICE 'CI_VITALITY_SECRET ja esta na allowlist (mantido)';
+  ELSE
+    IF length(v_def) - length(replace(v_def, '''XBZ_IMAGE_UPLOADER_CRON_SECRET''', '')) <> length('''XBZ_IMAGE_UPLOADER_CRON_SECRET''') THEN
+      RAISE EXCEPTION 'ancora XBZ_IMAGE_UPLOADER_CRON_SECRET nao encontrada exatamente uma vez na allowlist';
+    END IF;
+    EXECUTE replace(v_def, '''XBZ_IMAGE_UPLOADER_CRON_SECRET''', E'''XBZ_IMAGE_UPLOADER_CRON_SECRET'',\n    ''CI_VITALITY_SECRET''');
   END IF;
-  EXECUTE replace(v_def, '''ASIA_INGESTION_CRON_SECRET''', E'''ASIA_INGESTION_CRON_SECRET'',\n    ''CI_VITALITY_SECRET''');
 END
 $mig$;
