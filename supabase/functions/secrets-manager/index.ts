@@ -39,6 +39,12 @@ const ALLOWED_SECRETS = new Set<string>([
   // dp-colaboradores-bridge; sem elas a rota /admin/colaboradores fica em 503.
   "EXTERNAL_DP_URL",
   "EXTERNAL_DP_SERVICE_ROLE_KEY",
+  // Promo Champions (CRM interno, sucessor do Bitrix24). Consumidas por
+  // quote-sync-promo-champions e pela sonda de conexão do connection-tester.
+  // Sem elas aqui, a URL/chave só existiriam em env e não poderiam ser
+  // cadastradas/rotacionadas em /admin/conexoes.
+  "PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL",
+  "QUOTE_SYNC_API_KEY",
 ]);
 
 const ALLOWED_PREFIXES = [

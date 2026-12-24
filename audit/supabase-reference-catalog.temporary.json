@@ -73,6 +73,8 @@
     "connection_test_history",
     "consent_logs",
     "crm_callback_events",
+    "crm_deal_items",
+    "crm_deals",
     "crm_seller_identity_links",
     "custom_kits",
     "device_login_notifications",
@@ -179,6 +181,7 @@
     "product_print_positions",
     "product_qa_image_alerts",
     "product_relationships",
+    "product_seo",
     "product_similarity_group_members",
     "product_similarity_groups",
     "product_sync_logs",
@@ -187,7 +190,6 @@
     "product_variants",
     "product_videos",
     "product_views",
-    "product_seo",
     "products",
     "produto_ramo_atividade",
     "profiles",
@@ -454,8 +456,10 @@
     "fn_should_apply_kill_switch",
     "fn_stock_cost_history",
     "fn_super_filtro_product_ids",
+    "fn_sync_quote_to_crm",
     "fn_system_alerts_list",
     "fn_system_health_overview",
+    "fn_update_crm_deal_stage",
     "fn_variant_stock_freshness",
     "fn_video_queue_stats",
     "get_abc_curve",
@@ -595,30 +599,6 @@
     }
   },
   "exceptions": [
-    {
-      "kind": "relation",
-      "name": "bitrix_clients",
-      "file": "supabase/functions/bitrix-sync/index.ts",
-      "occurrences": 2,
-      "stage": 42,
-      "reason": "Persistência Bitrix confirmada como parcial; correção depende do contrato da etapa 042."
-    },
-    {
-      "kind": "relation",
-      "name": "bitrix_deals",
-      "file": "supabase/functions/bitrix-sync/index.ts",
-      "occurrences": 1,
-      "stage": 42,
-      "reason": "Persistência Bitrix confirmada como parcial; correção depende do contrato da etapa 042."
-    },
-    {
-      "kind": "relation",
-      "name": "sync_logs",
-      "file": "supabase/functions/bitrix-sync/index.ts",
-      "occurrences": 1,
-      "stage": 42,
-      "reason": "Persistência Bitrix confirmada como parcial; correção depende do contrato da etapa 042."
-    },
     {
       "kind": "rpc",
       "name": "promo_colaboradores_publicos",
