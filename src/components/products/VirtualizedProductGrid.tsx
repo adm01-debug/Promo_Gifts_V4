@@ -423,9 +423,10 @@ function VirtualizedProductGridInner({
                         onClick={() =>
                           onProductClick?.(
                             product.id,
-                            product._cardColorId
-                              ? (product.colors?.[0]?.name ?? undefined)
-                              : undefined,
+                            // FAN-OUT: a cor daquele card está em `_cardColorName`.
+                            // `colors[0]` trazia sempre a primeira cor do produto,
+                            // então todo card de cor abria o mesmo deep-link.
+                            product._cardColorId ? product._cardColorName : undefined,
                           )
                         }
                         isFavorited={isFavorited?.(product.id)}
