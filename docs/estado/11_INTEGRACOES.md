@@ -350,6 +350,18 @@ Existe teste marcado como pulado para o cenário de crédito esgotado:
 uma tela que foi removida.
 Observação: o **teste de conectividade** com Bitrix continua vivo por outro caminho — ver nº 20.
 
+**(h)** **Substituto entregue (CRM interno)** — `supabase/migrations/20261221120000_crm_deals_quote_sync.sql`:
+tabelas `public.crm_deals` (1:1 com `quotes`, com `deal_number`, `stage`, `status`, `closed_at`) e
+`public.crm_deal_items`; colunas `quotes.crm_deal_id` / `quotes.crm_synced_at`; RPC
+`public.fn_sync_quote_to_crm(p_quote_id, p_pdf_url)` (SECURITY DEFINER, RLS + grants, idempotente por
+`quote_id`). Front: `src/pages/quotes/quote-view/QuoteCrmSync.ts`, acionado pelo botão **CRM Promo** em
+`QuoteViewPage.tsx` / `useQuoteViewData.ts`. `quotes.synced_to_bitrix` passa a ser gravado pela RPC como
+espelho de "enviado ao CRM" (nome da coluna é legado; os chips de `QuotesStatusChips.tsx` continuam
+funcionando sem renomear dado). Testes: `tests/sql/crm-deal-sync/` (11 checagens em Postgres 17 real) e
+`src/pages/quotes/quote-view/__tests__/QuoteCrmSync.test.ts` (8 casos). Legado (`bitrix-sync`,
+`sync-quote-bitrix`, `quote-sync`, colunas `bitrix_*`) **não foi removido**: só desliga depois de a
+migration estar aplicada em produção e os dados migrados/conferidos.
+
 ---
 
 ### 14. n8n — webhook de orçamento ✅ IMPLEMENTADO_TOTAL
