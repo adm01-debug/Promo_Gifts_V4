@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(audit): registra conflito da migration MFA AAL2 e o fechamento da #5556 (#5580)",
    "docs(audit): confirma varredura de órfãos v3 — 0 feature perdida nova (#5689)",
    "fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)",
    "docs(integracoes): estado real das etapas de substituicao do Bitrix (#5706)",
-   "fix(orcamentos): consertar o painel que caía ao abrir com dados (#5674)",
-   "chore: inventário do estado real 2026-W52 (#5630)"
+   "fix(orcamentos): consertar o painel que caía ao abrir com dados (#5674)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

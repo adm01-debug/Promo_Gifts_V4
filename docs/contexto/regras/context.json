@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "fcb1eb6ee73187972939d6052eb327ebdacc21c4",
+  "sha": "048b9a68d99660bec5caa8b1817ac11a21217df1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-24 16:03 UTC",
+  "generated_at": "2026-12-24 21:10 UTC",
   "files_total": 13091,
   "code_files": 10790,
   "code_lines": 1540938
@@ -581040,10 +581040,19 @@
   }
  },
  "git": {
-  "sha": "fcb1eb6ee73187972939d6052eb327ebdacc21c4",
+  "sha": "048b9a68d99660bec5caa8b1817ac11a21217df1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "048b9a6",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "docs(audit): registra conflito da migration MFA AAL2 e o fechamento da #5556 (#5580)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md"
+    ]
+   },
    {
     "sha": "fcb1eb6",
     "date": "2026-12-24",
@@ -581482,31 +581491,20 @@
     "files": [
      "bundle-size-baseline.json"
     ]
-   },
-   {
-    "sha": "1474123",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(db): recria o índice do content_hash das fotos, que travava a 20261226080000 (#5620)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226090000_indice_hash_das_fotos_volta.sql",
-     "supabase/rollbacks/20261226090000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    8
+    7
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
+    3
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
     3
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    2
    ],
    [
     "docs/integracoes/BITRIX24-SUBSTITUICAO.md",

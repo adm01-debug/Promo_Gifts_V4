@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fcb1eb6ee73187972939d6052eb327ebdacc21c4",
+  "commit": "048b9a68d99660bec5caa8b1817ac11a21217df1",
   "branch": "main",
-  "data_commit": "2026-12-24T14:43:33Z",
+  "data_commit": "2026-12-24T18:21:31Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "048b9a68",
+    "data": "2026-12-24",
+    "assunto": "docs(audit): registra conflito da migration MFA AAL2 e o fechamento da #5556 (#5580)"
+   },
    {
     "sha": "fcb1eb6e",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "58b88ab1",
     "data": "2026-12-21",
     "assunto": "chore: Vercel pula o build quando só a documentação muda (#5645)"
-   },
-   {
-    "sha": "61cf85f2",
-    "data": "2026-12-21",
-    "assunto": "chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)"
    }
   ],
-  "arquivos_mudados_7d": 236,
+  "arquivos_mudados_7d": 228,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -242,16 +242,16 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 5
    },
    {
     "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 5
-   },
-   {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 4
    },
    {
     "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
