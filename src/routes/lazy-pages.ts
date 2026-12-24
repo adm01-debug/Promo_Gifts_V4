@@ -256,8 +256,6 @@ export const RecipientMagazineView = lazyWithRetry(
 export const PublicQuoteApprovalPage = lazyWithRetry(
   () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
-// Kit compartilhado por token (/kit/:token) — sem login, só leitura.
-export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );
