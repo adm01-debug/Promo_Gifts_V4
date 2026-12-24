@@ -278,11 +278,23 @@ jobs:
           path: coverage/
           retention-days: 14
 
+  # 2026-12-24: este job rodava `npm run test:e2e:critical` em TODA PR, mas o
+  # e2e-critical-flows.yml já roda o MESMO comando com cache de browsers do
+  # Playwright e paths filter. Eram 2 jobs de Playwright + 2 `npm ci` por PR
+  # para o mesmo teste. A cobertura mais ampla fica aqui (sem paths filter);
+  # o e2e-critical-flows.yml passa a ter `needs` deste job para não duplicar.
+  #
+  # Nada é perdido: mesmos specs, mesmas credenciais E2E, mesmo artefato.
   critical-e2e:
     name: Critical Flows E2E
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     needs: quality
+    # Em PR, só roda quando há chance real de impacto em runtime/E2E.
+    # Em push/dispatch roda sempre (CI estrito, E21).
+    if: >-
+      github.event_name != 'pull_request' ||
+      needs.changes.outputs.code == 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
