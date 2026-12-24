@@ -35,36 +35,35 @@ env:
   TZ: America/Sao_Paulo
 
 jobs:
-  # 2026-12-24: espelha a lista `code:` de deploy-gates.yml (mesma definição de
-  # "PR que mexe em código"). Existe para o critical-e2e parar de subir
-  # Playwright + npm ci em PR que só tocou documentação.
+  # 2026-12-24: lista de paths de gatilho do `e2e-critical-flows.yml`, que já
+  # executa `npm run test:e2e:critical`. Serve para o job `critical-e2e` deste
+  # workflow não repetir o mesmo teste quando o outro já vai rodar.
   changes:
-    name: Detectar mudanças (código vs docs)
+    name: Detectar mudanças (sobreposição com e2e-critical-flows)
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
-      code: ${{ steps.filter.outputs.code }}
+      covered_by_e2e_critical_flows: ${{ steps.filter.outputs.covered }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3d7ec3738c5cc9d # v4.0.3
         id: filter
-        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        if: github.event_name == 'pull_request'
         with:
           filters: |
-            code:
+            covered:
+              - 'e2e/catalog.spec.ts'
+              - 'e2e/kit-builder.spec.ts'
+              - 'e2e/login.spec.ts'
+              - 'e2e/mockup-generate.spec.ts'
+              - 'e2e/fixtures/**'
+              - 'playwright.config.ts'
               - 'src/**'
-              - 'scripts/**'
-              - 'supabase/**'
-              - 'tests/**'
-              - 'e2e/**'
-              - 'playwright/**'
               - 'package.json'
               - 'package-lock.json'
-              - 'tsconfig*.json'
-              - 'vite.config.*'
-              - 'playwright.config.*'
+              - '.github/workflows/e2e-critical-flows.yml'
 
   smoke:
     name: Smoke tests (rotas + health-check)
@@ -309,23 +308,24 @@ jobs:
           path: coverage/
           retention-days: 14
 
-  # 2026-12-24: este job rodava `npm run test:e2e:critical` em TODA PR, mas o
-  # e2e-critical-flows.yml já roda o MESMO comando com cache de browsers do
-  # Playwright e paths filter. Eram 2 jobs de Playwright + 2 `npm ci` por PR
-  # para o mesmo teste. A cobertura mais ampla fica aqui (sem paths filter);
-  # o e2e-critical-flows.yml passa a ter `needs` deste job para não duplicar.
+  # 2026-12-24: este job rodava `npm run test:e2e:critical` em TODA PR, e o
+  # `e2e-critical-flows.yml` já roda o MESMO comando nos PRs que tocam
+  # src/**, os 4 specs, fixtures, playwright.config.ts ou package*.json —
+  # eram 2 jobs de Playwright e 2 `npm ci` pelo mesmo teste.
   #
-  # Nada é perdido: mesmos specs, mesmas credenciais E2E, mesmo artefato.
+  # Nada de cobertura se perde: fica aqui o caso que o outro workflow NÃO cobre
+  # (PR que mexe em supabase/, tests/ ou scripts/ sem tocar as paths dele).
+  # Quando as paths coincidem, só o e2e-critical-flows roda — ele é superior
+  # (cache de browsers do Playwright + setup-node-ci compartilhado).
   critical-e2e:
     name: Critical Flows E2E
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     needs: [quality, changes]
-    # Em PR, só roda quando há chance real de impacto em runtime/E2E.
-    # Em push/dispatch roda sempre (CI estrito, E21).
+    # skip-antes-de-instalar: só decide se o job sobe, não adiciona tempo.
     if: >-
       github.event_name != 'pull_request' ||
-      needs.changes.outputs.code == 'true'
+      needs.changes.outputs.covered_by_e2e_critical_flows != 'true'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
