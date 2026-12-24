@@ -69,6 +69,12 @@ export const QuoteTemplatesPage = lazyWithRetry(() => import('@/pages/quotes/Quo
 export const FollowUpsPage = lazyWithRetry(() => import('@/pages/quotes/FollowUpsPage'));
 
 // ─────────────────────────────────────────────────────────────────
+// CRM interno (negócios — substituto do Bitrix24)
+// ─────────────────────────────────────────────────────────────────
+export const CrmDealsPage = lazyWithRetry(() => import('@/pages/crm/CrmDealsPage'));
+export const CrmDealDetailPage = lazyWithRetry(() => import('@/pages/crm/CrmDealDetailPage'));
+
+// ─────────────────────────────────────────────────────────────────
 // Admin (supervisor + dev)
 // ─────────────────────────────────────────────────────────────────
 export const AdminUsuariosPage = lazyWithRetry(() => import('@/pages/admin/AdminUsuariosPage'));
