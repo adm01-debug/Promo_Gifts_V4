@@ -1,5 +1,5 @@
 /**
- * Integration tests — external-db-bridge, sync-external-db, crm-db-bridge, bitrix-sync
+ * Integration tests — external-db-bridge, sync-external-db, crm-db-bridge
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mockEdgeFunctionFetch, resetExternalMocks, type EdgeFnResponseSpec } from "../../p0/_mocks";
@@ -342,107 +342,6 @@ describe("crm-db-bridge", () => {
     };
     mockEdgeFunctionFetch({ "/crm-db-bridge": spec });
     const res = await fetch(`${BASE}/crm-db-bridge`, { method: "OPTIONS" });
-    expect([200, 204]).toContain(res.status);
-  });
-});
-
-// ─── bitrix-sync ──────────────────────────────────────────────────────────────
-
-describe("bitrix-sync", () => {
-  beforeEach(() => mockEdgeFunctionFetch({}));
-  afterEach(() => resetExternalMocks());
-
-  it("sync deal no Bitrix → 200 + bitrix_deal_id", async () => {
-    const spec: EdgeFnResponseSpec = {
-      status: 200,
-      body: { ok: true, bitrix_deal_id: 12345, synced: true },
-    };
-    mockEdgeFunctionFetch({ "/bitrix-sync": spec });
-    const res = await fetch(`${BASE}/bitrix-sync`, {
-      method: "POST",
-      headers: { ...CT, ...AUTH },
-      body: JSON.stringify({
-        entity_type: "deal",
-        quote_id: "550e8400-e29b-41d4-a716-446655440001",
-      }),
-    });
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.bitrix_deal_id).toBeTruthy();
-  });
-
-  it("sync contato no Bitrix → 200", async () => {
-    const spec: EdgeFnResponseSpec = {
-      status: 200,
-      body: { ok: true, bitrix_contact_id: 67890, synced: true },
-    };
-    mockEdgeFunctionFetch({ "/bitrix-sync": spec });
-    const res = await fetch(`${BASE}/bitrix-sync`, {
-      method: "POST",
-      headers: { ...CT, ...AUTH },
-      body: JSON.stringify({
-        entity_type: "contact",
-        user_id: "550e8400-e29b-41d4-a716-446655440001",
-      }),
-    });
-    expect(res.status).toBe(200);
-  });
-
-  it("Bitrix indisponível → 200 com queued=true (não falha)", async () => {
-    const spec: EdgeFnResponseSpec = {
-      status: 200,
-      body: { ok: true, queued: true, reason: "bitrix_unavailable" },
-    };
-    mockEdgeFunctionFetch({ "/bitrix-sync": spec });
-    const res = await fetch(`${BASE}/bitrix-sync`, {
-      method: "POST",
-      headers: { ...CT, ...AUTH },
-      body: JSON.stringify({ entity_type: "deal", quote_id: "550e8400-e29b-41d4-a716-446655440001" }),
-    });
-    expect(res.status).toBe(200);
-  });
-
-  it("sem Authorization → 401", async () => {
-    const spec: EdgeFnResponseSpec = { status: 401, body: { error: "unauthorized" } };
-    mockEdgeFunctionFetch({ "/bitrix-sync": spec });
-    const res = await fetch(`${BASE}/bitrix-sync`, {
-      method: "POST",
-      headers: CT,
-      body: JSON.stringify({ entity_type: "deal", quote_id: "q1" }),
-    });
-    expect(res.status).toBe(401);
-  });
-
-  describe("payloads malformados", () => {
-    for (const { label, body } of [
-      { label: "entity_type ausente", body: JSON.stringify({ quote_id: "q1" }) },
-      { label: "entity_type inválido", body: JSON.stringify({ entity_type: "unknown", quote_id: "q1" }) },
-      { label: "body vazio", body: "" },
-      { label: "JSON quebrado", body: "{bad" },
-    ]) {
-      it(`não retorna 500 para: ${label}`, async () => {
-        const spec: EdgeFnResponseSpec = { status: 422, body: { error: "validation_failed" } };
-        mockEdgeFunctionFetch({ "/bitrix-sync": spec });
-        const res = await fetch(`${BASE}/bitrix-sync`, {
-          method: "POST",
-          headers: { ...CT, ...AUTH },
-          body,
-        });
-        expect(res.status).not.toBe(500);
-        expect(res.status).toBeGreaterThanOrEqual(400);
-        expect(res.status).toBeLessThanOrEqual(499);
-      });
-    }
-  });
-
-  it("OPTIONS retorna CORS headers", async () => {
-    const spec: EdgeFnResponseSpec = {
-      status: 200,
-      body: null,
-      headers: { "access-control-allow-origin": "*" },
-    };
-    mockEdgeFunctionFetch({ "/bitrix-sync": spec });
-    const res = await fetch(`${BASE}/bitrix-sync`, { method: "OPTIONS" });
     expect([200, 204]).toContain(res.status);
   });
 });
