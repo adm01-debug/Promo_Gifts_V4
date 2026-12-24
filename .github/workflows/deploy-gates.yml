@@ -840,7 +840,7 @@ jobs:
         run: npm run check:sensitive-rls
 
   legacy-suites:
-    name: Gate 2.8 - Suites reconectadas (hooks, price, cloud, theme)
+    name: Gate 2.8 - Suites reconectadas (hooks, price, cloud)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: [ssot-gate, changes]
