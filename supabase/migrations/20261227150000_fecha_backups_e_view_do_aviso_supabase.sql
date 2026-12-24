@@ -32,7 +32,7 @@
 
 -- 1) Cópias de rollback: RLS ligada e nenhum privilégio para cliente.
 --    O grant de service_role (usado pelos rollbacks) fica na
---    20261227090000_linter_views_e_backups.sql, que trata as duas tabelas.
+--    20261227153000_linter_views_e_backups.sql, que trata as duas tabelas.
 do $$
 declare
   t text;
