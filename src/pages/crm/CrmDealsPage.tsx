@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/select';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useCrmDeals } from '@/hooks/crm/useCrmDeals';
+import { CrmDealCreateDialog } from '@/components/crm/CrmDealCreateDialog';
 import { formatCurrency } from '@/lib/format';
 import { formatDateTime } from '@/lib/date-utils';
 import {
@@ -220,6 +221,7 @@ export default function CrmDealsPage() {
               <RefreshCw className={`mr-1.5 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
               Atualizar
             </Button>
+            <CrmDealCreateDialog />
             <Button size="sm" onClick={() => navigate('/orcamentos')}>
               <FileText className="mr-1.5 h-4 w-4" />
               Ver orçamentos
