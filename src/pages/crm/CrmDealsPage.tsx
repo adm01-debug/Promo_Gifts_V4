@@ -109,18 +109,20 @@ function CrmDealRow({ deal }: { deal: CrmDeal }) {
             {formatCurrency(toDealAmount(deal.amount))}
           </span>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <a
-                href={`/orcamentos/${deal.quote_id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate(`/orcamentos/${deal.quote_id}`);
-                }}
-              >
-                <FileText className="mr-1.5 h-3.5 w-3.5" />
-                Orçamento
-              </a>
-            </Button>
+            {deal.quote_id && (
+              <Button variant="outline" size="sm" asChild>
+                <a
+                  href={`/orcamentos/${deal.quote_id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate(`/orcamentos/${deal.quote_id}`);
+                  }}
+                >
+                  <FileText className="mr-1.5 h-3.5 w-3.5" />
+                  Orçamento
+                </a>
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
