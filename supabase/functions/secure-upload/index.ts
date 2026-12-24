@@ -248,7 +248,7 @@ Deno.serve(async (req) => {
         ),
       );
     }
-    auditData.path = `verified/${auth.userId}/${folder}/${safeName}`;
+    auditData.path = `verified/${folder}/${safeName}`;
     auditData.status_code = 200;
 
     let isSuspicious = false;
@@ -340,14 +340,7 @@ Deno.serve(async (req) => {
     const ext = (file.name.split(".").pop() ?? "")
       .replace(/[^a-z0-9]/gi, "")
       .toLowerCase() || "bin";
-    // SEC: bucket privado, mas toda a leitura em `verified/` é por dono
-    // (policies `personalization_images_*` em storage.objects, migration
-    // 20261221140000). Por isso o primeiro segmento do path é o user_id; sem
-    // ele o arte do cliente cairia na pasta de outro usuário e ficaria
-    // ilegível/legível pelo dono errado. `suspect/` (quarantine) é só da
-    // equipe de segurança e não recebe o prefixo.
-    const ownerSegment = targetPrefix === "verified" ? `${auth.userId}/` : "";
-    const fileName = `${targetPrefix}/${ownerSegment}${folder}/${Date.now()}-${
+    const fileName = `${targetPrefix}/${folder}/${Date.now()}-${
       Math.random().toString(36).substring(7)
     }.${ext}`;
     // E020: usa declaredMime (já validado contra ALLOWED_MIME) em vez de file.type raw.
