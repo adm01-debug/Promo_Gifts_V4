@@ -13,7 +13,7 @@
 -- Conceder `anon` nelas reabriria um caminho que o dono fechou. `sign_quote_public`
 -- (assinatura eletronica, nao grava status) ficou de fora daquele REVOKE e nao tem
 -- guarda na tela: segue sendo funcionalidade viva do Gifts.
--- Rollback: supabase/rollbacks/20261227146000_rollback.sql
+-- Rollback: supabase/rollbacks/20261227150000_rollback.sql
 --
 -- EFEITO VISIVEL HOJE (medido em producao, nao suposicao):
 --   * /aprovacao/:token  — link que o cliente recebe por e-mail para aprovar o

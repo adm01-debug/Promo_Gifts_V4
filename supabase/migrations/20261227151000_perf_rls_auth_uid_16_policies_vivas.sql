@@ -26,7 +26,7 @@
 -- encontra nada e não faz nada. Em banco limpo (bootstrap) o laço também sai
 -- vazio, porque as policies ainda não existem.
 --
--- Rollback: supabase/rollbacks/20261227147000_rollback.sql
+-- Rollback: supabase/rollbacks/20261227151000_rollback.sql
 
 DO $do$
 DECLARE

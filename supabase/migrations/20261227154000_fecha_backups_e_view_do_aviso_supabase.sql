@@ -28,7 +28,7 @@
 --     nome e não lê a view). owner e service_role não mudam.
 --
 -- Idempotente. Objeto ausente vira NOTICE, não erro.
--- Rollback: supabase/rollbacks/20261227150000_rollback.sql
+-- Rollback: supabase/rollbacks/20261227154000_rollback.sql
 
 -- 1) Cópias de rollback: RLS ligada e nenhum privilégio para cliente.
 --    O grant de service_role (usado pelos rollbacks) fica na

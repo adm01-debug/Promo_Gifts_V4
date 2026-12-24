@@ -1,4 +1,4 @@
--- Rollback de 20261227148000_spot_harvest_janela_de_leitura_90min.sql
+-- Rollback de 20261227160000_spot_harvest_janela_de_leitura_90min.sql
 -- Volta a janela de leitura/expiracao do harvest de 90 para 60 minutos.
 DO $rb$
 DECLARE

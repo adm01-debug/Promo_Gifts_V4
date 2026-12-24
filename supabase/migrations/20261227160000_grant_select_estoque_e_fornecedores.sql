@@ -1,5 +1,5 @@
--- Migration: 20261227152000_grant_select_estoque_e_fornecedores
--- Rollback: supabase/rollbacks/20261227152000_rollback.sql
+-- Migration: 20261227160000_grant_select_estoque_e_fornecedores
+-- Rollback: supabase/rollbacks/20261227160000_rollback.sql
 --
 -- Causa (medida em producao, somente leitura, 15/12/2026, has_table_privilege por OID + pg_policies):
 --   stock_daily_summary, stock_snapshots e suppliers tem policy de SELECT para `authenticated`

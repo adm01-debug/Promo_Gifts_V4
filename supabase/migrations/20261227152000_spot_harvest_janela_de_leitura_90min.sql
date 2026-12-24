@@ -1,5 +1,5 @@
--- Migration: 20261227148000_spot_harvest_janela_de_leitura_90min
--- Rollback: supabase/rollbacks/20261227148000_rollback.sql
+-- Migration: 20261227152000_spot_harvest_janela_de_leitura_90min
+-- Rollback: supabase/rollbacks/20261227152000_rollback.sql
 --
 -- CAUSA (medida em producao, 15/12/2026, spot_stock_collect_log fase 'stocks', 3 dias):
 --   38 coletas 'error' ("sem resposta do pg_net (timeout)") e 28 'ok'. TODAS as 38 com erro tem

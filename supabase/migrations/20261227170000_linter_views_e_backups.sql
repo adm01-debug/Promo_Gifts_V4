@@ -25,7 +25,7 @@
 --  scripts/check-supabase-linter.mjs (REVIEWED_SECURITY_DEFINER_VIEWS e
 --  REVIEWED_AUTH_USERS_VIEWS).
 --
---  Rollback: supabase/rollbacks/20261227153000_rollback.sql
+--  Rollback: supabase/rollbacks/20261227170000_rollback.sql
 -- ============================================================
 
 -- 1) vw_products_min_quantity volta a rodar como quem consulta.

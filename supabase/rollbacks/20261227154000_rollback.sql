@@ -1,4 +1,4 @@
--- Rollback: 20261227146000_rpc_publica_volta_a_responder_sem_login.sql
+-- Rollback: 20261227154000_rpc_publica_volta_a_responder_sem_login.sql
 --
 -- Reverte ao estado medido em producao em 2026-12-18 03:20 UTC, isto e,
 -- `anon` sem EXECUTE nas 6 RPCs publicas. ATENCAO ao custo de rodar isto:
