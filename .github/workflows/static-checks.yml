@@ -54,25 +54,26 @@ defaults:
     shell: bash
 
 jobs:
-# Stub de compatibilidade. TODOS os steps que viviam aqui (check-no-prod-leak,
-# check-select-columns, lint-untyped-from, ghost required checks, actions-policy
-# --static-only, sitemap offline, allowlist do linter Supabase, automation doctor
-# + test, unit de OptimizedImage/URL state, actionlint + shellcheck, e o recibo de
-# migration) foram movidos integralmente para o job `static-checks` de
-# `.github/workflows/deploy-gates.yml`. Nada foi perdido: o job de lá carrega os
-# mesmos comandos, na mesma ordem de `if: !cancelled()`.
-#
-# Motivo do merge: cada PR abria 5 workflows (CodeQL, Deploy Gates, E2E, P0,
-# Static Checks). Medido em 2026-12-24: o Actions aloca ~1 runner por vez neste
-# repo, todos os jobs de uma Deploy Gates concluída tinham 0min de execução e
-# 50-114min de espera, e o Static Checks levava 40-56min por PR. Com 95 PRs
-# abertas isso virava fila de 70-90 runs. A checagem continua a mesma; muda só
-# quem aloca o runner.
-#
-# Histórico dos gatilhos: rodava em `pull_request:` (sem filtro de branch, porque
-# lint-untyped-from.yml rodava em PR para qualquer base — PRs empilhados) e em
-# `push: branches: [main]`. O deploy-gates.yml dispara nos mesmos eventos, então
-# a cobertura é preservada. Este arquivo não tem mais jobs: nenhum run é criado
-# por ele e o nome do check `Static checks (consolidado)` passa a ser reportado
-# pelo job do deploy-gates.
-jobs: {}
+  # Stub de compatibilidade: nenhum job aqui. TODOS os steps que viviam neste
+  # arquivo (check-no-prod-leak, check-select-columns, lint-untyped-from, ghost
+  # required checks, actions-policy --static-only, sitemap offline, allowlist do
+  # linter Supabase, automation doctor + test, unit de OptimizedImage/URL state,
+  # actionlint + shellcheck e o recibo de migration) foram movidos integralmente
+  # para o job `static-checks` de .github/workflows/deploy-gates.yml — mesmos
+  # comandos, mesma ordem de `if: !cancelled()`.
+  #
+  # Motivo: cada PR abria 5 workflows (CodeQL, Deploy Gates, E2E, P0, Static
+  # Checks). Medido em 2026-12-24: o Actions aloca ~1 runner por vez neste repo,
+  # todos os jobs de uma Deploy Gates concluída tinham 0min de execução e
+  # 50-114min de espera, e o Static Checks levava 40-56min por PR. Com 95 PRs
+  # abertas isso virava fila de 70-90 runs.
+  #
+  # O nome do check `Static checks (consolidado)` continua existindo — agora
+  # reportado pelo job homônimo do deploy-gates.yml.
+  __consolidado_em_deploy_gates:
+    name: (consolidado em deploy-gates.yml — não executa)
+    if: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo "Consolidado no job static-checks de deploy-gates.yml"
