@@ -705,12 +705,12 @@ export function useFiltersPageState() {
         cards.push({
           ...product,
           _cardColorId: cc.colorId,
+          _cardColorName: cc.colorName ?? undefined,
           // foto da cor (fallback automático: mantém og/images do produto se cc.image nulo)
           ...(cc.image
             ? {
                 og_image_url: cc.image,
-                images: [cc.image, ...product.images.filter((img) => img !== cc.image)],
-              }
+                images: [cc.image, ...product.images.filter((img) => img !== cc.image)],              }
             : {}),
           stock: cc.stock,
           stockStatus: cc.stockStatus,
