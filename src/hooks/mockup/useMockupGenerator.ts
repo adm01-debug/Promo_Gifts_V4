@@ -24,12 +24,8 @@ import { mockupSelection } from './mockupSelectionSnapshot';
 import { useLogoColorAnalysisByArea, usePositionHistory } from '@/hooks/simulation';
 import { useProductsContext } from '@/contexts/ProductsContext';
 import { getMockupWizardStep } from '@/components/mockup/mockupWizardStep';
-import {
-  LOGO_ALLOWED_EXTENSIONS,
-  LOGO_ALLOWED_TYPES,
-  LOGO_MAX_BYTES,
-} from '@/components/mockup/AreaCard';
-import { validateFile } from '@/lib/security/file-validation';
+import { LOGO_FORMATOS, LOGO_MAX_MB } from '@/components/mockup/AreaCard';
+import { validarImagem } from '@/lib/security/file-validation';
 import { showMockupSuccessToast } from '@/components/mockup/MockupSuccessToast';
 import type { TechniqueColorConfig } from '@/components/mockup/techniqueColorUtils';
 import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
@@ -414,7 +410,6 @@ export function useMockupGenerator() {
     [activeAreaId, positionHistory],
   );
 
-  /** Devolve `false` quando o arquivo é recusado — o arraste só festeja com `true`. */
   const handleAreaLogoUpload = useCallback(
     async (areaId: string, file: File): Promise<boolean> => {
       // BUG-SVG-UPLOAD FIX: reject SVGs at upload time — the edge function
@@ -423,16 +418,9 @@ export function useMockupGenerator() {
         toast.error('Logos SVG não são suportados. Converta para PNG ou JPG e tente novamente.');
         return false;
       }
-      // Validação no sink: vale para o seletor da AreaCard, para o arraste do
-      // MultiAreaManager e para a logo vinda do CRM. Confere extensão, tipo e os
-      // primeiros bytes — um .exe renomeado para .png para aqui.
-      const validation = await validateFile(file, {
-        maxSizeMb: LOGO_MAX_BYTES / (1024 * 1024),
-        allowedExtensions: LOGO_ALLOWED_EXTENSIONS,
-        allowedMimeTypes: LOGO_ALLOWED_TYPES,
-      });
-      if (!validation.valid) {
-        toast.error(validation.error || 'Por favor, selecione uma imagem válida');
+      const { valid, error } = await validarImagem(file, LOGO_MAX_MB, LOGO_FORMATOS);
+      if (!valid) {
+        toast.error(error || 'Por favor, selecione uma imagem válida');
         return false;
       }
       let processedFile = file;

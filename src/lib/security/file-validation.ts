@@ -92,3 +92,28 @@ async function getFileSignature(file: File): Promise<string> {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
+
+/**
+ * Allowlist padrão de imagem — a mesma lista que cada ponto de upload repetia.
+ */
+export const IMAGEM_EXTENSOES_PADRAO = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+export const IMAGEM_MIMES_PADRAO = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+export type ImagemOverride = Pick<ValidationOptions, 'allowedExtensions' | 'allowedMimeTypes'>;
+
+/**
+ * Atalho para os pontos de upload de imagem: aplica a allowlist padrão e devolve
+ * o mesmo `{ valid, error? }` de `validateFile`. Passe `override` quando o ponto
+ * aceitar um conjunto diferente (ex.: logo do mockup, que não aceita gif).
+ */
+export function validarImagem(
+  file: File,
+  maxSizeMb: number,
+  override: ImagemOverride = {},
+): Promise<ValidationResult> {
+  return validateFile(file, {
+    maxSizeMb,
+    allowedExtensions: override.allowedExtensions ?? IMAGEM_EXTENSOES_PADRAO,
+    allowedMimeTypes: override.allowedMimeTypes ?? IMAGEM_MIMES_PADRAO,
+  });
+}

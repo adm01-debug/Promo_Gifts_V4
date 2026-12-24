@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/ui';
 
 import { logger } from '@/lib/logger';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
-import { validateFile } from '@/lib/security/file-validation';
+import { validarImagem } from '@/lib/security/file-validation';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 interface ProductAnalysis {
   productType: string;
@@ -96,15 +96,11 @@ export function VisualSearchButton({ onResultsFound }: VisualSearchProps) {
 
   const handleFileSelect = useCallback(
     async (file: File) => {
-      const validation = await validateFile(file, {
-        maxSizeMb: 10,
-        allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
-        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
-      });
-      if (!validation.valid) {
+      const { valid, error } = await validarImagem(file, 10);
+      if (!valid) {
         toast({
           title: 'Arquivo inválido',
-          description: validation.error || 'Por favor, selecione uma imagem.',
+          description: error || 'Por favor, selecione uma imagem.',
           variant: 'destructive',
         });
         return;

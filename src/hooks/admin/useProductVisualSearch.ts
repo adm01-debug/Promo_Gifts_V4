@@ -16,7 +16,7 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
-import { validateFile } from '@/lib/security/file-validation';
+import { validarImagem } from '@/lib/security/file-validation';
 
 /** Teto do contrato da edge function (`imageBase64.max(10_000_000)`). */
 export const MAX_BASE64_CHARS = 10_000_000;
@@ -137,12 +137,8 @@ export function useProductVisualSearch() {
   return useMutation({
     mutationKey: ['product-visual-search'],
     mutationFn: async (file: File): Promise<VisualSearchResult> => {
-      const validation = await validateFile(file, {
-        maxSizeMb: MAX_FILE_MB,
-        allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
-        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
-      });
-      if (!validation.valid) throw new Error(validation.error || 'Arquivo inválido');
+      const { valid, error: erroArquivo } = await validarImagem(file, MAX_FILE_MB);
+      if (!valid) throw new Error(erroArquivo || 'Arquivo inválido');
 
       // Rede de segurança do contrato da função: com MAX_FILE_MB este teto não
       // é alcançado, mas segue aqui caso o limite de arquivo mude.

@@ -5,7 +5,7 @@ import { applyPixMask, validatePixKey } from '@/utils/pixMask';
 import { searchCrm } from '@/lib/crm-db';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { validateFile } from '@/lib/security/file-validation';
+import { validarImagem } from '@/lib/security/file-validation';
 import { validateCnpj, maskCep, normalizeCnpj } from '@/utils/masks';
 import { assertPersistableCnpj } from '@/utils/cnpj-schema';
 import { assertPersistableCep, assertPersistablePhoneBr } from '@/utils/br-schemas';
@@ -570,13 +570,9 @@ export function useSuppliersManager() {
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const validation = await validateFile(file, {
-      maxSizeMb: 2,
-      allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
-      allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
-    });
-    if (!validation.valid) {
-      toast.error(validation.error || 'Arquivo inválido');
+    const { valid, error: erroArquivo } = await validarImagem(file, 2);
+    if (!valid) {
+      toast.error(erroArquivo || 'Arquivo inválido');
       return;
     }
     setUploadingLogo(true);

@@ -10,7 +10,7 @@ import { dbInvoke } from '@/lib/db/postgrest';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
-import { validateFile } from '@/lib/security/file-validation';
+import { validarImagem } from '@/lib/security/file-validation';
 import {
   IMAGE_TYPES,
   type ExternalImage,
@@ -218,13 +218,9 @@ export function useProductImageGallery({
 
   const uploadFile = useCallback(
     async (file: File): Promise<string | null> => {
-      const validation = await validateFile(file, {
-        maxSizeMb: 5,
-        allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp', '.gif'],
-        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
-      });
-      if (!validation.valid) {
-        toast.error(`"${file.name}": ${validation.error || 'arquivo inválido'}`);
+      const { valid, error: erroArquivo } = await validarImagem(file, 5);
+      if (!valid) {
+        toast.error(`"${file.name}": ${erroArquivo || 'arquivo inválido'}`);
         return null;
       }
 
