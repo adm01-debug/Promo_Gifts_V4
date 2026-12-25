@@ -693,6 +693,14 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "Migration 20270102100000_colecao_publica_por_token.sql versionada em supabase/migrations e aplicada por db-apply-migration.yml logo apos o merge desta PR; o arquivo so pode ser aplicado depois de estar na main. Remover e promover para rpcs quando a aplicacao for confirmada."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_fontes_custo_produto",
+      "file": "src/hooks/products/useProductSupplierSources.ts",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Migration 20270102110000_fecha_custo_variant_supplier_sources.sql versionada em supabase/migrations e aplicada por db-apply-migration.yml logo apos o merge desta PR; o arquivo so pode ser aplicado depois de estar na main. Remover e promover para rpcs quando a aplicacao for confirmada."
     }
   ],
   "dynamic_baseline": [
