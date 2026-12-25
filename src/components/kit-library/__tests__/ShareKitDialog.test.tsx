@@ -15,9 +15,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn() },
+  getUser: vi.fn(),
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mocks.from } }));
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: { from: mocks.from, auth: { getUser: mocks.getUser } },
+}));
 vi.mock('sonner', () => ({ toast: mocks.toast }));
 
 const { ShareKitDialog, buildPublicKitUrl } = await import(
@@ -62,6 +65,8 @@ describe('ShareKitDialog', () => {
     mocks.from.mockReset();
     mocks.toast.success.mockReset();
     mocks.toast.error.mockReset();
+    mocks.getUser.mockReset();
+    mocks.getUser.mockResolvedValue({ data: { user: { id: 'vendedor-1' } } });
   });
 
   it('reaproveita token ativo em vez de criar outro', async () => {
@@ -93,7 +98,11 @@ describe('ShareKitDialog', () => {
 
     const campo = await screen.findByLabelText<HTMLInputElement>('Link público do kit');
     expect(campo.value).toBe(buildPublicKitUrl('tok-novo-456'));
-    expect(registro.payload).toEqual({ kit_id: 'kit-1', client_name: 'Cooperativa Alfa' });
+    expect(registro.payload).toEqual({
+      kit_id: 'kit-1',
+      client_name: 'Cooperativa Alfa',
+      seller_id: 'vendedor-1',
+    });
   });
 
   it('traduz recusa de RLS para linguagem do dono', async () => {
