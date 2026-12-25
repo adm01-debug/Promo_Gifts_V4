@@ -10,6 +10,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
+import { RlsDeniedError } from '@/lib/security/sanitize-error';
 import { untypedRpc } from '@/lib/supabase-untyped';
 import type { CrmDeal, CrmDealItem, CrmDealStage } from '@/types/crmDeals';
 
@@ -189,7 +190,10 @@ export function useUpdateCrmDealStage() {
       }
       const result = parsed.data;
       if (!result.ok) {
-        throw new Error(result.error || 'Não foi possível atualizar a etapa do negócio.');
+        // `result.error` é a mensagem de negócio escrita na RPC ("Você não tem
+        // permissão para alterar este negócio."). RlsDeniedError faz o
+        // sanitizeError repassá-la ao vendedor em vez de texto genérico.
+        throw new RlsDeniedError(result.error || 'Não foi possível atualizar a etapa do negócio.');
       }
       return result;
     },
