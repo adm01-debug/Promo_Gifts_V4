@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1111)",
+   "src/components (1112)",
    "src/pages (242)",
    "recovery/src-legacy (100)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1164)",
-   "co-localizado (__tests__) (1138)",
+   "co-localizado (__tests__) (1139)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1474)"
+  ".tsx (1475)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(simulador): liga as sugestões de upsell ao simulador de preço (#5692)",
    "ci(ci): PR de docs sem 11 jobs e sem E2E critico duplicado (#5784)",
    "chore(ci): deploy de edge aceita várias funções com uma aprovação (#5776)",
    "chore(migrations): recibos de 16 migrations aplicadas em produção sem recibo (destrava o E055) (#5765)",
-   "fix(docs): tira 2 caminhos de migration inexistentes do registro de conflitos (#5785)",
-   "resgate: On claude/docs-recibo-e15-20261022000100-261119-0847: dossies-sujeira (#5743)"
+   "fix(docs): tira 2 caminhos de migration inexistentes do registro de conflitos (#5785)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

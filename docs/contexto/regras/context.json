@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3b38e483c6e64e9929dc9778f4b7671d26a345d1",
+  "sha": "cdadf5b6a4c0dd99394973886feb0fd88b8cf3a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 04:12 UTC",
-  "files_total": 13091,
-  "code_files": 10790,
-  "code_lines": 1540938
+  "generated_at": "2026-12-25 05:14 UTC",
+  "files_total": 13093,
+  "code_files": 10792,
+  "code_lines": 1541226
  },
  "version": "1.3.2",
- "facts_hash": "206633ac281951ae",
+ "facts_hash": "b9fd54defb5b70cd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1187,7 +1187,7 @@
   "languages": {
    ".sql": 4192,
    ".ts": 3669,
-   ".tsx": 2433,
+   ".tsx": 2435,
    ".mjs": 470,
    ".py": 27,
    ".js": 7
@@ -127043,7 +127043,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 200
+    "deps_count": 203
    },
    {
     "path": "/tendencias",
@@ -132307,7 +132307,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2053,
+  "components_count": 2055,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -138132,8 +138132,8 @@
   },
   {
    "module": "src/components",
-   "files": 1768,
-   "lines": 333744,
+   "files": 1770,
+   "lines": 334003,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -139555,7 +139555,7 @@
   {
    "module": "src/tests",
    "files": 35,
-   "lines": 5763,
+   "lines": 5792,
    "tables": [
     "products",
     "v_products_public",
@@ -197767,6 +197767,24 @@
     "kind": "escreve"
    },
    {
+    "file": "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+    "field": "type",
+    "value": "quantity_tier",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+    "field": "type",
+    "value": "add_position",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+    "field": "type",
+    "value": "technique_upgrade",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/pricing/simulator/upsell/upsell-engine.ts",
     "field": "type",
     "value": "add_position",
@@ -237775,6 +237793,30 @@
     "name": "enquanto a RPC não responde: células em carregamento"
    },
    {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "UpsellPlusPlus"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "oferece a posição de gravação que o produto tem livre"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "avisa quando falta pouco para a próxima faixa de preço"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "não desenha nada quando não há o que sugerir"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "o clique na sugestão chama o handler do host com a sugestão"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "mostra no máximo o teto pedido e ordena a prioridade alta na frente"
+   },
+   {
     "file": "src/components/products/ColumnSelector.test.tsx",
     "name": "ColumnSelector"
    },
@@ -274449,6 +274491,18 @@
    {
     "file": "src/tests/orphan-mounts.test.ts",
     "name": "a página de BI monta o botão de dossiê em PDF ao lado do resumo executivo"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "o simulador de preco monta as sugestoes de upsell apos o resultado"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "a secao de upsell liga cartao, tecnicas e acao de cada sugestao"
+   },
+   {
+    "file": "src/tests/orphan-mounts.test.ts",
+    "name": "a preferencia que promete as sugestoes de upsell continua ligada"
    },
    {
     "file": "src/tests/orphan-mounts.test.ts",
@@ -364882,13 +364936,16 @@
      "fob_pre": [
       "compara:src/components/pdf/ProposalHtmlTemplate.tsx"
      ],
+     "quantity_tier": [
+      "compara:src/components/pricing/simulator/upsell/UpsellSection.tsx",
+      "escreve:src/components/pricing/simulator/upsell/upsell-engine.ts"
+     ],
      "add_position": [
+      "compara:src/components/pricing/simulator/upsell/UpsellSection.tsx",
       "escreve:src/components/pricing/simulator/upsell/upsell-engine.ts"
      ],
      "technique_upgrade": [
-      "escreve:src/components/pricing/simulator/upsell/upsell-engine.ts"
-     ],
-     "quantity_tier": [
+      "compara:src/components/pricing/simulator/upsell/UpsellSection.tsx",
       "escreve:src/components/pricing/simulator/upsell/upsell-engine.ts"
      ],
      "complementary": [
@@ -458565,7 +458622,7 @@
   },
   "src/components/pricing/ProductPriceSimulator.tsx": {
    "path": "src/components/pricing/ProductPriceSimulator.tsx",
-   "lines": 489,
+   "lines": 498,
    "exports": [
     "function ProductPriceSimulator"
    ],
@@ -458605,7 +458662,7 @@
   },
   "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx": {
    "path": "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx",
-   "lines": 206,
+   "lines": 209,
    "is_test": true,
    "doc": "ProductPriceSimulator — CTA \"Criar Orçamento\" (componente real). Mesmos casos do QuantityPriceCalculator.createQuote.test.tsx + o de tamanho: aqui a tela (MultiEngravingResult) e o orçamento usam a mesma RPC fn_get_customization_price com área/quantidade/cores — o tamanho não entra no preço.",
    "tests": [
@@ -458889,7 +458946,7 @@
   },
   "src/components/pricing/simulator/index.ts": {
    "path": "src/components/pricing/simulator/index.ts",
-   "lines": 16
+   "lines": 24
   },
   "src/components/pricing/simulator/types.ts": {
    "path": "src/components/pricing/simulator/types.ts",
@@ -458909,10 +458966,11 @@
   },
   "src/components/pricing/simulator/utils.ts": {
    "path": "src/components/pricing/simulator/utils.ts",
-   "lines": 13,
+   "lines": 42,
    "exports": [
     "function formatCurrency",
-    "function formatNumber"
+    "function formatNumber",
+    "function flattenProductTechniques"
    ],
    "doc": "Funções utilitárias para formatação",
    "calc_fns": [
@@ -458945,6 +459003,31 @@
     "* Máximo de sugestões exibidas (padrão: 3) */"
    ],
    "doc": "UpsellPlusPlus — Componente visual de sugestões inteligentes de upsell/cross-sell. Design 10/10 com animações premium via framer-motion."
+  },
+  "src/components/pricing/simulator/upsell/UpsellSection.tsx": {
+   "path": "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+   "lines": 64,
+   "exports": [
+    "function UpsellSection"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "quantity_tier",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "add_position",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "technique_upgrade",
+     "kind": "compara"
+    }
+   ],
+   "doc": "UpsellSection — integração do cartão de upsell com o Simulador de Preço. Mantém no mesmo lugar o que a feature precisa (preferência do usuário, técnicas disponíveis do produto e a ação de cada sugestão), para o host só montar a seção."
   },
   "src/components/pricing/simulator/upsell/upsell-engine.ts": {
    "path": "src/components/pricing/simulator/upsell/upsell-engine.ts",
@@ -459016,6 +459099,20 @@
    "percents": [
     "/** Limiar alto: se faltar ≤15%, prioridade alta */",
     "/** Limiar: só sugere próxima faixa se faltar ≤30% da quantidade atual */"
+   ]
+  },
+  "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx": {
+   "path": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+   "lines": 146,
+   "is_test": true,
+   "doc": "Prova de comportamento do cartão de sugestões: renderiza com dados no formato real de ProductTechnique/ConfiguredEngraving, confere o texto que o vendedor lê e garante que o clique chama o handler do host. O guardião textual (src/tests/orphan-mounts.test.ts) prova que o cartão está montado; este pro …",
+   "tests": [
+    "UpsellPlusPlus",
+    "oferece a posição de gravação que o produto tem livre",
+    "avisa quando falta pouco para a próxima faixa de preço",
+    "não desenha nada quando não há o que sugerir",
+    "o clique na sugestão chama o handler do host com a sugestão",
+    "mostra no máximo o teto pedido e ordena a prioridade alta na frente"
    ]
   },
   "src/components/privacy/AnonymizeAccountDialog.tsx": {
@@ -520190,7 +520287,7 @@
   },
   "src/tests/orphan-mounts.test.ts": {
    "path": "src/tests/orphan-mounts.test.ts",
-   "lines": 529,
+   "lines": 558,
    "is_test": true,
    "rpc": [
     "save_custom_kit_atomic"
@@ -520217,6 +520314,9 @@
    "tests": [
     "componentes prontos continuam montados",
     "a página de BI monta o botão de dossiê em PDF ao lado do resumo executivo",
+    "o simulador de preco monta as sugestoes de upsell apos o resultado",
+    "a secao de upsell liga cartao, tecnicas e acao de cada sugestao",
+    "a preferencia que promete as sugestoes de upsell continua ligada",
     "/estoque monta o painel preditivo de ruptura",
     "a flag que promete o painel de ruptura continua ligada",
     "o invalidateQueries de ruptura e o painel moram na mesma página",
@@ -581040,10 +581140,25 @@
   }
  },
  "git": {
-  "sha": "3b38e483c6e64e9929dc9778f4b7671d26a345d1",
+  "sha": "cdadf5b6a4c0dd99394973886feb0fd88b8cf3a6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "cdadf5b",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "feat(simulador): liga as sugestões de upsell ao simulador de preço (#5692)",
+    "files": [
+     "src/components/pricing/ProductPriceSimulator.tsx",
+     "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx",
+     "src/components/pricing/simulator/index.ts",
+     "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+     "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+     "src/components/pricing/simulator/utils.ts",
+     "src/tests/orphan-mounts.test.ts"
+    ]
+   },
    {
     "sha": "3b38e48",
     "date": "2026-12-25",
@@ -581478,15 +581593,6 @@
     "files": [
      "graphify-out/GRAPH_REPORT.md"
     ]
-   },
-   {
-    "sha": "58b88ab",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "chore: Vercel pula o build quando só a documentação muda (#5645)",
-    "files": [
-     "vercel.json"
-    ]
    }
   ],
   "hot_files": [
@@ -581503,6 +581609,14 @@
     3
    ],
    [
+    "src/components/pricing/simulator/index.ts",
+    2
+   ],
+   [
+    "src/tests/orphan-mounts.test.ts",
+    2
+   ],
+   [
     "docs/integracoes/BITRIX24-SUBSTITUICAO.md",
     2
    ],
@@ -581515,8 +581629,24 @@
     2
    ],
    [
-    "vercel.json",
-    2
+    "src/components/pricing/ProductPriceSimulator.tsx",
+    1
+   ],
+   [
+    "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx",
+    1
+   ],
+   [
+    "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+    1
+   ],
+   [
+    "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    1
+   ],
+   [
+    "src/components/pricing/simulator/utils.ts",
+    1
    ],
    [
     ".github/workflows/ci.yml",
@@ -581544,30 +581674,6 @@
    ],
    [
     "inventario/estado/banco.json",
-    1
-   ],
-   [
-    "inventario/estado/edges.json",
-    1
-   ],
-   [
-    "inventario/estado/rotas.json",
-    1
-   ],
-   [
-    "e2e/flows/p0/critical-audit-validation.spec.ts",
-    1
-   ],
-   [
-    "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/KeysValidationTab.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/PromoChampionsTab.tsx",
     1
    ]
   ]

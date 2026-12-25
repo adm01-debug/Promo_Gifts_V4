@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1474,
- "orfaos": 131,
+ "total": 1475,
+ "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
    "recovery/src-legacy/src/components/quotes/AdminTemplatesManager.tsx",
@@ -14380,7 +14380,7 @@
     "ProductPriceSimulator"
    ],
    "export_default": "ProductPriceSimulator",
-   "linhas": 489,
+   "linhas": 498,
    "dominio": "components/pricing",
    "hooks_locais": [
     "useCustomizationPriceCalculator"
@@ -14524,8 +14524,25 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+   "exports": [
+    "UpsellSection"
+   ],
+   "export_default": null,
+   "linhas": 64,
+   "dominio": "components/pricing",
+   "hooks_locais": [
+    "useExternalPrintAreas",
+    "useSimulatorPreferences"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/privacy/AnonymizeAccountDialog.tsx",

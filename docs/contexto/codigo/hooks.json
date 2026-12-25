@@ -16134,7 +16134,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 27,
+   "usado_por": 28,
    "usado_por_arquivos": [
     "src/components/admin/TechniquesManager.tsx",
     "src/components/engraving/PricingPanel.tsx",
@@ -16149,6 +16149,7 @@
     "src/components/pricing/simulator/MultiEngravingResult.tsx",
     "src/components/pricing/simulator/ProductSearch.tsx",
     "src/components/pricing/simulator/TechniqueSelector.tsx",
+    "src/components/pricing/simulator/upsell/UpsellSection.tsx",
     "src/components/products/customization/ConfigurationPanel.tsx",
     "src/components/products/customization/ConfigurationPanelV6.tsx",
     "src/components/products/customization/LocationCard.tsx",
@@ -16210,8 +16211,9 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/pricing/simulator/utils.ts",
     "src/hooks/simulation/index.ts"
    ],
    "coberto_por_testes": 0
@@ -16409,8 +16411,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/pricing/simulator/upsell/UpsellSection.tsx",
     "src/hooks/simulation/index.ts",
     "src/hooks/simulation/useSimulation.ts"
    ],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3b38e483c6e64e9929dc9778f4b7671d26a345d1",
+  "commit": "cdadf5b6a4c0dd99394973886feb0fd88b8cf3a6",
   "branch": "main",
-  "data_commit": "2026-12-25T01:06:39-03:00",
+  "data_commit": "2026-12-25T05:10:12Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "cdadf5b6",
+    "data": "2026-12-25",
+    "assunto": "feat(simulador): liga as sugestões de upsell ao simulador de preço (#5692)"
+   },
    {
     "sha": "3b38e483",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "f1e68867",
     "data": "2026-12-22",
     "assunto": "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)"
-   },
-   {
-    "sha": "5dfd3cad",
-    "data": "2026-12-22",
-    "assunto": "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)"
    }
   ],
-  "arquivos_mudados_7d": 211,
+  "arquivos_mudados_7d": 216,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -156,12 +156,12 @@
     "mudancas": 140
    },
    {
-    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 136
-   },
-   {
     "pasta": "tests/edge-functions/live",
     "mudancas": 135
+   },
+   {
+    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
+    "mudancas": 133
    },
    {
     "pasta": "src/pages/admin",
@@ -203,15 +203,15 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 76
+    "mudancas": 75
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 55
+    "mudancas": 54
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "package-lock.json",
@@ -248,10 +248,6 @@
    {
     "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 5
-   },
-   {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
-    "mudancas": 4
    },
    {
     "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",
@@ -296,6 +292,10 @@
    {
     "arquivo": "vercel.json",
     "mudancas": 4
+   },
+   {
+    "arquivo": ".env.example",
+    "mudancas": 3
    }
   ],
   "autores_30d": [
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13158,
-  "arquivos_codigo": 6601,
-  "linhas_codigo": 1206589,
+  "arquivos_total": 13160,
+  "arquivos_codigo": 6603,
+  "linhas_codigo": 1206877,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 222,
   "modulos": 202,
-  "componentes": 1474,
+  "componentes": 1475,
   "hooks": 805,
   "edge_functions": 113,
   "tabelas": 621,
   "migrations": 3441,
   "cron_jobs": 192,
-  "testes": 3175,
+  "testes": 3176,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1746
@@ -1995,8 +1995,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1768,
-   "linhas": 333745
+   "arquivos": 1770,
+   "linhas": 334004
   },
   "src/config": {
    "arquivos": 1,
@@ -2060,7 +2060,7 @@
   },
   "src/tests": {
    "arquivos": 35,
-   "linhas": 5763
+   "linhas": 5792
   },
   "src/types": {
    "arquivos": 26,
@@ -3364,7 +3364,6 @@
    "src/components/onboarding/RestartTourButton.tsx",
    "src/components/personalization/TechniqueSelector.tsx",
    "src/components/personalization/TechniqueSLACard.tsx",
-   "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx",
    "src/components/products/customization/LocationCard.tsx",
    "src/components/products/KitVisualComposition.tsx",
    "src/components/products/ProductVariations.tsx",

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3426,
- "arestas": 13590,
+ "nos": 3427,
+ "arestas": 13601,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -615,12 +615,12 @@
   "src/components/onboarding/RestartTourButton.tsx",
   "src/components/personalization/TechniqueSLACard.tsx",
   "src/components/personalization/TechniqueSelector.tsx",
-  "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx",
   "src/components/products/KitVisualComposition.tsx",
   "src/components/products/ProductVariations.tsx",
   "src/components/products/RelatedProducts.tsx",
   "src/components/products/ZoomableGallery.tsx",
-  "src/components/products/customization/LocationCard.tsx"
+  "src/components/products/customization/LocationCard.tsx",
+  "src/components/products/quick-view/QuickViewGallery.tsx"
  ],
  "modulos_mais_acoplados": [
   {

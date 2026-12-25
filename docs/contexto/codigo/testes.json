@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3175,
+ "total": 3176,
  "por_tipo": {
   "contrato": 75,
   "e2e": 684,
   "pytest": 16,
   "qa": 17,
-  "unit": 2383
+  "unit": 2384
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1138
+   "arquivos": 1139
   },
   {
    "padrao": "e2e/",
@@ -7913,7 +7913,7 @@
   {
    "arquivo": "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx",
    "tipo": "unit",
-   "linhas": 206,
+   "linhas": 209,
    "testa": [
     "src/components/pricing/ProductPriceSimulator.tsx"
    ],
@@ -7939,6 +7939,17 @@
     "src/hooks/quotes/useQuoteBuilderState.helpers.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+   "tipo": "unit",
+   "linhas": 146,
+   "testa": [
+    "src/components/pricing/simulator/types.ts",
+    "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx",
+    "src/components/pricing/simulator/upsell/upsell-engine.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/products/__tests__/BadgeVisualRegression.test.tsx",
@@ -16293,7 +16304,7 @@
   {
    "arquivo": "src/tests/orphan-mounts.test.ts",
    "tipo": "unit",
-   "linhas": 529,
+   "linhas": 558,
    "testa": [
     "src/components/LoadingScreen.tsx",
     "src/components/inventory/risk/RupturePanelEma.tsx",
@@ -16305,7 +16316,7 @@
     "src/pages/admin/AdminConexoesStatusPage.tsx",
     "src/pages/public/QuoteApprovalPage.tsx"
    ],
-   "casos": 45
+   "casos": 48
   },
   {
    "arquivo": "src/tests/PR1318.exhaustive.test.ts",
@@ -27886,8 +27897,9 @@
   "src/components/pricing/ProductPriceSimulator.tsx": 1,
   "src/components/pricing/QuantityPriceCalculator.tsx": 3,
   "src/components/pricing/calculator/types.ts": 1,
-  "src/components/pricing/simulator/types.ts": 1,
-  "src/components/pricing/simulator/upsell/upsell-engine.ts": 1,
+  "src/components/pricing/simulator/types.ts": 2,
+  "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx": 1,
+  "src/components/pricing/simulator/upsell/upsell-engine.ts": 2,
   "src/components/pricing/simulator/utils.ts": 1,
   "src/components/products/BaseProductGridCard.tsx": 2,
   "src/components/products/CloseoutBadge.tsx": 1,

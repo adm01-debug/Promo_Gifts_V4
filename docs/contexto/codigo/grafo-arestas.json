@@ -8771,6 +8771,7 @@
    "src/components/pricing/simulator/EngravingList.tsx",
    "src/components/pricing/simulator/MultiEngravingResult.tsx",
    "src/components/pricing/simulator/index.ts",
+   "src/components/pricing/simulator/upsell/UpsellSection.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -8876,6 +8877,8 @@
    "src/components/pricing/simulator/StepIndicator.tsx",
    "src/components/pricing/simulator/TechniqueSelector.tsx",
    "src/components/pricing/simulator/types.ts",
+   "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx",
+   "src/components/pricing/simulator/upsell/upsell-engine.ts",
    "src/components/pricing/simulator/utils.ts",
    "src/pages/advanced-price-search/types.ts"
   ],
@@ -8889,8 +8892,20 @@
    "src/components/ui/card.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/pricing/simulator/upsell/UpsellSection.tsx": [
+   "src/components/pricing/simulator/types.ts",
+   "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx",
+   "src/components/pricing/simulator/upsell/upsell-engine.ts",
+   "src/components/pricing/simulator/utils.ts",
+   "src/hooks/simulation/index.ts",
+   "src/hooks/simulation/useSimulatorPreferences.ts"
+  ],
   "src/components/pricing/simulator/upsell/upsell-engine.ts": [
    "src/components/pricing/simulator/types.ts"
+  ],
+  "src/components/pricing/simulator/utils.ts": [
+   "src/components/pricing/simulator/types.ts",
+   "src/hooks/simulation/useExternalSimulator.ts"
   ],
   "src/components/privacy/AnonymizeAccountDialog.tsx": [
    "src/components/ui/button.tsx",
