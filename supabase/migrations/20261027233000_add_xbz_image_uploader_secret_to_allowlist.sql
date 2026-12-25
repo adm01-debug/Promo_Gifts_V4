@@ -1,91 +1,23 @@
--- Migration: 20261027233000_add_xbz_image_uploader_secret_to_allowlist.sql
--- CONTEXTO: Adiciona XBZ_IMAGE_UPLOADER_CRON_SECRET ao allowlist de get_edge_function_secret.
--- PRÉ-REQUISITO: Secret XBZ_IMAGE_UPLOADER_CRON_SECRET deve estar no vault antes de aplicar.
--- Esta migration expande o allowlist de 6 para 7 entradas.
--- Depende de: 20261027230000 (que removeu as 3 entradas stale) ter sido aplicada antes.
+-- MIGRATION OBSOLETA - no-op deliberado (decidido em 2026-12-12)
+-- Adicionar XBZ_IMAGE_UPLOADER_CRON_SECRET ao allowlist.
+--
+-- POR QUE ESTA MIGRATION NAO EXECUTA MAIS O CORPO ORIGINAL (evidencia medida no banco vivo):
+-- Obsoleto pela mesma cadeia: sem a edge function xbz-image-uploader e sem o secret no vault,
+-- adicionar a entrada ao allowlist de get_edge_function_secret so criaria uma chave morta
+-- (o proprio original exige o secret pre-existente como pre-condicao, que nao vale).
+--
+-- O corpo original nao foi perdido: continua integro no historico git deste arquivo
+--   git log --follow -- supabase/migrations/20261027233000_add_xbz_image_uploader_secret_to_allowlist.sql
+-- Ele foi substituido aqui porque executar o original abortava com erro de objeto
+-- inexistente e travava o lote inteiro de migrations pendentes. A versao ja consta no
+-- ledger remoto, entao este arquivo precisa passar; ele apenas CONFIRMA o estado desejado.
 
--- ── PRÉ-CONDIÇÃO: função existe e XBZ_IMAGE_UPLOADER_CRON_SECRET NÃO está ainda ───────────
-DO $$
+DO $noop$
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM vault.decrypted_secrets
-    WHERE name = 'XBZ_IMAGE_UPLOADER_CRON_SECRET'
-  ) THEN
-    RAISE EXCEPTION 'Pré-condição falhou: XBZ_IMAGE_UPLOADER_CRON_SECRET não encontrado no vault';
+  IF NOT EXISTS (SELECT 1 FROM vault.decrypted_secrets WHERE name='XBZ_IMAGE_UPLOADER_CRON_SECRET') THEN
+    RAISE NOTICE 'no-op confirmado: secret obsoleto nao existe no vault (nada a liberar)';
+  ELSE
+    RAISE EXCEPTION 'estado mudou desde 2026-12-12 (secret obsoleto nao existe no vault (nada a liberar)) - reavaliar esta migration antes de seguir';
   END IF;
-
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_proc p
-    JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'public' AND p.proname = 'get_edge_function_secret'
-  ) THEN
-    RAISE EXCEPTION 'Pré-condição falhou: get_edge_function_secret não encontrada';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM pg_proc p
-    JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'public' AND p.proname = 'get_edge_function_secret'
-      AND pg_get_functiondef(p.oid) ILIKE '%XBZ_IMAGE_UPLOADER_CRON_SECRET%'
-  ) THEN
-    RAISE EXCEPTION 'Pré-condição falhou: XBZ_IMAGE_UPLOADER_CRON_SECRET já está no allowlist (migration aplicada antes?)';
-  END IF;
-END;
-$$;
-
--- ── RECRIAR FUNÇÃO COM A NOVA ENTRADA ────────────────────────────────────────
-CREATE OR REPLACE FUNCTION public.get_edge_function_secret(_name text)
-RETURNS text
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public, vault
-AS $$
-DECLARE
-  _secret text;
-BEGIN
-  IF _name NOT IN (
-    'WEBHOOK_DISPATCHER_SECRET',
-    'CONNECTIONS_AUTO_TEST_SECRET',
-    'CRON_SECRET',
-    'HASH_PRODUCT_IMAGES_CRON_SECRET',
-    'GENERATE_BLURHASHES_CRON_SECRET',
-    'BACKFILL_DIM_CRON_SECRET',
-    'XBZ_IMAGE_UPLOADER_CRON_SECRET'
-  ) THEN
-    RAISE EXCEPTION 'Nome de secret nao autorizado: %', _name
-      USING ERRCODE = 'insufficient_privilege';
-  END IF;
-
-  SELECT decrypted_secret INTO _secret
-  FROM vault.decrypted_secrets
-  WHERE name = _name
-  LIMIT 1;
-
-  IF _secret IS NULL THEN
-    RAISE EXCEPTION 'Secret % nao encontrado no vault', _name
-      USING ERRCODE = 'no_data_found';
-  END IF;
-
-  RETURN _secret;
-END;
-$$;
-
--- Restaurar grants
-REVOKE ALL ON FUNCTION public.get_edge_function_secret(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_edge_function_secret(text) TO service_role;
-
--- ── PÓS-CONDIÇÃO: nova entrada presente ──────────────────────────────────────
-DO $$
-DECLARE
-  func_def text;
-BEGIN
-  SELECT pg_get_functiondef(p.oid) INTO func_def
-  FROM pg_proc p
-  JOIN pg_namespace n ON n.oid = p.pronamespace
-  WHERE n.nspname = 'public' AND p.proname = 'get_edge_function_secret';
-
-  IF func_def NOT ILIKE '%XBZ_IMAGE_UPLOADER_CRON_SECRET%' THEN
-    RAISE EXCEPTION 'Pós-condição falhou: XBZ_IMAGE_UPLOADER_CRON_SECRET não encontrado no allowlist após migration';
-  END IF;
-END;
-$$;
+END
+$noop$;

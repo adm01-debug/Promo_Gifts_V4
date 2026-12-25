@@ -31,21 +31,31 @@ BEGIN
     END IF;
   END IF;
 
-  -- mv_stock_velocity (materialized view)
+  -- mv_stock_velocity
+  -- AJUSTE 2026-12-12: medido ao vivo, public.mv_stock_velocity e uma VIEW (relkind 'v')
+  -- sobre stock_daily_summary; o MATERIALIZED VIEW fica em analytics.mv_stock_velocity.
+  -- VIEW nao aceita CREATE POLICY (so tabelas), por isso este bloco abortava a migration.
+  -- O efeito pedido (leitura por anon/authenticated) numa view vem de GRANT, nao de policy.
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'mv_stock_velocity'
       AND policyname = 'mv_stock_velocity_select_public'
   ) THEN
     IF EXISTS (
-      SELECT 1 FROM information_schema.tables
-      WHERE table_schema = 'public' AND table_name = 'mv_stock_velocity'
+      SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = 'mv_stock_velocity' AND c.relkind = 'r'
     ) THEN
       CREATE POLICY "mv_stock_velocity_select_public"
         ON public.mv_stock_velocity FOR SELECT TO anon, authenticated USING (true);
       RAISE NOTICE 'Created policy mv_stock_velocity_select_public';
+    ELSIF EXISTS (
+      SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = 'mv_stock_velocity' AND c.relkind IN ('v','m')
+    ) THEN
+      GRANT SELECT ON public.mv_stock_velocity TO anon, authenticated;
+      RAISE NOTICE 'mv_stock_velocity is a view - GRANT SELECT conceded instead of policy';
     ELSE
-      RAISE NOTICE 'Table/view mv_stock_velocity not found — skipping policy';
+      RAISE NOTICE 'mv_stock_velocity not found - skipping';
     END IF;
   END IF;
 
