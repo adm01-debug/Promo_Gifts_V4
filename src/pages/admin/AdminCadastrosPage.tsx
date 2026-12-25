@@ -78,12 +78,6 @@ const CategoriesManager = lazyWithRetry(() =>
   import('@/components/admin/categories-manager').then((m) => ({ default: m.CategoriesManager })),
 );
 
-const CategoryConfigManager = lazyWithRetry(() =>
-  import('@/components/admin/categories-manager').then((m) => ({
-    default: m.CategoryConfigManager,
-  })),
-);
-
 const RamosAtividadeManager = lazyWithRetry(() =>
   import('@/components/admin/ramos-atividade').then((m) => ({
     default: m.RamosAtividadeManager,
@@ -242,10 +236,7 @@ export default function AdminCadastrosPage() {
 
           <TabsContent value="categorias">
             <Suspense fallback={<TabFallback />}>
-              <div className="space-y-6">
-                <CategoriesManager />
-                <CategoryConfigManager />
-              </div>
+              <CategoriesManager />
             </Suspense>
           </TabsContent>
 
