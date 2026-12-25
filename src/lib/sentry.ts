@@ -17,6 +17,7 @@ import {
   mascararValor,
   semQueryString,
   semTextoDeTela,
+  cortarObjetoCopiado,
 } from '@/lib/sentryPrivacidade';
 type SentryModule = typeof SentryNS;
 
@@ -162,6 +163,8 @@ function scrubRecoveryParamsFromQueryString(qs: string): string {
  * um serviço externo: só o erro técnico pode sair (decisão do dono, 25/12/2026).
  */
 function mascararDadosPessoais(event: SentryNS.ErrorEvent): void {
+  if (event.extra) event.extra = cortarObjetoCopiado(event.extra);
+  if (event.transaction) event.transaction = mascararTexto(event.transaction);
   if (typeof event.message === 'string') event.message = mascararTexto(event.message);
   for (const exc of event.exception?.values ?? []) {
     if (typeof exc.value === 'string') exc.value = mascararTexto(exc.value);
@@ -214,7 +217,7 @@ export function scrubBeforeSend(event: SentryNS.ErrorEvent): SentryNS.ErrorEvent
   }
   if (event.request) {
     if (typeof event.request.url === 'string') {
-      event.request.url = scrubRecoveryParamsFromUrl(event.request.url);
+      event.request.url = mascararTexto(scrubRecoveryParamsFromUrl(event.request.url));
     }
     if (typeof event.request.query_string === 'string') {
       event.request.query_string = scrubRecoveryParamsFromQueryString(event.request.query_string);
