@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "53dc37eab8412e0f47c5edb8a7e74b0b914d33dc",
+  "commit": "06ac42051de60962beb61febe4ec4fd22a27ee54",
   "branch": "main",
-  "data_commit": "2026-12-25T12:13:02Z",
+  "data_commit": "2026-12-25T10:42:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "06ac4205",
+    "data": "2026-12-25",
+    "assunto": "chore(db): pausa rotinas de expurgo (#5876)"
+   },
    {
     "sha": "53dc37ea",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "3c5ad4fd",
     "data": "2026-12-23",
     "assunto": "chore(bundle): ratchet do chunk query-vendor (73727 -> 44136) (#5664)"
-   },
-   {
-    "sha": "2c15a6b4",
-    "data": "2026-12-23",
-    "assunto": "chore(design): auditoria de design e plano de 150 etapas (#5663)"
    }
   ],
-  "arquivos_mudados_7d": 237,
+  "arquivos_mudados_7d": 231,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 119
+    "mudancas": 117
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -193,21 +193,21 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 83
+    "mudancas": 84
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 83
+    "mudancas": 84
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 68
+    "mudancas": 67
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 47
+    "mudancas": 46
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13167,
+  "arquivos_total": 13168,
   "arquivos_codigo": 6607,
   "linhas_codigo": 1206937,
   "rotas": 177,
@@ -326,7 +326,7 @@
   "hooks": 805,
   "edge_functions": 113,
   "tabelas": 621,
-  "migrations": 3441,
+  "migrations": 3442,
   "cron_jobs": 192,
   "testes": 3178,
   "workflows": 94,

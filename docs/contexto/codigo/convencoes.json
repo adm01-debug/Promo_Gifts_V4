@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): pausa rotinas de expurgo (#5876)",
    "fix(auth): IP de origem do login deixa de ser forjavel e revista nao grava IP em claro (#5730, #5701) (#5860)",
    "fix(e2e): simulação de sessão expirada deixa de encerrar a conta de teste (#5873)",
    "fix(docs): destrava Gate 1 — 8 referências quebradas de migration na main (#5829)",
-   "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)",
-   "docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)"
+   "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
