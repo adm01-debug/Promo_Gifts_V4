@@ -16,6 +16,7 @@ import {
   mascararTexto,
   mascararValor,
   semQueryString,
+  semTextoDeTela,
 } from '@/lib/sentryPrivacidade';
 type SentryModule = typeof SentryNS;
 
@@ -208,6 +209,8 @@ export function scrubBeforeSend(event: SentryNS.ErrorEvent): SentryNS.ErrorEvent
   if (event.request?.headers) {
     delete (event.request.headers as Record<string, unknown>).authorization;
     delete (event.request.headers as Record<string, unknown>).cookie;
+    // O endereço de origem pode levar busca ou código na query.
+    delete (event.request.headers as Record<string, unknown>).Referer;
   }
   if (event.request) {
     if (typeof event.request.url === 'string') {
@@ -357,7 +360,10 @@ async function loadSentry(): Promise<SentryModule | null> {
         beforeSendSpan: (span) => limparSpan(span),
         beforeBreadcrumb(breadcrumb) {
           if (typeof breadcrumb.message === 'string') {
-            breadcrumb.message = mascararTexto(breadcrumb.message);
+            const texto = breadcrumb.category?.startsWith('ui.')
+              ? semTextoDeTela(breadcrumb.message)
+              : breadcrumb.message;
+            breadcrumb.message = mascararTexto(texto);
           }
           // Chamada ao banco leva o filtro na query (`?nome=ilike.*maria*`).
           if (
