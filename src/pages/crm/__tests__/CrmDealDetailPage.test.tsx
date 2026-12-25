@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { RlsDeniedError } from '@/lib/security/sanitize-error';
 import type { CrmDeal, CrmDealItem } from '@/types/crmDeals';
 
 const refetchMock = vi.fn();
@@ -243,7 +244,10 @@ describe('CrmDealDetailPage', () => {
   it('mostra o erro do banco quando a mudança de etapa é recusada', async () => {
     mutateMock.mockImplementation(
       (_input: unknown, opts?: { onError?: (e: Error) => void }) => {
-        opts?.onError?.(new Error('Você não tem permissão para mover este negócio.'));
+        // A RPC devolve {ok:false,error} e o hook embrulha em RlsDeniedError.
+        opts?.onError?.(
+          new RlsDeniedError('Você não tem permissão para mover este negócio.'),
+        );
       },
     );
     renderPage();
