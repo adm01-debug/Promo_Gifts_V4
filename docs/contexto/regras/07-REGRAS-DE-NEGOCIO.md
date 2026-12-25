@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `08a2b671a4` · branch `main` · 2026-12-25 17:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d1e3685bb` · branch `main` · 2026-12-25 21:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1630,7 +1630,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `collection` | compara, escreve | `src/components/search/useGlobalSearch.ts` |
 | `type` | `command` | compara, escreve | `src/components/search/GlobalSearchPalette.tsx`<br>`src/components/search/useGlobalSearch.ts` |
 | `type` | `company` | escreve | `recovery/src-legacy/src/pages/ClientsPage.tsx`<br>`src/components/bi/ClientSelector.tsx`<br>`src/components/cart/CartCompanyPicker.tsx`<br>`src/components/quotes/company-contact/CompanySearchDropdown.tsx`<br>`src/pages/clients/ClientsPage.tsx` |
-| `type` | `complementary` | escreve | `src/components/pricing/simulator/upsell/upsell-engine.ts` |
+| `type` | `complementary` | compara, escreve | `src/components/pricing/simulator/upsell/UpsellSection.tsx`<br>`src/components/pricing/simulator/upsell/upsell-engine.ts` |
 | `type` | `component` | escreve | `src/components/search/useGlobalSearch.ts` |
 | `type` | `condition` | compara | `src/components/workflows/workflowModel.ts`<br>`supabase/functions/run-workflow/index.ts` |
 | `type` | `conversation` | compara, escreve | `src/components/search/useGlobalSearch.ts` |
@@ -5838,6 +5838,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `const bScore = b.count * 0.7 + bRecency * 10 * 0.3;` | `src/hooks/intelligence/useVoiceCommandHistory.ts` |
 | `* templates de kit curados: 0% de cobertura no catálogo ativo (ver` | `src/hooks/kit-builder/useKitBuilderQueries.ts` |
 | `// A implementação anterior usava `created_at + 30d`, o que: (1) ocultava ~16%` | `src/hooks/products/useNovelties.helpers.ts` |
+| `* em produção ~10% dessas fotos estão ligadas à variação de outra cor (medido em 16/12/2026).` | `src/hooks/products/usePrintPositionPhotos.ts` |
 | `* fecha 100% — é materializado, do desvio maior para o menor.` | `src/hooks/products/useProductCompositions.ts` |
 | `/** Produtos com material cadastrado cuja soma não fecha 100%. */` | `src/hooks/products/useProductCompositions.ts` |
 | `/** Produtos cuja composição fecha exatamente 100%. */` | `src/hooks/products/useProductCompositions.ts` |
@@ -6524,6 +6525,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `closeTimerRef.current = setTimeout(() => { if (mountedRef.current) { onOpenChange(false); onDone?.(); } }, 1000);` | `src/components/catalog/BulkAddToCartModal.tsx` |
 | `staleTime: 30 * 60 * 1000,` | `src/components/collections/CollectionsEmptyStateSmart.tsx` |
 | `staleTime: 5 * 60 * 1000,` | `src/components/collections/CollectionsHeatmap.tsx` |
+| `days === 0 ? null : new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();` | `src/components/collections/ShareCollectionPublicDialog.tsx` |
+| `window.setTimeout(() => setCopied(false), 2000);` | `src/components/collections/ShareCollectionPublicDialog.tsx` |
 | `const CACHE_TTL_MS = 30 * 60 * 1000;` | `src/components/compare/AIComparisonAdvisor.tsx` |
 | `const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();` | `src/components/compare/PriceSparkline.tsx` |
 | `staleTime: 10 * 60 * 1000,` | `src/components/compare/SimilarProductsRail.tsx` |
@@ -6576,9 +6579,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 2 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
 | `gcTime: 15 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
-| `staleTime: 5 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
-| `staleTime: 30 * 60 * 1000,` | `src/hooks/admin/useBackendTable.ts` |
-| … +603 linhas — lista completa em `context.json` | |
+| … +607 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6686,6 +6687,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 20 | `src/hooks/mockup/mockupGenerationService.ts` |
 | 0 | `src/hooks/products/useNovelties.helpers.ts` |
 | 50 | `src/hooks/products/usePackagingCoverage.ts` |
+| 1000 | `src/hooks/products/usePrintPositionPhotos.ts` |
 | 1000 | `src/hooks/products/useProductFaqs.ts` |
 | 50 | `src/hooks/products/useProductFaqs.ts` |
 | 3 | `src/hooks/products/useProductInsights.ts` |
@@ -7080,7 +7082,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1625 linhas — lista completa em `context.json` | |
+| … +1628 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7213,7 +7215,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27898 testes em 2843 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27958 testes em 2853 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7517,7 +7519,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
 | `src/components/products/__tests__/ProductColorSwatches.test.tsx` | 20 | ProductColorSwatches · should render color $name · should highlight the selected color · should call onSelect when a color is clicked … |
-| … +2543 linhas — lista completa em `context.json` | | |
+| … +2553 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -8002,4 +8004,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
-| … +1792 linhas — lista completa em `context.json` | |
+| … +1796 linhas — lista completa em `context.json` | |

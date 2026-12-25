@@ -6018,6 +6018,12 @@
    "src/hooks/collections/index.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/collections/ShareCollectionPublicDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx"
+  ],
   "src/components/collections/SortableProductItem.tsx": [
    "src/components/common/SelectionCheckbox.tsx",
    "src/components/favorites/PriceDropBadge.tsx",
@@ -9168,7 +9174,10 @@
   "src/components/products/ProductEngravingSection.tsx": [
    "src/components/products/SupplierPrintPositions.tsx",
    "src/components/ui/button.tsx",
+   "src/hooks/products/usePrintPositionPhotos.ts",
    "src/hooks/products/useProductEngravingOptions.ts",
+   "src/hooks/products/useProductPrintPositions.ts",
+   "src/lib/products/printLocationPhotoRules.ts",
    "src/lib/utils.ts",
    "src/types/customization.ts"
   ],
@@ -9552,6 +9561,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/collapsible.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/hooks/products/usePrintPositionPhotos.ts",
    "src/hooks/products/useProductPrintPositions.ts"
   ],
   "src/components/products/VariantGridMatrix.tsx": [
@@ -10961,7 +10971,10 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/hooks/products/usePrintPositionPhotos.ts",
+   "src/hooks/products/useProductPrintPositions.ts",
    "src/hooks/simulator/useSimulatorWizard.ts",
+   "src/lib/products/printLocationPhotoRules.ts",
    "src/lib/utils.ts"
   ],
   "src/components/simulator/wizard/StepProduct.tsx": [
@@ -11969,6 +11982,10 @@
    "src/lib/external-db/silent-empty-report.ts",
    "src/lib/security/sanitize-error.ts",
    "src/lib/supabase-untyped.ts"
+  ],
+  "src/hooks/collections/usePublicCollection.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/common/index.ts": [
    "src/hooks/common/useAppBootstrap.ts",
@@ -13110,6 +13127,10 @@
   "src/hooks/products/usePriceHistory.ts": [
    "src/components/products/PriceHistoryChart.tsx",
    "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/products/usePrintPositionPhotos.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/products/useProductAccessories.ts": [
    "src/integrations/supabase/client.ts",
@@ -14730,6 +14751,10 @@
   "src/lib/products/kit-detection.ts": [
    "src/types/product-catalog.ts"
   ],
+  "src/lib/products/printLocationPhotoRules.ts": [
+   "src/hooks/products/usePrintPositionPhotos.ts",
+   "src/hooks/products/useProductPrintPositions.ts"
+  ],
   "src/lib/profile-preferences.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts"
@@ -16259,6 +16284,7 @@
    "src/components/collections/CollectionDetailHeader.tsx",
    "src/components/collections/CollectionPresentationLauncher.tsx",
    "src/components/collections/CollectionsTrashView.tsx",
+   "src/components/collections/ShareCollectionPublicDialog.tsx",
    "src/components/collections/SortableProductItem.tsx",
    "src/components/common/BulkSelectionBar.tsx",
    "src/components/products/ColumnSelector.tsx",
@@ -16309,6 +16335,14 @@
    "src/hooks/favorites/index.ts",
    "src/lib/utils.ts",
    "src/pages/collections/useCollectionsPageState.ts"
+  ],
+  "src/pages/collections/PublicCollectionPage.tsx": [
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/collections/usePublicCollection.ts",
+   "src/lib/format.ts"
   ],
   "src/pages/collections/useCollectionsPageState.ts": [
    "src/components/products/ColumnSelector.tsx",
@@ -17963,6 +17997,7 @@
    "src/pages/collections/B2bCollectionDetailPage.tsx",
    "src/pages/collections/CollectionDetailPage.tsx",
    "src/pages/collections/CollectionsHubPage.tsx",
+   "src/pages/collections/PublicCollectionPage.tsx",
    "src/pages/crm/CrmDealDetailPage.tsx",
    "src/pages/crm/CrmDealsPage.tsx",
    "src/pages/freight/FreightSimulatorPage.tsx",

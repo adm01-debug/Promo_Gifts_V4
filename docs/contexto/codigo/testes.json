@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3192,
+ "total": 3199,
  "por_tipo": {
   "contrato": 75,
-  "e2e": 684,
+  "e2e": 685,
   "pytest": 16,
   "qa": 17,
-  "unit": 2400
+  "unit": 2406
  },
  "onde_ficam": [
   {
@@ -20,11 +20,11 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1144
+   "arquivos": 1150
   },
   {
    "padrao": "e2e/",
-   "arquivos": 642
+   "arquivos": 643
   },
   {
    "padrao": "co-localizado (*.test)",
@@ -4068,23 +4068,30 @@
   {
    "arquivo": "e2e/routes/public/approve.spec.ts",
    "tipo": "e2e",
-   "linhas": 10,
+   "linhas": 41,
    "testa": [],
-   "casos": 0
+   "casos": 3
+  },
+  {
+   "arquivo": "e2e/routes/public/colecao-publica.spec.ts",
+   "tipo": "e2e",
+   "linhas": 53,
+   "testa": [],
+   "casos": 5
   },
   {
    "arquivo": "e2e/routes/public/dossie.spec.ts",
    "tipo": "e2e",
-   "linhas": 9,
+   "linhas": 26,
    "testa": [],
-   "casos": 0
+   "casos": 2
   },
   {
    "arquivo": "e2e/routes/public/kit-publico.spec.ts",
    "tipo": "e2e",
-   "linhas": 8,
+   "linhas": 35,
    "testa": [],
-   "casos": 0
+   "casos": 2
   },
   {
    "arquivo": "e2e/routes/public/login.spec.ts",
@@ -7961,10 +7968,20 @@
   {
    "arquivo": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
    "tipo": "unit",
-   "linhas": 146,
+   "linhas": 154,
    "testa": [
     "src/components/pricing/simulator/types.ts",
     "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx",
+    "src/components/pricing/simulator/upsell/upsell-engine.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+   "tipo": "unit",
+   "linhas": 154,
+   "testa": [
+    "src/components/pricing/simulator/upsell/UpsellSection.tsx",
     "src/components/pricing/simulator/upsell/upsell-engine.ts"
    ],
    "casos": 5
@@ -8215,6 +8232,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/components/products/ProductEngravingSection.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/products/__tests__/ProductHoverPreview.test.tsx",
    "tipo": "unit",
    "linhas": 54,
@@ -8330,11 +8356,11 @@
   {
    "arquivo": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
    "tipo": "unit",
-   "linhas": 42,
+   "linhas": 98,
    "testa": [
     "src/components/products/SupplierPrintPositions.tsx"
    ],
-   "casos": 3
+   "casos": 8
   },
   {
    "arquivo": "src/components/products/__tests__/swatchSizing.adversarial.test.ts",
@@ -9338,6 +9364,17 @@
    "casos": 5
   },
   {
+   "arquivo": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+   "tipo": "unit",
+   "linhas": 120,
+   "testa": [
+    "src/components/simulator/wizard/StepLocation.tsx",
+    "src/hooks/simulator/useSimulatorWizard.ts",
+    "src/types/domain/simulator-wizard.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/components/simulator/wizard/__tests__/TecnicaRecomendadaCard.test.tsx",
    "tipo": "unit",
    "linhas": 53,
@@ -10264,6 +10301,15 @@
    "casos": 13
   },
   {
+   "arquivo": "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+   "tipo": "unit",
+   "linhas": 108,
+   "testa": [
+    "src/hooks/collections/usePublicCollection.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/hooks/common/__tests__/useBulkSelection.test.ts",
    "tipo": "unit",
    "linhas": 94,
@@ -11013,6 +11059,15 @@
    "casos": 9
   },
   {
+   "arquivo": "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/hooks/products/usePrintPositionPhotos.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/hooks/products/__tests__/useProductAiHistory.test.tsx",
    "tipo": "unit",
    "linhas": 92,
@@ -11083,11 +11138,11 @@
   {
    "arquivo": "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
    "tipo": "unit",
-   "linhas": 120,
+   "linhas": 145,
    "testa": [
     "src/hooks/products/useProductPrintPositions.ts"
    ],
-   "casos": 5
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/products/__tests__/useProductProperties.hook.test.tsx",
@@ -13511,6 +13566,16 @@
    "casos": 12
   },
   {
+   "arquivo": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/hooks/products/useProductPrintPositions.ts",
+    "src/lib/products/printLocationPhotoRules.ts"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "src/lib/products/__tests__/stock-status.test.ts",
    "tipo": "unit",
    "linhas": 212,
@@ -15743,7 +15808,7 @@
   {
    "arquivo": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
    "tipo": "unit",
-   "linhas": 67,
+   "linhas": 69,
    "testa": [
     "src/routes/public-routes.tsx"
    ],
@@ -28056,7 +28121,8 @@
   "src/components/pricing/calculator/types.ts": 1,
   "src/components/pricing/simulator/types.ts": 2,
   "src/components/pricing/simulator/upsell/UpsellPlusPlus.tsx": 1,
-  "src/components/pricing/simulator/upsell/upsell-engine.ts": 2,
+  "src/components/pricing/simulator/upsell/UpsellSection.tsx": 1,
+  "src/components/pricing/simulator/upsell/upsell-engine.ts": 3,
   "src/components/pricing/simulator/utils.ts": 1,
   "src/components/products/BaseProductGridCard.tsx": 2,
   "src/components/products/CloseoutBadge.tsx": 1,
@@ -28079,6 +28145,7 @@
   "src/components/products/ProductColorSelector.tsx": 2,
   "src/components/products/ProductColorSwatches.tsx": 11,
   "src/components/products/ProductCustomizationOptions.tsx": 1,
+  "src/components/products/ProductEngravingSection.tsx": 1,
   "src/components/products/ProductGallery.tsx": 2,
   "src/components/products/ProductGrid.tsx": 1,
   "src/components/products/ProductHoverPreview.tsx": 1,
@@ -28167,6 +28234,7 @@
   "src/components/simulator/SimulationPriceSourceBadge.tsx": 1,
   "src/components/simulator/StockAlert.tsx": 1,
   "src/components/simulator/TechniqueCard.tsx": 1,
+  "src/components/simulator/wizard/StepLocation.tsx": 1,
   "src/components/simulator/wizard/TecnicaRecomendadaCard.tsx": 1,
   "src/components/storage/StorageImage.tsx": 1,
   "src/components/system/AutomationStatsCard.tsx": 1,
@@ -28275,6 +28343,7 @@
   "src/hooks/collections/index.ts": 1,
   "src/hooks/collections/useB2bCollections.ts": 2,
   "src/hooks/collections/useCollections.ts": 2,
+  "src/hooks/collections/usePublicCollection.ts": 1,
   "src/hooks/common/index.ts": 3,
   "src/hooks/common/useBulkSelection.ts": 3,
   "src/hooks/common/useCurrentOrgId.ts": 1,
@@ -28402,6 +28471,7 @@
   "src/hooks/products/usePackagingAdminTools.ts": 1,
   "src/hooks/products/usePackagingCoverage.ts": 2,
   "src/hooks/products/usePrefetchProduct.ts": 1,
+  "src/hooks/products/usePrintPositionPhotos.ts": 1,
   "src/hooks/products/useProductAccessories.ts": 2,
   "src/hooks/products/useProductAiHistory.ts": 1,
   "src/hooks/products/useProductAnalytics.ts": 2,
@@ -28414,7 +28484,7 @@
   "src/hooks/products/useProductLeafCategories.tsx": 1,
   "src/hooks/products/useProductMatch.ts": 6,
   "src/hooks/products/useProductPackagingFlags.ts": 1,
-  "src/hooks/products/useProductPrintPositions.ts": 1,
+  "src/hooks/products/useProductPrintPositions.ts": 2,
   "src/hooks/products/useProductProperties.ts": 2,
   "src/hooks/products/useProducts.ts": 6,
   "src/hooks/products/useProductsByCategory.ts": 3,
@@ -28490,6 +28560,7 @@
   "src/hooks/simulation/useSimulatorPreferences.ts": 1,
   "src/hooks/simulation/useTechniquePricing.ts": 2,
   "src/hooks/simulation/useTechniquePricingOptions.ts": 2,
+  "src/hooks/simulator/useSimulatorWizard.ts": 1,
   "src/hooks/simulator/useTecnicaRecomendada.ts": 1,
   "src/hooks/simulator/useUndoRedo.ts": 1,
   "src/hooks/simulator/useWizardPersistence.ts": 1,
@@ -28714,6 +28785,7 @@
   "src/lib/products/cart-availability.ts": 1,
   "src/lib/products/kit-detection.ts": 1,
   "src/lib/products/novelty-days.ts": 1,
+  "src/lib/products/printLocationPhotoRules.ts": 1,
   "src/lib/products/stock-status.ts": 3,
   "src/lib/profile-preferences.ts": 1,
   "src/lib/query-config.ts": 2,
@@ -28977,7 +29049,7 @@
   "src/types/crm.ts": 2,
   "src/types/crmDeals.ts": 2,
   "src/types/customization.ts": 7,
-  "src/types/domain/simulator-wizard.ts": 3,
+  "src/types/domain/simulator-wizard.ts": 4,
   "src/types/external-db.ts": 2,
   "src/types/gravacao.ts": 3,
   "src/types/magazine.ts": 30,
@@ -29158,6 +29230,7 @@
    "src/pages/collections/B2bCollectionDetailPage.tsx",
    "src/pages/collections/CollectionDetailPage.tsx",
    "src/pages/collections/CollectionsHubPage.tsx",
+   "src/pages/collections/PublicCollectionPage.tsx",
    "src/pages/dev/AlertDialogHarness.tsx",
    "src/pages/dev/CnpjFormHarness.tsx",
    "src/pages/dev/ColorSwatchesHarness.tsx",
@@ -29596,7 +29669,6 @@
    "src/hooks/simulation/useTechniqueRecommendations.ts",
    "src/hooks/simulation/useTecnicasUnificadas.ts",
    "src/hooks/simulator/useLivePricePreview.ts",
-   "src/hooks/simulator/useSimulatorWizard.ts",
    "src/hooks/simulator/useWizardDrafts.ts",
    "src/hooks/simulator/useWizardPricing.ts",
    "src/hooks/stock/useRupturaForecast.ts",

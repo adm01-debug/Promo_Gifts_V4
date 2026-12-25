@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "08a2b671a4173254d875430dca998a869c037c27",
+  "sha": "6d1e3685bbfb7ad340ca89650da994612deb166a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 17:50 UTC",
-  "files_total": 13174,
-  "code_files": 10867,
-  "code_lines": 1556717
+  "generated_at": "2026-12-25 21:42 UTC",
+  "files_total": 13186,
+  "code_files": 10879,
+  "code_lines": 1558453
  },
  "version": "1.3.2",
- "facts_hash": "5ed0a8e933e0234b",
+ "facts_hash": "26e2b945efe3243b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1189,8 +1189,8 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4226,
-   ".ts": 3699,
-   ".tsx": 2440,
+   ".ts": 3705,
+   ".tsx": 2446,
    ".mjs": 471,
    ".py": 32,
    ".js": 7
@@ -134994,7 +134994,9 @@
      "frontend_telemetry",
      "order_items",
      "orders",
+     "product_images",
      "product_price_freshness_overrides",
+     "product_print_positions",
      "product_variants",
      "product_views",
      "products",
@@ -135022,7 +135024,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 207
+    "deps_count": 210
    },
    {
     "path": "/simulador-precos",
@@ -139257,6 +139259,13 @@
     "file": "src/routes/client-routes.tsx"
    },
    {
+    "path": "/colecao-publica/:token",
+    "component": "PublicCollectionPage",
+    "guard": "",
+    "roles": [],
+    "file": "src/routes/public-routes.tsx"
+   },
+   {
     "path": "/colecoes",
     "component": "CollectionsPage",
     "guard": "",
@@ -140387,7 +140396,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2057,
+  "components_count": 2061,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -142714,6 +142723,10 @@
     "file": "src/hooks/collections/useExternalCollections.ts"
    },
    {
+    "name": "usePublicCollection",
+    "file": "src/hooks/collections/usePublicCollection.ts"
+   },
+   {
     "name": "useAppBootstrap",
     "file": "src/hooks/common/useAppBootstrap.ts"
    },
@@ -143852,6 +143865,10 @@
    {
     "name": "usePriceHistory",
     "file": "src/hooks/products/usePriceHistory.ts"
+   },
+   {
+    "name": "usePrintPositionPhotos",
+    "file": "src/hooks/products/usePrintPositionPhotos.ts"
    },
    {
     "name": "useProductAccessories",
@@ -145511,8 +145528,8 @@
   },
   {
    "module": "e2e",
-   "files": 643,
-   "lines": 78522,
+   "files": 644,
+   "lines": 78650,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -146220,8 +146237,8 @@
   },
   {
    "module": "src/components",
-   "files": 1772,
-   "lines": 334351,
+   "files": 1776,
+   "lines": 335145,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -146583,8 +146600,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 755,
-   "lines": 123053,
+   "files": 759,
+   "lines": 123466,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -146659,6 +146676,7 @@
     "product_components",
     "product_faqs",
     "product_fiscal",
+    "product_images",
     "product_included_packagings",
     "product_price_freshness_overrides",
     "product_print_positions",
@@ -146949,8 +146967,8 @@
   },
   {
    "module": "src/lib",
-   "files": 565,
-   "lines": 82277,
+   "files": 567,
+   "lines": 82454,
    "tables": [
     "...",
     "categories",
@@ -147162,8 +147180,8 @@
   },
   {
    "module": "src/pages",
-   "files": 491,
-   "lines": 105112,
+   "files": 492,
+   "lines": 105274,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -147368,7 +147386,7 @@
   {
    "module": "src/routes",
    "files": 19,
-   "lines": 1860,
+   "lines": 1870,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -147727,7 +147745,7 @@
   {
    "module": "src/types",
    "files": 30,
-   "lines": 4878,
+   "lines": 4901,
    "tables": [],
    "exports": [
     "advancedFilters.ts: ColorOption, CategoryOption, TechniqueOption, SupplierOption, MaterialOption, StockFilterOption",
@@ -148214,7 +148232,7 @@
   {
    "module": "supabase/migrations",
    "files": 3465,
-   "lines": 299296,
+   "lines": 299325,
    "tables": [
     "...",
     "admin_audit_log",
@@ -149175,6 +149193,7 @@
     "select": [
      "recovery/src-legacy/src/hooks/useCollections.ts",
      "src/hooks/collections/useCollections.ts",
+     "src/hooks/collections/usePublicCollection.ts",
      "supabase/functions/collections-watcher/index.ts"
     ],
     "ref": [
@@ -149211,6 +149230,7 @@
      "recovery/src-legacy/src/components/collections/ShareCollectionDialog.tsx",
      "recovery/src-legacy/src/hooks/useCollections.ts",
      "src/hooks/collections/useCollections.ts",
+     "src/hooks/collections/usePublicCollection.ts",
      "supabase/functions/collections-watcher/index.ts"
     ],
     "update": [
@@ -150472,6 +150492,7 @@
    },
    "product_images": {
     "select": [
+     "src/hooks/products/usePrintPositionPhotos.ts",
      "supabase/functions/backfill-image-dimensions/index.ts",
      "supabase/functions/generate-blurhashes/index.ts",
      "supabase/functions/hash-product-images/index.ts",
@@ -150588,6 +150609,7 @@
    },
    "product_variants": {
     "select": [
+     "src/hooks/products/usePrintPositionPhotos.ts",
      "src/hooks/products/useSupplierPromises.ts",
      "src/hooks/products/useVariantSupplierSources.ts",
      "src/services/quoteService.ts",
@@ -152081,9 +152103,13 @@
    ],
    "collection_items": [
     "collection_id",
+    "color_hex",
+    "color_name",
     "id",
+    "notes",
     "price_at_save",
-    "product_id"
+    "product_id",
+    "thumbnail_url"
    ],
    "collection_items_trash": [
     "collection_id",
@@ -152091,8 +152117,12 @@
     "product_id"
    ],
    "collections": [
+    "description",
+    "icon",
+    "icon_color",
     "id",
     "is_public",
+    "name",
     "share_expires_at",
     "share_token",
     "user_id"
@@ -152865,8 +152895,10 @@
    "product_images": [
     "blurhash",
     "cf_sync_status",
+    "cloudflare_image_id",
     "content_hash",
     "deleted_at",
+    "filename",
     "format",
     "id",
     "is_active",
@@ -152898,6 +152930,7 @@
     "product_id"
    ],
    "product_print_positions": [
+    "area_image",
     "area_label",
     "component",
     "composed_location",
@@ -157773,6 +157806,62 @@
     "column": "status"
    },
    {
+    "table": "product_images",
+    "column": "cloudflare_image_id"
+   },
+   {
+    "table": "product_images",
+    "column": "deleted_at"
+   },
+   {
+    "table": "product_images",
+    "column": "filename"
+   },
+   {
+    "table": "product_images",
+    "column": "format"
+   },
+   {
+    "table": "product_images",
+    "column": "id"
+   },
+   {
+    "table": "product_images",
+    "column": "is_active"
+   },
+   {
+    "table": "product_images",
+    "column": "product_id"
+   },
+   {
+    "table": "product_images",
+    "column": "url_cdn"
+   },
+   {
+    "table": "product_images",
+    "column": "width_px"
+   },
+   {
+    "table": "product_variants",
+    "column": "color_code"
+   },
+   {
+    "table": "product_variants",
+    "column": "color_hex"
+   },
+   {
+    "table": "product_variants",
+    "column": "color_name"
+   },
+   {
+    "table": "product_variants",
+    "column": "selected_thumbnail"
+   },
+   {
+    "table": "product_variants",
+    "column": "size_code"
+   },
+   {
     "table": "supplier_settings",
     "column": "default_lead_time_days"
    },
@@ -157807,26 +157896,6 @@
    {
     "table": "variant_supplier_sources",
     "column": "variant_id"
-   },
-   {
-    "table": "product_variants",
-    "column": "color_code"
-   },
-   {
-    "table": "product_variants",
-    "column": "color_hex"
-   },
-   {
-    "table": "product_variants",
-    "column": "color_name"
-   },
-   {
-    "table": "product_variants",
-    "column": "selected_thumbnail"
-   },
-   {
-    "table": "product_variants",
-    "column": "size_code"
    },
    {
     "table": "tabela_preco_gravacao_oficial",
@@ -157903,34 +157972,6 @@
    {
     "table": "query_telemetry",
     "column": "cache_hit"
-   },
-   {
-    "table": "product_images",
-    "column": "deleted_at"
-   },
-   {
-    "table": "product_images",
-    "column": "format"
-   },
-   {
-    "table": "product_images",
-    "column": "id"
-   },
-   {
-    "table": "product_images",
-    "column": "is_active"
-   },
-   {
-    "table": "product_images",
-    "column": "product_id"
-   },
-   {
-    "table": "product_images",
-    "column": "url_cdn"
-   },
-   {
-    "table": "product_images",
-    "column": "width_px"
    },
    {
     "table": "users",
@@ -166284,6 +166325,18 @@
     "msg": "Erro ao exportar PDF: ${toErrorMessage(e)}"
    },
    {
+    "file": "src/components/collections/ShareCollectionPublicDialog.tsx",
+    "msg": "Não foi possível copiar"
+   },
+   {
+    "file": "src/components/collections/ShareCollectionPublicDialog.tsx",
+    "msg": "Não foi possível despublicar"
+   },
+   {
+    "file": "src/components/collections/ShareCollectionPublicDialog.tsx",
+    "msg": "Não foi possível publicar a coleção"
+   },
+   {
     "file": "src/components/common/GlobalOfflineAlert.tsx",
     "msg": "\n      aria-live="
    },
@@ -173652,6 +173705,10 @@
     "text": "Datas móveis (sem dia) ficam sem contagem: a regra está em texto."
    },
    {
+    "file": "src/hooks/collections/usePublicCollection.ts",
+    "text": "- `share_expires_at` no futuro e o unico prazo; a pagina mostra a data."
+   },
+   {
     "file": "src/hooks/common/useDebounce.ts",
     "text": "- Durante o lock (limit ms) -> valor mais recente salvo em lastValueRef."
    },
@@ -176238,6 +176295,18 @@
    {
     "file": "src/lib/products/novelty-days.ts",
     "text": "- Senao, deriva de created_at (somente se newArrival e a data for parseavel)."
+   },
+   {
+    "file": "src/lib/products/printLocationPhotoRules.ts",
+    "text": "Só casos sem dúvida: se os nomes da regra caem em mais de um componente/local do produto"
+   },
+   {
+    "file": "src/lib/products/printLocationPhotoRules.ts",
+    "text": "Sem regra: Gomo 5 a 8, mangas e lâmina (a Spot não publica posição equivalente)."
+   },
+   {
+    "file": "src/lib/products/printLocationPhotoRules.ts",
+    "text": "* Posição do fornecedor que corresponde ao local interno, ou null quando não há regra ou há dúvida. */"
    },
    {
     "file": "src/lib/quotes/applyRestoredDraft.ts",
@@ -207634,6 +207703,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+    "field": "type",
+    "value": "complementary",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/pricing/simulator/upsell/upsell-engine.ts",
     "field": "type",
     "value": "add_position",
@@ -222590,6 +222665,14 @@
     "line": "staleTime: 5 * 60 * 1000,"
    },
    {
+    "file": "src/components/collections/ShareCollectionPublicDialog.tsx",
+    "line": "days === 0 ? null : new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "src/components/collections/ShareCollectionPublicDialog.tsx",
+    "line": "window.setTimeout(() => setCopied(false), 2000);"
+   },
+   {
     "file": "src/components/compare/AIComparisonAdvisor.tsx",
     "line": "const CACHE_TTL_MS = 30 * 60 * 1000;"
    },
@@ -222924,6 +223007,10 @@
    {
     "file": "src/hooks/collections/useExternalCollections.ts",
     "line": "staleTime: 5 * 60 * 1000, // 5 minutos"
+   },
+   {
+    "file": "src/hooks/collections/usePublicCollection.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
    },
    {
     "file": "src/hooks/common/useIdleEffect.ts",
@@ -223296,6 +223383,10 @@
    {
     "file": "src/hooks/products/usePriceHistory.ts",
     "line": "staleTime: 5 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/products/usePrintPositionPhotos.ts",
+    "line": "staleTime: 10 * 60 * 1000,"
    },
    {
     "file": "src/hooks/products/useProductComposition.ts",
@@ -225830,6 +225921,10 @@
    {
     "file": "src/hooks/products/useNovelties.helpers.ts",
     "line": "// A implementação anterior usava `created_at + 30d`, o que: (1) ocultava ~16%"
+   },
+   {
+    "file": "src/hooks/products/usePrintPositionPhotos.ts",
+    "line": "* em produção ~10% dessas fotos estão ligadas à variação de outra cor (medido em 16/12/2026)."
    },
    {
     "file": "src/hooks/products/useProductCompositions.ts",
@@ -235268,6 +235363,70 @@
    {
     "file": "e2e/routes/app/super-filtro-estoque-section.spec.ts",
     "name": "Seleção "
+   },
+   {
+    "file": "e2e/routes/public/approve.spec.ts",
+    "name": "/aprovacao/:token (portal de aprovação vivo)"
+   },
+   {
+    "file": "e2e/routes/public/approve.spec.ts",
+    "name": "@smoke token inexistente mostra aviso em vez de quebrar"
+   },
+   {
+    "file": "e2e/routes/public/approve.spec.ts",
+    "name": "abre sem login (não redireciona para /auth)"
+   },
+   {
+    "file": "e2e/routes/public/approve.spec.ts",
+    "name": "a rota descartada /approve/:token continua sem página"
+   },
+   {
+    "file": "e2e/routes/public/colecao-publica.spec.ts",
+    "name": "colecao-publica"
+   },
+   {
+    "file": "e2e/routes/public/colecao-publica.spec.ts",
+    "name": "@smoke token inexistente mostra link inválido [module:public]"
+   },
+   {
+    "file": "e2e/routes/public/colecao-publica.spec.ts",
+    "name": "@smoke a rota abre sem login (não redireciona para /auth)"
+   },
+   {
+    "file": "e2e/routes/public/colecao-publica.spec.ts",
+    "name": "não oferece ação de edição ao visitante anônimo"
+   },
+   {
+    "file": "e2e/routes/public/colecao-publica.spec.ts",
+    "name": "a11y básico @a11y"
+   },
+   {
+    "file": "e2e/routes/public/colecao-publica.spec.ts",
+    "name": "sem overflow horizontal no mobile @mobile"
+   },
+   {
+    "file": "e2e/routes/public/dossie.spec.ts",
+    "name": "Dossiê BI (exportação PDF)"
+   },
+   {
+    "file": "e2e/routes/public/dossie.spec.ts",
+    "name": "a rota pública /dossie/:token não existe"
+   },
+   {
+    "file": "e2e/routes/public/dossie.spec.ts",
+    "name": "@smoke a página de BI (/ferramentas/bi) exige login e não expõe dossiê a anônimo"
+   },
+   {
+    "file": "e2e/routes/public/kit-publico.spec.ts",
+    "name": "/kit/:token (pendente — ver docs/agentes/resgates)"
+   },
+   {
+    "file": "e2e/routes/public/kit-publico.spec.ts",
+    "name": "a rota pública não existe ainda e não devolve erro de servidor"
+   },
+   {
+    "file": "e2e/routes/public/kit-publico.spec.ts",
+    "name": "@smoke o construtor de kit continua exigindo login"
    },
    {
     "file": "e2e/routes/public/login.spec.ts",
@@ -247910,6 +248069,38 @@
     "name": "mostra no máximo o teto pedido e ordena a prioridade alta na frente"
    },
    {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "upsell-engine — alvo da sugestão complementar"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    "name": "sugestão complementary carrega o termo de busca do complemento"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+    "name": "UpsellSection — ação de cada sugestão"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+    "name": "cartão complementary abre o catálogo filtrado pelo complemento, em nova aba"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+    "name": "escapa o termo de busca na URL"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+    "name": "complementary sem targetSearch não abre aba nenhuma"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+    "name": "quantity_tier sobe a quantidade e não abre aba"
+   },
+   {
+    "file": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+    "name": "add_position chama a adição de gravação e não abre aba"
+   },
+   {
     "file": "src/components/products/ColumnSelector.test.tsx",
     "name": "ColumnSelector"
    },
@@ -249066,6 +249257,18 @@
     "name": "não regrediu para tokens primary (azul) no bloco do resumo"
    },
    {
+    "file": "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
+    "name": "ProductEngravingSection — foto da área por local interno"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
+    "name": "mostra a foto de cada local com regra, na cor escolhida, e nada onde não há regra"
+   },
+   {
+    "file": "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
+    "name": "sem posições do fornecedor, os locais aparecem sem foto"
+   },
+   {
     "file": "src/components/products/__tests__/ProductHoverPreview.test.tsx",
     "name": "ProductHoverPreview"
    },
@@ -249396,6 +249599,26 @@
    {
     "file": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
     "name": "lista o título e a contagem quando há posições"
+   },
+   {
+    "file": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
+    "name": "sem foto no banco, a posição aparece sem imagem"
+   },
+   {
+    "file": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
+    "name": "mostra a foto da área na cor escolhida"
+   },
+   {
+    "file": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
+    "name": "a cor vem do código do fornecedor da variação, não do vínculo da foto"
+   },
+   {
+    "file": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
+    "name": "sem foto da cor escolhida, usa outra cor e avisa"
+   },
+   {
+    "file": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
+    "name": "só busca fotos quando alguma posição tem arquivo de área"
    },
    {
     "file": "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
@@ -253174,6 +253397,30 @@
     "name": "fração do banco é truncada, não arredondada para cima"
    },
    {
+    "file": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+    "name": "StepLocation — foto da área de gravação do local"
+   },
+   {
+    "file": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+    "name": "mostra a foto na cor da variação escolhida, sem a nota de outra cor"
+   },
+   {
+    "file": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+    "name": "local sem regra de de-para não mostra foto"
+   },
+   {
+    "file": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+    "name": "sem foto da cor escolhida, usa outra cor e avisa"
+   },
+   {
+    "file": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+    "name": "sem variação escolhida, usa qualquer cor e avisa"
+   },
+   {
+    "file": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+    "name": "sem fotos do fornecedor, os locais aparecem sem imagem"
+   },
+   {
     "file": "src/components/simulator/wizard/__tests__/TecnicaRecomendadaCard.test.tsx",
     "name": "TecnicaRecomendadaCard"
    },
@@ -256918,6 +257165,26 @@
     "name": "sem organização não cria"
    },
    {
+    "file": "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+    "name": "usePublicCollection"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+    "name": "devolve null quando o token não existe (link inválido)"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+    "name": "devolve null quando o token já expirou"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+    "name": "mapeia coleção e itens ordenados quando o token é válido"
+   },
+   {
+    "file": "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+    "name": "não consulta o banco sem token"
+   },
+   {
     "file": "src/hooks/common/__tests__/useBulkSelection.test.ts",
     "name": "useBulkSelection"
    },
@@ -260578,6 +260845,26 @@
     "name": "propaga erro de permissao da view"
    },
    {
+    "file": "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+    "name": "pickAreaPhoto"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+    "name": "usa a foto da cor escolhida (código de cor do fornecedor no nome do arquivo)"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+    "name": "sem a cor escolhida (ou sem cor), cai em outra cor do mesmo produto e avisa"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+    "name": "não confunde local nem referência parecida"
+   },
+   {
+    "file": "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+    "name": "com vários arquivos na posição usa o primeiro que tem foto; ignora nome fora do padrão"
+   },
+   {
     "file": "src/hooks/products/__tests__/useProductAiHistory.test.tsx",
     "name": "useProductAiHistory"
    },
@@ -260840,6 +261127,14 @@
    {
     "file": "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
     "name": "descarta linha sem técnica e usa fallback de rótulo"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
+    "name": "parsePrintPositions — arquivo da foto da área"
+   },
+   {
+    "file": "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
+    "name": "separa a lista de arquivos e ignora vazio"
    },
    {
     "file": "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
@@ -272204,6 +272499,46 @@
    {
     "file": "src/lib/products/__tests__/novelty-days.test.ts",
     "name": "noveltyBadgeLabelFromElapsed formata e clampa negativos"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "matchSupplierPosition"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "Frente → Lado A e Verso → Lado B"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "Corpo vale para Lado A, 360° e Circular; Corpo 2 para Lado B"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "posição repetida (tamanhos diferentes) é o mesmo local: usa a primeira"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "com dúvida (dois componentes servem à regra) não escolhe"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "acento, caixa e espaços não atrapalham; têxtil, clipe, gomo e placa"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "sem regra (gomo 5 a 8, manga, lâmina) ou sem posição: null"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "pickLocationPhoto"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "devolve a foto do local interno na cor escolhida"
+   },
+   {
+    "file": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+    "name": "sem regra, sem posição ou sem foto: null"
    },
    {
     "file": "src/lib/products/__tests__/stock-status.test.ts",
@@ -376790,6 +377125,10 @@
     "limit": "50"
    },
    {
+    "file": "src/hooks/products/usePrintPositionPhotos.ts",
+    "limit": "1000"
+   },
+   {
     "file": "src/hooks/products/useProductFaqs.ts",
     "limit": "1000"
    },
@@ -378652,6 +378991,7 @@
       "escreve:src/components/pricing/simulator/upsell/upsell-engine.ts"
      ],
      "complementary": [
+      "compara:src/components/pricing/simulator/upsell/UpsellSection.tsx",
       "escreve:src/components/pricing/simulator/upsell/upsell-engine.ts"
      ],
      "hot-item": [
@@ -387307,6 +387647,13 @@
     ]
    },
    {
+    "table": "product_images",
+    "issue": "acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "files": [
+     "src/hooks/products/usePrintPositionPhotos.ts"
+    ]
+   },
+   {
     "table": "product_included_packagings",
     "issue": "acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
     "files": [
@@ -387358,8 +387705,9 @@
    },
    {
     "table": "product_variants",
-    "issue": "acessada do front (3 arquivo(s)) sem RLS (não encontrado)",
+    "issue": "acessada do front (4 arquivo(s)) sem RLS (não encontrado)",
     "files": [
+     "src/hooks/products/usePrintPositionPhotos.ts",
      "src/hooks/products/useSupplierPromises.ts",
      "src/hooks/products/useVariantSupplierSources.ts",
      "src/services/quoteService.ts"
@@ -419940,6 +420288,76 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `cloudflare_image_id` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `deleted_at` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `filename` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `format` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `id` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `is_active` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `product_id` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `url_cdn` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `width_px` usada no código não existe no schema de `product_images`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `color_code` usada no código não existe no schema de `product_variants`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `color_hex` usada no código não existe no schema de `product_variants`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `color_name` usada no código não existe no schema de `product_variants`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `selected_thumbnail` usada no código não existe no schema de `product_variants`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `size_code` usada no código não existe no schema de `product_variants`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings`",
     "where": []
    },
@@ -419981,31 +420399,6 @@
    {
     "kind": "coluna",
     "msg": "coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `color_code` usada no código não existe no schema de `product_variants`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `color_hex` usada no código não existe no schema de `product_variants`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `color_name` usada no código não existe no schema de `product_variants`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `selected_thumbnail` usada no código não existe no schema de `product_variants`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `size_code` usada no código não existe no schema de `product_variants`",
     "where": []
    },
    {
@@ -420101,41 +420494,6 @@
    {
     "kind": "coluna",
     "msg": "coluna `cache_hit` usada no código não existe no schema de `query_telemetry`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `deleted_at` usada no código não existe no schema de `product_images`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `format` usada no código não existe no schema de `product_images`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `id` usada no código não existe no schema de `product_images`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `is_active` usada no código não existe no schema de `product_images`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `product_id` usada no código não existe no schema de `product_images`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `url_cdn` usada no código não existe no schema de `product_images`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `width_px` usada no código não existe no schema de `product_images`",
     "where": []
    },
    {
@@ -420979,6 +421337,13 @@
    },
    {
     "kind": "rls",
+    "msg": "`product_images`: acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "where": [
+     "src/hooks/products/usePrintPositionPhotos.ts"
+    ]
+   },
+   {
+    "kind": "rls",
     "msg": "`product_included_packagings`: acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
     "where": [
      "src/hooks/products/useProductIncludedPackagings.ts"
@@ -421029,8 +421394,9 @@
    },
    {
     "kind": "rls",
-    "msg": "`product_variants`: acessada do front (3 arquivo(s)) sem RLS (não encontrado)",
+    "msg": "`product_variants`: acessada do front (4 arquivo(s)) sem RLS (não encontrado)",
     "where": [
+     "src/hooks/products/usePrintPositionPhotos.ts",
      "src/hooks/products/useSupplierPromises.ts",
      "src/hooks/products/useVariantSupplierSources.ts",
      "src/services/quoteService.ts"
@@ -435027,18 +435393,63 @@
   },
   "e2e/routes/public/approve.spec.ts": {
    "path": "e2e/routes/public/approve.spec.ts",
-   "lines": 10,
-   "is_test": true
+   "lines": 41,
+   "is_test": true,
+   "temporal": [
+    "await expect(page.getByText(INVALID_COPY)).toBeVisible({ timeout: 15000 });"
+   ],
+   "tests": [
+    "/aprovacao/:token (portal de aprovação vivo)",
+    "@smoke token inexistente mostra aviso em vez de quebrar",
+    "abre sem login (não redireciona para /auth)",
+    "a rota descartada /approve/:token continua sem página"
+   ]
+  },
+  "e2e/routes/public/colecao-publica.spec.ts": {
+   "path": "e2e/routes/public/colecao-publica.spec.ts",
+   "lines": 53,
+   "is_test": true,
+   "temporal": [
+    "await expect(page.getByText(INVALID_COPY)).toBeVisible({ timeout: 15000 });"
+   ],
+   "tests": [
+    "colecao-publica",
+    "@smoke token inexistente mostra link inválido [module:public]",
+    "@smoke a rota abre sem login (não redireciona para /auth)",
+    "não oferece ação de edição ao visitante anônimo",
+    "a11y básico @a11y",
+    "sem overflow horizontal no mobile @mobile"
+   ]
   },
   "e2e/routes/public/dossie.spec.ts": {
    "path": "e2e/routes/public/dossie.spec.ts",
-   "lines": 9,
-   "is_test": true
+   "lines": 26,
+   "is_test": true,
+   "doc": "`/dossie/:token` foi DESCARTADA — o Dossiê BI é exportação em PDF. Esta spec apontava para a edge `bi-share-dossier`, que não existe. O Dossiê BI real é `ExportDossierButton` (`src/components/bi/`) → `useBIDossierExport` → `dossierPdfGenerator`, montado em `BusinessIntelligencePage` para um `clientI …",
+   "temporal": [
+    "await expect(page).toHaveURL(/\\/auth|\\/login|\\/unauthorized/i, { timeout: 15000 });"
+   ],
+   "tests": [
+    "Dossiê BI (exportação PDF)",
+    "a rota pública /dossie/:token não existe",
+    "@smoke a página de BI (/ferramentas/bi) exige login e não expõe dossiê a anônimo"
+   ]
   },
   "e2e/routes/public/kit-publico.spec.ts": {
    "path": "e2e/routes/public/kit-publico.spec.ts",
-   "lines": 8,
-   "is_test": true
+   "lines": 35,
+   "is_test": true,
+   "rule_comments": [
+    "`ck_select_collaborator` etc., todas para `authenticated`) — regra 8,"
+   ],
+   "temporal": [
+    "await expect(page).toHaveURL(/\\/auth|\\/login|\\/unauthorized/i, { timeout: 15000 });"
+   ],
+   "tests": [
+    "/kit/:token (pendente — ver docs/agentes/resgates)",
+    "a rota pública não existe ainda e não devolve erro de servidor",
+    "@smoke o construtor de kit continua exigindo login"
+   ]
   },
   "e2e/routes/public/login.spec.ts": {
    "path": "e2e/routes/public/login.spec.ts",
@@ -464912,6 +465323,24 @@
     "transition={{ delay: idx * 0.03 }}"
    ]
   },
+  "src/components/collections/ShareCollectionPublicDialog.tsx": {
+   "path": "src/components/collections/ShareCollectionPublicDialog.tsx",
+   "lines": 225,
+   "exports": [
+    "interface ShareCollectionState",
+    "function ShareCollectionPublicDialog"
+   ],
+   "errors": [
+    "Não foi possível copiar",
+    "Não foi possível despublicar",
+    "Não foi possível publicar a coleção"
+   ],
+   "doc": "ShareCollectionPublicDialog — publica/despublica uma colecao por link. Antes deste dialogo os campos `share_token`, `share_expires_at` e `is_public` existiam no banco, na RLS e no hook, mas nenhuma tela os gravava: a colecao nunca virava link, e a rota publica nunca era alcancada. O token e gerado n …",
+   "temporal": [
+    "days === 0 ? null : new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();",
+    "window.setTimeout(() => setCopied(false), 2000);"
+   ]
+  },
   "src/components/collections/SortableProductItem.tsx": {
    "path": "src/components/collections/SortableProductItem.tsx",
    "lines": 166,
@@ -475430,7 +475859,7 @@
   },
   "src/components/pricing/simulator/upsell/UpsellSection.tsx": {
    "path": "src/components/pricing/simulator/upsell/UpsellSection.tsx",
-   "lines": 64,
+   "lines": 73,
    "exports": [
     "function UpsellSection"
    ],
@@ -475449,13 +475878,18 @@
      "field": "type",
      "value": "technique_upgrade",
      "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "complementary",
+     "kind": "compara"
     }
    ],
    "doc": "UpsellSection — integração do cartão de upsell com o Simulador de Preço. Mantém no mesmo lugar o que a feature precisa (preferência do usuário, técnicas disponíveis do produto e a ação de cada sugestão), para o host só montar a seção."
   },
   "src/components/pricing/simulator/upsell/upsell-engine.ts": {
    "path": "src/components/pricing/simulator/upsell/upsell-engine.ts",
-   "lines": 193,
+   "lines": 196,
    "exports": [
     "type UpsellType",
     "type UpsellPriority",
@@ -475527,7 +475961,7 @@
   },
   "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx": {
    "path": "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
-   "lines": 146,
+   "lines": 154,
    "is_test": true,
    "doc": "Prova de comportamento do cartão de sugestões: renderiza com dados no formato real de ProductTechnique/ConfiguredEngraving, confere o texto que o vendedor lê e garante que o clique chama o handler do host. O guardião textual (src/tests/orphan-mounts.test.ts) prova que o cartão está montado; este pro …",
    "tests": [
@@ -475536,7 +475970,26 @@
     "avisa quando falta pouco para a próxima faixa de preço",
     "não desenha nada quando não há o que sugerir",
     "o clique na sugestão chama o handler do host com a sugestão",
-    "mostra no máximo o teto pedido e ordena a prioridade alta na frente"
+    "mostra no máximo o teto pedido e ordena a prioridade alta na frente",
+    "upsell-engine — alvo da sugestão complementar",
+    "sugestão complementary carrega o termo de busca do complemento"
+   ]
+  },
+  "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx": {
+   "path": "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+   "lines": 154,
+   "is_test": true,
+   "rule_comments": [
+    "substituído por um stub que apenas dispara `onSuggestionClick`, para o"
+   ],
+   "doc": "Prova a ação de cada tipo de sugestão no host do simulador. O cartão é substituído por um stub que apenas dispara `onSuggestionClick`, para o teste medir o efeito do handler, não a renderização (já coberta em UpsellPlusPlus.test.tsx).",
+   "tests": [
+    "UpsellSection — ação de cada sugestão",
+    "cartão complementary abre o catálogo filtrado pelo complemento, em nova aba",
+    "escapa o termo de busca na URL",
+    "complementary sem targetSearch não abre aba nenhuma",
+    "quantity_tier sobe a quantidade e não abre aba",
+    "add_position chama a adição de gravação e não abre aba"
    ]
   },
   "src/components/privacy/AnonymizeAccountDialog.tsx": {
@@ -476153,7 +476606,7 @@
   },
   "src/components/products/ProductEngravingSection.tsx": {
    "path": "src/components/products/ProductEngravingSection.tsx",
-   "lines": 198,
+   "lines": 235,
    "exports": [
     "const ProductEngravingSection"
    ],
@@ -476766,11 +477219,11 @@
   },
   "src/components/products/SupplierPrintPositions.tsx": {
    "path": "src/components/products/SupplierPrintPositions.tsx",
-   "lines": 59,
+   "lines": 110,
    "exports": [
     "const SupplierPrintPositions"
    ],
-   "doc": "SupplierPrintPositions — bloco recolhível da PDP: \"Posições segundo o fornecedor\". Referência de conferência (Spot); não substitui a tabela interna de gravação/preço. Some quando o produto não tem posições do fornecedor."
+   "doc": "SupplierPrintPositions — bloco recolhível da PDP: \"Posições segundo o fornecedor\". Referência de conferência (Spot); não substitui a tabela interna de gravação/preço. Mostra a foto da área de gravação (produto na cor, com a área marcada) quando o fornecedor a publica. Some quando o produto não tem p …"
   },
   "src/components/products/VariantGridMatrix.tsx": {
    "path": "src/components/products/VariantGridMatrix.tsx",
@@ -477445,6 +477898,16 @@
     "não regrediu para tokens primary (azul) no bloco do resumo"
    ]
   },
+  "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx": {
+   "path": "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
+   "lines": 97,
+   "is_test": true,
+   "tests": [
+    "ProductEngravingSection — foto da área por local interno",
+    "mostra a foto de cada local com regra, na cor escolhida, e nada onde não há regra",
+    "sem posições do fornecedor, os locais aparecem sem foto"
+   ]
+  },
   "src/components/products/__tests__/ProductHoverPreview.test.tsx": {
    "path": "src/components/products/__tests__/ProductHoverPreview.test.tsx",
    "lines": 54,
@@ -477636,13 +478099,18 @@
   },
   "src/components/products/__tests__/SupplierPrintPositions.test.tsx": {
    "path": "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
-   "lines": 42,
+   "lines": 98,
    "is_test": true,
    "tests": [
     "SupplierPrintPositions",
     "não renderiza nada quando não há posições",
     "mostra skeleton enquanto carrega",
-    "lista o título e a contagem quando há posições"
+    "lista o título e a contagem quando há posições",
+    "sem foto no banco, a posição aparece sem imagem",
+    "mostra a foto da área na cor escolhida",
+    "a cor vem do código do fornecedor da variação, não do vínculo da foto",
+    "sem foto da cor escolhida, usa outra cor e avisa",
+    "só busca fotos quando alguma posição tem arquivo de área"
    ]
   },
   "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx": {
@@ -483306,7 +483774,7 @@
   },
   "src/components/simulator/wizard/StepLocation.tsx": {
    "path": "src/components/simulator/wizard/StepLocation.tsx",
-   "lines": 204,
+   "lines": 238,
    "exports": [
     "function StepLocation"
    ],
@@ -483399,6 +483867,19 @@
      "params": "techniques: Techniques, selectedLocation: SelectedLocation",
      "body": "if (!techniques.length) { return { anyUsaDimensao: true, anyCobraPorCor: true, maxColors: 3, maxWidth: 50, maxHeight: 50, }; } const computedAnyUsaDimensao = techniques.some((t) => t.usaDimensao !== false); const computedAnyCobraPorCor = techniques.some((t) => t.cobraPorCor === true); const colorTechniques = techniques.filter((t) => t.cobraPorCor === true); const computedMaxColors = colorTechniques.length > 0 ? Math.max(...colorTechniques.map((t) => t.maxColors || 3)) : 1; const dimTechniques = …"
     }
+   ]
+  },
+  "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx": {
+   "path": "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+   "lines": 120,
+   "is_test": true,
+   "tests": [
+    "StepLocation — foto da área de gravação do local",
+    "mostra a foto na cor da variação escolhida, sem a nota de outra cor",
+    "local sem regra de de-para não mostra foto",
+    "sem foto da cor escolhida, usa outra cor e avisa",
+    "sem variação escolhida, usa qualquer cor e avisa",
+    "sem fotos do fornecedor, os locais aparecem sem imagem"
    ]
   },
   "src/components/simulator/wizard/__tests__/TecnicaRecomendadaCard.test.tsx": {
@@ -490455,6 +490936,56 @@
     "5000"
    ]
   },
+  "src/hooks/collections/usePublicCollection.ts": {
+   "path": "src/hooks/collections/usePublicCollection.ts",
+   "lines": 94,
+   "exports": [
+    "interface PublicCollectionItem",
+    "interface PublicCollection",
+    "function usePublicCollection"
+   ],
+   "tables": [
+    {
+     "table": "collections",
+     "op": "select"
+    },
+    {
+     "table": "collection_items",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "collections": [
+     "description",
+     "icon",
+     "icon_color",
+     "id",
+     "is_public",
+     "name",
+     "share_expires_at",
+     "share_token"
+    ],
+    "collection_items": [
+     "collection_id",
+     "color_hex",
+     "color_name",
+     "id",
+     "notes",
+     "price_at_save",
+     "product_id",
+     "thumbnail_url"
+    ]
+   },
+   "rule_comments": [
+    "- `share_expires_at` no futuro e o unico prazo; a pagina mostra a data."
+   ],
+   "hooks": [
+    "usePublicCollection"
+   ],
+   "temporal": [
+    "staleTime: 5 * 60 * 1000,"
+   ]
+  },
   "src/hooks/collections/__tests__/useB2bCollections.test.tsx": {
    "path": "src/hooks/collections/__tests__/useB2bCollections.test.tsx",
    "lines": 265,
@@ -490477,6 +491008,18 @@
     "cria coleção com slug e organização",
     "slug repetido ganha sufixo numérico",
     "sem organização não cria"
+   ]
+  },
+  "src/hooks/collections/__tests__/usePublicCollection.test.tsx": {
+   "path": "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+   "lines": 108,
+   "is_test": true,
+   "tests": [
+    "usePublicCollection",
+    "devolve null quando o token não existe (link inválido)",
+    "devolve null quando o token já expirou",
+    "mapeia coleção e itens ordenados quando o token é válido",
+    "não consulta o banco sem token"
    ]
   },
   "src/hooks/common/index.ts": {
@@ -498435,6 +498978,53 @@
     "staleTime: 5 * 60 * 1000,"
    ]
   },
+  "src/hooks/products/usePrintPositionPhotos.ts": {
+   "path": "src/hooks/products/usePrintPositionPhotos.ts",
+   "lines": 123,
+   "exports": [
+    "interface PrintPositionPhoto",
+    "interface PrintPositionPhotos",
+    "interface PickedAreaPhoto",
+    "function pickAreaPhoto",
+    "function usePrintPositionPhotos"
+   ],
+   "tables": [
+    {
+     "table": "product_images",
+     "op": "select"
+    },
+    {
+     "table": "product_variants",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "product_images": [
+     "cloudflare_image_id",
+     "filename",
+     "is_active",
+     "product_id",
+     "url_cdn"
+    ],
+    "product_variants": [
+     "color_code",
+     "id",
+     "product_id"
+    ]
+   },
+   "hooks": [
+    "usePrintPositionPhotos"
+   ],
+   "temporal": [
+    "staleTime: 10 * 60 * 1000,"
+   ],
+   "percents": [
+    "* em produção ~10% dessas fotos estão ligadas à variação de outra cor (medido em 16/12/2026)."
+   ],
+   "pagination": [
+    "1000"
+   ]
+  },
   "src/hooks/products/useProductAccessories.ts": {
    "path": "src/hooks/products/useProductAccessories.ts",
    "lines": 51,
@@ -499044,7 +499634,7 @@
   },
   "src/hooks/products/useProductPrintPositions.ts": {
    "path": "src/hooks/products/useProductPrintPositions.ts",
-   "lines": 97,
+   "lines": 109,
    "exports": [
     "interface PrintPositionTechnique",
     "interface SupplierPrintPosition",
@@ -499060,6 +499650,7 @@
    ],
    "table_cols": {
     "product_print_positions": [
+     "area_image",
      "area_label",
      "component",
      "composed_location",
@@ -501378,6 +501969,18 @@
     "propaga erro de permissao da view"
    ]
   },
+  "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts": {
+   "path": "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+   "lines": 51,
+   "is_test": true,
+   "tests": [
+    "pickAreaPhoto",
+    "usa a foto da cor escolhida (código de cor do fornecedor no nome do arquivo)",
+    "sem a cor escolhida (ou sem cor), cai em outra cor do mesmo produto e avisa",
+    "não confunde local nem referência parecida",
+    "com vários arquivos na posição usa o primeiro que tem foto; ignora nome fora do padrão"
+   ]
+  },
   "src/hooks/products/__tests__/useProductAiHistory.test.tsx": {
    "path": "src/hooks/products/__tests__/useProductAiHistory.test.tsx",
    "lines": 92,
@@ -501494,12 +502097,14 @@
   },
   "src/hooks/products/__tests__/useProductPrintPositions.test.tsx": {
    "path": "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
-   "lines": 120,
+   "lines": 145,
    "is_test": true,
    "tests": [
     "parsePrintPositions",
     "pareia técnica e máx. de cores por índice e ignora 0",
     "descarta linha sem técnica e usa fallback de rótulo",
+    "parsePrintPositions — arquivo da foto da área",
+    "separa a lista de arquivos e ignora vazio",
     "useProductPrintPositions",
     "sem sessão devolve vazio sem consultar a tabela",
     "com sessão devolve posições normalizadas",
@@ -518234,6 +518839,20 @@
    ],
    "doc": "Fonte canonica da logica \"Novidade X dias\". Extraida de ProductCardImage e ProductStatusBadge para eliminar a formula duplicada (30 - elapsed) que vivia em 4 pontos. O contrato e travado pelo teste novelty-days.test.ts, que passa a importar daqui em vez de reimplementar a mesma conta."
   },
+  "src/lib/products/printLocationPhotoRules.ts": {
+   "path": "src/lib/products/printLocationPhotoRules.ts",
+   "lines": 65,
+   "exports": [
+    "const LOCATION_PHOTO_RULES",
+    "function matchSupplierPosition",
+    "function pickLocationPhoto"
+   ],
+   "rule_comments": [
+    "Só casos sem dúvida: se os nomes da regra caem em mais de um componente/local do produto",
+    "Sem regra: Gomo 5 a 8, mangas e lâmina (a Spot não publica posição equivalente).",
+    "* Posição do fornecedor que corresponde ao local interno, ou null quando não há regra ou há dúvida. */"
+   ]
+  },
   "src/lib/products/stock-status.ts": {
    "path": "src/lib/products/stock-status.ts",
    "lines": 181,
@@ -518326,6 +518945,23 @@
     "badge label fallback when daysRemaining undefined → ",
     "noveltyDaysElapsed nunca é negativo (janela real ~60d da pipeline)",
     "noveltyBadgeLabelFromElapsed formata e clampa negativos"
+   ]
+  },
+  "src/lib/products/__tests__/printLocationPhotoRules.test.ts": {
+   "path": "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+   "lines": 112,
+   "is_test": true,
+   "tests": [
+    "matchSupplierPosition",
+    "Frente → Lado A e Verso → Lado B",
+    "Corpo vale para Lado A, 360° e Circular; Corpo 2 para Lado B",
+    "posição repetida (tamanhos diferentes) é o mesmo local: usa a primeira",
+    "com dúvida (dois componentes servem à regra) não escolhe",
+    "acento, caixa e espaços não atrapalham; têxtil, clipe, gomo e placa",
+    "sem regra (gomo 5 a 8, manga, lâmina) ou sem posição: null",
+    "pickLocationPhoto",
+    "devolve a foto do local interno na cor escolhida",
+    "sem regra, sem posição ou sem foto: null"
    ]
   },
   "src/lib/products/__tests__/stock-status.test.ts": {
@@ -526331,7 +526967,7 @@
   },
   "src/pages/collections/CollectionDetailPage.tsx": {
    "path": "src/pages/collections/CollectionDetailPage.tsx",
-   "lines": 708,
+   "lines": 735,
    "exports": [
     "function CollectionDetailPage"
    ],
@@ -526392,6 +527028,13 @@
    ],
    "percents": [
     "transition={{ delay: idx * 0.08, type: 'spring', stiffness: 400, damping: 25 }}"
+   ]
+  },
+  "src/pages/collections/PublicCollectionPage.tsx": {
+   "path": "src/pages/collections/PublicCollectionPage.tsx",
+   "lines": 132,
+   "exports": [
+    "function PublicCollectionPage"
    ]
   },
   "src/pages/collections/useCollectionsPageState.ts": {
@@ -529823,7 +530466,7 @@
   },
   "src/pages/products/ProductDetail.tsx": {
    "path": "src/pages/products/ProductDetail.tsx",
-   "lines": 526,
+   "lines": 527,
    "exports": [
     "function ProductDetail"
    ],
@@ -532790,7 +533433,7 @@
   },
   "src/pages/tools/SimuladorWizard.tsx": {
    "path": "src/pages/tools/SimuladorWizard.tsx",
-   "lines": 365,
+   "lines": 367,
    "exports": [
     "function SimuladorWizard"
    ],
@@ -533640,7 +534283,7 @@
   },
   "src/routes/lazy-pages.ts": {
    "path": "src/routes/lazy-pages.ts",
-   "lines": 342,
+   "lines": 345,
    "exports": [
     "const Auth",
     "const Unauthorized",
@@ -533800,7 +534443,7 @@
   },
   "src/routes/public-routes.tsx": {
    "path": "src/routes/public-routes.tsx",
-   "lines": 98,
+   "lines": 103,
    "exports": [
     "const publicRoutes"
    ],
@@ -533883,6 +534526,12 @@
     {
      "path": "/kit/:token",
      "component": "PublicKitPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/colecao-publica/:token",
+     "component": "PublicCollectionPage",
      "guard": "",
      "roles": []
     },
@@ -534199,7 +534848,7 @@
   },
   "src/routes/__tests__/magazine-print-public.integration.test.tsx": {
    "path": "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-   "lines": 67,
+   "lines": 69,
    "is_test": true,
    "doc": "Prova que `/magazine/print` é uma rota PÚBLICA (não exige login). ACH-046: o link de impressão gerado em PublicMagazineView abre `/magazine/print?token=…`. Se a rota ficar dentro do ProtectedRoute, o cliente anônimo é redirecionado para /auth e não imprime o catálogo. Este teste trava a rota em `pub …",
    "tests": [
@@ -537751,7 +538400,7 @@
   },
   "src/types/domain/simulator-wizard.ts": {
    "path": "src/types/domain/simulator-wizard.ts",
-   "lines": 337,
+   "lines": 360,
    "exports": [
     "type WizardStep",
     "const WIZARD_STEPS",
@@ -568878,7 +569527,7 @@
   },
   "supabase/migrations/20261224150000_corrige_v_site_price_bands_preco_do_brinde.sql": {
    "path": "supabase/migrations/20261224150000_corrige_v_site_price_bands_preco_do_brinde.sql",
-   "lines": 107
+   "lines": 112
   },
   "supabase/migrations/20261224160000_corrige_tautologia_rls_atributos.sql": {
    "path": "supabase/migrations/20261224160000_corrige_tautologia_rls_atributos.sql",
@@ -569100,7 +569749,7 @@
   },
   "supabase/migrations/20261227152000_spot_harvest_janela_de_leitura_90min.sql": {
    "path": "supabase/migrations/20261227152000_spot_harvest_janela_de_leitura_90min.sql",
-   "lines": 44
+   "lines": 68
   },
   "supabase/migrations/20261227154000_fecha_backups_e_view_do_aviso_supabase.sql": {
    "path": "supabase/migrations/20261227154000_fecha_backups_e_view_do_aviso_supabase.sql",
@@ -598645,10 +599294,79 @@
   }
  },
  "git": {
-  "sha": "08a2b671a4173254d875430dca998a869c037c27",
+  "sha": "6d1e3685bbfb7ad340ca89650da994612deb166a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "6d1e368",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "feat(upsell): cartao complementar no simulador de preco (#5895)",
+    "files": [
+     "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+     "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+     "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+     "src/components/pricing/simulator/upsell/upsell-engine.ts"
+    ]
+   },
+   {
+    "sha": "c5a2b25",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "feat(produtos): foto da area de gravacao na PDP e no simulador (recupera #5731) (#5892)",
+    "files": [
+     ".file-size-baseline.json",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "src/components/products/ProductEngravingSection.tsx",
+     "src/components/products/SupplierPrintPositions.tsx",
+     "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
+     "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
+     "src/components/simulator/wizard/StepLocation.tsx",
+     "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+     "src/hooks/products/__tests__/usePrintPositionPhotos.test.ts",
+     "src/hooks/products/__tests__/useProductPrintPositions.test.tsx",
+     "src/hooks/products/usePrintPositionPhotos.ts",
+     "src/hooks/products/useProductPrintPositions.ts",
+     "src/lib/products/__tests__/printLocationPhotoRules.test.ts",
+     "src/lib/products/printLocationPhotoRules.ts",
+     "src/pages/products/ProductDetail.tsx",
+     "src/pages/tools/SimuladorWizard.tsx",
+     "src/types/domain/simulator-wizard.ts"
+    ]
+   },
+   {
+    "sha": "b9b3ffc",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(db): duas migrations nao aplicavam em producao (#5898)",
+    "files": [
+     "supabase/migrations/20261224150000_corrige_v_site_price_bands_preco_do_brinde.sql",
+     "supabase/migrations/20261227152000_spot_harvest_janela_de_leitura_90min.sql"
+    ]
+   },
+   {
+    "sha": "efd9965",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "feat(colecoes): resgata compartilhamento publico de colecao (#5592/#5815) (#5880)",
+    "files": [
+     ".lovable/memory/features/collections-roadmap.md",
+     "e2e/routes/public/approve.spec.ts",
+     "e2e/routes/public/colecao-publica.spec.ts",
+     "e2e/routes/public/dossie.spec.ts",
+     "e2e/routes/public/kit-publico.spec.ts",
+     "src/components/collections/ShareCollectionPublicDialog.tsx",
+     "src/hooks/collections/__tests__/usePublicCollection.test.tsx",
+     "src/hooks/collections/usePublicCollection.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/collections/CollectionDetailPage.tsx",
+     "src/pages/collections/PublicCollectionPage.tsx",
+     "src/routes/__tests__/magazine-print-public.integration.test.tsx",
+     "src/routes/lazy-pages.ts",
+     "src/routes/public-routes.tsx"
+    ]
+   },
    {
     "sha": "08a2b67",
     "date": "2026-12-25",
@@ -598997,69 +599715,6 @@
      "graphify-out/GRAPH_REPORT.md",
      "src/pages/quotes/QuotesDashboardPage.tsx"
     ]
-   },
-   {
-    "sha": "b7563bf",
-    "date": "2026-12-23",
-    "author": "github-actions[bot]",
-    "subject": "chore: inventário do estado real 2026-W52 (#5630)",
-    "files": [
-     "inventario/estado/banco.json",
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
-   },
-   {
-    "sha": "6e7a1de",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "feat(conexoes): tipo promo_champions no testador e aba Promo Champions (absorve #5639) (#5656)",
-    "files": []
-   },
-   {
-    "sha": "3e64348",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "fix(catalogo): P0 verde de verdade — FAB leva o produto da rota e o toolbar não esconde a busca (#5665)",
-    "files": [
-     "e2e/flows/p0/critical-audit-validation.spec.ts",
-     "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
-     "src/components/admin/connections/KeysValidationTab.tsx",
-     "src/components/admin/connections/PromoChampionsTab.tsx",
-     "src/components/admin/connections/SecretField.utils.ts",
-     "src/components/admin/connections/ZoneCommandPalette.tsx",
-     "src/components/admin/connections/keysValidationGroups.ts",
-     "src/components/admin/connections/secretImpactMap.ts",
-     "src/components/admin/connections/secretNormalizers.ts",
-     "src/components/admin/connections/secretValidators.ts",
-     "src/components/admin/connections/secretWhitelist.ts",
-     "src/components/products/VirtualizedProductGrid.tsx",
-     "src/components/products/__tests__/VirtualizedProductGrid.fanoutColor.test.tsx",
-     "src/components/quotes/QuickQuoteFAB.tsx",
-     "src/components/quotes/__tests__/QuickQuoteFAB.productId.test.tsx",
-     "src/components/search/SmartSearchInput.tsx",
-     "src/hooks/intelligence/useConnectionTester.ts",
-     "src/pages/admin/AdminConexoesPage.tsx",
-     "src/pages/filters/useFiltersPageState.ts",
-     "src/pages/products/FiltersPage.tsx",
-     "src/pages/products/__tests__/FiltersPage.toolbarAlcancavel.test.ts",
-     "src/types/product-catalog.ts",
-     "supabase/functions/_shared/connection-test-runner.test.ts",
-     "supabase/functions/_shared/connection-test-runner.ts",
-     "supabase/functions/_shared/connection-timeouts.ts",
-     "supabase/functions/connection-tester/index.ts",
-     "supabase/functions/secrets-manager/index.ts"
-    ]
-   },
-   {
-    "sha": "f476403",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): a espera do titulo reporta URL e titulos reais (diagnostico do Gate 3) (#5666)",
-    "files": [
-     "e2e/flows/20-all-features-smoke.spec.ts",
-     "e2e/helpers/waits.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -599069,7 +599724,35 @@
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    3
+    4
+   ],
+   [
+    "src/components/pricing/simulator/upsell/UpsellSection.tsx",
+    2
+   ],
+   [
+    "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
+    2
+   ],
+   [
+    "supabase/migrations/20261224150000_corrige_v_site_price_bands_preco_do_brinde.sql",
+    2
+   ],
+   [
+    "supabase/migrations/20261227152000_spot_harvest_janela_de_leitura_90min.sql",
+    2
+   ],
+   [
+    "src/routes/__tests__/magazine-print-public.integration.test.tsx",
+    2
+   ],
+   [
+    "src/routes/lazy-pages.ts",
+    2
+   ],
+   [
+    "src/routes/public-routes.tsx",
+    2
    ],
    [
     "docs/reports/auditoria-tecnica-2026-12-25-r4.md",
@@ -599080,67 +599763,39 @@
     2
    ],
    [
-    "scripts/check-policies-baseline.mjs",
+    "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20260510190000_align_products_columns_replay.sql",
+    "src/components/pricing/simulator/upsell/upsell-engine.ts",
     1
    ],
    [
-    "supabase/migrations/20261225100000_spot_harvest_janela_de_leitura_90min.sql",
+    ".file-size-baseline.json",
     1
    ],
    [
-    "supabase/migrations/20261225110000_password_reset_requests_consolida_policy_insert.sql",
+    "src/components/products/ProductEngravingSection.tsx",
     1
    ],
    [
-    "supabase/migrations/20261225160000_rotinas_que_falham_em_silencio.sql",
+    "src/components/products/SupplierPrintPositions.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261225100000_rollback.sql",
+    "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261225110000_rollback.sql",
+    "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
     1
    ],
    [
-    "supabase/rollbacks/20261225160000_rollback.sql",
+    "src/components/simulator/wizard/StepLocation.tsx",
     1
    ],
    [
-    ".github/workflows/deploy-gates.yml",
-    1
-   ],
-   [
-    "package.json",
-    1
-   ],
-   [
-    "docs/ci/SEGREDOS.md",
-    1
-   ],
-   [
-    "supabase/config.toml",
-    1
-   ],
-   [
-    "supabase/functions/_shared/edge-authz-manifest.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/promo-tarefas/api.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/promo-tarefas/assinatura.compativel.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
     1
    ]
   ]

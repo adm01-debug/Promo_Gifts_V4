@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `08a2b671a4` · branch `main` · 2026-12-25 17:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d1e3685bb` · branch `main` · 2026-12-25 21:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -1436,6 +1436,7 @@ Middleware matcher (Next.js): nenhum
 | `print_area_techniques` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/services/productionLeadTimeService.ts` |
 | `product_commemorative_dates` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/components/admin/products/productMarketingData.ts` |
 | `product_faqs` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useProductFaqs.ts` |
+| `product_images` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/usePrintPositionPhotos.ts` |
 | `product_included_packagings` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useProductIncludedPackagings.ts` |
 | `product_price_freshness_overrides` | front faz SELECT mas nenhuma política RLS permite SELECT → vai falhar/retornar vazio para usuários | `recovery/src-legacy/src/hooks/useProductFreshnessOverride.ts`<br>`src/hooks/products/useProductFreshnessOverride.ts` |
 | `product_print_positions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useProductPrintPositions.ts` |
@@ -1443,7 +1444,7 @@ Middleware matcher (Next.js): nenhum
 | `product_similarity_group_members` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSimilarityGroups.ts` |
 | `product_similarity_groups` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSimilarityGroups.ts` |
 | `product_target_audiences` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/components/admin/products/productMarketingData.ts` |
-| `product_variants` | acessada do front (3 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/useSupplierPromises.ts`<br>`src/hooks/products/useVariantSupplierSources.ts`<br>`src/services/quoteService.ts` |
+| `product_variants` | acessada do front (4 arquivo(s)) sem RLS (não encontrado) | `src/hooks/products/usePrintPositionPhotos.ts`<br>`src/hooks/products/useSupplierPromises.ts`<br>`src/hooks/products/useVariantSupplierSources.ts`<br>`src/services/quoteService.ts` |
 | `property_definitions` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useSupplierPropertyMappings.ts` |
 | `qa_image_coverage_log` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/admin/useImageCoverageTrend.ts` |
 | `role_migration_batches` | RLS ligado sem nenhuma política → só service_role acessa | `recovery/src-legacy/src/hooks/useRoleMigration.ts` |

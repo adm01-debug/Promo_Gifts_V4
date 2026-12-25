@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 806,
+ "total": 808,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -9363,6 +9363,29 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/collections/usePublicCollection.ts",
+   "hooks_exportados": [
+    "usePublicCollection"
+   ],
+   "linhas": 94,
+   "dominio": "hooks/collections",
+   "tabelas": [
+    "collection_items",
+    "collections"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/collections/PublicCollectionPage.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/common/useAppBootstrap.ts",
    "hooks_exportados": [
     "useAppBootstrap"
@@ -13920,6 +13943,30 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/products/usePrintPositionPhotos.ts",
+   "hooks_exportados": [
+    "usePrintPositionPhotos"
+   ],
+   "linhas": 123,
+   "dominio": "hooks/products",
+   "tabelas": [
+    "product_images",
+    "product_variants"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 4,
+   "usado_por_arquivos": [
+    "src/components/products/ProductEngravingSection.tsx",
+    "src/components/products/SupplierPrintPositions.tsx",
+    "src/components/simulator/wizard/StepLocation.tsx",
+    "src/lib/products/printLocationPhotoRules.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/products/useProductAccessories.ts",
    "hooks_exportados": [
     "useProductAccessories"
@@ -14348,7 +14395,7 @@
    "hooks_exportados": [
     "useProductPrintPositions"
    ],
-   "linhas": 97,
+   "linhas": 109,
    "dominio": "hooks/products",
    "tabelas": [
     "product_print_positions"
@@ -14357,11 +14404,14 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 4,
    "usado_por_arquivos": [
-    "src/components/products/SupplierPrintPositions.tsx"
+    "src/components/products/ProductEngravingSection.tsx",
+    "src/components/products/SupplierPrintPositions.tsx",
+    "src/components/simulator/wizard/StepLocation.tsx",
+    "src/lib/products/printLocationPhotoRules.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/products/useProductProperties.ts",
@@ -16601,7 +16651,7 @@
     "src/components/simulator/wizard/specLimits.ts",
     "src/pages/tools/SimuladorWizard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/simulator/useTecnicaRecomendada.ts",

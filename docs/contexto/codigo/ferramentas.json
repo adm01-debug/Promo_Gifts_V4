@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6139)",
+   "TypeScript (6151)",
    "SQL (4226)",
    "Markdown (1747)",
    "JavaScript (478)",
@@ -4985,7 +4985,7 @@
    },
    {
     "host": "imagedelivery.net",
-    "arquivos": 12
+    "arquivos": 13
    },
    {
     "host": "test.supabase.co",
@@ -6211,6 +6211,7 @@
    "/carrinhos/:cartId",
    "/clientes",
    "/clientes/:id",
+   "/colecao-publica/:token",
    "/colecoes",
    "/colecoes/:id",
    "/colecoes/promo/:slug",

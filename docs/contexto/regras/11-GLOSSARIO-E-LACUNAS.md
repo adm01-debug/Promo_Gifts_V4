@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `08a2b671a4` · branch `main` · 2026-12-25 17:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d1e3685bb` · branch `main` · 2026-12-25 21:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -572,6 +572,20 @@
 | coluna | coluna `active` usada no código não existe no schema de `suppliers` |  |
 | coluna | coluna `received_at` usada no código não existe no schema de `crm_callback_events` |  |
 | coluna | coluna `status` usada no código não existe no schema de `xbz_gallery_staging` |  |
+| coluna | coluna `cloudflare_image_id` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `deleted_at` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `filename` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `format` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `id` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `product_id` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `url_cdn` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `width_px` usada no código não existe no schema de `product_images` |  |
+| coluna | coluna `color_code` usada no código não existe no schema de `product_variants` |  |
+| coluna | coluna `color_hex` usada no código não existe no schema de `product_variants` |  |
+| coluna | coluna `color_name` usada no código não existe no schema de `product_variants` |  |
+| coluna | coluna `selected_thumbnail` usada no código não existe no schema de `product_variants` |  |
+| coluna | coluna `size_code` usada no código não existe no schema de `product_variants` |  |
 | coluna | coluna `default_lead_time_days` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `supplier_id` usada no código não existe no schema de `supplier_settings` |  |
 | coluna | coluna `id` usada no código não existe no schema de `variant_supplier_sources` |  |
@@ -581,11 +595,6 @@
 | coluna | coluna `quantity` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `sale_multiplier` usada no código não existe no schema de `variant_supplier_sources` |  |
 | coluna | coluna `variant_id` usada no código não existe no schema de `variant_supplier_sources` |  |
-| coluna | coluna `color_code` usada no código não existe no schema de `product_variants` |  |
-| coluna | coluna `color_hex` usada no código não existe no schema de `product_variants` |  |
-| coluna | coluna `color_name` usada no código não existe no schema de `product_variants` |  |
-| coluna | coluna `selected_thumbnail` usada no código não existe no schema de `product_variants` |  |
-| coluna | coluna `size_code` usada no código não existe no schema de `product_variants` |  |
 | coluna | coluna `area_maxima_texto` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
 | coluna | coluna `ativo` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
 | coluna | coluna `cobra_por_cor` usada no código não existe no schema de `tabela_preco_gravacao_oficial` |  |
@@ -605,13 +614,6 @@
 | coluna | coluna `title` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `website` usada no código não existe no schema de `companies` |  |
 | coluna | coluna `cache_hit` usada no código não existe no schema de `query_telemetry` |  |
-| coluna | coluna `deleted_at` usada no código não existe no schema de `product_images` |  |
-| coluna | coluna `format` usada no código não existe no schema de `product_images` |  |
-| coluna | coluna `id` usada no código não existe no schema de `product_images` |  |
-| coluna | coluna `is_active` usada no código não existe no schema de `product_images` |  |
-| coluna | coluna `product_id` usada no código não existe no schema de `product_images` |  |
-| coluna | coluna `url_cdn` usada no código não existe no schema de `product_images` |  |
-| coluna | coluna `width_px` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `users` |  |
 | coluna | coluna `is_vendedor` usada no código não existe no schema de `users` |  |
 | coluna | coluna `body_template` usada no código não existe no schema de `notification_templates` |  |
@@ -646,9 +648,7 @@
 | tabela | tabela `magazine_recipient_open_network` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
 | tabela | tabela `magazine_recipient_opens` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
 | tabela | tabela `messages` usada no código não existe nas migrations/types do repo | `recovery/RealtimeMessagesExample.tsx` |
-| tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `pg_class` usada no código não existe nas migrations/types do repo | `tests/security/rls-validation.test.ts` |
-| … +262 linhas — lista completa em `context.json` | | |
+| … +265 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

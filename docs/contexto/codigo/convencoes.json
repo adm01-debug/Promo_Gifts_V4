@@ -3,29 +3,29 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (150)",
+   "src/pages (151)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1113)",
-   "src/pages (243)",
+   "src/components (1114)",
+   "src/pages (244)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (456)",
+   "src/hooks (458)",
    "recovery/src-legacy (196)",
    "src/components (87)"
   ],
   "servicos_logica": [
-   "src/lib (343)",
+   "src/lib (344)",
    "src/utils (35)",
    "src/services (27)"
   ],
   "testes": [
    "tests/ (1164)",
-   "co-localizado (__tests__) (1144)",
-   "e2e/ (642)"
+   "co-localizado (__tests__) (1150)",
+   "e2e/ (643)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1477)"
+  ".tsx (1479)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(db): rotinas que falhavam em silencio e leitura SPOT sem timeout (#5886)",
-   "ci(deploy-gates): liga as 10 suites SQL ao gate de deploy (#5887)",
-   "feat(eventos): barramento de eventos com inbox e despachante (#5790) (#5884)",
-   "fix(db): resgata 22 migrations de PRs fechadas sem merge (8.396 linhas de DDL) (#5875)",
-   "feat(migrations): harness local que reproduz a cadeia do zero (#5885)"
+   "feat(upsell): cartao complementar no simulador de preco (#5895)",
+   "feat(produtos): foto da area de gravacao na PDP e no simulador (recupera #5731) (#5892)",
+   "fix(db): duas migrations nao aplicavam em producao (#5898)",
+   "feat(colecoes): resgata compartilhamento publico de colecao (#5592/#5815) (#5880)",
+   "fix(db): rotinas que falhavam em silencio e leitura SPOT sem timeout (#5886)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

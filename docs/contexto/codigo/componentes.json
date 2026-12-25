@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1477,
+ "total": 1479,
  "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -8775,6 +8775,21 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/collections/ShareCollectionPublicDialog.tsx",
+   "exports": [
+    "ShareCollectionPublicDialog",
+    "ShareCollectionState"
+   ],
+   "export_default": null,
+   "linhas": 225,
+   "dominio": "components/collections",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/collections/SortableProductItem.tsx",
    "exports": [
     "SortableProductItem"
@@ -14553,7 +14568,7 @@
     "UpsellSection"
    ],
    "export_default": null,
-   "linhas": 64,
+   "linhas": 73,
    "dominio": "components/pricing",
    "hooks_locais": [
     "useExternalPrintAreas",
@@ -15328,10 +15343,12 @@
     "ProductEngravingSection"
    ],
    "export_default": null,
-   "linhas": 198,
+   "linhas": 235,
    "dominio": "components/products",
    "hooks_locais": [
-    "useProductEngravingOptions"
+    "usePrintPositionPhotos",
+    "useProductEngravingOptions",
+    "useProductPrintPositions"
    ],
    "tabelas": [],
    "edges": [],
@@ -16065,9 +16082,10 @@
     "SupplierPrintPositions"
    ],
    "export_default": null,
-   "linhas": 59,
+   "linhas": 110,
    "dominio": "components/products",
    "hooks_locais": [
+    "usePrintPositionPhotos",
     "useProductPrintPositions"
    ],
    "tabelas": [],
@@ -17967,7 +17985,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 166,
+   "usado_por": 167,
    "orfao": false
   },
   {
@@ -18362,9 +18380,12 @@
     "StepLocation"
    ],
    "export_default": null,
-   "linhas": 204,
+   "linhas": 238,
    "dominio": "components/simulator",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "usePrintPositionPhotos",
+    "useProductPrintPositions"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -18846,7 +18867,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 599,
+   "usado_por": 600,
    "orfao": false
   },
   {
@@ -18881,7 +18902,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 794,
+   "usado_por": 795,
    "orfao": false
   },
   {
@@ -18915,7 +18936,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 461,
+   "usado_por": 462,
    "orfao": false
   },
   {
@@ -19105,7 +19126,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 166,
+   "usado_por": 167,
    "orfao": false
   },
   {
@@ -19264,7 +19285,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 332,
+   "usado_por": 333,
    "orfao": false
   },
   {
@@ -19292,7 +19313,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 170,
+   "usado_por": 171,
    "orfao": false
   },
   {
@@ -19542,7 +19563,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 306,
+   "usado_por": 307,
    "orfao": false
   },
   {
@@ -21758,7 +21779,7 @@
     "CollectionDetailPage"
    ],
    "export_default": "CollectionDetailPage",
-   "linhas": 708,
+   "linhas": 735,
    "dominio": "pages/collections",
    "hooks_locais": [
     "useCollectionsContext",
@@ -21812,6 +21833,22 @@
    "hooks_locais": [
     "useCollectionsGlobalShortcuts",
     "useCollectionsPageState"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/collections/PublicCollectionPage.tsx",
+   "exports": [
+    "PublicCollectionPage"
+   ],
+   "export_default": "PublicCollectionPage",
+   "linhas": 132,
+   "dominio": "pages/collections",
+   "hooks_locais": [
+    "usePublicCollection"
    ],
    "tabelas": [],
    "edges": [],
@@ -23279,7 +23316,7 @@
     "ProductDetail"
    ],
    "export_default": "ProductDetail",
-   "linhas": 526,
+   "linhas": 527,
    "dominio": "pages/products",
    "hooks_locais": [
     "useFavoritesStore",
@@ -23886,7 +23923,7 @@
     "SimuladorWizard"
    ],
    "export_default": "SimuladorWizard",
-   "linhas": 365,
+   "linhas": 367,
    "dominio": "pages/tools",
    "hooks_locais": [
     "useSimulatorWizard",

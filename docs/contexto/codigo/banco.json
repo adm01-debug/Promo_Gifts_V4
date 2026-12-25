@@ -15556,7 +15556,7 @@
     "collection_id->collections"
    ],
    "criada_em": "20260412182408_a60c0965-6c47-4779-82e3-a2bbc011e204.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "collections-watcher"
    ],
@@ -16031,7 +16031,7 @@
     "organization_id->organizations"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "collections-watcher"
    ],
@@ -39029,7 +39029,7 @@
     "category_id->public"
    ],
    "criada_em": "20260512000000_bootstrap_missing_application_schemas.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "backfill-image-dimensions",
     "generate-blurhashes",
@@ -42062,7 +42062,7 @@
     "product_id->products"
    ],
    "criada_em": "20250103080000_complete_schema.sql",
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "comparison-price-watcher"
    ],

@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 178,
+  "urls": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 224,
-  "lazy": 228
+  "lazy": 229
  },
  "urls": [
   {
@@ -17436,6 +17436,37 @@
    "indice": false,
    "lazy": true,
    "tipo": "tela",
+   "caminho": "/colecao-publica/:token",
+   "componente": "PublicCollectionPage",
+   "arquivo": "src/pages/collections/PublicCollectionPage.tsx",
+   "definida_em": "src/routes/public-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useEffect",
+    "usePublicCollection",
+    "useQuery"
+   ],
+   "hooks_locais": [
+    "usePublicCollection"
+   ],
+   "tabelas": [
+    "collection_items",
+    "collections"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 15
+  },
+  {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
    "caminho": "/colecoes",
    "componente": "CollectionsPage",
    "arquivo": "src/pages/collections/CollectionsHubPage.tsx",
@@ -18952,7 +18983,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 538
+   "arquivos_puxados": 539
   },
   {
    "protegida": false,
@@ -37570,6 +37601,7 @@
     "usePriceSimulator",
     "usePrimaryImage",
     "usePrintAreas",
+    "usePrintPositionPhotos",
     "useProduct",
     "useProductAccessories",
     "useProductAnalytics",
@@ -37917,6 +37949,7 @@
     "usePriceSimulator",
     "usePrimaryImage",
     "usePrintAreas",
+    "usePrintPositionPhotos",
     "useProduct",
     "useProductAccessories",
     "useProductAnalytics",
@@ -38104,6 +38137,7 @@
     "product_components",
     "product_faqs",
     "product_group_members",
+    "product_images",
     "product_included_packagings",
     "product_price_freshness_overrides",
     "product_print_positions",
@@ -38193,7 +38227,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 597
+   "arquivos_puxados": 599
   },
   {
    "protegida": false,
@@ -40903,8 +40937,10 @@
     "usePrefersReducedMotion",
     "usePriceSimulator",
     "usePrintAreas",
+    "usePrintPositionPhotos",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
+    "useProductPrintPositions",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useQuery",
@@ -40973,8 +41009,10 @@
     "usePrecoCalculation",
     "usePriceSimulator",
     "usePrintAreas",
+    "usePrintPositionPhotos",
     "useProductPrintAreas",
     "useProductPrintAreasV2",
+    "useProductPrintPositions",
     "useProductsColorsBatch",
     "useProfileRoles",
     "useSimulation",
@@ -41007,6 +41045,9 @@
     "categories",
     "frontend_telemetry",
     "kill_switch_hits",
+    "product_images",
+    "product_print_positions",
+    "product_variants",
     "profiles",
     "simulator_wizard_drafts",
     "system_kill_switches",
@@ -41033,7 +41074,7 @@
     "menu",
     "status"
    ],
-   "arquivos_puxados": 186
+   "arquivos_puxados": 189
   },
   {
    "protegida": false,
@@ -45810,6 +45851,7 @@
   "ProductVisualSearchPanel": "src/components/admin/ProductVisualSearchPanel.tsx",
   "ProductsListingLatencyAlert": "src/components/admin/telemetry/ProductsListingLatencyAlert.tsx",
   "ProductsManager": "src/components/admin/ProductsManager.tsx",
+  "PublicCollectionPage": "src/pages/collections/PublicCollectionPage.tsx",
   "PublicKitPage": "src/pages/kits/PublicKitPage.tsx",
   "PublicMagazineView": "src/pages/magazine/PublicMagazineView.tsx",
   "PublicQuoteApprovalPage": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
