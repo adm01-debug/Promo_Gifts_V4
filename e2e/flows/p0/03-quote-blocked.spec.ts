@@ -32,8 +32,8 @@ test.describe("P0 — Orçamento bloqueado", () => {
     ).toBeVisible({ timeout: 15_000 });
   });
 
-  test.skip("aprovação pública: token inválido NÃO expõe outros orçamentos", async ({ page }) => {
-    await page.goto("/orcamento-publico/INVALID_TOKEN");
+  test("aprovação pública: token inválido NÃO expõe outros orçamentos", async ({ page }) => {
+    await page.goto("/aprovar/INVALID_TOKEN");
     await expect(page.locator(Sel.app.notFound).or(page.locator(Sel.app.errorBanner))).toBeVisible();
     expect(await page.locator(Sel.quote.items).count()).toBe(0);
   });

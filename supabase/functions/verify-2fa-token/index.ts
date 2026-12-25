@@ -1,3 +1,4 @@
+import { getRealClientIp } from '../_shared/client-ip.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import * as OTPAuth from 'npm:otpauth@9.3.5';
 import { getCorsHeaders } from '../_shared/cors.ts';
@@ -189,8 +190,7 @@ Deno.serve(async (req: Request) => {
         status: 'success',
         source: 'verify-2fa-token.disable',
         details: { bypass: true, caller_roles_checked: true },
-        ip_address:
-          req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ?? null,
+        ip_address: getRealClientIp(req),
         user_agent: req.headers.get('user-agent') ?? null,
       }).then(({ error: auditErr }) => {
         if (auditErr) console.error('[verify-2fa-token] audit log failed:', auditErr.message);

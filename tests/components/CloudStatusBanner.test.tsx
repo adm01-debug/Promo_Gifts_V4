@@ -231,3 +231,24 @@ describe('CloudStatusBanner — visibilidade por papel e criticidade', () => {
     expect(await screen.findByText('DOWN')).toBeInTheDocument();
   });
 });
+
+describe('CloudStatusBanner — contrato com os E2E P0', () => {
+  // `Sel.app.errorBanner` em e2e/fixtures/selectors.ts é
+  // [data-testid="app-error-banner"]. Em 2026-12-17 esse testid NÃO existia
+  // em nenhum componente, o que mantinha 15 seletores apontando para o vácuo.
+  it('expõe data-testid="app-error-banner" e data-cloud-status em down', () => {
+    mockUseAuth.mockReturnValue({ isDev: false });
+    setStatus('down');
+    const { container } = render(<CloudStatusBanner />);
+    const el = container.querySelector('[data-testid="app-error-banner"]');
+    expect(el).not.toBeNull();
+    expect(el).toHaveAttribute('data-cloud-status', 'down');
+  });
+
+  it('expõe o testid também em degraded', () => {
+    mockUseAuth.mockReturnValue({ isDev: false });
+    setStatus('degraded');
+    render(<CloudStatusBanner />);
+    expect(screen.getByTestId('app-error-banner')).toHaveAttribute('data-cloud-status', 'degraded');
+  });
+});

@@ -1427,6 +1427,38 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-gen-ledger-first-seen",
+      "kind": "legacy",
+      "files": [
+        "scripts/gen-ledger-first-seen.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/gen-ledger-first-seen.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gerador do mapa de datas reais lido pelo gate de recibos (supabase/baseline/ledger-first-seen.json). Le o historico de origin/contexto e so escreve o JSON; execucao manual, fora do dispatcher."
+    },
+    {
+      "id": "legacy-check-migration-receipts-test",
+      "kind": "legacy",
+      "files": [
+        "scripts/__tests__/check-migration-receipts.test.ts"
+      ],
+      "manual": [
+        "node",
+        "scripts/automation.mjs",
+        "doctor",
+        "--static"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado sem chamador literal no inventario; execucao manual controlada apos revisar parametros e ambiente. O dispatcher nao executa esta operacao. Arquivo TypeScript de apoio: a invocacao manual verifica somente o inventario; execucao operacional usa o chamador original e seu runtime."
+    },
+    {
       "id": "legacy-3555e63acee592f6",
       "kind": "legacy",
       "files": [

@@ -229,12 +229,26 @@ function plannedPolicyKeys(appliedVersions) {
   for (const file of readdirSync(MIGRATIONS_DIR)) {
     if (!file.endsWith('.sql')) continue;
     const version = ledgerVersionFor(file, reconciled);
-    if (!version || appliedVersions.has(version)) continue;
+    if (!version) continue;
+    // Também tolera versão ANTERIOR à última aplicada quando o log a declara
+    // `pendente` — caso das migrations fora de ordem (a #5518 tem `20261225110000`
+    // pendente com `20261226080000` já aplicada). `maxApplied` também consta do
+    // log como pendente em algumas linhas históricas; por isso exige-se
+    // `version < maxApplied` (nunca igual).
+    const isLedgerPending =
+      /^\d+$/.test(version) &&
+      maxApplied !== null &&
+      BigInt(version) < maxApplied &&
+      pendingInLedger.has(version);
+    // No modo --from-file `appliedVersions` recebe TODAS as versões do repo
+    // (não há ledger real) — o `pendente` do log é a única evidência de que a
+    // migration ainda não rodou, então ele vence o `has()`.
+    if (appliedVersions.has(version) && !isLedgerPending) continue;
     // Sem ledger legível (maxApplied null — ex.: --from-file) mantém a
     // tolerância; com ledger, só versão futura em relação à última aplicada
     // (ou explicitamente pendente no log — ver acima).
     const isFuture = /^\d+$/.test(version) && (maxApplied === null || BigInt(version) > maxApplied);
-    if (!isFuture && !pendingInLedger.has(version)) {
+    if (!isFuture && !isLedgerPending) {
       continue;
     }
     const sql = readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
