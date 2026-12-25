@@ -61,7 +61,7 @@ declare
   v_uid     uuid := auth.uid();
   v_quote   public.quotes%rowtype;
   v_envio   uuid;
-  v_evento  uuid;
+  v_evento  text;
   v_agora   timestamptz := now();
   v_ids     jsonb;
   v_dados   jsonb;
@@ -116,8 +116,12 @@ begin
     'orcamento.enviado', 'gifts', v_dados, v_ids,
     'orcamento:' || v_quote.id || ':enviado:' || v_envio, 1
   );
-  if v_evento is not null then
-    update public.quote_client_sends set evento_id = v_evento where id = v_envio;
+  -- eventos_publicar (kit 0.20.1) devolve text: o evento_id da outbox ou o
+  -- marcador 'sem_destino_ativo' quando nenhum destino assina o tipo. So o
+  -- UUID e referencia de evento; o marcador significa "fato guardado, sem
+  -- entrega" e deixa evento_id nulo (a view evento_fila_saude ja mostra a linha).
+  if v_evento is not null and v_evento <> 'sem_destino_ativo' then
+    update public.quote_client_sends set evento_id = v_evento::uuid where id = v_envio;
   end if;
   return v_envio;
 end;
