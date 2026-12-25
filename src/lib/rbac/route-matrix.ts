@@ -450,6 +450,27 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'audit',
   },
   {
+    path: '/crm/negocios',
+    label: 'Negócios do CRM',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    rlsHelper: 'fn_sync_quote_to_crm / negocios por vendedor e admin',
+    category: 'admin',
+    notes:
+      'lista os negócios criados pelo envio de orçamentos ao CRM; o detalhe é /crm/negocios/:dealId.',
+  },
+  {
+    path: '/crm/negocios/:dealId',
+    label: 'Negócio do CRM',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    rlsHelper: 'negocio por vendedor e admin (fn_sync_quote_to_crm)',
+    category: 'admin',
+    notes: 'abre o negócio com itens enviados pelo orçamento.',
+  },
+  {
     path: '/admin/vinculos-vendedor-crm',
     label: 'Vínculos de vendedor (CRM)',
     guard: 'AdminRoute',
@@ -1138,6 +1159,14 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   {
     path: '/admin',
     label: 'Admin',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    category: 'admin',
+  },
+  {
+    path: '/admin/mfa-pendencias',
+    label: 'Pendencias de MFA',
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
