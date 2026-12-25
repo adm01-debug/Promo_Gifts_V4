@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1b5c3e259a` · branch `main` · 2026-12-25 09:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `53dc37eab8` · branch `main` · 2026-12-25 12:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -7184,7 +7184,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27662 testes em 2827 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27669 testes em 2829 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7488,7 +7488,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/hooks/admin/__tests__/orfaos-fornecedores-pipeline-hooks.test.tsx` | 20 | useAutomationStats · chama get_automation_stats com o fornecedor e pivota as linhas · sem fornecedor chama sem argumento (todos) · propaga o erro da RPC … |
 | `src/hooks/quotes/__tests__/useQuoteBuilderStateHelpers.money.test.ts` | 20 | buildSimulatorQuoteItem · sem produto nao cria item · leva preco unitario e minimo do fornecedor para o item · produto sem preco entra com zero, nunca undefined … |
 | `src/lib/analytics/__tests__/mfaNavigationAnalytics.test.ts` | 20 | inferGoBackOrigin · idx > 0 → internal · rota lembrada presente → internal mesmo com idx 0 · referrer da mesma origem → internal … |
-| … +2527 linhas — lista completa em `context.json` | | |
+| … +2529 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7971,4 +7971,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
-| … +1776 linhas — lista completa em `context.json` | |
+| … +1777 linhas — lista completa em `context.json` | |

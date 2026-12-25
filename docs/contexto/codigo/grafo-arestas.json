@@ -11432,6 +11432,7 @@
    "src/integrations/supabase/client.ts",
    "src/lib/auth/auth-utils.ts",
    "src/lib/auth/checkLoginGate.ts",
+   "src/lib/auth/is-credential-refusal.ts",
    "src/lib/auth/post-login-redirect.ts",
    "src/lib/auth/rate-limit.ts",
    "src/lib/auth/session-recovery.ts",
@@ -18349,7 +18350,7 @@
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/_shared/rate-limit-guard.ts": [
-   "supabase/functions/_shared/bot-protection.ts",
+   "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/cors.ts"
   ],
   "supabase/functions/_shared/security_audit_test.ts": [
@@ -18462,6 +18463,7 @@
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/check-login/index.ts": [
+   "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/rate-limit-guard.ts",
    "supabase/functions/_shared/request-id.ts",
@@ -18715,6 +18717,7 @@
   ],
   "supabase/functions/get-visitor-info/index.ts": [
    "supabase/functions/_shared/bot-protection.ts",
+   "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/external-fetch.ts"
   ],
@@ -18772,6 +18775,7 @@
    "supabase/functions/_shared/zod-validate.ts"
   ],
   "supabase/functions/log-login-attempt/index.ts": [
+   "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/rate-limiter.ts",
    "supabase/functions/_shared/request-id.ts",
@@ -18820,6 +18824,7 @@
   ],
   "supabase/functions/manage-users/index.ts": [
    "supabase/functions/_shared/authorize.ts",
+   "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/error-response.ts",
    "supabase/functions/_shared/json-parser.ts",
@@ -19093,10 +19098,12 @@
    "supabase/functions/_shared/cors.ts"
   ],
   "supabase/functions/validate-access/index.ts": [
+   "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/contracts/errors.ts",
    "supabase/functions/_shared/cors.ts"
   ],
   "supabase/functions/verify-2fa-token/index.ts": [
+   "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/structured-logger.ts",

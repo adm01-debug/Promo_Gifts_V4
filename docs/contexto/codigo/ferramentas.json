@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6104)",
+   "TypeScript (6108)",
    "SQL (4192)",
    "Markdown (1746)",
    "JavaScript (477)",
@@ -5000,11 +5000,11 @@
     "arquivos": 6
    },
    {
-    "host": "api.resend.com",
-    "arquivos": 5
+    "host": "edge.test",
+    "arquivos": 6
    },
    {
-    "host": "edge.test",
+    "host": "api.resend.com",
     "arquivos": 5
    },
    {

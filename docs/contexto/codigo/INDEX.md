@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1b5c3e259abdc7fd1acdf3c18c5fc4b790b01f96` (2026-12-25T08:33:15Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` (2026-12-25T12:13:02Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6104), SQL (4192), Markdown (1746), JavaScript (477), JSON (167), YAML (122), Shell (32), Python (27)
+- linguagens: TypeScript (6108), SQL (4192), Markdown (1746), JavaScript (477), JSON (167), YAML (122), Shell (32), Python (27)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13163 |
-| arquivos_codigo | 6603 |
-| linhas_codigo | 1206890 |
+| arquivos_total | 13167 |
+| arquivos_codigo | 6607 |
+| linhas_codigo | 1206937 |
 | rotas | 177 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 621 |
 | migrations | 3441 |
 | cron_jobs | 192 |
-| testes | 3176 |
+| testes | 3178 |
 | workflows | 94 |
 | scripts | 297 |
 | docs_md | 1746 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (149), src/components (3), api/health.ts (1)
 - componentes: src/components (1112), src/pages (242), recovery/src-legacy (100)
 - hooks: src/hooks (455), recovery/src-legacy (196), src/components (87)
-- servicos_logica: src/lib (342), src/utils (35), src/services (27)
-- testes: tests/ (1164), co-localizado (__tests__) (1139), e2e/ (642)
+- servicos_logica: src/lib (343), src/utils (35), src/services (27)
+- testes: tests/ (1164), co-localizado (__tests__) (1140), e2e/ (642)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/lib (7), scripts/graphify (4)
@@ -133,7 +133,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | integrations/supabase | 0 | 0 | 7 | 4 | 0 | 2 |
 | lib | 0 | 0 | 64 | 585 | 13 | 134 |
 | lib/access | 0 | 0 | 6 | 4 | 0 | 3 |
-| lib/auth | 0 | 0 | 19 | 13 | 0 | 5 |
+| lib/auth | 0 | 0 | 20 | 13 | 0 | 5 |
 | lib/backend-data | 0 | 0 | 12 | 7 | 0 | 2 |
 | lib/bi | 0 | 0 | 8 | 9 | 0 | 2 |
 | lib/edge | 0 | 0 | 5 | 0 | 0 | 0 |
@@ -687,7 +687,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: ElevenLabs, Sentry, Supabase, react-query, zod
-- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, fixture.invalid, api.supabase.com, example.test, edge-contract.invalid, edge.local, x.supabase.co, ai.gateway.lovable.dev, api.ipify.org, api.resend.com
+- hosts mais citados: doufsxqlfjyuvxuezpln.supabase.co, wa.me, www.promogifts.com.br, cdn.test, imagedelivery.net, test.supabase.co, fixture.invalid, api.supabase.com, example.test, edge-contract.invalid, edge.local, x.supabase.co, ai.gateway.lovable.dev, api.ipify.org, edge.test
 - webhooks recebidos: ai-recommendations, asia-ingestion, backfill-image-dimensions, check-login, ci-vitality-monitor, cleanup-notifications, cleanup-novelties, collections-watcher, comparison-price-watcher, connections-auto-test, connections-health-check, crm-callback-alerts, crm-callback-reprocess, crm-db-bridge, e2e-cleanup, external-db-inspect, favorites-watcher, get-visitor-info, image-proxy, log-login-attempt, magazine-import-local, magazine-public-react, magazine-public-view, magazine-reader-state-read, magazine-reader-state-write, mcp-server, ownership-audit, process-queue, process-scheduled-reports, quote-followup-reminders, receive-crm-callback, send-digest, send-notification, send-scheduled-reports, sync-external-db, webhook-dispatcher, webhook-inbound
 - env de integração (só nomes): CF_ORIGIN_SECRET, CONNECTIONS_AUTO_TEST_SECRET, CRM_CALLBACK_API_KEY, CSRF_SECRET, E2E_CLEANUP_TOKEN, LOVABLE_API_KEY, PRODUCT_WEBHOOK_ALLOWED_ORIGINS, PRODUCT_WEBHOOK_BATCH_SIZE, QUOTE_SYNC_API_KEY, TURNSTILE_SECRET_KEY, VITE_SENTRY_DSN, VITE_SENTRY_ENVIRONMENT, WEBHOOK_DISPATCHER_SECRET
 
@@ -715,15 +715,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58797 nós · 100145 arestas · 3301 comunidades · grafo do commit `1b5c3e25`
-- comunidades maiores: ref_components (909), ref_integrations (786), vitest (746), @testing-library/react (588), @tanstack/react-query (588), ref_hooks (498), react (468), ref_node_child_process (431), ref_node_fs (426), ref_utils (411), ref_types (402), react-router-dom (400)
+- 58804 nós · 100168 arestas · 3333 comunidades · grafo do commit `53dc37ea`
+- comunidades maiores: ref_integrations (722), ref_node_child_process (555), lucide-react (505), @tanstack/react-query (473), vitest (460), ref_node_fs (432), @testing-library/react (429), ref_hooks (389), ref_lib (369), react-router-dom (367), sonner (357), react (355)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (83)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (70)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (49)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (68)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (47)
 - src/tests/orphan-mounts.test.ts (17)
 - package-lock.json (14)
 - package.json (14)
@@ -1336,6 +1336,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-25 `53dc37ea` fix(auth): IP de origem do login deixa de ser forjavel e revista nao grava IP em claro (#5730, #5701) (#5860)
+- 2026-12-25 `c609f685` fix(e2e): simulação de sessão expirada deixa de encerrar a conta de teste (#5873)
 - 2026-12-25 `1b5c3e25` fix(docs): destrava Gate 1 — 8 referências quebradas de migration na main (#5829)
 - 2026-12-25 `48c5872a` docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)
 - 2026-12-25 `b7530b5b` docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)
@@ -1349,8 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-24 `a8c8d2ab` resgate: On claude/docs-recibo-e15-20261022000100-261119-0847: dossies-sujeira (#5743)
 - 2026-12-24 `048b9a68` docs(audit): registra conflito da migration MFA AAL2 e o fechamento da #5556 (#5580)
 - 2026-12-24 `fcb1eb6e` docs(audit): confirma varredura de órfãos v3 — 0 feature perdida nova (#5689)
-- 2026-12-24 `b3c77372` fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)
-- 2026-12-23 `a34677b5` docs(integracoes): estado real das etapas de substituicao do Bitrix (#5706)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

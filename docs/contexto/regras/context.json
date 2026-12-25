@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1b5c3e259abdc7fd1acdf3c18c5fc4b790b01f96",
+  "sha": "53dc37eab8412e0f47c5edb8a7e74b0b914d33dc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 09:16 UTC",
-  "files_total": 13096,
-  "code_files": 10792,
-  "code_lines": 1541239
+  "generated_at": "2026-12-25 12:15 UTC",
+  "files_total": 13100,
+  "code_files": 10796,
+  "code_lines": 1541286
  },
  "version": "1.3.2",
- "facts_hash": "473ae83bbde66acf",
+ "facts_hash": "018ccfe5c3807741",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1186,7 +1186,7 @@
   "package_manager": "npm",
   "languages": {
    ".sql": 4192,
-   ".ts": 3669,
+   ".ts": 3673,
    ".tsx": 2435,
    ".mjs": 470,
    ".py": 27,
@@ -124309,7 +124309,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 47
+    "deps_count": 48
    },
    {
     "path": "",
@@ -124384,7 +124384,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 327
+    "deps_count": 328
    },
    {
     "path": "",
@@ -124413,7 +124413,7 @@
      "save_custom_kit_atomic",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 104
+    "deps_count": 105
    },
    {
     "path": "",
@@ -124483,7 +124483,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 320
+    "deps_count": 321
    },
    {
     "path": "",
@@ -124539,7 +124539,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 272
+    "deps_count": 273
    },
    {
     "path": "",
@@ -124579,7 +124579,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 132
+    "deps_count": 133
    },
    {
     "path": "",
@@ -124627,7 +124627,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -124663,7 +124663,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -124773,7 +124773,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -124809,7 +124809,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -124870,7 +124870,7 @@
      "get_promo_sales_ranking",
      "log_user_logout"
     ],
-    "deps_count": 194
+    "deps_count": 195
    },
    {
     "path": "",
@@ -124915,7 +124915,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -124951,7 +124951,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -124993,7 +124993,7 @@
      "log_user_logout",
      "restore_favorite_from_trash"
     ],
-    "deps_count": 226
+    "deps_count": 227
    },
    {
     "path": "",
@@ -125060,7 +125060,7 @@
      "log_user_logout",
      "record_platform_failure"
     ],
-    "deps_count": 233
+    "deps_count": 234
    },
    {
     "path": "",
@@ -125126,7 +125126,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "",
@@ -125171,7 +125171,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 88
+    "deps_count": 89
    },
    {
     "path": "",
@@ -125219,7 +125219,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 226
+    "deps_count": 227
    },
    {
     "path": "",
@@ -125414,7 +125414,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 398
+    "deps_count": 399
    },
    {
     "path": "/admin/permissoes",
@@ -125461,7 +125461,7 @@
      "log_user_logout",
      "set_custom_kit_pinned"
     ],
-    "deps_count": 61
+    "deps_count": 62
    },
    {
     "path": "/admin/qa/sidebar",
@@ -125540,7 +125540,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 48
+    "deps_count": 49
    },
    {
     "path": "/auth/callback",
@@ -125560,7 +125560,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 31
+    "deps_count": 32
    },
    {
     "path": "/busca-preco",
@@ -125600,7 +125600,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 133
+    "deps_count": 134
    },
    {
     "path": "/calendario-comemorativo",
@@ -125662,7 +125662,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 223
+    "deps_count": 224
    },
    {
     "path": "/clientes",
@@ -125702,7 +125702,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 132
+    "deps_count": 133
    },
    {
     "path": "/clientes/:id",
@@ -125742,7 +125742,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 134
+    "deps_count": 135
    },
    {
     "path": "/colecoes",
@@ -125789,7 +125789,7 @@
      "get_top_collected_products",
      "log_user_logout"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "/colecoes/:id",
@@ -125863,7 +125863,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 355
+    "deps_count": 356
    },
    {
     "path": "/comparar",
@@ -125916,7 +125916,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 247
+    "deps_count": 248
    },
    {
     "path": "/dashboard",
@@ -125994,7 +125994,7 @@
      "respond_discount_approval_transactional",
      "save_custom_kit_atomic"
     ],
-    "deps_count": 273
+    "deps_count": 274
    },
    {
     "path": "/dropbox",
@@ -126053,7 +126053,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 243
+    "deps_count": 244
    },
    {
     "path": "/external-db-test",
@@ -126093,7 +126093,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 129
+    "deps_count": 130
    },
    {
     "path": "/favoritos",
@@ -126171,7 +126171,7 @@
      "restore_favorite_from_trash",
      "restore_seller_cart"
     ],
-    "deps_count": 362
+    "deps_count": 363
    },
    {
     "path": "/ferramentas/bi",
@@ -126223,7 +126223,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 237
+    "deps_count": 238
    },
    {
     "path": "/ferramentas/bi/comparar",
@@ -126274,7 +126274,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 191
+    "deps_count": 192
    },
    {
     "path": "/filtros, /produtos",
@@ -126359,7 +126359,7 @@
      "restore_seller_cart",
      "search_records_rerank"
     ],
-    "deps_count": 429
+    "deps_count": 430
    },
    {
     "path": "/inteligencia-comercial",
@@ -126431,7 +126431,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 297
+    "deps_count": 298
    },
    {
     "path": "/magic-up",
@@ -126471,7 +126471,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 126
+    "deps_count": 127
    },
    {
     "path": "/match",
@@ -126511,7 +126511,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 136
+    "deps_count": 137
    },
    {
     "path": "/mockup-generator",
@@ -126553,7 +126553,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 189
+    "deps_count": 190
    },
    {
     "path": "/mockups/historico",
@@ -126573,7 +126573,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "/novidades",
@@ -126628,7 +126628,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 284
+    "deps_count": 285
    },
    {
     "path": "/orcamentos, /orcamentos/lista",
@@ -126683,7 +126683,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 228
+    "deps_count": 229
    },
    {
     "path": "/orcamentos/dashboard",
@@ -126723,7 +126723,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 141
+    "deps_count": 142
    },
    {
     "path": "/orcamentos/kanban",
@@ -126776,7 +126776,7 @@
      "request_discount_approval_transactional",
      "respond_discount_approval_transactional"
     ],
-    "deps_count": 175
+    "deps_count": 176
    },
    {
     "path": "/orcamentos/novo",
@@ -126837,7 +126837,7 @@
      "respond_discount_approval_transactional",
      "restore_seller_cart"
     ],
-    "deps_count": 320
+    "deps_count": 321
    },
    {
     "path": "/orcamentos/templates",
@@ -126882,7 +126882,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 154
+    "deps_count": 155
    },
    {
     "path": "/promoflix-playground",
@@ -126948,7 +126948,7 @@
      "log_user_logout",
      "restore_seller_cart"
     ],
-    "deps_count": 263
+    "deps_count": 264
    },
    {
     "path": "/reset-password",
@@ -127001,7 +127001,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 206
+    "deps_count": 207
    },
    {
     "path": "/simulador-precos",
@@ -127043,7 +127043,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 203
+    "deps_count": 204
    },
    {
     "path": "/tendencias",
@@ -127090,7 +127090,7 @@
      "get_profile_and_roles",
      "log_user_logout"
     ],
-    "deps_count": 163
+    "deps_count": 164
    }
   ],
   "edge_functions": [
@@ -137424,7 +137424,7 @@
   {
    "module": "e2e",
    "files": 643,
-   "lines": 78519,
+   "lines": 78522,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -138860,8 +138860,8 @@
   },
   {
    "module": "src/lib",
-   "files": 563,
-   "lines": 82221,
+   "files": 565,
+   "lines": 82248,
    "tables": [
     "...",
     "categories",
@@ -139872,8 +139872,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 303,
-   "lines": 55407,
+   "files": 305,
+   "lines": 55424,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -139974,6 +139974,7 @@
     "bot-protection.ts: BotCheckResult, detectBot, getClientIp, BotProtectionResult, runBotProtection",
     "ci-vitality.ts: CiRun, CiVitalityThresholds, DEFAULT_THRESHOLDS, CiVerdict, StaleWorkflow, CiVitalityResult",
     "circuit-breaker.ts: getAllBreakerStatuses, getBreaker",
+    "client-ip.ts: getRealClientIp",
     "connection-test-runner.ts: TriggeredBy, ErrorKind, RunOptions, TRANSIENT_ERROR_KINDS, isTransientFailure, RunResult",
     "connection-timeouts.ts: ConnectionType, DEFAULT_TIMEOUTS_MS, MIN_TIMEOUT_MS, MAX_TIMEOUT_MS, resolveTimeout",
     "cors.ts: getCorsHeaders, handleCorsPreflightIfNeeded, PublicCorsOptions, buildPublicCorsHeaders, handleCorsPreflight, publicCorsHeaders",
@@ -140004,8 +140005,7 @@
     "structured-logger.ts: LogLevel, StructuredLoggerInit, StructuredLogger, createStructuredLogger",
     "supabase-client-adapter.ts: ServiceClient, CompatibleSupabaseClient, assertServiceClient, castSupabaseClient, castRpcResult",
     "token-revocation.ts: decodeJwtPayload, getTokenIssuedAt, isTokenRevoked, clearRevocationCache, getCacheStats",
-    "url-allowlist.ts: ALLOWED_HOSTS, ALLOWED_HOST_SUFFIXES, UrlValidationResult, validateExternalUrl, ExternalUrlError, assertAllowedExternalUrl",
-    "validate.ts: safeParseBody, validateRequired, isNonEmptyString, isPositiveNumber, validationError"
+    "url-allowlist.ts: ALLOWED_HOSTS, ALLOWED_HOST_SUFFIXES, UrlValidationResult, validateExternalUrl, ExternalUrlError, assertAllowedExternalUrl"
    ],
    "docs": [
     "ai-credentials.ts: supabase/functions/_shared/ai-credentials.ts SSOT para resolução da credencial de IA (LOVABLE_API_KEY) em edge functions. Problema que este módulo resolve -------------------------------- Várias edges liam `Deno.env.get('LOVABLE_API_KEY')` direto e, quando a chave não estava provisionada no projeto …",
@@ -140047,6 +140047,8 @@
     "supabase/functions/_shared/ci-vitality.test.ts",
     "supabase/functions/_shared/ci-vitality.ts",
     "supabase/functions/_shared/circuit-breaker.ts",
+    "supabase/functions/_shared/client-ip.test.ts",
+    "supabase/functions/_shared/client-ip.ts",
     "supabase/functions/_shared/connection-test-runner.test.ts",
     "supabase/functions/_shared/connection-test-runner.ts",
     "supabase/functions/_shared/connection-timeouts.ts",
@@ -140115,9 +140117,7 @@
     "supabase/functions/_shared/contracts/schemas/market-intelligence-insights.ts",
     "supabase/functions/_shared/contracts/schemas/ownership-audit.ts",
     "supabase/functions/_shared/contracts/schemas/ownership-repair.ts",
-    "supabase/functions/_shared/contracts/schemas/product-webhook.test.ts",
-    "supabase/functions/_shared/contracts/schemas/product-webhook.ts",
-    "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts"
+    "supabase/functions/_shared/contracts/schemas/product-webhook.test.ts"
    ]
   },
   {
@@ -144408,7 +144408,8 @@
     "ip_address",
     "success",
     "user_agent",
-    "user_id"
+    "user_id",
+    "verified"
    ],
    "magazine_items": [
     "magazine_id"
@@ -169399,6 +169400,10 @@
     "text": "2. Persistent rate limit via DB function"
    },
    {
+    "file": "supabase/functions/_shared/client-ip.ts",
+    "text": "chave, o lockout (e-mail + IP) e o limite por IP nunca acumulam."
+   },
+   {
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "text": "* Only required when env_key is provided without a connection_id (auto-upsert). */"
    },
@@ -170056,10 +170061,6 @@
    },
    {
     "file": "supabase/functions/log-login-attempt/index.ts",
-    "text": "pular o rate limit (SEC_0001)."
-   },
-   {
-    "file": "supabase/functions/log-login-attempt/index.ts",
     "text": "inerte para o lockout). Falha na validação NUNCA impede o insert."
    },
    {
@@ -170373,6 +170374,10 @@
    {
     "file": "supabase/functions/validate-access/index.ts",
     "text": "CIDR check simplificado (apenas /24 e /16)"
+   },
+   {
+    "file": "supabase/functions/validate-access/index.ts",
+    "text": "Mesma regra de fn_check_login_allowed: conta por (e-mail, IP) e só depois do"
    },
    {
     "file": "supabase/functions/verify-2fa-token/index.ts",
@@ -256133,6 +256138,22 @@
     "name": "turnstile_token é repassado no body (edge só verifica com secret)"
    },
    {
+    "file": "src/lib/auth/__tests__/is-credential-refusal.test.ts",
+    "name": "isCredentialRefusal"
+   },
+   {
+    "file": "src/lib/auth/__tests__/is-credential-refusal.test.ts",
+    "name": "%i conta como tentativa falha"
+   },
+   {
+    "file": "src/lib/auth/__tests__/is-credential-refusal.test.ts",
+    "name": "%s não conta"
+   },
+   {
+    "file": "src/lib/auth/__tests__/is-credential-refusal.test.ts",
+    "name": "sem erro não conta"
+   },
+   {
     "file": "src/lib/auth/__tests__/is-duplicate-account-error.test.ts",
     "name": "isDuplicateAccountError"
    },
@@ -276493,6 +276514,18 @@
     "name": "ci-vitality: limiares sao injetaveis"
    },
    {
+    "file": "supabase/functions/_shared/client-ip.test.ts",
+    "name": "mesma pessoa por proxies diferentes dá o mesmo IP"
+   },
+   {
+    "file": "supabase/functions/_shared/client-ip.test.ts",
+    "name": "sem cf-connecting-ip usa o primeiro item, nunca o proxy do fim"
+   },
+   {
+    "file": "supabase/functions/_shared/client-ip.test.ts",
+    "name": "sem cabeçalho devolve null"
+   },
+   {
     "file": "supabase/functions/_shared/connection-test-runner.test.ts",
     "name": "validateUrlFormat: Supabase válida → null"
    },
@@ -276826,7 +276859,7 @@
    },
    {
     "file": "supabase/functions/_shared/rate-limit-guard.test.ts",
-    "name": "identificador usa o IP do gateway (último do x-forwarded-for)"
+    "name": "identificador usa o IP real, não o proxy do fim do x-forwarded-for"
    },
    {
     "file": "supabase/functions/_shared/rate-limit-guard.test.ts",
@@ -415776,7 +415809,7 @@
   },
   "e2e/flows/p0/09-auth-session-expiration.spec.ts": {
    "path": "e2e/flows/p0/09-auth-session-expiration.spec.ts",
-   "lines": 89,
+   "lines": 90,
    "is_test": true,
    "env": [
     "E2E_USER_EMAIL",
@@ -415796,7 +415829,7 @@
   },
   "e2e/flows/p0/_mocks.ts": {
    "path": "e2e/flows/p0/_mocks.ts",
-   "lines": 59,
+   "lines": 61,
    "exports": [
     "function mockEdgeFunctionFailure",
     "function mockExternalDbOffline",
@@ -493875,6 +493908,14 @@
     "exibido pelo helper; caller normalmente apenas faz `return`."
    ]
   },
+  "src/lib/auth/is-credential-refusal.ts": {
+   "path": "src/lib/auth/is-credential-refusal.ts",
+   "lines": 10,
+   "exports": [
+    "function isCredentialRefusal"
+   ],
+   "doc": "Só a recusa da credencial pelo servidor (4xx, exceto 429) conta como tentativa de login falha. Queda, timeout e falta de rede não dizem nada sobre a senha e não podem alimentar o bloqueio por tentativas."
+  },
   "src/lib/auth/is-duplicate-account-error.ts": {
    "path": "src/lib/auth/is-duplicate-account-error.ts",
    "lines": 10,
@@ -494236,6 +494277,17 @@
     "exceção sem token → null",
     "exceção COM turnstileToken → 503",
     "turnstile_token é repassado no body (edge só verifica com secret)"
+   ]
+  },
+  "src/lib/auth/__tests__/is-credential-refusal.test.ts": {
+   "path": "src/lib/auth/__tests__/is-credential-refusal.test.ts",
+   "lines": 17,
+   "is_test": true,
+   "tests": [
+    "isCredentialRefusal",
+    "%i conta como tentativa falha",
+    "%s não conta",
+    "sem erro não conta"
    ]
   },
   "src/lib/auth/__tests__/is-duplicate-account-error.test.ts": {
@@ -523402,6 +523454,27 @@
     }
    ]
   },
+  "supabase/functions/_shared/client-ip.test.ts": {
+   "path": "supabase/functions/_shared/client-ip.test.ts",
+   "lines": 20,
+   "is_test": true,
+   "tests": [
+    "mesma pessoa por proxies diferentes dá o mesmo IP",
+    "sem cf-connecting-ip usa o primeiro item, nunca o proxy do fim",
+    "sem cabeçalho devolve null"
+   ]
+  },
+  "supabase/functions/_shared/client-ip.ts": {
+   "path": "supabase/functions/_shared/client-ip.ts",
+   "lines": 18,
+   "exports": [
+    "function getRealClientIp"
+   ],
+   "rule_comments": [
+    "chave, o lockout (e-mail + IP) e o limite por IP nunca acumulam."
+   ],
+   "doc": "IP real de quem chamou a edge, para trava de login e auditoria. Medido em produção em 23/12/2026: `x-forwarded-for` chega como \"IP real, ..., proxy interno\", e o ÚLTIMO item muda a cada chamada. Usado como chave, o lockout (e-mail + IP) e o limite por IP nunca acumulam. `cf-connecting-ip` traz o IP …"
+  },
   "supabase/functions/_shared/connection-test-runner.test.ts": {
    "path": "supabase/functions/_shared/connection-test-runner.test.ts",
    "lines": 176,
@@ -524438,7 +524511,7 @@
    "tests": [
     "libera quando a RPC autoriza",
     "429 com Retry-After quando a RPC bloqueia",
-    "identificador usa o IP do gateway (último do x-forwarded-for)",
+    "identificador usa o IP real, não o proxy do fim do x-forwarded-for",
     "falha aberto quando a RPC devolve erro",
     "falha aberto quando a RPC devolve shape inesperado"
    ]
@@ -526683,7 +526756,7 @@
   },
   "supabase/functions/check-login/index.ts": {
    "path": "supabase/functions/check-login/index.ts",
-   "lines": 195,
+   "lines": 187,
    "rpc": [
     "fn_check_login_allowed"
    ],
@@ -530257,7 +530330,7 @@
   },
   "supabase/functions/get-visitor-info/index.ts": {
    "path": "supabase/functions/get-visitor-info/index.ts",
-   "lines": 71,
+   "lines": 66,
    "errors": [
     "IP inválido"
    ]
@@ -530792,7 +530865,7 @@
   },
   "supabase/functions/log-login-attempt/index.ts": {
    "path": "supabase/functions/log-login-attempt/index.ts",
-   "lines": 311,
+   "lines": 300,
    "exports": [
     "function __resetBreakerForTests",
     "function handleLogLoginAttempt"
@@ -530845,7 +530918,6 @@
    ],
    "rule_comments": [
     "Rate limit by IP",
-    "pular o rate limit (SEC_0001).",
     "inerte para o lockout). Falha na validação NUNCA impede o insert."
    ],
    "temporal": [
@@ -531344,7 +531416,7 @@
   },
   "supabase/functions/manage-users/index.ts": {
    "path": "supabase/functions/manage-users/index.ts",
-   "lines": 503,
+   "lines": 497,
    "tables": [
     {
      "table": "user_roles",
@@ -535179,7 +535251,7 @@
   },
   "supabase/functions/validate-access/index.ts": {
    "path": "supabase/functions/validate-access/index.ts",
-   "lines": 289,
+   "lines": 298,
    "tables": [
     {
      "table": "access_security_settings",
@@ -535204,6 +535276,10 @@
     {
      "table": "login_attempts",
      "op": "select"
+    },
+    {
+     "table": "login_attempts",
+     "op": "select"
     }
    ],
    "table_cols": {
@@ -535220,8 +535296,10 @@
     ],
     "login_attempts": [
      "created_at",
+     "email",
      "ip_address",
-     "success"
+     "success",
+     "verified"
     ]
    },
    "external_urls": [
@@ -535249,7 +535327,8 @@
     }
    ],
    "rule_comments": [
-    "CIDR check simplificado (apenas /24 e /16)"
+    "CIDR check simplificado (apenas /24 e /16)",
+    "Mesma regra de fn_check_login_allowed: conta por (e-mail, IP) e só depois do"
    ],
    "pagination": [
     "1"
@@ -581140,10 +581219,42 @@
   }
  },
  "git": {
-  "sha": "1b5c3e259abdc7fd1acdf3c18c5fc4b790b01f96",
+  "sha": "53dc37eab8412e0f47c5edb8a7e74b0b914d33dc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "53dc37e",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(auth): IP de origem do login deixa de ser forjavel e revista nao grava IP em claro (#5730, #5701) (#5860)",
+    "files": [
+     "src/contexts/AuthContext.tsx",
+     "src/lib/auth/__tests__/is-credential-refusal.test.ts",
+     "src/lib/auth/is-credential-refusal.ts",
+     "supabase/functions/_shared/client-ip.test.ts",
+     "supabase/functions/_shared/client-ip.ts",
+     "supabase/functions/_shared/rate-limit-guard.test.ts",
+     "supabase/functions/_shared/rate-limit-guard.ts",
+     "supabase/functions/check-login/index.ts",
+     "supabase/functions/get-visitor-info/index.ts",
+     "supabase/functions/log-login-attempt/index.ts",
+     "supabase/functions/magazine-public-view/index.ts",
+     "supabase/functions/manage-users/index.ts",
+     "supabase/functions/validate-access/index.ts",
+     "supabase/functions/verify-2fa-token/index.ts"
+    ]
+   },
+   {
+    "sha": "c609f68",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): simulação de sessão expirada deixa de encerrar a conta de teste (#5873)",
+    "files": [
+     "e2e/flows/p0/09-auth-session-expiration.spec.ts",
+     "e2e/flows/p0/_mocks.ts"
+    ]
+   },
    {
     "sha": "1b5c3e2",
     "date": "2026-12-25",
@@ -581577,30 +581688,6 @@
      "src/pages/magazine/templates-gallery/index.ts",
      "src/types/index.ts"
     ]
-   },
-   {
-    "sha": "7c87c7b",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)",
-    "files": [
-     "src/components/layout/sidebar/adminGroup.ts",
-     "src/lib/routePrefetch.ts",
-     "src/pages/admin/AdminConexoesPage.tsx",
-     "src/tests/AdminLayout.test.tsx",
-     "src/tests/orphan-mounts.test.ts"
-    ]
-   },
-   {
-    "sha": "f1e6886",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)",
-    "files": [
-     "docs/agentes/resgates/2026-12-22-varredura-orfaos-src-v2.md",
-     "src/components/mockup/MockupConfigPanel.tsx",
-     "src/components/mockup/__tests__/MockupConfigPanel.templatePreview.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -581611,6 +581698,10 @@
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     3
+   ],
+   [
+    "e2e/flows/p0/_mocks.ts",
+    2
    ],
    [
     "docs/reports/auditoria-tecnica-2026-12-25-r4.md",
@@ -581633,10 +581724,6 @@
     2
    ],
    [
-    "src/tests/orphan-mounts.test.ts",
-    2
-   ],
-   [
     "graphify-out/GRAPH_REPORT.md",
     2
    ],
@@ -581645,43 +581732,43 @@
     2
    ],
    [
-    "src/pages/admin/AdminConexoesPage.tsx",
-    2
-   ],
-   [
     "docs/resgate-bd-docker/README.md",
     2
    ],
    [
-    ".migration-refs-baseline.json",
+    "src/contexts/AuthContext.tsx",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+    "src/lib/auth/__tests__/is-credential-refusal.test.ts",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/catalogo_destino.csv",
+    "src/lib/auth/is-credential-refusal.ts",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/mapa_auditoria_2026-10-11.csv",
+    "supabase/functions/_shared/client-ip.test.ts",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "supabase/functions/_shared/client-ip.ts",
     1
    ],
    [
-    "docs/reports/README.md",
+    "supabase/functions/_shared/rate-limit-guard.test.ts",
     1
    ],
    [
-    "src/components/admin/categories-manager/__tests__/CategoriesManager.test.tsx",
+    "supabase/functions/_shared/rate-limit-guard.ts",
     1
    ],
    [
-    "src/pages/admin/AdminCadastrosPage.tsx",
+    "supabase/functions/check-login/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/get-visitor-info/index.ts",
     1
    ]
   ]

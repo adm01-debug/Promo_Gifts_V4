@@ -58,6 +58,8 @@
   "supabase/functions/_shared/ci-vitality.test.ts",
   "supabase/functions/_shared/ci-vitality.ts",
   "supabase/functions/_shared/circuit-breaker.ts",
+  "supabase/functions/_shared/client-ip.test.ts",
+  "supabase/functions/_shared/client-ip.ts",
   "supabase/functions/_shared/connection-test-runner.test.ts",
   "supabase/functions/_shared/connection-test-runner.ts",
   "supabase/functions/_shared/connection-timeouts.ts",
@@ -596,7 +598,7 @@
    "nome": "check-login",
    "entrada": "supabase/functions/check-login/index.ts",
    "arquivos": 1,
-   "linhas": 195,
+   "linhas": 187,
    "verify_jwt": false,
    "metodos": [
     "POST"
@@ -617,6 +619,7 @@
     "challenges.cloudflare.com"
    ],
    "usa_shared": [
+    "client-ip.ts",
     "cors.ts",
     "rate-limit-guard.ts",
     "request-id.ts",
@@ -1845,7 +1848,7 @@
    "nome": "get-visitor-info",
    "entrada": "supabase/functions/get-visitor-info/index.ts",
    "arquivos": 1,
-   "linhas": 71,
+   "linhas": 66,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1860,6 +1863,7 @@
    ],
    "usa_shared": [
     "bot-protection.ts",
+    "client-ip.ts",
     "cors.ts",
     "external-fetch.ts"
    ],
@@ -2131,7 +2135,7 @@
    "nome": "log-login-attempt",
    "entrada": "supabase/functions/log-login-attempt/index.ts",
    "arquivos": 2,
-   "linhas": 768,
+   "linhas": 757,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [
@@ -2149,6 +2153,7 @@
     "www.promogifts.com.br"
    ],
    "usa_shared": [
+    "client-ip.ts",
     "cors.ts",
     "rate-limiter.ts",
     "request-id.ts",
@@ -2366,7 +2371,7 @@
    "nome": "manage-users",
    "entrada": "supabase/functions/manage-users/index.ts",
    "arquivos": 2,
-   "linhas": 527,
+   "linhas": 521,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2392,6 +2397,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "authorize.ts",
+    "client-ip.ts",
     "cors.ts",
     "error-response.ts",
     "json-parser.ts",
@@ -3734,7 +3740,7 @@
    "nome": "validate-access",
    "entrada": "supabase/functions/validate-access/index.ts",
    "arquivos": 1,
-   "linhas": 289,
+   "linhas": 298,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3758,6 +3764,7 @@
     "ip-api.com"
    ],
    "usa_shared": [
+    "client-ip.ts",
     "cors.ts",
     "errors.ts"
    ],
@@ -3793,6 +3800,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "client-ip.ts",
     "cors.ts",
     "request-id.ts",
     "structured-logger.ts",

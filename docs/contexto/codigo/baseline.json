@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1b5c3e259abdc7fd1acdf3c18c5fc4b790b01f96",
+  "commit": "53dc37eab8412e0f47c5edb8a7e74b0b914d33dc",
   "branch": "main",
-  "data_commit": "2026-12-25T08:33:15Z",
+  "data_commit": "2026-12-25T12:13:02Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "53dc37ea",
+    "data": "2026-12-25",
+    "assunto": "fix(auth): IP de origem do login deixa de ser forjavel e revista nao grava IP em claro (#5730, #5701) (#5860)"
+   },
+   {
+    "sha": "c609f685",
+    "data": "2026-12-25",
+    "assunto": "fix(e2e): simulação de sessão expirada deixa de encerrar a conta de teste (#5873)"
+   },
    {
     "sha": "1b5c3e25",
     "data": "2026-12-25",
@@ -121,19 +131,9 @@
     "sha": "2c15a6b4",
     "data": "2026-12-23",
     "assunto": "chore(design): auditoria de design e plano de 150 etapas (#5663)"
-   },
-   {
-    "sha": "c88dde3a",
-    "data": "2026-12-23",
-    "assunto": "feat(db): guarda a 2ª e a 3ª chegada de mercadoria da XBZ (#5649)"
-   },
-   {
-    "sha": "bc074ef9",
-    "data": "2026-12-23",
-    "assunto": "fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)"
    }
   ],
-  "arquivos_mudados_7d": 225,
+  "arquivos_mudados_7d": 237,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -165,15 +165,15 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 123
+    "mudancas": 119
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 112
    },
    {
     "pasta": "src/pages/magazine",
     "mudancas": 109
-   },
-   {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 108
    },
    {
     "pasta": "src/hooks/admin",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 70
+    "mudancas": 68
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 49
+    "mudancas": 47
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13163,
-  "arquivos_codigo": 6603,
-  "linhas_codigo": 1206890,
+  "arquivos_total": 13167,
+  "arquivos_codigo": 6607,
+  "linhas_codigo": 1206937,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 621,
   "migrations": 3441,
   "cron_jobs": 192,
-  "testes": 3176,
+  "testes": 3178,
   "workflows": 94,
   "scripts": 297,
   "docs_md": 1746
@@ -568,7 +568,7 @@
   },
   "e2e/flows": {
    "arquivos": 186,
-   "linhas": 26324
+   "linhas": 26327
   },
   "e2e/freight": {
    "arquivos": 1,
@@ -2027,8 +2027,8 @@
    "linhas": 67740
   },
   "src/lib": {
-   "arquivos": 562,
-   "linhas": 82211
+   "arquivos": 564,
+   "linhas": 82238
   },
   "src/logic": {
    "arquivos": 5,
@@ -2071,8 +2071,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 303,
-   "linhas": 55407
+   "arquivos": 305,
+   "linhas": 55424
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2483,7 +2483,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 103,
-  "arquivos_acima_500_linhas": 187
+  "arquivos_acima_500_linhas": 186
  },
  "todos": [
   {
@@ -2836,7 +2836,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "linha": 256,
+   "linha": 257,
    "tipo": "TODO",
    "texto": "carregamento lento. attachSessionRevalidation() + recoverSession"
   },
@@ -2890,7 +2890,7 @@
   },
   {
    "arquivo": "supabase/functions/log-login-attempt/index.ts",
-   "linha": 110,
+   "linha": 102,
    "tipo": "TODO",
    "texto": "request voltava a bater no DB quebrado (breaker inútil pós-cooldown)."
   },

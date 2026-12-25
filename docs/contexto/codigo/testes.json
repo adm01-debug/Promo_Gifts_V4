@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3176,
+ "total": 3178,
  "por_tipo": {
   "contrato": 75,
   "e2e": 684,
   "pytest": 16,
   "qa": 17,
-  "unit": 2384
+  "unit": 2386
  },
  "onde_ficam": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1139
+   "arquivos": 1140
   },
   {
    "padrao": "e2e/",
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 178
+   "arquivos": 179
   },
   {
    "padrao": "outro",
@@ -2282,7 +2282,7 @@
   {
    "arquivo": "e2e/flows/p0/_mocks.ts",
    "tipo": "e2e",
-   "linhas": 59,
+   "linhas": 61,
    "testa": [],
    "casos": 0
   },
@@ -2345,7 +2345,7 @@
   {
    "arquivo": "e2e/flows/p0/09-auth-session-expiration.spec.ts",
    "tipo": "e2e",
-   "linhas": 89,
+   "linhas": 90,
    "testa": [],
    "casos": 6
   },
@@ -12308,6 +12308,15 @@
    "casos": 16
   },
   {
+   "arquivo": "src/lib/auth/__tests__/is-credential-refusal.test.ts",
+   "tipo": "unit",
+   "linhas": 17,
+   "testa": [
+    "src/lib/auth/is-credential-refusal.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/lib/auth/__tests__/is-duplicate-account-error.test.ts",
    "tipo": "unit",
    "linhas": 15,
@@ -16727,6 +16736,15 @@
     "supabase/functions/_shared/ci-vitality.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "supabase/functions/_shared/client-ip.test.ts",
+   "tipo": "unit",
+   "linhas": 20,
+   "testa": [
+    "supabase/functions/_shared/client-ip.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "supabase/functions/_shared/connection-test-runner.test.ts",
@@ -28384,6 +28402,7 @@
   "src/lib/auth/auth-flow-tracer.ts": 1,
   "src/lib/auth/auth-utils.ts": 2,
   "src/lib/auth/checkLoginGate.ts": 2,
+  "src/lib/auth/is-credential-refusal.ts": 1,
   "src/lib/auth/is-duplicate-account-error.ts": 1,
   "src/lib/auth/oauth-error-explainer.ts": 1,
   "src/lib/auth/oauth-pending.ts": 1,
@@ -28854,6 +28873,7 @@
   "supabase/functions/_shared/ai-usage.ts": 2,
   "supabase/functions/_shared/authorize.ts": 1,
   "supabase/functions/_shared/ci-vitality.ts": 1,
+  "supabase/functions/_shared/client-ip.ts": 1,
   "supabase/functions/_shared/connection-test-runner.ts": 2,
   "supabase/functions/_shared/contracts/_zod.ts": 1,
   "supabase/functions/_shared/contracts/errors.ts": 2,

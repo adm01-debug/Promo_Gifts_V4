@@ -27894,9 +27894,9 @@
   },
   {
    "modulo": "lib/auth",
-   "arquivos": 19,
-   "testes": 16,
-   "linhas": 2435,
+   "arquivos": 20,
+   "testes": 17,
+   "linhas": 2445,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

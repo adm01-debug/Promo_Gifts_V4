@@ -18,13 +18,13 @@
    "src/components (87)"
   ],
   "servicos_logica": [
-   "src/lib (342)",
+   "src/lib (343)",
    "src/utils (35)",
    "src/services (27)"
   ],
   "testes": [
    "tests/ (1164)",
-   "co-localizado (__tests__) (1139)",
+   "co-localizado (__tests__) (1140)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(auth): IP de origem do login deixa de ser forjavel e revista nao grava IP em claro (#5730, #5701) (#5860)",
+   "fix(e2e): simulação de sessão expirada deixa de encerrar a conta de teste (#5873)",
    "fix(docs): destrava Gate 1 — 8 referências quebradas de migration na main (#5829)",
    "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)",
-   "docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)",
-   "docs: junta auditoria, plano e padrão-alvo num único arquivo (#5673)",
-   "feat(admin): devolve o painel de configuração por categoria à aba Categorias (#5688)"
+   "docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
