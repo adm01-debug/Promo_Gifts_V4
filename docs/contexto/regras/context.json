@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ce0d3eb5ecb961aa6ada452708bb1f4dc850dda2",
+  "sha": "3b38e483c6e64e9929dc9778f4b7671d26a345d1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 03:07 UTC",
+  "generated_at": "2026-12-25 04:12 UTC",
   "files_total": 13091,
   "code_files": 10790,
   "code_lines": 1540938
@@ -581040,10 +581040,19 @@
   }
  },
  "git": {
-  "sha": "ce0d3eb5ecb961aa6ada452708bb1f4dc850dda2",
+  "sha": "3b38e483c6e64e9929dc9778f4b7671d26a345d1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "3b38e48",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "ci(ci): PR de docs sem 11 jobs e sem E2E critico duplicado (#5784)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "ce0d3eb",
     "date": "2026-12-24",
@@ -581478,23 +581487,12 @@
     "files": [
      "vercel.json"
     ]
-   },
-   {
-    "sha": "61cf85f",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "chore(db): 36 fotos de área da SPOT de id antigo registradas em 500 px (#5631)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226110000_foto_de_area_spot_nome_antigo_500.sql",
-     "supabase/rollbacks/20261226110000_rollback.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
+    5
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
@@ -581519,6 +581517,10 @@
    [
     "vercel.json",
     2
+   ],
+   [
+    ".github/workflows/ci.yml",
+    1
    ],
    [
     ".github/workflows/deploy-edge-functions.yml",
@@ -581566,10 +581568,6 @@
    ],
    [
     "src/components/admin/connections/PromoChampionsTab.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/SecretField.utils.ts",
     1
    ]
   ]

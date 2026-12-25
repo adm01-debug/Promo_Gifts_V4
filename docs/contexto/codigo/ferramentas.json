@@ -725,6 +725,7 @@
     "main"
    ],
    "jobs": [
+    "changes",
     "smoke",
     "quality",
     "coverage",
@@ -779,7 +780,8 @@
     "actions/checkout",
     "actions/setup-node",
     "actions/upload-artifact",
-    "denoland/setup-deno"
+    "denoland/setup-deno",
+    "dorny/paths-filter"
    ]
   },
   {

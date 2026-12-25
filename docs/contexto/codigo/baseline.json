@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ce0d3eb5ecb961aa6ada452708bb1f4dc850dda2",
+  "commit": "3b38e483c6e64e9929dc9778f4b7671d26a345d1",
   "branch": "main",
-  "data_commit": "2026-12-25T02:58:03Z",
+  "data_commit": "2026-12-25T01:06:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "3b38e483",
+    "data": "2026-12-25",
+    "assunto": "ci(ci): PR de docs sem 11 jobs e sem E2E critico duplicado (#5784)"
+   },
    {
     "sha": "ce0d3eb5",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "5dfd3cad",
     "data": "2026-12-22",
     "assunto": "chore(security): isenta analise-branches/ do gitleaks (#4928) (#5641)"
-   },
-   {
-    "sha": "1f5feabe",
-    "data": "2026-12-22",
-    "assunto": "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)"
    }
   ],
-  "arquivos_mudados_7d": 223,
+  "arquivos_mudados_7d": 211,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 138
+    "mudancas": 136
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 77
+    "mudancas": 76
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 56
+    "mudancas": 55
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
