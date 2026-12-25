@@ -33,32 +33,34 @@ BEGIN
 
   -- O md5 de referencia so vale na base original. A 20261225100000 (resgate da
   -- #5518) ja trocou dois dos tres trechos, entao o guard aqui e pelo conteudo
-  -- que resta, nao pelo hash antigo: exige que nao haja janela de 60 minutos
-  -- fora dos trechos esperados e que o restante esteja aplicado.
-  IF position(v_a in v_def) = 0 AND position(v_b2 in v_def) = 0 THEN
-    NULL; -- ja migrado nesta base: nada a fazer
-  ELSIF md5(v_def) <> '8b2a0a88771444bb2ac621c962055f33'
-        AND md5(v_def) <> 'c220b884518b64624fbd807355f405b5' THEN
+  -- que resta: nao pode sobrar nenhuma janela de 60 minutos apos as trocas.
+  IF md5(v_def) NOT IN ('8b2a0a88771444bb2ac621c962055f33',
+                        'c220b884518b64624fbd807355f405b5',
+                        'fb8b4db7c3c64db61af474204633a7e4') THEN
     RAISE EXCEPTION 'deriva: fn_spot_stock_collect_harvest() vivo tem md5 % inesperado', md5(v_def);
   END IF;
 
   v_new := v_def;
 
-  -- 'stocks' (pendente): so troca se ainda estiver em 60
+  -- 'stocks' (pendente): troca se ainda estiver em 60
   IF (length(v_new) - length(replace(v_new, v_a, ''))) = length(v_a) THEN
     v_new := replace(v_new, v_a, v_a2);
   END IF;
 
-  -- expiracao: so troca se ainda estiver em 60
+  -- expiracao: troca se ainda estiver em 60
   IF (length(v_new) - length(replace(v_new, v_b, ''))) = length(v_b) THEN
     v_new := replace(v_new, v_b, v_b2);
   END IF;
 
   -- 'auth' (pendente): o trecho que ficou para tras
-  IF (length(v_new) - length(replace(v_new, v_c, ''))) <> length(v_c) THEN
-    RAISE EXCEPTION 'trecho da janela da fase auth nao encontrado exatamente uma vez';
+  IF (length(v_new) - length(replace(v_new, v_c, ''))) = length(v_c) THEN
+    v_new := replace(v_new, v_c, v_c2);
   END IF;
-  v_new := replace(v_new, v_c, v_c2);
+
+  -- apos as trocas, nenhuma janela de 60 minutos pode restar
+  IF position('interval ''60 minutes''' in v_new) > 0 THEN
+    RAISE EXCEPTION 'ainda restou janela de 60 minutos nao mapeada em fn_spot_stock_collect_harvest()';
+  END IF;
 
   EXECUTE v_new;
 END
