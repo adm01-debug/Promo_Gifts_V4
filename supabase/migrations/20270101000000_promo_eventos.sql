@@ -131,7 +131,10 @@ create index if not exists outbox_entregas_vez_idx on public.outbox_entregas (pr
   where status in ('pendente', 'enviando', 'erro');
 -- A chave primária começa por evento_id; destino precisa do próprio índice (0.19.14).
 create index if not exists outbox_entregas_destino_idx on public.outbox_entregas (destino);
+<<<<<<< HEAD
 create index if not exists outbox_entregas_evento_idx on public.outbox_entregas (evento_id);
+=======
+>>>>>>> 34c1e86c86 (feat(eventos): traz o kit promo-tarefas completo (acessos, eventos, tarefas, chaves))
 
 -- -----------------------------------------------------------------------------
 -- 3. Inbox genérica do recebedor (o inbox de tarefas tem a sua: tarefa_inbox).
@@ -1066,6 +1069,7 @@ drop policy if exists contratos_produzidos_service_role on public.contratos_prod
 create policy contratos_produzidos_service_role on public.contratos_produzidos
   for all to service_role using (true) with check (true);
 
+<<<<<<< HEAD
 -- -----------------------------------------------------------------------------
 -- Prova do kit (trazida da versao receptora da #5519 — a variante eventos nao a tinha).
 -- -------------------------------------------------------------------------
@@ -1087,3 +1091,5 @@ begin
   raise notice 'receptor do barramento aplicado em Promo_Gifts_V4';
 end
 $prova$;
+=======
+>>>>>>> 34c1e86c86 (feat(eventos): traz o kit promo-tarefas completo (acessos, eventos, tarefas, chaves))
