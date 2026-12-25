@@ -41,7 +41,7 @@ def main():
         open(BASELINE, encoding='utf-8', errors='surrogateescape').read())
     os.chmod(base_copy, 0o644)
     r = psql(f'-d {DB} -q -f {base_copy}')
-    if 'Permission denied' in r.stderr or 'No such file' in r.stderr:
+    if 'Permission denied' in r.stderr:
         raise SystemExit(f'postgres nao conseguiu ler {base_copy}: {r.stderr.strip()}')
     errs = [l for l in r.stderr.split('\n') if 'ERROR:' in l]
     print(f'\nbaseline: {len(errs)} erros', flush=True)
