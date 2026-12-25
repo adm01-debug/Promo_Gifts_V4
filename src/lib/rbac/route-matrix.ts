@@ -20,6 +20,16 @@ export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types
 export const RBAC_ROUTES: RbacRouteEntry[] = [
   // ─── Públicas ─────────────────────────────────────────────────────────
   {
+    path: '/colecao-publica/:token',
+    label: 'Coleção compartilhada (link público)',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    rlsHelper: 'fn_public_collection_by_token (security definer, valida o token de compartilhamento)',
+    category: 'public',
+    notes: 'Abre sem login: o token do link é a autorização. Nunca expõe coleção sem token válido.',
+  },
+  {
     path: '/login',
     label: 'Login',
     guard: 'public',
