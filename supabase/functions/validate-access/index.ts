@@ -1,3 +1,4 @@
+import { getRealClientIp } from "../_shared/client-ip.ts";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { z } from "npm:zod@3.23.8";
@@ -133,15 +134,7 @@ Deno.serve(async (req: Request) => {
     const parsedBody = AccessBodySchema.safeParse(rawBody);
     const body = parsedBody.success ? parsedBody.data : {};
     // IP vem SÓ dos headers da conexão — body.ip era forjável (Onda 5).
-    // O gateway anexa o IP real como ÚLTIMO elemento do x-forwarded-for;
-    // o primeiro (e cf/x-real-ip) pode vir do cliente (SEC_0001).
-    const xff = req.headers.get("x-forwarded-for");
-    const lastXff = xff?.split(",").pop()?.trim();
-    const clientIp =
-      (lastXff || undefined) ??
-      req.headers.get("cf-connecting-ip") ??
-      req.headers.get("x-real-ip") ??
-      "unknown";
+    const clientIp = getRealClientIp(req) ?? "unknown";
     const userAgent = body.userAgent || req.headers.get("user-agent") || "";
 
     // Buscar configurações de segurança
@@ -255,12 +248,28 @@ Deno.serve(async (req: Request) => {
     if (settings.max_failed_attempts > 0) {
       const lockoutTime = new Date(Date.now() - settings.lockout_duration_minutes * 60 * 1000).toISOString();
 
+      // Mesma regra de fn_check_login_allowed: conta por (e-mail, IP) e só depois do
+      // último acesso verificado. Só por IP, o erro de um colega barraria o escritório.
+      const attemptEmail = userEmail.toLowerCase();
+      const { data: lastSuccess } = await supabaseAdmin
+        .from("login_attempts")
+        .select("created_at")
+        .eq("email", attemptEmail)
+        .eq("ip_address", clientIp)
+        .eq("success", true)
+        .eq("verified", true)
+        .gte("created_at", lockoutTime)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
       const { count } = await supabaseAdmin
         .from("login_attempts")
         .select("*", { count: "exact", head: true })
+        .eq("email", attemptEmail)
         .eq("ip_address", clientIp)
         .eq("success", false)
-        .gte("created_at", lockoutTime);
+        .gt("created_at", lastSuccess?.created_at ?? lockoutTime);
 
       if ((count || 0) >= settings.max_failed_attempts) {
         results.allowed = false;
