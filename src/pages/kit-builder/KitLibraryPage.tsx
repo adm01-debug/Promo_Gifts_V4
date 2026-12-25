@@ -20,6 +20,7 @@ import { KitCard, type KitCardData } from '@/components/kit-library/KitCard';
 import { KitCardSkeletonGrid } from '@/components/kit-library/KitCardSkeleton';
 import { KitLibraryFilters, type SortOption } from '@/components/kit-library/KitLibraryFilters';
 import { KitTemplatePreviewDialog } from '@/components/kit-library/KitTemplatePreviewDialog';
+import { ShareKitDialog } from '@/components/kit-library/ShareKitDialog';
 import { KitCategoryChips } from '@/components/kit-library/KitCategoryChips';
 import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
 import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
@@ -202,6 +203,8 @@ export default function KitLibraryPage() {
   const [previewTemplate, setPreviewTemplate] = useState<KitTemplateRow | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  // Kit cujo link p?blico est? sendo gerado (`/kit/:token`).
+  const [shareKit, setShareKit] = useState<CustomKitRow | null>(null);
 
   // Mine
   const {
@@ -598,6 +601,7 @@ export default function KitLibraryPage() {
                       onDuplicate={() => handleDuplicate(pinnedKit)}
                       isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(pinnedKit.id)}
+                      onShare={() => setShareKit(pinnedKit)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: pinnedKit.id, value: !pinnedKit.is_favorite })
                       }
@@ -632,6 +636,7 @@ export default function KitLibraryPage() {
                       onDuplicate={() => handleDuplicate(k)}
                       isBusy={duplicateMutation.isPending}
                       onDelete={() => setDeleteId(k.id)}
+                      onShare={() => setShareKit(k)}
                       onToggleFavorite={() =>
                         favoriteMutation.mutate({ id: k.id, value: !k.is_favorite })
                       }
@@ -741,6 +746,14 @@ export default function KitLibraryPage() {
       />
 
       <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
+
+      <ShareKitDialog
+        kitId={shareKit?.id ?? null}
+        kitName={shareKit?.name ?? null}
+        clientName={shareKit ? toCard(shareKit).clientName : null}
+        open={!!shareKit}
+        onOpenChange={(o) => !o && setShareKit(null)}
+      />
 
       {/* Delete dialog */}
       <ConfirmDialog

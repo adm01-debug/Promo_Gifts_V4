@@ -13,6 +13,7 @@ import {
   MagazinePrintPage,
   QuoteApprovalPage,
   PublicQuoteApprovalPage,
+  PublicKitPage,
 } from './lazy-pages';
 import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
 
@@ -66,6 +67,8 @@ export const publicRoutes = (
         (`QuoteApprovalLinkDialog`, e-mail `quote_approval_link` e WhatsApp):
         sem esta rota o cliente que recebe o link cai em página não encontrada. */}
     <Route path="/aprovacao/:token" element={<PublicQuoteApprovalPage />} />
+    {/* Kit compartilhado por token ? o cliente v? a sele??o sem login. */}
+    <Route path="/kit/:token" element={<PublicKitPage />} />
     <Route
       path="/magazine/print"
       element={
