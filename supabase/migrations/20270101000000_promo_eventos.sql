@@ -131,6 +131,7 @@ create index if not exists outbox_entregas_vez_idx on public.outbox_entregas (pr
   where status in ('pendente', 'enviando', 'erro');
 -- A chave primária começa por evento_id; destino precisa do próprio índice (0.19.14).
 create index if not exists outbox_entregas_destino_idx on public.outbox_entregas (destino);
+create index if not exists outbox_entregas_evento_idx on public.outbox_entregas (evento_id);
 
 -- -----------------------------------------------------------------------------
 -- 3. Inbox genérica do recebedor (o inbox de tarefas tem a sua: tarefa_inbox).
@@ -1065,3 +1066,24 @@ drop policy if exists contratos_produzidos_service_role on public.contratos_prod
 create policy contratos_produzidos_service_role on public.contratos_produzidos
   for all to service_role using (true) with check (true);
 
+-- -----------------------------------------------------------------------------
+-- Prova do kit (trazida da versao receptora da #5519 — a variante eventos nao a tinha).
+-- -------------------------------------------------------------------------
+do $prova$
+declare
+  faltam text[] := '{}';
+  obj    text;
+begin
+  foreach obj in array array['evento_destinos','evento_inbox','evento_publicacao_falha','outbox','outbox_entregas','evento_fila_saude'] loop
+    if to_regclass('public.'||obj) is null then faltam := faltam || obj; end if;
+  end loop;
+  foreach obj in array array['eventos_finalizar','eventos_publicar','eventos_receber','eventos_reenfileirar','eventos_reenviar_janela','eventos_reprocessar_entrada','eventos_reservar_lote'] loop
+    if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                   where n.nspname = 'public' and p.proname = obj) then faltam := faltam || obj; end if;
+  end loop;
+  if array_length(faltam, 1) is not null then
+    raise exception 'kit de eventos incompleto, faltam: %', array_to_string(faltam, ', ');
+  end if;
+  raise notice 'receptor do barramento aplicado em Promo_Gifts_V4';
+end
+$prova$;
