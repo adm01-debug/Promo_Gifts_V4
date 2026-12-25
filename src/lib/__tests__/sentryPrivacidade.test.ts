@@ -272,6 +272,8 @@ describe('link público', () => {
       'https://x.app/assinar-contrato/[codigo]?x=1',
     );
     expect(mascararTexto('/revista-publica/9f8e7d')).toBe('/revista-publica/[codigo]');
+    expect(mascararTexto('/kit/9f8e7d')).toBe('/kit/[codigo]');
+    expect(mascararTexto('/colecao-publica/9f8e7d')).toBe('/colecao-publica/[codigo]');
     expect(mascararTexto('/produtos/caneca-azul')).toBe('/produtos/caneca-azul');
   });
 });
