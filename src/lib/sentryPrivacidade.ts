@@ -16,7 +16,7 @@
 const PADROES: Array<[RegExp, string]> = [
   // Link público: o código no endereço dá acesso ao documento ou à página.
   [
-    /(\/(?:assinar-contrato|ciencia-medida|verificar-ciencia|verificar-contrato|aprovacao|aprovar|revista-publica|r)\/)[^\s/?#"')\]]+/g,
+    /(\/(?:assinar-contrato|ciencia-medida|verificar-ciencia|verificar-contrato|aprovacao|aprovar|revista-publica|colecao-publica|kit|r)\/)[^\s/?#"')\]]+/g,
     '$1[codigo]',
   ],
   // Detalhe do Postgres com a linha inteira: `Failing row contains (…).`
