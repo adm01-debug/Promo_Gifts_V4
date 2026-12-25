@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
   "generatedAt": "2026-12-16T20:58:05.115Z",
-=======
-  "generatedAt": "2026-12-24T11:27:16.044Z",
->>>>>>> 4a4ab10e48 (feat(bitrix): resgata o descomissionamento do Bitrix nas telas, rotas e matriz RBAC)
   "description": "Baseline de arquivos src/ com mais de 500 linhas (excluindo testes). Falha em arquivo novo acima do limite ou em crescimento.",
   "maxLines": 500,
   "meta": {
@@ -135,11 +131,7 @@
     "src/pages/products/CartsListPage.tsx": 1060,
     "src/pages/products/FavoritesPage.tsx": 893,
     "src/pages/products/FiltersPage.tsx": 845,
-<<<<<<< HEAD
     "src/pages/products/ProductDetail.tsx": 570,
-=======
-    "src/pages/products/ProductDetail.tsx": 525,
->>>>>>> 4a4ab10e48 (feat(bitrix): resgata o descomissionamento do Bitrix nas telas, rotas e matriz RBAC)
     "src/pages/products/SellerCartsPage.tsx": 1209,
     "src/pages/products/product-detail/ProductDetailHero.tsx": 620,
     "src/pages/products/seller-carts/useSellerCartsPage.ts": 623,

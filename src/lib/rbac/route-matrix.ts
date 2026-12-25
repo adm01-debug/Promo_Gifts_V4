@@ -450,28 +450,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'audit',
   },
   {
-    path: '/crm/negocios',
-    label: 'CRM — negócios',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'RLS de crm_deals/crm_deal_items restringe a leitura por vendedor dono do negócio',
-    category: 'user',
-    notes:
-      'substituto do Bitrix24: negócios criados por fn_sync_quote_to_crm no envio do orçamento.',
-  },
-  {
-    path: '/crm/negocios/:dealId',
-    label: 'CRM — negócio (detalhe)',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'RLS de crm_deals/crm_deal_items restringe a leitura por vendedor dono do negócio',
-    category: 'user',
-    notes:
-      'itens do negócio e link para o orçamento de origem; avanço de etapa via fn_update_crm_deal_stage.',
-  },
-  {
     path: '/admin/vinculos-vendedor-crm',
     label: 'Vínculos de vendedor (CRM)',
     guard: 'AdminRoute',
