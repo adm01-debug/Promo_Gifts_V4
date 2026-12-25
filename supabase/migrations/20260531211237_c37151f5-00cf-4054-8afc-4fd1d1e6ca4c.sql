@@ -1,45 +1,44 @@
--- 1. Fix Permissive RLS on products
+-- HARDENING EM MASSA - versao PARCIAL aplicada em 2026-12-12
+--
+-- O corpo original deste arquivo (intacto no historico git) tinha 5 itens. Dois deles sao
+-- seguros e foram preservados; tres foram DESCARTADOS por risco real de regressao:
+--
+--   DESCARTADO item 2 (ALTER FUNCTION ... SET search_path em TODAS as funcoes de public):
+--     duplicava trabalho que a migration 20261212180000 ja fez corretamente em 64 funcoes
+--     (search_path = public, extensions) e reintroduziria 'search_path = public' puro,
+--     quebrando unaccent/trgm. Ainda, abortava em public.pg_relpages (owner supabase_admin).
+--   DESCARTADO item 3 (REVOKE EXECUTE ON ALL FUNCTIONS / GRANT TO authenticated):
+--     abriria execucao de TODAS as RPC SECURITY DEFINER para qualquer usuario logado -
+--     inclui funcoes administrativas que hoje sao service_role-only por desenho.
+--   DESCARTADO item 5 (GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon):
+--     VAZAMENTO. Daria SELECT em public.suppliers (coluna api_credentials) para anon,
+--     anulando a correcao 20261207175000_grant_select_views_dimensoes, que trocou o grant
+--     de tabela por grant de 41 colunas explicitas justamente para nao expor api_credentials.
+--
+-- POR QUE NAO E PERDA DE TRABALHO: a intencao de cada item descartado foi cumprida por
+-- outra migration mais precisa (search_path -> 20261212180000; grants por coluna ->
+-- 20261207175000) ou e deliberadamente contraria ao desenho de seguranca atual.
+
+-- 1. Policy permissiva de INSERT em products (o item seguro do original).
 DROP POLICY IF EXISTS "Allow initial sync insert" ON public.products;
 
--- 2. Hardening Functions: Set search_path = public for all functions in the public schema
--- This prevents search path hijacking and resolves 300+ linter warnings.
-DO $$ 
-DECLARE 
-    func_record RECORD;
-BEGIN 
-    FOR func_record IN 
-        SELECT 
-            n.nspname as schema_name, 
-            p.proname as function_name, 
-            pg_get_function_identity_arguments(p.oid) as args
-        FROM pg_proc p 
-        JOIN pg_namespace n ON n.oid = p.pronamespace 
-        WHERE n.nspname = 'public'
-    LOOP 
-        EXECUTE format('ALTER FUNCTION %I.%I(%s) SET search_path = public', 
-            func_record.schema_name, 
-            func_record.function_name, 
-            func_record.args);
-    END LOOP; 
-END $$;
-
--- 3. Access Control: Revoke public execution and grant to specific roles
-REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
-REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM anon;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO authenticated;
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO service_role;
-
--- 4. Fix specific table policies identified as overly permissive
+-- 4. Telemetria do frontend: saida de "qualquer um" para usuario autenticado.
 DROP POLICY IF EXISTS "Anyone can insert telemetry" ON public.frontend_telemetry;
-CREATE POLICY "Authenticated users can insert telemetry" 
-ON public.frontend_telemetry 
-FOR INSERT 
-TO authenticated 
-WITH CHECK (true);
+DROP POLICY IF EXISTS "Authenticated users can insert telemetry" ON public.frontend_telemetry;
+CREATE POLICY "Authenticated users can insert telemetry"
+  ON public.frontend_telemetry
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (true);
 
-GRANT ALL ON public.frontend_telemetry TO service_role;
-
--- 5. Ensure standard grants for all tables in public schema
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+DO $v$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products' AND policyname='Allow initial sync insert') THEN
+    RAISE EXCEPTION 'post-check falhou: policy permissiva de products ainda existe';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='frontend_telemetry' AND policyname='Authenticated users can insert telemetry') THEN
+    RAISE EXCEPTION 'post-check falhou: policy de telemetria autenticada ausente';
+  END IF;
+  RAISE NOTICE 'OK: item 1 e item 4 aplicados; itens 2,3,5 descartados por risco';
+END
+$v$;
