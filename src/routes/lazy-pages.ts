@@ -256,8 +256,11 @@ export const RecipientMagazineView = lazyWithRetry(
 export const PublicQuoteApprovalPage = lazyWithRetry(
   () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
+<<<<<<< HEAD
 // Kit compartilhado por token (/kit/:token) — sem login, só leitura.
 export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
+=======
+>>>>>>> 044c5e83b4 (feat(collections): colecao publica por token (resgate da 5815))
 export const PublicCollectionPage = lazyWithRetry(
   () => import('@/pages/collections/PublicCollectionPage'),
 );
