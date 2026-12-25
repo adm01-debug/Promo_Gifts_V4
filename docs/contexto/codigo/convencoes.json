@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(docs): destrava Gate 1 — 8 referências quebradas de migration na main (#5829)",
    "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)",
    "docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)",
    "docs: junta auditoria, plano e padrão-alvo num único arquivo (#5673)",
-   "feat(admin): devolve o painel de configuração por categoria à aba Categorias (#5688)",
-   "feat(simulador): liga as sugestões de upsell ao simulador de preço (#5692)"
+   "feat(admin): devolve o painel de configuração por categoria à aba Categorias (#5688)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

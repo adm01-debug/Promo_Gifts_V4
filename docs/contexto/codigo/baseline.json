@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "48c5872a4f4285494cd268b4faf2dc11cf74cf16",
+  "commit": "1b5c3e259abdc7fd1acdf3c18c5fc4b790b01f96",
   "branch": "main",
-  "data_commit": "2026-12-25T08:08:23Z",
+  "data_commit": "2026-12-25T08:33:15Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "1b5c3e25",
+    "data": "2026-12-25",
+    "assunto": "fix(docs): destrava Gate 1 — 8 referências quebradas de migration na main (#5829)"
+   },
    {
     "sha": "48c5872a",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "bc074ef9",
     "data": "2026-12-23",
     "assunto": "fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)"
-   },
-   {
-    "sha": "b5d92bbb",
-    "data": "2026-12-22",
-    "assunto": "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)"
    }
   ],
-  "arquivos_mudados_7d": 224,
+  "arquivos_mudados_7d": 225,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 125
+    "mudancas": 123
    },
    {
     "pasta": "src/pages/magazine",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 71
+    "mudancas": 70
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 50
+    "mudancas": 49
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
