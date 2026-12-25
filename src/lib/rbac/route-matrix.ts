@@ -20,6 +20,16 @@ export type { RbacRouteEntry, RouteGuard, RouteRole } from './route-matrix.types
 export const RBAC_ROUTES: RbacRouteEntry[] = [
   // ─── Públicas ─────────────────────────────────────────────────────────
   {
+    path: '/colecao-publica/:token',
+    label: 'Coleção compartilhada (link público)',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    rlsHelper: 'fn_public_collection_by_token (security definer, valida o token de compartilhamento)',
+    category: 'public',
+    notes: 'Abre sem login: o token do link é a autorização. Nunca expõe coleção sem token válido.',
+  },
+  {
     path: '/login',
     label: 'Login',
     guard: 'public',
@@ -448,28 +458,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: true,
     rlsHelper: 'can_view_audit_logs',
     category: 'audit',
-  },
-  {
-    path: '/crm/negocios',
-    label: 'CRM — negócios',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'RLS de crm_deals/crm_deal_items restringe a leitura por vendedor dono do negócio',
-    category: 'user',
-    notes:
-      'substituto do Bitrix24: negócios criados por fn_sync_quote_to_crm no envio do orçamento.',
-  },
-  {
-    path: '/crm/negocios/:dealId',
-    label: 'CRM — negócio (detalhe)',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'RLS de crm_deals/crm_deal_items restringe a leitura por vendedor dono do negócio',
-    category: 'user',
-    notes:
-      'itens do negócio e link para o orçamento de origem; avanço de etapa via fn_update_crm_deal_stage.',
   },
   {
     path: '/admin/vinculos-vendedor-crm',
