@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     const functions = [
       "external-db-bridge", "webhook-inbound", "product-webhook", "webhook-dispatcher",
       "ai-recommendations", "cnpj-lookup", "crm-db-bridge", "simulation-orchestrator",
-      "expert-chat", "quote-sync", "auth-email-hook", "process-email-queue"
+      "expert-chat", "quote-sync-promo-champions", "auth-email-hook", "process-email-queue"
     ]; // Top 12 críticas para o MVP
 
 
