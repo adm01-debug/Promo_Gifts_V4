@@ -7,7 +7,7 @@ const OPTS = { endpoint: "check-login", maxRequests: 60, windowSeconds: 60, bloc
 function req(ip = "203.0.113.9"): Request {
   return new Request("https://example.test/functions/v1/check-login", {
     method: "POST",
-    headers: { "x-forwarded-for": `10.0.0.1, ${ip}`, "origin": "https://app.test" },
+    headers: { "x-forwarded-for": `${ip}, 10.0.0.1`, "origin": "https://app.test" },
   });
 }
 
@@ -29,7 +29,7 @@ Deno.test("429 com Retry-After quando a RPC bloqueia", async () => {
   assertEquals(body.error, "rate_limit_excedido");
 });
 
-Deno.test("identificador usa o IP do gateway (último do x-forwarded-for)", async () => {
+Deno.test("identificador usa o IP real, não o proxy do fim do x-forwarded-for", async () => {
   let seen: Record<string, unknown> = {};
   const spy: RateLimitDeps = {
     rpc: (_fn, args) => {

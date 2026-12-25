@@ -13,10 +13,6 @@ export const ALLOWED_SECRET_NAMES: ReadonlySet<string> = new Set([
   'EXTERNAL_CRM_URL',
   'EXTERNAL_CRM_SERVICE_ROLE_KEY',
   'EXTERNAL_CRM_ANON_KEY',
-  'BITRIX24_WEBHOOK_URL',
-  'BITRIX24_DOMAIN',
-  'BITRIX24_USER_ID',
-  'BITRIX24_TOKEN',
   'N8N_BASE_URL',
   'N8N_API_KEY',
   'MCP_SHARED_SECRET',
@@ -33,7 +29,7 @@ export const ALLOWED_SECRET_NAMES: ReadonlySet<string> = new Set([
   // responde 503 "dp_nao_configurado".
   'EXTERNAL_DP_URL',
   'EXTERNAL_DP_SERVICE_ROLE_KEY',
-  // Promo Champions (CRM interno, sucessor do Bitrix24). Espelho do backend:
+  // Promo Champions (CRM interno). Espelho do backend:
   // o quote-sync-promo-champions resolve estas duas via resolveCredential().
   'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL',
   'QUOTE_SYNC_API_KEY',
