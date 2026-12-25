@@ -14,7 +14,6 @@ import {
   QuoteApprovalPage,
   PublicQuoteApprovalPage,
   PublicKitPage,
-  PublicCollectionPage,
 } from './lazy-pages';
 import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
 
@@ -72,10 +71,6 @@ export const publicRoutes = (
         policy e gatilhos em produção, mas nenhuma rota consumia o token:
         todo link gerado caía em página não encontrada. */}
     <Route path="/kit/:token" element={<PublicKitPage />} />
-    {/* Colecao compartilhada — o vendedor publica pelo botao "Compartilhar"
-        em CollectionDetailHeader e o cliente abre sem login. A autorizacao e a
-        RLS por share_token; ver usePublicCollection. */}
-    <Route path="/colecao-publica/:token" element={<PublicCollectionPage />} />
     <Route
       path="/magazine/print"
       element={
