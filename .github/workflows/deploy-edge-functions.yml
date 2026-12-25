@@ -11,7 +11,7 @@ on:
   workflow_call:
     inputs:
       function_name:
-        description: 'Uma função ou várias separadas por vírgula — uma aprovação só (vazio = todas)'
+        description: 'Nome de uma função específica (vazio = todas)'
         required: false
         type: string
         default: ''
@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       function_name:
-        description: 'Uma função ou várias separadas por vírgula — uma aprovação só (vazio = todas)'
+        description: 'Nome de uma função específica (vazio = todas)'
         required: false
         type: string
       dry_run:
@@ -101,25 +101,17 @@ jobs:
               echo "$JSON" | jq -r '.[]' | sed 's/^/- /'
             } >> "$GITHUB_STEP_SUMMARY"
           elif [[ -n "$FUNCTION_NAME" ]]; then
-            # Lista por vírgula: um run por função pede uma aprovação para cada.
-            mapfile -t FNS < <(tr ',' '\n' <<< "$FUNCTION_NAME" | tr -d '[:blank:]' | sed '/^$/d' | sort -u)
-            if [[ "${#FNS[@]}" -eq 0 ]]; then
-              echo "❌ function_name sem nenhum nome de função" >&2
+            FN="$FUNCTION_NAME"
+            if [[ ! -d "$FN" ]]; then
+              echo "❌ Pasta $FN não existe em supabase/functions/" >&2
               exit 1
             fi
-            for FN in "${FNS[@]}"; do
-              if [[ ! "$FN" =~ ^[a-z0-9][a-z0-9-]*$ ]]; then
-                echo "❌ Nome de função inválido: $FN" >&2
-                exit 1
-              fi
-              if [[ ! -f "$FN/index.ts" ]]; then
-                echo "❌ $FN não existe em supabase/functions/ ou não tem index.ts" >&2
-                exit 1
-              fi
-            done
-            JSON=$(printf '%s\n' "${FNS[@]}" | jq -R . | jq -sc .)
-            echo "functions=$JSON" >> "$GITHUB_OUTPUT"
-            echo "count=${#FNS[@]}" >> "$GITHUB_OUTPUT"
+            if [[ ! -f "$FN/index.ts" ]]; then
+              echo "❌ $FN não tem index.ts" >&2
+              exit 1
+            fi
+            echo "functions=[\"$FN\"]" >> "$GITHUB_OUTPUT"
+            echo "count=1" >> "$GITHUB_OUTPUT"
           elif [[ "$EVENT_NAME" == "push" ]]; then
             # E63 (plano de 100): antes, todo push redeployava as ~108
             # funções — destruía o sinal "atualizada há X" que expôs o
