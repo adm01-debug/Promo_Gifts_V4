@@ -43,11 +43,13 @@ São usados em workflows de E2E/integração que **não fazem parte do Gate Fina
 | `E2E_USER_PASSWORD` | DevOps | Repo | Anual | Senha do usuário comprador padrão — 45 refs em workflows de E2E/integração |
 | `E2E_ADMIN_EMAIL` | DevOps | Repo | Anual | Usuário administrador de testes — deploy-gates.yml, e2e-cart-*.yml (13 refs) |
 | `E2E_ADMIN_PASSWORD` | DevOps | Repo | Anual | Senha do admin de testes — 13 refs |
+| `E2E_ADMIN_TOTP_SECRET` | DevOps | Repo | Ao recadastrar o MFA | Segredo base32 do fator TOTP do admin de testes (AdminRoute exige AAL2) — `e2e-prova-orfaos-a.yml` |
 | `E2E_SELLER_EMAIL` | DevOps | Repo | Anual | Opcional: usuário vendedor de testes para `loginAs('seller')` — e2e.yml, e2e-cart.yml (7 refs). Ausente → fallback para `E2E_USER_EMAIL` (papel vendedor) |
 | `E2E_SELLER_PASSWORD` | DevOps | Repo | Anual | Opcional: senha do vendedor de testes — e2e.yml, e2e-cart.yml (7 refs). Ausente → fallback para `E2E_USER_PASSWORD` |
 | `E2E_CLEANUP_TOKEN` | DevOps | Repo + Supabase Edge | Semestral | Token dedicado do cleanup escopado — `e2e-quotes.yml` e função `e2e-cleanup`; o valor do repo deve corresponder ao secret runtime da Edge |
 | `E2E_DEV_EMAIL` | DevOps | Repo | Anual | Usuário developer (edge-integration-all.yml) — 1 ref |
 | `E2E_DEV_PASSWORD` | DevOps | Repo | Anual | Senha do developer de testes — 1 ref |
+| `E2E_DEV_TOTP_SECRET` | DevOps | Repo | Ao recadastrar o MFA | Segredo base32 do fator TOTP do developer de testes (DevRoute exige AAL2) — `e2e-prova-orfaos-a.yml` |
 | `SUPABASE_TEST_BYPASS_TOKEN` | DevOps | Repo | Semestral | Token de bypass de segurança para testes de carga/stress — `ci-freight-quality.yml` (1 ref), `scripts/massive-load-test.mjs`, `scripts/fuzz-testing.mjs`, `scripts/stress-burst.mjs`, `scripts/freight-quest-load-test.mjs`. **Deve ser o segredo mais controlado do repo** — contorna regras RLS em ambiente de teste |
 | `TEST_ADMIN_PASSWORD` | DevOps | Repo | Anual | Senha do usuário admin para testes de integração — `ci.yml` (1 ref); opcional, job pulado se não configurado |
 | `TEST_SELLER_PASSWORD` | DevOps | Repo | Anual | Senha do usuário vendedor para testes de integração — `ci.yml` (1 ref); opcional, job pulado se não configurado |
