@@ -39,11 +39,16 @@ const fromFileArg = argv.find((a) => a.startsWith('--from-file='));
 // NOTA: supabase_migrations.schema_migrations NÃO tem coluna `inserted_at`.
 // Colunas reais: version, statements, name, created_by, idempotency_key, rollback.
 // O filtro de ">24h" é feito em JS parseando os 14 dígitos do version (YYYYMMDDHHMMSS).
+// Sem LIMIT: o gate compara TODAS as versions aplicadas contra o log. Um corte
+// fixo de 200 linhas empurrava as versions antigas para fora quando o ledger
+// passava de 200 registros, e o gate acusava "sem recibo" para migrations que
+// TINHAM recibo (caso real 25/12/2026: 10 versions de 23/12 acusadas, todas com
+// recibo no log). A Management API p?ginada n?o aceita cursor aqui, ent?o a
+// consulta precisa ser completa; o resultado s? tem 1 coluna de texto curto.
 const SQL = `
   SELECT version::text
   FROM supabase_migrations.schema_migrations
-  ORDER BY version DESC
-  LIMIT 200;
+  ORDER BY version DESC;
 `.trim();
 
 /** Retorna true se version (formato YYYYMMDDHHMMSS, 14 dígitos) foi aplicada há >24h. */
