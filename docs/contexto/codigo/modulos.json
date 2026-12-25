@@ -9774,13 +9774,13 @@
   },
   {
    "modulo": "components/kit-library",
-   "arquivos": 9,
-   "testes": 4,
-   "linhas": 948,
+   "arquivos": 10,
+   "testes": 5,
+   "linhas": 1163,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 8,
+   "componentes": 9,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -9823,6 +9823,7 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
+    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "profiles",
@@ -9865,7 +9866,9 @@
    ],
    "diretos": {
     "edges": [],
-    "tabelas": [],
+    "tabelas": [
+     "kit_share_tokens"
+    ],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -9875,11 +9878,13 @@
    "depende_de_modulos": [
     "components/ui",
     "hooks/kit-builder",
+    "integrations/supabase",
     "lib",
     "lib/kit-builder"
    ],
    "pacotes_externos": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
    ]
   },
   {
@@ -10575,6 +10580,7 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
+    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -12153,6 +12159,7 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
+    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -18221,6 +18228,7 @@
     "pages/dev",
     "pages/freight",
     "pages/kit-builder",
+    "pages/kits",
     "pages/magazine",
     "pages/magic-up",
     "pages/mockups",
@@ -23290,6 +23298,56 @@
    ]
   },
   {
+   "modulo": "hooks/kits",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 121,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useMarkKitViewed",
+    "usePublicKit"
+   ],
+   "hooks_definidos": [
+    "useMarkKitViewed",
+    "usePublicKit"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_SENTRY_DSN",
+    "VITE_SENTRY_ENVIRONMENT",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL",
+    "VITE_VERCEL_GIT_COMMIT_SHA"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages/kits"
+   ],
+   "depende_de_modulos": [
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
    "modulo": "hooks/legal",
    "arquivos": 1,
    "testes": 0,
@@ -26492,6 +26550,7 @@
     "components/intelligence",
     "components/inventory",
     "components/kit-builder",
+    "components/kit-library",
     "components/layout",
     "components/mockup",
     "components/pricing",
@@ -27232,6 +27291,7 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
+    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -27552,6 +27612,7 @@
     "hooks/intelligence",
     "hooks/inventory",
     "hooks/kit-builder",
+    "hooks/kits",
     "hooks/mockup",
     "hooks/products",
     "hooks/quotes",
@@ -27587,6 +27648,7 @@
     "pages/crm",
     "pages/dev",
     "pages/kit-builder",
+    "pages/kits",
     "pages/magazine",
     "pages/magic-up",
     "pages/mockups",
@@ -30743,7 +30805,7 @@
    "modulo": "lib/rbac",
    "arquivos": 2,
    "testes": 1,
-   "linhas": 1386,
+   "linhas": 1415,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -35742,6 +35804,7 @@
    "testes": 2,
    "linhas": 774,
    "itens_menu": [
+    "CRM interno — lista de negócios (substituto do Bitrix24)",
     "Negócios"
    ],
    "telas": [
@@ -36791,7 +36854,7 @@
    "modulo": "pages/kit-builder",
    "arquivos": 5,
    "testes": 3,
-   "linhas": 1844,
+   "linhas": 1859,
    "itens_menu": [
     "Meus Kits"
    ],
@@ -37174,6 +37237,7 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
+    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -37322,6 +37386,60 @@
     "lucide-react",
     "react-router-dom",
     "sonner"
+   ]
+  },
+  {
+   "modulo": "pages/kits",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 241,
+   "itens_menu": [
+    "Kit de demonstração compartilhado por link (público)"
+   ],
+   "telas": [
+    "/kit/:token"
+   ],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useMarkKitViewed",
+    "usePublicKit"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "MODE",
+    "PROD",
+    "VITE_SENTRY_DSN",
+    "VITE_SENTRY_ENVIRONMENT",
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL",
+    "VITE_VERCEL_GIT_COMMIT_SHA"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "routes"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks/kits",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom"
    ]
   },
   {
@@ -40901,7 +41019,7 @@
    "modulo": "routes",
    "arquivos": 10,
    "testes": 3,
-   "linhas": 1273,
+   "linhas": 1280,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -41279,6 +41397,7 @@
     "useMagicUpGeneration",
     "useMagicUpState",
     "useMappingSuppliers",
+    "useMarkKitViewed",
     "useMarkQuoteViewed",
     "useMarketIntelligenceMacro",
     "useMarketingOptions",
@@ -41447,6 +41566,7 @@
     "usePromoSalesRanking",
     "usePropertyDefinitionOptions",
     "usePublicContract",
+    "usePublicKit",
     "usePublicQuote",
     "usePublicoAlvoOptions",
     "usePulseBarStatus",
@@ -41807,6 +41927,7 @@
     "kit_comments",
     "kit_component_types",
     "kit_quote_requests",
+    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "login_attempts",
@@ -42204,6 +42325,7 @@
     "pages/dev",
     "pages/freight",
     "pages/kit-builder",
+    "pages/kits",
     "pages/magazine",
     "pages/mockups",
     "pages/orders",
@@ -42223,7 +42345,7 @@
   {
    "modulo": "routes/__tests__",
    "arquivos": 0,
-   "testes": 2,
+   "testes": 3,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

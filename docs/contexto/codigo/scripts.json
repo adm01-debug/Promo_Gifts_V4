@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 297,
+ "total": 306,
  "scripts": [
   {
    "arquivo": ".github/scripts/e2e-relevance.mjs",
@@ -1007,7 +1007,7 @@
   {
    "arquivo": "scripts/check-migration-receipts.mjs",
    "descricao": "* check-migration-receipts.mjs (P200-E055)",
-   "linhas": 270,
+   "linhas": 330,
    "env": [],
    "npm_scripts": [
     "check:migration-receipts"
@@ -1190,7 +1190,7 @@
   {
    "arquivo": "scripts/check-policies-baseline.mjs",
    "descricao": "* check-policies-baseline.mjs",
-   "linhas": 616,
+   "linhas": 661,
    "env": [
     "SUPABASE_PROJECT_REF"
    ],
@@ -2389,6 +2389,15 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/gen-ledger-first-seen.mjs",
+   "descricao": "* gen-ledger-first-seen.mjs",
+   "linhas": 165,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/gen-migrations-readme.mjs",
    "descricao": "Categorize por tipo de prefixo Distribuição mensal (yyyymm → count)",
    "linhas": 162,
@@ -2960,6 +2969,78 @@
    "workflows": [
     "contexto.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/bootstrap.sql",
+   "descricao": null,
+   "linhas": 111,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/chain.py",
+   "descricao": "Replay da cadeia historica inteira: banco limpo -> todas as migrations em ordem. objetos que a cadeia nao declara  -> precisam de uma migration de bootstrap;",
+   "linhas": 119,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/extra.sql",
+   "descricao": null,
+   "linhas": 25,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/paths.py",
+   "descricao": "Caminhos do harness. Sobrescreva por variavel de ambiente.\"\"\"",
+   "linhas": 13,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": true
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/rebuild.py",
+   "descricao": "Prova de reconstrucao: banco limpo -> baseline -> migrations posteriores ao baseline. extensoes que o Supabase gerenciado tem e um PostgreSQL stock nao: nao sao",
+   "linhas": 72,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/start-cluster.sh",
+   "descricao": "Sobe um cluster PostgreSQL local descartavel para o replay das migrations. Nao toca em nenhum banco Supabase. Roda como root (precisa de `su postgres`).",
+   "linhas": 30,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/supply.py",
+   "descricao": "Supridor que le definicoes canonicas do banco `truth` (baseline aplicado).\"\"\"",
+   "linhas": 101,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/truth.py",
+   "descricao": "Cria o banco `truth`: o baseline aplicado num banco limpo.",
+   "linhas": 54,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {

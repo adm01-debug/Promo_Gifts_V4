@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `06ac42051d` · branch `main` · 2026-12-25 14:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `08a2b671a4` · branch `main` · 2026-12-25 17:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -8,9 +8,9 @@
 `admin`, `agent`, `agente`, `anon`, `assistant`, `cancelled`, `completed`, `coordenador`, `denied`, `desconhecido`, `dev`, `failed`, `function`, `granted`, `manager`, `member`, `owner`, `pending`, `perm`, `public`, `r`, `role`, `running`, `skipped`, `string`, `success`, `supervisor`, `system`, `user`, `vendedor`
 
 - Tabelas de perfil/permissão: `organization_members`, `permissions`, `product_group_members`, `product_similarity_group_members`, `role_migration_batches`, `role_migration_items`, `role_permissions`, `roles`, `user_roles`
-- Colunas de perfil: `ai_usage_quotas.role` (public.app_role USING role::public.app_role USING role::public.app_role NOT NULL UNIQUE), `profiles.role` (text CHECK (role IN ('admin','manager','sales','seller'))), `conversation_event_history.role` ("text" NOT NULL), `expert_messages.role` (text NOT NULL DEFAULT 'user'), `role_permissions.role` (app_role NOT NULL), `user_roles.role` (text NOT NULL), `client_contacts.role` (TEXT)
+- Colunas de perfil: `ai_usage_quotas.role` (public.app_role USING role::public.app_role USING role::public.app_role NOT NULL UNIQUE), `profiles.role` (text CHECK (role IN ('admin','manager','sales','seller'))), `conversation_event_history.role` ("text" NOT NULL), `expert_messages.role` (text NOT NULL DEFAULT 'user'), `role_permissions.role` (app_role NOT NULL), `user_roles.role` (text NOT NULL), `client_contacts.role` (TEXT), `acesso_papeis.papel` (text not null), `tarefa_papeis_vagos.papel` (text not null)
 - Claims do JWT usados em políticas/funções: `aal`, `role`, `user_metadata`
-- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `06`): `can_access_quote`, `can_approve_discount`, `can_view_all_sales`, `current_user_role`, `fn_product_active_for_rls`, `get_user_org_ids`, `has_org_role`, `has_role`, `is_admin`, `is_admin_or_above`, `is_admin_strict`, `is_coord_or_above`, `is_dev`, `is_kit_collaborator`, `is_kit_owner`, `is_manager_or_admin`, `is_org_owner_or_admin`, `is_supervisor_or_above`, `org_has_any_members`, `uid`, `user_is_org_member`
+- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `06`): `acesso_meu_colaborador_id`, `can_access_quote`, `can_approve_discount`, `can_view_all_sales`, `current_user_role`, `fn_product_active_for_rls`, `foldername`, `get_user_org_ids`, `has_org_role`, `has_role`, `is_admin`, `is_admin_or_above`, `is_admin_strict`, `is_coord_or_above`, `is_dev`, `is_kit_collaborator`, `is_kit_owner`, `is_manager_or_admin`, `is_org_owner_or_admin`, `is_supervisor_or_above`, `jwt`, `org_has_any_members`, `role`, `tarefas_meu_colaborador_id`, `tarefas_pode`, `tarefas_pode_na_tarefa`, `tarefas_pode_ver_quadro`, `uid`, `user_is_org_member`
 
 ## Configuração de auth (supabase/config.toml)
 
@@ -78,6 +78,10 @@
 | `_tam` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `access_blocked_log` | enabled | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | — | — |
 | `access_security_settings` | enabled | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — |
+| `acesso_auditoria` | enabled | authenticated: false<br>service_role: true | service_role: true | service_role: true | service_role: true |
+| `acesso_delegacao` | enabled | authenticated: para_colaborador = public.acesso_meu_colaborador_id() or de_colaborador = public.acesso_meu_colaborador_id()<br>service_role: true | service_role: true | service_role: true | service_role: true |
+| `acesso_papeis` | enabled | authenticated: colaborador_id = public.acesso_meu_colaborador_id()<br>service_role: true | service_role: true | service_role: true | service_role: true |
+| `acesso_usuario` | enabled | authenticated: user_id = auth.uid() or auth_user_id = auth.uid()<br>authenticated: time_id is not null and time_id = (select x.time_id from public.acesso_usuario x where x.user_id = auth.uid() or x.auth_user_<br>service_role: true | service_role: true | authenticated: user_id = auth.uid() or auth_user_id = auth.uid()<br>service_role: true | service_role: true |
 | `achievements` | enabled | — | — | — | — |
 | `admin_audit_log` | enabled | authenticated: is_admin_strict(auth.uid()) OR is_dev(auth.uid()) | authenticated: is_admin_strict(auth.uid()) OR is_dev(auth.uid()) | — | — |
 | `admin_audit_log_y2025m12` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -130,6 +134,10 @@
 | `audit_log_gravacao` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `audit_logs` | enabled | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'dev'::public.app_role)) | — | — | — |
 | `audit_trail` | enabled | public: true | — | — | — |
+| `auth.identities` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `auth.mfa_factors` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `auth.refresh_tokens` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `auth.sessions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `auth.users` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `auth_login_attempts` | enabled | — | — | — | — |
 | `auto_tag_rules` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -164,6 +172,8 @@
 | `cf_recon.metric_snapshot` | enabled | — | — | — | — |
 | `cf_recon.remediation` | enabled | — | — | — | — |
 | `cf_recon_inflight` | enabled | — | — | — | — |
+| `chave_mestra_alvo` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
+| `chave_mestra_registro` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
 | `city_whitelist` | enabled | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) | authenticated: is_admin_or_above((SELECT auth.uid())) |
 | `classification_audit.category_suggestions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `classify_functions_registry` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -193,6 +203,7 @@
 | `contact_emails` | enabled | — | — | — | — |
 | `contact_phones` | enabled | — | — | — | — |
 | `content_articles` | enabled | anon, authenticated: status = 'published' AND is_deleted = false | authenticated: author_id = (SELECT auth.uid()) | authenticated: author_id = (SELECT auth.uid()) | authenticated: author_id = (SELECT auth.uid()) |
+| `contratos_produzidos` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
 | `conversation_audit_logs` | enabled | authenticated: (public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'manager'::public.app_role))<br>authenticated: (auth.uid() = user_id) | authenticated: (auth.uid() = user_id) | — | — |
 | `conversation_delivery_status` | enabled | — | — | — | — |
 | `conversation_event_history` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.conversation_audit_logs cal WHERE cal.id = conversation_event_history.conversation_id AND ( cal | authenticated: (EXISTS ( SELECT 1 FROM public.conversation_audit_logs WHERE ((conversation_audit_logs.id = conversation_event_history.conver | — | — |
@@ -202,6 +213,8 @@
 | `cover_materials` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `cover_types` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `crm_callback_events` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.profiles WHERE user_id = auth.uid() AND role IN ('admin', 'manager') )<br>authenticated: external_quote_id IN ( SELECT id FROM public.quotes WHERE seller_id = auth.uid() )<br>authenticated: has_role((SELECT auth.uid()), 'admin'::app_role) | — | — | — |
+| `cron.job` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `cron.job_run_details` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `cron_job_timeout_map` | enabled | — | — | — | — |
 | `cron_watchdog_log` | enabled | — | — | — | — |
 | `custom_kits` | enabled | authenticated: public.is_admin(auth.uid())<br>authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid()))<br>public: user_id = (SELECT auth.uid()) OR public.is_coord_or_above((SELECT auth.uid())) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid()))<br>authenticated: user_id = (SELECT auth.uid()) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid()))<br>public: user_id = (SELECT auth.uid()) OR public.is_coord_or_above((SELECT auth.uid())) | authenticated: ((user_id = auth.uid()) OR public.is_admin(auth.uid())) |
@@ -218,6 +231,10 @@
 | `enriched_contacts` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `enrichment_log` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `entity_versions` | enabled | — | — | — | — |
+| `evento_destinos` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
+| `evento_inbox` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
+| `evento_inbox_erros` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
+| `evento_publicacao_falha` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
 | `expert_conversations` | enabled | — | — | — | — |
 | `expert_messages` | enabled | — | — | — | — |
 | `external_connections` | forced | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) |
@@ -301,33 +318,16 @@
 | `mcp_kv` | enabled | — | — | — | — |
 | `mcp_sessions` | enabled | service_role: true | service_role: true | service_role: true | service_role: true |
 | `medallion_coverage_snapshots` | enabled | — | — | — | — |
+| `mfa_exemptions` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role)<br>authenticated: user_id = auth.uid() | — | — | — |
 | `mockup_approval_links` | não encontrado | anon: is_active = true | sem RLS | sem RLS | sem RLS |
 | `mockup_credit_transactions` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `mockup_credits` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `mockup_drafts` | enabled | — | — | — | — |
-| `mockup_generation_jobs` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `mockup_prompt_configs` | enabled | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) |
-| `mockup_prompt_history` | enabled | public: public.is_admin(auth.uid()) | public: public.is_admin(auth.uid()) | — | — |
-| `mockup_templates` | enabled | public: (auth.uid() = user_id) | public: (auth.uid() = user_id) | public: (auth.uid() = user_id) | public: (auth.uid() = user_id) |
-| `mockups` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `navigation_analytics` | enabled | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | — | — |
-| `ncm_codes` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `notebook_features` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `notification_preferences` | enabled | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id | public: ( SELECT auth.uid()) = user_id<br>public: auth.uid() = user_id |
-| `notification_templates` | não encontrado | authenticated: is_supervisor_or_above((SELECT auth.uid())) | sem RLS | sem RLS | sem RLS |
-| `notifications` | enabled | public: auth.uid() = user_id | public: true | public: auth.uid() = user_id | public: auth.uid() = user_id |
-| `ops_grant_audit` | enabled | PUBLIC: FALSE | PUBLIC: FALSE | PUBLIC: FALSE | PUBLIC: FALSE |
-| `optimization_logs` | enabled | public: true | — | — | — |
-| `optimization_queue` | enabled | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) | authenticated: public.is_dev(auth.uid()) |
-| `optimization_queue_runs` | enabled | — | — | — | — |
-| `order_history` | enabled | — | — | — | — |
-| `order_item_personalizations` | enabled | public: (EXISTS ( SELECT 1 FROM (public.order_items oi JOIN public.orders o ON ((o.id = oi.order_id))) WHERE ((oi.id = order_item_personaliz | — | — | — |
-| `order_items` | enabled | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.client_id = auth.uid() <br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.created_by = auth.uid()<br>authenticated: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL<br>public: EXISTS ( SELECT 1 FROM public.orders o WHERE o.id = order_items.order_id AND public.user_is_org_member(o.organization_id) ) | authenticated: EXISTS ( SELECT 1 FROM orders o WHERE o.id = order_items.order_id AND ( o.seller_id = auth.uid() OR o.organization_id IN (SEL |
-| … +212 linhas — lista completa em `context.json` | | | | | |
+| … +258 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 1123 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 1142 arquivo(s)
 
 - `_resgate/2026-12-14/rlguard.ts`
 - `auditoria-supabase/propostas/P01_rls_restrictive_correcao.sql`
@@ -407,6 +407,7 @@
 - `scripts/massive-load-test.mjs`
 - `scripts/observability-check.mjs`
 - `scripts/regras_negocio/generate.py`
+- `scripts/replay-migration-chain/bootstrap.sql`
 - `scripts/simulate-quote-rpc-proposals.mjs`
 - `scripts/stress-burst.mjs`
 - `scripts/supabase-read-only-query.mjs`
@@ -454,6 +455,8 @@
 - `supabase/functions/_shared/external-db-telemetry.ts`
 - `supabase/functions/_shared/kill_switch.ts`
 - `supabase/functions/_shared/log-safety.ts`
+- `supabase/functions/_shared/promo-tarefas/bancoSupabase.ts`
+- `supabase/functions/_shared/promo-tarefas/eventos.ts`
 - `supabase/functions/_shared/rate-limit-guard.ts`
 - `supabase/functions/_shared/rate-limiter.ts`
 - `supabase/functions/_shared/security.ts`
@@ -476,14 +479,18 @@
 - `supabase/functions/cleanup-novelties/index.ts`
 - `supabase/functions/collections-watcher/index.ts`
 - `supabase/functions/commemorative-dates/index.ts`
-- `supabase/functions/comparison-price-watcher/index.ts`
-- `supabase/functions/connection-tester/index.ts`
-- `supabase/functions/connections-auto-test/index.ts`
-- … +973 (lista completa em `context.json`)
+- … +992 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
 - `_can_act_on_behalf_of_others`
+- `acesso_auditar`
+- `acesso_chefe_id`
+- `acesso_meu_colaborador_id`
+- `acesso_meus_papeis`
+- `acesso_minha_conta_id`
+- `acesso_pode`
+- `acesso_tem_papel`
 - `acquire_ai_quota`
 - `add_product_novelty`
 - `admin_revoke_user_sessions`
@@ -561,6 +568,21 @@
 - `enforce_seller_id_owner`
 - `enforce_user_id_owner`
 - `enqueue_optimization`
+- `evento_inbox_ao_receber`
+- `evento_inbox_processar`
+- `eventos_cron_valido`
+- `eventos_destino_ativar`
+- `eventos_destino_salvar`
+- `eventos_finalizar`
+- `eventos_publicar`
+- `eventos_receber`
+- `eventos_reenfileirar`
+- `eventos_reenviar_janela`
+- `eventos_reprocessar_entrada`
+- `eventos_republicar_sem_destino`
+- `eventos_reservar_lote`
+- `eventos_rota_testar`
+- `eventos_segredo_destino`
 - `execute_role_migration_batch`
 - `expire_stale_password_reset_requests`
 - `fill_integration_credential_metadata`
@@ -1059,6 +1081,7 @@
 - `process_spot_products`
 - `process_supplier_product`
 - `process_supplier_products_batch`
+- `promo_tarefas_agenda_saude`
 - `purge_edge_invocations_old`
 - `purge_expired_security_data`
 - `purge_favorite_trash_old`
@@ -1071,6 +1094,7 @@
 - `record_schema_drift_result`
 - `refresh_all_materialized_views`
 - `registrar_entrada_estoque`
+- `registrar_envio_orcamento`
 - `registrar_saida_estoque`
 - `release_webhook_delivery_lock`
 - `repair_ownership_orphans`
@@ -1100,6 +1124,57 @@
 - `sync_external_connections_from_credentials`
 - `sync_quote_discount_approval`
 - `sync_user_org_to_org_members`
+- `tarefas_abrir_papel_vago`
+- `tarefas_api_atualizar`
+- `tarefas_api_listar`
+- `tarefas_aplicar_acesso`
+- `tarefas_aplicar_carteira`
+- `tarefas_aplicar_colaborador`
+- `tarefas_avaliar_condicao`
+- `tarefas_avaliar_folha`
+- `tarefas_condicao_data`
+- `tarefas_conferir_checklist`
+- `tarefas_conferir_coluna`
+- `tarefas_conferir_fechamento`
+- `tarefas_config`
+- `tarefas_cronometro`
+- `tarefas_disponivel`
+- `tarefas_eh_dia_util`
+- `tarefas_fechar_papeis_preenchidos`
+- `tarefas_horas_uteis_entre`
+- `tarefas_meu_colaborador_id`
+- `tarefas_modelo_aviso_aprovar`
+- `tarefas_modelo_aviso_ligar`
+- `tarefas_modelo_aviso_salvar`
+- `tarefas_ocupantes`
+- `tarefas_pode`
+- `tarefas_pode_aprovar_aviso`
+- `tarefas_pode_configurar`
+- `tarefas_pode_configurar_algum`
+- `tarefas_pode_mudar_prazo`
+- `tarefas_pode_na_tarefa`
+- `tarefas_pode_no_anexo`
+- `tarefas_pode_ver_quadro`
+- `tarefas_prazo_horas_uteis`
+- `tarefas_processar_evento`
+- `tarefas_publicar_ponte`
+- `tarefas_registrar_evento`
+- `tarefas_regra_remover`
+- `tarefas_regra_salvar`
+- `tarefas_resolver_responsavel`
+- `tarefas_robo_acao`
+- `tarefas_robo_antes_de_gravar`
+- `tarefas_robo_enfileirar`
+- `tarefas_robo_executar`
+- `tarefas_robo_guardar_versao`
+- `tarefas_robo_ligar`
+- `tarefas_robo_salvar`
+- `tarefas_robos_disparar`
+- `tarefas_robos_disparar_comentario`
+- `tarefas_robos_reprocessar`
+- `tarefas_robos_rodar`
+- `tarefas_rodizio_escolher`
+- `tarefas_varrer_atrasos`
 - `tg_ip_access_control_set_updated_at`
 - `tg_order_items_set_updated_at`
 - `trg_auto_revoke_mcp_on_role_loss`
@@ -1162,6 +1237,8 @@
 - `magazine-reader-state-read`
 - `magazine-reader-state-write`
 - `magazine-import-local`
+- `eventos-inbox`
+- `eventos-despachante`
 
 ## Rotas protegidas no front
 
@@ -1181,16 +1258,16 @@ Middleware matcher (Next.js): nenhum
 | grant | PUBLIC, anon | execute | `fn_audit_role_changes`, `fn_auto_classify_kit_product`, `fn_auto_classify_packing`, `fn_auto_classify_product_image`, `fn_auto_criar_equivalencia_spot`, `fn_auto_link_eco_material`, `fn_auto_link_feminine_color`, `fn_auto_set_same_supplier`, `fn_auto_vincular_cor_variante`, `fn_block_unauthorized_product_deactivation`, `fn_category_copywriting_updated`, `fn_color_equiv_clear_primary_on_inactive`, `fn_color_equiv_ensure_primary`, `fn_color_equiv_ensure_primary_stmt`, `fn_cor_generate_slug` … +93 |
 | grant | PUBLIC, anon, authenticated | execute | `deactivate_products` |
 | grant | anon | all | `fn_backfill_product_attributes_safe` |
-| grant | anon | execute | `get_quote_token_by_value`, `submit_quote_response`, `fn_should_apply_kill_switch`, `fn_log_search_analytics`, `is_org_owner_or_admin`, `is_org_owner_or_admin`, `mcp_kv_get`, `mcp_kv_set`, `mcp_kv_try_lock`, `fn_get_reposicao_listing`, `fn_get_reposicao_metrics`, `fn_get_replenishment_stats`, `fn_xbz_enqueue_videos`, `get_favorite_list_counts`, `get_favorite_list_counts` … +70 |
+| grant | anon | execute | `get_quote_token_by_value`, `submit_quote_response`, `fn_should_apply_kill_switch`, `fn_log_search_analytics`, `is_org_owner_or_admin`, `is_org_owner_or_admin`, `mcp_kv_get`, `mcp_kv_set`, `mcp_kv_try_lock`, `fn_get_reposicao_listing`, `fn_get_reposicao_metrics`, `fn_get_replenishment_stats`, `fn_xbz_enqueue_videos`, `get_favorite_list_counts`, `get_favorite_list_counts` … +76 |
 | grant | anon | insert | `kill_switch_hits` |
 | grant | anon | insert, update, delete, references, trigger | `external_connections` |
 | grant | anon | maintain | `external_connections` |
 | grant | anon | select | `system_kill_switches`, `products`, `products`, `products`, `public`, `somarcas_catalogo_publico`, `somarcas_catalogo_publico`, `analytics.mv_product_compositions`, `discount_approval_requests`, `discount_approval_requests`, `category_icons`, `discount_approval_requests`, `workspace_notifications`, `discount_approval_requests`, `workspace_notifications` … +86 |
 | grant | anon | select, insert, update | `magazine_reader_state` |
 | grant | anon | select, insert, update, delete, references, trigger | `mockup_approval_links` |
-| grant | anon, authenticated | execute | `check_login_rate_limit`, `get_public_schema_signatures`, `get_catalog_bestseller_page`, `get_catalog_bestseller_ids`, `get_catalog_bestseller_page`, `fn_get_product_intelligence_all`, `fn_get_all_leaf_categories`, `get_catalog_bestseller_page`, `get_promo_sales_ranking`, `get_catalog_bestseller_page`, `get_catalog_bestseller_page`, `fn_get_reposicao_listing`, `get_catalog_bestseller_page`, `get_promo_sales_90d_by_product`, `fn_get_similar_products` … +3 |
+| grant | anon, authenticated | execute | `check_login_rate_limit`, `get_public_schema_signatures`, `get_catalog_bestseller_page`, `get_catalog_bestseller_ids`, `get_catalog_bestseller_page`, `fn_get_product_intelligence_all`, `fn_get_all_leaf_categories`, `get_catalog_bestseller_page`, `get_promo_sales_ranking`, `get_catalog_bestseller_page`, `get_catalog_bestseller_page`, `fn_get_reposicao_listing`, `get_catalog_bestseller_page`, `get_promo_sales_90d_by_product`, `fn_get_similar_products` … +5 |
 | grant | anon, authenticated | insert | `password_reset_requests` |
-| grant | anon, authenticated | select | `v_products_public`, `v_products_public`, `v_suppliers_public`, `system_settings`, `video_sim_results`, `product_novelties`, `v_product_active_badge`, `v_product_active_badge`, `v_product_active_badge`, `v_products_public`, `v_catalog_stats`, `mv_product_leaf_category`, `mv_product_leaf_category`, `v_catalog_stats`, `category_ancestors` … +28 |
+| grant | anon, authenticated | select | `v_products_public`, `v_products_public`, `v_suppliers_public`, `system_settings`, `video_sim_results`, `product_novelties`, `v_product_active_badge`, `v_product_active_badge`, `v_product_active_badge`, `v_products_public`, `v_catalog_stats`, `mv_product_leaf_category`, `mv_product_leaf_category`, `v_catalog_stats`, `category_ancestors` … +29 |
 | grant | anon, authenticated | usage, select | `kill_switch_hits_id_seq` |
 | grant | anon, authenticated, service_role | execute | `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `fn_super_filtro_product_ids`, `fn_super_filtro_product_ids`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_ema_kpi_by_level`, `fn_super_filtro_product_ids`, `get_sitemap_public` … +17 |
 | grant | anon, authenticated, service_role | select | `system_kill_switches`, `vw_product_novelties_active`, `vw_novelties_home_highlights`, `vw_novelties_home_highlights`, `v_variant_sale_prices_public`, `v_products_min_price`, `v_print_area_techniques_public`, `v_product_properties_public`, `v_product_compositions_public`, `v_kit_component_media_public`, `v_tags_public`, `v_product_tags_public`, `v_personalization_techniques_public`, `v_color_nuances_public`, `v_kit_component_print_areas_public` … +8 |
@@ -1202,9 +1279,9 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | insert | `kill_switch_hits`, `system_error_logs`, `navigation_analytics`, `navigation_analytics`, `navigation_analytics`, `frontend_telemetry` |
 | grant | authenticated | insert, update | `step_up_challenges`, `step_up_tokens`, `step_up_audit_log` |
 | grant | authenticated | insert, update, delete | `collection_products`, `shipping_boxes` |
-| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `system_error_logs` … +83 |
+| grant | authenticated | select | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `user_token_revocations`, `collection_products`, `system_kill_switches`, `v_kill_switch_hits_summary`, `v_kill_switch_hits_summary`, `smoke_tests_runs`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `system_error_logs` … +89 |
 | grant | authenticated | select, delete | `kill_switch_hits` |
-| grant | authenticated | select, insert | `access_blocked_log`, `smoke_test_runs`, `admin_audit_log`, `admin_audit_log`, `catalog_analytics`, `audit_log`, `kit_quote_requests`, `consent_logs` |
+| grant | authenticated | select, insert | `access_blocked_log`, `smoke_test_runs`, `admin_audit_log`, `admin_audit_log`, `catalog_analytics`, `audit_log`, `kit_quote_requests`, `consent_logs`, `tarefa_checklist`, `tarefa_comentarios`, `tarefa_anexos` |
 | grant | authenticated | select, insert, update | `visual_search_feedback`, `shipping_boxes`, `kit_component_print_library`, `product_print_attributes` |
 | grant | authenticated | select, insert, update, delete | `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `user_2fa_settings`, `bitrix_clients`, `personalization_simulations`, `roles`, `ip_whitelist`, `city_whitelist`, `user_allowed_ips`, `companies`, `sales_goals`, `product_group_components`, `product_group_locations` … +15 |
 | grant | authenticated | select, update | `freight_settings`, `freight_settings` |
@@ -1213,8 +1290,8 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated, anon | select | `archive.color_analysis_staging`, `archive.import_staging_images`, `archive.scraper_images_staging`, `archive.sm_images_staging`, `archive.xbz_gallery_staging`, `color_analysis_staging`, `import_staging_images`, `scraper_images_staging`, `sm_images_staging`, `xbz_gallery_staging`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence`, `mv_product_intelligence`, `analytics.mv_product_intelligence` … +4 |
 | grant | authenticated, anon, service_role | select | `archive.v_import_staging_by_product`, `archive.v_import_staging_progress` |
 | grant | authenticated, service_role | all | `user_roles`, `order_items`, `admin_audit_log` |
-| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `get_web_vitals_regression`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix`, `audit_security_definer_acl`, `can_access_quote`, `audit_security_definer_acl`, `public`, `fn_pipeline_health`, `is_supervisor_or_above`, `is_admin`, `is_admin`, `is_dev`, `is_admin_strict` … +130 |
-| grant | authenticated, service_role | select | `vw_system_health_quick`, `vw_system_health_quick`, `mv_supplier_reliability`, `mv_supplier_reliability`, `mv_stock_velocity` |
+| grant | authenticated, service_role | execute | `fn_get_reposicao_variants_summary`, `get_web_vitals_regression`, `audit_ownership_orphans`, `audit_rls_coverage`, `audit_rls_matrix`, `audit_security_definer_acl`, `can_access_quote`, `audit_security_definer_acl`, `public`, `fn_pipeline_health`, `is_supervisor_or_above`, `is_admin`, `is_admin`, `is_dev`, `is_admin_strict` … +166 |
+| grant | authenticated, service_role | select | `vw_system_health_quick`, `vw_system_health_quick`, `mv_supplier_reliability`, `mv_supplier_reliability`, `mv_stock_velocity`, `vw_products_min_quantity` |
 | grant | authenticated, service_role | select, insert | `admin_audit_log` |
 | grant | authenticated, service_role | select, insert, update, delete | `user_roles`, `order_items` |
 | grant | authenticated, service_role, postgres | execute | `fn_supplier_risk_breakdown` |
@@ -1224,18 +1301,19 @@ Middleware matcher (Next.js): nenhum
 | grant | postgres, service_role | execute | `retry_failed_webhook_deliveries`, `cleanup_webhook_logs`, `auto_revoke_orphan_full_keys`, `fn_trigger_sync_descendants_count`, `prevent_category_loops`, `fn_rebuild_category_ancestors`, `fn_trigger_sync_category_ancestors`, `fn_reconcile_category_products_count`, `cleanup_webhook_logs` |
 | grant | postgres, service_role | select | `vault.decrypted_secrets`, `vault.secrets` |
 | grant | postgres, service_role, authenticated | execute | `fn_categories_health_check` |
-| grant | service_role | all | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `user_roles`, `order_items`, `admin_audit_log`, `admin_audit_log`, `visual_search_feedback`, `system_error_logs`, `public` … +67 |
+| grant | service_role | all | `quotes_inbound`, `webhook_inbound_dedupe`, `webhook_inbound_log`, `crm_callback_events`, `magazine_reader_state`, `magazines`, `magazine_items`, `magazine_templates`, `user_roles`, `order_items`, `admin_audit_log`, `admin_audit_log`, `visual_search_feedback`, `system_error_logs`, `public` … +71 |
 | grant | service_role | all privileges | `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation` |
-| grant | service_role | execute | `increment_webhook_dedupe_hit`, `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `get_edge_invoke_summary`, `purge_expired_step_up_artifacts`, `record_public_token_failure`, `public`, `get_edge_function_secret`, `get_edge_function_secret`, `check_edge_rate_limit`, `cleanup_expired_edge_rate_limits`, `record_schema_drift_result`, `fn_trigger_schema_drift_fetch`, `fn_compute_and_record_drift` … +258 |
-| grant | service_role | select | `slow_queries_view`, `v_ai_function_routing_effective`, `v_ai_function_routing_effective`, `archive`, `v_product_images_quality_gap`, `v_product_images_quality_gap`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_ai_function_routing_effective`, `v_supplier_freshness` … +6 |
+| grant | service_role | execute | `increment_webhook_dedupe_hit`, `claim_webhook_delivery`, `release_webhook_delivery_lock`, `cleanup_stale_webhook_locks`, `get_edge_invoke_summary`, `purge_expired_step_up_artifacts`, `record_public_token_failure`, `public`, `get_edge_function_secret`, `get_edge_function_secret`, `check_edge_rate_limit`, `cleanup_expired_edge_rate_limits`, `record_schema_drift_result`, `fn_trigger_schema_drift_fetch`, `fn_compute_and_record_drift` … +285 |
+| grant | service_role | select | `slow_queries_view`, `v_ai_function_routing_effective`, `v_ai_function_routing_effective`, `archive`, `v_product_images_quality_gap`, `v_product_images_quality_gap`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_cf_drift_dashboard`, `v_ai_function_routing_effective`, `v_supplier_freshness` … +12 |
 | grant | service_role | select, insert | `crm_seller_identity_links` |
 | grant | service_role | select, insert, delete | `webhook_request_nonces`, `app_vitals`, `consent_logs` |
-| grant | service_role | select, insert, update | `image_backfill_queue`, `e2e_cleanup_audit`, `supplier_freshness_config`, `supplier_freshness_alert_log` |
+| grant | service_role | select, insert, update | `image_backfill_queue`, `e2e_cleanup_audit`, `supplier_freshness_config`, `supplier_freshness_alert_log`, `contratos_produzidos` |
 | grant | service_role | select, insert, update, delete | `product_novelties`, `_cf_images_audit`, `_img_divergence_audit`, `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation`, `business_calendar`, `ai_insights_cache`, `ai_usage_logs`, `products`, `product_sync_logs` |
 | grant | service_role | select, insert, update, delete, references, trigger, truncate | `v_products_public` |
+| grant | service_role | usage | `acesso_auditoria_id_seq`, `evento_publicacao_falha_id_seq` |
 | grant | service_role, authenticated | execute | `record_mcp_access_violation`, `fn_sm_pipeline_health`, `fn_expire_novelties`, `fn_check_schema_signature_drift` |
 | grant | service_role, postgres | execute | `increment_webhook_stats`, `fn_supplier_freshness_check`, `fn_alerta_estoque_spot_parado`, `fn_alerta_estoque_fornecedor_parado` |
-| revoke | PUBLIC | all | `get_edge_invoke_summary`, `get_web_vitals_summary`, `get_web_vitals_regression`, `retry_failed_webhook_deliveries`, `cleanup_webhook_logs`, `set_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_auto_test_job_status`, `check_telemetry_regression`, `log_full_scope_grant`, `log_access_denied`, `record_dev_route_telemetry`, `auto_revoke_orphan_full_keys`, `log_rls_denial`, `audit_ownership_orphans` … +230 |
+| revoke | PUBLIC | all | `get_edge_invoke_summary`, `get_web_vitals_summary`, `get_web_vitals_regression`, `retry_failed_webhook_deliveries`, `cleanup_webhook_logs`, `set_connections_auto_test_interval`, `set_connection_failure_window_minutes`, `get_auto_test_job_status`, `check_telemetry_regression`, `log_full_scope_grant`, `log_access_denied`, `record_dev_route_telemetry`, `auto_revoke_orphan_full_keys`, `log_rls_denial`, `audit_ownership_orphans` … +234 |
 | revoke | PUBLIC | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `get_edge_function_secret`, `create_organization_with_owner`, `get_quote_token_by_value`, `submit_quote_response`, `get_public_schema_signatures`, `public`, `check_webhook_dedup`, `process_notifications_queue`, `process_notifications_queue`, `process_notifications_queue` … +54 |
 | revoke | PUBLIC | insert, update, delete, truncate, trigger, references | `anon_catalog_grant_audit_log`, `anon_catalog_grant_audit_log` |
 | revoke | PUBLIC | select | `vw_product_availability`, `extensions.pg_stat_statements`, `extensions.pg_stat_statements_info` |
@@ -1251,7 +1329,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon | delete, trigger, truncate | `supplier_products_raw` |
 | revoke | anon | delete, truncate | `products` |
 | revoke | anon | delete, update, trigger, references | `frontend_telemetry`, `frontend_telemetry` |
-| revoke | anon | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `create_organization_with_owner`, `get_quote_token_by_value`, `public`, `fn_purge_spr_history`, `fn_process_raw_v2`, `fn_dryrun_raw_v2`, `fn_purge_spr_history`, `reconcile_cf_image_status`, `fn_get_reposicao_listing`, `fn_get_replenishment_stats` … +45 |
+| revoke | anon | execute | `fn_magazine_public_token`, `public`, `can_access_quote`, `org_has_any_members`, `org_has_any_members`, `create_organization_with_owner`, `get_quote_token_by_value`, `public`, `fn_purge_spr_history`, `fn_process_raw_v2`, `fn_dryrun_raw_v2`, `fn_purge_spr_history`, `reconcile_cf_image_status`, `fn_get_reposicao_listing`, `fn_get_replenishment_stats` … +46 |
 | revoke | anon | insert, update, delete | `workspace_notifications`, `workspace_notifications`, `product_badge_definitions`, `color_synonym_map` |
 | revoke | anon | insert, update, delete, references, trigger | `external_connections` |
 | revoke | anon | insert, update, delete, truncate | `products` |
@@ -1261,7 +1339,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon | maintain | `external_connections` |
 | revoke | anon | select | `v_kill_switch_hits_summary`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `v_smoke_tests_latest_run`, `v_smoke_tests_trend`, `products`, `products`, `products`, `products`, `_asia_api_staging`, `_backup_produtos_padronizacao_20260604`, `ai_function_routing`, `ai_provider_quotas`, `ai_providers`, `ai_routing_decisions` … +92 |
 | revoke | anon, PUBLIC | execute | `fn_rupture_quick_stats`, `fn_ema_kpi_by_level`, `fn_rupture_anomalia_report`, `fn_rupture_by_level`, `fn_rupture_health_check` |
-| revoke | anon, authenticated | all | `slow_queries_view`, `get_edge_function_secret`, `webhook_request_nonces`, `get_edge_functions_base_url`, `mcp_sessions`, `supplier_customization_raw`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `mcp_kv` … +32 |
+| revoke | anon, authenticated | all | `slow_queries_view`, `get_edge_function_secret`, `webhook_request_nonces`, `get_edge_functions_base_url`, `mcp_sessions`, `supplier_customization_raw`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `fn_resync_product_media`, `mv_product_images_audit`, `v_product_images_quality_gap`, `vw_image_type_dropblockers`, `mv_product_images_audit`, `mcp_kv` … +37 |
 | revoke | anon, authenticated | all privileges | `_cf_images_audit`, `_img_divergence_audit`, `cf_recon.cf_image`, `cf_recon.cf_ghost_check_queue`, `cf_recon.action_log`, `cf_recon.crawl_run`, `cf_recon.metric_snapshot`, `cf_recon.remediation`, `archive`, `archive`, `archive`, `backup`, `backup`, `archive`, `backup` … +2 |
 | revoke | anon, authenticated | execute | `cleanup_expired_webhook_request_nonces`, `get_public_schema_signatures`, `upsert_supplier_stock_raw`, `upsert_supplier_customization_raw`, `fn_autolink_canonical_on_content_hash`, `reconcile_cf_image_status`, `fn_handle_canonical_root_soft_delete`, `fn_prevent_canonical_chain`, `fn_autolink_canonical_on_content_hash`, `fn_relink_former_deps_on_root_becomes_dep`, `fn_product_images_health_check`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_autolink_canonical_on_content_hash`, `fn_repair_canonical_chains` … +21 |
 | revoke | anon, authenticated | insert, update, delete, references, trigger | `v_catalog_stats`, `v_print_area_techniques_public` |
@@ -1269,7 +1347,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon, authenticated | select | `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard`, `vw_stock_quantity_outliers`, `vw_orphan_active_variants`, `v_cf_drift_dashboard` |
 | revoke | anon, authenticated | select, insert, update, delete | `_backup_stock_daily_summary_20260618`, `_bkp_kit_dims_20260619`, `_bkp_orphan_active_variants_20260619`, `cron_job_timeout_map`, `cron_watchdog_log` |
 | revoke | anon, authenticated, PUBLIC | execute | `cleanup_expired_webhook_request_nonces`, `expire_stale_password_reset_requests`, `fn_favorite_items_no_archived_list`, `fn_favorite_items_assign_position`, `fn_favorite_items_assign_position` |
-| revoke | anon, authenticated, public | insert, update, delete | `v_products_public`, `v_products_public`, `v_site_product_techniques`, `v_site_product_techniques` |
+| revoke | anon, authenticated, public | insert, update, delete | `v_products_public`, `v_products_public`, `v_site_product_techniques`, `v_site_product_techniques`, `v_site_price_bands` |
 | revoke | authenticated | all | `get_edge_invoke_summary`, `fn_standardize_supplier`, `fn_apply_print_profiles`, `fn_dryrun_standardize_supplier`, `fn_resync_product_media`, `v_product_images_quality_gap`, `fn_resync_product_media`, `v_product_images_quality_gap`, `get_edge_function_secret`, `get_edge_function_secret`, `product_popularity_30d`, `fn_check_dead_letters`, `enforce_seller_cart_ready_requires_items`, `v_site_products_public`, `crm_seller_identity_links` … +10 |
 | revoke | authenticated | all privileges | `image_backfill_queue` |
 | revoke | authenticated | delete | `admin_settings`, `admin_settings`, `frontend_telemetry` |
@@ -1287,17 +1365,18 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated | references, trigger | `seller_discount_limits`, `quotes`, `quote_approval_tokens`, `quote_items`, `quote_versions`, `quote_drafts`, `quote_item_personalizations`, `quote_comments`, `quote_templates`, `discount_approval_requests`, `product_variants` |
 | revoke | authenticated | select | `suppliers`, `image_backfill_queue`, `v_cf_drift_dashboard`, `suppliers`, `integration_credentials`, `stock_daily_summary`, `stock_snapshots`, `v_kill_switch_hits_summary`, `vw_packaging_health`, `v_audit_paradoxos_gravacao`, `v_audit_cobertura_tecnicas`, `v_gravacao_cobertura`, `v_dimensions_source_divergence`, `v_products_dimensions_audit` |
 | revoke | authenticated | trigger | `frontend_telemetry` |
-| revoke | authenticated | update | `frontend_telemetry` |
+| revoke | authenticated | update | `frontend_telemetry`, `acesso_usuario` |
 | revoke | authenticated | update, delete, references, trigger | `quote_history` |
 | revoke | authenticated, PUBLIC | execute | `fn_stage_variant`, `fn_stage_product`, `fn_process_staged_product`, `fn_process_all_staged_products`, `zapp_catalog_stats` |
 | revoke | authenticated, anon | all | `e2e_cleanup_check_rate_limit` |
 | revoke | authenticated, anon | insert, update | `step_up_challenges`, `step_up_tokens`, `step_up_audit_log` |
+| revoke | authenticated, anon | insert, update, delete | `mfa_exemptions` |
 | revoke | authenticated, anon | select | `mv_stock_rupture_alert`, `mv_ema_kpi_by_level` |
-| revoke | public | all | `seed_discount_test_users`, `cleanup_discount_test_data`, `search_products_semantic`, `audit_rls_coverage`, `audit_rls_matrix`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `mcp_kv_get`, `mcp_kv_set`, `v_site_products_public`, `fn_admin_mockup_credits_painel`, `fn_admin_mockup_credits_ajustar` … +3 |
+| revoke | public | all | `seed_discount_test_users`, `cleanup_discount_test_data`, `search_products_semantic`, `audit_rls_coverage`, `audit_rls_matrix`, `fn_video_set_dimensions`, `fn_video_queue_old_uid`, `fn_video_queue_recover_stuck`, `fn_video_sim_export`, `fn_video_sim_upsert`, `mcp_kv_get`, `mcp_kv_set`, `v_site_products_public`, `fn_admin_mockup_credits_painel`, `fn_admin_mockup_credits_ajustar` … +13 |
 | revoke | public | execute | `public` |
-| revoke | public, anon | all | `execute_role_migration_batch`, `mcp_kv_try_lock`, `zapp_catalog_stats`, `charge_mockup_credits_for_job`, `fn_generated_mockups_ensure_job` |
+| revoke | public, anon | all | `execute_role_migration_batch`, `mcp_kv_try_lock`, `zapp_catalog_stats`, `charge_mockup_credits_for_job`, `fn_generated_mockups_ensure_job`, `vw_products_min_quantity`, `acesso_auditar`, `tarefas_meu_colaborador_id`, `tarefas_pode`, `tarefas_pode_mudar_prazo`, `tarefas_eh_dia_util`, `tarefas_prazo_horas_uteis`, `tarefas_horas_uteis_entre`, `tarefas_feriados_do_espelho`, `tarefas_dia_util` … +14 |
 | revoke | public, anon | execute | `is_admin`, `is_admin`, `is_admin_strict`, `can_view_all_sales`, `can_manage_quotes`, `revoke_all_user_tokens`, `is_seller_only`, `can_view_audit_logs`, `is_manager_or_admin` |
-| revoke | public, anon, authenticated | all | `record_public_token_failure`, `fn_get_spot_access_key`, `fn_resolve_supplier`, `fn_ingest_bronze_batch`, `fn_bronze_mark_absent`, `fn_ingestion_run_open`, `fn_ingestion_run_close`, `fn_ingestion_health`, `fn_upsert_stock_to_bronze`, `fn_sync_stock_bronze_to_gold`, `fn_upsert_asia_wp_batch`, `fn_upsert_asia_wp_batch`, `fn_ingest_customization_options_batch`, `fn_asia_wp_to_canonical`, `fn_upsert_asia_wp_batch` … +12 |
+| revoke | public, anon, authenticated | all | `record_public_token_failure`, `fn_get_spot_access_key`, `fn_resolve_supplier`, `fn_ingest_bronze_batch`, `fn_bronze_mark_absent`, `fn_ingestion_run_open`, `fn_ingestion_run_close`, `fn_ingestion_health`, `fn_upsert_stock_to_bronze`, `fn_sync_stock_bronze_to_gold`, `fn_upsert_asia_wp_batch`, `fn_upsert_asia_wp_batch`, `fn_ingest_customization_options_batch`, `fn_asia_wp_to_canonical`, `fn_upsert_asia_wp_batch` … +66 |
 | revoke | public, anon, authenticated | execute | `audit_rls_matrix`, `cleanup_expired_collection_trash`, `sync_external_connections_from_credentials`, `cron_invoke_edge`, `get_platform_failure_metrics`, `repair_ownership_orphans`, `revoke_all_user_tokens`, `sync_external_connections_from_credentials`, `set_quote_sent_at`, `prevent_non_admin_quote_item_price_change` |
 | revoke | service_role | all | `fn_stock_cost_history` |
 | revoke | service_role | execute | `classification_audit.apply_high_confidence_suggestions` |
@@ -1387,8 +1466,8 @@ Middleware matcher (Next.js): nenhum
 
 ## Multi-tenancy
 
-- Chave de tenant: **`organization_id`** presente em 29 tabela(s): `quotes`, `archive.attribute_equivalences`, `archive.category_relationships`, `_bkp_profiles_org_20261206`, `ai_enrichment_queue`, `attribute_definitions`, `attribute_groups`, `auto_tag_rules`, `b2b_collections`, `color_equivalences`, `commemorative_dates`, `magazine_templates`, `markup_configurations`, `material_variations`, `ncm_codes`, `order_items`, `orders`, `organization_members`, `product_ai_history`, `product_deactivation_requests`, `product_videos`, `magazines`, `user_organizations`, `material_groups`, `material_types`, `product_materials`, `_deprecated_silver_products_20260606`, `product_specifications`, `attribute_equivalences`
-- Cobertura: 6% das tabelas. Abaixo de 60% — isolamento provavelmente por usuário (auth.uid()) ou misto; não flagado por tabela.
+- Chave de tenant: **`organization_id`** presente em 30 tabela(s): `quotes`, `archive.attribute_equivalences`, `archive.category_relationships`, `_bkp_profiles_org_20261206`, `ai_enrichment_queue`, `attribute_definitions`, `attribute_groups`, `auto_tag_rules`, `b2b_collections`, `color_equivalences`, `commemorative_dates`, `magazine_templates`, `markup_configurations`, `material_variations`, `ncm_codes`, `order_items`, `orders`, `organization_members`, `product_ai_history`, `product_deactivation_requests`, `product_videos`, `magazines`, `user_organizations`, `material_groups`, `material_types`, `product_materials`, `_deprecated_silver_products_20260606`, `product_specifications`, `attribute_equivalences`, `quote_client_sends`
+- Cobertura: 5% das tabelas. Abaixo de 60% — isolamento provavelmente por usuário (auth.uid()) ou misto; não flagado por tabela.
 
 ## Soft delete (registros 'apagados' continuam na tabela — filtre!)
 
@@ -1490,6 +1569,7 @@ Middleware matcher (Next.js): nenhum
 | `magazines` | `archived_at` |
 | `magazines` | `deleted_at` |
 | `category_icons` | `is_active` |
+| `cron.job` | `active` |
 | `categories` | `is_active` |
 | `categories` | `deleted_at` |
 | `categories` | `active` |
@@ -1521,6 +1601,14 @@ Middleware matcher (Next.js): nenhum
 | `attribute_equivalences` | `is_active` |
 | `supplier_products_raw_history_archive` | `archived_at` |
 | `stock_snapshots_archive` | `archived_at` |
+| `acesso_usuario` | `ativo` |
+| `acesso_papeis` | `ativo` |
+| `evento_destinos` | `ativo` |
+| `tarefa_quadros` | `ativo` |
+| `tarefa_colunas` | `ativo` |
+| `tarefa_motivos_cancelamento` | `ativo` |
+| `tarefa_modelos_aviso` | `ativo` |
+| `tarefa_robos` | `ativo` |
 | `webhook_configs` | `is_active` |
 
 ## Auditoria (colunas de rastreio)
@@ -1810,6 +1898,13 @@ Middleware matcher (Next.js): nenhum
 | `video_variant_links` | `created_at` |
 | `voice_command_logs` | `created_at` |
 | `workspace_notifications` | `created_at` |
+| `auth.identities` | `created_at` |
+| `auth.sessions` | `created_at` |
+| `auth.mfa_factors` | `created_at` |
+| `auth.refresh_tokens` | `created_at` |
+| `storage.buckets` | `created_at` |
+| `storage.objects` | `created_at`, `updated_at` |
+| `vault.secrets` | `created_at` |
 | `categories` | `created_at`, `updated_at` |
 | `suppliers` | `created_at`, `updated_at` |
 | `user_organizations` | `created_at` |
@@ -1820,14 +1915,7 @@ Middleware matcher (Next.js): nenhum
 | `user_points` | `created_at`, `updated_at` |
 | `point_transactions` | `created_at` |
 | `achievements` | `created_at` |
-| `rewards` | `created_at`, `updated_at` |
-| `push_subscriptions` | `created_at` |
-| `search_queries` | `created_at` |
-| `user_favorites` | `created_at` |
-| `product_comparisons` | `created_at`, `updated_at` |
-| `user_filter_presets` | `created_at` |
-| `sync_jobs` | `created_at`, `created_by` |
-| … +57 linhas — lista completa em `context.json` | |
+| … +89 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
 
@@ -1861,6 +1949,7 @@ Middleware matcher (Next.js): nenhum
 | `auth_login_attempts` | `ip_address` |
 | `step_up_audit_log` | `ip_address` |
 | `step_up_challenges` | `ip_address` |
+| `auth.users` | `email` |
 | `suppliers` | `email` |
 | `suppliers` | `phone` |
 | `suppliers` | `address` |
@@ -1873,7 +1962,7 @@ Middleware matcher (Next.js): nenhum
 | `company_addresses` | `logradouro` |
 | `public_token_failures` | `ip_address` |
 | `user_ip_allowlist` | `ip_address` |
-| `auth.users` | `email` |
+| `acesso_usuario` | `email` |
 
 ## Colunas de dinheiro (tipo importa: numeric ✅ / float ❌)
 
@@ -1973,4 +2062,5 @@ Middleware matcher (Next.js): nenhum
 | `stock_snapshots_archive` | `cost_price_old` | `numeric(12,4)` |
 | `stock_snapshots_archive` | `cost_price_new` | `numeric(12,4)` |
 | `stock_snapshots_archive` | `cost_price_delta` | `numeric(12,4)` |
+| `tarefa_config` | `valor` | `jsonb` |
 | `webhook_configs` | `total_calls` | `INT` |

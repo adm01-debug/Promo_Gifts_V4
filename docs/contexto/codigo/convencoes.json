@@ -3,17 +3,17 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (149)",
+   "src/pages (150)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1112)",
-   "src/pages (242)",
+   "src/components (1113)",
+   "src/pages (243)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (455)",
+   "src/hooks (456)",
    "recovery/src-legacy (196)",
    "src/components (87)"
   ],
@@ -24,15 +24,15 @@
   ],
   "testes": [
    "tests/ (1164)",
-   "co-localizado (__tests__) (1140)",
+   "co-localizado (__tests__) (1144)",
    "e2e/ (642)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/ci-local (11)",
-   "scripts/lib (7)",
-   "scripts/graphify (4)"
+   "scripts/replay-migration-chain (8)",
+   "scripts/lib (7)"
   ],
   "docs": [
    "docs (153)",
@@ -43,13 +43,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (96%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (49%)",
+  "servicos": "camelCase (50%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
  "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1475)"
+  ".tsx (1477)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(db): pausa rotinas de expurgo (#5876)",
-   "fix(auth): IP de origem do login deixa de ser forjavel e revista nao grava IP em claro (#5730, #5701) (#5860)",
-   "fix(e2e): simulação de sessão expirada deixa de encerrar a conta de teste (#5873)",
-   "fix(docs): destrava Gate 1 — 8 referências quebradas de migration na main (#5829)",
-   "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)"
+   "fix(db): rotinas que falhavam em silencio e leitura SPOT sem timeout (#5886)",
+   "ci(deploy-gates): liga as 10 suites SQL ao gate de deploy (#5887)",
+   "feat(eventos): barramento de eventos com inbox e despachante (#5790) (#5884)",
+   "fix(db): resgata 22 migrations de PRs fechadas sem merge (8.396 linhas de DDL) (#5875)",
+   "feat(migrations): harness local que reproduz a cadeia do zero (#5885)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

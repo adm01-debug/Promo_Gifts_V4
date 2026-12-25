@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 177,
+  "urls": 178,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 222,
-  "lazy": 227
+  "itens_menu": 224,
+  "lazy": 228
  },
  "urls": [
   {
@@ -26890,6 +26890,35 @@
    "arquivos_puxados": 0
   },
   {
+   "protegida": false,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/kit/:token",
+   "componente": "PublicKitPage",
+   "arquivo": "src/pages/kits/PublicKitPage.tsx",
+   "definida_em": "src/routes/public-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useEffect",
+    "useMarkKitViewed",
+    "usePublicKit"
+   ],
+   "hooks_locais": [
+    "useMarkKitViewed",
+    "usePublicKit"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 15
+  },
+  {
    "protegida": true,
    "wrappers": [],
    "pai": null,
@@ -29016,6 +29045,7 @@
     "kit_collaborators",
     "kit_comments",
     "kit_quote_requests",
+    "kit_share_tokens",
     "kit_templates",
     "kit_variants",
     "profiles",
@@ -29045,7 +29075,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 121
+   "arquivos_puxados": 122
   },
   {
    "protegida": false,
@@ -44146,6 +44176,15 @@
    "resolve_para": null
   },
   {
+   "rotulo": "CRM interno — lista de negócios (substituto do Bitrix24)",
+   "destino": "/crm/negocios",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/crm/CrmDealsPage.tsx"
+  },
+  {
    "rotulo": "Curva ABC",
    "destino": "/admin/curva-abc",
    "grupo": null,
@@ -44540,6 +44579,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
    "resolve_para": null
+  },
+  {
+   "rotulo": "Kit de demonstração compartilhado por link (público)",
+   "destino": "/kit/:token",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/kits/PublicKitPage.tsx"
   },
   {
    "rotulo": "Kit Maker",
@@ -45762,6 +45810,7 @@
   "ProductVisualSearchPanel": "src/components/admin/ProductVisualSearchPanel.tsx",
   "ProductsListingLatencyAlert": "src/components/admin/telemetry/ProductsListingLatencyAlert.tsx",
   "ProductsManager": "src/components/admin/ProductsManager.tsx",
+  "PublicKitPage": "src/pages/kits/PublicKitPage.tsx",
   "PublicMagazineView": "src/pages/magazine/PublicMagazineView.tsx",
   "PublicQuoteApprovalPage": "src/pages/quotes/PublicQuoteApprovalPage.tsx",
   "QAPage": "src/pages/QAPage.tsx",

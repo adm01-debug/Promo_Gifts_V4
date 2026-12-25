@@ -7909,6 +7909,12 @@
    "src/lib/kit-builder/index.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/kit-library/ShareKitDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/components/layout/AdminRoute.tsx": [
    "src/components/common/EmptyState.tsx",
    "src/components/errors/EnhancedErrorBoundary.tsx",
@@ -12690,6 +12696,9 @@
   "src/hooks/kit-builder/wizard-navigation.ts": [
    "src/lib/kit-builder/index.ts"
   ],
+  "src/hooks/kits/usePublicKit.ts": [
+   "src/lib/supabase-untyped.ts"
+  ],
   "src/hooks/legal/useConsentGate.ts": [
    "src/contexts/AuthContext.tsx",
    "src/lib/legal/consent.ts"
@@ -16450,6 +16459,7 @@
    "src/components/kit-library/KitLibraryFilters.tsx",
    "src/components/kit-library/KitLibraryStats.tsx",
    "src/components/kit-library/KitTemplatePreviewDialog.tsx",
+   "src/components/kit-library/ShareKitDialog.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/ConfirmDialog.tsx",
    "src/components/ui/button.tsx",
@@ -16483,6 +16493,13 @@
    "src/lib/logger.ts",
    "src/lib/telemetry/requestId.ts",
    "src/pages/kit-builder/useKitBuilderQuote.retry.ts"
+  ],
+  "src/pages/kits/PublicKitPage.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/kits/usePublicKit.ts",
+   "src/lib/format.ts"
   ],
   "src/pages/magazine/MagazineEditorPage.tsx": [
    "src/components/seo/PageSEO.tsx",
@@ -17951,6 +17968,7 @@
    "src/pages/freight/FreightSimulatorPage.tsx",
    "src/pages/kit-builder/KitBuilderPage.tsx",
    "src/pages/kit-builder/KitLibraryPage.tsx",
+   "src/pages/kits/PublicKitPage.tsx",
    "src/pages/magazine/MagazineEditorPage.tsx",
    "src/pages/magazine/MagazineListPage.tsx",
    "src/pages/magazine/MagazinePrintPage.tsx",
@@ -18349,6 +18367,37 @@
   "supabase/functions/_shared/freightQuoteContract.ts": [
    "supabase/functions/_shared/zod-validate.ts"
   ],
+  "supabase/functions/_shared/promo-tarefas/api.ts": [
+   "supabase/functions/_shared/promo-tarefas/banco.ts",
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts": [
+   "supabase/functions/_shared/promo-tarefas/banco.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts": [
+   "supabase/functions/_shared/promo-tarefas/contrato.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/contrato.ts": [
+   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/envelope.ts": [
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/eventos.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/_shared/promo-tarefas/contrato.ts",
+   "supabase/functions/_shared/promo-tarefas/envelope.ts",
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/http.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/inbox.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/_shared/promo-tarefas/banco.ts",
+   "supabase/functions/_shared/promo-tarefas/eventos.ts",
+   "supabase/functions/_shared/promo-tarefas/http.ts"
+  ],
   "supabase/functions/_shared/rate-limit-guard.ts": [
    "supabase/functions/_shared/client-ip.ts",
    "supabase/functions/_shared/cors.ts"
@@ -18622,6 +18671,14 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/structured-logger.ts",
    "supabase/functions/ema-pipeline-health/handler.ts"
+  ],
+  "supabase/functions/eventos-despachante/index.ts": [
+   "supabase/functions/_shared/promo-tarefas/eventos.ts"
+  ],
+  "supabase/functions/eventos-inbox/index.ts": [
+   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+   "supabase/functions/_shared/promo-tarefas/envelope.ts",
+   "supabase/functions/_shared/promo-tarefas/eventos.ts"
   ],
   "supabase/functions/expert-chat/index.ts": [
    "supabase/functions/_shared/ai-credentials.ts",

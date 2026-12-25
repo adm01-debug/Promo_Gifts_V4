@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3442,
+ "migrations": 3468,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
  "avisos": [
-  "357 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "370 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -173,6 +173,10 @@
   "archive",
   "category_icons",
   "cf_recon",
+  "evento_fila_motivos",
+  "evento_fila_saude",
+  "evento_rota_entrada",
+  "evento_rota_saude",
   "mv_product_images_audit",
   "mv_product_intelligence",
   "mv_stock_rupture_alert",
@@ -208,6 +212,7 @@
   "v_kit_component_print_areas_public",
   "v_kit_component_skus",
   "v_kit_ficha_pipeline_health",
+  "v_mfa_pendencias",
   "v_n8n_sync_errors",
   "v_n8n_sync_success_recent",
   "v_n8n_sync_summary",
@@ -255,6 +260,7 @@
   "vw_asia_products_promo",
   "vw_asia_products_stats",
   "vw_category_completeness",
+  "vw_chaves_sem_dono",
   "vw_image_type_dropblockers",
   "vw_medallion_coverage",
   "vw_novelties_home_highlights",
@@ -285,6 +291,13 @@
  "funcoes": [
   "_can_act_on_behalf_of_others",
   "_get_user_primary_role",
+  "acesso_auditar",
+  "acesso_chefe_id",
+  "acesso_meu_colaborador_id",
+  "acesso_meus_papeis",
+  "acesso_minha_conta_id",
+  "acesso_pode",
+  "acesso_tem_papel",
   "acquire_ai_quota",
   "add_product_novelty",
   "admin_active_sessions",
@@ -328,6 +341,8 @@
   "can_view_telemetry",
   "charge_credits_for_job",
   "charge_mockup_credits_for_job",
+  "chaves_mestras_aplicar",
+  "chaves_sem_dono",
   "check_ai_quota",
   "check_auth_config_status",
   "check_auth_throttling",
@@ -442,6 +457,7 @@
   "create_quote_version",
   "create_quote_with_discount_approval_transactional",
   "cron_invoke_edge",
+  "current_aal",
   "current_user_role",
   "deactivate_products",
   "debug_automations",
@@ -463,6 +479,21 @@
   "ensure_single_default_filter",
   "ensure_single_primary_image",
   "ensure_single_primary_video",
+  "evento_inbox_ao_receber",
+  "evento_inbox_processar",
+  "eventos_cron_valido",
+  "eventos_destino_ativar",
+  "eventos_destino_salvar",
+  "eventos_finalizar",
+  "eventos_publicar",
+  "eventos_receber",
+  "eventos_reenfileirar",
+  "eventos_reenviar_janela",
+  "eventos_reprocessar_entrada",
+  "eventos_republicar_sem_destino",
+  "eventos_reservar_lote",
+  "eventos_rota_testar",
+  "eventos_segredo_destino",
   "execute_role_migration_batch",
   "expert_chat_create_conversation",
   "expert_chat_get_conversation",
@@ -1368,6 +1399,7 @@
   "get_industry_seasonality",
   "get_industry_top_products",
   "get_inventory_health",
+  "get_kit_public_by_token",
   "get_login_attempts_status",
   "get_material_types_by_group_id",
   "get_material_types_by_group_slug",
@@ -1539,6 +1571,7 @@
   "marcar_alertas_notificados_bitrix",
   "mark_all_notifications_read",
   "mark_for_processing_trigger",
+  "mark_kit_viewed",
   "mark_notification_read",
   "mark_quote_approval_viewed",
   "mark_quote_token_viewed",
@@ -1591,6 +1624,7 @@
   "process_supplier_products_batch",
   "products_generate_search_vector",
   "promo_colaboradores_publicos",
+  "promo_tarefas_agenda_saude",
   "public",
   "purge_edge_invocations_old",
   "purge_expired_security_data",
@@ -1618,6 +1652,7 @@
   "register_ai_routing_decision",
   "register_classify_function",
   "registrar_entrada_estoque",
+  "registrar_envio_orcamento",
   "registrar_mudancas_preco_spot",
   "registrar_saida_estoque",
   "release_webhook_delivery_lock",
@@ -1628,6 +1663,7 @@
   "request_discount_approval_transactional",
   "request_password_reset",
   "request_step_up_challenge",
+  "require_mfa_for_role",
   "reset_credit_limits",
   "reset_mockup_credit_limits",
   "reset_optimization_queue",
@@ -1694,6 +1730,75 @@
   "sync_order_payment_status",
   "sync_quote_discount_approval",
   "sync_user_org_to_org_members",
+  "tarefas_abrir_papel_vago",
+  "tarefas_ajustar_para_janela",
+  "tarefas_andar_dias_uteis",
+  "tarefas_antes_de_gravar",
+  "tarefas_api_atualizar",
+  "tarefas_api_listar",
+  "tarefas_aplicar_acesso",
+  "tarefas_aplicar_carteira",
+  "tarefas_aplicar_colaborador",
+  "tarefas_avaliar_condicao",
+  "tarefas_avaliar_folha",
+  "tarefas_condicao_data",
+  "tarefas_condicao_valida",
+  "tarefas_conferir_checklist",
+  "tarefas_conferir_coluna",
+  "tarefas_conferir_fechamento",
+  "tarefas_config",
+  "tarefas_cronometro",
+  "tarefas_dia_util",
+  "tarefas_dias_uteis_entre",
+  "tarefas_disponivel",
+  "tarefas_eh_dia_util",
+  "tarefas_fechar_papeis_preenchidos",
+  "tarefas_feriados_do_espelho",
+  "tarefas_horas_uteis_entre",
+  "tarefas_meu_colaborador_id",
+  "tarefas_modelo_aviso_aprovar",
+  "tarefas_modelo_aviso_ligar",
+  "tarefas_modelo_aviso_salvar",
+  "tarefas_ocupantes",
+  "tarefas_origem",
+  "tarefas_pode",
+  "tarefas_pode_aprovar_aviso",
+  "tarefas_pode_configurar",
+  "tarefas_pode_configurar_algum",
+  "tarefas_pode_mudar_prazo",
+  "tarefas_pode_na_tarefa",
+  "tarefas_pode_no_anexo",
+  "tarefas_pode_ver_quadro",
+  "tarefas_prazo_horas_uteis",
+  "tarefas_preencher_modelo",
+  "tarefas_processar_evento",
+  "tarefas_proximo_dia_util",
+  "tarefas_publicar_ponte",
+  "tarefas_registrar_evento",
+  "tarefas_regra_remover",
+  "tarefas_regra_salvar",
+  "tarefas_resolver_responsavel",
+  "tarefas_responsavel_valido",
+  "tarefas_robo_acao",
+  "tarefas_robo_acao_valida",
+  "tarefas_robo_antes_de_gravar",
+  "tarefas_robo_enfileirar",
+  "tarefas_robo_executar",
+  "tarefas_robo_guardar_versao",
+  "tarefas_robo_ligar",
+  "tarefas_robo_salvar",
+  "tarefas_robos_disparar",
+  "tarefas_robos_disparar_comentario",
+  "tarefas_robos_reprocessar",
+  "tarefas_robos_rodar",
+  "tarefas_rodizio_escolher",
+  "tarefas_somar_dias_uteis",
+  "tarefas_somar_horas_uteis",
+  "tarefas_status_publicacao",
+  "tarefas_subtrair_dias_uteis",
+  "tarefas_ultimo_dia_util_ate",
+  "tarefas_valor",
+  "tarefas_varrer_atrasos",
   "test_classify_batch",
   "tg_ai_providers_set_updated_at",
   "tg_integration_credentials_derive",
@@ -2156,6 +2261,13 @@
    "evento": "update",
    "tabela": "endomarketing_themes",
    "funcao": "set_updated_at"
+  },
+  {
+   "nome": "trg_evento_inbox_processar",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "evento_inbox",
+   "funcao": "evento_inbox_ao_receber"
   },
   {
    "nome": "update_expert_conversations_updated_at",
@@ -3985,6 +4097,69 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "tarefas_robos_disparar_comentario",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "tarefa_comentarios",
+   "funcao": "tarefas_robos_disparar_comentario"
+  },
+  {
+   "nome": "tarefas_robo_antes_de_gravar",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "tarefa_robos",
+   "funcao": "tarefas_robo_antes_de_gravar"
+  },
+  {
+   "nome": "tarefas_robo_guardar_versao",
+   "quando": "after",
+   "evento": "insert or update",
+   "tabela": "tarefa_robos",
+   "funcao": "tarefas_robo_guardar_versao"
+  },
+  {
+   "nome": "tarefas_antes_de_gravar",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "tarefas",
+   "funcao": "tarefas_antes_de_gravar"
+  },
+  {
+   "nome": "tarefas_conferir_checklist",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "tarefas",
+   "funcao": "tarefas_conferir_checklist"
+  },
+  {
+   "nome": "tarefas_conferir_coluna",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "tarefas",
+   "funcao": "tarefas_conferir_coluna"
+  },
+  {
+   "nome": "tarefas_conferir_fechamento",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "tarefas",
+   "funcao": "tarefas_conferir_fechamento"
+  },
+  {
+   "nome": "tarefas_registrar_evento",
+   "quando": "after",
+   "evento": "insert or update",
+   "tabela": "tarefas",
+   "funcao": "tarefas_registrar_evento"
+  },
+  {
+   "nome": "tarefas_robos_disparar",
+   "quando": "after",
+   "evento": "insert or update",
+   "tabela": "tarefas",
+   "funcao": "tarefas_robos_disparar"
+  },
+  {
    "nome": "update_user_2fa_settings_updated_at",
    "quando": "before",
    "evento": "update",
@@ -4634,6 +4809,16 @@
    "agenda": "5 * * * *",
    "migration": "20261207013000_reconcilia_crons_fora_de_banda.sql",
    "chama_edge": "process-scheduled-reports"
+  },
+  {
+   "nome": "promo-tarefas-robos",
+   "agenda": "* * * * *",
+   "migration": "20270101000100_promo_tarefas.sql"
+  },
+  {
+   "nome": "promo-tarefas-varrer-atrasos",
+   "agenda": "15 11 * * 1-5",
+   "migration": "20270101000100_promo_tarefas.sql"
   },
   {
    "nome": "purge_crm_callback_events_daily",
@@ -8162,6 +8347,491 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "acesso_auditoria": {
+   "colunas": {
+    "acao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "antes": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ator_user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "colaborador_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "depois": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "entidade": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "entidade_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigserial",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tenant_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "acesso_auditoria_sem_app",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "acesso_auditoria_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "acesso_auditoria_colaborador_idx",
+     "colunas": "colaborador_id, criado_em desc",
+     "unico": false
+    },
+    {
+     "nome": "acesso_auditoria_entidade_idx",
+     "colunas": "entidade, entidade_id, criado_em desc",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261231100000_promo_acessos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "acesso_delegacao": {
+   "colunas": {
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "de_colaborador": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "fim": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "inicio": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "papeis": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "para_colaborador": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "revogada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "acesso_delegacao_ler_minhas",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "acesso_delegacao_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "acesso_delegacao_para_idx",
+     "colunas": "para_colaborador, inicio, fim",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261231100000_promo_acessos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "acesso_papeis": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "colaborador_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "desde": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "origem_evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "papel": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sistema": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "valido_ate": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "acesso_papeis_ler_proprio",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "acesso_papeis_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "acesso_papeis_colaborador_idx",
+     "colunas": "colaborador_id",
+     "unico": false
+    },
+    {
+     "nome": "acesso_papeis_papel_idx",
+     "colunas": "papel",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261231100000_promo_acessos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "acesso_usuario": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()'",
+     "ref": null
+    },
+    "auth_user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "cargo_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "chefe_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "colaborador_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "departamento_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "dp_atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "dp_colaborador_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "email": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "''",
+     "ref": null
+    },
+    "situacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "time_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "valido_ate": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "acesso_usuario_atualizar_proprio",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "acesso_usuario_ler_proprio",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "acesso_usuario_ler_time",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "acesso_usuario_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "acesso_usuario_auth_user_id_uidx",
+     "colunas": "auth_user_id",
+     "unico": true
+    },
+    {
+     "nome": "acesso_usuario_chefe_idx",
+     "colunas": "chefe_id",
+     "unico": false
+    },
+    {
+     "nome": "acesso_usuario_colaborador_uidx",
+     "colunas": "colaborador_id",
+     "unico": true
+    },
+    {
+     "nome": "acesso_usuario_conta_uidx",
+     "colunas": "coalesce(user_id, auth_user_id",
+     "unico": true
+    },
+    {
+     "nome": "acesso_usuario_dp_idx",
+     "colunas": "dp_colaborador_id",
+     "unico": false
+    },
+    {
+     "nome": "acesso_usuario_dp_uidx",
+     "colunas": "dp_colaborador_id",
+     "unico": true
+    },
+    {
+     "nome": "acesso_usuario_time_idx",
+     "colunas": "time_id",
+     "unico": false
+    },
+    {
+     "nome": "acesso_usuario_user_id_uidx",
+     "colunas": "user_id",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "chefe_id->acesso_usuario"
+   ],
+   "criada_em": "20261231100000_promo_acessos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "achievements": {
    "colunas": {
     "badge_url": {
@@ -10356,6 +11026,19 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "archive.notification_templates": {
+   "colunas": {},
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "archive.notifications": {
    "colunas": {},
    "rls": false,
@@ -12080,51 +12763,15 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can view clients",
+     "nome": "bitrix_clients_select_congelado",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "bitrix_clients_admin_delete",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "bitrix_clients_admin_insert",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "bitrix_clients_admin_update",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "bitrix_clients_select_authenticated",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "org_admins_manage_clients",
+     "nome": "bitrix_clients_service_escreve",
      "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "org_members_view_clients",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Service can manage clients",
-     "comando": "all",
-     "para": "public",
+     "para": "service_role",
      "tipo": "permissive"
     }
    ],
@@ -12252,15 +12899,15 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Authenticated users can view deals",
+     "nome": "bitrix_deals_select_congelado",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Service can manage deals",
+     "nome": "bitrix_deals_service_escreve",
      "comando": "all",
-     "para": "public",
+     "para": "service_role",
      "tipo": "permissive"
     }
    ],
@@ -12341,15 +12988,15 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Authenticated users can view sync logs",
+     "nome": "bitrix_sync_logs_select_congelado",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Service can manage sync logs",
+     "nome": "bitrix_sync_logs_service_escreve",
      "comando": "all",
-     "para": "public",
+     "para": "service_role",
      "tipo": "permissive"
     }
    ],
@@ -14038,6 +14685,119 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "chave_mestra_alvo": {
+   "colunas": {
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "entidade": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "chave_mestra_registro"
+    },
+    "tabela": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "chave_mestra_alvo_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "chave_mestra_alvo_entidade_idx",
+     "colunas": "entidade",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "entidade->chave_mestra_registro"
+   ],
+   "criada_em": "20270101000200_promo_chaves_mestras.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "chave_mestra_registro": {
+   "colunas": {
+    "coluna": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "comentario": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dono": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "entidade": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "chave_mestra_registro_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000200_promo_chaves_mestras.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -17567,6 +18327,62 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "contratos_produzidos": {
+   "colunas": {
+    "chave_negocio": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dono": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "contratos_produzidos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000000_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "conversation_audit_logs": {
    "colunas": {},
    "rls": false,
@@ -20363,6 +21179,355 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261214140000_relock_esteira_rpcs_internas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "evento_destinos": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "max_tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "7",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "nome_chave": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'ativa'",
+     "ref": null
+    },
+    "segredo_env": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipos": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "url": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_destinos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000000_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "evento_inbox": {
+   "colunas": {
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "ocorrido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "processado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "recebido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_inbox_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "evento_inbox_tipo_idx",
+     "colunas": "tipo, recebido_em",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20270101000000_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_evento_inbox_processar"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "evento_inbox_erros": {
+   "colunas": {
+    "erro": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "evento_inbox"
+    },
+    "primeiro_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "resolvido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ultimo_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_inbox_erros_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "evento_inbox_erros_abertos_idx",
+     "colunas": "ultimo_em desc",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "evento_id->evento_inbox"
+   ],
+   "criada_em": "20270101000000_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "evento_publicacao_falha": {
+   "colunas": {
+    "chave_negocio": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dados": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigserial",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "republicado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_publicacao_falha_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "evento_publicacao_falha_aberta_idx",
+     "colunas": "tipo, id",
+     "unico": false
+    },
+    {
+     "nome": "evento_publicacao_falha_vez_idx",
+     "colunas": "criado_em desc",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20270101000000_promo_eventos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -25227,7 +26392,7 @@
     "kit_id->custom_kits"
    ],
    "criada_em": "20260522114122_lote_c_02_kit_share_tokens.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_dispatch_webhook_kit_share",
@@ -25235,7 +26400,7 @@
     "trg_validate_kit_share_token_status"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "kit_templates": {
    "colunas": {
@@ -28363,6 +29528,63 @@
    ],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "mfa_exemptions": {
+   "colunas": {
+    "granted_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "granted_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "reason": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "mfa_exemptions_select_admin",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "mfa_exemptions_select_self",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "user_id->auth"
+   ],
+   "criada_em": "20261226103000_mfa_aal2_supervisor_policies.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -32348,6 +33570,190 @@
    ],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "outbox": {
+   "colunas": {
+    "chave_unica": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "ocorrido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "outbox_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "outbox_tipo_chave_idx",
+     "colunas": "tipo, chave_unica",
+     "unico": true
+    },
+    {
+     "nome": "outbox_tipo_idx",
+     "colunas": "tipo, ocorrido_em",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20270101000000_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "outbox_entregas": {
+   "colunas": {
+    "destino": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "evento_destinos"
+    },
+    "entregue_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "outbox"
+    },
+    "proxima_tentativa_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "reservado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "ultimo_erro": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "outbox_entregas_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "outbox_entregas_destino_idx",
+     "colunas": "destino",
+     "unico": false
+    },
+    {
+     "nome": "outbox_entregas_evento_idx",
+     "colunas": "evento_id",
+     "unico": false
+    },
+    {
+     "nome": "outbox_entregas_vez_idx",
+     "colunas": "proxima_tentativa_em",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "destino->evento_destinos",
+    "evento_id->outbox"
+   ],
+   "criada_em": "20270101000000_promo_eventos.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "ownership_audit_reports": {
    "colunas": {
@@ -40898,6 +42304,20 @@
      "default": "TRUE",
      "ref": null
     },
+    "ai_summary": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ai_title": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "allows_personalization": {
      "tipo": "boolean",
      "nn": false,
@@ -40908,6 +42328,13 @@
     "base_price": {
      "tipo": "decimal(10,2)",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "brand": {
+     "tipo": "character varying(100)",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -41108,6 +42535,13 @@
      "default": "false",
      "ref": null
     },
+    "is_deleted": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "is_featured": {
      "tipo": "boolean",
      "nn": false,
@@ -41157,6 +42591,13 @@
      "default": null,
      "ref": null
     },
+    "is_stockout": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "key_benefits": {
      "tipo": "text[]",
      "nn": false,
@@ -41176,6 +42617,13 @@
      "nn": true,
      "pk": false,
      "default": "'{}'",
+     "ref": null
+    },
+    "main_category_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "materials": {
@@ -41267,7 +42715,7 @@
      "nn": false,
      "pk": false,
      "default": null,
-     "ref": "organizations"
+     "ref": null
     },
     "packaging_color": {
      "tipo": "varchar(100)",
@@ -41350,7 +42798,7 @@
      "tipo": "text",
      "nn": false,
      "pk": false,
-     "default": "'simple'",
+     "default": "'product'::text",
      "ref": null
     },
     "promo_code": {
@@ -41381,11 +42829,39 @@
      "default": "false",
      "ref": null
     },
+    "sale_price": {
+     "tipo": "numeric(10,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "schema_json": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "search_vector": {
      "tipo": "tsvector",
      "nn": false,
      "pk": false,
      "default": null,
+     "ref": null
+    },
+    "seo_last_audit_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "seo_score": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": "0",
      "ref": null
     },
     "shipping_height_cm": {
@@ -41430,6 +42906,13 @@
      "default": "false",
      "ref": null
     },
+    "short_description": {
+     "tipo": "character varying(500)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "sizes": {
      "tipo": "jsonb",
      "nn": false,
@@ -41440,6 +42923,13 @@
     "sku": {
      "tipo": "text",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "slug": {
+     "tipo": "text",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -41502,6 +42992,13 @@
     },
     "supplier_name": {
      "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "supplier_reference": {
+     "tipo": "character varying(50)",
      "nn": false,
      "pk": false,
      "default": null,
@@ -44209,6 +45706,97 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "quote_client_sends": {
+   "colunas": {
+    "canal": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "organization_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "organizations"
+    },
+    "quote_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "quotes"
+    },
+    "quote_number": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sent_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "sent_by": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "quote_client_sends_select_scope",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "quote_client_sends_org_idx",
+     "colunas": "organization_id, sent_at desc",
+     "unico": false
+    },
+    {
+     "nome": "quote_client_sends_quote_idx",
+     "colunas": "quote_id, sent_at desc",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "organization_id->organizations",
+    "quote_id->quotes"
+   ],
+   "criada_em": "20270101000400_quote_client_sends.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "quote_comments": {
    "colunas": {
     "content": {
@@ -46477,6 +48065,230 @@
    ],
    "fks": [],
    "criada_em": "20251228000007_redis_config.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "regras_tarefa": {
+   "colunas": {
+    "ativa": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "campos_travados": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "chave_negocio": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "chave_regra": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "checklist_modelo": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "coluna_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_colunas"
+    },
+    "conclusao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'manual'",
+     "ref": null
+    },
+    "condicao": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "descricao_modelo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_conclusao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prazo_campo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prioridade": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'medium'",
+     "ref": null
+    },
+    "quadro_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_quadros"
+    },
+    "responsavel": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{\"tipo\":\"fila\"}'::jsonb",
+     "ref": null
+    },
+    "sistema": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sla_horas_uteis": {
+     "tipo": "numeric",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "time_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "titulo_modelo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "regras_tarefa_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "regras_tarefa_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "regras_tarefa_chave_idx",
+     "colunas": "quadro_id, chave_regra",
+     "unico": true
+    },
+    {
+     "nome": "regras_tarefa_coluna_id_idx",
+     "colunas": "coluna_id",
+     "unico": false
+    },
+    {
+     "nome": "regras_tarefa_conclusao_idx",
+     "colunas": "evento_conclusao",
+     "unico": false
+    },
+    {
+     "nome": "regras_tarefa_evento_idx",
+     "colunas": "evento",
+     "unico": false
+    },
+    {
+     "nome": "regras_tarefa_quadro_id_idx",
+     "colunas": "quadro_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "coluna_id->tarefa_colunas",
+    "quadro_id->tarefa_quadros"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -51842,6 +53654,18 @@
      "tipo": "permissive"
     },
     {
+     "nome": "personalization_images_owner_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "personalization_images_staff_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Public can view avatars",
      "comando": "select",
      "para": "public",
@@ -55117,6 +56941,2157 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "tarefa_anexos": {
+   "colunas": {
+    "caminho": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "enviado_por_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "hash_sha256": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tamanho_bytes": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tarefa_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefas"
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_anexos_criar",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_anexos_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_anexos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_anexos_tarefa_idx",
+     "colunas": "tarefa_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "tarefa_id->tarefas"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_carteira": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "origem_evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "singu_empresa_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "transferida_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vendedor_colaborador_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_carteira_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_checklist": {
+   "colunas": {
+    "feito": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "feito_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "feito_por_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "item": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "obrigatorio": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "posicao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "tarefa_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefas"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_checklist_criar",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_checklist_editar",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_checklist_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_checklist_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_checklist_tarefa_idx",
+     "colunas": "tarefa_id, posicao",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "tarefa_id->tarefas"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_colunas": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "limite_cartoes": {
+     "tipo": "int",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "posicao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "quadro_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_quadros"
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_colunas_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_colunas_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_colunas_quadro_idx",
+     "colunas": "quadro_id, posicao",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "quadro_id->tarefa_quadros"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_comentarios": {
+   "colunas": {
+    "autor_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "autor_tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pessoa'",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "mencoes": {
+     "tipo": "uuid[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "robo_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tarefa_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefas"
+    },
+    "texto": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_comentarios_criar",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_comentarios_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_comentarios_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_comentarios_tarefa_idx",
+     "colunas": "tarefa_id, criado_em",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "tarefa_id->tarefas"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "tarefas_robos_disparar_comentario"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_config": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "chave": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "descricao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "valor": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_config_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_config_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_eventos": {
+   "colunas": {
+    "autor_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "seq": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "tarefa_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefas"
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_eventos_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_eventos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_eventos_tarefa_idx",
+     "colunas": "tarefa_id, seq",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "tarefa_id->tarefas"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_feriados": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "cidade": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "data": {
+     "tipo": "date",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "dp_feriado_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "removido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "uf": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_feriados_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_feriados_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_feriados_data_ativos_idx",
+     "colunas": "data",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_feriados_dp_feriado_id_uk",
+     "colunas": "dp_feriado_id",
+     "unico": true
+    },
+    {
+     "nome": "tarefa_feriados_sem_id_uk",
+     "colunas": "data, coalesce(lower(btrim(uf",
+     "unico": true
+    }
+   ],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_inbox": {
+   "colunas": {
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "processado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "recebido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "resultado": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_inbox_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_modelos_aviso": {
+   "colunas": {
+    "aprovado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "aprovado_por_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "canal": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'interno'",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sistema": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "texto": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_modelos_aviso_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_modelos_aviso_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_motivos_cancelamento": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "posicao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "quadro_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_quadros"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_motivos_cancelamento_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_motivos_cancelamento_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_motivos_cancelamento_quadro_id_idx",
+     "colunas": "quadro_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_motivos_cancelamento_uidx",
+     "colunas": "coalesce(quadro_id, '00000000-0000-0000-0000-000000000000'::uuid",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "quadro_id->tarefa_quadros"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_papeis_vagos": {
+   "colunas": {
+    "aberta_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "escopo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "fechada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "papel": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sistema": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tarefa_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "tarefas"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_papeis_vagos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_papeis_vagos_aberta_uidx",
+     "colunas": "papel, escopo",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "tarefa_id->tarefas"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_quadros": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "cargo_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "departamento_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "distribuicao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'fila'",
+     "ref": null
+    },
+    "exigir_resultado": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'regra'",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "limite_por_pessoa": {
+     "tipo": "int",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "posicao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "sistema": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "slug": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "time_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'time'",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_quadros_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_quadros_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_quadros_sistema_idx",
+     "colunas": "sistema, posicao",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_quadros_slug_uidx",
+     "colunas": "sistema, slug",
+     "unico": true
+    }
+   ],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_robo_execucoes": {
+   "colunas": {
+    "chave_unica": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "gatilho": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "profundidade": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "proxima_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "robo_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_robos"
+    },
+    "robo_versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "tarefa_alerta_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefas"
+    },
+    "tarefa_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefas"
+    },
+    "tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "terminada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ultimo_erro": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_robo_execucoes_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_robo_execucoes_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_robo_execucoes_fila_idx",
+     "colunas": "proxima_em",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_robo_execucoes_robo_id_idx",
+     "colunas": "robo_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_robo_execucoes_tarefa_alerta_id_idx",
+     "colunas": "tarefa_alerta_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_robo_execucoes_tarefa_idx",
+     "colunas": "tarefa_id, criado_em",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "robo_id->tarefa_robos",
+    "tarefa_alerta_id->tarefas",
+    "tarefa_id->tarefas"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_robo_passos": {
+   "colunas": {
+    "acao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "detalhe": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "erro": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "execucao_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_robo_execucoes"
+    },
+    "id": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ordem": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tentativa": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_robo_passos_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_robo_passos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_robo_passos_execucao_idx",
+     "colunas": "execucao_id, tentativa, ordem",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "execucao_id->tarefa_robo_execucoes"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_robo_versoes": {
+   "colunas": {
+    "dados": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "gravado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "robo_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_robos"
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_robo_versoes_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_robo_versoes_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "robo_id->tarefa_robos"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_robos": {
+   "colunas": {
+    "acoes": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "campo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "chave_negocio": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "coluna_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_colunas"
+    },
+    "condicao": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "evento": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "gatilho": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quadro_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_quadros"
+    },
+    "regra_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "regras_tarefa"
+    },
+    "sistema": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_robos_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_robos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefa_robos_coluna_id_idx",
+     "colunas": "coluna_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_robos_evento_idx",
+     "colunas": "evento",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_robos_quadro_id_idx",
+     "colunas": "quadro_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_robos_quadro_idx",
+     "colunas": "quadro_id, gatilho",
+     "unico": false
+    },
+    {
+     "nome": "tarefa_robos_regra_id_idx",
+     "colunas": "regra_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "coluna_id->tarefa_colunas",
+    "quadro_id->tarefa_quadros",
+    "regra_id->regras_tarefa"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "tarefas_robo_antes_de_gravar",
+    "tarefas_robo_guardar_versao"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_rodizio_posicao": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "chave": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ultimo_colaborador_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_rodizio_posicao_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefa_times_dp": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dp_departamento": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "time_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefa_times_dp_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefa_times_dp_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "tarefas": {
+   "colunas": {
+    "avisado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "campos_travados": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "chave_idempotencia": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "coluna_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_colunas"
+    },
+    "coluna_retida_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_colunas"
+    },
+    "compra_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "concluida_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "conclusao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'manual'",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criado_por_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "cronometro_iniciado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "descricao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "estimativa_minutos": {
+     "tipo": "int",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "etiquetas": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "evento_conclusao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "fim_previsto": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "iniciada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "inicio_previsto": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "item_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "lembrar_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo_cancelamento": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo_espera": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem_evento": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem_evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "os_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "pedido_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "posicao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "prazo": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "prioridade": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'medium'",
+     "ref": null
+    },
+    "quadro_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tarefa_quadros"
+    },
+    "recurso_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ref_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ref_tipo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "regra_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "regras_tarefa"
+    },
+    "responsavel_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "responsavel_origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "resultado": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sistema": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sla_horas_uteis": {
+     "tipo": "numeric",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'todo'",
+     "ref": null
+    },
+    "status_mudou_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "tarefa_mae_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tarefa_mae_sistema": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tempo_gasto_minutos": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "time_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'avulsa'",
+     "ref": null
+    },
+    "titulo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "versao": {
+     "tipo": "bigint",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "tarefas_criar",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefas_editar",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefas_ler",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "tarefas_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "tarefas_chave_idempotencia_uidx",
+     "colunas": "chave_idempotencia",
+     "unico": true
+    },
+    {
+     "nome": "tarefas_coluna_id_idx",
+     "colunas": "coluna_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefas_coluna_retida_id_idx",
+     "colunas": "coluna_retida_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefas_quadro_idx",
+     "colunas": "quadro_id, coluna_id, posicao",
+     "unico": false
+    },
+    {
+     "nome": "tarefas_regra_idx",
+     "colunas": "regra_id",
+     "unico": false
+    },
+    {
+     "nome": "tarefas_responsavel_idx",
+     "colunas": "responsavel_id, status",
+     "unico": false
+    },
+    {
+     "nome": "tarefas_time_fila_idx",
+     "colunas": "time_id, status",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "coluna_id->tarefa_colunas",
+    "coluna_retida_id->tarefa_colunas",
+    "quadro_id->tarefa_quadros",
+    "regra_id->regras_tarefa"
+   ],
+   "criada_em": "20270101000100_promo_tarefas.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "tarefas_antes_de_gravar",
+    "tarefas_conferir_checklist",
+    "tarefas_conferir_coluna",
+    "tarefas_conferir_fechamento",
+    "tarefas_registrar_evento",
+    "tarefas_robos_disparar"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "target_audiences": {
    "colunas": {},
@@ -58850,6 +62825,31 @@
    "usada_em": 3
   },
   {
+   "nome": "eventos_cron_valido",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_finalizar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_receber",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_reservar_lote",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "eventos_segredo_destino",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "execute_role_migration_batch",
    "definida": true,
    "usada_em": 1
@@ -59636,6 +63636,21 @@
   },
   {
    "nome": "soft_delete_quote",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_api_atualizar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_api_listar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_processar_evento",
    "definida": true,
    "usada_em": 1
   },

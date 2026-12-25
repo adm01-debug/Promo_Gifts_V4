@@ -1,14 +1,14 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 440,
+ "total": 445,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
   "lib": 343,
-  "python": 10,
+  "python": 15,
   "services": 27,
   "stores": 9,
   "utils": 35
@@ -512,6 +512,132 @@
    "orfao": true
   },
   {
+   "arquivo": "scripts/replay-migration-chain/chain.py",
+   "camada": "python",
+   "exports": [
+    "main",
+    "psql",
+    "sh"
+   ],
+   "linhas": 119,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "PGREPLAY_DB"
+   ],
+   "externos": [
+    "os",
+    "paths",
+    "supply"
+   ],
+   "rotas_http": 0,
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/paths.py",
+   "camada": "python",
+   "exports": [],
+   "linhas": 13,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "PGREPLAY_DIR",
+    "PGREPLAY_PORT",
+    "PGREPLAY_SOCK",
+    "PSQL_BIN",
+    "REPO_ROOT"
+   ],
+   "externos": [
+    "os"
+   ],
+   "rotas_http": 0,
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/rebuild.py",
+   "camada": "python",
+   "exports": [
+    "main",
+    "psql",
+    "sh"
+   ],
+   "linhas": 72,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "PGREPLAY_CUT",
+    "PGREPLAY_DB"
+   ],
+   "externos": [
+    "os",
+    "paths"
+   ],
+   "rotas_http": 0,
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/supply.py",
+   "camada": "python",
+   "exports": [
+    "coluna",
+    "funcao",
+    "q",
+    "relacao",
+    "tabela",
+    "tipo"
+   ],
+   "linhas": 101,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "paths",
+    "subprocess",
+    "sys"
+   ],
+   "rotas_http": 0,
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
+  {
+   "arquivo": "scripts/replay-migration-chain/truth.py",
+   "camada": "python",
+   "exports": [
+    "main",
+    "psql",
+    "sh"
+   ],
+   "linhas": 54,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "os",
+    "paths"
+   ],
+   "rotas_http": 0,
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "camada": "python",
    "exports": [
@@ -756,7 +882,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 530,
+   "usado_por": 531,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -772,6 +898,7 @@
     "components/intelligence",
     "components/inventory",
     "components/kit-builder",
+    "components/kit-library",
     "components/layout",
     "components/mockup",
     "components/pricing",
@@ -4647,7 +4774,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 49,
+   "usado_por": 50,
    "usado_por_modulos": [
     "components/admin",
     "components/bi",
@@ -4664,6 +4791,7 @@
     "lib/bi",
     "lib/kit-builder",
     "pages/crm",
+    "pages/kits",
     "pages/orders",
     "pages/products",
     "pages/public",
@@ -9085,7 +9213,7 @@
     "summarizeRoutes"
    ],
    "export_default": null,
-   "linhas": 1360,
+   "linhas": 1389,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9103,7 +9231,7 @@
    "usado_por_modulos": [
     "pages/admin"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -9967,7 +10095,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 100,
+   "usado_por": 101,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -9980,6 +10108,7 @@
     "hooks/crm",
     "hooks/gravacao",
     "hooks/intelligence",
+    "hooks/kits",
     "hooks/mockup",
     "hooks/products",
     "hooks/quotes",
