@@ -36,7 +36,13 @@ def main():
         r = psql(f'-d {DB} -q -f {dst}')
         print(f'{f}: {r.stderr.count("ERROR")} erros', flush=True)
 
-    r = psql(f'-d {DB} -q -f {BASELINE}')
+    base_copy = os.path.join(SQLDIR, os.path.basename(BASELINE))
+    open(base_copy, 'w', encoding='utf-8', errors='surrogateescape').write(
+        open(BASELINE, encoding='utf-8', errors='surrogateescape').read())
+    os.chmod(base_copy, 0o644)
+    r = psql(f'-d {DB} -q -f {base_copy}')
+    if 'Permission denied' in r.stderr or 'No such file' in r.stderr:
+        raise SystemExit(f'postgres nao conseguiu ler {base_copy}: {r.stderr.strip()}')
     errs = [l for l in r.stderr.split('\n') if 'ERROR:' in l]
     print(f'\nbaseline: {len(errs)} erros', flush=True)
     for k, v in collections.Counter(
