@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f9e04a96749b0deb5327309bd2c794e7a8ef53ed",
+  "commit": "35e1b9a6715d6c0f53152d682d76728ad472187a",
   "branch": "main",
-  "data_commit": "2026-12-25T00:47:52Z",
+  "data_commit": "2026-12-25T02:00:14Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "35e1b9a6",
+    "data": "2026-12-25",
+    "assunto": "chore(migrations): recibos de 16 migrations aplicadas em produção sem recibo (destrava o E055) (#5765)"
+   },
    {
     "sha": "f9e04a96",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "03236c91",
     "data": "2026-12-21",
     "assunto": "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)"
-   },
-   {
-    "sha": "890ed40d",
-    "data": "2026-12-21",
-    "assunto": "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)"
    }
   ],
-  "arquivos_mudados_7d": 223,
+  "arquivos_mudados_7d": 222,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 142
+    "mudancas": 140
    },
    {
     "pasta": "src/components/quotes",
@@ -193,17 +193,17 @@
    },
    {
     "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 83
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 82
+    "mudancas": 83
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 79
+    "mudancas": 78
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
@@ -242,16 +242,16 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
-    "mudancas": 5
-   },
-   {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 5
    },
    {
     "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 5
+   },
+   {
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+    "mudancas": 4
    },
    {
     "arquivo": "e2e/flows/p0/critical-audit-validation.spec.ts",

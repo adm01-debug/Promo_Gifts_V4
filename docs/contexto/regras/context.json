@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "f9e04a96749b0deb5327309bd2c794e7a8ef53ed",
+  "sha": "35e1b9a6715d6c0f53152d682d76728ad472187a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 01:31 UTC",
+  "generated_at": "2026-12-25 02:31 UTC",
   "files_total": 13091,
   "code_files": 10790,
   "code_lines": 1540938
@@ -581040,10 +581040,19 @@
   }
  },
  "git": {
-  "sha": "f9e04a96749b0deb5327309bd2c794e7a8ef53ed",
+  "sha": "35e1b9a6715d6c0f53152d682d76728ad472187a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "35e1b9a",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): recibos de 16 migrations aplicadas em produção sem recibo (destrava o E055) (#5765)",
+    "files": [
+     "supabase/MIGRATIONS_SYNC_LOG.md"
+    ]
+   },
    {
     "sha": "f9e04a9",
     "date": "2026-12-24",
@@ -581479,17 +581488,6 @@
     "subject": "fix(ci): pull do Postgres volta a funcionar no Gate 2.5 (#5524)",
     "files": [
      ".github/workflows/contract-tests.yml"
-    ]
-   },
-   {
-    "sha": "9fa49d8",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(db): inferência de local de gravação só aprende de configuração manual ou modelo aprovado (#5625)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
-     "supabase/rollbacks/20261226100000_rollback.sql"
     ]
    }
   ],
