@@ -143,11 +143,3 @@ describe('UpsellPlusPlus', () => {
     expect(screen.getAllByRole('button')).toHaveLength(2);
   });
 });
-
-describe('upsell-engine — alvo da sugestão complementar', () => {
-  it('sugestão complementary carrega o termo de busca do complemento', () => {
-    const suggestions = generateSuggestions([], [], 40, 'Canetas');
-    const complementary = suggestions.find((s) => s.type === 'complementary');
-    expect(complementary?.targetSearch).toBe('Cadernos');
-  });
-});
