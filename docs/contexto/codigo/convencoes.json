@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(admin): devolve o painel de configuração por categoria à aba Categorias (#5688)",
    "feat(simulador): liga as sugestões de upsell ao simulador de preço (#5692)",
    "ci(ci): PR de docs sem 11 jobs e sem E2E critico duplicado (#5784)",
    "chore(ci): deploy de edge aceita várias funções com uma aprovação (#5776)",
-   "chore(migrations): recibos de 16 migrations aplicadas em produção sem recibo (destrava o E055) (#5765)",
-   "fix(docs): tira 2 caminhos de migration inexistentes do registro de conflitos (#5785)"
+   "chore(migrations): recibos de 16 migrations aplicadas em produção sem recibo (destrava o E055) (#5765)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -20186,7 +20186,7 @@
     "AdminCadastrosPage"
    ],
    "export_default": "AdminCadastrosPage",
-   "linhas": 304,
+   "linhas": 313,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],

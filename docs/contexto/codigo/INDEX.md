@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cdadf5b6a4c0dd99394973886feb0fd88b8cf3a6` (2026-12-25T05:10:12Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b68a3ff17a5bd1f34289474857ad3240031d08ef` (2026-12-25T06:06:31Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 13160 |
 | arquivos_codigo | 6603 |
-| linhas_codigo | 1206877 |
+| linhas_codigo | 1206890 |
 | rotas | 177 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
@@ -715,15 +715,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58357 nós · 99631 arestas · 3305 comunidades · grafo do commit `cdadf5b6`
-- comunidades maiores: ref_components (1016), vitest (810), ref_integrations (724), @testing-library/react (549), @tanstack/react-query (536), ref_node_child_process (506), ref_node_fs (483), ref_hooks (481), react-router-dom (472), react (465), sonner (431), gotoAndSettle (403)
+- 58358 nós · 99634 arestas · 3114 comunidades · grafo do commit `b68a3ff1`
+- comunidades maiores: vitest (897), @testing-library/react (664), react-router-dom (546), ref_hooks (515), react (511), @tanstack/react-query (511), ref_node_child_process (509), ref_node_fs (465), ref_utils (426), lucide-react (420), ref_types (395), sonner (379)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (83)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (75)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (54)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (74)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (53)
 - src/tests/orphan-mounts.test.ts (17)
 - package-lock.json (14)
 - package.json (14)
@@ -1336,6 +1336,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-25 `b68a3ff1` feat(admin): devolve o painel de configuração por categoria à aba Categorias (#5688)
 - 2026-12-25 `cdadf5b6` feat(simulador): liga as sugestões de upsell ao simulador de preço (#5692)
 - 2026-12-25 `3b38e483` ci(ci): PR de docs sem 11 jobs e sem E2E critico duplicado (#5784)
 - 2026-12-25 `ce0d3eb5` chore(ci): deploy de edge aceita várias funções com uma aprovação (#5776)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-23 `b7563bfb` chore: inventário do estado real 2026-W52 (#5630)
 - 2026-12-23 `6e7a1de1` feat(conexoes): tipo promo_champions no testador e aba Promo Champions (absorve #5639) (#5656)
 - 2026-12-23 `3e643481` fix(catalogo): P0 verde de verdade — FAB leva o produto da rota e o toolbar não esconde a busca (#5665)
-- 2026-12-23 `f4764032` fix(e2e): a espera do titulo reporta URL e titulos reais (diagnostico do Gate 3) (#5666)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

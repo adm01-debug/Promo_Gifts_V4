@@ -6,7 +6,7 @@
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 222,
-  "lazy": 226
+  "lazy": 227
  },
  "urls": [
   {
@@ -45667,6 +45667,7 @@
   "CartsListPage": "src/pages/products/CartsListPage.tsx",
   "CatalogQualityPanel": "src/components/admin/products/CatalogQualityPanel.tsx",
   "CategoriesManager": "src/components/admin/categories-manager/index.ts",
+  "CategoryConfigManager": "src/components/admin/categories-manager/index.ts",
   "ClassificationAuditManager": "src/components/admin/classification-audit/index.ts",
   "ClientComparatorPage": "src/pages/clients/ClientComparatorPage.tsx",
   "ClientDetailPage": "src/pages/clients/ClientDetailPage.tsx",

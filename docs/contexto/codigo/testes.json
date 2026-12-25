@@ -5128,7 +5128,7 @@
   {
    "arquivo": "src/components/admin/categories-manager/__tests__/CategoriesManager.test.tsx",
    "tipo": "unit",
-   "linhas": 134,
+   "linhas": 138,
    "testa": [
     "src/components/admin/categories-manager/CategoriesManager.tsx",
     "src/components/admin/categories-manager/categoryMutations.ts",

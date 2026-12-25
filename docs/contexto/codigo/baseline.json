@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cdadf5b6a4c0dd99394973886feb0fd88b8cf3a6",
+  "commit": "b68a3ff17a5bd1f34289474857ad3240031d08ef",
   "branch": "main",
-  "data_commit": "2026-12-25T05:10:12Z",
+  "data_commit": "2026-12-25T06:06:31Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "b68a3ff1",
+    "data": "2026-12-25",
+    "assunto": "feat(admin): devolve o painel de configuração por categoria à aba Categorias (#5688)"
+   },
    {
     "sha": "cdadf5b6",
     "data": "2026-12-25",
@@ -126,18 +131,13 @@
     "sha": "7c87c7b3",
     "data": "2026-12-22",
     "assunto": "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)"
-   },
-   {
-    "sha": "f1e68867",
-    "data": "2026-12-22",
-    "assunto": "docs(audit): varredura de órfãos 2026-12-22 + feat: liga TemplatePreview no mockup (#5652)"
    }
   ],
-  "arquivos_mudados_7d": 216,
+  "arquivos_mudados_7d": 218,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 523
+    "mudancas": 524
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -161,11 +161,11 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 133
+    "mudancas": 131
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 126
+    "mudancas": 127
    },
    {
     "pasta": "src/pages/magazine",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 75
+    "mudancas": 74
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 54
+    "mudancas": 53
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 13160,
   "arquivos_codigo": 6603,
-  "linhas_codigo": 1206877,
+  "linhas_codigo": 1206890,
   "rotas": 177,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
@@ -1996,7 +1996,7 @@
   },
   "src/components": {
    "arquivos": 1770,
-   "linhas": 334004
+   "linhas": 334008
   },
   "src/config": {
    "arquivos": 1,
@@ -2040,7 +2040,7 @@
   },
   "src/pages": {
    "arquivos": 489,
-   "linhas": 104680
+   "linhas": 104689
   },
   "src/routes": {
    "arquivos": 18,
