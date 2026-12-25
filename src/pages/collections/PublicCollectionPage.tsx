@@ -103,9 +103,7 @@ export default function PublicCollectionPage() {
                 </div>
               )}
               <CardContent className="space-y-1.5 p-3">
-                <p className="truncate font-mono text-xs text-muted-foreground">
-                  {item.productId}
-                </p>
+                <p className="truncate font-mono text-xs text-muted-foreground">{item.productId}</p>
                 {item.colorName && (
                   <div className="flex items-center gap-1.5 text-xs">
                     <span
