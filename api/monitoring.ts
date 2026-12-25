@@ -1,22 +1,29 @@
 /**
- * Túnel de envelopes do Sentry/GlitchTip (mesma origem).
+ * Túnel de envelopes do Sentry (mesma origem).
  *
- * Por que existe: o host de erros (`erros.atomicabr.com.br`) não responde
- * `Access-Control-Allow-Origin` para `https://www.promogifts.com.br`, então TODO
- * relatório de erro do navegador morria em CORS ("has been blocked by CORS policy"
- * + `net::ERR_FAILED`) — o monitoramento de produção estava 100% cego. Com
- * `Sentry.init({ tunnel: '/api/monitoring' })` o navegador fala só com a própria
- * origem (já liberada no `connect-src 'self'` do CSP) e o repasse acontece aqui,
- * server-side, onde CORS não se aplica. Também imuniza contra bloqueadores de
- * anúncio, que barram caminhos conhecidos de telemetria.
+ * Destino desde 25/12/2026 (decisão do dono): Sentry online, organização
+ * `promobrindes`, dados na Europa. O servidor próprio `erros.atomicabr.com.br`
+ * (GlitchTip) foi aposentado — já respondia 404 e nenhum erro chegava.
+ *
+ * Por que o túnel continua: com `Sentry.init({ tunnel: '/api/monitoring' })` o
+ * navegador fala só com a própria origem (já liberada no `connect-src 'self'`
+ * do CSP, que por isso não precisa listar o Sentry) e o repasse acontece aqui,
+ * server-side. Bloqueador de anúncio barra chamadas diretas ao Sentry; pela
+ * própria origem o erro chega. E o Sentry vê o endereço da Vercel, não o IP de
+ * quem usa o sistema: só o corpo do envelope é repassado, sem cookie nem
+ * cabeçalho do usuário.
  *
  * GUARD: isto NÃO é um proxy aberto. O destino não vem da requisição: vem do
  * campo `dsn` do cabeçalho do envelope, e só é aceito se o host estiver em
- * ALLOWED_HOSTS e o project id for numérico. Qualquer desvio responde 400 sem
- * fazer requisição alguma.
+ * ALLOWED_HOSTS e o project id estiver em ALLOWED_PROJECTS. Qualquer desvio
+ * responde 400 sem fazer requisição alguma.
  */
 
-const ALLOWED_HOSTS = ['erros.atomicabr.com.br'];
+/** Ingestão da organização `promobrindes` no Sentry (região Europa). */
+const ALLOWED_HOSTS = ['o4511422295179264.ingest.de.sentry.io'];
+
+/** Projeto `promo-gifts-v4` no Sentry. Envelope de outro projeto é recusado. */
+const ALLOWED_PROJECTS = ['4512662279684176'];
 
 /** Envelope maior que isto é recusado (replay de sessão grande, body hostil). */
 const MAX_BODY_BYTES = 20 * 1024 * 1024;
@@ -39,7 +46,7 @@ const RATE_LIMIT_HEADERS = ['retry-after', 'x-sentry-rate-limits'];
  * existe (404) ou a chave foi desativada (401/403). Reenviar não muda nada.
  *
  * Por que não repassar: medido em 18/11/2026 na produção, o DSN embutido no
- * bundle aponta para o projeto `4` do GlitchTip, que responde 404. Como o
+ * bundle apontava para o projeto `4` do GlitchTip (aposentado), que respondia 404. Como o
  * handler devolvia `forwarded.status` cru, cada erro capturado virava um
  * `GET/POST /api/monitoring 404` no console do vendedor — o bug que o dono
  * reportou. O 404 não é do túnel (ele está no ar e repassa normalmente); é a
@@ -151,6 +158,7 @@ export function resolveUpstream(envelopeHeaderLine: string): string | null {
 
   const projectId = url.pathname.replace(/^\/+/, '').replace(/\/+$/, '');
   if (!/^\d+$/.test(projectId)) return null;
+  if (!ALLOWED_PROJECTS.includes(projectId)) return null;
 
   return `https://${url.hostname}/api/${projectId}/envelope/`;
 }
