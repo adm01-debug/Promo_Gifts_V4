@@ -4912,6 +4912,34 @@
         "manual"
       ],
       "reason": "Gerador one-off da carga R1 (PR 2 — proposta não aprovada em 13/12); o modo --check compara o SQL versionado com o doc 21 e não tem gatilho automático por decisão registrada. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "migrations-ledger",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-migrations.mjs"
+      ],
+      "manual": [
+        "scripts/check-migrations.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Confere o ledger de migrations (scripts/check-migrations.mjs --ledger supabase/migrations/ledger.json): reprova migration fora do ledger, data invalida, corpo vazio, project_ref divergente do config.toml e conteudo alterado de migration ja aplicada. Ferramenta de auditoria do lote, roda sob demanda antes de aplicar em producao. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "promo-tarefas-vendor",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "manual": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Reprova edicao local da copia vendor do promo-tarefas recalculando o hash de cada pasta contra .promo-tarefas.lock. A copia so muda por vendor-sync a partir de adm01-debug/promo-tarefas; roda sob demanda depois de receber uma copia nova. O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [
