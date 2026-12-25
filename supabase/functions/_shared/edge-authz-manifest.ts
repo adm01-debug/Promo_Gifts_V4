@@ -69,6 +69,8 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "materials-api": { category: "public", rationale: "Catálogo de materiais público" },
   "product-webhook": { category: "public", rationale: "Webhook de produto — HMAC inline", enforcedBy: "custom", skipAnonBypassTest: true },
   "webhook-inbound": { category: "public", rationale: "Webhook inbound — assinatura HMAC", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos — assinatura HMAC, recusa POST sem assinatura válida", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-despachante": { category: "public", rationale: "Despachante do barramento — chamado só pelo cron com x-cron-secret conferido na RPC eventos_cron_valido; verify_jwt false", enforcedBy: "custom", skipAnonBypassTest: true },
   "semantic-search": { category: "public", rationale: "Busca semântica — rate-limited, sem dados sensíveis", skipAnonBypassTest: true },
   "detect-new-device": { category: "public", rationale: "Detecção de novo dispositivo no login" },
   "dropbox-list": { category: "public", rationale: "Listagem Dropbox — token público" },
