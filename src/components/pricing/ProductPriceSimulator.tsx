@@ -27,6 +27,7 @@ import {
 } from './simulator';
 import { EngravingList } from './simulator/EngravingList';
 import { MultiEngravingResult } from './simulator/MultiEngravingResult';
+import { UpsellSection } from './simulator/upsell/UpsellSection';
 
 interface ProductPriceSimulatorProps {
   className?: string;
@@ -466,6 +467,14 @@ export function ProductPriceSimulator({ className }: ProductPriceSimulatorProps)
               engravings={engravings}
               quantity={quantity}
               onQuantityChange={setQuantity}
+            />
+
+            <UpsellSection
+              product={selectedProduct}
+              engravings={engravings}
+              quantity={quantity}
+              onQuantityChange={setQuantity}
+              onAddEngraving={handleStartAddEngraving}
             />
 
             {/* #9 — CTA Criar Orçamento */}

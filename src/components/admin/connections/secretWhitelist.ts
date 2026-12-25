@@ -33,6 +33,10 @@ export const ALLOWED_SECRET_NAMES: ReadonlySet<string> = new Set([
   // responde 503 "dp_nao_configurado".
   'EXTERNAL_DP_URL',
   'EXTERNAL_DP_SERVICE_ROLE_KEY',
+  // Promo Champions (CRM interno, sucessor do Bitrix24). Espelho do backend:
+  // o quote-sync-promo-champions resolve estas duas via resolveCredential().
+  'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL',
+  'QUOTE_SYNC_API_KEY',
 ]);
 
 export const ALLOWED_SECRET_PREFIXES: readonly string[] = [

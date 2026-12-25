@@ -11,7 +11,7 @@
 -- O QUE MUDA
 --   1. width_px/height_px = 500, file_size_bytes e content_hash do arquivo novo, so nas linhas
 --      que ainda dizem 190 px. Valores antigos em archive.foto_area_tamanho_20261216.
---   2. Insere as 81 fotos novas em product_images (produto pela referencia SPOT, variacao pela cor do nome do
+--   2. Insere as fotos novas em product_images (das 81, as que o produto ainda nao tem pelo nome do arquivo) (produto pela referencia SPOT, variacao pela cor do nome do
 --      arquivo, tipo igual ao das fotos irmas da mesma posicao, senao 'location'). Nao insere o que ja existe.
 --   Em banco sem dados (replay do E40) nada acontece.
 
@@ -12133,4 +12133,8 @@ SELECT p.id, v.id, v.color_id,
      GROUP BY 1, 2 ORDER BY count(*) DESC, 1 LIMIT 1
   ) s ON true
  WHERE NOT EXISTS (SELECT 1 FROM public.product_images e
-                    WHERE e.cloudflare_image_id = 'spot-pa-' || replace(n.filename, '.png', ''));
+                    WHERE e.cloudflare_image_id = 'spot-pa-' || replace(n.filename, '.png', ''))
+   -- 24 das 81 ja existem no produto com o id antigo 'spot-area-...' (mesmo nome de arquivo, 190 px):
+   -- idx_unique_product_filename barra a segunda. Ficam como estao; entram so as que o produto nao tem.
+   AND NOT EXISTS (SELECT 1 FROM public.product_images e
+                    WHERE e.product_id = p.id AND e.filename = n.filename AND e.is_active);

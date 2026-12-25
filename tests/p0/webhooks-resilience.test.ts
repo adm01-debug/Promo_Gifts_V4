@@ -1,21 +1,17 @@
 /**
- * P0 — Webhooks (Bitrix24, n8n, entrada HMAC) resilientes a falhas upstream.
+ * P0 — webhook-inbound (entrada HMAC) resiliente a falhas upstream.
  *
- * Testa os HANDLERS REAIS das edge functions: cada `index.ts` é importado com
- * um `Deno.serve` capturado e chamado com `Request` reais. Só ficam simulados
- * o que é Deno-only ou externo: auth (`authorize`), credenciais
+ * Testa o HANDLER REAL da edge function: o `index.ts` é importado com um
+ * `Deno.serve` capturado e chamado com `Request` reais. Só ficam simulados o
+ * que é Deno-only ou externo: auth (`authorize`), credenciais
  * (`resolveCredential`), bot-protection, o cliente Supabase e o `fetch` do
- * upstream (Bitrix / n8n). `fetchWithBreaker`, o circuit breaker, o
- * ssrf-guard e a validação de HMAC/contrato rodam de verdade.
+ * upstream. O ssrf-guard e a validação de HMAC/contrato rodam de verdade.
  *
  * Handlers cobertos:
- *   - bitrix-sync        (supabase/functions/bitrix-sync/index.ts)
- *   - sync-quote-bitrix  (supabase/functions/sync-quote-bitrix/index.ts) — o
- *     caminho que cria o deal do orçamento, via webhook do n8n
- *   - webhook-inbound    (supabase/functions/webhook-inbound/index.ts) — HMAC
+ *   - webhook-inbound (supabase/functions/webhook-inbound/index.ts) — HMAC
  *
- * Os antigos `/n8n-trigger` e `/connector-gateway` não existem em
- * supabase/functions/; os casos deles viraram os equivalentes reais acima.
+ * Os testes das edges `bitrix-sync`, `sync-quote-bitrix` e `quote-sync` foram
+ * removidos junto com as funções (substituição do Bitrix24 — E5).
  */
 import { createHmac } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,39 +37,13 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: (...args: unknown[]) => shared.makeClient(...args),
 }));
 
-// Token do webhook Bitrix fica no PATH da URL — não pode aparecer em resposta.
-const BITRIX_TOKEN = 'tok3n-s3cr3to-bitrix';
-const BITRIX_URL = `https://bitrix-p0.invalid/rest/42/${BITRIX_TOKEN}`;
-const N8N_URL = 'https://n8n-p0.invalid/webhook/quote-to-deal';
 const HMAC_SECRET = 'hmac-secret-p0';
 
-const handlers: Record<'bitrix' | 'syncQuote' | 'inbound', EdgeHandler> = {} as never;
+const handlers: Record<'inbound', EdgeHandler> = {} as never;
 const EDGE = '../../supabase/functions';
 let getBreaker!: (name: string) => { recordSuccess(): void; getState(): string };
 const upstream = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 const originalDeno = (globalThis as Record<string, unknown>).Deno;
-
-// No Deno o motivo do AbortSignal.timeout é um DOMException (instanceof Error)
-// "Signal timed out."; sob jsdom o DOMException não é instanceof Error, então
-// o teste usa um Error com o mesmo name/message.
-function timeoutError(): Error {
-  return Object.assign(new Error('Signal timed out.'), { name: 'TimeoutError' });
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-function post(fn: string, body: unknown, headers: Record<string, string> = {}): Request {
-  return new Request(`https://edge.local/functions/v1/${fn}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer jwt', ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  });
-}
 
 beforeAll(async () => {
   const serve = vi.fn<(h: EdgeHandler) => void>();
@@ -83,13 +53,9 @@ beforeAll(async () => {
   };
   // Especificador não-literal: o tsc de tests (tsconfig.eslint.json) não entra
   // no código Deno das edges (Deno global, `npm:`), que não tipa sob Node.
-  await import(`${EDGE}/bitrix-sync/index.ts`);
-  await import(`${EDGE}/sync-quote-bitrix/index.ts`);
   await import(`${EDGE}/webhook-inbound/index.ts`);
-  expect(serve).toHaveBeenCalledTimes(3);
-  handlers.bitrix = serve.mock.calls[0][0];
-  handlers.syncQuote = serve.mock.calls[1][0];
-  handlers.inbound = serve.mock.calls[2][0];
+  expect(serve).toHaveBeenCalledTimes(1);
+  handlers.inbound = serve.mock.calls[0][0];
 
   const fetchMod = await import(`${EDGE}/_shared/external-fetch.ts`);
   // Hosts .invalid não resolvem: o ssrf-guard real recebe um IP público fixo.
@@ -113,7 +79,7 @@ beforeEach(() => {
     role: 'supervisor',
   });
   shared.resolveCredential.mockReset().mockImplementation(async (name: string) => ({
-    value: name === 'BITRIX24_WEBHOOK_URL' ? BITRIX_URL : N8N_URL,
+    value: `https://p0.invalid/${name}`,
     source: 'env',
   }));
   shared.botProtection.mockReset().mockResolvedValue({ allowed: true });
@@ -240,6 +206,7 @@ function lookup(table: string, filters: Record<string, unknown>): unknown {
   return null;
 }
 
+<<<<<<< HEAD
 // ─── bitrix-sync ───────────────────────────────────────────────────────────
 describe('P0 — bitrix-sync (handler real)', () => {
   it('create_deal: repassa ao crm.deal.add e devolve o ID criado no Bitrix (200)', async () => {
@@ -550,6 +517,8 @@ describe('P0 — sync-quote-bitrix (handler real, cria o deal via n8n)', () => {
   });
 });
 
+=======
+>>>>>>> origin/main
 // ─── webhook-inbound (HMAC) ────────────────────────────────────────────────
 describe('P0 — webhook-inbound (handler real, HMAC)', () => {
   const sign = (raw: string, secret = HMAC_SECRET) =>

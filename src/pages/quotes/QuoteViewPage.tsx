@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ChevronDown,
   CreditCard,
-  Eye,
   Loader2,
   Package,
   RefreshCw,
@@ -23,7 +22,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,26 +50,17 @@ import { SectionEyebrow } from '@/components/quotes/SectionEyebrow';
 import { PdfGenerationDialog } from '@/components/quotes/PdfGenerationDialog';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { QuoteProductionLeadTimeSection } from '@/components/freight-plan/QuoteProductionLeadTimeSection';
-import type { FreightProductLabels } from '@/components/freight-plan/FreightMissingActions';
-import { parseStoredFreightPlan } from '@/lib/freight';
 import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDialog';
-import { QUOTE_STATUS_CONFIG } from '@/lib/quote-status-config';
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteViewActionsMenu } from '@/components/quotes/QuoteViewActionsMenu';
 import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
+import { QuotePdfPreviewTrigger } from '@/pages/quotes/quote-view/QuotePdfPreviewTrigger';
+import { QuoteViewLoadingState } from '@/pages/quotes/quote-view/QuoteViewLoadingState';
+import { statusConfig } from '@/pages/quotes/quote-view/quoteStatusBadge';
+import { useFreightPlanView } from '@/pages/quotes/quote-view/useFreightPlanView';
 
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
-
-const statusConfig = Object.fromEntries(
-  Object.entries(QUOTE_STATUS_CONFIG).map(([k, v]) => [
-    k,
-    { label: v.label, variant: v.badgeVariant },
-  ]),
-) as Record<
-  string,
-  { label: string; variant: 'default' | 'destructive' | 'outline' | 'secondary' }
->;
 
 export default function QuoteViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -97,9 +86,9 @@ export default function QuoteViewPage() {
     handleDownloadPDF,
     handleWhatsAppShare,
     handleShareLink,
-    handleSyncBitrix,
-    handleSyncPromoChampions,
+    handleSyncCrm,
     handleSyncAll,
+    handleSyncPromoChampions,
     logQuoteHistory,
     duplicateQuote,
     deleteQuote,
@@ -116,20 +105,7 @@ export default function QuoteViewPage() {
     [quote],
   );
 
-  // Frete: o plano de volumes salvo pelo vendedor no builder. Em leitura não há
-  // switch — o que foi salvo na edição é o que aparece (etapa 66).
-  const freightPlanView = useMemo(() => {
-    if (!quote) return null;
-    const resultado = parseStoredFreightPlan(quote.freight_plan);
-    if (resultado.status !== 'ok') return null;
-    const products: FreightProductLabels = new Map(
-      (quote.items ?? []).map((item) => [
-        item.product_id,
-        { name: item.product_name, sku: item.product_sku ?? '' },
-      ]),
-    );
-    return { plan: resultado.plan, products };
-  }, [quote]);
+  const freightPlanView = useFreightPlanView(quote);
 
   useEffect(() => {
     if (id && quote?.status === 'pending_approval') {
@@ -138,12 +114,7 @@ export default function QuoteViewPage() {
   }, [id, quote?.status, getApprovalStatus]);
 
   if (isLoadingQuote) {
-    return (
-      <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
-        <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-[600px] w-full" />
-      </div>
-    );
+    return <QuoteViewLoadingState />;
   }
 
   if (!quote) {
@@ -219,17 +190,7 @@ export default function QuoteViewPage() {
                 proposalData={proposalData}
                 quoteNumber={quote.quote_number}
                 quoteStatus={quote.status}
-                trigger={
-                  <Button
-                    variant="outline"
-                    data-testid="pdf-preview-trigger"
-                    aria-label="Abrir preview da proposta para exportar PDF"
-                    className="group relative h-6 min-w-[78px] animate-[preview-breath_6s_ease-in-out_infinite] justify-center gap-1.5 overflow-hidden rounded-full border-primary/40 px-2.5 text-[11px] shadow-[0_0_6px_hsl(var(--primary)/0.2)] transition-all duration-500 before:absolute before:inset-0 before:translate-x-[-120%] before:rounded-full before:bg-[linear-gradient(110deg,transparent_30%,hsl(var(--primary)/0.35)_50%,transparent_70%)] before:transition-transform before:duration-700 before:ease-out after:absolute after:inset-0 after:animate-[preview-breath-border_6s_ease-in-out_infinite] after:rounded-full after:border after:border-primary/25 hover:animate-none hover:border-primary hover:bg-primary/10 hover:shadow-[0_0_14px_hsl(var(--primary)/0.5)] hover:before:translate-x-[120%] hover:after:animate-none hover:after:border-primary/0 focus-visible:animate-none focus-visible:shadow-[0_0_14px_hsl(var(--primary)/0.5)] focus-visible:after:animate-none motion-reduce:animate-none after:motion-reduce:animate-none"
-                  >
-                    <Eye className="relative z-10 h-3 w-3 text-primary transition-transform duration-300 group-hover:scale-125 group-hover:drop-shadow-[0_0_4px_hsl(var(--primary))]" />
-                    <span className="relative z-10 tracking-wide">Preview</span>
-                  </Button>
-                }
+                trigger={<QuotePdfPreviewTrigger />}
               />
             )}
 
@@ -237,7 +198,9 @@ export default function QuoteViewPage() {
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
               <div className="hidden items-center md:flex">
-                {/* Split button: clique principal sincroniza tudo; caret abre menu */}
+                {/* Split button: clique principal envia aos dois CRMs proprios;
+                    o caret escolhe um destino. O Bitrix24 saiu daqui na
+                    substituicao do CRM (docs/integracoes/BITRIX24-SUBSTITUICAO.md). */}
                 <Button
                   variant="outline"
                   onClick={handleSyncAll}
@@ -251,12 +214,12 @@ export default function QuoteViewPage() {
                     <RefreshCw className="h-3 w-3 text-primary" />
                   )}
                   {syncingTarget === 'all'
-                    ? 'Sincronizando tudo...'
-                    : syncingTarget === 'bitrix'
-                      ? 'Bitrix...'
+                    ? 'Sincronizando...'
+                    : syncingTarget === 'crm'
+                      ? 'CRM Promo...'
                       : syncingTarget === 'pc'
                         ? 'Promo Champions...'
-                        : 'Sincronizar tudo'}
+                        : 'Enviar aos CRMs'}
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -264,7 +227,7 @@ export default function QuoteViewPage() {
                       variant="outline"
                       disabled={isSyncing}
                       data-testid="quote-sync-menu"
-                      aria-label="Escolher destino da sincronização"
+                      aria-label="Escolher destino da sincronizacao"
                       className="h-6 rounded-l-none rounded-r-full border-primary/40 px-1.5 hover:border-primary hover:bg-primary/10"
                     >
                       <ChevronDown className="h-3 w-3 text-primary" />
@@ -275,9 +238,9 @@ export default function QuoteViewPage() {
                     sideOffset={6}
                     className="w-52 rounded-lg p-1.5 text-[12px] leading-tight [&_[role=menuitem]]:flex [&_[role=menuitem]]:items-center [&_[role=menuitem]]:gap-2.5 [&_[role=menuitem]]:rounded-md [&_[role=menuitem]]:px-2.5 [&_[role=menuitem]]:py-2"
                   >
-                    <DropdownMenuItem onClick={handleSyncBitrix} disabled={isSyncing}>
+                    <DropdownMenuItem onClick={handleSyncCrm} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
-                      Bitrix24
+                      CRM Promo
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleSyncPromoChampions} disabled={isSyncing}>
                       <RefreshCw className="h-3.5 w-3.5 text-primary" />
@@ -469,7 +432,7 @@ export default function QuoteViewPage() {
       <QuoteMobileActionBar
         onDownloadPDF={handleDownloadPDF}
         onWhatsApp={handleWhatsAppShare}
-        onSync={quote.status === 'draft' ? undefined : handleSyncAll}
+        onSync={quote.status === 'draft' ? undefined : handleSyncPromoChampions}
         isSyncing={isSyncing}
         onShare={handleShareLink}
         isGeneratingPDF={isGeneratingPDF}

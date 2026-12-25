@@ -119,6 +119,9 @@ export interface Quote {
   bitrix_quote_id?: string;
   synced_to_bitrix?: boolean;
   synced_at?: string;
+  /** Negócio do CRM interno (substituto do Bitrix24). */
+  crm_deal_id?: string;
+  crm_synced_at?: string;
   client_response?: string;
   client_response_at?: string;
   client_response_notes?: string;

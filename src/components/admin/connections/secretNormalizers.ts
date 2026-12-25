@@ -157,6 +157,18 @@ function normalizeMcpUrl(raw: string): NormalizationResult {
   return { value: v, changes };
 }
 
+function normalizeWebhookUrl(raw: string): NormalizationResult {
+  const changes: string[] = [];
+  let v = trimEdges(raw, changes);
+  v = stripQuotes(v, changes);
+  v = trimEdges(v, changes);
+  if (v.endsWith('/')) {
+    v = v.replace(TRAILING_SLASHES_RE, '');
+    changes.push('barra final removida');
+  }
+  return { value: v, changes };
+}
+
 function normalizeSecretToken(raw: string): NormalizationResult {
   const changes: string[] = [];
   let v = trimEdges(raw, changes);
@@ -187,6 +199,8 @@ export function normalizeSecret(name: string, raw: string): NormalizationResult 
   if (name === 'BITRIX24_DOMAIN') return normalizeBitrixDomain(raw);
   if (name === 'BITRIX24_USER_ID') return normalizeDigitsOnly(raw);
   if (name === 'BITRIX24_TOKEN') return normalizeSecretToken(raw);
+  if (name === 'PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL') return normalizeWebhookUrl(raw);
+  if (name === 'QUOTE_SYNC_API_KEY') return normalizeSecretToken(raw);
   if (name === 'N8N_BASE_URL') return normalizeN8nBaseUrl(raw);
   if (name === 'N8N_API_KEY') return normalizeJwt(raw);
   if (name === 'MCP_SERVER_URL') return normalizeMcpUrl(raw);

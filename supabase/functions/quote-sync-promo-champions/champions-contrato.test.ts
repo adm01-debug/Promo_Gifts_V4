@@ -4,7 +4,7 @@
 // produção como 422 no clique do vendedor.
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { buildChampionsQuote, type QuoteItemRow, type QuoteRowForChampions } from "./index.ts";
-import { CHAMPIONS_QUOTE_SYNC_CONTRACT, CHAMPIONS_STATUS_ACEITOS } from "./champions-contrato.ts";
+import { CHAMPIONS_QUOTE_SYNC_CONTRACT, CHAMPIONS_STATUS_ACEITOS } from "../tests/champions-quote-sync-contrato.ts";
 
 const QUOTE_ID = "11111111-2222-3333-4444-555555555555";
 const SELLER_ID = "00000000-0000-0000-0000-000000000001";
