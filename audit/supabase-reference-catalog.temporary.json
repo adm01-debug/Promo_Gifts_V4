@@ -603,6 +603,14 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC do banco do Departamento Pessoal, não do Gifts: a edge supabase/functions/dp-colaboradores-bridge/index.ts chama via cliente externo (EXTERNAL_DP_URL), e a definição está em supabase/migrations/20261206140000_dp_promo_colaboradores_publicos.sql, marcada no ledger para aplicar no banco do DP. Nunca vai existir no pg_catalog do Gifts; remover esta exceção quando a migration sair da pasta do Gifts e o scanner reconhecer o cliente externo."
+    },
+    {
+      "kind": "relation",
+      "name": "users",
+      "file": "supabase/functions/_shared/crm-seller-identity.ts",
+      "occurrences": 2,
+      "stage": 104,
+      "reason": "Tabela users do CRM (Supabase externo), nao do banco Gifts: resolveCrmSellerId recebe o cliente crm como parametro separado (adminClient x crm) e valida is_active/is_vendedor la. Nunca vai existir no pg_catalog do Gifts, mesmo caso da excecao promo_colaboradores_publicos. Remover quando o scanner reconhecer o cliente externo."
     }
   ],
   "dynamic_baseline": [
