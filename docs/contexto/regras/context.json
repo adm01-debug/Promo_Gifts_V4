@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "b68a3ff17a5bd1f34289474857ad3240031d08ef",
+  "sha": "48c5872a4f4285494cd268b4faf2dc11cf74cf16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 06:53 UTC",
-  "files_total": 13093,
+  "generated_at": "2026-12-25 08:20 UTC",
+  "files_total": 13096,
   "code_files": 10792,
   "code_lines": 1541239
  },
@@ -581140,10 +581140,43 @@
   }
  },
  "git": {
-  "sha": "b68a3ff17a5bd1f34289474857ad3240031d08ef",
+  "sha": "48c5872a4f4285494cd268b4faf2dc11cf74cf16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "48c5872",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+     "docs/plano-execucao-2026-12-25/catalogo_destino.csv",
+     "docs/plano-execucao-2026-12-25/mapa_auditoria_2026-10-11.csv",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
+   {
+    "sha": "b7530b5",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)",
+    "files": [
+     "docs/reports/README.md",
+     "docs/reports/auditoria-tecnica-2026-12-25-r4.md"
+    ]
+   },
+   {
+    "sha": "2d5c744",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "docs: junta auditoria, plano e padrão-alvo num único arquivo (#5673)",
+    "files": [
+     "docs/auditoria-design/AUDITORIA.md",
+     "docs/auditoria-design/PADRAO-ALVO.md",
+     "docs/auditoria-design/PLANO-150.md"
+    ]
+   },
    {
     "sha": "b68a3ff",
     "date": "2026-12-25",
@@ -581567,43 +581600,28 @@
     "files": [
      ".gitleaks.toml"
     ]
-   },
-   {
-    "sha": "1f5feab",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "03236c9",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "890ed40",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)",
-    "files": [
-     "vercel.json"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
-   ],
-   [
     "docs/coordenacao/conflitos-semanticos.md",
     4
+   ],
+   [
+    "supabase/MIGRATIONS_SYNC_LOG.md",
+    3
+   ],
+   [
+    "docs/auditoria-design/AUDITORIA.md",
+    2
+   ],
+   [
+    "docs/auditoria-design/PADRAO-ALVO.md",
+    2
+   ],
+   [
+    "docs/auditoria-design/PLANO-150.md",
+    2
    ],
    [
     "src/components/pricing/simulator/index.ts",
@@ -581630,6 +581648,30 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/catalogo_destino.csv",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/mapa_auditoria_2026-10-11.csv",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    1
+   ],
+   [
+    "docs/reports/README.md",
+    1
+   ],
+   [
+    "docs/reports/auditoria-tecnica-2026-12-25-r4.md",
+    1
+   ],
+   [
     "src/components/admin/categories-manager/__tests__/CategoriesManager.test.tsx",
     1
    ],
@@ -581639,42 +581681,6 @@
    ],
    [
     "src/components/pricing/ProductPriceSimulator.tsx",
-    1
-   ],
-   [
-    "src/components/pricing/__tests__/ProductPriceSimulator.createQuote.test.tsx",
-    1
-   ],
-   [
-    "src/components/pricing/simulator/upsell/UpsellSection.tsx",
-    1
-   ],
-   [
-    "src/components/pricing/simulator/upsell/__tests__/UpsellPlusPlus.test.tsx",
-    1
-   ],
-   [
-    "src/components/pricing/simulator/utils.ts",
-    1
-   ],
-   [
-    ".github/workflows/ci.yml",
-    1
-   ],
-   [
-    ".github/workflows/deploy-edge-functions.yml",
-    1
-   ],
-   [
-    "analise-prs/dossies/PR-3333.md",
-    1
-   ],
-   [
-    "analise-prs/dossies/PR-3339.md",
-    1
-   ],
-   [
-    "docs/agentes/resgates/2026-12-23-varredura-orfaos-src-v3.md",
     1
    ]
   ]

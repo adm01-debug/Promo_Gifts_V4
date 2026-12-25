@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b68a3ff17a5bd1f34289474857ad3240031d08ef",
+  "commit": "48c5872a4f4285494cd268b4faf2dc11cf74cf16",
   "branch": "main",
-  "data_commit": "2026-12-25T06:06:31Z",
+  "data_commit": "2026-12-25T08:08:23Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "48c5872a",
+    "data": "2026-12-25",
+    "assunto": "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)"
+   },
+   {
+    "sha": "b7530b5b",
+    "data": "2026-12-25",
+    "assunto": "docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)"
+   },
+   {
+    "sha": "2d5c744e",
+    "data": "2026-12-25",
+    "assunto": "docs: junta auditoria, plano e padrão-alvo num único arquivo (#5673)"
+   },
    {
     "sha": "b68a3ff1",
     "data": "2026-12-25",
@@ -116,24 +131,9 @@
     "sha": "b5d92bbb",
     "data": "2026-12-22",
     "assunto": "feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)"
-   },
-   {
-    "sha": "91c52d22",
-    "data": "2026-12-22",
-    "assunto": "docs: preserva DDL de bancos Docker orfaos (resgate de trabalho de agentes) (#5644)"
-   },
-   {
-    "sha": "7c08dab6",
-    "data": "2026-12-22",
-    "assunto": "chore(audit): remove 49 módulos órfãos sem consumidor (classe C) (#5541)"
-   },
-   {
-    "sha": "7c87c7b3",
-    "data": "2026-12-22",
-    "assunto": "fix(admin): duas telas sem caminho no menu voltam a ser alcançáveis e a sidebar pré-carrega a certa (#5604)"
    }
   ],
-  "arquivos_mudados_7d": 218,
+  "arquivos_mudados_7d": 224,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -160,12 +160,12 @@
     "mudancas": 135
    },
    {
-    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 131
-   },
-   {
     "pasta": "src/pages/admin",
     "mudancas": 127
+   },
+   {
+    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
+    "mudancas": 125
    },
    {
     "pasta": "src/pages/magazine",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 74
+    "mudancas": 71
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 53
+    "mudancas": 50
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13160,
+  "arquivos_total": 13163,
   "arquivos_codigo": 6603,
   "linhas_codigo": 1206890,
   "rotas": 177,
