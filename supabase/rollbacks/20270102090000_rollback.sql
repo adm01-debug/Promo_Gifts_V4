@@ -1,4 +1,4 @@
--- Rollback de 20261227155000_perf_rls_auth_uid_16_policies_vivas.sql
+-- Rollback de 20270102090000_perf_rls_auth_uid_16_policies_vivas.sql
 --
 -- Desfaz o embrulho: troca `( SELECT auth.uid() )` de volta por `auth.uid()`
 -- nas mesmas 16 policies. Mesma allowlist, mesma leitura da expressão que está

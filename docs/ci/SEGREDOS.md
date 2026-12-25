@@ -202,6 +202,11 @@ Configurados via `supabase secrets set`; obrigatórios para as funções listada
 | `PRODUCT_WEBHOOK_ALLOWED_ORIGINS` | Config CORS | — | `product-webhook/index.ts` |
 | `PRODUCT_WEBHOOK_BATCH_SIZE` | Config batch | — | `product-webhook/index.ts` |
 | `PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL` | URL webhook Promo Champions (opcional; padrão = `receive-quote-webhook` do projeto `usyxfpqlsspldubptrdl`) | — | `quote-sync-promo-champions/index.ts` |
+| `PROMO_EVENTOS_ASSINATURA` | Config dialeto HMAC (`estrito` padrão, só HMAC com `x-timestamp`; `transicao` aceita também quem assina só o corpo cru — dialeto de Champions, Gifts, Design e Estoki) | — | `eventos-inbox/index.ts` |
+| `PROMO_EVENTOS_CONTRATO` | Config validação de contrato (`off` padrão; `avisar` só loga; `exigir` responde 422) | — | `eventos-inbox/index.ts` |
+| `PROMO_EVENTOS_ENVELOPE` | Config versão do envelope (`v1` padrão; `v2` exige `correlacao_id`) | — | `eventos-inbox/index.ts` |
+| `PROMO_EVENTOS_WEBHOOK_SECRETS` | Segredo HMAC de entrada (texto com vários valores separados por vírgula = rotação; ou JSON `{"ativa":"...","proxima":"..."}`) | Semestral | `eventos-inbox/index.ts` |
+| `PROMO_EVENTOS_CRON_SECRET` | Segredo de cron do despachante (`x-cron-secret`); se ausente vale o `promo_eventos_cron_secret` do Vault, conferido pela RPC `eventos_cron_valido` | Semestral | `eventos-despachante/index.ts` |
 | `QUOTE_SYNC_API_KEY` | API Key (`x-api-key`) do `receive-quote-webhook` do Promo Champions — mesmo valor nos dois projetos | Trimestral | `quote-sync-promo-champions/index.ts`, `quote-sync/index.ts` |
 | `SIMULATION_BYPASS_KEY` | Chave bypass | Trimestral | `cnpj-lookup/index.ts`, `tests/load-resilience.ts` |
 | `TEST_ADMIN_JWT` | JWT de teste | Sob demanda | `secrets-manager/list-contract.test.ts` |
