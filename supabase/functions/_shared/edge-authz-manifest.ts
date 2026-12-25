@@ -135,6 +135,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "secrets-manager": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
   "connection-tester": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
   "github-credentials-test": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
+  "contract-check": { category: "dev", rationale: "Verificacao de contrato das bridges internas; authorize(requireRole: dev)", enforcedBy: "shared-authorize" },
   "external-db-inspect": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
   "rls-audit": { category: "dev", rationale: "Auditoria de RLS cria/apaga dados com service_role; authorize(dev) + validação server-side" },
   "rls-integration-tests": { category: "dev", rationale: "Testes RLS — dev/cron only", enforcedBy: "custom" },
