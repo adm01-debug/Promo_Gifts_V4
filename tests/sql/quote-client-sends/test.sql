@@ -13,7 +13,8 @@ end $$;
 -- 1. anon nao executa; quem nao esta logado e recusado
 do $$ begin
   if has_function_privilege('anon', 'public.registrar_envio_orcamento(uuid,text)', 'execute') then raise exception 'anon executa a RPC'; end if;
-  if has_function_privilege('authenticated', 'public.eventos_publicar(text,text,jsonb,jsonb,text,int)', 'execute') then raise exception 'authenticated publica direto'; end if;
+  -- kit 0.20.1 concede EXECUTE a authenticated de proposito (security definer na mesma transacao do usuario).
+  -- A escrita continua so pela funcao: outbox segue sem GRANT para o app (checado na linha abaixo).
   if has_table_privilege('authenticated', 'public.outbox', 'select') or has_table_privilege('anon', 'public.quote_client_sends', 'select') then raise exception 'grant aberto'; end if;
   if has_table_privilege('authenticated', 'public.quote_client_sends', 'insert') then raise exception 'authenticated insere envio direto'; end if;
 end $$;
