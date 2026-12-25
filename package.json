@@ -104,6 +104,7 @@
     "test:promo-code:postgres": "python3 tests/sql/promo-code/run-tests.py --output-dir work/promo-code-sql",
     "test:anon-codigo-fornecedor:postgres": "python3 tests/sql/anon-codigo-fornecedor/run-tests.py --output-dir work/anon-codigo-fornecedor-sql",
     "test:spot-catalog-sync:postgres": "python3 tests/sql/spot-catalog-sync/run-tests.py --output-dir work/spot-catalog-sync-sql",
+    "test:envio-orcamento:postgres": "python3 tests/sql/envio-orcamento/run-tests.py",
     "test:kit-quote:postgres": "python3 tests/sql/kit-quote/run-tests.py --output-dir work/kit-quote-sql",
     "check:quote-rpc:canonical": "node scripts/check-quote-rpc-canonical-readiness.mjs",
     "test:quality": "TZ=America/Sao_Paulo vitest run --exclude 'tests/hooks/**'",
