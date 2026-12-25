@@ -13,6 +13,11 @@ export { TechniqueSelector } from './TechniqueSelector';
 export { CustomizationOptions } from './CustomizationOptions';
 export { EngravingList } from './EngravingList';
 export { MultiEngravingResult } from './MultiEngravingResult';
-export { UpsellPlusPlus } from './upsell';
-export { generateSuggestions } from './upsell';
-export type { UpsellSuggestion, UpsellType, UpsellPriority } from './upsell';
+export { UpsellPlusPlus } from './upsell/UpsellPlusPlus';
+export {
+  generateSuggestions,
+  QUANTITY_TIERS,
+  type UpsellSuggestion,
+  type UpsellType,
+  type UpsellPriority,
+} from './upsell/upsell-engine';

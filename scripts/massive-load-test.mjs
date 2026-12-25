@@ -106,12 +106,6 @@ const ENDPOINTS = [
     body: { operation: 'select', table: 'products', limit: 1 },
     weight: 1,
   },
-  {
-    url: `${SUPABASE_URL}/functions/v1/quote-sync`,
-    method: 'POST',
-    body: { quote_id: '00000000-0000-0000-0000-000000000001', action: 'recalculate' },
-    weight: 1,
-  },
 ];
 
 const weightedEndpoints = ENDPOINTS.flatMap((e) => Array(e.weight).fill(e));

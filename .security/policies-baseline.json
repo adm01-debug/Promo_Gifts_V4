@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-15T18:40:06.283Z",
+  "generated_at": "2026-12-22T19:14:25.975Z",
   "project_ref": "doufsxqlfjyuvxuezpln",
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "ef58343acc1cd993aaba6f2d24248a05dba90188bbd80613b328a5fe7c463c2f",
+  "sha256": "9f2e3e17cc36f6b941138330b81efa09677dc08582b54d1c7a21b5a0bea088b1",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -2665,6 +2665,26 @@
       "cmd": "ALL",
       "qual": "true",
       "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "crm_deal_items",
+      "policyname": "crm_deal_items_select_from_deal",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM crm_deals d\n  WHERE (d.id = crm_deal_items.deal_id)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "crm_deals",
+      "policyname": "crm_deals_select_linked",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((deleted_at IS NULL) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR is_supervisor_or_above(( SELECT auth.uid() AS uid)) OR (seller_id = ( SELECT auth.uid() AS uid)) OR (created_by = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = crm_deals.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)) OR (q.assigned_to = ( SELECT auth.uid() AS uid))))))))",
+      "with_check": ""
     },
     {
       "schemaname": "public",

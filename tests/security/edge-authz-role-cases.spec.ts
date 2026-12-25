@@ -6,12 +6,12 @@ const entry = (name: string) => EDGE_AUTHZ_MANIFEST[name];
 describe('edge authz matrix — user/admin/service', () => {
   it('usuário autenticado acessa apenas recursos da categoria authenticated', () => {
     expect(entry('send-notification')?.category).toBe('authenticated');
-    expect(entry('bitrix-sync')?.category).not.toBe('authenticated');
+    expect(entry('run-workflow')?.category).not.toBe('authenticated');
     expect(entry('sync-external-db')?.category).not.toBe('authenticated');
   });
 
   it('admin/supervisor fica restrito aos endpoints de supervisão (não service)', () => {
-    expect(entry('bitrix-sync')?.category).toBe('supervisor');
+    expect(entry('run-workflow')?.category).toBe('supervisor');
     expect(entry('manage-users')?.category).toBe('supervisor');
     expect(entry('sync-external-db')?.category).toBe('service');
   });

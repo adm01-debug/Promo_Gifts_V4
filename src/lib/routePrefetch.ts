@@ -35,7 +35,8 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
   '/admin/telemetria': () => import('@/pages/admin/AdminTelemetriaPage'),
   '/admin/cadastros': () => import('@/pages/admin/AdminCadastrosPage'),
   '/admin/frete': () => import('@/pages/admin/AdminFreteSettingsPage'),
-  '/admin/conexoes': () => import('@/pages/admin/AdminConexoesStatusPage'),
+  '/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage'),
+  '/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage'),
 };
 
 const prefetched = new Set<string>();

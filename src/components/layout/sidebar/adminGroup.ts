@@ -221,6 +221,13 @@ export const adminGroup: NavGroup = {
       tooltip: 'Garanta que os preços enviados ao cliente estejam sempre atualizados.',
     },
     {
+      icon: Star,
+      label: 'Badges de Inteligência',
+      href: '/admin/badges-inteligencia',
+      devOnly: true,
+      tooltip: 'Ligue ou desligue os selos Hot Item e Best-seller dos cards do catálogo.',
+    },
+    {
       icon: ShieldCheck,
       label: 'Auditoria RBAC',
       href: '/admin/rbac-rotas',
