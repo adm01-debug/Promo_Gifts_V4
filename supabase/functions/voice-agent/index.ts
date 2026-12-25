@@ -1,6 +1,6 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
-import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
+import { parseBodyWithSchema, z } from '../_shared/zod-validate.ts';
 import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
 import { SYSTEM_PROMPT, VOICE_COMMAND_TOOL, TOOL_CHOICE } from './systemPrompt.ts';
 import { parseAiResponse } from './parseAiResponse.ts';
@@ -42,23 +42,13 @@ Deno.serve(async (req) => {
     const { apiKey: LOVABLE_API_KEY } = await resolveAiApiKey('voice-agent');
 
 
-    let body: unknown;
-    try {
-      body = await req.json();
-    } catch {
-      return new Response(
-        JSON.stringify({ error: 'Invalid JSON body' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const parsed = TranscriptSchema.safeParse(body);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, TranscriptSchema, corsHeaders, {
+      legacy: {
+        json: { error: 'Invalid JSON body' },
+        validation: (e) => ({ error: e.flatten().fieldErrors }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
 
     const { transcript } = parsed.data;
 

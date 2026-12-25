@@ -236,3 +236,21 @@ Sunset v1: **2026-06-30**.
 | Combinações inválidas | passavam pelo parsing                              | rejeitadas no schema                                             |
 
 Sunset v1: **2026-09-30**.
+
+### receive-crm-callback v1 → v2
+
+Emissor: Promo Champions (`notify-v4-quote-status`). Sem `accept-version`, vale a v1.
+
+|                              | v1 (atual)        | v2                                                            |
+| ---------------------------- | ----------------- | ------------------------------------------------------------- |
+| Chaves desconhecidas         | aceitas           | recusadas, na raiz e em `payload` (`quote_number` é conhecida) |
+| `crm_quote_id`               | opcional          | **obrigatório**                                               |
+| `payload`                    | opcional (`{}`)   | **obrigatório**                                               |
+| `event_type = rejected`      | motivo opcional   | exige `payload.rejection_reason`                              |
+| `event_type = order_created` | pedido opcional   | exige `payload.order_id` ou `payload.order_number`            |
+| `payload.total_value`        | qualquer número   | não aceita negativo                                           |
+
+Para migrar: remova as chaves extras da raiz (`quote_id`, `status`, `new_status`,
+`total`, `updated_at`, `quote_number`) e envie `accept-version: 2`.
+
+Sunset v1: **2027-06-30**.

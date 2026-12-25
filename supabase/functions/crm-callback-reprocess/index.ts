@@ -15,7 +15,7 @@
  */
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 import { buildPublicCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
@@ -79,16 +79,14 @@ Deno.serve(async (req) => {
   }
 
   // Parse
-  let raw: unknown;
-  try {
-    raw = await req.json();
-  } catch {
-    return log.respond(json(400, { error: "invalid_json" }));
-  }
-  const parsed = BodySchema.safeParse(raw);
-  if (!parsed.success) {
-    return log.respond(json(400, { error: "invalid_payload", details: parsed.error.flatten() }));
-  }
+  const parsed = await parseBodyWithSchema(req, BodySchema, CORS, {
+    requestId,
+    legacy: {
+      json: { error: "invalid_json" },
+      validation: (e) => ({ error: "invalid_payload", details: e.flatten() }),
+    },
+  });
+  if ('error' in parsed) return log.respond(parsed.error);
   const body = parsed.data as any;
 
   // Single vs batch

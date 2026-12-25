@@ -175,7 +175,7 @@ describe('mockup-assistant — contrato da edge', () => {
     for (const body of invalidos) {
       const res = await ENTRY(post(body));
       expect(res.status).toBe(422);
-      expect((await res.json()).code).toBe('VALIDATION_FAILED');
+      expect((await res.json()).code).toBe('validation_failed');
     }
     // JSON malformado → 400 (não 422) e igualmente sem chamada de IA.
     const bad = await ENTRY(post('{nao-e-json'));

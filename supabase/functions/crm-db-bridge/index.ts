@@ -1,6 +1,6 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { z } from "https://esm.sh/zod@3.23.8";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { getBreaker } from '../_shared/circuit-breaker.ts';
 import { circuitOpenResponse, CircuitOpenError, getAllBreakerStatuses } from '../_shared/external-fetch.ts';
@@ -962,11 +962,6 @@ Deno.serve((req) => {
       return jsonResponse({ error: "CRM database credentials not configured" }, 500);
     }
 
-    let rawBody: unknown;
-    try { rawBody = await req.json(); } catch {
-      return jsonResponse({ error: "Invalid JSON in request body" }, 400);
-    }
-
     const COLUMN_RE = /^[a-z_][a-z0-9_]*$/i; // sem ponto: nada de coluna de tabela embutida (contacts.user_id)
     const CrmOrderBySchema = z.union([
       z.string().regex(/^[a-z_][a-z0-9_]*(\s+(asc|desc))?$/i),
@@ -1007,10 +1002,11 @@ Deno.serve((req) => {
       queries: z.array(BatchQuerySchema).max(10).optional(),
     });
 
-    const parsed = CrmRequestSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return jsonResponse({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }, 400);
-    }
+    const parsed = await parseBodyWithSchema(req, CrmRequestSchema, corsHeaders, {
+      requestId: currentRequestId(),
+      legacy: legacyDetails('Validation failed', 'Invalid JSON in request body'),
+    });
+    if ('error' in parsed) return parsed.error;
 
     const body = parsed.data as CrmQuery;
     const { operation, table } = body;

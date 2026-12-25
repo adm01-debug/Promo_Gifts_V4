@@ -164,10 +164,10 @@ describe("P0 - detect-new-device (handler real)", () => {
     expect(inserts).toHaveLength(0);
   });
 
-  it("payload invalido -> 400 com os campos recusados", async () => {
+  it("payload invalido -> 422 com os campos recusados", async () => {
     const res = await handler(post({ userId: USER_ID, userEmail: "nao-e-email" }));
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     const json = (await res.json()) as { details: Record<string, unknown> };
     expect(Object.keys(json.details)).toEqual(expect.arrayContaining(["userEmail", "deviceInfo"]));
   });
