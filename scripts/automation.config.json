@@ -797,6 +797,37 @@
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/deploy-gates.yml, .github/workflows/edge-integration-all.yml, .github/workflows/supabase-linter-gate.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "ci-freio-atualizacoes",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/freio-atualizacoes.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/freio-atualizacoes.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "ci-freio-atualizacoes-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/freio-atualizacoes.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/freio-atualizacoes.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-310708cf067ed6bc",
       "kind": "legacy",
       "files": [
