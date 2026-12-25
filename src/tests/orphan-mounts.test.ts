@@ -27,6 +27,35 @@ describe('componentes prontos continuam montados', () => {
     expect(pagina).toContain('<ExecutiveSummaryButton');
   });
 
+  it('o simulador de preco monta as sugestoes de upsell apos o resultado', () => {
+    const host = ler('src/components/pricing/ProductPriceSimulator.tsx');
+    expect(host).toContain("from './simulator/upsell/UpsellSection'");
+    expect(host).toContain('<UpsellSection');
+    // O host passa o handler de nova gravacao: sem ele o cartao viraria botao morto.
+    expect(host).toContain('onAddEngraving={handleStartAddEngraving}');
+    expect(host).toContain('onQuantityChange={setQuantity}');
+  });
+
+  it('a secao de upsell liga cartao, tecnicas e acao de cada sugestao', () => {
+    const secao = ler('src/components/pricing/simulator/upsell/UpsellSection.tsx');
+    expect(secao).toContain('<UpsellPlusPlus');
+    // As tecnicas vem achatadas das print areas do produto selecionado.
+    expect(secao).toContain('flattenProductTechniques(printAreas)');
+    expect(secao).toContain('onSuggestionClick={handleSuggestionClick}');
+    // Cada tipo de sugestao precisa de acao real.
+    expect(secao).toContain("suggestion.type === 'quantity_tier'");
+    expect(secao).toContain('onAddEngraving()');
+  });
+
+  it('a preferencia que promete as sugestoes de upsell continua ligada', () => {
+    // showUpsellSuggestions nasceu com default true e ficou 9 dias sem nenhum
+    // consumidor. Se alguem trocar o default, o cartao some da tela sem aviso.
+    const prefs = ler('src/hooks/simulation/useSimulatorPreferences.ts');
+    expect(prefs).toContain('showUpsellSuggestions: true');
+    const secao = ler('src/components/pricing/simulator/upsell/UpsellSection.tsx');
+    expect(secao).toContain('preferences.showUpsellSuggestions');
+  });
+
   it('/estoque monta o painel preditivo de ruptura', () => {
     const pagina = ler('src/pages/admin/StockDashboardPage.tsx');
     expect(pagina).toContain("import('@/components/inventory/risk/RupturePanelEma')");
@@ -524,7 +553,6 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
     expect(mapa).toContain(
       "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
     );
-  })
   });
 
   it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
@@ -533,5 +561,4 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
     const mapa = ler('src/lib/routePrefetch.ts');
     expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
   });
-;
 });
