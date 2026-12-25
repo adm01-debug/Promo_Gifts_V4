@@ -21,6 +21,7 @@ import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { z } from '../_shared/zod-validate.ts';
 import { enforcePublicRateLimit } from '../_shared/rate-limit-guard.ts';
+import { getRealClientIp } from '../_shared/client-ip.ts';
 
 const CORS = buildPublicCorsHeaders({ allowMethods: 'POST, OPTIONS' });
 
@@ -56,18 +57,9 @@ async function verifyTurnstile(token: string, ip: string, secret: string): Promi
   }
 }
 
-// O gateway anexa o IP real como ÚLTIMO elemento do x-forwarded-for —
-// o primeiro (e cf-connecting-ip / x-real-ip) pode vir do cliente e é
-// forjável (Devin Review SEC_0001). Ordem: xff[last] → cf → x-real-ip.
+// O lockout é por (e-mail, IP): precisa ser o MESMO IP que log-login-attempt grava.
 function extractIP(req: Request): string {
-  const xff = req.headers.get('x-forwarded-for');
-  const lastXff = xff?.split(',').pop()?.trim();
-  return (
-    (lastXff || undefined) ??
-    req.headers.get('cf-connecting-ip') ??
-    req.headers.get('x-real-ip') ??
-    'unknown'
-  );
+  return getRealClientIp(req) ?? 'unknown';
 }
 
 Deno.serve(async (req: Request) => {
