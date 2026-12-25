@@ -229,7 +229,7 @@ export function getCredentialCacheMetrics(): CacheMetricsSnapshot {
 // Credentials health summary — observability snapshot without exposing values.
 // =============================================================================
 // Reusable primitive consumed by edge functions that expose ?op=creds_health
-// (currently crm-db-bridge; expand to quote-sync/expert-chat
+// (currently crm-db-bridge; expand to quote-sync-promo-champions/expert-chat
 // in follow-up PRs). Returns presence/source/alias/length/suffix4 per name,
 // plus an aggregated `health` flag.
 //
