@@ -427,7 +427,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'authenticated',
     mfaAal2: false,
     rlsHelper: 'deals: SELECT por owner_id/visibility (policy da tabela)',
-    category: 'crm',
+    category: 'ops',
     notes: 'lista de negocios do vendedor; dado vem do crm-db-bridge.',
   },
   {
@@ -437,7 +437,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'authenticated',
     mfaAal2: false,
     rlsHelper: 'deals: SELECT por owner_id/visibility (policy da tabela)',
-    category: 'crm',
+    category: 'ops',
     notes: 'ficha do negocio aberta a partir da lista.',
   },
   {
