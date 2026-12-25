@@ -8,7 +8,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import WORKDIR, SOCK, PORT, PSQL, SQLDIR, MIGRATIONS, BASELINE
 
 DB = os.environ.get('PGREPLAY_DB', 'rebuild')
-CUT = os.environ.get('PGREPLAY_CUT', '20261224231000')
+# O corte NAO e o carimbo do nome do arquivo de baseline: e a data em que o
+# snapshot foi tirado. O baseline 20261224231000 diz "Gerado em 2026-12-15" —
+# as 40 migrations entre 15/12 e o carimbo nunca rodavam no replay, e por isso
+# `public.crm_deals` (criada em 20261221120000) dava "does not exist" no replay
+# mesmo existindo em producao. Trocar o corte e decisao de arquitetura (REGRA 7);
+# aqui so se mede a cadeia a partir da verdade do snapshot.
+CUT = os.environ.get('PGREPLAY_CUT', '20261215')
 
 # extensoes que o Supabase gerenciado tem e um PostgreSQL stock nao: nao sao
 # defeito da cadeia, so ruido do harness.
@@ -36,7 +42,13 @@ def main():
         r = psql(f'-d {DB} -q -f {dst}')
         print(f'{f}: {r.stderr.count("ERROR")} erros', flush=True)
 
-    r = psql(f'-d {DB} -q -f {BASELINE}')
+    base_copy = os.path.join(SQLDIR, os.path.basename(BASELINE))
+    open(base_copy, 'w', encoding='utf-8', errors='surrogateescape').write(
+        open(BASELINE, encoding='utf-8', errors='surrogateescape').read())
+    os.chmod(base_copy, 0o644)
+    r = psql(f'-d {DB} -q -f {base_copy}')
+    if 'Permission denied' in r.stderr:
+        raise SystemExit(f'postgres nao conseguiu ler {base_copy}: {r.stderr.strip()}')
     errs = [l for l in r.stderr.split('\n') if 'ERROR:' in l]
     print(f'\nbaseline: {len(errs)} erros', flush=True)
     for k, v in collections.Counter(
@@ -60,6 +72,9 @@ def main():
             print(f'  OK    {F}', flush=True)
         else:
             e = [l for l in r.stderr.split('\n') if 'ERROR:' in l]
+            if e and 'does not exist' in e[0]:
+                print(f'        (objeto ausente no baseline — lacuna do snapshot, '
+                      f'nao da migration)', flush=True)
             msg = re.sub(r'^.*?ERROR:', 'ERROR:', e[0])[:170] if e else r.stderr.strip()[-170:]
             bad.append((F, msg))
             print(f'  FALHA {F}: {msg}', flush=True)
