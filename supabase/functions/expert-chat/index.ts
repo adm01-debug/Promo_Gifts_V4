@@ -17,6 +17,7 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
+import { CRM_BROAD_READ_ROLES, resolveCrmSellerId } from '../_shared/crm-seller-identity.ts';
 
 // ============================================
 // SCHEMAS
@@ -735,10 +736,31 @@ Deno.serve(async (req) => {
       const CRM_URL = urlRes.value;
       const CRM_KEY = svcRes.value ?? anonRes.value;
 
-      const crmOwnerScoped = !auth.userRoles.some((r) => ['dev', 'supervisor', 'admin'].includes(r));
+      // Escopo do CRM: a coluna de dono de `companies` é `user_id`, e o valor é o id
+      // NUMÉRICO do vendedor no CRM — nunca o `auth.users.id` interno. O vínculo canônico
+      // vive em `crm_seller_identity_links`. Antes aqui se filtrava por `owner_id`, coluna
+      // que não existe no CRM externo: toda leitura de cliente por vendedor caía em 500
+      // "column companies.owner_id does not exist".
+      const crmBroadRead = CRM_BROAD_READ_ROLES.some((r) => auth.userRoles.includes(r));
 
       if (CRM_URL && CRM_KEY) {
         const crmClient = createClient(CRM_URL, CRM_KEY);
+
+        let crmSellerId: number | null = null;
+        if (!crmBroadRead) {
+          const { data: authUser } = await auth.localServiceClient.auth.admin.getUserById(userId);
+          const res = await resolveCrmSellerId(
+            auth.localServiceClient,
+            crmClient,
+            userId,
+            authUser?.user?.email ?? null,
+          );
+          if (!res.ok) {
+            console.error('CRM seller identity unresolved:', res.error);
+          } else {
+            crmSellerId = res.sellerId;
+          }
+        }
 
         let companyQuery = crmClient
           .from('companies')
@@ -746,7 +768,9 @@ Deno.serve(async (req) => {
             'id, razao_social, nome_fantasia, title, ramo_atividade, cnpj, logo_url, cidade, estado, website, instagram, is_customer, is_supplier',
           )
           .eq('id', clientId);
-        if (crmOwnerScoped) companyQuery = companyQuery.eq('owner_id', userId);
+        if (!crmBroadRead && crmSellerId !== null) companyQuery = companyQuery.eq('user_id', crmSellerId);
+        // Vendedor sem vínculo resolvido não recebe carteira alheia.
+        const crmOwnerBlocked = !crmBroadRead && crmSellerId === null;
         const { data: company, error: companyError } = await companyQuery.single();
 
         if (companyError) {
@@ -768,7 +792,7 @@ Deno.serve(async (req) => {
           console.log('CRM company data loaded');
         }
 
-        if (!crmOwnerScoped || company) {
+        if (!crmOwnerBlocked && (!crmBroadRead || company)) {
           const { data: customer, error: customerError } = await crmClient
             .from('customers')
             .select(
