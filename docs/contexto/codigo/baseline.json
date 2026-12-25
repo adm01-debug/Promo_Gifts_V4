@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a8c8d2ab62d2e4b05c386e9bef58e24f392a9257",
+  "commit": "f9e04a96749b0deb5327309bd2c794e7a8ef53ed",
   "branch": "main",
-  "data_commit": "2026-12-24T21:20:41Z",
+  "data_commit": "2026-12-25T00:47:52Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "f9e04a96",
+    "data": "2026-12-25",
+    "assunto": "fix(docs): tira 2 caminhos de migration inexistentes do registro de conflitos (#5785)"
+   },
    {
     "sha": "a8c8d2ab",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "890ed40d",
     "data": "2026-12-21",
     "assunto": "fix: Vercel pula build de produção só de graphify e corrige o diff sem -- (#5647)"
-   },
-   {
-    "sha": "c58393a0",
-    "data": "2026-12-21",
-    "assunto": "chore: regera grafo do Graphify (graphifyy 0.9.91) (#5646)"
    }
   ],
-  "arquivos_mudados_7d": 227,
+  "arquivos_mudados_7d": 223,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 143
+    "mudancas": 142
    },
    {
     "pasta": "src/components/quotes",
@@ -230,7 +230,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 6
    },
    {
@@ -242,7 +242,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/coordenacao/conflitos-semanticos.md",
+    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
     "mudancas": 5
    },
    {

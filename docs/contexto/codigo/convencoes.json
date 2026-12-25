@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(docs): tira 2 caminhos de migration inexistentes do registro de conflitos (#5785)",
    "resgate: On claude/docs-recibo-e15-20261022000100-261119-0847: dossies-sujeira (#5743)",
    "docs(audit): registra conflito da migration MFA AAL2 e o fechamento da #5556 (#5580)",
    "docs(audit): confirma varredura de órfãos v3 — 0 feature perdida nova (#5689)",
-   "fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)",
-   "docs(integracoes): estado real das etapas de substituicao do Bitrix (#5706)"
+   "fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

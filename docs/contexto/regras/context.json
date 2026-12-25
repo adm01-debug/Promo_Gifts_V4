@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a8c8d2ab62d2e4b05c386e9bef58e24f392a9257",
+  "sha": "f9e04a96749b0deb5327309bd2c794e7a8ef53ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 00:46 UTC",
+  "generated_at": "2026-12-25 01:31 UTC",
   "files_total": 13091,
   "code_files": 10790,
   "code_lines": 1540938
@@ -581040,10 +581040,19 @@
   }
  },
  "git": {
-  "sha": "a8c8d2ab62d2e4b05c386e9bef58e24f392a9257",
+  "sha": "f9e04a96749b0deb5327309bd2c794e7a8ef53ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "f9e04a9",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "fix(docs): tira 2 caminhos de migration inexistentes do registro de conflitos (#5785)",
+    "files": [
+     "docs/coordenacao/conflitos-semanticos.md"
+    ]
+   },
    {
     "sha": "a8c8d2a",
     "date": "2026-12-24",
@@ -581482,26 +581491,16 @@
      "supabase/migrations/20261226100000_inferencia_de_local_so_aprende_de_manual.sql",
      "supabase/rollbacks/20261226100000_rollback.sql"
     ]
-   },
-   {
-    "sha": "5dab4be",
-    "date": "2026-12-21",
-    "author": "adm01-debug",
-    "subject": "fix(db): fotos de área novas entram só onde o produto ainda não tem o arquivo (20261226080000) (#5624)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md",
-     "supabase/migrations/20261226080000_foto_de_area_spot_tamanho_500_e_faltantes.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    7
+    6
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    3
+    4
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
