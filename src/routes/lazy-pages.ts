@@ -256,6 +256,9 @@ export const RecipientMagazineView = lazyWithRetry(
 export const PublicQuoteApprovalPage = lazyWithRetry(
   () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
+export const PublicCollectionPage = lazyWithRetry(
+  () => import('@/pages/collections/PublicCollectionPage'),
+);
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );
