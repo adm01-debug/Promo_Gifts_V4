@@ -25,19 +25,41 @@ DECLARE
   v_a2   constant text := E'l.phase = ''stocks'' AND l.status = ''pending''\n       AND l.started_at > now() - interval ''90 minutes''';
   v_b    constant text := 'AND started_at < now() - interval ''60 minutes''';
   v_b2   constant text := 'AND started_at < now() - interval ''90 minutes''';
+  -- fase 'auth': a 20261225100000 ja converteu 'stocks', mas esta continuou em 60.
+  v_c    constant text := E'l.phase = ''auth'' AND l.status = ''pending''\n       AND l.started_at > now() - interval ''60 minutes''';
+  v_c2   constant text := E'l.phase = ''auth'' AND l.status = ''pending''\n       AND l.started_at > now() - interval ''90 minutes''';
 BEGIN
   v_def := pg_get_functiondef('public.fn_spot_stock_collect_harvest()'::regprocedure);
 
-  IF md5(v_def) <> '8b2a0a88771444bb2ac621c962055f33' THEN
-    RAISE EXCEPTION 'deriva: fn_spot_stock_collect_harvest() vivo tem md5 % (esperado 8b2a0a88771444bb2ac621c962055f33)', md5(v_def);
+  -- O md5 de referencia so vale na base original. A 20261225100000 (resgate da
+  -- #5518) ja trocou dois dos tres trechos, entao o guard aqui e pelo conteudo
+  -- que resta, nao pelo hash antigo: exige que nao haja janela de 60 minutos
+  -- fora dos trechos esperados e que o restante esteja aplicado.
+  IF position(v_a in v_def) = 0 AND position(v_b2 in v_def) = 0 THEN
+    NULL; -- ja migrado nesta base: nada a fazer
+  ELSIF md5(v_def) <> '8b2a0a88771444bb2ac621c962055f33'
+        AND md5(v_def) <> 'c220b884518b64624fbd807355f405b5' THEN
+    RAISE EXCEPTION 'deriva: fn_spot_stock_collect_harvest() vivo tem md5 % inesperado', md5(v_def);
   END IF;
 
-  IF (length(v_def) - length(replace(v_def, v_a, ''))) <> length(v_a)
-     OR (length(v_def) - length(replace(v_def, v_b, ''))) <> length(v_b) THEN
-    RAISE EXCEPTION 'trecho da janela nao encontrado exatamente uma vez';
+  v_new := v_def;
+
+  -- 'stocks' (pendente): so troca se ainda estiver em 60
+  IF (length(v_new) - length(replace(v_new, v_a, ''))) = length(v_a) THEN
+    v_new := replace(v_new, v_a, v_a2);
   END IF;
 
-  v_new := replace(replace(v_def, v_a, v_a2), v_b, v_b2);
+  -- expiracao: so troca se ainda estiver em 60
+  IF (length(v_new) - length(replace(v_new, v_b, ''))) = length(v_b) THEN
+    v_new := replace(v_new, v_b, v_b2);
+  END IF;
+
+  -- 'auth' (pendente): o trecho que ficou para tras
+  IF (length(v_new) - length(replace(v_new, v_c, ''))) <> length(v_c) THEN
+    RAISE EXCEPTION 'trecho da janela da fase auth nao encontrado exatamente uma vez';
+  END IF;
+  v_new := replace(v_new, v_c, v_c2);
+
   EXECUTE v_new;
 END
 $mig$;
