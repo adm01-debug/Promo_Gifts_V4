@@ -2,7 +2,7 @@
  * Prova temporária (branch descartável, não é para merge): SavedArtworkThumbnail
  * na produção. Nenhum kit tem arte salva, então a arte é injetada só na resposta
  * recebida pelo navegador; toda gravação de kit é abortada.
- * O nome casa o glob da suíte `cnpj` do e2e-focused.yml para rodar sem mudar workflow.
+ * O nome casa o glob da suíte `rupture-horizon` do e2e-stock.yml para rodar sem mudar workflow.
  */
 import { expect } from "@playwright/test";
 
@@ -10,7 +10,7 @@ import { test } from "../fixtures/test-base";
 import { loginAs } from "../helpers/auth";
 import { gotoAndSettle } from "../helpers/nav";
 
-test.use({ baseURL: "https://www.promogifts.com.br" });
+test.use({ baseURL: "https://www.promogifts.com.br", storageState: { cookies: [], origins: [] } });
 
 const ARTE =
   "https://doufsxqlfjyuvxuezpln.supabase.co/storage/v1/object/public/personalization-images/e2e-prova/arte-salva.png";
