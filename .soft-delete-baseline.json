@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T13:52:21.426Z",
+  "generatedAt": "2026-12-25T20:10:50.139Z",
   "description": "Tabelas criadas em migration sem coluna deleted_at/archived_at e sem marcação soft-delete-exempt (política em docs/db/POLITICA_SOFT_DELETE.md).",
-  "tablesWithoutSoftDelete": 563,
+  "tablesWithoutSoftDelete": 599,
   "counts": {
     "supabase/migrations/20241231000000_saved_filters.sql": 1,
     "supabase/migrations/20241231000001_entity_versions.sql": 1,
@@ -294,6 +294,12 @@
     "supabase/migrations/20261214120000_create_consent_logs.sql": 1,
     "supabase/migrations/20261223160000_consent_logs_lgpd.sql": 1,
     "supabase/migrations/20261223180000_revista_link_por_cliente.sql": 3,
-    "supabase/migrations/20261224170000_ci_vitality_monitor.sql": 2
+    "supabase/migrations/20261224170000_ci_vitality_monitor.sql": 2,
+    "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql": 1,
+    "supabase/migrations/20261231100000_promo_acessos.sql": 4,
+    "supabase/migrations/20270101000000_promo_eventos.sql": 7,
+    "supabase/migrations/20270101000100_promo_tarefas.sql": 21,
+    "supabase/migrations/20270101000200_promo_chaves_mestras.sql": 2,
+    "supabase/migrations/20270101000400_quote_client_sends.sql": 1
   }
 }

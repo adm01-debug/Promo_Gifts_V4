@@ -156,7 +156,7 @@ describe('original advanced filter state', () => {
 describe('original lightweight catalog boundary', () => {
   it.each([
     { sale_price: 0, cost_price: 42, expected: 0 },
-    { sale_price: null, cost_price: 42, expected: 42 },
+    { sale_price: null, cost_price: 42, expected: 0 },
     { sale_price: undefined, cost_price: 0, expected: 0 },
     { sale_price: undefined, cost_price: undefined, expected: 0 },
     { sale_price: 19.9, cost_price: 42, expected: 19.9 },

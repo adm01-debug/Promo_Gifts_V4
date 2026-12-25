@@ -41,7 +41,6 @@ describe('MarginInsightBadge no resumo do orçamento', () => {
       setNegotiationMarkup: () => {},
       realSubtotal: 1000,
       realDiscountPercent: 18.2,
-      currentMarginPercent: 10,
     });
 
     const matches = screen.getAllByText((_, el) => {

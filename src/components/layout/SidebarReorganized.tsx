@@ -414,8 +414,8 @@ export const SidebarReorganized = React.memo(
                     size="sm"
                     className={cn(
                       'h-8 flex-1 gap-2 text-[10px] font-bold uppercase tracking-wider',
-                      'text-sidebar-foreground/40 hover:bg-primary/10 hover:text-primary',
-                      'rounded-xl opacity-60 transition-all duration-300 hover:opacity-100',
+                      'text-sidebar-foreground/70 hover:bg-primary/10 hover:text-primary',
+                      'rounded-xl transition-all duration-300',
                       !hasAnyGroupOpen && 'invisible',
                     )}
                     onClick={collapseAllGroups}
