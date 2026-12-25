@@ -3404,7 +3404,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261222170000 | [alerta_estoque_xbz_somarcas_parado](migrations/20261222170000_alerta_estoque_xbz_somarcas_parado.sql) | 0 |
 | 20261223090000 | [rpc_quote_grava_estimated_delivery_days](migrations/20261223090000_rpc_quote_grava_estimated_delivery_days.sql) | 0 |
 | 20261223100000 | [restaura_v_products_min_price_e_views_site](migrations/20261223100000_restaura_v_products_min_price_e_views_site.sql) | 0 |
-| 20261223110000 | [art_files_leitura_por_dono](migrations/20261223110000_art_files_leitura_por_dono.sql) | 0 |
+| 20261223110000 | [art_files_leitura_por_dono](migrations/20261223110000_art_files_leitura_por_dono.sql) | 3 |
 | 20261223120000 | [expira_reset_senha_status_valido](migrations/20261223120000_expira_reset_senha_status_valido.sql) | 0 |
 | 20261223130000 | [restaura_search_path_achatado_12_12](migrations/20261223130000_restaura_search_path_achatado_12_12.sql) | 0 |
 | 20261223140000 | [webhook_quote_event_trigger](migrations/20261223140000_webhook_quote_event_trigger.sql) | 0 |

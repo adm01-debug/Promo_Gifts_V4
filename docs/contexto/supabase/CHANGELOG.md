@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 23:41 UTC
+
+- **migrations** alterado (1): `20261223110000_art_files_leitura_por_dono`
+
 ## 2026-12-23 02:21 UTC
 
 - **functions** alterado (3): `public.fn_promote_variants_of_parent(p_supplier_id uuid, p_parent_reference text)`, `public.fn_safe_int(p text)`, `public.fn_standardize_variant(p_raw_id uuid)`
