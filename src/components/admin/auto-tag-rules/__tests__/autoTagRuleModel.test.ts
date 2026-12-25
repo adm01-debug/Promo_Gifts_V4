@@ -11,7 +11,13 @@ import {
 const SLUGS = new Set(['premium', 'bpa-free']);
 
 function form(over: Partial<AutoTagRuleForm>): AutoTagRuleForm {
-  return { ...EMPTY_RULE_FORM, rule_name: 'Regra', tag_slug: 'premium', condition_value: 'inox', ...over };
+  return {
+    ...EMPTY_RULE_FORM,
+    rule_name: 'Regra',
+    tag_slug: 'premium',
+    condition_value: 'inox',
+    ...over,
+  };
 }
 
 describe('validateAutoTagRule', () => {
@@ -51,7 +57,10 @@ describe('validateAutoTagRule', () => {
         .condition_value_max,
     ).toBeDefined();
     expect(
-      validateAutoTagRule(form({ ...base, condition_value: '10', condition_value_max: '20' }), SLUGS),
+      validateAutoTagRule(
+        form({ ...base, condition_value: '10', condition_value_max: '20' }),
+        SLUGS,
+      ),
     ).toEqual({});
   });
 
