@@ -12,7 +12,9 @@ vi.mock('@/hooks/admin/useCategoryCopywriting', () => ({
   useCopywritingCategoryIds: () => h.withCopy(),
 }));
 vi.mock('../CategoryCopywritingForm', () => ({
-  CategoryCopywritingForm: ({ categoryId }: { categoryId: string }) => <div data-testid="copy-form">{categoryId}</div>,
+  CategoryCopywritingForm: ({ categoryId }: { categoryId: string }) => (
+    <div data-testid="copy-form">{categoryId}</div>
+  ),
 }));
 vi.mock('../CategoryMarketingLinksPanel', () => ({
   CategoryMarketingLinksPanel: () => <div data-testid="mkt-panel" />,

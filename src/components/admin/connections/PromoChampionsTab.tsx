@@ -89,8 +89,8 @@ export function PromoChampionsTab() {
           <ConnectionStatusBadge status={status} />
         </div>
         <CardDescription>
-          CRM interno que recebe os orçamentos do Promo Gifts (cliente, itens e gravações). Substitui o
-          Bitrix24 no envio ao CRM.
+          CRM interno que recebe os orçamentos do Promo Gifts (cliente, itens e gravações).
+          Substitui o Bitrix24 no envio ao CRM.
         </CardDescription>
       </CardHeader>
       <CardContent className="max-w-2xl space-y-4">
