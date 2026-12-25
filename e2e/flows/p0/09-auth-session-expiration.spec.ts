@@ -68,7 +68,8 @@ test.describe("P0 — Auth E2E (login/logout/sessão/expiração)", () => {
     await loginViaUI(page, { email: E2E_USER!, password: E2E_PASS! });
     await expectAuthenticated(page);
 
-    await page.route(/\/auth\/v1\/(token|user)/, async route => {
+    // `logout` incluído pelo mesmo motivo de mockSessionExpired (_mocks.ts).
+    await page.route(/\/auth\/v1\/(token|user|logout)/, async route => {
       await route.fulfill({
         status: 401,
         contentType: "application/json",
