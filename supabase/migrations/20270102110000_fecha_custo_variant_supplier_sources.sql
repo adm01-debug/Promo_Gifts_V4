@@ -14,7 +14,7 @@
 --
 -- ORDEM: aplicar só com a PR #5919 em produção. Antes dela a tela do vendedor lê o custo.
 --
--- FALTA, em migration própria: products.cost_price, ainda legível por `authenticated`.
+-- products.cost_price é fechado pela 20270102120000.
 
 -- 1. Custo por fonte para a ficha do produto (supervisor+). Outros papéis: zero linha.
 CREATE OR REPLACE FUNCTION public.fn_fontes_custo_produto(p_product_id uuid)
@@ -48,6 +48,11 @@ COMMENT ON FUNCTION public.fn_fontes_custo_produto(uuid) IS
 ALTER FUNCTION public.fn_trigger_supplier_source_price() SECURITY DEFINER;
 ALTER FUNCTION public.fn_trigger_supplier_source_price() SET search_path TO 'public', 'pg_temp';
 REVOKE ALL ON FUNCTION public.fn_trigger_supplier_source_price() FROM PUBLIC, anon, authenticated;
+--    fn_calculate_sale_price é chamada também pelo trigger de INSERT de product_variants: sem isto
+--    criar variante falharia. Devolve só o preço de venda.
+ALTER FUNCTION public.fn_calculate_sale_price(uuid, integer, uuid) SECURITY DEFINER;
+ALTER FUNCTION public.fn_calculate_sale_price(uuid, integer, uuid) SET search_path TO 'public', 'pg_temp';
+REVOKE ALL ON FUNCTION public.fn_calculate_sale_price(uuid, integer, uuid) FROM PUBLIC, anon;
 
 -- 3. Curva ABC: soma estoque x custo. Vira DEFINER com a trava de admin dentro (a tela já é
 --    AdminRoute; antes a função não tinha trava nenhuma).

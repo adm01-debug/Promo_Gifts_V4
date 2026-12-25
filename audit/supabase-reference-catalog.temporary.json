@@ -701,6 +701,14 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "Migration 20270102110000_fecha_custo_variant_supplier_sources.sql versionada em supabase/migrations e aplicada por db-apply-migration.yml logo apos o merge desta PR; o arquivo so pode ser aplicado depois de estar na main. Remover e promover para rpcs quando a aplicacao for confirmada."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_gravar_custo_importado",
+      "file": "src/lib/external-db/batch-import.ts",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Migration 20270102120000_fecha_custo_products.sql versionada em supabase/migrations e aplicada por db-apply-migration.yml logo apos o merge desta PR; o arquivo so pode ser aplicado depois de estar na main. Remover e promover para rpcs quando a aplicacao for confirmada."
     }
   ],
   "dynamic_baseline": [

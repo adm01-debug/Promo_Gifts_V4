@@ -7,6 +7,9 @@ GRANT SELECT ON TABLE public.vw_variant_sale_prices TO authenticated;
 ALTER FUNCTION public.fn_trigger_supplier_source_price() SECURITY INVOKER;
 ALTER FUNCTION public.fn_trigger_supplier_source_price() SET search_path TO 'public';
 GRANT EXECUTE ON FUNCTION public.fn_trigger_supplier_source_price() TO authenticated;
+ALTER FUNCTION public.fn_calculate_sale_price(uuid, integer, uuid) SECURITY INVOKER;
+ALTER FUNCTION public.fn_calculate_sale_price(uuid, integer, uuid) SET search_path TO 'public';
+GRANT EXECUTE ON FUNCTION public.fn_calculate_sale_price(uuid, integer, uuid) TO anon;
 
 CREATE OR REPLACE FUNCTION public.get_abc_curve(p_metric character varying DEFAULT 'revenue'::character varying, p_limit integer DEFAULT 100)
  RETURNS TABLE(rank_position integer, product_id uuid, sku character varying, name character varying, metric_value numeric, percentage numeric, cumulative_percentage numeric, abc_class character, stock_quantity integer, stock_value numeric)

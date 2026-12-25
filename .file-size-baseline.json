@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T20:10:47.663Z",
+  "generatedAt": "2026-12-25T21:47:57.914Z",
   "description": "Baseline de arquivos src/ com mais de 500 linhas (excluindo testes). Falha em arquivo novo acima do limite ou em crescimento.",
   "maxLines": 500,
   "meta": {
@@ -103,10 +103,10 @@
     "src/lib/bi/dossierPdfGenerator.ts": 597,
     "src/lib/bi/pptxGenerator.ts": 943,
     "src/lib/crm-db.ts": 788,
-    "src/lib/db/postgrest.ts": 606,
+    "src/lib/db/postgrest.ts": 608,
     "src/lib/external-db/products-detail.ts": 642,
     "src/lib/external-db/products.ts": 654,
-    "src/lib/external-db/rest-native.ts": 816,
+    "src/lib/external-db/rest-native.ts": 818,
     "src/lib/rbac/route-matrix.ts": 1396,
     "src/lib/theme-presets.ts": 1106,
     "src/pages/admin/AdminProductFormPage.tsx": 724,

@@ -73,5 +73,7 @@ $function$;
 COMMENT ON FUNCTION public.get_colecao_publica(text) IS
   'Leitura anônima de uma coleção compartilhada (/colecao-publica/:token). SECURITY DEFINER porque collections e collection_items não têm, nem devem ter, GRANT para anon. Devolve só as chaves escritas no jsonb: cliente e dono da coleção ficam de fora.';
 
+-- rls-helper: get_colecao_publica é RPC pública intencional, só leitura: exige o token do link e
+-- devolve campos escolhidos (está em .security/secdef-anon-allowlist.json).
 REVOKE ALL ON FUNCTION public.get_colecao_publica(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_colecao_publica(text) TO anon, authenticated;
