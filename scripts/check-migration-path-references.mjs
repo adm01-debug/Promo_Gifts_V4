@@ -66,6 +66,13 @@ const IGNORE_RELATIVE_DIRS = new Set([
   // e o restante de docs/ segue varrido normalmente.
   'docs/auditoria-planejado-nao-implementado-2026-11-28',
   'docs/auditoria-planejado-nao-executado-2026-10-11',
+  // docs/coordenacao/ é o mesmo caso (E13.3): é o ledger de trabalho entre agentes —
+  // conflitos-semanticos.md registra, de propósito, a migration que cada PR criou (inclusive
+  // PRs fechadas sem merge) e reservas-ativas.md/auditoria-prs-fechadas.md listam os arquivos
+  // de PRs em aberto. Citar o path de migration de PR não mergeada é o objetivo desses
+  // documentos, então a varredura reprovava referências corretas e travava o Gate 1.3 de
+  // toda PR não-docs-only, inclusive partindo da main limpa.
+  'docs/coordenacao',
 ]);
 // Arquivos que só falam de paths (README/snapshot meta), varremos normal —
 // mas ignoramos o próprio SELF para não recursivar em exemplos.
