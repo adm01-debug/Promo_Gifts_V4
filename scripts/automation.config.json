@@ -4880,6 +4880,38 @@
         "manual"
       ],
       "reason": "Gerador one-off da carga R1 (PR 2 — proposta não aprovada em 13/12); o modo --check compara o SQL versionado com o doc 21 e não tem gatilho automático por decisão registrada. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "migrations-ledger",
+      "kind": "tool",
+      "files": [
+        "scripts/check-migrations.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-migrations.mjs",
+        "--ledger",
+        "supabase/migrations/ledger.json"
+      ],
+      "triggers": [
+        "manual",
+        "prepush"
+      ]
+    },
+    {
+      "id": "promo-tarefas-vendor",
+      "kind": "tool",
+      "files": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "triggers": [
+        "manual",
+        "prepush"
+      ]
     }
   ],
   "ci": [
