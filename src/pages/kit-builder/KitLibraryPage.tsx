@@ -750,7 +750,7 @@ export default function KitLibraryPage() {
       <ShareKitDialog
         kitId={shareKit?.id ?? null}
         kitName={shareKit?.name ?? null}
-        clientName={shareKit?.client_name ?? null}
+        clientName={shareKit ? toCard(shareKit).clientName : null}
         open={!!shareKit}
         onOpenChange={(o) => !o && setShareKit(null)}
       />
