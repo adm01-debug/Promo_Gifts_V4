@@ -246,6 +246,17 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     notes: 'fila pela RPC fn_produtos_categoria_a_revisar; grava products.category_id.',
   },
   {
+    path: '/admin/portao-publicacao',
+    label: 'Portão de publicação',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    rlsHelper: 'is_admin_or_above',
+    category: 'catalog',
+    notes:
+      'leitura pela RPC fn_admin_list_publication_holds (migration 20261209070000); a tela nao escreve nada, a liberacao e automatica pelo gatilho.',
+  },
+  {
     path: '/admin/frete',
     label: 'Parâmetros de frete',
     guard: 'AdminRoute',
