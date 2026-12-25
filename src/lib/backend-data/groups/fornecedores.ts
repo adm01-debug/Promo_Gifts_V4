@@ -25,12 +25,17 @@ const tabelas: BackendDataTable[] = [
     descricao: 'Qual campo do fornecedor alimenta qual campo do catálogo.',
     grupo: 'fornecedores',
   },
-  {
-    tabela: 'supplier_field_priority',
-    titulo: 'Prioridade de campos',
-    descricao: 'Qual fornecedor vence quando dois informam o mesmo campo.',
-    grupo: 'fornecedores',
-  },
+  // NÃO REINCLUIR `supplier_field_priority` sem antes trazer a tabela de volta para
+  // `public`: ela saiu em 20260620150000_faxina_tier1_archive_orphan_tables.sql. O
+  // PostgREST só expõe `public`, e `archive` não tem nem USAGE para
+  // authenticated/anon/service_role — a entrada virava item de menu que só devolve erro.
+  // `src/integrations/supabase/types.ts` ainda a lista por estar defasado; o banco é a
+  // fonte de verdade.
+  // ATENÇÃO (medido em produção em 18/12/2026): `archive.supplier_field_priority` tem
+  // **10 linhas** — o dado NÃO se perdeu, está parado em `archive`. Nenhum código deste
+  // repositório lê essa tabela hoje; o desempate de campo entre fornecedores que está no
+  // ar usa `public.supplier_field_mappings` (o item logo acima). Tirar o item do menu
+  // não causa regressão; trazê-la de volta é DDL de produção (REGRA #7).
   {
     tabela: 'supplier_value_mappings',
     titulo: 'Mapa de valores',

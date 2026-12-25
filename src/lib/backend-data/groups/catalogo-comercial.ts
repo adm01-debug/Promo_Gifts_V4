@@ -88,12 +88,17 @@ const tabelas: BackendDataTable[] = [
     grupo: 'catalogo-comercial',
     decrescente: true,
   },
-  {
-    tabela: 'notification_templates',
-    titulo: 'Modelos de notificação',
-    descricao: 'Textos das notificações enviadas aos usuários.',
-    grupo: 'catalogo-comercial',
-  },
+  // NÃO REINCLUIR `notification_templates` sem antes trazer a tabela de volta para
+  // `public`: ela saiu em 20260620150000_faxina_tier1_archive_orphan_tables.sql e o
+  // PostgREST só expõe `public`.
+  // ATENÇÃO (medido em produção em 18/12/2026): `archive.notification_templates` tem
+  // **7 modelos ativos** em PT-BR (quote_approved, new_order, mockup_ready,
+  // payment_confirmed, payment_failed, org_invite, user_added_to_org), semeados em
+  // 03/01/2026 — o dado NÃO se perdeu. E `supabase/functions/send-notification/index.ts:76`
+  // passou a lê-la em 2026-12-11 (recurso `template_code`), então esse caminho nasceu
+  // inoperante. A volta para `public` está na migration 20261226130000 (PR própria,
+  // porque é DDL de produção — REGRA #7); quando ela for aplicada, este item pode
+  // voltar ao menu.
   {
     tabela: 'dashboard_insights_cache',
     titulo: 'Cache de insights',
@@ -118,19 +123,18 @@ const tabelas: BackendDataTable[] = [
     descricao: 'URLs do site do fornecedor já descobertas.',
     grupo: 'catalogo-comercial',
   },
-  {
-    tabela: 'sm_worker_partitions',
-    titulo: 'Partições do coletor',
-    descricao: 'Divisão do trabalho do coletor de site entre os workers.',
-    grupo: 'catalogo-comercial',
-  },
-  {
-    tabela: 'system_changelog',
-    titulo: 'Histórico de mudanças',
-    descricao: 'Registro de mudanças relevantes do sistema.',
-    grupo: 'catalogo-comercial',
-    decrescente: true,
-  },
+  // NÃO REINCLUIR `sm_worker_partitions` nem `system_changelog` sem antes trazer as
+  // tabelas de volta para `public`: as duas saíram em
+  // 20260620150000_faxina_tier1_archive_orphan_tables.sql. O PostgREST só expõe `public`,
+  // e `archive` não tem nem USAGE para authenticated/anon/service_role — as entradas
+  // viravam itens de menu que só devolvem erro.
+  // `src/integrations/supabase/types.ts` ainda as lista por estar defasado; o banco é a
+  // fonte de verdade.
+  // ATENÇÃO (medido em produção em 18/12/2026): `archive.system_changelog` tem **33
+  // linhas** e `archive.sm_worker_partitions` **10** — o dado NÃO se perdeu, está parado
+  // em `archive`. Nenhum código deste repositório lê as duas hoje (busca em src/,
+  // supabase/functions/, api/, scripts/ e e2e/), então tirar os itens do menu não causa
+  // regressão; trazê-las de volta é DDL de produção (REGRA #7).
   {
     tabela: 'system_documentation',
     titulo: 'Documentação do sistema',
