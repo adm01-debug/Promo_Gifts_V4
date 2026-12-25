@@ -347,7 +347,11 @@ async function loadSentry(): Promise<SentryModule | null> {
           /moz-extension:\/\//,
         ],
         // Erro que nasce em extensão do navegador não é defeito nosso.
-        denyUrls: [/^chrome-extension:\/\//, /^moz-extension:\/\//, /^safari(-web)?-extension:\/\//],
+        denyUrls: [
+          /^chrome-extension:\/\//,
+          /^moz-extension:\/\//,
+          /^safari(-web)?-extension:\/\//,
+        ],
         beforeSend: prepararEvento,
         // Spans de desempenho não passam pelo beforeSend: limpeza própria.
         beforeSendSpan: (span) => limparSpan(span),
