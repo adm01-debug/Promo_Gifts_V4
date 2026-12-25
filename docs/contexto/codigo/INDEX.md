@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `048b9a68d99660bec5caa8b1817ac11a21217df1` (2026-12-24T18:21:31Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a8c8d2ab62d2e4b05c386e9bef58e24f392a9257` (2026-12-24T21:20:41Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -715,15 +715,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 58357 nós · 99593 arestas · 3274 comunidades · grafo do commit `048b9a68`
-- comunidades maiores: ref_components (1034), ref_integrations (824), vitest (782), @testing-library/react (596), @tanstack/react-query (585), ref_node_child_process (499), ref_hooks (474), react (462), ref_node_fs (451), sonner (448), ref_types (425), react-router-dom (376)
+- 58349 nós · 99587 arestas · 3115 comunidades · grafo do commit `a8c8d2ab`
+- comunidades maiores: vitest (856), @testing-library/react (614), react-router-dom (556), ref_hooks (554), ref_node_child_process (523), sonner (481), react (475), lucide-react (435), ref_node_fs (434), ref_contexts (423), ref_pages (386), ref_components (360)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), subprocess (?), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (82)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (80)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (58)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (79)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (57)
 - src/tests/orphan-mounts.test.ts (16)
 - package-lock.json (14)
 - package.json (14)
@@ -1336,6 +1336,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-24 `a8c8d2ab` resgate: On claude/docs-recibo-e15-20261022000100-261119-0847: dossies-sujeira (#5743)
 - 2026-12-24 `048b9a68` docs(audit): registra conflito da migration MFA AAL2 e o fechamento da #5556 (#5580)
 - 2026-12-24 `fcb1eb6e` docs(audit): confirma varredura de órfãos v3 — 0 feature perdida nova (#5689)
 - 2026-12-24 `b3c77372` fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)
@@ -1350,7 +1351,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-23 `2c15a6b4` chore(design): auditoria de design e plano de 150 etapas (#5663)
 - 2026-12-23 `c88dde3a` feat(db): guarda a 2ª e a 3ª chegada de mercadoria da XBZ (#5649)
 - 2026-12-23 `bc074ef9` fix(deps): postcss-selector-parser 6.1.6 fecha o advisory moderate do Gate 0.5 (#5660)
-- 2026-12-22 `b5d92bbb` feat(crm): Bitrix24 sai do orcamento e o CRM proprio entra, com o envio funcionando (#5657)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

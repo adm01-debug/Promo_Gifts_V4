@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "048b9a68d99660bec5caa8b1817ac11a21217df1",
+  "commit": "a8c8d2ab62d2e4b05c386e9bef58e24f392a9257",
   "branch": "main",
-  "data_commit": "2026-12-24T18:21:31Z",
+  "data_commit": "2026-12-24T21:20:41Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "a8c8d2ab",
+    "data": "2026-12-24",
+    "assunto": "resgate: On claude/docs-recibo-e15-20261022000100-261119-0847: dossies-sujeira (#5743)"
+   },
    {
     "sha": "048b9a68",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "c58393a0",
     "data": "2026-12-21",
     "assunto": "chore: regera grafo do Graphify (graphifyy 0.9.91) (#5646)"
-   },
-   {
-    "sha": "58b88ab1",
-    "data": "2026-12-21",
-    "assunto": "chore: Vercel pula o build quando só a documentação muda (#5645)"
    }
   ],
-  "arquivos_mudados_7d": 228,
+  "arquivos_mudados_7d": 227,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 145
+    "mudancas": 143
    },
    {
     "pasta": "src/components/quotes",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 80
+    "mudancas": 79
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 58
+    "mudancas": 57
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
