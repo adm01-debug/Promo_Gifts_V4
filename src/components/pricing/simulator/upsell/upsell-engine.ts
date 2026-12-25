@@ -19,6 +19,8 @@ export interface UpsellSuggestion {
   description: string;
   impact: string;
   priority: UpsellPriority;
+  /** Termo de busca no catálogo, quando a sugestão leva a outros produtos. */
+  targetSearch?: string;
 }
 
 // ============================================
@@ -153,6 +155,7 @@ function suggestComplementary(categoryName?: string | null): UpsellSuggestion | 
     description: `Clientes que compram ${categoryName} frequentemente levam ${complements.slice(0, 2).join(' e ')}.`,
     impact: 'Aumento do ticket médio',
     priority: 'low',
+    targetSearch: complements[0],
   };
 }
 
