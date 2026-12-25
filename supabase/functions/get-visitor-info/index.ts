@@ -1,3 +1,4 @@
+import { getRealClientIp } from '../_shared/client-ip.ts';
 import { publicCorsHeaders } from '../_shared/cors.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker } from '../_shared/external-fetch.ts';
@@ -25,13 +26,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!botResult.allowed) return botResult.blockResponse!;
 
   try {
-    // E097: usar ÚLTIMO elemento do XFF (mais confiável — adicionado pelo proxy mais próximo)
-    // O primeiro elemento é forjável pelo cliente; o último é inserido pelo proxy de borda.
-    const xff = req.headers.get('x-forwarded-for');
-    const ip =
-      (xff ? xff.split(',').pop()?.trim() : null) ||
-      req.headers.get('x-real-ip') ||
-      null;
+    const ip = getRealClientIp(req);
 
     // E097: validar IP antes de interpolar na URL — IP inválido → 400
     if (ip && ip !== 'unknown' && !isValidIp(ip)) {
