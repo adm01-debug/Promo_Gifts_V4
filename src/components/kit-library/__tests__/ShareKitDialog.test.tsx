@@ -23,9 +23,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 vi.mock('sonner', () => ({ toast: mocks.toast }));
 
-const { ShareKitDialog, buildPublicKitUrl } = await import(
-  '@/components/kit-library/ShareKitDialog'
-);
+const { ShareKitDialog, buildPublicKitUrl } =
+  await import('@/components/kit-library/ShareKitDialog');
 
 /** Builder encadeável do PostgREST para o caminho de leitura. */
 function selectChain(resultado: unknown) {
@@ -117,7 +116,9 @@ describe('ShareKitDialog', () => {
     renderDialog();
 
     await waitFor(() =>
-      expect(screen.getByText('Só o vendedor dono do kit pode gerar este link.')).toBeInTheDocument(),
+      expect(
+        screen.getByText('Só o vendedor dono do kit pode gerar este link.'),
+      ).toBeInTheDocument(),
     );
     expect(screen.queryByLabelText('Link público do kit')).not.toBeInTheDocument();
   });
