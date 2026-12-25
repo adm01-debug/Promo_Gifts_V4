@@ -421,6 +421,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'audit',
   },
   {
+    path: '/crm/negocios',
+    label: 'Negócios do CRM',
+    guard: 'ProtectedRoute',
+    role: 'seller',
+    mfaAal2: false,
+    rlsHelper: 'fn_sync_quote_to_crm / negocios por vendedor e admin',
+    category: 'admin',
+    notes: 'lista os negócios criados pelo envio de orçamentos ao CRM; o detalhe é /crm/negocios/:dealId.',
+  },
+  {
     path: '/admin/vinculos-vendedor-crm',
     label: 'Vínculos de vendedor (CRM)',
     guard: 'AdminRoute',
