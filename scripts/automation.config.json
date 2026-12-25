@@ -4915,7 +4915,7 @@
     },
     {
       "id": "replay-migration-chain",
-      "kind": "tool",
+      "kind": "helper",
       "files": [
         "scripts/replay-migration-chain/chain.py",
         "scripts/replay-migration-chain/paths.py",
@@ -4931,6 +4931,9 @@
       ],
       "triggers": [
         "manual"
+      ],
+      "callers": [
+        "start-cluster.sh"
       ]
     }
   ],
