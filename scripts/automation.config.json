@@ -4883,7 +4883,7 @@
     },
     {
       "id": "migrations-ledger",
-      "kind": "tool",
+      "kind": "legacy",
       "files": [
         "scripts/check-migrations.mjs"
       ],
@@ -4894,13 +4894,13 @@
         "supabase/migrations/ledger.json"
       ],
       "triggers": [
-        "manual",
-        "prepush"
-      ]
+        "manual"
+      ],
+      "reason": "Confere o ledger de migrations (scripts/check-migrations.mjs --ledger supabase/migrations/ledger.json): reprova migration fora do ledger, data invalida, corpo vazio, project_ref divergente do config.toml e conteudo alterado de migration ja aplicada. Ferramenta de auditoria do lote, roda sob demanda antes de aplicar em producao. O dispatcher nao executa esta operacao."
     },
     {
       "id": "promo-tarefas-vendor",
-      "kind": "tool",
+      "kind": "legacy",
       "files": [
         "scripts/check-promo-tarefas.mjs"
       ],
@@ -4909,9 +4909,9 @@
         "scripts/check-promo-tarefas.mjs"
       ],
       "triggers": [
-        "manual",
-        "prepush"
-      ]
+        "manual"
+      ],
+      "reason": "Reprova edicao local da copia vendor do promo-tarefas recalculando o hash de cada pasta contra .promo-tarefas.lock. A copia so muda por vendor-sync a partir de adm01-debug/promo-tarefas; roda sob demanda depois de receber uma copia nova. O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [
