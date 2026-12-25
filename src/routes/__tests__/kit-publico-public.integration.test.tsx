@@ -13,7 +13,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes } from 'react-router-dom';
 import { publicRoutes } from '../public-routes';
-import { RBAC_PUBLIC_ROUTES } from '@/lib/rbac/route-matrix.public';
+import { RBAC_ROUTES } from '@/lib/rbac/route-matrix';
 
 vi.mock('../lazy-pages', async () => {
   const React = await import('react');
@@ -47,6 +47,8 @@ describe('publicRoutes — kit compartilhado por token', () => {
 
   it('a matriz de rotas públicas e a árvore de rotas concordam sobre /kit/:token', () => {
     // A matriz já declarava a rota antes de ela existir. Agora bate.
-    expect(RBAC_PUBLIC_ROUTES.some((r) => r.path === '/kit/:token')).toBe(true);
+    const entrada = RBAC_ROUTES.find((r) => r.path === '/kit/:token');
+    expect(entrada).toBeDefined();
+    expect(entrada?.guard).toBe('public');
   });
 });
