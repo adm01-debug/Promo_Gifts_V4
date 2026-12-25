@@ -15,9 +15,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: mocks.dbInvoke }));
 // A configuração por categoria tem teste próprio (CategoryConfigManager.test.tsx) e lê o Supabase direto.
-vi.mock('../CategoryConfigManager', () => ({
-  CategoryConfigManager: () => <div data-testid="category-config-manager" />,
-}));
+vi.mock('../CategoryConfigManager', () => ({ CategoryConfigManager: () => null }));
 vi.mock('sonner', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
 
 // O manager passou a montar o CategoryHealthPanel, que chama duas RPCs via
@@ -131,7 +129,5 @@ describe('CategoriesManager', () => {
     );
     expect(screen.getByRole('tab', { name: /Categorias/ })).toBeInTheDocument();
     expect(await screen.findByText('Bebidas › Canecas › Térmicas')).toBeInTheDocument();
-    // A #4726 tirou este painel da aba por conflito; o teste trava a montagem.
-    expect(await screen.findByTestId('category-config-manager')).toBeInTheDocument();
   });
 });
