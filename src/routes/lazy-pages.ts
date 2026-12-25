@@ -256,14 +256,11 @@ export const RecipientMagazineView = lazyWithRetry(
 export const PublicQuoteApprovalPage = lazyWithRetry(
   () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
-<<<<<<< HEAD
 // Kit compartilhado por token (/kit/:token) — sem login, só leitura.
 export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
-=======
 export const PublicCollectionPage = lazyWithRetry(
   () => import('@/pages/collections/PublicCollectionPage'),
 );
->>>>>>> 09abf71c4b (feat(colecoes): entrega o compartilhamento publico que estava pela metade)
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );

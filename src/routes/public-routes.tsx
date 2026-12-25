@@ -13,11 +13,8 @@ import {
   MagazinePrintPage,
   QuoteApprovalPage,
   PublicQuoteApprovalPage,
-<<<<<<< HEAD
   PublicKitPage,
-=======
   PublicCollectionPage,
->>>>>>> 09abf71c4b (feat(colecoes): entrega o compartilhamento publico que estava pela metade)
 } from './lazy-pages';
 import { MagazineErrorBoundary } from '@/pages/magazine/components/MagazineErrorBoundary';
 
@@ -71,17 +68,14 @@ export const publicRoutes = (
         (`QuoteApprovalLinkDialog`, e-mail `quote_approval_link` e WhatsApp):
         sem esta rota o cliente que recebe o link cai em página não encontrada. */}
     <Route path="/aprovacao/:token" element={<PublicQuoteApprovalPage />} />
-<<<<<<< HEAD
     {/* Kit compartilhado pelo vendedor — `kit_share_tokens` tinha schema,
         policy e gatilhos em produção, mas nenhuma rota consumia o token:
         todo link gerado caía em página não encontrada. */}
     <Route path="/kit/:token" element={<PublicKitPage />} />
-=======
     {/* Colecao compartilhada — o vendedor publica pelo botao "Compartilhar"
         em CollectionDetailHeader e o cliente abre sem login. A autorizacao e a
         RLS por share_token; ver usePublicCollection. */}
     <Route path="/colecao-publica/:token" element={<PublicCollectionPage />} />
->>>>>>> 09abf71c4b (feat(colecoes): entrega o compartilhamento publico que estava pela metade)
     <Route
       path="/magazine/print"
       element={
