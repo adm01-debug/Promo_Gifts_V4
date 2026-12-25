@@ -176,7 +176,6 @@ verify_jwt = true
 [functions.anonymize-user]
 verify_jwt = true
 
-<<<<<<< HEAD
 # Barramento de eventos do ecossistema (kit promo-tarefas).
 # eventos-inbox nao usa JWT: recusa qualquer POST sem assinatura HMAC valida
 # (PROMO_EVENTOS_WEBHOOK_SECRETS).
@@ -185,11 +184,5 @@ verify_jwt = false
 
 # eventos-despachante so e chamado pelo cron, com x-cron-secret conferido pela
 # RPC eventos_cron_valido; JWT impediria o cron de alcancar a edge.
-=======
-# Malha de eventos do kit promo-tarefas: a autenticacao e a assinatura HMAC (inbox) e o x-cron-secret (despachante).
-[functions.eventos-inbox]
-verify_jwt = false
-
->>>>>>> 24dbcf2a1b (feat(eventos): barramento de orcamento - malha de eventos + registrar envio do orcamento)
 [functions.eventos-despachante]
 verify_jwt = false
