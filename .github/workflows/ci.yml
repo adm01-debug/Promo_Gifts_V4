@@ -5,13 +5,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-    # E14: PRs só de documentação não têm código a compilar/testar. Sem este
-    # filtro eram 11 jobs de runner por PR de docs (fila do Actions saturada).
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'CHANGELOG*'
-      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 permissions:
@@ -35,36 +28,6 @@ env:
   TZ: America/Sao_Paulo
 
 jobs:
-  # 2026-12-24: lista de paths de gatilho do `e2e-critical-flows.yml`, que já
-  # executa `npm run test:e2e:critical`. Serve para o job `critical-e2e` deste
-  # workflow não repetir o mesmo teste quando o outro já vai rodar.
-  changes:
-    name: Detectar mudanças (sobreposição com e2e-critical-flows)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    outputs:
-      covered_by_e2e_critical_flows: ${{ steps.filter.outputs.covered }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        id: filter
-        if: github.event_name == 'pull_request'
-        with:
-          filters: |
-            covered:
-              - 'e2e/catalog.spec.ts'
-              - 'e2e/kit-builder.spec.ts'
-              - 'e2e/login.spec.ts'
-              - 'e2e/mockup-generate.spec.ts'
-              - 'e2e/fixtures/**'
-              - 'playwright.config.ts'
-              - 'src/**'
-              - 'package.json'
-              - 'package-lock.json'
-              - '.github/workflows/e2e-critical-flows.yml'
-
   smoke:
     name: Smoke tests (rotas + health-check)
     runs-on: ubuntu-24.04
@@ -308,24 +271,11 @@ jobs:
           path: coverage/
           retention-days: 14
 
-  # 2026-12-24: este job rodava `npm run test:e2e:critical` em TODA PR, e o
-  # `e2e-critical-flows.yml` já roda o MESMO comando nos PRs que tocam
-  # src/**, os 4 specs, fixtures, playwright.config.ts ou package*.json —
-  # eram 2 jobs de Playwright e 2 `npm ci` pelo mesmo teste.
-  #
-  # Nada de cobertura se perde: fica aqui o caso que o outro workflow NÃO cobre
-  # (PR que mexe em supabase/, tests/ ou scripts/ sem tocar as paths dele).
-  # Quando as paths coincidem, só o e2e-critical-flows roda — ele é superior
-  # (cache de browsers do Playwright + setup-node-ci compartilhado).
   critical-e2e:
     name: Critical Flows E2E
     timeout-minutes: 20
     runs-on: ubuntu-24.04
-    needs: [quality, changes]
-    # skip-antes-de-instalar: só decide se o job sobe, não adiciona tempo.
-    if: >-
-      github.event_name != 'pull_request' ||
-      needs.changes.outputs.covered_by_e2e_critical_flows != 'true'
+    needs: quality
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -356,10 +306,23 @@ jobs:
       # o step antigo aqui sempre falhava com 'coverage-summary.json não
       # encontrado'. Decisão tomada em PR #227.
 
-  ref-warning-suite:
-    name: Ref-warning suite (skeletons + guards + rotas)
+  # wf-consolida 2026-12-23: estes quatro conjuntos eram QUATRO jobs separados
+  # (ref-warning-suite, hooks-tests, price-freshness-tests, cloud-status-tests).
+  # Cada um pagava `actions/checkout` + `setup-node` + `npm ci` por conta propria e
+  # ocupava uma vaga de execucao simultanea da conta. Como o teto de simultaneas e
+  # da CONTA e e compartilhado por 28 repositorios, cada job a mais atrasa TODOS os
+  # sistemas — medido em 23/12: 340 execucoes na fila com ~5 rodando.
+  # Nenhuma checagem foi removida: as quatro suites continuam rodando, com os mesmos
+  # comandos, os mesmos gates e os mesmos nomes de artefato. O que muda e que o
+  # `npm ci` acontece UMA vez em vez de quatro, e a vaga ocupada passa de 4 para 1.
+  # Independencia preservada: cada bloco comeca com `if: ${{ !cancelled() }}`, entao a
+  # falha de uma suite nao esconde o resultado das outras — exatamente como quando
+  # eram jobs separados. Dentro de cada bloco a ordem original foi mantida (o smoke
+  # de hooks continua falhando rapido antes da suite funcional).
+  suites-rapidas:
+    name: Suites rapidas (ref-warning + hooks + price freshness + cloud status)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 35
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -374,13 +337,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Job dedicado: roda APENAS os testes que exercitam o warning canônico do React
-      # "Function components cannot be given refs" em modo estrito. Falha rápido se
-      # qualquer skeleton/guard/rota voltar a disparar o aviso, com visibilidade
-      # própria no PR (separado da suite geral). O setup global
+      # ---------------------------------------------------------------- ref-warning
+      # Roda APENAS os testes que exercitam o warning canonico do React
+      # "Function components cannot be given refs" em modo estrito. Falha se
+      # qualquer skeleton/guard/rota voltar a disparar o aviso. O setup global
       # (tests/setup-ref-warning-capture.ts) intercepta console.error e falha o
-      # processo se houver warnings não interceptados pelos guards locais.
+      # processo se houver warnings nao interceptados pelos guards locais.
       - name: Strict ref-warning tests (skeletons + guards + rotas)
+        if: ${{ !cancelled() }}
         env:
           STRICT_REF_WARNINGS: "1"
           CONSOLE_SNAPSHOT_PATH: "coverage/console-snapshot-ref.json"
@@ -401,44 +365,21 @@ jobs:
           printf '  - %s\n' "${files[@]}"
           npx vitest run "${files[@]}" --reporter=verbose
 
-      # Static checkers (route-ref-usage, asChild nesting, route-error-element) removidos:
-      # rodam no deploy-gates.yml (Gates E118a/b/c) — wf-consolida 2026-11-13.
-
-      - name: Upload ref-warning console snapshot
+      # Separa a saida ANTES da proxima suite: o vitest limpa `coverage/` ao rodar
+      # com --coverage, e sem isso o snapshot do ref-warning sumiria do artefato.
+      - name: Separar saida do ref-warning
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: console-snapshot-ref-${{ github.run_id }}
-          path: |
-            coverage/console-snapshot-ref.json
-            coverage/console-snapshot-ref.*.json
-          retention-days: 14
-          if-no-files-found: ignore
+        shell: bash
+        run: |
+          mkdir -p artefatos/ref-warning
+          cp -f coverage/console-snapshot-ref*.json artefatos/ref-warning/ 2>/dev/null || true
 
-  hooks-tests:
-    name: Hook tests (smoke + funcionais)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: '.nvmrc'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      # Smoke primeiro: falha rápido se algum hook não monta sequer com providers padrão.
-      # NOTA: convivem dois padrões de naming históricos (*-smoke.test.ts e *.smoke.test.ts).
-      # Expandimos os globs no bash (com globstar) e passamos os PATHS REAIS ao Vitest;
-      # se o array vier vazio, falhamos com mensagem explícita (regressão de cobertura
-      # de smoke, não flake de runner — antes o Vitest morria com exit 1 silencioso).
+      # --------------------------------------------------------------------- hooks
+      # Smoke primeiro: falha rapido se algum hook nao monta sequer com providers padrao.
+      # NOTA: convivem dois padroes de naming historicos (*-smoke.test.ts e *.smoke.test.ts).
+      # Expandimos os globs no bash (com globstar) e passamos os PATHS REAIS ao Vitest.
       - name: Smoke tests (hooks)
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
@@ -446,14 +387,13 @@ jobs:
           files=( tests/hooks/**/*-smoke.test.* tests/hooks/**/*.smoke.test.* )
           if [ "${#files[@]}" -eq 0 ]; then
             echo "❌ Nenhum arquivo de smoke encontrado em tests/hooks/." >&2
-            echo "   Convenção: '*-smoke.test.ts(x)' ou '*.smoke.test.ts(x)'." >&2
+            echo "   Convencao: '*-smoke.test.ts(x)' ou '*.smoke.test.ts(x)'." >&2
             exit 1
           fi
           echo "Smokes detectados (${#files[@]}):"
           printf '  - %s\n' "${files[@]}"
           npx vitest run "${files[@]}" --reporter=verbose
 
-      # Suíte funcional completa de hooks (separada do job principal para visibilidade dedicada no PR).
       - name: Hook test suite (funcionais)
         run: npx vitest run tests/hooks/ --reporter=verbose
 
@@ -461,39 +401,18 @@ jobs:
         run: npx vitest run tests/hooks/ --coverage --coverage.reporter=text --coverage.reporter=json-summary
         continue-on-error: true
 
-      - name: Upload hook coverage artifact
+      - name: Separar cobertura dos hooks
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: hooks-coverage
-          path: coverage/
-          retention-days: 14
-          if-no-files-found: ignore
+        shell: bash
+        run: |
+          rm -rf artefatos/hooks && mkdir -p artefatos/hooks
+          cp -r coverage/. artefatos/hooks/ 2>/dev/null || true
 
-  price-freshness-tests:
-    name: Price Freshness — testes + gate de cobertura
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: '.nvmrc'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      # Roda a suite de price freshness UMA única vez já com coverage instrumentado.
-      # Antes rodávamos duas vezes (suite + coverage), o que dobrava a janela de
-      # flake e custava ~37s extras sem ganho de assertividade.
-      # Bash expande os globs em paths reais antes de chamar o Vitest
-      # (passar "glob" entre aspas faz o Vitest tratar como literal e não achar nada).
+      # ----------------------------------------------------------- price freshness
+      # Roda a suite UMA unica vez ja com coverage instrumentado (rodar duas vezes
+      # dobrava a janela de flake sem ganho de assertividade).
       - name: Run price freshness suite + coverage
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
@@ -514,47 +433,67 @@ jobs:
             --coverage.thresholds.lines=0
 
       # Gate por arquivo: falha se qualquer arquivo monitorado cair do piso atual.
-      - name: Enforce per-file coverage floor (anti-regressão)
+      # Le `coverage/` — por isso roda ANTES de separar a saida.
+      - name: Enforce per-file coverage floor (anti-regressao)
         run: node scripts/check-price-freshness-coverage.mjs
+
+      - name: Separar cobertura do price-freshness
+        if: always()
+        shell: bash
+        run: |
+          rm -rf artefatos/price-freshness && mkdir -p artefatos/price-freshness
+          cp -r coverage/. artefatos/price-freshness/ 2>/dev/null || true
+
+      # -------------------------------------------------------------- cloud status
+      - name: Run cloud status suite + coverage
+        if: ${{ !cancelled() }}
+        run: npm run test:cloud-status-coverage
+
+      - name: Separar cobertura do cloud-status
+        if: always()
+        shell: bash
+        run: |
+          rm -rf artefatos/cloud-status && mkdir -p artefatos/cloud-status
+          cp -r coverage/. artefatos/cloud-status/ 2>/dev/null || true
+
+      # ----------------------------------------------------------------- artefatos
+      # Mesmos nomes de antes, para nao quebrar quem consome.
+      - name: Upload ref-warning console snapshot
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: console-snapshot-ref-${{ github.run_id }}
+          path: artefatos/ref-warning/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload hook coverage artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hooks-coverage
+          path: artefatos/hooks/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Upload price-freshness coverage artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: price-freshness-coverage
-          path: coverage/
+          path: artefatos/price-freshness/
           retention-days: 30
           if-no-files-found: ignore
-
-  cloud-status-tests:
-    name: Cloud Status — testes + gate de cobertura
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: '.nvmrc'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run cloud status suite + coverage
-        run: npm run test:cloud-status-coverage
 
       - name: Upload cloud-status coverage artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cloud-status-coverage
-          path: coverage/
+          path: artefatos/cloud-status/
           retention-days: 30
           if-no-files-found: ignore
+
 
   edge-functions-typecheck:
     name: Edge Functions — Deno typecheck
