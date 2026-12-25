@@ -1110,6 +1110,13 @@ manualmente, no mesmo dia, com o método `emergência-MCP`.
 | 2026-12-01T14:54:32.240Z | `word-magic` | 139 | `add4814062427767550eb07ca31c74e80fd63c06` | 46644261269 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-01T14:54:32.262Z | `xbz-image-uploader` | 14 | `add4814062427767550eb07ca31c74e80fd63c06` | 46644261269 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 | 2026-12-08T23:24:40.297Z | `quote-sync-promo-champions` | 79 | `a2e582d3cb4bf4e07117f3d05bb7829d52c8b4c3` | 48116271223 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-25T18:43:17.323Z | `check-login` | 150 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-25T18:43:17.355Z | `get-visitor-info` | 296 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-25T18:43:17.387Z | `log-login-attempt` | 297 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-25T18:43:17.420Z | `magazine-public-view` | 61 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-25T18:43:17.452Z | `manage-users` | 291 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-25T18:43:17.485Z | `validate-access` | 301 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
+| 2026-12-25T18:43:17.516Z | `verify-2fa-token` | 207 | `53dc37eab8412e0f47c5edb8a7e74b0b914d33dc` | 51790274752 | GitHub Actions (disparado por adm01-debug) | workflow_dispatch |
 
 ## Retro-registro (casos anteriores a este ledger, E67)
 
