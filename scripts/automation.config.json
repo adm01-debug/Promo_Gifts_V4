@@ -4912,6 +4912,26 @@
         "manual"
       ],
       "reason": "Gerador one-off da carga R1 (PR 2 — proposta não aprovada em 13/12); o modo --check compara o SQL versionado com o doc 21 e não tem gatilho automático por decisão registrada. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "replay-migration-chain",
+      "kind": "legacy",
+      "files": [
+        "scripts/replay-migration-chain/chain.py",
+        "scripts/replay-migration-chain/paths.py",
+        "scripts/replay-migration-chain/rebuild.py",
+        "scripts/replay-migration-chain/start-cluster.sh",
+        "scripts/replay-migration-chain/supply.py",
+        "scripts/replay-migration-chain/truth.py"
+      ],
+      "reason": "replay local da cadeia de migrations em cluster descartavel; sem chamador no repo, uso manual",
+      "manual": [
+        "bash",
+        "scripts/replay-migration-chain/start-cluster.sh"
+      ],
+      "triggers": [
+        "manual"
+      ]
     }
   ],
   "ci": [
