@@ -1,8 +1,8 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-22T19:14:25.975Z",
-  "project_ref": "doufsxqlfjyuvxuezpln",
+  "generated_at": "2026-12-25T19:11:06.755Z",
+  "project_ref": null,
   "schemas_checked": [
     "public",
     "analytics",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "9f2e3e17cc36f6b941138330b81efa09677dc08582b54d1c7a21b5a0bea088b1",
+  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -498,6 +498,106 @@
     },
     {
       "schemaname": "public",
+      "tablename": "acesso_auditoria",
+      "policyname": "acesso_auditoria_sem_app",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "false",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_auditoria",
+      "policyname": "acesso_auditoria_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_delegacao",
+      "policyname": "acesso_delegacao_ler_minhas",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((para_colaborador = acesso_meu_colaborador_id()) OR (de_colaborador = acesso_meu_colaborador_id()))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_delegacao",
+      "policyname": "acesso_delegacao_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_papeis",
+      "policyname": "acesso_papeis_ler_proprio",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(colaborador_id = acesso_meu_colaborador_id())",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_papeis",
+      "policyname": "acesso_papeis_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_usuario",
+      "policyname": "acesso_usuario_atualizar_proprio",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "((user_id = auth.uid()) OR (auth_user_id = auth.uid()))",
+      "with_check": "((user_id = auth.uid()) OR (auth_user_id = auth.uid()))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_usuario",
+      "policyname": "acesso_usuario_ler_proprio",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((user_id = auth.uid()) OR (auth_user_id = auth.uid()))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_usuario",
+      "policyname": "acesso_usuario_ler_time",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((time_id IS NOT NULL) AND (time_id = ( SELECT x.time_id\n   FROM acesso_usuario x\n  WHERE ((x.user_id = auth.uid()) OR (x.auth_user_id = auth.uid()))\n LIMIT 1)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "acesso_usuario",
+      "policyname": "acesso_usuario_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
       "tablename": "admin_audit_log",
       "policyname": "Admins can view audit logs",
       "permissive": "PERMISSIVE",
@@ -573,7 +673,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(is_admin_strict(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = admin_audit_log.user_id))))))",
+      "qual": "(is_admin_strict(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = admin_audit_log.user_id))))))",
       "with_check": ""
     },
     {
@@ -814,7 +914,7 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(is_admin() AND (created_by = auth.uid()))"
+      "with_check": "(is_admin() AND (created_by = ( SELECT auth.uid() AS uid)))"
     },
     {
       "schemaname": "public",
@@ -1758,6 +1858,26 @@
     },
     {
       "schemaname": "public",
+      "tablename": "chave_mestra_alvo",
+      "policyname": "chave_mestra_alvo_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "chave_mestra_registro",
+      "policyname": "chave_mestra_registro_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
       "tablename": "ci_vitality_alerts",
       "policyname": "ci_vitality_alerts_service_only",
       "permissive": "PERMISSIVE",
@@ -2523,7 +2643,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(user_id = auth.uid())",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -2565,6 +2685,16 @@
       "cmd": "UPDATE",
       "qual": "(author_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))",
       "with_check": "(author_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "contratos_produzidos",
+      "policyname": "contratos_produzidos_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
     },
     {
       "schemaname": "public",
@@ -2653,7 +2783,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(external_quote_id IN ( SELECT quotes.id\n   FROM quotes\n  WHERE (quotes.seller_id = auth.uid())))",
+      "qual": "(external_quote_id IN ( SELECT quotes.id\n   FROM quotes\n  WHERE (quotes.seller_id = ( SELECT auth.uid() AS uid))))",
       "with_check": ""
     },
     {
@@ -3045,6 +3175,46 @@
       "cmd": "ALL",
       "qual": "false",
       "with_check": "false"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "evento_destinos",
+      "policyname": "evento_destinos_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "evento_inbox",
+      "policyname": "evento_inbox_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "evento_inbox_erros",
+      "policyname": "evento_inbox_erros_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "evento_publicacao_falha",
+      "policyname": "evento_publicacao_falha_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
     },
     {
       "schemaname": "public",
@@ -5038,6 +5208,26 @@
     },
     {
       "schemaname": "public",
+      "tablename": "mfa_exemptions",
+      "policyname": "mfa_exemptions_select_admin",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "has_role(auth.uid(), 'admin'::app_role)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "mfa_exemptions",
+      "policyname": "mfa_exemptions_select_self",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_id = auth.uid())",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "mockup_approval_links",
       "policyname": "mal_authenticated_select",
       "permissive": "PERMISSIVE",
@@ -5328,6 +5518,46 @@
     },
     {
       "schemaname": "public",
+      "tablename": "notification_templates",
+      "policyname": "notification_templates_delete",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "DELETE",
+      "qual": "false",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "notification_templates",
+      "policyname": "notification_templates_insert",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "false"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "notification_templates",
+      "policyname": "notification_templates_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_supervisor_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "notification_templates",
+      "policyname": "notification_templates_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{public}",
+      "cmd": "UPDATE",
+      "qual": "false",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "notifications",
       "policyname": "users_update_own_notifications",
       "permissive": "PERMISSIVE",
@@ -5393,7 +5623,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "DELETE",
-      "qual": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR is_admin_strict(auth.uid())))))",
+      "qual": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id))) OR is_admin_strict(( SELECT auth.uid() AS uid))))))",
       "with_check": ""
     },
     {
@@ -5414,7 +5644,7 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.created_by = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id)))))))"
+      "with_check": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.created_by = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id)))))))"
     },
     {
       "schemaname": "public",
@@ -5433,7 +5663,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.client_id = auth.uid()) OR (o.created_by = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR can_view_all_sales()))))",
+      "qual": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.client_id = ( SELECT auth.uid() AS uid)) OR (o.created_by = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id))) OR can_view_all_sales()))))",
       "with_check": ""
     },
     {
@@ -5453,7 +5683,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "UPDATE",
-      "qual": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR is_admin_strict(auth.uid())))))",
+      "qual": "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id\n           FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id))) OR is_admin_strict(( SELECT auth.uid() AS uid))))))",
       "with_check": ""
     },
     {
@@ -5588,6 +5818,26 @@
     },
     {
       "schemaname": "public",
+      "tablename": "outbox",
+      "policyname": "outbox_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "outbox_entregas",
+      "policyname": "outbox_entregas_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
       "tablename": "ownership_audit_reports",
       "policyname": "Admins/Devs can select audit reports",
       "permissive": "PERMISSIVE",
@@ -5715,16 +5965,6 @@
       "cmd": "SELECT",
       "qual": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) AND (user_roles.role = ANY (ARRAY['dev'::app_role, 'supervisor'::app_role, 'admin'::app_role])))))",
       "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "password_reset_requests",
-      "policyname": "Anyone can request a password reset",
-      "permissive": "PERMISSIVE",
-      "roles": "{public}",
-      "cmd": "INSERT",
-      "qual": "",
-      "with_check": "true"
     },
     {
       "schemaname": "public",
@@ -7958,6 +8198,16 @@
     },
     {
       "schemaname": "public",
+      "tablename": "quote_client_sends",
+      "policyname": "quote_client_sends_select_scope",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(user_is_org_member(organization_id) AND (is_coord_or_above(( SELECT auth.uid() AS uid)) OR (sent_by = ( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = quote_client_sends.quote_id) AND (((( SELECT auth.uid() AS uid) = q.seller_id) OR (( SELECT auth.uid() AS uid) = q.created_by)) OR (( SELECT auth.uid() AS uid) = q.assigned_to)))))))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
       "tablename": "quote_comments",
       "policyname": "quote_comments_delete_own_visible_quote",
       "permissive": "PERMISSIVE",
@@ -8033,7 +8283,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(EXISTS ( SELECT 1\n   FROM quotes\n  WHERE ((quotes.id = quote_history.quote_id) AND (quotes.seller_id = auth.uid()))))",
+      "qual": "(EXISTS ( SELECT 1\n   FROM quotes\n  WHERE ((quotes.id = quote_history.quote_id) AND (quotes.seller_id = ( SELECT auth.uid() AS uid)))))",
       "with_check": ""
     },
     {
@@ -8335,6 +8585,26 @@
       "cmd": "SELECT",
       "qual": "(( SELECT auth.uid() AS uid) = user_id)",
       "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "regras_tarefa",
+      "policyname": "regras_tarefa_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tarefas_meu_colaborador_id() IS NOT NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "regras_tarefa",
+      "policyname": "regras_tarefa_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
     },
     {
       "schemaname": "public",
@@ -10278,6 +10548,426 @@
     },
     {
       "schemaname": "public",
+      "tablename": "tarefa_anexos",
+      "policyname": "tarefa_anexos_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "((enviado_por_id = tarefas_meu_colaborador_id()) AND tarefas_pode_na_tarefa('editar'::text, tarefa_id))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_anexos",
+      "policyname": "tarefa_anexos_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "tarefas_pode_na_tarefa('ler'::text, tarefa_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_anexos",
+      "policyname": "tarefa_anexos_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_carteira",
+      "policyname": "tarefa_carteira_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_checklist",
+      "policyname": "tarefa_checklist_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "tarefas_pode_na_tarefa('editar'::text, tarefa_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_checklist",
+      "policyname": "tarefa_checklist_editar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "tarefas_pode_na_tarefa('editar'::text, tarefa_id)",
+      "with_check": "(tarefas_pode_na_tarefa('editar'::text, tarefa_id) AND ((feito_por_id IS NULL) OR (feito_por_id = tarefas_meu_colaborador_id())))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_checklist",
+      "policyname": "tarefa_checklist_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "tarefas_pode_na_tarefa('ler'::text, tarefa_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_checklist",
+      "policyname": "tarefa_checklist_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_colunas",
+      "policyname": "tarefa_colunas_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "tarefas_pode_ver_quadro(quadro_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_colunas",
+      "policyname": "tarefa_colunas_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_comentarios",
+      "policyname": "tarefa_comentarios_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "((autor_tipo = 'pessoa'::text) AND (robo_id IS NULL) AND (autor_id = tarefas_meu_colaborador_id()) AND tarefas_pode_na_tarefa('comentar'::text, tarefa_id))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_comentarios",
+      "policyname": "tarefa_comentarios_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "tarefas_pode_na_tarefa('ler'::text, tarefa_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_comentarios",
+      "policyname": "tarefa_comentarios_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_config",
+      "policyname": "tarefa_config_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tarefas_meu_colaborador_id() IS NOT NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_config",
+      "policyname": "tarefa_config_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_eventos",
+      "policyname": "tarefa_eventos_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "tarefas_pode_na_tarefa('ler'::text, tarefa_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_eventos",
+      "policyname": "tarefa_eventos_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_feriados",
+      "policyname": "tarefa_feriados_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(removido_em IS NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_feriados",
+      "policyname": "tarefa_feriados_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_inbox",
+      "policyname": "tarefa_inbox_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_modelos_aviso",
+      "policyname": "tarefa_modelos_aviso_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tarefas_meu_colaborador_id() IS NOT NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_modelos_aviso",
+      "policyname": "tarefa_modelos_aviso_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_motivos_cancelamento",
+      "policyname": "tarefa_motivos_cancelamento_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "\nCASE\n    WHEN (quadro_id IS NULL) THEN (tarefas_meu_colaborador_id() IS NOT NULL)\n    ELSE tarefas_pode_ver_quadro(quadro_id)\nEND",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_motivos_cancelamento",
+      "policyname": "tarefa_motivos_cancelamento_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_papeis_vagos",
+      "policyname": "tarefa_papeis_vagos_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_quadros",
+      "policyname": "tarefa_quadros_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "tarefas_pode_ver_quadro(id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_quadros",
+      "policyname": "tarefa_quadros_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robo_execucoes",
+      "policyname": "tarefa_robo_execucoes_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM tarefa_robos r\n  WHERE (r.id = tarefa_robo_execucoes.robo_id)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robo_execucoes",
+      "policyname": "tarefa_robo_execucoes_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robo_passos",
+      "policyname": "tarefa_robo_passos_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM tarefa_robo_execucoes e\n  WHERE (e.id = tarefa_robo_passos.execucao_id)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robo_passos",
+      "policyname": "tarefa_robo_passos_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robo_versoes",
+      "policyname": "tarefa_robo_versoes_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(EXISTS ( SELECT 1\n   FROM tarefa_robos r\n  WHERE (r.id = tarefa_robo_versoes.robo_id)))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robo_versoes",
+      "policyname": "tarefa_robo_versoes_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robos",
+      "policyname": "tarefa_robos_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "((quadro_id IS NOT NULL) AND tarefas_pode_ver_quadro(quadro_id))",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_robos",
+      "policyname": "tarefa_robos_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_rodizio_posicao",
+      "policyname": "tarefa_rodizio_posicao_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_times_dp",
+      "policyname": "tarefa_times_dp_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(tarefas_meu_colaborador_id() IS NOT NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefa_times_dp",
+      "policyname": "tarefa_times_dp_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefas",
+      "policyname": "tarefas_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "((criado_por_id = tarefas_meu_colaborador_id()) AND (regra_id IS NULL) AND (conclusao = 'manual'::text) AND ((chave_idempotencia IS NULL) OR starts_with(chave_idempotencia, (('tela:'::text || (criado_por_id)::text) || ':'::text))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefas",
+      "policyname": "tarefas_editar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "tarefas_pode('editar'::text, responsavel_id, criado_por_id, time_id)",
+      "with_check": "tarefas_pode('editar'::text, responsavel_id, criado_por_id, time_id)"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefas",
+      "policyname": "tarefas_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "tarefas_pode('ler'::text, responsavel_id, criado_por_id, time_id)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "tarefas",
+      "policyname": "tarefas_service_role",
+      "permissive": "PERMISSIVE",
+      "roles": "{service_role}",
+      "cmd": "ALL",
+      "qual": "true",
+      "with_check": "true"
+    },
+    {
+      "schemaname": "public",
       "tablename": "target_audiences",
       "policyname": "auth_read_target_audiences",
       "permissive": "PERMISSIVE",
@@ -10414,7 +11104,7 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(user_id = auth.uid())"
+      "with_check": "(user_id = ( SELECT auth.uid() AS uid))"
     },
     {
       "schemaname": "public",
@@ -10443,8 +11133,8 @@
       "permissive": "PERMISSIVE",
       "roles": "{public}",
       "cmd": "ALL",
-      "qual": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role])))))",
-      "with_check": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role])))))"
+      "qual": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = ( SELECT auth.uid() AS uid)) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role])))))",
+      "with_check": "(EXISTS ( SELECT 1\n   FROM user_roles\n  WHERE ((user_roles.user_id = ( SELECT auth.uid() AS uid)) AND (user_roles.role = ANY (ARRAY['admin'::app_role, 'dev'::app_role])))))"
     },
     {
       "schemaname": "public",
@@ -10453,7 +11143,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{public}",
       "cmd": "SELECT",
-      "qual": "(user_id = auth.uid())",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
@@ -10673,8 +11363,8 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "ALL",
-      "qual": "(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))",
-      "with_check": "(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))"
+      "qual": "(is_dev(( SELECT auth.uid() AS uid)) OR (is_admin_strict(( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))",
+      "with_check": "(is_dev(( SELECT auth.uid() AS uid)) OR (is_admin_strict(( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))"
     },
     {
       "schemaname": "public",
@@ -10723,7 +11413,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "ALL",
-      "qual": "(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))",
+      "qual": "(is_dev(( SELECT auth.uid() AS uid)) OR (is_admin_strict(( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))",
       "with_check": ""
     },
     {
@@ -10763,7 +11453,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(is_supervisor_or_above(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))",
+      "qual": "(is_supervisor_or_above(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))",
       "with_check": ""
     },
     {
@@ -10773,7 +11463,7 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(is_supervisor_or_above(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))",
+      "qual": "(is_supervisor_or_above(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1\n   FROM (organization_members om_me\n     JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))\n  WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))",
       "with_check": ""
     },
     {
