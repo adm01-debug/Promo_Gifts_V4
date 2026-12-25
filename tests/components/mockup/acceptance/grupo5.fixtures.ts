@@ -77,7 +77,10 @@ export const AREA_SEM_LOGO: PersonalizationArea = {
 
 /** PNG fictício (nome e mime fixos) para o upload sem arrastar. */
 export function makePngFixture(): File {
-  return new File(['fixture-png-bytes'], 'FIXTURE-LOGO.png', { type: 'image/png' });
+  // Assinatura real de PNG (89 50 4E 47): a validacao de magic number recusa
+  // arquivo cujo conteudo nao bate com o tipo declarado.
+  const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  return new File([bytes], 'FIXTURE-LOGO.png', { type: 'image/png' });
 }
 
 // ─── A12 — rascunho persistido que o "recarregar" deve reabrir ───────
