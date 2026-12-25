@@ -169,19 +169,19 @@ function mascararDadosPessoais(event: SentryNS.ErrorEvent): void {
   for (const exc of event.exception?.values ?? []) {
     if (typeof exc.value === 'string') exc.value = mascararTexto(exc.value);
     if (exc.mechanism?.data) {
-      exc.mechanism.data = mascararValor(exc.mechanism.data) as typeof exc.mechanism.data;
+      exc.mechanism.data = mascararValor(exc.mechanism.data);
     }
   }
-  if (event.extra) event.extra = mascararValor(event.extra) as typeof event.extra;
-  if (event.contexts) event.contexts = mascararValor(event.contexts) as typeof event.contexts;
-  if (event.tags) event.tags = mascararValor(event.tags) as typeof event.tags;
+  if (event.extra) event.extra = mascararValor(event.extra);
+  if (event.contexts) event.contexts = mascararValor(event.contexts);
+  if (event.tags) event.tags = mascararValor(event.tags);
   if (event.user) {
     // Só o identificador interno. Nome, e-mail e IP não saem.
     event.user = event.user.id === undefined ? {} : { id: event.user.id };
   }
   for (const bc of event.breadcrumbs ?? []) {
     if (typeof bc.message === 'string') bc.message = mascararTexto(bc.message);
-    if (bc.data) bc.data = mascararValor(bc.data) as typeof bc.data;
+    if (bc.data) bc.data = mascararValor(bc.data);
   }
 }
 
@@ -213,7 +213,7 @@ export function scrubBeforeSend(event: SentryNS.ErrorEvent): SentryNS.ErrorEvent
     delete (event.request.headers as Record<string, unknown>).authorization;
     delete (event.request.headers as Record<string, unknown>).cookie;
     // O endereço de origem pode levar busca ou código na query.
-    delete (event.request.headers as Record<string, unknown>).Referer;
+    Reflect.deleteProperty(event.request.headers, 'Referer');
   }
   if (event.request) {
     if (typeof event.request.url === 'string') {
