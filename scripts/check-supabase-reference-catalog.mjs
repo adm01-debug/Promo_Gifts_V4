@@ -90,7 +90,11 @@ function sourceLineAndColumn(sourceFile, node) {
 }
 
 function literalText(node) {
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  // `from('tabela' as never)` e `from(('tabela'))` continuam sendo literais: o
+  // cast/parentese esconde o texto do parser, mas nao muda a relacao acessada.
+  const inner =
+    ts.isAsExpression(node) || ts.isParenthesizedExpression(node) ? node.expression : node;
+  if (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner)) return inner.text;
   return null;
 }
 
