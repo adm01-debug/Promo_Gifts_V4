@@ -36,11 +36,11 @@ export default function MfaPendenciasPage() {
     queryKey: ['mfa-pendencias'],
     queryFn: async (): Promise<PendenciaRow[]> => {
       const res = await supabase
-        .from('v_mfa_pendencias')
+        .from('v_mfa_pendencias' as never)
         .select('user_id, roles, tem_excecao, granted_at, reason')
         .order('user_id');
       if (res.error) throw res.error;
-      return (res.data ?? []) as PendenciaRow[];
+      return ((res.data ?? []) as unknown) as PendenciaRow[];
     },
     staleTime: 60_000,
   });
@@ -50,7 +50,7 @@ export default function MfaPendenciasPage() {
 
   return (
     <div className="container mx-auto space-y-6 p-4">
-      <PageSEO title="Pendências de MFA" description="Supervisores sem autenticação em dois fatores" noindex />
+      <PageSEO title="Pendências de MFA" description="Supervisores sem autenticação em dois fatores" noIndex />
 
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
