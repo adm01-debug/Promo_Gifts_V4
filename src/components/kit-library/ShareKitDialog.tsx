@@ -81,12 +81,18 @@ export function ShareKitDialog({ kitId, kitName, clientName, open, onOpenChange 
       return;
     }
 
-    // 2. Nenhum válido: cria. `token` e `expires_at` vêm do banco; `seller_id`
-    // é exigido pelo tipo gerado, mas o trigger `enforce_seller_id_owner`
-    // sobrescreve o valor com `auth.uid()` no INSERT.
+    // 2. Nenhum válido: cria. `token` e `expires_at` vêm dos defaults da tabela.
+    // `seller_id` é NOT NULL; `trg_owner__kit_share_tokens__seller_id` valida no
+    // INSERT que o valor é exatamente `auth.uid()` — enviar outro é rejeitado.
+    const { data: usuario } = await supabase.auth.getUser();
+    if (!usuario?.user?.id) {
+      setErro('Sessão expirada. Entre novamente para gerar o link.');
+      setLoading(false);
+      return;
+    }
     const { data: criado, error: erroInsert } = await supabase
       .from('kit_share_tokens')
-      .insert({ kit_id: kitId, seller_id: sellerId, client_name: clientName ?? null })
+      .insert({ kit_id: kitId, seller_id: usuario.user.id, client_name: clientName ?? null })
       .select('token, expires_at')
       .single();
 
