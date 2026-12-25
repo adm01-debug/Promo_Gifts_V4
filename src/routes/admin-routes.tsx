@@ -75,6 +75,7 @@ import {
   AdminCurvaAbcPage,
   AdminFilaImagensAsiaPage,
   AdminCategoriaRevisarPage,
+  AdminPortaoPublicacaoPage,
 } from './lazy-pages';
 
 /**
@@ -136,6 +137,7 @@ export const adminRoutes = (
       <Route path="/admin/curva-abc" element={<AdminCurvaAbcPage />} />
       <Route path="/admin/fila-imagens-asia" element={<AdminFilaImagensAsiaPage />} />
       <Route path="/admin/categoria-a-revisar" element={<AdminCategoriaRevisarPage />} />
+      <Route path="/admin/portao-publicacao" element={<AdminPortaoPublicacaoPage />} />
 
       <Route
         path="/admin/performance"
