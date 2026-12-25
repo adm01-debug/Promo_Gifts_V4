@@ -142,11 +142,21 @@ grant execute on function public.registrar_envio_orcamento(uuid, text) to authen
 -- (visivel em evento_fila_saude). Ligar so depois que o segredo
 -- PROMO_EVENTOS_<DESTINO> existir no vault e a rota responder.
 -- A URL e endpoint publico do projeto; o segredo nunca fica na migration.
+--
+-- E064b (Gate 0, SSOT): os project-refs de champions e singu NAO entram aqui.
+-- Sao outros projetos Supabase, e um ref escrito em SQL executavel vira acoplamento
+-- de ambiente — o mesmo motivo pelo qual `get_edge_functions_base_url()` so resolve a
+-- base DESTE projeto (GUC `app.edge_functions_base_url` ou vault
+-- `EDGE_FUNCTIONS_BASE_URL`), nunca a de terceiros. Enquanto o endereco real nao for
+-- publicado pelo dono de cada sistema, a linha nasce no mesmo padrao do destino
+-- `zapp` em 20270101000300: placeholder inativo, edge pula, evento fica na outbox.
+-- Trocar a URL e `update public.evento_destinos set url = ..., ativo = true` — sem
+-- migration nova e sem deploy aqui.
 -- =============================================================================
 insert into public.evento_destinos (nome, url, tipos, segredo_env, ativo)
 values
-  ('champions', 'https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/eventos-inbox',
+  ('champions', 'https://placeholder.invalid/functions/v1/eventos-inbox',
    array['orcamento.enviado'], 'PROMO_EVENTOS_CHAMPIONS', false),
-  ('singu', 'https://pgxfvjmuubtbowutlide.supabase.co/functions/v1/eventos-inbox',
+  ('singu', 'https://placeholder.invalid/functions/v1/eventos-inbox',
    array['orcamento.enviado'], 'PROMO_EVENTOS_SINGU', false)
 on conflict (nome) do nothing;
