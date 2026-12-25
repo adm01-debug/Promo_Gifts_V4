@@ -1960,6 +1960,26 @@
     {
       "file": "tests/scripts/tools-batch3.test.mjs",
       "ref": "qa/migrations-draft/PR_COMMENT.md"
+    },
+    {
+      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+      "ref": "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql"
+    },
+    {
+      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+      "ref": "supabase/migrations/20261227180000_rotinas_que_falham_em_silencio_itens_vivos.sql"
+    },
+    {
+      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+      "ref": "supabase/migrations/20261227154000_fecha_backups_e_view_do_aviso_supabase.sql"
+    },
+    {
+      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+      "ref": "supabase/migrations/20261227170000_linter_views_e_backups.sql"
+    },
+    {
+      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+      "ref": "supabase/migrations/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql"
     }
   ]
 }

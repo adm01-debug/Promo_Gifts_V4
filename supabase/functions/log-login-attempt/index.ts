@@ -4,6 +4,7 @@ import { RateLimiter, applyRateLimit } from "../_shared/rate-limiter.ts";
 import { z } from "npm:zod@3.23.8";
 import { createStructuredLogger, type StructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
+import { getRealClientIp } from "../_shared/client-ip.ts";
 
 const LoginAttemptSchema = z.object({
   email: z.string().email().max(255).transform((e) => e.trim().toLowerCase()),
@@ -16,24 +17,15 @@ const LoginAttemptSchema = z.object({
   user_agent: z.string().max(512).nullish(),
 });
 
-// IP SEMPRE derivado da conexão. O gateway anexa o IP real como ÚLTIMO
-// elemento do x-forwarded-for — o primeiro (e cf-connecting-ip /
-// x-real-ip) pode vir do cliente e é forjável (Devin Review SEC_0001).
-// Ordem: xff[last] → cf-connecting-ip → x-real-ip → 'unknown'.
+// O lockout é por (e-mail, IP): precisa ser o MESMO IP que check-login consulta.
 function extractIP(req: Request): string {
-  const xff = req.headers.get("x-forwarded-for");
-  const lastXff = xff?.split(",").pop()?.trim();
-  return (
-    (lastXff || undefined) ??
-    req.headers.get("cf-connecting-ip") ??
-    req.headers.get("x-real-ip") ??
-    "unknown"
-  );
+  return getRealClientIp(req) ?? "unknown";
 }
 
-// Rate limiter: 10 login log attempts per minute per IP
+// 60/min por IP, igual à check-login: o escritório inteiro sai por um IP só, e
+// tentativa recusada aqui não entra na conta do lockout.
 const loginLogLimiter = new RateLimiter({
-  maxRequests: 10,
+  maxRequests: 60,
   windowMs: 60 * 1000,
   keyPrefix: 'login-log',
 });
@@ -141,10 +133,7 @@ export async function handleLogLoginAttempt(req: Request): Promise<Response> {
 
   try {
     // Rate limit by IP
-    // Identificador do limiter precisa ser o MESMO IP derivado da conexão
-    // (xff[last]) — o header bruto inclui o prefixo forjável do cliente e
-    // um atacante rotacionaria um x-forwarded-for falso por request para
-    // pular o rate limit (SEC_0001).
+    // Nunca o x-forwarded-for bruto: ele muda a cada chamada (_shared/client-ip.ts).
     const rateLimitResponse = await applyRateLimit(
       req,
       loginLogLimiter,
