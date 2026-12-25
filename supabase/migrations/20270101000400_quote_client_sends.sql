@@ -133,3 +133,20 @@ comment on function public.registrar_envio_orcamento(uuid, text) is
 revoke all on function public.registrar_envio_orcamento(uuid, text) from public, anon;
 revoke execute on function public.registrar_envio_orcamento(uuid, text) from anon;
 grant execute on function public.registrar_envio_orcamento(uuid, text) to authenticated, service_role;
+
+-- =============================================================================
+-- Destinos do barramento (resgate da PARTE 3 da #5759).
+--
+-- Cadastrados DESLIGADOS: enquanto `ativo = false`, `eventos_publicar` nao
+-- entrega e guarda o fato em evento_publicacao_falha com motivo 'sem_destino'
+-- (visivel em evento_fila_saude). Ligar so depois que o segredo
+-- PROMO_EVENTOS_<DESTINO> existir no vault e a rota responder.
+-- A URL e endpoint publico do projeto; o segredo nunca fica na migration.
+-- =============================================================================
+insert into public.evento_destinos (nome, url, tipos, segredo_env, ativo)
+values
+  ('champions', 'https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/eventos-inbox',
+   array['orcamento.enviado'], 'PROMO_EVENTOS_CHAMPIONS', false),
+  ('singu', 'https://pgxfvjmuubtbowutlide.supabase.co/functions/v1/eventos-inbox',
+   array['orcamento.enviado'], 'PROMO_EVENTOS_SINGU', false)
+on conflict (nome) do nothing;
