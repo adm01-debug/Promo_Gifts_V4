@@ -1,7 +1,9 @@
 name: Deploy Edge Functions
 
 # Faz deploy das edge functions para o Supabase doufsxqlfjyuvxuezpln (Gestão de Produtos).
-# Execução: manual via Actions UI ou automático em push para main com mudanças em supabase/functions/**.
+# Execucao: manual (workflow_dispatch) ou chamada por outro workflow (workflow_call).
+# NAO existe deploy automatico em push: E34 o removeu (ver o bloco `on:`), porque
+# edge function nao deve subir sem aprovacao explicita do portao Production.
 #
 # Pré-requisito: secret SUPABASE_ACCESS_TOKEN configurado no repo
 # (Settings → Secrets and variables → Actions → New repository secret).
