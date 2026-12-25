@@ -17,9 +17,35 @@ const BRL_COMPACT_FORMATTER = new Intl.NumberFormat('pt-BR', {
 });
 
 /**
+ * Texto exibido quando o preço do produto não existe no catálogo.
+ * Nunca usar "R$ 0,00" para preço ausente: zero comunica grátis.
+ */
+export const PRICE_UNAVAILABLE_LABEL = 'Sob consulta';
+
+/**
  * Formata um valor numérico como moeda BRL.
+ *
+ * Sem guarda de ausência: `formatCurrency(0)` devolve "R$ 0,00". Use
+ * `formatCurrencyOrUnavailable` quando o valor puder ser ausente.
  */
 export function formatCurrency(value: number): string {
+  return BRL_FORMATTER.format(value);
+}
+
+/**
+ * Formata um preço que pode não existir no catálogo.
+ *
+ * `null`, `undefined`, `NaN` e valores não positivos viram "Sob consulta"
+ * em vez de "R$ 0,00". Preço zero num catálogo de brindes significa "não
+ * precificado", não "de graça" — exibir R$ 0,00 faz o cliente achar que o
+ * produto é gratuito e gera orçamento errado.
+ */
+export function formatCurrencyOrUnavailable(
+  value: number | null | undefined,
+): string {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return PRICE_UNAVAILABLE_LABEL;
+  }
   return BRL_FORMATTER.format(value);
 }
 
