@@ -71,6 +71,19 @@ export async function loginViaUI(page: Page, creds: LoginCreds): Promise<boolean
   test.info().setTimeout(test.info().timeout + timeout);
   const netLog = createNetworkLog(page);
 
+  // Os e2e rodam contra a produção: sem isto, a conta de teste responde por ~95%
+  // de login_attempts e esconde um ataque real no painel de segurança. O login
+  // em si continua real; só o registro da tentativa é respondido aqui.
+  // Sem unroute: a linha de sucesso é enviada depois do redirect.
+  await page.route('**/functions/v1/log-login-attempt**', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, verified: true }),
+    }),
+  );
+
   // CI bypass: TURNSTILE_SECRET_KEY está configurado na edge function de produção,
   // mas em CI não há widget Turnstile disponível. Interceptamos check-login para
   // retornar allowed:true (o signInWithPassword do Supabase ainda roda de verdade).
