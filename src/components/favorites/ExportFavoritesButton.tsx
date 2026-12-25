@@ -27,7 +27,7 @@ import {
 import { toast } from 'sonner';
 import type { Product } from '@/types/product-catalog';
 import type { FavoriteListItem } from '@/hooks/favorites';
-import { formatCurrency } from '@/lib/format';
+import { formatProductPrice } from '@/lib/format';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
 interface Props {
@@ -209,7 +209,7 @@ export function ExportFavoritesButton({ products, rawItems, listName }: Props) {
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(20);
         doc.setFontSize(11);
-        doc.text(formatCurrency(p.price ?? 0), x + 4, y + cellH * 0.6 + 22);
+        doc.text(formatProductPrice(p.price), x + 4, y + cellH * 0.6 + 22);
 
         // variante + nota
         doc.setFont('helvetica', 'normal');

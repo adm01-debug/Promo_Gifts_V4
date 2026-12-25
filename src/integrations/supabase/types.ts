@@ -11803,9 +11803,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           kit_id: string
-          // NOT NULL no banco, mas `trg_owner__kit_share_tokens__seller_id`
-          // preenche `auth.uid()` no INSERT: o cliente nunca informa o vendedor.
-          seller_id?: string
+          seller_id: string
           status?: string
           token?: string
           updated_at?: string

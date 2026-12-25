@@ -137,7 +137,7 @@ export default function ProductDetail() {
         name: it.name,
         sku: it.sku,
         category: it.category_name || product?.category?.name || 'Brindes',
-        priceRange: formatCurrency(it.price),
+        priceRange: it.price > 0 ? formatCurrency(it.price) : 'Sob consulta',
         imageUrl: it.image_url,
         tags: [it.supplier_name].filter(Boolean) as string[],
       })),
@@ -380,7 +380,6 @@ export default function ProductDetail() {
             productPrice={product.price ?? 0}
             productImageUrl={product.images?.[0]}
             categoryName={product.category?.name}
-            selectedVariantId={selectedVariation?.id ?? null}
           />
         </Suspense>
 

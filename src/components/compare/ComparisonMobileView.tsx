@@ -73,7 +73,11 @@ export function ComparisonMobileView({
           </button>
         );
       case 'price':
-        return <span className="text-sm font-bold text-primary">{formatCurrency(p.price)}</span>;
+        return (
+          <span className="text-sm font-bold text-primary">
+            {Number.isFinite(p.price) && p.price > 0 ? formatCurrency(p.price) : 'Sob consulta'}
+          </span>
+        );
       case 'minQty':
         return <span className="text-xs">{p.minQuantity ?? 0} un.</span>;
       case 'stock':
