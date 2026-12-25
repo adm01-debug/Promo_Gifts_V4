@@ -48,7 +48,9 @@ export async function mockAllEdgeFunctions5xx(page: Page) {
 }
 
 export async function mockSessionExpired(page: Page) {
-  await page.route(/\/auth\/v1\/(token|user)/, async route => {
+  // `logout` entra no mock: sem sessão válida o app chama signOut() com escopo global e,
+  // se chegar ao servidor, encerra a conta E2E também nos outros jobs em execução (Gate 3).
+  await page.route(/\/auth\/v1\/(token|user|logout)/, async route => {
     await route.fulfill({
       status: 401,
       contentType: "application/json",
