@@ -51,7 +51,6 @@ interface PreSelectedProductState {
   price: number;
   imageUrl?: string | null;
   categoryName?: string | null;
-  variantId?: string | null;
 }
 
 export default function SimuladorWizard() {
@@ -85,7 +84,6 @@ export default function SimuladorWizard() {
         price: preSelectedProduct.price,
         imageUrl: preSelectedProduct.imageUrl,
         categoryName: preSelectedProduct.categoryName,
-        variantId: preSelectedProduct.variantId,
       };
 
       wizard.selectProduct(product);

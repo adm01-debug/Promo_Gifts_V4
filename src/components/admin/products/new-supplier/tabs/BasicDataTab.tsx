@@ -61,7 +61,7 @@ export function BasicDataTab({ form }: BasicDataTabProps) {
           <input
             ref={form.logoInputRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             className="hidden"
             onChange={form.handleLogoUpload}
           />
