@@ -864,6 +864,7 @@ Deno.test("buildChampionsQuote: margem + desconto + frete FOB — itens + frete 
     shipping_cost: 80,
     total: 1370.05,
     client_id: "empresa-singu-1",
+    contact_id: "contato-singu-1",
     client_cnpj: "12.345.678/0001-90",
   };
   const r = buildChampionsQuote(quote, defaultItems());
@@ -879,6 +880,7 @@ Deno.test("buildChampionsQuote: margem + desconto + frete FOB — itens + frete 
   assertEquals(q.discount_amount, 67.9);
   assertEquals(q.client_id, "empresa-singu-1");
   assertEquals(q.singu_empresa_id, "empresa-singu-1");
+  assertEquals(q.singu_contato_id, "contato-singu-1");
   assertEquals(q.client_cnpj, "12.345.678/0001-90");
   // Margem nunca sai em separado (BUG-043)
   assertEquals(JSON.stringify(q).includes("markup"), false);
@@ -1022,4 +1024,10 @@ Deno.test({ name: "status oficial do Champions (approved/rejected/converted): 40
       stub.restore();
     }
   }
+});
+
+Deno.test("buildChampionsQuote: orçamento sem contato não inventa singu_contato_id", () => {
+  const r = buildChampionsQuote({ ...defaultQuoteRow(), client_id: "empresa-singu-1" }, defaultItems());
+  assert(r.ok);
+  assertEquals("singu_contato_id" in (r.quote as Record<string, unknown>), false);
 });
