@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "35e1b9a6715d6c0f53152d682d76728ad472187a",
+  "commit": "ce0d3eb5ecb961aa6ada452708bb1f4dc850dda2",
   "branch": "main",
-  "data_commit": "2026-12-25T02:00:14Z",
+  "data_commit": "2026-12-25T02:58:03Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "ce0d3eb5",
+    "data": "2026-12-25",
+    "assunto": "chore(ci): deploy de edge aceita várias funções com uma aprovação (#5776)"
+   },
    {
     "sha": "35e1b9a6",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "1f5feabe",
     "data": "2026-12-22",
     "assunto": "docs(db): registra os 3 recibos E15 pendentes (20261226080000, 090000, 100000) e destrava o Gate 1.13.3 (#5650)"
-   },
-   {
-    "sha": "03236c91",
-    "data": "2026-12-21",
-    "assunto": "chore(db): 9 recibos de migration pendentes no log passam a aplicada (destrava o Gate 1.13.3) (#5643)"
    }
   ],
-  "arquivos_mudados_7d": 222,
+  "arquivos_mudados_7d": 223,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -152,12 +152,12 @@
     "mudancas": 195
    },
    {
-    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
+    "pasta": "src/components/quotes",
     "mudancas": 140
    },
    {
-    "pasta": "src/components/quotes",
-    "mudancas": 140
+    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
+    "mudancas": 138
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 78
+    "mudancas": 77
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 57
+    "mudancas": 56
    },
    {
     "arquivo": "src/tests/orphan-mounts.test.ts",
