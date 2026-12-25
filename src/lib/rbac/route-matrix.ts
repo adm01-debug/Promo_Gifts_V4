@@ -428,7 +428,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: false,
     rlsHelper: 'fn_sync_quote_to_crm / negocios por vendedor e admin',
     category: 'admin',
-    notes: 'lista os negócios criados pelo envio de orçamentos ao CRM; o detalhe é /crm/negocios/:dealId.',
+    notes:
+      'lista os negócios criados pelo envio de orçamentos ao CRM; o detalhe é /crm/negocios/:dealId.',
   },
   {
     path: '/crm/negocios/:dealId',

@@ -40,7 +40,7 @@ export default function MfaPendenciasPage() {
         .select('user_id, roles, tem_excecao, granted_at, reason')
         .order('user_id');
       if (res.error) throw res.error;
-      return ((res.data ?? []) as unknown) as PendenciaRow[];
+      return (res.data ?? []) as unknown as PendenciaRow[];
     },
     staleTime: 60_000,
   });
@@ -50,7 +50,11 @@ export default function MfaPendenciasPage() {
 
   return (
     <div className="container mx-auto space-y-6 p-4">
-      <PageSEO title="Pendências de MFA" description="Supervisores sem autenticação em dois fatores" noIndex />
+      <PageSEO
+        title="Pendências de MFA"
+        description="Supervisores sem autenticação em dois fatores"
+        noIndex
+      />
 
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -62,7 +66,8 @@ export default function MfaPendenciasPage() {
           <div>
             <h1 className="text-2xl font-semibold">Pendências de MFA</h1>
             <p className="text-sm text-muted-foreground">
-              Supervisores, gerentes e admins que ainda não cadastraram autenticação em dois fatores.
+              Supervisores, gerentes e admins que ainda não cadastraram autenticação em dois
+              fatores.
             </p>
           </div>
         </div>
@@ -77,8 +82,8 @@ export default function MfaPendenciasPage() {
           <ShieldAlert className="h-4 w-4" />
           <AlertTitle>Não foi possível carregar</AlertTitle>
           <AlertDescription>
-            {(error as Error).message}. Se a mensagem citar permissão, a migration
-            20261226090000 ainda não foi aplicada neste ambiente.
+            {(error as Error).message}. Se a mensagem citar permissão, a migration 20261226090000
+            ainda não foi aplicada neste ambiente.
           </AlertDescription>
         </Alert>
       )}
@@ -114,7 +119,8 @@ export default function MfaPendenciasPage() {
         <CardHeader>
           <CardTitle>Lista</CardTitle>
           <CardDescription>
-            Para zerar esta lista, cada pessoa precisa cadastrar o fator na tela de segurança da conta.
+            Para zerar esta lista, cada pessoa precisa cadastrar o fator na tela de segurança da
+            conta.
           </CardDescription>
         </CardHeader>
         <CardContent>
