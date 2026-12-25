@@ -226,7 +226,7 @@ describe('A13 — busca, upload e posição sem arrastar', () => {
     expect(onSearchChange).toHaveBeenLastCalledWith('');
   });
 
-  it('A13 — enviar o logo pelo seletor de arquivo aplica na área certa sem arrastar', () => {
+  it('A13 — enviar o logo pelo seletor de arquivo aplica na área certa sem arrastar', async () => {
     const onLogoUpload = vi.fn();
 
     render(
@@ -244,7 +244,7 @@ describe('A13 — busca, upload e posição sem arrastar', () => {
       target: { files: [arquivo] },
     });
 
-    expect(onLogoUpload).toHaveBeenCalledWith(AREA_SEM_LOGO.id, arquivo);
+    await waitFor(() => expect(onLogoUpload).toHaveBeenCalledWith(AREA_SEM_LOGO.id, arquivo));
   });
 
   it('A13 — centralizar o logo pelos botões não depende de arrastar', () => {
