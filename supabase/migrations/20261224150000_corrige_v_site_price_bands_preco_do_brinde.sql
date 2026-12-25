@@ -40,6 +40,11 @@
 -- Idempotente. Rollback: supabase/rollbacks/20261224150000_rollback.sql
 -- =============================================================================
 
+-- `CREATE OR REPLACE VIEW` nao troca o tipo de uma coluna existente
+-- (a_partir_de_100: numeric -> numeric(12,2)). A view nao tem dependentes
+-- (conferido em pg_depend em 2026-12-25), entao dropa e recria.
+DROP VIEW IF EXISTS public.v_site_price_bands;
+
 CREATE OR REPLACE VIEW public.v_site_price_bands
 WITH (security_invoker = true) AS
 WITH preco_no_balcao AS (
