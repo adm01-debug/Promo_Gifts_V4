@@ -46,6 +46,7 @@
 --   select * from vw_chaves_sem_dono;
 -- =============================================================================
 
+-- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.chave_mestra_registro (
   entidade    text primary key,
   coluna      text        not null,
@@ -79,6 +80,7 @@ create table if not exists public.chave_mestra_alvo (
   entidade   text        not null references public.chave_mestra_registro (entidade),
   criado_em  timestamptz not null default now(),
   constraint chave_mestra_alvo_tabela_qualificada check (tabela ~ '^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$')
+  , deleted_at timestamptz
 );
 
 create index if not exists chave_mestra_alvo_entidade_idx on public.chave_mestra_alvo (entidade);
