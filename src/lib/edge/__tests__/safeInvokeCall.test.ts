@@ -20,6 +20,11 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { functions: { invoke: mockInvoke } },
 }));
 
+const { mockReport } = vi.hoisted(() => ({ mockReport: vi.fn() }));
+vi.mock('@/lib/telemetry/platformFailureReporter', () => ({
+  reportPlatformFailure: mockReport,
+}));
+
 import {
   invokeEdge,
   invokeEdgeSafe,
@@ -439,5 +444,63 @@ describe('safeInvokeCall — Onda 20 telemetria', () => {
       expect(r.error?.name).toBe('contract');
       expect(r.error?.message).toContain('formato inesperado');
     });
+  });
+});
+
+describe('safeInvokeCall — falhas de plataforma (503 / cold start)', () => {
+  const failure = (status: number, message = 'x') => ({
+    data: null,
+    error: { name: 'FunctionsHttpError', message, context: { status } },
+  });
+
+  beforeEach(() => {
+    __resetBreakers();
+    mockInvoke.mockReset();
+    mockReport.mockReset();
+  });
+
+  it('503 final → registra uma vez, com a operação', async () => {
+    mockInvoke.mockResolvedValue(failure(503, 'Service Unavailable'));
+    await invokeEdgeSafe('my-fn', { maxRetries: 1 });
+    expect(mockReport).toHaveBeenCalledTimes(1);
+    expect(mockReport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        operation: 'edge.my-fn',
+        is503: true,
+        errorMessage: 'Service Unavailable',
+        retryCount: 0,
+      }),
+    );
+  });
+
+  it('cold start (502 bad gateway) → isColdStart sem is503', async () => {
+    mockInvoke.mockResolvedValue(failure(502, 'Bad Gateway'));
+    await invokeEdgeSafe('my-fn', { maxRetries: 1 });
+    expect(mockReport).toHaveBeenCalledWith(
+      expect.objectContaining({ is503: false, isColdStart: true }),
+    );
+  });
+
+  it('503 recuperado no retry → registra sem mensagem de erro', async () => {
+    mockInvoke
+      .mockResolvedValueOnce(failure(503))
+      .mockResolvedValueOnce({ data: { ok: 1 }, error: null });
+    const r = await invokeEdgeSafe('my-fn', { maxRetries: 2 });
+    expect(r.kind).toBe('ok');
+    expect(mockReport).toHaveBeenCalledWith(
+      expect.objectContaining({ is503: true, errorMessage: undefined, retryCount: 1 }),
+    );
+  });
+
+  it.each([400, 401, 429, 500])('status %i → não registra', async (status) => {
+    mockInvoke.mockResolvedValue(failure(status));
+    await invokeEdgeSafe('my-fn', { maxRetries: 1 });
+    expect(mockReport).not.toHaveBeenCalled();
+  });
+
+  it('sucesso → não registra', async () => {
+    mockInvoke.mockResolvedValue({ data: {}, error: null });
+    await invokeEdgeSafe('my-fn');
+    expect(mockReport).not.toHaveBeenCalled();
   });
 });
