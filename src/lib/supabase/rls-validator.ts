@@ -59,24 +59,22 @@ export async function validateRLSPolicies(): Promise<RLSValidationResult> {
     // Test each critical table
     for (const table of CRITICAL_TABLES) {
       try {
-        // Attempt a HEAD-like query (count only)
-        const { count: _count, error } = await supabase
-          .from(table)
-          .select('*', { count: 'exact', head: true })
-          .limit(1);
+        // GET sem linhas: ao contrário do HEAD, o erro vem com corpo e código.
+        const { error, status } = await supabase.from(table).select('*').limit(0);
 
-        if (error) {
-          if (error.code === 'PGRST116') {
-            // No RLS policy
-            errors.push(`${table}: No RLS policy defined`);
-            isHealthy = false;
-          } else if (error.code === '42P01') {
-            // Table doesn't exist
-            warnings.push(`${table}: Table not found (might be expected)`);
-          } else {
-            // Other error
-            warnings.push(`${table}: ${error.message}`);
-          }
+        // Falha real: sem permissão (42501), recursão em policy (42P17) ou tabela
+        // ausente (404; com corpo vazio o postgrest-js devolve 204 sem erro).
+        if (
+          error?.code === '42501' ||
+          error?.code === '42P17' ||
+          status === 404 ||
+          status === 204
+        ) {
+          errors.push(`${table}: HTTP ${status} ${error?.code ?? ''} ${error?.message ?? ''}`);
+          isHealthy = false;
+        } else if (error) {
+          // Rede, 5xx ou token expirado: não é falha de RLS
+          warnings.push(`${table}: ${error.message}`);
         } else {
           checks.push({
             table,
