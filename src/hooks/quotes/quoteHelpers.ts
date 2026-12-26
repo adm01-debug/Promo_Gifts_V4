@@ -17,7 +17,7 @@ export const round2 = (n: number | null | undefined): number =>
  * escapava e seria gravado cru. Este clamp garante que o valor enviado nunca dispare o CHECK
  * e que o markup gravado seja exatamente o usado no cálculo.
  */
-const clampMarkup = (v: number | null | undefined): number =>
+export const clampMarkup = (v: number | null | undefined): number =>
   round2(Math.max(0, Math.min(MARKUP_MAX_PERCENT, v || 0)));
 
 export function validateDiscount(

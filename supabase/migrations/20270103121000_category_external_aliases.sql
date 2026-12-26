@@ -8,7 +8,7 @@
 -- Aditiva e idempotente: não altera nem remove nada existente.
 -- Renumerada de 20261227140000, que colidia com 20261227140000_fecha_backups_e_view_do_aviso_supabase.sql.
 --
--- Rollback: supabase/rollbacks/20270103120000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103121000_rollback.sql
 
 -- soft-delete-exempt: tabela de-para de configuração, a linha é substituída e não arquivada
 CREATE TABLE IF NOT EXISTS public.category_external_aliases (
