@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { addDays, format } from 'date-fns';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { rpc, email, invoke } = vi.hoisted(() => ({
@@ -25,7 +26,7 @@ const quote = {
   quote_number: '10/26',
   status: 'pending',
   total: 4000,
-  valid_until: '2099-01-10',
+  valid_until: format(addDays(new Date(), 5), 'yyyy-MM-dd'),
   client_name: 'Maria',
   client_email: 'maria@empresa.com',
   client_phone: null,

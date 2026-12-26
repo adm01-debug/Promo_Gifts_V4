@@ -86,7 +86,8 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
     ? Math.max(0, differenceInCalendarDays(parseISO(currentValidity), new Date()))
     : 0;
   const validityOptions = currentValidity
-    ? Array.from({ length: daysLeft + 1 }, (_, i) =>
+    ? // a proposta vale no máximo 7 dias; o teto só protege de data antiga muito longa
+      Array.from({ length: Math.min(daysLeft, 30) + 1 }, (_, i) =>
         format(subDays(parseISO(currentValidity), i), 'yyyy-MM-dd'),
       )
     : [];
