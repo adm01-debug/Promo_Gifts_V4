@@ -30,6 +30,15 @@ CREATE INDEX IF NOT EXISTS idx_webhook_delivery_locks_claimed_at
 -- claim_webhook_delivery: atomically checks for a recent successful delivery or
 -- an in-flight lock, then inserts the lock row. Returns TRUE when the caller
 -- should proceed with delivery, FALSE when it should skip.
+-- Medido em 2026-12-12: public.claim_webhook_delivery existe com DUAS sobrecargas
+-- ((uuid,text) antiga, 418 bytes, e (uuid,text,integer) 1338 bytes) ? o REVOKE
+-- sem assinatura abaixo abortava com "function name is not unique". A sobrecarga
+-- de 2 parametros e a versao anterior a esta migration (usa advisory lock, sem
+-- lock row, ou seja, mantem o race que esta migration fecha). Chamador e unico
+-- (supabase/functions/webhook-dispatcher), sempre com 2 params NOMEADOS, o que
+-- continua valendo na assinatura de 3 params por causa do DEFAULT.
+DROP FUNCTION IF EXISTS public.claim_webhook_delivery(uuid, text);
+
 CREATE OR REPLACE FUNCTION public.claim_webhook_delivery(
   p_webhook_id           UUID,
   p_payload_hash         TEXT,
@@ -88,11 +97,11 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = 'public';
 
-REVOKE EXECUTE ON FUNCTION public.claim_webhook_delivery FROM PUBLIC;
-GRANT  EXECUTE ON FUNCTION public.claim_webhook_delivery TO service_role;
+REVOKE EXECUTE ON FUNCTION public.claim_webhook_delivery(uuid, text, integer) FROM PUBLIC, anon, authenticated;
+GRANT  EXECUTE ON FUNCTION public.claim_webhook_delivery(uuid, text, integer) TO service_role;
 
-REVOKE EXECUTE ON FUNCTION public.release_webhook_delivery_lock FROM PUBLIC;
-GRANT  EXECUTE ON FUNCTION public.release_webhook_delivery_lock TO service_role;
+REVOKE EXECUTE ON FUNCTION public.release_webhook_delivery_lock(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT  EXECUTE ON FUNCTION public.release_webhook_delivery_lock(uuid, text) TO service_role;
 
 COMMENT ON TABLE public.webhook_delivery_locks IS
   'In-flight delivery claim table. A row exists for the duration of a single '

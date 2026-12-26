@@ -29,7 +29,16 @@ def main():
         open(dst, 'w').write(open(os.path.join(here, f)).read())
         os.chmod(dst, 0o644)
         psql(f'-d {DB} -q -f {dst}')
-    r = psql(f'-d {DB} -q -f {BASELINE}')
+    # O usuario `postgres` nao le ~joaquim_ataides (home 750) e o psql SAI COM
+    # CODIGO 0 quando nao consegue abrir o arquivo — sem esta copia o harness
+    # relatava "0 erros" com 0 objetos criados.
+    base_copy = os.path.join(SQLDIR, os.path.basename(BASELINE))
+    open(base_copy, 'w', encoding='utf-8', errors='surrogateescape').write(
+        open(BASELINE, encoding='utf-8', errors='surrogateescape').read())
+    os.chmod(base_copy, 0o644)
+    r = psql(f'-d {DB} -q -f {base_copy}')
+    if 'Permission denied' in r.stderr or 'No such file' in r.stderr:
+        raise SystemExit(f'postgres nao conseguiu ler {base_copy}: { r.stderr.strip()}')
     errs = [l for l in r.stderr.split('\n') if 'ERROR:' in l]
     print(f'baseline aplicado com {len(errs)} erros (esperados: privilegio "maintain" do '
           f'PG17, publication e extensoes que so o Supabase tem):', flush=True)
@@ -46,6 +55,13 @@ def main():
         union all select 'colunas', count(*) from information_schema.columns
           where table_schema in ('public','analytics','internal')" """)
     print(out.stdout.strip())
+    if out.stdout.strip():
+        tabelas = int(out.stdout.strip().split('\n')[0].split('|')[1])
+        if tabelas < 100:
+            raise SystemExit(
+                f'ABORTADO: baseline criou {tabelas} tabelas, esperado ~450. '
+                f'o psql nao aplicou o arquivo (rode com PSQL_BIN apontando para '
+                f'postgresql/17 e confira as permissoes).')
     return 0
 
 

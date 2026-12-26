@@ -54,6 +54,15 @@ BEGIN
 END
 $function$;
 
+-- A ACL viva herdou um GRANT EXECUTE TO authenticated de agente antigo (medido
+-- em 2026-12-12: proacl = {postgres=X,service_role=X,authenticated=X}), entao a
+-- guarda sozinha abortava. Aqui a ACL e restaurada para o desenho declarado
+-- acima antes do post-check.
+REVOKE EXECUTE ON FUNCTION public.fn_run_and_persist_smoke_tests() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.fn_smoke_tests_categorization()    FROM PUBLIC, anon, authenticated;
+GRANT  EXECUTE ON FUNCTION public.fn_run_and_persist_smoke_tests() TO service_role;
+GRANT  EXECUTE ON FUNCTION public.fn_smoke_tests_categorization()    TO service_role;
+
 -- Post-check: ACL preservada (sem EXECUTE para authenticated/anon).
 DO $$
 BEGIN

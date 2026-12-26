@@ -21,6 +21,7 @@ import {
   SsrfBlockedError,
 } from "../_shared/external-fetch.ts";
 import { z } from "../_shared/zod-validate.ts";
+import { type FieldIssue, zodErrorToFieldIssues } from "../_shared/contracts/errors.ts";
 import {
   classifyUpstreamFailure,
   parseUpstreamQuote,
@@ -68,6 +69,25 @@ function erroDoContrato(ctx: Ctx, status: number, error: string, message: string
   return json(ctx, status, { error, message, request_id: ctx.requestId });
 }
 
+/**
+ * Pedido recusado. O status fica em 400 porque é o que o contrato de cotação
+ * (`QUOTE_ERROR_CODES`) promete ao cliente; o corpo traz também o formato único.
+ */
+function pedidoInvalido(
+  ctx: Ctx,
+  code: "invalid_json" | "validation_failed",
+  message: string,
+  fields: FieldIssue[] = [],
+): Response {
+  return json(ctx, 400, {
+    error: "invalid_request",
+    code,
+    message,
+    fields,
+    request_id: ctx.requestId,
+  });
+}
+
 function falhaDaTransportadora(ctx: Ctx, failure: UpstreamFailure): Response {
   return erroDoContrato(ctx, failure.status, failure.error, failure.message);
 }
@@ -104,7 +124,7 @@ Deno.serve(async (req) => {
     try {
       corpo = await req.json();
     } catch {
-      return erroDoContrato(ctx, 400, "invalid_request", "O corpo do pedido não é JSON válido.");
+      return pedidoInvalido(ctx, "invalid_json", "O corpo do pedido não é JSON válido.");
     }
 
     const pedido = RequestSchema.safeParse(corpo);
@@ -112,11 +132,11 @@ Deno.serve(async (req) => {
       const primeiro = pedido.error.issues[0];
       const campo = primeiro?.path.join(".") ?? "";
       const detalhe = primeiro?.message ?? "pedido fora do contrato";
-      return erroDoContrato(
+      return pedidoInvalido(
         ctx,
-        400,
-        "invalid_request",
+        "validation_failed",
         campo.length > 0 ? `${campo}: ${detalhe}` : detalhe,
+        zodErrorToFieldIssues(pedido.error),
       );
     }
 

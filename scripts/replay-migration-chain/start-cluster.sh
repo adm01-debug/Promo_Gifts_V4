@@ -5,7 +5,7 @@ set -euo pipefail
 
 PGROOT="${PGREPLAY_DIR:-/tmp/pgreplay}"
 PORT="${PGREPLAY_PORT:-55432}"
-PGBIN="${PGBIN:-/usr/lib/postgresql/16/bin}"
+PGBIN="${PGBIN:-/usr/lib/postgresql/17/bin}"
 
 "$PGBIN/pg_ctl" --version >/dev/null
 
