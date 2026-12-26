@@ -1,5 +1,8 @@
 import type { SecretStatus } from '@/hooks/admin';
 
+const BITRIX24_DOMAIN_RE = /^[a-z0-9-]+\.bitrix24\.[a-z.]+$/i;
+const POSITIVE_INT_RE = /^[1-9][0-9]*$/;
+const ALPHANUMERIC_TOKEN_RE = /^[a-z0-9]{10,60}$/i;
 const WHITESPACE_RE = /\s/;
 
 export interface ValidatorRule {
@@ -104,6 +107,32 @@ export const SECRET_VALIDATORS: Record<string, ValidatorRule> = {
     hint: 'Token JWT do Supabase (eyJ…)',
     minLength: 100,
   },
+  BITRIX24_WEBHOOK_URL: {
+    test: (v) => {
+      const u = isHttpsUrl(v);
+      if (!u) return false;
+      if (!v.includes('/rest/')) return false;
+      if (!v.endsWith('/')) return false;
+      return true;
+    },
+    message: 'Webhook deve ser https://…/rest/<id>/<token>/ (com barra no final).',
+    hint: 'Ex: https://seudominio.bitrix24.com.br/rest/1/abc123xyz/',
+    minLength: 60,
+  },
+  BITRIX24_DOMAIN: {
+    test: (v) => BITRIX24_DOMAIN_RE.test(v) && !v.includes('://'),
+    message: 'Domínio sem https://, ex: minhaempresa.bitrix24.com.br',
+    hint: 'Apenas o host (sem https://, sem barra)',
+  },
+  BITRIX24_USER_ID: {
+    test: (v) => POSITIVE_INT_RE.test(v),
+    message: 'User ID deve ser um inteiro positivo.',
+    hint: 'Ex: 1',
+  },
+  BITRIX24_TOKEN: {
+    test: (v) => ALPHANUMERIC_TOKEN_RE.test(v),
+    message: 'Token deve ser alfanumérico (10–60 caracteres).',
+  },
   PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL: {
     test: (v) => {
       const u = isHttpsUrl(v);
@@ -170,7 +199,7 @@ export function validateSecret(name: string, value: string): ValidationResult {
   }
   // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres.
   // Aplicada antes do validador específico para garantir mensagem clara
-  // mesmo em secrets com regras customizadas.
+  // mesmo em secrets com regras customizadas (ex: BITRIX24_DOMAIN).
   if (value.length < MIN_SUFFIX_LENGTH) {
     return {
       ok: false,

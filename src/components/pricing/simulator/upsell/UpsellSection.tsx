@@ -44,15 +44,6 @@ export function UpsellSection({
       }
       if (suggestion.type === 'add_position' || suggestion.type === 'technique_upgrade') {
         onAddEngraving();
-        return;
-      }
-      if (suggestion.type === 'complementary' && suggestion.targetSearch) {
-        // Abre em nova aba para não descartar a simulação em andamento.
-        window.open(
-          `/produtos?search=${encodeURIComponent(suggestion.targetSearch)}`,
-          '_blank',
-          'noopener,noreferrer',
-        );
       }
     },
     [quantity, onQuantityChange, onAddEngraving],
