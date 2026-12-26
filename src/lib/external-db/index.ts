@@ -97,12 +97,6 @@ export {
 } from './products-detail';
 
 // Techniques + Print Areas
-export {
-  fetchPromobrindPrintAreas,
-  fetchPromobrindTechniques,
-  fetchPromobrindTechniqueById,
-} from './techniques';
-export type { PromobrindPrintArea, PromobrindTechnique } from './techniques';
 
 // Price Tables
 export { fetchPromobrindPriceTables, findBestPriceTable } from './price-tables';
