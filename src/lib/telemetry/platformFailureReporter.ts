@@ -1,5 +1,5 @@
 /**
- * Escritor das falhas de plataforma (503 / cold start) do external-db-bridge.
+ * Escritor das falhas de plataforma (503 / cold start) das chamadas a edge functions.
  *
  * Chama a RPC `record_platform_failure` (grava em query_telemetry com `user_id = auth.uid()`),
  * que alimenta o painel de falhas 503/cold start em /admin/telemetria

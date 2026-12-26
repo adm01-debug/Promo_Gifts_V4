@@ -36,8 +36,8 @@ import { ArtFileUpload, validateArtFile } from '../ArtFileUpload';
 import { AreaCard } from '../AreaCard';
 
 const MB = 1024 * 1024;
-function fileOf(name: string, type: string, bytes: number): File {
-  const f = new File(['x'], name, { type });
+function fileOf(name: string, type: string, bytes: number, content: BlobPart = 'x'): File {
+  const f = new File([content], name, { type });
   Object.defineProperty(f, 'size', { value: bytes });
   return f;
 }
@@ -120,6 +120,9 @@ describe('ArtFileUpload — comportamento', () => {
 });
 
 describe('AreaCard — seletor de logo', () => {
+  const pngOf = (name: string, bytes: number) =>
+    fileOf(name, 'image/png', bytes, new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
+
   const area = {
     id: 'a1',
     name: 'Frente',
@@ -158,12 +161,25 @@ describe('AreaCard — seletor de logo', () => {
     expect(onLogoUpload).not.toHaveBeenCalled();
   });
 
-  it('PNG de 11 MB no seletor é recusado; PNG de 1 MB passa', () => {
+  it('PNG de 11 MB no seletor é recusado; PNG de 1 MB passa', async () => {
     const { input, onLogoUpload } = setup();
     fireEvent.change(input, { target: { files: [fileOf('l.png', 'image/png', 11 * MB)] } });
     expect(toastError).toHaveBeenCalledWith('Arquivo muito grande. Tamanho máximo: 10 MB.');
     expect(onLogoUpload).not.toHaveBeenCalled();
-    fireEvent.change(input, { target: { files: [fileOf('l.png', 'image/png', MB)] } });
-    expect(onLogoUpload).toHaveBeenCalledTimes(1);
+    fireEvent.change(input, { target: { files: [pngOf('l.png', MB)] } });
+    await waitFor(() => expect(onLogoUpload).toHaveBeenCalledTimes(1));
+  });
+
+  it('PNG com conteúdo que não é PNG é recusado antes do upload', async () => {
+    const { input, onLogoUpload } = setup();
+    fireEvent.change(input, {
+      target: { files: [fileOf('l.png', 'image/png', MB, 'MZ\x90\x00')] },
+    });
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(
+        'Conteúdo do arquivo não corresponde à sua extensão (possível arquivo malicioso).',
+      ),
+    );
+    expect(onLogoUpload).not.toHaveBeenCalled();
   });
 });
