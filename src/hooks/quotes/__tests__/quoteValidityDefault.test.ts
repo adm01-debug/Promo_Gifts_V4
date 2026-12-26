@@ -4,7 +4,14 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { applyLoadedQuote, type LoadedQuoteSetters } from '../useQuoteBuilderState.helpers';
-import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
+import { act, renderHook } from '@testing-library/react';
+import { useQuoteValidUntil } from '../useQuoteBuilderState.validity';
+import { sanitizeMessage } from '@/lib/security/sanitize-message';
+import {
+  DEFAULT_QUOTE_VALIDITY_DAYS,
+  defaultQuoteValidUntil,
+  renewQuoteValidUntil,
+} from '@/lib/quotes/validity';
 import type { Quote } from '../quoteTypes';
 
 function setters(): LoadedQuoteSetters {
@@ -41,10 +48,38 @@ describe('validade padrão da proposta (RN-05)', () => {
     expect(s.setValidityDays).not.toHaveBeenCalled();
   });
 
-  it('orçamento com data salva mantém a data do banco', () => {
+  it('orçamento com data salva dentro do prazo mantém a data do banco', () => {
+    const s = setters();
+    applyLoadedQuote({ status: 'draft', valid_until: '2026-12-09' } as unknown as Quote, s);
+    expect(s.setValidUntil).toHaveBeenCalledWith('2026-12-09');
+  });
+
+  it('data antiga acima de 7 dias volta para o teto, em qualquer origem', () => {
     const s = setters();
     applyLoadedQuote({ status: 'draft', valid_until: '2026-12-21' } as unknown as Quote, s);
-    expect(s.setValidUntil).toHaveBeenCalledWith('2026-12-21');
-    expect(s.setValidityDays).toHaveBeenCalledWith('15');
+    expect(s.setValidityDays).toHaveBeenCalledWith('7');
+
+    const { result } = renderHook(() => useQuoteValidUntil());
+    act(() => result.current[1]('2026-12-21'));
+    expect(result.current[0]).toBe('2026-12-13');
+    act(() => result.current[1]('2026-12-07'));
+    expect(result.current[0]).toBe('2026-12-07');
+  });
+
+  it('cópia de orçamento: mantém prazo vigente, renova o vencido e corta o excedente', () => {
+    expect(renewQuoteValidUntil('2026-12-08')).toBe('2026-12-08');
+    expect(renewQuoteValidUntil('2026-12-05')).toBe('2026-12-13');
+    expect(renewQuoteValidUntil(null)).toBe('2026-12-13');
+    expect(renewQuoteValidUntil('2027-01-05')).toBe('2026-12-13');
+  });
+
+  it('as recusas do banco chegam legíveis ao vendedor', () => {
+    const validade =
+      'A validade da proposta é de no máximo 7 dias (até 13/12/2026). O vendedor pode reduzir, nunca aumentar.';
+    const minimo =
+      'Pedido de R$ 100.00 abaixo do mínimo de R$ 3500.00. Fale com o Coordenador Comercial para liberar.';
+    for (const message of [validade, minimo]) {
+      expect(sanitizeMessage({ code: '23514', message })).toBe(message);
+    }
   });
 });

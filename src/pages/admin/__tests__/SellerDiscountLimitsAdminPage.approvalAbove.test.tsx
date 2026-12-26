@@ -12,14 +12,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import type React from 'react';
 
-const { upsertMock, limitRow } = vi.hoisted(() => ({
+const { upsertMock, rulesUpdateMock, rulesUpdateRows, limitRow } = vi.hoisted(() => ({
   upsertMock: vi.fn(),
+  rulesUpdateMock: vi.fn(),
+  rulesUpdateRows: [] as { singleton: boolean }[],
   limitRow: {
     user_id: 'u-1',
     max_discount_percent: 100,
     approval_required_above: 10 as number | null,
     approval_required_above_amount: null as number | null,
     notes: null as string | null,
+    uses_default: false,
   },
 }));
 
@@ -58,12 +61,33 @@ vi.mock('@/integrations/supabase/client', () => ({
           select: () => ({ in: () => Promise.resolve({ data: [limitRow], error: null }) }),
           upsert: upsertMock.mockResolvedValue({ error: null }),
         };
+      if (table === 'quote_commercial_rules')
+        return {
+          select: () => ({
+            single: () =>
+              Promise.resolve({
+                data: {
+                  default_discount_percent: 10,
+                  min_order_value: 3500,
+                  min_order_mode: 'avisar',
+                },
+                error: null,
+              }),
+          }),
+          update: (patch: unknown) => {
+            rulesUpdateMock(patch);
+            return {
+              eq: () => ({ select: () => Promise.resolve({ data: rulesUpdateRows, error: null }) }),
+            };
+          },
+        };
       // discount_approval_requests (impacto) e outros: vazio.
       return { select: () => ({ in: () => Promise.resolve({ data: [], error: null }) }) };
     },
   },
 }));
 
+import { toast } from 'sonner';
 import SellerDiscountLimitsAdminPage from '../SellerDiscountLimitsAdminPage';
 
 const renderPage = () => {
@@ -148,5 +172,62 @@ describe('SellerDiscountLimitsAdminPage — alçada máxima (P0 #56)', () => {
 
     await waitFor(() => expect(upsertMock).toHaveBeenCalled());
     expect(upsertMock.mock.calls[0][0]).toMatchObject({ approval_required_above_amount: null });
+  });
+});
+
+describe('SellerDiscountLimitsAdminPage — desconto padrão e exceção', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    limitRow.uses_default = false;
+    rulesUpdateRows.length = 0;
+  });
+
+  it('volta o vendedor com exceção ao padrão geral', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Usar padrão' }));
+    await waitFor(() => expect(upsertMock).toHaveBeenCalled());
+    expect(upsertMock.mock.calls[0][0]).toMatchObject({ user_id: 'u-1', uses_default: true });
+  });
+
+  it('quem segue o padrão: mudar o percentual cria exceção, mudar só a nota não', async () => {
+    limitRow.uses_default = true;
+    renderPage();
+    const pct = await screen.findByLabelText(/Limite máximo de desconto/);
+    expect(screen.queryByRole('button', { name: 'Usar padrão' })).toBeNull();
+
+    fireEvent.change(screen.getByPlaceholderText(/Observações internas/), {
+      target: { value: 'nota' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(upsertMock).toHaveBeenCalledTimes(1));
+    expect(upsertMock.mock.calls[0][0]).toMatchObject({ uses_default: true });
+
+    fireEvent.change(pct, { target: { value: '7' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(upsertMock).toHaveBeenCalledTimes(2));
+    expect(upsertMock.mock.calls[1][0]).toMatchObject({
+      uses_default: false,
+      max_discount_percent: 7,
+    });
+  });
+
+  it('salva o pedido mínimo e avisa quando o banco não aceita', async () => {
+    renderPage();
+    const min = await screen.findByLabelText('Pedido mínimo (R$)');
+    await waitFor(() => expect((min as HTMLInputElement).value).toBe('3500'));
+    fireEvent.change(min, { target: { value: '4000' } });
+    fireEvent.click(screen.getByRole('button', { name: /Atualizar regras/ }));
+    await waitFor(() =>
+      expect(rulesUpdateMock).toHaveBeenCalledWith({
+        default_discount_percent: 10,
+        min_order_value: 4000,
+        min_order_mode: 'avisar',
+      }),
+    );
+    // zero linhas = RLS negou: nada de "salvo"
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Coordenador Comercial')),
+    );
+    expect(toast.success).not.toHaveBeenCalled();
   });
 });
