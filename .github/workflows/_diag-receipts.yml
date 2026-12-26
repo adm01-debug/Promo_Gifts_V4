@@ -1,5 +1,8 @@
 name: DIAG - receipts
-on: workflow_dispatch:
+on:
+  push:
+    branches: [copilot/fix-gate-contratos-main-261226]
+    paths: ['.diag-trigger']
 permissions:
   contents: read
 jobs:
