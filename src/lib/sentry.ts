@@ -17,6 +17,7 @@ import {
   mascararValor,
   semQueryString,
   semTextoDeTela,
+  cortarObjetoCopiado,
 } from '@/lib/sentryPrivacidade';
 type SentryModule = typeof SentryNS;
 
@@ -162,23 +163,25 @@ function scrubRecoveryParamsFromQueryString(qs: string): string {
  * um serviço externo: só o erro técnico pode sair (decisão do dono, 25/12/2026).
  */
 function mascararDadosPessoais(event: SentryNS.ErrorEvent): void {
+  if (event.extra) event.extra = cortarObjetoCopiado(event.extra);
+  if (event.transaction) event.transaction = mascararTexto(event.transaction);
   if (typeof event.message === 'string') event.message = mascararTexto(event.message);
   for (const exc of event.exception?.values ?? []) {
     if (typeof exc.value === 'string') exc.value = mascararTexto(exc.value);
     if (exc.mechanism?.data) {
-      exc.mechanism.data = mascararValor(exc.mechanism.data) as typeof exc.mechanism.data;
+      exc.mechanism.data = mascararValor(exc.mechanism.data);
     }
   }
-  if (event.extra) event.extra = mascararValor(event.extra) as typeof event.extra;
-  if (event.contexts) event.contexts = mascararValor(event.contexts) as typeof event.contexts;
-  if (event.tags) event.tags = mascararValor(event.tags) as typeof event.tags;
+  if (event.extra) event.extra = mascararValor(event.extra);
+  if (event.contexts) event.contexts = mascararValor(event.contexts);
+  if (event.tags) event.tags = mascararValor(event.tags);
   if (event.user) {
     // Só o identificador interno. Nome, e-mail e IP não saem.
     event.user = event.user.id === undefined ? {} : { id: event.user.id };
   }
   for (const bc of event.breadcrumbs ?? []) {
     if (typeof bc.message === 'string') bc.message = mascararTexto(bc.message);
-    if (bc.data) bc.data = mascararValor(bc.data) as typeof bc.data;
+    if (bc.data) bc.data = mascararValor(bc.data);
   }
 }
 
@@ -210,11 +213,11 @@ export function scrubBeforeSend(event: SentryNS.ErrorEvent): SentryNS.ErrorEvent
     delete (event.request.headers as Record<string, unknown>).authorization;
     delete (event.request.headers as Record<string, unknown>).cookie;
     // O endereço de origem pode levar busca ou código na query.
-    delete (event.request.headers as Record<string, unknown>).Referer;
+    Reflect.deleteProperty(event.request.headers, 'Referer');
   }
   if (event.request) {
     if (typeof event.request.url === 'string') {
-      event.request.url = scrubRecoveryParamsFromUrl(event.request.url);
+      event.request.url = mascararTexto(scrubRecoveryParamsFromUrl(event.request.url));
     }
     if (typeof event.request.query_string === 'string') {
       event.request.query_string = scrubRecoveryParamsFromQueryString(event.request.query_string);

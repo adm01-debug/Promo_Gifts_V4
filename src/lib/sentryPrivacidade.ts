@@ -14,6 +14,11 @@
  */
 
 const PADROES: Array<[RegExp, string]> = [
+  // Link público: o código no endereço dá acesso ao documento ou à página.
+  [
+    /(\/(?:assinar-contrato|ciencia-medida|verificar-ciencia|verificar-contrato|aprovacao|aprovar|revista-publica|colecao-publica|kit|r)\/)[^\s/?#"')\]]+/g,
+    '$1[codigo]',
+  ],
   // Detalhe do Postgres com a linha inteira: `Failing row contains (…).`
   [/Failing row contains \([\s\S]*\)/g, 'Failing row contains ([valor])'],
   // Nome de arquivo no Storage costuma levar nome de cliente ou de pessoa.
@@ -49,13 +54,15 @@ const PROFUNDIDADE_MAXIMA = 6;
  * Aplica `mascararTexto` em todo texto de um valor qualquer. Abaixo da
  * profundidade máxima o conteúdo é cortado em vez de sair sem máscara.
  */
+// A assinatura devolve o mesmo tipo recebido: quem chama não precisa converter.
+export function mascararValor<T>(valor: T, profundidade?: number): T;
 export function mascararValor(valor: unknown, profundidade = 0): unknown {
   if (typeof valor === 'string') return mascararTexto(valor);
   if (valor === null || typeof valor !== 'object') return valor;
   if (profundidade >= PROFUNDIDADE_MAXIMA) return '[cortado]';
   if (Array.isArray(valor)) return valor.map((item) => mascararValor(item, profundidade + 1));
   const saida: Record<string, unknown> = {};
-  for (const [chave, item] of Object.entries(valor as Record<string, unknown>)) {
+  for (const [chave, item] of Object.entries(valor)) {
     saida[chave] = mascararValor(item, profundidade + 1);
   }
   return saida;
@@ -99,7 +106,7 @@ export function limparSpan<T extends { name: string; attributes: Record<string, 
       atributos[chave] = mascararValor(valor);
     }
   }
-  span.attributes = atributos as T['attributes'];
+  Object.assign(span, { attributes: atributos });
   return span;
 }
 
@@ -160,7 +167,8 @@ export function semTextoDeTela(seletor: string): string {
  * Ficam só o código e a mensagem.
  */
 export function cortarObjetoCopiado(extra: Record<string, unknown>): Record<string, unknown> {
-  const copia = extra.__serialized__ as Record<string, unknown> | undefined;
-  if (!copia) return extra;
-  return { ...extra, __serialized__: { code: copia.code, message: copia.message } };
+  const copia = extra.__serialized__;
+  if (!copia || typeof copia !== 'object') return extra;
+  const { code, message } = { code: undefined, message: undefined, ...copia };
+  return { ...extra, __serialized__: { code, message } };
 }

@@ -265,3 +265,15 @@ describe('o que o SDK copia sozinho', () => {
     expect(extra.__serialized__).toEqual({ code: '23505', message: 'dup' });
   });
 });
+
+describe('link público', () => {
+  it('não leva o código de acesso do endereço', () => {
+    expect(mascararTexto('https://x.app/assinar-contrato/abc123def?x=1')).toBe(
+      'https://x.app/assinar-contrato/[codigo]?x=1',
+    );
+    expect(mascararTexto('/revista-publica/9f8e7d')).toBe('/revista-publica/[codigo]');
+    expect(mascararTexto('/kit/9f8e7d')).toBe('/kit/[codigo]');
+    expect(mascararTexto('/colecao-publica/9f8e7d')).toBe('/colecao-publica/[codigo]');
+    expect(mascararTexto('/produtos/caneca-azul')).toBe('/produtos/caneca-azul');
+  });
+});
