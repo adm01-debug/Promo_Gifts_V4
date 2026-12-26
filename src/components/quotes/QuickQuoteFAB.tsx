@@ -70,7 +70,10 @@ interface QuickQuoteFABProps {
 
 const HIDDEN_FAB_PATHS = ['/orcamentos/novo', '/auth', '/mockup-generator'];
 
-export function QuickQuoteFAB({ productId: productIdProp, productName: _productName }: QuickQuoteFABProps) {
+export function QuickQuoteFAB({
+  productId: productIdProp,
+  productName: _productName,
+}: QuickQuoteFABProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [expertOpen, setExpertOpen] = useState(false);
   const [voiceInitialMessage, setVoiceInitialMessage] = useState<string | undefined>();
@@ -85,6 +88,13 @@ export function QuickQuoteFAB({ productId: productIdProp, productName: _productN
   const bridgeOpen = useOracleVoiceBridge((s) => s.isOracleOpen);
   const pendingMessage = useOracleVoiceBridge((s) => s.pendingMessage);
   const closeOracle = useOracleVoiceBridge((s) => s.closeOracle);
+
+  // O FAB é montado globalmente (GlobalOverlay) sem props, então o produto vem da
+  // URL onde o usuário está: `?pid=` no catálogo ou `/produto/:id` no detalhe.
+  // QuoteBuilderPage consome `?productId=` (useQuoteBuilderState.helpers.ts:507).
+  const searchProductId = new URLSearchParams(location.search).get('pid') ?? undefined;
+  const pathProductId = /^\/produto\/([0-9a-f-]{36})(?:\/|$)/i.exec(location.pathname)?.[1];
+  const effectiveProductId = productId ?? searchProductId ?? pathProductId;
 
   // React to voice bridge opening the oracle
   useEffect(() => {
@@ -113,10 +123,10 @@ export function QuickQuoteFAB({ productId: productIdProp, productName: _productN
       return;
     }
 
-    if (productId && href === '/orcamentos/novo') {
-      navigate(`${href}?productId=${productId}`);
-    } else if (productId && href === '/mockup-generator') {
-      navigate(`${href}?productId=${productId}`);
+    if (effectiveProductId && href === '/orcamentos/novo') {
+      navigate(`${href}?productId=${effectiveProductId}`);
+    } else if (effectiveProductId && href === '/mockup-generator') {
+      navigate(`${href}?productId=${effectiveProductId}`);
     } else {
       navigate(href);
     }
