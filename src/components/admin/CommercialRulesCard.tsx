@@ -63,9 +63,13 @@ export function CommercialRulesCard() {
         ) : query.isError ? (
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             Não foi possível carregar as regras.
-            <Button size="sm" variant="outline" onClick={() => {
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
                 void query.refetch();
-              }}>
+              }}
+            >
               Tentar de novo
             </Button>
           </div>
