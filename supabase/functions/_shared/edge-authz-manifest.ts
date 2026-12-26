@@ -187,6 +187,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "hash-product-images": { category: "service", rationale: "Hash perceptual de imagens — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
   "audit-suite": { category: "dev", rationale: "Suite de auditoria — authorize(dev) + finally cleanup (E022/E023)" },
   "word-magic": { category: "authenticated", rationale: "Geração de copy via IA — authenticateRequest (JWT obrigatório)", enforcedBy: "custom" },
+  "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para a tela de envio do orcamento: valida o JWT antes de usar a chave entre sistemas", enforcedBy: "custom" },
   "dp-colaboradores-bridge": { category: "authenticated", rationale: "Lista reduzida de colaboradores do Departamento Pessoal (promo_colaboradores_publicos, sem CPF/salário/banco): exige Bearer e valida com auth.getUser() antes de usar a chave do DP", enforcedBy: "custom" },
 
   // ---------------- Utilitarios de diagnostico (dev/CI, Lovable 2026-06-19; renomeados de test-* em 2026-12-13) ----------------
