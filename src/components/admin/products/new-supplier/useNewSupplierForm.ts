@@ -401,7 +401,7 @@ export function useNewSupplierForm(onCreated: (id: string) => void) {
     }
 
     try {
-      const { dbInvokeSingle } = await import('@/lib/db/postgrest');
+      const { untypedFrom } = await import('@/lib/supabase-untyped');
       const now = new Date().toISOString();
       const generatedCode =
         code.trim() ||
@@ -491,11 +491,12 @@ export function useNewSupplierForm(onCreated: (id: string) => void) {
       };
       if (logoUrl) data.logo_url = logoUrl;
 
-      const result = await dbInvokeSingle<{ id: string }>({
-        table: 'suppliers',
-        operation: 'insert',
-        data,
-      });
+      // RETURNING só de `id`: authenticated não lê a tabela inteira de suppliers (api_credentials).
+      const { data: result, error: insertErr } = await untypedFrom<{ id: string }>('suppliers')
+        .insert(data)
+        .select('id')
+        .single();
+      if (insertErr) throw insertErr;
       if (result?.id) {
         // BUG-20 FIX: rename the logo from temp path to the canonical {id}.{ext} path
         if (logoUrl) {
@@ -514,12 +515,12 @@ export function useNewSupplierForm(onCreated: (id: string) => void) {
                 .from('supplier-logos')
                 .getPublicUrl(canonicalPath);
               try {
-                await dbInvokeSingle({
-                  table: 'suppliers',
-                  operation: 'update',
-                  filters: { id: result.id },
-                  data: { logo_url: urlData.publicUrl },
-                });
+                const { error: logoUrlErr } = await untypedFrom('suppliers')
+                  .update({ logo_url: urlData.publicUrl })
+                  .eq('id', result.id)
+                  .select('id')
+                  .single();
+                if (logoUrlErr) throw logoUrlErr;
               } catch (updateErr) {
                 // File was moved but the DB still points at the temp path —
                 // roll the move back so the stored logo_url stays valid.
