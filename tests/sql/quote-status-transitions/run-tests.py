@@ -151,13 +151,20 @@ def run_cases(container: str, output: Path, transitions, forbidden, allowed) -> 
         return docker('exec', '-i', container, 'psql', '-X', '-q', '-A', '-t', '-U', 'postgres',
                       '-v', 'ON_ERROR_STOP=1', input=script)
 
-    deadline = time.monotonic() + 30
+    # GUARD: o servidor TEMPORARIO do docker-entrypoint tambem responde a pg_isready; espera o marcador
+    # de fim do init e so entao sonda com SELECT 1 (mesma correcao do device-trust, #3764).
+    marker = 'PostgreSQL init process complete; ready for start up.'
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
-        if docker('exec', container, 'pg_isready', '-U', 'postgres').returncode == 0:
-            break
+        logs = docker('logs', container)
+        if marker in logs.stdout + logs.stderr:
+            probe = docker('exec', container, 'psql', '-X', '-q', '-A', '-t',
+                           '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', 'SELECT 1')
+            if probe.returncode == 0 and probe.stdout.strip() == '1':
+                break
         time.sleep(0.25)
     else:
-        raise RuntimeError('Disposable PostgreSQL did not become ready within 30 seconds.')
+        raise RuntimeError('Disposable PostgreSQL did not become ready within 60 seconds.')
 
     setup = sql('BEGIN;\n' + FIXTURE.read_text() + '\nCOMMIT;')
     (output / 'fixture.sql.log').write_text(setup.stdout + setup.stderr)
