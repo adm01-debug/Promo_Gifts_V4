@@ -41,7 +41,7 @@ function SortableColumn({ id, children }: SortableColumnProps) {
       <button
         {...attributes}
         {...listeners}
-        className="absolute left-1 top-1 z-10 cursor-grab rounded p-1 opacity-0 transition-opacity hover:bg-muted active:cursor-grabbing group-hover:opacity-100"
+        className="absolute left-1 top-1 z-10 cursor-grab rounded p-1 opacity-0 transition-opacity hover:bg-muted focus-visible:opacity-100 active:cursor-grabbing group-hover:opacity-100 [@media(hover:none)]:opacity-100"
         aria-label="Reordenar coluna"
       >
         <GripVertical className="h-3 w-3 text-muted-foreground" />
