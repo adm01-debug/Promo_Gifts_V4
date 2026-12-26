@@ -3,7 +3,6 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { resolveRedirectTarget } from '@/lib/auth/resolve-redirect-target';
 import { resolveOAuthError, type OAuthErrorCopy } from '@/lib/auth/oauth-error-messages';
-import { accessDeniedCopy, readAccessDeniedReason } from '@/lib/auth/access-redirect';
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,15 +19,14 @@ import {
   RotateCw,
   Rocket,
 } from 'lucide-react';
-import { AuthBrandingPanel, SpaceScene } from '@/pages/auth/AuthBranding';
-
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
 import { LegalFooter } from '@/components/auth/LegalFooter';
-
+import { AuthBrandingPanel, SpaceScene } from '@/pages/auth/AuthBranding';
+import { AccessDeniedNoticeFromState } from '@/pages/auth/AccessDeniedNotice';
 import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
 import { supabase } from '@/integrations/supabase/client';
@@ -213,10 +211,6 @@ export default function Auth() {
       return () => clearTimeout(timer);
     }
   }, [user, authLoading, navigate, isSubmitting, resolveRedirectTargetCb]);
-
-  // /auth e' destino de protecao de rota (AdminRoute/ProtectedRoute). O motivo
-  // vem no state para explicar o desvio em vez de deixar o visitante sem contexto.
-  const accessDeniedMessage = accessDeniedCopy(readAccessDeniedReason(location.state));
 
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -599,16 +593,7 @@ export default function Auth() {
                 </CardHeader>
 
                 <CardContent className="space-y-5 pb-9">
-                  {accessDeniedMessage && (
-                    <div
-                      role="alert"
-                      data-testid="app-access-denied"
-                      className="flex items-start gap-3 rounded-[1.25rem] border border-amber-500/30 bg-amber-500/10 p-4 text-[13px] text-amber-100 backdrop-blur-xl"
-                    >
-                      <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                      <span>{accessDeniedMessage}</span>
-                    </div>
-                  )}
+                  <AccessDeniedNoticeFromState state={location.state} />
                   {socialError && (
                     <div
                       role="alert"

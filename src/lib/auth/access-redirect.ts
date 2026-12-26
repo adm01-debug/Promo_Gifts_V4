@@ -3,14 +3,14 @@
  * Lido de `location.state.accessDenied` — nao vai na URL, entao um reload
  * limpa o aviso em vez de deixar mensagem obsoleta na tela.
  */
-export type AccessDeniedReason = 'unauthenticated' | 'insufficient_role';
+export type AccessDeniedReason = 'insufficient_role' | 'unauthenticated';
 
 export interface AccessDeniedState {
   accessDenied?: { reason?: AccessDeniedReason };
 }
 
 function isAccessDeniedReason(value: unknown): value is AccessDeniedReason {
-  return value === 'unauthenticated' || value === 'insufficient_role';
+  return value === 'insufficient_role' || value === 'unauthenticated';
 }
 
 export function readAccessDeniedReason(state: unknown): AccessDeniedReason | null {
