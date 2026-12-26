@@ -63,10 +63,9 @@ export async function mirrorQuoteToChampions(quoteId: string): Promise<boolean> 
 }
 
 /** Cadências ativas no Champions. Erro = a tela oferece só a padrão. */
-export function useChampionsCadences(enabled: boolean) {
+export function useChampionsCadences() {
   return useQuery({
     queryKey: ['champions-cadences'],
-    enabled,
     retry: false,
     staleTime: 10 * 60_000,
     queryFn: async (): Promise<Cadence[]> => {

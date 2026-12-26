@@ -69,17 +69,38 @@ function buildMessage(quote: Quote, items: QuoteItem[], validUntil: string | nul
   ].join('\n');
 }
 
-export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToClientButtonProps) {
-  const { profile } = useAuth();
+export function QuoteSendToClientButton(props: QuoteSendToClientButtonProps) {
   const [open, setOpen] = useState(false);
-  const [channels, setChannels] = useState<SendChannel[]>([]);
+  const { id, status } = props.quote;
+  if (!id || !SENDABLE.includes(status)) return null;
+
+  return (
+    <>
+      <Button
+        onClick={() => setOpen(true)}
+        data-testid="quote-send-client"
+        className="h-6 gap-1.5 rounded-full px-2.5 text-[11px]"
+      >
+        <Send className="h-3 w-3" aria-hidden="true" />
+        {status === 'pending' ? 'Enviar ao cliente' : 'Reenviar ao cliente'}
+      </Button>
+      {open && <QuoteSendDialog {...props} quoteId={id} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function QuoteSendDialog({
+  quote,
+  quoteId,
+  items,
+  onSent,
+  onClose,
+}: QuoteSendToClientButtonProps & { quoteId: string; onClose: () => void }) {
+  const { profile } = useAuth();
   const [cadenceId, setCadenceId] = useState(DEFAULT_CADENCE);
   const [validUntil, setValidUntil] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const cadences = useChampionsCadences(open);
-
-  const quoteId = quote.id;
-  if (!quoteId || !SENDABLE.includes(quote.status)) return null;
+  const cadences = useChampionsCadences();
 
   const currentValidity = quote.valid_until?.slice(0, 10) ?? null;
   const daysLeft = currentValidity
@@ -95,15 +116,10 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
   const message = buildMessage(quote, items, effectiveValidity);
   const zappUrl = buildZappConversaUrl(quote.client_phone, { texto: message, ref: quoteId });
 
-  const openDialog = () => {
-    setChannels([
-      ...(zappUrl ? (['whatsapp'] as const) : []),
-      ...(quote.client_email ? (['email'] as const) : []),
-    ]);
-    setCadenceId(DEFAULT_CADENCE);
-    setValidUntil(null);
-    setOpen(true);
-  };
+  const [channels, setChannels] = useState<SendChannel[]>(() => [
+    ...(zappUrl ? (['whatsapp'] as const) : []),
+    ...(quote.client_email ? (['email'] as const) : []),
+  ]);
 
   const toggle = (channel: SendChannel, on: boolean) =>
     setChannels((prev) => (on ? [...prev, channel] : prev.filter((c) => c !== channel)));
@@ -164,7 +180,7 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
         status: quote.status === 'pending' ? 'sent' : quote.status,
         valid_until: effectiveValidity ?? undefined,
       });
-      setOpen(false);
+      onClose();
       const mirrored = await mirrorQuoteToChampions(quoteId);
       if (!mirrored) {
         toast.warning('O Champions não recebeu a cópia do orçamento', {
@@ -199,125 +215,112 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
   };
 
   return (
-    <>
-      <Button
-        onClick={openDialog}
-        data-testid="quote-send-client"
-        className="h-6 gap-1.5 rounded-full px-2.5 text-[11px]"
-      >
-        <Send className="h-3 w-3" aria-hidden="true" />
-        {quote.status === 'pending' ? 'Enviar ao cliente' : 'Reenviar ao cliente'}
-      </Button>
+    <Dialog open onOpenChange={(o) => !o && !sending && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Enviar orçamento {quote.quote_number} ao cliente</DialogTitle>
+          <DialogDescription>
+            Total de R$ {money(quote.total || 0)}. O envio fica registrado e o follow-up segue no
+            Champions.
+          </DialogDescription>
+        </DialogHeader>
 
-      <Dialog open={open} onOpenChange={(o) => !sending && setOpen(o)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Enviar orçamento {quote.quote_number} ao cliente</DialogTitle>
-            <DialogDescription>
-              Total de R$ {money(quote.total || 0)}. O envio fica registrado e o follow-up segue no
-              Champions.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-medium">Por onde enviar</legend>
-              <Label className="flex items-center gap-2 font-normal">
-                <Checkbox
-                  checked={channels.includes('whatsapp')}
-                  disabled={!zappUrl || sending}
-                  onCheckedChange={(v) => toggle('whatsapp', v === true)}
-                />
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                {zappUrl ? `WhatsApp (${quote.client_phone})` : 'WhatsApp: cliente sem telefone'}
-              </Label>
-              <Label className="flex items-center gap-2 font-normal">
-                <Checkbox
-                  checked={channels.includes('email')}
-                  disabled={!quote.client_email || sending}
-                  onCheckedChange={(v) => toggle('email', v === true)}
-                />
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                {quote.client_email
-                  ? `E-mail (${quote.client_email})`
-                  : 'E-mail: cliente sem e-mail'}
-              </Label>
-              {channels.includes('whatsapp') && (
-                <p className="text-xs text-muted-foreground">
-                  O Zapp abre com a mensagem pronta: confira e envie por lá.
-                </p>
-              )}
-            </fieldset>
-
-            {effectiveValidity && (
-              <div className="space-y-1.5">
-                <Label htmlFor="send-validity">Validade</Label>
-                <Select
-                  value={effectiveValidity}
-                  onValueChange={(v) => setValidUntil(v === currentValidity ? null : v)}
-                  disabled={sending}
-                >
-                  <SelectTrigger id="send-validity">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {validityOptions.map((d) => (
-                      <SelectItem key={d} value={d}>
-                        até {day(d)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+        <div className="space-y-4">
+          <fieldset className="space-y-2">
+            <legend className="mb-1 text-sm font-medium">Por onde enviar</legend>
+            <Label className="flex items-center gap-2 font-normal">
+              <Checkbox
+                checked={channels.includes('whatsapp')}
+                disabled={!zappUrl || sending}
+                onCheckedChange={(v) => toggle('whatsapp', v === true)}
+              />
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {zappUrl ? `WhatsApp (${quote.client_phone})` : 'WhatsApp: cliente sem telefone'}
+            </Label>
+            <Label className="flex items-center gap-2 font-normal">
+              <Checkbox
+                checked={channels.includes('email')}
+                disabled={!quote.client_email || sending}
+                onCheckedChange={(v) => toggle('email', v === true)}
+              />
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              {quote.client_email ? `E-mail (${quote.client_email})` : 'E-mail: cliente sem e-mail'}
+            </Label>
+            {channels.includes('whatsapp') && (
+              <p className="text-xs text-muted-foreground">
+                O Zapp abre com a mensagem pronta: confira e envie por lá.
+              </p>
             )}
+          </fieldset>
 
+          {effectiveValidity && (
             <div className="space-y-1.5">
-              <Label htmlFor="send-cadence">Cadência de follow-up</Label>
-              <Select value={cadenceId} onValueChange={setCadenceId} disabled={sending}>
-                <SelectTrigger id="send-cadence">
+              <Label htmlFor="send-validity">Validade</Label>
+              <Select
+                value={effectiveValidity}
+                onValueChange={(v) => setValidUntil(v === currentValidity ? null : v)}
+                disabled={sending}
+              >
+                <SelectTrigger id="send-validity">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={DEFAULT_CADENCE}>Padrão da casa</SelectItem>
-                  {(cadences.data ?? []).map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.nome}
-                      {c.passos > 0 && ` (${c.passos} toques)`}
+                  {validityOptions.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      até {day(d)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {cadences.isLoading && (
-                <p className="text-xs text-muted-foreground">Buscando as cadências…</p>
-              )}
-              {cadences.isError && (
-                <p className="text-xs text-muted-foreground">
-                  Não foi possível buscar as cadências do Champions. O envio segue com a padrão.
-                </p>
-              )}
             </div>
-          </div>
+          )}
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} disabled={sending}>
-              Cancelar
-            </Button>
-            <Button
-              onClick={() => {
-                void send();
-              }}
-              disabled={sending || channels.length === 0}
-            >
-              {sending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="mr-2 h-4 w-4" />
-              )}
-              Enviar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+          <div className="space-y-1.5">
+            <Label htmlFor="send-cadence">Cadência de follow-up</Label>
+            <Select value={cadenceId} onValueChange={setCadenceId} disabled={sending}>
+              <SelectTrigger id="send-cadence">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={DEFAULT_CADENCE}>Padrão da casa</SelectItem>
+                {(cadences.data ?? []).map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.nome}
+                    {c.passos > 0 && ` (${c.passos} toques)`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {cadences.isLoading && (
+              <p className="text-xs text-muted-foreground">Buscando as cadências…</p>
+            )}
+            {cadences.isError && (
+              <p className="text-xs text-muted-foreground">
+                Não foi possível buscar as cadências do Champions. O envio segue com a padrão.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={sending}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={() => {
+              void send();
+            }}
+            disabled={sending || channels.length === 0}
+          >
+            {sending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="mr-2 h-4 w-4" />
+            )}
+            Enviar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
