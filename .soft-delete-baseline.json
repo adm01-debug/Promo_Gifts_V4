@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-26T06:54:47.944Z",
   "description": "Tabelas criadas em migration sem coluna deleted_at/archived_at e sem marcação soft-delete-exempt (política em docs/db/POLITICA_SOFT_DELETE.md).",
-  "tablesWithoutSoftDelete": 605,
+  "tablesWithoutSoftDelete": 612,
   "counts": {
     "supabase/migrations/20241231000000_saved_filters.sql": 1,
     "supabase/migrations/20241231000001_entity_versions.sql": 1,
@@ -300,6 +300,7 @@
     "supabase/migrations/20261231100000_promo_acessos.sql": 4,
     "supabase/migrations/20270101000000_promo_eventos.sql": 7,
     "supabase/migrations/20270101000100_promo_tarefas.sql": 21,
+    "supabase/migrations/20270103140000_promo_eventos_0_23_0.sql": 7,
     "supabase/migrations/20270101000200_promo_chaves_mestras.sql": 2,
     "supabase/migrations/20270101000400_quote_client_sends.sql": 1
   }
