@@ -83,7 +83,7 @@ export const publicKitQueryKey = (token: string) => ['public-kit', token] as con
 function isPublicKitPayload(value: unknown): value is PublicKitPayload {
   if (typeof value !== 'object' || value === null) return false;
   // GUARD: narrowing em vez de assercao, para nao inflar o ratchet de `as`.
-  const kit: unknown = Object.prototype.hasOwnProperty.call(value, 'kit')
+  const kit: unknown = Object.hasOwn(value, 'kit')
     ? (value as { kit?: unknown }).kit
     : undefined;
   return typeof kit === 'object' && kit !== null;
