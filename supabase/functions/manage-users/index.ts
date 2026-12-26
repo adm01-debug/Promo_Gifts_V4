@@ -3,7 +3,8 @@ import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts'
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { z } from "npm:zod@3.23.8";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
-import { safeJson } from "../_shared/json-parser.ts";
+import { compatErrorResponse, parseJsonBody } from "../_shared/contracts/legacy-compat.ts";
+import { zodErrorToFieldIssues } from "../_shared/contracts/errors.ts";
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
@@ -134,10 +135,18 @@ Deno.serve(async (req) => {
     }
 
     // Validate input with Zod
-    const rawBody = await safeJson(req);
-    const parsed = PayloadSchema.safeParse(rawBody);
+    const read = parseJsonBody(await req.text().catch(() => ""));
+    if (!read.ok) {
+      return compatErrorResponse(read.code, corsHeaders, { error: 'Dados inválidos' }, [], 'Dados inválidos');
+    }
+    const parsed = PayloadSchema.safeParse(read.body);
     if (!parsed.success) {
-      return jsonRes(corsHeaders, { error: 'Dados inválidos', details: parsed.error.flatten().fieldErrors }, 400);
+      return compatErrorResponse(
+        'validation_failed', corsHeaders,
+        { error: 'Dados inválidos', details: parsed.error.flatten().fieldErrors },
+        zodErrorToFieldIssues(parsed.error),
+        'Dados inválidos',
+      );
     }
 
     const payload = parsed.data;
