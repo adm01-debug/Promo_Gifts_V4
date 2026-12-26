@@ -10,6 +10,15 @@
 import type * as SentryNS from '@sentry/react';
 
 import { logger } from '@/lib/logger';
+import {
+  criarTetoPorSessao,
+  limparSpan,
+  mascararTexto,
+  mascararValor,
+  semQueryString,
+  semTextoDeTela,
+  cortarObjetoCopiado,
+} from '@/lib/sentryPrivacidade';
 type SentryModule = typeof SentryNS;
 
 let sentryRef: SentryModule | null = null;
@@ -33,8 +42,32 @@ interface BufferedMessage {
 // do Sentry terminar — sem este buffer elas eram drenadas e descartadas.
 const MESSAGE_BUFFER: BufferedMessage[] = [];
 
+/** Prefixo das métricas de navegação emitidas por `navigationMetrics`. */
+const PREFIXO_METRICA_NAV = 'nav.metric.';
+
+/**
+ * Métrica de navegação vai como MÉTRICA do Sentry, não como mensagem.
+ *
+ * Mensagem conta na cota de erros (5.000 por mês somando todos os sistemas no
+ * plano gratuito); métrica tem cota própria. Devolve `true` quando tratou.
+ */
+function enviarMetricaDeNavegacao(mod: SentryModule, item: BufferedMessage): boolean {
+  if (!item.message.startsWith(PREFIXO_METRICA_NAV)) return false;
+  const dados = item.tagsAndExtras ?? {};
+  const valor = dados.value;
+  if (typeof valor !== 'number' || !Number.isFinite(valor)) return true;
+  const attributes: Record<string, string> = {};
+  for (const chave of ['route', 'device', 'rating']) {
+    const v = dados[chave];
+    if (typeof v === 'string') attributes[chave] = v;
+  }
+  mod.metrics.distribution(item.message, valor, { attributes });
+  return true;
+}
+
 function sendMessageNow(mod: SentryModule, item: BufferedMessage): void {
   try {
+    if (enviarMetricaDeNavegacao(mod, item)) return;
     const tags: Record<string, string> = {};
     const extras: Record<string, unknown> = {};
     if (item.tagsAndExtras) {
@@ -126,18 +159,65 @@ function scrubRecoveryParamsFromQueryString(qs: string): string {
 }
 
 /**
+ * Tira e-mail, CPF, telefone e token de todo texto livre do evento. O Sentry é
+ * um serviço externo: só o erro técnico pode sair (decisão do dono, 25/12/2026).
+ */
+function mascararDadosPessoais(event: SentryNS.ErrorEvent): void {
+  if (event.extra) event.extra = cortarObjetoCopiado(event.extra);
+  if (event.transaction) event.transaction = mascararTexto(event.transaction);
+  if (typeof event.message === 'string') event.message = mascararTexto(event.message);
+  for (const exc of event.exception?.values ?? []) {
+    if (typeof exc.value === 'string') exc.value = mascararTexto(exc.value);
+    if (exc.mechanism?.data) {
+      exc.mechanism.data = mascararValor(exc.mechanism.data);
+    }
+  }
+  if (event.extra) event.extra = mascararValor(event.extra);
+  if (event.contexts) event.contexts = mascararValor(event.contexts);
+  if (event.tags) event.tags = mascararValor(event.tags);
+  if (event.user) {
+    // Só o identificador interno. Nome, e-mail e IP não saem.
+    event.user = event.user.id === undefined ? {} : { id: event.user.id };
+  }
+  for (const bc of event.breadcrumbs ?? []) {
+    if (typeof bc.message === 'string') bc.message = mascararTexto(bc.message);
+    if (bc.data) bc.data = mascararValor(bc.data);
+  }
+}
+
+/** Assinatura do evento para o teto por sessão: tipo + mensagem, sem pilha. */
+function assinaturaDoEvento(event: SentryNS.ErrorEvent): string {
+  const exc = event.exception?.values?.[0];
+  return `${exc?.type ?? ''}|${exc?.value ?? event.message ?? ''}`.slice(0, 300);
+}
+
+const cabeNoTetoDaSessao = criarTetoPorSessao();
+
+/**
+ * `beforeSend` completo: limpa o evento e aplica o teto por carregamento de
+ * página. Devolve `null` para descartar.
+ */
+export function prepararEvento(event: SentryNS.ErrorEvent): SentryNS.ErrorEvent | null {
+  const limpo = scrubBeforeSend(event);
+  return cabeNoTetoDaSessao(assinaturaDoEvento(limpo)) ? limpo : null;
+}
+
+/**
  * `beforeSend` do Sentry — remove headers sensíveis e params técnicos de
  * recovery antes do evento sair do browser. Exportado (não inline) para
  * ser testável isoladamente sem precisar mockar o SDK inteiro.
  */
 export function scrubBeforeSend(event: SentryNS.ErrorEvent): SentryNS.ErrorEvent {
+  mascararDadosPessoais(event);
   if (event.request?.headers) {
     delete (event.request.headers as Record<string, unknown>).authorization;
     delete (event.request.headers as Record<string, unknown>).cookie;
+    // O endereço de origem pode levar busca ou código na query.
+    Reflect.deleteProperty(event.request.headers, 'Referer');
   }
   if (event.request) {
     if (typeof event.request.url === 'string') {
-      event.request.url = scrubRecoveryParamsFromUrl(event.request.url);
+      event.request.url = mascararTexto(scrubRecoveryParamsFromUrl(event.request.url));
     }
     if (typeof event.request.query_string === 'string') {
       event.request.query_string = scrubRecoveryParamsFromQueryString(event.request.query_string);
@@ -230,17 +310,30 @@ async function loadSentry(): Promise<SentryModule | null> {
         // direto, que ao menos tenta. Em dev segue direto, como era antes.
         tunnel: import.meta.env.PROD ? '/api/monitoring' : undefined,
         tracesSampleRate: import.meta.env.PROD ? 0.1 : 0,
+        // Sem gravação de tela: o Sentry é serviço externo e a regra da casa é
+        // que nenhuma informação de pessoa sai do sistema (dono, 25/12/2026).
+        // A integração de replay não é carregada; as taxas ficam em 0 por garantia.
         replaysSessionSampleRate: 0,
-        // Onda 5: aprovado por Joaquim — replay 100% quando dá erro
-        replaysOnErrorSampleRate: import.meta.env.PROD ? 1.0 : 0,
+        replaysOnErrorSampleRate: 0,
+        // GUARD: a partir do SDK 11 a coleta vem LIGADA por padrão (IP do
+        // usuário, cookies, cabeçalhos, corpo e query string das requisições).
+        // Aqui cada categoria é desligada às claras. Não remover.
+        dataCollection: {
+          userInfo: false,
+          cookies: false,
+          // Só o navegador e o sistema de quem teve o erro (ajuda a reproduzir).
+          httpHeaders: { allow: ['user-agent'] },
+          httpBodies: [],
+          urlQueryParams: false,
+          graphQL: { document: false, variables: false },
+          genAI: { inputs: false, outputs: false },
+          mcp: { inputs: false, outputs: false },
+          databaseQueryData: false,
+          queues: false,
+          stackFrameVariables: false,
+        },
         integrations: [
           mod.browserTracingIntegration(),
-          // LGPD: mascarar todo texto + inputs, não enviar imagens/vídeos
-          mod.replayIntegration({
-            maskAllText: true,
-            maskAllInputs: true,
-            blockAllMedia: true,
-          }),
           // Onda 5: captura console.error automaticamente
           // (logger.error → console.error → GlitchTip)
           mod.captureConsoleIntegration({ levels: ['error'] }),
@@ -259,7 +352,31 @@ async function loadSentry(): Promise<SentryModule | null> {
           /extension:\/\//,
           /moz-extension:\/\//,
         ],
-        beforeSend: scrubBeforeSend,
+        // Erro que nasce em extensão do navegador não é defeito nosso.
+        denyUrls: [
+          /^chrome-extension:\/\//,
+          /^moz-extension:\/\//,
+          /^safari(-web)?-extension:\/\//,
+        ],
+        beforeSend: prepararEvento,
+        // Spans de desempenho não passam pelo beforeSend: limpeza própria.
+        beforeSendSpan: (span) => limparSpan(span),
+        beforeBreadcrumb(breadcrumb) {
+          if (typeof breadcrumb.message === 'string') {
+            const texto = breadcrumb.category?.startsWith('ui.')
+              ? semTextoDeTela(breadcrumb.message)
+              : breadcrumb.message;
+            breadcrumb.message = mascararTexto(texto);
+          }
+          // Chamada ao banco leva o filtro na query (`?nome=ilike.*maria*`).
+          if (
+            (breadcrumb.category === 'fetch' || breadcrumb.category === 'xhr') &&
+            typeof breadcrumb.data?.url === 'string'
+          ) {
+            breadcrumb.data.url = semQueryString(breadcrumb.data.url);
+          }
+          return breadcrumb;
+        },
       });
       initialized = true;
 
@@ -326,10 +443,12 @@ export function captureException(error: Error, context?: Record<string, unknown>
 
 export function setSentryUser(user: { id: string; email?: string } | null): void {
   if (!shouldLoadSentry()) return;
+  // Só o identificador interno sai; e-mail fica no sistema.
+  const semEmail = user ? { id: user.id } : null;
   if (sentryRef && initialized) {
-    sentryRef.setUser(user);
+    sentryRef.setUser(semEmail);
   } else {
-    bufferedUser = user;
+    bufferedUser = semEmail;
     void loadSentry();
   }
 }
