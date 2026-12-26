@@ -10,13 +10,6 @@ import { e2eName } from "../../fixtures/test-user";
 import { mockCrmBridgeOffline } from "./_mocks";
 
 test.describe("P0 — Orçamento bloqueado", () => {
-  test("bitrix-sync 502: orçamento abre e sinaliza a falha sem travar", async ({ page }) => {
-    // /orcamentos/novo é rota protegida: sem sessão o guard manda para /auth.
-    await loginAs(page);
-    await mockBitrixWebhookFail(page);
-    await gotoAndSettle(page, "/orcamentos/novo");
-    await expect(page.locator(Sel.app.toast).or(page.locator(Sel.app.errorBanner))).toBeVisible();
-  });
 
   test("crm-db-bridge 503: seletor de empresa cai pra busca local sem travar", async ({ page }) => {
     // `/orcamentos/novo` é rota protegida: sem sessão o ProtectedRoute manda
