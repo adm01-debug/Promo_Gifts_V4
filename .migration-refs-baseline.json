@@ -1802,10 +1802,6 @@
       "ref": "supabase/migrations/004_notification_functions.sql"
     },
     {
-      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
-      "ref": "supabase/migrations/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql"
-    },
-    {
       "file": "docs/prompts/magazine-module-implementation-prompt.md",
       "ref": "qa/migrations-draft/2026-07-12_magazine_reader_state.sql"
     },
