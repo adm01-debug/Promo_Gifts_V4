@@ -43,12 +43,25 @@ oficial do ecossistema).
 
 ## 3. Estado de cada etapa (medido na `main` em 21/12/2026)
 
+> **Remedido em 24/12/2026 (pós-rebase `6c029e60cd`):** E5 está **completo** —
+> `bitrix-sync`, `sync-quote-bitrix` e `quote-sync` não existem mais em
+> `supabase/functions/`; só sobrevive `quote-sync-promo-champions`, que é o
+> substituto. E3/E4 passam a **feito** pela #5792 — o que resta de `BITRIX24_*`
+> é a **chave do cofre**, não a tela.
+>
+> `quotes.synced_to_bitrix` **não é resíduo a apagar**: `20261221120000_crm_deals_quote_sync.sql:315`
+> documenta que a coluna é *"mantida como espelho de 'sincronizado com o CRM'"* e é
+> escrita pela `fn_sync_quote_to_crm` do **CRM interno**, não pelo Bitrix. A fonte
+> nova é `quotes.crm_deal_id` + `crm_synced_at`. Há **93 referências** a
+> `synced_to_bitrix` e 54 a `bitrix_id` no código: removê-las seria DDL destrutivo
+> com perda funcional zero ganho. Ficam.
+
 | Etapa | O que | Estado | Evidência |
 |---|---|---|---|
 | E1 | Aba de conexão do **Promo Champions** no `/admin/conexoes` | ✅ feito | `src/components/admin/connections/PromoChampionsTab.tsx` existe e está roteada em `AdminConexoesPage.tsx` (montagem da aba + `connections-hub` da página) |
 | E2 | Teste de conexão do Champions no lugar do Bitrix | ✅ feito | `supabase/functions/_shared/connection-test-runner.ts` trata `promo_champions`; `connection-tester/index.ts` repassa o tipo |
-| E3 | Remover `BITRIX24_*` de `ALLOWED_SECRETS`, da UI e dos validadores | 🟡 em PR | #5699 (`feat/bitrix-e3-e4-secrets`) — remove de `secretWhitelist.ts`, `secrets-manager/index.ts` e apaga `Bitrix24Tab.tsx` |
-| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | 🟡 em PR | #5699 — mesma PR |
+| E3 | Remover `BITRIX24_*` **da UI de configuração** (aba do `/admin/conexoes`) | ✅ feito | #5792 — `TabsTrigger`/`TabsContent` `bitrix24` e `Bitrix24Tab.tsx` (196 linhas, órfão, sem teste) removidos. A **chave** `bitrix24` em `keysValidationGroups.ts`/`secretValidators.ts` foi preservada de propósito: o secret ainda existe no banco e apagar a validação quebraria a tela de conexões |
+| E4 | Remover CSP `*.bitrix24.com(.br)` de `vercel.json`/`public/_headers` | ✅ feito | #5792 — `connect-src` sem os 2 hosts nos dois arquivos (que devem espelhar um ao outro); `grep bitrix24` = 0 em ambos |
 | E5 | Remover `sync-quote-bitrix`, `quote-sync`/`testWebhookConnection` e `bitrix-sync` | ✅ feito | as três funções **não existem mais** em `supabase/functions/`; `QuoteCrmSync.ts` registra a troca pelo CRM interno |
 | E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | 🟡 em PR | #5700 (`20261227120000_bitrix_tabelas_congeladas.sql`). **Em produção essas tabelas não existem** (`information_schema.tables` com `bitrix%` retornou 0 linhas), então a migration é inócua lá e só protege ambientes que ainda as tenham |
 | E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem par no Champions | ✅ feito (leitura em produção, 21/12/2026) | `quotes`: 8 linhas, **0** com `synced_to_bitrix=true`. Nada a migrar |
