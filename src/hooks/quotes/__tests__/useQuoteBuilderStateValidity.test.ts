@@ -18,7 +18,11 @@ describe('syncValidityDaysFromDate', () => {
 
   it('data que bate com um preset devolve o preset', () => {
     expect(syncValidityDaysFromDate(emDias(7))).toBe('7');
-    expect(syncValidityDaysFromDate(emDias(30))).toBe('30');
+    expect(syncValidityDaysFromDate(emDias(3))).toBe('3');
+  });
+
+  it('data acima do teto de 7 dias devolve o teto', () => {
+    expect(syncValidityDaysFromDate(emDias(30))).toBe('7');
   });
 
   it('data fora dos presets devolve vazio', () => {
