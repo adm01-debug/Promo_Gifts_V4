@@ -21,7 +21,6 @@ import {
   Copy,
   FileText,
   AlertTriangle,
-  AlertCircle,
 } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -89,6 +88,7 @@ import {
 } from '@/lib/carts/shipping-deadline';
 import { useListUrlState } from '@/hooks/common/useListUrlState';
 import { Clickable } from '@/components/shared/Clickable';
+import { CartsLoadErrorBanner } from './CartsLoadErrorBanner';
 
 type StatusFilter = CartStatus | 'all';
 type SortKey = 'deadline-asc' | 'deadline-desc' | 'items-desc' | 'recent' | 'value-desc';
@@ -649,20 +649,7 @@ function CartsListContent() {
       </div>
 
       {isError ? (
-        <div
-          role="alert"
-          data-testid="app-error-banner"
-          className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"
-        >
-          <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 text-destructive" />
-          <div className="space-y-1">
-            <p className="font-medium text-foreground">N?o foi poss?vel carregar seus carrinhos</p>
-            <p className="text-muted-foreground">
-              A conex?o com o servidor falhou. Os carrinhos continuam salvos ? tente recarregar a
-              p?gina em instantes.
-            </p>
-          </div>
-        </div>
+        <CartsLoadErrorBanner />
       ) : isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
