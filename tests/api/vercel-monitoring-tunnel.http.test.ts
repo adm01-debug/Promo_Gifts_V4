@@ -15,7 +15,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import monitoringHandler from '../../api/monitoring';
 
 const ENVELOPE = [
-  JSON.stringify({ event_id: 'abc', dsn: 'https://k@erros.atomicabr.com.br/4' }),
+  JSON.stringify({
+    event_id: 'abc',
+    dsn: 'https://k@o4511422295179264.ingest.de.sentry.io/4512662279684176',
+  }),
   JSON.stringify({ type: 'event' }),
   JSON.stringify({ message: 'boom' }),
 ].join('\n');

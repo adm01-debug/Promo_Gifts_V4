@@ -86,6 +86,24 @@ describe('scrubBeforeSend', () => {
     expect(headers['x-request-id']).toBe('r1');
   });
 
+  it('tira e-mail, CPF e telefone do texto do erro, dos extras e dos breadcrumbs, e deixa só o id do usuário', () => {
+    const event = baseEvent({
+      message: 'falha ao salvar maria@cliente.com.br',
+      exception: { values: [{ type: 'Error', value: 'cpf 123.456.789-09 recusado' }] },
+      extra: { contato: '(11) 98765-4321' },
+      user: { id: 'u1', email: 'maria@cliente.com.br', ip_address: '10.0.0.1' },
+      breadcrumbs: [{ category: 'console', message: 'cliente joao@x.com' }],
+    });
+
+    const out = scrubBeforeSend(event);
+
+    expect(out.message).toBe('falha ao salvar [email]');
+    expect(out.exception!.values![0].value).toBe('cpf [cpf] recusado');
+    expect(out.extra).toEqual({ contato: '[telefone]' });
+    expect(out.user).toEqual({ id: 'u1' });
+    expect(out.breadcrumbs![0].message).toBe('cliente [email]');
+  });
+
   it('não quebra quando o evento não tem request nem breadcrumbs', () => {
     const event = baseEvent();
     expect(() => scrubBeforeSend(event)).not.toThrow();
