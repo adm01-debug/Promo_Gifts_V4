@@ -22,6 +22,7 @@ const mock = Deno.serve({ port: 0, onListen: () => {} }, async (req) => {
   if (pathname === "/rest/v1/rpc/check_edge_rate_limit") {
     return json([{ allowed: true, remaining: 9, reset_at: new Date(Date.now() + 6e4).toISOString() }]);
   }
+  if (pathname === "/rest/v1/rpc/audit_rls_matrix") return json([]);
   // Cofre vazio: as funções caem no valor de ambiente.
   if (pathname === "/rest/v1/rpc/get_edge_function_secret") return json(null);
   if (pathname.startsWith("/rest/v1/rpc/")) return json(true);
@@ -218,4 +219,41 @@ test("contrato de erro: validate-access", async (t) => {
   await t.step("campo com tipo errado é ignorado", async () => {
     assertEquals((await call(handler, '{"ip":1}')).res.status, 200);
   });
+});
+
+const get = (handler: Handler, query: string) =>
+  handler(new Request(`http://edge.local/fn${query}`, { headers: { Authorization: `Bearer ${TOKEN}` } }));
+
+test("contrato de erro: rls-matrix-export (query)", async (t) => {
+  const handler = await load("rls-matrix-export");
+  await t.step("formato desconhecido ou vazio → 422", async () => {
+    for (const query of ["?format=xml", "?format="]) {
+      const res = await get(handler, query);
+      const body = await res.json();
+      assertEquals(res.status, 422, `${query} → ${JSON.stringify(body)}`);
+      assertEquals(body.code, "validation_failed");
+      assertEquals(body.error, "invalid_format");
+      assertEquals(body.fields[0].path, "format");
+    }
+  });
+  await t.step("csv, pdf e ausente → 200", async () => {
+    for (const query of ["", "?format=csv", "?format=PDF"]) {
+      const res = await get(handler, query);
+      await res.text();
+      assertEquals(res.status, 200, query);
+    }
+  });
+});
+
+// `health-check` é sonda pública de disponibilidade: parâmetro torto não pode virar 4xx,
+// senão o monitor acusa queda que não existe.
+test("health-check ignora query inválida", async () => {
+  const handler = await load("health-check");
+  const expected = (await get(handler, "")).status;
+  for (const query of ["?fresh=", "?fresh=abc", "?zz=1"]) {
+    const res = await get(handler, query);
+    await res.text();
+    assertEquals(res.status, expected, query);
+    assert(res.status < 400 || res.status >= 500, `${query} → ${res.status}`);
+  }
 });
