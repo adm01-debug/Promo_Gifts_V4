@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1113)",
+   "src/components (1114)",
    "src/pages (246)",
    "recovery/src-legacy (100)"
   ],
@@ -24,7 +24,7 @@
   ],
   "testes": [
    "tests/ (1164)",
-   "co-localizado (__tests__) (1150)",
+   "co-localizado (__tests__) (1151)",
    "e2e/ (643)"
   ],
   "edge_functions": "supabase/functions",
@@ -49,7 +49,7 @@
  },
  "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1480)"
+  ".tsx (1481)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(bi): liga a secao de oportunidades perdidas no painel comercial (5917)",
+   "fix(e2e): login repete uma vez quando o gateway de auth cai (5912)",
    "fix(e2e): login automatico deixa de poluir o painel de seguranca (5910)",
    "chore(eventos): agenda o despachante no pg_cron (5904)",
-   "fix(ci): destrava Gate 1.3 da main (baseline + catálogo acompanham o código) (#5938)",
-   "docs(edge-deploy-log): recibo do deploy — run 51790274752 (#5908)",
-   "fix(db): destinos champions e singu saem do project-ref literal e usam placeholder inativo (#5907)"
+   "fix(ci): destrava Gate 1.3 da main (baseline + catálogo acompanham o código) (#5938)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

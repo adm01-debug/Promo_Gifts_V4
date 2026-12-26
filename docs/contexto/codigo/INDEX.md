@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `17d49fce9ea07fb20b68067e8a4eb8341f259c27` (2026-12-26T09:23:32-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e de hora em hora pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `da7930e01a04f53306cbab68817e06cf062adbbe` (2026-12-26T09:23:40-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (6155), SQL (4230), Markdown (1748), JavaScript (478), JSON (168), YAML (122), Shell (34), Python (32)
+- linguagens: TypeScript (6157), SQL (4230), Markdown (1748), JavaScript (478), JSON (168), YAML (122), Shell (34), Python (32)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 13263 |
-| arquivos_codigo | 6660 |
-| linhas_codigo | 1215528 |
+| arquivos_total | 13265 |
+| arquivos_codigo | 6662 |
+| linhas_codigo | 1215787 |
 | rotas | 179 |
 | rotas_http_backend | 13 |
 | vistas_por_id | 0 |
 | itens_menu | 225 |
 | modulos | 204 |
-| componentes | 1480 |
+| componentes | 1481 |
 | hooks | 808 |
 | edge_functions | 116 |
 | tabelas | 658 |
 | migrations | 3469 |
 | cron_jobs | 195 |
-| testes | 3200 |
+| testes | 3201 |
 | workflows | 94 |
 | scripts | 306 |
 | docs_md | 1748 |
 
 ## Onde ficam as coisas
 - telas: src/pages (151), src/components (3), api/health.ts (1)
-- componentes: src/components (1113), src/pages (246), recovery/src-legacy (100)
+- componentes: src/components (1114), src/pages (246), recovery/src-legacy (100)
 - hooks: src/hooks (458), recovery/src-legacy (196), src/components (87)
 - servicos_logica: src/lib (345), src/utils (35), src/services (27)
-- testes: tests/ (1164), co-localizado (__tests__) (1150), e2e/ (643)
+- testes: tests/ (1164), co-localizado (__tests__) (1151), e2e/ (643)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci-local (11), scripts/replay-migration-chain (8), scripts/lib (7)
@@ -87,7 +87,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/favorites | 0 | 0 | 13 | 282 | 4 | 45 |
 | components/filters | 0 | 0 | 22 | 283 | 4 | 46 |
 | components/freight-plan | 0 | 0 | 8 | 18 | 0 | 10 |
-| components/intelligence | 0 | 0 | 27 | 303 | 4 | 49 |
+| components/intelligence | 0 | 0 | 28 | 303 | 4 | 49 |
 | components/inventory | 0 | 0 | 48 | 339 | 5 | 56 |
 | components/kit-builder | 0 | 0 | 55 | 334 | 4 | 61 |
 | components/kit-library | 0 | 0 | 10 | 33 | 0 | 10 |
@@ -726,22 +726,22 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 8 — ex.: scripts/ai-context/cenarios.mjs:102, src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx:9, src/integrations/supabase/client.ts:27
 
 ## Grafo de código (graphify)
-- 59199 nós · 100956 arestas · 3134 comunidades · grafo do commit `17d49fce`
-- comunidades maiores: vitest (801), ref_hooks (622), @tanstack/react-query (574), ref_node_child_process (550), react (531), ref_components (501), @testing-library/react (473), ref_node_fs (453), ref_utils (404), ref_pages (387), scripts (330), nav.ts (311)
+- 59205 nós · 100969 arestas · 3286 comunidades · grafo do commit `da7930e0`
+- comunidades maiores: ref_components (914), vitest (810), ref_integrations (780), @tanstack/react-query (574), react-router-dom (560), ref_node_child_process (537), ref_hooks (500), ref_node_fs (488), @testing-library/react (481), ref_types (434), sonner (419), react (411)
 - símbolos mais chamados: gotoAndSettle() (e2e/helpers/nav.ts), re (?), json (?), q() (scripts/supabase_snapshot/snapshot.py), analyze() (tests/scripts/test_personalization_artifact_diagnostics.py), outer() (tests/scripts/test_personalization_artifact_diagnostics.py), concludeCheck() (scripts/check-result-contract.mjs), subprocess (?), querySupabaseReadOnly() (scripts/supabase-read-only-query.mjs), useExternalDatabase() (recovery/src-legacy/src/hooks/useExternalDatabase.ts), loginAs() (e2e/helpers/auth.ts), inner() (tests/scripts/test_personalization_artifact_diagnostics.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/MIGRATIONS_SYNC_LOG.md (88)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (62)
-- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (40)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md (61)
+- docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md (39)
 - package.json (16)
 - package-lock.json (14)
 - src/integrations/supabase/types.ts (9)
 - src/tests/orphan-mounts.test.ts (9)
 - audit/supabase-reference-catalog.temporary.json (8)
 - docs/coordenacao/conflitos-semanticos.md (8)
-- supabase/functions/_shared/edge-authz-manifest.ts (8)
+- supabase/functions/_shared/edge-authz-manifest.ts (7)
 - src/lib/rbac/route-matrix.ts (6)
 - supabase/baseline/20261224231000_cron_jobs.json (6)
 - CHANGELOG.md (5)
@@ -1351,6 +1351,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.29.1](https://github.com/adm01-debug/Promo_Gifts_V4/compare/gifts-store-v1.29.0...gifts-store-v1.29.1) (2026-12-14)
 
 ## Últimos commits
+- 2026-12-26 `da7930e0` feat(bi): liga a secao de oportunidades perdidas no painel comercial (5917)
+- 2026-12-26 `34ca36fc` fix(e2e): login repete uma vez quando o gateway de auth cai (5912)
 - 2026-12-26 `17d49fce` fix(e2e): login automatico deixa de poluir o painel de seguranca (5910)
 - 2026-12-26 `2927890d` chore(eventos): agenda o despachante no pg_cron (5904)
 - 2026-12-26 `7ecbe969` fix(ci): destrava Gate 1.3 da main (baseline + catálogo acompanham o código) (#5938)
@@ -1364,8 +1366,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-25 `b9b3ffc4` fix(db): duas migrations nao aplicavam em producao (#5898)
 - 2026-12-25 `efd99652` feat(colecoes): resgata compartilhamento publico de colecao (#5592/#5815) (#5880)
 - 2026-12-25 `08a2b671` fix(db): rotinas que falhavam em silencio e leitura SPOT sem timeout (#5886)
-- 2026-12-25 `5aef65a0` ci(deploy-gates): liga as 10 suites SQL ao gate de deploy (#5887)
-- 2026-12-25 `64f1b984` feat(eventos): barramento de eventos com inbox e despachante (#5790) (#5884)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1480,
+ "total": 1481,
  "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -10839,6 +10839,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/intelligence/Opportunities.tsx",
+   "exports": [
+    "Opportunities"
+   ],
+   "export_default": null,
+   "linhas": 126,
+   "dominio": "components/intelligence",
+   "hooks_locais": [
+    "useOpportunities"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/intelligence/ProductRankingSearch.tsx",
    "exports": [
     "ProductRankingSearch"
@@ -18850,7 +18866,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 600,
+   "usado_por": 601,
    "orfao": false
   },
   {
@@ -18919,7 +18935,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 461,
+   "usado_por": 462,
    "orfao": false
   },
   {
@@ -19546,7 +19562,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 307,
+   "usado_por": 308,
    "orfao": false
   },
   {
@@ -21674,7 +21690,7 @@
     "CommercialIntelligencePage"
    ],
    "export_default": "CommercialIntelligencePage",
-   "linhas": 340,
+   "linhas": 353,
    "dominio": "pages/bi",
    "hooks_locais": [
     "useCommercialKPIs",

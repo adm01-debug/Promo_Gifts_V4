@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "17d49fce9ea07fb20b68067e8a4eb8341f259c27",
+  "commit": "da7930e01a04f53306cbab68817e06cf062adbbe",
   "branch": "main",
-  "data_commit": "2026-12-26T09:23:32-03:00",
+  "data_commit": "2026-12-26T09:23:40-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "da7930e0",
+    "data": "2026-12-26",
+    "assunto": "feat(bi): liga a secao de oportunidades perdidas no painel comercial (5917)"
+   },
+   {
+    "sha": "34ca36fc",
+    "data": "2026-12-26",
+    "assunto": "fix(e2e): login repete uma vez quando o gateway de auth cai (5912)"
+   },
    {
     "sha": "17d49fce",
     "data": "2026-12-26",
@@ -121,19 +131,9 @@
     "sha": "1b5c3e25",
     "data": "2026-12-25",
     "assunto": "fix(docs): destrava Gate 1 — 8 referências quebradas de migration na main (#5829)"
-   },
-   {
-    "sha": "48c5872a",
-    "data": "2026-12-25",
-    "assunto": "docs(plano): plano de 200 etapas a partir das auditorias planejado x não executado (#5819)"
-   },
-   {
-    "sha": "b7530b5b",
-    "data": "2026-12-25",
-    "assunto": "docs(audit): auditoria técnica round 4 (25/12/2026), nota 4,9 (#5814)"
    }
   ],
-  "arquivos_mudados_7d": 392,
+  "arquivos_mudados_7d": 395,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -157,11 +157,11 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 138
+    "mudancas": 136
    },
    {
     "pasta": "tests/edge-functions/live",
-    "mudancas": 135
+    "mudancas": 129
    },
    {
     "pasta": "src/pages/admin",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 107
+    "mudancas": 105
    },
    {
     "pasta": "src/hooks/admin",
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 62
+    "mudancas": 61
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 40
+    "mudancas": 39
    },
    {
     "arquivo": "package.json",
@@ -235,7 +235,7 @@
    },
    {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
@@ -259,10 +259,6 @@
    },
    {
     "arquivo": "src/routes/public-routes.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "tests/edge-functions/live/descriptors.ts",
     "mudancas": 5
    },
    {
@@ -296,6 +292,10 @@
    {
     "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
     "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/public/QuoteApprovalPage.tsx",
+    "mudancas": 4
    }
   ],
   "autores_30d": [
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13263,
-  "arquivos_codigo": 6660,
-  "linhas_codigo": 1215528,
+  "arquivos_total": 13265,
+  "arquivos_codigo": 6662,
+  "linhas_codigo": 1215787,
   "rotas": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 225,
   "modulos": 204,
-  "componentes": 1480,
+  "componentes": 1481,
   "hooks": 808,
   "edge_functions": 116,
   "tabelas": 658,
   "migrations": 3469,
   "cron_jobs": 195,
-  "testes": 3200,
+  "testes": 3201,
   "workflows": 94,
   "scripts": 306,
   "docs_md": 1748
@@ -588,7 +588,7 @@
   },
   "e2e/helpers": {
    "arquivos": 39,
-   "linhas": 5515
+   "linhas": 5552
   },
   "e2e/initial-load.spec.ts": {
    "arquivos": 1,
@@ -2003,8 +2003,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1775,
-   "linhas": 334812
+   "arquivos": 1777,
+   "linhas": 335021
   },
   "src/config": {
    "arquivos": 1,
@@ -2048,7 +2048,7 @@
   },
   "src/pages": {
    "arquivos": 494,
-   "linhas": 105328
+   "linhas": 105341
   },
   "src/routes": {
    "arquivos": 19,

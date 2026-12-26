@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "17d49fce9ea07fb20b68067e8a4eb8341f259c27",
+  "sha": "da7930e01a04f53306cbab68817e06cf062adbbe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-26 12:26 UTC",
-  "files_total": 13196,
-  "code_files": 10887,
-  "code_lines": 1558661
+  "generated_at": "2026-12-26 12:36 UTC",
+  "files_total": 13198,
+  "code_files": 10889,
+  "code_lines": 1558920
  },
  "version": "1.3.2",
- "facts_hash": "c157e14b2696bc88",
+ "facts_hash": "fc1027d49a46451f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1191,7 +1191,7 @@
   "languages": {
    ".sql": 4230,
    ".ts": 3708,
-   ".tsx": 2447,
+   ".tsx": 2449,
    ".mjs": 471,
    ".py": 32,
    ".js": 7
@@ -140422,7 +140422,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2060,
+  "components_count": 2062,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -145555,7 +145555,7 @@
   {
    "module": "e2e",
    "files": 644,
-   "lines": 78695,
+   "lines": 78732,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -146263,8 +146263,8 @@
   },
   {
    "module": "src/components",
-   "files": 1775,
-   "lines": 334811,
+   "files": 1777,
+   "lines": 335020,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -147207,7 +147207,7 @@
   {
    "module": "src/pages",
    "files": 494,
-   "lines": 105328,
+   "lines": 105341,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -172416,6 +172416,10 @@
    {
     "file": "src/components/intelligence/MarketIntelligenceChart.tsx",
     "text": "FIX 2026-08-15: Badge (renderiza <div>) não pode ficar dentro de"
+   },
+   {
+    "file": "src/components/intelligence/Opportunities.tsx",
+    "text": "* A regra de negócio já estava pronta em `fetchOpportunities`"
    },
    {
     "file": "src/components/intelligence/RankingFilterToolbar.tsx",
@@ -225652,6 +225656,14 @@
     "line": "const getBarOpacity = (i: number) => Math.max(1 - i * 0.06, 0.35);"
    },
    {
+    "file": "src/components/intelligence/Opportunities.tsx",
+    "line": "* conversão abaixo de 60%, ordenado por `opportunityScore` (quanto menor a conversão e"
+   },
+   {
+    "file": "src/components/intelligence/Opportunities.tsx",
+    "line": "/** Conversão de 0% é o caso mais grave; acima de 20% ainda é só \"abaixo da média\". */"
+   },
+   {
     "file": "src/components/intelligence/SegmentAnalysis.tsx",
     "line": "const getOpacity = (i: number) => Math.max(1 - i * 0.08, 0.4);"
    },
@@ -242412,6 +242424,30 @@
    {
     "file": "src/components/intelligence/__tests__/MarketIntelligenceChart.test.tsx",
     "name": "renderiza o insight de pico sem sufixo demo"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/Opportunities.test.tsx",
+    "name": "Opportunities"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/Opportunities.test.tsx",
+    "name": "repassa a janela e os três filtros para o hook"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/Opportunities.test.tsx",
+    "name": "lista cada produto com conversão, volume e motivo"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/Opportunities.test.tsx",
+    "name": "sem SKU não renderiza parênteses vazios"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/Opportunities.test.tsx",
+    "name": "carregando mostra esqueleto, não a lista"
+   },
+   {
+    "file": "src/components/intelligence/__tests__/Opportunities.test.tsx",
+    "name": "lista vazia explica que não há conversão baixa no período"
    },
    {
     "file": "src/components/intelligence/__tests__/TopClientsSegmentAnalysis.test.tsx",
@@ -432521,7 +432557,7 @@
   },
   "e2e/helpers/auth.ts": {
    "path": "e2e/helpers/auth.ts",
-   "lines": 359,
+   "lines": 396,
    "exports": [
     "interface LoginCreds",
     "type Role",
@@ -432570,6 +432606,7 @@
     "* Quando true, espera permanecer em /login (validação/erro). */",
     "tela — o limite global dos demais continua 120 s.",
     "roles válidos. Consulta a edge real e neutraliza somente esse motivo;",
+    "Duas tentativas no máximo, e a segunda SÓ quando a primeira caiu por falha de",
     "visita rápida à home não deve cair em tela de auth nem exibir o form."
    ],
    "temporal": [
@@ -468316,6 +468353,20 @@
    ],
    "doc": "MarketIntelligenceInsightsCard — narrativa em IA dos dados do dashboard de Inteligência de Mercado. Consome a edge function `market-intelligence-insights` (Lovable AI). Controles de foco: permite direcionar a \"próxima ação\" para conversão, ticket médio ou ruptura/estoque. O foco entra na cache key d …"
   },
+  "src/components/intelligence/Opportunities.tsx": {
+   "path": "src/components/intelligence/Opportunities.tsx",
+   "lines": 126,
+   "exports": [
+    "function Opportunities"
+   ],
+   "rule_comments": [
+    "* A regra de negócio já estava pronta em `fetchOpportunities`"
+   ],
+   "percents": [
+    "* conversão abaixo de 60%, ordenado por `opportunityScore` (quanto menor a conversão e",
+    "/** Conversão de 0% é o caso mais grave; acima de 20% ainda é só \"abaixo da média\". */"
+   ]
+  },
   "src/components/intelligence/ProductRankingSearch.tsx": {
    "path": "src/components/intelligence/ProductRankingSearch.tsx",
    "lines": 231,
@@ -468642,6 +468693,19 @@
     "mantém o estado de erro quando a RPC falha",
     "MarketIntelligenceChart — com dados reais",
     "renderiza o insight de pico sem sufixo demo"
+   ]
+  },
+  "src/components/intelligence/__tests__/Opportunities.test.tsx": {
+   "path": "src/components/intelligence/__tests__/Opportunities.test.tsx",
+   "lines": 83,
+   "is_test": true,
+   "tests": [
+    "Opportunities",
+    "repassa a janela e os três filtros para o hook",
+    "lista cada produto com conversão, volume e motivo",
+    "sem SKU não renderiza parênteses vazios",
+    "carregando mostra esqueleto, não a lista",
+    "lista vazia explica que não há conversão baixa no período"
    ]
   },
   "src/components/intelligence/__tests__/TopClientsSegmentAnalysis.test.tsx": {
@@ -526945,7 +527009,7 @@
   },
   "src/pages/bi/CommercialIntelligencePage.tsx": {
    "path": "src/pages/bi/CommercialIntelligencePage.tsx",
-   "lines": 340,
+   "lines": 353,
    "exports": [
     "function CommercialIntelligencePage"
    ],
@@ -599388,10 +599452,30 @@
   }
  },
  "git": {
-  "sha": "17d49fce9ea07fb20b68067e8a4eb8341f259c27",
+  "sha": "da7930e01a04f53306cbab68817e06cf062adbbe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "da7930e",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "feat(bi): liga a secao de oportunidades perdidas no painel comercial (5917)",
+    "files": [
+     "src/components/intelligence/Opportunities.tsx",
+     "src/components/intelligence/__tests__/Opportunities.test.tsx",
+     "src/pages/bi/CommercialIntelligencePage.tsx"
+    ]
+   },
+   {
+    "sha": "34ca36f",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): login repete uma vez quando o gateway de auth cai (5912)",
+    "files": [
+     "e2e/helpers/auth.ts"
+    ]
+   },
    {
     "sha": "17d49fc",
     "date": "2026-12-26",
@@ -599858,30 +599942,16 @@
      "src/components/pricing/simulator/utils.ts",
      "src/tests/orphan-mounts.test.ts"
     ]
-   },
-   {
-    "sha": "3b38e48",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "ci(ci): PR de docs sem 11 jobs e sem E2E critico duplicado (#5784)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
-   },
-   {
-    "sha": "ce0d3eb",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "chore(ci): deploy de edge aceita várias funções com uma aprovação (#5776)",
-    "files": [
-     ".github/workflows/deploy-edge-functions.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
     5
+   ],
+   [
+    "e2e/helpers/auth.ts",
+    2
    ],
    [
     ".file-size-baseline.json",
@@ -599953,10 +600023,6 @@
    ],
    [
     "src/routes/__tests__/magazine-print-public.integration.test.tsx",
-    2
-   ],
-   [
-    "src/routes/lazy-pages.ts",
     2
    ]
   ]
