@@ -105,23 +105,26 @@ function TabFallback() {
   );
 }
 
-const VALID_TABS = [
-  'products',
-  'suppliers',
-  'caixas',
-  'categorias',
-  'ramos',
-  'classificacao',
-  'personalizacao',
-  'badges',
+const TABS = [
+  { value: 'products', label: 'Produtos', Icon: Package },
+  { value: 'suppliers', label: 'Fornecedores', Icon: Truck },
+  { value: 'caixas', label: 'Caixas de transporte', Icon: Boxes },
+  { value: 'categorias', label: 'Categorias', Icon: FolderTree },
+  { value: 'ramos', label: 'Ramos de atividade', Icon: Building2 },
+  { value: 'classificacao', label: 'Classificação', Icon: Sparkles },
+  { value: 'personalizacao', label: 'Personalização', Icon: Palette },
+  { value: 'badges', label: 'Badges', Icon: Tags },
+  { value: 'eco-materials', label: 'Materiais ecológicos', Icon: Leaf },
+  { value: 'atributos', label: 'Atributos', Icon: ListTree },
+  { value: 'qualidade', label: 'Qualidade', Icon: ClipboardCheck },
+  { value: 'cadernos', label: 'Cadernos', Icon: BookOpen },
+  { value: 'busca-foto', label: 'Busca por foto', Icon: Camera },
 ] as const;
 
 export default function AdminCadastrosPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const activeTab = (VALID_TABS as readonly string[]).includes(tabParam ?? '')
-    ? tabParam
-    : 'products';
+  const activeTab = TABS.some((tab) => tab.value === tabParam) ? tabParam : 'products';
 
   const handleTabChange = (value: string) => {
     setSearchParams({ tab: value }, { replace: true });
@@ -155,58 +158,12 @@ export default function AdminCadastrosPage() {
 
         <Tabs value={activeTab ?? undefined} onValueChange={handleTabChange} className="space-y-4">
           <TabsList>
-            <TabsTrigger value="products" className="gap-2">
-              <Package className="h-4 w-4" />
-              Produtos
-            </TabsTrigger>
-            <TabsTrigger value="suppliers" className="gap-2">
-              <Truck className="h-4 w-4" />
-              Fornecedores
-            </TabsTrigger>
-            <TabsTrigger value="caixas" className="gap-2">
-              <Boxes className="h-4 w-4" />
-              Caixas de transporte
-            </TabsTrigger>
-            <TabsTrigger value="categorias" className="gap-2">
-              <FolderTree className="h-4 w-4" />
-              Categorias
-            </TabsTrigger>
-            <TabsTrigger value="ramos" className="gap-2">
-              <Building2 className="h-4 w-4" />
-              Ramos de atividade
-            </TabsTrigger>
-            <TabsTrigger value="classificacao" className="gap-2">
-              <Sparkles className="h-4 w-4" />
-              Classificação
-            </TabsTrigger>
-            <TabsTrigger value="personalizacao" className="gap-2">
-              <Palette className="h-4 w-4" />
-              Personalização
-            </TabsTrigger>
-            <TabsTrigger value="badges" className="gap-2">
-              <Tags className="h-4 w-4" />
-              Badges
-            </TabsTrigger>
-            <TabsTrigger value="eco-materials" className="gap-2">
-              <Leaf className="h-4 w-4" />
-              Materiais ecológicos
-            </TabsTrigger>
-            <TabsTrigger value="atributos" className="gap-2">
-              <ListTree className="h-4 w-4" />
-              Atributos
-            </TabsTrigger>
-            <TabsTrigger value="qualidade" className="gap-2">
-              <ClipboardCheck className="h-4 w-4" />
-              Qualidade
-            </TabsTrigger>
-            <TabsTrigger value="cadernos" className="gap-2">
-              <BookOpen className="h-4 w-4" />
-              Cadernos
-            </TabsTrigger>
-            <TabsTrigger value="busca-foto" className="gap-2">
-              <Camera className="h-4 w-4" />
-              Busca por foto
-            </TabsTrigger>
+            {TABS.map(({ value, label, Icon }) => (
+              <TabsTrigger key={value} value={value} className="gap-2">
+                <Icon className="h-4 w-4" />
+                {label}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           <TabsContent value="products">
