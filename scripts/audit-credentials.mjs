@@ -107,7 +107,21 @@ function addIssue(file, line, severity, rule, message) {
 
 function findHandlerStart(lines) {
   for (let i = 0; i < lines.length; i++) {
-    if (/Deno\.serve\s*\(/.test(lines[i])) return i;
+    const serveMatch = lines[i].match(/Deno\.serve\s*\(\s*([A-Za-z_$][\w$]*)/);
+    if (serveMatch && serveMatch[1] !== 'async' && serveMatch[1] !== 'function') {
+      // `Deno.serve(handler)` / `Deno.serve(serveHandler)` — the handler body is the
+      // referenced function's body, which may be declared above the serve call.
+      const name = serveMatch[1];
+      const decl = new RegExp(`^\\s*(?:export\\s+)?(?:const|let|var|(?:async\\s+)?function)\\s+${name}\\b`);
+      for (let j = 0; j <= i; j++) {
+        if (decl.test(lines[j])) return j;
+      }
+      return i;
+    }
+    if (/Deno\.serve\s*\(/.test(lines[i])) {
+      // Inline handler: `Deno.serve(async (req) => { ... })` — body starts at the serve call.
+      return i;
+    }
   }
   return lines.length;
 }
