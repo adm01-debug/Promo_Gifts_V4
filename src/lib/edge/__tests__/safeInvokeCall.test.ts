@@ -461,13 +461,13 @@ describe('safeInvokeCall — falhas de plataforma (503 / cold start)', () => {
 
   it('503 final → registra uma vez, com a operação', async () => {
     mockInvoke.mockResolvedValue(failure(503, 'Service Unavailable'));
-    await invokeEdgeSafe('my-fn', { maxRetries: 1 });
+    const r = await invokeEdgeSafe('my-fn', { maxRetries: 1 });
     expect(mockReport).toHaveBeenCalledTimes(1);
     expect(mockReport).toHaveBeenCalledWith(
       expect.objectContaining({
         operation: 'edge.my-fn',
         is503: true,
-        errorMessage: 'Service Unavailable',
+        errorMessage: r.kind === 'err' ? r.userMessage : null,
         retryCount: 0,
       }),
     );

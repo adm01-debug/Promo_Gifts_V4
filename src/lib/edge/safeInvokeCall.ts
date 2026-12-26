@@ -223,7 +223,6 @@ export async function invokeEdgeSafe<T = unknown>(
 
   let saw503 = false;
   let sawColdStart = false;
-  let platformError: string | undefined;
 
   const call = async (): Promise<{ data: T | null; error: NormalizedError | null }> => {
     const supa = supabase;
@@ -237,7 +236,6 @@ export async function invokeEdgeSafe<T = unknown>(
       const normalized = await normalizeInvokeError(error);
       const is503 = normalized.status === 503;
       const isColdStart = normalized.status >= 500 && isColdStartSignal(normalized.message);
-      if (is503 || isColdStart) platformError = normalized.message;
       saw503 ||= is503;
       sawColdStart ||= isColdStart;
       return { data: null, error: normalized };
@@ -260,7 +258,8 @@ export async function invokeEdgeSafe<T = unknown>(
     reportPlatformFailure({
       operation: op,
       durationMs: latencyMs,
-      errorMessage: inner.kind === 'ok' ? undefined : platformError,
+      // A mensagem sanitizada: o corpo cru do servidor não vai para a tabela.
+      errorMessage: inner.kind === 'ok' ? undefined : inner.userMessage,
       is503: saw503,
       isColdStart: sawColdStart,
       retryCount: Math.max(inner.attempts - 1, 0),
