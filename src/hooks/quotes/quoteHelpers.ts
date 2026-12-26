@@ -17,7 +17,7 @@ const MARKUP_MAX_PERCENT = 50;
 /** Half-up rounding to 2 decimals — SSOT for monetary persistence */
 export const round2 = (n: number | null | undefined): number => {
   const v = typeof n === 'number' && Number.isFinite(n) ? n : 0;
-  return Math.round((v + Number.EPSILON) * 100) / 100;
+  return roundMoney(v);
 };
 
 /**

@@ -29,9 +29,9 @@ vi.mock('@/components/products/inline-price/QuantityCalculator', () => ({
 // diferentes exibem o mesmo preço final. A diferença que o teste observa é a
 // QUANTIDADE de faixas: a variante A tem duas, a B tem uma.
 const sourceWithCosts = (costs: number[]) => {
-  const source: Record<string, number | string> = { id: 'source', cost_price: costs[0] };
+  const source: Record<string, number | string> = { id: 'source' };
   costs.forEach((cost, index) => {
-    source[`cost_price_${index + 1}`] = cost;
+    source[`sale_price_${index + 1}`] = cost;
     source[`min_qty_${index + 1}`] = index === 0 ? 1 : 100 * index;
   });
   return source;
@@ -70,7 +70,7 @@ describe('corrida na busca de faixas de preço (ACH-043)', () => {
     expect(state.calls[1].table).toBe('product_variants');
 
     await respond(1, [{ id: 'VAR-B' }]);
-    expect(state.calls[2].table).toBe('variant_supplier_sources');
+    expect(state.calls[2].table).toBe('v_variant_sale_prices_public');
     await respond(2, [sourceWithCosts([20])]);
 
     // A busca da variante anterior é descartada logo depois de responder: nem

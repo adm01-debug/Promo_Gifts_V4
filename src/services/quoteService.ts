@@ -108,7 +108,7 @@ export const quoteService = {
       try {
         const { data: prodCats } = await supabase
           .from('products')
-          .select('id, category_id, category_name, cost_price')
+          .select('id, category_id, category_name')
           .in('id', productIds);
         if (prodCats) {
           const catById = new Map(
@@ -117,7 +117,6 @@ export const quoteService = {
               {
                 cid: (p as { category_id?: string | null }).category_id ?? null,
                 cname: (p as { category_name?: string | null }).category_name ?? null,
-                cost: Number((p as { cost_price?: number | null }).cost_price) || 0,
               },
             ]),
           );
@@ -128,8 +127,6 @@ export const quoteService = {
               it.product_category_id = c.cid;
               it.product_category_name = c.cname;
             }
-            // Custo do produto também é runtime-only: vem do catálogo, não de quote_items.
-            if (c && c.cost > 0) it.product_cost = c.cost;
           }
         }
       } catch (err) {
@@ -257,7 +254,9 @@ export const quoteService = {
         trigger_strategy: 'max_plus_one_no_lock', // SSOT: docs/QUOTE_NUMBERING.md
       });
     } catch (err) {
-      log.warn('quote_numbering_telemetry_failed', { error: err instanceof Error ? err.message : String(err) }); // nunca quebra a criação
+      log.warn('quote_numbering_telemetry_failed', {
+        error: err instanceof Error ? err.message : String(err),
+      }); // nunca quebra a criação
     }
 
     return { ...(created as Quote), items: validItems } as Quote;

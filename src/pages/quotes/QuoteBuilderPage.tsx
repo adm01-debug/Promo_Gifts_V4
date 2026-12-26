@@ -48,7 +48,6 @@ import { QuoteValidityDaysField } from '@/components/quotes/QuoteValidityDaysFie
 import { QuoteBuilderSummaryColumn } from '@/components/quotes/QuoteBuilderSummaryColumn';
 import { QuoteBuilderSkeleton } from '@/components/quotes/QuoteBuilderSkeleton';
 import { FreightPlanCard } from '@/components/freight-plan/FreightPlanCard';
-import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 
 import { QuoteBuilderProductSearch } from '@/components/quotes/QuoteBuilderProductSearch';
 import { useQuoteBuilderState } from '@/hooks/quotes';
@@ -609,30 +608,6 @@ export default function QuoteBuilderPage() {
                       savedPlan={s.freightPlanValue}
                     />
 
-                    <ProductionLeadTimeCard
-                      items={s.items.map((item) => ({
-                        productId: item.product_id,
-                        quantity: item.quantity,
-                        personalizations: (item.personalizations ?? []).map((p) => ({
-                          techniqueId: p.technique_id,
-                          locationCode: p.location_code ?? null,
-                          quantity: p.personalized_quantity ?? null,
-                        })),
-                      }))}
-                      approvedOn={null}
-                      productNames={
-                        new Map(
-                          s.items.flatMap((item) =>
-                            item.product_id ? [[item.product_id, item.product_name] as const] : [],
-                          ),
-                        )
-                      }
-                      deliveryMode={s.deliveryMode}
-                      requestedDate={s.deliveryDate ? format(s.deliveryDate, 'yyyy-MM-dd') : null}
-                      estimatedDeliveryDays={s.estimatedDeliveryDays}
-                      onEstimatedDeliveryDaysChange={s.setEstimatedDeliveryDays}
-                    />
-
                     {s.companyInfo?.id && (
                       <a
                         href={`/ferramentas/bi?clientId=${s.companyInfo.id}`}
@@ -701,7 +676,6 @@ export default function QuoteBuilderPage() {
             setNegotiationMarkup={s.setNegotiationMarkup}
             realSubtotal={s.realSubtotal}
             realDiscountPercent={s.realDiscountPercent}
-            currentMarginPercent={s.currentMarginPercent}
             confirmItemPrice={s.confirmItemPrice}
             confirmAllStalePrices={s.confirmAllStalePrices}
             onReorder={(newItems) => s.setItems(newItems)}
