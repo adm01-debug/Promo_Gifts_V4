@@ -87,6 +87,7 @@ vi.mock('sonner', () => ({
 // harness (sem rede) e o <img> nunca aparece — os testes abaixo continuam
 // verificando o comportamento de PersonalizationPreview, não a assinatura.
 vi.mock('@/hooks/storage/useSignedPersonalizationImageUrl', () => ({
+  signPersonalizationImageUrl: async (value: string | null | undefined) => value ?? null,
   useSignedPersonalizationImageUrl: (value: string | null | undefined) => ({
     signedUrl: value ?? null,
     isLoading: false,
