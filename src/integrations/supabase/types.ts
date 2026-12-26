@@ -36844,6 +36844,7 @@ export type Database = {
           },
         ]
       }
+      quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
       quote_templates: {
         Row: {
           category: string | null
@@ -38406,6 +38407,45 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_commercial_rules: {
+        Row: {
+          default_discount_percent: number
+          id: string
+          min_order_mode: string
+          min_order_value: number
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          default_discount_percent?: number
+          id?: string
+          min_order_mode?: string
+          min_order_value?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          default_discount_percent?: number
+          id?: string
+          min_order_mode?: string
+          min_order_value?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_commercial_rules_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+
       seller_discount_limits: {
         Row: {
           approval_required_above: number | null
@@ -38416,6 +38456,7 @@ export type Database = {
           notes: string | null
           set_by: string | null
           updated_at: string
+          uses_default: boolean
           user_id: string
         }
         Insert: {
@@ -38427,6 +38468,7 @@ export type Database = {
           notes?: string | null
           set_by?: string | null
           updated_at?: string
+          uses_default?: boolean
           user_id: string
         }
         Update: {
@@ -38438,6 +38480,7 @@ export type Database = {
           notes?: string | null
           set_by?: string | null
           updated_at?: string
+          uses_default?: boolean
           user_id?: string
         }
         Relationships: [
