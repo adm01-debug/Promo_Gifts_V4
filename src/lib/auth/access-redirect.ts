@@ -13,9 +13,13 @@ function isAccessDeniedReason(value: unknown): value is AccessDeniedReason {
   return value === 'insufficient_role' || value === 'unauthenticated';
 }
 
+function isAccessDeniedState(value: unknown): value is AccessDeniedState {
+  return typeof value === 'object' && value !== null;
+}
+
 export function readAccessDeniedReason(state: unknown): AccessDeniedReason | null {
-  if (!state || typeof state !== 'object') return null;
-  const reason = (state as AccessDeniedState).accessDenied?.reason;
+  if (!isAccessDeniedState(state)) return null;
+  const reason = state.accessDenied?.reason;
   return isAccessDeniedReason(reason) ? reason : null;
 }
 
