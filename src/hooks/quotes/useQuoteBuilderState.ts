@@ -548,7 +548,16 @@ export function useQuoteBuilderState() {
         `Produto "${productName}" adicionado ao orçamento${colorName ? ` — ${colorName}` : ''}`,
       );
     }
-    window.history.replaceState({}, document.title, location.pathname);
+    // Preserva `?productId=` na URL em vez de limpar a query inteira: o FAB da
+    // PDP navega com `?productId=<id>` e apagar o parametro (como era antes)
+    // fazia o F5 perder o produto e o link compartilhado abrir vazio.
+    if (productId) {
+      const next = new URLSearchParams();
+      next.set('productId', productId);
+      window.history.replaceState({}, document.title, `${location.pathname}?${next}`);
+    } else {
+      window.history.replaceState({}, document.title, location.pathname);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
