@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { ProductGallery } from '../ProductGallery';
 import { QuickViewGallery } from '../quick-view/QuickViewGallery';
+import { ZoomableGallery } from '../ZoomableGallery';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { ProductImageMeta } from '@/utils/image-utils';
 
@@ -85,6 +86,13 @@ describe('Gallery Components - Tooltip Regression Audit', () => {
         currentImageIndex={0}
         onIndexChange={() => {}}
       />,
+    );
+    auditNoTooltip(container);
+  });
+
+  it('ZoomableGallery should be free of tooltips on main images', () => {
+    const { container } = renderWithProviders(
+      <ZoomableGallery images={mockImages} productName={productName} />,
     );
     auditNoTooltip(container);
   });
