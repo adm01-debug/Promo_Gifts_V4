@@ -21,7 +21,7 @@ export function AppBootstrap({ children }: { children: ReactNode }) {
         const { data: sessionData } = await supabase.auth.getSession();
         if (!sessionData?.session) return;
 
-        // Guarda de RLS no boot: 4 HEAD selects nas tabelas críticas
+        // Guarda de RLS no boot: 4 selects sem linhas nas tabelas críticas
         // (profiles, organizations, workspace_notifications,
         // discount_approval_requests). O validador existia pronto e ninguém o
         // chamava. Ele nunca lança e nunca bloqueia o boot — só loga
