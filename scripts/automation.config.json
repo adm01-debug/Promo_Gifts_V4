@@ -4917,21 +4917,23 @@
       "id": "replay-migration-chain",
       "kind": "legacy",
       "files": [
+        "scripts/replay-migration-chain/bootstrap.sql",
         "scripts/replay-migration-chain/chain.py",
+        "scripts/replay-migration-chain/extra.sql",
         "scripts/replay-migration-chain/paths.py",
         "scripts/replay-migration-chain/rebuild.py",
         "scripts/replay-migration-chain/start-cluster.sh",
         "scripts/replay-migration-chain/supply.py",
         "scripts/replay-migration-chain/truth.py"
       ],
-      "reason": "replay local da cadeia de migrations em cluster descartavel; sem chamador no repo, uso manual",
       "manual": [
         "bash",
         "scripts/replay-migration-chain/start-cluster.sh"
       ],
       "triggers": [
         "manual"
-      ]
+      ],
+      "reason": "replay local da cadeia de migrations em cluster descartavel; sem chamador no repo, uso manual"
     }
   ],
   "ci": [
