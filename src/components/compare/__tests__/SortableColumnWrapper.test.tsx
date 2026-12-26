@@ -23,6 +23,17 @@ describe('SortableColumnWrapper', () => {
     expect(screen.getByText('coluna c')).toBeTruthy();
     expect(screen.getAllByLabelText('Reordenar coluna')).toHaveLength(3);
   });
+
+  it('mostra a alça no foco por teclado e em telas sem hover', () => {
+    render(
+      <SortableColumnWrapper ids={['a']} onReorder={() => {}}>
+        {(id) => <div>coluna {id}</div>}
+      </SortableColumnWrapper>,
+    );
+    const alca = screen.getByLabelText('Reordenar coluna');
+    expect(alca.classList).toContain('focus-visible:opacity-100');
+    expect(alca.classList).toContain('[@media(hover:none)]:opacity-100');
+  });
 });
 
 describe('reorderCompare', () => {
