@@ -71,6 +71,19 @@ export async function loginViaUI(page: Page, creds: LoginCreds): Promise<boolean
   test.info().setTimeout(test.info().timeout + timeout);
   const netLog = createNetworkLog(page);
 
+  // Os e2e rodam contra a produção: sem isto, a conta de teste responde por ~95%
+  // de login_attempts e esconde um ataque real no painel de segurança. O login
+  // em si continua real; só o registro da tentativa é respondido aqui.
+  // Sem unroute: a linha de sucesso é enviada depois do redirect.
+  await page.route('**/functions/v1/log-login-attempt**', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, verified: true }),
+    }),
+  );
+
   // CI bypass: TURNSTILE_SECRET_KEY está configurado na edge function de produção,
   // mas em CI não há widget Turnstile disponível. Interceptamos check-login para
   // retornar allowed:true (o signInWithPassword do Supabase ainda roda de verdade).
@@ -115,52 +128,79 @@ export async function loginViaUI(page: Page, creds: LoginCreds): Promise<boolean
   const emailLoc = page.locator(Sel.login.email).first();
   const passLoc = page.locator(Sel.login.password).first();
   await emailLoc.waitFor({ state: "visible", timeout: 10_000 });
-  await emailLoc.fill(creds.email);
-  await passLoc.fill(creds.password);
 
-  await clickTestId(page, "login-submit");
-
-  if (creds.expectFail) {
-    netLog.stop();
-    // Continua em /login OU mostra mensagem de erro — auto-retry expect.
-    await expect(page, "esperado falhar e permanecer em /login").toHaveURL(
-      LOGIN_URL_RE,
-      { timeout: 8_000 },
-    );
-    return false;
-  }
-
-  // Sucesso = saiu da tela de auth (login falho também permanece em /auth,
-  // então checar só /login abriria falso-positivo).
-  // E02: captura URL e status atual no timeout para diagnóstico em 1 run.
+  // Duas tentativas no máximo, e a segunda SÓ quando a primeira caiu por falha de
+  // infraestrutura no gateway de auth — 5xx ou erro de rede em auth/v1/token.
+  // Medido em 18/12/2026: `POST auth/v1/token -> 504 (35194ms)` reprovou o mesmo job
+  // em 4 PRs de uma vez (#5537, #5578, #5579, #5589), sem defeito nenhum no código;
+  // a própria aplicação reagiu certo, mostrando o toast "Sistema em Manutenção".
+  // Credencial inválida responde 4xx, nunca entra aqui, e segue reprovando na 1ª.
   try {
-    await expect(page, "esperado redirect para fora da tela de login").not.toHaveURL(
-      AUTH_LIKE_URL_RE,
-      { timeout },
-    );
-  } catch (err) {
-    const currentUrl = page.url();
-    // O início do body é só o painel de marca (igual em qualquer estado do
-    // form) — o que diferencia "em voo" de "recusado" é o botão de submit e os
-    // toasts, além da linha do tempo das chamadas Supabase.
-    const submitText = await page
-      .getByTestId("login-submit")
-      .first()
-      .textContent({ timeout: 2_000 })
-      .catch(() => "(botão ausente)");
-    const toastText = await page
-      .locator('[data-sonner-toast], [role="status"], [role="alert"]')
-      .allTextContents()
-      .catch(() => [] as string[]);
-    throw new Error(
-      `[loginViaUI] Timeout aguardando redirect pós-login.\n` +
-        `  URL atual: ${currentUrl}\n` +
-        `  Botão submit: ${String(submitText).trim().slice(0, 80)}\n` +
-        `  Toasts: ${toastText.map((t) => t.trim().slice(0, 160)).join(" | ") || "(nenhum)"}\n` +
-        `  Chamadas Supabase (${timeout}ms de espera):\n${netLog.dump()}\n` +
-        `  Causa original: ${String(err)}`,
-    );
+    for (let tentativa = 1; tentativa <= 2; tentativa++) {
+      if (tentativa > 1) {
+        await gotoAndSettle(page, "/login");
+        await emailLoc.waitFor({ state: "visible", timeout: 10_000 });
+      }
+      await emailLoc.fill(creds.email);
+      await passLoc.fill(creds.password);
+
+      await clickTestId(page, "login-submit");
+
+      if (creds.expectFail) {
+        // Continua em /login OU mostra mensagem de erro — auto-retry expect.
+        await expect(page, "esperado falhar e permanecer em /login").toHaveURL(
+          LOGIN_URL_RE,
+          { timeout: 8_000 },
+        );
+        return false;
+      }
+
+      // Sucesso = saiu da tela de auth (login falho também permanece em /auth,
+      // então checar só /login abriria falso-positivo).
+      // E02: captura URL e status atual no timeout para diagnóstico em 1 run.
+      try {
+        await expect(page, "esperado redirect para fora da tela de login").not.toHaveURL(
+          AUTH_LIKE_URL_RE,
+          { timeout },
+        );
+        break;
+      } catch (err) {
+        const infra = netLog.infraFailure();
+        if (infra && tentativa === 1) {
+          console.warn(
+            `[loginViaUI] gateway de auth fora do ar (${infra}) — 2ª tentativa.`,
+          );
+          continue;
+        }
+        const currentUrl = page.url();
+        // O início do body é só o painel de marca (igual em qualquer estado do
+        // form) — o que diferencia "em voo" de "recusado" é o botão de submit e os
+        // toasts, além da linha do tempo das chamadas Supabase.
+        const submitText = await page
+          .getByTestId("login-submit")
+          .first()
+          .textContent({ timeout: 2_000 })
+          .catch(() => "(botão ausente)");
+        const toastText = await page
+          .locator('[data-sonner-toast], [role="status"], [role="alert"]')
+          .allTextContents()
+          .catch(() => [] as string[]);
+        throw new Error(
+          `[loginViaUI] Timeout aguardando redirect pós-login.\n` +
+            `  Tentativa: ${tentativa} de 2${infra ? ` (infra: ${infra})` : ""}\n` +
+            `  URL atual: ${currentUrl}\n` +
+            `  Botão submit: ${String(submitText).trim().slice(0, 80)}\n` +
+            `  Toasts: ${toastText.map((t) => t.trim().slice(0, 160)).join(" | ") || "(nenhum)"}\n` +
+            `  Chamadas Supabase (${timeout}ms de espera):\n${netLog.dump()}\n` +
+            `  Causa original: ${String(err)}`,
+        );
+      }
+    }
   } finally {
+    // O route de log-login-attempt e registrado sempre (nao so em CI), entao o
+    // unroute tambem: sem isto ele fica valendo nos logins seguintes da mesma
+    // page, e um teste que queira exercitar o registro real nao consegue.
+    await page.unroute('**/functions/v1/log-login-attempt**').catch(() => undefined);
     if (process.env.CI) {
       await Promise.all([
         page.unroute('**/functions/v1/check-login**').catch(() => undefined),
@@ -193,11 +233,21 @@ function createNetworkLog(page: Page) {
     const l = label(req.url(), req.method());
     if (l) pending.set(req, { label: l, t0: Date.now() });
   };
+  // Falha de INFRAESTRUTURA no gateway de auth (5xx ou erro de rede), distinta de
+  // login recusado (4xx). Só a primeira habilita nova tentativa: credencial
+  // inválida responde 400 e continua reprovando.
+  const infra: string[] = [];
   const finish = (req: Request, status: string) => {
     const p = pending.get(req);
     if (!p) return;
     pending.delete(req);
     done.push(`    +${p.t0 - startedAt}ms ${p.label} -> ${status} (${Date.now() - p.t0}ms)`);
+    if (
+      p.label.includes("auth/v1/token") &&
+      (/^5\d\d$/.test(status) || status.startsWith("FAILED"))
+    ) {
+      infra.push(`${p.label} -> ${status}`);
+    }
   };
   const onFinished = async (req: Request) => {
     const res = await req.response().catch(() => null);
@@ -215,6 +265,10 @@ function createNetworkLog(page: Page) {
         (p) => `    +${p.t0 - startedAt}ms ${p.label} -> PENDENTE há ${now - p.t0}ms`,
       );
       return [...done.slice(-25), ...open].join("\n") || "    (nenhuma chamada observada)";
+    },
+    /** 5xx/erro de rede no gateway de auth — infra fora do ar, não login recusado. */
+    infraFailure(): string | null {
+      return infra.length ? infra.join("; ") : null;
     },
     stop() {
       page.off("request", onRequest);

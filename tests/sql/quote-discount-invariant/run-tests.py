@@ -82,30 +82,24 @@ def run_cases(container: str, output: Path) -> int:
         return docker('exec', '-i', container, 'psql', '-X', '-q', '-A', '-t', '-U', 'postgres',
                       '-v', 'ON_ERROR_STOP=1', input=body)
 
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline:
-        if docker('exec', container, 'pg_isready', '-U', 'postgres').returncode == 0:
-            break
-        time.sleep(0.25)
-    else:
-        raise RuntimeError('Disposable PostgreSQL did not become ready within 30 seconds.')
-
     # O entrypoint do postgres:17 sobe um servidor de inicializacao e o derruba
     # logo depois; pg_isready responde nesse instante e o psql pega "database
-    # system is shutting down". Reaplica a fixture ate o servidor definitivo subir.
-    setup = None
-    for _ in range(40):
-        candidate = psql('BEGIN;\n' + FIXTURE.read_text() + '\nCOMMIT;')
-        write = candidate
-        if candidate.returncode == 0:
-            setup = candidate
-            break
-        if 'shutting down' not in candidate.stderr and 'starting up' not in candidate.stderr:
-            setup = candidate
-            break
-        time.sleep(0.5)
-    if setup is None:
-        raise RuntimeError('discount-fixture.sql never ran: server stayed unavailable')
+    # system is shutting down" ou "socket ... No such file or directory".
+    # Espera o marcador do initdb terminar e so entao sonda com SELECT 1.
+    marker = 'PostgreSQL init process complete; ready for start up.'
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        logs = docker('logs', container)
+        if marker in (logs.stdout + logs.stderr):
+            probe = docker('exec', container, 'psql', '-X', '-q', '-A', '-t',
+                           '-U', 'postgres', '-c', 'SELECT 1')
+            if probe.returncode == 0 and probe.stdout.strip() == '1':
+                break
+        time.sleep(0.25)
+    else:
+        raise RuntimeError('Disposable PostgreSQL did not finish initialisation within 60 seconds.')
+
+    setup = psql('BEGIN;\n' + FIXTURE.read_text() + '\nCOMMIT;')
     (output / 'fixture.sql.log').write_text(setup.stdout + setup.stderr)
     if setup.returncode:
         raise RuntimeError('discount-fixture.sql failed: ' + setup.stderr)
