@@ -1,5 +1,6 @@
 -- ============================================================
 -- Kit público por token — fecha o ciclo de `public.kit_share_tokens`
+-- Rollback: supabase/rollbacks/20261227100000_rollback.sql
 -- ============================================================
 -- Diagnóstico (2026-12-18):
 --   * `public.kit_share_tokens` existe em produção com schema completo
@@ -44,7 +45,7 @@ CREATE OR REPLACE FUNCTION public.get_kit_public_by_token(_token text)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   _t public.kit_share_tokens;
@@ -144,7 +145,7 @@ CREATE OR REPLACE FUNCTION public.mark_kit_viewed(_token text)
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 BEGIN
   IF _token IS NULL OR pg_catalog.length(_token) < 8 THEN

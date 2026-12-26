@@ -1,0 +1,12 @@
+{
+  "_descricao": "Migrations da main que NÃO devem ser aplicadas: outra versão, já aplicada, entrega o mesmo e está mais nova. Lida por scripts/preflight-migration-apply.mjs (E194).",
+  "versoes": {
+    "20261226143000": {
+      "por": [
+        "20270101000000",
+        "20270101000400"
+      ],
+      "motivo": "o barramento está em produção pela 20270101000000 (kit mais novo) e o envio do orçamento pela 20270101000400; aplicar devolveria o corpo antigo de 5 funções (medido em 26/12/2026)"
+    }
+  }
+}

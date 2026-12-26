@@ -34,6 +34,7 @@ import {
   useChampionsCadences,
 } from '@/hooks/quotes/useSendQuoteToClient';
 import { buildZappConversaUrl } from '@/lib/zapp-web';
+import { sanitizeMessage } from '@/lib/security/sanitize-message';
 
 const DEFAULT_CADENCE = 'padrao';
 const SENDABLE = ['pending', 'sent', 'viewed'];
@@ -206,7 +207,7 @@ function QuoteSendDialog({
       toast.error(
         dispatched ? 'A mensagem saiu, mas o envio não foi registrado' : 'Envio não concluído',
         {
-          description: err instanceof Error ? err.message : undefined,
+          description: sanitizeMessage(err, { fallback: 'Tente novamente em instantes.' }),
         },
       );
     } finally {
