@@ -446,8 +446,12 @@ export function useGlobalSearch() {
         try {
           // Orçamentos ficam no banco do app (não no CRM externo); a RLS limita o escopo.
           const safe = (v: string) => v.replace(/[%_\\(),*"]/g, '').trim();
-          const clientName = safe(String(intent.filters.clientName ?? ''));
-          const number = /\d{1,9}\/\d{2}|\d{3,9}/.exec(searchQuery)?.[0] ?? '';
+          // ilike isolado só precisa remover curingas; vírgula e parênteses fazem parte de nomes.
+          const clientName = String(intent.filters.clientName ?? '')
+            .replace(/[%_\\*]/g, '')
+            .trim();
+          // Numeração gerada: N/AA a partir de 10001. Menos que isso é medida ou ano.
+          const number = /\b\d{1,9}\/\d{2}\b|\b\d{5,9}\b/.exec(searchQuery)?.[0] ?? '';
           const typed = intent.type === 'mixed' ? safe(searchQuery) : '';
           // Busca mista sem texto aproveitável não lista orçamentos aleatórios.
           if (intent.type === 'quote' || clientName || number || typed) {
@@ -458,8 +462,8 @@ export function useGlobalSearch() {
               .limit(5);
             if (intent.filters.status)
               builder = builder.eq('status', String(intent.filters.status));
-            if (clientName) builder = builder.ilike('client_name', `%${clientName}%`);
-            else if (number) builder = builder.ilike('quote_number', `%${number}%`);
+            if (number) builder = builder.ilike('quote_number', `%${number}%`);
+            else if (clientName) builder = builder.ilike('client_name', `%${clientName}%`);
             else if (typed)
               builder = builder.or(`quote_number.ilike.%${typed}%,client_name.ilike.%${typed}%`);
             const { data, error } = await builder;

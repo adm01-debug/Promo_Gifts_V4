@@ -499,6 +499,14 @@ describe('useGlobalSearch', () => {
     expect(h.selectCrm).not.toHaveBeenCalled();
   });
 
+  it('medida ou ano não viram número de orçamento', async () => {
+    const { result } = renderHook(() => useGlobalSearch());
+    await runSearch(result, 'garrafa 500ml 2026');
+    const calls = h.state.calls.filter((c) => c.table === 'quotes');
+    expect(calls.some((c) => c.method === 'ilike')).toBe(false);
+    expect(calls.some((c) => c.method === 'or')).toBe(true);
+  });
+
   it('busca mista só traz orçamento que casa com o texto, sem injetar filtro', async () => {
     const { result } = renderHook(() => useGlobalSearch());
     await runSearch(result, 'acme),id.neq.(x');
