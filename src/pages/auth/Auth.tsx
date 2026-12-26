@@ -20,15 +20,15 @@ import {
   RotateCw,
   Rocket,
 } from 'lucide-react';
-import { AuthBrandingPanel, SpaceScene } from '@/pages/auth/AuthBranding';
 
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
-import { AccessDeniedNotice } from '@/pages/auth/AccessDeniedNotice';
 import { LegalFooter } from '@/components/auth/LegalFooter';
+import { AuthBrandingPanel, SpaceScene } from '@/pages/auth/AuthBranding';
+import { AccessDeniedNotice } from '@/pages/auth/AccessDeniedNotice';
 
 import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
