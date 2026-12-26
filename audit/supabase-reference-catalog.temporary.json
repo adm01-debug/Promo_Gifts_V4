@@ -280,6 +280,7 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
     "variant_supplier_sources",
     "variation_types",
     "video_types",
@@ -635,6 +636,30 @@
       "occurrences": 2,
       "stage": 60,
       "reason": "Tabela users do CRM externo, lida pelo cliente externo recebido em parâmetro (crm); não existe no public do Gifts."
+    },
+    {
+      "kind": "rpc",
+      "name": "get_colecao_publica",
+      "file": "src/hooks/collections/usePublicCollection.ts",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Migration 20270102100000_colecao_publica_por_token.sql versionada em supabase/migrations e aplicada por db-apply-migration.yml logo apos o merge desta PR; o arquivo so pode ser aplicado depois de estar na main. Remover e promover para rpcs quando a aplicacao for confirmada."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_fontes_custo_produto",
+      "file": "src/hooks/products/useProductSupplierSources.ts",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Migration 20270102110000_fecha_custo_variant_supplier_sources.sql versionada em supabase/migrations e aplicada por db-apply-migration.yml logo apos o merge desta PR; o arquivo so pode ser aplicado depois de estar na main. Remover e promover para rpcs quando a aplicacao for confirmada."
+    },
+    {
+      "kind": "rpc",
+      "name": "fn_gravar_custo_importado",
+      "file": "src/lib/external-db/batch-import.ts",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Migration 20270102120000_fecha_custo_products.sql versionada em supabase/migrations e aplicada por db-apply-migration.yml logo apos o merge desta PR; o arquivo so pode ser aplicado depois de estar na main. Remover e promover para rpcs quando a aplicacao for confirmada."
     }
   ],
   "dynamic_baseline": [
@@ -1061,6 +1086,14 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/intelligence/productBatchLoader.ts",
+      "receiver": "dbInvoke",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Agrupador de leituras por produto: a relacao chega por parametro. Unicos chamadores: mv_stock_velocity e mv_product_intelligence em useStockHistory.ts, ambas no catalogo."
     }
   ]
 }

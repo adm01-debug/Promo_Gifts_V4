@@ -2,52 +2,35 @@
   "_descricao": "Migrations da main que NÃO devem ser aplicadas: outra versão, já aplicada, entrega o mesmo e está mais nova. Lida por scripts/preflight-migration-apply.mjs (E194).",
   "versoes": {
     "20261225163000": {
-      "por": [
-        "20261227145000"
-      ],
+      "por": ["20261227145000"],
       "motivo": "a tabela notification_templates já voltou de archive pela versão aplicada (comparado em 26/12/2026)"
     },
     "20261225240000": {
-      "por": [
-        "20261227152000"
-      ],
+      "por": ["20261227152000"],
       "motivo": "a janela de 90 min já está em produção pela versão aplicada, que cobre as derivas (comparado em 26/12/2026)"
     },
     "20261226120000": {
-      "por": [
-        "20261227150000"
-      ],
+      "por": ["20261227150000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
     "20261226130000": {
-      "por": [
-        "20261227145000"
-      ],
+      "por": ["20261227145000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
     "20261226143000": {
-      "por": [
-        "20270101000000",
-        "20270101000400"
-      ],
+      "por": ["20270101000000", "20270101000400"],
       "motivo": "o barramento está em produção pela 20270101000000 (kit mais novo) e o envio do orçamento pela 20270101000400; aplicar devolveria o corpo antigo de 5 funções (medido em 26/12/2026)"
     },
     "20261227090000": {
-      "por": [
-        "20261227170000"
-      ],
+      "por": ["20261227170000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
     "20261227140000": {
-      "por": [
-        "20261227154000"
-      ],
+      "por": ["20261227154000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo, que ainda mantém o acesso do service_role (comparado em 26/12/2026)"
     },
     "20261227151000": {
-      "por": [
-        "20270102090000"
-      ],
+      "por": ["20270102090000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     }
   }
