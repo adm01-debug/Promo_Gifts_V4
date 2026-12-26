@@ -167,12 +167,14 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
       const mirrored = await mirrorQuoteToChampions(quoteId);
       if (!mirrored) {
         toast.warning('O Champions não recebeu a cópia do orçamento', {
-          description: 'O envio ao cliente está registrado. Use “Enviar aos CRMs” para repetir a cópia.',
+          description:
+            'O envio ao cliente está registrado. Use “Enviar aos CRMs” para repetir a cópia.',
         });
       }
       if (result.aviso_champions === 'sem_empresa') {
         toast.warning('Envio registrado, mas sem follow-up', {
-          description: 'O orçamento não tem empresa do cadastro. Vincule a empresa e envie de novo.',
+          description:
+            'O orçamento não tem empresa do cadastro. Vincule a empresa e envie de novo.',
         });
       } else {
         toast.success('Orçamento enviado ao cliente', {
@@ -184,9 +186,12 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
       }
     } catch (err) {
       if (!dispatched) tab?.close();
-      toast.error(dispatched ? 'A mensagem saiu, mas o envio não foi registrado' : 'Envio não concluído', {
-        description: err instanceof Error ? err.message : undefined,
-      });
+      toast.error(
+        dispatched ? 'A mensagem saiu, mas o envio não foi registrado' : 'Envio não concluído',
+        {
+          description: err instanceof Error ? err.message : undefined,
+        },
+      );
     } finally {
       setSending(false);
     }
@@ -232,7 +237,9 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
                   onCheckedChange={(v) => toggle('email', v === true)}
                 />
                 <Mail className="h-4 w-4" aria-hidden="true" />
-                {quote.client_email ? `E-mail (${quote.client_email})` : 'E-mail: cliente sem e-mail'}
+                {quote.client_email
+                  ? `E-mail (${quote.client_email})`
+                  : 'E-mail: cliente sem e-mail'}
               </Label>
               {channels.includes('whatsapp') && (
                 <p className="text-xs text-muted-foreground">
@@ -294,9 +301,12 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
             <Button variant="outline" onClick={() => setOpen(false)} disabled={sending}>
               Cancelar
             </Button>
-            <Button onClick={() => {
+            <Button
+              onClick={() => {
                 void send();
-              }} disabled={sending || channels.length === 0}>
+              }}
+              disabled={sending || channels.length === 0}
+            >
               {sending ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
