@@ -16,6 +16,7 @@
  * AUDIT: DB-introspected. READ whitelist entries verified to exist with RLS or security view.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { writeReturning } from '@/lib/db/write-returning';
 import { logger } from '@/lib/logger';
 import { toErrorMessage } from '@/lib/to-error-message';
 import { reportSilentEmpty } from './silent-empty-report';
@@ -746,6 +747,7 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
   }
   const client = supabase as unknown as RestWriteClient;
   const tbl = client.from(table);
+  const returning = writeReturning(table);
   const scoped = (b: RestWriteBuilder): RestWriteBuilder => {
     let q = b as unknown as RestQuery;
     if (options.id) q = q.eq('id', options.id);
@@ -760,7 +762,7 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
   switch (options.operation) {
     case 'insert':
     case 'batch_insert':
-      builder = tbl.insert(payloadOf(options.data)).select();
+      builder = tbl.insert(payloadOf(options.data)).select(returning);
       break;
     case 'upsert':
       // Forward onConflict so bulk "update by SKU" targets the unique sku index instead of
@@ -770,13 +772,13 @@ export async function executeRestNativeWrite<T>(options: InvokeOptions): Promise
           payloadOf(options.data),
           options.onConflict ? { onConflict: options.onConflict } : undefined,
         )
-        .select();
+        .select(returning);
       break;
     case 'update':
-      builder = scoped(tbl.update(payloadOf(options.data))).select();
+      builder = scoped(tbl.update(payloadOf(options.data))).select(returning);
       break;
     case 'delete':
-      builder = scoped(tbl.delete()).select();
+      builder = scoped(tbl.delete()).select(returning);
       break;
     default:
       throw new Error(`rest-native: unsupported write operation '${options.operation}'`);

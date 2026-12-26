@@ -67,9 +67,9 @@ Entradas documentadas (E099 — 2026-10-21):
 
 ### Allowlist secdef-anon — SECURITY DEFINER exec por `anon`
 
-Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`); hoje são **14 entradas** em `.security/secdef-anon-allowlist.json` (contado em 2026-12-13), todas listadas literalmente
+Snapshot canônico reconciliado em 2026-09-09: **11 entradas** (+1 em 2026-11-12: `request_password_reset`, migration `20261112120900`); hoje são **17 entradas** em `.security/secdef-anon-allowlist.json` (contado em 2026-12-25), todas listadas literalmente
 abaixo com o motivo de exposição. O conjunto cobre pré-autenticação, catálogo
-público e respostas por token opaco; qualquer assinatura fora dessas 14 reprova o gate.
+público e respostas por token opaco; qualquer assinatura fora dessas 17 reprova o gate.
 
 Adicionar entrada aqui exige justificativa forte (endpoint público via token com escopo mínimo) e documentação neste arquivo antes do merge.
 
@@ -272,6 +272,9 @@ rationale aqui. Razão transcrita da própria allowlist, sem alteração.
 - `public.get_quote_token_public(_token text)` — Portal de aprovação de orçamento (SEC-009, 2026-09-04): substituto seguro de get_quote_token_by_value (revogado em 20260904111000). Campos retornados: id, quote_id, token, status, expires_at, client_name, viewed_at, responded_at, response, response_notes, created_at, signer_name, signed_at. Campos redactados (PII): client_email, signer_document, signer_ip, signer_user_agent, signature_hash, ip_address, user_agent, attempts, used_at, is_used, approved, seller_id. Grant anon intencional — portal acessado via link de token sem autenticação.
 - `public.request_password_reset(p_email text)` — Pedido de reset de senha na tela de login (pré-autenticação, migration `20261112120900`): só grava pedido pendente, sem leitura nem retorno de PII; rate limit por IP e por e-mail (`trg_password_reset_rate_limit`, `trg_anon_rate_guard`).
 - `public.submit_quote_response(_token text, _response text, _response_notes text)` — Resposta pública de orçamento protegida por token opaco e validação interna. Grant canônico confirmado em pg_catalog em 2026-08-29.
+- `public.get_colecao_publica(p_token text)` — SECDEF necessario: monta a colecao compartilhada em /colecao-publica/:token a partir de collections, collection_items e products, que anon nao le direto (collections guarda cliente e dono). anon precisa de EXECUTE: o cliente abre o link sem login. search_path fixo (pg_catalog, pg_temp), parametro unico tipado, igualdade no token, NULL para token curto/expirado/nao publico, projecao fixa sem cliente, dono ou custo. Migration 20270102100000.
+- `public.get_kit_public_by_token(_token text)` — SECDEF necessario: devolve o kit compartilhado em /kit/:token a partir de kit_share_tokens e custom_kits, sem SELECT para anon. anon precisa de EXECUTE: o cliente abre o link sem login. search_path fixo (public, pg_temp), parametro unico tipado, so token ativo e nao expirado, projecao fixa sem estoque nem dados do vendedor. Migration 20261227100000.
+- `public.mark_kit_viewed(_token text)` — SECDEF necessario: carimba kit_share_tokens.viewed_at na primeira abertura do link, coluna que anon nao atualiza. search_path fixo (public, pg_temp), parametro unico tipado, efeito idempotente (so viewed_at IS NULL), devolve apenas boolean. Migration 20261227100000.
 
 ---
 
