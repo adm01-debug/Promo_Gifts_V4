@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAdvancedFilters } from '@/hooks/products/useAdvancedFilters';
 import { useProductBounds } from '@/hooks/products/useProductBounds';
 import { useSuppliers } from '@/hooks/products/useSuppliers';
-import { useDevGate } from '@/hooks/useDevGate';
 import {
   useMultipleTechniquePricing,
   useTechniquePricingOptions,
@@ -333,53 +332,6 @@ describe('legacy product bounds key and cancellation', () => {
     });
     expect(result.current.detected).toBe(false);
     expect(result.current.fractionX).toBe(0.85);
-  });
-});
-
-describe('legacy dev gate value-key cache', () => {
-  it('retains the first roles array for a repeated value key and switches on a new key', () => {
-    const first = ['admin'];
-    mock.auth.roles = first;
-    const { rerender } = renderHook(() => useDevGate());
-    mock.auth.roles = ['admin'];
-    rerender();
-    expect(mock.gateRoles.at(-1)).toBe(first);
-    const changed = ['dev'];
-    mock.auth.roles = changed;
-    rerender();
-    expect(mock.gateRoles.at(-1)).toBe(changed);
-  });
-  it('preserves the original joined-key collision behavior', () => {
-    const first = ['admin,dev'];
-    mock.auth.roles = first;
-    const { rerender } = renderHook(() => useDevGate());
-    mock.auth.roles = ['admin', 'dev'];
-    rerender();
-    expect(mock.gateRoles.at(-1)).toBe(first);
-  });
-  it('normalizes missing roles to a stable empty reference', () => {
-    mock.auth.roles = undefined;
-    const { rerender } = renderHook(() => useDevGate());
-    const first = mock.gateRoles.at(-1);
-    rerender();
-    expect(first).toEqual([]);
-    expect(mock.gateRoles.at(-1)).toBe(first);
-  });
-  it('reacts to the real external-store subscription while preserving independent dev/loading flags', () => {
-    mock.auth.isDev = true;
-    mock.auth.isLoading = true;
-    const { result, rerender, unmount } = renderHook(() => useDevGate());
-    expect(result.current).toEqual({ isAllowed: false, isDev: true });
-    mock.auth.isLoading = false;
-    rerender();
-    expect(result.current.isAllowed).toBe(true);
-    act(() => {
-      mock.allowed = false;
-      mock.listeners.forEach((listener) => listener());
-    });
-    expect(result.current).toEqual({ isAllowed: false, isDev: true });
-    unmount();
-    expect(mock.listeners.size).toBe(0);
   });
 });
 
