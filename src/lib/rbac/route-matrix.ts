@@ -757,8 +757,9 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'public',
     mfaAal2: false,
     category: 'public',
-  {
+    notes: 'link publico do kit gerado pelo dono; leitura por token.',
   },
+  {
     path: '/crm/negocios',
     label: 'CRM - Negocios',
     guard: 'ProtectedRoute',
@@ -780,6 +781,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     path: '/revista-publica/:token',
     label: 'Revista Publica',
     guard: 'public',
+    role: 'public',
     mfaAal2: false,
     category: 'public',
   },

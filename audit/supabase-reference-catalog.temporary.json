@@ -337,6 +337,7 @@
     "create_quote_transactional",
     "e2e_cleanup_check_rate_limit",
     "ensure_default_favorite_list",
+    "enviar_orcamento_ao_cliente",
     "eventos_cron_valido",
     "eventos_finalizar",
     "eventos_receber",
@@ -355,6 +356,7 @@
     "fn_admin_discover_packagings",
     "fn_admin_link_crm_seller",
     "fn_admin_list_crm_seller_links",
+    "fn_admin_list_publication_holds",
     "fn_admin_mockup_credits_ajustar",
     "fn_admin_mockup_credits_definir_limites",
     "fn_admin_mockup_credits_painel",
@@ -387,6 +389,7 @@
     "fn_check_item_fits",
     "fn_check_login_allowed",
     "fn_count_products_by_packing",
+    "fn_create_crm_deal",
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
@@ -545,6 +548,8 @@
     "mark_quote_viewed",
     "mark_step_up_password_verified",
     "process_notifications_queue",
+    "quote_commercial_rules",
+    "quote_margin_alert",
     "record_app_vital",
     "record_consent",
     "record_dev_route_telemetry",
@@ -674,6 +679,22 @@
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
     },
     {
+      "kind": "rpc",
+      "file": "src/hooks/admin/useBackendDiagnostic.ts",
+      "receiver": "untypedRpc",
+      "occurrences": 1,
+      "stage": 103,
+      "reason": "Painel /admin/diagnosticos: o nome da funcao nunca vem do usuario, so pode ser um dos 30 literais de src/lib/diagnostics/registry.ts. Todas conferidas em pg_proc em 07/12/2026: existem, nao tem argumento obrigatorio e tem EXECUTE para authenticated; nenhuma escreve (as STABLE por definicao do Postgres, as VOLATILE com o corpo lido, sem INSERT/UPDATE/DELETE/REFRESH) e todas foram executadas em producao com role authenticated sem erro. Nova ocorrencia neste arquivo exige revisao de contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/admin/useBackendTable.ts",
+      "receiver": "untypedFrom",
+      "occurrences": 3,
+      "stage": 103,
+      "reason": "Viewer somente leitura da Central de dados do backend (/admin/dados-backend). O nome da tabela nunca vem do usuario: so pode ser um dos registros literais de src/lib/backend-data/groups/*.ts, todos conferidos em pg_catalog em 07/12/2026 (151 relacoes: 128 tabelas com relrowsecurity=true e 23 views com security_invoker=true, todas existentes e com SELECT para authenticated). As 3 ocorrencias sao: sonda de colunas, teste de coluna pesquisavel e leitura paginada. Nova ocorrencia neste arquivo exige revisao de contrato."
+    },
+    {
       "kind": "relation",
       "file": "src/hooks/admin/useDevAccessAudit.ts",
       "receiver": "supabase",
@@ -699,11 +720,35 @@
     },
     {
       "kind": "relation",
+      "file": "src/hooks/infrastructure/useSecurityLevels.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
+    },
+    {
+      "kind": "relation",
       "file": "src/hooks/intelligence/useExternalDatabase.ts",
       "receiver": "dbInvoke",
       "occurrences": 1,
       "stage": 53,
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/intelligence/useSalesHistory.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 100,
+      "reason": "Despacho dinâmico: `.from(table)` onde table = \"orders\" | \"quotes\" — parâmetro de tipo union controlado em useSalesHistory; inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/intelligence/useSalesHistoryMacro.ts",
+      "receiver": "supabase",
+      "occurrences": 2,
+      "stage": 100,
+      "reason": "Despacho dinâmico: `.from(table)` onde table é parâmetro genérico controlado em useSalesHistoryMacro (2 ocorrências); inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
     },
     {
       "kind": "relation",
@@ -720,6 +765,14 @@
       "occurrences": 1,
       "stage": 53,
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/products/useNovelties.helpers.ts",
+      "receiver": "untypedFrom",
+      "occurrences": 1,
+      "stage": 100,
+      "reason": "Despacho dinâmico: `untypedFrom(resolveTable(table))` — resolveTable converte slug para nome de tabela; inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
     },
     {
       "kind": "relation",
@@ -765,6 +818,14 @@
       "kind": "relation",
       "file": "src/hooks/simulation/useExternalSimulator.ts",
       "receiver": "dbInvoke",
+      "occurrences": 1,
+      "stage": 53,
+      "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/stock/stockFetcher.ts",
+      "receiver": "untypedFrom",
       "occurrences": 1,
       "stage": 53,
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
@@ -858,6 +919,14 @@
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
     },
     {
+      "kind": "relation",
+      "file": "src/pages/admin/MfaPendenciasPage.tsx",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "stage": 53,
+      "reason": "Despacho dinamico com nome tipado por 'as never'; contrato coberto pelo catalogo de relations."
+    },
+    {
       "kind": "rpc",
       "file": "src/pages/admin/telemetry/useOptimizationQueue.ts",
       "receiver": "supabase",
@@ -904,6 +973,14 @@
       "occurrences": 4,
       "stage": 53,
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
+    },
+    {
+      "kind": "rpc",
+      "file": "supabase/functions/_shared/rate-limit-guard.ts",
+      "receiver": "client",
+      "occurrences": 1,
+      "stage": 104,
+      "reason": "Despacho dinamico: `rpc: (fn, args) => client.rpc(fn, args)` em liveDeps() repassa a funcao que o chamador passou explicitamente. Hoje so existe um chamador (supabase/functions/check-login/index.ts) e a funcao literal e `check_rate_limit`, medida como exposta no PostgREST do projeto canonico em 2026-12-14. O nome nunca vem de entrada do usuario. Nova ocorrencia neste arquivo exige revisao de contrato."
     },
     {
       "kind": "relation",
@@ -984,70 +1061,6 @@
       "occurrences": 1,
       "stage": 53,
       "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/intelligence/useSalesHistory.ts",
-      "receiver": "supabase",
-      "occurrences": 1,
-      "stage": 100,
-      "reason": "Despacho dinâmico: `.from(table)` onde table = \"orders\" | \"quotes\" — parâmetro de tipo union controlado em useSalesHistory; inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/intelligence/useSalesHistoryMacro.ts",
-      "receiver": "supabase",
-      "occurrences": 2,
-      "stage": 100,
-      "reason": "Despacho dinâmico: `.from(table)` onde table é parâmetro genérico controlado em useSalesHistoryMacro (2 ocorrências); inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/products/useNovelties.helpers.ts",
-      "receiver": "untypedFrom",
-      "occurrences": 1,
-      "stage": 100,
-      "reason": "Despacho dinâmico: `untypedFrom(resolveTable(table))` — resolveTable converte slug para nome de tabela; inventariado na etapa 100 do PLANO_WORKFLOWS_CI_V2."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/admin/useBackendTable.ts",
-      "receiver": "untypedFrom",
-      "occurrences": 3,
-      "stage": 103,
-      "reason": "Viewer somente leitura da Central de dados do backend (/admin/dados-backend). O nome da tabela nunca vem do usuario: so pode ser um dos registros literais de src/lib/backend-data/groups/*.ts, todos conferidos em pg_catalog em 07/12/2026 (151 relacoes: 128 tabelas com relrowsecurity=true e 23 views com security_invoker=true, todas existentes e com SELECT para authenticated). As 3 ocorrencias sao: sonda de colunas, teste de coluna pesquisavel e leitura paginada. Nova ocorrencia neste arquivo exige revisao de contrato."
-    },
-    {
-      "kind": "rpc",
-      "file": "src/hooks/admin/useBackendDiagnostic.ts",
-      "receiver": "untypedRpc",
-      "occurrences": 1,
-      "stage": 103,
-      "reason": "Painel /admin/diagnosticos: o nome da funcao nunca vem do usuario, so pode ser um dos 30 literais de src/lib/diagnostics/registry.ts. Todas conferidas em pg_proc em 07/12/2026: existem, nao tem argumento obrigatorio e tem EXECUTE para authenticated; nenhuma escreve (as STABLE por definicao do Postgres, as VOLATILE com o corpo lido, sem INSERT/UPDATE/DELETE/REFRESH) e todas foram executadas em producao com role authenticated sem erro. Nova ocorrencia neste arquivo exige revisao de contrato."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/stock/stockFetcher.ts",
-      "receiver": "untypedFrom",
-      "occurrences": 1,
-      "stage": 53,
-      "reason": "Despacho dinâmico legado inventariado na etapa 053; nova ocorrência exige revisão de contrato."
-    },
-    {
-      "kind": "rpc",
-      "file": "supabase/functions/_shared/rate-limit-guard.ts",
-      "receiver": "client",
-      "occurrences": 1,
-      "stage": 104,
-      "reason": "Despacho dinamico: `rpc: (fn, args) => client.rpc(fn, args)` em liveDeps() repassa a funcao que o chamador passou explicitamente. Hoje so existe um chamador (supabase/functions/check-login/index.ts) e a funcao literal e `check_rate_limit`, medida como exposta no PostgREST do projeto canonico em 2026-12-14. O nome nunca vem de entrada do usuario. Nova ocorrencia neste arquivo exige revisao de contrato."
-    },
-    {
-      "kind": "relation",
-      "file": "src/hooks/infrastructure/useSecurityLevels.ts",
-      "receiver": "supabase",
-      "occurrences": 1,
-      "stage": 104,
-      "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
     }
   ]
 }
