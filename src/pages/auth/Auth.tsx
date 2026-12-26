@@ -27,6 +27,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/ui/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
+import { AccessDeniedNotice } from '@/pages/auth/AccessDeniedNotice';
 import { LegalFooter } from '@/components/auth/LegalFooter';
 
 import { useDevGate } from '@/hooks/admin/useDevGate';
@@ -214,10 +215,9 @@ export default function Auth() {
     }
   }, [user, authLoading, navigate, isSubmitting, resolveRedirectTargetCb]);
 
-  // /auth e' destino de protecao de rota (AdminRoute/ProtectedRoute). O motivo
-  // vem no state para explicar o desvio em vez de deixar o visitante sem contexto.
+  // /auth e' destino de protecao de rota (AdminRoute/ProtectedRoute): o motivo vem
+  // no state para explicar o desvio em vez de deixar o visitante sem contexto.
   const accessDeniedMessage = accessDeniedCopy(readAccessDeniedReason(location.state));
-
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -599,16 +599,7 @@ export default function Auth() {
                 </CardHeader>
 
                 <CardContent className="space-y-5 pb-9">
-                  {accessDeniedMessage && (
-                    <div
-                      role="alert"
-                      data-testid="app-access-denied"
-                      className="flex items-start gap-3 rounded-[1.25rem] border border-amber-500/30 bg-amber-500/10 p-4 text-[13px] text-amber-100 backdrop-blur-xl"
-                    >
-                      <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                      <span>{accessDeniedMessage}</span>
-                    </div>
-                  )}
+                  {accessDeniedMessage && <AccessDeniedNotice message={accessDeniedMessage} />}
                   {socialError && (
                     <div
                       role="alert"
