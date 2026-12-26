@@ -53,6 +53,9 @@ oficial do ecossistema).
 | E6 | Congelar `bitrix_clients`/`bitrix_deals`/`bitrix_sync_logs` (RLS: sem escrita) | 🟡 em PR | #5700 (`20261227120000_bitrix_tabelas_congeladas.sql`). **Em produção essas tabelas não existem** (`information_schema.tables` com `bitrix%` retornou 0 linhas), então a migration é inócua lá e só protege ambientes que ainda as tenham |
 | E7 | Conferir dado: todo orçamento `synced_to_bitrix=true` tem par no Champions | ✅ feito (leitura em produção, 21/12/2026) | `quotes`: 8 linhas, **0** com `synced_to_bitrix=true`. Nada a migrar |
 | E8 | Webhook de produto resolver categoria **sem** `categories.bitrix_id` | 🟡 em PR | #5703 — `_shared/resolve-category.ts` + `category_external_aliases`; antes o webhook só sabia achar a categoria pelo id numérico do Bitrix |
+| E9 | Negócio no CRM **sem** orçamento (o "deal avulso" do Bitrix) | 🟡 em PR | branch `claude/feat-crm-negocio-sem-orcamento-261224-0700` — `crm_deals.quote_id` aceita nulo com `source='manual'`, RPC `fn_create_crm_deal` e botão "Novo negócio" em `/crm/negocios`; apagar o orçamento não apaga mais o negócio (`ON DELETE SET NULL`) |
+
+A E9 não existia no plano original: apareceu ao conferir o que o vendedor fazia no Bitrix e não tinha equivalente aqui — abrir negócio de prospecção, indicação ou renovação sem passar por orçamento. Sem ela, o funil próprio só aceitava negócio nascido de proposta.
 
 A E8 não existia no plano original: apareceu na E7, ao rastrear quem ainda lê uma coluna `bitrix_*`.
 Era uma **dependência viva** — produto novo enviado por outro emissor sem o id do Bitrix era rejeitado.
