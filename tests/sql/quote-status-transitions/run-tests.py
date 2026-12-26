@@ -158,7 +158,8 @@ def run_cases(container: str, output: Path, transitions, forbidden, allowed) -> 
     while time.monotonic() < deadline:
         logs = docker('logs', container)
         if marker in logs.stdout + logs.stderr:
-            probe = sql('SELECT 1;')
+            probe = docker('exec', container, 'psql', '-X', '-q', '-A', '-t',
+                           '-U', 'postgres', '-c', 'SELECT 1')
             if probe.returncode == 0 and probe.stdout.strip() == '1':
                 break
         time.sleep(0.25)
