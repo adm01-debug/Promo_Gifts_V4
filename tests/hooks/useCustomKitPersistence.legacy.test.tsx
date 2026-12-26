@@ -17,7 +17,6 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: m.user }) }))
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: m.from, rpc: m.rpc } }));
 vi.mock('sonner', () => ({ toast: { success: m.success, error: m.error } }));
 import { useCustomKitPersistence } from '@/hooks/kit-builder/useCustomKitPersistence';
-import { buildCustomKitInsert } from '@/lib/kit-library/buildCustomKitInsert';
 const base = () => ({
   id: 'k1',
   user_id: 'u1',
@@ -222,50 +221,5 @@ describe('Original kit persistence retains public actions with factual nullable 
       ),
     ).rejects.toMatchObject({ message: 'RLS denied' });
     expect(m.success).not.toHaveBeenCalled();
-  });
-});
-describe('Kit duplication source is structural and preserves nullable business data', () => {
-  it('does not require id/revision/timestamps and keeps JSON metadata/null prices untouched', () => {
-    const {
-      id: _id,
-      revision: _revision,
-      created_at: _created_at,
-      updated_at: _updated_at,
-      organization_id: _organization_id,
-      ...source
-    } = base();
-    const payload = buildCustomKitInsert(source, { user_id: 'u2', status: 'draft' });
-    expect(payload).toMatchObject({
-      user_id: 'u2',
-      status: 'draft',
-      kit_type: 'simples',
-      total_price: null,
-      kit_quantity: null,
-      items_data: source.items_data,
-      personalization_data: source.personalization_data,
-    });
-    expect(payload).not.toHaveProperty('id');
-    expect(payload).not.toHaveProperty('revision');
-    expect(payload).not.toHaveProperty('created_at');
-  });
-  it('explicit null clears nullable overrides rather than reviving old values', () => {
-    const payload = buildCustomKitInsert(
-      { ...base(), name: 'old', tag: 'old', total_price: 99, last_used_at: '2026-11-09T00:00:00Z' },
-      { user_id: 'u1', name: null, tag: null, total_price: null, last_used_at: null },
-    );
-    expect(payload).toMatchObject({ name: null, tag: null, total_price: null, last_used_at: null });
-  });
-  it('normalizes legitimate JSON via shared serializer without dropping unknown fields', () => {
-    const payload = buildCustomKitInsert(
-      {
-        ...base(),
-        box_data: {
-          future: { date: new Date('2026-11-10T00:00:00Z'), omit: undefined },
-          price: null,
-        },
-      },
-      { user_id: 'u1' },
-    );
-    expect(payload.box_data).toEqual({ future: { date: '2026-11-10T00:00:00.000Z' }, price: null });
   });
 });

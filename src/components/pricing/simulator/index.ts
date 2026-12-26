@@ -6,7 +6,6 @@ export type {
   ViewMode,
 } from '@/pages/advanced-price-search/types';
 export * from './utils';
-export { StepIndicator } from './StepIndicator';
 export { ProductSearch } from './ProductSearch';
 export { ProductVariantSelector, type ProductVariant } from './ProductVariantSelector';
 export { TechniqueSelector } from './TechniqueSelector';

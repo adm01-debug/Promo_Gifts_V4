@@ -80,4 +80,12 @@ describe('legacy voice product filters', () => {
       minStock: 0,
     });
   });
+  it('aplica endomarketing como slug de tag, sem duplicar', () => {
+    const once = applyVoiceFilterPatch(defaultFilters, { endomarketing: true });
+    expect(once.endomarketing).toEqual(['endomarketing']);
+    expect(applyVoiceFilterPatch(once, { endomarketing: true }).endomarketing).toEqual([
+      'endomarketing',
+    ]);
+    expect(applyVoiceFilterPatch(defaultFilters, {}).endomarketing).toEqual([]);
+  });
 });
