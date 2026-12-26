@@ -6,6 +6,7 @@ import { useQuotes, type Quote } from '@/hooks/quotes/useQuotes';
 
 import { logger } from '@/lib/logger';
 import { hasIds } from '@/lib/supabase/empty-in-guard';
+import { renewQuoteValidUntil } from '@/lib/quotes/validity';
 export interface QuoteVersion {
   id: string;
   quote_number: string;
@@ -221,7 +222,7 @@ export function useQuoteVersions(quoteId?: string) {
             freight_mix_mode: original.freight_mix_mode,
             show_freight_plan_to_client: original.show_freight_plan_to_client,
             // internal_notes removido: campo descontinuado (apenas notes vai na proposta).
-            valid_until: original.valid_until,
+            valid_until: renewQuoteValidUntil(original.valid_until),
           },
           items,
         );
