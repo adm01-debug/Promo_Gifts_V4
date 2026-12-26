@@ -34,18 +34,11 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/e2e-critical-flows.yml'
-  pull_request:
-    paths:
-      - 'e2e/catalog.spec.ts'
-      - 'e2e/kit-builder.spec.ts'
-      - 'e2e/login.spec.ts'
-      - 'e2e/mockup-generate.spec.ts'
-      - 'e2e/fixtures/**'
-      - 'playwright.config.ts'
-      - 'src/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/e2e-critical-flows.yml'
+  # 2026-12-26: o pull_request saiu daqui. A lista de paths incluia 'src/**',
+  # entao praticamente toda PR disparava 4 specs de navegador (~10 min) so para
+  # disputar runner com o CI que de fato libera o merge. Com 108 PRs abertas a
+  # conta ficou 1h sem concluir nada. O E2E continua na `push: main` -- o merge
+  # e provado em runtime -- e pode ser chamado a mao por workflow_dispatch.
   workflow_dispatch:
 
 concurrency:

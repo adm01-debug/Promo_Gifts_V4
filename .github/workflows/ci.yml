@@ -3,15 +3,12 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-    # E14: PRs só de documentação não têm código a compilar/testar. Sem este
-    # filtro eram 11 jobs de runner por PR de docs (fila do Actions saturada).
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
-      - 'CHANGELOG*'
-      - '.github/ISSUE_TEMPLATE/**'
+  # 2026-12-26: o pull_request saiu daqui. Medido: o unico check obrigatorio da
+  # `main` e "Gate Final - Deploy Ready" (deploy-gates.yml, 15 jobs); este CI
+  # tem 11 jobs e NAO bloqueia merge nenhum -- so consumia runner. Com 108 PRs
+  # abertas eram ~1.200 jobs por ciclo de rebase disputando a mesma cota free,
+  # e o Gifts ficou com 50 runs na fila e zero conclusao em 1h enquanto o
+  # Supply rodava normal. O CI continua na `push: main`, cobrindo todo merge.
   workflow_dispatch:
 
 permissions:

@@ -3,13 +3,11 @@ name: CodeQL
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'supabase/functions/**'
-      - 'inventario/estado/**'  # PR semanal do inventario so mexe aqui; sem isso o check required nao roda
-      - '.github/workflows/codeql.yml'  # R12: self-reference
+  # 2026-12-26: o pull_request saiu daqui. Com 108 PRs abertas cada uma disparava
+  # um run de CodeQL (~15 min de runner), e a conta (plano free, 2.000 min/mes)
+  # nao dava conta: 0 run concluido em 1h com 74 na fila. A analise continua na
+  # `push: main` (todo merge e escaneado) e no cron semanal. Seguranca preservada;
+  # muda so o momento -- depois do merge, nao antes.
   schedule:
     - cron: '33 9 * * 1'  # segunda 09:33 UTC (E89)
 
