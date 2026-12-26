@@ -275,14 +275,17 @@ export function MockupPromptManager() {
         src/hooks/mockup/techniquePrompts.ts. O aviso evita que o admin edite um
         texto achando que muda o resultado.
       */}
-      <Alert data-testid="mockup-prompts-legado-aviso" className="border-amber-500/40 bg-amber-500/5">
+      <Alert
+        data-testid="mockup-prompts-legado-aviso"
+        className="border-amber-500/40 bg-amber-500/5"
+      >
         <TriangleAlert className="h-4 w-4 text-amber-600" />
         <AlertTitle>Estes prompts não são usados na geração atual</AlertTitle>
         <AlertDescription>
           O mockup é montado por um compositor determinístico (sem IA): o resultado visual vem da
-          geometria real do produto + logo. O texto da gravação vem do cadastro da técnica
-          (<code className="mx-1">techniquePrompts</code>). O que você editar aqui fica registrado
-          no histórico, mas não altera a imagem gerada.
+          geometria real do produto + logo. O texto da gravação vem do cadastro da técnica (
+          <code className="mx-1">techniquePrompts</code>). O que você editar aqui fica registrado no
+          histórico, mas não altera a imagem gerada.
         </AlertDescription>
       </Alert>
 
