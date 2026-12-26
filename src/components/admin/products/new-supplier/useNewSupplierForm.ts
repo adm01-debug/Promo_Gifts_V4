@@ -491,7 +491,6 @@ export function useNewSupplierForm(onCreated: (id: string) => void) {
       };
       if (logoUrl) data.logo_url = logoUrl;
 
-      // RETURNING só de `id`: authenticated não lê a tabela inteira de suppliers (api_credentials).
       const { data: result, error: insertErr } = await untypedFrom<{ id: string }>('suppliers')
         .insert(data)
         .select('id')
