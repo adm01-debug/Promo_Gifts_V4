@@ -7,7 +7,7 @@
 -- O banco aplicava o acrescimo sobre a soma e arredondava uma vez so: 1,01 x 7 com 13% dava 7,99, e a proposta
 -- impressa somava 7,98. Tres mudancas:
 --   1. fn_quote_somar_itens: a conta num lugar so, usada pelos gatilhos.
---   2. Subtotal real vem da soma dos itens, nao mais de dividir o apresentado pelo acrescimo.
+--   2. Subtotal real vem da soma dos itens, nao mais de dividir o apresentado pelo acrescimo (so antes dos itens).
 --   3. Mudar acrescimo, desconto, frete ou total no cabecalho tambem recalcula: o valor gravado e sempre o do banco.
 -- Sem acrescimo a conta e a de antes. Nao regrava orcamento existente; aprovado e convertido seguem intocados.
 -- Reaplicavel.
@@ -145,18 +145,17 @@ as $$
 declare
   v_acrescimo numeric := least(50, greatest(0, coalesce(new.negotiation_markup_percent, 0)));
   v_desconto  numeric;
-  v_itens     bigint := 0;
   v_real      numeric;
 begin
+  -- A soma dos itens so vale quando fecha com o subtotal desta linha. Ao salvar, o cabecalho novo chega antes
+  -- dos itens novos: comparar com os itens antigos acusaria desconto que nao existe.
   if tg_op = 'UPDATE' then
-    select s.itens, s.subtotal_real into v_itens, v_real
-      from public.fn_quote_somar_itens(new.id, v_acrescimo) s;
+    select s.subtotal_real into v_real
+      from public.fn_quote_somar_itens(new.id, v_acrescimo) s
+     where s.itens > 0 and s.subtotal_apresentado = new.subtotal;
   end if;
-  -- cabecalho ainda sem itens: deriva do valor informado, como antes
-  new.real_subtotal := case
-    when v_itens > 0 then v_real
-    when v_acrescimo > 0 then round(new.subtotal / (1 + v_acrescimo / 100.0), 2)
-    else new.subtotal end;
+  new.real_subtotal := coalesce(v_real,
+    case when v_acrescimo > 0 then round(new.subtotal / (1 + v_acrescimo / 100.0), 2) else new.subtotal end);
 
   -- desconto efetivo derivado no servidor: o percentual tem precedencia sobre o valor
   v_desconto := case when coalesce(new.discount_percent, 0) > 0

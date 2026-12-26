@@ -4,21 +4,11 @@
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { roundMoney, sumMoney } from '@/lib/money';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
+import { MARKUP_MAX_PERCENT } from '@/hooks/quotes/quoteMarkup';
 
-/**
- * Hard limit on negotiation markup (%). Attempting to exceed this is a user
- * error — we throw instead of silently clamping so the UI can show a clear
- * validation message.
- * BUG-NEW-03 FIX: previously Math.min(50,...) clamped silently, causing
- * persisted totals to differ from what the user entered with no error shown.
- */
-const MARKUP_MAX_PERCENT = 50;
-
-/** Half-up rounding to 2 decimals — SSOT for monetary persistence */
-export const round2 = (n: number | null | undefined): number => {
-  const v = typeof n === 'number' && Number.isFinite(n) ? n : 0;
-  return Math.round((v + Number.EPSILON) * 100) / 100;
-};
+/** Arredondamento único do dinheiro (roundMoney, igual ao do banco); vazio ou inválido vale 0. */
+export const round2 = (n: number | null | undefined): number =>
+  typeof n === 'number' && Number.isFinite(n) ? roundMoney(n) : 0;
 
 /**
  * Markup persistido sempre dentro de [0, MARKUP_MAX_PERCENT].
