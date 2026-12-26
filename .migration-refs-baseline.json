@@ -1963,23 +1963,35 @@
     },
     {
       "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
-      "ref": "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql"
-    },
-    {
-      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
       "ref": "supabase/migrations/20261227180000_rotinas_que_falham_em_silencio_itens_vivos.sql"
     },
     {
       "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
-      "ref": "supabase/migrations/20261227154000_fecha_backups_e_view_do_aviso_supabase.sql"
-    },
-    {
-      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
-      "ref": "supabase/migrations/20261227170000_linter_views_e_backups.sql"
-    },
-    {
-      "file": "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
       "ref": "supabase/migrations/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261207130100_colaborador_eventos_e_leitura.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261214100100_recebe_pagamento_solicitado.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261209190000_barramento_produtor_cadastro.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261207015300_chave_pix_fornecedor.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+      "ref": "supabase/migrations/20261207010000_supply_pede_pagamento_ao_finance.sql"
+    },
+    {
+      "file": "supabase/functions/_shared/promo-tarefas/contrato.test.ts",
+      "ref": "supabase/migrations/20261214100100_recebe_pagamento_solicitado.sql"
     }
   ]
 }
