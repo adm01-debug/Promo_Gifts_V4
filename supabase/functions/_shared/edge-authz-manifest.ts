@@ -153,6 +153,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "intelligence-substitute-applied": { category: "authenticated", rationale: "Telemetria de substituição — JWT obrigatório via helper compartilhado", enforcedBy: "custom" },
   "magazine-import-local": { category: "authenticated", rationale: "Import do próprio usuário com JWT e RLS", enforcedBy: "custom" },
   "product-visual-search": { category: "scoped", rationale: "JWT de usuário (bypass de simulação removido em T38)", enforcedBy: "custom" },
+  "champions-cadencias": { category: "authenticated", rationale: "Lista de cadências para o vendedor logado — JWT via helper compartilhado", enforcedBy: "custom" },
   "quote-sync-promo-champions": { category: "authenticated", rationale: "JWT e ownership do orçamento antes do sync", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
