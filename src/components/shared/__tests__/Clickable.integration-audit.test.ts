@@ -1,5 +1,5 @@
 /**
- * Auditoria estrutural dos 12 call-sites de <Clickable> (Ondas 1-3).
+ * Auditoria estrutural dos 11 call-sites de <Clickable> (Ondas 1-3).
  * Não renderiza componentes (imports em cascata pesam) — valida padrões
  * textuais robustos que fecham gaps identificados no plano exaustivo.
  *
@@ -22,7 +22,6 @@ const CALL_SITES = [
   // Onda 3
   'src/components/collections/CollectionListItem.tsx',
   'src/components/novelties/NoveltyCards.tsx',
-  'src/components/novelties/NoveltiesSection.tsx',
   'src/components/products/QuickViewThumb.tsx',
 ];
 
@@ -30,7 +29,7 @@ function read(f: string) {
   return readFileSync(f, 'utf8');
 }
 
-describe('Clickable — auditoria estrutural dos 12 call-sites', () => {
+describe('Clickable — auditoria estrutural dos 11 call-sites', () => {
   it('todos importam Clickable do SSOT', () => {
     for (const f of CALL_SITES) {
       const src = read(f);

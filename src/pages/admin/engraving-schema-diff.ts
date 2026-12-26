@@ -85,7 +85,6 @@ export const ENGRAVING_TABLES: ExpectedTable[] = [
       'updated_at',
     ],
     consumers: [
-      'src/components/products/customization/ConfigurationPanel.tsx',
       'src/types/gravacao-database.ts (FaixaPrecoOficial)',
       'src/hooks/gravacao/gravacao-types.ts (FaixaPrecoOficial)',
     ],
