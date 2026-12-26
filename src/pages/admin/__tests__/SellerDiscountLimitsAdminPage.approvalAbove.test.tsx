@@ -216,7 +216,7 @@ describe('SellerDiscountLimitsAdminPage — desconto padrão e exceção', () =>
     const min = await screen.findByLabelText('Pedido mínimo (R$)');
     await waitFor(() => expect((min as HTMLInputElement).value).toBe('3500'));
     fireEvent.change(min, { target: { value: '4000' } });
-    fireEvent.click(screen.getByRole('button', { name: /Salvar regras/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Atualizar regras/ }));
     await waitFor(() =>
       expect(rulesUpdateMock).toHaveBeenCalledWith({
         default_discount_percent: 10,

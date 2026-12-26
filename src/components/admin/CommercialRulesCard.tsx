@@ -120,7 +120,7 @@ export function CommercialRulesCard() {
                 })
               }
             >
-              <Save className="mr-1 h-4 w-4" /> Salvar regras
+              <Save className="mr-1 h-4 w-4" /> Atualizar regras
             </Button>
           </div>
         )}
