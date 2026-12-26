@@ -21,6 +21,7 @@ import {
   Copy,
   FileText,
   AlertTriangle,
+  AlertCircle,
 } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -141,7 +142,7 @@ export default function CartsListPage() {
 
 function CartsListContent() {
   const navigate = useNavigate();
-  const { carts, isLoading, deleteCart, duplicateCart, restoreCart } = useSellerCartContext();
+  const { carts, isLoading, isError, deleteCart, duplicateCart, restoreCart } = useSellerCartContext();
 
   const handleGenerateQuote = useCallback(
     async (cart: SellerCart) => {
@@ -647,7 +648,22 @@ function CartsListContent() {
         </div>
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <div
+          role="alert"
+          data-testid="app-error-banner"
+          className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"
+        >
+          <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 text-destructive" />
+          <div className="space-y-1">
+            <p className="font-medium text-foreground">N?o foi poss?vel carregar seus carrinhos</p>
+            <p className="text-muted-foreground">
+              A conex?o com o servidor falhou. Os carrinhos continuam salvos ? tente recarregar a
+              p?gina em instantes.
+            </p>
+          </div>
+        </div>
+      ) : isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-14 w-full rounded-lg" />
