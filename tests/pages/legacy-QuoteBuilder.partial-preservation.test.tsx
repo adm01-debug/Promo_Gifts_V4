@@ -42,7 +42,7 @@
  * `validUntil` por syncValidityDaysFromDate, que só aceita os presets
  * ['1','3','7','15','30'] (src/hooks/quotes/useQuoteBuilderState.helpers.ts:26-37 e
  * useQuoteBuilderState.ts:309-313). O caso original enviava validityDays:'14' +
- * validUntil fixo '2026-11-24' e esperava '14'; adaptei para validUntil = hoje+15 dias
+ * validUntil fixo '2026-11-24' e esperava '14'; adaptei para validUntil = hoje+3 dias
  * e espero '15' (também remove a dependência da data do sistema, que tornaria o caso
  * original flaky).
  *
@@ -363,7 +363,7 @@ describe('legacy QuoteBuilder — restauração de rascunho parcial (useQuoteBui
     };
     // validityDays é derivado de validUntil (useQuoteBuilderState.ts:309-313) e só aceita
     // os presets ['1','3','7','15','30'] — daí a data relativa a hoje + 15 dias.
-    const validUntil = format(addDays(startOfDay(new Date()), 15), 'yyyy-MM-dd');
+    const validUntil = format(addDays(startOfDay(new Date()), 3), 'yyyy-MM-dd');
     act(() => {
       captured.restore?.({
         clientId: 'company-1',
@@ -382,7 +382,7 @@ describe('legacy QuoteBuilder — restauração de rascunho parcial (useQuoteBui
     expect(latest!.contactId).toBe('contact-1');
     expect(latest!.negotiationMarkup).toBe(12);
     expect(latest!.validUntil).toBe(validUntil);
-    expect(latest!.validityDays).toBe('15');
+    expect(latest!.validityDays).toBe('3');
     expect(latest!.deliveryMode).toBe('data');
     expect(latest!.deliveryDate).toEqual(new Date('2026-12-10T12:00:00'));
   });
