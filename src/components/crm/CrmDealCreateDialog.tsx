@@ -21,7 +21,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useCreateCrmDeal } from '@/hooks/crm/useCrmDeals';
-import { CRM_DEAL_STAGE_LABELS, CRM_DEAL_STAGE_ORDER, type CrmDealStage } from '@/types/crmDeals';
+import {
+  CRM_DEAL_STAGE_LABELS,
+  CRM_DEAL_STAGE_ORDER,
+  isCrmDealStage,
+  type CrmDealStage,
+} from '@/types/crmDeals';
 
 /**
  * Abre um negócio direto no CRM, sem orçamento — o "negócio avulso" que antes
@@ -172,7 +177,7 @@ export function CrmDealCreateDialog() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="crm-deal-stage">Etapa</Label>
-              <Select value={stage} onValueChange={(v) => setStage(v as CrmDealStage)}>
+              <Select value={stage} onValueChange={(v) => isCrmDealStage(v) && setStage(v)}>
                 <SelectTrigger id="crm-deal-stage">
                   <SelectValue />
                 </SelectTrigger>
