@@ -1,3 +1,8 @@
+-- AJUSTE 2026-12-12: a funcao viva e public.can_view_all_sales() SEM argumentos e ja
+-- le auth.uid() internamente (com guard auth.uid() IS NOT NULL). A sobrecarga com
+-- (uuid) nunca existiu, por isso este arquivo falhava com 'function does not exist'.
+-- Substituicao de can_view_all_sales(auth.uid()) -> can_view_all_sales(): 3 ocorrencias.
+
 -- Consolidação e reparo das policies de user_roles
 DROP POLICY IF EXISTS "Users read own roles" ON public.user_roles;
 DROP POLICY IF EXISTS "Users can view own role" ON public.user_roles;
@@ -22,7 +27,7 @@ CREATE POLICY "order_items_select_v2" ON public.order_items
             AND (
                 o.seller_id = auth.uid() 
                 OR (o.organization_id IN (SELECT get_user_org_ids(auth.uid())))
-                OR can_view_all_sales(auth.uid())
+                OR can_view_all_sales()
             )
         )
     );
@@ -35,7 +40,7 @@ CREATE POLICY "order_items_manage_v2" ON public.order_items
             WHERE o.id = order_items.order_id 
             AND (
                 o.seller_id = auth.uid() 
-                OR can_view_all_sales(auth.uid())
+                OR can_view_all_sales()
             )
         )
     )
@@ -45,7 +50,7 @@ CREATE POLICY "order_items_manage_v2" ON public.order_items
             WHERE o.id = order_items.order_id 
             AND (
                 o.seller_id = auth.uid() 
-                OR can_view_all_sales(auth.uid())
+                OR can_view_all_sales()
             )
         )
     );
