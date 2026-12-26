@@ -442,7 +442,7 @@ describe('e2e-cleanup — escopo de quotes por prefixo', () => {
       }),
     );
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     expect(restDeletes()).toHaveLength(0);
     expect(lastAudit()).toMatchObject({
       email: TEST_USER.email,

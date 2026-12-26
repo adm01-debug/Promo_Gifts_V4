@@ -19,18 +19,13 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { buildPublicCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
-import { z } from '../_shared/zod-validate.ts';
+import { CheckLoginBodySchema } from '../_shared/contracts/schemas/check-login.ts';
+import { compatErrorResponse, parseJsonBody } from '../_shared/contracts/legacy-compat.ts';
+import { zodErrorToFieldIssues } from '../_shared/contracts/errors.ts';
 import { enforcePublicRateLimit } from '../_shared/rate-limit-guard.ts';
 import { getRealClientIp } from '../_shared/client-ip.ts';
 
 const CORS = buildPublicCorsHeaders({ allowMethods: 'POST, OPTIONS' });
-
-// Tipos do body — email/turnstile_token com tipo errado caem nos paths
-// existentes (invalid_email / turnstile_required), preservando o contrato.
-const bodySchema = z.object({
-  email: z.string().max(320).optional(),
-  turnstile_token: z.string().max(4096).optional(),
-}).passthrough();
 
 // ── Cloudflare Turnstile — anti-bot no login ───────────────────────
 // Enforcement é controlado pela presença de TURNSTILE_SECRET_KEY nos secrets
@@ -89,11 +84,18 @@ Deno.serve(async (req: Request) => {
   if (limited) return limited;
 
   try {
-    let body: Record<string, unknown> = {};
-    try { body = await req.json(); } catch { /* body vazio — ok */ }
-    if (!bodySchema.safeParse(body).success) body = {};
-
-    const email      = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    // `error: 'invalid_email'` segue no corpo: é o que os clientes antigos leem.
+    const legacy = { error: 'invalid_email' };
+    const read = parseJsonBody(await req.text().catch(() => ''));
+    if (!read.ok) return compatErrorResponse(read.code, CORS, legacy);
+    const parsed = CheckLoginBodySchema.safeParse(read.body);
+    if (!parsed.success) {
+      return compatErrorResponse(
+        'validation_failed', CORS, legacy, zodErrorToFieldIssues(parsed.error),
+      );
+    }
+    const body = parsed.data;
+    const email = body.email;
     // City MUST come from a trusted Cloudflare-proxied header — never from client body.
     // cf-ray alone is NOT sufficient: any caller can forge arbitrary headers on direct
     // Supabase URL calls, including cf-ray and cf-ipcity.
@@ -111,19 +113,12 @@ Deno.serve(async (req: Request) => {
     const ipAddress  = extractIP(req);
     const userAgent  = req.headers.get('user-agent') ?? null;
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return new Response(
-        JSON.stringify({ error: 'invalid_email' }),
-        { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } }
-      );
-    }
-
     // Turnstile: secret configurada → token obrigatório e válido.
     // 'turnstile_unavailable' é tratado como falha operacional (fail-open) pelo
     // cliente — não bloqueia logins por indisponibilidade do verificador.
     const TURNSTILE_SECRET = Deno.env.get('TURNSTILE_SECRET_KEY') ?? '';
     if (TURNSTILE_SECRET) {
-      const turnstileToken = typeof body.turnstile_token === 'string' ? body.turnstile_token : '';
+      const turnstileToken = body.turnstile_token ?? '';
       const turnstile: TurnstileResult = turnstileToken
         ? await verifyTurnstile(turnstileToken, ipAddress, TURNSTILE_SECRET)
         : 'failed';
