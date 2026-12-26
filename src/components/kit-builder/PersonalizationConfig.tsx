@@ -36,7 +36,10 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
-import { StorageImage } from '@/components/common/StorageImage';
+import {
+  signPersonalizationImageUrl,
+  useSignedPersonalizationImageUrl,
+} from '@/hooks/storage/useSignedPersonalizationImageUrl';
 import { cn } from '@/lib/utils';
 import { useDimensionDrafts } from '@/components/kit-builder/useDimensionDrafts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -868,6 +871,9 @@ export function PersonalizationPreview({
   const [fullscreen, setFullscreen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const { isBlocked: mockupBlocked } = useMockupKillSwitch();
+  const { signedUrl: artworkPreviewUrl } = useSignedPersonalizationImageUrl(
+    personalization.artworkUrl,
+  );
   const generationRef = useRef(0);
   const personalizationRef = useRef(personalization);
 
@@ -896,7 +902,13 @@ export function PersonalizationPreview({
     generationRef.current = generation;
     setIsGenerating(true);
     try {
-      const result = await generateMockupApi(request);
+      // A edge só aceita logoUrl http(s); o kit continua guardando o caminho.
+      const logoPreview = await signPersonalizationImageUrl(personalization.artworkUrl);
+      if (!logoPreview) throw new Error('Não foi possível acessar a arte enviada.');
+      const result = await generateMockupApi({
+        ...request,
+        areas: request.areas.map((area) => ({ ...area, logoPreview })),
+      });
       const generatedMockupUrl = result.singleUrl || result.batchResults[0]?.url;
       if (!generatedMockupUrl) throw new Error('O serviço não retornou uma imagem.');
       if (
@@ -954,13 +966,15 @@ export function PersonalizationPreview({
               transform: 'translate(-50%, -50%)',
             }}
           >
-            {/* personalization-images é bucket privado: a URL devolvida pelo
-                upload responde 400. StorageImage assina no render. */}
-            <StorageImage
-              src={personalization.artworkUrl}
-              alt="Arte enviada para personalização"
-              className="h-full w-full object-contain"
-            />
+            {/* personalization-images é bucket privado: o upload devolve só o
+                caminho, que precisa ser assinado. */}
+            {artworkPreviewUrl && (
+              <img
+                src={artworkPreviewUrl}
+                alt="Arte enviada para personalização"
+                className="h-full w-full object-contain"
+              />
+            )}
           </div>
         ) : !personalization.generatedMockupUrl && side === 'front' ? (
           <div
