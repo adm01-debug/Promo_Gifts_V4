@@ -44,6 +44,14 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+    path: '/admin/portao-publicacao',
+    label: 'Portao de publicacao: produto preso por pendencia',
+    guard: 'AdminRoute',
+    role: 'admin',
+    mfaAal2: true,
+    category: 'admin',
+  },
+  {
     path: '/kit/:token',
     label: 'Kit de demonstração compartilhado por link (público)',
     guard: 'public',
