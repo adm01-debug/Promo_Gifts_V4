@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/ui';
 
 import { logger } from '@/lib/logger';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
+import { validarImagem } from '@/lib/security/file-validation';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 interface ProductAnalysis {
   productType: string;
@@ -94,20 +95,12 @@ export function VisualSearchButton({ onResultsFound }: VisualSearchProps) {
   );
 
   const handleFileSelect = useCallback(
-    (file: File) => {
-      if (!file.type.startsWith('image/')) {
+    async (file: File) => {
+      const { valid, error } = await validarImagem(file, 10);
+      if (!valid) {
         toast({
           title: 'Arquivo inválido',
-          description: 'Por favor, selecione uma imagem.',
-          variant: 'destructive',
-        });
-        return;
-      }
-
-      if (file.size > 10 * 1024 * 1024) {
-        toast({
-          title: 'Arquivo muito grande',
-          description: 'A imagem deve ter no máximo 10MB.',
+          description: error || 'Por favor, selecione uma imagem.',
           variant: 'destructive',
         });
         return;
@@ -142,7 +135,7 @@ export function VisualSearchButton({ onResultsFound }: VisualSearchProps) {
 
       const dtFile = e.dataTransfer.files?.[0];
       if (dtFile) {
-        handleFileSelect(dtFile);
+        void handleFileSelect(dtFile);
       }
     },
     [handleFileSelect],
@@ -151,7 +144,7 @@ export function VisualSearchButton({ onResultsFound }: VisualSearchProps) {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputFile = e.target.files?.[0];
     if (inputFile) {
-      handleFileSelect(inputFile);
+      void handleFileSelect(inputFile);
     }
   };
 
@@ -258,7 +251,7 @@ export function VisualSearchButton({ onResultsFound }: VisualSearchProps) {
                   <input
                     id="visual-search-input"
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
                     className="hidden"
                     onChange={handleInputChange}
                     disabled={isLoading}
