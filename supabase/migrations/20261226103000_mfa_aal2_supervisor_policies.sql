@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS public.mfa_exemptions (
   reason       text NOT NULL,
   granted_at   timestamptz NOT NULL DEFAULT now(),
   granted_by   uuid
+  , deleted_at timestamptz
 );
 
 COMMENT ON TABLE public.mfa_exemptions IS

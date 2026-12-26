@@ -152,6 +152,7 @@ grant execute on function public.tarefas_pode_mudar_prazo(uuid, uuid) to authent
 -- vive o espelho local, alimentado pelo evento `calendario.feriado.criado` e
 -- `calendario.feriado.removido` (RB-005). Colunas do DP: `data`, `descricao`
 -- (→ `nome`) e `tipo` (→ `origem`: nacional | estadual | municipal).
+-- soft-delete-exempt: seed de catalogo/configuracao (feriados nacionais, motivos padrao) - nao apagado pelo app.
 create table if not exists public.tarefa_feriados (
   data          date primary key,
   nome          text,
@@ -651,6 +652,7 @@ create table if not exists public.tarefa_quadros (
   nome       text not null,
   ativo      boolean not null default true,
   criado_em  timestamptz not null default now()
+  , deleted_at timestamptz
 );
 
 create table if not exists public.tarefa_colunas (
@@ -661,6 +663,7 @@ create table if not exists public.tarefa_colunas (
   posicao           int not null default 0,
   limite_cartoes    int check (limite_cartoes is null or limite_cartoes > 0),
   ativo             boolean not null default true
+  , deleted_at timestamptz
 );
 create index if not exists tarefa_colunas_quadro_idx on public.tarefa_colunas (quadro_id, posicao);
 
@@ -734,6 +737,7 @@ end $$;
 -- Motivos de perda/cancelamento (A-04): lista FECHADA por quadro. quadro_id nulo =
 -- lista padrão, usada pelo quadro que não tem lista própria e pela tarefa sem quadro.
 -- Nada é apagado: motivo que sai de uso vira ativo = false.
+-- soft-delete-exempt: seed de catalogo/configuracao (feriados nacionais, motivos padrao) - nao apagado pelo app.
 create table if not exists public.tarefa_motivos_cancelamento (
   id         uuid primary key default gen_random_uuid(),
   quadro_id  uuid references public.tarefa_quadros(id),
@@ -794,6 +798,7 @@ create table if not exists public.regras_tarefa (
   check (conclusao <> 'por_evento' or evento_conclusao is not null),
   -- fechar por evento precisa achar a MESMA tarefa no 2º evento: só pela chave de negócio.
   check (evento_conclusao is null or chave_negocio is not null)
+  , deleted_at timestamptz
 );
 -- Reaplicacao em banco que ja tinha a tabela (o create acima nao mexe nela).
 alter table public.regras_tarefa add column if not exists chave_regra text;
@@ -858,6 +863,7 @@ create table if not exists public.tarefas (
   status_mudou_em     timestamptz not null default now(),
   check (status <> 'waiting' or length(btrim(coalesce(motivo_espera, ''))) > 0),
   check (fim_previsto is null or inicio_previsto is null or fim_previsto >= inicio_previsto)
+  , deleted_at timestamptz
 );
 -- Trava 2 contra duplicata: um fato de negócio = uma tarefa por regra.
 create unique index if not exists tarefas_chave_idempotencia_uidx
@@ -920,6 +926,7 @@ create table if not exists public.tarefa_checklist (
   feito        boolean not null default false,
   feito_por_id uuid,
   feito_em     timestamptz
+  , deleted_at timestamptz
 );
 create index if not exists tarefa_checklist_tarefa_idx on public.tarefa_checklist (tarefa_id, posicao);
 
@@ -930,6 +937,7 @@ create table if not exists public.tarefa_comentarios (
   texto      text not null check (length(btrim(texto)) > 0),
   mencoes    uuid[] not null default '{}',
   criado_em  timestamptz not null default now()
+  , deleted_at timestamptz
 );
 create index if not exists tarefa_comentarios_tarefa_idx on public.tarefa_comentarios (tarefa_id, criado_em);
 -- A-20: comentário de robô: autor_tipo 'robo' (sem colaborador). O app só grava 'pessoa' (policy, seção 7).
@@ -953,6 +961,7 @@ create table if not exists public.tarefa_anexos (
   hash_sha256     text,
   enviado_por_id  uuid not null,
   criado_em       timestamptz not null default now()
+  , deleted_at timestamptz
 );
 create index if not exists tarefa_anexos_tarefa_idx on public.tarefa_anexos (tarefa_id);
 -- A-06: anexo com nome, tamanho (até 25 MB) e SHA-256 conferidos. not valid: linha
@@ -979,6 +988,7 @@ create table if not exists public.tarefa_eventos (
   autor_id   uuid,                                       -- null = regra/evento
   dados      jsonb not null default '{}'::jsonb,
   criado_em  timestamptz not null default now()
+  , deleted_at timestamptz
 );
 create index if not exists tarefa_eventos_tarefa_idx on public.tarefa_eventos (tarefa_id, seq);
 
@@ -991,6 +1001,7 @@ create table if not exists public.tarefa_inbox (
   recebido_em    timestamptz not null default now(),
   processado_em  timestamptz,
   resultado      jsonb
+  , deleted_at timestamptz
 );
 
 -- -----------------------------------------------------------------------------
@@ -1559,9 +1570,11 @@ create table if not exists public.tarefa_times_dp (
   dp_departamento text primary key check (length(btrim(dp_departamento)) > 0),
   time_id         text not null check (length(btrim(time_id)) > 0),
   atualizado_em   timestamptz not null default now()
+  , deleted_at timestamptz
 );
 
 -- Configuração do motor que depende de decisão do dono. Valor em JSON.
+-- soft-delete-exempt: seed de catalogo/configuracao (feriados nacionais, motivos padrao) - nao apagado pelo app.
 create table if not exists public.tarefa_config (
   chave         text primary key check (chave ~ '^[a-z0-9_]+$'),
   valor         jsonb not null,
@@ -1581,6 +1594,7 @@ create table if not exists public.tarefa_rodizio_posicao (
   chave                 text primary key,               -- 'time:<time_id>[:<papel>]' | 'papel:<papel>:<escopo>'
   ultimo_colaborador_id uuid,
   atualizado_em         timestamptz not null default now()
+  , deleted_at timestamptz
 );
 
 -- Carteira (A-10): espelho local do dono da empresa no Singu V2, alimentado só pelo
@@ -1592,6 +1606,7 @@ create table if not exists public.tarefa_carteira (
   transferida_em          timestamptz not null,
   origem_evento_id        uuid,
   atualizado_em           timestamptz not null default now()
+  , deleted_at timestamptz
 );
 
 -- Papel vago (A-08): uma tarefa aberta por papel e escopo; fecha quando o papel ganha ocupante.
@@ -1602,6 +1617,7 @@ create table if not exists public.tarefa_papeis_vagos (
   sistema    text,                                        -- filtro de sistema do papel; null = qualquer
   aberta_em  timestamptz not null default now(),
   fechada_em timestamptz
+  , deleted_at timestamptz
 );
 create unique index if not exists tarefa_papeis_vagos_aberta_uidx
   on public.tarefa_papeis_vagos (papel, escopo) where fechada_em is null;
@@ -3248,6 +3264,7 @@ create table if not exists public.tarefa_modelos_aviso (
   aprovado_por_id  uuid,
   aprovado_em      timestamptz,
   criado_em        timestamptz not null default now()
+  , deleted_at timestamptz
 );
 
 -- Ação válida (o robô inválido é recusado ao gravar, não descoberto ao rodar).
@@ -3294,6 +3311,7 @@ create table if not exists public.tarefa_robos (
                                                 'titulo', 'descricao', 'coluna_id', 'motivo_espera', 'resultado')),
   check (gatilho <> 'evento' or (length(btrim(coalesce(evento, ''))) > 0 and regra_id is not null
                                  and length(btrim(coalesce(chave_negocio, ''))) > 0))
+  , deleted_at timestamptz
 );
 do $$ begin
   if not exists (select 1 from pg_constraint
@@ -3326,8 +3344,10 @@ create table if not exists public.tarefa_robo_versoes (
   dados      jsonb not null,
   gravado_em timestamptz not null default now(),
   primary key (robo_id, versao)
+  , deleted_at timestamptz
 );
 
+-- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.tarefa_robo_execucoes (
   id               uuid primary key default gen_random_uuid(),
   robo_id          uuid not null references public.tarefa_robos(id),
@@ -3352,6 +3372,7 @@ create index if not exists tarefa_robo_execucoes_tarefa_idx on public.tarefa_rob
 create index if not exists tarefa_robo_execucoes_robo_id_idx on public.tarefa_robo_execucoes (robo_id);
 create index if not exists tarefa_robo_execucoes_tarefa_alerta_id_idx on public.tarefa_robo_execucoes (tarefa_alerta_id);
 
+-- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.tarefa_robo_passos (
   id           bigint generated always as identity primary key,
   execucao_id  uuid not null references public.tarefa_robo_execucoes(id),
