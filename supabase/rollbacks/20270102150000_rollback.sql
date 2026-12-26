@@ -1,9 +1,9 @@
 -- Rollback de 20270102150000_suppliers_leitura_por_coluna.sql
--- Volta aos privilegios anteriores. Use so se um fluxo legitimo parar.
+-- De proposito NAO devolve os privilegios anteriores: isso reexporia custo ou credencial de fornecedor a usuario
+-- comum (AGENTS.md, "Informacao restrita").
+-- Se uma tela parar com permission denied: ajustar a consulta; coluna nao sensivel que faltar vai em nova migration.
 DO $rb$
 BEGIN
-  IF to_regclass('public.suppliers') IS NOT NULL THEN
-    GRANT SELECT ON TABLE public.suppliers TO authenticated;
-  END IF;
+  RAISE NOTICE 'rollback de 20270102150000: nenhum privilegio reaberto';
 END
 $rb$;
