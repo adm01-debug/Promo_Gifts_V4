@@ -96,7 +96,7 @@ export function CommercialRulesCard() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rules-min-mode">Abaixo do mínimo</Label>
-              <Select value={mode} onValueChange={(v) => setMode(v as MinOrderMode)}>
+              <Select value={mode} onValueChange={(v) => setMode(v === 'bloquear' ? 'bloquear' : 'avisar')}>
                 <SelectTrigger id="rules-min-mode" className="w-72">
                   <SelectValue />
                 </SelectTrigger>

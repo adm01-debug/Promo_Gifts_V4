@@ -5,17 +5,18 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, HelpCircle } from 'lucide-react';
+import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 
-type MarginAlert = {
-  custo_disponivel: boolean;
-  itens: number;
-  itens_sem_custo: number;
-  multiplo_do_custo: number | null;
-  margem_percentual: number | null;
-  abaixo_de_2x: boolean;
-};
+const marginAlertSchema = z.object({
+  custo_disponivel: z.boolean(),
+  itens: z.number(),
+  itens_sem_custo: z.number(),
+  multiplo_do_custo: z.number().nullable(),
+  margem_percentual: z.number().nullable(),
+  abaixo_de_2x: z.boolean(),
+});
 
 const num = (v: number | null) => (v ?? 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
@@ -23,12 +24,12 @@ export function DiscountMarginAlert({ quoteId }: { quoteId: string }) {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['discount-margin-alert', quoteId],
     retry: 0,
-    queryFn: async (): Promise<MarginAlert> => {
+    queryFn: async () => {
       const { data: row, error } = await supabase.rpc('quote_margin_alert', {
         p_quote_id: quoteId,
       });
       if (error) throw error;
-      return row as MarginAlert;
+      return marginAlertSchema.parse(row);
     },
   });
 
