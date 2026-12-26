@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
-import { z } from "../_shared/zod-validate.ts";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { authorize } from "../_shared/authorize.ts";
 
 // E021: concurrency e totalRequests limitados para prevenir uso como DDoS amplifier.
@@ -37,14 +37,12 @@ Deno.serve(async (req: Request) => {
   if (!authResult.ok) return authResult.response;
 
   try {
-    const parsed = await req.json().catch(() => ({}));
-    // Guard: if body is null/array/primitive, fall back to empty object so
-    // destructuring doesn't throw a TypeError.
-    const guarded = (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed))
-      ? parsed
-      : {};
-    const bodyParsed = bodySchema.safeParse(guarded);
-    const safeBody: Record<string, unknown> = bodyParsed.success ? bodyParsed.data : {};
+    const parsed = await parseBodyWithSchema(req, bodySchema, corsHeaders, {
+      emptyBody: {},
+      legacy: legacyDetails(),
+    });
+    if ('error' in parsed) return parsed.error;
+    const safeBody: Record<string, unknown> = parsed.data;
     const {
       concurrency = 5,
       totalRequests = 20,

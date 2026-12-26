@@ -25,6 +25,7 @@ export {
 
 export {
   type ContractSchemas,
+  type LegacyErrorKeys,
   parseContract,
   type ParseOptions,
   type ParseResult,

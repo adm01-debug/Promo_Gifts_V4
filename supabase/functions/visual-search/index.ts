@@ -2,7 +2,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { callAiWithTracking } from '../_shared/ai-usage.ts';
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, z } from '../_shared/zod-validate.ts';
 import { applyRateLimit, rateLimiters } from '../_shared/rate-limiter.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
@@ -213,20 +213,13 @@ Deno.serve(async (req) => {
       manualKeywords: z.string().optional(),
     });
 
-    let rawBody: any;
-    try {
-      rawBody = await req.json();
-    } catch {
-      throw new Error('Corpo da requisição inválido (esperado JSON).');
-    }
-
-    const parsed = ImageSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: parsed.error.issues[0]?.message || 'Input inválido' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, ImageSchema, corsHeaders, {
+      legacy: {
+        json: { error: 'Corpo da requisição inválido (esperado JSON).' },
+        validation: (e) => ({ error: e.issues[0]?.message || 'Input inválido' }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
     const { imageBase64, category, color, manualKeywords } = parsed.data;
 
     // Filtros manuais enviados pela UI (nomes separados por vírgula).

@@ -1,5 +1,5 @@
 // Testes de notify-quote-client-response (ponte anon -> Promo Champions).
-// Cobre: 405 metodo, 400 body invalido, 409 token sem resposta,
+// Cobre: 405 metodo, 422 body invalido, 409 token sem resposta,
 // 200 quando sem segredo (nao trava o cliente), post assinado ao Champions
 // com envelope {event, correlation_key, payload} e header x-webhook-event.
 
@@ -90,9 +90,9 @@ Deno.test("405 em GET", async () => {
   assertEquals(res.status, 405);
 });
 
-Deno.test("400 com body invalido", async () => {
+Deno.test("422 com body invalido", async () => {
   const res = await handler(post({ token: 1 }));
-  assertEquals(res.status, 400);
+  assertEquals(res.status, 422);
 });
 
 Deno.test("409 quando o cliente ainda nao respondeu", async () => {

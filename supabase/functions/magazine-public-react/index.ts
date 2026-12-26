@@ -5,7 +5,7 @@
 // default e bloqueava 100% do tráfego anônimo no gateway. Corrigido.
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { handleCorsPreflight, buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
@@ -46,14 +46,11 @@ Deno.serve(async (req) => {
       return log.respond(new Response(JSON.stringify({ error: "method_not_allowed", request_id: requestId }), { status: 405, headers: jsonHeaders }));
     }
 
-    const body = await req.json().catch(() => null);
-    const parsed = bodySchema.safeParse(body);
-    if (!parsed.success) {
-      return log.respond(new Response(
-        JSON.stringify({ error: "invalid_request", request_id: requestId, details: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: jsonHeaders },
-      ));
-    }
+    const parsed = await parseBodyWithSchema(req, bodySchema, jsonHeaders, {
+      requestId,
+      legacy: legacyDetails('invalid_request', 'invalid_request'),
+    });
+    if ('error' in parsed) return log.respond(parsed.error);
     const { token, fingerprint, kind, pageIndex, itemId } = parsed.data;
 
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "0.0.0.0";

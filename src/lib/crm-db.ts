@@ -461,7 +461,7 @@ const NON_RETRYABLE_PATTERNS = [
 ];
 
 function isRetryableCrmError(msg: string, status = 0): boolean {
-  if ([400, 401, 403, 404, 410, 429].includes(status)) return false;
+  if ([400, 401, 403, 404, 410, 422, 429].includes(status)) return false;
   if ([502, 503].includes(status)) return true;
   const lower = msg.toLowerCase();
   // Qualquer padrao definitivo bloqueia retry

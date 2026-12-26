@@ -11,7 +11,7 @@
 // anônimo no gateway ANTES deste código rodar. Corrigido.
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { handleCorsPreflight, buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
@@ -53,21 +53,17 @@ Deno.serve(async (req) => {
       return log.respond(new Response(JSON.stringify({ error: "method_not_allowed", request_id: requestId }), { status: 405, headers: jsonHeaders }));
     }
 
-    let rawToken: string | null = null;
-    if (req.method === "GET") {
-      rawToken = new URL(req.url).searchParams.get("token");
-    } else {
-      const body = await req.json().catch(() => null);
-      rawToken = body?.token ?? null;
-    }
-
-    const parsed = bodySchema.safeParse({ token: rawToken });
-    if (!parsed.success) {
-      log.warn("validation_failed", { errors: parsed.error.flatten() });
-      return log.respond(new Response(
-        JSON.stringify({ error: "invalid_request", request_id: requestId, details: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: jsonHeaders },
-      ));
+    const parsed = await parseBodyWithSchema(req, bodySchema, jsonHeaders, {
+      requestId,
+      // GET não tem corpo: o token vem na URL e passa pelo mesmo schema.
+      prereadBody: req.method === "GET"
+        ? JSON.stringify({ token: new URL(req.url).searchParams.get("token") ?? undefined })
+        : undefined,
+      legacy: legacyDetails("invalid_request", "invalid_request"),
+    });
+    if ("error" in parsed) {
+      log.warn("validation_failed", { code: parsed.code, errors: parsed.issues?.flatten() });
+      return log.respond(parsed.error);
     }
     const token = parsed.data.token;
 

@@ -1,7 +1,7 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { getCredential } from '../_shared/credentials.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { safeErrorResponse } from '../_shared/error-response.ts';
 
@@ -65,13 +65,11 @@ Deno.serve(async (req) => {
     }
 
     // Validate body
-    let rawBody: unknown = {};
-    try { rawBody = await req.json(); } catch { /* empty body ok */ }
-
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return jsonResponse({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors }, 400);
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeadersRef.current, {
+      emptyBody: {},
+      legacy: legacyDetails(),
+    });
+    if ('error' in parsed) return parsed.error;
 
     const { mode, tableName } = parsed.data;
     console.log(`[INSPECT] Mode: ${mode}, Table: ${tableName || 'all'}`);

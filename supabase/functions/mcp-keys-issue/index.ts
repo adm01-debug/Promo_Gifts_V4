@@ -16,7 +16,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
  */
 
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 import {
   KNOWN_SCOPES,
   FULL_SCOPE,
@@ -221,18 +221,24 @@ Deno.serve(async (req) => {
     }
 
     // 4. Validate body
-    try {
-      rawBody = await req.json();
-    } catch {
-      await auditFailure("error", "mcp_key.issue_error", { reason: "invalid_json" });
-      return jsonResponse({ error: "invalid_json" }, 400, requestId);
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      requestId,
+      legacy: {
+        json: { error: "invalid_json" },
+        validation: () => ({ error: "validation_failed" }),
+      },
+    });
+    if ("error" in parsed) {
+      rawBody = parsed.rawBody ?? null;
+      if (parsed.issues) {
+        const fields = parsed.issues.flatten().fieldErrors;
+        await auditFailure("denied", "mcp_key.issue_denied", { reason: "validation_failed", fields });
+      } else {
+        await auditFailure("error", "mcp_key.issue_error", { reason: "invalid_json" });
+      }
+      return parsed.error;
     }
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      const fields = parsed.error.flatten().fieldErrors;
-      await auditFailure("denied", "mcp_key.issue_denied", { reason: "validation_failed", fields });
-      return jsonResponse({ error: "validation_failed", fields }, 422, requestId);
-    }
+    rawBody = parsed.rawBody;
     const { name, scopes, expires_at, justification, step_up_token, target_repo, target_tool } = parsed.data;
     const full = isFullAccess(scopes);
 

@@ -2,7 +2,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
-import { z } from "https://deno.land/x/zod@v3.23.8/mod.ts";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { resolveAiApiKey } from '../_shared/ai-credentials.ts';
 
 // F-07 (2026-10-09): limites de tamanho da entrada.
@@ -159,22 +159,11 @@ export async function handleRequest(req: Request): Promise<Response> {
     if (body.tooLarge) {
       return jsonResponse({ error: 'payload_too_large', limit_bytes: MAX_REQUEST_BYTES }, 413, corsHeaders);
     }
-    let rawBody: unknown = null;
-    let parsedAsJson = true;
-    try {
-      rawBody = JSON.parse(body.text);
-    } catch {
-      parsedAsJson = false;
-    }
-    if (!parsedAsJson) {
-      // corpo não-JSON: falha do cliente mostrada explicitamente (não engolida)
-      return jsonResponse({ error: 'invalid_json' }, 400, corsHeaders);
-    }
-
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return jsonResponse({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors }, 400, corsHeaders);
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      prereadBody: body.text,
+      legacy: legacyDetails('Validation failed', 'invalid_json'),
+    });
+    if ('error' in parsed) return parsed.error;
 
     // 2) Imagem acima do limite → 413 ANTES de mandar para o provedor de IA.
     if (byteLength(parsed.data.imageUrl) > MAX_IMAGE_URL_BYTES) {
