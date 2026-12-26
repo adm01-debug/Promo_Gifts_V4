@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-25T19:11:06.755Z",
+  "generated_at": "2026-12-26T13:35:02.022Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
+  "sha256": "1bfed72d2c245719db72555343b690df59cb43aaf9284980376924ad488c53f2",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -8245,6 +8245,26 @@
       "cmd": "UPDATE",
       "qual": "((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))",
       "with_check": "((user_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE (q.id = quote_comments.quote_id))))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_commercial_rules",
+      "policyname": "quote_commercial_rules_select",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT auth.uid() AS uid) IS NOT NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "quote_commercial_rules",
+      "policyname": "quote_commercial_rules_update",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_coord_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": "is_coord_or_above(( SELECT auth.uid() AS uid))"
     },
     {
       "schemaname": "public",
