@@ -21,8 +21,10 @@ test.describe("Catalog & Filters", () => {
     await gotoAndSettle(page, "/produtos");
 
     // Open categories section (click only if not already expanded)
+    // Usa o helper com retry: o `toBeVisible()` cru logo apos o `gotoAndSettle`
+    // corria contra o carregamento das categorias.
+    await expectVisibleByTestId(page, "filter-section-trigger-categorias");
     const categoryTrigger = page.locator('[data-testid="filter-section-trigger-categorias"]');
-    await expect(categoryTrigger).toBeVisible();
     const isOpen = await categoryTrigger.getAttribute('data-state-open');
     if (isOpen !== 'true') {
       await categoryTrigger.click();
@@ -30,7 +32,7 @@ test.describe("Catalog & Filters", () => {
 
     // Click first available category checkbox
     const firstCategoryCheckbox = page.locator('[role="checkbox"]').first();
-    await expect(firstCategoryCheckbox).toBeVisible({ timeout: 5000 });
+    await expect(firstCategoryCheckbox).toBeVisible({ timeout: 15_000 });
     await firstCategoryCheckbox.click();
 
     // Apply price filter
