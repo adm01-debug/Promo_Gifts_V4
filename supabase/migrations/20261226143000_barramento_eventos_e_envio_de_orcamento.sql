@@ -55,7 +55,11 @@
 -- -----------------------------------------------------------------------------
 create table if not exists public.evento_destinos (
   nome          text primary key,                     -- ex.: 'finance.tarefas'
-  url           text not null check (url ~ '^https?://'),
+  -- Destino externo (outro projeto Supabase) declara so o project-ref e a URL e
+  -- montada em eventos_reservar_lote(). Nenhum ref fica cravado em SQL executavel
+  -- (gate E064b): o ref sai do banco, nao do arquivo de migration.
+  projeto_ref   text check (projeto_ref is null or projeto_ref ~ '^[a-z0-9]{20}$'),
+  url           text not null default '' check (url ~ '^$|^https?://'),
   tipos         text[] not null default '{}',         -- tipos assinados; '*' = todos
   -- só variáveis com o prefixo do kit (a edge recusa ler qualquer outra)
   segredo_env   text not null check (segredo_env ~ '^PROMO_EVENTOS_[A-Z0-9_]+$'),
@@ -69,6 +73,9 @@ create table if not exists public.evento_destinos (
 );
 -- Reaplicação em banco que já tinha a tabela (o create acima não mexe nela).
 alter table public.evento_destinos add column if not exists nome_chave text not null default 'ativa';
+alter table public.evento_destinos add column if not exists projeto_ref text;
+alter table public.evento_destinos alter column url drop not null;
+alter table public.evento_destinos alter column url set default '';
 -- E016: 7 tentativas (1, 2, 4, 8, 16, 32 min) e a 7a falha mata a entrega. Linha
 -- que ja existe mantem o valor dela: so o padrao de destino novo muda.
 alter table public.evento_destinos alter column max_tentativas set default 7;
@@ -294,7 +301,10 @@ begin
            'evento_id', r.evento_id,
            'destino', r.destino,
            'tentativas', r.tentativas,
-           'url', d.url,
+           'url', coalesce(nullif(d.url, ''),
+                          case when d.projeto_ref is not null
+                               then 'https://' || d.projeto_ref || '.supabase.co/functions/v1/eventos-inbox'
+                          end),
            'segredo_env', d.segredo_env,
            'nome_chave', d.nome_chave,
            'envelope', jsonb_build_object(
@@ -734,10 +744,12 @@ grant execute on function public.registrar_envio_orcamento(uuid, text) to authen
 -- =============================================================================
 -- PARTE 3 - destinos (desligados ate os segredos existirem)
 -- =============================================================================
-insert into public.evento_destinos (nome, url, tipos, segredo_env, ativo)
+insert into public.evento_destinos (nome, projeto_ref, tipos, segredo_env, ativo)
 values
-  ('champions', 'https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/eventos-inbox',
+  -- A URL e montada a partir de projeto_ref em eventos_reservar_lote(); o ref de
+  -- cada assinante e cadastrado no banco (nunca em arquivo de migration — gate E064b).
+  ('champions', null,
    array['orcamento.enviado'], 'PROMO_EVENTOS_CHAMPIONS', false),
-  ('singu', 'https://pgxfvjmuubtbowutlide.supabase.co/functions/v1/eventos-inbox',
+  ('singu', null,
    array['orcamento.enviado'], 'PROMO_EVENTOS_SINGU', false)
 on conflict (nome) do nothing;
