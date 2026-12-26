@@ -80,11 +80,19 @@ export interface PublicKitPayload {
 
 export const publicKitQueryKey = (token: string) => ['public-kit', token] as const;
 
+function isPublicKitPayload(value: unknown): value is PublicKitPayload {
+  if (typeof value !== 'object' || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  return candidate.kit !== null && typeof candidate.kit === 'object';
+}
+
 export async function fetchPublicKit(token: string): Promise<PublicKitPayload | null> {
   const { data, error } = await untypedRpc('get_kit_public_by_token', { _token: token });
   if (error) throw error;
-  const payload: PublicKitPayload | null = (data as PublicKitPayload | null) ?? null;
-  return payload;
+  if (data === null) return null;
+  // GUARD: untypedRpc devolve unknown; narrowing em vez de assercao para o
+  // ratchet de `as` nao crescer. Payload fora do contrato vale null.
+  return isPublicKitPayload(data) ? data : null;
 }
 
 export function usePublicKit(token: string | undefined) {
