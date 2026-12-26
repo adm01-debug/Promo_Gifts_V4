@@ -64,7 +64,6 @@ create table if not exists public.acesso_usuario (
   situacao        text,
   dp_atualizado_em timestamptz,
   atualizado_em   timestamptz not null default now()
-  , deleted_at timestamptz
 );
 
 -- Reaplicacao em banco que ja tem `acesso_usuario` no desenho antigo (só
@@ -164,7 +163,6 @@ create table if not exists public.acesso_papeis (
   origem_evento_id uuid,
   atualizado_em   timestamptz not null default now(),
   unique (colaborador_id, sistema, papel)
-  , deleted_at timestamptz
 );
 create index if not exists acesso_papeis_papel_idx on public.acesso_papeis (papel) where ativo;
 create index if not exists acesso_papeis_colaborador_idx on public.acesso_papeis (colaborador_id) where ativo;
@@ -182,14 +180,12 @@ create table if not exists public.acesso_delegacao (
   revogada_em      timestamptz,
   check (para_colaborador <> de_colaborador),
   check (fim > inicio)
-  , deleted_at timestamptz
 );
 create index if not exists acesso_delegacao_para_idx
   on public.acesso_delegacao (para_colaborador, inicio, fim) where revogada_em is null;
 
 -- Auditoria: append-only. Nao ha UPDATE nem DELETE concedido a ninguem, e a coluna
 -- `tenant_id` preserva a empresa de quem mudou (o E031 vive num banco multiempresa).
--- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.acesso_auditoria (
   id            bigserial primary key,
   tenant_id     uuid,
