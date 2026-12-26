@@ -52,6 +52,7 @@ import {
   QAPage,
   RateLimitDashboard,
   RlsDenialsAdminPage,
+  MfaPendenciasPage,
   RolePermissionsPage,
   RolesPage,
   SellerDiscountLimitsAdminPage,
@@ -97,6 +98,7 @@ export const adminRoutes = (
       <Route path="/admin/vinculos-vendedor-crm" element={<AdminCrmSellerLinksPage />} />
       <Route path="/admin/limites-desconto" element={<SellerDiscountLimitsAdminPage />} />
       <Route path="/admin/rls-denials" element={<RlsDenialsAdminPage />} />
+      <Route path="/admin/mfa-pendencias" element={<MfaPendenciasPage />} />
       <Route path="/admin/auditoria-propriedade" element={<OwnershipAuditAdminPage />} />
       <Route path="/admin/cadastros" element={<AdminCadastrosPage />} />
       <Route path="/admin/colaboradores" element={<AdminColaboradoresPage />} />
