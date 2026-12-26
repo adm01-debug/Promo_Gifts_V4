@@ -43,8 +43,6 @@ vi.mock('../lazy-pages', async () => {
       React.createElement('div', { 'data-testid': 'public-collection' }, 'Colecao publica'),
     MagazinePrintPage: () =>
       React.createElement('div', { 'data-testid': 'magazine-print' }, 'Impressao'),
-    PublicKitPage: () => React.createElement('div', null, 'Kit publico'),
-    PublicQuoteApprovalPage: () => React.createElement('div', null, 'Aprovacao publica'),
   };
 });
 

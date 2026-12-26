@@ -61,9 +61,9 @@ interface Props {
   onTogglePin?: () => void;
   /** L420 — manda o kit para a lixeira lógica ('archived') ou o reativa. */
   onToggleArchive?: () => void;
-  onUseTemplate?: () => void;
-  /** Gera/copia o link p?blico do kit (`/kit/:token`). */
+  /** Abre o diálogo do link público (`/kit/:token`). Só em variant="mine". */
   onShare?: () => void;
+  onUseTemplate?: () => void;
   isBusy?: boolean;
 
   /** Seleção múltipla para comparar kits lado a lado. */
@@ -81,8 +81,8 @@ export function KitCard({
   onToggleFavorite,
   onTogglePin,
   onToggleArchive,
-  onUseTemplate,
   onShare,
+  onUseTemplate,
   isBusy,
   selectable,
   selected,
@@ -312,13 +312,12 @@ export function KitCard({
                           size="icon"
                           className="h-8 w-8"
                           onClick={onShare}
-                          disabled={isBusy}
                           aria-label="Compartilhar kit"
                         >
                           <Share2 className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Compartilhar kit</TooltipContent>
+                      <TooltipContent>Compartilhar kit com o cliente</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 )}

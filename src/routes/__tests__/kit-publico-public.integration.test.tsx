@@ -47,14 +47,8 @@ describe('publicRoutes — kit compartilhado por token', () => {
 
   it('a matriz de rotas públicas e a árvore de rotas concordam sobre /kit/:token', () => {
     // A matriz já declarava a rota antes de ela existir. Agora bate.
-<<<<<<< HEAD
     expect(
       RBAC_ROUTES.some((r) => r.path === '/kit/:token' && r.role === 'public'),
     ).toBe(true);
-=======
-    const entrada = RBAC_ROUTES.find((r) => r.path === '/kit/:token');
-    expect(entrada).toBeDefined();
-    expect(entrada?.guard).toBe('public');
->>>>>>> 95155e07ee (feat(kit): liga o link publico do kit e resgata a feature da 5670)
   });
 });

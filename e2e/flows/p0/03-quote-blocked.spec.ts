@@ -10,6 +10,17 @@ import { e2eName } from "../../fixtures/test-user";
 import { mockCrmBridgeOffline } from "./_mocks";
 
 test.describe("P0 — Orçamento bloqueado", () => {
+<<<<<<< HEAD
+=======
+  test("bitrix-sync 502: orçamento abre e sinaliza a falha sem travar", async ({ page }) => {
+    // /orcamentos/novo é rota protegida: sem sessão o guard manda para /auth.
+    await loginAs(page);
+    await mockBitrixWebhookFail(page);
+    await gotoAndSettle(page, "/orcamentos/novo");
+    await expect(page.locator(Sel.app.toast).or(page.locator(Sel.app.errorBanner))).toBeVisible();
+  });
+
+>>>>>>> 21a3ce5220 (fix(e2e): ativa os fluxos P0 de degradação contra o código real)
   test("crm-db-bridge 503: seletor de empresa cai pra busca local sem travar", async ({ page }) => {
     // `/orcamentos/novo` é rota protegida: sem sessão o ProtectedRoute manda
     // para /auth e o seletor de empresa nunca monta (o teste queimava os 120s
