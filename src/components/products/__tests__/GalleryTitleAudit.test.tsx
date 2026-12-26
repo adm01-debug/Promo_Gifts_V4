@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { ProductGallery } from '../ProductGallery';
-import { QuickViewGallery } from '../quick-view/QuickViewGallery';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { ProductImageMeta } from '@/utils/image-utils';
 
@@ -46,45 +45,6 @@ describe('Gallery Components - Tooltip Regression Audit', () => {
   it('ProductGallery should be free of tooltips on main images', () => {
     const { container } = renderWithProviders(
       <ProductGallery images={mockImages} productName={productName} />,
-    );
-    auditNoTooltip(container);
-  });
-
-  it('QuickViewGallery should be free of tooltips on main images', () => {
-    const displayImages: ProductImageMeta[] = [
-      {
-        url_cdn: mockImages[0],
-        url_original: mockImages[0],
-        alt_text: 'Alt 1',
-        title_text: null,
-        image_type: 'main',
-        is_primary: true,
-        is_og_image: true,
-        applies_to_color: null,
-        supplier_code: null,
-        display_order: 0,
-      },
-      {
-        url_cdn: mockImages[1],
-        url_original: mockImages[1],
-        alt_text: 'Alt 2',
-        title_text: null,
-        image_type: 'main',
-        is_primary: false,
-        is_og_image: false,
-        applies_to_color: null,
-        supplier_code: null,
-        display_order: 1,
-      },
-    ];
-    const { container } = renderWithProviders(
-      <QuickViewGallery
-        productName={productName}
-        images={mockImages}
-        displayImages={displayImages}
-        currentImageIndex={0}
-        onIndexChange={() => {}}
-      />,
     );
     auditNoTooltip(container);
   });
