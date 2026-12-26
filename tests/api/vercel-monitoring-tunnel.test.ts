@@ -46,7 +46,7 @@ function requestMock(payload: string, method = 'POST') {
 const ENVELOPE = [
   JSON.stringify({
     event_id: '9ec79c33ec9942ab8353589fcb2e04dc',
-    dsn: 'https://66323199858e42958e4dfcde3cd77b7e@erros.atomicabr.com.br/4',
+    dsn: 'https://66323199858e42958e4dfcde3cd77b7e@o4511422295179264.ingest.de.sentry.io/4512662279684176',
   }),
   JSON.stringify({ type: 'event' }),
   JSON.stringify({ message: 'boom' }),
@@ -70,7 +70,9 @@ describe('api/monitoring — túnel de envelopes', () => {
     await monitoringHandler(requestMock(ENVELOPE), res);
 
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(fetchSpy.mock.calls[0][0]).toBe('https://erros.atomicabr.com.br/api/4/envelope/');
+    expect(fetchSpy.mock.calls[0][0]).toBe(
+      'https://o4511422295179264.ingest.de.sentry.io/api/4512662279684176/envelope/',
+    );
     expect(res.statusCode).toBe(200);
     expect(res.headers['cache-control']).toBe('no-store, max-age=0');
   });
@@ -245,19 +247,36 @@ describe('api/monitoring — túnel de envelopes', () => {
 
   describe('resolveUpstream — fecha fechado', () => {
     it('aceita só https + host liberado + project id numérico', () => {
-      expect(resolveUpstream(JSON.stringify({ dsn: 'https://k@erros.atomicabr.com.br/4' }))).toBe(
-        'https://erros.atomicabr.com.br/api/4/envelope/',
-      );
+      expect(
+        resolveUpstream(
+          JSON.stringify({
+            dsn: 'https://k@o4511422295179264.ingest.de.sentry.io/4512662279684176',
+          }),
+        ),
+      ).toBe('https://o4511422295179264.ingest.de.sentry.io/api/4512662279684176/envelope/');
     });
 
     it.each([
       ['cabeçalho não-JSON', 'isto nao e json'],
       ['sem dsn', JSON.stringify({ event_id: 'abc' })],
       ['dsn vazio', JSON.stringify({ dsn: '' })],
-      ['http em vez de https', JSON.stringify({ dsn: 'http://k@erros.atomicabr.com.br/4' })],
+      [
+        'http em vez de https',
+        JSON.stringify({ dsn: 'http://k@o4511422295179264.ingest.de.sentry.io/4512662279684176' }),
+      ],
       ['host não liberado', JSON.stringify({ dsn: 'https://k@evil.example.com/4' })],
-      ['project id não numérico', JSON.stringify({ dsn: 'https://k@erros.atomicabr.com.br/abc' })],
-      ['project id ausente', JSON.stringify({ dsn: 'https://k@erros.atomicabr.com.br/' })],
+      [
+        'outro projeto do mesmo host',
+        JSON.stringify({ dsn: 'https://k@o4511422295179264.ingest.de.sentry.io/999' }),
+      ],
+      [
+        'project id não numérico',
+        JSON.stringify({ dsn: 'https://k@o4511422295179264.ingest.de.sentry.io/abc' }),
+      ],
+      [
+        'project id ausente',
+        JSON.stringify({ dsn: 'https://k@o4511422295179264.ingest.de.sentry.io/' }),
+      ],
     ])('recusa %s', (_caso, header) => {
       expect(resolveUpstream(header)).toBeNull();
     });
