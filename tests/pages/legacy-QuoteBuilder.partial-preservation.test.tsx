@@ -40,10 +40,10 @@
  *
  * 4) `validityDays` deixou de ser restaurado do rascunho e passou a ser DERIVADO de
  * `validUntil` por syncValidityDaysFromDate, que só aceita os presets
- * ['1','3','7','15','30'] (src/hooks/quotes/useQuoteBuilderState.helpers.ts:26-37 e
+ * ['1','3','7'] (src/hooks/quotes/useQuoteBuilderState.helpers.ts:26-37 e
  * useQuoteBuilderState.ts:309-313). O caso original enviava validityDays:'14' +
  * validUntil fixo '2026-11-24' e esperava '14'; adaptei para validUntil = hoje+3 dias
- * e espero '15' (também remove a dependência da data do sistema, que tornaria o caso
+ * e espero '3' (também remove a dependência da data do sistema, que tornaria o caso
  * original flaky).
  *
  * 5) Mocks obsoletos removidos (módulos que a página não importa mais): MainLayout,
@@ -362,7 +362,7 @@ describe('legacy QuoteBuilder — restauração de rascunho parcial (useQuoteBui
       partialCargo: 'Compras',
     };
     // validityDays é derivado de validUntil (useQuoteBuilderState.ts:309-313) e só aceita
-    // os presets ['1','3','7','15','30'] — daí a data relativa a hoje + 15 dias.
+    // os presets ['1','3','7'] — daí a data relativa a hoje + 3 dias.
     const validUntil = format(addDays(startOfDay(new Date()), 3), 'yyyy-MM-dd');
     act(() => {
       captured.restore?.({
