@@ -23,7 +23,6 @@ create table if not exists public.quote_client_sends (
   sent_at         timestamptz not null default now(),
   -- id do evento na outbox; nulo quando o fato ficou guardado sem destino ativo ou sem empresa
   evento_id       uuid
-  , archived_at timestamptz
 );
 create index if not exists quote_client_sends_quote_idx on public.quote_client_sends (quote_id, sent_at desc);
 create index if not exists quote_client_sends_org_idx on public.quote_client_sends (organization_id, sent_at desc);

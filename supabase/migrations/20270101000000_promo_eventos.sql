@@ -56,7 +56,6 @@ create table if not exists public.evento_destinos (
   ativo         boolean not null default true,
   max_tentativas int not null default 7 check (max_tentativas between 1 and 20),
   criado_em     timestamptz not null default now()
-  , deleted_at timestamptz
 );
 -- Reaplicação em banco que já tinha a tabela (o create acima não mexe nela).
 alter table public.evento_destinos add column if not exists nome_chave text not null default 'ativa';
@@ -67,7 +66,6 @@ alter table public.evento_destinos alter column max_tentativas set default 7;
 -- -----------------------------------------------------------------------------
 -- 2. Outbox: o evento nasce na MESMA transação do fato (um INSERT, barato).
 -- -----------------------------------------------------------------------------
--- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.outbox (
   evento_id    uuid primary key default gen_random_uuid(),
   tipo         text not null check (tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'),
@@ -102,7 +100,6 @@ do $$ begin
 end $$;
 
 -- Uma linha por (evento, destino): um destino fora do ar não segura os outros.
--- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.outbox_entregas (
   evento_id            uuid not null references public.outbox(evento_id),
   destino              text not null references public.evento_destinos(nome),
@@ -140,7 +137,6 @@ create index if not exists outbox_entregas_evento_idx on public.outbox_entregas 
 -- 3. Inbox genérica do recebedor (o inbox de tarefas tem a sua: tarefa_inbox).
 --    Cada sistema liga o que fazer com cada tipo por gatilho nesta tabela.
 -- -----------------------------------------------------------------------------
--- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.evento_inbox (
   evento_id    uuid primary key,                      -- trava contra duplicata
   tipo         text not null,
@@ -159,7 +155,6 @@ create index if not exists evento_inbox_tipo_idx on public.evento_inbox (tipo, r
 --     entregas, erro nenhum, e o evento ficava lá para sempre. Agora a tentativa
 --     fica registrada aqui e a view evento_fila_saude a mostra.
 -- -----------------------------------------------------------------------------
--- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.evento_publicacao_falha (
   id             bigserial primary key,
   evento_id      uuid,                                -- null: nem chegou à outbox
@@ -182,7 +177,6 @@ create index if not exists evento_publicacao_falha_vez_idx
 --     da certo. Mesmo desenho do Finance (20261214100100) para o painel ler igual
 --     em todos os sistemas.
 -- -----------------------------------------------------------------------------
--- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.evento_inbox_erros (
   evento_id   uuid primary key references public.evento_inbox(evento_id) on delete cascade,
   tipo        text not null,
@@ -204,7 +198,6 @@ create index if not exists evento_inbox_erros_abertos_idx
 --     `dono` e `versao` espelham o registro; `chave_negocio` sai do registro
 --     quando ele declara (o formato e conferido pelo check-contratos.mjs).
 -- -----------------------------------------------------------------------------
--- soft-delete-exempt: log/fila append-only (outbox, inbox, auditoria, execucoes) - retencao por expurgo, nao por deleted_at.
 create table if not exists public.contratos_produzidos (
   tipo          text primary key check (tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'),
   versao        int not null default 1 check (versao >= 1),
