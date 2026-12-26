@@ -56,6 +56,21 @@ describe('Sentry — túnel de mesma origem', () => {
     expect(opts.tunnel).toBe('/api/monitoring');
   });
 
+  it('não grava a tela e desliga a coleta automática de dados de pessoa', async () => {
+    const opts = await initComPROD(true);
+    expect(opts.replaysSessionSampleRate).toBe(0);
+    expect(opts.replaysOnErrorSampleRate).toBe(0);
+    const nomes = (opts.integrations as Array<{ name: string }>).map((i) => i.name);
+    expect(nomes).not.toContain('replay');
+    expect(opts.dataCollection).toMatchObject({
+      userInfo: false,
+      cookies: false,
+      httpHeaders: { allow: ['user-agent'] },
+      httpBodies: [],
+      urlQueryParams: false,
+    });
+  });
+
   it('em dev não usa o túnel (o Vite não serve api/, seria 404 em todo envio)', async () => {
     const opts = await initComPROD(false);
     expect(opts.tunnel).toBeUndefined();
