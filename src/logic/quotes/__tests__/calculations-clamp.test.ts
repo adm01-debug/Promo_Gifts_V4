@@ -45,7 +45,7 @@ describe('round2 helper', () => {
   });
 
   it('handles negative numbers', () => {
-    expect(round2(-1.005)).toBe(-1.0);
+    expect(round2(-1.005)).toBe(-1.01); // igual ao round() do Postgres
     expect(round2(-99.999)).toBe(-100.0);
   });
 

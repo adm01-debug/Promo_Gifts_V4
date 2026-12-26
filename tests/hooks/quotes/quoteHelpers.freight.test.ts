@@ -73,7 +73,7 @@ describe("round2 — arredondamento monetário", () => {
   });
 
   it("valor negativo arredonda corretamente", () => {
-    expect(round2(-1.005)).toBe(-1.00);
+    expect(round2(-1.005)).toBe(-1.01); // igual ao round() do Postgres
   });
 });
 

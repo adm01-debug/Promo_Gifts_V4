@@ -103,6 +103,10 @@ describe('AdminProductFormPage — Não mistura', () => {
     expect(h.dbInvokeSingle.mock.calls[0][0].data.ships_separately).toBe(true);
     await waitFor(() => expect(h.fetchById).toHaveBeenCalledTimes(2));
 
+    // O custo chega mascarado (NULL) da view: enviar null apagaria e travaria o campo.
+    expect(h.dbInvokeSingle.mock.calls[0][0].data).not.toHaveProperty('cost_price');
+    expect(h.dbInvokeSingle.mock.calls[0][0].data).not.toHaveProperty('suggested_price');
+
     // 3) Histórico e de volta a Editar remonta o formulário: tem de seguir true.
     await user.click(screen.getByRole('tab', { name: /Histórico/ }));
     await screen.findByText('historico');

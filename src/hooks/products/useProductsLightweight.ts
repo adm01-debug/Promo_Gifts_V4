@@ -30,7 +30,7 @@ function isWithinNoveltyWindow(createdAt: string | null | undefined): boolean {
 }
 
 function mapLightweight(p: LightweightProduct): ProductLightweight {
-  const price = p.sale_price ?? p.cost_price ?? 0;
+  const price = p.sale_price ?? 0;
   const imageUrl = p.primary_image_url || p.primary_image_fallback_url || '/placeholder.svg';
   return {
     id: String(p.id),
@@ -64,7 +64,7 @@ export function mapLightweightToProduct(
   categoriesById?: ReadonlyMap<string, string>,
 ): Product {
   const imageUrl = p.primary_image_url || p.primary_image_fallback_url || '/placeholder.svg';
-  const price = p.sale_price ?? p.cost_price ?? 0;
+  const price = p.sale_price ?? 0;
   const stock = p.stock_quantity || 0;
   // FIX BUG-D (2026-06-18): preferir leaf_category_id (categoria mais profunda).
   const resolvedCategoryId = p.leaf_category_id || p.category_id || p.main_category_id;

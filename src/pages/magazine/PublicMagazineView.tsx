@@ -58,6 +58,7 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
   const [searchParams, setSearchParams] = useSearchParams();
   const [magazine, setMagazine] = useState<Magazine | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [pageIdx, setPageIdx] = useState(() => {
     const raw = Number(searchParams.get('p'));
     if (Number.isFinite(raw) && raw > 0) return raw - 1;
@@ -90,9 +91,10 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
     }
     let cancelled = false;
     (async () => {
-      const found = await magazineService.getPublicByToken(token);
+      const found = await magazineService.loadPublicByToken(token);
       if (cancelled) return;
-      setMagazine(found?.status === 'published' ? found : null);
+      setLoadFailed(found === 'unavailable');
+      setMagazine(found !== 'unavailable' && found?.status === 'published' ? found : null);
       setLoaded(true);
     })();
     return () => {
@@ -393,8 +395,15 @@ export default function PublicMagazineView({ tokenOverride, onPageView }: Props 
         <div>
           <div className="mb-2 text-2xl font-semibold">Revista indisponível</div>
           <div className="max-w-md text-sm opacity-80">
-            O link expirou ou a revista foi despublicada. Peça um novo link ao remetente.
+            {loadFailed
+              ? 'Não foi possível carregar a revista agora. Verifique a conexão e tente novamente.'
+              : 'O link expirou ou a revista foi despublicada. Peça um novo link ao remetente.'}
           </div>
+          {loadFailed && (
+            <Button className="mt-4" onClick={() => window.location.reload()}>
+              Tentar novamente
+            </Button>
+          )}
         </div>
       </div>
     );
