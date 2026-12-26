@@ -1,4 +1,20 @@
-name: Static Checks
+name: Static Checks (ABSORVIDO pelo Deploy Gates em 2026-12-26)
+
+# =============================================================================
+# ABSORVIDO — nao apague este arquivo sem ler.
+#
+# Em 2026-12-26 os 11 steps deste workflow passaram a rodar dentro do job
+# `lint-typecheck` de .github/workflows/deploy-gates.yml (Gate 1, "Static
+# checks — absorvidos do workflow Static Checks"), reaproveitando o mesmo
+# checkout `fetch-depth: 0` e o mesmo `npm ci`. Antes eram 2 workflows com os
+# mesmos triggers e 2 runners por PR para ~8 s de trabalho real.
+#
+# `workflow_dispatch` fica ligado de proposito: da para disparar esta copia
+# manualmente para comparar o resultado com o do Deploy Gates. O `pull_request`
+# e o `push` foram removidos — se voltarem, a PR volta a consumir 2 runners.
+# O corpo abaixo e a referencia do que foi migrado; a fonte da verdade agora e
+# o deploy-gates.yml.
+# =============================================================================
 
 # =============================================================================
 # Checagens estáticas rápidas consolidadas em UM job (wf-consolida, 2026-11-13).
@@ -29,11 +45,6 @@ name: Static Checks
 # =============================================================================
 
 on:
-  # Sem filtro de branch: lint-untyped-from.yml rodava em PR para qualquer base
-  # (PRs empilhados); manter o superset evita perder a checagem nesses PRs.
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
