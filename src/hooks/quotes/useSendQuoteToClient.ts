@@ -4,6 +4,7 @@
  * escolhida, tudo na mesma transação.
  */
 import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
 import { sanitizeMessage } from '@/lib/security/sanitize-message';
@@ -25,10 +26,11 @@ export interface SendQuoteInput {
   validUntil?: string | null;
 }
 
-export interface SendQuoteResult {
-  ok: boolean;
-  aviso_champions?: 'guardado' | 'publicado' | 'sem_empresa';
-}
+const sendResultSchema = z.object({
+  ok: z.boolean(),
+  aviso_champions: z.enum(['guardado', 'publicado', 'sem_empresa']).optional(),
+});
+export type SendQuoteResult = z.infer<typeof sendResultSchema>;
 
 /** `simulate`: roda as travas do banco (validade, mínimo, desconto) sem gravar nada. */
 export async function sendQuoteToClient(
@@ -48,7 +50,7 @@ export async function sendQuoteToClient(
       sanitizeMessage(error, { fallback: 'Não foi possível registrar o envio. Tente novamente.' }),
     );
   }
-  return data as unknown as SendQuoteResult;
+  return sendResultSchema.parse(data);
 }
 
 /** Espelha o orçamento completo no Champions, onde o follow-up acontece. */
