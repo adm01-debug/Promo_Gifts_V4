@@ -3,7 +3,7 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { resolveRedirectTarget } from '@/lib/auth/resolve-redirect-target';
 import { resolveOAuthError, type OAuthErrorCopy } from '@/lib/auth/oauth-error-messages';
-import { accessDeniedCopy, readAccessDeniedReason } from '@/lib/auth/access-redirect';
+import { useAccessDeniedMessage } from '@/lib/auth/access-redirect';
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,7 +28,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
 import { LegalFooter } from '@/components/auth/LegalFooter';
 import { AuthBrandingPanel, SpaceScene } from '@/pages/auth/AuthBranding';
-import { AccessDeniedNotice } from '@/pages/auth/AccessDeniedNotice';
+import { AccessDeniedNoticeFromState } from '@/pages/auth/AccessDeniedNotice';
 
 import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
@@ -215,9 +215,6 @@ export default function Auth() {
     }
   }, [user, authLoading, navigate, isSubmitting, resolveRedirectTargetCb]);
 
-  // /auth e' destino de protecao de rota (AdminRoute/ProtectedRoute): o motivo vem
-  // no state para explicar o desvio em vez de deixar o visitante sem contexto.
-  const accessDeniedMessage = accessDeniedCopy(readAccessDeniedReason(location.state));
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -599,7 +596,7 @@ export default function Auth() {
                 </CardHeader>
 
                 <CardContent className="space-y-5 pb-9">
-                  {accessDeniedMessage && <AccessDeniedNotice message={accessDeniedMessage} />}
+                  <AccessDeniedNoticeFromState state={location.state} />
                   {socialError && (
                     <div
                       role="alert"

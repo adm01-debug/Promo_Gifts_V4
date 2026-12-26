@@ -1,8 +1,10 @@
 import { AlertTriangle } from 'lucide-react';
+import { useAccessDeniedMessage } from '@/lib/auth/access-redirect';
 
 /**
- * Aviso mostrado no login quando o visitante foi desviado de uma rota
- * protegida. O testid app-access-denied e' contrato de guard (e2e P0).
+ * Aviso do login quando o visitante foi desviado de rota protegida.
+ * A mensagem vem de `location.state.accessDenied` (nao da URL), entao um
+ * reload limpa o aviso. `app-access-denied` e' contrato e2e de guard.
  */
 export function AccessDeniedNotice({ message }: { message: string }) {
   return (
@@ -15,4 +17,10 @@ export function AccessDeniedNotice({ message }: { message: string }) {
       <span>{message}</span>
     </div>
   );
+}
+
+/** Monta o aviso a partir do `location.state`. Nao renderiza sem motivo. */
+export function AccessDeniedNoticeFromState({ state }: { state: unknown }) {
+  const message = useAccessDeniedMessage(state);
+  return message ? <AccessDeniedNotice message={message} /> : null;
 }
