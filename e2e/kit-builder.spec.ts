@@ -78,12 +78,14 @@ test.describe("Kit Builder", () => {
       'step',
     );
     // Só itens com as 3 medidas no catálogo: o card exibe "L × A × P cm" apenas
-    // quando dimensionsKnown (ItemCard.getItemAttributes). Item sem medida vira
+    // quando dimensionsKnown (ItemCard.getItemAttributes) e marca
+    // data-dimensions-known="false" na medida estimada. Item sem medida vira
     // `item_dimensions_unknown` e trava o kit na personalização — regra correta
-    // do app, mas o teste dependia da ordem alfabética do catálogo real.
+    // do app. O atributo é estável; o texto da medida quebrava quando o produto
+    // repetia material ou categoria e a medida ficava fora dos 3 primeiros
+    // atributos (getItemAttributes corta em 3).
     const measuredItems = page
-      .locator('[data-testid="item-option"]')
-      .filter({ hasText: /\d+(?:\.\d+)? × \d+(?:\.\d+)? × \d+(?:\.\d+)? cm/ });
+      .locator('[data-testid="item-option"][data-dimensions-known="true"]');
     const firstItem = measuredItems.first();
     await expect(firstItem).toBeVisible({ timeout: 10000 });
     await firstItem.click(); // Add first item
