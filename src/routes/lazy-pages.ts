@@ -193,6 +193,7 @@ export const DiscountApprovalsPage = lazyWithRetry(
   () => import('@/pages/admin/DiscountApprovalsPage'),
 );
 export const RlsDenialsAdminPage = lazyWithRetry(() => import('@/pages/admin/RlsDenialsAdminPage'));
+export const MfaPendenciasPage = lazyWithRetry(() => import('@/pages/admin/MfaPendenciasPage'));
 export const OwnershipAuditAdminPage = lazyWithRetry(
   () => import('@/pages/admin/OwnershipAuditAdminPage'),
 );
