@@ -10,6 +10,10 @@ import { getCorsHeaders } from "../_shared/cors.ts";
  */
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
+import { z } from "npm:zod@3.23.8";
+import { compatErrorResponse } from "../_shared/contracts/legacy-compat.ts";
+
+const QuerySchema = z.object({ format: z.enum(["csv", "pdf"]).default("csv") });
 
 // Module-scope CORS headers — atribuído per-request no handler.
 let corsHeaders: Record<string, string> = {};
@@ -66,6 +70,19 @@ Deno.serve(async (req) => {
     }));
     if (!isAdmin && !isDev) return json({ error: "forbidden" }, 403);
 
+    const rawFormat = new URL(req.url).searchParams.get("format");
+    const query = QuerySchema.safeParse({ format: rawFormat?.toLowerCase() });
+    if (!query.success) {
+      return compatErrorResponse(
+        "validation_failed",
+        corsHeaders,
+        { error: "invalid_format" },
+        query.error.issues.map((i) => ({ path: i.path.join("."), message: i.message, code: i.code })),
+        "Formato inválido: use csv ou pdf.",
+      );
+    }
+    const { format } = query.data;
+
     const { data: matrix, error: matErr } = await castRpcResult<{
       data: MatrixRow[] | null;
       error: { message: string } | null;
@@ -76,8 +93,6 @@ Deno.serve(async (req) => {
     }
 
     const rows: MatrixRow[] = matrix ?? [];
-    const url = new URL(req.url);
-    const format = (url.searchParams.get("format") ?? "csv").toLowerCase();
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
 
     if (format === "pdf") {
