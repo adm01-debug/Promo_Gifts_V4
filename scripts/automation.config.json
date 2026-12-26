@@ -4917,9 +4917,13 @@
       "id": "replay-migration-chain",
       "kind": "legacy",
       "files": [
+<<<<<<< HEAD
         "scripts/replay-migration-chain/bootstrap.sql",
         "scripts/replay-migration-chain/chain.py",
         "scripts/replay-migration-chain/extra.sql",
+=======
+        "scripts/replay-migration-chain/chain.py",
+>>>>>>> origin/copilot/feat-kit-promo-tarefas-final-261225-0900
         "scripts/replay-migration-chain/paths.py",
         "scripts/replay-migration-chain/rebuild.py",
         "scripts/replay-migration-chain/start-cluster.sh",
