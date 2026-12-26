@@ -3929,7 +3929,7 @@
    "modulo": "components/collections",
    "arquivos": 17,
    "testes": 1,
-   "linhas": 3315,
+   "linhas": 3316,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4382,6 +4382,7 @@
     "hooks/products",
     "integrations/supabase",
     "lib",
+    "lib/security",
     "utils"
    ],
    "pacotes_externos": [
@@ -9891,7 +9892,7 @@
    "modulo": "components/layout",
    "arquivos": 22,
    "testes": 20,
-   "linhas": 3529,
+   "linhas": 3545,
    "itens_menu": [
     "Comissões",
     "Comissões",
@@ -18521,7 +18522,7 @@
    "modulo": "contexts",
    "arquivos": 10,
    "testes": 4,
-   "linhas": 2220,
+   "linhas": 2225,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -23320,7 +23321,7 @@
    "modulo": "hooks/kits",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 121,
+   "linhas": 131,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -23937,7 +23938,7 @@
    "modulo": "hooks/products",
    "arquivos": 119,
    "testes": 65,
-   "linhas": 19907,
+   "linhas": 19908,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -26653,7 +26654,7 @@
    "modulo": "lib",
    "arquivos": 64,
    "testes": 1,
-   "linhas": 9263,
+   "linhas": 9271,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -27985,9 +27986,9 @@
   },
   {
    "modulo": "lib/auth",
-   "arquivos": 20,
-   "testes": 17,
-   "linhas": 2445,
+   "arquivos": 21,
+   "testes": 18,
+   "linhas": 2481,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30853,7 +30854,7 @@
    "modulo": "lib/rbac",
    "arquivos": 2,
    "testes": 1,
-   "linhas": 1415,
+   "linhas": 1423,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -30938,6 +30939,7 @@
     "components/admin",
     "components/audit",
     "components/catalog",
+    "components/collections",
     "components/errors",
     "components/favorites",
     "components/kit-builder",
@@ -34245,9 +34247,9 @@
   },
   {
    "modulo": "pages/auth",
-   "arquivos": 11,
+   "arquivos": 12,
    "testes": 9,
-   "linhas": 2847,
+   "linhas": 2874,
    "itens_menu": [
     "Autenticação",
     "Callback SSO",
@@ -34267,7 +34269,7 @@
     "/termos"
    ],
    "rotas_http": [],
-   "componentes": 9,
+   "componentes": 10,
    "hooks_locais": [
     "useAuth",
     "useAuthHydrationMetrics",
@@ -35337,6 +35339,7 @@
    "testes": 0,
    "linhas": 1964,
    "itens_menu": [
+    "Coleção compartilhada por link (público)",
     "Coleções",
     "Coleções",
     "Coleções · Promo",
@@ -38710,9 +38713,9 @@
   },
   {
    "modulo": "pages/products",
-   "arquivos": 33,
+   "arquivos": 34,
    "testes": 30,
-   "linhas": 8613,
+   "linhas": 8642,
    "itens_menu": [
     "Carrinhos",
     "Carrinhos",
@@ -38743,7 +38746,7 @@
     "/reposicao"
    ],
    "rotas_http": [],
-   "componentes": 23,
+   "componentes": 24,
    "hooks_locais": [
     "useA11y",
     "useAIRecommendations",
@@ -39363,7 +39366,7 @@
    "modulo": "pages/public",
    "arquivos": 1,
    "testes": 1,
-   "linhas": 286,
+   "linhas": 289,
    "itens_menu": [
     "Aprovação pública de orçamento"
    ],

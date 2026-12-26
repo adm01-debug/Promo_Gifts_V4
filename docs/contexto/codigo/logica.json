@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 446,
+ "total": 447,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 344,
+  "lib": 345,
   "python": 15,
   "services": 27,
   "stores": 9,
@@ -1689,6 +1689,32 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/auth/access-redirect.ts",
+   "camada": "lib",
+   "exports": [
+    "AccessDeniedReason",
+    "AccessDeniedState",
+    "accessDeniedCopy",
+    "readAccessDeniedReason"
+   ],
+   "export_default": null,
+   "linhas": 36,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages/auth"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/auth/apply-seller-scope.ts",
    "camada": "lib",
    "exports": [
@@ -2960,7 +2986,7 @@
     "probeCloudStatus"
    ],
    "export_default": null,
-   "linhas": 291,
+   "linhas": 299,
    "tabelas": [
     "categories",
     "system_settings"
@@ -9240,7 +9266,7 @@
     "summarizeRoutes"
    ],
    "export_default": null,
-   "linhas": 1389,
+   "linhas": 1397,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9648,11 +9674,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 76,
+   "usado_por": 77,
    "usado_por_modulos": [
     "components/admin",
     "components/audit",
     "components/catalog",
+    "components/collections",
     "components/favorites",
     "components/kit-builder",
     "components/magic-up",

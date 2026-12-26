@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 3199,
+ "total": 3200,
  "por_tipo": {
   "contrato": 75,
   "e2e": 685,
   "pytest": 16,
   "qa": 17,
-  "unit": 2406
+  "unit": 2407
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 189
+   "arquivos": 190
   },
   {
    "padrao": "outro",
@@ -1069,7 +1069,7 @@
   {
    "arquivo": "e2e/fixtures/selectors.ts",
    "tipo": "e2e",
-   "linhas": 403,
+   "linhas": 408,
    "testa": [],
    "casos": 0
   },
@@ -12498,6 +12498,15 @@
     "src/lib/logger.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/lib/auth/access-redirect.test.ts",
+   "tipo": "unit",
+   "linhas": 28,
+   "testa": [
+    "src/lib/auth/access-redirect.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/lib/auth/auth-utils.test.ts",
@@ -26840,7 +26849,7 @@
   {
    "arquivo": "tests/sql/kit-fit-parity/run-tests.py",
    "tipo": "pytest",
-   "linhas": 91,
+   "linhas": 98,
    "testa": [],
    "casos": 0
   },
@@ -26861,14 +26870,14 @@
   {
    "arquivo": "tests/sql/quote-comments/run-tests.py",
    "tipo": "pytest",
-   "linhas": 200,
+   "linhas": 209,
    "testa": [],
    "casos": 0
   },
   {
    "arquivo": "tests/sql/quote-discount-invariant/run-tests.py",
    "tipo": "pytest",
-   "linhas": 174,
+   "linhas": 168,
    "testa": [],
    "casos": 0
   },
@@ -26884,7 +26893,7 @@
   {
    "arquivo": "tests/sql/quote-status-transitions/run-tests.py",
    "tipo": "pytest",
-   "linhas": 251,
+   "linhas": 258,
    "testa": [],
    "casos": 0
   },
@@ -28608,6 +28617,7 @@
   "src/lib/assistant/buildReason.ts": 1,
   "src/lib/assistant/logoColorToGroups.ts": 2,
   "src/lib/assistant/ramoAliases.ts": 1,
+  "src/lib/auth/access-redirect.ts": 1,
   "src/lib/auth/apply-seller-scope.ts": 2,
   "src/lib/auth/auth-flow-tracer.ts": 1,
   "src/lib/auth/auth-utils.ts": 2,

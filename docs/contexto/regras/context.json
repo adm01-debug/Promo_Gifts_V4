@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "355c4ff98389885e5b08bf0cbbf57c2717c42e7a",
+  "sha": "7ecbe9696ac8d048a86db1426488c489a3ed6b82",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-26 04:55 UTC",
-  "files_total": 13191,
-  "code_files": 10882,
-  "code_lines": 1558370
+  "generated_at": "2026-12-26 10:50 UTC",
+  "files_total": 13196,
+  "code_files": 10887,
+  "code_lines": 1558640
  },
  "version": "1.3.2",
- "facts_hash": "f448e2c028947f75",
+ "facts_hash": "a352fb8ad2ebc82f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1189,9 +1189,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4229,
-   ".ts": 3706,
-   ".tsx": 2445,
+   ".sql": 4230,
+   ".ts": 3708,
+   ".tsx": 2447,
    ".mjs": 471,
    ".py": 32,
    ".js": 7
@@ -99657,6 +99657,7 @@
    "supabase/migrations/20270101000200_promo_chaves_mestras.sql",
    "supabase/migrations/20270101000300_evento_destino_zapp.sql",
    "supabase/migrations/20270101000400_quote_client_sends.sql",
+   "supabase/migrations/20270101000500_eventos_despachante_agendado.sql",
    "supabase/migrations/20270102090000_perf_rls_auth_uid_16_policies_vivas.sql",
    "supabase/rollbacks/20260511235950_rollback.sql",
    "supabase/rollbacks/20260511235959_rollback.sql",
@@ -145554,7 +145555,7 @@
   {
    "module": "e2e",
    "files": 644,
-   "lines": 78673,
+   "lines": 78678,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -146024,7 +146025,7 @@
   {
    "module": "scripts",
    "files": 322,
-   "lines": 70943,
+   "lines": 70945,
    "tables": [
     "a",
     "b",
@@ -146263,7 +146264,7 @@
   {
    "module": "src/components",
    "files": 1775,
-   "lines": 334790,
+   "lines": 334807,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -146539,7 +146540,7 @@
   {
    "module": "src/contexts",
    "files": 20,
-   "lines": 5335,
+   "lines": 5340,
    "tables": [],
    "exports": [
     "AuthContext.tsx: AppRole, Profile, AuthContext, AuthProvider, useAuth",
@@ -146626,7 +146627,7 @@
   {
    "module": "src/hooks",
    "files": 759,
-   "lines": 123460,
+   "lines": 123471,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -146992,8 +146993,8 @@
   },
   {
    "module": "src/lib",
-   "files": 567,
-   "lines": 82454,
+   "files": 569,
+   "lines": 82534,
    "tables": [
     "...",
     "categories",
@@ -147205,8 +147206,8 @@
   },
   {
    "module": "src/pages",
-   "files": 492,
-   "lines": 105269,
+   "files": 494,
+   "lines": 105328,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -148256,8 +148257,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 3465,
-   "lines": 299335,
+   "files": 3466,
+   "lines": 299409,
    "tables": [
     "...",
     "admin_audit_log",
@@ -148533,7 +148534,7 @@
   {
    "module": "tests",
    "files": 1233,
-   "lines": 197023,
+   "lines": 197040,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -161960,6 +161961,11 @@
     "values": "'Agro', 'Celulose', 'Educação', 'Energia', 'Ferramentas e Ferragens', 'Financeiro', 'Holdings', 'Indústria Alimentícia', 'Indústria Automobilística', 'Indústria Construção', 'Indústria Eletrônicos', 'Indústria Embalagens', 'Indústria Farmacêutica', 'Indústria Fitas Adesivas', 'Indústria Química', 'I …"
    },
    {
+    "file": "src/lib/auth/access-redirect.ts",
+    "name": "AccessDeniedReason",
+    "values": "insufficient_role | unauthenticated"
+   },
+   {
     "file": "src/lib/auth/auth-flow-tracer.ts",
     "name": "FlowPhase",
     "values": "auth-listener-subscribed | auth-state-change | ip-blocked | mount | pkce-exchange-failed | pkce-exchange-ok | pkce-exchange-start | provider-error-hash | provider-error-query | redirect-home | redirect-login | session-check-initial | session-found-immediately | timeout-recheck | unexpected-error | url-parsed"
@@ -168952,6 +168958,10 @@
     "msg": "Erro ao limpar dados antigos"
    },
    {
+    "file": "src/pages/auth/AccessDeniedNotice.tsx",
+    "msg": "\n      data-testid="
+   },
+   {
     "file": "src/pages/auth/Auth.tsx",
     "msg": "\n                      className="
    },
@@ -169302,6 +169312,10 @@
    {
     "file": "src/pages/products/CartsListPage.tsx",
     "msg": "Não deu para conferir se os produtos estão ativos"
+   },
+   {
+    "file": "src/pages/products/CartsLoadErrorBanner.tsx",
+    "msg": "\n      data-testid="
    },
    {
     "file": "src/pages/products/FiltersPage.tsx",
@@ -170425,7 +170439,7 @@
    },
    {
     "file": "tests/sql/quote-comments/run-tests.py",
-    "msg": "Disposable PostgreSQL did not become ready within 30 seconds."
+    "msg": "Disposable PostgreSQL did not finish initialisation within 60 seconds."
    },
    {
     "file": "tests/sql/quote-comments/run-tests.py",
@@ -170465,7 +170479,7 @@
    },
    {
     "file": "tests/sql/quote-discount-invariant/run-tests.py",
-    "msg": "Disposable PostgreSQL did not become ready within 30 seconds."
+    "msg": "Disposable PostgreSQL did not finish initialisation within 60 seconds."
    },
    {
     "file": "tests/sql/quote-discount-invariant/run-tests.py",
@@ -170492,10 +170506,6 @@
     "msg": "discount-fixture.sql failed: "
    },
    {
-    "file": "tests/sql/quote-discount-invariant/run-tests.py",
-    "msg": "discount-fixture.sql never ran: server stayed unavailable"
-   },
-   {
     "file": "tests/sql/quote-status-transitions/run-tests.py",
     "msg": "Cannot verify disposable-container ownership; no container was removed."
    },
@@ -170509,7 +170519,7 @@
    },
    {
     "file": "tests/sql/quote-status-transitions/run-tests.py",
-    "msg": "Disposable PostgreSQL did not become ready within 30 seconds."
+    "msg": "Disposable PostgreSQL did not finish initialisation within 60 seconds."
    },
    {
     "file": "tests/sql/quote-status-transitions/run-tests.py",
@@ -212270,6 +212280,12 @@
     "field": "status",
     "value": "string",
     "kind": "compara"
+   },
+   {
+    "file": "src/lib/rbac/route-matrix.ts",
+    "field": "role",
+    "value": "public",
+    "kind": "escreve"
    },
    {
     "file": "src/lib/rbac/route-matrix.ts",
@@ -266292,6 +266308,22 @@
    {
     "file": "src/lib/assistant/__tests__/ramoAliases.test.ts",
     "name": "não encurta tokens de até três letras"
+   },
+   {
+    "file": "src/lib/auth/access-redirect.test.ts",
+    "name": "access-redirect"
+   },
+   {
+    "file": "src/lib/auth/access-redirect.test.ts",
+    "name": "le o motivo do state da rota protegida"
+   },
+   {
+    "file": "src/lib/auth/access-redirect.test.ts",
+    "name": "ignora state ausente, vazio ou motivo desconhecido"
+   },
+   {
+    "file": "src/lib/auth/access-redirect.test.ts",
+    "name": "produz texto acionavel para cada motivo"
    },
    {
     "file": "src/lib/auth/auth-utils.test.ts",
@@ -428026,7 +428058,7 @@
   },
   "e2e/fixtures/selectors.ts": {
    "path": "e2e/fixtures/selectors.ts",
-   "lines": 403,
+   "lines": 408,
    "exports": [
     "const TID",
     "const TID_PREFIX",
@@ -428045,7 +428077,8 @@
     "* Apenas o botão do detalhe do produto. */",
     "* Resumo: CurrencyInput do desconto (QuoteBuilderSummaryPricing). */",
     "* Resumo: \"Solicitar Aprovação\" — substitui o saveFinal quando o desconto excede o limite. */",
-    "* Diálogo de solicitação de aprovação de desconto (QuoteBuilderSummaryDialogs). */"
+    "* Diálogo de solicitação de aprovação de desconto (QuoteBuilderSummaryDialogs). */",
+    "sessao/permissao (contrato de guard, nao e erro de backend), entao os P0"
    ]
   },
   "e2e/fixtures/stock-rupture-fixture.ts": {
@@ -447890,7 +447923,7 @@
   },
   "scripts/check-rbac-route-matrix.mjs": {
    "path": "scripts/check-rbac-route-matrix.mjs",
-   "lines": 237,
+   "lines": 239,
    "exports": [
     "function tokenizeRouteJsx",
     "function parseAppRoutes",
@@ -465307,7 +465340,7 @@
   },
   "src/components/collections/ShareCollectionPublicDialog.tsx": {
    "path": "src/components/collections/ShareCollectionPublicDialog.tsx",
-   "lines": 225,
+   "lines": 226,
    "exports": [
     "interface ShareCollectionState",
     "function ShareCollectionPublicDialog"
@@ -471647,7 +471680,7 @@
   },
   "src/components/layout/AdminRoute.tsx": {
    "path": "src/components/layout/AdminRoute.tsx",
-   "lines": 146,
+   "lines": 154,
    "exports": [
     "function AdminRoute"
    ],
@@ -471801,7 +471834,7 @@
   },
   "src/components/layout/ProtectedRoute.tsx": {
    "path": "src/components/layout/ProtectedRoute.tsx",
-   "lines": 102,
+   "lines": 110,
    "exports": [
     "function ProtectedRoute"
    ]
@@ -485404,7 +485437,7 @@
   },
   "src/contexts/SellerCartContext.tsx": {
    "path": "src/contexts/SellerCartContext.tsx",
-   "lines": 776,
+   "lines": 781,
    "exports": [
     "function SellerCartProvider",
     "function useSellerCartContext",
@@ -496263,7 +496296,7 @@
   },
   "src/hooks/kits/usePublicKit.ts": {
    "path": "src/hooks/kits/usePublicKit.ts",
-   "lines": 121,
+   "lines": 131,
    "exports": [
     "interface PublicKitItem",
     "interface PublicKitBox",
@@ -500426,7 +500459,7 @@
   },
   "src/hooks/products/useSellerCarts.ts": {
    "path": "src/hooks/products/useSellerCarts.ts",
-   "lines": 651,
+   "lines": 652,
    "exports": [
     "function useSellerCarts"
    ],
@@ -507988,7 +508021,7 @@
   },
   "src/lib/cloud-status.ts": {
    "path": "src/lib/cloud-status.ts",
-   "lines": 291,
+   "lines": 299,
    "exports": [
     "type CloudStatus",
     "interface CloudStatusSnapshot",
@@ -510701,6 +510734,34 @@
     "resolve plurais irregulares do vocabulário",
     "não encurta tokens de até três letras"
    ]
+  },
+  "src/lib/auth/access-redirect.test.ts": {
+   "path": "src/lib/auth/access-redirect.test.ts",
+   "lines": 28,
+   "is_test": true,
+   "tests": [
+    "access-redirect",
+    "le o motivo do state da rota protegida",
+    "ignora state ausente, vazio ou motivo desconhecido",
+    "produz texto acionavel para cada motivo"
+   ]
+  },
+  "src/lib/auth/access-redirect.ts": {
+   "path": "src/lib/auth/access-redirect.ts",
+   "lines": 36,
+   "exports": [
+    "type AccessDeniedReason",
+    "interface AccessDeniedState",
+    "function readAccessDeniedReason",
+    "function accessDeniedCopy"
+   ],
+   "enums": [
+    {
+     "name": "AccessDeniedReason",
+     "values": "insufficient_role | unauthenticated"
+    }
+   ],
+   "doc": "Motivo pelo qual uma rota protegida mandou o visitante para /auth. Lido de `location.state.accessDenied` — nao vai na URL, entao um reload limpa o aviso em vez de deixar mensagem obsoleta na tela."
   },
   "src/lib/auth/apply-seller-scope.ts": {
    "path": "src/lib/auth/apply-seller-scope.ts",
@@ -519924,13 +519985,18 @@
   },
   "src/lib/rbac/route-matrix.ts": {
    "path": "src/lib/rbac/route-matrix.ts",
-   "lines": 1389,
+   "lines": 1397,
    "exports": [
     "const RBAC_ROUTES",
     "function summarizeRoutes",
     "function findInconsistencies"
    ],
    "status_values": [
+    {
+     "field": "role",
+     "value": "public",
+     "kind": "escreve"
+    },
     {
      "field": "role",
      "value": "public",
@@ -526455,6 +526521,17 @@
     "não avisa truncamento com catálogo abaixo do limite"
    ]
   },
+  "src/pages/auth/AccessDeniedNotice.tsx": {
+   "path": "src/pages/auth/AccessDeniedNotice.tsx",
+   "lines": 27,
+   "exports": [
+    "function AccessDeniedNotice",
+    "function AccessDeniedNoticeFromState"
+   ],
+   "errors": [
+    "\n      data-testid="
+   ]
+  },
   "src/pages/auth/Auth.tsx": {
    "path": "src/pages/auth/Auth.tsx",
    "lines": 892,
@@ -530292,7 +530369,7 @@
   },
   "src/pages/products/CartsListPage.tsx": {
    "path": "src/pages/products/CartsListPage.tsx",
-   "lines": 1061,
+   "lines": 1064,
    "exports": [
     "function CartsListPage"
    ],
@@ -530361,6 +530438,16 @@
     "Restaura apenas os snapshots dos carrinhos que foram efetivamente"
    ],
    "doc": "CartsListPage — Workspace: lista de carrinhos abertos do vendedor. Layout em tabela (estilo Orçamentos): logo do cliente + nome, status, itens, valor, data de atualização. Clique na linha → /carrinhos/:cartId."
+  },
+  "src/pages/products/CartsLoadErrorBanner.tsx": {
+   "path": "src/pages/products/CartsLoadErrorBanner.tsx",
+   "lines": 26,
+   "exports": [
+    "function CartsLoadErrorBanner"
+   ],
+   "errors": [
+    "\n      data-testid="
+   ]
   },
   "src/pages/products/ComparePage.tsx": {
    "path": "src/pages/products/ComparePage.tsx",
@@ -531773,7 +531860,7 @@
   },
   "src/pages/public/QuoteApprovalPage.tsx": {
    "path": "src/pages/public/QuoteApprovalPage.tsx",
-   "lines": 286,
+   "lines": 289,
    "exports": [
     "function QuoteApprovalPage"
    ],
@@ -569375,7 +569462,7 @@
   },
   "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql": {
    "path": "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql",
-   "lines": 53
+   "lines": 48
   },
   "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql": {
    "path": "supabase/migrations/20261222100000_cnpj_alfanumerico_checks.sql",
@@ -569804,6 +569891,10 @@
     "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    ],
    "uses_service_role": true
+  },
+  "supabase/migrations/20270101000500_eventos_despachante_agendado.sql": {
+   "path": "supabase/migrations/20270101000500_eventos_despachante_agendado.sql",
+   "lines": 79
   },
   "supabase/migrations/20270102090000_perf_rls_auth_uid_16_policies_vivas.sql": {
    "path": "supabase/migrations/20270102090000_perf_rls_auth_uid_16_policies_vivas.sql",
@@ -596703,7 +596794,7 @@
   },
   "tests/sql/kit-fit-parity/run-tests.py": {
    "path": "tests/sql/kit-fit-parity/run-tests.py",
-   "lines": 91,
+   "lines": 98,
    "exports": [
     "def missing_prerequisite",
     "def docker",
@@ -596813,7 +596904,7 @@
   },
   "tests/sql/quote-comments/run-tests.py": {
    "path": "tests/sql/quote-comments/run-tests.py",
-   "lines": 200,
+   "lines": 209,
    "exports": [
     "def docker",
     "def cleanup_owned_container",
@@ -596823,7 +596914,7 @@
    "errors": [
     "Cannot verify disposable-container ownership; no container was removed.",
     "Could not start the disposable PostgreSQL 17 container: ",
-    "Disposable PostgreSQL did not become ready within 30 seconds.",
+    "Disposable PostgreSQL did not finish initialisation within 60 seconds.",
     "Disposable-container label mismatch; no container was removed.",
     "Failed to remove the owned disposable PostgreSQL container: ",
     "Local Docker daemon is unavailable: ",
@@ -596844,7 +596935,7 @@
   },
   "tests/sql/quote-discount-invariant/run-tests.py": {
    "path": "tests/sql/quote-discount-invariant/run-tests.py",
-   "lines": 174,
+   "lines": 168,
    "exports": [
     "def docker",
     "def cleanup_owned_container",
@@ -596854,14 +596945,13 @@
    "errors": [
     "Cannot verify disposable-container ownership; no container was removed.",
     "Could not start the disposable PostgreSQL 17 container: ",
-    "Disposable PostgreSQL did not become ready within 30 seconds.",
+    "Disposable PostgreSQL did not finish initialisation within 60 seconds.",
     "Disposable-container label mismatch; no container was removed.",
     "Failed to remove the owned disposable PostgreSQL container: ",
     "Local Docker daemon is unavailable: ",
     "Required reviewed file is missing: ",
     "Scenario failed: ",
-    "discount-fixture.sql failed: ",
-    "discount-fixture.sql never ran: server stayed unavailable"
+    "discount-fixture.sql failed: "
    ],
    "rule_comments": [
     "Cenario real: vendedor digita 10% de desconto e adiciona as linhas.",
@@ -596880,7 +596970,7 @@
   },
   "tests/sql/quote-status-transitions/run-tests.py": {
    "path": "tests/sql/quote-status-transitions/run-tests.py",
-   "lines": 251,
+   "lines": 258,
    "exports": [
     "def docker",
     "def cleanup_owned_container",
@@ -596894,7 +596984,7 @@
     "Cannot verify disposable-container ownership; no container was removed.",
     "Could not read QUOTE_VALID_TRANSITIONS from the FE module: ",
     "Could not start the disposable PostgreSQL 17 container: ",
-    "Disposable PostgreSQL did not become ready within 30 seconds.",
+    "Disposable PostgreSQL did not finish initialisation within 60 seconds.",
     "Disposable-container label mismatch; no container was removed.",
     "Failed to remove the owned disposable PostgreSQL container: ",
     "Local Docker daemon is unavailable: ",
@@ -599295,10 +599385,53 @@
   }
  },
  "git": {
-  "sha": "355c4ff98389885e5b08bf0cbbf57c2717c42e7a",
+  "sha": "7ecbe9696ac8d048a86db1426488c489a3ed6b82",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "7ecbe96",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(ci): destrava Gate 1.3 da main (baseline + catálogo acompanham o código) (#5938)",
+    "files": [
+     ".as-assertions-baseline.json",
+     ".file-size-baseline.json",
+     ".migration-refs-baseline.json",
+     ".security/policies-baseline.json",
+     ".security/rls-no-policy-allowlist.json",
+     ".soft-delete-baseline.json",
+     "audit/supabase-reference-catalog.temporary.json",
+     "e2e/fixtures/selectors.ts",
+     "e2e/flows/p0/04-checkout-blocked.spec.ts",
+     "scripts/automation.config.json",
+     "scripts/check-rbac-route-matrix.mjs",
+     "src/components/collections/ShareCollectionPublicDialog.tsx",
+     "src/components/layout/AdminRoute.tsx",
+     "src/components/layout/ProtectedRoute.tsx",
+     "src/contexts/SellerCartContext.tsx",
+     "src/hooks/kits/usePublicKit.ts",
+     "src/hooks/products/useSellerCarts.ts",
+     "src/lib/auth/access-redirect.test.ts",
+     "src/lib/auth/access-redirect.ts",
+     "src/lib/cloud-status.ts",
+     "src/lib/rbac/route-matrix.ts",
+     "src/pages/auth/AccessDeniedNotice.tsx",
+     "src/pages/auth/Auth.tsx",
+     "src/pages/products/CartsListPage.tsx",
+     "src/pages/products/CartsLoadErrorBanner.tsx",
+     "src/pages/public/QuoteApprovalPage.tsx",
+     "supabase/MIGRATIONS_SYNC_LOG.md",
+     "supabase/baseline/20261224231000_cron_jobs.json",
+     "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql",
+     "supabase/migrations/20270101000500_eventos_despachante_agendado.sql",
+     "tests/sql/kit-fit-parity/run-tests.py",
+     "tests/sql/quote-comments/run-tests.py",
+     "tests/sql/quote-discount-invariant/run-tests.py",
+     "tests/sql/quote-status-transitions/run-tests.py",
+     "tests/sql/webhook-outbox/run-tests.sh"
+    ]
+   },
    {
     "sha": "355c4ff",
     "date": "2026-12-25",
@@ -599741,26 +599874,52 @@
     "files": [
      "docs/coordenacao/conflitos-semanticos.md"
     ]
-   },
-   {
-    "sha": "a8c8d2a",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "resgate: On claude/docs-recibo-e15-20261022000100-261119-0847: dossies-sujeira (#5743)",
-    "files": [
-     "analise-prs/dossies/PR-3333.md",
-     "analise-prs/dossies/PR-3339.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    5
+    6
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
     3
+   ],
+   [
+    ".file-size-baseline.json",
+    2
+   ],
+   [
+    ".migration-refs-baseline.json",
+    2
+   ],
+   [
+    "e2e/flows/p0/04-checkout-blocked.spec.ts",
+    2
+   ],
+   [
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "src/components/collections/ShareCollectionPublicDialog.tsx",
+    2
+   ],
+   [
+    "src/hooks/kits/usePublicKit.ts",
+    2
+   ],
+   [
+    "src/lib/rbac/route-matrix.ts",
+    2
+   ],
+   [
+    "supabase/migrations/20261221140000_personalization_images_leitura_por_dono.sql",
+    2
+   ],
+   [
+    "tests/sql/webhook-outbox/run-tests.sh",
+    2
    ],
    [
     "supabase/migrations/20270101000400_quote_client_sends.sql",
@@ -599797,42 +599956,6 @@
    [
     "src/routes/lazy-pages.ts",
     2
-   ],
-   [
-    "src/routes/public-routes.tsx",
-    2
-   ],
-   [
-    "docs/reports/auditoria-tecnica-2026-12-25-r4.md",
-    2
-   ],
-   [
-    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
-    1
-   ],
-   [
-    "supabase/functions/contract-check/index.ts",
-    1
-   ],
-   [
-    "public/_headers",
-    1
-   ],
-   [
-    "src/components/admin/connections/Bitrix24Tab.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
-    1
-   ],
-   [
-    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-    1
    ]
   ]
  }

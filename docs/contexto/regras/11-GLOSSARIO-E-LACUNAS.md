@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `355c4ff983` · branch `main` · 2026-12-26 04:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7ecbe9696a` · branch `main` · 2026-12-26 10:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `mockup_credit_transactions` | MANTIDO (catalogado 2026-12-09): Livro-razão dos créditos de mockup (bônus, cobrança, estorno, compra) com saldo antes e \| Uso: Só a função de gatilho charge_mockup_credits_for_job (baseline:2429-2435), que depende de mockup_generation_jobs, vazia e nunca inserida pelo app. Sem .from em… \|\| Anterior: Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup. | 12 colunas | migration |
 | `mockup_credits` | MANTIDO (catalogado 2026-12-09): Conta de créditos (em R) por usuário para pagar geração de mockup por IA, com saldo e limites diário e \| Uso: Só o gatilho trg_mgj_charge_credits (baseline:106740, função charge_mockup_credits_for_job :2399) e a RPC reset_mockup_credit_limits (:70831), nenhuma com… \|\| Anterior: Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período. | 13 colunas | migration |
 | `mockup_drafts` | Estado salvo de um rascunho de mockup por usuário e draft_key, incluindo produto, cliente, técnica, áreas e dados de logo. | 13 colunas | migration |
-| … +684 linhas — lista completa em `context.json` | | | |
+| … +685 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 

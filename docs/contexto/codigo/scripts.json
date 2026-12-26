@@ -1300,7 +1300,7 @@
   {
    "arquivo": "scripts/check-rbac-route-matrix.mjs",
    "descricao": "* check-rbac-route-matrix.mjs ? gate de CI da matriz RBAC_ROUTES.",
-   "linhas": 237,
+   "linhas": 239,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -3005,7 +3005,7 @@
    "env": [],
    "npm_scripts": [],
    "workflows": [],
-   "orfao": true
+   "orfao": false
   },
   {
    "arquivo": "scripts/replay-migration-chain/rebuild.py",

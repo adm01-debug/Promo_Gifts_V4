@@ -5,7 +5,7 @@
   "urls": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 224,
+  "itens_menu": 225,
   "lazy": 229
  },
  "urls": [
@@ -14334,7 +14334,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 65
+   "arquivos_puxados": 67
   },
   {
    "protegida": false,
@@ -15890,7 +15890,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 457
+   "arquivos_puxados": 458
   },
   {
    "protegida": false,
@@ -27018,7 +27018,7 @@
     "main",
     "status"
    ],
-   "arquivos_puxados": 65
+   "arquivos_puxados": 67
   },
   {
    "protegida": false,
@@ -44071,6 +44071,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
    "resolve_para": "src/pages/admin/AdminColaboradoresPage.tsx"
+  },
+  {
+   "rotulo": "Coleção compartilhada por link (público)",
+   "destino": "/colecao-publica/:token",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/collections/PublicCollectionPage.tsx"
   },
   {
    "rotulo": "Coleções",

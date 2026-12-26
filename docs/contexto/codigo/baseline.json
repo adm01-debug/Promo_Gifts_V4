@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "355c4ff98389885e5b08bf0cbbf57c2717c42e7a",
+  "commit": "7ecbe9696ac8d048a86db1426488c489a3ed6b82",
   "branch": "main",
-  "data_commit": "2026-12-25T15:58:05-03:00",
+  "data_commit": "2026-12-26T10:49:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "7ecbe969",
+    "data": "2026-12-26",
+    "assunto": "fix(ci): destrava Gate 1.3 da main (baseline + catálogo acompanham o código) (#5938)"
+   },
    {
     "sha": "355c4ff9",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "b68a3ff1",
     "data": "2026-12-25",
     "assunto": "feat(admin): devolve o painel de configuração por categoria à aba Categorias (#5688)"
-   },
-   {
-    "sha": "cdadf5b6",
-    "data": "2026-12-25",
-    "assunto": "feat(simulador): liga as sugestões de upsell ao simulador de preço (#5692)"
    }
   ],
-  "arquivos_mudados_7d": 367,
+  "arquivos_mudados_7d": 390,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 204
+    "mudancas": 205
    },
    {
     "pasta": "src/components/products",
@@ -188,18 +188,18 @@
     "mudancas": 89
    },
    {
-    "pasta": "src/pages/quotes",
-    "mudancas": 87
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 88
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "pasta": "src/pages/quotes",
     "mudancas": 87
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 87
+    "mudancas": 88
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
@@ -226,6 +226,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "audit/supabase-reference-catalog.temporary.json",
+    "mudancas": 8
+   },
+   {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
     "mudancas": 8
    },
@@ -234,15 +238,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 7
+    "arquivo": "src/lib/rbac/route-matrix.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
+    "mudancas": 6
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
     "mudancas": 5
    },
    {
@@ -255,10 +259,6 @@
    },
    {
     "arquivo": "src/routes/public-routes.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
     "mudancas": 5
    },
    {
@@ -282,6 +282,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 4
+   },
+   {
     "arquivo": "scripts/check-policies-baseline.mjs",
     "mudancas": 4
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteApprovalLinkButton.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/admin/AdminConexoesPage.tsx",
     "mudancas": 4
    }
   ],
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13258,
-  "arquivos_codigo": 6656,
-  "linhas_codigo": 1215311,
+  "arquivos_total": 13263,
+  "arquivos_codigo": 6660,
+  "linhas_codigo": 1215507,
   "rotas": 179,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 224,
+  "itens_menu": 225,
   "modulos": 204,
-  "componentes": 1478,
+  "componentes": 1480,
   "hooks": 808,
   "edge_functions": 116,
   "tabelas": 658,
-  "migrations": 3468,
-  "cron_jobs": 194,
-  "testes": 3199,
+  "migrations": 3469,
+  "cron_jobs": 195,
+  "testes": 3200,
   "workflows": 94,
   "scripts": 306,
   "docs_md": 1748
@@ -564,7 +564,7 @@
   },
   "e2e/fixtures": {
    "arquivos": 10,
-   "linhas": 1632
+   "linhas": 1637
   },
   "e2e/flows": {
    "arquivos": 186,
@@ -1376,7 +1376,7 @@
   },
   "scripts/check-rbac-route-matrix.mjs": {
    "arquivos": 1,
-   "linhas": 237
+   "linhas": 239
   },
   "scripts/check-removed-phrases.mjs": {
    "arquivos": 1,
@@ -2004,7 +2004,7 @@
   },
   "src/components": {
    "arquivos": 1775,
-   "linhas": 334791
+   "linhas": 334808
   },
   "src/config": {
    "arquivos": 1,
@@ -2016,7 +2016,7 @@
   },
   "src/contexts": {
    "arquivos": 20,
-   "linhas": 5335
+   "linhas": 5340
   },
   "src/data": {
    "arquivos": 2,
@@ -2028,15 +2028,15 @@
   },
   "src/hooks": {
    "arquivos": 759,
-   "linhas": 123460
+   "linhas": 123471
   },
   "src/integrations": {
    "arquivos": 11,
    "linhas": 67742
   },
   "src/lib": {
-   "arquivos": 566,
-   "linhas": 82444
+   "arquivos": 568,
+   "linhas": 82524
   },
   "src/logic": {
    "arquivos": 5,
@@ -2047,8 +2047,8 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 492,
-   "linhas": 105269
+   "arquivos": 494,
+   "linhas": 105328
   },
   "src/routes": {
    "arquivos": 19,
@@ -2296,7 +2296,7 @@
   },
   "tests/sql": {
    "arquivos": 13,
-   "linhas": 3373
+   "linhas": 3390
   },
   "tests/ssot": {
    "arquivos": 8,
@@ -2414,7 +2414,7 @@
   },
   {
    "arquivo": "src/lib/rbac/route-matrix.ts",
-   "linhas": 1389
+   "linhas": 1397
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",
@@ -2450,7 +2450,7 @@
   },
   {
    "arquivo": "src/pages/products/CartsListPage.tsx",
-   "linhas": 1061
+   "linhas": 1064
   },
   {
    "arquivo": "scripts/automation.mjs",
@@ -3525,9 +3525,7 @@
    "TrendsPage",
    "UnsavedChangesDialog"
   ],
-  "scripts_orfaos": [
-   "scripts/replay-migration-chain/paths.py"
-  ],
+  "scripts_orfaos": [],
   "env_usadas_nao_declaradas": [
    "CI",
    "DEV",

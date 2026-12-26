@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1478,
+ "total": 1480,
  "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -8764,7 +8764,7 @@
     "ShareCollectionState"
    ],
    "export_default": null,
-   "linhas": 225,
+   "linhas": 226,
    "dominio": "components/collections",
    "hooks_locais": [],
    "tabelas": [],
@@ -12663,7 +12663,7 @@
     "AdminRoute"
    ],
    "export_default": null,
-   "linhas": 146,
+   "linhas": 154,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth"
@@ -12811,7 +12811,7 @@
     "ProtectedRoute"
    ],
    "export_default": null,
-   "linhas": 102,
+   "linhas": 110,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth"
@@ -19976,7 +19976,7 @@
     "SellerCartProvider"
    ],
    "export_default": null,
-   "linhas": 776,
+   "linhas": 781,
    "dominio": "contexts",
    "hooks_locais": [
     "useAuth",
@@ -21486,6 +21486,21 @@
    "export_default": null,
    "linhas": 253,
    "dominio": "pages/advanced-price-search",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/auth/AccessDeniedNotice.tsx",
+   "exports": [
+    "AccessDeniedNotice",
+    "AccessDeniedNoticeFromState"
+   ],
+   "export_default": null,
+   "linhas": 27,
+   "dominio": "pages/auth",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
@@ -23025,13 +23040,27 @@
     "CartsListPage"
    ],
    "export_default": "CartsListPage",
-   "linhas": 1061,
+   "linhas": 1064,
    "dominio": "pages/products",
    "hooks_locais": [
     "useCrmCompanies",
     "useListUrlState",
     "useSellerCartContext"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/products/CartsLoadErrorBanner.tsx",
+   "exports": [
+    "CartsLoadErrorBanner"
+   ],
+   "export_default": null,
+   "linhas": 26,
+   "dominio": "pages/products",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -23435,7 +23464,7 @@
     "QuoteApprovalPage"
    ],
    "export_default": "QuoteApprovalPage",
-   "linhas": 286,
+   "linhas": 289,
    "dominio": "pages/public",
    "hooks_locais": [
     "useQuotePublicPortal"

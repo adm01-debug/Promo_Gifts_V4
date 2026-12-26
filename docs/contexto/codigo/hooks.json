@@ -6837,7 +6837,7 @@
     "useSellerCartContext",
     "useSellerCartContextSafe"
    ],
-   "linhas": 776,
+   "linhas": 781,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],
@@ -12484,7 +12484,7 @@
     "useMarkKitViewed",
     "usePublicKit"
    ],
-   "linhas": 121,
+   "linhas": 131,
    "dominio": "hooks/kits",
    "tabelas": [],
    "rpcs": [],
@@ -14974,7 +14974,7 @@
    "hooks_exportados": [
     "useSellerCarts"
    ],
-   "linhas": 651,
+   "linhas": 652,
    "dominio": "hooks/products",
    "tabelas": [
     "seller_cart_items",

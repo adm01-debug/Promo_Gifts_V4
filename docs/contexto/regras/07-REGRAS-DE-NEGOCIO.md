@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `355c4ff983` · branch `main` · 2026-12-26 04:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7ecbe9696a` · branch `main` · 2026-12-26 10:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2122,6 +2122,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ConfiancaDeCor | aproximada \| distante \| exata \| proxima | `src/lib/assistant/logoColorToGroups.ts` |
 | ConfiancaRamo | alta \| baixa \| media | `src/lib/assistant/ramoAliases.ts` |
 | RAMOS_CANONICOS | 'Agro', 'Celulose', 'Educação', 'Energia', 'Ferramentas e Ferragens', 'Financeiro', 'Holdings', 'Indústria Alimentícia', 'Indústria Automobilística', 'Indústria Construção', 'Indústria Eletrônicos', 'Indústria Embalagens', 'Indústria Farmacêutica', 'Indústria Fitas Adesivas', 'Indústria Química', 'I … | `src/lib/assistant/ramoAliases.ts` |
+| AccessDeniedReason | insufficient_role \| unauthenticated | `src/lib/auth/access-redirect.ts` |
 | FlowPhase | auth-listener-subscribed \| auth-state-change \| ip-blocked \| mount \| pkce-exchange-failed \| pkce-exchange-ok \| pkce-exchange-start \| provider-error-hash \| provider-error-query \| redirect-home \| redirect-login \| session-check-initial \| session-found-immediately \| timeout-recheck \| unexpected-error \| url-parsed | `src/lib/auth/auth-flow-tracer.ts` |
 | FlowOutcome | failure \| pending \| success | `src/lib/auth/auth-flow-tracer.ts` |
 | AUTH_BLOCKED_PREFIXES | '/auth', '/login', '/logout', '/signup', '/sign-up', '/register', '/reset-password', '/forgot-password', '/unauthorized', | `src/lib/auth/post-login-redirect.ts` |
@@ -2173,8 +2174,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SupplierLeadTimeSource | product_exception \| supplier_default | `src/lib/lead-time/types.ts` |
 | MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
 | PersonalizationSource | price_table \| registered | `src/lib/lead-time/types.ts` |
-| ProductionLeadTimeStatus | dados_insuficientes \| ok | `src/lib/lead-time/types.ts` |
-| … +126 linhas — lista completa em `context.json` | | |
+| … +127 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -7082,7 +7082,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1627 linhas — lista completa em `context.json` | |
+| … +1628 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7215,7 +7215,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27954 testes em 2853 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27958 testes em 2854 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7519,7 +7519,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
 | `src/components/products/__tests__/ProductColorSwatches.test.tsx` | 20 | ProductColorSwatches · should render color $name · should highlight the selected color · should call onSelect when a color is clicked … |
-| … +2553 linhas — lista completa em `context.json` | | |
+| … +2554 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
