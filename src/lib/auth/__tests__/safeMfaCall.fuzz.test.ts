@@ -31,14 +31,21 @@ describe('safeMfaCall — fuzz classificação (Onda 9)', () => {
 
   for (const op of OPS) {
     for (const e of MFA_ERRORS) {
-      it(`op=${op} status=${e.status} msg="${e.message}" → kind=${e.kind}`, async () => {
+      // "código inválido" só existe no verify: nas demais operações não há código digitado
+      const kind: MfaErrorKind =
+        e.kind === 'invalid_code' && op !== 'mfaVerify'
+          ? e.status === 400
+            ? 'credential'
+            : 'unknown'
+          : e.kind;
+      it(`op=${op} status=${e.status} msg="${e.message}" → kind=${kind}`, async () => {
         const r = await safeMfaCall(
           () => Promise.resolve({ data: null, error: { status: e.status, message: e.message } }),
           { op, maxRetries: 1, timeoutMs: 300 },
         );
         expect(r.kind).toBe('err');
         if (r.kind === 'err') {
-          expect(r.errorKind).toBe(e.kind);
+          expect(r.errorKind).toBe(kind);
           expect(r.userMessage.length).toBeGreaterThan(0);
         }
       });
@@ -63,6 +70,25 @@ describe('safeMfaCall — fuzz classificação (Onda 9)', () => {
     );
     expect(r).toMatchObject({ kind: 'err', errorKind: kind });
   });
+
+  // Erro de sessão cita "token"/"expired", mas não é o código digitado
+  it.each(['mfaListFactors', 'mfaEnroll', 'mfaVerify'] as const)(
+    'op=%s erro de JWT → credential',
+    async (op) => {
+      const r = await safeMfaCall(
+        () =>
+          Promise.resolve({
+            data: null,
+            error: {
+              status: 403,
+              message: 'invalid JWT: unable to parse or verify signature, token is expired',
+            },
+          }),
+        { op, maxRetries: 1, timeoutMs: 300 },
+      );
+      expect(r).toMatchObject({ kind: 'err', errorKind: 'credential' });
+    },
+  );
 
   // Sucesso
   for (const op of OPS) {

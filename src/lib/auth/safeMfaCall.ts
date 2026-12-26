@@ -38,7 +38,13 @@ function refineMfaError(
   op: SafeMfaOptions['op'],
 ): MfaErrorKind {
   const m = (msg ?? '').toLowerCase();
-  if (m.includes('invalid') && (m.includes('code') || m.includes('otp') || m.includes('token'))) {
+  // Erro de sessão (JWT) cita "token"/"expired", mas não é o código digitado
+  if (m.includes('jwt')) return base;
+  if (
+    op === 'mfaVerify' &&
+    m.includes('invalid') &&
+    (m.includes('code') || m.includes('otp') || m.includes('token'))
+  ) {
     return 'invalid_code';
   }
   if (m.includes('expired') || m.includes('challenge_expired')) return 'expired_challenge';
