@@ -103,13 +103,9 @@ export default function PublicCollectionPage() {
                 </div>
               )}
               <CardContent className="space-y-1.5 p-3">
-<<<<<<< HEAD
                 <p className="truncate font-mono text-xs text-muted-foreground">
                   {item.productId}
                 </p>
-=======
-                <p className="truncate font-mono text-xs text-muted-foreground">{item.productId}</p>
->>>>>>> 044c5e83b4 (feat(collections): colecao publica por token (resgate da 5815))
                 {item.colorName && (
                   <div className="flex items-center gap-1.5 text-xs">
                     <span
