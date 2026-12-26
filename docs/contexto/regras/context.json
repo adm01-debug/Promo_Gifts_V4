@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7ecbe9696ac8d048a86db1426488c489a3ed6b82",
+  "sha": "17d49fce9ea07fb20b68067e8a4eb8341f259c27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-26 10:50 UTC",
+  "generated_at": "2026-12-26 12:26 UTC",
   "files_total": 13196,
   "code_files": 10887,
-  "code_lines": 1558640
+  "code_lines": 1558661
  },
  "version": "1.3.2",
- "facts_hash": "a352fb8ad2ebc82f",
+ "facts_hash": "c157e14b2696bc88",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -145555,7 +145555,7 @@
   {
    "module": "e2e",
    "files": 644,
-   "lines": 78678,
+   "lines": 78695,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -146264,7 +146264,7 @@
   {
    "module": "src/components",
    "files": 1775,
-   "lines": 334807,
+   "lines": 334811,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -432521,7 +432521,7 @@
   },
   "e2e/helpers/auth.ts": {
    "path": "e2e/helpers/auth.ts",
-   "lines": 342,
+   "lines": 359,
    "exports": [
     "interface LoginCreds",
     "type Role",
@@ -432580,6 +432580,9 @@
     "await skipBtn.waitFor({ state: \"visible\", timeout: 4_000 });",
     "timeout: 5_000,",
     "{ timeout: 8_000 },"
+   ],
+   "percents": [
+    "// Os e2e rodam contra a produção: sem isto, a conta de teste responde por ~95%"
    ]
   },
   "e2e/helpers/cart-assertions.ts": {
@@ -467792,7 +467795,7 @@
   },
   "src/components/freight-plan/FreightQuotePanel.tsx": {
    "path": "src/components/freight-plan/FreightQuotePanel.tsx",
-   "lines": 252,
+   "lines": 256,
    "exports": [
     "interface FreightQuotePanelProps",
     "function FreightQuotePanel"
@@ -599385,10 +599388,27 @@
   }
  },
  "git": {
-  "sha": "7ecbe9696ac8d048a86db1426488c489a3ed6b82",
+  "sha": "17d49fce9ea07fb20b68067e8a4eb8341f259c27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "17d49fc",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): login automatico deixa de poluir o painel de seguranca (5910)",
+    "files": [
+     "e2e/helpers/auth.ts",
+     "src/components/freight-plan/FreightQuotePanel.tsx"
+    ]
+   },
+   {
+    "sha": "2927890",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "chore(eventos): agenda o despachante no pg_cron (5904)",
+    "files": []
+   },
    {
     "sha": "7ecbe96",
     "date": "2026-12-26",
@@ -599856,34 +599876,12 @@
     "files": [
      ".github/workflows/deploy-edge-functions.yml"
     ]
-   },
-   {
-    "sha": "35e1b9a",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "chore(migrations): recibos de 16 migrations aplicadas em produção sem recibo (destrava o E055) (#5765)",
-    "files": [
-     "supabase/MIGRATIONS_SYNC_LOG.md"
-    ]
-   },
-   {
-    "sha": "f9e04a9",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "fix(docs): tira 2 caminhos de migration inexistentes do registro de conflitos (#5785)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/MIGRATIONS_SYNC_LOG.md",
-    6
-   ],
-   [
-    "docs/coordenacao/conflitos-semanticos.md",
-    3
+    5
    ],
    [
     ".file-size-baseline.json",
@@ -599927,6 +599925,10 @@
    ],
    [
     "supabase/functions/_shared/edge-authz-manifest.ts",
+    2
+   ],
+   [
+    "docs/coordenacao/conflitos-semanticos.md",
     2
    ],
    [

@@ -2464,7 +2464,7 @@
   {
    "arquivo": "e2e/helpers/auth.ts",
    "tipo": "e2e",
-   "linhas": 342,
+   "linhas": 359,
    "testa": [],
    "casos": 4
   },
