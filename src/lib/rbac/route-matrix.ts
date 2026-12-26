@@ -44,14 +44,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
-    path: '/kit/:token',
-    label: 'Kit de demonstração compartilhado por link (público)',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
     path: '/colecao-publica/:token',
     label: 'Coleção compartilhada por link (público)',
     guard: 'public',
@@ -774,6 +766,16 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     role: 'public',
     mfaAal2: false,
     category: 'public',
+  },
+  {
+    path: '/kit/:token',
+    label: 'Kit Publico por Token',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+    rlsHelper: 'get_kit_public_by_token',
+    notes: 'Link compartilhado pelo vendedor (kit_share_tokens); leitura anon-safe.',
   },
   {
     path: '/magazine/print',

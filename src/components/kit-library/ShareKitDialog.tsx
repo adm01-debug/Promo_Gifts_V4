@@ -82,9 +82,17 @@ export function ShareKitDialog({ kitId, kitName, clientName, open, onOpenChange 
     }
 
     // 2. Nenhum válido: cria. `token`, `expires_at` e `seller_id` vêm do banco.
+    const { data: sessao } = await supabase.auth.getUser();
+    const sellerId = sessao?.user?.id;
+    if (!sellerId) {
+      setErro('Sess?o expirada. Entre novamente para gerar o link.');
+      setLoading(false);
+      return;
+    }
+
     const { data: criado, error: erroInsert } = await supabase
       .from('kit_share_tokens')
-      .insert({ kit_id: kitId, client_name: clientName ?? null })
+      .insert({ kit_id: kitId, client_name: clientName ?? null, seller_id: sellerId })
       .select('token, expires_at')
       .single();
 
