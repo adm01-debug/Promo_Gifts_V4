@@ -46,11 +46,10 @@ export function QuoteTemplateForm({
     internal_notes: template?.internal_notes ?? initialValues?.internal_notes ?? '',
     payment_terms: template?.payment_terms ?? initialValues?.payment_terms ?? '',
     delivery_time: template?.delivery_time ?? initialValues?.delivery_time ?? '',
-    validity_days:
-      Math.min(
-        template?.validity_days ?? initialValues?.validity_days ?? DEFAULT_QUOTE_VALIDITY_DAYS,
-        MAX_QUOTE_VALIDITY_DAYS,
-      ),
+    validity_days: Math.min(
+      template?.validity_days ?? initialValues?.validity_days ?? DEFAULT_QUOTE_VALIDITY_DAYS,
+      MAX_QUOTE_VALIDITY_DAYS,
+    ),
   });
 
   const isEditing = !!template;

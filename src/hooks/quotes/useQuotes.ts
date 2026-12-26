@@ -29,7 +29,6 @@ type QuoteHistoryOptions = {
   metadata?: Record<string, unknown>;
 };
 
-
 function getErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Erro desconhecido';
 }
@@ -81,7 +80,10 @@ export function useQuotes() {
       )
       .subscribe((status, err) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          createClientLogger('useQuotes').warn('realtime_channel_error', { status, err: String(err) });
+          createClientLogger('useQuotes').warn('realtime_channel_error', {
+            status,
+            err: String(err),
+          });
           logger.warn('[useQuotes] realtime channel error — falling back to poll', { status, err });
           invalidateAll();
         }
@@ -334,7 +336,6 @@ export function useQuotes() {
       return null;
     }
   };
-
 
   const logQuoteHistory = async (
     quoteId: string,

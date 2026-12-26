@@ -605,7 +605,6 @@ export function useQuoteBuilderState() {
     currentMarginPercent,
   } = useQuoteBuilderCalcs({ items, realSubtotal, subtotal, discountAmount });
 
-
   // BUG-032 FIX: Clamp amount-mode discount when markup decreases below discountValue.
   // FIX-E09: notify the user when the clamp actually fires so they're not surprised.
   useEffect(() => {
@@ -950,7 +949,7 @@ export function useQuoteBuilderState() {
     isEditMode,
     navigate,
     clearAutoSave,
-    setClientId,
+    setValidUntil,
     setContactId,
     setCompanyInfo,
     setContactInfo,

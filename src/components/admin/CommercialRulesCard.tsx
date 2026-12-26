@@ -53,8 +53,8 @@ export function CommercialRulesCard() {
       <CardHeader>
         <CardTitle className="text-base">Regras gerais do orçamento</CardTitle>
         <CardDescription>
-          O desconto padrão vale para todo vendedor sem exceção própria. A validade da proposta é
-          de 7 dias; o vendedor pode reduzir, nunca aumentar.
+          O desconto padrão vale para todo vendedor sem exceção própria. A validade da proposta é de
+          7 dias; o vendedor pode reduzir, nunca aumentar.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -63,7 +63,9 @@ export function CommercialRulesCard() {
         ) : query.isError ? (
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             Não foi possível carregar as regras.
-            <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+            <Button size="sm" variant="outline" onClick={() => {
+                void query.refetch();
+              }}>
               Tentar de novo
             </Button>
           </div>
@@ -96,7 +98,10 @@ export function CommercialRulesCard() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rules-min-mode">Abaixo do mínimo</Label>
-              <Select value={mode} onValueChange={(v) => setMode(v === 'bloquear' ? 'bloquear' : 'avisar')}>
+              <Select
+                value={mode}
+                onValueChange={(v) => setMode(v === 'bloquear' ? 'bloquear' : 'avisar')}
+              >
                 <SelectTrigger id="rules-min-mode" className="w-72">
                   <SelectValue />
                 </SelectTrigger>

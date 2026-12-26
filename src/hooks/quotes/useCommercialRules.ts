@@ -57,7 +57,9 @@ export function useCommercialRules() {
         .select('singleton');
       if (error) throw error;
       if (!data?.length) {
-        throw new RlsDeniedError('Só o Coordenador Comercial ou um administrador altera as regras.');
+        throw new RlsDeniedError(
+          'Só o Coordenador Comercial ou um administrador altera as regras.',
+        );
       }
     },
     onSuccess: () => {
