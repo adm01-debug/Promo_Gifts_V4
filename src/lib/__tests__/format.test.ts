@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+<<<<<<< HEAD
 import {
   formatCurrency,
   formatCurrencyOrUnavailable,
@@ -28,5 +29,24 @@ describe('formatCurrencyOrUnavailable', () => {
 
   it('mantém formatCurrency cru para zero (compatibilidade)', () => {
     expect(formatCurrency(0)).toContain('0,00');
+=======
+import { formatProductPrice, formatCurrency } from '../format';
+
+describe('formatProductPrice', () => {
+  it('formata preço positivo em BRL', () => {
+    expect(formatProductPrice(29.9)).toBe(formatCurrency(29.9));
+  });
+
+  it('trata preço ausente (0, nulo, indefinido, NaN, negativo) como "Sob consulta"', () => {
+    expect(formatProductPrice(0)).toBe('Sob consulta');
+    expect(formatProductPrice(null)).toBe('Sob consulta');
+    expect(formatProductPrice(undefined)).toBe('Sob consulta');
+    expect(formatProductPrice(Number.NaN)).toBe('Sob consulta');
+    expect(formatProductPrice(-1)).toBe('Sob consulta');
+  });
+
+  it('usa o formatador informado quando o preço é positivo', () => {
+    expect(formatProductPrice(10, (v) => `USD ${v}`)).toBe('USD 10');
+>>>>>>> origin/copilot/fix-preco-zero-catalogo-final-261225-0700
   });
 });
