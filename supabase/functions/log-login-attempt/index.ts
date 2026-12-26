@@ -1,21 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from "../_shared/cors.ts";
 import { RateLimiter, applyRateLimit } from "../_shared/rate-limiter.ts";
-import { z } from "npm:zod@3.23.8";
+import { LogLoginAttemptBodySchema } from "../_shared/contracts/schemas/log-login-attempt.ts";
+import { compatErrorResponse, parseJsonBody } from "../_shared/contracts/legacy-compat.ts";
+import { zodErrorToFieldIssues } from "../_shared/contracts/errors.ts";
 import { createStructuredLogger, type StructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { getRealClientIp } from "../_shared/client-ip.ts";
-
-const LoginAttemptSchema = z.object({
-  email: z.string().email().max(255).transform((e) => e.trim().toLowerCase()),
-  user_id: z.string().uuid().nullish(),
-  // Aceito por compatibilidade com clientes antigos, mas IGNORADO —
-  // qualquer valor vindo do body é forjável. O IP gravado é o da conexão.
-  ip_address: z.string().max(45).optional(),
-  success: z.boolean(),
-  failure_reason: z.string().max(500).nullish(),
-  user_agent: z.string().max(512).nullish(),
-});
 
 // O lockout é por (e-mail, IP): precisa ser o MESMO IP que check-login consulta.
 function extractIP(req: Request): string {
@@ -150,28 +141,20 @@ export async function handleLogLoginAttempt(req: Request): Promise<Response> {
       });
     }
 
-    let body: unknown;
-    try {
-      const text = await req.text();
-      if (!text.trim()) {
-        return new Response(
-          JSON.stringify({ error: "Empty request body" }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-      body = JSON.parse(text);
-    } catch {
-      return new Response(
-        JSON.stringify({ error: "Invalid JSON body" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    const read = parseJsonBody(await req.text().catch(() => ""));
+    if (!read.ok) {
+      return compatErrorResponse(read.code, corsHeaders, {
+        error: read.code === "missing_body" ? "Empty request body" : "Invalid JSON body",
+      });
     }
-    const parsed = LoginAttemptSchema.safeParse(body);
+    const parsed = LogLoginAttemptBodySchema.safeParse(read.body);
     if (!parsed.success) {
-      log.warn("invalid_payload", { errors: parsed.error.flatten().fieldErrors });
-      return new Response(
-        JSON.stringify({ error: parsed.error.flatten().fieldErrors }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      log.warn("invalid_payload", { errors: fieldErrors });
+      return compatErrorResponse(
+        "validation_failed", corsHeaders,
+        { error: fieldErrors },
+        zodErrorToFieldIssues(parsed.error),
       );
     }
     const { email, user_id, success, failure_reason, user_agent } = parsed.data;

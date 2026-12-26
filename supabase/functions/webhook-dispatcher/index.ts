@@ -25,6 +25,7 @@ import { validateExternalUrl } from "../_shared/url-allowlist.ts";
 // Métrica por tentativa → webhook_delivery_metrics (painel "Saúde da Aplicação").
 import { endpointHost, recordDeliveryMetric } from "../_shared/delivery-metrics.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
+import { compatErrorResponse } from "../_shared/contracts/legacy-compat.ts";
 
 const corsHeaders = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 
@@ -136,9 +137,11 @@ Deno.serve(async (req) => {
     // Test mode (Onda 13 #9): single-shot, no retries, no DB write, no breaker
     if (test_mode) {
       if (!test_webhook_id) {
-        return new Response(JSON.stringify({ error: "test_webhook_id obrigatório em test_mode" }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        const message = "test_webhook_id obrigatório em test_mode";
+        return compatErrorResponse(
+          "validation_failed", { ...corsHeaders, ...contractResult.responseHeaders }, { error: message },
+          [{ path: "test_webhook_id", code: "required", message }], message,
+        );
       }
       const { data: hook, error: hookErr } = await supabase
         .from("outbound_webhooks")
