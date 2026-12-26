@@ -21,6 +21,7 @@ import { ArrowLeft, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { DiscountApprovalAuditTrail } from '@/components/admin/DiscountApprovalAuditTrail';
+import { DiscountMarginAlert } from '@/components/admin/DiscountMarginAlert';
 import {
   assertDiscountApprovalTransition,
   darDecisionTarget,
@@ -233,6 +234,7 @@ export default function DiscountRequestDetailPage() {
                 <CardTitle className="text-base">Decisão</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
+                <DiscountMarginAlert quoteId={data.quote_id} />
                 <Textarea
                   placeholder="Notas para o vendedor (opcional)"
                   value={adminNotes}

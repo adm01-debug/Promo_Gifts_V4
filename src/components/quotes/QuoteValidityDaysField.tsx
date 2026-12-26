@@ -38,8 +38,6 @@ export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFie
           <SelectItem value="1">1 dia</SelectItem>
           <SelectItem value="3">3 dias</SelectItem>
           <SelectItem value="7">7 dias</SelectItem>
-          <SelectItem value="15">15 dias</SelectItem>
-          <SelectItem value="30">30 dias</SelectItem>
         </SelectContent>
       </Select>
     </div>

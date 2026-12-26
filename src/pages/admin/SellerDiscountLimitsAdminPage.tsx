@@ -1,9 +1,8 @@
 /**
- * SellerDiscountLimitsAdminPage — Tela admin para configurar `seller_discount_limits`
- * e visualizar o impacto direto nas `discount_approval_requests`.
+ * SellerDiscountLimitsAdminPage — regras do orçamento, limites por vendedor e impacto.
  *
  * Estrutura:
- *  • Header explicativo + regras gerais (como o limite afeta o fluxo)
+ *  • Header + regras gerais (desconto padrão, pedido mínimo) e como o limite afeta o fluxo
  *  • Tabela de vendedores: limite editável, notas, métricas de impacto (pendentes/aprovadas/negadas)
  *  • Painel de requisições recentes que excederam o limite
  */
@@ -31,8 +30,10 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
+import { CommercialRulesCard } from '@/components/admin/CommercialRulesCard';
+import { DEFAULT_COMMERCIAL_RULES, useCommercialRules } from '@/hooks/quotes/useCommercialRules';
 
-const DEFAULT_LIMIT = 5;
+const DEFAULT_LIMIT = DEFAULT_COMMERCIAL_RULES.defaultDiscountPercent;
 
 interface ExceededRequest {
   id: string;
@@ -47,6 +48,7 @@ interface ExceededRequest {
 export default function SellerDiscountLimitsAdminPage() {
   const qc = useQueryClient();
   const { isAdmin, rolesLoaded } = useAuth(); // FIX 2026-06-18: guard de auth
+  const { rules } = useCommercialRules();
   const [edits, setEdits] = useState<
     Record<
       string,
@@ -87,12 +89,13 @@ export default function SellerDiscountLimitsAdminPage() {
       const ids = sellerProfiles.map((p) => p.user_id);
       if (!ids.length) return [];
 
-      const { data: limits } = await supabase
+      const { data: limits, error: lErr } = await supabase
         .from('seller_discount_limits')
         .select(
-          'user_id, max_discount_percent, approval_required_above, approval_required_above_amount, notes',
+          'user_id, max_discount_percent, approval_required_above, approval_required_above_amount, notes, uses_default',
         )
         .in('user_id', ids);
+      if (lErr) throw lErr;
 
       const byId = new Map(
         (limits ?? []).map((l) => [
@@ -106,6 +109,7 @@ export default function SellerDiscountLimitsAdminPage() {
                 ? null
                 : Number(l.approval_required_above_amount),
             notes: l.notes ?? null,
+            usesDefault: l.uses_default,
           },
         ]),
       );
@@ -120,7 +124,7 @@ export default function SellerDiscountLimitsAdminPage() {
           approval_required_above: lim?.approvalAbove ?? null,
           approval_required_above_amount: lim?.approvalAboveAmount ?? null,
           notes: lim?.notes ?? null,
-          hasCustomLimit: !!lim,
+          hasCustomLimit: !!lim && !lim.usesDefault,
         };
       });
     },
@@ -194,12 +198,14 @@ export default function SellerDiscountLimitsAdminPage() {
       approvalAbove,
       approvalAboveAmount,
       notes,
+      usesDefault,
     }: {
       userId: string;
       percent: number;
       approvalAbove: number | null;
       approvalAboveAmount: number | null;
       notes: string;
+      usesDefault: boolean;
     }) => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) throw new Error('Não autenticado');
@@ -210,6 +216,7 @@ export default function SellerDiscountLimitsAdminPage() {
           approval_required_above: approvalAbove,
           approval_required_above_amount: approvalAboveAmount,
           notes: notes || null,
+          uses_default: usesDefault,
           set_by: u.user.id,
         },
         { onConflict: 'user_id' },
@@ -229,6 +236,23 @@ export default function SellerDiscountLimitsAdminPage() {
     },
     onError: (e: unknown) => toast.error(sanitizeError(e)),
   });
+
+  const saveRow = (row: SellerRow, useDefault: boolean) => {
+    const e = edits[row.user_id] ?? {};
+    const percent = e.percent ?? row.max_discount_percent;
+    save.mutate({
+      userId: row.user_id,
+      percent,
+      // editar só a observação de quem segue o padrão não o transforma em exceção
+      usesDefault: useDefault || (!row.hasCustomLimit && percent === row.max_discount_percent),
+      approvalAbove: e.approvalAbove !== undefined ? e.approvalAbove : row.approval_required_above,
+      approvalAboveAmount:
+        e.approvalAboveAmount !== undefined
+          ? e.approvalAboveAmount
+          : row.approval_required_above_amount,
+      notes: e.notes ?? row.notes ?? '',
+    });
+  };
 
   const sellerNameById = useMemo(() => {
     const m = new Map<string, string>();
@@ -299,7 +323,7 @@ export default function SellerDiscountLimitsAdminPage() {
             </p>
             <p>
               • <b>Sem limite definido</b>: o vendedor herda o padrão global de{' '}
-              <b>{DEFAULT_LIMIT}%</b>.
+              <b>{rules.defaultDiscountPercent}%</b>.
             </p>
             <p>
               • Alterações de limite valem apenas para <b>novas</b> solicitações; pendentes
@@ -307,6 +331,8 @@ export default function SellerDiscountLimitsAdminPage() {
             </p>
           </AlertDescription>
         </Alert>
+
+        <CommercialRulesCard />
 
         {/* KPIs */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -369,22 +395,8 @@ export default function SellerDiscountLimitsAdminPage() {
                           [row.user_id]: { ...p[row.user_id], ...patch },
                         }))
                       }
-                      onSave={() => {
-                        const e = edits[row.user_id] ?? {};
-                        save.mutate({
-                          userId: row.user_id,
-                          percent: e.percent ?? row.max_discount_percent,
-                          approvalAbove:
-                            e.approvalAbove !== undefined
-                              ? e.approvalAbove
-                              : row.approval_required_above,
-                          approvalAboveAmount:
-                            e.approvalAboveAmount !== undefined
-                              ? e.approvalAboveAmount
-                              : row.approval_required_above_amount,
-                          notes: e.notes ?? row.notes ?? '',
-                        });
-                      }}
+                      onSave={() => saveRow(row, false)}
+                      onUseDefault={() => saveRow(row, true)}
                     />
                   ))}
                 </div>

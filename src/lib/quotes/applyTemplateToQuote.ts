@@ -31,6 +31,8 @@
  *    orçamento já tem itens). Aqui a aplicação é sempre substituição, para não
  *    duplicar item silenciosamente.
  */
+import { addDays, format } from 'date-fns';
+import { MAX_QUOTE_VALIDITY_DAYS } from './validity';
 import type { QuoteTemplate, QuoteTemplateItem } from '@/hooks/quotes/useQuoteTemplates';
 import { calcPersonalizationTotalCost } from './templateTotal';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
@@ -44,6 +46,7 @@ export interface ApplyTemplateTarget {
   setPaymentTerms: (valor: string) => void;
   setDeliveryTime: (valor: string) => void;
   setValidityDays: (valor: string) => void;
+  setValidUntil: (data: string) => void;
 }
 
 export interface ApplyTemplateResult {
@@ -165,7 +168,10 @@ export function applyTemplateToQuote(
   }
   const validade = numeroFinitoPositivo(template.validity_days);
   if (validade !== null) {
-    s.setValidityDays(String(validade));
+    const dias = Math.min(Math.max(1, Math.round(validade)), MAX_QUOTE_VALIDITY_DAYS);
+    s.setValidityDays(String(dias));
+    // a data é o que vai para o banco; sem ela a tela mostrava um prazo e gravava outro
+    s.setValidUntil(format(addDays(new Date(), dias), 'yyyy-MM-dd'));
     camposAplicados.push('validade');
   }
 
