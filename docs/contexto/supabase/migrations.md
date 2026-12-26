@@ -3435,7 +3435,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261225120000 | [pedido_nova_senha_volta_para_deslogado](migrations/20261225120000_pedido_nova_senha_volta_para_deslogado.sql) | 3 |
 | 20261225140000 | [fotos_pela_api_do_fornecedor](migrations/20261225140000_fotos_pela_api_do_fornecedor.sql) | 6 |
 | 20261225150000 | [estoque_xbz_volta_a_ler_o_catalogo](migrations/20261225150000_estoque_xbz_volta_a_ler_o_catalogo.sql) | 1 |
-| 20261225160000 | [rotinas_que_falham_em_silencio](migrations/20261225160000_rotinas_que_falham_em_silencio.sql) | 0 |
+| 20261225160000 | [rotinas_que_falham_em_silencio](migrations/20261225160000_rotinas_que_falham_em_silencio.sql) | 2 |
 | 20261225170000 | [estoque_asia_update_com_where](migrations/20261225170000_estoque_asia_update_com_where.sql) | 1 |
 | 20261225180000 | [modo_lote_vazio_nao_derruba_gravacao](migrations/20261225180000_modo_lote_vazio_nao_derruba_gravacao.sql) | 2 |
 | 20261225190000 | [xbz_caixa_master_e_quantidade_da_proxima_chegada](migrations/20261225190000_xbz_caixa_master_e_quantidade_da_proxima_chegada.sql) | 2 |

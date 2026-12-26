@@ -285989,7 +285989,8 @@
       },
       {
         "name": "rotinas_que_falham_em_silencio",
-        "statements": null,
+        "statements": 2,
+        "statements_sha": "2fad2307cc02a976",
         "version": "20261225160000"
       },
       {

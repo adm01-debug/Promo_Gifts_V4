@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-26 10:16 UTC
+
+- **migrations** alterado (1): `20261225160000_rotinas_que_falham_em_silencio`
+
 ## 2026-12-26 04:57 UTC
 
 - **colunas** adicionado (384): `public.acesso_auditoria.acao`, `public.acesso_auditoria.antes`, `public.acesso_auditoria.ator_user_id`, `public.acesso_auditoria.colaborador_id`, `public.acesso_auditoria.criado_em`, `public.acesso_auditoria.depois`, `public.acesso_auditoria.entidade`, `public.acesso_auditoria.entidade_id`, `public.acesso_auditoria.id`, `public.acesso_auditoria.origem`, `public.acesso_auditoria.tenant_id`, `public.acesso_delegacao.criado_em`, `public.acesso_delegacao.de_colaborador`, `public.acesso_delegacao.fim`, `public.acesso_delegacao.id`, `public.acesso_delegacao.inicio`, `public.acesso_delegacao.papeis`, `public.acesso_delegacao.para_colaborador`, `public.acesso_delegacao.revogada_em`, `public.acesso_papeis.ativo`, `public.acesso_papeis.atualizado_em`, `public.acesso_papeis.colaborador_id`, `public.acesso_papeis.desde`, `public.acesso_papeis.id`, `public.acesso_papeis.origem_evento_id`, `public.acesso_papeis.papel`, `public.acesso_papeis.sistema`, `public.acesso_papeis.valido_ate`, `public.acesso_usuario.ativo`, `public.acesso_usuario.atualizado_em`, `public.acesso_usuario.auth_user_id`, `public.acesso_usuario.cargo_id`, `public.acesso_usuario.chefe_id`, `public.acesso_usuario.colaborador_id`, `public.acesso_usuario.departamento_id`, `public.acesso_usuario.dp_atualizado_em`, `public.acesso_usuario.dp_colaborador_id`, `public.acesso_usuario.email`, `public.acesso_usuario.situacao`, `public.acesso_usuario.time_id` … (+344)
