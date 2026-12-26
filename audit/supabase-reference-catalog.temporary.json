@@ -319,6 +319,7 @@
     "check_rate_limit",
     "check_telemetry_regression",
     "check_video_health",
+    "claim_next_optimization",
     "claim_webhook_delivery",
     "classify_kit_executivo",
     "classify_porta_caneta",
@@ -329,6 +330,7 @@
     "cleanup_old_logs",
     "cleanup_old_notifications",
     "compare_product_ai_versions",
+    "complete_optimization",
     "confirm_notifications_dispatched",
     "consume_step_up_token",
     "convert_quote_to_order",
@@ -336,6 +338,7 @@
     "create_quote_approval_link",
     "create_quote_transactional",
     "e2e_cleanup_check_rate_limit",
+    "enqueue_optimization",
     "ensure_default_favorite_list",
     "enviar_orcamento_ao_cliente",
     "eventos_cron_valido",
@@ -565,6 +568,7 @@
     "request_discount_approval_transactional",
     "request_password_reset",
     "request_step_up_challenge",
+    "reset_optimization_queue",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
@@ -627,6 +631,38 @@
       "occurrences": 2,
       "stage": 60,
       "reason": "public.users lido pela edge; guarda e a checagem de organizacao no codigo."
+    },
+    {
+      "kind": "relation",
+      "name": "saved_trends_views",
+      "file": "src/components/intelligence/SavedViewsManager.tsx",
+      "occurrences": 3,
+      "stage": 60,
+      "reason": "Tabela existente no banco (ver migrations antigas); catalogo estatico nao resolve o literal."
+    },
+    {
+      "kind": "relation",
+      "name": "optimization_queue",
+      "file": "src/pages/admin/telemetry/useOptimizationQueue.ts",
+      "occurrences": 3,
+      "stage": 60,
+      "reason": "Tabela existente no banco (ver migrations antigas); catalogo estatico nao resolve o literal."
+    },
+    {
+      "kind": "relation",
+      "name": "webhook_request_nonces",
+      "file": "supabase/functions/product-webhook/index.ts",
+      "occurrences": 1,
+      "stage": 60,
+      "reason": "Tabela existente no banco (ver migrations antigas); catalogo estatico nao resolve o literal."
+    },
+    {
+      "kind": "relation",
+      "name": "category_external_aliases",
+      "file": "supabase/functions/product-webhook/index.ts",
+      "occurrences": 1,
+      "stage": 60,
+      "reason": "Tabela existente no banco (ver migrations antigas); catalogo estatico nao resolve o literal."
     }
   ],
   "dynamic_baseline": [
