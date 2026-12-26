@@ -2,7 +2,9 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 // Admin-only secrets manager for the Conexões hub.
 // Persists values in `integration_credentials` and never returns plaintext to the client.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "https://deno.land/x/zod@v3.23.8/mod.ts";
+import { SecretsManagerBodySchema } from "../_shared/contracts/schemas/secrets-manager.ts";
+import { compatErrorResponse, parseJsonBody } from "../_shared/contracts/legacy-compat.ts";
+import { zodErrorToFieldIssues } from "../_shared/contracts/errors.ts";
 import {
   invalidateCredentialCache,
   getCredentialCacheMetrics,
@@ -52,24 +54,6 @@ function isAllowedSecretName(name: string): boolean {
   if (ALLOWED_SECRETS.has(name)) return true;
   return ALLOWED_PREFIXES.some((p) => name.startsWith(p));
 }
-
-const BodySchema = z.object({
-  action: z.enum([
-    "list",
-    "set",
-    "delete",
-    "status",
-    "rotate",
-    "rotation_history",
-    "refresh_cache",
-    "cache_metrics",
-    "reset_cache_metrics",
-  ]),
-  names: z.array(z.string()).optional(),
-  name: z.string().optional(),
-  value: z.string().optional(),
-  notes: z.string().max(500).optional(),
-});
 
 function maskValue(v: string | undefined | null): {
   has_value: boolean;
@@ -153,11 +137,17 @@ Deno.serve(async (req) => {
       );
     }
 
-    const parsed = BodySchema.safeParse(await req.json().catch(() => ({})));
+    const read = parseJsonBody(await req.text().catch(() => ""));
+    if (!read.ok) {
+      return compatErrorResponse(read.code, corsHeaders, { error: "Payload inválido" }, [], "Payload inválido");
+    }
+    const parsed = SecretsManagerBodySchema.safeParse(read.body);
     if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: "Payload inválido", details: parsed.error.flatten() }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      return compatErrorResponse(
+        "validation_failed", corsHeaders,
+        { error: "Payload inválido", details: parsed.error.flatten() },
+        zodErrorToFieldIssues(parsed.error),
+        "Payload inválido",
       );
     }
     const { action, names, name, value, notes } = parsed.data;
@@ -303,15 +293,19 @@ Deno.serve(async (req) => {
 
     if (action === "set" || action === "rotate") {
       if (!name || !isAllowedSecretName(name)) {
-        return new Response(
-          JSON.stringify({ ok: false, error: { code: "not_whitelisted", message: "Nome de secret não permitido" } }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        return compatErrorResponse(
+          "validation_failed", corsHeaders,
+          { ok: false, error: { code: "not_whitelisted", message: "Nome de secret não permitido" } },
+          [{ path: "name", code: "custom", message: "Nome de secret não permitido" }],
+          "Nome de secret não permitido",
         );
       }
       if (!value || value.length < 4) {
-        return new Response(
-          JSON.stringify({ ok: false, error: { code: "invalid_value", message: "Valor inválido (mínimo 4 caracteres)" } }),
-          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        return compatErrorResponse(
+          "validation_failed", corsHeaders,
+          { ok: false, error: { code: "invalid_value", message: "Valor inválido (mínimo 4 caracteres)" } },
+          [{ path: "value", code: "too_small", message: "Valor inválido (mínimo 4 caracteres)" }],
+          "Valor inválido (mínimo 4 caracteres)",
         );
       }
 
@@ -400,9 +394,12 @@ Deno.serve(async (req) => {
 
     if (action === "delete") {
       if (!name || !isAllowedSecretName(name)) {
-        return new Response(JSON.stringify({ error: "Nome de secret não permitido" }), {
-          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return compatErrorResponse(
+          "validation_failed", corsHeaders,
+          { error: "Nome de secret não permitido" },
+          [{ path: "name", code: "custom", message: "Nome de secret não permitido" }],
+          "Nome de secret não permitido",
+        );
       }
       const { error: delErr } = await service
         .from("integration_credentials")

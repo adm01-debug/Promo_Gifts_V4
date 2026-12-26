@@ -9,6 +9,7 @@ import { parseContract } from "../_shared/contracts/index.ts";
 import {
   StepUpVerifySchemas,
 } from "../_shared/contracts/schemas/step-up-verify.ts";
+import { compatErrorResponse } from "../_shared/contracts/legacy-compat.ts";
 
 // Module-scope CORS headers — atribuído per-request no handler.
 let corsHeaders: Record<string, string> = {};
@@ -50,6 +51,17 @@ function json(data: unknown, status = 200, extraHeaders: Record<string, string> 
     status,
     headers: { ...corsHeaders, ...contractResponseHeaders, ...extraHeaders, "Content-Type": "application/json" },
   });
+}
+
+/** Campo exigido pelo passo e que a v1 do schema deixa opcional. */
+function missingFields(error: string, paths: string[]) {
+  return compatErrorResponse(
+    "validation_failed",
+    { ...corsHeaders, ...contractResponseHeaders },
+    { error },
+    paths.map((path) => ({ path, code: "required", message: "Campo obrigatório" })),
+    "Preencha os campos obrigatórios.",
+  );
 }
 
 /** Trunca strings longas para evitar metadata gigante. */
@@ -160,7 +172,7 @@ Deno.serve(async (req) => {
           action_label: actionLabel,
           metadata: { reason: "action_required", step: "request" },
         });
-        return json({ error: "action_required" }, 400);
+        return missingFields("action_required", ["action"]);
       }
 
       const { data, error } = await castRpcResult<
@@ -283,7 +295,7 @@ Deno.serve(async (req) => {
           challenge_id: body.challenge_id ?? null,
           metadata: { reason: "missing_fields", step: "verify_password" },
         });
-        return json({ error: "missing_fields" }, 400);
+        return missingFields("missing_fields", [!body.challenge_id && "challenge_id", !body.password && "password"].filter((f): f is string => !!f));
       }
       if (!user.email) return json({ error: "no_email" }, 400);
 
@@ -350,7 +362,7 @@ Deno.serve(async (req) => {
           challenge_id: body.challenge_id ?? null,
           metadata: { reason: "missing_fields", step: "verify_otp" },
         });
-        return json({ error: "missing_fields" }, 400);
+        return missingFields("missing_fields", [!body.challenge_id && "challenge_id", !body.otp && "otp"].filter((f): f is string => !!f));
       }
 
       const { data, error } = await castRpcResult<
