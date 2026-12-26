@@ -555,3 +555,24 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
     );
   });
 });
+
+describe('o pré-carregamento de rota aquece o chunk da tela certa', () => {
+  it('/admin/conexoes pré-carrega AdminConexoesPage, não a tela de status', () => {
+    // routePrefetch.ts mapeava '/admin/conexoes' para AdminConexoesStatusPage:
+    // passar o mouse no item "Conexões" da sidebar aquecia o chunk da tela de
+    // status e a tela de Conexões seguia carregando fria. As duas rotas existem
+    // (admin-routes.tsx:193-194) e cada uma tem o próprio chunk.
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage')");
+    expect(mapa).toContain(
+      "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
+    );
+  });
+
+  it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
+    // Mesmo defeito na rota de carrinhos: '/carrinhos' renderiza CartsListPage
+    // (product-routes.tsx:41) e SellerCartsPage é de '/carrinhos/:cartId' (:42).
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
+  });
+});
