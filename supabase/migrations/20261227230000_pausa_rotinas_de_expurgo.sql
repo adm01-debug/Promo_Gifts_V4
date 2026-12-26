@@ -1,4 +1,5 @@
 -- Pausa rotinas de expurgo: os registros passam a ser guardados (ordem do dono, 25/12/2026).
+-- Rollback: supabase/rollbacks/20261227230000_rollback.sql
 -- Idempotente; nao apaga nada e nao muda tabela. Onde o job ou a extensao nao existem, nao faz nada.
 --
 -- Como religar um agendamento:
