@@ -294,7 +294,9 @@ export function QuoteSendToClientButton({ quote, items, onSent }: QuoteSendToCli
             <Button variant="outline" onClick={() => setOpen(false)} disabled={sending}>
               Cancelar
             </Button>
-            <Button onClick={() => void send()} disabled={sending || channels.length === 0}>
+            <Button onClick={() => {
+                void send();
+              }} disabled={sending || channels.length === 0}>
               {sending ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
