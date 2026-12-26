@@ -673,6 +673,17 @@ jobs:
 
   e2e-smoke:
     name: Gate 3 - E2E Smoke
+    # Serializa o Gate 3 na conta inteira (um por vez). O `concurrency` de
+    # workflow é por PR, então N PRs rodavam N `auth.setup` simultâneos e TODOS
+    # logavam com o mesmo E2E_USER_EMAIL. O GoTrue rotaciona o refresh token a
+    # cada login e revoga a sessão anterior: o segundo run derrubava o token do
+    # primeiro e o teste 00 falhava com HTTP 403 (runs 51280462406 e
+    # 51280562313, ambos às 07:55, com o mesmo commit da main que passou às
+    # 07:35). Sem `cancel-in-progress`: esperar na fila é o comportamento certo
+    # (cancelar apagaria o resultado de outra PR).
+    concurrency:
+      group: e2e-smoke-shared-account
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 30  # E24: E2E shard ≤ 30 min (aumentado de 20 — smoke estourou 20 min em 22:39Z por saturação Auth transitória)
     needs: [ssot-gate, secrets-check, changes, e2e-relevance]
