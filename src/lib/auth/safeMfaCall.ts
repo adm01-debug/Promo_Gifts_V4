@@ -35,6 +35,7 @@ function refineMfaError(
   msg: string,
   status: number | undefined,
   base: AuthErrorKind,
+  op: SafeMfaOptions['op'],
 ): MfaErrorKind {
   const m = (msg ?? '').toLowerCase();
   if (m.includes('invalid') && (m.includes('code') || m.includes('otp') || m.includes('token'))) {
@@ -42,7 +43,7 @@ function refineMfaError(
   }
   if (m.includes('expired') || m.includes('challenge_expired')) return 'expired_challenge';
   if (m.includes('locked') || m.includes('too many attempts')) return 'factor_locked';
-  if (status === 422) return 'invalid_code';
+  if (status === 422 && op === 'mfaVerify') return 'invalid_code';
   return base;
 }
 
@@ -86,7 +87,12 @@ export async function safeMfaCall<T>(
   if (inner.kind === 'ok') return inner;
 
   const rawErr = inner.raw as { message?: string; status?: number } | null;
-  const refined = refineMfaError(rawErr?.message ?? '', rawErr?.status, inner.errorKind);
+  const refined = refineMfaError(
+    rawErr?.message ?? '',
+    rawErr?.status,
+    inner.errorKind,
+    options.op,
+  );
 
   return {
     kind: 'err',

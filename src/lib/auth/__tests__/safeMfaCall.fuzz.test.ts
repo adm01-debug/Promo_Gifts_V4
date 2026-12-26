@@ -45,6 +45,25 @@ describe('safeMfaCall — fuzz classificação (Onda 9)', () => {
     }
   }
 
+  // 422 sem menção a código só é "código inválido" quando há código digitado (verify)
+  it.each([
+    ['mfaEnroll', 'unknown'],
+    ['mfaChallenge', 'unknown'],
+    ['mfaListFactors', 'unknown'],
+    ['mfaUnenroll', 'unknown'],
+    ['mfaVerify', 'invalid_code'],
+  ] as const)('op=%s status=422 sem menção a código → %s', async (op, kind) => {
+    const r = await safeMfaCall(
+      () =>
+        Promise.resolve({
+          data: null,
+          error: { status: 422, message: 'A factor with this friendly name already exists' },
+        }),
+      { op, maxRetries: 1, timeoutMs: 300 },
+    );
+    expect(r).toMatchObject({ kind: 'err', errorKind: kind });
+  });
+
   // Sucesso
   for (const op of OPS) {
     it(`op=${op} sucesso`, async () => {
