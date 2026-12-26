@@ -88,6 +88,7 @@ import {
 } from '@/lib/carts/shipping-deadline';
 import { useListUrlState } from '@/hooks/common/useListUrlState';
 import { Clickable } from '@/components/shared/Clickable';
+import { CartsLoadErrorBanner } from './CartsLoadErrorBanner';
 
 type StatusFilter = CartStatus | 'all';
 type SortKey = 'deadline-asc' | 'deadline-desc' | 'items-desc' | 'recent' | 'value-desc';
@@ -141,7 +142,7 @@ export default function CartsListPage() {
 
 function CartsListContent() {
   const navigate = useNavigate();
-  const { carts, isLoading, deleteCart, duplicateCart, restoreCart } = useSellerCartContext();
+  const { carts, isLoading, isError, deleteCart, duplicateCart, restoreCart } = useSellerCartContext();
 
   const handleGenerateQuote = useCallback(
     async (cart: SellerCart) => {
@@ -647,7 +648,9 @@ function CartsListContent() {
         </div>
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <CartsLoadErrorBanner />
+      ) : isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-14 w-full rounded-lg" />
