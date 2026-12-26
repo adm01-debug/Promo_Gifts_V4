@@ -25,12 +25,18 @@ const tabelas: BackendDataTable[] = [
     descricao: 'Caminho completo de cada categoria até a raiz.',
     grupo: 'cadastros-categorias',
   },
-  {
-    tabela: 'category_relationships',
-    titulo: 'Relações entre categorias',
-    descricao: 'Categorias relacionadas, sugeridas ou complementares.',
-    grupo: 'cadastros-categorias',
-  },
+  // NÃO REINCLUIR `category_relationships` sem antes trazer a tabela de volta para
+  // `public`: ela saiu em 20260620150000_faxina_tier1_archive_orphan_tables.sql. O
+  // PostgREST só expõe `public`, e `archive` não tem nem USAGE para
+  // authenticated/anon/service_role — a entrada virava item de menu que só devolve erro.
+  // `src/integrations/supabase/types.ts` ainda a lista por estar defasado; o banco é a
+  // fonte de verdade.
+  // ATENÇÃO (medido em produção em 18/12/2026): `archive.category_relationships` tem
+  // **267 linhas** de categorias relacionadas já curadas — o dado NÃO se perdeu, está
+  // parado no schema `archive`. Nenhum código deste repositório lê essa tabela hoje
+  // (busca em src/, supabase/functions/, api/, scripts/ e e2e/), então tirar o item do
+  // menu não causa regressão; mas trazê-la de volta exige um consumidor e é DDL de
+  // produção (REGRA #7).
   {
     tabela: 'category_accessory_categories',
     titulo: 'Categorias de acessório',
