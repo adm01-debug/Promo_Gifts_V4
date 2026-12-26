@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6d1e3685bbfb7ad340ca89650da994612deb166a",
+  "sha": "355c4ff98389885e5b08bf0cbbf57c2717c42e7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
-  "generated_at": "2026-12-25 21:42 UTC",
-  "files_total": 13186,
-  "code_files": 10879,
-  "code_lines": 1558453
+  "generated_at": "2026-12-26 04:55 UTC",
+  "files_total": 13191,
+  "code_files": 10882,
+  "code_lines": 1558370
  },
  "version": "1.3.2",
- "facts_hash": "26e2b945efe3243b",
+ "facts_hash": "f448e2c028947f75",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -425,7 +425,8 @@
    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
    "docs:counts": "node scripts/generate-doc-counts.mjs --write",
    "docs:counts:check": "node scripts/generate-doc-counts.mjs --check",
-   "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs"
+   "check:sensitive-rls": "node scripts/check-sensitive-tables-rls.mjs",
+   "test:webhook-outbox:postgres": "bash tests/sql/webhook-outbox/run-tests.sh"
   },
   "infra": [
    {
@@ -1188,9 +1189,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".sql": 4226,
-   ".ts": 3705,
-   ".tsx": 2446,
+   ".sql": 4229,
+   ".ts": 3706,
+   ".tsx": 2445,
    ".mjs": 471,
    ".py": 32,
    ".js": 7
@@ -135798,6 +135799,30 @@
     "idempotency": false
    },
    {
+    "name": "contract-check",
+    "file": "supabase/functions/contract-check/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "integration_credentials",
+     "user_roles",
+     "user_token_revocations"
+    ],
+    "env": [
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "cors-audit",
     "file": "supabase/functions/cors-audit/index.ts",
     "methods": [
@@ -140396,7 +140421,7 @@
     "file": ".github/workflows/wraparound-monitor-report.yml"
    }
   ],
-  "components_count": 2061,
+  "components_count": 2060,
   "hooks": [
    {
     "name": "useSecurityLevels",
@@ -145529,7 +145554,7 @@
   {
    "module": "e2e",
    "files": 644,
-   "lines": 78650,
+   "lines": 78673,
    "tables": [
     "discount_approval_requests",
     "quote_items"
@@ -146237,8 +146262,8 @@
   },
   {
    "module": "src/components",
-   "files": 1776,
-   "lines": 335145,
+   "files": 1775,
+   "lines": 334790,
    "tables": [
     "admin_audit_log",
     "art_file_attachments",
@@ -146601,7 +146626,7 @@
   {
    "module": "src/hooks",
    "files": 759,
-   "lines": 123466,
+   "lines": 123460,
    "tables": [
     "access_blocked_log",
     "admin_audit_log",
@@ -147181,7 +147206,7 @@
   {
    "module": "src/pages",
    "files": 492,
-   "lines": 105274,
+   "lines": 105269,
    "tables": [
     "ai_usage_events",
     "bot_detection_log",
@@ -147981,8 +148006,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 329,
-   "lines": 60543,
+   "files": 330,
+   "lines": 60565,
    "tables": [
     "access_blocked_log",
     "access_security_settings",
@@ -148232,7 +148257,7 @@
   {
    "module": "supabase/migrations",
    "files": 3465,
-   "lines": 299325,
+   "lines": 299335,
    "tables": [
     "...",
     "admin_audit_log",
@@ -148507,8 +148532,8 @@
   },
   {
    "module": "tests",
-   "files": 1230,
-   "lines": 196795,
+   "files": 1233,
+   "lines": 197023,
    "tables": [
     "bot_detection_log",
     "clients",
@@ -154849,6 +154874,7 @@
     "supabase/functions/connections-auto-test/index.ts",
     "supabase/functions/connections-health-check/index.ts",
     "supabase/functions/connections-hub-audit/index.ts",
+    "supabase/functions/contract-check/index.ts",
     "supabase/functions/crm-callback-alerts/index.ts",
     "supabase/functions/crm-callback-reprocess/index.ts",
     "supabase/functions/crm-db-bridge/index.ts",
@@ -154984,6 +155010,7 @@
     "supabase/functions/connections-auto-test/index.ts",
     "supabase/functions/connections-health-check/index.ts",
     "supabase/functions/connections-hub-audit/index.ts",
+    "supabase/functions/contract-check/index.ts",
     "supabase/functions/crm-callback-alerts/index.ts",
     "supabase/functions/crm-callback-reprocess/index.ts",
     "supabase/functions/crm-db-bridge/index.ts",
@@ -161570,7 +161597,7 @@
    {
     "file": "src/hooks/intelligence/useConnectionTester.ts",
     "name": "ConnectionType",
-    "values": "bitrix24 | mcp | n8n | promo_champions | supabase | webhook_outbound"
+    "values": "mcp | n8n | promo_champions | supabase | webhook_outbound"
    },
    {
     "file": "src/hooks/intelligence/useConnectionTester.ts",
@@ -169659,10 +169686,6 @@
    {
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "msg": "URL/key ausente — configure as credenciais primeiro"
-   },
-   {
-    "file": "supabase/functions/_shared/connection-test-runner.ts",
-    "msg": "Webhook URL ausente"
    },
    {
     "file": "supabase/functions/_shared/json-parser.ts",
@@ -178243,6 +178266,10 @@
    {
     "file": "supabase/functions/connections-health-check/index.ts",
     "text": "Window disabled → behave like the legacy \"any failure in last hour\" rule."
+   },
+   {
+    "file": "supabase/functions/contract-check/index.ts",
+    "text": "E026: endpoint de teste deve existir via migration, não provisionado em runtime"
    },
    {
     "file": "supabase/functions/crm-db-bridge/index.ts",
@@ -205057,12 +205084,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/admin/connections/Bitrix24Tab.tsx",
-    "field": "status",
-    "value": "active",
-    "kind": "escreve"
-   },
-   {
     "file": "src/components/admin/connections/ConnectionRowSourceBadge.tsx",
     "field": "state",
     "value": "none",
@@ -205396,12 +205417,6 @@
     "file": "src/components/admin/connections/SecretField.utils.ts",
     "field": "type",
     "value": "n8n",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/admin/connections/SecretField.utils.ts",
-    "field": "type",
-    "value": "bitrix24",
     "kind": "escreve"
    },
    {
@@ -215331,12 +215346,6 @@
    {
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "field": "type",
-    "value": "bitrix24",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/_shared/connection-test-runner.ts",
-    "field": "type",
     "value": "promo_champions",
     "kind": "compara"
    },
@@ -215367,12 +215376,6 @@
    {
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "field": "type",
-    "value": "bitrix24",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/_shared/connection-test-runner.ts",
-    "field": "type",
     "value": "promo_champions",
     "kind": "compara"
    },
@@ -215392,12 +215395,6 @@
     "file": "supabase/functions/_shared/connection-test-runner.ts",
     "field": "type",
     "value": "supabase",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/_shared/connection-test-runner.ts",
-    "field": "type",
-    "value": "bitrix24",
     "kind": "compara"
    },
    {
@@ -218838,7 +218835,7 @@
     "file": "src/components/admin/connections/secretValidators.ts",
     "name": "validateSecret",
     "params": "name: string, value: string",
-    "body": "const rule = SECRET_VALIDATORS[name] ?? DEFAULT_RULE; if (value.length === 0) { return { ok: false, hint: rule.hint }; } // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres. // Aplicada antes do validador específico para garantir mensagem clara // mesmo em secrets com regras customizadas (ex: BITRIX24_DOMAIN). if (value.length < MIN_SUFFIX_LENGTH) { return { ok: false, message: `Valor muito curto: ${value.length} ${value.length === 1 ? 'caractere' : 'caracteres'}. O sufixo masca …"
+    "body": "const rule = SECRET_VALIDATORS[name] ?? DEFAULT_RULE; if (value.length === 0) { return { ok: false, hint: rule.hint }; } // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres. // Aplicada antes do validador específico para garantir mensagem clara // mesmo em secrets com regras customizadas. if (value.length < MIN_SUFFIX_LENGTH) { return { ok: false, message: `Valor muito curto: ${value.length} ${value.length === 1 ? 'caractere' : 'caracteres'}. O sufixo mascarado (••••XXXX) exige …"
    },
    {
     "file": "src/components/admin/connections/secretWhitelist.ts",
@@ -225169,6 +225166,18 @@
     "line": "_approved_quote, 'approved', now() + interval '1 day', 20,"
    },
    {
+    "file": "tests/sql/webhook-outbox-retry.sql",
+    "line": "('chk-futuro', '{}'::jsonb, 'pending', 0, 3, now() + interval '1 hour');"
+   },
+   {
+    "file": "tests/sql/webhook-outbox-retry.sql",
+    "line": "('chk-vencido', '{}'::jsonb, 'pending', 0, 3, now() - interval '1 minute'),"
+   },
+   {
+    "file": "tests/sql/webhook-outbox-retry.sql",
+    "line": "values ('chk-dead', '{}'::jsonb, 'dead_letter', 3, 3, now() - interval '1 day');"
+   },
+   {
     "file": "tests/sql/anon-codigo-fornecedor/fixture.sql",
     "line": "CASE WHEN (SELECT COUNT(*) FROM product_views WHERE created_at > now()-interval '90 days') > 0"
    },
@@ -225307,6 +225316,18 @@
    {
     "file": "tests/sql/spot-customization-ingest/run-tests.py",
     "line": "capture_output=True, text=True, timeout=60).returncode == 0"
+   },
+   {
+    "file": "tests/sql/webhook-outbox/checks.sql",
+    "line": "('chk-futuro', '{}'::jsonb, 'pending', 0, 3, now() + interval '1 hour');"
+   },
+   {
+    "file": "tests/sql/webhook-outbox/checks.sql",
+    "line": "('chk-vencido', '{}'::jsonb, 'pending', 0, 3, now() - interval '1 minute'),"
+   },
+   {
+    "file": "tests/sql/webhook-outbox/checks.sql",
+    "line": "values ('chk-dead', '{}'::jsonb, 'dead_letter', 3, 3, now() - interval '1 day');"
    }
   ],
   "percents": [
@@ -233834,15 +233855,15 @@
    },
    {
     "file": "e2e/flows/p0/02-catalog-degraded.spec.ts",
-    "name": "external-db-bridge 503: catálogo serve cache e mostra banner"
+    "name": "REST do Supabase 503: catálogo mostra banner de degradação (não tela branca)"
    },
    {
     "file": "e2e/flows/p0/02-catalog-degraded.spec.ts",
-    "name": "ações de escrita ficam desabilitadas em modo degradado"
+    "name": "catálogo responde: nenhum banner de erro aparece"
    },
    {
     "file": "e2e/flows/p0/02-catalog-degraded.spec.ts",
-    "name": "Cloudflare Stream offline: vídeo cai pra imagem sem erro no console"
+    "name": "Cloudflare Stream offline: vídeo cai para o poster sem erro no console"
    },
    {
     "file": "e2e/flows/p0/03-quote-blocked.spec.ts",
@@ -233862,15 +233883,11 @@
    },
    {
     "file": "e2e/flows/p0/04-checkout-blocked.spec.ts",
-    "name": "create-order 500: carrinho permanece intacto, mostra erro acionável"
+    "name": "lista de carrinhos responde: usuário vê a tela, sem banner de erro"
    },
    {
     "file": "e2e/flows/p0/04-checkout-blocked.spec.ts",
-    "name": "falha após dedução de estoque: rollback completo (nenhum órfão)"
-   },
-   {
-    "file": "e2e/flows/p0/04-checkout-blocked.spec.ts",
-    "name": "dupla submissão (double-click): cria apenas 1 order (idempotência)"
+    "name": "REST 503 na lista de carrinhos: erro acionável (banner ou toast), não tela branca"
    },
    {
     "file": "e2e/flows/p0/05-admin-down.spec.ts",
@@ -233878,19 +233895,7 @@
    },
    {
     "file": "e2e/flows/p0/05-admin-down.spec.ts",
-    "name": "full-op-diagnostics 500: tela de diagnóstico mostra retry, não tela branca"
-   },
-   {
-    "file": "e2e/flows/p0/05-admin-down.spec.ts",
-    "name": "connections-hub: MCP 401 marca conexão como erro com CTA reconectar"
-   },
-   {
-    "file": "e2e/flows/p0/05-admin-down.spec.ts",
-    "name": "todas edge functions 503: admin não fica em loop infinito de loading"
-   },
-   {
-    "file": "e2e/flows/p0/05-admin-down.spec.ts",
-    "name": "MCP keys: revogação automática refletida na UI sem F5"
+    "name": "todas as edge functions 503: admin não fica em loop de loading nem em tela branca"
    },
    {
     "file": "e2e/flows/p0/06-auth-lifecycle.spec.ts",
@@ -237851,10 +237856,6 @@
    {
     "file": "src/components/admin/connections/__tests__/ConnectionLogic.unit.test.ts",
     "name": "deve remover barra final de URLs do Supabase"
-   },
-   {
-    "file": "src/components/admin/connections/__tests__/ConnectionLogic.unit.test.ts",
-    "name": "deve forçar barra final em Webhooks do Bitrix24"
    },
    {
     "file": "src/components/admin/connections/__tests__/ConnectionLogic.unit.test.ts",
@@ -287018,14 +287019,6 @@
    },
    {
     "file": "supabase/functions/_shared/connection-test-runner.test.ts",
-    "name": "validateUrlFormat: Bitrix24 webhook válido → null"
-   },
-   {
-    "file": "supabase/functions/_shared/connection-test-runner.test.ts",
-    "name": "validateUrlFormat: Bitrix24 sem https → URL_MALFORMED"
-   },
-   {
-    "file": "supabase/functions/_shared/connection-test-runner.test.ts",
     "name": "validateUrlFormat: n8n https → null"
    },
    {
@@ -293153,6 +293146,18 @@
     "name": "renderiza timeline com cores distintas para healthy/down/warming (cobertura do ternário de cores)"
    },
    {
+    "file": "tests/components/CloudStatusBanner.test.tsx",
+    "name": "CloudStatusBanner — contrato com os E2E P0"
+   },
+   {
+    "file": "tests/components/CloudStatusBanner.test.tsx",
+    "name": "expõe data-testid="
+   },
+   {
+    "file": "tests/components/CloudStatusBanner.test.tsx",
+    "name": "expõe o testid também em degraded"
+   },
+   {
     "file": "tests/components/DevInfraGateErrorResilience.test.tsx",
     "name": "DevInfraGate Resilience — Auth Error/Timeout Scenarios"
    },
@@ -296246,7 +296251,7 @@
    },
    {
     "file": "tests/components/admin/SecretField.test.tsx",
-    "name": "guarda de 4 chars vence sobre validador específico (BITRIX24_TOKEN exige 10+) — banner aparece, não a mensagem do validador"
+    "name": "guarda de 4 chars vence sobre validador específico (N8N_API_KEY exige 20+) — banner aparece, não a mensagem do validador"
    },
    {
     "file": "tests/components/admin/SecretField.test.tsx",
@@ -319450,7 +319455,7 @@
    },
    {
     "file": "tests/lib/secret-validators.test.ts",
-    "name": "guarda de 4 chars vence sobre validador específico (BITRIX24_TOKEN exige 10+)"
+    "name": "guarda de 4 chars vence sobre validador específico (N8N_API_KEY exige 20+)"
    },
    {
     "file": "tests/lib/secret-validators.test.ts",
@@ -319458,7 +319463,7 @@
    },
    {
     "file": "tests/lib/secret-validators.test.ts",
-    "name": "BITRIX24_USER_ID com "
+    "name": "N8N_BASE_URL com "
    },
    {
     "file": "tests/lib/supplier-colors.test.ts",
@@ -378893,10 +378898,6 @@
       "compara:supabase/functions/_shared/connection-test-runner.ts",
       "escreve:src/components/admin/connections/SecretField.utils.ts"
      ],
-     "bitrix24": [
-      "compara:supabase/functions/_shared/connection-test-runner.ts",
-      "escreve:src/components/admin/connections/SecretField.utils.ts"
-     ],
      "promo_champions": [
       "compara:supabase/functions/_shared/connection-test-runner.ts",
       "escreve:src/components/admin/connections/SecretField.utils.ts"
@@ -379928,7 +379929,6 @@
       "compara:src/pages/quotes/PublicQuoteApprovalPage.tsx",
       "compara:supabase/functions/run-workflow/index.ts",
       "escreve:recovery/src-legacy/src/hooks/useNovelties.ts",
-      "escreve:src/components/admin/connections/Bitrix24Tab.tsx",
       "escreve:src/components/admin/connections/ConnectionStatusBadge.tsx",
       "escreve:src/components/admin/connections/N8nTab.tsx",
       "escreve:src/components/admin/connections/PromoChampionsTab.tsx",
@@ -388018,6 +388018,7 @@
    "supabase/functions/connections-auto-test/index.ts",
    "supabase/functions/connections-health-check/index.ts",
    "supabase/functions/connections-hub-audit/index.ts",
+   "supabase/functions/contract-check/index.ts",
    "supabase/functions/crm-callback-alerts/index.ts",
    "supabase/functions/crm-callback-reprocess/index.ts",
    "supabase/functions/crm-db-bridge/creds_health.test.ts",
@@ -432208,20 +432209,20 @@
   },
   "e2e/flows/p0/02-catalog-degraded.spec.ts": {
    "path": "e2e/flows/p0/02-catalog-degraded.spec.ts",
-   "lines": 35,
+   "lines": 56,
    "is_test": true,
    "rule_comments": [
     "Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid."
    ],
-   "doc": "P0 — Catálogo: DB externo (Promobrind) offline. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
    "temporal": [
-    "await expect(hasProducts.or(page.locator(Sel.app.errorBanner))).toBeVisible({ timeout: 10_000 });"
+    "await expect(page.locator(\"main\").first()).toBeVisible({ timeout: 20_000 });",
+    "await expect(page.locator(Sel.app.errorBanner).first()).toBeVisible({ timeout: 20_000 });"
    ],
    "tests": [
     "P0 — Catálogo degradado",
-    "external-db-bridge 503: catálogo serve cache e mostra banner",
-    "ações de escrita ficam desabilitadas em modo degradado",
-    "Cloudflare Stream offline: vídeo cai pra imagem sem erro no console"
+    "REST do Supabase 503: catálogo mostra banner de degradação (não tela branca)",
+    "catálogo responde: nenhum banner de erro aparece",
+    "Cloudflare Stream offline: vídeo cai para o poster sem erro no console"
    ]
   },
   "e2e/flows/p0/03-quote-blocked.spec.ts": {
@@ -432243,36 +432244,37 @@
   },
   "e2e/flows/p0/04-checkout-blocked.spec.ts": {
    "path": "e2e/flows/p0/04-checkout-blocked.spec.ts",
-   "lines": 25,
+   "lines": 31,
    "is_test": true,
    "rule_comments": [
     "Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid."
    ],
-   "doc": "P0 — Checkout / Pedido bloqueado: edge functions de order com 5xx. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
+   "doc": "P0 — Checkout / Pedido bloqueado. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
+   "temporal": [
+    "await expect(acionavel.first()).toBeVisible({ timeout: 20_000 });",
+    "await expect(page.locator(\"main, #root\").first()).toBeVisible({ timeout: 20_000 });"
+   ],
    "tests": [
     "P0 — Checkout bloqueado",
-    "create-order 500: carrinho permanece intacto, mostra erro acionável",
-    "falha após dedução de estoque: rollback completo (nenhum órfão)",
-    "dupla submissão (double-click): cria apenas 1 order (idempotência)"
+    "lista de carrinhos responde: usuário vê a tela, sem banner de erro",
+    "REST 503 na lista de carrinhos: erro acionável (banner ou toast), não tela branca"
    ]
   },
   "e2e/flows/p0/05-admin-down.spec.ts": {
    "path": "e2e/flows/p0/05-admin-down.spec.ts",
-   "lines": 32,
+   "lines": 28,
    "is_test": true,
    "rule_comments": [
     "Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid."
    ],
-   "doc": "P0 — Admin / governança fora do ar. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid.",
+   "doc": "P0 — Admin / governança fora do ar. Política: SSOT em e2e/fixtures/selectors.ts — somente data-testid. CORREÇÃO (2026-12-17): as rotas eram `/admin/diagnostico` e `/admin/conexoes/status`; a primeira NÃO existe (a real é `/admin/diagnosticos`, `src/routes/admin-routes.tsx:181`), então o teste navega …",
    "temporal": [
-    "await expect(page.locator(Sel.app.errorBanner).or(page.locator(Sel.app.toast))).toBeVisible({ timeout: 8000 });"
+    "await expect(acionavel.first()).toBeVisible({ timeout: 20_000 });",
+    "await expect(page.locator(\"main, #root\").first()).toBeVisible({ timeout: 20_000 });"
    ],
    "tests": [
     "P0 — Admin down",
-    "full-op-diagnostics 500: tela de diagnóstico mostra retry, não tela branca",
-    "connections-hub: MCP 401 marca conexão como erro com CTA reconectar",
-    "todas edge functions 503: admin não fica em loop infinito de loading",
-    "MCP keys: revogação automática refletida na UI sem F5"
+    "todas as edge functions 503: admin não fica em loop de loading nem em tela branca"
    ]
   },
   "e2e/flows/p0/06-auth-lifecycle.spec.ts": {
@@ -454773,20 +454775,6 @@
     "get_auto_test_job_status"
    ]
   },
-  "src/components/admin/connections/Bitrix24Tab.tsx": {
-   "path": "src/components/admin/connections/Bitrix24Tab.tsx",
-   "lines": 197,
-   "exports": [
-    "function Bitrix24Tab"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "active",
-     "kind": "escreve"
-    }
-   ]
-  },
   "src/components/admin/connections/BridgeProductsPreviewPanel.tsx": {
    "path": "src/components/admin/connections/BridgeProductsPreviewPanel.tsx",
    "lines": 435,
@@ -455032,7 +455020,7 @@
   },
   "src/components/admin/connections/ConnectionsOverviewFilters.tsx": {
    "path": "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
-   "lines": 275,
+   "lines": 273,
    "exports": [
     "function ConnectionsOverviewFilters"
    ],
@@ -455051,7 +455039,7 @@
   },
   "src/components/admin/connections/ConnectionsOverviewTable.tsx": {
    "path": "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-   "lines": 681,
+   "lines": 679,
    "exports": [
     "function ConnectionsOverviewTable"
    ],
@@ -455956,7 +455944,7 @@
   },
   "src/components/admin/connections/SecretField.utils.ts": {
    "path": "src/components/admin/connections/SecretField.utils.ts",
-   "lines": 76,
+   "lines": 75,
    "exports": [
     "function mapConnectionToTester",
     "function formatRelative",
@@ -455967,11 +455955,6 @@
     {
      "field": "type",
      "value": "n8n",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "bitrix24",
      "kind": "escreve"
     },
     {
@@ -456411,7 +456394,7 @@
   },
   "src/components/admin/connections/ZoneCommandPalette.tsx": {
    "path": "src/components/admin/connections/ZoneCommandPalette.tsx",
-   "lines": 244,
+   "lines": 243,
    "exports": [
     "interface ZoneCommandEntry",
     "const DEFAULT_MODULES",
@@ -456499,7 +456482,7 @@
   },
   "src/components/admin/connections/keysValidationGroups.ts": {
    "path": "src/components/admin/connections/keysValidationGroups.ts",
-   "lines": 165,
+   "lines": 136,
    "exports": [
     "type Severity",
     "type ExpectedKey",
@@ -456583,7 +456566,7 @@
   },
   "src/components/admin/connections/secretImpactMap.ts": {
    "path": "src/components/admin/connections/secretImpactMap.ts",
-   "lines": 245,
+   "lines": 208,
    "exports": [
     "interface SecretImpact",
     "const SECRET_IMPACT_MAP",
@@ -456599,7 +456582,7 @@
   },
   "src/components/admin/connections/secretNormalizers.ts": {
    "path": "src/components/admin/connections/secretNormalizers.ts",
-   "lines": 211,
+   "lines": 162,
    "exports": [
     "interface NormalizationResult",
     "function normalizeSecret"
@@ -456626,7 +456609,7 @@
   },
   "src/components/admin/connections/secretValidators.ts": {
    "path": "src/components/admin/connections/secretValidators.ts",
-   "lines": 307,
+   "lines": 278,
    "exports": [
     "interface ValidatorRule",
     "interface ValidationResult",
@@ -456647,14 +456630,14 @@
     {
      "name": "validateSecret",
      "params": "name: string, value: string",
-     "body": "const rule = SECRET_VALIDATORS[name] ?? DEFAULT_RULE; if (value.length === 0) { return { ok: false, hint: rule.hint }; } // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres. // Aplicada antes do validador específico para garantir mensagem clara // mesmo em secrets com regras customizadas (ex: BITRIX24_DOMAIN). if (value.length < MIN_SUFFIX_LENGTH) { return { ok: false, message: `Valor muito curto: ${value.length} ${value.length === 1 ? 'caractere' : 'caracteres'}. O sufixo masca …"
+     "body": "const rule = SECRET_VALIDATORS[name] ?? DEFAULT_RULE; if (value.length === 0) { return { ok: false, hint: rule.hint }; } // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres. // Aplicada antes do validador específico para garantir mensagem clara // mesmo em secrets com regras customizadas. if (value.length < MIN_SUFFIX_LENGTH) { return { ok: false, message: `Valor muito curto: ${value.length} ${value.length === 1 ? 'caractere' : 'caracteres'}. O sufixo mascarado (••••XXXX) exige …"
     }
    ],
    "uses_service_role": true
   },
   "src/components/admin/connections/secretWhitelist.ts": {
    "path": "src/components/admin/connections/secretWhitelist.ts",
-   "lines": 102,
+   "lines": 98,
    "exports": [
     "const ALLOWED_SECRET_NAMES",
     "const ALLOWED_SECRET_PREFIXES",
@@ -457188,7 +457171,7 @@
   },
   "src/components/admin/connections/__tests__/ConnectionLogic.unit.test.ts": {
    "path": "src/components/admin/connections/__tests__/ConnectionLogic.unit.test.ts",
-   "lines": 84,
+   "lines": 78,
    "is_test": true,
    "tests": [
     "Módulo Conexão - Testes de Lógica e Sanidade",
@@ -457196,7 +457179,6 @@
     "deve remover aspas envolventes de URLs e tokens",
     "deve remover prefixo ",
     "deve remover barra final de URLs do Supabase",
-    "deve forçar barra final em Webhooks do Bitrix24",
     "Validação de Formato (Security Check)",
     "deve rejeitar URLs do Supabase sem protocolo HTTPS",
     "deve rejeitar tokens JWT muito curtos (proteção contra truncamento)",
@@ -483940,7 +483922,7 @@
   },
   "src/components/system/CloudStatusBanner.tsx": {
    "path": "src/components/system/CloudStatusBanner.tsx",
-   "lines": 221,
+   "lines": 223,
    "exports": [
     "const CloudStatusBanner"
    ],
@@ -493801,7 +493783,7 @@
   },
   "src/hooks/intelligence/useConnectionTester.ts": {
    "path": "src/hooks/intelligence/useConnectionTester.ts",
-   "lines": 179,
+   "lines": 173,
    "exports": [
     "type ConnectionType",
     "type ErrorKind",
@@ -493814,7 +493796,7 @@
    "enums": [
     {
      "name": "ConnectionType",
-     "values": "bitrix24 | mcp | n8n | promo_champions | supabase | webhook_outbound"
+     "values": "mcp | n8n | promo_champions | supabase | webhook_outbound"
     },
     {
      "name": "ErrorKind",
@@ -523936,7 +523918,7 @@
   },
   "src/pages/admin/AdminConexoesPage.tsx": {
    "path": "src/pages/admin/AdminConexoesPage.tsx",
-   "lines": 408,
+   "lines": 403,
    "exports": [
     "function AdminConexoesPage"
    ],
@@ -540613,7 +540595,7 @@
   },
   "supabase/functions/_shared/connection-test-runner.test.ts": {
    "path": "supabase/functions/_shared/connection-test-runner.test.ts",
-   "lines": 176,
+   "lines": 159,
    "is_test": true,
    "doc": "Testes para `validateUrlFormat` em connection-test-runner.ts (Issue 2 do post-mortem 2026-05-22 — CRM bridge URL malformada). Cobre os 6 cenários da spec original: 1. URL Supabase válida 2. URL do Dashboard (anti-padrão #1 que causou o incidente) 3. URL com trailing slash 4. URL com path 5. URL vazi …",
    "tests": [
@@ -540625,8 +540607,6 @@
     "validateUrlFormat: URL vazia → URL_MALFORMED com ",
     "validateUrlFormat: URL sem https → URL_MALFORMED",
     "validateUrlFormat: URL com whitespace → URL_MALFORMED com ",
-    "validateUrlFormat: Bitrix24 webhook válido → null",
-    "validateUrlFormat: Bitrix24 sem https → URL_MALFORMED",
     "validateUrlFormat: n8n https → null",
     "validateUrlFormat: n8n http (permitido em dev) → null",
     "validateUrlFormat: n8n sem protocolo → URL_MALFORMED",
@@ -540640,7 +540620,7 @@
   },
   "supabase/functions/_shared/connection-test-runner.ts": {
    "path": "supabase/functions/_shared/connection-test-runner.ts",
-   "lines": 447,
+   "lines": 366,
    "exports": [
     "type TriggeredBy",
     "type ErrorKind",
@@ -540685,8 +540665,7 @@
     "Base URL ausente",
     "QUOTE_SYNC_API_KEY ausente — configure no cofre do projeto (mesmo valor do Promo Champions)",
     "URL ausente",
-    "URL/key ausente — configure as credenciais primeiro",
-    "Webhook URL ausente"
+    "URL/key ausente — configure as credenciais primeiro"
    ],
    "enums": [
     {
@@ -540707,11 +540686,6 @@
     {
      "field": "type",
      "value": "supabase",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "bitrix24",
      "kind": "compara"
     },
     {
@@ -540741,11 +540715,6 @@
     },
     {
      "field": "type",
-     "value": "bitrix24",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
      "value": "promo_champions",
      "kind": "compara"
     },
@@ -540762,11 +540731,6 @@
     {
      "field": "type",
      "value": "supabase",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "bitrix24",
      "kind": "compara"
     },
     {
@@ -541125,7 +541089,7 @@
   },
   "supabase/functions/_shared/edge-authz-manifest.ts": {
    "path": "supabase/functions/_shared/edge-authz-manifest.ts",
-   "lines": 194,
+   "lines": 195,
    "exports": [
     "type AuthzCategory",
     "interface AuthzEntry",
@@ -545562,6 +545526,18 @@
    "doc": "supabase/functions/connections-hub-audit/index.ts Auditoria automatizada do Connections Hub — admin-only Verifica: tabelas, edge functions, cron jobs, triggers e calcula score 0-10.",
    "pagination": [
     "1"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/contract-check/index.ts": {
+   "path": "supabase/functions/contract-check/index.ts",
+   "lines": 123,
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "E026: endpoint de teste deve existir via migration, não provisionado em runtime"
    ],
    "uses_service_role": true
   },
@@ -551844,7 +551820,7 @@
   },
   "supabase/functions/secrets-manager/index.ts": {
    "path": "supabase/functions/secrets-manager/index.ts",
-   "lines": 443,
+   "lines": 439,
    "tables": [
     {
      "table": "user_roles",
@@ -569823,7 +569799,7 @@
   },
   "supabase/migrations/20270101000400_quote_client_sends.sql": {
    "path": "supabase/migrations/20270101000400_quote_client_sends.sql",
-   "lines": 153,
+   "lines": 163,
    "temporal": [
     "'validade', to_char(((v_quote.valid_until + 1)::timestamp at time zone 'America/Sao_Paulo' - interval '1 second')"
    ],
@@ -574089,7 +574065,7 @@
   },
   "tests/components/CloudStatusBanner.test.tsx": {
    "path": "tests/components/CloudStatusBanner.test.tsx",
-   "lines": 234,
+   "lines": 255,
    "is_test": true,
    "rule_comments": [
     "* Garante que apenas mensagens estritamente técnicas (\"warming\") são ocultadas",
@@ -574108,7 +574084,10 @@
     "abre painel de debug mostrando probes sem crash",
     "abre timeline histórica mostrando falhas consecutivas",
     "mostra spinner no botão Tentar novamente quando isChecking=true (cobertura de animate-spin)",
-    "renderiza timeline com cores distintas para healthy/down/warming (cobertura do ternário de cores)"
+    "renderiza timeline com cores distintas para healthy/down/warming (cobertura do ternário de cores)",
+    "CloudStatusBanner — contrato com os E2E P0",
+    "expõe data-testid=",
+    "expõe o testid também em degraded"
    ]
   },
   "tests/components/DevInfraGateErrorResilience.test.tsx": {
@@ -575748,7 +575727,7 @@
     "desabilita o botão Salvar com %i char(s)",
     "clicar em Salvar com sufixo curto NÃO chama setSecret nem abre modal",
     "habilita Salvar quando atinge >=4 chars (validação genérica passa)",
-    "guarda de 4 chars vence sobre validador específico (BITRIX24_TOKEN exige 10+) — banner aparece, não a mensagem do validador",
+    "guarda de 4 chars vence sobre validador específico (N8N_API_KEY exige 20+) — banner aparece, não a mensagem do validador",
     "SecretField — handler de salvar nunca chama API com sufixo <4 chars",
     "com %i char(s) e múltiplos cliques no Salvar, NENHUMA chamada à API ocorre",
     "o atributo title do botão expõe a razão do bloqueio quando o valor é curto",
@@ -588600,10 +588579,10 @@
   },
   "tests/lib/secret-validators.test.ts": {
    "path": "tests/lib/secret-validators.test.ts",
-   "lines": 57,
+   "lines": 56,
    "is_test": true,
    "rule_comments": [
-    "BITRIX24_TOKEN exige 10–60 alfanumérico — valor \"ab\" (2 chars) deve cair"
+    "N8N_API_KEY exige ≥20 chars — valor \"ab\" (2 chars) deve cair primeiro na"
    ],
    "tests": [
     "validateSecret — guarda de sufixo mínimo (4 chars)",
@@ -588612,9 +588591,9 @@
     "rejeita 1 char com mensagem específica de sufixo (singular)",
     "rejeita 3 chars com mensagem específica (plural)",
     "aceita 4 chars genéricos via DEFAULT_RULE",
-    "guarda de 4 chars vence sobre validador específico (BITRIX24_TOKEN exige 10+)",
+    "guarda de 4 chars vence sobre validador específico (N8N_API_KEY exige 20+)",
     "validador específico ainda funciona quando valor passa do mínimo de 4",
-    "BITRIX24_USER_ID com "
+    "N8N_BASE_URL com "
    ]
   },
   "tests/lib/supplier-colors.test.ts": {
@@ -596374,6 +596353,15 @@
    ],
    "uses_service_role": true
   },
+  "tests/sql/webhook-outbox-retry.sql": {
+   "path": "tests/sql/webhook-outbox-retry.sql",
+   "lines": 107,
+   "temporal": [
+    "('chk-futuro', '{}'::jsonb, 'pending', 0, 3, now() + interval '1 hour');",
+    "('chk-vencido', '{}'::jsonb, 'pending', 0, 3, now() - interval '1 minute'),",
+    "values ('chk-dead', '{}'::jsonb, 'dead_letter', 3, 3, now() - interval '1 day');"
+   ]
+  },
   "tests/sql/anon-codigo-fornecedor/fixture.sql": {
    "path": "tests/sql/anon-codigo-fornecedor/fixture.sql",
    "lines": 949,
@@ -596984,6 +596972,19 @@
    "temporal": [
     "capture_output=True, text=True, timeout=60).returncode == 0"
    ]
+  },
+  "tests/sql/webhook-outbox/checks.sql": {
+   "path": "tests/sql/webhook-outbox/checks.sql",
+   "lines": 84,
+   "temporal": [
+    "('chk-futuro', '{}'::jsonb, 'pending', 0, 3, now() + interval '1 hour');",
+    "('chk-vencido', '{}'::jsonb, 'pending', 0, 3, now() - interval '1 minute'),",
+    "values ('chk-dead', '{}'::jsonb, 'dead_letter', 3, 3, now() - interval '1 day');"
+   ]
+  },
+  "tests/sql/webhook-outbox/fixture.sql": {
+   "path": "tests/sql/webhook-outbox/fixture.sql",
+   "lines": 17
   },
   "tests/ssot/publish-ssot-schema.test.ts": {
    "path": "tests/ssot/publish-ssot-schema.test.ts",
@@ -599294,10 +599295,92 @@
   }
  },
  "git": {
-  "sha": "6d1e3685bbfb7ad340ca89650da994612deb166a",
+  "sha": "355c4ff98389885e5b08bf0cbbf57c2717c42e7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "commits": [
+   {
+    "sha": "355c4ff",
+    "date": "2026-12-25",
+    "author": "github-actions[bot]",
+    "subject": "docs(edge-deploy-log): recibo do deploy — run 51790274752 (#5908)",
+    "files": [
+     "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md"
+    ]
+   },
+   {
+    "sha": "5ad48f5",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(db): destinos champions e singu saem do project-ref literal e usam placeholder inativo (#5907)",
+    "files": [
+     "supabase/migrations/20270101000400_quote_client_sends.sql"
+    ]
+   },
+   {
+    "sha": "34c318c",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(edge-fn): recria a edge contract-check que ficou fantasma na main (#5894)",
+    "files": [
+     "supabase/functions/_shared/edge-authz-manifest.ts",
+     "supabase/functions/contract-check/index.ts"
+    ]
+   },
+   {
+    "sha": "e2333fe",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "feat(config): remove a integracao Bitrix24 da aplicacao (E7 da substituicao) (#5893)",
+    "files": [
+     "public/_headers",
+     "src/components/admin/connections/Bitrix24Tab.tsx",
+     "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
+     "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
+     "src/components/admin/connections/ConnectionsOverviewTable.tsx",
+     "src/components/admin/connections/SecretField.utils.ts",
+     "src/components/admin/connections/ZoneCommandPalette.tsx",
+     "src/components/admin/connections/__tests__/ConnectionLogic.unit.test.ts",
+     "src/components/admin/connections/keysValidationGroups.ts",
+     "src/components/admin/connections/secretImpactMap.ts",
+     "src/components/admin/connections/secretNormalizers.ts",
+     "src/components/admin/connections/secretValidators.ts",
+     "src/components/admin/connections/secretWhitelist.ts",
+     "src/hooks/intelligence/useConnectionTester.ts",
+     "src/hooks/intelligence/useConnectionsOverview.ts",
+     "src/pages/admin/AdminConexoesPage.tsx",
+     "supabase/functions/_shared/connection-test-runner.test.ts",
+     "supabase/functions/_shared/connection-test-runner.ts",
+     "supabase/functions/secrets-manager/index.ts",
+     "tests/components/admin/SecretField.test.tsx",
+     "tests/lib/masked-suffix.test.ts",
+     "tests/lib/secret-validators.test.ts",
+     "vercel.json"
+    ]
+   },
+   {
+    "sha": "a3556c4",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "test(p0): recupera suite SQL da fila de webhooks e specs P0 perdidos na #5807 (#5891)",
+    "files": [
+     "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+     "docs/coordenacao/conflitos-semanticos.md",
+     "e2e/flows/p0/02-catalog-degraded.spec.ts",
+     "e2e/flows/p0/03-quote-blocked.spec.ts",
+     "e2e/flows/p0/04-checkout-blocked.spec.ts",
+     "e2e/flows/p0/05-admin-down.spec.ts",
+     "e2e/flows/p0/README.md",
+     "package.json",
+     "src/components/system/CloudStatusBanner.tsx",
+     "tests/components/CloudStatusBanner.test.tsx",
+     "tests/sql/webhook-outbox-retry.sql",
+     "tests/sql/webhook-outbox/README.md",
+     "tests/sql/webhook-outbox/checks.sql",
+     "tests/sql/webhook-outbox/fixture.sql",
+     "tests/sql/webhook-outbox/run-tests.sh"
+    ]
+   },
    {
     "sha": "6d1e368",
     "date": "2026-12-25",
@@ -599668,53 +599751,6 @@
      "analise-prs/dossies/PR-3333.md",
      "analise-prs/dossies/PR-3339.md"
     ]
-   },
-   {
-    "sha": "048b9a6",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "docs(audit): registra conflito da migration MFA AAL2 e o fechamento da #5556 (#5580)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md"
-    ]
-   },
-   {
-    "sha": "fcb1eb6",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "docs(audit): confirma varredura de órfãos v3 — 0 feature perdida nova (#5689)",
-    "files": [
-     "docs/agentes/resgates/2026-12-23-varredura-orfaos-src-v3.md",
-     "graphify-out/GRAPH_REPORT.md"
-    ]
-   },
-   {
-    "sha": "b3c7737",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "fix(admin): coluna de cargo deixa de esconder a queda da ponte do RH (#5685)",
-    "files": [
-     "docs/coordenacao/conflitos-semanticos.md"
-    ]
-   },
-   {
-    "sha": "a34677b",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "docs(integracoes): estado real das etapas de substituicao do Bitrix (#5706)",
-    "files": [
-     "docs/integracoes/BITRIX24-SUBSTITUICAO.md"
-    ]
-   },
-   {
-    "sha": "8e6d7f7",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "fix(orcamentos): consertar o painel que caía ao abrir com dados (#5674)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "src/pages/quotes/QuotesDashboardPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -599724,7 +599760,19 @@
    ],
    [
     "docs/coordenacao/conflitos-semanticos.md",
-    4
+    3
+   ],
+   [
+    "supabase/migrations/20270101000400_quote_client_sends.sql",
+    2
+   ],
+   [
+    "supabase/functions/_shared/edge-authz-manifest.ts",
+    2
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "src/components/pricing/simulator/upsell/UpsellSection.tsx",
@@ -599759,43 +599807,31 @@
     2
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
-    2
-   ],
-   [
-    "src/components/pricing/simulator/upsell/__tests__/UpsellSection.test.tsx",
+    "supabase/EDGE_FUNCTIONS_DEPLOY_LOG.md",
     1
    ],
    [
-    "src/components/pricing/simulator/upsell/upsell-engine.ts",
+    "supabase/functions/contract-check/index.ts",
     1
    ],
    [
-    ".file-size-baseline.json",
+    "public/_headers",
     1
    ],
    [
-    "src/components/products/ProductEngravingSection.tsx",
+    "src/components/admin/connections/Bitrix24Tab.tsx",
     1
    ],
    [
-    "src/components/products/SupplierPrintPositions.tsx",
+    "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
     1
    ],
    [
-    "src/components/products/__tests__/ProductEngravingSection.photo.test.tsx",
+    "src/components/admin/connections/ConnectionsOverviewFilters.tsx",
     1
    ],
    [
-    "src/components/products/__tests__/SupplierPrintPositions.test.tsx",
-    1
-   ],
-   [
-    "src/components/simulator/wizard/StepLocation.tsx",
-    1
-   ],
-   [
-    "src/components/simulator/wizard/__tests__/StepLocation.photo.test.tsx",
+    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
     1
    ]
   ]

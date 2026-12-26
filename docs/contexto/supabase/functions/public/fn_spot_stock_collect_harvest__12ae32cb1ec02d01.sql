@@ -40,7 +40,7 @@ BEGIN
     SELECT l.id AS log_id, l.net_request_id
       FROM public.spot_stock_collect_log l
      WHERE l.phase = 'auth' AND l.status = 'pending'
-       AND l.started_at > now() - interval '60 minutes'
+       AND l.started_at > now() - interval '90 minutes'
      ORDER BY l.id
      LIMIT 5
   LOOP
@@ -94,7 +94,7 @@ BEGIN
     SELECT l.id AS log_id, l.net_request_id
       FROM public.spot_stock_collect_log l
      WHERE l.phase = 'stocks' AND l.status = 'pending'
-       AND l.started_at > now() - interval '60 minutes'
+       AND l.started_at > now() - interval '90 minutes'
      ORDER BY l.id
      LIMIT 3
   LOOP
@@ -179,7 +179,7 @@ BEGIN
      SET status = 'error', finished_at = now(),
          error_message = COALESCE(error_message, 'sem resposta do pg_net (timeout)')
    WHERE status = 'pending'
-     AND started_at < now() - interval '60 minutes';
+     AND started_at < now() - interval '90 minutes';
 
   RETURN jsonb_build_object(
     'auth_ok',    v_auth_ok,

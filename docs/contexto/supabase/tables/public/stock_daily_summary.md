@@ -109,31 +109,5 @@
 | role | privilégios |
 |---|---|
 | anon | REFERENCES, TRIGGER |
-| authenticated | REFERENCES, TRIGGER |
+| authenticated | REFERENCES, SELECT, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-
-
-Grants por coluna:
-
-| coluna | role | privilégios |
-|---|---|---|
-| created_at | authenticated | SELECT |
-| id | authenticated | SELECT |
-| net_change | authenticated | SELECT |
-| product_id | authenticated | SELECT |
-| restock_count | authenticated | SELECT |
-| restock_detected | authenticated | SELECT |
-| restock_quantity | authenticated | SELECT |
-| restock_zero_to_positive | authenticated | SELECT |
-| stock_close | authenticated | SELECT |
-| stock_max | authenticated | SELECT |
-| stock_min | authenticated | SELECT |
-| stock_open | authenticated | SELECT |
-| summary_date | authenticated | SELECT |
-| supplier_branch_id | authenticated | SELECT |
-| supplier_id | authenticated | SELECT |
-| sync_count | authenticated | SELECT |
-| units_depleted | authenticated | SELECT |
-| units_restocked | authenticated | SELECT |
-| variant_id | authenticated | SELECT |
-| variant_supplier_source_id | authenticated | SELECT |

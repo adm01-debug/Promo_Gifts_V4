@@ -78,7 +78,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(is_admin() AND (created_by = auth.uid()))` |
+| WITH CHECK | `(is_admin() AND (created_by = ( SELECT auth.uid() AS uid)))` |
 
 ### `ai_workflows_select_authenticated`
 

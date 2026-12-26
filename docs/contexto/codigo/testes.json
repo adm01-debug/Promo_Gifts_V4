@@ -2296,7 +2296,7 @@
   {
    "arquivo": "e2e/flows/p0/02-catalog-degraded.spec.ts",
    "tipo": "e2e",
-   "linhas": 35,
+   "linhas": 56,
    "testa": [],
    "casos": 3
   },
@@ -2310,16 +2310,16 @@
   {
    "arquivo": "e2e/flows/p0/04-checkout-blocked.spec.ts",
    "tipo": "e2e",
-   "linhas": 25,
+   "linhas": 31,
    "testa": [],
-   "casos": 3
+   "casos": 2
   },
   {
    "arquivo": "e2e/flows/p0/05-admin-down.spec.ts",
    "tipo": "e2e",
-   "linhas": 32,
+   "linhas": 28,
    "testa": [],
-   "casos": 4
+   "casos": 1
   },
   {
    "arquivo": "e2e/flows/p0/06-auth-lifecycle.spec.ts",
@@ -5194,13 +5194,13 @@
   {
    "arquivo": "src/components/admin/connections/__tests__/ConnectionLogic.unit.test.ts",
    "tipo": "unit",
-   "linhas": 84,
+   "linhas": 78,
    "testa": [
     "src/components/admin/connections/connectionStatus.ts",
     "src/components/admin/connections/secretNormalizers.ts",
     "src/components/admin/connections/secretValidators.ts"
    ],
-   "casos": 10
+   "casos": 9
   },
   {
    "arquivo": "src/components/admin/connections/__tests__/ConnectionSecurity.unit.test.tsx",
@@ -16851,11 +16851,11 @@
   {
    "arquivo": "supabase/functions/_shared/connection-test-runner.test.ts",
    "tipo": "unit",
-   "linhas": 176,
+   "linhas": 159,
    "testa": [
     "supabase/functions/_shared/connection-test-runner.ts"
    ],
-   "casos": 19
+   "casos": 17
   },
   {
    "arquivo": "supabase/functions/_shared/contracts/schemas/product-webhook.test.ts",
@@ -18246,12 +18246,12 @@
   {
    "arquivo": "tests/components/CloudStatusBanner.test.tsx",
    "tipo": "unit",
-   "linhas": 234,
+   "linhas": 255,
    "testa": [
     "src/components/system/CloudStatusBanner.tsx",
     "src/lib/cloud-status.ts"
    ],
-   "casos": 12
+   "casos": 14
   },
   {
    "arquivo": "tests/components/dependency-compatibility-react19.test.tsx",
@@ -24296,7 +24296,7 @@
   {
    "arquivo": "tests/lib/secret-validators.test.ts",
    "tipo": "unit",
-   "linhas": 57,
+   "linhas": 56,
    "testa": [
     "src/components/admin/connections/secretValidators.ts"
    ],

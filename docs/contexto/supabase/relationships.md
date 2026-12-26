@@ -11,6 +11,7 @@
 | archive.supplier_field_priority | supplier_id | public.suppliers | id | NO ACTION | NO ACTION |
 | archive.user_allowed_ips | created_by | auth.users | id | SET NULL | NO ACTION |
 | archive.user_allowed_ips | user_id | auth.users | id | CASCADE | NO ACTION |
+| public.acesso_usuario | chefe_id | public.acesso_usuario | colaborador_id | NO ACTION | NO ACTION |
 | public.admin_settings | updated_by | auth.users | id | SET NULL | NO ACTION |
 | public.ai_enrichment_queue | product_id | public.products | id | CASCADE | NO ACTION |
 | public.ai_function_routing | primary_model_id | public.ai_models | id | RESTRICT | NO ACTION |
@@ -60,6 +61,7 @@
 | public.category_target_audiences | target_audience_id | public.target_audiences | id | CASCADE | NO ACTION |
 | public.category_variation_types | category_id | public.categories | id | CASCADE | NO ACTION |
 | public.category_variation_types | variation_type_id | public.variation_types | id | CASCADE | NO ACTION |
+| public.chave_mestra_alvo | entidade | public.chave_mestra_registro | entidade | NO ACTION | NO ACTION |
 | public.ci_vitality_alerts | snapshot_id | public.ci_vitality_snapshots | id | SET NULL | NO ACTION |
 | public.collection_items | collection_id | public.collections | id | CASCADE | NO ACTION |
 | public.collection_products | collection_id | public.collections | id | CASCADE | NO ACTION |
@@ -94,6 +96,7 @@
 | public.eco_material_config | material_id | public.material_types | id | CASCADE | NO ACTION |
 | public.edge_function_invocations | invoked_by | auth.users | id | SET NULL | NO ACTION |
 | public.enrichment_log | contact_id | public.enriched_contacts | id | SET NULL | NO ACTION |
+| public.evento_inbox_erros | evento_id | public.evento_inbox | evento_id | CASCADE | NO ACTION |
 | public.favorite_items | list_id | public.favorite_lists | id | CASCADE | NO ACTION |
 | public.favorite_items | product_id | public.products | id | CASCADE | NO ACTION |
 | public.favorite_items | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -196,6 +199,7 @@
 | public.material_variations | type_id | public.material_types | id | CASCADE | NO ACTION |
 | public.mcp_api_keys | rotated_from | public.mcp_api_keys | id | SET NULL | NO ACTION |
 | public.mcp_key_auto_revocations | key_id | public.mcp_api_keys | id | CASCADE | NO ACTION |
+| public.mfa_exemptions | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.mockup_approval_links | job_id | public.mockup_generation_jobs | id | CASCADE | NO ACTION |
 | public.mockup_credit_transactions | credit_account_id | public.mockup_credits | id | CASCADE | NO ACTION |
 | public.mockup_credit_transactions | job_id | public.mockup_generation_jobs | id | SET NULL | NO ACTION |
@@ -215,6 +219,8 @@
 | public.orders | organization_id | public.organizations | id | CASCADE | NO ACTION |
 | public.orders | seller_id | auth.users | id | SET NULL | NO ACTION |
 | public.organization_members | organization_id | public.organizations | id | CASCADE | NO ACTION |
+| public.outbox_entregas | destino | public.evento_destinos | nome | NO ACTION | NO ACTION |
+| public.outbox_entregas | evento_id | public.outbox | evento_id | NO ACTION | NO ACTION |
 | public.packagings | packaging_type_id | public.packaging_types | id | NO ACTION | NO ACTION |
 | public.password_reset_requests | reviewed_by | auth.users | id | SET NULL | NO ACTION |
 | public.password_reset_requests | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -360,6 +366,8 @@
 | public.profiles | organization_id | public.organizations | id | NO ACTION | NO ACTION |
 | public.profiles | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.quote_approval_tokens | seller_id | auth.users | id | CASCADE | NO ACTION |
+| public.quote_client_sends | organization_id | public.organizations | id | NO ACTION | NO ACTION |
+| public.quote_client_sends | quote_id | public.quotes | id | SET NULL | NO ACTION |
 | public.quote_comments | quote_id, parent_id | public.quote_comments | id, quote_id | RESTRICT | NO ACTION |
 | public.quote_comments | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quote_comments | user_id | auth.users | id | RESTRICT | NO ACTION |
@@ -381,6 +389,8 @@
 | public.quotes | parent_quote_id | public.quotes | id | SET NULL | NO ACTION |
 | public.quotes | seller_id | public.profiles | user_id | NO ACTION | NO ACTION |
 | public.ramo_atividade_filho | ramo_atividade_id | public.ramo_atividade | id | CASCADE | NO ACTION |
+| public.regras_tarefa | coluna_id | public.tarefa_colunas | id | NO ACTION | NO ACTION |
+| public.regras_tarefa | quadro_id | public.tarefa_quadros | id | NO ACTION | NO ACTION |
 | public.role_permissions | permission_code | public.permissions | code | CASCADE | NO ACTION |
 | public.sales_goals | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.saved_stock_views | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -435,6 +445,25 @@
 | public.tabela_preco_gravacao_oficial | grupo_tecnica | public.tecnicas_gravacao | codigo | NO ACTION | NO ACTION |
 | public.tabela_preco_gravacao_oficial_faixa | tabela_preco_gravacao_id | public.tabela_preco_gravacao_oficial | id | CASCADE | NO ACTION |
 | public.tags | organization_id | public.organizations | id | NO ACTION | NO ACTION |
+| public.tarefa_anexos | tarefa_id | public.tarefas | id | NO ACTION | NO ACTION |
+| public.tarefa_checklist | tarefa_id | public.tarefas | id | NO ACTION | NO ACTION |
+| public.tarefa_colunas | quadro_id | public.tarefa_quadros | id | NO ACTION | NO ACTION |
+| public.tarefa_comentarios | tarefa_id | public.tarefas | id | NO ACTION | NO ACTION |
+| public.tarefa_eventos | tarefa_id | public.tarefas | id | NO ACTION | NO ACTION |
+| public.tarefa_motivos_cancelamento | quadro_id | public.tarefa_quadros | id | NO ACTION | NO ACTION |
+| public.tarefa_papeis_vagos | tarefa_id | public.tarefas | id | NO ACTION | NO ACTION |
+| public.tarefa_robo_execucoes | robo_id | public.tarefa_robos | id | NO ACTION | NO ACTION |
+| public.tarefa_robo_execucoes | tarefa_alerta_id | public.tarefas | id | NO ACTION | NO ACTION |
+| public.tarefa_robo_execucoes | tarefa_id | public.tarefas | id | NO ACTION | NO ACTION |
+| public.tarefa_robo_passos | execucao_id | public.tarefa_robo_execucoes | id | NO ACTION | NO ACTION |
+| public.tarefa_robo_versoes | robo_id | public.tarefa_robos | id | NO ACTION | NO ACTION |
+| public.tarefa_robos | coluna_id | public.tarefa_colunas | id | NO ACTION | NO ACTION |
+| public.tarefa_robos | quadro_id | public.tarefa_quadros | id | NO ACTION | NO ACTION |
+| public.tarefa_robos | regra_id | public.regras_tarefa | id | NO ACTION | NO ACTION |
+| public.tarefas | coluna_id | public.tarefa_colunas | id | NO ACTION | NO ACTION |
+| public.tarefas | coluna_retida_id | public.tarefa_colunas | id | NO ACTION | NO ACTION |
+| public.tarefas | quadro_id | public.tarefa_quadros | id | NO ACTION | NO ACTION |
+| public.tarefas | regra_id | public.regras_tarefa | id | NO ACTION | NO ACTION |
 | public.target_audiences | organization_id | public.organizations | id | NO ACTION | NO ACTION |
 | public.user_2fa_settings | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.user_favorites | product_id | public.products | id | CASCADE | NO ACTION |

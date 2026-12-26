@@ -74,7 +74,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(external_quote_id IN ( SELECT quotes.id    FROM quotes   WHERE (quotes.seller_id = auth.uid())))` |
+| USING | `(external_quote_id IN ( SELECT quotes.id    FROM quotes   WHERE (quotes.seller_id = ( SELECT auth.uid() AS uid))))` |
 | WITH CHECK |  |
 
 ### `Service role full access`

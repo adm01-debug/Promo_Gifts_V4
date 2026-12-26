@@ -818,6 +818,143 @@ SELECT id,
   WHERE icon IS NOT NULL;
 ```
 
+## public.evento_fila_motivos (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.evento_inbox_erros, public.evento_publicacao_falha, public.outbox_entregas |
+| populada | n/a |
+| comentário |  |
+
+
+```sql
+SELECT 'sem_destino'::text AS motivo,
+    NULL::text AS destino,
+    count(*) AS quantidade,
+    min(f.criado_em) AS mais_antiga
+   FROM evento_publicacao_falha f
+  WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL
+  GROUP BY 'sem_destino'::text
+UNION ALL
+ SELECT 'entrega_morta'::text AS motivo,
+    e.destino,
+    count(*) AS quantidade,
+    min(e.proxima_tentativa_em) AS mais_antiga
+   FROM outbox_entregas e
+  WHERE e.status = 'morto'::text
+  GROUP BY e.destino
+UNION ALL
+ SELECT 'entrega_com_erro'::text AS motivo,
+    e.destino,
+    count(*) AS quantidade,
+    min(e.proxima_tentativa_em) AS mais_antiga
+   FROM outbox_entregas e
+  WHERE e.status = 'erro'::text
+  GROUP BY e.destino
+UNION ALL
+ SELECT 'inbox_com_erro'::text AS motivo,
+    NULL::text AS destino,
+    count(*) AS quantidade,
+    min(x.primeiro_em) AS mais_antiga
+   FROM evento_inbox_erros x
+  WHERE x.resolvido_em IS NULL;
+```
+
+## public.evento_fila_saude (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.evento_destinos, public.evento_publicacao_falha, public.outbox, public.outbox_entregas |
+| populada | n/a |
+| comentário |  |
+
+
+```sql
+SELECT d.nome AS destino,
+    d.ativo,
+    count(*) FILTER (WHERE e.status = 'pendente'::text) AS pendentes,
+    count(*) FILTER (WHERE (e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND e.ultimo_erro IS NOT NULL) AS com_erro,
+    count(*) FILTER (WHERE e.status = 'morto'::text) AS mortos,
+    ( SELECT count(*) AS count
+           FROM evento_publicacao_falha f
+          WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL) AS sem_destino,
+    COALESCE(round(EXTRACT(epoch FROM now() - min(o.ocorrido_em) FILTER (WHERE e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))) / 60.0, 2), 0::numeric) AS idade_minutos
+   FROM evento_destinos d
+     LEFT JOIN outbox_entregas e ON e.destino = d.nome
+     LEFT JOIN outbox o ON o.evento_id = e.evento_id
+  GROUP BY d.nome, d.ativo;
+```
+
+## public.evento_rota_entrada (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.evento_inbox |
+| populada | n/a |
+| comentário |  |
+
+
+```sql
+SELECT origem,
+    max(recebido_em) AS ultimo_teste_recebido_em,
+    count(*) AS testes_recebidos
+   FROM evento_inbox i
+  WHERE tipo = 'kit.rota.teste'::text
+  GROUP BY origem;
+```
+
+## public.evento_rota_saude (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.evento_destinos, public.outbox, public.outbox_entregas |
+| populada | n/a |
+| comentário |  |
+
+
+```sql
+SELECT d.nome AS destino,
+    d.ativo,
+        CASE
+            WHEN NOT d.ativo THEN 'desligado'::text
+            WHEN t.status IS NULL THEN 'sem_teste'::text
+            WHEN t.status = 'entregue'::text THEN 'ok'::text
+            WHEN (t.status = ANY (ARRAY['pendente'::text, 'enviando'::text])) AND t.ultimo_erro IS NULL THEN 'aguardando'::text
+            ELSE 'falhando'::text
+        END AS situacao,
+    t.pedido_em AS ultimo_teste_em,
+    t.status AS ultimo_teste_status,
+    t.entregue_em AS ultimo_teste_entregue_em,
+    t.ultimo_erro AS ultimo_teste_erro,
+    r.ultima_entrega_real_em
+   FROM evento_destinos d
+     LEFT JOIN LATERAL ( SELECT o.ocorrido_em AS pedido_em,
+            e.status,
+            e.entregue_em,
+            e.ultimo_erro
+           FROM outbox_entregas e
+             JOIN outbox o ON o.evento_id = e.evento_id
+          WHERE e.destino = d.nome AND o.tipo = 'kit.rota.teste'::text
+          ORDER BY o.ocorrido_em DESC
+         LIMIT 1) t ON true
+     LEFT JOIN LATERAL ( SELECT max(e.entregue_em) AS ultima_entrega_real_em
+           FROM outbox_entregas e
+             JOIN outbox o ON o.evento_id = e.evento_id
+          WHERE e.destino = d.nome AND e.status = 'entregue'::text AND o.tipo <> 'kit.rota.teste'::text) r ON true;
+```
+
 ## public.materials_complete (view)
 
 | campo | valor |
@@ -3336,6 +3473,32 @@ UNION ALL
   WHERE product_videos.is_active = true;
 ```
 
+## public.v_mfa_pendencias (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | auth.mfa_factors, public.mfa_exemptions, public.user_roles |
+| populada | n/a |
+| comentário | Supervisor+ sem MFA verificado. Quando vazia, require_mfa_for_role() não tem a quem perdoar e a trava de AAL2 vale para todos. |
+
+
+```sql
+SELECT ur.user_id,
+    array_agg(DISTINCT ur.role::text) AS roles,
+    ex.user_id IS NOT NULL AS tem_excecao,
+    ex.granted_at,
+    ex.reason
+   FROM user_roles ur
+     LEFT JOIN mfa_exemptions ex ON ex.user_id = ur.user_id
+  WHERE (ur.role = ANY (ARRAY['supervisor'::app_role, 'admin'::app_role, 'manager'::app_role])) AND NOT (EXISTS ( SELECT 1
+           FROM auth.mfa_factors f
+          WHERE f.user_id = ur.user_id AND f.status = 'verified'::auth.factor_status))
+  GROUP BY ur.user_id, ex.user_id, ex.granted_at, ex.reason;
+```
+
 ## public.v_monthly_costs (view)
 
 | campo | valor |
@@ -4998,54 +5161,63 @@ SELECT variant_id,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | não |
-| opções |  |
-| depende de | public.print_area_techniques, public.products, public.tabela_preco_gravacao_oficial, public.tabela_preco_gravacao_oficial_faixa |
+| security_invoker | sim |
+| opções | security_invoker=true |
+| depende de | public.v_variant_sale_prices_public |
 | populada | n/a |
-| comentário | Z-153 / ZD-09 (02-12-2026): faixa "a partir de" por SKU para 100/300/500 un. Arredonda para a dezena. Baseada em preco_unitario da menor tecnica ativa. valid_until = NULL -- preencher quando tabela de vigencia for criada. Conferir um SKU com o dono antes de ligar Z-154 (calculadora). |
+| comentário | Z-153 / ZD-09, corrigida em 2026-12-24: faixa "a partir de" por SKU para 100/300/500 un., agora a partir do preco de VENDA do brinde (v_variant_sale_prices_public.sale_price_N na menor min_qty_N <= balcao). A versao anterior usava preco de personalizacao e devolvia R$ 0,00 em todos os 4175 SKUs. NULL quando o cadastro nao cobre a quantidade. Sem custo, margem ou fornecedor. |
 
 
 ```sql
-WITH technique_prices AS (
-         SELECT p.sku,
-            min(
-                CASE
-                    WHEN f.quantidade_minima <= 100 AND COALESCE(f.quantidade_maxima, 2147483647) >= 100 THEN f.preco_unitario
-                    ELSE NULL::numeric
-                END) AS preco_min_100,
-            min(
-                CASE
-                    WHEN f.quantidade_minima <= 300 AND COALESCE(f.quantidade_maxima, 2147483647) >= 300 THEN f.preco_unitario
-                    ELSE NULL::numeric
-                END) AS preco_min_300,
-            min(
-                CASE
-                    WHEN f.quantidade_minima <= 500 AND COALESCE(f.quantidade_maxima, 2147483647) >= 500 THEN f.preco_unitario
-                    ELSE NULL::numeric
-                END) AS preco_min_500
-           FROM print_area_techniques pat
-             JOIN products p ON p.id = pat.product_id
-             JOIN tabela_preco_gravacao_oficial tpg ON tpg.id = pat.tabela_preco_id
-             JOIN tabela_preco_gravacao_oficial_faixa f ON f.tabela_preco_gravacao_id = tpg.id
-          WHERE pat.is_active = true AND tpg.ativo = true
-          GROUP BY p.sku
+WITH preco_no_balcao AS (
+         SELECT vp.sku,
+            min(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 100) AS p100,
+            min(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 100) AS p100b,
+            min(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 100) AS p100c,
+            min(vp.sale_price_4) FILTER (WHERE vp.min_qty_4 <= 100) AS p100d,
+            min(vp.sale_price_5) FILTER (WHERE vp.min_qty_5 <= 100) AS p100e,
+            min(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 300) AS p300,
+            min(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 300) AS p300b,
+            min(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 300) AS p300c,
+            min(vp.sale_price_4) FILTER (WHERE vp.min_qty_4 <= 300) AS p300d,
+            min(vp.sale_price_5) FILTER (WHERE vp.min_qty_5 <= 300) AS p300e,
+            min(vp.sale_price_1) FILTER (WHERE vp.min_qty_1 <= 500) AS p500,
+            min(vp.sale_price_2) FILTER (WHERE vp.min_qty_2 <= 500) AS p500b,
+            min(vp.sale_price_3) FILTER (WHERE vp.min_qty_3 <= 500) AS p500c,
+            min(vp.sale_price_4) FILTER (WHERE vp.min_qty_4 <= 500) AS p500d,
+            min(vp.sale_price_5) FILTER (WHERE vp.min_qty_5 <= 500) AS p500e
+           FROM v_variant_sale_prices_public vp
+          WHERE vp.sale_price_1 > 0::numeric
+          GROUP BY vp.sku
+        ), bruto AS (
+         SELECT preco_no_balcao.sku,
+            LEAST(preco_no_balcao.p100, preco_no_balcao.p100b, preco_no_balcao.p100c, preco_no_balcao.p100d, preco_no_balcao.p100e) AS b100,
+            LEAST(preco_no_balcao.p300, preco_no_balcao.p300b, preco_no_balcao.p300c, preco_no_balcao.p300d, preco_no_balcao.p300e) AS b300,
+            LEAST(preco_no_balcao.p500, preco_no_balcao.p500b, preco_no_balcao.p500c, preco_no_balcao.p500d, preco_no_balcao.p500e) AS b500
+           FROM preco_no_balcao
         )
  SELECT sku,
         CASE
-            WHEN preco_min_100 IS NOT NULL THEN (round(preco_min_100 / 10::numeric) * 10::numeric)::numeric(12,2)
-            ELSE NULL::numeric
-        END AS a_partir_de_100,
+            WHEN b100 IS NULL THEN NULL::numeric
+            WHEN b100 < 1::numeric THEN round(b100, 2)
+            WHEN b100 < 10::numeric THEN ceil(b100 * 10::numeric) / 10::numeric
+            ELSE ceil(b100 / 10::numeric) * 10::numeric
+        END::numeric(12,2) AS a_partir_de_100,
         CASE
-            WHEN preco_min_300 IS NOT NULL THEN (round(preco_min_300 / 10::numeric) * 10::numeric)::numeric(12,2)
-            ELSE NULL::numeric
-        END AS a_partir_de_300,
+            WHEN b300 IS NULL THEN NULL::numeric
+            WHEN b300 < 1::numeric THEN round(b300, 2)
+            WHEN b300 < 10::numeric THEN ceil(b300 * 10::numeric) / 10::numeric
+            ELSE ceil(b300 / 10::numeric) * 10::numeric
+        END::numeric(12,2) AS a_partir_de_300,
         CASE
-            WHEN preco_min_500 IS NOT NULL THEN (round(preco_min_500 / 10::numeric) * 10::numeric)::numeric(12,2)
-            ELSE NULL::numeric
-        END AS a_partir_de_500,
+            WHEN b500 IS NULL THEN NULL::numeric
+            WHEN b500 < 1::numeric THEN round(b500, 2)
+            WHEN b500 < 10::numeric THEN ceil(b500 * 10::numeric) / 10::numeric
+            ELSE ceil(b500 / 10::numeric) * 10::numeric
+        END::numeric(12,2) AS a_partir_de_500,
     'BRL'::text AS moeda,
     NULL::date AS valid_until
-   FROM technique_prices;
+   FROM bruto;
 ```
 
 ## public.v_site_product_techniques (view)
@@ -7051,6 +7223,32 @@ WITH RECURSIVE category_tree AS (
   ORDER BY category_id, variation_type_id, depth;
 ```
 
+## public.vw_chaves_sem_dono (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de |  |
+| populada | n/a |
+| comentário | E039: relatório do rombo de chaves — por tabela declarada, quantos registros não têm a chave do dono. |
+
+
+```sql
+SELECT tabela,
+    entidade,
+    coluna,
+    dono,
+    sem_chave,
+    total,
+        CASE
+            WHEN total = 0 THEN 0::numeric
+            ELSE round(100.0 * sem_chave::numeric / total::numeric, 2)
+        END AS pct_sem_chave
+   FROM chaves_sem_dono() chaves_sem_dono(tabela, entidade, coluna, dono, sem_chave, total);
+```
+
 ## public.vw_classify_functions_status (view)
 
 | campo | valor |
@@ -8514,7 +8712,7 @@ SELECT p.id,
 |---|---|
 | owner | postgres |
 | security_invoker | não |
-| opções |  |
+| opções | security_invoker=on |
 | depende de | public.categories, public.products |
 | populada | n/a |
 | comentário | View com quantidade mínima efetiva de cada produto. Campos: effective_min_quantity (mínimo real), min_quantity_source (origem do valor) |

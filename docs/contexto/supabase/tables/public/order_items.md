@@ -79,7 +79,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR is_admin_strict(auth.uid())))))` |
+| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id))) OR is_admin_strict(( SELECT auth.uid() AS uid))))))` |
 | WITH CHECK |  |
 
 ### `order_items_insert`
@@ -100,7 +100,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.created_by = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id)))))))` |
+| WITH CHECK | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.created_by = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id)))))))` |
 
 ### `order_items_select`
 
@@ -119,7 +119,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.client_id = auth.uid()) OR (o.created_by = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR can_view_all_sales()))))` |
+| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.client_id = ( SELECT auth.uid() AS uid)) OR (o.created_by = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id))) OR can_view_all_sales()))))` |
 | WITH CHECK |  |
 
 ### `order_items_update`
@@ -139,7 +139,7 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = auth.uid()) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(auth.uid()) get_user_org_ids(organization_id))) OR is_admin_strict(auth.uid())))))` |
+| USING | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.seller_id = ( SELECT auth.uid() AS uid)) OR (o.organization_id IN ( SELECT get_user_org_ids.organization_id            FROM get_user_org_ids(( SELECT auth.uid() AS uid)) get_user_org_ids(organization_id))) OR is_admin_strict(( SELECT auth.uid() AS uid))))))` |
 | WITH CHECK |  |
 
 

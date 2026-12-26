@@ -1,6 +1,6 @@
-# archive.notification_templates
+# public.notification_templates
 
-> Modelos reutilizáveis de notificações, identificados por code, com assunto, corpo e lista JSON de variáveis esperadas. is_active controla disponibilidade para envio.
+> Modelos das notificações enviadas pela edge function send-notification (parâmetro template_code). Voltou de archive em 20261227145000: a faxina 20260620150000 a arquivou como órfã cinco meses antes de o consumidor existir. Leitura: supervisor ou acima; escrita: só service_role.
 
 | propriedade | valor |
 |---|---|
@@ -41,8 +41,8 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
-| notification_templates_code_key | btree | code | sim | sim |  | `CREATE UNIQUE INDEX notification_templates_code_key ON archive.notification_templates USING btree (code)` |
-| notification_templates_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX notification_templates_pkey ON archive.notification_templates USING btree (id)` |
+| notification_templates_code_key | btree | code | sim | sim |  | `CREATE UNIQUE INDEX notification_templates_code_key ON public.notification_templates USING btree (code)` |
+| notification_templates_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX notification_templates_pkey ON public.notification_templates USING btree (id)` |
 
 
 ## Policies (RLS)

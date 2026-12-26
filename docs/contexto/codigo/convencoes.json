@@ -8,7 +8,7 @@
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1114)",
+   "src/components (1113)",
    "src/pages (244)",
    "recovery/src-legacy (100)"
   ],
@@ -49,7 +49,7 @@
  },
  "barrels_index": 42,
  "extensao_componentes": [
-  ".tsx (1479)"
+  ".tsx (1478)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(upsell): cartao complementar no simulador de preco (#5895)",
-   "feat(produtos): foto da area de gravacao na PDP e no simulador (recupera #5731) (#5892)",
-   "fix(db): duas migrations nao aplicavam em producao (#5898)",
-   "feat(colecoes): resgata compartilhamento publico de colecao (#5592/#5815) (#5880)",
-   "fix(db): rotinas que falhavam em silencio e leitura SPOT sem timeout (#5886)"
+   "docs(edge-deploy-log): recibo do deploy — run 51790274752 (#5908)",
+   "fix(db): destinos champions e singu saem do project-ref literal e usam placeholder inativo (#5907)",
+   "fix(edge-fn): recria a edge contract-check que ficou fantasma na main (#5894)",
+   "feat(config): remove a integracao Bitrix24 da aplicacao (E7 da substituicao) (#5893)",
+   "test(p0): recupera suite SQL da fila de webhooks e specs P0 perdidos na #5807 (#5891)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

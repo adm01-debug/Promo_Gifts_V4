@@ -15,3 +15,4 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
 | recibos-entrega | não | 10.0 MB | image/jpeg, image/png, image/webp, application/pdf | 2026-05-12 16:36:29.029893+00:00 |
 | scripts | não | 1.0 MB | text/plain, text/x-shellscript, application/x-sh, application/x-shellscript, application/json, application/javascript, application/octet-stream | 2026-02-25 14:54:35.591482+00:00 |
 | supplier-logos | não | 2.0 MB | image/jpeg, image/png, image/webp, image/svg+xml | 2026-05-11 18:51:43.606424+00:00 |
+| tarefas-anexos | não | 25.0 MB |  | 2026-12-25 17:38:47.835739+00:00 |

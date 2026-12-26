@@ -4900,7 +4900,7 @@
    "hooks_exportados": [
     "useZoneCommandPaletteShortcut"
    ],
-   "linhas": 244,
+   "linhas": 243,
    "dominio": "components/admin",
    "tabelas": [],
    "rpcs": [],
@@ -11153,7 +11153,7 @@
    "hooks_exportados": [
     "useConnectionTester"
    ],
-   "linhas": 179,
+   "linhas": 173,
    "dominio": "hooks/intelligence",
    "tabelas": [],
    "rpcs": [],

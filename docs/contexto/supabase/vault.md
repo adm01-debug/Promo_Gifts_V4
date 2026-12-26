@@ -17,6 +17,7 @@
 | HASH_PRODUCT_IMAGES_CRON_SECRET | Secret for hash-product-images pg_cron job | 2026-06-17 00:59:50.231422+00:00 |
 | jina_api_key | Chave API Jina Reader. Sem chave = free tier. Ver https://jina.ai/api-key | 2026-06-07 12:00:19.411371+00:00 |
 | mcp_kv_shared_secret_v2 | Rotacionado em 2026-11-28. Substitui o literal que estava em pg_proc (Etapa 39). | 2026-11-28 18:26:27.355823+00:00 |
+| promo_eventos_cron_secret | Valor enviado em x-cron-secret pelo job promo-eventos-despachante | 2026-12-25 18:09:27.662101+00:00 |
 | sm_session_cookie | Cookie sessão B2B somarcas.com.br. Renovar via SM Session Sync quando expirar. | 2026-06-07 12:00:19.411371+00:00 |
 | SPOT_ACCESS_KEY | SPOT/Stricker webservice access key — client 12869. Usado pelo fetcher de ingestao. | 2026-06-06 13:33:40.007545+00:00 |
 | supplier_credentials_asia_import_d2734e23 | Credenciais do fornecedor Asia Import (migrado de public.suppliers.api_credentials em 2026-12-13) | 2026-12-13 20:16:29.383853+00:00 |

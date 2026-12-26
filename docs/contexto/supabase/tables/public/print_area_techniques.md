@@ -12,7 +12,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.v_audit_paradoxos_gravacao, public.v_gravacao_cobertura, public.v_print_area_techniques_public, public.v_site_price_bands, public.v_site_product_techniques, public.v_super_filtro_options |
+| usada por views | public.v_audit_paradoxos_gravacao, public.v_gravacao_cobertura, public.v_print_area_techniques_public, public.v_site_product_techniques, public.v_super_filtro_options |
 
 
 ## Colunas

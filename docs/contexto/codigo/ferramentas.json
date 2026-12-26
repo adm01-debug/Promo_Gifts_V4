@@ -4,12 +4,12 @@
  "stack": {
   "linguagens": [
    "TypeScript (6151)",
-   "SQL (4226)",
-   "Markdown (1747)",
+   "SQL (4229)",
+   "Markdown (1748)",
    "JavaScript (478)",
    "JSON (168)",
    "YAML (122)",
-   "Shell (33)",
+   "Shell (34)",
    "Python (32)"
   ],
   "linguagem_principal": "TypeScript",
@@ -365,6 +365,7 @@
    "test:theme-validation": "npx playwright test e2e/theme-validation.spec.ts --project=chromium-public --project=chromium-authed --project=mobile-chrome && node scripts/generate-theme-report.mjs",
    "test:vercel-promotion-gate": "node --test scripts/check-vercel-promotion-gate.unit.mjs",
    "test:watch": "TZ=America/Sao_Paulo vitest",
+   "test:webhook-outbox:postgres": "bash tests/sql/webhook-outbox/run-tests.sh",
    "typecheck": "npm run typecheck:full",
    "typecheck:baseline:update": "node scripts/tsc-baseline-generate.mjs",
    "typecheck:full": "tsc -p tsconfig.app.json --noEmit",
@@ -5044,10 +5045,6 @@
     "arquivos": 5
    },
    {
-    "host": "usyxfpqlsspldubptrdl.supabase.co",
-    "arquivos": 5
-   },
-   {
     "host": "www.spotgifts.com.br",
     "arquivos": 5
    },
@@ -5077,6 +5074,10 @@
    },
    {
     "host": "promogifts.com.br",
+    "arquivos": 4
+   },
+   {
+    "host": "usyxfpqlsspldubptrdl.supabase.co",
     "arquivos": 4
    },
    {
@@ -5205,10 +5206,6 @@
    },
    {
     "host": "rapjswienfhkobhlamxb.supabase.co",
-    "arquivos": 2
-   },
-   {
-    "host": "seudominio.bitrix24.com.br",
     "arquivos": 2
    },
    {
@@ -5592,10 +5589,6 @@
     "arquivos": 1
    },
    {
-    "host": "promo.bitrix24.com",
-    "arquivos": 1
-   },
-   {
     "host": "promobrind-real.supabase.co",
     "arquivos": 1
    },
@@ -5665,10 +5658,6 @@
    },
    {
     "host": "test-streams.mux.dev",
-    "arquivos": 1
-   },
-   {
-    "host": "test.bitrix24.com",
     "arquivos": 1
    },
    {
@@ -5812,7 +5801,7 @@
    },
    {
     "papel": "dev",
-    "ocorrencias": 48
+    "ocorrencias": 49
    },
    {
     "papel": "button",

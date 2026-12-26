@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1479,
+ "total": 1478,
  "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -2925,23 +2925,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/admin/connections/Bitrix24Tab.tsx",
-   "exports": [
-    "Bitrix24Tab"
-   ],
-   "export_default": null,
-   "linhas": 197,
-   "dominio": "components/admin",
-   "hooks_locais": [
-    "useConnectionTester",
-    "useSecretsManager"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/components/admin/connections/BridgeProductsPreviewPanel.tsx",
    "exports": [
     "BridgeProductsPreviewPanel"
@@ -3033,7 +3016,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -3073,7 +3056,7 @@
     "ConnectionsOverviewFilters"
    ],
    "export_default": null,
-   "linhas": 275,
+   "linhas": 273,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -3087,7 +3070,7 @@
     "ConnectionsOverviewTable"
    ],
    "export_default": null,
-   "linhas": 681,
+   "linhas": 679,
    "dominio": "components/admin",
    "hooks_locais": [
     "useConnectionTester",
@@ -3131,7 +3114,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -3148,7 +3131,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 7,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -3164,7 +3147,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -3181,7 +3164,7 @@
     "external_connections"
    ],
    "edges": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -3654,7 +3637,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -3753,7 +3736,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -3769,7 +3752,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -3785,7 +3768,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -3876,7 +3859,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -4051,7 +4034,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -4112,7 +4095,7 @@
     "ZoneCommandPalette"
    ],
    "export_default": null,
-   "linhas": 244,
+   "linhas": 243,
    "dominio": "components/admin",
    "hooks_locais": [
     "useZoneCommandPaletteShortcut"
@@ -18537,7 +18520,7 @@
     "CloudStatusBanner"
    ],
    "export_default": null,
-   "linhas": 221,
+   "linhas": 223,
    "dominio": "components/system",
    "hooks_locais": [
     "useCloudStatusContext",
@@ -18902,7 +18885,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 795,
+   "usado_por": 794,
    "orfao": false
   },
   {
@@ -18936,7 +18919,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 462,
+   "usado_por": 461,
    "orfao": false
   },
   {
@@ -20305,7 +20288,7 @@
     "AdminConexoesPage"
    ],
    "export_default": "AdminConexoesPage",
-   "linhas": 408,
+   "linhas": 403,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useFocusContext",

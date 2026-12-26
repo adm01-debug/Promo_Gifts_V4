@@ -125,6 +125,7 @@
 | public.crm_deals | crm_deals_quote_id_fkey | quote_id | CASCADE |
 | public.discount_approval_requests | discount_approval_requests_quote_id_fkey | quote_id | CASCADE |
 | public.kit_quote_requests | kit_quote_requests_quote_id_fkey | quote_id | RESTRICT |
+| public.quote_client_sends | quote_client_sends_quote_id_fkey | quote_id | SET NULL |
 | public.quote_comments | quote_comments_quote_id_fkey | quote_id | CASCADE |
 | public.quote_history | quote_history_quote_id_fkey | quote_id | CASCADE |
 | public.quote_items | quote_items_quote_id_fkey | quote_id | CASCADE |

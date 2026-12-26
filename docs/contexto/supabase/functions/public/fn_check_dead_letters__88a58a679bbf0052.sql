@@ -11,7 +11,7 @@ BEGIN
   SELECT count(*) INTO v_count
   FROM public.crm_callback_events
   WHERE result = 'error'
-    AND created_at >= now() - make_interval(hours => _window_hours);
+    AND received_at >= now() - make_interval(hours => _window_hours);
 
   IF v_count > 0 THEN
     v_alert := format(

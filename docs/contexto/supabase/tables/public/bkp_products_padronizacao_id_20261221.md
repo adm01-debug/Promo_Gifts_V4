@@ -4,7 +4,7 @@
 |---|---|
 | tipo | table |
 | owner | postgres |
-| RLS habilitado | não |
+| RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 0 |
 | realtime (publication) | não |
@@ -33,7 +33,7 @@ _nenhum_
 
 ## Policies (RLS)
 
-> ⚠️ RLS **desabilitado** nesta tabela.
+> ⚠️ RLS habilitado **sem policies**: nenhum acesso via API (anon/authenticated).
 
 
 
@@ -46,6 +46,4 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -15,6 +15,7 @@
 | public._bkp_f24_backfill_prata_20261211_id_seq | bigint | 1 | 1 | não | public._bkp_f24_backfill_prata_20261211.id |
 | public._bkp_f3c_locked_fields_id_seq | bigint | 1 | 1 | não | public._bkp_f3c_locked_fields.id |
 | public._qa_pct_results_id_seq | integer | 1 | 1 | não | public._qa_pct_results.id |
+| public.acesso_auditoria_id_seq | bigint | 1 | 1 | não | public.acesso_auditoria.id |
 | public.anon_catalog_grant_audit_log_id_seq | bigint | 1 | 1 | não | public.anon_catalog_grant_audit_log.id |
 | public.asia_upload_mapping_id_seq | bigint | 1 | 1 | não | public.asia_upload_mapping.id |
 | public.audit_log_gravacao_id_seq | bigint | 1 | 1 | não | public.audit_log_gravacao.id |
@@ -22,6 +23,7 @@
 | public.crm_deals_deal_number_seq | bigint | 1 | 1 | não | public.crm_deals.deal_number |
 | public.cron_watchdog_log_id_seq | bigint | 1 | 1 | não | public.cron_watchdog_log.id |
 | public.db_connection_snapshots_id_seq | bigint | 1 | 1 | não | public.db_connection_snapshots.id |
+| public.evento_publicacao_falha_id_seq | bigint | 1 | 1 | não | public.evento_publicacao_falha.id |
 | public.import_pipeline_steps_id_seq | integer | 1 | 1 | não | public.import_pipeline_steps.id |
 | public.ingestion_run_log_id_seq | bigint | 1 | 1 | não | public.ingestion_run_log.id |
 | public.kill_switch_hits_id_seq | bigint | 1 | 1 | não | public.kill_switch_hits.id |
@@ -39,6 +41,8 @@
 | public.stock_daily_summary_id_seq | bigint | 1 | 1 | não | public.stock_daily_summary.id |
 | public.stock_snapshots_id_seq | bigint | 1 | 1 | não | public.stock_snapshots.id |
 | public.supplier_freshness_alert_log_id_seq | bigint | 1 | 1 | não | public.supplier_freshness_alert_log.id |
+| public.tarefa_eventos_seq_seq | bigint | 1 | 1 | não | public.tarefa_eventos.seq |
+| public.tarefa_robo_passos_id_seq | bigint | 1 | 1 | não | public.tarefa_robo_passos.id |
 | public.xbz_upload_mapping_id_seq | bigint | 1 | 1 | não | public.xbz_upload_mapping.id |
 | supplier_stricker.stg_colors_id_seq | integer | 1 | 1 | não | supplier_stricker.stg_colors.id |
 | supplier_stricker.stg_customizations_id_seq | integer | 1 | 1 | não | supplier_stricker.stg_customizations.id |

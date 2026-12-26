@@ -59,6 +59,7 @@
 | public.product_videos | product_videos_organization_id_fkey | organization_id | NO ACTION |
 | public.products | products_organization_id_fkey | organization_id | CASCADE |
 | public.profiles | profiles_organization_id_fkey | organization_id | NO ACTION |
+| public.quote_client_sends | quote_client_sends_organization_id_fkey | organization_id | NO ACTION |
 | public.quotes | quotes_organization_id_fkey | organization_id | CASCADE |
 | public.supplier_attribute_definitions | supplier_attribute_definitions_organization_id_fkey | organization_id | NO ACTION |
 | public.suppliers | suppliers_organization_id_fkey | organization_id | CASCADE |

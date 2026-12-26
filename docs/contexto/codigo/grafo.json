@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 3457,
- "arestas": 13664,
+ "arestas": 13650,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 800
+   "importado_por": 799
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 462
+   "importado_por": 461
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -70,7 +70,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 112
+   "importado_por": 113
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
@@ -101,11 +101,11 @@
    "importado_por": 81
   },
   {
-   "arquivo": "src/hooks/intelligence/index.ts",
-   "importado_por": 78
+   "arquivo": "src/components/ui/textarea.tsx",
+   "importado_por": 77
   },
   {
-   "arquivo": "src/components/ui/textarea.tsx",
+   "arquivo": "src/hooks/intelligence/index.ts",
    "importado_por": 77
   },
   {
@@ -149,12 +149,12 @@
    "importado_por": 55
   },
   {
-   "arquivo": "src/hooks/admin/index.ts",
+   "arquivo": "src/lib/external-db/index.ts",
    "importado_por": 53
   },
   {
-   "arquivo": "src/lib/external-db/index.ts",
-   "importado_por": 53
+   "arquivo": "src/hooks/admin/index.ts",
+   "importado_por": 52
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",

@@ -91,28 +91,5 @@
 | role | privilégios |
 |---|---|
 | anon | REFERENCES, TRIGGER |
-| authenticated | REFERENCES, TRIGGER |
+| authenticated | REFERENCES, SELECT, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-
-
-Grants por coluna:
-
-| coluna | role | privilégios |
-|---|---|---|
-| captured_at | authenticated | SELECT |
-| change_type | authenticated | SELECT |
-| id | authenticated | SELECT |
-| product_id | authenticated | SELECT |
-| stock_main_delta | authenticated | SELECT |
-| stock_main_new | authenticated | SELECT |
-| stock_main_old | authenticated | SELECT |
-| stock_other_delta | authenticated | SELECT |
-| stock_other_new | authenticated | SELECT |
-| stock_other_old | authenticated | SELECT |
-| stock_total_new | authenticated | SELECT |
-| stock_total_old | authenticated | SELECT |
-| supplier_branch_id | authenticated | SELECT |
-| supplier_id | authenticated | SELECT |
-| sync_source | authenticated | SELECT |
-| variant_id | authenticated | SELECT |
-| variant_supplier_source_id | authenticated | SELECT |

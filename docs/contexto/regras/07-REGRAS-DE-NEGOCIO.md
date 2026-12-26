@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d1e3685bb` · branch `main` · 2026-12-25 21:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `355c4ff983` · branch `main` · 2026-12-26 04:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1614,7 +1614,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `basic` | compara | `public/sw.js` |
 | `type` | `best-seller` | compara, escreve | `recovery/src-legacy/src/hooks/useProductIntelligenceBadges.ts`<br>`src/components/products/ProductCard.tsx`<br>`src/hooks/products/useProductIntelligenceBadges.ts`<br>`src/pages/products/product-detail/ProductDetailHero.tsx` |
 | `type` | `bitmap` | escreve | `src/types/canvas-confetti.d.ts` |
-| `type` | `bitrix24` | compara, escreve | `src/components/admin/connections/SecretField.utils.ts`<br>`supabase/functions/_shared/connection-test-runner.ts` |
 | `type` | `boolean` | compara, escreve | `src/lib/telemetry/bridgeCallMetrics.ts`<br>`supabase/functions/voice-agent/systemPrompt.ts` |
 | `type` | `bottle` | escreve | `supabase/functions/generate-ad-image/index.ts` |
 | `type` | `bulk` | compara, escreve | `src/components/admin/products/image-gallery/ProductImageGallery.tsx`<br>`src/components/admin/products/image-gallery/useProductImageGallery.ts` |
@@ -1774,7 +1773,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `WARN` | compara | `src/components/inventory/StockHeroRiskBanner.tsx`<br>`src/hooks/admin/usePublicContract.ts` |
 | `status` | `WARNING` | compara | `src/lib/system/pipeline-observability.ts` |
 | `status` | `aborted_rate_limit` | compara | `src/lib/ops/infra-diagnostics.ts` |
-| `status` | `active` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useNovelties.ts`<br>`src/components/admin/connections/Bitrix24Tab.tsx`<br>`src/components/admin/connections/ConnectionStatusBadge.tsx`<br>`src/components/admin/connections/DataSourceDebugTab.tsx`<br>`src/components/admin/connections/N8nTab.tsx`<br>… +15 |
+| `status` | `active` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useNovelties.ts`<br>`src/components/admin/connections/ConnectionStatusBadge.tsx`<br>`src/components/admin/connections/DataSourceDebugTab.tsx`<br>`src/components/admin/connections/N8nTab.tsx`<br>`src/components/admin/connections/PromoChampionsTab.tsx`<br>… +14 |
 | `status` | `aging` | compara, escreve | `src/components/products/PriceFreshnessBadge.tsx`<br>`src/utils/price-freshness.ts`<br>`src/utils/stock-freshness.ts` |
 | `status` | `aligned` | escreve | `src/components/bi/ClientCategoryRadar.tsx` |
 | `status` | `all` | compara, escreve | `recovery/src-legacy/src/hooks/useConnectionsOverviewFilters.ts`<br>`recovery/src-legacy/src/hooks/useVariantStock.ts`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/connections/ConnectionsOverviewFilters.tsx`<br>`src/components/admin/connections/WebhookOutboxPanel.tsx`<br>… +15 |
@@ -1868,7 +1867,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `rejected` | compara, escreve | `recovery/src-legacy/src/components/quotes/QuoteRowQuickActions.tsx`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>`recovery/src-legacy/src/pages/quotes-dashboard/useQuotesDashboard.ts`<br>`src/components/admin/DiscountManagementPanel.tsx`<br>`src/components/admin/PasswordResetApproval.tsx`<br>… +14 |
 | `status` | `reprocessed` | escreve | `supabase/functions/crm-callback-reprocess/index.ts` |
 | `status` | `revoked` | compara | `src/components/admin/security/keys/McpKeyRow.tsx`<br>`src/components/admin/security/keys/useMcpKeys.ts` |
-| … +173 linhas — lista completa em `context.json` | | | |
+| `status` | `running` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/telemetry/OptimizationQueuePanel.tsx`<br>`src/components/mockup/MockupCompletionStates.tsx`<br>`supabase/functions/run-workflow/index.ts`<br>`tests/p0/_mocks.ts` |
+| … +172 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2049,7 +2049,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AI_GENERATION_STATS_QUERY_KEY | 'ai-generation-stats' | `src/hooks/intelligence/useAiGenerationStats.ts` |
 | AiApiFormat | anthropic_native \| custom \| google_native \| openai_compatible | `src/hooks/intelligence/useAiRouter.ts` |
 | AiRoutingPeriod | day \| month \| week | `src/hooks/intelligence/useAiRoutingDecisions.ts` |
-| ConnectionType | bitrix24 \| mcp \| n8n \| promo_champions \| supabase \| webhook_outbound | `src/hooks/intelligence/useConnectionTester.ts` |
+| ConnectionType | mcp \| n8n \| promo_champions \| supabase \| webhook_outbound | `src/hooks/intelligence/useConnectionTester.ts` |
 | ErrorKind | auth \| config \| dns \| http \| network \| timeout \| unknown | `src/hooks/intelligence/useConnectionTester.ts` |
 | OverviewStatusFilter | all \| fail \| ok | `src/hooks/intelligence/useConnectionsOverviewFilters.ts` |
 | OverviewWindowFilter | 1h \| 5m \| 7d \| 24h \| any \| never | `src/hooks/intelligence/useConnectionsOverviewFilters.ts` |
@@ -3786,7 +3786,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **validateSecret(name: string, value: string)** — `src/components/admin/connections/secretValidators.ts`
   ```
-  const rule = SECRET_VALIDATORS[name] ?? DEFAULT_RULE; if (value.length === 0) { return { ok: false, hint: rule.hint }; } // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres. // Aplicada antes do validador específico para garantir mensagem clara // mesmo em secrets com regras customizadas (ex: BITRIX24_DOMAIN). if (value.length < MIN_SUFFIX_LENGTH) { return { ok: false, message: `Valor muito curto: ${value.length} ${value.length === 1 ? 'caractere' : 'caracteres'}. O sufixo masca …
+  const rule = SECRET_VALIDATORS[name] ?? DEFAULT_RULE; if (value.length === 0) { return { ok: false, hint: rule.hint }; } // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres. // Aplicada antes do validador específico para garantir mensagem clara // mesmo em secrets com regras customizadas. if (value.length < MIN_SUFFIX_LENGTH) { return { ok: false, message: `Valor muito curto: ${value.length} ${value.length === 1 ? 'caractere' : 'caracteres'}. O sufixo mascarado (••••XXXX) exige …
   ```
 - **validateSecretName(name: string)** — `src/components/admin/connections/secretWhitelist.ts`
   ```
@@ -6579,7 +6579,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 2 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
 | `gcTime: 15 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
-| … +607 linhas — lista completa em `context.json` | |
+| … +613 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -7082,7 +7082,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1628 linhas — lista completa em `context.json` | |
+| … +1627 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7215,7 +7215,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27958 testes em 2853 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (27954 testes em 2853 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -8004,4 +8004,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
 | * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
 | CALLBACKS THAT ARE REFERENCED BY useEffect hooks MUST BE DECLARED FIRST | `src/components/expert/chat/useExpertChat.ts` |
-| … +1796 linhas — lista completa em `context.json` | |
+| … +1797 linhas — lista completa em `context.json` | |

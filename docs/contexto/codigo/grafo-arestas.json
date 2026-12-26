@@ -2731,24 +2731,6 @@
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
   ],
-  "src/components/admin/connections/Bitrix24Tab.tsx": [
-   "src/components/admin/connections/ConnectionPreflightAlert.tsx",
-   "src/components/admin/connections/ConnectionStatusBadge.tsx",
-   "src/components/admin/connections/ConnectionTestDetailsDialog.tsx",
-   "src/components/admin/connections/ConnectionTestHistoryPanel.tsx",
-   "src/components/admin/connections/ConnectionTimelineDrawer.tsx",
-   "src/components/admin/connections/LastTestLine.tsx",
-   "src/components/admin/connections/RefreshFromDbButton.tsx",
-   "src/components/admin/connections/RetestButton.tsx",
-   "src/components/admin/connections/RetestCooldownSelector.tsx",
-   "src/components/admin/connections/SecretField.tsx",
-   "src/components/admin/connections/TestProgressIndicator.tsx",
-   "src/components/admin/connections/secretValidators.ts",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/hooks/admin/index.ts",
-   "src/hooks/intelligence/index.ts"
-  ],
   "src/components/admin/connections/BridgeProductsPreviewPanel.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -15191,7 +15173,6 @@
    "src/components/admin/connections/AiRoutingTab.tsx",
    "src/components/admin/connections/AutoTestIntervalCard.tsx",
    "src/components/admin/connections/AutoTestJobStatusCard.tsx",
-   "src/components/admin/connections/Bitrix24Tab.tsx",
    "src/components/admin/connections/ConnectionsIncidentStrip.tsx",
    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
    "src/components/admin/connections/ConnectionsPulseBar.tsx",
@@ -18624,6 +18605,11 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/request-id.ts"
+  ],
+  "supabase/functions/contract-check/index.ts": [
+   "supabase/functions/_shared/authorize.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/credentials.ts"
   ],
   "supabase/functions/cors-audit/index.ts": [
    "supabase/functions/_shared/authorize.ts",

@@ -12,6 +12,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
+| usada por views | public.v_mfa_pendencias |
 
 
 ## Colunas
@@ -54,8 +55,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
-| WITH CHECK | `(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| USING | `(is_dev(( SELECT auth.uid() AS uid)) OR (is_admin_strict(( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))` |
+| WITH CHECK | `(is_dev(( SELECT auth.uid() AS uid)) OR (is_admin_strict(( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))` |
 
 ### `user_roles_delete_admin_v2`
 
@@ -104,7 +105,7 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_dev(auth.uid()) OR (is_admin_strict(auth.uid()) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| USING | `(is_dev(( SELECT auth.uid() AS uid)) OR (is_admin_strict(( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))` |
 | WITH CHECK |  |
 
 ### `user_roles_select_v2`
@@ -144,7 +145,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_supervisor_or_above(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| USING | `(is_supervisor_or_above(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))` |
 | WITH CHECK |  |
 
 ### `user_roles_supervisor_read_v4`
@@ -154,7 +155,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(is_supervisor_or_above(auth.uid()) AND (is_dev(auth.uid()) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = auth.uid()) AND (om_target.user_id = user_roles.user_id))))))` |
+| USING | `(is_supervisor_or_above(( SELECT auth.uid() AS uid)) AND (is_dev(( SELECT auth.uid() AS uid)) OR (EXISTS ( SELECT 1    FROM (organization_members om_me      JOIN organization_members om_target ON ((om_me.organization_id = om_target.organization_id)))   WHERE ((om_me.user_id = ( SELECT auth.uid() AS uid)) AND (om_target.user_id = user_roles.user_id))))))` |
 | WITH CHECK |  |
 
 ### `user_roles_update_admin_v2`

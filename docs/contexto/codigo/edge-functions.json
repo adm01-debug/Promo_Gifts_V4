@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 115,
+ "total": 116,
  "verify_jwt_false": [
   "ai-recommendations",
   "asia-ingestion",
@@ -1070,6 +1070,38 @@
    "testes": 1
   },
   {
+   "nome": "contract-check",
+   "entrada": "supabase/functions/contract-check/index.ts",
+   "arquivos": 1,
+   "linhas": 123,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "external-db-bridge",
+    "webhook-inbound"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "authorize.ts",
+    "cors.ts",
+    "credentials.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
    "nome": "cors-audit",
    "entrada": "supabase/functions/cors-audit/index.ts",
    "arquivos": 1,
@@ -1598,7 +1630,9 @@
     "recovery/src-legacy/src/hooks/useTechniquePricing.ts",
     "recovery/src-legacy/src/hooks/useTechniquePricingOptions.ts"
    ],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "contract-check"
+   ],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
    "testes": 13
@@ -3381,7 +3415,7 @@
    "nome": "secrets-manager",
    "entrada": "supabase/functions/secrets-manager/index.ts",
    "arquivos": 1,
-   "linhas": 443,
+   "linhas": 439,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4077,7 +4111,9 @@
    "chamada_pelo_front": [
     "src/components/admin/connections/WebhooksTab.tsx"
    ],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "contract-check"
+   ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
    "testes": 4
