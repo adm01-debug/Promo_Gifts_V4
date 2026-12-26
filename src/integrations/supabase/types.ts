@@ -35877,6 +35877,44 @@ export type Database = {
         }
         Relationships: []
       }
+      quote_commercial_rules: {
+        Row: {
+          default_discount_percent: number
+          id: string
+          min_order_mode: string
+          min_order_value: number
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          default_discount_percent?: number
+          id?: string
+          min_order_mode?: string
+          min_order_value?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          default_discount_percent?: number
+          id?: string
+          min_order_mode?: string
+          min_order_value?: number
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quote_commercial_rules_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       quote_comments: {
         Row: {
           content: string
@@ -36844,7 +36882,6 @@ export type Database = {
           },
         ]
       }
-      quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
       quote_templates: {
         Row: {
           category: string | null
@@ -38407,45 +38444,6 @@ export type Database = {
         }
         Relationships: []
       }
-      quote_commercial_rules: {
-        Row: {
-          default_discount_percent: number
-          id: string
-          min_order_mode: string
-          min_order_value: number
-          singleton: boolean
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          default_discount_percent?: number
-          id?: string
-          min_order_mode?: string
-          min_order_value?: number
-          singleton?: boolean
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          default_discount_percent?: number
-          id?: string
-          min_order_mode?: string
-          min_order_value?: number
-          singleton?: boolean
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "quote_commercial_rules_updated_by_fkey"
-            columns: ["updated_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["user_id"]
-          },
-        ]
-      }
-
       seller_discount_limits: {
         Row: {
           approval_required_above: number | null
@@ -38456,8 +38454,8 @@ export type Database = {
           notes: string | null
           set_by: string | null
           updated_at: string
-          uses_default: boolean
           user_id: string
+          uses_default: boolean
         }
         Insert: {
           approval_required_above?: number | null
@@ -38468,8 +38466,8 @@ export type Database = {
           notes?: string | null
           set_by?: string | null
           updated_at?: string
-          uses_default?: boolean
           user_id: string
+          uses_default?: boolean
         }
         Update: {
           approval_required_above?: number | null
@@ -38480,8 +38478,8 @@ export type Database = {
           notes?: string | null
           set_by?: string | null
           updated_at?: string
-          uses_default?: boolean
           user_id?: string
+          uses_default?: boolean
         }
         Relationships: [
           {
@@ -65215,6 +65213,7 @@ export type Database = {
       purge_old_crm_callback_events: { Args: never; Returns: number }
       purge_old_login_attempts: { Args: never; Returns: number }
       purge_old_rate_limits: { Args: never; Returns: number }
+      quote_margin_alert: { Args: { p_quote_id: string }; Returns: Json }
       rate_limit_check: {
         Args: {
           _endpoint: string
