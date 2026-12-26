@@ -256,6 +256,15 @@ export const RecipientMagazineView = lazyWithRetry(
 export const PublicQuoteApprovalPage = lazyWithRetry(
   () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
+// Kit compartilhado por token (/kit/:token) — sem login, só leitura.
+export const AdminPortaoPublicacaoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminPortaoPublicacaoPage'),
+);
+
+export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
+export const PublicCollectionPage = lazyWithRetry(
+  () => import('@/pages/collections/PublicCollectionPage'),
+);
 export const MagazineTemplatesGalleryPage = lazyWithRetry(
   () => import('@/pages/magazine/templates-gallery/MagazineTemplatesGalleryPage'),
 );
@@ -336,12 +345,4 @@ export const AdminFilaImagensAsiaPage = lazyWithRetry(
 
 export const AdminCategoriaRevisarPage = lazyWithRetry(
   () => import('@/pages/admin/AdminCategoriaRevisarPage'),
-);
-
-export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
-export const PublicCollectionPage = lazyWithRetry(
-  () => import('@/pages/collections/PublicCollectionPage'),
-);
-export const AdminPortaoPublicacaoPage = lazyWithRetry(
-  () => import('@/pages/admin/AdminPortaoPublicacaoPage'),
 );
