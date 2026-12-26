@@ -65,7 +65,6 @@ oficial do ecossistema).
 | E9 | Negócio no CRM **sem** orçamento (o "deal avulso" do Bitrix) | 🟡 em PR | branch `claude/feat-crm-negocio-sem-orcamento-261224-0700` — `crm_deals.quote_id` aceita nulo com `source='manual'`, RPC `fn_create_crm_deal` e botão "Novo negócio" em `/crm/negocios`; apagar o orçamento não apaga mais o negócio (`ON DELETE SET NULL`) |
 
 A E9 não existia no plano original: apareceu ao conferir o que o vendedor fazia no Bitrix e não tinha equivalente aqui — abrir negócio de prospecção, indicação ou renovação sem passar por orçamento. Sem ela, o funil próprio só aceitava negócio nascido de proposta.
-| E8 | Webhook de produto resolver categoria **sem** `categories.bitrix_id` | 🟡 em PR | **#5703** — `_shared/resolve-category.ts` + `category_external_aliases`; antes o webhook só sabia achar a categoria pelo id numérico do Bitrix. Gate 1.3 estava vermelho por falso positivo do catálogo de referências; corrigido na **#5766** |
 
 A E8 não existia no plano original: apareceu na E7, ao rastrear quem ainda lê uma coluna `bitrix_*`.
 Era uma **dependência viva** — produto novo enviado por outro emissor sem o id do Bitrix era rejeitado.
