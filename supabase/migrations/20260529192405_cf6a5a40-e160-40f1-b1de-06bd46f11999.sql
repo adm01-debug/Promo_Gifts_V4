@@ -1,3 +1,8 @@
+-- AJUSTE 2026-12-12: (a) guard de owner no loop de search_path, que abortava em
+-- public.pg_relpages (extensao, owner supabase_admin); (b) can_view_all_sales(uuid)
+-- nunca existiu - a funcao viva e can_view_all_sales() sem args e le auth.uid()
+-- internamente (2 ocorrencias trocadas).
+
 -- Fix Function Search Path Mutable (Linter 0011)
 DO $$
 DECLARE
@@ -8,6 +13,8 @@ BEGIN
         FROM pg_proc p
         JOIN pg_namespace n ON p.pronamespace = n.oid
         WHERE n.nspname = 'public' AND p.prosecdef = true
+          AND pg_has_role(p.proowner, 'USAGE')
+          AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype IN ('e','x'))
     LOOP
         EXECUTE format('ALTER FUNCTION %I.%I(%s) SET search_path = public', 
                        func_record.nspname, func_record.proname, func_record.args);
@@ -20,7 +27,7 @@ END $$;
 REVOKE EXECUTE ON FUNCTION public.is_admin() FROM public, anon;
 REVOKE EXECUTE ON FUNCTION public.is_admin(uuid) FROM public, anon;
 REVOKE EXECUTE ON FUNCTION public.is_admin_strict(uuid) FROM public, anon;
-REVOKE EXECUTE ON FUNCTION public.can_view_all_sales(uuid) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.can_view_all_sales() FROM public, anon;
 REVOKE EXECUTE ON FUNCTION public.can_manage_quotes(uuid) FROM public, anon;
 REVOKE EXECUTE ON FUNCTION public.revoke_all_user_tokens(uuid) FROM public, anon;
 REVOKE EXECUTE ON FUNCTION public.is_seller_only(uuid) FROM public, anon;
@@ -30,7 +37,7 @@ REVOKE EXECUTE ON FUNCTION public.is_manager_or_admin() FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_admin(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_admin_strict(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.can_view_all_sales(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.can_view_all_sales() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.can_manage_quotes(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.revoke_all_user_tokens(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.is_seller_only(uuid) TO authenticated;

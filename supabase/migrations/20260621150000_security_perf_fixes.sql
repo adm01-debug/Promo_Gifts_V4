@@ -34,27 +34,42 @@ REVOKE EXECUTE ON FUNCTION public.get_edge_anon_key() FROM authenticated;
 -- ============================================================================
 
 -- kit_component_enrichment_raw — admin ALL policy
-ALTER POLICY kcer_admin_all ON public.kit_component_enrichment_raw
-  USING (is_admin_or_above((SELECT auth.uid())));
+DO $p$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND policyname='kcer_admin_all') THEN
+    EXECUTE $q$ALTER POLICY kcer_admin_all ON public.kit_component_enrichment_raw   USING (is_admin_or_above((SELECT auth.uid())));$q$;
+  END IF;
+END $p$;
 
 -- kit_component_enrichment_raw — authenticated read policy
-ALTER POLICY kcer_read_auth ON public.kit_component_enrichment_raw
-  USING ((SELECT auth.uid()) IS NOT NULL);
+DO $p$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND policyname='kcer_read_auth') THEN
+    EXECUTE $q$ALTER POLICY kcer_read_auth ON public.kit_component_enrichment_raw   USING ((SELECT auth.uid()) IS NOT NULL);$q$;
+  END IF;
+END $p$;
 
 -- kit_component_padronizacao — admin ALL policy
-ALTER POLICY kcpad_admin_write ON public.kit_component_padronizacao
-  USING (is_admin_or_above((SELECT auth.uid())));
+DO $p$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND policyname='kcpad_admin_write') THEN
+    EXECUTE $q$ALTER POLICY kcpad_admin_write ON public.kit_component_padronizacao   USING (is_admin_or_above((SELECT auth.uid())));$q$;
+  END IF;
+END $p$;
 
 -- kit_component_padronizacao — authenticated read policy
-ALTER POLICY kcpad_read_auth ON public.kit_component_padronizacao
-  USING ((SELECT auth.uid()) IS NOT NULL);
+DO $p$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND policyname='kcpad_read_auth') THEN
+    EXECUTE $q$ALTER POLICY kcpad_read_auth ON public.kit_component_padronizacao   USING ((SELECT auth.uid()) IS NOT NULL);$q$;
+  END IF;
+END $p$;
 
 -- supplier_customization_raw — admin read policy (two auth.uid() calls)
-ALTER POLICY "Admins can read supplier customization raw" ON public.supplier_customization_raw
-  USING (
+DO $p$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND policyname='Admins can read supplier customization raw') THEN
+    EXECUTE $q$ALTER POLICY "Admins can read supplier customization raw" ON public.supplier_customization_raw   USING (
     has_role((SELECT auth.uid()), 'admin'::app_role)
     OR is_dev((SELECT auth.uid()))
-  );
+  );$q$;
+  END IF;
+END $p$;
 
 -- ============================================================================
 -- [P2] Fix mutable search_path on public functions
@@ -100,6 +115,14 @@ CREATE INDEX IF NOT EXISTS idx_kit_comments_parent_id ON public.kit_comments(par
 CREATE INDEX IF NOT EXISTS idx_b2b_collections_created_by      ON public.b2b_collections(created_by);
 CREATE INDEX IF NOT EXISTS idx_b2b_collections_organization_id ON public.b2b_collections(organization_id);
 
--- media_sync_queue
-CREATE INDEX IF NOT EXISTS idx_media_sync_queue_organization_id ON public.media_sync_queue(organization_id);
-CREATE INDEX IF NOT EXISTS idx_media_sync_queue_supplier_id     ON public.media_sync_queue(supplier_id);
+-- media_sync_queue ? medido em 2026-12-12: a tabela nao existe nesta base
+-- (nem em public, nem em archive). A premissa da auditoria de 2026-06 nao se
+-- sustenta hoje; o bloco e pulado em vez de abortar a migration inteira.
+DO $m$ BEGIN
+  IF to_regclass('public.media_sync_queue') IS NULL THEN
+    RAISE NOTICE 'media_sync_queue ausente ? indices pulados';
+  ELSE
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_media_sync_queue_organization_id ON public.media_sync_queue(organization_id)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_media_sync_queue_supplier_id     ON public.media_sync_queue(supplier_id)';
+  END IF;
+END $m$;
