@@ -80,4 +80,13 @@ describe('MESSAGE_TEMPLATES', () => {
       expect(msg.length).toBeLessThan(1600);
     }
   });
+
+  it('produto sem preço (sale_price nulo) usa "sob consulta" e nunca "R$ 0,00"', () => {
+    const semPreco = { ...baseProduct, price: 0 } as Product;
+    for (const t of MESSAGE_TEMPLATES) {
+      const msg = t.generate(semPreco);
+      expect(msg).not.toContain('R$ 0,00');
+      expect(msg.toLowerCase()).toContain('sob consulta');
+    }
+  });
 });

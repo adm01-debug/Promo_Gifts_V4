@@ -12,6 +12,9 @@ export interface MessageTemplate {
 const formatPrice = (price: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price);
 
+const hasPrice = (product: Product) =>
+  typeof product.price === 'number' && Number.isFinite(product.price) && product.price > 0;
+
 export const MESSAGE_TEMPLATES: MessageTemplate[] = [
   {
     key: 'formal',
@@ -29,7 +32,7 @@ SKU: ${product.sku}
 ${product.description || ''}
 
 Cores disponíveis: ${colors || 'Sob consulta'}
-Valor unitário: a partir de ${formatPrice(product.price)}
+Valor unitário: ${hasPrice(product) ? `a partir de ${formatPrice(product.price)}` : 'sob consulta'}
 Quantidade mínima: ${product.minQuantity} unidades
 ${product.stockStatus === 'in-stock' ? 'Disponibilidade: Em estoque' : 'Disponibilidade: Sob consulta'}
 
@@ -54,7 +57,7 @@ Olha esse produto que separei pra você:
 ${product.description || ''}
 
 🎨 Cores: ${colors || 'Consulte'}
-💰 A partir de ${formatPrice(product.price)}/un
+💰 ${hasPrice(product) ? `A partir de ${formatPrice(product.price)}/un` : 'Preço sob consulta'}
 📦 Qtd mínima: ${product.minQuantity} un
 ${product.stockStatus === 'in-stock' ? '✅ Em estoque' : '⚠️ Consultar disponibilidade'}
 
@@ -75,7 +78,7 @@ Promo Brindes - Brindes com Excelência!`;
 ${product.description || ''}
 
 ${colorCount > 0 ? `✨ ${colorCount} cores disponíveis: ${colors}` : '✨ Cores sob consulta'}
-💰 A partir de apenas ${formatPrice(product.price)}/un
+💰 ${hasPrice(product) ? `A partir de apenas ${formatPrice(product.price)}/un` : 'Preço sob consulta'}
 📦 Pedido mínimo: ${product.minQuantity} un
 ${product.stockStatus === 'in-stock' ? '🚀 PRONTA ENTREGA!' : '⏰ Consulte prazos'}
 
