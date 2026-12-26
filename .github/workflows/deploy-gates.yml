@@ -751,7 +751,16 @@ jobs:
     name: Gate 4 - Lighthouse CI
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    needs: [ssot-gate]
+    # E90: gate OPACIONAL (continue-on-error) — não gasta runner em PR docs-only.
+    # Este job não bloqueia o deploy-ready (continue-on-error), mas alocava 1 runner
+    # em toda PR só para rodar "Check if src/ changed" e sair — com ~99 PRs abertas
+    # isso entrava na mesma fila dos gates obrigatórios. Agora ele reusa o filtro
+    # `code` do job `changes`: em PR docs-only fica `skipped` (comportamento que o
+    # E14 já aplica aos outros gates de código). O step "Check if src/ changed"
+    # continua sendo a guarda fina dentro do job, e o check
+    # "Gate 4 - Lighthouse CI" segue registrado — a proteção de branch não muda.
+    if: always() && needs.ssot-gate.result == 'success' && needs.changes.outputs.docs_only != 'true'
+    needs: [ssot-gate, changes]
     # Gate opcional (CLAUDE.md) — falha não bloqueia deploy-ready.
     continue-on-error: true
     env:
