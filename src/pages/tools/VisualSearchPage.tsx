@@ -30,7 +30,8 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { formatProductPrice } from '@/lib/format';
+import { formatCurrency } from '@/lib/format';
+import { validarImagem } from '@/lib/security/file-validation';
 import { cn } from '@/lib/utils';
 import { ExternalCategoryFilter } from '@/components/filters/ExternalCategoryFilter';
 import { ColorSwatchBar, type ColorFilterSelection } from '@/components/filters/ColorGroupFilter';
@@ -262,12 +263,7 @@ export default function VisualSearchPage() {
 
   const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-  const handleFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      toast.error('Formato inválido. Selecione uma imagem (JPG, PNG, WEBP, GIF).');
-      return;
-    }
-
+  const handleFile = async (file: File) => {
     if (file.size > MAX_UPLOAD_SIZE_BYTES) {
       toast.error(
         `Imagem muito grande (${(file.size / 1024 / 1024).toFixed(1)} MB). O limite é 5 MB.`,
@@ -275,7 +271,11 @@ export default function VisualSearchPage() {
       );
       return;
     }
-
+    const { valid, error } = await validarImagem(file, MAX_UPLOAD_SIZE_BYTES / (1024 * 1024));
+    if (!valid) {
+      toast.error(error || 'Formato inválido. Selecione uma imagem (JPG, PNG, WEBP, GIF).');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (e) => {
       const base64 = e.target?.result as string;
@@ -287,7 +287,7 @@ export default function VisualSearchPage() {
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) handleFile(file);
+    if (file) void handleFile(file);
   };
 
   const processImage = async (base64: string, manualKeywords?: string) => {
@@ -464,7 +464,7 @@ export default function VisualSearchPage() {
           id="visual-search-input" 
           type="file" 
           className="hidden" 
-          accept="image/*" 
+          accept="image/jpeg,image/png,image/webp,image/gif" 
           capture="environment"
           onChange={handleFileUpload} 
         />
@@ -589,7 +589,7 @@ export default function VisualSearchPage() {
                       e.preventDefault();
                       setIsDragging(false);
                       const file = e.dataTransfer.files?.[0];
-                      if (file) handleFile(file);
+                      if (file) void handleFile(file);
                     }}
                     onClick={() => fileInputRef.current?.click()}
                   >
@@ -833,7 +833,7 @@ export default function VisualSearchPage() {
                   e.preventDefault();
                   setIsDragging(false);
                   const file = e.dataTransfer.files?.[0];
-                  if (file) handleFile(file);
+                  if (file) void handleFile(file);
                 }}
                 onClick={() => fileInputRef.current?.click()}
                 className={cn(
@@ -1222,7 +1222,7 @@ export default function VisualSearchPage() {
                                   </div>
                                 </div>
                                 <span className="text-xl font-black tracking-tighter text-foreground text-left">
-                                  {formatProductPrice(product.price)}
+                                  {formatCurrency(product.price)}
                                 </span>
                                 <div className="space-y-1 mt-1">
                                   <div className="flex justify-between text-[7px] font-black text-muted-foreground/40 uppercase">
