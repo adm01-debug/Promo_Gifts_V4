@@ -29,8 +29,3 @@ export function accessDeniedCopy(reason: AccessDeniedReason | null): string | nu
   }
   return null;
 }
-
-/** Texto do aviso derivado do state da rota. `null` quando nao ha desvio. */
-export function useAccessDeniedMessage(state: unknown): string | null {
-  return accessDeniedCopy(readAccessDeniedReason(state));
-}

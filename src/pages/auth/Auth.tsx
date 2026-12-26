@@ -3,7 +3,6 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { resolveRedirectTarget } from '@/lib/auth/resolve-redirect-target';
 import { resolveOAuthError, type OAuthErrorCopy } from '@/lib/auth/oauth-error-messages';
-import { useAccessDeniedMessage } from '@/lib/auth/access-redirect';
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,7 +19,6 @@ import {
   RotateCw,
   Rocket,
 } from 'lucide-react';
-
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useToast } from '@/hooks/ui/use-toast';
@@ -29,7 +27,6 @@ import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
 import { LegalFooter } from '@/components/auth/LegalFooter';
 import { AuthBrandingPanel, SpaceScene } from '@/pages/auth/AuthBranding';
 import { AccessDeniedNoticeFromState } from '@/pages/auth/AccessDeniedNotice';
-
 import { useDevGate } from '@/hooks/admin/useDevGate';
 import { useIPValidation } from '@/hooks/admin/useIPValidation';
 import { supabase } from '@/integrations/supabase/client';
