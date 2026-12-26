@@ -33,6 +33,8 @@
 SELECT set_config('app.write_source',     'pipeline', true);
 SELECT set_config('app.bulk_import_mode', 'true',     true);
 
+SELECT set_config('search_path', 'public, extensions', true);
+
 UPDATE public.products
 SET    main_category_id = category_id,
        updated_at       = now()

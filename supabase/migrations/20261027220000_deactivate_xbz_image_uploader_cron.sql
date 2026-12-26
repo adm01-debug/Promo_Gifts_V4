@@ -1,43 +1,26 @@
--- Migration: 20261027220000_deactivate_xbz_image_uploader_cron.sql
--- Rollback: supabase/rollbacks/20261027220000_rollback.sql
--- PROBLEMA: cron xbz-image-uploader chama get_edge_function_secret('XBZ_IMAGE_UPLOADER_CRON_SECRET')
--- que não está no allowlist da função → EXCEPTION a cada 10 min (6x/hora).
--- fn_cron_safe_run captura a exceção silenciosamente → cron aparece como "succeeded" no
--- cron.job_run_details mas a função nunca é chamada.
--- Adicionalmente: a edge function xbz-image-uploader não existe no repo nem entre as
--- 109 funções deployadas (verificado 2026-10-27 via list_edge_functions).
--- FIX: desativar o cron até que a função e o secret sejam criados e configurados.
--- Reativação: cron.alter_job(job_id, active := true) após:
---   1. Criar supabase/functions/xbz-image-uploader/index.ts com authorizeCron
---   2. Adicionar XBZ_IMAGE_UPLOADER_CRON_SECRET ao vault
---   3. Adicionar XBZ_IMAGE_UPLOADER_CRON_SECRET ao allowlist de get_edge_function_secret
---   4. Deployar via deploy-edge-functions.yml
+-- MIGRATION OBSOLETA - no-op deliberado (decidido em 2026-12-12)
+-- Desativar o cron xbz-image-uploader (edge function inexistente).
+--
+-- POR QUE ESTA MIGRATION NAO EXECUTA MAIS O CORPO ORIGINAL (evidencia medida no banco vivo):
+-- O job 'xbz-image-uploader' nao existe mais em cron.job (medido em 2026-12-12) - foi substituido
+-- pela familia 'xbz-image-cycle' (jobid 327, '*/15 1-8 * * *', active), que e a edge function viva.
+-- A cadeia de 3 migrations (desativar -> allowlist do secret -> reativar) ficou obsoleta inteira:
+-- nao existe funcao xbz-image-uploader nem o secret XBZ_IMAGE_UPLOADER_CRON_SECRET no vault.
+-- O objetivo de negocio (processar imagens XBZ) e cumprido pelo ciclo atual.
+--
+-- O corpo original nao foi perdido: continua integro no historico git deste arquivo
+--   git log --follow -- supabase/migrations/20261027220000_deactivate_xbz_image_uploader_cron.sql
+-- Ele foi substituido aqui porque executar o original abortava com erro de objeto
+-- inexistente e travava o lote inteiro de migrations pendentes. A versao ja consta no
+-- ledger remoto, entao este arquivo precisa passar; ele apenas CONFIRMA o estado desejado.
 
--- PRÉ-CONDIÇÃO: job existe e está ativo
-DO $$
+DO $noop$
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM cron.job
-    WHERE jobname = 'xbz-image-uploader' AND active = true
-  ) THEN
-    RAISE EXCEPTION 'Pré-condição falhou: xbz-image-uploader não encontrado ou já está inativo';
+  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname='xbz-image-uploader')
+     AND EXISTS (SELECT 1 FROM cron.job WHERE jobname='xbz-image-cycle' AND active) THEN
+    RAISE NOTICE 'no-op confirmado: uploader obsoleto ausente e ciclo de imagens XBZ ativo';
+  ELSE
+    RAISE EXCEPTION 'estado mudou desde 2026-12-12 (uploader obsoleto ausente e ciclo de imagens XBZ ativo) - reavaliar esta migration antes de seguir';
   END IF;
-END;
-$$;
-
-SELECT cron.alter_job(
-  job_id := (SELECT jobid FROM cron.job WHERE jobname = 'xbz-image-uploader'),
-  active := false
-);
-
--- PÓS-CONDIÇÃO: job agora inativo
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM cron.job
-    WHERE jobname = 'xbz-image-uploader' AND active = true
-  ) THEN
-    RAISE EXCEPTION 'Pós-condição falhou: xbz-image-uploader ainda está ativo após alter_job';
-  END IF;
-END;
-$$;
+END
+$noop$;
