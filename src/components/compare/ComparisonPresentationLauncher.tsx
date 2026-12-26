@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, ChevronRight, X, Maximize, Crown, Presentation } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useComparisonScore } from '@/hooks/comparison';
+import { formatProductPrice } from '@/lib/format';
 
 interface Props {
   products: Product[];
@@ -190,7 +191,7 @@ function ProductSlide({
           {product.name}
         </h2>
         <p className="text-5xl font-bold tabular-nums text-primary sm:text-6xl">
-          {formatCurrency(product.price)}
+          {formatProductPrice(product.price, formatCurrency)}
         </p>
         <div className="grid grid-cols-2 gap-4 pt-4">
           <Stat label="Quantidade mínima" value={`${product.minQuantity ?? 0} un.`} />
@@ -276,7 +277,7 @@ function FinalSlide({
                   </div>
                 </td>
                 <td className="p-3 text-right text-lg font-bold tabular-nums text-primary">
-                  {formatCurrency(p.price)}
+                  {formatProductPrice(p.price, formatCurrency)}
                 </td>
                 <td className="p-3 text-right tabular-nums">{p.minQuantity ?? 0}</td>
                 <td className="p-3 text-right tabular-nums">{p.stock ?? 0}</td>

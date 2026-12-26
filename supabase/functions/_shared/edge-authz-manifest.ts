@@ -57,6 +57,8 @@ export interface AuthzEntry {
 export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // ---------------- Públicas por design ----------------
   "cors-audit": { category: "dev", rationale: "Auditoria CORS — dev only via shared-authorize" },
+  "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos - assinatura HMAC, recusa POST sem assinatura valida", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-despachante": { category: "public", rationale: "Despachante do barramento de eventos - chamado por cron, autentica por segredo compartilhado", enforcedBy: "custom", skipAnonBypassTest: true },
   "image-proxy": { category: "public", rationale: "Proxy de imagens (anti-hotlink CDN externos)" },
   "cnpj-lookup": { category: "public", rationale: "Lookup CNPJ via API pública" },
   "health-check": { category: "public", rationale: "Health endpoint para uptime monitors" },
@@ -69,6 +71,8 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "materials-api": { category: "public", rationale: "Catálogo de materiais público" },
   "product-webhook": { category: "public", rationale: "Webhook de produto — HMAC inline", enforcedBy: "custom", skipAnonBypassTest: true },
   "webhook-inbound": { category: "public", rationale: "Webhook inbound — assinatura HMAC", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos — assinatura HMAC, recusa POST sem assinatura válida", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-despachante": { category: "public", rationale: "Despachante do barramento — chamado só pelo cron com x-cron-secret conferido na RPC eventos_cron_valido; verify_jwt false", enforcedBy: "custom", skipAnonBypassTest: true },
   "semantic-search": { category: "public", rationale: "Busca semântica — rate-limited, sem dados sensíveis", skipAnonBypassTest: true },
   "detect-new-device": { category: "public", rationale: "Detecção de novo dispositivo no login" },
   "dropbox-list": { category: "public", rationale: "Listagem Dropbox — token público" },
@@ -135,6 +139,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "secrets-manager": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
   "connection-tester": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
   "github-credentials-test": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
+  "contract-check": { category: "dev", rationale: "Verificacao de contrato das bridges internas; authorize(requireRole: dev)", enforcedBy: "shared-authorize" },
   "external-db-inspect": { category: "dev", rationale: "is_dev() inline check", enforcedBy: "custom" },
   "rls-audit": { category: "dev", rationale: "Auditoria de RLS cria/apaga dados com service_role; authorize(dev) + validação server-side" },
   "rls-integration-tests": { category: "dev", rationale: "Testes RLS — dev/cron only", enforcedBy: "custom" },

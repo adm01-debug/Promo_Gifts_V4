@@ -86,7 +86,6 @@ export const DEFAULT_MODULES: ZoneCommandEntry[] = [
     hint: 'Conexões › Aba',
     keywords: ['supabase', 'postgres', 'db'],
   },
-  { zone: 'connections', label: 'Bitrix24', hint: 'Conexões › Aba', keywords: ['crm', 'bitrix'] },
   {
     zone: 'connections',
     label: 'Promo Champions',
