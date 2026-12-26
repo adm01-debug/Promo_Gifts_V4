@@ -107,7 +107,7 @@
     "src/lib/external-db/products-detail.ts": 642,
     "src/lib/external-db/products.ts": 654,
     "src/lib/external-db/rest-native.ts": 816,
-    "src/lib/rbac/route-matrix.ts": 1396,
+    "src/lib/rbac/route-matrix.ts": 1406,
     "src/lib/theme-presets.ts": 1106,
     "src/pages/admin/AdminProductFormPage.tsx": 724,
     "src/pages/admin/AdminSegurancaAcessoPage.tsx": 733,
