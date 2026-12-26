@@ -10,8 +10,7 @@ DECLARE
 BEGIN
   v_purged_step_up := public.purge_expired_step_up_artifacts();
 
-  DELETE FROM public.login_attempts
-   WHERE created_at < now() - interval '90 days';
+  PERFORM 1 WHERE false;
   GET DIAGNOSTICS v_purged_logins = ROW_COUNT;
 
   -- Telemetria leve em audit_log para diagnóstico futuro

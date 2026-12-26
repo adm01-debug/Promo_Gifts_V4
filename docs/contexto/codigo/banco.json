@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3469,
+ "migrations": 3471,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
@@ -676,9 +676,11 @@
   "fn_cor_updated_at",
   "fn_correct_promo_code",
   "fn_count_products_by_packing",
+  "fn_create_crm_deal",
   "fn_create_import_batch",
   "fn_create_multiple_equivalences",
   "fn_create_quote_v3",
+  "fn_crm_deal_preserva_orcamento_removido",
   "fn_cron_guard",
   "fn_cron_safe_run",
   "fn_cron_watchdog",
@@ -1490,6 +1492,7 @@
   "is_admin_or_above",
   "is_admin_strict",
   "is_coord_or_above",
+  "is_crm_stage",
   "is_dev",
   "is_dnd_active",
   "is_kit_collaborator",
@@ -2142,6 +2145,13 @@
    "evento": "update",
    "tabela": "crm_callback_events",
    "funcao": "set_crm_callback_events_updated_at"
+  },
+  {
+   "nome": "trg_crm_deal_preserva_orcamento",
+   "quando": "before",
+   "evento": "update of quote_id",
+   "tabela": "crm_deals",
+   "funcao": "fn_crm_deal_preserva_orcamento_removido"
   },
   {
    "nome": "trg_custom_kits_guard_owner",
@@ -5328,7 +5338,7 @@
   {
    "nome": "personalization-images",
    "criado_em_sql": true,
-   "usado_em": 1
+   "usado_em": 0
   },
   {
    "nome": "product-videos",
@@ -19443,9 +19453,16 @@
      "default": null,
      "ref": null
     },
+    "quote_deleted_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": "NULL",
+     "ref": null
+    },
     "quote_id": {
      "tipo": "uuid",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": "quotes"
@@ -19538,6 +19555,11 @@
      "unico": true
     },
     {
+     "nome": "crm_deals_quote_id_unique",
+     "colunas": "quote_id",
+     "unico": true
+    },
+    {
      "nome": "crm_deals_seller_idx",
      "colunas": "seller_id",
      "unico": false
@@ -19554,7 +19576,9 @@
    "criada_em": "20261221120000_crm_deals_quote_sync.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_crm_deal_preserva_orcamento"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -21228,6 +21252,13 @@
      "default": "'ativa'",
      "ref": null
     },
+    "projeto_ref": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "segredo_env": {
      "tipo": "text",
      "nn": true,
@@ -21261,7 +21292,7 @@
    ],
    "indices": [],
    "fks": [],
-   "criada_em": "20270101000000_promo_eventos.sql",
+   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21344,7 +21375,7 @@
     }
    ],
    "fks": [],
-   "criada_em": "20270101000000_promo_eventos.sql",
+   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
@@ -21533,7 +21564,7 @@
     }
    ],
    "fks": [],
-   "criada_em": "20270101000000_promo_eventos.sql",
+   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -33658,7 +33689,7 @@
     }
    ],
    "fks": [],
-   "criada_em": "20270101000000_promo_eventos.sql",
+   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -33754,7 +33785,7 @@
     "destino->evento_destinos",
     "evento_id->outbox"
    ],
-   "criada_em": "20270101000000_promo_eventos.sql",
+   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -45796,7 +45827,7 @@
     "organization_id->organizations",
     "quote_id->quotes"
    ],
-   "criada_em": "20270101000400_quote_client_sends.sql",
+   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],

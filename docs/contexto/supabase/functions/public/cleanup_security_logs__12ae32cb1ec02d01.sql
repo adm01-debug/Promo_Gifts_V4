@@ -12,14 +12,12 @@ DECLARE
   _ip_expired_deleted          int := 0;
 BEGIN
   WITH d AS (
-    DELETE FROM public.public_token_failures 
-    WHERE created_at < now() - INTERVAL '90 days' RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _token_failures_deleted FROM d;
 
   WITH d AS (
-    DELETE FROM public.bot_detection_log 
-    WHERE created_at < now() - INTERVAL '90 days' RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _bot_log_deleted FROM d;
 
@@ -28,17 +26,12 @@ BEGIN
 
   -- client_error: retenção agressiva de 7 dias (ruído de dev)
   WITH d AS (
-    DELETE FROM public.admin_audit_log 
-    WHERE action = 'client_error'
-      AND created_at < now() - INTERVAL '7 days'
-    RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _client_errors_deleted FROM d;
 
   WITH d AS (
-    DELETE FROM public.ip_access_control
-    WHERE expires_at IS NOT NULL AND expires_at < now() - INTERVAL '30 days'
-    RETURNING 1
+    SELECT 1 WHERE false
   )
   SELECT count(*) INTO _ip_expired_deleted FROM d;
 

@@ -4173,6 +4173,7 @@
    "src/integrations/supabase/client.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts",
+   "src/lib/security/file-validation.ts",
    "src/lib/supabase-untyped.ts"
   ],
   "src/components/admin/products/kit-components/ComponentForm.tsx": [
@@ -4275,6 +4276,7 @@
    "src/lib/crm-db.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts",
+   "src/lib/security/file-validation.ts",
    "src/lib/supabase-untyped.ts",
    "src/utils/br-schemas.ts",
    "src/utils/cnpj-errors.ts",
@@ -4992,6 +4994,7 @@
    "src/lib/crm-db.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/logger.ts",
+   "src/lib/security/file-validation.ts",
    "src/lib/supabase-untyped.ts",
    "src/utils/br-schemas.ts",
    "src/utils/cnpj-errors.ts",
@@ -5290,6 +5293,7 @@
    "src/integrations/supabase/client.ts",
    "src/lib/auth/is-duplicate-account-error.ts",
    "src/lib/logger.ts",
+   "src/lib/security/file-validation.ts",
    "src/lib/storage-assets.ts"
   ],
   "src/components/ai/AIChat.tsx": [
@@ -6137,6 +6141,7 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/table.tsx",
    "src/lib/comparison-utils.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/stores/useComparisonStore.ts",
    "src/types/product-catalog.ts"
@@ -6146,6 +6151,7 @@
    "src/components/ui/button.tsx",
    "src/hooks/comparison/index.ts",
    "src/lib/comparison-utils.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/types/product-catalog.ts"
   ],
@@ -6161,6 +6167,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/hooks/comparison/index.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/types/product-catalog.ts"
   ],
@@ -6264,6 +6271,15 @@
    "src/lib/variant-matching.ts",
    "src/utils/image-utils.ts",
    "src/utils/imageProxy.ts"
+  ],
+  "src/components/crm/CrmDealCreateDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/hooks/crm/useCrmDeals.ts",
+   "src/types/crmDeals.ts"
   ],
   "src/components/dashboard/DraggableDashboard.tsx": [
    "src/components/ui/button.tsx",
@@ -8239,6 +8255,7 @@
    "src/components/mockup/MultiAreaManager.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
+   "src/lib/security/file-validation.ts",
    "src/lib/utils.ts"
   ],
   "src/components/mockup/ArtFileUpload.tsx": [
@@ -8392,6 +8409,7 @@
    "src/components/ui/input.tsx",
    "src/hooks/common/index.ts",
    "src/hooks/products/index.ts",
+   "src/lib/format.ts",
    "src/utils/image-utils.ts"
   ],
   "src/components/mockup/MockupResultCard.tsx": [
@@ -10009,6 +10027,7 @@
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/hooks/products/index.ts",
+   "src/lib/format.ts",
    "src/lib/utils.ts",
    "src/utils/image-utils.ts"
   ],
@@ -10608,6 +10627,7 @@
    "src/hooks/ui/index.ts",
    "src/lib/edge/safeInvokeCall.ts",
    "src/lib/logger.ts",
+   "src/lib/security/file-validation.ts",
    "src/lib/security/sanitize-message.ts"
   ],
   "src/components/search/VoiceSearchOverlay.tsx": [
@@ -11696,7 +11716,8 @@
    "src/lib/db/postgrest.ts"
   ],
   "src/hooks/admin/useProductVisualSearch.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/security/file-validation.ts"
   ],
   "src/hooks/admin/usePublicContract.ts": [
    "src/lib/supabase-untyped.ts"
@@ -12437,6 +12458,7 @@
    "src/integrations/supabase/types.ts",
    "src/lib/db/postgrest.ts",
    "src/lib/magic-up/batch-outcome.ts",
+   "src/lib/security/file-validation.ts",
    "src/pages/magic-up/magicUpStrategy.ts",
    "src/types/crm.ts"
   ],
@@ -12779,6 +12801,7 @@
    "src/hooks/products/index.ts"
   ],
   "src/hooks/mockup/useMockupGenerator.ts": [
+   "src/components/mockup/AreaCard.tsx",
    "src/components/mockup/ArtFileUpload.tsx",
    "src/components/mockup/MockupConfigPanel.tsx",
    "src/components/mockup/MockupProductSelector.tsx",
@@ -12802,6 +12825,7 @@
    "src/hooks/simulation/index.ts",
    "src/lib/image-converter.ts",
    "src/lib/logger.ts",
+   "src/lib/security/file-validation.ts",
    "src/utils/image-utils.ts"
   ],
   "src/hooks/mockup/useMockupImageUrl.ts": [
@@ -13277,6 +13301,9 @@
   ],
   "src/hooks/products/useProductsWithoutProperties.ts": [
    "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/products/usePublicationHolds.ts": [
+   "src/lib/supabase-untyped.ts"
   ],
   "src/hooks/products/usePublicoAlvoOptions.ts": [
    "src/lib/db/postgrest.ts",
@@ -15431,6 +15458,16 @@
    "src/components/ui/skeleton.tsx",
    "src/hooks/admin/useNoveltiesPipeline.ts"
   ],
+  "src/pages/admin/AdminPortaoPublicacaoPage.tsx": [
+   "src/components/seo/PageSEO.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/products/usePublicationHolds.ts"
+  ],
   "src/pages/admin/AdminProductFormPage.tsx": [
    "src/components/admin/products/ProductFormFullscreen.tsx",
    "src/components/admin/products/ProductFormSchema.ts",
@@ -16361,6 +16398,7 @@
   ],
   "src/pages/crm/CrmDealsPage.tsx": [
    "src/components/common/EmptyState.tsx",
+   "src/components/crm/CrmDealCreateDialog.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -17832,6 +17870,7 @@
    "src/lib/edge/safeInvokeCall.ts",
    "src/lib/format.ts",
    "src/lib/logger.ts",
+   "src/lib/security/file-validation.ts",
    "src/lib/utils.ts",
    "src/utils/image-utils.ts"
   ],
@@ -17937,6 +17976,7 @@
    "src/pages/admin/AdminLoginAttemptsPage.tsx",
    "src/pages/admin/AdminMigracaoPapeisPage.tsx",
    "src/pages/admin/AdminNovidadesPipelinePage.tsx",
+   "src/pages/admin/AdminPortaoPublicacaoPage.tsx",
    "src/pages/admin/AdminProductFormPage.tsx",
    "src/pages/admin/AdminProdutosSemFotoPage.tsx",
    "src/pages/admin/AdminPromessasFornecedorPage.tsx",

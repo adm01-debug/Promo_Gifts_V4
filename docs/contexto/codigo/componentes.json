@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1481,
+ "total": 1483,
  "orfaos": 130,
  "nomes_duplicados": {
   "AdminTemplatesManager": [
@@ -4521,7 +4521,7 @@
     "ImageUploadButton"
    ],
    "export_default": null,
-   "linhas": 205,
+   "linhas": 203,
    "dominio": "components/admin",
    "hooks_locais": [
     "useSignedPersonalizationImageUrl"
@@ -9195,7 +9195,7 @@
     "CompareTableView"
    ],
    "export_default": null,
-   "linhas": 487,
+   "linhas": 498,
    "dominio": "components/compare",
    "hooks_locais": [],
    "tabelas": [],
@@ -9209,7 +9209,7 @@
     "ComparisonDuelView"
    ],
    "export_default": null,
-   "linhas": 194,
+   "linhas": 203,
    "dominio": "components/compare",
    "hooks_locais": [
     "useComparisonScore"
@@ -9241,7 +9241,7 @@
     "ComparisonPresentationLauncher"
    ],
    "export_default": null,
-   "linhas": 295,
+   "linhas": 296,
    "dominio": "components/compare",
    "hooks_locais": [
     "useComparisonScore"
@@ -9495,6 +9495,22 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/crm/CrmDealCreateDialog.tsx",
+   "exports": [
+    "CrmDealCreateDialog"
+   ],
+   "export_default": null,
+   "linhas": 222,
+   "dominio": "components/crm",
+   "hooks_locais": [
+    "useCreateCrmDeal"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -13376,17 +13392,19 @@
     "AreaCard",
     "LOGO_ALLOWED_EXTENSIONS",
     "LOGO_ALLOWED_TYPES",
+    "LOGO_FORMATOS",
     "LOGO_FORMAT_ERROR",
     "LOGO_MAX_BYTES",
+    "LOGO_MAX_MB",
     "LOGO_SIZE_ERROR"
    ],
    "export_default": null,
-   "linhas": 255,
+   "linhas": 268,
    "dominio": "components/mockup",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -13717,7 +13735,7 @@
     "MockupProductSelector"
    ],
    "export_default": null,
-   "linhas": 490,
+   "linhas": 491,
    "dominio": "components/mockup",
    "hooks_locais": [
     "useDebounce",
@@ -16622,7 +16640,7 @@
     "QuoteBuilderProductSearch"
    ],
    "export_default": null,
-   "linhas": 249,
+   "linhas": 250,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17706,7 +17724,7 @@
     "VisualSearchButton"
    ],
    "export_default": null,
-   "linhas": 285,
+   "linhas": 278,
    "dominio": "components/search",
    "hooks_locais": [
     "useToast"
@@ -17984,7 +18002,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 167,
+   "usado_por": 168,
    "orfao": false
   },
   {
@@ -18866,7 +18884,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 601,
+   "usado_por": 602,
    "orfao": false
   },
   {
@@ -18901,7 +18919,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 794,
+   "usado_por": 796,
    "orfao": false
   },
   {
@@ -18935,7 +18953,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 462,
+   "usado_por": 463,
    "orfao": false
   },
   {
@@ -19125,7 +19143,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 167,
+   "usado_por": 168,
    "orfao": false
   },
   {
@@ -19284,7 +19302,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 333,
+   "usado_por": 334,
    "orfao": false
   },
   {
@@ -19312,7 +19330,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 171,
+   "usado_por": 172,
    "orfao": false
   },
   {
@@ -19454,7 +19472,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 177,
+   "usado_por": 179,
    "orfao": false
   },
   {
@@ -19562,7 +19580,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 308,
+   "usado_por": 309,
    "orfao": false
   },
   {
@@ -19658,7 +19676,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 92,
+   "usado_por": 93,
    "orfao": false
   },
   {
@@ -20655,6 +20673,22 @@
     "useNoveltiesStats",
     "useNoveltyHealth",
     "useNoveltySetFlags"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/admin/AdminPortaoPublicacaoPage.tsx",
+   "exports": [
+    "AdminPortaoPublicacaoPage"
+   ],
+   "export_default": "AdminPortaoPublicacaoPage",
+   "linhas": 204,
+   "dominio": "pages/admin",
+   "hooks_locais": [
+    "usePublicationHolds"
    ],
    "tabelas": [],
    "edges": [],
@@ -21893,7 +21927,7 @@
     "CrmDealDetailPage"
    ],
    "export_default": "CrmDealDetailPage",
-   "linhas": 417,
+   "linhas": 419,
    "dominio": "pages/crm",
    "hooks_locais": [
     "useCrmDeal",
@@ -21910,7 +21944,7 @@
     "CrmDealsPage"
    ],
    "export_default": "CrmDealsPage",
-   "linhas": 357,
+   "linhas": 361,
    "dominio": "pages/crm",
    "hooks_locais": [
     "useCrmDeals"

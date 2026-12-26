@@ -160460,7 +160460,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.cleanup_webhook_logs()",
           "database": "postgres",
           "jobid": 332,
@@ -160514,7 +160514,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "\n        DELETE FROM public.app_vitals\n        WHERE created_at < now() - interval '30 days';\n      ",
           "database": "postgres",
           "jobid": 437,
@@ -160649,7 +160649,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT net.http_post(url:='https://doufsxqlfjyuvxuezpln.supabase.co/functions/v1/cleanup-notifications',headers:=jsonb_build_object('Content-Type','application/json','x-cron-secret',public.get_edge_function_secret('CRON_SECRET')),body:='{\"trigger\":\"cron\"}'::jsonb,timeout_milliseconds:=55000)",
           "database": "postgres",
           "jobid": 547,
@@ -160685,7 +160685,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "DELETE FROM public.image_backfill_queue\n     WHERE status = 'skipped'\n       AND created_at < NOW() - INTERVAL '48 hours'\n       AND (\n         (task = 'content_hash' AND EXISTS (\n           SELECT 1 FROM product_images pi WHERE pi.id = image_backfill_queue.product_image_id AND pi.content_hash IS NOT NULL))\n         OR (task = 'blurhash' AND EXISTS (\n           SELECT 1 FROM product_images pi WHERE pi.id = image_backfill_queue.product_image_id AND pi.blurhash IS NOT NULL))\n         OR (task = 'reupload' AND EXISTS (\n           SELECT 1 FROM product_images pi WHERE pi.id = image_backfill_queue.product_image_id AND pi.cf_sync_status = 'verified'))\n       )",
           "database": "postgres",
           "jobid": 551,
@@ -160721,7 +160721,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT * FROM public.fn_cleanup_webhook_dispatcher_log();",
           "database": "postgres",
           "jobid": 557,
@@ -160775,7 +160775,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "\n        DELETE FROM public.kill_switch_hits \n        WHERE occurred_at < now() - interval '30 days';\n      ",
           "database": "postgres",
           "jobid": 564,
@@ -160838,7 +160838,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": " SELECT * FROM public.magazine_cleanup_all(); ",
           "database": "postgres",
           "jobid": 571,
@@ -160919,7 +160919,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "delete from public.pipeline_run_log where started_at < now() - interval '30 days';",
           "database": "postgres",
           "jobid": 580,
@@ -161234,7 +161234,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.fn_cron_safe_run(9008001::bigint, $q$DELETE FROM public.frontend_telemetry WHERE ctid IN (SELECT ctid FROM public.frontend_telemetry WHERE created_at < now() - interval '30 days' LIMIT 100000)$q$, 55000, 'telemetry-retention');",
           "database": "postgres",
           "jobid": 617,
@@ -161369,7 +161369,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "DELETE FROM public.ci_vitality_snapshots WHERE checked_at < now() - interval '30 days'; DELETE FROM public.ci_vitality_alerts WHERE resolvido_em IS NOT NULL AND resolvido_em < now() - interval '90 days';",
           "database": "postgres",
           "jobid": 766,
@@ -167137,7 +167137,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8366f13140fef2d5",
+        "definition_sha": "ef81ed17630edde2",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -167340,7 +167340,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "65e4cf1d02a90041",
+        "definition_sha": "970ef376b10309bb",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -168498,7 +168498,7 @@
         ],
         "definition": null,
         "definition_sha": "cc8dec253c6e3906",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -169579,6 +169579,10 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20270101000000_promo_eventos.sql",
               "hits": 1
             },
@@ -169591,7 +169595,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.eventos_republicar_sem_destino",
@@ -169757,11 +169761,15 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20270101000000_promo_eventos.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -169794,9 +169802,13 @@
             {
               "file": "supabase/functions/_shared/promo-tarefas/eventos.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -173318,7 +173330,7 @@
         ],
         "definition": null,
         "definition_sha": "f8beb17dfdff8b13",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -175676,7 +175688,7 @@
         ],
         "definition": null,
         "definition_sha": "70a25020a29f477b",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -176490,7 +176502,7 @@
         ],
         "definition": null,
         "definition_sha": "e264cee2d9040d69",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -183191,7 +183203,7 @@
         ],
         "definition": null,
         "definition_sha": "44c92b3732264091",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -183262,7 +183274,7 @@
         ],
         "definition": null,
         "definition_sha": "a5ca446057a2d0b3",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -183327,7 +183339,7 @@
         ],
         "definition": null,
         "definition_sha": "3765fb9632fbd44c",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -183362,7 +183374,7 @@
         ],
         "definition": null,
         "definition_sha": "9da53b1088ba5a8e",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -183399,7 +183411,7 @@
         ],
         "definition": null,
         "definition_sha": "6dcba81ccd3c06ca",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -184581,7 +184593,7 @@
         ],
         "definition": null,
         "definition_sha": "c80d66b8d84c7c64",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -184632,7 +184644,7 @@
         ],
         "definition": null,
         "definition_sha": "90162fe8acf504d3",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -195975,7 +195987,7 @@
           "search_path=public, extensions"
         ],
         "definition": null,
-        "definition_sha": "5d0029944ce4d36b",
+        "definition_sha": "79da385e0729b4c8",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -207875,7 +207887,7 @@
         ],
         "definition": null,
         "definition_sha": "951815a902c25928",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -210639,7 +210651,7 @@
         ],
         "definition": null,
         "definition_sha": "1120e72bc5e0dc25",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -214934,7 +214946,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 155,
+          "code_total_files": 156,
           "cron": [],
           "db": [
             "public.admin_health_check_gravacao",
@@ -215256,7 +215268,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 44,
+          "code_total_files": 46,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -216267,7 +216279,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 65,
+          "code_total_files": 66,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -220991,7 +221003,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8850868761d220a6",
+        "definition_sha": "4904f7f95c5cbecc",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -222040,11 +222052,15 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20270101000400_quote_client_sends.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -230202,7 +230218,7 @@
               "hits": 4
             }
           ],
-          "code_total_files": 35,
+          "code_total_files": 36,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -231373,6 +231389,265 @@
           "privileges": "SELECT",
           "schema": "public",
           "table": "products"
+        },
+        {
+          "column": "created_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "net_change",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "product_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "restock_count",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "restock_detected",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "restock_quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "restock_zero_to_positive",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "stock_close",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "stock_max",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "stock_min",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "stock_open",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "summary_date",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "supplier_branch_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "supplier_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "sync_count",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "units_depleted",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "units_restocked",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "variant_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "variant_supplier_source_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_daily_summary"
+        },
+        {
+          "column": "captured_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "change_type",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "product_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_main_delta",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_main_new",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_main_old",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_other_delta",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_other_new",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_other_old",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_total_new",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "stock_total_old",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "supplier_branch_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "supplier_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "sync_source",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "variant_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
+        },
+        {
+          "column": "variant_supplier_source_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "stock_snapshots"
         },
         {
           "column": "feito",
@@ -238074,7 +238349,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "REFERENCES, SELECT, TRIGGER",
+          "privileges": "REFERENCES, TRIGGER",
           "schema": "public",
           "table": "stock_daily_summary"
         },
@@ -238110,7 +238385,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "REFERENCES, SELECT, TRIGGER",
+          "privileges": "REFERENCES, TRIGGER",
           "schema": "public",
           "table": "stock_snapshots"
         },
@@ -286173,6 +286448,11 @@
         "version": "20261227190000"
       },
       {
+        "name": "pausa_rotinas_de_expurgo",
+        "statements": null,
+        "version": "20261227230000"
+      },
+      {
         "name": "promo_acessos",
         "statements": null,
         "version": "20261231100000"
@@ -286211,6 +286491,11 @@
         "name": "perf_rls_auth_uid_16_policies_vivas",
         "statements": null,
         "version": "20270102090000"
+      },
+      {
+        "name": "fecha_rpc_de_segredo_e_custo_no_estoque",
+        "statements": null,
+        "version": "20270102140000"
       }
     ],
     "policies": [

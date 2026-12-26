@@ -3454,7 +3454,7 @@
    "nome": "secure-upload",
    "entrada": "supabase/functions/secure-upload/index.ts",
    "arquivos": 1,
-   "linhas": 406,
+   "linhas": 413,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3482,7 +3482,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 2
+   "testes": 3
   },
   {
    "nome": "semantic-search",

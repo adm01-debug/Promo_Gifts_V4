@@ -7,8 +7,7 @@ AS $function$
 DECLARE
     v_deleted_count INTEGER;
 BEGIN
-    DELETE FROM public.system_logs
-    WHERE created_at < NOW() - (p_days_to_keep || ' days')::INTERVAL;
+    PERFORM 1 WHERE false;
     
     GET DIAGNOSTICS v_deleted_count = ROW_COUNT;
     

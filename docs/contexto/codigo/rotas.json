@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 179,
+  "urls": 180,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 225,
-  "lazy": 229
+  "itens_menu": 227,
+  "lazy": 230
  },
  "urls": [
   {
@@ -88,6 +88,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -441,6 +442,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -831,7 +833,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 588
+   "arquivos_puxados": 589
   },
   {
    "protegida": false,
@@ -1262,6 +1264,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -1565,6 +1568,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -1886,7 +1890,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 435
+   "arquivos_puxados": 436
   },
   {
    "protegida": false,
@@ -2000,6 +2004,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -2322,6 +2327,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -2673,7 +2679,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 530
+   "arquivos_puxados": 531
   },
   {
    "protegida": false,
@@ -3196,6 +3202,7 @@
     "useContextualSuggestions",
     "useCopywritingCategoryIds",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -3604,6 +3611,7 @@
     "useContextualSuggestions",
     "useCopywritingCategoryIds",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -4139,6 +4147,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -4492,6 +4501,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -4894,7 +4904,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 638
+   "arquivos_puxados": 639
   },
   {
    "protegida": true,
@@ -5259,6 +5269,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCredentialsSourceFilter",
@@ -5604,6 +5615,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCredentialsSourceFilter",
@@ -5997,7 +6009,7 @@
     "switch",
     "toolbar"
    ],
-   "arquivos_puxados": 600
+   "arquivos_puxados": 601
   },
   {
    "protegida": true,
@@ -6107,6 +6119,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -6411,6 +6424,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -6734,7 +6748,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 448
+   "arquivos_puxados": 449
   },
   {
    "protegida": true,
@@ -7375,6 +7389,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -7678,6 +7693,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -7999,7 +8015,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 437
+   "arquivos_puxados": 438
   },
   {
    "protegida": true,
@@ -8078,6 +8094,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -8393,6 +8410,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -8727,7 +8745,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 443
+   "arquivos_puxados": 444
   },
   {
    "protegida": true,
@@ -9629,6 +9647,48 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 16
+  },
+  {
+   "protegida": true,
+   "wrappers": [],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/portao-publicacao",
+   "componente": "AdminPortaoPublicacaoPage",
+   "arquivo": "src/pages/admin/AdminPortaoPublicacaoPage.tsx",
+   "definida_em": "src/routes/admin-routes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useCallback",
+    "useContext",
+    "useEffect",
+    "useLayoutEffect",
+    "useMemo",
+    "useOverlayInteractivity",
+    "usePublicationHolds",
+    "useQuery",
+    "useState",
+    "useTheme"
+   ],
+   "hooks_locais": [
+    "useOverlayInteractivity",
+    "usePublicationHolds",
+    "useTheme"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alertdialog",
+    "dialog",
+    "listbox",
+    "menu"
+   ],
+   "arquivos_puxados": 23
   },
   {
    "protegida": true,
@@ -11731,6 +11791,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -12076,6 +12137,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -12456,7 +12518,7 @@
     "supervisor",
     "vendedor"
    ],
-   "arquivos_puxados": 583
+   "arquivos_puxados": 584
   },
   {
    "protegida": true,
@@ -12519,7 +12581,7 @@
     "menu",
     "vendedor"
    ],
-   "arquivos_puxados": 53
+   "arquivos_puxados": 54
   },
   {
    "protegida": true,
@@ -12648,6 +12710,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCostPriceCoverage",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -12956,6 +13019,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCostPriceCoverage",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -13282,7 +13346,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 442
+   "arquivos_puxados": 443
   },
   {
    "protegida": true,
@@ -13359,6 +13423,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -13663,6 +13728,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -13986,7 +14052,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 438
+   "arquivos_puxados": 439
   },
   {
    "protegida": true,
@@ -14470,6 +14536,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -14774,6 +14841,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -15095,7 +15163,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 439
+   "arquivos_puxados": 440
   },
   {
    "protegida": false,
@@ -15256,6 +15324,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -15563,6 +15632,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -15890,7 +15960,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 458
+   "arquivos_puxados": 459
   },
   {
    "protegida": false,
@@ -15967,6 +16037,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -16279,6 +16350,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -16608,7 +16680,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 468
+   "arquivos_puxados": 469
   },
   {
    "protegida": false,
@@ -16686,6 +16758,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -16994,6 +17067,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -17320,7 +17394,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 455
+   "arquivos_puxados": 456
   },
   {
    "protegida": false,
@@ -17339,6 +17413,7 @@
     "useClientBrandSignals",
     "useClientTopProducts",
     "useColorSystem",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -17381,6 +17456,7 @@
     "useClientBrandSignals",
     "useClientTopProducts",
     "useColorSystem",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -17542,6 +17618,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -17857,6 +17934,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -18191,7 +18269,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 463
+   "arquivos_puxados": 464
   },
   {
    "protegida": false,
@@ -18272,6 +18350,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -18615,6 +18694,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -18983,7 +19063,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 539
+   "arquivos_puxados": 540
   },
   {
    "protegida": false,
@@ -19159,6 +19239,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -19474,6 +19555,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -19805,7 +19887,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 474
+   "arquivos_puxados": 475
   },
   {
    "protegida": false,
@@ -19845,6 +19927,7 @@
    "redireciona": null,
    "hooks": [
     "useCallback",
+    "useCreateCrmDeal",
     "useCrmDeal",
     "useCrmDeals",
     "useEffect",
@@ -19854,9 +19937,11 @@
     "useOverlayInteractivity",
     "useQueryClient",
     "useSearchParams",
+    "useState",
     "useUpdateCrmDealStage"
    ],
    "hooks_locais": [
+    "useCreateCrmDeal",
     "useCrmDeal",
     "useCrmDeals",
     "useOverlayInteractivity",
@@ -19877,7 +19962,7 @@
     "listbox",
     "menu"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 28
   },
   {
    "protegida": false,
@@ -19894,6 +19979,7 @@
    "hooks": [
     "useCallback",
     "useContext",
+    "useCreateCrmDeal",
     "useCrmDeal",
     "useCrmDeals",
     "useEffect",
@@ -19906,6 +19992,7 @@
     "useUpdateCrmDealStage"
    ],
    "hooks_locais": [
+    "useCreateCrmDeal",
     "useCrmDeal",
     "useCrmDeals",
     "useOverlayInteractivity",
@@ -20005,6 +20092,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -20328,6 +20416,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -20680,7 +20769,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 545
+   "arquivos_puxados": 546
   },
   {
    "protegida": false,
@@ -20792,6 +20881,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -21109,6 +21199,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -21448,7 +21539,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 469
+   "arquivos_puxados": 470
   },
   {
    "protegida": false,
@@ -21530,6 +21621,7 @@
     "useContextualSuggestions",
     "useCountUp",
     "useCoverageStats",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -21889,6 +21981,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -22282,7 +22375,7 @@
     "supervisor",
     "table"
    ],
-   "arquivos_puxados": 570
+   "arquivos_puxados": 571
   },
   {
    "protegida": false,
@@ -22359,6 +22452,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -22662,6 +22756,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -22983,7 +23078,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 435
+   "arquivos_puxados": 436
   },
   {
    "protegida": false,
@@ -23064,6 +23159,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -23405,6 +23501,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -23776,7 +23873,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 545
+   "arquivos_puxados": 546
   },
   {
    "protegida": false,
@@ -23863,6 +23960,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -24181,6 +24279,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -24515,7 +24614,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 486
+   "arquivos_puxados": 487
   },
   {
    "protegida": false,
@@ -24599,6 +24698,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -24911,6 +25011,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -25239,7 +25340,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 447
+   "arquivos_puxados": 448
   },
   {
    "protegida": false,
@@ -25345,6 +25446,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -25697,6 +25799,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -26086,7 +26189,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 578
+   "arquivos_puxados": 579
   },
   {
    "protegida": false,
@@ -26220,6 +26323,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -26548,6 +26652,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -26896,7 +27001,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 488
+   "arquivos_puxados": 489
   },
   {
    "protegida": false,
@@ -27643,6 +27748,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -27946,6 +28052,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -28273,7 +28380,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 458
+   "arquivos_puxados": 459
   },
   {
    "protegida": false,
@@ -28350,6 +28457,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -28653,6 +28761,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -28974,7 +29083,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 440
+   "arquivos_puxados": 441
   },
   {
    "protegida": false,
@@ -29208,6 +29317,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -29524,6 +29634,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -29864,7 +29975,7 @@
     "supervisor",
     "user"
    ],
-   "arquivos_puxados": 493
+   "arquivos_puxados": 494
   },
   {
    "protegida": false,
@@ -29941,6 +30052,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -30244,6 +30356,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -30565,7 +30678,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 438
+   "arquivos_puxados": 439
   },
   {
    "protegida": false,
@@ -30668,6 +30781,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -31007,6 +31121,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -31376,7 +31491,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 532
+   "arquivos_puxados": 533
   },
   {
    "protegida": false,
@@ -31462,6 +31577,7 @@
     "useContextualSuggestions",
     "useConvertQuoteToOrder",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -31839,6 +31955,7 @@
     "useContextualSuggestions",
     "useConvertQuoteToOrder",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -32256,7 +32373,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 708
+   "arquivos_puxados": 709
   },
   {
    "protegida": false,
@@ -32340,6 +32457,7 @@
     "useContext",
     "useContextualSuggestions",
     "useConvertQuoteToOrder",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -32681,6 +32799,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useConvertQuoteToOrder",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -33059,7 +33178,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 609
+   "arquivos_puxados": 610
   },
   {
    "protegida": false,
@@ -33144,6 +33263,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -33506,6 +33626,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -33902,7 +34023,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 621
+   "arquivos_puxados": 622
   },
   {
    "protegida": false,
@@ -33981,6 +34102,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -34302,6 +34424,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -34650,7 +34773,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 522
+   "arquivos_puxados": 523
   },
   {
    "protegida": false,
@@ -34761,6 +34884,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -35084,6 +35208,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -35431,7 +35556,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 520
   },
   {
    "protegida": false,
@@ -35517,6 +35642,7 @@
     "useContextualSuggestions",
     "useConvertQuoteToOrder",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -35894,6 +36020,7 @@
     "useContextualSuggestions",
     "useConvertQuoteToOrder",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -36311,7 +36438,7 @@
     "tablist",
     "toolbar"
    ],
-   "arquivos_puxados": 708
+   "arquivos_puxados": 709
   },
   {
    "protegida": false,
@@ -36394,6 +36521,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -36756,6 +36884,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -37152,7 +37281,7 @@
     "tab",
     "tablist"
    ],
-   "arquivos_puxados": 621
+   "arquivos_puxados": 622
   },
   {
    "protegida": false,
@@ -37466,6 +37595,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -37827,6 +37957,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -38227,7 +38358,7 @@
     "supervisor",
     "switch"
    ],
-   "arquivos_puxados": 599
+   "arquivos_puxados": 600
   },
   {
    "protegida": false,
@@ -38308,6 +38439,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -38660,6 +38792,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -39049,7 +39182,7 @@
     "tablist",
     "tooltip"
    ],
-   "arquivos_puxados": 578
+   "arquivos_puxados": 579
   },
   {
    "protegida": false,
@@ -39315,6 +39448,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -39619,6 +39753,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -39943,7 +40078,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 437
+   "arquivos_puxados": 438
   },
   {
    "protegida": false,
@@ -40024,6 +40159,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -40366,6 +40502,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -40740,7 +40877,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 541
+   "arquivos_puxados": 542
   },
   {
    "protegida": false,
@@ -41152,6 +41289,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -41480,6 +41618,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -41839,7 +41978,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 548
+   "arquivos_puxados": 549
   },
   {
    "protegida": false,
@@ -41916,6 +42055,7 @@
     "useConsecutiveFailures",
     "useContext",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -42219,6 +42359,7 @@
     "useConnectionsOverviewFilters",
     "useConsecutiveFailures",
     "useContextualSuggestions",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -42540,7 +42681,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 459
+   "arquivos_puxados": 460
   },
   {
    "protegida": false,
@@ -42619,6 +42760,7 @@
     "useContext",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -42943,6 +43085,7 @@
     "useConsecutiveFailures",
     "useContextualSuggestions",
     "useCountUp",
+    "useCreateCrmDeal",
     "useCreateRamoAtividade",
     "useCreateSegmento",
     "useCrmCompanies",
@@ -43292,7 +43435,7 @@
     "status",
     "supervisor"
    ],
-   "arquivos_puxados": 475
+   "arquivos_puxados": 476
   },
   {
    "protegida": false,
@@ -44073,7 +44216,7 @@
    "resolve_para": "src/pages/admin/AdminColaboradoresPage.tsx"
   },
   {
-   "rotulo": "Coleção compartilhada por link (público)",
+   "rotulo": "Colecao publica por token",
    "destino": "/colecao-publica/:token",
    "grupo": null,
    "papeis": [],
@@ -44217,6 +44360,24 @@
    "resolve_para": null
   },
   {
+   "rotulo": "CRM - Negocio",
+   "destino": "/crm/negocios/:dealId",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/crm/CrmDealDetailPage.tsx"
+  },
+  {
+   "rotulo": "CRM - Negocios",
+   "destino": "/crm/negocios",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/crm/CrmDealsPage.tsx"
+  },
+  {
    "rotulo": "CRM de Clientes",
    "destino": "clients",
    "grupo": null,
@@ -44224,15 +44385,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/hooks/ui/useOnboarding.ts",
    "resolve_para": null
-  },
-  {
-   "rotulo": "CRM interno — lista de negócios (substituto do Bitrix24)",
-   "destino": "/crm/negocios",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/crm/CrmDealsPage.tsx"
   },
   {
    "rotulo": "Curva ABC",
@@ -44631,15 +44783,6 @@
    "resolve_para": null
   },
   {
-   "rotulo": "Kit de demonstração compartilhado por link (público)",
-   "destino": "/kit/:token",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/lib/rbac/route-matrix.ts",
-   "resolve_para": "src/pages/kits/PublicKitPage.tsx"
-  },
-  {
    "rotulo": "Kit Maker",
    "destino": "/montar-kit",
    "grupo": null,
@@ -44647,6 +44790,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/SidebarReorganized.tsx",
    "resolve_para": null
+  },
+  {
+   "rotulo": "Kit publico por token",
+   "destino": "/kit/:token",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/kits/PublicKitPage.tsx"
   },
   {
    "rotulo": "Kit Templates · Métricas",
@@ -45043,6 +45195,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/lib/rbac/route-matrix.ts",
    "resolve_para": "src/pages/quotes/PublicQuoteApprovalPage.tsx"
+  },
+  {
+   "rotulo": "Portão de publicação",
+   "destino": "/admin/portao-publicacao",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/lib/rbac/route-matrix.ts",
+   "resolve_para": "src/pages/admin/AdminPortaoPublicacaoPage.tsx"
   },
   {
    "rotulo": "Preços por Tiragem",
@@ -45724,6 +45885,7 @@
   "AdminLoginAttemptsPage": "src/pages/admin/AdminLoginAttemptsPage.tsx",
   "AdminMigracaoPapeisPage": "src/pages/admin/AdminMigracaoPapeisPage.tsx",
   "AdminNovidadesPipelinePage": "src/pages/admin/AdminNovidadesPipelinePage.tsx",
+  "AdminPortaoPublicacaoPage": "src/pages/admin/AdminPortaoPublicacaoPage.tsx",
   "AdminProductFormPage": "src/pages/admin/AdminProductFormPage.tsx",
   "AdminProdutosSemFotoPage": "src/pages/admin/AdminProdutosSemFotoPage.tsx",
   "AdminPromessasFornecedorPage": "src/pages/admin/AdminPromessasFornecedorPage.tsx",

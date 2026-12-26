@@ -887,13 +887,13 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.step_up_tokens | authenticated | DELETE, REFERENCES, SELECT, TRIGGER |
 | public.step_up_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.stock_daily_summary | anon | REFERENCES, TRIGGER |
-| public.stock_daily_summary | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.stock_daily_summary | authenticated | REFERENCES, TRIGGER |
 | public.stock_daily_summary | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.stock_notes | anon | REFERENCES, TRIGGER |
 | public.stock_notes | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.stock_notes | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.stock_snapshots | anon | REFERENCES, TRIGGER |
-| public.stock_snapshots | authenticated | REFERENCES, SELECT, TRIGGER |
+| public.stock_snapshots | authenticated | REFERENCES, TRIGGER |
 | public.stock_snapshots | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.stock_snapshots_archive | authenticated | SELECT |
 | public.stock_snapshots_archive | service_role | SELECT |
@@ -1620,6 +1620,43 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.products.id | anon | SELECT |
 | public.products.is_active | anon | SELECT |
 | public.products.is_deleted | anon | SELECT |
+| public.stock_daily_summary.created_at | authenticated | SELECT |
+| public.stock_daily_summary.id | authenticated | SELECT |
+| public.stock_daily_summary.net_change | authenticated | SELECT |
+| public.stock_daily_summary.product_id | authenticated | SELECT |
+| public.stock_daily_summary.restock_count | authenticated | SELECT |
+| public.stock_daily_summary.restock_detected | authenticated | SELECT |
+| public.stock_daily_summary.restock_quantity | authenticated | SELECT |
+| public.stock_daily_summary.restock_zero_to_positive | authenticated | SELECT |
+| public.stock_daily_summary.stock_close | authenticated | SELECT |
+| public.stock_daily_summary.stock_max | authenticated | SELECT |
+| public.stock_daily_summary.stock_min | authenticated | SELECT |
+| public.stock_daily_summary.stock_open | authenticated | SELECT |
+| public.stock_daily_summary.summary_date | authenticated | SELECT |
+| public.stock_daily_summary.supplier_branch_id | authenticated | SELECT |
+| public.stock_daily_summary.supplier_id | authenticated | SELECT |
+| public.stock_daily_summary.sync_count | authenticated | SELECT |
+| public.stock_daily_summary.units_depleted | authenticated | SELECT |
+| public.stock_daily_summary.units_restocked | authenticated | SELECT |
+| public.stock_daily_summary.variant_id | authenticated | SELECT |
+| public.stock_daily_summary.variant_supplier_source_id | authenticated | SELECT |
+| public.stock_snapshots.captured_at | authenticated | SELECT |
+| public.stock_snapshots.change_type | authenticated | SELECT |
+| public.stock_snapshots.id | authenticated | SELECT |
+| public.stock_snapshots.product_id | authenticated | SELECT |
+| public.stock_snapshots.stock_main_delta | authenticated | SELECT |
+| public.stock_snapshots.stock_main_new | authenticated | SELECT |
+| public.stock_snapshots.stock_main_old | authenticated | SELECT |
+| public.stock_snapshots.stock_other_delta | authenticated | SELECT |
+| public.stock_snapshots.stock_other_new | authenticated | SELECT |
+| public.stock_snapshots.stock_other_old | authenticated | SELECT |
+| public.stock_snapshots.stock_total_new | authenticated | SELECT |
+| public.stock_snapshots.stock_total_old | authenticated | SELECT |
+| public.stock_snapshots.supplier_branch_id | authenticated | SELECT |
+| public.stock_snapshots.supplier_id | authenticated | SELECT |
+| public.stock_snapshots.sync_source | authenticated | SELECT |
+| public.stock_snapshots.variant_id | authenticated | SELECT |
+| public.stock_snapshots.variant_supplier_source_id | authenticated | SELECT |
 | public.tarefa_checklist.feito | authenticated | UPDATE |
 | public.tarefa_checklist.feito_em | authenticated | UPDATE |
 | public.tarefa_checklist.feito_por_id | authenticated | UPDATE |

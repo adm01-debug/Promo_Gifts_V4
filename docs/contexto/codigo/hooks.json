@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 808,
+ "total": 809,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -5098,7 +5098,7 @@
    "hooks_exportados": [
     "useNewSupplierForm"
    ],
-   "linhas": 731,
+   "linhas": 729,
    "dominio": "components/admin",
    "tabelas": [],
    "rpcs": [],
@@ -5501,7 +5501,7 @@
    "hooks_exportados": [
     "useSuppliersManager"
    ],
-   "linhas": 779,
+   "linhas": 777,
    "dominio": "components/admin",
    "tabelas": [],
    "rpcs": [],
@@ -5524,7 +5524,7 @@
    "hooks_exportados": [
     "useUserManagement"
    ],
-   "linhas": 319,
+   "linhas": 321,
    "dominio": "components/admin",
    "tabelas": [
     "profiles",
@@ -7982,7 +7982,7 @@
    "hooks_exportados": [
     "useProductVisualSearch"
    ],
-   "linhas": 147,
+   "linhas": 161,
    "dominio": "hooks/admin",
    "tabelas": [],
    "rpcs": [],
@@ -10058,11 +10058,12 @@
   {
    "arquivo": "src/hooks/crm/useCrmDeals.ts",
    "hooks_exportados": [
+    "useCreateCrmDeal",
     "useCrmDeal",
     "useCrmDeals",
     "useUpdateCrmDealStage"
    ],
-   "linhas": 202,
+   "linhas": 270,
    "dominio": "hooks/crm",
    "tabelas": [
     "crm_deal_items",
@@ -10074,13 +10075,14 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
+    "src/components/crm/CrmDealCreateDialog.tsx",
     "src/hooks/crm/index.ts",
     "src/pages/crm/CrmDealDetailPage.tsx",
     "src/pages/crm/CrmDealsPage.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/crm/useProdutoRamoAtividade.ts",
@@ -11397,7 +11399,7 @@
    "hooks_exportados": [
     "useMagicUpState"
    ],
-   "linhas": 874,
+   "linhas": 871,
    "dominio": "hooks/intelligence",
    "tabelas": [
     "magic_up_brand_kits"
@@ -14798,6 +14800,26 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/products/ProductDetail.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/products/usePublicationHolds.ts",
+   "hooks_exportados": [
+    "usePublicationHolds"
+   ],
+   "linhas": 76,
+   "dominio": "hooks/products",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/admin/AdminPortaoPublicacaoPage.tsx"
    ],
    "coberto_por_testes": 0
   },

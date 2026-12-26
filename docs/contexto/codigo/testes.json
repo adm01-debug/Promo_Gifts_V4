@@ -5,22 +5,22 @@
   "vitest",
   "playwright"
  ],
- "total": 3201,
+ "total": 3207,
  "por_tipo": {
   "contrato": 75,
   "e2e": 685,
-  "pytest": 16,
+  "pytest": 17,
   "qa": 17,
-  "unit": 2408
+  "unit": 2413
  },
  "onde_ficam": [
   {
    "padrao": "tests/",
-   "arquivos": 1164
+   "arquivos": 1166
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 1151
+   "arquivos": 1154
   },
   {
    "padrao": "e2e/",
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 190
+   "arquivos": 191
   },
   {
    "padrao": "outro",
@@ -10423,6 +10423,15 @@
    "casos": 15
   },
   {
+   "arquivo": "src/hooks/crm/__tests__/useCrmDeals.create.test.tsx",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/hooks/crm/useCrmDeals.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/hooks/crm/__tests__/useCrmDeals.updateStage.test.tsx",
    "tipo": "unit",
    "linhas": 84,
@@ -12102,6 +12111,15 @@
     "src/lib/format-utils.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/lib/__tests__/format.test.ts",
+   "tipo": "unit",
+   "linhas": 20,
+   "testa": [
+    "src/lib/format.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/lib/__tests__/json-value.test.ts",
@@ -14385,6 +14403,15 @@
     "src/pages/admin/AdminNovidadesPipelinePage.tsx"
    ],
    "casos": 14
+  },
+  {
+   "arquivo": "src/pages/admin/__tests__/AdminPortaoPublicacaoPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 134,
+   "testa": [
+    "src/pages/admin/AdminPortaoPublicacaoPage.tsx"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/pages/admin/__tests__/AdminProductFormPage.shipsSeparately.test.tsx",
@@ -17477,6 +17504,13 @@
    "casos": 3
   },
   {
+   "arquivo": "supabase/functions/secure-upload/index.path-por-dono.test.ts",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [],
+   "casos": 3
+  },
+  {
    "arquivo": "supabase/functions/send-notification/template.test.ts",
    "tipo": "unit",
    "linhas": 47,
@@ -18921,7 +18955,7 @@
   {
    "arquivo": "tests/components/mockup/acceptance/grupo5.acceptance.test.tsx",
    "tipo": "unit",
-   "linhas": 278,
+   "linhas": 280,
    "testa": [
     "src/components/mockup/MockupLightbox.tsx",
     "src/components/mockup/MultiAreaManager.tsx",
@@ -18935,7 +18969,7 @@
   {
    "arquivo": "tests/components/mockup/acceptance/grupo5.fixtures.ts",
    "tipo": "unit",
-   "linhas": 118,
+   "linhas": 124,
    "testa": [
     "src/components/mockup/MultiAreaManager.tsx",
     "src/hooks/mockup/mockupGenerationService.ts",
@@ -21850,6 +21884,13 @@
    "linhas": 51,
    "testa": [],
    "casos": 2
+  },
+  {
+   "arquivo": "tests/edge-functions/secure-upload.path-por-dono.test.ts",
+   "tipo": "unit",
+   "linhas": 5,
+   "testa": [],
+   "casos": 0
   },
   {
    "arquivo": "tests/edge-functions/voice-agent.test.ts",
@@ -26857,6 +26898,13 @@
    "casos": 0
   },
   {
+   "arquivo": "tests/sql/envio-orcamento/run-tests.py",
+   "tipo": "pytest",
+   "linhas": 77,
+   "testa": [],
+   "casos": 0
+  },
+  {
    "arquivo": "tests/sql/kit-fit-parity/run-tests.py",
    "tipo": "pytest",
    "linhas": 98,
@@ -28383,7 +28431,7 @@
   "src/hooks/comparison/useComparisonScore.ts": 1,
   "src/hooks/comparison/useComparisonSync.ts": 1,
   "src/hooks/comparison/useComparisonWeights.ts": 1,
-  "src/hooks/crm/useCrmDeals.ts": 1,
+  "src/hooks/crm/useCrmDeals.ts": 2,
   "src/hooks/crm/useRamoAtividadeFilter.ts": 1,
   "src/hooks/customization/useCustomizationCollapsePrefs.ts": 1,
   "src/hooks/dev/useBridgeMetrics.ts": 10,
@@ -28698,7 +28746,7 @@
   "src/lib/filters/voiceFilterPatch.ts": 3,
   "src/lib/forecast.ts": 1,
   "src/lib/format-utils.ts": 2,
-  "src/lib/format.ts": 4,
+  "src/lib/format.ts": 5,
   "src/lib/freight/boxOrder.ts": 2,
   "src/lib/freight/buildGroups.ts": 1,
   "src/lib/freight/columns.ts": 7,
@@ -28907,6 +28955,7 @@
   "src/pages/admin/AdminInfraOpsPage.tsx": 1,
   "src/pages/admin/AdminLoginAttemptsPage.tsx": 1,
   "src/pages/admin/AdminNovidadesPipelinePage.tsx": 1,
+  "src/pages/admin/AdminPortaoPublicacaoPage.tsx": 1,
   "src/pages/admin/AdminProductFormPage.tsx": 1,
   "src/pages/admin/AdminProdutosSemFotoPage.tsx": 1,
   "src/pages/admin/AdminPromessasFornecedorPage.tsx": 1,
@@ -29668,6 +29717,7 @@
    "src/hooks/products/useProductSupplierSources.ts",
    "src/hooks/products/useProductsWithoutProperties.ts",
    "src/hooks/products/useProductViewCount.ts",
+   "src/hooks/products/usePublicationHolds.ts",
    "src/hooks/products/useRecentlyViewed.ts",
    "src/hooks/products/useRecentProducts.ts",
    "src/hooks/products/useSellerCarts.helpers.ts",

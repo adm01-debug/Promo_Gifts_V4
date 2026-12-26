@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-26 22:52 UTC
+
+- **cron jobs** alterado (10): `332:cleanup-webhook-logs-daily`, `437:app_vitals_purge_weekly`, `547:cleanup-notifications`, `551:cleanup-skipped-backfill-items`, `557:dispatcher-log-cleanup`, `564:kill_switch_hits_purge_weekly`, `571:magazine-cleanup-nightly`, `580:pipeline-run-log-purge-weekly`, `617:frontend-telemetry-retention`, `766:ci-vitality-retention`
+- **functions** alterado (25): `public.cleanup_old_logs(p_days_to_keep integer)`, `public.cleanup_security_logs()`, `public.cron_invoke_edge(p_url_secret_name text, p_body jsonb, p_timeout_ms integer)`, `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `public.eventos_republicar_sem_destino(p_tipo text, p_limite integer)`, `public.eventos_reservar_lote(p_limite integer)`, `public.fn_asia_ingest_all_pages(p_por_pagina integer)`, `public.fn_bronze_mark_absent(p_supplier_code text, p_run_id uuid)`, `public.fn_cf_collect_sm_legacy_dispatch(p_start_page integer, p_end_page integer)`, `public.fn_get_asia_api_key()`, `public.fn_get_asia_secret_key()`, `public.fn_get_cf_account_id()`, `public.fn_get_cf_api_token()`, `public.fn_get_cf_credentials()`, `public.fn_get_sm_session_cookie()`, `public.fn_get_spot_access_key()`, `public.fn_run_pipeline_health_check()`, `public.fn_xbz_site_enqueue(p_limit integer, p_stale_days integer, p_api_key text)`, `public.get_edge_function_secret(_name text)`, `public.is_admin_or_above(_user_id uuid)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`, `public.purge_expired_security_data()`, `public.registrar_envio_orcamento(p_quote_id uuid, p_canal text)`, `public.user_is_org_member(org_id uuid)`
+- **grants** alterado (2): `public.stock_daily_summary:authenticated`, `public.stock_snapshots:authenticated`
+- **migrations** adicionado (2): `20261227230000_pausa_rotinas_de_expurgo`, `20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque`
+
 ## 2026-12-26 10:16 UTC
 
 - **migrations** alterado (1): `20261225160000_rotinas_que_falham_em_silencio`

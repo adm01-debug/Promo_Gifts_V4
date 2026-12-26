@@ -3468,6 +3468,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261227160000 | [align_products_columns_replay](migrations/20261227160000_align_products_columns_replay.sql) | 0 |
 | 20261227170000 | [linter_views_e_backups](migrations/20261227170000_linter_views_e_backups.sql) | 0 |
 | 20261227190000 | [grant_select_estoque_e_fornecedores](migrations/20261227190000_grant_select_estoque_e_fornecedores.sql) | 0 |
+| 20261227230000 | [pausa_rotinas_de_expurgo](migrations/20261227230000_pausa_rotinas_de_expurgo.sql) | 0 |
 | 20261231100000 | [promo_acessos](migrations/20261231100000_promo_acessos.sql) | 0 |
 | 20270101000000 | [promo_eventos](migrations/20270101000000_promo_eventos.sql) | 0 |
 | 20270101000100 | [promo_tarefas](migrations/20270101000100_promo_tarefas.sql) | 0 |
@@ -3476,3 +3477,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270101000400 | [quote_client_sends](migrations/20270101000400_quote_client_sends.sql) | 0 |
 | 20270101000500 | [eventos_despachante_agendado](migrations/20270101000500_eventos_despachante_agendado.sql) | 0 |
 | 20270102090000 | [perf_rls_auth_uid_16_policies_vivas](migrations/20270102090000_perf_rls_auth_uid_16_policies_vivas.sql) | 0 |
+| 20270102140000 | [fecha_rpc_de_segredo_e_custo_no_estoque](migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql) | 0 |

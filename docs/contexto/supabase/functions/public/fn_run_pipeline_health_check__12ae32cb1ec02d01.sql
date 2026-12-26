@@ -26,6 +26,5 @@ BEGIN
   VALUES (v_critical, v_warning, v_ok, COALESCE(v_results, '[]'::jsonb));
 
   -- Limpar logs antigos (manter apenas 7 dias)
-  DELETE FROM public.pipeline_health_log
-  WHERE checked_at < NOW() - INTERVAL '7 days';
+  PERFORM 1 WHERE false;
 END $function$

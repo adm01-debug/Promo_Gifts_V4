@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da7930e01a` · branch `main` · 2026-12-26 12:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fced3daf43` · branch `main` · 2026-12-26 22:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -65,7 +65,7 @@
 | `acesso_auditoria` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `acesso_delegacao` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `acesso_papeis` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
-| `acesso_usuario` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
+| `acesso_usuario` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `achievements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `admin_audit_log` | LIVRO DE OCORRÊNCIAS ADMINISTRATIVAS — trilha imutável de ações de alto risco executadas por admins.  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ O QUE É ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Equivalente ao livro de ocorrências de segurança de um datacenter. Registra SOMENTE eventos administrativos de alto risco: logouts forçados, cutover de banco, hardening de segurança, bloqueio de rotas, revogação de chaves MCP. NÃO é lugar para erros de frontend — esses vão para frontend_telemetry.  Estado atual (2026-06-15): ~40 linhas. Normal. Saudável. Tamanho: 88 KB (limite operacional esperado: < 5 MB).  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ QUEM ESCREVE AQUI ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Funções de backend autorizadas (todas SECURITY DEFINER):   • log_audit(action, resource_type, resource_id, details)  → chamada genérica   • log_user_logout(user_id)                               → logout forçado   • log_access_denied(...)                                 → rota bloqueada   • log_mcp_key_changes / audit_mcp_key_insert / _revoke   → ciclo de vida de chaves MCP   • audit_mcp_api_keys_changes                             → trigger em mcp_sessions   • audit_user_role_changes                                → trigger em user_roles   • auto_block_extreme_offenders                           → bloqueio automático de IPs   • force_user_logout                                      → admin expulsa sessão   • record_dev_route_telemetry                             → acesso a rotas de dev   • execute_role_migration_batch                           → migração de papéis em lote  NUNCA escrever diretamente via supabase.from('admin_audit_log').insert() no frontend — RLS bloqueará se o usuário não for is_admin_or_above().  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ RLS (ROW LEVEL SECURITY) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ INSERT → authenticated + is_admin_or_above(uid) + user_id = auth.uid() SELECT → authenticated + can_view_audit_logs(uid) UPDATE → BLOQUEADO (não existe policy) DELETE → BLOQUEADO (não existe policy) anon   → ZERO acesso  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ VALORES ESPERADOS EM `action` ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   user.logout         → admin ou sistema expirou uma sessão   user.login          → login administrativo registrado   cutover             → troca de ambiente / migração crítica   hardening           → operação de segurança aplicada   route.access_denied → tentativa de acesso a rota restrita   route.ux_event      → evento de UX em rota administrativa   mcp_key_insert      → nova chave MCP criada   mcp_key_revoke      → chave MCP revogada   role_change         → papel de usuário alterado   force_logout        → sessão encerrada à força por admin   access_denied       → acesso negado (genérico)  SE APARECER `client_error` → BUG NO FRONTEND. Ver seção HISTÓRICO abaixo.  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ COM QUEM CONVIVE ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   frontend_telemetry  → AQUI vão os erros de frontend (React/JS).                         Tem RLS para anon + authenticated.                         Retenção: 30 dias via fn_cleanup_log_tables.    mcp_sessions        → trigger audit_mcp_api_keys_changes escreve aqui                         quando uma sessão MCP é criada/revogada.    user_roles          → trigger audit_user_role_changes escreve aqui                         quando um papel é alterado.    login_attempts      → tabela irmã para tentativas de login (não aqui).    bot_detection_log   → tabela irmã para detecção de bots (não aqui).  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ RETENÇÃO E CLEANUP ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Gerenciada por DUAS funções (redundância intencional):    fn_cleanup_log_tables()      → roda TODO DOMINGO 03:00 (cron job 50)     • action != 'client_error' → deleta rows com created_at > 90 dias     • action = 'client_error'  → deleta rows com created_at > 7 dias    cleanup_security_logs()      → roda TODO DIA 03:30 (cron job 21)     • Mesma lógica 90d / 7d (belt + suspenders)    clean_old_audit_logs(days)   → função manual para admins (parâmetro livre)  Esperado: < 500 rows em produção normal. Se > 5.000 rows → investigar se o frontend está escrevendo client_error nesta tabela por engano.  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ COMO RECUPERAR QUANDO TRAVA ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SINTOMA 1 — Tabela com > 10.000 rows de 'client_error':   O frontend voltou a escrever aqui por engano (regressão em error-reporter.ts).   SOLUÇÃO:     DELETE FROM admin_audit_log WHERE action = 'client_error';     VACUUM FULL admin_audit_log;   E corrigir src/lib/error-reporter.ts → .from('frontend_telemetry')  SINTOMA 2 — INSERT falhando com "new row violates row-level security":   O código chamante não é admin ou está passando user_id errado.   SOLUÇÃO: chamar via SECURITY DEFINER function (log_audit), nunca direto.  SINTOMA 3 — Tabela ocupando > 500 MB:   Cleanup não está rodando. Verificar:     SELECT * FROM cron.job WHERE jobname IN ('cleanup-security-logs','cleanup-log-tables-weekly');   Se inactive → SELECT cron.alter_job(job_id, active := true);  SINTOMA 4 — VACUUM FULL necessário (bloat > 20%):   VACUUM FULL public.admin_audit_log;  -- requer lock breve (~40 rows = < 1s)  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ HISTÓRICO DE CORREÇÕES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2026-06-15 — CORREÇÃO CRÍTICA (PR #774, commit b75607d):   PROBLEMA: src/lib/error-reporter.ts enviava TODOS os erros React/JS para   esta tabela com action='client_error'. Resultado: 42.946 linhas de ruído   de desenvolvimento acumuladas (60 MB em uma tabela de auditoria).   CAUSA RAIZ: erro de design — a tabela de audit foi usada como sink de   telemetria de frontend porque era a mais acessível para usuários autenticados.   SOLUÇÃO:     1. DELETE 42.946 rows (action='client_error')     2. VACUUM FULL → 60 MB → 88 KB     3. error-reporter.ts redirecionado para frontend_telemetry     4. Belt+suspenders: cleanup automático de client_error com 7 dias     5. Retention de audit real harmonizada para 90 dias em ambas as funções        (era 365 dias em cleanup_security_logs — conflito com fn_cleanup_log_tables) | 10 colunas | migration |
 | `admin_audit_log_y2025m12` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
@@ -197,6 +197,7 @@
 | `cover_materials` | MANTIDO (catalogado 2026-12-09): Vocabulário de materiais de capa de caderno com flag is_eco_friendly. 19 \| Uso: Cron notebook-specs-daily -> fn_promote_notebook_specs (baseline:39081); FK em product_notebook_specs.cover_material_id (baseline:108991); view… \|\| Anterior: Vocabulário de materiais de capa, incluindo indicação de sustentabilidade quando aplicável. | 9 colunas | migration |
 | `cover_types` | MANTIDO (catalogado 2026-12-09): Vocabulário de tipos de capa de caderno (dura, flexível etc.). 3 \| Uso: Cron notebook-specs-daily -> fn_promote_notebook_specs (baseline:39080); FK em product_notebook_specs.cover_type_id (baseline:108996); view… \|\| Anterior: Vocabulário de tipos de capa utilizados nas especificações de cadernos e materiais gráficos. | 8 colunas | migration |
 | `crm_callback_events` | Auditoria + chave de idempotência dos callbacks recebidos do CRM Promo Champions V2 via edge function receive-crm-callback. | 9 colunas | migration |
+| `crm_deals` | Negocio (deal) do CRM interno da Promo Brindes. Substituto do deal do Bitrix24. Nasce de um orcamento (quote_id preenchido) ou avulso (quote_id NULL, source = manual). | 0 colunas | migration |
 | `cron.job` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `cron.job_run_details` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `cron_job_timeout_map` | Mapa de timeout operacional por nome de job pg_cron, com duração máxima em segundos e descrição. | 3 colunas | migration |
@@ -215,10 +216,7 @@
 | `enriched_contacts` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Ninguém no app: 0 ocorrências em src/ e supabase/functions. Só a função li_upsert_enriched_contact (baseline:65206, sem chamador no repo, grant a service_role), o trigger trg_ec_updated_at (baseline:106569) e as views v_needs_enrichment/v_enrichment_stats. A… \|\| Anterior: Cadastro enriquecido de contatos profissionais, com perfis, e-mails/telefones, confiança e origem dos dados. Contém dados pessoais; aplicar políticas de acesso e retenção apropriadas. | 38 colunas | migration |
 | `enrichment_log` | LEGADO (catalogado 2026-12-09, mantido, nao apagar): Nenhum. 0 ocorrências em src/ e edges; nenhum trigger nem cron. Só a view v_monthly_costs a lê (baseline:92438), e essa view também não é usada. A policy li_deny_anon bloqueia authenticated e anon \|\| Anterior: Histórico de tentativas de enriquecimento de contatos, incluindo provedor, nível, sucesso, dados encontrados, erros, créditos/custo e duração. | 11 colunas | migration |
 | `entity_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `evento_destinos` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
-| `evento_inbox` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `evento_inbox_erros` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `evento_publicacao_falha` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `expert_conversations` | Conversas do módulo Expert associadas a um vendedor e, opcionalmente, a um cliente; guarda título e timestamps. | 6 colunas | migration |
 | `expert_messages` | Mensagens ordenadas de uma conversa Expert, com papel do emissor, conteúdo e timestamp. | 5 colunas | migration |
 | `external_connections` | Cadastro de conexões a serviços externos, com tipo, configuração não secreta, referências a secrets e estado do último teste. Segredos devem permanecer no cofre/armazenamento de secrets. | 14 colunas | migration |
@@ -307,7 +305,9 @@
 | `mockup_credit_transactions` | MANTIDO (catalogado 2026-12-09): Livro-razão dos créditos de mockup (bônus, cobrança, estorno, compra) com saldo antes e \| Uso: Só a função de gatilho charge_mockup_credits_for_job (baseline:2429-2435), que depende de mockup_generation_jobs, vazia e nunca inserida pelo app. Sem .from em… \|\| Anterior: Livro-razão de créditos de mockup: concessões, cobranças, reembolsos e compras, com saldo antes/depois e referência opcional ao job/mockup. | 12 colunas | migration |
 | `mockup_credits` | MANTIDO (catalogado 2026-12-09): Conta de créditos (em R) por usuário para pagar geração de mockup por IA, com saldo e limites diário e \| Uso: Só o gatilho trg_mgj_charge_credits (baseline:106740, função charge_mockup_credits_for_job :2399) e a RPC reset_mockup_credit_limits (:70831), nenhuma com… \|\| Anterior: Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período. | 13 colunas | migration |
 | `mockup_drafts` | Estado salvo de um rascunho de mockup por usuário e draft_key, incluindo produto, cliente, técnica, áreas e dados de logo. | 13 colunas | migration |
-| … +685 linhas — lista completa em `context.json` | | | |
+| `mockup_generation_jobs` | MANTIDO (catalogado 2026-12-09): Pedido em lote de geração de mockups por IA (produto, técnica, cores, áreas, estado, contagens e custo estimado em \| Uso: Só gatilhos do próprio banco: trg_mgj_calculate_cost, trg_mgj_charge_credits, trg_mgj_increment_template_usage (baseline:106736-106744) e… \|\| Anterior: Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job. | 27 colunas | migration |
+| `mockup_prompt_configs` | Configurações versionadas de prompts de mockup por config_key, com modelo, técnica opcional e estado ativo. | 10 colunas | migration |
+| … +681 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -387,6 +387,7 @@
 | status | valor `WARNING` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/system/pipeline-observability.ts` |
 | status | valor `confirming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/auth/SSOCallbackPage.tsx` |
 | status | valor `queued` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/ci-vitality.ts` |
+| status | valor `morto` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/promo-tarefas/eventos.ts` |
 | status | valor `already_applied` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `reprocessed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/crm-callback-reprocess/index.ts` |
 | status | valor `desligado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/dp-colaboradores-bridge/index.ts` |
@@ -572,6 +573,32 @@
 | coluna | coluna `active` usada no código não existe no schema de `suppliers` |  |
 | coluna | coluna `received_at` usada no código não existe no schema de `crm_callback_events` |  |
 | coluna | coluna `status` usada no código não existe no schema de `xbz_gallery_staging` |  |
+| coluna | coluna `amount` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `client_company` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `client_email` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `client_id` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `client_name` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `client_phone` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `closed_at` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `contact_id` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `created_at` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `created_by` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `currency` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `deal_number` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `deleted_at` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `id` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `last_synced_at` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `organization_id` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `pdf_url` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `quote_id` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `quote_number` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `seller_id` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `source` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `stage` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `stage_source` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `status` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `title` usada no código não existe no schema de `crm_deals` |  |
+| coluna | coluna `updated_at` usada no código não existe no schema de `crm_deals` |  |
 | coluna | coluna `cloudflare_image_id` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `deleted_at` usada no código não existe no schema de `product_images` |  |
 | coluna | coluna `filename` usada no código não existe no schema de `product_images` |  |
@@ -621,34 +648,7 @@
 | coluna | coluna `is_active` usada no código não existe no schema de `notification_templates` |  |
 | coluna | coluna `subject` usada no código não existe no schema de `notification_templates` |  |
 | tabela | tabela `...` usada no código não existe nas migrations/types do repo | `src/lib/supabase-untyped.ts`<br>`supabase/migrations/20260621235500_faxina_restore_18_frontend_referenced_tables_APLICADO.sql` |
-| tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs`<br>`scripts/check-select-columns.mjs` |
-| tabela | tabela `ai_workflow_runs` usada no código não existe nas migrations/types do repo | `src/hooks/admin/useWorkflows.ts`<br>`supabase/functions/run-workflow/index.ts` |
-| tabela | tabela `ai_workflows` usada no código não existe nas migrations/types do repo | `src/hooks/admin/useWorkflows.ts`<br>`supabase/functions/run-workflow/index.ts` |
-| tabela | tabela `b` usada no código não existe nas migrations/types do repo | `scripts/check-select-columns.mjs` |
-| tabela | tabela `ci_vitality_alerts` usada no código não existe nas migrations/types do repo | `supabase/functions/ci-vitality-monitor/index.ts` |
-| tabela | tabela `ci_vitality_snapshots` usada no código não existe nas migrations/types do repo | `supabase/functions/ci-vitality-monitor/index.ts` |
-| tabela | tabela `clients` usada no código não existe nas migrations/types do repo | `tests/scripts/check-cnpj-render.test.mjs` |
-| tabela | tabela `consent_logs` usada no código não existe nas migrations/types do repo | `src/lib/legal/consent.ts`<br>`src/services/consentService.ts`<br>`supabase/functions/anonymize-user/index.ts` |
-| tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`supabase/functions/expert-chat/index.ts` |
-| tabela | tabela `crm_deal_items` usada no código não existe nas migrations/types do repo | `src/hooks/crm/useCrmDeals.ts` |
-| tabela | tabela `crm_deals` usada no código não existe nas migrations/types do repo | `src/hooks/crm/useCrmDeals.ts` |
-| tabela | tabela `crm_seller_identity_links` usada no código não existe nas migrations/types do repo | `supabase/functions/crm-db-bridge/index.ts`<br>`tests/security/crm-db-bridge-seller-scope.test.ts` |
-| tabela | tabela `customers` usada no código não existe nas migrations/types do repo | `supabase/functions/expert-chat/index.ts` |
-| tabela | tabela `customization_price_tables` usada no código não existe nas migrations/types do repo | `tests/scripts/check-supabase-reference-catalog.test.mjs` |
-| tabela | tabela `dashboard_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `emails` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `endomarketing_themes` usada no código não existe nas migrations/types do repo | `src/components/admin/products/productMarketingData.ts` |
-| tabela | tabela `fantasma` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| tabela | tabela `fixture_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `foreign_quotes` usada no código não existe nas migrations/types do repo | `tests/scripts/check-supabase-reference-catalog.test.mjs` |
-| tabela | tabela `ghost_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `issuer_companies` usada no código não existe nas migrations/types do repo | `src/hooks/quotes/useQuoteIssuerCompany.ts` |
-| tabela | tabela `literal` usada no código não existe nas migrations/types do repo | `scripts/check-select-columns.mjs` |
-| tabela | tabela `magazine_recipient_links` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
-| tabela | tabela `magazine_recipient_open_network` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
-| tabela | tabela `magazine_recipient_opens` usada no código não existe nas migrations/types do repo | `src/services/magazineRecipientService.ts` |
-| tabela | tabela `messages` usada no código não existe nas migrations/types do repo | `recovery/RealtimeMessagesExample.tsx` |
-| … +265 linhas — lista completa em `context.json` | | |
+| … +297 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
@@ -718,7 +718,7 @@
 - `supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 159/558 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
+- 154/553 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

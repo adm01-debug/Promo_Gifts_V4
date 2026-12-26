@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6157)",
-   "SQL (4230)",
+   "TypeScript (6165)",
+   "SQL (4239)",
    "Markdown (1748)",
-   "JavaScript (478)",
+   "JavaScript (479)",
    "JSON (168)",
    "YAML (122)",
    "Shell (34)",
-   "Python (32)"
+   "Python (33)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -322,6 +322,7 @@
    "test:edge:integration:coverage": "TZ=America/Sao_Paulo vitest run tests/edge-functions/integration/ --reporter=verbose --coverage --coverage.reporter=text --coverage.reporter=json-summary --coverage.thresholds.lines=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0 --coverage.thresholds.statements=0",
    "test:edge:live": "TZ=America/Sao_Paulo vitest run tests/edge-functions/live/ --reporter=verbose",
    "test:edge:live:coverage": "TZ=America/Sao_Paulo vitest run tests/edge-functions/live/ --reporter=verbose --coverage --coverage.reporter=text --coverage.reporter=json-summary --coverage.thresholds.lines=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0 --coverage.thresholds.statements=0",
+   "test:envio-orcamento:postgres": "python3 tests/sql/envio-orcamento/run-tests.py",
    "test:freight": "TZ=America/Sao_Paulo vitest run tests/unit/freight-quest/ tests/integration/freight-quest/ tests/fuzz/freight-quest-fuzzer.test.ts tests/edge-functions/integration/freight-quest-webhook-simulation.test.ts --reporter=verbose",
    "test:freight:coverage": "TZ=America/Sao_Paulo vitest run tests/unit/freight-quest/ tests/integration/freight-quest/ --coverage --coverage.include=src/components/kit-builder/FreightEstimator.tsx --coverage.include=src/components/quotes/ --coverage.reporter=text --coverage.reporter=json-summary",
    "test:freight:fuzz": "TZ=America/Sao_Paulo vitest run tests/fuzz/freight-quest-fuzzer.test.ts --reporter=verbose",
@@ -5793,7 +5794,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 103
+    "ocorrencias": 104
    },
    {
     "papel": "status",
@@ -6149,7 +6150,7 @@
    "src/components/layout/ProtectedRoute.tsx",
    "src/components/system/RootInteractivityGuard.tsx"
   ],
-  "rotas_protegidas": 56,
+  "rotas_protegidas": 57,
   "rotas_publicas": [
    "/",
    "/__test/alert-dialog",
