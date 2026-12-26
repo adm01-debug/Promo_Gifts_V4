@@ -106,8 +106,8 @@ export function CrmDealCreateDialog() {
         <DialogHeader>
           <DialogTitle>Novo negócio</DialogTitle>
           <DialogDescription>
-            Abre um negócio sem orçamento vinculado. Para um negócio com proposta, use
-            &quot;Enviar ao CRM&quot; na tela do orçamento.
+            Abre um negócio sem orçamento vinculado. Para um negócio com proposta, use &quot;Enviar
+            ao CRM&quot; na tela do orçamento.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3" data-testid="crm-deal-create-form">
