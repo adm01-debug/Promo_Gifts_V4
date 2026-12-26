@@ -38,7 +38,8 @@ interface MultiAreaManagerProps {
   activeAreaId: string | null;
   onAreasChange: (areas: PersonalizationArea[]) => void;
   onActiveAreaChange: (areaId: string | null) => void;
-  onLogoUpload: (areaId: string, file: File) => void;
+  /** Resolve `false` quando o arquivo é recusado na validação. */
+  onLogoUpload: (areaId: string, file: File) => Promise<boolean>;
   onLogoRemove?: (areaId: string) => void;
   /** Erro por id de área do último lote; a área ganha botão para regerar só ela. */
   areaErrors?: Record<string, string>;
@@ -90,7 +91,7 @@ export function MultiAreaManager({
         e.preventDefault();
         setIsDraggingOver(false);
       }}
-      onDrop={(e) => {
+      onDrop={async (e) => {
         e.preventDefault();
         setIsDraggingOver(false);
         const file = e.dataTransfer.files?.[0];
@@ -108,12 +109,14 @@ export function MultiAreaManager({
           return;
         }
         const targetAreaId = activeAreaId || areas[0]?.id;
-        if (targetAreaId) {
-          onLogoUpload(targetAreaId, file);
-          toast.success(
-            `Logo aplicado na área "${areas.find((a) => a.id === targetAreaId)?.name || 'ativa'}"`,
-          );
-        }
+        if (!targetAreaId) return;
+        // O sink valida de forma assíncrona (magic number): só avisa de sucesso
+        // depois que ele aceitar o arquivo, senão a mensagem mente.
+        const applied = await onLogoUpload(targetAreaId, file);
+        if (!applied) return;
+        toast.success(
+          `Logo aplicado na área "${areas.find((a) => a.id === targetAreaId)?.name || 'ativa'}"`,
+        );
       }}
       className={cn(
         'border-border/30 transition-all duration-200',
