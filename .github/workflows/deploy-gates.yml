@@ -68,6 +68,12 @@ jobs:
   # Gates caros reportam success sem executar — nunca skipped.
   # ============================================================
   changes:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-changes-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Detectar mudanças (docs-only bypass E14)
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -131,6 +137,12 @@ jobs:
           fi
 
   e2e-relevance:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-e2e-relevance-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     uses: ./.github/workflows/_e2e-relevance.yml
 
   # ============================================================
@@ -139,6 +151,12 @@ jobs:
   # Lovable reverteu CURRENT_PROJECT_ID 6+ vezes sem que CI detectasse.
   # ============================================================
   ssot-gate:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-ssot-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 0 - SSOT Supabase (project ID canônico)
     runs-on: ubuntu-24.04
     timeout-minutes: 3
@@ -157,6 +175,12 @@ jobs:
           VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder
 
   dependency-audit:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-dep-audit-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 0.5 - Dependency Audit
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -171,6 +195,12 @@ jobs:
         run: node scripts/check-dependency-audit.mjs
 
   dependency-review:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-dep-review-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 0.6 - Dependency Review
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -195,6 +225,12 @@ jobs:
           allow-dependencies-licenses: pkg:pypi/psycopg
 
   lint-typecheck:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-lint-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 1 - Lint + TypeScript
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -541,6 +577,12 @@ jobs:
         run: node scripts/check-conflict-ledger.mjs --gate
 
   unit-tests:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-unit-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 2 - Unit Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 45  # E24: unitário+contrato Zod — classe "Full job" ≤ 45 min (E2312)
@@ -572,6 +614,12 @@ jobs:
             --reporter=dot
 
   database-integrity:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-db-integrity-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 2.5 - PostgreSQL Transactional Integrity
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -653,6 +701,12 @@ jobs:
   # Não é bloqueante de forma independente; o Gate Final decide se um skip do Gate 3 é permitido.
   # ============================================================
   secrets-check:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-secrets-check-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate E23 - Verifica secrets E2E
     needs: [ssot-gate]
     uses: ./.github/workflows/_secrets-check.yml
@@ -672,6 +726,12 @@ jobs:
     secrets: inherit
 
   e2e-smoke:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-e2e-smoke-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 3 - E2E Smoke
     runs-on: ubuntu-24.04
     timeout-minutes: 30  # E24: E2E shard ≤ 30 min (aumentado de 20 — smoke estourou 20 min em 22:39Z por saturação Auth transitória)
@@ -748,6 +808,12 @@ jobs:
           retention-days: 14
 
   lighthouse:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-lighthouse-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 4 - Lighthouse CI
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -800,6 +866,12 @@ jobs:
           if-no-files-found: ignore
 
   seo-sanity:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-seo-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 5 - SEO Sanity Check
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -816,6 +888,12 @@ jobs:
         run: node scripts/seo-sanity-check.mjs
 
   restore-cart-rpc-gate:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-restore-cart-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 5.5 - RPC restore_seller_cart presente no canônico
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -840,6 +918,12 @@ jobs:
           STRICT: '1'
 
   sensitive-rls-gate:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-rls-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate Q05 - RLS de tabelas sensiveis (anon bloqueado)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -864,6 +948,12 @@ jobs:
         run: npm run check:sensitive-rls
 
   build:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-build-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate 6 - Build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -951,6 +1041,12 @@ jobs:
 
   # E040: verifica se arquivos de migration/baseline mudaram para acionar drift-check
   check-schema-paths:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-schema-paths-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate E40 - Detect schema file changes
     needs: [ssot-gate]
     runs-on: ubuntu-24.04
@@ -987,6 +1083,12 @@ jobs:
 
   # E040: chama db-schema-drift-check.yml quando migrations/baseline mudaram
   schema-drift-gate:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-schema-drift-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate E40 - Schema Drift Check
     needs: [check-schema-paths]
     if: >-
@@ -1000,6 +1102,12 @@ jobs:
     secrets: inherit
 
   secret-scan:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-secret-scan-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate E23 - Secret Scan (gitleaks)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -1027,6 +1135,12 @@ jobs:
           fi
 
   deploy-ready:
+    # Fila: uma PR cancela os proprios jobs ainda esperando enquanto outra roda o
+    # mesmo gate. Sem isso, N PRs abertas empurram N copias do mesmo job para o
+    # runner e o GitHub cancela as mais antigas por lote, entao o run nunca fecha.
+    concurrency:
+      group: dg-deploy-ready-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
     name: Gate Final - Deploy Ready
     if: always()
     runs-on: ubuntu-24.04
