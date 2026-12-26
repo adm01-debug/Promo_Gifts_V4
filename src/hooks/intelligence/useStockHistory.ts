@@ -7,6 +7,7 @@ import { dbInvoke } from '@/lib/db/postgrest';
 import { useQuery } from '@tanstack/react-query';
 import { logger } from '@/lib/logger';
 import { dbQueryRetry } from '@/lib/db-retry';
+import { createProductBatchLoader } from './productBatchLoader';
 
 // ---------- Types ----------
 
@@ -142,6 +143,14 @@ export function useStockDailySummary(productId: string | undefined, days = 90) {
 /**
  * Busca métricas de velocidade de estoque de um produto.
  */
+// Os cards do catálogo pedem estes dados um a um; o loader junta os pedidos do mesmo
+// instante em uma consulta só.
+const loadStockVelocity = createProductBatchLoader<StockVelocity>('mv_stock_velocity', 50);
+const loadProductIntelligence = createProductBatchLoader<ProductIntelligenceData>(
+  'mv_product_intelligence',
+  1,
+);
+
 export function useStockVelocity(productId: string | undefined) {
   return useQuery({
     queryKey: ['stock-velocity', productId],
@@ -149,13 +158,7 @@ export function useStockVelocity(productId: string | undefined) {
       if (!productId) return [];
 
       try {
-        const result = await dbInvoke<StockVelocity>({
-          table: 'mv_stock_velocity',
-          operation: 'select',
-          filters: { product_id: productId },
-          limit: 50,
-        });
-        return result.records;
+        return await loadStockVelocity(productId);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : '';
         if (msg.includes('not been populated') || msg.includes('não mapeada')) {
@@ -185,13 +188,7 @@ export function useProductIntelligenceData(productId: string | undefined) {
       if (!productId) return null;
 
       try {
-        const result = await dbInvoke<ProductIntelligenceData>({
-          table: 'mv_product_intelligence',
-          operation: 'select',
-          filters: { product_id: productId },
-          limit: 1,
-        });
-        return result.records[0] || null;
+        return (await loadProductIntelligence(productId))[0] ?? null;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : '';
         if (msg.includes('not been populated') || msg.includes('não mapeada')) {
