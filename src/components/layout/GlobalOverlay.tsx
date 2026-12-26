@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { useMatch } from 'react-router-dom';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 
 // Lazy-loaded global components
@@ -29,6 +30,12 @@ const ScrollProgressIndicator = lazyWithRetry(() =>
 );
 
 export function GlobalOverlay() {
+  // PDP: o FAB "Novo Orçamento" precisa levar o produto aberto para o builder.
+  // Sem isto o prop `productId` de QuickQuoteFAB.tsx:110-113 nunca era preenchido
+  // (aqui ele era montado sem props) e o vendedor recomeçava a busca do zero.
+  const productMatch = useMatch('/produto/:id');
+  const productId = productMatch?.params.id;
+
   return (
     <div className="print:hidden">
       <Suspense fallback={null}>
@@ -41,7 +48,7 @@ export function GlobalOverlay() {
         <OnboardingTour />
       </Suspense>
       <Suspense fallback={null}>
-        <QuickQuoteFAB />
+        <QuickQuoteFAB productId={productId} />
       </Suspense>
       <Suspense fallback={null}>
         <FloatingCompareBar />

@@ -98,6 +98,14 @@ export const adminGroup: NavGroup = {
         'Veja quem tentou abrir dado que não podia e corrija permissão errada antes de virar reclamação.',
     },
     {
+      icon: ShieldCheck,
+      label: 'Pendências de MFA',
+      href: '/admin/mfa-pendencias',
+      adminOnly: true,
+      tooltip:
+        'Veja quem ainda entra sem autenticação em dois fatores e cobre o cadastro antes de fechar a trava.',
+    },
+    {
       icon: FileSearch,
       label: 'Auditoria de Propriedade',
       href: '/admin/auditoria-propriedade',
