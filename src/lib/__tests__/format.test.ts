@@ -30,3 +30,23 @@ describe('formatCurrencyOrUnavailable', () => {
     expect(formatCurrency(0)).toContain('0,00');
   });
 });
+
+describe('formatCurrencyOrUnavailable', () => {
+  it('formata valores positivos como BRL', () => {
+    expect(formatCurrencyOrUnavailable(1234.5)).toContain('1.234,50');
+    expect(formatCurrencyOrUnavailable(0.01)).toContain('0,01');
+  });
+
+  it('troca preco ausente, zero, negativo e nao finito por "Sob consulta"', () => {
+    expect(formatCurrencyOrUnavailable(null)).toBe(PRICE_UNAVAILABLE_LABEL);
+    expect(formatCurrencyOrUnavailable(undefined)).toBe(PRICE_UNAVAILABLE_LABEL);
+    expect(formatCurrencyOrUnavailable(0)).toBe(PRICE_UNAVAILABLE_LABEL);
+    expect(formatCurrencyOrUnavailable(-10)).toBe(PRICE_UNAVAILABLE_LABEL);
+    expect(formatCurrencyOrUnavailable(NaN)).toBe(PRICE_UNAVAILABLE_LABEL);
+    expect(formatCurrencyOrUnavailable(Infinity)).toBe(PRICE_UNAVAILABLE_LABEL);
+  });
+
+  it('mantem formatCurrency cru para zero (compatibilidade)', () => {
+    expect(formatCurrency(0)).toContain('0,00');
+  });
+});
