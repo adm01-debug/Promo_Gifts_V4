@@ -554,4 +554,11 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
       "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
     );
   });
+
+  it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
+    // Mesmo defeito na rota de carrinhos: '/carrinhos' renderiza CartsListPage
+    // (product-routes.tsx:41) e SellerCartsPage é de '/carrinhos/:cartId' (:42).
+    const mapa = ler('src/lib/routePrefetch.ts');
+    expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
+  });
 });
