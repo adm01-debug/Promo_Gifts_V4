@@ -30,7 +30,6 @@
 -- Rollback: supabase/rollbacks/20261227150000_rollback.sql
 -- ============================================================================
 
-BEGIN;
 
 -- 1. Negocio avulso nao tem orcamento.
 ALTER TABLE public.crm_deals
@@ -426,5 +425,3 @@ COMMENT ON FUNCTION public.fn_sync_quote_to_crm(uuid, text) IS
 
 REVOKE ALL ON FUNCTION public.fn_sync_quote_to_crm(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.fn_sync_quote_to_crm(uuid, text) TO authenticated, service_role;
-
-COMMIT;
