@@ -275,7 +275,7 @@ export function buildSpotlightItems(
     {
       id: 'dev-conexoes',
       title: 'Conexões externas',
-      description: 'Bitrix, n8n, MCP, webhooks',
+      description: 'Supabase, n8n, MCP, webhooks',
       icon: React.createElement(Plug, { className: 'h-4 w-4' }),
       action: nav('/admin/conexoes'),
       path: '/admin/conexoes',
