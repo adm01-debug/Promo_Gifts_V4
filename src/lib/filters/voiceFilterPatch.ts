@@ -27,6 +27,8 @@ export function applyVoiceFilterPatch(previous: FilterState, filters: VoiceFilte
   if (filters.material) next.materiais = append(previous.materiais, filters.material);
   if (filters.gender) next.gender = append(previous.gender, filters.gender);
   if (filters.publicoAlvo) next.publicoAlvo = append(previous.publicoAlvo, filters.publicoAlvo);
+  // 'endomarketing' é o slug da tag; a consulta do catálogo filtra por slug.
+  if (filters.endomarketing) next.endomarketing = append(previous.endomarketing, 'endomarketing');
   // Preço ditado por voz: min e max entram juntos; NaN/Infinity do reconhecimento
   // são ignorados e negativos caem para 0. 9999 é o sentinela de "sem teto".
   const PRICE_SENTINEL = 9999;
