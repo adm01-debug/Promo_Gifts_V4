@@ -110,7 +110,10 @@ export function MainLayout({ children }: MainLayoutProps) {
     // intermediário que ANULA o `lg:sticky lg:top-0` da `<aside>`. `clip` evita
     // o vazamento horizontal SEM criar scroll container, preservando o viewport
     // como scrollport único — pré-requisito do sticky da sidebar.
-    <div className="min-h-screen overflow-x-clip bg-background print:min-h-0 print:overflow-visible" role="document">
+    <div
+      className="min-h-screen overflow-x-clip bg-background print:min-h-0 print:overflow-visible"
+      role="document"
+    >
       <div className="fixed inset-0 z-[-1]">
         <Suspense fallback={null}>
           <StarBackground />
@@ -143,7 +146,14 @@ export function MainLayout({ children }: MainLayoutProps) {
         </div>
 
         <div className="isolate flex min-h-screen min-w-0 flex-1 flex-col print:min-h-0">
-          <Suspense fallback={<div style={{ position: 'fixed', top: 0, right: 0, left: 0, zIndex: 40, height: 56 }} className="print:hidden" />}>
+          <Suspense
+            fallback={
+              <div
+                style={{ position: 'fixed', top: 0, right: 0, left: 0, zIndex: 40, height: 56 }}
+                className="print:hidden"
+              />
+            }
+          >
             <Header onMenuToggle={() => setSidebarOpen(!sidebarOpen)} sidebarOpen={sidebarOpen} />
           </Suspense>
 
@@ -180,7 +190,6 @@ export function MainLayout({ children }: MainLayoutProps) {
             className="theme-transitioning relative z-0 flex-1 overflow-x-clip bg-background/30 p-2 pb-6 outline-none sm:p-4 lg:p-6 print:p-0 print:pb-0"
             role="main"
             aria-label="Conteúdo principal"
-            aria-labelledby="main-heading"
           >
             <Suspense fallback={<div className="p-6" />}>
               {/*

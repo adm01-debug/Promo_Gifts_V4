@@ -89,6 +89,18 @@ export function cleanOldQuoteDrafts(olderThanDays = STALE_DRAFT_DAYS): number {
 }
 
 /**
+ * Libera espaço sem perder orçamento: remove só o histórico de versões (`…_v<timestamp>`),
+ * que é cópia. O rascunho atual de cada orçamento fica.
+ */
+export function freeDraftHistory(currentKey: string): number {
+  const history = Object.keys(localStorage).filter(
+    (k) => k !== currentKey && k.startsWith('quote_draft_') && /_v\d+$/.test(k),
+  );
+  history.forEach((k) => localStorage.removeItem(k));
+  return history.length + cleanOldQuoteDrafts();
+}
+
+/**
  * Hook para persistencia automatica de rascunhos no LocalStorage com versionamento.
  */
 export function useAutoSaveQuote<T>({
@@ -187,7 +199,7 @@ export function useAutoSaveQuote<T>({
         localStorage.setItem(key, serialized);
       } catch (err) {
         if (err instanceof DOMException && err.name === 'QuotaExceededError') {
-          const removed = cleanOldQuoteDrafts(0); // remove ALL stale, regardless of age
+          const removed = freeDraftHistory(key);
           logger.warn(`[AutoSave] Quota exceeded — cleaned ${removed} draft(s), retrying`);
           try {
             localStorage.setItem(key, serialized);

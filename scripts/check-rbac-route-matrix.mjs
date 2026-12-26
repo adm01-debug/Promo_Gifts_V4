@@ -34,6 +34,7 @@ const ROUTE_FILES = [
   { file: 'src/routes/client-routes.tsx', defaultGuard: 'ProtectedRoute' },
   { file: 'src/routes/product-routes.tsx', defaultGuard: 'ProtectedRoute' },
   { file: 'src/routes/quote-routes.tsx', defaultGuard: 'ProtectedRoute' },
+  { file: 'src/routes/crm-routes.tsx', defaultGuard: 'ProtectedRoute' },
   { file: 'src/routes/tools-routes.tsx', defaultGuard: 'ProtectedRoute' },
   { file: 'src/routes/admin-routes.tsx', defaultGuard: 'ProtectedRoute' },
   // CRM interno (substituto do Bitrix24) - montado em AppRoutes sob ProtectedRoute

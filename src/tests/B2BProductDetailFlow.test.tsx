@@ -192,8 +192,8 @@ describe('B2B Product Detail Flow Integration', () => {
     const realDbInvoke = vi.mocked(dbInvoke).getMockImplementation();
     const rows: Record<string, unknown[]> = {
       product_variants: [{ id: 'var-1' }],
-      variant_supplier_sources: [
-        { id: 'src-1', cost_price_1: 5, min_qty_1: 50, cost_price_2: 4, min_qty_2: 500 },
+      v_variant_sale_prices_public: [
+        { id: 'src-1', sale_price_1: 5, min_qty_1: 50, sale_price_2: 4, min_qty_2: 500 },
       ],
     };
     vi.mocked(dbInvoke).mockImplementation(<T,>(opts: InvokeOptions) =>

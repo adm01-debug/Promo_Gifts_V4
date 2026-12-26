@@ -4,6 +4,7 @@
  */
 import { dbInvoke } from '@/lib/db/postgrest';
 import { logger } from '@/lib/logger';
+import { untypedRpc } from '@/lib/supabase-untyped';
 
 export type ImportMode = 'insert' | 'upsert';
 
@@ -92,6 +93,24 @@ export function sanitizeImportRow(row: ImportRow): Record<string, unknown> {
   if (dimensions && !out.dimensions_display)
     out.dimensions_display = String(dimensions).slice(0, 255);
   return out;
+}
+
+/**
+ * Em upsert o custo vai por RPC: ON CONFLICT DO UPDATE exige SELECT na coluna gravada e
+ * `products.cost_price` não é legível pelo usuário logado. Linha sem custo não apaga o atual.
+ */
+async function gravarCustos(rows: ImportRow[]): Promise<void> {
+  const itens = rows
+    .filter((r) => Number(r.cost_price) > 0)
+    .map((r) => ({ sku: r.sku, cost_price: Number(r.cost_price) }));
+  if (itens.length === 0) return;
+  const { error } = await untypedRpc('fn_gravar_custo_importado', { p_itens: itens });
+  if (error) throw error;
+}
+
+function semCusto(row: Record<string, unknown>): Record<string, unknown> {
+  const { cost_price: _custo, ...resto } = row;
+  return resto;
 }
 
 export interface BatchImportProgress {
@@ -198,7 +217,12 @@ export async function executeBatchImport(
         // updated instead of a 23505 unique violation; batch_insert is a plain INSERT.
         operation: mode === 'upsert' ? 'upsert' : 'batch_insert',
         // sanitizeImportRow folds the phantom image_url AND injects organization_id (RLS).
-        data: chunk.map(sanitizeImportRow) as unknown as Record<string, unknown>,
+        data: chunk
+          .map(sanitizeImportRow)
+          .map((row) => (mode === 'upsert' ? semCusto(row) : row)) as unknown as Record<
+          string,
+          unknown
+        >,
         ...(mode === 'upsert' ? { onConflict: 'sku' } : {}),
       });
 
@@ -223,6 +247,20 @@ export async function executeBatchImport(
           endRow: i + chunk.length,
           message: `${chunk.length - insertedCount} registros não foram processados`,
         });
+      }
+
+      if (mode === 'upsert') {
+        try {
+          await gravarCustos(chunk);
+        } catch (err) {
+          logger.error(`[batch-import] Custo do chunk ${chunkIndex} não gravado:`, err);
+          result.errors.push({
+            chunkIndex,
+            startRow: i + 1,
+            endRow: i + chunk.length,
+            message: 'Produtos gravados, mas o preço de custo não foi atualizado',
+          });
+        }
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido';
