@@ -52,6 +52,14 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+    path: '/colecao-publica/:token',
+    label: 'Coleção compartilhada por link (público)',
+    guard: 'public',
+    role: 'public',
+    mfaAal2: false,
+    category: 'public',
+  },
+  {
     path: '/aprovacao/:token',
     label: 'Portal público de aprovação de orçamento',
     guard: 'public',
