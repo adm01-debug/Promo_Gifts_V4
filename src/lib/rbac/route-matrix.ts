@@ -44,6 +44,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+<<<<<<< HEAD
     path: '/kit/:token',
     label: 'Kit de demonstração compartilhado por link (público)',
     guard: 'public',
@@ -60,6 +61,8 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
+=======
+>>>>>>> 25b5d4bc06 (fix(security): upload de imagem valida assinatura binaria em todas as telas)
     path: '/aprovacao/:token',
     label: 'Portal público de aprovação de orçamento',
     guard: 'public',
@@ -86,27 +89,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
 
   // ─── Autenticadas (qualquer papel logado) ────────────────────────────
-  {
-    path: '/crm/negocios',
-    label: 'CRM interno — lista de negócios (substituto do Bitrix24)',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'is_salesperson',
-    notes:
-      'Alimentada por fn_sync_quote_to_crm ao enviar orçamento ao CRM. RLS de crm_deals restringe por vendedor.',
-    category: 'ops',
-  },
-  {
-    path: '/crm/negocios/:dealId',
-    label: 'CRM interno — detalhe do negócio (itens e orçamento de origem)',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    rlsHelper: 'is_salesperson',
-    notes: 'Itens em crm_deal_items; link de volta ao orçamento que originou o negócio.',
-    category: 'ops',
-  },
   {
     path: '/',
     label: 'Início / Catálogo',

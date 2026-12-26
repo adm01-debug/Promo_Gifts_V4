@@ -4,7 +4,13 @@ import { getErrorCopy } from '@/lib/connection-error-copy';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 
-export type ConnectionType = 'mcp' | 'n8n' | 'promo_champions' | 'supabase' | 'webhook_outbound';
+export type ConnectionType =
+  | 'bitrix24'
+  | 'mcp'
+  | 'n8n'
+  | 'promo_champions'
+  | 'supabase'
+  | 'webhook_outbound';
 export type ErrorKind = 'auth' | 'config' | 'dns' | 'http' | 'network' | 'timeout' | 'unknown';
 
 export interface TestResult {

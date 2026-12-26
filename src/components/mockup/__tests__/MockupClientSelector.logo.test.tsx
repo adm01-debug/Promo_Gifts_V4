@@ -80,7 +80,7 @@ function Harness({
   onLogoUpload,
   productSelection = null,
 }: {
-  onLogoUpload: (areaId: string, file: File) => void;
+  onLogoUpload: (areaId: string, file: File) => Promise<boolean>;
   productSelection?: MockupProductSelection | null;
 }) {
   const [selectedClient, setSelectedClient] = useState<MockupClient | null>(null);
@@ -109,7 +109,7 @@ function Harness({
 }
 
 function renderPanel(
-  onLogoUpload: (areaId: string, file: File) => void,
+  onLogoUpload: (areaId: string, file: File) => Promise<boolean>,
   productSelection: MockupProductSelection | null = null,
 ) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
