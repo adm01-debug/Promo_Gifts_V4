@@ -4,11 +4,17 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from "../_shared/cors.ts";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 import { authenticateRequest, requireDev, authErrorResponse } from "../_shared/auth.ts";
 import { writeAuditEntry, extractRequestMeta } from "../_shared/audit-log.ts";
 import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.ts";
 
 const SOURCE = "connections-hub-audit";
+
+const BodySchema = z.object({
+  confirm: z.boolean().optional(),
+  action: z.string().max(100).optional(),
+}).passthrough();
 
 interface CheckResult {
   name: string;
@@ -71,10 +77,12 @@ Deno.serve(async (req: Request) => {
   // P0 (QA): as RPCs abaixo têm efeito colateral REAL (reenvio de webhook, DELETE em
   // webhook_deliveries/inbound_webhook_events). Por padrão a auditoria é só leitura —
   // só executa as duas ações reais se o front enviar confirmação explícita do usuário.
-  const body = await req.json().catch(() => ({}) as Record<string, unknown>);
-  const confirmedDestructiveActions =
-    (body as { confirm?: unknown; action?: unknown })?.confirm === true &&
-    (body as { confirm?: unknown; action?: unknown })?.action === "retry_and_cleanup";
+  // Só responde a recusa depois do auth, para não validar corpo de anônimo.
+  const parsedBody = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+    requestId,
+    emptyBody: {},
+    legacy: legacyDetails(),
+  });
 
   // Service-role client p/ auditar tentativas negadas mesmo antes do auth resolver
   const adminClient = createClient(
@@ -126,6 +134,10 @@ Deno.serve(async (req: Request) => {
       });
       throw roleErr;
     }
+
+    if ("error" in parsedBody) return parsedBody.error;
+    const confirmedDestructiveActions =
+      parsedBody.data.confirm === true && parsedBody.data.action === "retry_and_cleanup";
 
     const tableChecks: CheckResult[] = [];
     for (const t of REQUIRED_TABLES) {

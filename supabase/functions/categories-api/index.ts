@@ -2,7 +2,7 @@ import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts'
 import { getCredential } from '../_shared/credentials.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 
 const CategoriesRequestSchema = z.object({
@@ -58,17 +58,11 @@ Deno.serve(async (req) => {
 
     const externalClient = createClient(externalUrl, externalKey);
 
-    const rawBody = await req.json().catch(() => ({}));
-    const parsed = CategoriesRequestSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, CategoriesRequestSchema, corsHeaders, {
+      emptyBody: {},
+      legacy: legacyDetails(),
+    });
+    if ('error' in parsed) return parsed.error;
     const { action, categoryIds, includeDescendants } = parsed.data;
 
     switch (action) {

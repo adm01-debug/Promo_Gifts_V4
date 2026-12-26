@@ -8,7 +8,8 @@
  *   Headers:
  *     - content-type: application/json
  *     - x-api-key:    <CRM_CALLBACK_API_KEY>  (comparação timing-safe)
- *   Body: ver `CallbackSchema` abaixo.
+ *     - accept-version: 1 | 2  (opcional; sem ele vale a v1)
+ *   Body: ver `_shared/contracts/schemas/receive-crm-callback.ts`.
  *
  * Aplica o efeito em `public.quotes` conforme `event_type` e registra
  * todo evento (sucesso, duplicado ou erro) em `public.crm_callback_events`.
@@ -21,14 +22,20 @@
 
 // deno-lint-ignore-file no-explicit-any
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
 import { buildPublicCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
 import { RateLimiter } from "../_shared/rate-limiter.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
+import { parseContract, validationErrorResponse } from "../_shared/contracts/index.ts";
+import {
+  ALLOWED_EVENT_TYPES,
+  ReceiveCrmCallbackSchemas,
+  ReceiveCrmCallbackV1,
+  type ReceiveCrmCallbackV1Payload,
+} from "../_shared/contracts/schemas/receive-crm-callback.ts";
 
-const CORS = buildPublicCorsHeaders({ extraAllowHeaders: ["x-api-key"] });
+const CORS = buildPublicCorsHeaders({ extraAllowHeaders: ["x-api-key", "accept-version"] });
 
 // Rate limit: 300 req/min por (IP + hash da api-key). Fail-open p/ não
 // derrubar callbacks legítimos quando o storage de rate-limit estiver
@@ -45,46 +52,19 @@ async function sha256Hex(s: string): Promise<string> {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// ---------------------------------------------------------------- Zod schema
-/**
- * SSOT dos event_type aceitos. Espelha o CHECK constraint
- * `chk_crm_callback_events_event_type` no banco canônico. Qualquer
- * mudança aqui exige migration correspondente (e vice-versa).
- */
-export const ALLOWED_EVENT_TYPES = [
-  "approved",
-  "rejected",
-  "order_created",
-  "sent_to_client",
-  "expired",
-] as const;
+// ---------------------------------------------------------------- contrato
+export { ALLOWED_EVENT_TYPES };
 export type AllowedEventType = (typeof ALLOWED_EVENT_TYPES)[number];
 export function isAllowedEventType(v: unknown): v is AllowedEventType {
   return typeof v === "string" && (ALLOWED_EVENT_TYPES as readonly string[]).includes(v);
 }
-const EventTypeEnum = z.enum(ALLOWED_EVENT_TYPES);
 
-export const CallbackSchema = z.object({
-  external_quote_id: z.string().uuid(),
-  crm_quote_id: z.string().uuid().optional(),
-  event_type: EventTypeEnum,
-  status: z.string().optional(),
-  occurred_at: z.string().datetime({ offset: true }),
-  payload: z
-    .object({
-      order_id: z.string().uuid().optional(),
-      order_number: z.string().max(64).optional(),
-      rejection_reason: z.string().max(2000).optional(),
-      approved_by: z.string().max(255).optional(),
-      total_value: z.number().finite().optional(),
-    })
-    .catchall(z.any())
-    .default({}),
-});
-export type CallbackBody = z.infer<typeof CallbackSchema>;
+/** v1 do contrato: o corpo que o Champions envia hoje. */
+export const CallbackSchema = ReceiveCrmCallbackV1;
+export type CallbackBody = ReceiveCrmCallbackV1Payload;
 
 // ---------------------------------------------------------------- helpers
-function json(status: number, body: unknown, extra: Record<string, string> = {}) {
+function jsonResponse(status: number, body: unknown, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...CORS, "content-type": "application/json", ...extra },
@@ -108,8 +88,16 @@ const MAX_FUTURE_SKEW_MS = 5 * 60 * 1000;            // 5min: clock skew tolerad
 const MAX_PAST_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;  // 7d: anti-replay
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req, { public: true, extraAllowHeaders: ["x-api-key"] });
+  const preflight = handleCorsPreflight(req, {
+    public: true,
+    extraAllowHeaders: ["x-api-key", "accept-version"],
+  });
   if (preflight) return preflight;
+
+  // Versão e aviso de descontinuação entram em toda resposta após o parse.
+  let contractHeaders: Record<string, string> = {};
+  const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
+    jsonResponse(status, body, { ...contractHeaders, ...extra });
 
   const requestId = getOrCreateRequestId(req);
   const log = createStructuredLogger({ fn: "receive-crm-callback", requestId, req });
@@ -164,22 +152,19 @@ Deno.serve(async (req) => {
   }
 
   // 3) parse + validate
-  let raw: unknown;
-  try {
-    raw = JSON.parse(rawText);
-  } catch {
-    return log.respond(json(400, { error: "invalid_json" }));
-  }
-  const parsed = CallbackSchema.safeParse(raw);
-  if (!parsed.success) {
-    return log.respond(
-      json(400, {
-        error: "invalid_payload",
-        details: parsed.error.flatten(),
-      }),
-    );
-  }
-  const body = parsed.data;
+  const parsed = await parseContract(req, ReceiveCrmCallbackSchemas, {
+    corsHeaders: CORS,
+    requestId,
+    prereadBody: rawText,
+    legacy: {
+      json: { error: "invalid_json" },
+      validation: (e) => ({ error: "invalid_payload", details: e.flatten() }),
+    },
+  });
+  if (!parsed.ok) return log.respond(parsed.response);
+  contractHeaders = parsed.responseHeaders;
+  // A v2 é um subconjunto estrito da v1: daqui em diante o corpo é o mesmo.
+  const body: CallbackBody = parsed.data;
 
   // Contexto padrão anexado a TODA linha de log deste request após o parse.
   // Facilita grep por request_id/external_quote_id/event_type no Log Explorer.
@@ -188,6 +173,7 @@ Deno.serve(async (req) => {
     crm_quote_id: body.crm_quote_id ?? null,
     event_type: body.event_type,
     occurred_at: body.occurred_at,
+    contract_version: parsed.version,
   };
   log.info("crm_callback_received", ctx);
 
@@ -196,11 +182,23 @@ Deno.serve(async (req) => {
   const nowMs = Date.now();
   if (occurredMs - nowMs > MAX_FUTURE_SKEW_MS) {
     log.warn("crm_callback_future_skew", { ...ctx, skew_ms: occurredMs - nowMs, limit_ms: MAX_FUTURE_SKEW_MS });
-    return log.respond(json(400, { error: "occurred_at_in_future", limit_ms: MAX_FUTURE_SKEW_MS }));
+    return log.respond(json(400, {
+      error: "occurred_at_in_future",
+      limit_ms: MAX_FUTURE_SKEW_MS,
+      code: "validation_failed",
+      message: "occurred_at is in the future",
+      fields: [{ path: "occurred_at", message: "occurred_at is in the future", code: "occurred_at_in_future" }],
+    }));
   }
   if (nowMs - occurredMs > MAX_PAST_WINDOW_MS) {
     log.warn("crm_callback_too_old", { ...ctx, age_ms: nowMs - occurredMs, limit_ms: MAX_PAST_WINDOW_MS });
-    return log.respond(json(400, { error: "occurred_at_too_old", limit_ms: MAX_PAST_WINDOW_MS }));
+    return log.respond(json(400, {
+      error: "occurred_at_too_old",
+      limit_ms: MAX_PAST_WINDOW_MS,
+      code: "validation_failed",
+      message: "occurred_at is too old",
+      fields: [{ path: "occurred_at", message: "occurred_at is too old", code: "occurred_at_too_old" }],
+    }));
   }
 
   // 3) supabase admin client (service role — writes bypass RLS)
@@ -287,10 +285,19 @@ Deno.serve(async (req) => {
       message: insertRes.error.message,
     });
     return log.respond(
-      json(422, {
-        error: "constraint_violation",
-        hint: "event_type rejeitado pelo CHECK do banco — schema drift entre edge e DB.",
-      }),
+      validationErrorResponse(
+        [{ path: "event_type", message: "event_type is not accepted", code: "constraint_violation" }],
+        {
+          corsHeaders: CORS,
+          version: parsed.version,
+          requestId,
+          extraHeaders: contractHeaders,
+          legacy: {
+            error: "constraint_violation",
+            hint: "event_type rejeitado pelo CHECK do banco — schema drift entre edge e DB.",
+          },
+        },
+      ),
     );
   } else if (insertRes.error) {
     log.error("crm_callback_insert_failed", { ...ctx, err: insertRes.error });

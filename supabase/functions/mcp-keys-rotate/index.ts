@@ -8,7 +8,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
  */
 
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 import {
   FULL_SCOPE_CONFIRMATION,
   FULL_SCOPE_MIN_JUSTIFICATION,
@@ -135,16 +135,24 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: "forbidden", message: "Apenas desenvolvedores podem rotacionar chaves MCP." }, 403, requestId);
     }
 
-    try { rawBody = await req.json(); } catch {
-      await auditFailure("error", { reason: "invalid_json" });
-      return jsonResponse({ error: "invalid_json" }, 400, requestId);
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      requestId,
+      legacy: {
+        json: { error: "invalid_json" },
+        validation: () => ({ error: "validation_failed" }),
+      },
+    });
+    if ("error" in parsed) {
+      rawBody = parsed.rawBody ?? null;
+      if (parsed.issues) {
+        const fields = parsed.issues.flatten().fieldErrors;
+        await auditFailure("denied", { reason: "validation_failed", fields });
+      } else {
+        await auditFailure("error", { reason: "invalid_json" });
+      }
+      return parsed.error;
     }
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      const fields = parsed.error.flatten().fieldErrors;
-      await auditFailure("denied", { reason: "validation_failed", fields });
-      return jsonResponse({ error: "validation_failed", fields }, 422, requestId);
-    }
+    rawBody = parsed.rawBody;
     const { source_key_id, justification, confirmation_phrase, step_up_token } = parsed.data;
 
     const { data: source, error: srcErr } = await admin

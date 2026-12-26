@@ -1,7 +1,7 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { callAiWithTracking, QuotaExceededError } from '../_shared/ai-usage.ts';
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, legacyDetails, z } from '../_shared/zod-validate.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey } from '../_shared/ai-credentials.ts';
@@ -40,25 +40,10 @@ Deno.serve(async (req) => {
       }),
     });
 
-    let rawBody: unknown;
-    try {
-      rawBody = await req.json();
-    } catch {
-      return new Response(JSON.stringify({ error: 'Invalid request body' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const parsed = ProductSeoSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: 'Validation failed', details: parsed.error.flatten().fieldErrors }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, ProductSeoSchema, corsHeaders, {
+      legacy: legacyDetails(),
+    });
+    if ('error' in parsed) return parsed.error;
     const { product } = parsed.data;
 
     // BUG-CRED-2 FIX (2026-08-17): não bloqueia mais em LOVABLE_API_KEY ausente — esta

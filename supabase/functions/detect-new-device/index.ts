@@ -1,6 +1,6 @@
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
 import { authorize } from "../_shared/authorize.ts";
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, legacyDetails, z } from "../_shared/zod-validate.ts";
 
 const DeviceInfoSchema = z.object({
   fingerprint: z.string().min(1).max(256),
@@ -38,11 +38,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
                      req.headers.get("x-real-ip") || 
                      "unknown";
 
-    const rawBody = await req.json();
-    const parsed = BodySchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return jsonRes(corsHeaders, { error: "Invalid input", details: parsed.error.flatten().fieldErrors }, 400);
-    }
+    const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+      legacy: legacyDetails('Invalid input'),
+    });
+    if ('error' in parsed) return parsed.error;
 
     const { userId, deviceInfo } = parsed.data;
     if (userId !== auth.user.id) {

@@ -17,7 +17,7 @@ import { runBotProtection } from '../_shared/bot-protection.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
-import { z } from '../_shared/zod-validate.ts';
+import { parseBodyWithSchema, z } from '../_shared/zod-validate.ts';
 
 function createServiceRoleClient() {
   const url = Deno.env.get('SUPABASE_URL')!;
@@ -335,23 +335,13 @@ Deno.serve(async (req: Request) => {
       categoryFilter: z.string().optional(),
     });
 
-    let rawBody: unknown;
-    try {
-      rawBody = await req.json();
-    } catch {
-      return new Response(
-        JSON.stringify({ error: 'Corpo da requisição inválido (esperado JSON).' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const parsed = InputSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return new Response(
-        JSON.stringify({ error: parsed.error.issues[0]?.message || 'Input inválido' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const parsed = await parseBodyWithSchema(req, InputSchema, corsHeaders, {
+      legacy: {
+        json: { error: 'Corpo da requisição inválido (esperado JSON).' },
+        validation: (e) => ({ error: e.issues[0]?.message || 'Input inválido' }),
+      },
+    });
+    if ('error' in parsed) return parsed.error;
 
     const { imageBase64, searchTerms: manualTerms, categoryFilter } = parsed.data;
 

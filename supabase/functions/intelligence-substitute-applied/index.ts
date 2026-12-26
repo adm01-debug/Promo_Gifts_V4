@@ -15,7 +15,7 @@
 // - Fire-and-forget: retorna 202 assim que o insert é aceito; erros de RLS
 //   ou schema mudam para 5xx para que o client possa monitorar.
 
-import { z } from "npm:zod@3.23.8";
+import { parseBodyWithSchema, z } from "../_shared/zod-validate.ts";
 
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { authenticateRequest, authErrorResponse } from "../_shared/auth.ts";
@@ -73,36 +73,18 @@ Deno.serve(async (req) => {
   }
 
   // 2. Validate body
-  let raw: unknown;
-  try {
-    raw = await req.json();
-  } catch {
-    log.warn("invalid_json");
-    return log.respond(
-      new Response(JSON.stringify({ error: "invalid_json" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }),
-    );
-  }
-
-  const parsed = BodySchema.safeParse(raw);
-  if (!parsed.success) {
-    log.warn("invalid_payload", {
-      issues: parsed.error.flatten().fieldErrors,
+  const parsed = await parseBodyWithSchema(req, BodySchema, corsHeaders, {
+    requestId,
+    legacy: {
+      json: { error: "invalid_json" },
+      validation: (e) => ({ error: "invalid_payload", issues: e.flatten().fieldErrors }),
+    },
+  });
+  if ("error" in parsed) {
+    log.warn(parsed.code === "validation_failed" ? "invalid_payload" : "invalid_json", {
+      issues: parsed.issues?.flatten().fieldErrors,
     });
-    return log.respond(
-      new Response(
-        JSON.stringify({
-          error: "invalid_payload",
-          issues: parsed.error.flatten().fieldErrors,
-        }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      ),
-    );
+    return log.respond(parsed.error);
   }
   const payload = parsed.data;
 
