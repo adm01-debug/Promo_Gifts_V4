@@ -170,7 +170,7 @@ export function validateSecret(name: string, value: string): ValidationResult {
   }
   // Guarda inviolável: sufixo mascarado exige exatamente 4 caracteres.
   // Aplicada antes do validador específico para garantir mensagem clara
-  // mesmo em secrets com regras customizadas.
+  // mesmo em secrets com regras customizadas (ex: QUOTE_SYNC_API_KEY).
   if (value.length < MIN_SUFFIX_LENGTH) {
     return {
       ok: false,

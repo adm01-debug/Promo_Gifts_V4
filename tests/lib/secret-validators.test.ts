@@ -31,25 +31,20 @@ describe("validateSecret — guarda de sufixo mínimo (4 chars)", () => {
     expect(validateSecret("RANDOM_GENERIC_NAME", "abcd").ok).toBe(true);
   });
 
-  it("guarda de 4 chars vence sobre validador específico (N8N_API_KEY exige 20+)", () => {
-    // N8N_API_KEY exige ≥20 chars — valor "ab" (2 chars) deve cair primeiro na
-    // guarda inviolável de 4 chars, com mensagem de sufixo.
-    const r = validateSecret("N8N_API_KEY", "ab");
+  it("guarda de 4 chars vence sobre validador especifico (QUOTE_SYNC_API_KEY exige 16+)", () => {
+    // QUOTE_SYNC_API_KEY exige >=16 chars — valor "ab" (2 chars) deve cair
+    // primeiro na guarda inviolavel de 4 chars, com mensagem de sufixo, e nao
+    // na mensagem do validador especifico.
+    const r = validateSecret("QUOTE_SYNC_API_KEY", "ab");
     expect(r.ok).toBe(false);
-    expect(r.message).toContain("••••XXXX");
-    expect(r.message).not.toContain("espaço");
+    expect(r.message).toContain("sufixo mascarado");
+    expect(r.message).not.toContain("16 chars");
   });
 
-  it("validador específico ainda funciona quando valor passa do mínimo de 4", () => {
-    // 5 chars: passa da guarda mas ainda é inválido para N8N_API_KEY (≥20)
-    const r = validateSecret("N8N_API_KEY", "abcde");
+  it("validador especifico ainda funciona quando valor passa do minimo de 4", () => {
+    // 5 chars: passa da guarda mas ainda e invalido para QUOTE_SYNC_API_KEY (exige 16+)
+    const r = validateSecret("QUOTE_SYNC_API_KEY", "abcde");
     expect(r.ok).toBe(false);
-    expect(r.message).toContain("≥20 chars");
-  });
-
-  it("N8N_BASE_URL com '12' (2 chars) cai na guarda de sufixo", () => {
-    const r = validateSecret("N8N_BASE_URL", "12");
-    expect(r.ok).toBe(false);
-    expect(r.message).toContain("••••XXXX");
+    expect(r.message).toContain("16 chars");
   });
 });
