@@ -3,7 +3,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface MockupHistoryPreviewProps {
-  mockup: { product_name: string | null; mockup_url: string | null; layout_url: string | null };
+  mockup: {
+    product_name: string | null;
+    mockup_url: string | null;
+    layout_url: string | null;
+    annotations: string[];
+  };
   onClose: () => void;
 }
 
@@ -30,6 +35,13 @@ export function MockupHistoryPreview({ mockup, onClose }: MockupHistoryPreviewPr
             </TabsTrigger>
           </TabsList>
         </Tabs>
+        {mockup.annotations.length > 0 && (
+          <ol className="list-decimal space-y-1 pl-5 text-sm" aria-label="Anotações do mockup">
+            {mockup.annotations.map((text, index) => (
+              <li key={`${index}-${text}`}>{text}</li>
+            ))}
+          </ol>
+        )}
         {source && (
           <img
             src={source}

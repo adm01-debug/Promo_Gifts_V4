@@ -49,6 +49,7 @@ import { useMockupAreaRetry } from '@/hooks/mockup/useMockupAreaRetry';
 import { useMockupEntryParams } from '@/hooks/mockup/useMockupEntryParams';
 import { useMockupTechniquesLoad } from '@/hooks/mockup/useMockupTechniquesLoad';
 import { useSavedMockupProject } from '@/hooks/mockup/useSavedMockupProject';
+import { usePersistMockupAnnotations } from '@/hooks/mockup/usePersistMockupAnnotations';
 import {
   MAX_BATCH_AREAS,
   MISSING_DIMENSIONS_MESSAGE,
@@ -116,6 +117,7 @@ export function useMockupGenerator() {
   const [mockupToDelete, setMockupToDelete] = useState<string | null>(null);
   // Registro gravado do resultado exibido (id, URL, modo, ÁREA) + identidade do projeto.
   const savedProject = useSavedMockupProject();
+  const { rememberRecord } = savedProject;
   const [hasDraftRestored, setHasDraftRestored] = useState(false);
   const [showDraftRestoredNotice, setShowDraftRestoredNotice] = useState(false);
   const isRestoringDraft = useRef(false);
@@ -459,15 +461,22 @@ export function useMockupGenerator() {
         client: selectedClient,
         area,
         mockupUrl,
-        annotations: mockupAnnotations,
         extra,
       });
       // Histórico sem coluna para variante/foto: guarda a seleção junto do registro.
       mockupSelection.saveForHistory(user.id, recordId, mockupSelection.snapshot(productSelection));
+      if (recordId) rememberRecord(mockupUrl, recordId);
       return recordId;
     },
-    [user, selectedProduct, selectedTechnique, selectedClient, mockupAnnotations, productSelection],
+    [user, selectedProduct, selectedTechnique, selectedClient, rememberRecord, productSelection],
   );
+  // O insert não leva anotações: elas pertencem à imagem já exibida e são gravadas aqui.
+  usePersistMockupAnnotations({
+    recordId: savedProject.recordIds.get(generatedMockup ?? '') ?? null,
+    userId: user?.id,
+    imageUrl: generatedMockup,
+    annotations: mockupAnnotations,
+  });
 
   const downloadMockup = useCallback(
     async (url?: string) => {

@@ -45,6 +45,11 @@ import {
 // (mesma regra do useGlobalSearch): % _ \ ( ) , . *
 const sanitizeSearchTerm = (raw: string) => raw.replace(/[%_\\(),.*]/g, '').trim();
 
+const annotationTexts = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.flatMap((note) => (typeof note?.text === 'string' && note.text ? [note.text] : []))
+    : [];
+
 interface GeneratedMockup {
   id: string;
   product_name: string | null;
@@ -57,6 +62,7 @@ interface GeneratedMockup {
   logo_height_cm: number | null;
   mockup_url: string | null;
   layout_url: string | null;
+  annotations: string[];
   created_at: string;
 }
 
@@ -124,6 +130,7 @@ export default function MockupHistoryPage() {
             logo_height_cm: (cfg.logoHeight as number | null) ?? null,
             colors_count: (cfg.colorsCount as number | null) ?? null,
             layout_url: layoutUrl,
+            annotations: annotationTexts(cfg.annotations),
           } as unknown as GeneratedMockup;
         }),
       );
