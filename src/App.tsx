@@ -11,6 +11,7 @@ import { AppBootstrap } from '@/components/providers/AppBootstrap';
 import { MotionProvider } from '@/components/providers/MotionProvider';
 import { AccessibilityProvider, AriaLiveProvider } from '@/components/a11y';
 import { RootInteractivityGuard } from '@/components/system/RootInteractivityGuard';
+import { SentryUserSync } from '@/components/system/SentryUserSync';
 import { RouteScrollReset } from '@/components/common/RouteScrollReset';
 import { EnhancedErrorBoundary } from '@/components/errors/EnhancedErrorBoundary';
 import { ThemeInitializer } from '@/components/ThemeInitializer';
@@ -99,6 +100,7 @@ const App = () => {
                  */}
                 <BrowserRouter useTransitions={false}>
                   <AuthProvider>
+                    <SentryUserSync />
                     <AppBootstrapContainer>
                       <AppBootstrap>
                         <MotionProvider>
