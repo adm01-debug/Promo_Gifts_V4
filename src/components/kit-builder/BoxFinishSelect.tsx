@@ -45,7 +45,9 @@ export function BoxFinishSelect({
 
   return (
     <div className="space-y-2">
-      <Label id={labelId} className="text-xs text-muted-foreground">Acabamento</Label>
+      <Label id={labelId} className="text-xs text-muted-foreground">
+        Acabamento
+      </Label>
       <Select
         value={filters.finish || '_all'}
         onValueChange={(value) =>
