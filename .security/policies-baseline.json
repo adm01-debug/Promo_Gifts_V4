@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-25T19:11:06.755Z",
+  "generated_at": "2026-12-27T20:38:16.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "511aa107a7e09403d871c34183cd5a30de381ba14dbbea1b773d4b8718241640",
+  "sha256": "4f519c72357389dbb9eee47023379b209b86a4aaf66eccd3944587a0909bab86",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -7055,6 +7055,16 @@
       "cmd": "SELECT",
       "qual": "true",
       "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "product_highlight_overrides",
+      "policyname": "product_highlight_overrides_admin",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "ALL",
+      "qual": "is_admin_or_above(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin_or_above(( SELECT auth.uid() AS uid))"
     },
     {
       "schemaname": "public",
