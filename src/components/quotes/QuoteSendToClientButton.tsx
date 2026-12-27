@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { differenceInCalendarDays, format, parseISO, subDays } from 'date-fns';
 import { Loader2, Mail, MessageCircle, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { sanitizeMessage } from '@/lib/security/sanitize-message';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -206,7 +207,7 @@ function QuoteSendDialog({
       toast.error(
         dispatched ? 'A mensagem saiu, mas o envio não foi registrado' : 'Envio não concluído',
         {
-          description: err instanceof Error ? err.message : undefined,
+          description: err instanceof Error ? sanitizeMessage(err) : undefined,
         },
       );
     } finally {
@@ -228,8 +229,9 @@ function QuoteSendDialog({
         <div className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Por onde enviar</legend>
-            <Label className="flex items-center gap-2 font-normal">
+            <Label className="flex items-center gap-2 font-normal" htmlFor="send-channel-whatsapp">
               <Checkbox
+                id="send-channel-whatsapp"
                 checked={channels.includes('whatsapp')}
                 disabled={!zappUrl || sending}
                 onCheckedChange={(v) => toggle('whatsapp', v === true)}
@@ -237,8 +239,9 @@ function QuoteSendDialog({
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               {zappUrl ? `WhatsApp (${quote.client_phone})` : 'WhatsApp: cliente sem telefone'}
             </Label>
-            <Label className="flex items-center gap-2 font-normal">
+            <Label className="flex items-center gap-2 font-normal" htmlFor="send-channel-email">
               <Checkbox
+                id="send-channel-email"
                 checked={channels.includes('email')}
                 disabled={!quote.client_email || sending}
                 onCheckedChange={(v) => toggle('email', v === true)}

@@ -119,8 +119,9 @@ export function PlatformFailureAlertBanner({ windowMinutes = 60 }: Props) {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label className="text-[11px]">Limite 503 (%)</Label>
+                <Label className="text-[11px]" htmlFor="pfa-threshold-503">Limite 503 (%)</Label>
                 <Input
+                  id="pfa-threshold-503"
                   type="number"
                   min={0}
                   max={100}
@@ -133,8 +134,11 @@ export function PlatformFailureAlertBanner({ windowMinutes = 60 }: Props) {
                 />
               </div>
               <div>
-                <Label className="text-[11px]">Limite cold-start (%)</Label>
+                <Label className="text-[11px]" htmlFor="pfa-threshold-coldstart">
+                  Limite cold-start (%)
+                </Label>
                 <Input
+                  id="pfa-threshold-coldstart"
                   type="number"
                   min={0}
                   max={100}
@@ -149,8 +153,11 @@ export function PlatformFailureAlertBanner({ windowMinutes = 60 }: Props) {
             </div>
 
             <div>
-              <Label className="text-[11px]">Volume mínimo (amostras)</Label>
+              <Label className="text-[11px]" htmlFor="pfa-min-samples">
+                Volume mínimo (amostras)
+              </Label>
               <Input
+                id="pfa-min-samples"
                 type="number"
                 min={1}
                 step={1}

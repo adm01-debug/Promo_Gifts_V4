@@ -52,7 +52,7 @@ GRANT EXECUTE ON FUNCTION public.current_aal() TO authenticated, service_role;
 -- ---------------------------------------------------------------------------
 -- 2. Exceção auditável
 -- ---------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS public.mfa_exemptions (
+CREATE TABLE IF NOT EXISTS public.mfa_exemptions ( -- soft-delete-exempt: dispensa de MFA auditavel; sai da tabela quando o fator e cadastrado em auth.mfa_factors. O rastro da dispensa fica em audit_log, nao neste registro vivo.
   user_id      uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   reason       text NOT NULL,
   granted_at   timestamptz NOT NULL DEFAULT now(),
