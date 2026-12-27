@@ -5,6 +5,10 @@ import { supabase } from '@/integrations/supabase/client';
 import type { KitBox, KitItem, KitState } from '@/lib/kit-builder';
 import { useKitBuilderQuote } from '../useKitBuilderQuote';
 
+vi.mock('@/lib/kit-builder/quantity-discount-api', () => ({
+  fetchKitDiscountSettings: vi.fn(() => Promise.resolve({ tiers: [], updatedAt: null })),
+  fetchKitDiscountCap: vi.fn(),
+}));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'seller-1' } }),

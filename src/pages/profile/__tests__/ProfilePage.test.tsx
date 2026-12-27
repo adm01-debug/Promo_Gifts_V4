@@ -2,13 +2,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-const { select, update, refreshProfile, toastError, toastSuccess } = vi.hoisted(() => ({
-  select: vi.fn(),
-  update: vi.fn(),
-  refreshProfile: vi.fn(),
-  toastError: vi.fn(),
-  toastSuccess: vi.fn(),
-}));
+const { select, update, refreshProfile, toastError, toastSuccess, withdraw, signOut } = vi.hoisted(
+  () => ({
+    withdraw: vi.fn(),
+    signOut: vi.fn(),
+    select: vi.fn(),
+    update: vi.fn(),
+    refreshProfile: vi.fn(),
+    toastError: vi.fn(),
+    toastSuccess: vi.fn(),
+  }),
+);
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -28,8 +32,10 @@ vi.mock('@/contexts/AuthContext', () => ({
     rolesLoaded: true,
     isLoading: false,
     refreshProfile,
+    signOut,
   }),
 }));
+vi.mock('@/lib/legal/consentWithdrawal', () => ({ withdrawConsent: withdraw }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: toastSuccess } }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
 vi.mock('@/components/RoleBadge', () => ({ RoleBadge: () => <span /> }));
@@ -70,5 +76,18 @@ describe('ProfilePage', () => {
 
     await waitFor(() => expect(toastError).toHaveBeenCalled());
     expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('retirar o aceite avisa antes, grava e encerra a sessão', async () => {
+    withdraw.mockResolvedValue(undefined);
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar aceite' }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Nada é apagado');
+    expect(withdraw).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retirar e sair' }));
+
+    await waitFor(() => expect(signOut).toHaveBeenCalledWith({ allDevices: true }));
+    expect(withdraw).toHaveBeenCalledWith('u1');
   });
 });

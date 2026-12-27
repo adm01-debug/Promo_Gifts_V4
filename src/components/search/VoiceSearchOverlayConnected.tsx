@@ -1,6 +1,6 @@
 /**
  * VoiceSearchOverlayConnected — Self-contained voice overlay with built-in useVoiceAgent.
- * Lazy-load this component so @elevenlabs/react (205KB) only loads when voice is activated.
+ * Lazy-load this component so the voice pipeline only loads when voice is activated.
  *
  * Usage:
  *   const LazyVoice = lazy(() => import("./VoiceSearchOverlayConnected"));

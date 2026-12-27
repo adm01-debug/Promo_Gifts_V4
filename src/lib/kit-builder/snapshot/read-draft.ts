@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import type { Tables } from '@/integrations/supabase/types';
 import type { KitQuoteClient } from '@/pages/kit-builder/useKitBuilderQuote';
-import type { KitAISuggestionBrief, KitBuilderFlow, KitIdentity, KitType } from '../types';
+import type {
+  KitAISuggestionBrief,
+  KitBuilderFlow,
+  KitBuilderStep,
+  KitIdentity,
+  KitType,
+} from '../types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -36,6 +42,14 @@ function readDraftFlow(personalizationData: Record<string, unknown>): KitBuilder
   const draft = isRecord(personalizationData.__draft) ? personalizationData.__draft : null;
   const flow = draft?.flow;
   return flow === 'box-first' || flow === 'items-first' ? flow : undefined;
+}
+
+function readDraftStep(personalizationData: Record<string, unknown>): KitBuilderStep | undefined {
+  const draft = isRecord(personalizationData.__draft) ? personalizationData.__draft : null;
+  const step = draft?.step;
+  return step === 'box' || step === 'items' || step === 'personalization' || step === 'summary'
+    ? step
+    : undefined;
 }
 
 function readDraftAIBriefing(
@@ -123,7 +137,9 @@ const boxSnapshotSchema = z
     weight: snapshotNumber.optional(),
     maxWeight: snapshotNumber.optional(),
   })
-  .passthrough();
+  .passthrough()
+  // Rascunho antigo traz `maxWeight` tirado do peso da embalagem: não é carga útil.
+  .transform(({ maxWeight: _unreliable, ...box }) => box);
 const itemSnapshotSchema = z
   .object({
     id: z.string(),
@@ -202,6 +218,7 @@ export function toSavedKitSnapshot(row: SavedKitSource) {
     quoteClient: readDraftClient(personalization.data),
     notes: readDraftNotes(personalization.data),
     flow: readDraftFlow(personalization.data),
+    step: readDraftStep(personalization.data),
     aiBriefing: readDraftAIBriefing(personalization.data),
     kitQuantity:
       typeof row.kit_quantity === 'number' &&

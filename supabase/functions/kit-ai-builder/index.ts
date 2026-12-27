@@ -10,10 +10,12 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { acquireAiQuota, logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
+import { buildKitAiResponse } from './response.ts';
 // ============================================================
 // EDGE FUNCTION: kit-ai-builder
 // Recebe um prompt natural e devolve uma sugestão estruturada de kit
 // (box keywords, item keywords, kit_type, justificativa).
+// Modelo híbrido: candidatos e preços saem do catálogo no cliente (response.ts).
 // Usa Lovable AI Gateway com tool-calling para JSON estrito.
 // ============================================================
 
@@ -246,7 +248,7 @@ Use português do Brasil. Seja conciso e prático.`;
 
     const tokens = extractTokensFromResponse(aiJson);
     await logCall({ status: 'success', inputTokens: tokens.input, outputTokens: tokens.output });
-    return new Response(JSON.stringify({ suggestion: parsedSuggestion.data }), {
+    return new Response(JSON.stringify(buildKitAiResponse(parsedSuggestion.data)), {
       status: 200,
       headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
     });

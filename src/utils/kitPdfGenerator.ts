@@ -35,6 +35,8 @@ import {
   WHITE,
 } from './kitPdfPrimitives';
 import { drawFooter } from './kitPdfFooter';
+import { drawKitTotalBox } from './kitPdfTotalBox';
+import type { KitDiscountResult } from '@/lib/kit-builder/quantity-discount';
 
 interface KitPdfOptions {
   kitState: KitState;
@@ -44,7 +46,11 @@ interface KitPdfOptions {
   orgName?: string;
   /** Plano de volumes do frete, quando calculado: entra no PDF como total ao cliente. */
   freightPlan?: FreightPlan | null;
+  /** Desconto por quantidade de kit já limitado ao teto do vendedor. */
+  discount?: KitDiscountResult | null;
 }
+
+export type KitPdfExtras = Pick<KitPdfOptions, 'discount' | 'freightPlan'>;
 
 function drawHeader(doc: jsPDF, kitName: string, orgName?: string, identity?: KitIdentity): number {
   const accent = hexToRgb(identity?.color) ?? PRIMARY;
@@ -287,6 +293,7 @@ function drawPriceBreakdown(
   kitState: KitState,
   kitQuantity: number,
   y: number,
+  discount?: KitDiscountResult | null,
 ): number {
   const { box, items, personalization } = kitState;
 
@@ -363,40 +370,7 @@ function drawPriceBreakdown(
 
   const finalTableY = doc.lastAutoTable.finalY;
 
-  // Total box
-  const totalBoxY = finalTableY + 4;
-  doc.setFillColor(245, 247, 250);
-  doc.roundedRect(110, totalBoxY, 86, 24, 2, 2, 'F');
-
-  doc.setFontSize(8);
-  doc.setFont('helvetica', 'normal');
-  setText(doc, GRAY_500);
-  // `pricing.subtotal` ja inclui a personalizacao (linha propria logo abaixo);
-  // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
-  doc.text(`Produtos (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
-  doc.text(formatCurrency(pricing.productsPrice), 192, totalBoxY + 7, { align: 'right' });
-
-  if (pricing.personalizationPrice > 0) {
-    doc.text('Personalização', 114, totalBoxY + 13);
-    setText(doc, PERSONALIZATION);
-    doc.text(formatCurrency(pricing.personalizationPrice), 192, totalBoxY + 13, { align: 'right' });
-  }
-
-  doc.setFontSize(11);
-  doc.setFont('helvetica', 'bold');
-  setText(doc, PRIMARY);
-  doc.text('TOTAL', 114, totalBoxY + 21);
-  doc.text(formatCurrency(pricing.total), 192, totalBoxY + 21, { align: 'right' });
-
-  doc.setFontSize(7);
-  doc.setFont('helvetica', 'normal');
-  setText(doc, GRAY_500);
-  doc.text(`(${formatCurrency(pricing.unitPrice)}/kit)`, 140, totalBoxY + 21);
-  doc.text('Frete e tributos não estão incluídos neste total.', 192, totalBoxY + 28, {
-    align: 'right',
-  });
-
-  return totalBoxY + 32;
+  return drawKitTotalBox(doc, pricing, kitQuantity, finalTableY + 4, discount);
 }
 
 /**
@@ -465,7 +439,7 @@ export function generateKitPDF(options: KitPdfOptions): Blob {
     y = 20;
   }
 
-  drawPriceBreakdown(doc, kitState, kitQuantity, y);
+  drawPriceBreakdown(doc, kitState, kitQuantity, y, options.discount);
   drawFooter(doc);
 
   return doc.output('blob');

@@ -3,7 +3,7 @@
  */
 import { useState, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
-import { playTtsAudio } from '@/hooks/voice/playTtsAudio';
+import { NoPortugueseVoiceError, speakText } from '@/hooks/voice/browserSpeech';
 
 export function useExpertChatTts() {
   const [playingTtsId, setPlayingTtsId] = useState<string | null>(null);
@@ -36,29 +36,36 @@ export function useExpertChatTts() {
       setPausedTtsId(null);
       setLoadingTtsId(messageId);
       setTtsErrorId(null);
+      const { promise, stop, pause, resume } = speakText(text, {
+        onStart: () => {
+          setLoadingTtsId(null);
+          setPlayingTtsId(messageId);
+        },
+      });
+      ttsStopRef.current = stop;
+      ttsPauseRef.current = pause;
+      ttsResumeRef.current = resume;
       try {
-        const { promise, stop, pause, resume } = playTtsAudio(text, {
-          onStart: () => {
-            setLoadingTtsId(null);
-            setPlayingTtsId(messageId);
-          },
-        });
-        ttsStopRef.current = stop;
-        ttsPauseRef.current = pause;
-        ttsResumeRef.current = resume;
         await promise;
-      } catch {
-        setTtsErrorId(messageId);
-        toast.error('Não foi possível reproduzir o áudio', {
-          description: 'O navegador bloqueou a reprodução. Toque novamente para tentar.',
-        });
+      } catch (err) {
+        if (err instanceof NoPortugueseVoiceError) {
+          toast.info('Este aparelho não tem voz em português. A resposta fica só em texto.');
+        } else {
+          setTtsErrorId(messageId);
+          toast.error('Não foi possível reproduzir o áudio', {
+            description: 'O navegador bloqueou a reprodução. Toque novamente para tentar.',
+          });
+        }
       } finally {
-        setPlayingTtsId(null);
-        setPausedTtsId(null);
-        setLoadingTtsId(null);
-        ttsStopRef.current = null;
-        ttsPauseRef.current = null;
-        ttsResumeRef.current = null;
+        // Outra mensagem pode ter assumido a fala enquanto esta encerrava.
+        if (ttsStopRef.current === stop || ttsStopRef.current === null) {
+          setPlayingTtsId(null);
+          setPausedTtsId(null);
+          setLoadingTtsId(null);
+          ttsStopRef.current = null;
+          ttsPauseRef.current = null;
+          ttsResumeRef.current = null;
+        }
       }
     },
     [playingTtsId, pausedTtsId],

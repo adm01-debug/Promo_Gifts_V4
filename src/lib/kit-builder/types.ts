@@ -423,7 +423,7 @@ export interface ExternalProductForKit {
   box_length_cm?: number | null;
   box_width_cm?: number | null;
   box_height_cm?: number | null;
-  // Carga útil máxima da caixa de brinde em kg (fonte do maxWeight, D1 2026-11-21)
+  // Peso da embalagem vazia em kg. Não é carga útil: não vira `maxWeight`.
   box_weight_kg?: number | null;
   stock_quantity?: number | null;
   internal_length_cm?: number | null;

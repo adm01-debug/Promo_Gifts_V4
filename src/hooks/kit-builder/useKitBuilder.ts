@@ -590,6 +590,15 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     [resetReview],
   );
 
+  /** Muda só a ordem das etapas: caixa, itens e personalização ficam no kit. */
+  const switchFlow = useCallback((nextFlow: KitBuilderFlow) => {
+    setFlow(nextFlow);
+    setCurrentStep((step) => {
+      if (step !== 'box' && step !== 'items') return step;
+      return nextFlow === 'items-first' ? 'items' : 'box';
+    });
+  }, []);
+
   /** Load a saved kit (from custom_kits JSONB snapshots) into the wizard */
   const loadKit = useCallback(
     (data: {
@@ -602,6 +611,8 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
       identity?: KitIdentity;
       notes?: string;
       flow?: KitBuilderFlow;
+      /** Etapa gravada no rascunho; sem ela o kit abre no resumo. */
+      step?: KitBuilderStep;
     }) => {
       setKitName(data.name);
       setKitType(data.kitType);
@@ -639,7 +650,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
         setFlow(data.flow);
       }
       markReviewed();
-      setCurrentStep('summary');
+      setCurrentStep(data.step ?? 'summary');
     },
     [markReviewed],
   );
@@ -775,6 +786,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     prevStep,
     resetKit,
     startNewFlow,
+    switchFlow,
     setKitOrigin,
     loadKit,
     restoreKitSnapshot,

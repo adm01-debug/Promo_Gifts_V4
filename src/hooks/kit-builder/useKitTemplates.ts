@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { Json } from '@/integrations/supabase/types';
 import { calculateTotalKitPrice } from '@/lib/kit-builder/price-calculator';
+import { readKitTemplateOrder, sortByTemplateOrder } from '@/lib/kit-builder/template-showcase';
 import type { KitBox, KitItem, KitPersonalization } from '@/lib/kit-builder/types';
 import type { CustomKitRow } from './useCustomKitPersistence';
 
@@ -60,7 +61,10 @@ export function useKitTemplates() {
         .eq('is_active', true)
         .order('usage_count', { ascending: false });
       if (error) throw error;
-      return (data || []) as unknown as KitTemplateRow[];
+      const rows = (data || []) as unknown as KitTemplateRow[];
+      // Destaque sem caixa nem item ainda está sendo montado: não vai para a vitrine.
+      const ready = rows.filter((row) => row.box_data || row.items_data?.length);
+      return sortByTemplateOrder(ready, await readKitTemplateOrder());
     },
     staleTime: 60_000,
   });

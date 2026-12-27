@@ -6,6 +6,7 @@ import { Loader2, Palette, RefreshCw, UserRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
+import { WithdrawConsentCard } from '@/components/legal/WithdrawConsentCard';
 import { RoleBadge } from '@/components/RoleBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -201,6 +202,8 @@ export default function ProfilePage() {
         )}
 
         <PasswordCard />
+
+        <WithdrawConsentCard />
 
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-2 py-4">
