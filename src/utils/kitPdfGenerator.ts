@@ -371,8 +371,6 @@ function drawPriceBreakdown(
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   setText(doc, GRAY_500);
-  // `pricing.subtotal` inclui a personalizacao (linha propria logo abaixo);
-  // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
   // `pricing.subtotal` ja inclui a personalizacao (linha propria logo abaixo);
   // `pricing.productsPrice` e o que a linha de produtos deve mostrar.
   doc.text(`Produtos (${kitQuantity} kit${kitQuantity > 1 ? 's' : ''})`, 114, totalBoxY + 7);
@@ -390,13 +388,15 @@ function drawPriceBreakdown(
   doc.text('TOTAL', 114, totalBoxY + 21);
   doc.text(formatCurrency(pricing.total), 192, totalBoxY + 21, { align: 'right' });
 
-  // Unit price
   doc.setFontSize(7);
   doc.setFont('helvetica', 'normal');
   setText(doc, GRAY_500);
   doc.text(`(${formatCurrency(pricing.unitPrice)}/kit)`, 140, totalBoxY + 21);
+  doc.text('Frete e tributos não estão incluídos neste total.', 192, totalBoxY + 28, {
+    align: 'right',
+  });
 
-  return totalBoxY + 30;
+  return totalBoxY + 32;
 }
 
 /**
