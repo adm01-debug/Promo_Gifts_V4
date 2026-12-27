@@ -42,7 +42,7 @@ import {
   deleteMockupFromDb,
   isMockupInUseError,
 } from '@/hooks/mockup/mockupGenerationService';
-import { fetchRecentMockupHistory } from '@/hooks/mockup/mockupHistoryAdapter';
+import { useMockupHistoryList } from '@/hooks/mockup/useMockupHistoryList';
 import { buildHistoryClients } from '@/hooks/mockup/mockupHistoryClients';
 import { useMockupAreaRetry } from '@/hooks/mockup/useMockupAreaRetry';
 import { useMockupEntryParams } from '@/hooks/mockup/useMockupEntryParams';
@@ -109,8 +109,8 @@ export function useMockupGenerator() {
   const [techniqueColorConfig, setTechniqueColorConfig] = useState<TechniqueColorConfig | null>(
     null,
   );
-  const [mockupHistory, setMockupHistory] = useState<GeneratedMockup[]>([]);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const { mockupHistory, setMockupHistory, isLoadingHistory, historyError, fetchHistory } =
+    useMockupHistoryList(user?.id);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [mockupToDelete, setMockupToDelete] = useState<string | null>(null);
   // Registro gravado do resultado exibido (id, URL, modo, ÁREA) + identidade do projeto.
@@ -347,23 +347,6 @@ export function useMockupGenerator() {
     saveDraft,
     hasDraftRestored,
   ]);
-
-  useEffect(() => {
-    if (user?.id) fetchHistory();
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const fetchHistory = useCallback(async () => {
-    setIsLoadingHistory(true);
-    try {
-      // Busca/filtros/paginação da aba são no cliente: o servidor devolve o teto cheio.
-      const data = await fetchRecentMockupHistory(user?.id);
-      setMockupHistory(data);
-    } catch (error) {
-      logger.error('Error fetching history:', error);
-    } finally {
-      setIsLoadingHistory(false);
-    }
-  }, [user?.id]);
 
   const updateActiveArea = useCallback(
     (updates: Partial<PersonalizationArea>) => {
@@ -799,6 +782,7 @@ export function useMockupGenerator() {
       beforeImage,
       mockupHistory,
       isLoadingHistory,
+      historyError,
       deleteDialogOpen,
       setDeleteDialogOpen,
       mockupToDelete,
@@ -860,6 +844,7 @@ export function useMockupGenerator() {
       beforeImage,
       mockupHistory,
       isLoadingHistory,
+      historyError,
       deleteDialogOpen,
       mockupToDelete,
       deleteMockup,

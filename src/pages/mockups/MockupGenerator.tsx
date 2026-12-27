@@ -22,6 +22,7 @@ import {
 } from '@/pages/mockups/mockup-generator/MockupToolbar';
 import { MockupEmptyState } from '@/pages/mockups/mockup-generator/MockupEmptyState';
 import { MockupBatchGrid } from '@/pages/mockups/mockup-generator/MockupBatchGrid';
+import { MockupHistoryError } from '@/pages/mockups/mockup-generator/MockupHistoryError';
 import { useKeyboardShortcuts } from '@/components/mockup/KeyboardShortcuts';
 import { GeneratingOverlay } from '@/components/mockup/GeneratingOverlay';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
@@ -559,21 +560,25 @@ export default function MockupGenerator() {
                 </div>
               }
             >
-              <MockupHistoryPanel
-                mockupHistory={mg.mockupHistory}
-                isLoading={mg.isLoadingHistory}
-                clients={mg.historyClients}
-                techniques={mg.techniques}
-                onDelete={(id) => {
-                  mg.setMockupToDelete(id);
-                  mg.setDeleteDialogOpen(true);
-                }}
-                onDownload={(mockup) => mg.downloadMockup(mockup)}
-                onLoadFromHistory={(mockup) => {
-                  mg.setGenerationError(null);
-                  mg.loadFromHistory(mockup);
-                }}
-              />
+              {mg.historyError && mg.mockupHistory.length === 0 ? (
+                <MockupHistoryError onRetry={mg.fetchHistory} />
+              ) : (
+                <MockupHistoryPanel
+                  mockupHistory={mg.mockupHistory}
+                  isLoading={mg.isLoadingHistory}
+                  clients={mg.historyClients}
+                  techniques={mg.techniques}
+                  onDelete={(id) => {
+                    mg.setMockupToDelete(id);
+                    mg.setDeleteDialogOpen(true);
+                  }}
+                  onDownload={(mockup) => mg.downloadMockup(mockup)}
+                  onLoadFromHistory={(mockup) => {
+                    mg.setGenerationError(null);
+                    mg.loadFromHistory(mockup);
+                  }}
+                />
+              )}
             </Suspense>
           </TabsContent>
         </Tabs>
