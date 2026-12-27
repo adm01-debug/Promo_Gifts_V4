@@ -28,17 +28,25 @@ export function useKitProductParam(
             filters: { id: productIdParam },
             limit: 1,
           });
-          if (result.records?.length > 0) {
-            const kitItem = transformToKitItem(result.records[0]);
-            if (!kitItem) {
-              toast.error('Este produto não possui preço comercial disponível para o kit.');
-              return;
-            }
-            actions.current.addItem(kitItem);
-            actions.current.setKitName(result.records[0].name || '');
+          const product = result.records?.[0];
+          if (!product) {
+            toast.error('Produto indisponível', {
+              description: 'Ele saiu do catálogo ou o link está incorreto. Escolha outro item.',
+            });
+            return;
           }
+          const kitItem = transformToKitItem(product);
+          if (!kitItem) {
+            toast.error('Este produto não possui preço comercial disponível para o kit.');
+            return;
+          }
+          actions.current.addItem(kitItem);
+          actions.current.setKitName(product.name || '');
         } catch (err) {
           logger.warn('[kit-builder] Failed to load product:', err);
+          toast.error('Não foi possível carregar o produto', {
+            description: 'Verifique sua conexão e adicione o item pelo catálogo.',
+          });
         }
       })();
     }

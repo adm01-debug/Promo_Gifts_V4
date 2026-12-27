@@ -10,6 +10,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { KitState } from '@/lib/kit-builder';
+import { kitSnapshotRefusal } from '@/lib/kit-builder/snapshot/format';
+import { invalidateSavedKitViews } from './invalidate-kit-views';
 import { logger } from '@/lib/logger';
 import {
   buildKitPersistencePayload,
@@ -111,10 +113,13 @@ export function useCustomKitPersistence() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit salvo com sucesso!');
     },
     onError: (err: Error) => {
-      toast.error('Erro ao salvar kit', { description: sanitizeError(err) });
+      toast.error('Erro ao salvar kit', {
+        description: kitSnapshotRefusal(err) ?? sanitizeError(err),
+      });
     },
   });
 
@@ -131,6 +136,7 @@ export function useCustomKitPersistence() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
+      invalidateSavedKitViews(queryClient);
       toast.success('Kit removido');
     },
     onError: (err: Error) => {

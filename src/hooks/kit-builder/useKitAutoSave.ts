@@ -318,7 +318,8 @@ export function useKitAutoSave(
       kitType: kitState.kitType,
       identity: kitState.identity ?? null,
       qty: kitQuantity,
-      context,
+      // Só trocar de etapa não é edição: a etapa vai junto no próximo salvamento.
+      context: { ...context, step: undefined },
     });
 
     if (isFirstRender.current) {
