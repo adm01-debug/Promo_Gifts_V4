@@ -4983,7 +4983,7 @@
   ],
   "ci": [
     {
-      "file": ".github/workflows/deploy-gates.yml",
+      "file": ".github/workflows/static-checks.yml",
       "events": [
         "PR",
         "pushmain"
