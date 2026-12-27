@@ -11,7 +11,7 @@
  * serviço no servidor e mantém a autorização: JWT obrigatório nas ações do
  * vendedor (as RPCs ainda revalidam dono/gestão) e token de aprovação no portal.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
 
 export type QuotesLifecycleOp =
   | 'convert_quote_to_order'
@@ -43,8 +43,9 @@ export async function callQuotesLifecycle<T>(
   op: QuotesLifecycleOp,
   params: Record<string, unknown>,
 ): Promise<QuotesLifecycleResult<T>> {
-  const { data, error } = await supabase.functions.invoke('quotes-lifecycle', {
+  const { data, error } = await invokeEdge<Resposta>('quotes-lifecycle', {
     body: { op, params },
+    op: `quotes-lifecycle.${op}`,
   });
 
   if (error) {
