@@ -168,9 +168,9 @@ export const ProposalHtmlTemplate = forwardRef<HTMLDivElement, { data: ProposalT
           <ClientBar company={company} contact={contact} cnpj={data.client.cnpj} />
           <ProductsTable items={data.items} />
           <TotalsSection data={data} />
-          {data.freightPlan?.status === 'ok' && data.showFreightPlanToClient && (
-            <ProposalFreightVolumes plan={data.freightPlan.plan} />
-          )}
+          {data.freightPlan?.status === 'ok' &&
+            data.freightPlan.plan.status === 'ok' &&
+            data.showFreightPlanToClient && <ProposalFreightVolumes plan={data.freightPlan.plan} />}
           <NotesSection data={data} />
         </div>
         <FooterSection data={data} />

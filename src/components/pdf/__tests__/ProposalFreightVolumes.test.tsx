@@ -72,6 +72,27 @@ describe('ProposalHtmlTemplate — bloco de volumes (etapa 69)', () => {
     expect(htmlB).not.toContain('Volumes estimados para transporte');
   });
 
+  it('plano que não fechou (sem caixa que sirva) não vira volumes zerados', () => {
+    const semCalculo = makeData({
+      freightPlan: {
+        status: 'ok',
+        plan: {
+          ...PLAN,
+          status: 'nao_cabe',
+          volumes: [],
+          totals: {
+            boxesByCode: {},
+            grossWeightG: 0,
+            volumeM3: 0,
+            cubicWeightG: { correios: 0, rodoviario: 0 },
+          },
+        },
+      },
+    });
+    const html = renderToStaticMarkup(<ProposalHtmlTemplate data={semCalculo} />);
+    expect(html).not.toContain('Volumes estimados para transporte');
+  });
+
   it('plano ok + autorizado → bloco aparece com caixas e totais', () => {
     const html = renderToStaticMarkup(<ProposalHtmlTemplate data={makeData()} />);
     expect(html).toContain('Volumes estimados para transporte');

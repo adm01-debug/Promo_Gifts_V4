@@ -40,8 +40,10 @@ export function QuoteProductCustomization({
   const handleSelectionChange = useCallback(
     (items: PersonalizationItem[]) => {
       const emittedCodes = new Set(items.map((i) => i.locationCode));
-      const updated = personalizationsRef.current.filter(
-        (p) => !p.location_code || emittedCodes.has(p.location_code),
+      // Gravação sem local (modelo antigo) da mesma técnica é substituída, não somada.
+      const repriced = new Set(items.filter((i) => i.price?.success).map((i) => i.techniqueId));
+      const updated = personalizationsRef.current.filter((p) =>
+        p.location_code ? emittedCodes.has(p.location_code) : !repriced.has(p.technique_id),
       );
 
       items.forEach((item) => {

@@ -15,6 +15,8 @@ import {
 export const CRM_SELLER_LINKS_QUERY_KEY = ['admin-crm-seller-links'] as const;
 
 export interface LinkCrmSellerInput {
+  /** Correção de vínculo existente: identifica o usuário mesmo sem e-mail no perfil. */
+  authUserId?: string;
   email: string;
   sellerId: number;
 }
@@ -44,7 +46,7 @@ export function useLinkCrmSeller() {
     mutationFn: async (input: LinkCrmSellerInput): Promise<CrmSellerLinkResult> => {
       const { data, error } = await untypedRpc('fn_admin_link_crm_seller', {
         _crm_seller_id: input.sellerId,
-        _email: input.email,
+        ...(input.authUserId ? { _auth_user_id: input.authUserId } : { _email: input.email }),
       });
       if (error) throw error;
       const result = parseCrmSellerLinkResult(data);

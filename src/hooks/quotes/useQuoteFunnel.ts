@@ -16,7 +16,7 @@ export interface FunnelStage {
 
 export interface QuoteFunnelData {
   stages: FunnelStage[];
-  /** Ciclo médio em dias entre created_at e (approved/converted) */
+  /** Ciclo médio em dias entre a criação e a aprovação */
   avgCycleDays: number | null;
   /** Total de orçamentos considerados */
   total: number;
@@ -24,10 +24,20 @@ export interface QuoteFunnelData {
 
 /**
  * Status em que o orçamento já saiu para o cliente e ainda está vivo no funil.
- * 'viewed' é status de registro antigo, já enviado (mesmo conjunto usado em
- * useQuotesDashboard.ts para a etapa "Enviados").
+ * 'viewed' é status de registro antigo, já enviado. 'pending' e 'pending_approval'
+ * ainda não saíram: não contam.
  */
-const SENT_STATUSES: readonly QuoteStatus[] = ['sent', 'pending', 'pending_approval', 'viewed'];
+const SENT_STATUSES: readonly QuoteStatus[] = ['sent', 'viewed'];
+
+/**
+ * Quando o orçamento foi aprovado. `updated_at` de um convertido é a data do pedido,
+ * não a da aprovação: sem a resposta do cliente registrada, ele fica fora da média.
+ */
+function dataDaAprovacao(q: Quote): string | null {
+  if (q.status !== 'approved' && q.status !== 'converted') return null;
+  if (q.client_response_at) return q.client_response_at;
+  return q.status === 'approved' ? (q.updated_at ?? null) : null;
+}
 
 export function useQuoteFunnel(quotes: Quote[]): QuoteFunnelData {
   return useMemo(() => {
@@ -66,19 +76,15 @@ export function useQuoteFunnel(quotes: Quote[]): QuoteFunnelData {
       },
     ];
 
-    // Ciclo médio: created_at → updated_at de quotes aprovadas/convertidas
-    const closed = quotes.filter(
-      (q) => (q.status === 'approved' || q.status === 'converted') && q.created_at && q.updated_at,
-    );
+    // Ciclo médio: criação → aprovação
+    const ciclos = quotes.flatMap((q) => {
+      const aprovadoEm = dataDaAprovacao(q);
+      if (!q.created_at || !aprovadoEm) return [];
+      const ms = new Date(aprovadoEm).getTime() - new Date(q.created_at).getTime();
+      return [ms / (1000 * 60 * 60 * 24)];
+    });
     const avgCycleDays =
-      closed.length > 0
-        ? closed.reduce((sum, q) => {
-            if (!q.created_at || !q.updated_at) return sum;
-            const start = new Date(q.created_at).getTime();
-            const end = new Date(q.updated_at).getTime();
-            return sum + (end - start) / (1000 * 60 * 60 * 24);
-          }, 0) / closed.length
-        : null;
+      ciclos.length > 0 ? ciclos.reduce((sum, dias) => sum + dias, 0) / ciclos.length : null;
 
     return { stages, avgCycleDays, total };
   }, [quotes]);

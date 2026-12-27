@@ -247,7 +247,11 @@ export const PropostaComercialTailwind = forwardRef<
   HTMLDivElement,
   { data: ProposalTemplateData; isDraft?: boolean }
 >(({ data, isDraft = false }, ref) => {
-  const showFreight = data.freightPlan?.status === 'ok' && data.showFreightPlanToClient === true;
+  // `freightPlan.status` diz se o JSON foi lido; o cálculo em si pode não ter fechado.
+  const showFreight =
+    data.freightPlan?.status === 'ok' &&
+    data.freightPlan.plan.status === 'ok' &&
+    data.showFreightPlanToClient === true;
   const pages = paginateItems(data.items, showFreight);
   const totalPages = pages.length;
 

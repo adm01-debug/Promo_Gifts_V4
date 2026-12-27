@@ -87,14 +87,15 @@ export default function AdminCrmSellerLinksPage() {
   }
 
   function submitForm() {
-    const validation = validateLinkInput(email, sellerId);
+    const authUserId = correctTarget?.auth_user_id;
+    const validation = validateLinkInput(email, sellerId, Boolean(authUserId));
     if (!validation.ok) {
       setFormError(validation.error);
       return;
     }
     setFormError(null);
     linkSeller.mutate(
-      { email: validation.email, sellerId: validation.sellerId },
+      { authUserId, email: validation.email, sellerId: validation.sellerId },
       { onSuccess: () => setFormOpen(false) },
     );
   }
