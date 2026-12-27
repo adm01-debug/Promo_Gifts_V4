@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T16:30:46.000Z",
+  "generated_at": "2026-12-27T17:44:01.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "3c58a37c2e735e2b53d7f05163550ac0fc1d56c4da73a721243420526b31f8fd",
+  "sha256": "d2d026fcd4f70a528bb874b799de67d55e554e66cbb71b16313f16c75c9c5856",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -3154,6 +3154,46 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "true",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules",
+      "policyname": "engraving_supply_rules_alterar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "UPDATE",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules",
+      "policyname": "engraving_supply_rules_criar",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "INSERT",
+      "qual": "",
+      "with_check": "is_admin(( SELECT auth.uid() AS uid))"
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules",
+      "policyname": "engraving_supply_rules_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "(( SELECT auth.uid() AS uid) IS NOT NULL)",
+      "with_check": ""
+    },
+    {
+      "schemaname": "public",
+      "tablename": "engraving_supply_rules_history",
+      "policyname": "engraving_supply_rules_history_ler",
+      "permissive": "PERMISSIVE",
+      "roles": "{authenticated}",
+      "cmd": "SELECT",
+      "qual": "is_admin(( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {

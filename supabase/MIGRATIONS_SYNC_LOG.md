@@ -1691,6 +1691,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20270103214000` | `20270103214000_preco_livre_pede_aprovacao.sql` | `090aefc7b95e7eb4359a811d65184235c1917cdb3805efd97d4fdafec791c92e` | pendente — aplicar via `db-apply-migration.yml` (`version=20270103214000`) depois das 20270103100100, 20270103205600 e 20270103213000. Nasce com as tres chaves em livre. |
 | `20270103215000` | `20270103215000_custo_por_outros_caminhos.sql` | `43ab16376f499eb727d47dcafc149cb2cc1e2e02f848b3002141f1d4809d7eac` | pendente — aplicar via `db-apply-migration.yml` (`version=20270103215000`) depois da 20270103170000. |
 | `20270103215500` | `20270103215500_custo_da_embalagem_fora_da_leitura.sql` | `ab27515025573bcc0c6e6cd4d6c15313015734256627b365c8c4cde9d18e39fd` | pendente — aplicar via `db-apply-migration.yml` (`version=20270103215500`) depois do site que le as duas tabelas por coluna. |
+| `20270103221000` | `20270103221000_gravacao_do_fornecedor.sql` | `9c3a5d4cb2811e013ada596a67241ee908d8c38702d3292c45e1b08885bd16b8` | pendente — aplicar via `db-apply-migration.yml` (`version=20270103221000`) depois da 20270103214000. Nasce sem nenhuma regra. |
 | `20270101000500` | `84a590ebbb7d090486efaea88af59051457d5b82a400966c048afb3032a843ee` | — | aplicada fora do workflow (MCP/dashboard) antes do recibo | reconhecida no ledger supabase_migrations.schema_migrations pelo gate migration-receipts (CI) | - | confirmada no ledger; arquivo resgatado da branch da PR #5904 | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
