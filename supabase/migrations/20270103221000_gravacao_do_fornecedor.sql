@@ -207,9 +207,9 @@ as $$
       from bruto, generate_series(1, 5) n
   )
   select nullif(btrim(d ->> 'tipo_gravacao'), ''),
-         array_remove(array[case when d ->> 'tipo_gravacao' ~* 'laser' then 'LASER' end,
-                            case when d ->> 'tipo_gravacao' ~* 'silk|serigraf' then 'SERIGRAFIA' end,
-                            case when d ->> 'tipo_gravacao' ~* 'digital' then 'UV_DIGITAL' end], null),
+         array(select t.g from (values ('laser', 'LASER'), ('laser', 'LASER_CO2'), ('laser', 'LASER_UV'),
+                                       ('silk|serigraf', 'SERIGRAFIA'), ('digital', 'UV_DIGITAL')) t(busca, g)
+                where d ->> 'tipo_gravacao' ~* t.busca),
          coalesce((select min(qtd) from faixas where custo is not null), fn_numero_do_json(d -> 'quantidade_minima_sugerida'))::integer,
          coalesce((select custo from faixas where custo is not null and qtd <= p_quantity order by qtd desc limit 1),
                   case when not exists (select 1 from faixas where custo is not null) then
@@ -274,6 +274,8 @@ begin
     when v_regra.price_source = 'fornecedor'
          and (v_forn.custo_gravacao is null or v_forn.custo_gravacao < 0 or coalesce(v_prod.cost_price, 0) <= 0)
       then 'sem_preco_do_fornecedor'
+    -- nem a regra nem o fornecedor dizem a tecnica: o administrador precisa escrever na regra
+    when v_regra.technique_group is null and coalesce(cardinality(v_forn.tecnicas), 0) = 0 then 'tecnica_nao_informada'
   end;
   if v_bloqueio is null then
     v_extra := round(case v_regra.price_source
@@ -338,6 +340,7 @@ begin
       raise exception 'A gravação pelo fornecedor não vale para este item: %.', case coalesce(v_grav ->> 'bloqueio', '')
           when 'quantidade_minima' then format('a quantidade mínima é %s', v_grav ->> 'min_quantity')
           when 'tecnica_diferente' then 'o fornecedor não faz esta técnica'
+          when 'tecnica_nao_informada' then 'a regra precisa dizer a técnica, porque o fornecedor não informa'
           when 'fornecedor_nao_grava' then 'o fornecedor não grava este produto'
           when 'sem_preco_do_fornecedor' then 'o fornecedor não informou o preço com gravação'
           else 'não há regra para ele' end
@@ -389,10 +392,34 @@ as $$
     union all
     select t.grupo_tecnica from tabela_preco_gravacao_oficial t
      where t.codigo_tabela <> '' and coalesce(p_notes, '') like '%' || t.codigo_tabela || '%'
+    union all
+    -- nome que nao existe na tabela nao e tecnica nenhuma
+    select null where nullif(btrim(p_technique_name), '') is not null and not exists (
+      select 1 from tabela_preco_gravacao_oficial t where fn_texto_sem_enfeite(t.nome) = fn_texto_sem_enfeite(p_technique_name))
   )
   select coalesce(bool_and(g is not null and coalesce(p_terms -> 'technique_groups', '[]') ? g), false) from sinais;
 $$;
 revoke all on function public.fn_gravacao_tecnica_aceita(jsonb, uuid, uuid, text, text) from public, anon, authenticated;
+
+-- a gravacao cabe no que o fornecedor inclui: tecnica, quantas ate aqui, cores e tamanho; em branco com limite nao cabe
+create or replace function public.fn_gravacao_inclusa(
+  p_terms jsonb, p_product_id uuid, p_technique_id uuid, p_technique_name text, p_notes text,
+  p_posicoes bigint, p_colors integer, p_width_cm numeric, p_height_cm numeric)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+  select coalesce(
+    p_posicoes <= (p_terms ->> 'max_engravings')::integer
+    and (p_terms ->> 'max_colors' is null or p_colors between 1 and (p_terms ->> 'max_colors')::integer)
+    and (p_terms ->> 'max_width_cm' is null or p_width_cm between 0.01 and (p_terms ->> 'max_width_cm')::numeric)
+    and (p_terms ->> 'max_height_cm' is null or p_height_cm between 0.01 and (p_terms ->> 'max_height_cm')::numeric)
+    and fn_gravacao_tecnica_aceita(p_terms, p_product_id, p_technique_id, p_technique_name, p_notes), false);
+$$;
+revoke all on function public.fn_gravacao_inclusa(jsonb, uuid, uuid, text, text, bigint, integer, numeric, numeric)
+  from public, anon, authenticated;
 
 create or replace function public.fn_quote_items_gravacao()
 returns trigger
@@ -1185,31 +1212,27 @@ begin
     from public.fn_quote_itens_fora_do_catalogo(p_quote_id) x
     join public.quote_items i on i.id = x.item_id
    where case when i.product_id is null then v_regras.manual_item_mode else v_regras.catalog_name_mode end = 'pede_aprovacao';
-  if v_regras.engraving_price_mode is distinct from 'pede_aprovacao' then
-    return (select coalesce(array_agg(distinct m order by m), '{}') from unnest(v_motivos) m);
-  end if;
-
   for r in
     select i.product_id, i.quantity, p.technique_id, p.technique_name, p.notes, p.location_code, p.colors_count,
            p.width_cm, p.height_cm, round(coalesce(p.total_cost, 0), 2) as total,
-           coalesce(i.engraving_source = 'fornecedor' and p.supplier_engraved
-             and sum(greatest(coalesce(p.positions_count, 1), 1)) over (
-                   partition by i.id, p.supplier_engraved order by p.created_at, p.id) <= (i.engraving_terms ->> 'max_engravings')::integer
-             and (i.engraving_terms ->> 'max_colors' is null or p.colors_count between 1 and (i.engraving_terms ->> 'max_colors')::integer)
-             and (i.engraving_terms ->> 'max_width_cm' is null or p.width_cm between 0.01 and (i.engraving_terms ->> 'max_width_cm')::numeric)
-             and (i.engraving_terms ->> 'max_height_cm' is null or p.height_cm between 0.01 and (i.engraving_terms ->> 'max_height_cm')::numeric)
-             and public.fn_gravacao_tecnica_aceita(i.engraving_terms, i.product_id, p.technique_id, p.technique_name, p.notes),
-             false) as do_fornecedor
+           i.engraving_source = 'fornecedor' and p.supplier_engraved and public.fn_gravacao_inclusa(
+             i.engraving_terms, i.product_id, p.technique_id, p.technique_name, p.notes,
+             sum(greatest(coalesce(p.positions_count, 1), 1)) over (
+               partition by i.id, p.supplier_engraved order by p.created_at, p.id),
+             p.colors_count, p.width_cm, p.height_cm) as do_fornecedor
       from public.quote_items i
       join public.quote_item_personalizations p on p.quote_item_id = i.id
-     where i.quote_id = p_quote_id and i.product_id is not null
+     where i.quote_id = p_quote_id
+       and (p.supplier_engraved or (v_regras.engraving_price_mode = 'pede_aprovacao' and i.product_id is not null))
   loop
-    -- o fornecedor entrega gravado, dentro da regra: nao ha o que aprovar
-    continue when r.do_fornecedor;
+    -- o fornecedor entrega gravado, dentro da regra: nao ha o que aprovar. Marcada como dele e fora da regra, nunca sai de
+    -- graca sem aprovacao, com a chave de preco ligada ou nao.
+    continue when coalesce(r.do_fornecedor, false);
     if r.total <= 0 then
       v_motivos := v_motivos || 'gravacao_sem_custo'::text;
       continue;
     end if;
+    continue when v_regras.engraving_price_mode is distinct from 'pede_aprovacao' or r.product_id is null;
     select a.id into v_area from public.print_area_techniques a
      where a.id = r.technique_id and a.product_id = r.product_id and a.is_active;
     if v_area is null then
@@ -1374,5 +1397,244 @@ BEGIN
     'status',       'confirmed',
     'total',        v_quote.total
   );
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.fn_kit_quote_assert_server_price(_quote jsonb, _items jsonb)
+ RETURNS numeric
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+AS $function$
+DECLARE
+  _item jsonb;
+  _product_id uuid;
+  _quantity integer;
+  _line_subtotal numeric(14,2);
+  _lines_total numeric(14,2) := 0;
+  _server_price numeric;
+  _active boolean;
+  _deleted boolean;
+  _payload_unit numeric;
+  _payload_subtotal numeric;
+  _client_total numeric;
+  _server_total numeric;
+  _personalization numeric(14,2);
+  _pers jsonb;
+  _pers_count integer;
+  _technique_id uuid;
+  _pers_qty integer;
+  _colors integer;
+  _width numeric;
+  _height numeric;
+  _price jsonb;
+  _server_pers_total numeric;
+  _payload_pers_total numeric;
+  _payload_pers_unit numeric;
+  _payload_setup numeric;
+  _terms jsonb;
+  _posicoes bigint;
+BEGIN
+  FOR _item IN
+    SELECT value FROM jsonb_array_elements(coalesce(_items, '[]'::jsonb))
+  LOOP
+    _product_id := nullif(_item->>'product_id', '')::uuid;
+    _quantity := coalesce((_item->>'quantity')::integer, 0);
+
+    IF _product_id IS NULL THEN
+      RAISE EXCEPTION 'Item "%" não informa produto do catálogo; o preço não pode ser validado.',
+        coalesce(_item->>'product_name', '(sem nome)')
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _quantity <= 0 THEN
+      RAISE EXCEPTION 'Item "%" tem quantidade inválida (%); o preço não pode ser validado.',
+        coalesce(_item->>'product_name', _product_id::text), _quantity
+        USING ERRCODE = '23514';
+    END IF;
+
+    SELECT p.sale_price, p.is_active, p.is_deleted
+    INTO _server_price, _active, _deleted
+    FROM public.products p
+    WHERE p.id = _product_id;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Produto % não existe mais no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _active IS NOT TRUE OR _deleted IS TRUE THEN
+      RAISE EXCEPTION 'Produto "%" não está mais ativo no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _server_price IS NULL THEN
+      RAISE EXCEPTION 'Produto "%" está sem preço de venda no catálogo; revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text)
+        USING ERRCODE = '23514';
+    END IF;
+
+    -- Gravacao do fornecedor: o preco parte do custo com gravacao, como no orcamento comum.
+    _terms := NULL;
+    _posicoes := 0;
+    IF _item->>'engraving_source' = 'fornecedor' THEN
+      _server_price := public.fn_preco_venda_do_item(
+        _product_id, 'fornecedor', nullif(_item->>'engraving_technique_group', ''), _quantity);
+      _terms := public.fn_gravacao_condicoes(_product_id, NULL, _quantity, public.fn_gravacao_do_item(
+        _product_id, NULL, nullif(_item->>'engraving_technique_group', ''), _quantity));
+    END IF;
+
+    _payload_unit := coalesce((_item->>'unit_price')::numeric, 0);
+    _payload_subtotal := coalesce((_item->>'subtotal')::numeric, 0);
+    _line_subtotal := round(_server_price * _quantity, 2);
+
+    IF round(_payload_unit * 100) <> round(_server_price * 100) THEN
+      RAISE EXCEPTION 'O preço de "%" mudou no catálogo (enviado %, atual %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_unit, _server_price
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF round(_payload_subtotal * 100) <> round(_line_subtotal * 100) THEN
+      RAISE EXCEPTION 'O subtotal de "%" não confere com o catálogo (enviado %, esperado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+        coalesce(_item->>'product_name', _product_id::text), _payload_subtotal, _line_subtotal
+        USING ERRCODE = '23514';
+    END IF;
+
+    -- Personalização: recalculada no servidor, nunca aceita do navegador.
+    _personalization := round(coalesce((_item->>'personalization_cost')::numeric, 0), 2);
+    _pers := _item->'personalizations';
+
+    IF _personalization < 0 THEN
+      RAISE EXCEPTION 'Item "%" tem custo de personalização negativo (%); revise o kit antes de salvar.',
+        coalesce(_item->>'product_name', _product_id::text), _personalization
+        USING ERRCODE = '23514';
+    END IF;
+
+    IF _personalization > 0 OR (_pers IS NOT NULL AND jsonb_typeof(_pers) = 'array' AND jsonb_array_length(_pers) > 0) THEN
+      _pers_count := CASE
+        WHEN _pers IS NULL OR jsonb_typeof(_pers) <> 'array' THEN 0
+        ELSE jsonb_array_length(_pers)
+      END;
+
+      IF _pers_count = 0 THEN
+        RAISE EXCEPTION 'Item "%" cobra personalização (%) mas não informa a técnica aplicada; o preço não pode ser validado.',
+          coalesce(_item->>'product_name', _product_id::text), _personalization
+          USING ERRCODE = '23514';
+      END IF;
+
+      -- O writer grava uma linha por elemento de personalizations; o custo do item é a
+      -- soma de total_cost de todas elas.
+      _payload_pers_total := 0;
+      _server_pers_total := 0;
+      FOR _pers IN SELECT value FROM jsonb_array_elements(_pers) LOOP
+        _technique_id := nullif(_pers->>'technique_id', '')::uuid;
+
+        IF _technique_id IS NULL THEN
+          RAISE EXCEPTION 'Item "%" cobra personalização mas não informa a técnica aplicada; o preço não pode ser validado.',
+            coalesce(_item->>'product_name', _product_id::text)
+            USING ERRCODE = '23514';
+        END IF;
+
+        _pers_qty := coalesce((_pers->>'personalized_quantity')::integer, 0);
+        _colors := greatest(coalesce((_pers->>'colors_count')::integer, 1), 1);
+        _width := nullif(_pers->>'width_cm', '')::numeric;
+        _height := nullif(_pers->>'height_cm', '')::numeric;
+
+        -- Ja vem gravada do fornecedor: nada a cobrar aqui, desde que caiba no que ele inclui.
+        IF coalesce((_pers->>'supplier_engraved')::boolean, false) THEN
+          _posicoes := _posicoes + greatest(coalesce((_pers->>'positions_count')::integer, 1), 1);
+          IF NOT public.fn_gravacao_inclusa(_terms, _product_id, _technique_id, _pers->>'technique_name', _pers->>'notes',
+                                            _posicoes, (_pers->>'colors_count')::integer, _width, _height)
+             OR coalesce((_pers->>'total_cost')::numeric, 0) <> 0 OR coalesce((_pers->>'unit_cost')::numeric, 0) <> 0
+             OR coalesce((_pers->>'setup_cost')::numeric, 0) <> 0 THEN
+            RAISE EXCEPTION 'A gravação de "%" não cabe no que o fornecedor inclui. Recalcule o kit antes de criar o orçamento.',
+              coalesce(_item->>'product_name', _product_id::text)
+              USING ERRCODE = '23514', HINT = 'gravacao_fornecedor';
+          END IF;
+          CONTINUE;
+        END IF;
+
+        -- 6o argumento de fn_get_customization_price e p_num_pontos: contagem de
+        -- PONTOS DE BORDADO (baseline 20261210160000_baseline_schema.sql:27631;
+        -- src/lib/external-db/rpc-native.ts:36 "stitch count (embroidery),
+        -- default 0"), nao numero de posicoes. Passar positions_count ali fazia
+        -- o servidor precificar com 1 ponto de bordado enquanto a tela
+        -- precificava com 0 — src/hooks/simulation/useCustomizationPrice.ts:44-55
+        -- monta o payload com p_area_id, p_quantidade, p_num_cores e, so quando
+        -- > 0, p_largura_cm/p_altura_cm; nunca manda p_num_pontos. O payload do
+        -- kit tambem nao carrega contagem de pontos (positions_count vale 1 por
+        -- padrao: src/hooks/quotes/quoteHelpers.ts:312). Omitir o argumento usa
+        -- o default 0 e faz servidor e tela calcularem o mesmo preco.
+        _price := public.fn_get_customization_price(
+          _technique_id,
+          _pers_qty,
+          _colors,
+          _width,
+          _height
+        );
+
+        IF coalesce((_price->>'success')::boolean, false) IS NOT TRUE THEN
+          RAISE EXCEPTION 'Não foi possível precificar a personalização de "%": %.',
+            coalesce(_item->>'product_name', _product_id::text),
+            coalesce(_price->>'error', 'técnica não encontrada ou dimensões fora do limite')
+            USING ERRCODE = '23514';
+        END IF;
+
+        _server_pers_total := _server_pers_total + round(coalesce((_price->>'total_cobrado')::numeric, 0), 2);
+        _payload_pers_unit := round(coalesce((_pers->>'unit_cost')::numeric, 0), 4);
+        _payload_setup := round(coalesce((_pers->>'setup_cost')::numeric, 0), 2);
+
+        IF round(_payload_pers_unit * 10000) <> round(coalesce((_price->>'preco_unitario')::numeric, 0) * 10000) THEN
+          RAISE EXCEPTION 'O preço unitário da personalização de "%" não confere (enviado %, calculado %). Recalcule o kit antes de criar o orçamento.',
+            coalesce(_item->>'product_name', _product_id::text), _payload_pers_unit,
+            coalesce((_price->>'preco_unitario')::numeric, 0)
+            USING ERRCODE = '23514';
+        END IF;
+
+        IF round(_payload_setup * 100) <> round(coalesce((_price->>'setup_total')::numeric, 0) * 100) THEN
+          RAISE EXCEPTION 'O custo de setup da personalização de "%" não confere (enviado %, calculado %). Recalcule o kit antes de criar o orçamento.',
+            coalesce(_item->>'product_name', _product_id::text), _payload_setup,
+            coalesce((_price->>'setup_total')::numeric, 0)
+            USING ERRCODE = '23514';
+        END IF;
+
+        _payload_pers_total := _payload_pers_total + round(coalesce((_pers->>'total_cost')::numeric, 0), 2);
+      END LOOP;
+
+      IF round(_payload_pers_total * 100) <> round(_server_pers_total * 100) THEN
+        RAISE EXCEPTION 'O total da personalização de "%" não confere (enviado %, calculado %). Recalcule o kit antes de criar o orçamento.',
+          coalesce(_item->>'product_name', _product_id::text), _payload_pers_total, _server_pers_total
+          USING ERRCODE = '23514';
+      END IF;
+
+      IF round(_personalization * 100) <> round(_payload_pers_total * 100) THEN
+        RAISE EXCEPTION 'O custo de personalização de "%" não confere com as técnicas informadas (enviado %, soma das técnicas %).',
+          coalesce(_item->>'product_name', _product_id::text), _personalization, _payload_pers_total
+          USING ERRCODE = '23514';
+      END IF;
+    END IF;
+
+    _lines_total := _lines_total
+                  + _line_subtotal
+                  + _personalization;
+  END LOOP;
+
+  _client_total := coalesce((_quote->>'total')::numeric, 0);
+  _server_total := round(
+    _lines_total
+    - coalesce((_quote->>'discount_amount')::numeric, 0)
+    + coalesce((_quote->>'shipping_cost')::numeric, 0),
+    2
+  );
+
+  IF round(_client_total * 100) <> round(_server_total * 100) THEN
+    RAISE EXCEPTION 'O total do orçamento não confere com o catálogo (enviado %, calculado %). Atualize o catálogo e confira o novo valor antes de criar o orçamento.',
+      _client_total, _server_total
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN _server_total;
 END;
 $function$;
