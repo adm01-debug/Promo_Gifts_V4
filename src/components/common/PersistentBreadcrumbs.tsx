@@ -57,7 +57,7 @@ export const PersistentBreadcrumbs = forwardRef<HTMLElement, PersistentBreadcrum
   ({ className, showHome = true, showBackButton = false, customItems }, ref) => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { isDev, isAdmin } = useAuth();
+    const { isDev, isAdmin, isSupervisorOrAbove } = useAuth();
     const { trackNavigationClick } = useNavigationAnalytics();
 
     const handleBack = useCallback(() => {
@@ -113,7 +113,7 @@ export const PersistentBreadcrumbs = forwardRef<HTMLElement, PersistentBreadcrum
               /^\d+$/.test(nextPart)) &&
             (part === 'produto' || part === 'produtos' || part === 'orcamentos');
 
-          const navigable = canNavigateTo(currentPath, { isDev, isAdmin });
+          const navigable = canNavigateTo(currentPath, { isDev, isAdmin, isSupervisorOrAbove });
           const isLastVisible = index >= pathParts.length - 1 || nextIsSkippedId;
           items.push(isLastVisible || !navigable ? { label } : { label, href: currentPath });
         }

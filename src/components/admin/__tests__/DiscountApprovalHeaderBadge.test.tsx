@@ -7,7 +7,8 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { DiscountApprovalHeaderBadge } from '../DiscountApprovalHeaderBadge';
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ isAdmin: true, rolesLoaded: true }),
+  // Supervisor (não admin) vê o badge: discount_approval_requests libera supervisor.
+  useAuth: () => ({ isAdmin: false, isSupervisorOrAbove: true, rolesLoaded: true }),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({

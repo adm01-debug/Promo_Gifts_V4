@@ -49,6 +49,32 @@ export const DEV_ONLY_ROUTE_PREFIXES = [
 /** Prefixos `/admin/*` administrativos (não técnicos) — exigem `admin` ou `dev`. */
 export const ADMIN_ONLY_ROUTE_PREFIXES = ['/admin/usuarios', '/admin/cadastros'] as const;
 
+/**
+ * Telas `/admin/*` cujo trabalho o banco só libera para admin (dev, admin ou manager).
+ * Supervisor entra na área admin, mas não nestas: desde a migration
+ * 20261224230000_is_admin_sem_supervisor ele não passa em `is_admin()`.
+ * Evidência por item (policy/guard que recusa o supervisor):
+ *  - /admin/usuarios/promover     edge manage-users `promote_role` exige admin (authz.ts)
+ *  - /admin/frete                 freight_settings UPDATE `is_admin()`
+ *  - /admin/plano-compra-ruptura  fn_rupture_gap_purchase / fn_rupture_confidence_audit: guard `is_admin()`
+ *  - /admin/auditoria-propriedade ownership_audit_reports SELECT `is_admin()` OR `is_dev()`
+ *  - /admin/video-variantes       video_variant_links INSERT/UPDATE/DELETE `is_admin()`
+ *  - /admin/permissoes, /admin/role-permissoes  permissions/role_permissions: escrita só admin/dev
+ */
+export const IS_ADMIN_ROUTE_PREFIXES = [
+  '/admin/usuarios/promover',
+  '/admin/frete',
+  '/admin/plano-compra-ruptura',
+  '/admin/auditoria-propriedade',
+  '/admin/video-variantes',
+  '/admin/permissoes',
+  '/admin/role-permissoes',
+] as const;
+
+export function isStrictAdminPath(pathname: string): boolean {
+  return IS_ADMIN_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 export function isDevOnlyPath(pathname: string): boolean {
   return DEV_ONLY_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
@@ -70,9 +96,11 @@ export function isAdminOnlyPath(pathname: string): boolean {
  */
 export function canNavigateTo(
   pathname: string,
-  opts: { isDev: boolean; isAdmin: boolean },
+  opts: { isDev: boolean; isAdmin: boolean; isSupervisorOrAbove?: boolean },
 ): boolean {
   if (isDevOnlyPath(pathname)) return opts.isDev;
-  if (isAdminOnlyPath(pathname)) return opts.isAdmin || opts.isDev;
+  if (isStrictAdminPath(pathname)) return opts.isAdmin || opts.isDev;
+  // Área admin: supervisor ou acima (isAdmin sozinho quando o chamador não informa).
+  if (isAdminOnlyPath(pathname)) return (opts.isSupervisorOrAbove ?? opts.isAdmin) || opts.isDev;
   return true;
 }
