@@ -21,4 +21,4 @@ Projeto: `doufsxqlfjyuvxuezpln`. Política: `docs/db/POLITICA_DDL.md`.
 | Objeto não deveria existir | migration compensatória (com o dono, se apagar dado) |
 | Migration no repositório e fora do ledger | aplicar pelo `db-apply-migration.yml` (`apply`) |
 
-Nunca: `supabase db push`, `migration repair --status reverted` em lote, ajuste pelo painel.
+Nunca: empurrar o schema pelo CLI (REGRA #8), `migration repair --status reverted` em lote, ajuste pelo painel.

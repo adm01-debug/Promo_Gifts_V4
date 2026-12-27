@@ -127,7 +127,7 @@ const itemCount = (m.items ?? []).length; // null-safe
 | `magazine_public_view_events` (particionada por mês), `magazine_view_rollup_watermark` | Visualizações públicas |
 | `magazine_public_reactions`, `magazine_reader_state` | Reações e estado do leitor |
 
-Todas com RLS ligada. Escrita só pelas RPCs `magazine_*_v2` chamadas por `src/services/magazineService.ts`.
+Todas com RLS ligada. O app escreve só pelas RPCs `magazine_*_v2`, chamadas por `src/services/magazineService.ts`.
 `magazines` e `magazine_items` têm só policy de `SELECT` (dono, admin ou membro da organização). O acesso público
 passa pelas edges `magazine-public-view`, `magazine-public-react` e `magazine-reader-state-*`.
 
@@ -175,7 +175,7 @@ Triggers: push to `main` + PRs touching `src/pages/magazine/**`
 | XSS via clientLogoUrl | `sanitizeUrl()` blocks `javascript:`, `data:` URIs |
 | JWT leak in logs | `stripTokens()` in `token-audit.ts` |
 | Branding color injection | Hex pattern validation in `validateBranding()` |
-| RLS bypass | RLS em todas as tabelas; escrita só por RPC `SECURITY DEFINER` |
+| RLS bypass | RLS em todas as tabelas; o app escreve por RPC `SECURITY DEFINER` |
 
 ---
 

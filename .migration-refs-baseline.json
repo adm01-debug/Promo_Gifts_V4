@@ -22,10 +22,6 @@
       "ref": "supabase/migrations/x6"
     },
     {
-      "file": "CONTRIBUTING.md",
-      "ref": "supabase/migrations/README.md"
-    },
-    {
       "file": "docs/adr/0006-migration-baseline.md",
       "ref": "supabase/migrations/README.md"
     },

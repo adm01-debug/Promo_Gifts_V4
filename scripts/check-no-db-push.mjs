@@ -111,7 +111,7 @@ const ALLOWLIST = [
 
   // ─── Scripts de promoção e QA (contêm o padrão em prosa/comentário) ──
   'scripts/promote-draft-migration.mjs',    // cita `supabase db push` como proibido
-  'qa/migrations-draft/2026-07-06_crm_callback_events.sql',
+  'qa/migrations-draft/_archived/2026-07-06_crm_callback_events.sql',
   'qa/migrations-draft/README.md',
 
   // ─── Docs de auditoria (2026-08-26 — citam o comando como anti-padrão) ──
