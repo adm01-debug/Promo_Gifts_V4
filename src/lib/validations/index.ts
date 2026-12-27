@@ -13,8 +13,6 @@ export type {
   ResetPasswordFormData,
 } from './authSchema';
 
-export { profileSchema } from './profileSchema';
-export type { ProfileFormData } from './profileSchema';
 
 export {
   quoteFormSchema,
