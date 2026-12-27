@@ -78,7 +78,10 @@ class MaterialService {
       body: JSON.stringify({ action, ...params }),
     });
 
-    const result = await response.json().catch(() => ({}));
+    const result = await response.json().catch((error: unknown) => {
+      logger.warn('[materialService] resposta não é JSON', { status: response.status, error });
+      return null;
+    });
 
     // PGRST002 = PostgREST do banco externo aquecendo schema cache (transitório,
     // típico após auto-resume de projeto pausado). Pode chegar como 500 (edge
@@ -103,7 +106,8 @@ class MaterialService {
       } as unknown as T;
     }
 
-    if (!response.ok) {
+    if (!response.ok || result === null) {
+      // Corpo ilegível com status 200 não pode virar "nenhum material".
       throw new Error(result?.error || 'Erro ao buscar materiais');
     }
 
