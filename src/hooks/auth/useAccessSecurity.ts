@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import { untypedFrom } from '@/lib/supabase-untyped';
+import { supabase } from '@/integrations/supabase/client';
 
 import { logger } from '@/lib/logger';
 export interface IpWhitelistEntry {
@@ -68,19 +68,19 @@ export function useAccessSecurity() {
     setIsLoading(true);
     try {
       const [settingsRes, ipsRes, citiesRes, logsRes] = await Promise.all([
-        untypedFrom('access_security_settings')
+        supabase.from('access_security_settings')
           .select(
             'id, ip_whitelist_enabled, city_whitelist_enabled, block_unknown_locations, max_failed_attempts, lockout_duration_minutes',
           )
           .limit(1)
           .maybeSingle(),
-        untypedFrom('ip_whitelist')
+        supabase.from('ip_whitelist')
           .select('id, ip_address, label, is_active, created_at')
           .order('created_at', { ascending: false }),
-        untypedFrom('city_whitelist')
+        supabase.from('city_whitelist')
           .select('id, city_name, state, country_code, is_active, created_at')
           .order('city_name', { ascending: true }),
-        untypedFrom('access_blocked_log')
+        supabase.from('access_blocked_log')
           .select(
             'id, email, ip_address, city, state, country, block_reason, user_agent, created_at',
           )
@@ -90,12 +90,11 @@ export function useAccessSecurity() {
 
       if (!mountedRef.current) return;
 
-      const settingsData = (settingsRes as unknown as { data: AccessSecuritySettings | null }).data;
-      if (settingsData) setSettings(settingsData);
+      if (settingsRes.data) setSettings(settingsRes.data);
 
-      if (ipsRes.data) setIps(ipsRes.data as IpWhitelistEntry[]);
-      if (citiesRes.data) setCities(citiesRes.data as CityWhitelistEntry[]);
-      if (logsRes.data) setBlockedLogs(logsRes.data as AccessBlockedLog[]);
+      if (ipsRes.data) setIps(ipsRes.data);
+      if (citiesRes.data) setCities(citiesRes.data);
+      if (logsRes.data) setBlockedLogs(logsRes.data);
     } catch (error) {
       if (!mountedRef.current) return;
       logger.error('Erro ao carregar configurações de acesso:', error);
@@ -110,7 +109,7 @@ export function useAccessSecurity() {
 
   const updateSettings = async (updates: Partial<AccessSecuritySettings>) => {
     if (!settings) return;
-    const { error } = await untypedFrom('access_security_settings')
+    const { error } = await supabase.from('access_security_settings')
       .update(updates)
       .eq('id', settings.id);
     if (error) {
@@ -122,22 +121,22 @@ export function useAccessSecurity() {
   };
 
   const addIp = async (ipAddress: string, label?: string) => {
-    const { data, error } = await untypedFrom('ip_whitelist')
+    const { data, error } = await supabase.from('ip_whitelist')
       .insert({ ip_address: ipAddress, label: label || null })
       .select('id, ip_address, label, is_active, created_at')
       .single();
     if (error || !data) {
-      if ((error as { code?: string })?.code === '23505') toast.error('IP já cadastrado');
+      if (error?.code === '23505') toast.error('IP já cadastrado');
       else toast.error('Erro ao adicionar IP');
       return false;
     }
-    setIps((prev) => [data as IpWhitelistEntry, ...prev]);
+    setIps((prev) => [data, ...prev]);
     toast.success('IP adicionado à whitelist');
     return true;
   };
 
   const removeIp = async (id: string) => {
-    const { error } = await untypedFrom('ip_whitelist').delete().eq('id', id);
+    const { error } = await supabase.from('ip_whitelist').delete().eq('id', id);
     if (error) {
       toast.error('Erro ao remover IP');
       return;
@@ -147,7 +146,7 @@ export function useAccessSecurity() {
   };
 
   const toggleIp = async (id: string, isActive: boolean) => {
-    const { error } = await untypedFrom('ip_whitelist').update({ is_active: isActive }).eq('id', id);
+    const { error } = await supabase.from('ip_whitelist').update({ is_active: isActive }).eq('id', id);
     if (error) {
       toast.error('Erro ao atualizar IP');
       return;
@@ -156,22 +155,22 @@ export function useAccessSecurity() {
   };
 
   const addCity = async (cityName: string, state?: string, countryCode = 'BR') => {
-    const { data, error } = await untypedFrom('city_whitelist')
+    const { data, error } = await supabase.from('city_whitelist')
       .insert({ city_name: cityName, state: state || null, country_code: countryCode })
       .select('id, city_name, state, country_code, is_active, created_at')
       .single();
     if (error || !data) {
-      if ((error as { code?: string })?.code === '23505') toast.error('Cidade já cadastrada');
+      if (error?.code === '23505') toast.error('Cidade já cadastrada');
       else toast.error('Erro ao adicionar cidade');
       return false;
     }
-    setCities((prev) => [data as CityWhitelistEntry, ...prev]);
+    setCities((prev) => [data, ...prev]);
     toast.success('Cidade adicionada à whitelist');
     return true;
   };
 
   const removeCity = async (id: string) => {
-    const { error } = await untypedFrom('city_whitelist').delete().eq('id', id);
+    const { error } = await supabase.from('city_whitelist').delete().eq('id', id);
     if (error) {
       toast.error('Erro ao remover cidade');
       return;
@@ -181,7 +180,7 @@ export function useAccessSecurity() {
   };
 
   const toggleCity = async (id: string, isActive: boolean) => {
-    const { error } = await untypedFrom('city_whitelist')
+    const { error } = await supabase.from('city_whitelist')
       .update({ is_active: isActive })
       .eq('id', id);
     if (error) {

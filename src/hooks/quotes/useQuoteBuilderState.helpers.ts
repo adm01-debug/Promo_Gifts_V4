@@ -28,7 +28,7 @@ import { logger } from '@/lib/logger';
 import { parseFreightMixMode, parseShowFreightPlan } from '@/hooks/quotes/useFreightPlanOptions';
 import { parseStoredFreightPlan, type FreightPlan, type MixMode } from '@/lib/freight';
 import { defaultQuoteValidUntil } from '@/lib/quotes/validity';
-
+import { parseStoredDeliveryDate } from '@/lib/quotes/deliveryDate';
 import { syncValidityDaysFromDate } from './useQuoteBuilderState.validity';
 
 export { syncValidityDaysFromDate };
@@ -617,9 +617,8 @@ export function applyLoadedQuote(quote: Quote, s: LoadedQuoteSetters): void {
   if (quote.delivery_time) {
     if (quote.delivery_time.startsWith('date:')) {
       s.setDeliveryMode('data');
-      // Data gravada fora do formato vira Invalid Date e derruba a tela ao formatar.
-      const data = new Date(`${quote.delivery_time.slice(5)}T12:00:00`);
-      if (!Number.isNaN(data.getTime())) s.setDeliveryDate(data);
+      const date = parseStoredDeliveryDate(quote.delivery_time);
+      if (date) s.setDeliveryDate(date);
     } else {
       s.setDeliveryMode('prazo');
     }

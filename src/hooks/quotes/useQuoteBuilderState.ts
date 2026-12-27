@@ -32,6 +32,7 @@ import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
+import { cleanPrefillUrl } from '@/lib/quotes/builderUrl';
 import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
@@ -548,16 +549,7 @@ export function useQuoteBuilderState() {
         `Produto "${productName}" adicionado ao orçamento${colorName ? ` — ${colorName}` : ''}`,
       );
     }
-    // Preserva `?productId=` na URL em vez de limpar a query inteira: o FAB da
-    // PDP navega com `?productId=<id>` e apagar o parametro (como era antes)
-    // fazia o F5 perder o produto e o link compartilhado abrir vazio.
-    if (productId) {
-      const next = new URLSearchParams();
-      next.set('productId', productId);
-      window.history.replaceState({}, document.title, `${location.pathname}?${next}`);
-    } else {
-      window.history.replaceState({}, document.title, location.pathname);
-    }
+    cleanPrefillUrl(productId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
