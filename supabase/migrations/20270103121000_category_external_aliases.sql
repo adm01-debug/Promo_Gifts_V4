@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS public.category_external_aliases ( -- soft-delete-exe
   category_id uuid NOT NULL REFERENCES public.categories(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz DEFAULT NULL,
   CONSTRAINT category_external_aliases_unique UNIQUE (source, external_key)
 );
 

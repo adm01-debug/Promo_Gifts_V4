@@ -25,10 +25,10 @@ export interface QuotesLifecycleResult {
   error: QuotesLifecycleError | null;
 }
 
-const respostaSchema = z.object({
-  data: z.unknown(),
-  error: z.object({ code: z.string().optional(), message: z.string().optional() }).nullish(),
-});
+interface Resposta<T> {
+  data?: T | null;
+  error?: { code?: string; message?: string } | null;
+}
 
 /**
  * Chama a ação e devolve o mesmo formato de `supabase.rpc()`.
@@ -46,16 +46,15 @@ export async function callQuotesLifecycle(
     return { data: null, error: { message: error.message, code: 'edge_invoke_failed' } };
   }
 
-  const resposta = respostaSchema.safeParse(data);
-  if (!resposta.success) {
+  const resposta: Resposta<T> = data ?? {};
+  if (resposta.error) {
     return {
       data: null,
-      error: { message: 'Resposta inesperada do servidor', code: 'invalid_response' },
+      error: {
+        message: resposta.error.message ?? 'Falha ao executar a ação',
+        code: resposta.error.code,
+      },
     };
   }
-  if (resposta.data.error) {
-    const { code, message } = resposta.data.error;
-    return { data: null, error: { message: message ?? 'Falha ao executar a ação', code } };
-  }
-  return { data: resposta.data.data ?? null, error: null };
+  return { data: resposta.data ?? null, error: null };
 }

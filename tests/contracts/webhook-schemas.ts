@@ -837,6 +837,36 @@ export const FreightQuoteSchemaV1 = z.object({
   ready_date: z.string().regex(DATA_ISO_BR, "ready_date deve estar no formato AAAA-MM-DD").optional(),
 });
 
+// ===========================================================================
+// quotes-lifecycle: espelho do Body de supabase/functions/quotes-lifecycle/index.ts
+// ===========================================================================
+const quoteResponseParams = {
+  _token: z.string().min(8).max(512),
+  _response: z.string().min(1).max(64),
+  _response_notes: z.string().max(4000).nullish(),
+};
+export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
+  z.object({
+    op: z.literal("convert_quote_to_order"),
+    params: z.object({
+      p_quote_id: uuidSchema,
+      p_seller_id: uuidSchema,
+      p_organization_id: uuidSchema.nullish(),
+    }),
+  }),
+  z.object({ op: z.literal("create_quote_approval_link"), params: z.object({ _quote_id: uuidSchema }) }),
+  z.object({
+    op: z.literal("sign_quote_response"),
+    params: z.object({
+      ...quoteResponseParams,
+      _signer_name: z.string().max(200).nullish(),
+      _signer_document: z.string().max(64).nullish(),
+      _signature_hash: z.string().max(256).nullish(),
+    }),
+  }),
+  z.object({ op: z.literal("submit_quote_response"), params: z.object(quoteResponseParams) }),
+]);
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
   "run-workflow": {
     endpoint: "run-workflow",
@@ -1270,6 +1300,12 @@ export const CONTRACTS: Record<string, ContractDefinition> = {
     endpoint: "product-visual-search",
     description: "Busca visual de produtos por imagem (base64)",
     versions: { v1: ProductVisualSearchSchemaV1 },
+    defaultVersion: "v1",
+  },
+  "quotes-lifecycle": {
+    endpoint: "quotes-lifecycle",
+    description: "Ações do ciclo do orçamento que o navegador não pode executar direto no banco",
+    versions: { v1: QuotesLifecycleSchemaV1 },
     defaultVersion: "v1",
   },
   "quote-sync-promo-champions": {
