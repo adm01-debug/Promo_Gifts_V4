@@ -64,6 +64,10 @@ interface Props {
   /** Abre o diálogo do link público (`/kit/:token`). Só em variant="mine". */
   onShare?: () => void;
   onUseTemplate?: () => void;
+  /** Kit de um colega: não oferece excluir. */
+  shared?: boolean;
+  /** Kit de um colega com permissão só de ver: não oferece abrir para editar. */
+  readOnly?: boolean;
   isBusy?: boolean;
 
   /** Seleção múltipla para comparar kits lado a lado. */
@@ -83,6 +87,8 @@ export function KitCard({
   onToggleArchive,
   onShare,
   onUseTemplate,
+  shared,
+  readOnly,
   isBusy,
   selectable,
   selected,
@@ -277,7 +283,7 @@ export function KitCard({
           <div className="flex items-center gap-1">
             {variant === 'mine' ? (
               <>
-                {onEdit && (
+                {!readOnly && (
                   <Button
                     variant="ghost"
                     size="sm"
@@ -339,7 +345,7 @@ export function KitCard({
                     )}
                   </Button>
                 )}
-                {onDelete && (
+                {!shared && !readOnly && (
                   <Button
                     variant="ghost"
                     size="icon"

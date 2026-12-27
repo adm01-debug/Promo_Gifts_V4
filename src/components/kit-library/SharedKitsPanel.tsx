@@ -60,7 +60,9 @@ export function SharedKitsPanel({ toCard, onOpen, onDuplicate, isBusy }: Props) 
             isPinned: false,
             badge: permission === 'edit' ? 'Pode editar' : 'Somente leitura',
           }}
-          onEdit={permission === 'edit' ? () => onOpen(kit) : undefined}
+          shared
+          readOnly={permission !== 'edit'}
+          onEdit={() => onOpen(kit)}
           onDuplicate={() => onDuplicate(kit)}
           isBusy={isBusy}
         />
