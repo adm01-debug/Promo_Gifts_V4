@@ -23360,7 +23360,7 @@
         "identity": null,
         "is_enum": false,
         "name": "quote_id",
-        "nullable": false,
+        "nullable": true,
         "position": 2,
         "schema": "public",
         "table": "crm_deals",
@@ -23575,7 +23575,7 @@
         "type": "text"
       },
       {
-        "comment": null,
+        "comment": "promo_gifts = criado pelo envio do orcamento ao CRM; manual = criado pelo vendedor direto no CRM (inclusive negocio que sobreviveu ao orcamento apagado).",
         "default": "'promo_gifts'::text",
         "generated": null,
         "identity": null,
@@ -23677,6 +23677,19 @@
         "schema": "public",
         "table": "crm_deals",
         "type": "text"
+      },
+      {
+        "comment": "Preenchido quando o orcamento de origem foi apagado e o negocio foi preservado (quote_id virou NULL e source virou manual).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quote_deleted_at",
+        "nullable": true,
+        "position": 27,
+        "schema": "public",
+        "table": "crm_deals",
+        "type": "timestamp with time zone"
       },
       {
         "comment": null,
@@ -134898,9 +134911,9 @@
           "quote_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE",
+        "definition": "FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL",
         "name": "crm_deals_quote_id_fkey",
-        "on_delete": "CASCADE",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -134914,11 +134927,12 @@
       },
       {
         "columns": [
-          "quote_id"
+          "quote_id",
+          "source"
         ],
         "deferrable": false,
-        "definition": "UNIQUE (quote_id)",
-        "name": "crm_deals_quote_id_key",
+        "definition": "CHECK (quote_id IS NOT NULL OR source = 'manual'::text)",
+        "name": "crm_deals_quote_ou_manual_ck",
         "on_delete": null,
         "on_update": null,
         "ref_columns": [],
@@ -134926,7 +134940,7 @@
         "ref_table": null,
         "schema": "public",
         "table": "crm_deals",
-        "type": "UNIQUE",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -163599,6 +163613,10 @@
         "callers": {
           "code": [
             {
+              "file": "scripts/check-supabase-linter.mjs",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260426125603_b96b3daf-08f4-4edd-bf2f-835a6c673dbf.sql",
               "hits": 31
             },
@@ -163681,9 +163699,13 @@
             {
               "file": "supabase/migrations/20261207042000_corrige_views_sem_leitura_logada.sql",
               "hits": 9
+            },
+            {
+              "file": "supabase/migrations/20270102120000_fecha_custo_products.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 21,
+          "code_total_files": 23,
           "cron": [],
           "db": [
             "public.prevent_non_admin_quote_item_price_change"
@@ -168069,10 +168091,6 @@
         "callers": {
           "code": [
             {
-              "file": "src/services/quoteLifecycleService.ts",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             },
@@ -168085,7 +168103,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -168310,13 +168328,8 @@
       {
         "args": "_quote_id uuid, _client_name text, _client_email text, _validity_days integer",
         "callers": {
-          "code": [
-            {
-              "file": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -168484,9 +168497,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -168517,11 +168534,15 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.require_mfa_for_role"
@@ -169593,9 +169614,13 @@
             {
               "file": "supabase/migrations/20270101000400_quote_client_sends.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.eventos_republicar_sem_destino",
@@ -172238,11 +172263,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_quotes_block_champions_owned_status"
@@ -173316,9 +173345,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -173751,9 +173784,13 @@
             {
               "file": "supabase/migrations/20261225170000_estoque_asia_update_com_where.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102130000_estoque_asia_prata_vinculo_por_variante.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -174081,9 +174118,13 @@
             {
               "file": "supabase/migrations/20261202160700_audit_trigger_quote_items.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270103100000_regras_comerciais_do_orcamento.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -175674,9 +175715,13 @@
             {
               "file": "supabase/migrations/20261220170000_fornecedor_manual_protegido_bronze_e_frescor.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176488,9 +176533,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -176728,9 +176777,17 @@
             {
               "file": "supabase/migrations/20261225160000_rotinas_que_falham_em_silencio.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261227140000_rotinas_que_falham_em_silencio.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261227180000_rotinas_que_falham_em_silencio_itens_vivos.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 4,
           "cron": [
             "533:check-dead-letters-daily"
           ],
@@ -178091,6 +178148,36 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_title text, p_client_id uuid, p_client_name text, p_client_company text, p_client_email text, p_client_phone text, p_amount numeric, p_stage text, p_seller_id uuid, p_organization_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Cria negocio avulso no CRM interno (sem orcamento). Substituto do \"adicionar deal\" do Bitrix24.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "da13f1d65d2edffa",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_create_crm_deal",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_supplier_id uuid, p_notes text",
         "callers": {
           "code": [
@@ -178198,6 +178285,43 @@
         "returns": "jsonb",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261227161000_crm_deals_negocio_sem_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.crm_deals.trg_crm_deal_preserva_orcamento"
+          ],
+          "views": []
+        },
+        "comment": "Quando o orcamento de origem e apagado (FK SET NULL), marca o negocio como manual e registra a data, para o negocio nao morrer com o orcamento.",
+        "config": [
+          "search_path=pg_catalog, public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "2db593aefbb7d2b4",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_crm_deal_preserva_orcamento_removido",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -183188,8 +183312,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.fn_asia_ingest_all_pages"
@@ -183259,8 +183388,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.fn_asia_ingest_all_pages"
@@ -183325,9 +183459,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -183360,9 +183498,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -183395,9 +183537,13 @@
             {
               "file": "supabase/migrations/20261209220000_comentarios_catalogo_orfaos.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.fn_cf_collect_sm_legacy_dispatch"
@@ -184579,9 +184725,13 @@
             {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -184626,9 +184776,13 @@
             {
               "file": "supabase/migrations/20261213150000_spot_catalog_daily_sync.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.fn_spot_catalog_collect_sync",
@@ -200592,11 +200746,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261225240000_spot_harvest_janela_de_leitura_90min.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261227152000_spot_harvest_janela_de_leitura_90min.sql",
               "hits": 3
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [
             "599:spot-stock-collect-harvest"
           ],
@@ -203456,12 +203614,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Envia (ou reenvia) o orçamento ao CRM interno: cria/atualiza crm_deals + crm_deal_items e grava quotes.crm_deal_id. Substituto de sync-quote-bitrix.",
+        "comment": "Envia (ou reenvia) o orcamento ao CRM interno: cria/atualiza crm_deals + crm_deal_items e grava quotes.crm_deal_id. Substituto de sync-quote-bitrix.",
         "config": [
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "13d86835d96366ef",
+        "definition_sha": "a0c79e43754e69e9",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -207873,9 +208031,13 @@
             {
               "file": "supabase/migrations/20261226000100_xbz_ficha_pela_segunda_api.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270102140000_fecha_rpc_de_segredo_e_custo_no_estoque.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -210619,7 +210781,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 30,
+          "code_total_files": 33,
           "cron": [
             "209:connections-health-check",
             "211:connections-auto-test",
@@ -212202,11 +212364,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -212241,11 +212407,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -212505,11 +212675,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -213910,7 +214084,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 204,
+          "code_total_files": 206,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -214827,7 +215001,7 @@
           "code": [
             {
               "file": "scripts/check-supabase-linter.mjs",
-              "hits": 1
+              "hits": 3
             },
             {
               "file": "supabase/migrations/20260512000001_t25_fix_auth_rls_initplan.sql",
@@ -214946,7 +215120,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 156,
+          "code_total_files": 158,
           "cron": [],
           "db": [
             "public.admin_health_check_gravacao",
@@ -214982,6 +215156,7 @@
             "public.fn_asia_image_queue_requeue",
             "public.fn_backfill_product_attributes_safe",
             "public.fn_bulk_request_deactivation",
+            "public.fn_create_crm_deal",
             "public.fn_definir_categoria_produto",
             "public.fn_depara_cobertura",
             "public.fn_depara_codigos_sem_mapeamento",
@@ -215268,11 +215443,12 @@
               "hits": 2
             }
           ],
-          "code_total_files": 46,
+          "code_total_files": 48,
           "cron": [],
           "db": [
             "public.can_access_quote",
             "public.convert_quote_to_order",
+            "public.fn_create_crm_deal",
             "public.fn_custom_kits_guard_owner",
             "public.fn_run_smoke_tests",
             "public.fn_sync_quote_to_crm",
@@ -215302,6 +215478,43 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "p_stage text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261227161000_crm_deals_negocio_sem_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.fn_create_crm_deal"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Lista valida de estagio de crm_deals (mesma do CHECK da tabela).",
+        "config": [
+          "search_path=pg_catalog, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "3585b5d15311cb89",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "is_crm_stage",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
       },
       {
         "args": "_user_id uuid",
@@ -216279,7 +216492,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 66,
+          "code_total_files": 70,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -216289,6 +216502,7 @@
             "public.can_view_telemetry",
             "public.clear_user_token_revocations",
             "public.enable_step_up_for_user",
+            "public.fn_create_crm_deal",
             "public.fn_generated_mockups_guard_approval",
             "public.fn_get_rupture_alerts",
             "public.fn_get_supplier_reliability",
@@ -219058,11 +219272,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -219097,11 +219315,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -220545,11 +220767,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261227140000_rotinas_que_falham_em_silencio.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261227230000_pausa_rotinas_de_expurgo.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222058,9 +222284,13 @@
             {
               "file": "supabase/migrations/20270101000400_quote_client_sends.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270103110000_envio_orcamento_com_cadencia.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222500,11 +222730,19 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -224155,11 +224393,15 @@
               "hits": 2
             },
             {
+              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -224188,13 +224430,8 @@
       {
         "args": "_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text",
         "callers": {
-          "code": [
-            {
-              "file": "src/hooks/quotes/useQuotePublicPortal.ts",
-              "hits": 1
-            }
-          ],
-          "code_total_files": 1,
+          "code": [],
+          "code_total_files": 0,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -230218,7 +230455,7 @@
               "hits": 4
             }
           ],
-          "code_total_files": 36,
+          "code_total_files": 38,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -247542,13 +247779,13 @@
         "columns": [
           "quote_id"
         ],
-        "definition": "CREATE UNIQUE INDEX crm_deals_quote_id_key ON public.crm_deals USING btree (quote_id)",
+        "definition": "CREATE UNIQUE INDEX crm_deals_quote_id_unique ON public.crm_deals USING btree (quote_id) WHERE (quote_id IS NOT NULL)",
         "is_primary": false,
         "is_unique": true,
         "is_valid": true,
         "method": "btree",
-        "name": "crm_deals_quote_id_key",
-        "predicate": null,
+        "name": "crm_deals_quote_id_unique",
+        "predicate": "(quote_id IS NOT NULL)",
         "schema": "public",
         "table": "crm_deals"
       },
@@ -286438,6 +286675,12 @@
         "version": "20261227160000"
       },
       {
+        "name": "crm_deals_negocio_sem_orcamento",
+        "statements": 26,
+        "statements_sha": "da54dbf3cc0dda52",
+        "version": "20261227161000"
+      },
+      {
         "name": "linter_views_e_backups",
         "statements": null,
         "version": "20261227170000"
@@ -305803,7 +306046,7 @@
         "schema": "public"
       },
       {
-        "comment": "Negócio (deal) do CRM interno da Promo Brindes, 1:1 com o orçamento. Substituto do deal do Bitrix24.",
+        "comment": "Negocio (deal) do CRM interno da Promo Brindes. Substituto do deal do Bitrix24. Nasce de um orcamento (quote_id preenchido) ou avulso (quote_id NULL, source = manual).",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -312486,6 +312729,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "crm_callback_events",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_crm_deal_preserva_orcamento BEFORE UPDATE OF quote_id ON crm_deals FOR EACH ROW WHEN (old.quote_id IS NOT NULL AND new.quote_id IS NULL) EXECUTE FUNCTION fn_crm_deal_preserva_orcamento_removido()",
+        "events": "UPDATE",
+        "function": "public.fn_crm_deal_preserva_orcamento_removido",
+        "level": "ROW",
+        "name": "trg_crm_deal_preserva_orcamento",
+        "schema": "public",
+        "status": "enabled",
+        "table": "crm_deals",
         "timing": "BEFORE"
       },
       {

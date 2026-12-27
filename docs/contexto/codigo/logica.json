@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 447,
+ "total": 450,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 345,
+  "lib": 348,
   "python": 15,
   "services": 27,
   "stores": 9,
@@ -53,7 +53,7 @@
     "resolveUpstream"
    ],
    "export_default": "handler",
-   "linhas": 226,
+   "linhas": 234,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -882,7 +882,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 533,
+   "usado_por": 537,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -1123,7 +1123,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 66399,
+   "linhas": 66452,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3401,7 +3401,7 @@
     "shouldRetry"
    ],
    "export_default": null,
-   "linhas": 607,
+   "linhas": 609,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3410,7 +3410,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 84,
+   "usado_por": 85,
    "usado_por_modulos": [
     "components/admin",
     "components/expert",
@@ -3438,6 +3438,30 @@
     "services"
    ],
    "coberto_por_testes": 18,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/db/write-returning.ts",
+   "camada": "lib",
+   "exports": [
+    "writeReturning"
+   ],
+   "export_default": null,
+   "linhas": 8,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "lib/db",
+    "lib/external-db"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -3704,7 +3728,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 67,
+   "usado_por": 68,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -3724,6 +3748,7 @@
     "hooks/kit-builder",
     "hooks/mockup",
     "hooks/products",
+    "hooks/quotes",
     "hooks/simulation",
     "hooks/voice",
     "lib",
@@ -3885,7 +3910,7 @@
     "sanitizeImportRow"
    ],
    "export_default": null,
-   "linhas": 275,
+   "linhas": 313,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4407,7 +4432,7 @@
     "tryExecuteRestNativeWrite"
    ],
    "export_default": null,
-   "linhas": 817,
+   "linhas": 819,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -8820,12 +8845,14 @@
     "fromTemplateItems"
    ],
    "export_default": null,
-   "linhas": 178,
+   "linhas": 184,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "env": [],
-   "externos": [],
+   "externos": [
+    "date-fns"
+   ],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
@@ -9030,7 +9057,7 @@
     "toProposalIssuer"
    ],
    "export_default": null,
-   "linhas": 57,
+   "linhas": 59,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9167,6 +9194,36 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/quotes/quotesLifecycleCall.ts",
+   "camada": "lib",
+   "exports": [
+    "QuotesLifecycleError",
+    "QuotesLifecycleOp",
+    "QuotesLifecycleResult",
+    "callQuotesLifecycle"
+   ],
+   "export_default": null,
+   "linhas": 63,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [
+    "quotes-lifecycle"
+   ],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 4,
+   "usado_por_modulos": [
+    "components/quotes",
+    "hooks/quotes",
+    "services"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/quotes/status-transition.ts",
    "camada": "lib",
    "exports": [
@@ -9235,10 +9292,13 @@
    "camada": "lib",
    "exports": [
     "DEFAULT_QUOTE_VALIDITY_DAYS",
-    "defaultQuoteValidUntil"
+    "MAX_QUOTE_VALIDITY_DAYS",
+    "clampQuoteValidUntil",
+    "defaultQuoteValidUntil",
+    "renewQuoteValidUntil"
    ],
    "export_default": null,
-   "linhas": 16,
+   "linhas": 39,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9249,15 +9309,16 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 7,
+   "usado_por": 12,
    "usado_por_modulos": [
     "components/kit-builder",
     "components/pdf",
     "components/quotes",
     "hooks/quotes",
+    "lib/quotes",
     "pages/quotes"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -9269,7 +9330,7 @@
     "summarizeRoutes"
    ],
    "export_default": null,
-   "linhas": 1407,
+   "linhas": 1417,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9687,7 +9748,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 77,
+   "usado_por": 79,
    "usado_por_modulos": [
     "components/admin",
     "components/audit",
@@ -9741,15 +9802,16 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_modulos": [
     "components/errors",
     "components/search",
+    "hooks/quotes",
     "lib/auth",
     "lib/security",
     "services"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -9848,11 +9910,12 @@
     "getSentryConfigStatus",
     "getSentryErrorBoundary",
     "initSentry",
+    "prepararEvento",
     "scrubBeforeSend",
     "setSentryUser"
    ],
    "export_default": null,
-   "linhas": 368,
+   "linhas": 487,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9877,6 +9940,38 @@
     "lib/telemetry"
    ],
    "coberto_por_testes": 5,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/sentryPrivacidade.ts",
+   "camada": "lib",
+   "exports": [
+    "JANELA_DO_TETO_MS",
+    "TETO_EVENTOS_POR_JANELA",
+    "TETO_REPETICAO_POR_ABA",
+    "cortarObjetoCopiado",
+    "criarTetoPorSessao",
+    "limparSpan",
+    "mascararTexto",
+    "mascararValor",
+    "semQueryString",
+    "semTextoDeTela"
+   ],
+   "export_default": null,
+   "linhas": 175,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -10162,7 +10257,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 102,
+   "usado_por": 105,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10185,6 +10280,7 @@
     "hooks/ui",
     "lib",
     "lib/db",
+    "lib/external-db",
     "pages/admin",
     "pages/bi",
     "pages/mockups",
@@ -11241,7 +11337,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 685,
+   "usado_por": 687,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -11564,10 +11660,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
     "components/bi",
-    "components/products"
+    "components/products",
+    "components/quotes"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -12159,12 +12256,11 @@
     "quoteLifecycleService"
    ],
    "export_default": null,
-   "linhas": 59,
+   "linhas": 60,
    "tabelas": [
     "orders"
    ],
    "rpcs": [
-    "convert_quote_to_order",
     "soft_delete_quote"
    ],
    "edges": [],
@@ -13217,7 +13313,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 30,
+   "usado_por": 31,
    "usado_por_modulos": [
     "components/admin",
     "components/cart",
@@ -13228,6 +13324,7 @@
     "components/quotes",
     "hooks/quotes",
     "lib/bi",
+    "lib/quotes",
     "pages/bi",
     "pages/dev",
     "pages/products",

@@ -3466,6 +3466,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261227154000 | [fecha_backups_e_view_do_aviso_supabase](migrations/20261227154000_fecha_backups_e_view_do_aviso_supabase.sql) | 0 |
 | 20261227155000 | [bitrix_tabelas_congeladas](migrations/20261227155000_bitrix_tabelas_congeladas.sql) | 0 |
 | 20261227160000 | [align_products_columns_replay](migrations/20261227160000_align_products_columns_replay.sql) | 0 |
+| 20261227161000 | [crm_deals_negocio_sem_orcamento](migrations/20261227161000_crm_deals_negocio_sem_orcamento.sql) | 26 |
 | 20261227170000 | [linter_views_e_backups](migrations/20261227170000_linter_views_e_backups.sql) | 0 |
 | 20261227190000 | [grant_select_estoque_e_fornecedores](migrations/20261227190000_grant_select_estoque_e_fornecedores.sql) | 0 |
 | 20261227230000 | [pausa_rotinas_de_expurgo](migrations/20261227230000_pausa_rotinas_de_expurgo.sql) | 0 |

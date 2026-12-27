@@ -1,6 +1,6 @@
 # public.crm_deals
 
-> Negócio (deal) do CRM interno da Promo Brindes, 1:1 com o orçamento. Substituto do deal do Bitrix24.
+> Negocio (deal) do CRM interno da Promo Brindes. Substituto do deal do Bitrix24. Nasce de um orcamento (quote_id preenchido) ou avulso (quote_id NULL, source = manual).
 
 | propriedade | valor |
 |---|---|
@@ -19,7 +19,7 @@
 | # | coluna | tipo | nullable | default | identity/generated | comentário |
 |---|---|---|---|---|---|---|
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  |  |
-| 2 | `quote_id` | `uuid` | não |  |  |  |
+| 2 | `quote_id` | `uuid` | sim |  |  |  |
 | 3 | `deal_number` | `bigint` | não |  | d |  |
 | 4 | `organization_id` | `uuid` | sim |  |  |  |
 | 5 | `title` | `text` | não |  |  |  |
@@ -36,7 +36,7 @@
 | 16 | `client_phone` | `text` | sim |  |  |  |
 | 17 | `seller_id` | `uuid` | sim |  |  |  |
 | 18 | `pdf_url` | `text` | sim |  |  | Link assinado (7 dias) do PDF da proposta enviado ao cliente. |
-| 19 | `source` | `text` | não | `'promo_gifts'::text` |  |  |
+| 19 | `source` | `text` | não | `'promo_gifts'::text` |  | promo_gifts = criado pelo envio do orcamento ao CRM; manual = criado pelo vendedor direto no CRM (inclusive negocio que sobreviveu ao orcamento apagado). |
 | 20 | `created_by` | `uuid` | sim | `auth.uid()` |  |  |
 | 21 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 22 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
@@ -44,6 +44,7 @@
 | 24 | `closed_at` | `timestamp with time zone` | sim |  |  |  |
 | 25 | `deleted_at` | `timestamp with time zone` | sim |  |  | Soft-delete: null = negócio ativo. Leitura (RLS/hooks) filtra deleted_at IS NULL. |
 | 26 | `stage_source` | `text` | não | `'quote'::text` |  | Origem da etapa atual: quote (derivada do status do orçamento no envio) ou manual (movida na tela de negócios). |
+| 27 | `quote_deleted_at` | `timestamp with time zone` | sim |  |  | Preenchido quando o orcamento de origem foi apagado e o negocio foi preservado (quote_id virou NULL e source virou manual). |
 
 
 ## Constraints
@@ -52,8 +53,8 @@
 |---|---|---|---|---|---|
 | crm_deals_amount_check | CHECK | `CHECK (amount >= 0::numeric)` |  |  | sim |
 | crm_deals_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| crm_deals_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
-| crm_deals_quote_id_key | UNIQUE | `UNIQUE (quote_id)` |  |  | sim |
+| crm_deals_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| crm_deals_quote_ou_manual_ck | CHECK | `CHECK (quote_id IS NOT NULL OR source = 'manual'::text)` |  |  | sim |
 | crm_deals_stage_check | CHECK | `CHECK (stage = ANY (ARRAY['new'::text, 'qualified'::text, 'proposal_sent'::text, 'negotiation'::text, 'won'::text, 'lost'::text]))` |  |  | sim |
 | crm_deals_stage_source_check | CHECK | `CHECK (stage_source = ANY (ARRAY['quote'::text, 'manual'::text]))` |  |  | sim |
 | crm_deals_status_check | CHECK | `CHECK (status = ANY (ARRAY['open'::text, 'won'::text, 'lost'::text]))` |  |  | sim |
@@ -76,7 +77,7 @@
 | crm_deals_created_at_idx | btree | created_at | não | sim |  | `CREATE INDEX crm_deals_created_at_idx ON public.crm_deals USING btree (created_at DESC)` |
 | crm_deals_deal_number_key | btree | deal_number | sim | sim |  | `CREATE UNIQUE INDEX crm_deals_deal_number_key ON public.crm_deals USING btree (deal_number)` |
 | crm_deals_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX crm_deals_pkey ON public.crm_deals USING btree (id)` |
-| crm_deals_quote_id_key | btree | quote_id | sim | sim |  | `CREATE UNIQUE INDEX crm_deals_quote_id_key ON public.crm_deals USING btree (quote_id)` |
+| crm_deals_quote_id_unique | btree | quote_id | sim | sim | `(quote_id IS NOT NULL)` | `CREATE UNIQUE INDEX crm_deals_quote_id_unique ON public.crm_deals USING btree (quote_id) WHERE (quote_id IS NOT NULL)` |
 | crm_deals_seller_idx | btree | seller_id | não | sim |  | `CREATE INDEX crm_deals_seller_idx ON public.crm_deals USING btree (seller_id)` |
 | crm_deals_stage_idx | btree | stage | não | sim |  | `CREATE INDEX crm_deals_stage_idx ON public.crm_deals USING btree (stage)` |
 
@@ -96,7 +97,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_crm_deal_preserva_orcamento | BEFORE | UPDATE | ROW | enabled | public.fn_crm_deal_preserva_orcamento_removido |
 
 
 ## Grants

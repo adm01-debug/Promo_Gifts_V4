@@ -357,7 +357,7 @@ Uso e tamanho em `stats.md`.
 | public.crm_deals | crm_deals_created_at_idx | btree | created_at | não | sim |  |
 | public.crm_deals | crm_deals_deal_number_key | btree | deal_number | sim | sim |  |
 | public.crm_deals | crm_deals_pkey | btree | id | sim | sim |  |
-| public.crm_deals | crm_deals_quote_id_key | btree | quote_id | sim | sim |  |
+| public.crm_deals | crm_deals_quote_id_unique | btree | quote_id | sim | sim | `(quote_id IS NOT NULL)` |
 | public.crm_deals | crm_deals_seller_idx | btree | seller_id | não | sim |  |
 | public.crm_deals | crm_deals_stage_idx | btree | stage | não | sim |  |
 | public.crm_seller_identity_links | crm_seller_identity_links_crm_seller_id_key | btree | crm_seller_id | sim | sim |  |

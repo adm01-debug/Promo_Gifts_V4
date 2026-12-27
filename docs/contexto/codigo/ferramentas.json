@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (6165)",
-   "SQL (4239)",
-   "Markdown (1748)",
+   "TypeScript (6208)",
+   "SQL (4285)",
+   "Markdown (1762)",
    "JavaScript (479)",
-   "JSON (168)",
+   "JSON (170)",
    "YAML (122)",
-   "Shell (34)",
-   "Python (33)"
+   "Shell (36)",
+   "Python (34)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -380,19 +380,19 @@
   "dependencias": 76,
   "dev_dependencias": 44,
   "principais": {
-   "@supabase/supabase-js": "^2.120.0",
-   "@tanstack/react-query": "^5.108.7",
-   "@tanstack/react-virtual": "^3.14.34",
+   "@supabase/supabase-js": "^2.120.1",
+   "@tanstack/react-query": "^5.108.8",
+   "@tanstack/react-virtual": "^3.15.3",
    "date-fns": "4.4.0",
-   "framer-motion": "^15.0.2",
+   "framer-motion": "^15.0.3",
    "react": "^19.3.1",
-   "react-day-picker": "^10.0.2",
+   "react-day-picker": "^10.0.3",
    "react-dom": "^19.3.1",
    "react-helmet-async": "^3.2.0",
    "react-hook-form": "^7.93.0",
    "react-hot-toast": "^2.6.1",
    "react-markdown": "^10.1.0",
-   "react-router-dom": "^7.18.7",
+   "react-router-dom": "^7.18.8",
    "recharts": "^2.10.3",
    "zod": "^4.6.7",
    "zustand": "^5.1.0"
@@ -4050,6 +4050,11 @@
    "linhas": 31
   },
   {
+   "arquivo": "docs/INCIDENTE-2026-12-18-MAIN-SOBRESCRITA.md",
+   "titulo": "Incidente 18/12/2026 — a `main` apontou por ~4 minutos para um commit de 29/out",
+   "linhas": 73
+  },
+  {
    "arquivo": "docs/INCIDENTE_2026-10-13_BASELINE.md",
    "titulo": "Incidente 2026-10-13 — Baseline para comparação em 30 dias",
    "linhas": 109
@@ -4491,7 +4496,7 @@
   },
   {
    "pasta": "docs/agentes",
-   "arquivos_md": 34
+   "arquivos_md": 35
   },
   {
    "pasta": "docs/estado",
@@ -4503,11 +4508,11 @@
   },
   {
    "pasta": "docs/plans",
-   "arquivos_md": 24
+   "arquivos_md": 25
   },
   {
    "pasta": "docs/db",
-   "arquivos_md": 15
+   "arquivos_md": 16
   },
   {
    "pasta": "docs/qa",
@@ -4538,6 +4543,10 @@
    "arquivos_md": 11
   },
   {
+   "pasta": "docs/runbooks",
+   "arquivos_md": 10
+  },
+  {
    "pasta": "docs/architecture",
    "arquivos_md": 9
   },
@@ -4546,8 +4555,12 @@
    "arquivos_md": 9
   },
   {
-   "pasta": "docs/runbooks",
-   "arquivos_md": 9
+   "pasta": "docs/plano-execucao-2026-12-25",
+   "arquivos_md": 8
+  },
+  {
+   "pasta": "docs/auditoria",
+   "arquivos_md": 6
   },
   {
    "pasta": "docs/bugs",
@@ -4575,10 +4588,6 @@
   },
   {
    "pasta": "docs/audit",
-   "arquivos_md": 4
-  },
-  {
-   "pasta": "docs/auditoria",
    "arquivos_md": 4
   },
   {
@@ -4683,10 +4692,6 @@
   },
   {
    "pasta": "docs/pipelines",
-   "arquivos_md": 1
-  },
-  {
-   "pasta": "docs/plano-execucao-2026-12-25",
    "arquivos_md": 1
   },
   {
@@ -4945,22 +4950,22 @@
    {
     "pacote": "@elevenlabs/react",
     "servico": "ElevenLabs",
-    "versao": "^1.26.2"
+    "versao": "^1.26.6"
    },
    {
     "pacote": "@tanstack/react-query",
     "servico": "react-query",
-    "versao": "^5.108.7"
+    "versao": "^5.108.8"
    },
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.27.0"
+    "versao": "^11.28.0"
    },
    {
     "pacote": "@supabase/supabase-js",
     "servico": "Supabase",
-    "versao": "^2.120.0"
+    "versao": "^2.120.1"
    },
    {
     "pacote": "zod",
@@ -4979,7 +4984,7 @@
    },
    {
     "host": "www.promogifts.com.br",
-    "arquivos": 20
+    "arquivos": 21
    },
    {
     "host": "cdn.test",
@@ -5002,15 +5007,15 @@
     "arquivos": 9
    },
    {
+    "host": "edge.local",
+    "arquivos": 9
+   },
+   {
     "host": "example.test",
     "arquivos": 8
    },
    {
     "host": "edge-contract.invalid",
-    "arquivos": 7
-   },
-   {
-    "host": "edge.local",
     "arquivos": 7
    },
    {
@@ -5046,6 +5051,10 @@
     "arquivos": 5
    },
    {
+    "host": "usyxfpqlsspldubptrdl.supabase.co",
+    "arquivos": 5
+   },
+   {
     "host": "www.spotgifts.com.br",
     "arquivos": 5
    },
@@ -5078,10 +5087,6 @@
     "arquivos": 4
    },
    {
-    "host": "usyxfpqlsspldubptrdl.supabase.co",
-    "arquivos": 4
-   },
-   {
     "host": "xyz.supabase.co",
     "arquivos": 4
    },
@@ -5107,6 +5112,14 @@
    },
    {
     "host": "exemplo.com",
+    "arquivos": 3
+   },
+   {
+    "host": "exemplo.test",
+    "arquivos": 3
+   },
+   {
+    "host": "fake-project.supabase.co",
     "arquivos": 3
    },
    {
@@ -5162,19 +5175,11 @@
     "arquivos": 2
    },
    {
-    "host": "erros.atomicabr.com.br",
-    "arquivos": 2
-   },
-   {
     "host": "exemplo.invalid",
     "arquivos": 2
    },
    {
-    "host": "exemplo.test",
-    "arquivos": 2
-   },
-   {
-    "host": "fake-project.supabase.co",
+    "host": "fake-crm.supabase.co",
     "arquivos": 2
    },
    {
@@ -5199,6 +5204,10 @@
    },
    {
     "host": "ipapi.co",
+    "arquivos": 2
+   },
+   {
+    "host": "mcp-test.local",
     "arquivos": 2
    },
    {
@@ -5382,6 +5391,10 @@
     "arquivos": 1
    },
    {
+    "host": "erros.atomicabr.com.br",
+    "arquivos": 1
+   },
+   {
     "host": "evil-supabase.co",
     "arquivos": 1
    },
@@ -5394,7 +5407,7 @@
     "arquivos": 1
    },
    {
-    "host": "fake-crm.supabase.co",
+    "host": "fake-catalogo.supabase.co",
     "arquivos": 1
    },
    {
@@ -5506,10 +5519,6 @@
     "arquivos": 1
    },
    {
-    "host": "mcp-test.local",
-    "arquivos": 1
-   },
-   {
     "host": "media.asiaimport.com.br",
     "arquivos": 1
    },
@@ -5538,6 +5547,10 @@
     "arquivos": 1
    },
    {
+    "host": "o4511422295179264.ingest.de.sentry.io",
+    "arquivos": 1
+   },
+   {
     "host": "ok.com",
     "arquivos": 1
    },
@@ -5547,6 +5560,10 @@
    },
    {
     "host": "other-cdn.com",
+    "arquivos": 1
+   },
+   {
+    "host": "p.supabase.co",
     "arquivos": 1
    },
    {
@@ -5706,6 +5723,10 @@
     "arquivos": 1
    },
    {
+    "host": "x.app",
+    "arquivos": 1
+   },
+   {
     "host": "xbz.com.br",
     "arquivos": 1
    },
@@ -5798,11 +5819,11 @@
    },
    {
     "papel": "status",
-    "ocorrencias": 91
+    "ocorrencias": 93
    },
    {
     "papel": "dev",
-    "ocorrencias": 49
+    "ocorrencias": 52
    },
    {
     "papel": "button",
@@ -5818,7 +5839,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 32
+    "ocorrencias": 33
    },
    {
     "papel": "vendedor",
@@ -5861,12 +5882,12 @@
     "ocorrencias": 18
    },
    {
-    "papel": "option",
+    "papel": "authenticated",
     "ocorrencias": 14
    },
    {
-    "papel": "authenticated",
-    "ocorrencias": 13
+    "papel": "option",
+    "ocorrencias": 14
    },
    {
     "papel": "img",
@@ -6178,6 +6199,7 @@
    "/admin/comissoes",
    "/admin/ema-health",
    "/admin/kit-templates/metricas",
+   "/admin/mfa-pendencias",
    "/admin/observabilidade",
    "/admin/performance",
    "/admin/performance-comercial",

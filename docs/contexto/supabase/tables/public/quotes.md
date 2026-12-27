@@ -122,7 +122,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
-| public.crm_deals | crm_deals_quote_id_fkey | quote_id | CASCADE |
+| public.crm_deals | crm_deals_quote_id_fkey | quote_id | SET NULL |
 | public.discount_approval_requests | discount_approval_requests_quote_id_fkey | quote_id | CASCADE |
 | public.kit_quote_requests | kit_quote_requests_quote_id_fkey | quote_id | RESTRICT |
 | public.quote_client_sends | quote_client_sends_quote_id_fkey | quote_id | SET NULL |

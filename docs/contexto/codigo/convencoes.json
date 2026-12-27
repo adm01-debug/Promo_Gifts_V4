@@ -3,29 +3,29 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (152)",
+   "src/pages (153)",
    "src/components (3)",
    "api/health.ts (1)"
   ],
   "componentes": [
-   "src/components (1115)",
-   "src/pages (247)",
+   "src/components (1119)",
+   "src/pages (248)",
    "recovery/src-legacy (100)"
   ],
   "hooks": [
-   "src/hooks (459)",
+   "src/hooks (461)",
    "recovery/src-legacy (196)",
    "src/components (87)"
   ],
   "servicos_logica": [
-   "src/lib (345)",
+   "src/lib (348)",
    "src/utils (35)",
    "src/services (27)"
   ],
   "testes": [
-   "tests/ (1166)",
-   "co-localizado (__tests__) (1154)",
-   "e2e/ (643)"
+   "tests/ (1172)",
+   "co-localizado (__tests__) (1162)",
+   "e2e/ (644)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -35,7 +35,7 @@
    "scripts/lib (7)"
   ],
   "docs": [
-   "docs (153)",
+   "docs (154)",
    "(raiz) (14)",
    ".github (4)"
   ]
@@ -47,9 +47,9 @@
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (87%)"
  },
- "barrels_index": 42,
+ "barrels_index": 43,
  "extensao_componentes": [
-  ".tsx (1483)"
+  ".tsx (1488)"
  ],
  "alias_imports": {
   "e2e/": {},
@@ -61,11 +61,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(quotes): barramento de eventos e envio de orcamento (#5959)",
-   "fix(secure-upload): arte do cliente fica na pasta do próprio dono (#5954)",
-   "feat(crm): negocio sem orcamento - substitui a abertura manual do Bitrix (5911)",
-   "feat(admin): portao de publicacao visivel e matriz RBAC completa (5948)",
-   "fix(security): upload de imagem valida assinatura binaria em todas as telas (5945)"
+   "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)",
+   "chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)",
+   "chore(deps)(deps): bump the production-minor-patch group with 35 updates (#5617)",
+   "chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates (#5890)",
+   "fix(seo): produto sem preco nao declara oferta de R$ 0,00 no Google (#6024)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

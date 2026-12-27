@@ -2,11 +2,121 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fced3daf431b9d4f91501605051c7306db1f24bc",
+  "commit": "41658d4950936a4e707e1d95cde3b25628de8dd0",
   "branch": "main",
-  "data_commit": "2026-12-26T11:46:00-03:00",
+  "data_commit": "2026-12-26T18:33:20-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "41658d49",
+    "data": "2026-12-26",
+    "assunto": "fix: destrava conversão em pedido, link de aprovação e resposta do cliente (#6026)"
+   },
+   {
+    "sha": "140d7868",
+    "data": "2026-12-26",
+    "assunto": "chore(deps)(deps): bump rollup from 4.70.2 to 5.2.1 (#5619)"
+   },
+   {
+    "sha": "b451f40c",
+    "data": "2026-12-26",
+    "assunto": "chore(deps)(deps): bump the production-minor-patch group with 35 updates (#5617)"
+   },
+   {
+    "sha": "61910dbc",
+    "data": "2026-12-26",
+    "assunto": "chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates (#5890)"
+   },
+   {
+    "sha": "39fc461f",
+    "data": "2026-12-26",
+    "assunto": "fix(seo): produto sem preco nao declara oferta de R$ 0,00 no Google (#6024)"
+   },
+   {
+    "sha": "bca2f683",
+    "data": "2026-12-26",
+    "assunto": "feat(ci): guarda que impede funcionalidade muda em producao por edge function nao deployada (#6022)"
+   },
+   {
+    "sha": "2408e2e0",
+    "data": "2026-12-26",
+    "assunto": "fix(db): telemetria grava para usuario comum e RLS avalia auth.uid uma vez por consulta (#6021)"
+   },
+   {
+    "sha": "85b61db4",
+    "data": "2026-12-26",
+    "assunto": "fix(db): lista de colaboradores do DP volta a responder (#6020)"
+   },
+   {
+    "sha": "9f5e29f1",
+    "data": "2026-12-26",
+    "assunto": "fix(db): preflight barra migration superada e reaplicacao antiga (E194) (#6019)"
+   },
+   {
+    "sha": "b81f134f",
+    "data": "2026-12-26",
+    "assunto": "feat(security): tela de pendencias de MFA passa a abrir pela rota (#6018)"
+   },
+   {
+    "sha": "66b5b09f",
+    "data": "2026-12-26",
+    "assunto": "feat(db): fecha custo de produto por coluna e colecao publica por token (#6016)"
+   },
+   {
+    "sha": "5df7f407",
+    "data": "2026-12-26",
+    "assunto": "feat(quotes): regras comerciais do orcamento (#6015)"
+   },
+   {
+    "sha": "ddd9c3e1",
+    "data": "2026-12-26",
+    "assunto": "feat(quotes): botao de enviar orcamento ao cliente com cadencia (#6012)"
+   },
+   {
+    "sha": "1f84d8b3",
+    "data": "2026-12-26",
+    "assunto": "fix(edge-fn): vendedor do CRM por vinculo canonico (#6009)"
+   },
+   {
+    "sha": "18dde8ef",
+    "data": "2026-12-26",
+    "assunto": "feat(observability): Sentry online no lugar do GlitchTip (#6005)"
+   },
+   {
+    "sha": "ac5b3a38",
+    "data": "2026-12-26",
+    "assunto": "feat(contracts): contrato do receive-crm-callback (#6001)"
+   },
+   {
+    "sha": "59749996",
+    "data": "2026-12-26",
+    "assunto": "feat(db): fecha RPC de segredo, custo e leitura por coluna no estoque (#5996)"
+   },
+   {
+    "sha": "102ba1ae",
+    "data": "2026-12-26",
+    "assunto": "feat(migrations): quatro migrations de pendencias e o gate de linter (#5994)"
+   },
+   {
+    "sha": "db201e72",
+    "data": "2026-12-26",
+    "assunto": "feat(edge-fn): contratos Zod compartilhados nas edges de auth (#5991)"
+   },
+   {
+    "sha": "7cf2c369",
+    "data": "2026-12-26",
+    "assunto": "feat(catalog): categoria deixa de depender do bitrix_id (E8) (#5979)"
+   },
+   {
+    "sha": "cc45105f",
+    "data": "2026-12-26",
+    "assunto": "fix(migrations): remove BEGIN/COMMIT de topo da 20261227161000 (#5970)"
+   },
+   {
+    "sha": "5985e86d",
+    "data": "2026-12-26",
+    "assunto": "chore(config): remove o Bitrix24 das telas de configuracao (E3/E4) (#5966)"
+   },
    {
     "sha": "fced3daf",
     "data": "2026-12-26",
@@ -21,123 +131,13 @@
     "sha": "d4f75070",
     "data": "2026-12-26",
     "assunto": "feat(crm): negocio sem orcamento - substitui a abertura manual do Bitrix (5911)"
-   },
-   {
-    "sha": "073299a5",
-    "data": "2026-12-26",
-    "assunto": "feat(admin): portao de publicacao visivel e matriz RBAC completa (5948)"
-   },
-   {
-    "sha": "1ca9beed",
-    "data": "2026-12-26",
-    "assunto": "fix(security): upload de imagem valida assinatura binaria em todas as telas (5945)"
-   },
-   {
-    "sha": "3886413f",
-    "data": "2026-12-26",
-    "assunto": "fix(catalogo): exibe Sob consulta quando o produto nao tem preco (5944)"
-   },
-   {
-    "sha": "da7930e0",
-    "data": "2026-12-26",
-    "assunto": "feat(bi): liga a secao de oportunidades perdidas no painel comercial (5917)"
-   },
-   {
-    "sha": "34ca36fc",
-    "data": "2026-12-26",
-    "assunto": "fix(e2e): login repete uma vez quando o gateway de auth cai (5912)"
-   },
-   {
-    "sha": "17d49fce",
-    "data": "2026-12-26",
-    "assunto": "fix(e2e): login automatico deixa de poluir o painel de seguranca (5910)"
-   },
-   {
-    "sha": "2927890d",
-    "data": "2026-12-26",
-    "assunto": "chore(eventos): agenda o despachante no pg_cron (5904)"
-   },
-   {
-    "sha": "7ecbe969",
-    "data": "2026-12-26",
-    "assunto": "fix(ci): destrava Gate 1.3 da main (baseline + catálogo acompanham o código) (#5938)"
-   },
-   {
-    "sha": "355c4ff9",
-    "data": "2026-12-25",
-    "assunto": "docs(edge-deploy-log): recibo do deploy — run 51790274752 (#5908)"
-   },
-   {
-    "sha": "5ad48f56",
-    "data": "2026-12-25",
-    "assunto": "fix(db): destinos champions e singu saem do project-ref literal e usam placeholder inativo (#5907)"
-   },
-   {
-    "sha": "34c318c5",
-    "data": "2026-12-25",
-    "assunto": "fix(edge-fn): recria a edge contract-check que ficou fantasma na main (#5894)"
-   },
-   {
-    "sha": "e2333fe8",
-    "data": "2026-12-25",
-    "assunto": "feat(config): remove a integracao Bitrix24 da aplicacao (E7 da substituicao) (#5893)"
-   },
-   {
-    "sha": "a3556c45",
-    "data": "2026-12-25",
-    "assunto": "test(p0): recupera suite SQL da fila de webhooks e specs P0 perdidos na #5807 (#5891)"
-   },
-   {
-    "sha": "6d1e3685",
-    "data": "2026-12-25",
-    "assunto": "feat(upsell): cartao complementar no simulador de preco (#5895)"
-   },
-   {
-    "sha": "c5a2b25f",
-    "data": "2026-12-25",
-    "assunto": "feat(produtos): foto da area de gravacao na PDP e no simulador (recupera #5731) (#5892)"
-   },
-   {
-    "sha": "b9b3ffc4",
-    "data": "2026-12-25",
-    "assunto": "fix(db): duas migrations nao aplicavam em producao (#5898)"
-   },
-   {
-    "sha": "efd99652",
-    "data": "2026-12-25",
-    "assunto": "feat(colecoes): resgata compartilhamento publico de colecao (#5592/#5815) (#5880)"
-   },
-   {
-    "sha": "08a2b671",
-    "data": "2026-12-25",
-    "assunto": "fix(db): rotinas que falhavam em silencio e leitura SPOT sem timeout (#5886)"
-   },
-   {
-    "sha": "5aef65a0",
-    "data": "2026-12-25",
-    "assunto": "ci(deploy-gates): liga as 10 suites SQL ao gate de deploy (#5887)"
-   },
-   {
-    "sha": "64f1b984",
-    "data": "2026-12-25",
-    "assunto": "feat(eventos): barramento de eventos com inbox e despachante (#5790) (#5884)"
-   },
-   {
-    "sha": "4cf3e069",
-    "data": "2026-12-25",
-    "assunto": "fix(db): resgata 22 migrations de PRs fechadas sem merge (8.396 linhas de DDL) (#5875)"
-   },
-   {
-    "sha": "2d7eb2ce",
-    "data": "2026-12-25",
-    "assunto": "feat(migrations): harness local que reproduz a cadeia do zero (#5885)"
    }
   ],
-  "arquivos_mudados_7d": 442,
+  "arquivos_mudados_7d": 608,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 539
+    "mudancas": 543
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -145,39 +145,39 @@
    },
    {
     "pasta": "src/hooks/products",
-    "mudancas": 206
+    "mudancas": 211
    },
    {
     "pasta": "src/components/products",
-    "mudancas": 199
+    "mudancas": 200
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 140
+    "mudancas": 148
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 137
+    "mudancas": 144
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 130
+    "mudancas": 136
    },
    {
     "pasta": "tests/edge-functions/live",
-    "mudancas": 129
+    "mudancas": 127
    },
    {
     "pasta": "src/pages/magazine",
-    "mudancas": 108
+    "mudancas": 106
    },
    {
     "pasta": "src/hooks/admin",
     "mudancas": 105
    },
    {
-    "pasta": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05",
-    "mudancas": 96
+    "pasta": "src/hooks/quotes",
+    "mudancas": 100
    },
    {
     "pasta": "src/components/inventory",
@@ -188,12 +188,12 @@
     "mudancas": 90
    },
    {
-    "pasta": "src/hooks/quotes",
+    "pasta": "src/pages/quotes",
     "mudancas": 88
    },
    {
-    "pasta": "src/pages/quotes",
-    "mudancas": 87
+    "pasta": "src/components/mockup",
+    "mudancas": 83
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,27 +203,23 @@
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 57
+    "mudancas": 44
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 34
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
-    "mudancas": 15
+    "mudancas": 18
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 13
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/tests/orphan-mounts.test.ts",
-    "mudancas": 9
+    "mudancas": 11
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
@@ -234,16 +230,16 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/lib/rbac/route-matrix.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
     "mudancas": 8
    },
    {
-    "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/routes/lazy-pages.ts",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
@@ -251,10 +247,6 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/products/ProductDetail.tsx",
     "mudancas": 5
    },
    {
@@ -266,11 +258,11 @@
     "mudancas": 5
    },
    {
-    "arquivo": "CHANGELOG.md",
+    "arquivo": ".env.example",
     "mudancas": 4
    },
    {
-    "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-b-implementado-errado.md",
+    "arquivo": "CHANGELOG.md",
     "mudancas": 4
    },
    {
@@ -290,22 +282,30 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/pages/admin/AdminConexoesPage.tsx",
+    "arquivo": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
     "mudancas": 4
    },
    {
-    "arquivo": "src/pages/kit-builder/KitLibraryPage.tsx",
+    "arquivo": "src/hooks/products/useProductsLightweight.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/hooks/quotes/useQuotes.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/admin/AdminConexoesPage.tsx",
     "mudancas": 4
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 275
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 11
+    "commits": 14
    },
    {
     "autor": "github-actions[bot]",
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13284,
-  "arquivos_codigo": 6672,
-  "linhas_codigo": 1217077,
-  "rotas": 180,
+  "arquivos_total": 13392,
+  "arquivos_codigo": 6716,
+  "linhas_codigo": 1222679,
+  "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
-  "itens_menu": 227,
+  "itens_menu": 228,
   "modulos": 205,
-  "componentes": 1483,
-  "hooks": 809,
-  "edge_functions": 116,
-  "tabelas": 658,
-  "migrations": 3471,
+  "componentes": 1488,
+  "hooks": 811,
+  "edge_functions": 118,
+  "tabelas": 660,
+  "migrations": 3493,
   "cron_jobs": 195,
-  "testes": 3207,
+  "testes": 3228,
   "workflows": 94,
   "scripts": 307,
-  "docs_md": 1748
+  "docs_md": 1762
  },
  "por_pasta": {
   ".github/scripts": {
@@ -348,7 +348,7 @@
   },
   "api/monitoring.ts": {
    "arquivos": 1,
-   "linhas": 226
+   "linhas": 234
   },
   "api/ready.ts": {
    "arquivos": 1,
@@ -587,8 +587,8 @@
    "linhas": 20
   },
   "e2e/helpers": {
-   "arquivos": 39,
-   "linhas": 5552
+   "arquivos": 40,
+   "linhas": 5579
   },
   "e2e/initial-load.spec.ts": {
    "arquivos": 1,
@@ -1164,7 +1164,7 @@
   },
   "scripts/check-edge-cors-headers.mjs": {
    "arquivos": 1,
-   "linhas": 191
+   "linhas": 195
   },
   "scripts/check-edge-integration-coverage.mjs": {
    "arquivos": 1,
@@ -1484,7 +1484,7 @@
   },
   "scripts/check-supabase-linter.mjs": {
    "arquivos": 1,
-   "linhas": 231
+   "linhas": 277
   },
   "scripts/check-supabase-migration-ledger.mjs": {
    "arquivos": 1,
@@ -1776,7 +1776,7 @@
   },
   "scripts/preflight-migration-apply.mjs": {
    "arquivos": 1,
-   "linhas": 607
+   "linhas": 702
   },
   "scripts/probe-production-sitemap.py": {
    "arquivos": 1,
@@ -2007,8 +2007,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1778,
-   "linhas": 335276
+   "arquivos": 1786,
+   "linhas": 336180
   },
   "src/config": {
    "arquivos": 1,
@@ -2031,16 +2031,16 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 761,
-   "linhas": 123738
+   "arquivos": 767,
+   "linhas": 124050
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 67742
+   "linhas": 67795
   },
   "src/lib": {
-   "arquivos": 569,
-   "linhas": 82593
+   "arquivos": 573,
+   "linhas": 83403
   },
   "src/logic": {
    "arquivos": 5,
@@ -2051,16 +2051,16 @@
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 496,
-   "linhas": 105685
+   "arquivos": 498,
+   "linhas": 105947
   },
   "src/routes": {
    "arquivos": 19,
-   "linhas": 1876
+   "linhas": 1879
   },
   "src/services": {
    "arquivos": 56,
-   "linhas": 8991
+   "linhas": 8992
   },
   "src/stores": {
    "arquivos": 13,
@@ -2071,8 +2071,8 @@
    "linhas": 366
   },
   "src/tests": {
-   "arquivos": 35,
-   "linhas": 5792
+   "arquivos": 36,
+   "linhas": 5890
   },
   "src/types": {
    "arquivos": 26,
@@ -2083,8 +2083,8 @@
    "linhas": 9541
   },
   "supabase/functions": {
-   "arquivos": 331,
-   "linhas": 60646
+   "arquivos": 347,
+   "linhas": 62868
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2136,7 +2136,7 @@
   },
   "tests/api": {
    "arquivos": 5,
-   "linhas": 971
+   "linhas": 993
   },
   "tests/audit": {
    "arquivos": 1,
@@ -2163,8 +2163,8 @@
    "linhas": 355
   },
   "tests/contracts": {
-   "arquivos": 26,
-   "linhas": 5790
+   "arquivos": 29,
+   "linhas": 6310
   },
   "tests/db": {
    "arquivos": 13,
@@ -2239,8 +2239,8 @@
    "linhas": 1935
   },
   "tests/pages": {
-   "arquivos": 20,
-   "linhas": 4516
+   "arquivos": 21,
+   "linhas": 4571
   },
   "tests/product-form-improvements.test.ts": {
    "arquivos": 1,
@@ -2271,8 +2271,8 @@
    "linhas": 54
   },
   "tests/security": {
-   "arquivos": 37,
-   "linhas": 3938
+   "arquivos": 38,
+   "linhas": 4018
   },
   "tests/services": {
    "arquivos": 1,
@@ -2299,8 +2299,8 @@
    "linhas": 37
   },
   "tests/sql": {
-   "arquivos": 14,
-   "linhas": 3467
+   "arquivos": 15,
+   "linhas": 3547
   },
   "tests/ssot": {
    "arquivos": 8,
@@ -2390,7 +2390,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 66399
+   "linhas": 66452
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -2409,16 +2409,16 @@
    "linhas": 1660
   },
   {
+   "arquivo": "supabase/functions/expert-chat/index.ts",
+   "linhas": 1506
+  },
+  {
    "arquivo": "src/components/kit-builder/PersonalizationConfig.tsx",
    "linhas": 1500
   },
   {
-   "arquivo": "supabase/functions/expert-chat/index.ts",
-   "linhas": 1482
-  },
-  {
    "arquivo": "src/lib/rbac/route-matrix.ts",
-   "linhas": 1407
+   "linhas": 1417
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",
@@ -2442,7 +2442,7 @@
   },
   {
    "arquivo": "src/hooks/quotes/useQuoteBuilderState.ts",
-   "linhas": 1104
+   "linhas": 1103
   },
   {
    "arquivo": "supabase/functions/crm-db-bridge/index.ts",
@@ -2490,20 +2490,14 @@
   }
  ],
  "qualidade": {
-  "any": 698,
+  "any": 700,
   "console_log": 1329,
   "ts_ignore": 0,
   "eslint_disable": 24,
-  "todos": 103,
-  "arquivos_acima_500_linhas": 187
+  "todos": 102,
+  "arquivos_acima_500_linhas": 189
  },
  "todos": [
-  {
-   "arquivo": "api/monitoring.ts",
-   "linha": 5,
-   "tipo": "TODO",
-   "texto": ""
-  },
   {
    "arquivo": "e2e/flows/23-rocket-animation-snapshot.spec.ts",
    "linha": 18,
@@ -2902,7 +2896,7 @@
   },
   {
    "arquivo": "supabase/functions/log-login-attempt/index.ts",
-   "linha": 102,
+   "linha": 93,
    "tipo": "TODO",
    "texto": "request voltava a bater no DB quebrado (breaker inútil pós-cooldown)."
   },
@@ -3153,6 +3147,7 @@
    "cart-concurrency",
    "cart-limit",
    "cart-rls",
+   "champions-cadencias",
    "cnpj-lookup",
    "comparison-ai-advisor",
    "connections-hub-audit",
@@ -3198,6 +3193,7 @@
    "word-magic"
   ],
   "edges_chamadas_sem_pasta": [
+   "cadencias-para-gifts",
    "quote-sync",
    "receive-quote-sync",
    "receive-quote-webhook",

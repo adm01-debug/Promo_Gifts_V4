@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fced3daf43` · branch `main` · 2026-12-26 22:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `41658d4950` · branch `main` · 2026-12-27 00:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -145,6 +145,7 @@
 | `category_colors` | Vínculo N:N entre categorias cliente e grupos de cores | 8 colunas | migration |
 | `category_commemorative_dates` | Vincula categorias de produtos às datas comemorativas relevantes. | 10 colunas | migration |
 | `category_copywriting_config` | Configuração de copywriting por categoria para geração de descrições com IA | 20 colunas | migration |
+| `category_external_aliases` | Mapeia chave de categoria de sistema externo (ex.: nome vindo do n8n) para categories.id. Substitui o lookup por categories.bitrix_id no product-webhook. | 6 colunas | migration |
 | `category_icons` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `category_print_areas` | Modelo de gravação da categoria (R9.1): locais e medida máxima padrão. Categoria-filha sem modelo usa o da mãe (R9.2). | 14 colunas | migration |
 | `category_target_audiences` | Vínculos entre categorias e públicos-alvo, com prioridade e relevância configuráveis. | 9 colunas | migration |
@@ -306,8 +307,7 @@
 | `mockup_credits` | MANTIDO (catalogado 2026-12-09): Conta de créditos (em R) por usuário para pagar geração de mockup por IA, com saldo e limites diário e \| Uso: Só o gatilho trg_mgj_charge_credits (baseline:106740, função charge_mockup_credits_for_job :2399) e a RPC reset_mockup_credit_limits (:70831), nenhuma com… \|\| Anterior: Saldo e limites de créditos de geração de mockup por usuário, incluindo acumulados de ganhos, gastos e consumo por período. | 13 colunas | migration |
 | `mockup_drafts` | Estado salvo de um rascunho de mockup por usuário e draft_key, incluindo produto, cliente, técnica, áreas e dados de logo. | 13 colunas | migration |
 | `mockup_generation_jobs` | MANTIDO (catalogado 2026-12-09): Pedido em lote de geração de mockups por IA (produto, técnica, cores, áreas, estado, contagens e custo estimado em \| Uso: Só gatilhos do próprio banco: trg_mgj_calculate_cost, trg_mgj_charge_credits, trg_mgj_increment_template_usage (baseline:106736-106744) e… \|\| Anterior: Solicitações em lote de geração de mockups. Guarda usuário, produto, técnica, parâmetros visuais, estado, contagens e custos estimados/reais do job. | 27 colunas | migration |
-| `mockup_prompt_configs` | Configurações versionadas de prompts de mockup por config_key, com modelo, técnica opcional e estado ativo. | 10 colunas | migration |
-| … +681 linhas — lista completa em `context.json` | | | |
+| … +688 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -533,6 +533,7 @@
 | coluna | coluna `approval_required_above_amount` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `id` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `notes` usada no código não existe no schema de `seller_discount_limits` |  |
+| coluna | coluna `uses_default` usada no código não existe no schema de `seller_discount_limits` |  |
 | coluna | coluna `component_name` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `component_type_code` usada no código não existe no schema de `product_kit_components` |  |
 | coluna | coluna `enrichment_status` usada no código não existe no schema de `product_kit_components` |  |
@@ -647,8 +648,7 @@
 | coluna | coluna `code` usada no código não existe no schema de `notification_templates` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `notification_templates` |  |
 | coluna | coluna `subject` usada no código não existe no schema de `notification_templates` |  |
-| tabela | tabela `...` usada no código não existe nas migrations/types do repo | `src/lib/supabase-untyped.ts`<br>`supabase/migrations/20260621235500_faxina_restore_18_frontend_referenced_tables_APLICADO.sql` |
-| … +297 linhas — lista completa em `context.json` | | |
+| … +299 linhas — lista completa em `context.json` | | |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
@@ -718,7 +718,7 @@
 - `supplier_freshness_alert_log.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 154/553 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
+- 154/554 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `archive.user_allowed_ips`, `_bkp_depara_somarcas_20261208`, `_bkp_depara_spot_subtipo_20261208`, `_bkp_depara_xbz_asia_spot_20261208`, `_bkp_f4a_pad_cat_20261209190000`, `_bkp_f4a_pca_20261209190000`, `_bkp_f4a_pca_criadas_20261209190000`, `_bkp_f4a_products_cat_20261209190000`, `_bkp_f4b_pad_tec_20261209200000`, `_bkp_f4b_pm_criadas_20261209200000`, `_bkp_f4b_prod_mat_20261209200000`, `_bkp_f4b_svm_20261209200000` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fced3daf43` · branch `main` · 2026-12-26 22:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `41658d4950` · branch `main` · 2026-12-27 00:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -436,7 +436,6 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `cotacoes` | cotacoes_select_authenticated | SELECT | authenticated | permissive | `true` |  |
 | `cotacoes` | cotacoes_insert_self | INSERT | authenticated | permissive |  | `user_id = auth.uid()` |
 | `cotacoes` | cotacoes_update_owner_or_admin | UPDATE | authenticated | permissive | `user_id = auth.uid() or public.current_user_role() = 'admin'` | `user_id = auth.uid() or public.current_user_role() = 'admin'` |
-| `notification_templates` | notification_templates_select | SELECT | authenticated | permissive | `is_supervisor_or_above((SELECT auth.uid()))` |  |
 | `quote_items` | quote_items_select | SELECT | public | permissive | `public.can_access_quote(quote_id)` |  |
 | `quote_items` | quote_items_insert | INSERT | public | permissive |  | `public.can_access_quote(quote_id)` |
 | `quote_items` | quote_items_update | UPDATE | public | permissive | `public.can_access_quote(quote_id)` |  |
@@ -503,7 +502,8 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `system_kill_switches` | kill_switches_update_admin | UPDATE | authenticated | permissive | `public.is_admin_or_above((SELECT auth.uid()))` | `public.is_admin_or_above((SELECT auth.uid()))` |
 | `system_kill_switches` | kill_switches_delete_admin | DELETE | authenticated | permissive | `public.is_admin_or_above((SELECT auth.uid()))` |  |
 | `kill_switch_hits` | kill_switch_hits_read_admin | SELECT | authenticated | permissive | `is_admin_or_above((SELECT auth.uid()))` |  |
-| … +551 linhas — lista completa em `context.json` | | | | | | |
+| `kill_switch_hits` | kill_switch_hits_delete_admin | DELETE | authenticated | permissive | `is_admin_or_above((SELECT auth.uid()))` |  |
+| … +556 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -809,7 +809,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | `_bkp_pvp_pv_20261213` | `bkp_at` | default now() |
 | `_bkp_pvp_vss_20261213` | `bkp_op` | obrigatório |
 | `_bkp_pvp_vss_20261213` | `bkp_at` | default now() |
-| … +3471 linhas — lista completa em `context.json` | | |
+| … +3478 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1103,7 +1103,11 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | trg_product_families_guard | BEFORE UPDATE OR DELETE | `product_families` | `fn_product_families_guard` |  |
 | trg_product_families_sem_truncate | BEFORE TRUNCATE | `product_families` | `fn_product_families_guard` |  |
 | trg_issuer_companies_updated_at | BEFORE UPDATE | `issuer_companies` | `update_updated_at_column` |  |
+| category_external_aliases_set_updated_at | BEFORE UPDATE | `category_external_aliases` | `set_category_external_aliases_updated_at` |  |
 | trg_evento_inbox_processar | AFTER INSERT | `evento_inbox` | `evento_inbox_ao_receber` |  |
+| trg_quote_commercial_rules_stamp | BEFORE UPDATE | `quote_commercial_rules` | `fn_quote_commercial_rules_stamp` |  |
+| trg_audit_quote_commercial_rules | AFTER INSERT OR UPDATE OR DELETE | `quote_commercial_rules` | `fn_audit_row_change` |  |
+| trg_propagate_default_discount | AFTER UPDATE OF DEFAULT_DISCOUNT_PERCENT | `quote_commercial_rules` | `fn_propagate_default_discount` | `old.default_discount_percent is distinct from new.default_discount_percent` |
 | tarefas_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_antes_de_gravar` |  |
 | tarefas_registrar_evento | AFTER INSERT OR UPDATE | `tarefas` | `tarefas_registrar_evento` |  |
 | tarefas_conferir_checklist | BEFORE UPDATE | `tarefas` | `tarefas_conferir_checklist` |  |
@@ -1111,11 +1115,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 | tarefas_conferir_coluna | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_conferir_coluna` |  |
 | tarefas_robo_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefa_robos` | `tarefas_robo_antes_de_gravar` |  |
 | tarefas_robo_guardar_versao | AFTER INSERT OR UPDATE | `tarefa_robos` | `tarefas_robo_guardar_versao` |  |
-| tarefas_robos_disparar | AFTER INSERT OR UPDATE | `tarefas` | `tarefas_robos_disparar` |  |
-| tarefas_robos_disparar_comentario | AFTER INSERT | `tarefa_comentarios` | `tarefas_robos_disparar_comentario` |  |
-| trg_log_price_change | AFTER UPDATE | `product_variants` | `fn_log_price_change` |  |
-| trg_pkc_auto_inherit_material | BEFORE INSERT OR UPDATE OF COMPONENT_TYPE_CODE | `product_kit_components` | `fn_pkc_auto_inherit_material` |  |
-| … +11 linhas — lista completa em `context.json` | | | | |
+| … +15 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1421,7 +1421,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `record_dev_route_telemetry` | blocked_path required | `supabase/migrations/20261013170913_incidente20261013_fase5_permissoes_auditoria.sql` |
 | `admin_active_sessions` | insufficient_privilege: requer role dev | `supabase/migrations/20261015150000_admin_active_sessions_rpc.sql` |
 | `admin_active_sessions` | insufficient_privilege: requer sessão AAL2 | `supabase/migrations/20261015150000_admin_active_sessions_rpc.sql` |
-| … +404 linhas — lista completa em `context.json` | | |
+| … +417 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1853,7 +1853,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `partial` | compara, escreve | `src/lib/inventory/future-stock-stats.ts`<br>`supabase/functions/anonymize-user/index.ts` |
 | `status` | `pass` | compara, escreve | `supabase/functions/full-op-diagnostics/index.ts` |
 | `status` | `passed` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx` |
-| `status` | `pending` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useDiscountApproval.ts`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/DiscountApprovalHeaderBadge.tsx`<br>… +27 |
+| `status` | `pending` | compara, escreve, filtra | `recovery/src-legacy/src/hooks/useDiscountApproval.ts`<br>`recovery/src-legacy/src/hooks/usePasswordResetRequests.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`src/components/admin/DiscountApprovalFilterBar.tsx`<br>`src/components/admin/DiscountApprovalHeaderBadge.tsx`<br>… +28 |
 | `status` | `pending_approval` | compara, escreve | `recovery/src-legacy/src/hooks/useDiscountApproval.ts`<br>`recovery/src-legacy/src/hooks/useQuoteBuilderState.ts`<br>`recovery/src-legacy/src/pages/QuoteViewPage.tsx`<br>`src/components/quotes/QuoteKanbanBoard.tsx`<br>`src/components/quotes/QuoteStatusTimeline.tsx`<br>… +4 |
 | `status` | `processing` | compara, escreve | `src/components/ui/StatusBadge.tsx`<br>`supabase/functions/product-webhook/index.ts`<br>`supabase/functions/word-magic/index.ts`<br>`supabase/migrations/20250103090000_mockup_ai_complete.sql`<br>`supabase/migrations/20261209171000_mockup_job_e_credito_porta_de_entrada.sql` |
 | `status` | `pronto_orcamento` | compara | `recovery/src-legacy/src/components/cart/CartHealthChecklist.tsx`<br>`src/components/cart/CartHealthChecklist.tsx` |
@@ -2087,8 +2087,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SupplierComparisonSort | commonColors \| leadTime \| price \| score \| stock | `src/hooks/products/useSupplierComparison.ts` |
 | SUPPLIER_PROMISES_KEY | 'supplier-promises' | `src/hooks/products/useSupplierPromises.ts` |
 | MotivoIlegivel | data-invalida \| envelope-invalido \| fora-de-forma \| inacessivel \| json-invalido | `src/hooks/quotes/quoteDraftApply.ts` |
+| MinOrderMode | avisar \| bloquear | `src/hooks/quotes/useCommercialRules.ts` |
+| COMMERCIAL_RULES_KEY | 'quote-commercial-rules' | `src/hooks/quotes/useCommercialRules.ts` |
 | FOLLOW_UP_QUERY_KEY | 'follow-up-reminders' | `src/hooks/quotes/useFollowUpReminders.ts` |
 | QUOTE_VIEWED_MAP_QUERY_KEY | 'quotes', 'viewed-map' | `src/hooks/quotes/useQuoteViewedMap.ts` |
+| SendChannel | email \| whatsapp | `src/hooks/quotes/useSendQuoteToClient.ts` |
 | SortOption | popularity \| price_asc \| price_desc \| recommended \| time_asc \| time_desc | `src/hooks/simulation/useTechniqueRecommendations.ts` |
 | EtlStatus | ERROR \| OK \| WARN | `src/hooks/stock/useEmaRiskSummary.ts` |
 | RuptureLevel | ALERTA \| ATENÇÃO \| CRÍTICO \| OK \| RUPTURA | `src/hooks/stock/useRuptureAlerts.ts` |
@@ -2170,15 +2173,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | KitValidationCode | box_dimensions_unknown \| box_missing \| item_dimensions_unknown \| item_incompatible \| items_missing \| kit_name_missing \| personalization_dimension_exceeded \| personalization_incomplete \| personalization_price_pending \| price_unknown \| volume_exceeded \| weight_exceeded | `src/lib/kit-builder/types.ts` |
 | KitBuilderStep | box \| items \| personalization \| summary | `src/lib/kit-builder/types.ts` |
 | KitBuilderFlow | box-first \| items-first | `src/lib/kit-builder/types.ts` |
-| LeadTimeIssueCode | invalid_input \| personalization_lead_time \| supplier_lead_time | `src/lib/lead-time/types.ts` |
-| SupplierLeadTimeSource | product_exception \| supplier_default | `src/lib/lead-time/types.ts` |
-| MultiPersonalizationRule | max \| sum | `src/lib/lead-time/types.ts` |
-| … +128 linhas — lista completa em `context.json` | | |
+| … +134 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
 ### F.1 Schemas Zod
 
+- **marginAlertSchema** (`src/components/admin/DiscountMarginAlert.tsx`, z.object):
+  ```ts
+  { custo_disponivel: z.boolean(), itens: z.number(), itens_sem_custo: z.number(), multiplo_do_custo: z.number().nullable(), margem_percentual: z.number().nullable(), abaixo_de_2x: z.boolean(), }
+  ```
 - **divisorSchema** (`src/components/admin/freight-settings/freightSettingsFormSchema.ts`, z.string, encadeia refine, transform):
   ```ts
   
@@ -2247,6 +2251,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **crmDealCreateResultSchema** (`src/hooks/crm/useCrmDeals.ts`, z.object):
   ```ts
   { ok: z.boolean(), code: z.string().optional(), error: z.string().optional(), deal_id: z.string().optional(), deal_number: z.coerce.number().nullable().optional(), stage: crmDealStageSchema.optional(), status: crmDealStatusSchema.optional(), stage_source: crmDealStageSourceSchema.optional(), }
+  ```
+- **sendResultSchema** (`src/hooks/quotes/useSendQuoteToClient.ts`, z.object):
+  ```ts
+  { ok: z.boolean(), aviso_champions: z.enum(['guardado', 'publicado', 'sem_empresa']).optional(), }
   ```
 - **shippingDeadlineSchema** (`src/lib/carts/shipping-deadline.ts`, z.union, encadeia refine, transform):
   ```ts
@@ -2540,6 +2548,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { ip: z.string().min(1).max(45).regex(IP_REGEX_V2, { message: "IP inválido (use IPv4, IPv6 ou CIDR)", }), reason: z.string().min(1).max(500), hours: z.number().int().min(1).max(720), }
   ```
+- **CheckLoginBodySchema** (`supabase/functions/_shared/contracts/schemas/check-login.ts`, z.object):
+  ```ts
+  { email: z.string().max(320).trim().toLowerCase().regex( /^[^\s@]+@[^\s@]+\.[^\s@]+$/, "E-mail inválido", ), turnstile_token: z.string().max(4096).optional(), }
+  ```
 - **SellerScopeEnum** (`supabase/functions/_shared/contracts/schemas/e2e-cleanup.ts`, z.enum):
   ```ts
   ["self", "explicit"]
@@ -2574,6 +2586,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   { kit_type: z.enum(["montado", "original", "simples"]), box_keywords: z.array(z.string().trim().min(1).max(80)).min(1).max(4), item_keywords: z.array(z.string().trim().min(1).max(80)).min(3).max(6), target_price_brl: z .object({ min: z.number().finite().nonnegative(), max: z.number().finite().nonnegative() }) .strict() .refine((value) => value.max >= value.min, { message: "target_price_brl.max must be greater than or equal to min", }), narrative: z.string().trim().min(1).max(500), // Opcionais (etapa 17): sem eles, o cliente mantém o fallback atual // ("Kit sugerido N") — nunca quebram um cliente que ainda não os lê. title: z.string().trim().min(1).max(80).optional(), description: z.string().trim().min(1).max(160).optional(), style_tag: z.string().trim().min(1).max(40).optional(), }
   ```
   - Regras cruzadas (refine): “target_price_brl.max must be greater than or equal to min”
+- **LogLoginAttemptBodySchema** (`supabase/functions/_shared/contracts/schemas/log-login-attempt.ts`, z.object):
+  ```ts
+  { email: z.string().email().max(255).transform((e) => e.trim().toLowerCase()), user_id: z.string().uuid().nullish(), // Aceito por compatibilidade com clientes antigos, mas IGNORADO — // qualquer valor vindo do body é forjável. O IP gravado é o da conexão. ip_address: z.string().max(45).optional(), success: z.boolean(), failure_reason: z.string().max(500).nullish(), user_agent: z.string().max(512).nullish(), }
+  ```
 - **InsightFocusEnum** (`supabase/functions/_shared/contracts/schemas/market-intelligence-insights.ts`, z.enum):
   ```ts
   ["auto", "conversion", "ticket", "rupture"]
@@ -2620,6 +2636,19 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   { action: z.enum(["upsert", "delete", "batch_upsert"]), products: z.array(ProductV2).max(500).optional(), product: ProductV2.optional(), external_ids: z.array(z.string().min(1).max(255)).max(500).optional(), /** Idempotency key obrigatória em v2. */ idempotency_key: z.string().uuid(), }
   ```
   - Regras cruzadas (refine): “product and products are mutually exclusive”
+- **ReceiveCrmCallbackV1** (`supabase/functions/_shared/contracts/schemas/receive-crm-callback.ts`, z.object):
+  ```ts
+  { external_quote_id: z.string().uuid(), crm_quote_id: z.string().uuid().optional(), event_type: z.enum(ALLOWED_EVENT_TYPES), status: z.string().optional(), occurred_at: z.string().datetime({ offset: true }), payload: z .object(PayloadFields) .catchall(z.any()) .default({}), }
+  ```
+- **ReceiveCrmCallbackV2** (`supabase/functions/_shared/contracts/schemas/receive-crm-callback.ts`, z.object, encadeia superRefine):
+  ```ts
+  { external_quote_id: z.string().uuid(), crm_quote_id: z.string().uuid(), event_type: z.enum(ALLOWED_EVENT_TYPES), occurred_at: z.string().datetime({ offset: true }), payload: z.object({ ...PayloadFields, order_number: z.string().trim().min(1).max(64).optional(), rejection_reason: z.string().trim().min(1).max(2000).optional(), total_value: z.number().finite().nonnegative().optional(), quote_number: z.string().trim().min(1).max(64).optional(), }).strict(), }
+  ```
+  - Regras cruzadas (refine): “rejection_reason”
+- **SecretsManagerBodySchema** (`supabase/functions/_shared/contracts/schemas/secrets-manager.ts`, z.object):
+  ```ts
+  { action: z.enum([ "list", "set", "delete", "status", "rotate", "rotation_history", "refresh_cache", "cache_metrics", "reset_cache_metrics", ]), names: z.array(z.string()).optional(), name: z.string().optional(), value: z.string().optional(), notes: z.string().max(500).optional(), }
+  ```
 - **EmailEvent** (`supabase/functions/_shared/contracts/schemas/send-transactional-email.ts`, z.enum):
   ```ts
   [ "quote_sent", "quote_approved", "quote_rejected", "order_created", // step_up_otp: o código de confirmação em 2 passos. Acrescentado em // 2026-12-02 porque `step-up-verify` mandava `{templateName:'step-up-otp'}` // — nome de campo que este contrato não tem — e o parseContract recusava com // 400. Resultado: o OTP nunca era enviado e o audit gravava // `email_dispatched:true`. Ver supabase/functions/step-up-verify/index.ts. "step_up_otp", // quote_approval_link: o cliente recebe o link publico para aprovar o // orcamento sem login. Sem ele o vendedor so podia copiar o link na mao; // a pagina /aprovacao/:token ja existia e nunca era enviada. "quote_approval_link", ]
@@ -2700,6 +2729,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { days: z.number().int().min(1).max(365), }
   ```
+- **Verify2faTokenBodySchema** (`supabase/functions/_shared/contracts/schemas/verify-2fa-token.ts`, z.object):
+  ```ts
+  { action: z.enum(["verify", "disable"]), token: z.string().max(64).nullable().optional(), target_user_id: z.string().uuid().optional(), is_admin_bypass: z.boolean().optional(), }
+  ```
 - **WebhookDispatcherV1** (`supabase/functions/_shared/contracts/schemas/webhook-dispatcher.ts`, z.object):
   ```ts
   { event: z.string().min(1), payload: z.unknown().optional(), replay_delivery_id: z.string().uuid().optional(), test_mode: z.boolean().optional(), test_webhook_id: z.string().uuid().optional(), }
@@ -2759,10 +2792,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **CategoriesRequestSchema** (`supabase/functions/categories-api/index.ts`, z.object):
   ```ts
   { action: z.enum(['tree', 'all', 'descendants', 'products_by_categories']), categoryIds: z.array(z.string()).max(200).optional(), includeDescendants: z.boolean().optional(), }
-  ```
-- **bodySchema** (`supabase/functions/check-login/index.ts`, z.object):
-  ```ts
-  { email: z.string().max(320).optional(), turnstile_token: z.string().max(4096).optional(), }
   ```
 - **CnpjBodySchema** (`supabase/functions/cnpj-lookup/index.ts`, z.object):
   ```ts
@@ -2891,10 +2920,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   { concurrency: z.number().int().min(1).max(10).optional(), totalRequests: z.number().int().min(1).max(100).optional(), targetEndpoint: z.string().max(256).refine( (v) => !v.startsWith("http://") && !v.startsWith("https://"), { message: "targetEndpoint deve ser caminho relativo (sem http/https)" } ).optional(), method: z.string().max(16).optional(), body: z.unknown().optional(), headers: z.record(z.string()).optional(), useIdempotency: z.boolean().optional(), }
   ```
   - Regras cruzadas (refine): “targetEndpoint deve ser caminho relativo (sem http/https)”
-- **LoginAttemptSchema** (`supabase/functions/log-login-attempt/index.ts`, z.object):
-  ```ts
-  { email: z.string().email().max(255).transform((e) => e.trim().toLowerCase()), user_id: z.string().uuid().nullish(), // Aceito por compatibilidade com clientes antigos, mas IGNORADO — // qualquer valor vindo do body é forjável. O IP gravado é o da conexão. ip_address: z.string().max(45).optional(), success: z.boolean(), failure_reason: z.string().max(500).nullish(), user_agent: z.string().max(512).nullish(), }
-  ```
 - **itemSchema** (`supabase/functions/magazine-import-local/index.ts`, z.object):
   ```ts
   { localItemId: z.string().min(1).max(200), productId: z.string().uuid(), productSnapshot: z.record(z.unknown()), variantColorName: z.string().nullable().optional(), position: z.number().int().min(0).max(1_000_000_000), pageNumber: z.number().int().min(1).max(200).nullable().optional(), overrides: z.record(z.unknown()).optional(), }
@@ -3025,6 +3050,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { quote_id: z.string().uuid(), quote_number: z.string().optional().nullable(), status: z.string().optional().nullable(), client_id: z.string().optional().nullable(), client_name: z.string().optional().nullable(), total: z.number().optional().nullable(), updated_at: z.string().optional().nullable(), seller_email: z.string().optional().nullable(), }
   ```
+- **Body** (`supabase/functions/quotes-lifecycle/index.ts`, z.discriminatedUnion):
+  ```ts
+  'op', [ z.object({ op: z.literal('convert_quote_to_order'), params: z.object({ p_quote_id: z.string().uuid(), p_seller_id: z.string().uuid(), p_organization_id: z.string().uuid().nullish(), }), }), z.object({ op: z.literal('create_quote_approval_link'), params: z.object({ _quote_id: z.string().uuid() }), }), z.object({ op: z.literal('sign_quote_response'), params: z.object({ _token: z.string().min(8).max(512), _response: z.string().min(1).max(64), _response_notes: z.string().max(4000).nullish(), _signer_name: z.string().max(200).nullish(), _signer_document: z.string().max(64).nullish(), _signature_hash: z.string().max(256).nullish(), }), }), z.object({ op: z.literal('submit_quote_response'), params: z.object({ _token: z.string().min(8).max(512), _response: z.string().min(1).max(64), _respo …
+  ```
 - **BodySchema** (`supabase/functions/rate-limit-check/index.ts`, z.object):
   ```ts
   { endpoint: z.enum(['login', 'api', 'ai', 'approval']).default('api'), }
@@ -3037,6 +3066,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { external_quote_id: z.string().uuid(), crm_quote_id: z.string().uuid().optional(), event_type: EventTypeEnum, status: z.string().optional(), occurred_at: z.string().datetime({ offset: true }), payload: z .object({ order_id: z.string().uuid().optional(), order_number: z.string().max(64).optional(), rejection_reason: z.string().max(2000).optional(), approved_by: z.string().max(255).optional(), total_value: z.number().finite().optional(), }) .catchall(z.any()) .default({}), }
   ```
+- **QuerySchema** (`supabase/functions/rls-matrix-export/index.ts`, z.object):
+  ```ts
+  { format: z.enum(["csv", "pdf"]).default("csv") }
+  ```
 - **StepSchema** (`supabase/functions/run-workflow/index.ts`, z.object):
   ```ts
   { id: z.string(), name: z.string().default(''), type: z.enum(['agent', 'condition', 'output', 'tool']), description: z.string().optional().default(''), agentModel: z.string().optional().nullable(), prompt: z.string().optional().nullable(), config: z.record(z.unknown()).optional().default({}), }
@@ -3044,10 +3077,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **RunRequestSchema** (`supabase/functions/run-workflow/index.ts`, z.object):
   ```ts
   { workflow_id: z.string().uuid(), input: z.string().max(4000).optional().default(''), }
-  ```
-- **BodySchema** (`supabase/functions/secrets-manager/index.ts`, z.object):
-  ```ts
-  { action: z.enum([ "list", "set", "delete", "status", "rotate", "rotation_history", "refresh_cache", "cache_metrics", "reset_cache_metrics", ]), names: z.array(z.string()).optional(), name: z.string().optional(), value: z.string().optional(), notes: z.string().max(500).optional(), }
   ```
 - **folderSchema** (`supabase/functions/secure-upload/index.ts`, z.string, encadeia refine):
   ```ts
@@ -3069,10 +3098,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **AccessBodySchema** (`supabase/functions/validate-access/index.ts`, z.object):
   ```ts
   { ip: z.string().max(45).optional(), userAgent: z.string().max(512).optional(), }
-  ```
-- **bodySchema** (`supabase/functions/verify-2fa-token/index.ts`, z.object):
-  ```ts
-  { action: z.enum(['verify', 'disable']).optional(), token: z.string().max(64).nullable().optional(), target_user_id: z.string().uuid().optional(), is_admin_bypass: z.boolean().optional(), }
   ```
 - **BodySchema** (`supabase/functions/verify-email/index.ts`, z.object):
   ```ts
@@ -3255,6 +3280,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `discount_percent` | type=number, min=0, max=100, step=0.1 | `recovery/src-legacy/src/components/quotes/QuoteTemplateForm.tsx` |
 | `discount_amount` | type=number, min=0, step=0.01 | `recovery/src-legacy/src/components/quotes/QuoteTemplateForm.tsx` |
 | `login-email` | type=email | `recovery/src-legacy/src/pages/Auth.tsx` |
+| `rules-default-discount` | type=number, min=0, max=100, step=0.5 | `src/components/admin/CommercialRulesCard.tsx` |
+| `rules-min-order` | min, type=number, min=0, step=100, min | `src/components/admin/CommercialRulesCard.tsx` |
 | `ids.min` | min, type=number, min=0, max=100, step=0.5, min | `src/components/admin/DiscountApprovalFilterBar.tsx` |
 | `ids.max` | max, type=number, min=0, max=100, step=0.5, max | `src/components/admin/DiscountApprovalFilterBar.tsx` |
 | `attr-def-name` | disabled=!!definition | `src/components/admin/attributes-manager/AttributeDefinitionDialog.tsx` |
@@ -3342,7 +3369,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `custom-qty` | type=number, min=minQuantity | `src/components/products/inline-price/QuantityCalculator.tsx` |
 | `custom-qty-col` | type=number, min=minQuantity | `src/components/products/inline-price/QuantityCalculator.tsx` |
 | `quote-client-email` | type=email | `src/components/quotes/ClientPicker.tsx` |
-| `validity` | type=number, min=1, max=365 | `src/components/quotes/QuoteTemplateForm.tsx` |
+| `validity` | type=number, min=1, max=MAX_QUOTE_VALIDITY_DAYS | `src/components/quotes/QuoteTemplateForm.tsx` |
 | `discount_percent` | type=number, min=0, max=100, step=0.1 | `src/components/quotes/QuoteTemplateForm.tsx` |
 | `discount_amount` | type=number, min=0, step=0.01 | `src/components/quotes/QuoteTemplateForm.tsx` |
 | `visual-search-input` | accept=image/jpeg,image/png,image/webp,image/gif, disabled=isLoading | `src/components/search/VisualSearchButton.tsx` |
@@ -3423,13 +3450,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_color_nuances_public` | `SELECT cn.id, cn.name, cn.slug, cn.description, cn.sort_order FROM public.color_nuances cn WHERE cn.is_active = true` |
 | `v_commemorative_dates_calendar` | `SELECT id, name, slug, date_day, date_month, is_fixed_date, variable_date_rule, category, target_audience, icon_name, color_hex, campaign_start_days, is_featured, CASE WHEN is_fixed_date AND date_day IS NOT NULL THEN (lpad(date_day::text, 2, '0'::text) \|\| '/'::text) \|\| lpad(date_month::text, 2, '0': …` |
 | `v_commemorative_dates_with_colors` | `SELECT "id", "name", "slug", "date_day", "date_month", "is_fixed_date", "category", "icon_name", "color_hex" AS "date_color", "campaign_start_days", "is_featured", "is_active", COALESCE(( SELECT "json_agg"("json_build_object"('color_group_id', "cg"."id", 'color_name', "cg"."name", 'color_hex', "cg". …` |
-| `v_compras_catalogo` | `select p.id as pim_product_id, v.id as pim_variant_id, p.sku, p.sku_promo, p.name, p.supplier_id, s.code as supplier_code, s.name as supplier_name, coalesce(v.supplier_sku, p.supplier_reference) as supplier_reference, p.supplier_external_id, p.cost_price, p.sale_price, p.suggested_price, p.ipi_rate, …` |
+| `v_compras_catalogo` | `SELECT p.id AS pim_product_id, v.id AS pim_variant_id, p.sku, p.sku_promo, p.name, p.supplier_id, s.code AS supplier_code, s.name AS supplier_name, COALESCE(v.supplier_sku, p.supplier_reference) AS supplier_reference, p.supplier_external_id, p.cost_price, p.sale_price, p.suggested_price, p.ipi_rate, …` |
 | `v_compras_precos_faixa` | `select pcp.product_id as pim_product_id, null::uuid as pim_variant_id, band.qty_min, lead(band.qty_min) over ( partition by pcp.id order by band.ord ) - 1 as qty_max, band.unit_cost, null::numeric as unit_price, 'spot_customization'::text as source, pcp.service_code, pcp.table_code, pcp.component, p …` |
 | `vw_variant_sale_prices` | `SELECT "pv"."id" AS "variant_id", "pv"."product_id", "pv"."sku", "pv"."color_name", "vss"."cost_price_1", "vss"."cost_price_2", "vss"."cost_price_3", "vss"."cost_price_4", "vss"."cost_price_5", "vss"."min_qty_1", "vss"."min_qty_2", "vss"."min_qty_3", "vss"."min_qty_4", "vss"."min_qty_5", COALESCE("m …` |
 | `v_compras_precos_variante` | `select product_id as pim_product_id, variant_id as pim_variant_id, 1 as tier, min_qty_1 as qty_min, (min_qty_2 - 1) as qty_max, cost_price_1 as unit_cost, sale_price_1 as unit_price, 'vw_variant_sale_prices' as source from public.vw_variant_sale_prices where min_qty_1 is not null union all select pr …` |
 | `v_connection_health` | `SELECT captured_at, total_conns, active_conns, idle_in_tx_conns, max_conns, usage_pct, CASE WHEN usage_pct >= 90 THEN '🔴 CRÍTICO' WHEN usage_pct >= 75 THEN '🟠 ALERTA' WHEN usage_pct >= 50 THEN '🟡 ATENÇÃO' ELSE '🟢 NORMAL' END AS status, top_users FROM public.db_connection_snapshots ORDER BY captured_ …` |
 | `v_crm_callback_health` | `SELECT "date_trunc"('hour'::"text", "occurred_at") AS "bucket", "event_type", "result", "count"(*) AS "total", "count"(*) FILTER (WHERE ("error_message" IS NOT NULL)) AS "with_error", "percentile_disc"((0.95)::double precision) WITHIN GROUP (ORDER BY (EXTRACT(epoch FROM ("received_at" - "occurred_at …` |
-| `v_db_health_audit` | `SELECT 'B02_quote_markup_nao_persistido'::text AS check_id, count(*) AS total_issues, 'negotiation_markup_percent=0 mas total > subtotal sem frete/imposto/desconto'::text AS descricao, 'HIGH'::text AS severidade FROM quotes WHERE (quotes.negotiation_markup_percent = (0)::numeric) AND (quotes.total > …` |
+| `v_db_health_audit` | `SELECT 'B02_quote_markup_nao_persistido'::text AS check_id, count(*) AS total_issues, 'negotiation_markup_percent=0 mas total > subtotal sem frete/imposto/desconto'::text AS descricao, 'HIGH'::text AS severidade FROM quotes WHERE quotes.negotiation_markup_percent = 0::numeric AND quotes.total > quot …` |
 | `v_db_health_check` | `SELECT "pg_size_pretty"("pg_database_size"("current_database"())) AS "db_size", ( SELECT "count"(*) AS "count" FROM ("pg_stat_user_indexes" "s" JOIN "pg_index" "i" ON (("s"."indexrelid" = "i"."indexrelid"))) WHERE (("s"."schemaname" = 'public'::"name") AND ("s"."idx_scan" = 0) AND (NOT "i"."indispri …` |
 | `v_dimensions_source_divergence` | `SELECT p.id, p.sku, p.supplier_id, s.name AS supplier_name, p.dimensions_source, p.length_cm AS scalar_length_cm, p.width_cm AS scalar_width_cm, p.height_cm AS scalar_height_cm, p.weight_g, NULL::numeric AS jsonb_length_cm, NULL::numeric AS jsonb_width_cm, NULL::numeric AS jsonb_height_cm, NULL::num …` |
 | `v_enrichment_stats` | `SELECT "count"(*) AS "total_contacts", "count"("work_email") AS "total_emails_found", "count"("phone_mobile") AS "total_phones_found", "count"( CASE WHEN ("enrichment_status" = 'complete'::"text") THEN 1 ELSE NULL::integer END) AS "complete_enrichments", "count"( CASE WHEN ("enrichment_status" = 'pa …` |
@@ -3473,10 +3500,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_product_videos_cdn` | `SELECT "pv"."id", "pv"."product_id", "pv"."cloudflare_video_id", "pv"."url_stream", "pv"."url_hls", "pv"."url_dash", "pv"."url_thumbnail", ('https://iframe.cloudflarestream.com/'::"text" \|\| ("pv"."cloudflare_video_id")::"text") AS "url_embed", ('https://watch.cloudflarestream.com/'::"text" \|\| ("pv". …` |
 | `v_product_videos_ready` | `SELECT "pv"."id" AS "video_id", "pv"."product_id", "pv"."cloudflare_video_id" AS "cloudflare_uid", "pv"."url_stream" AS "url_embed", "pv"."url_hls", "pv"."url_thumbnail", "public"."get_cloudflare_video_thumbnail"("pv"."cloudflare_video_id", NULL::integer, 320, 180) AS "url_thumbnail_card", "public". …` |
 | `v_products_ai_coverage` | `SELECT s.name AS supplier_name, COUNT(p.id) AS total_products, COUNT(p.id) FILTER (WHERE p.ai_description IS NOT NULL AND length(p.ai_description)>20) AS com_ai_desc, ROUND(100.0*COUNT(p.id) FILTER (WHERE p.ai_description IS NOT NULL AND length(p.ai_description)>20)/NULLIF(COUNT(p.id),0),1) AS pct_a …` |
-| `v_products_complete` | `SELECT "p"."id" AS "product_id", "p"."name" AS "product_name", "p"."sku", "p"."description", "p"."cost_price", "p"."is_active" AS "product_active", "p"."organization_id", "c"."id" AS "category_id", "c"."name" AS "category_name", "c"."level" AS "category_level", "c"."full_path_readable" AS "category_ …` |
+| `v_products_complete` | `SELECT p.id AS product_id, p.name AS product_name, p.sku, p.description, p.cost_price, p.is_active AS product_active, p.organization_id, c.id AS category_id, c.name AS category_name, c.level AS category_level, c.full_path_readable AS category_path, cp.name AS parent_category_name, ( SELECT string_ag …` |
 | `v_products_dimensions_audit` | `SELECT p.id AS product_id, p.sku, p.name, s.name AS supplier_name, p.is_active, p.dimensions_source, p.length_cm, p.width_cm, p.height_cm, p.diameter_cm, p.shape_type, p.weight_g, (p.length_cm IS NULL AND p.width_cm IS NULL AND p.height_cm IS NULL) AS sem_dimensoes, (p.length_cm IS NOT NULL AND p.wi …` |
 | `v_products_images_summary` | `SELECT "p"."id" AS "product_id", "p"."name" AS "product_name", "count"("pi"."id") AS "total_images", "count"("pi"."id") FILTER (WHERE ("pi"."is_primary" = true)) AS "primary_images", "count"(DISTINCT "pi"."color_id") FILTER (WHERE ("pi"."color_id" IS NOT NULL)) AS "colors_with_images", "string_agg"( …` |
-| `v_products_kit_builder` | `SELECT "id", "sku", "name", "description", "product_type", "cost_price", "stock_quantity", "colors", "images", "is_active", "length_cm", "width_cm", "height_cm", "internal_length_cm", "internal_width_cm", "internal_height_cm", CASE WHEN ("product_type" = 'packaging'::"text") THEN "round"((((COALESCE …` |
+| `v_products_kit_builder` | `SELECT id, sku, name, description, product_type, cost_price, stock_quantity, colors, images, is_active, length_cm, width_cm, height_cm, internal_length_cm, internal_width_cm, internal_height_cm, CASE WHEN product_type = 'packaging'::text THEN round(COALESCE(internal_length_cm, 0::numeric) * COALESCE …` |
 | `v_variant_sale_prices_public` | `SELECT pv.id AS variant_id, pv.product_id, pv.sku, pv.color_name, vss.min_qty_1, round(vss.cost_price_1 * (1::numeric + COALESCE(mc_var.markup_percent, mc_prod.markup_percent, mc_cat.markup_percent, s.default_markup_percent, 115.0) / 100::numeric), 2) AS sale_price_1, vss.min_qty_2, round(vss.cost_p …` |
 | `v_products_min_price` | `SELECT vp.product_id, p.name, p.sku, min(vp.sale_price_1) AS min_price, max(vp.sale_price_1) AS max_price, count(DISTINCT vp.variant_id) AS variants_count FROM public.v_variant_sale_prices_public vp JOIN public.v_products_public p ON p.id = vp.product_id GROUP BY vp.product_id, p.name, p.sku` |
 | `v_products_missing_primary_image` | `SELECT "id" AS "product_id", "name" AS "product_name", "is_active", "created_at", ( SELECT "count"(*) AS "count" FROM "public"."product_images" "pi" WHERE (("pi"."product_id" = "p"."id") AND ("pi"."is_active" = true))) AS "total_images" FROM "public"."products" "p" WHERE (("is_active" = true) AND (N …` |
@@ -3520,7 +3547,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `vw_novelties_home_highlights` | `SELECT novelty_id, product_id, product_name, product_sku, supplier_reference, primary_image_url, sale_price, detected_at, expires_at, days_remaining, expiring_soon, supplier_code, source, is_highlighted FROM public.vw_product_novelties_active WHERE is_highlighted = true ORDER BY detected_at DESC LIM …` |
 | `vw_ai_enrichment_status` | `WITH queue_stats AS ( SELECT ai_enrichment_queue.enrichment_type, count(*) FILTER (WHERE ai_enrichment_queue.status = 'pending'::text) AS pending, count(*) FILTER (WHERE ai_enrichment_queue.status = 'processing'::text) AS processing, count(*) FILTER (WHERE ai_enrichment_queue.status = 'done'::text) …` |
 | `vw_ai_history_stats` | `SELECT model, ai_provider, COUNT(*) AS total_geracoes, COUNT(DISTINCT product_id) AS produtos_unicos, SUM(total_tokens) AS total_tokens, ROUND(AVG(total_tokens), 0) AS media_tokens, SUM(generation_time_ms) AS total_ms, ROUND(AVG(generation_time_ms), 0) AS media_ms, ROUND( SUM(COALESCE(prompt_tokens, …` |
-| `vw_product_notebook_complete` | `SELECT p.id AS product_id, p.name AS product_name, p.sku, CASE WHEN auth.role() = ANY (ARRAY['authenticated'::text, 'service_role'::text]) THEN p.cost_price ELSE NULL::numeric END::numeric(10,2) AS cost_price, p.is_active, s.name AS supplier_name, pf.code AS format_code, pf.name AS format_name, pf.w …` |
+| `vw_product_notebook_complete` | `SELECT p.id AS product_id, p.name AS product_name, p.sku, CASE WHEN can_view_all_sales() THEN p.cost_price ELSE NULL::numeric(10,2) END AS cost_price, p.is_active, s.name AS supplier_name, pf.code AS format_code, pf.name AS format_name, pf.width_cm, pf.height_cm, pr.code AS ruling_code, pr.name AS r …` |
 | `vw_packaging_health` | `WITH stats AS ( SELECT (SELECT COUNT(*) FROM product_included_packagings WHERE active = true) AS pip_total, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND material IS NOT NULL) AS pip_com_material, (SELECT COUNT(*) FROM product_included_packagings WHERE active = true AND i …` |
 | `analytics.mv_stock_velocity` | `WITH latest_per_vss AS ( SELECT DISTINCT ON (sd.variant_supplier_source_id) sd.variant_supplier_source_id, sd.supplier_id, sd.supplier_branch_id, sd.variant_id, sd.product_id, sd.stock_close AS current_stock, sd.cost_price_close AS current_price, sd.summary_date AS last_update_date FROM stock_daily_ …` |
 | `v_tags_public` | `SELECT t.id, t.name, t.slug, t.color_hex, t.description, t.usage_count FROM public.tags t WHERE t.is_active = true` |
@@ -3545,7 +3572,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `mv_stock_rupture_alert` | `WITH ema_calc AS ( SELECT sv.variant_supplier_source_id AS vss_id, sv.variant_id, sv.supplier_id, sv.current_stock, sv.current_price, sv.velocity_trend, sv.active_days_30d, sv.days_to_stockout, CASE WHEN sv.current_stock <= 10 AND GREATEST( 0.01, CASE WHEN sv.avg_daily_depletion_7d > 0 AND sv.avg_da …` |
 | `vw_system_health_quick` | `SELECT 'generated_columns_product_variants'::text AS check_name, CASE WHEN (( SELECT count(*) AS count FROM information_schema.columns WHERE columns.table_schema::name = 'public'::name AND columns.table_name::name = 'product_variants'::name AND (columns.column_name::name = ANY (ARRAY['next_entry_dat …` |
 | `mv_supplier_reliability` | `WITH events_base AS ( SELECT supplier_id, resolution, promised_date, delay_days, fulfillment_ratio, GREATEST(0::numeric, 1.0 - GREATEST(0::numeric, COALESCE(delay_days,0)::numeric) / 14.0) AS pontuality_score, LEAST(1.0::numeric, COALESCE(fulfillment_ratio, 0)) AS fulfillment_score FROM public.suppl …` |
-| `vw_packagings_catalog` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, (CASE WHEN auth.role() = ANY (ARRAY …` |
+| `vw_packagings_catalog` | `SELECT p.id, p.sku, p.supplier_reference, p.name, p.internal_height_cm, p.internal_width_cm, p.internal_length_cm, p.height_cm AS ext_height, p.width_cm AS ext_width, p.length_cm AS ext_length, p.packaging_material, p.weight_g, p.supplier_id, s.name AS fornecedor, CASE WHEN auth.role() = ANY (ARRAY[ …` |
 | `vw_product_all_packaging_options` | `SELECT p.id AS product_id, p.sku AS product_sku, p.name AS product_name, 'INCLUSA'::text AS tipo_embalagem, pip.id AS embalagem_id, NULL::character varying(50) AS embalagem_sku, pip.name AS embalagem_nome, pip.material AS embalagem_material, pip.color AS embalagem_cor, pip.has_inner_cradle AS tem_be …` |
 | `v_system_alerts` | `WITH cron_alerts AS ( SELECT 'CRON_FAIL_RECENT'::text AS codigo, 'critical'::text AS severidade, 'Job ' \|\| j.jobid \|\| ' (' \|\| j.jobname \|\| ') com falhas na ultima hora' AS mensagem, COUNT(CASE WHEN d.status='failed' THEN 1 END)::text AS detalhe FROM cron.job_run_details d JOIN cron.job j ON j.jobid …` |
 | `vw_category_completeness` | `SELECT c.id, c.name, c.slug, c.level, c.is_active, c.is_visible, c.products_count, COUNT(DISTINCT p.id) FILTER (WHERE p.is_active = true) AS produtos_ativos_main, COUNT(DISTINCT pca.product_id) AS produtos_via_pca, EXISTS ( SELECT 1 FROM public.category_copywriting_config cfg WHERE cfg.category_id = …` |
@@ -3557,7 +3584,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `v_site_products_public` | `select p.id, p.name, p.sku, p.slug, p.primary_image_url, p.primary_image_fallback_url, p.set_image_url, p.og_image_url, p.images, p.category_id, p.main_category_id, p.short_description, p.description, p.ai_title, p.ai_summary, p.ai_description, p.brand, p.min_quantity, p.is_new, p.is_featured, p.is_ …` |
 | `v_system_health_dashboard` | `WITH metrics AS ( SELECT 'database'::text AS categoria, 'total_tables_public'::text AS metrica, (( SELECT count(*) AS count FROM (pg_class c JOIN pg_namespace n ON ((n.oid = c.relnamespace))) WHERE ((n.nspname = 'public'::name) AND (c.relkind = 'r'::"char"))))::text AS valor, 'count'::text AS unit U …` |
 | `vw_products_min_quantity` | `SELECT p.id, p.sku, p.name, p.category_id, c.name AS category_name, c.min_order_quantity AS category_min, p.min_order_quantity AS product_override, COALESCE(p.min_order_quantity, c.min_order_quantity, 1) AS effective_min_quantity, CASE WHEN p.min_order_quantity IS NOT NULL THEN 'product_override'::t …` |
-| `vw_products_commercial_packing` | `SELECT p.id, p.sku, p.name, p.slug, p.packing_type, p.packing_classification, p.has_gift_box, p.sale_price, p.cost_price, p.category_id, c.name AS category_name, c.slug AS category_slug, p.supplier_id, s.name AS supplier_name, p.primary_image_url AS image_url, p.is_active, p.is_new, CASE WHEN p.pack …` |
+| `vw_products_commercial_packing` | `SELECT p.id, p.sku, p.name, p.slug, p.packing_type, p.packing_classification, p.has_gift_box, p.sale_price, CASE WHEN can_view_all_sales() THEN p.cost_price ELSE NULL::numeric(10,2) END AS cost_price, p.category_id, c.name AS category_name, c.slug AS category_slug, p.supplier_id, s.name AS supplier_ …` |
 | `vw_rupture_confidence_audit` | `SELECT supplier_name, nivel_alerta, confidence_level, count(*) AS total_vss, count(*) FILTER (WHERE confidence_level = 'INSUFICIENTE'::text) AS insuficiente, count(*) FILTER (WHERE confidence_level = 'BAIXA'::text) AS baixa, count(*) FILTER (WHERE confidence_level = 'MÉDIA'::text) AS media, count(*) …` |
 | `vw_rupture_gap_purchase` | `SELECT m.supplier_id, m.supplier_name, m.nivel_alerta, count(*) AS total_skus, sum(m.gap_unidades) AS total_gap_unidades, round(sum(m.gap_unidades::numeric * COALESCE(vss.cost_price, 0::numeric)), 2) AS valor_compra_estimado_r, min(m.cobertura_dias) AS pior_cobertura_dias, max(m.ema_diaria) AS maior …` |
 | `vw_rupture_live_divergence` | `WITH ls AS ( SELECT vss.id AS vss_id, COALESCE(vss.stock_main_warehouse, 0) + COALESCE(vss.stock_other_warehouses, 0) AS stock_live, vss.last_synced_at FROM variant_supplier_sources vss WHERE vss.is_active = true AND vss.removed_from_api IS DISTINCT FROM true ) SELECT m.vss_id, m.supplier_name, m.su …` |
@@ -3569,6 +3596,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `evento_rota_saude` | `select d.nome as destino, d.ativo, case when not d.ativo then 'desligado' when t.status is null then 'sem_teste' when t.status = 'entregue' then 'ok' when t.status in ('pendente', 'enviando') and t.ultimo_erro is null then 'aguardando' else 'falhando' end as situacao, t.pedido_em as ultimo_teste_em, …` |
 | `evento_rota_entrada` | `select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem` |
 | `vw_chaves_sem_dono` | `select tabela, entidade, coluna, dono, sem_chave, total, case when total = 0 then 0::numeric else round(100.0 * sem_chave / total, 2) end as pct_sem_chave from public.chaves_sem_dono()` |
+| `vw_somarcas_materials` | `SELECT mt.name::text AS material, mg.name AS grupo_material, count(DISTINCT p.id) AS total_produtos, sum( CASE WHEN pv.stock_quantity > 0 THEN 1 ELSE 0 END) AS produtos_com_estoque, COALESCE(sum(pv.stock_quantity), 0::bigint) AS estoque_total, round(avg(pm.percentage), 1) AS percentual_medio, min(p. …` |
+| `vw_spot_price_alerts` | `SELECT spr.supplier_sku, spr.raw_data ->> 'Name'::text AS name, spr.raw_data ->> 'Price1'::text AS price1_raw, spr.raw_data ->> '_price_alert'::text AS price_alert, p.cost_price AS gold_cost_price, p.sale_price AS gold_sale_price, p.is_active, spr.updated_at FROM supplier_products_raw spr JOIN suppl …` |
+| `vw_xbz_produtos_sem_imagem` | `SELECT p.id AS product_id, p.supplier_reference, p.sku, p.name, p.stock_quantity, p.cost_price, p.sale_price, p.is_active, p.created_at::date AS criado_em, p.updated_at::date AS atualizado_em, COALESCE(spr.raw_data ->> 'ImageLink'::text, '(sem Bronze)'::text) AS image_link_bronze, COALESCE(spr.site_ …` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -3760,6 +3790,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   
   ```
+- **DiscountMarginAlert({ quoteId }: { quoteId: string })** — `src/components/admin/DiscountMarginAlert.tsx`
+  ```
+  const { data, isLoading, isError } = useQuery({ queryKey: ['discount-margin-alert', quoteId], retry: 0, queryFn: async () => { const { data: row, error } = await supabase.rpc('quote_margin_alert', { p_quote_id: quoteId, }); if (error) throw error; return marginAlertSchema.parse(row); }, }); if (isLoading) return <p className="text-xs text-muted-foreground">Calculando a margem…</p>; if (isError || !data?.custo_disponivel) { return ( <p className="flex items-center gap-1.5 text-xs text-muted-foreg …
+  ```
 - **DiscountNotificationFilterPanel()** — `src/components/admin/DiscountNotificationFilterPanel.tsx`
   ```
   const { user, isAdmin, rolesLoaded } = useAuth(); const qc = useQueryClient(); const [sellerId, setSellerId] = useState<string>('all'); const [minPct, setMinPct] = useState<string>(''); const [maxPct, setMaxPct] = useState<string>(''); const [onlyUnread, setOnlyUnread] = useState<boolean>(true); const { data, isLoading } = useQuery({ queryKey: ['discount-notifications', user?.id], queryFn: async () => { if (!user) return [] as DiscountNotification[]; const { data: rows, error } = await supabase …
@@ -3819,6 +3853,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **applyCategorySuggestions(productId: string, pending: Record<SuggestionKey, readonly CategorySuggestion[]>, links: Record<SuggestionKey, readonly )** — `src/components/admin/products/categoryMarketingSuggestions.ts`
   ```
   let applied = 0; let failed = 0; let firstError: unknown = null; for (const key of SUGGESTION_KEYS) { for (const suggestion of pending[key]) { const existing = links[key].find((l) => l.optionId === suggestion.optionId); try { await selectMarketingOption(productId, key, suggestion.optionId, existing); applied += 1; } catch (err) { failed += 1; firstError ??= err; } } } return { applied, failed, firstError };
+  ```
+- **precosParaSalvar(isEdit: boolean, custo: number | null, sugerido: number | null | undefined,)** — `src/components/admin/products/precosParaSalvar.ts`
+  ```
+  cost_price?: number | null; suggested_price?: number | null
   ```
 - **isMissingPriceFreshnessThresholdColumn(error: unknown)** — `src/components/admin/products/priceFreshnessFallback.ts`
   ```
@@ -4132,9 +4170,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
   return baseCardPriceFormatter.format(price);
   ```
-- **extractPriceTiersFromSource(source: SupplierSourcePricing, basePrice: number,)** — `src/components/products/InlinePriceCalculator.tsx`
+- **extractPriceTiers(row: VariantSalePrices, basePrice: number)** — `src/components/products/InlinePriceCalculator.tsx`
   ```
-  const tiers: PriceTableRow[] = []; const baseCost = source.cost_price_1 ?? source.cost_price ?? null; const markupRatio = baseCost && baseCost > 0 ? basePrice / baseCost : 1; // DD-134 (decisão do dono, 08/12/2026): só entram faixas com quantidade e preço reais; // preço sem quantidade (ex.: Só Marcas cost_price_2) não vira faixa com quantidade inventada. for (const { minQty, cost } of buildSupplierCostTiers(source)) { const salePrice = cost * markupRatio; tiers.push({ quantity: minQty, unitPric …
+  const tiers: PriceTableRow[] = []; const firstPrice = row.sale_price_1; const ratio = firstPrice && firstPrice > 0 ? basePrice / firstPrice : 1; // DD-134 (decisão do dono, 08/12/2026): só entram faixas com quantidade e preço reais; // preço sem quantidade (ex.: Só Marcas cost_price_2) não vira faixa com quantidade inventada. for (const { minQty, cost } of buildSupplierCostTiers({ cost_price_1: row.sale_price_1, cost_price_2: row.sale_price_2, cost_price_3: row.sale_price_3, cost_price_4: row.sa …
   ```
 - **formatPrice(price: number)** — `src/components/products/InlinePriceCalculator.tsx`
   ```
@@ -4207,6 +4245,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **formatCurrency(value: number)** — `src/components/quotes/QuoteListCellRenderer.tsx`
   ```
   
+  ```
+- **itemTotal(item: QuoteItem)** — `src/components/quotes/QuoteSendToClientButton.tsx`
+  ```
+  const personalization = (item.personalizations ?? []).reduce( (sum, p) => sum + (p.total_cost || 0), 0, ); return item.quantity * item.unit_price + personalization;
   ```
 - **formatCurrency(value: number)** — `src/components/quotes/QuoteTemplateForm.tsx`
   ```
@@ -4494,7 +4536,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **syncValidityDaysFromDate(dateStr: string)** — `src/hooks/quotes/useQuoteBuilderState.validity.ts`
   ```
-  try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }
+  try { const daysFromNow = Math.round( (new Date(dateStr).getTime() - startOfDay(new Date()).getTime()) / (1000 * 60 * 60 * 24), ); if (daysFromNow > MAX_QUOTE_VALIDITY_DAYS) return String(MAX_QUOTE_VALIDITY_DAYS); return VALIDITY_PRESETS.find((p) => parseInt(p, 10) === daysFromNow) ?? ''; } catch { return ''; }
   ```
 - **canCancelQuoteStatus(status: string | null | undefined)** — `src/hooks/quotes/useQuoteLifecycle.ts`
   ```
@@ -4643,6 +4685,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **shouldLoadSentry()** — `src/lib/sentry.ts`
   ```
   const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined; const status = getSentryConfigStatus(); if (!dsn) { // Produção sem DSN = monitoramento cego. Antes isso era silencioso. if (import.meta.env.PROD) { logger.error( '[sentry] VITE_SENTRY_DSN ausente em produção — erros do app não serão monitorados.', ); } return false; } if (!status.configured) { if (import.meta.env.DEV) { logger.warn( '[sentry] VITE_SENTRY_DSN tem formato inválido — Sentry não será inicializado. ' + 'Formato esper …
+  ```
+- **mascararValor(valor: unknown, profundidade = 0)** — `src/lib/sentryPrivacidade.ts`
+  ```
+  if (typeof valor === 'string') return mascararTexto(valor); if (valor === null || typeof valor !== 'object') return valor; if (profundidade >= PROFUNDIDADE_MAXIMA) return '[cortado]'; if (Array.isArray(valor)) return valor.map((item) => mascararValor(item, profundidade + 1)); const saida: Record<string, unknown> = {}; for (const [chave, item] of Object.entries(valor)) { saida[chave] = mascararValor(item, profundidade + 1); } return saida;
   ```
 - **safePriceChanges(velocityData: unknown)** — `src/lib/stock-chart-utils.ts`
   ```
@@ -5697,7 +5743,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Trecho | Arquivo |
 |---|---|
-| `* + `net::ERR_FAILED`) — o monitoramento de produção estava 100% cego. Com` | `api/monitoring.ts` |
 | `* - Amarelo (warning): falhas dentro do esperado (<2% taxa).` | `recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx` |
 | `* - Vermelho (destructive): pico de falhas (>2% taxa) ou delta crescente.` | `recovery/src-legacy/src/components/admin/telemetry/PlatformFailureCards.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `recovery/src-legacy/src/components/cart/CartHealthChecklist.tsx` |
@@ -5869,7 +5914,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `// 7.153 produtos / 16.631 swatches / 97,4% CF CDN / triggers ativos` | `src/lib/feature-flags.ts` |
 | `* Projeta `forecastDays` à frente. Usa intervalo de confiança ~95% (1.96 * residualStd).` | `src/lib/forecast.ts` |
 | `const physW = prodW \|\| (prodH ? prodH * 0.4 : maxW ? maxW * 2 : 8);` | `src/lib/mockup-geometry.ts` |
-| `// Onda 5: aprovado por Joaquim — replay 100% quando dá erro` | `src/lib/sentry.ts` |
 | `/** Mais perto que 90% das cores conseguem chegar (medido: p10 = 12,74). */` | `src/lib/assistant/logoColorToGroups.ts` |
 | `// ±25% jitter` | `src/lib/auth/safeAuthCall.ts` |
 | `return Math.round(base * (0.75 + Math.random() * 0.5));` | `src/lib/auth/safeAuthCall.ts` |
@@ -6213,6 +6257,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `MAX_MARKUP` | `50` | `src/components/quotes/NegotiationMarkupCard.tsx` |
 | `MAX_VERSIONS` | `5` | `src/components/quotes/QuoteAutoSave.tsx` |
 | `NONE_VALUE` | `'__none__'` | `src/components/quotes/QuoteIssuerCompanySelect.tsx` |
+| `DEFAULT_CADENCE` | `'padrao'` | `src/components/quotes/QuoteSendToClientButton.tsx` |
 | `PAGE_SIZE` | `25` | `src/components/quotes/QuotesConfigurableList.tsx` |
 | `FORBIDDEN_AUTOSAVE_TEXT` | `'Salvo automaticamente'` | `src/components/quotes/quoteAutoSaveStatus.ts` |
 | `QUOTE_AUTOSAVE_ARIA_LABEL` | `'Status de salvamento do orçamento'` | `src/components/quotes/quoteAutoSaveStatus.ts` |
@@ -6286,8 +6331,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `THRESHOLD` | `15` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `MIN_SAMPLE` | `3` | `src/hooks/bi/useClientVsIndustry.ts` |
 | `DAYS_WINDOW` | `180` | `src/hooks/bi/useClientVsIndustry.ts` |
-| `DATE_PAGE_SIZE` | `48` | `src/hooks/calendar/useCommemorativeCalendar.ts` |
-| … +634 linhas — lista completa em `context.json` | | |
+| … +641 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -6593,7 +6637,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `staleTime: 2 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
 | `staleTime: 5 * 60 * 1000,` | `src/hooks/useReplenishments.ts` |
 | `gcTime: 15 * 60 * 1000,` | `src/hooks/admin/useBackendDiagnostic.ts` |
-| … +627 linhas — lista completa em `context.json` | |
+| … +630 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -6758,6 +6802,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | 1000 | `src/services/magazineRecipientService.ts` |
 | 200 | `src/services/magazineUserTemplatesService.ts` |
 | 500 | `src/services/quoteService.ts` |
+| 1 | `supabase/functions/_shared/crm-seller-identity.ts` |
+| 2 | `supabase/functions/_shared/crm-seller-identity.ts` |
 | 1000 | `supabase/functions/anonymize-user/index.ts` |
 | 1 | `supabase/functions/audit-suite/index.ts` |
 | 1 | `supabase/functions/collections-watcher/index.ts` |
@@ -6856,6 +6902,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | sessão mock não pode acessar o PostgREST real | `e2e/helpers/quotes-status-seed.ts` |
 | [e2e] ${envVar} não definida. Este spec fala direto com o banco e NUNCA deve  | `e2e/helpers/require-env-base-url.ts` |
 | [e2e] VITE_SUPABASE_PUBLISHABLE_KEY / VITE_SUPABASE_ANON_KEY não definida.  | `e2e/helpers/require-env-base-url.ts` |
+| [totp] segredo base32 inválido | `e2e/helpers/totp.ts` |
 | [gotoWithRetry] falhou ao navegar para  | `e2e/helpers/waits.ts` |
 | [pollUntil] condição não satisfeita em ${timeout}ms | `e2e/helpers/waits.ts` |
 | [retry] falhou após ${attempts} tentativas | `e2e/helpers/waits.ts` |
@@ -7095,8 +7142,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Argumento inválido: ${arg} | `scripts/check-supabase-migration-ledger.mjs` |
 | Uso: node scripts/check-supabase-migration-ledger.mjs <ledger.json> [--summary <saida.json>] | `scripts/check-supabase-migration-ledger.mjs` |
 | allowlist inválida: ${field} ausente ou insuficiente | `scripts/check-supabase-migration-ledger.mjs` |
-| allowlist inválida: esperado objeto JSON | `scripts/check-supabase-migration-ledger.mjs` |
-| … +1620 linhas — lista completa em `context.json` | |
+| … +1632 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -7164,6 +7210,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `permissionId` | `src/pages/admin/RolePermissionsPage.tsx` |
 | `role` | `src/pages/admin/RolePermissionsPage.tsx` |
 | `desconhecido` | `src/pages/admin/ai-usage/AiQuotaPerUserPanel.tsx` |
+| `r` | `supabase/functions/_shared/crm-seller-identity.ts` |
 | `null` | `supabase/functions/_shared/roles.ts` |
 | `system` | `supabase/functions/_shared/ai-router/anthropic-native.ts` |
 | `assistant` | `supabase/functions/_shared/ai-router/google-genai.ts` |
@@ -7229,7 +7276,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `anon` | `tests/edge-functions/live/_live-client.ts` |
 | `dev` | `tests/sql/is-admin-supervisor/fixture.sql` |
 
-## K. Testes como especificação (27985 testes em 2859 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (28122 testes em 2877 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -7350,6 +7397,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tests/integration/freight-quest/webhook-matrix-1000.test.ts` | 32 | matriz 1: todos eventos × todas fontes (v2 envelope) · event=$event source=$source → 200 · matriz 2: todos eventos com envelope v1 · evento  … |
 | `tests/unit/freight-quest/quote-shipping-validation.test.ts` | 32 | quoteFormSchema — valid cases · CIF com shippingCost=0 → válido · FOB com shippingCost=0 → válido · FOB_PRE com shippingCost=50 → válido … |
 | `scripts/__tests__/check-migration-receipts.test.ts` | 31 | hasReceiptForVersion — citação no corpo de outro recibo (regressão #3649) · NÃO conta como recibo da version citada · continua contando como recibo da version que é a primeira célula · o caso real completo: citada 2× como  … |
+| `src/lib/__tests__/sentryPrivacidade.test.ts` | 31 | mascararTexto · troca e-mail, CPF, telefone e token por marcadores · esconde o valor da chave em erro do Postgres, qualquer que seja a coluna · bateria de cenários: dado de pessoa nunca passa … |
 | `src/lib/assistant/__tests__/logoColorToGroups.test.ts` | 31 | logoColorToGroups — azul institucional · põe Azul na frente, com a distância medida e folga sobre o 2º lugar · devolve o hex do grupo e o hex da logo normalizados em minúsculo · trata a logo que usa literalmente o hex do grupo como cor exata … |
 | `tests/ai-usage.test.ts` | 31 | AI Usage - Cost Estimation · calculates Gemini 2.5 Flash cost correctly · calculates Gemini 3 Flash Preview cost correctly · calculates GPT-5 cost correctly … |
 | `tests/e2e/performance.test.ts` | 31 | E2E Performance — Lazy Loading · MainLayout lazy loads 12+ components · E2E Performance — Query Limits · app page size < supabase limit … |
@@ -7532,8 +7580,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `src/components/freight-plan/__tests__/FreightPlanCard.test.tsx` | 20 | FreightPlanCard · produto marcado  · sem nenhuma caixa cadastrada (e sem erro de rede) o card não aparece · digitar em outro campo da página não redesenha o card (React.memo) … |
 | `src/components/inventory/__tests__/FutureStockDialog.test.tsx` | 20 | FutureStockDialog — render states · não renderiza conteúdo quando open=false · mostra estado vazio quando não há entradas · renderiza título, badge de contagem e KPIs com dados … |
 | `src/components/inventory/__tests__/VariantStockRowActions.test.tsx` | 20 | VariantStockRowActions · Copiar SKU · copia o SKU da variação no clipboard e emite toast de sucesso · mostra erro profissional se clipboard falhar (sem fallback disponível) · VariantStockRowActions · Carrinho … |
-| `src/components/products/__tests__/ProductColorSwatches.test.tsx` | 20 | ProductColorSwatches · should render color $name · should highlight the selected color · should call onSelect when a color is clicked … |
-| … +2559 linhas — lista completa em `context.json` | | |
+| … +2577 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -7639,6 +7686,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `.add('theme-transitioning'` | `src/lib/theme-presets.ts` |
 | `notify` | `src/lib/access/log-access-denied.ts` |
 | `notify` | `src/lib/edge/invokeTelemetrySink.ts` |
+| `invoke(` | `src/lib/quotes/quotesLifecycleCall.ts` |
 | `invoke(` | `src/lib/security/sanitize-error.ts` |
 | `notify` | `src/lib/telemetry/instrumentationControl.ts` |
 | `notifyRouteChange` | `src/lib/telemetry/navigationMetrics.ts` |
@@ -7708,6 +7756,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `notify_quote_status_change` | `supabase/migrations/20261213160000_revoga_execute_secd_internal_authenticated.sql` |
 | `notify_discount_approval_request` | `supabase/migrations/20261214100000_cron_expira_discount_approval_requests.sql` |
 | `notify` | `supabase/migrations/20261224190000_trava_status_champions_em_quotes.sql` |
+| `notify` | `supabase/migrations/20261225163000_restaura_notification_templates_de_archive.sql` |
+| `notify` | `supabase/migrations/20261227090000_linter_views_e_backups.sql` |
 | `notify_new_order` | `supabase/migrations/20261227120000_catalogo_funcoes_de_gatilho_orfas.sql` |
 | `notify` | `supabase/migrations/20261227170000_linter_views_e_backups.sql` |
 | `notify_discount_approval_request` | `supabase/rollbacks/20261214100000_rollback.sql` |
@@ -7845,12 +7895,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | * Mostra apenas o ícone (modo compacto, ex.: sidebar colapsada). */ | `src/components/RoleBadge.tsx` |
 | * Caminho bloqueado (apenas pathname, ex: "/admin/telemetria"). */ | `src/components/access/DevAccessDeniedPage.tsx` |
 | Se não houver, preservamos o próprio /unauthorized apenas como referência — | `src/components/access/UnauthorizedPage.tsx` |
+| * Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */ | `src/components/admin/CommercialRulesCard.tsx` |
 | * Visível apenas para devs. Em ambiente saudável, renderiza um banner | `src/components/admin/DevAccessAuditAlert.tsx` |
 | aprovação de desconto. Lê `discount_approval_audit` (gerada por trigger | `src/components/admin/DiscountApprovalAuditTrail.tsx` |
 | * DiscountApprovalQueue — fila administrativa de solicitações de desconto pendentes. | `src/components/admin/DiscountApprovalQueue.tsx` |
 | 0 órfãos). Reaproveitamos a Row canônica e apenas anotamos os dois embeds. | `src/components/admin/DiscountApprovalQueue.tsx` |
 | (evita o hard limit anterior de 200 e mantém performance conforme o volume cresce). | `src/components/admin/DiscountApprovalQueue.tsx` |
 | Edit Limit Dialog */} | `src/components/admin/DiscountManagementPanel.tsx` |
+| * Aviso de margem na aprovação de desconto: mostra a quem aprova se a venda fica | `src/components/admin/DiscountMarginAlert.tsx` |
 | * Delete the backing storage object. Shared/reused artwork must only detach. */ | `src/components/admin/ImageUploadButton.tsx` |
 | 🛡️ Camada de Segurança V2.0: Validação de integridade e tipo real | `src/components/admin/ImageUploadButton.tsx` |
 | artwork can be referenced by multiple kit targets and must be detached | `src/components/admin/ImageUploadButton.tsx` |
@@ -8016,6 +8068,4 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Preserva tokens auth do supabase para não deslogar; remove apenas chaves de cache de app | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Error message — restrito a usuários `dev` (gate de infra). Não-dev veem apenas a copy amigável acima. */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
 | Retry sem reload (apenas erros de render) */} | `src/components/errors/EnhancedErrorBoundary.tsx` |
-| timeout, formatação de nulo), apenas esse card vira um estado degradado | `src/components/errors/SectionErrorBoundary.tsx` |
-| * O retry incrementa uma `key`, o que força a remontagem **somente** da | `src/components/errors/SectionErrorBoundary.tsx` |
-| … +1806 linhas — lista completa em `context.json` | |
+| … +1834 linhas — lista completa em `context.json` | |

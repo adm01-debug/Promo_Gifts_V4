@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 116,
+ "total": 118,
  "verify_jwt_false": [
   "ai-recommendations",
   "asia-ingestion",
@@ -68,22 +68,28 @@
   "supabase/functions/_shared/contracts/_zod.ts",
   "supabase/functions/_shared/contracts/errors.ts",
   "supabase/functions/_shared/contracts/index.ts",
+  "supabase/functions/_shared/contracts/legacy-compat.ts",
   "supabase/functions/_shared/contracts/parse.ts",
   "supabase/functions/_shared/contracts/schemas/bi-copilot.ts",
   "supabase/functions/_shared/contracts/schemas/block-ip-temporarily.ts",
+  "supabase/functions/_shared/contracts/schemas/check-login.ts",
   "supabase/functions/_shared/contracts/schemas/e2e-cleanup.ts",
   "supabase/functions/_shared/contracts/schemas/force-global-logout.ts",
   "supabase/functions/_shared/contracts/schemas/kit-ai-builder.ts",
+  "supabase/functions/_shared/contracts/schemas/log-login-attempt.ts",
   "supabase/functions/_shared/contracts/schemas/market-intelligence-insights.ts",
   "supabase/functions/_shared/contracts/schemas/ownership-audit.ts",
   "supabase/functions/_shared/contracts/schemas/ownership-repair.ts",
   "supabase/functions/_shared/contracts/schemas/product-webhook.test.ts",
   "supabase/functions/_shared/contracts/schemas/product-webhook.ts",
+  "supabase/functions/_shared/contracts/schemas/receive-crm-callback.ts",
+  "supabase/functions/_shared/contracts/schemas/secrets-manager.ts",
   "supabase/functions/_shared/contracts/schemas/send-transactional-email.ts",
   "supabase/functions/_shared/contracts/schemas/simulation-orchestrator.ts",
   "supabase/functions/_shared/contracts/schemas/step-up-verify.ts",
   "supabase/functions/_shared/contracts/schemas/sync-external-db.ts",
   "supabase/functions/_shared/contracts/schemas/trends-insights.ts",
+  "supabase/functions/_shared/contracts/schemas/verify-2fa-token.ts",
   "supabase/functions/_shared/contracts/schemas/webhook-dispatcher.ts",
   "supabase/functions/_shared/contracts/schemas/webhook-inbound.test.ts",
   "supabase/functions/_shared/contracts/schemas/webhook-inbound.ts",
@@ -94,6 +100,7 @@
   "supabase/functions/_shared/createEdge.ts",
   "supabase/functions/_shared/credentials.test.ts",
   "supabase/functions/_shared/credentials.ts",
+  "supabase/functions/_shared/crm-seller-identity.ts",
   "supabase/functions/_shared/delivery-metrics.test.ts",
   "supabase/functions/_shared/delivery-metrics.ts",
   "supabase/functions/_shared/dispatcher-auth.test.ts",
@@ -140,6 +147,8 @@
   "supabase/functions/_shared/rate-limit-guard.ts",
   "supabase/functions/_shared/rate-limiter.ts",
   "supabase/functions/_shared/request-id.ts",
+  "supabase/functions/_shared/resolve-category.test.ts",
+  "supabase/functions/_shared/resolve-category.ts",
   "supabase/functions/_shared/retry-backoff.test.ts",
   "supabase/functions/_shared/retry-backoff.ts",
   "supabase/functions/_shared/role-rank-parity.test.ts",
@@ -619,10 +628,39 @@
    "testes": 2
   },
   {
+   "nome": "champions-cadencias",
+   "entrada": "supabase/functions/champions-cadencias/index.ts",
+   "arquivos": 1,
+   "linhas": 82,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [],
+   "buckets": [],
+   "chama_edges": [
+    "cadencias-para-gifts"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth.ts",
+    "cors.ts",
+    "credentials.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 1
+  },
+  {
    "nome": "check-login",
    "entrada": "supabase/functions/check-login/index.ts",
    "arquivos": 1,
-   "linhas": 187,
+   "linhas": 182,
    "verify_jwt": false,
    "metodos": [
     "POST"
@@ -643,12 +681,14 @@
     "challenges.cloudflare.com"
    ],
    "usa_shared": [
+    "check-login.ts",
     "client-ip.ts",
     "cors.ts",
+    "errors.ts",
+    "legacy-compat.ts",
     "rate-limit-guard.ts",
     "request-id.ts",
-    "structured-logger.ts",
-    "zod-validate.ts"
+    "structured-logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1354,7 +1394,7 @@
    "nome": "e2e-cleanup",
    "entrada": "supabase/functions/e2e-cleanup/index.ts",
    "arquivos": 2,
-   "linhas": 880,
+   "linhas": 882,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -1387,6 +1427,7 @@
     "credentials.ts",
     "e2e-cleanup.ts",
     "index.ts",
+    "legacy-compat.ts",
     "supabase-client-adapter.ts"
    ],
    "chamada_pelo_front": [],
@@ -1552,7 +1593,7 @@
    "nome": "expert-chat",
    "entrada": "supabase/functions/expert-chat/index.ts",
    "arquivos": 1,
-   "linhas": 1482,
+   "linhas": 1506,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1586,6 +1627,7 @@
     "bot-protection.ts",
     "cors.ts",
     "credentials.ts",
+    "crm-seller-identity.ts",
     "external-fetch.ts",
     "json-parser.ts",
     "kill_switch.ts",
@@ -2253,7 +2295,7 @@
    "nome": "log-login-attempt",
    "entrada": "supabase/functions/log-login-attempt/index.ts",
    "arquivos": 2,
-   "linhas": 757,
+   "linhas": 740,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [
@@ -2273,6 +2315,9 @@
    "usa_shared": [
     "client-ip.ts",
     "cors.ts",
+    "errors.ts",
+    "legacy-compat.ts",
+    "log-login-attempt.ts",
     "rate-limiter.ts",
     "request-id.ts",
     "structured-logger.ts"
@@ -2489,7 +2534,7 @@
    "nome": "manage-users",
    "entrada": "supabase/functions/manage-users/index.ts",
    "arquivos": 2,
-   "linhas": 521,
+   "linhas": 530,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2518,7 +2563,8 @@
     "client-ip.ts",
     "cors.ts",
     "error-response.ts",
-    "json-parser.ts",
+    "errors.ts",
+    "legacy-compat.ts",
     "request-id.ts",
     "structured-logger.ts",
     "supabase-client-adapter.ts"
@@ -2804,8 +2850,8 @@
   {
    "nome": "mcp-server",
    "entrada": "supabase/functions/mcp-server/index.ts",
-   "arquivos": 2,
-   "linhas": 643,
+   "arquivos": 3,
+   "linhas": 713,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [
@@ -3118,13 +3164,14 @@
    "nome": "product-webhook",
    "entrada": "supabase/functions/product-webhook/index.ts",
    "arquivos": 3,
-   "linhas": 777,
+   "linhas": 835,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "categories",
+    "category_external_aliases",
     "product_sync_logs",
     "products",
     "webhook_request_nonces"
@@ -3145,7 +3192,8 @@
     "cors.ts",
     "credentials.ts",
     "index.ts",
-    "product-webhook.ts"
+    "product-webhook.ts",
+    "resolve-category.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -3220,6 +3268,38 @@
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
    "testes": 4
+  },
+  {
+   "nome": "quotes-lifecycle",
+   "entrada": "supabase/functions/quotes-lifecycle/index.ts",
+   "arquivos": 1,
+   "linhas": 172,
+   "verify_jwt": true,
+   "metodos": [
+    "POST"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "rate-limiter.ts",
+    "request-id.ts",
+    "structured-logger.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/lib/quotes/quotesLifecycleCall.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
   },
   {
    "nome": "rate-limit-check",
@@ -3345,7 +3425,7 @@
    "nome": "rls-matrix-export",
    "entrada": "supabase/functions/rls-matrix-export/index.ts",
    "arquivos": 1,
-   "linhas": 242,
+   "linhas": 257,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3365,6 +3445,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
+    "legacy-compat.ts",
     "supabase-client-adapter.ts"
    ],
    "chamada_pelo_front": [
@@ -3415,7 +3496,7 @@
    "nome": "secrets-manager",
    "entrada": "supabase/functions/secrets-manager/index.ts",
    "arquivos": 1,
-   "linhas": 439,
+   "linhas": 436,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3439,7 +3520,10 @@
     "audit-log.ts",
     "cors.ts",
     "credentials.ts",
-    "request-id.ts"
+    "errors.ts",
+    "legacy-compat.ts",
+    "request-id.ts",
+    "secrets-manager.ts"
    ],
    "chamada_pelo_front": [
     "recovery/src-legacy/src/hooks/useSecretsManager.ts",
@@ -3700,7 +3784,7 @@
    "nome": "step-up-verify",
    "entrada": "supabase/functions/step-up-verify/index.ts",
    "arquivos": 1,
-   "linhas": 420,
+   "linhas": 432,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3727,6 +3811,7 @@
    "usa_shared": [
     "cors.ts",
     "index.ts",
+    "legacy-compat.ts",
     "step-up-verify.ts",
     "supabase-client-adapter.ts"
    ],
@@ -3819,7 +3904,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 68
+   "testes": 72
   },
   {
    "nome": "trends-insights",
@@ -3898,7 +3983,7 @@
    "nome": "verify-2fa-token",
    "entrada": "supabase/functions/verify-2fa-token/index.ts",
    "arquivos": 1,
-   "linhas": 255,
+   "linhas": 253,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -3920,9 +4005,11 @@
    "usa_shared": [
     "client-ip.ts",
     "cors.ts",
+    "errors.ts",
+    "legacy-compat.ts",
     "request-id.ts",
     "structured-logger.ts",
-    "zod-validate.ts"
+    "verify-2fa-token.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -4034,7 +4121,7 @@
    "nome": "webhook-dispatcher",
    "entrada": "supabase/functions/webhook-dispatcher/index.ts",
    "arquivos": 1,
-   "linhas": 490,
+   "linhas": 493,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4059,6 +4146,7 @@
     "dispatcher-auth.ts",
     "index.ts",
     "kill_switch.ts",
+    "legacy-compat.ts",
     "request-id.ts",
     "url-allowlist.ts",
     "webhook-dispatcher.ts"
@@ -4165,6 +4253,7 @@
   }
  ],
  "chamadas_sem_pasta": [
+  "cadencias-para-gifts",
   "quote-sync",
   "receive-quote-sync",
   "receive-quote-webhook",

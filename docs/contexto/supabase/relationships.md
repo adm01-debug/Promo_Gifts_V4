@@ -84,7 +84,7 @@
 | public.consent_logs | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.content_articles | author_id | auth.users | id | SET NULL | NO ACTION |
 | public.crm_deal_items | deal_id | public.crm_deals | id | CASCADE | NO ACTION |
-| public.crm_deals | quote_id | public.quotes | id | CASCADE | NO ACTION |
+| public.crm_deals | quote_id | public.quotes | id | SET NULL | NO ACTION |
 | public.crm_seller_identity_links | auth_user_id | auth.users | id | CASCADE | NO ACTION |
 | public.custom_kits | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.device_login_notifications | user_id | auth.users | id | CASCADE | NO ACTION |

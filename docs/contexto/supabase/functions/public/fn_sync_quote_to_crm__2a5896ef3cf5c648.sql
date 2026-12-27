@@ -68,60 +68,68 @@ BEGIN
     'Cliente'
   );
 
-  INSERT INTO public.crm_deals (
-    quote_id, organization_id, title, stage, status, amount, currency,
-    quote_number, client_id, contact_id, client_name, client_company,
-    client_email, client_phone, seller_id, pdf_url, created_by, last_synced_at,
-    stage_source
-  ) VALUES (
-    v_quote.id, v_quote.organization_id, v_title, v_stage, v_status,
-    coalesce(v_quote.total, 0), 'BRL',
-    v_quote.quote_number, v_quote.client_id, v_quote.contact_id,
-    v_quote.client_name, v_quote.client_company, v_quote.client_email,
-    v_quote.client_phone, coalesce(v_quote.seller_id, v_quote.created_by),
-    nullif(btrim(coalesce(p_pdf_url, '')), ''), v_uid, now(), 'quote'
-  )
-  ON CONFLICT (quote_id) DO UPDATE SET
-    organization_id = EXCLUDED.organization_id,
-    title = EXCLUDED.title,
-    stage = CASE
-      WHEN public.crm_deals.stage_source = 'manual' AND EXCLUDED.status = 'open'
-        THEN public.crm_deals.stage
-      ELSE EXCLUDED.stage
-    END,
-    status = CASE
-      WHEN public.crm_deals.stage_source = 'manual' AND EXCLUDED.status = 'open'
-        THEN public.crm_deals.status
-      ELSE EXCLUDED.status
-    END,
-    stage_source = CASE
-      WHEN public.crm_deals.stage_source = 'manual' AND EXCLUDED.status = 'open'
-        THEN 'manual'
-      ELSE 'quote'
-    END,
-    amount = EXCLUDED.amount,
-    quote_number = EXCLUDED.quote_number,
-    client_id = EXCLUDED.client_id,
-    contact_id = EXCLUDED.contact_id,
-    client_name = EXCLUDED.client_name,
-    client_company = EXCLUDED.client_company,
-    client_email = EXCLUDED.client_email,
-    client_phone = EXCLUDED.client_phone,
-    seller_id = EXCLUDED.seller_id,
-    pdf_url = coalesce(EXCLUDED.pdf_url, public.crm_deals.pdf_url),
-    updated_at = now(),
-    last_synced_at = now(),
-    closed_at = CASE
-      WHEN (CASE
-        WHEN public.crm_deals.stage_source = 'manual' AND EXCLUDED.status = 'open'
-          THEN public.crm_deals.status
-        ELSE EXCLUDED.status
-      END) = 'open' THEN NULL
-      ELSE coalesce(public.crm_deals.closed_at, now())
-    END,
-    -- Reenvio explícito do orçamento reviva um negócio que estava soft-deletado.
-    deleted_at = NULL
-  RETURNING * INTO v_deal;
+  -- Upsert sem ON CONFLICT: o 1:1 do orcamento e um indice PARCIAL
+  -- (`crm_deals_quote_id_unique ... WHERE quote_id IS NOT NULL`) e o Postgres
+  -- nao infere indice parcial por `ON CONFLICT (quote_id)`. SELECT ... FOR
+  -- UPDATE serializa dois envios simultaneos do mesmo orcamento.
+  SELECT * INTO v_deal
+  FROM public.crm_deals
+  WHERE quote_id = p_quote_id
+  FOR UPDATE;
+
+  IF FOUND THEN
+    -- Mesma regra do upsert anterior: etapa manual sobrevive enquanto o
+    -- orcamento segue aberto; o fechamento do orcamento prevalece.
+    DECLARE
+      v_preserva boolean := (v_deal.stage_source = 'manual' AND v_status = 'open');
+      v_novo_stage text := CASE WHEN v_preserva THEN v_deal.stage ELSE v_stage END;
+      v_novo_status text := CASE WHEN v_preserva THEN v_deal.status ELSE v_status END;
+    BEGIN
+      UPDATE public.crm_deals SET
+        organization_id = v_quote.organization_id,
+        title = v_title,
+        stage = v_novo_stage,
+        status = v_novo_status,
+        stage_source = CASE WHEN v_preserva THEN 'manual' ELSE 'quote' END,
+        amount = coalesce(v_quote.total, 0),
+        currency = 'BRL',
+        quote_number = v_quote.quote_number,
+        client_id = v_quote.client_id,
+        contact_id = v_quote.contact_id,
+        client_name = v_quote.client_name,
+        client_company = v_quote.client_company,
+        client_email = v_quote.client_email,
+        client_phone = v_quote.client_phone,
+        seller_id = coalesce(v_quote.seller_id, v_quote.created_by),
+        pdf_url = coalesce(nullif(btrim(coalesce(p_pdf_url, '')), ''), public.crm_deals.pdf_url),
+        -- Reenvio explicito do orcamento reviva um negocio soft-deletado.
+        deleted_at = NULL,
+        updated_at = now(),
+        last_synced_at = now(),
+        closed_at = CASE
+          WHEN v_novo_status = 'open' THEN NULL
+          ELSE coalesce(public.crm_deals.closed_at, now())
+        END
+      WHERE id = v_deal.id
+      RETURNING * INTO v_deal;
+    END;
+  ELSE
+    INSERT INTO public.crm_deals (
+      quote_id, organization_id, title, stage, status, amount, currency,
+      quote_number, client_id, contact_id, client_name, client_company,
+      client_email, client_phone, seller_id, pdf_url, created_by, last_synced_at,
+      stage_source, source
+    ) VALUES (
+      v_quote.id, v_quote.organization_id, v_title, v_stage, v_status,
+      coalesce(v_quote.total, 0), 'BRL',
+      v_quote.quote_number, v_quote.client_id, v_quote.contact_id,
+      v_quote.client_name, v_quote.client_company, v_quote.client_email,
+      v_quote.client_phone, coalesce(v_quote.seller_id, v_quote.created_by),
+      nullif(btrim(coalesce(p_pdf_url, '')), ''), v_uid, now(), 'quote',
+      'promo_gifts'
+    )
+    RETURNING * INTO v_deal;
+  END IF;
 
   -- Itens removidos do orçamento saem do negócio.
   DELETE FROM public.crm_deal_items d

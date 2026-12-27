@@ -2,6 +2,21 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 00:28 UTC
+
+- **colunas** adicionado (1): `public.crm_deals.quote_deleted_at`
+- **colunas** alterado (2): `public.crm_deals.quote_id`, `public.crm_deals.source`
+- **constraints** adicionado (1): `public.crm_deals.crm_deals_quote_ou_manual_ck`
+- **constraints** removido (1): `public.crm_deals.crm_deals_quote_id_key`
+- **constraints** alterado (1): `public.crm_deals.crm_deals_quote_id_fkey`
+- **functions** adicionado (3): `public.fn_create_crm_deal(p_title text, p_client_id uuid, p_client_name text, p_client_company text, p_client_email text, p_client_phone text, p_amount numeric, p_stage text, p_seller_id uuid, p_organization_id uuid)`, `public.fn_crm_deal_preserva_orcamento_removido()`, `public.is_crm_stage(p_stage text)`
+- **functions** alterado (39): `public.can_view_all_sales()`, `public.convert_quote_to_order(p_quote_id uuid, p_seller_id uuid, p_organization_id uuid)`, `public.create_quote_approval_link(_quote_id uuid, _client_name text, _client_email text, _validity_days integer)`, `public.cron_invoke_edge(p_url_secret_name text, p_body jsonb, p_timeout_ms integer)`, `public.current_aal()`, `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `public.fn_apply_crm_callback(p_quote_id uuid, p_event_type text, p_occurred_at timestamp with time zone, p_approved_by text, p_rejection_reason text, p_order_id uuid, p_order_number text)`, `public.fn_asia_ingest_all_pages(p_por_pagina integer)`, `public.fn_asia_stock_fast_sync(p_skus jsonb)`, `public.fn_audit_row_change()`, `public.fn_bronze_mark_absent(p_supplier_code text, p_run_id uuid)`, `public.fn_cf_collect_sm_legacy_dispatch(p_start_page integer, p_end_page integer)`, `public.fn_check_dead_letters(_window_hours integer)`, `public.fn_get_asia_api_key()`, `public.fn_get_asia_secret_key()`, `public.fn_get_cf_account_id()`, `public.fn_get_cf_api_token()`, `public.fn_get_cf_credentials()`, `public.fn_get_sm_session_cookie()`, `public.fn_get_spot_access_key()`, `public.fn_spot_stock_collect_harvest()`, `public.fn_sync_quote_to_crm(p_quote_id uuid, p_pdf_url text)`, `public.fn_xbz_site_enqueue(p_limit integer, p_stale_days integer, p_api_key text)`, `public.get_edge_function_secret(_name text)`, `public.get_quote_public_by_token(_token text)`, `public.get_quote_public_portal(_token text)`, `public.get_sitemap_public(p_limit integer, p_offset integer)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_or_above(_user_id uuid)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`, `public.mark_quote_token_viewed(_token text)`, `public.mark_quote_viewed(_token text)`, `public.process_notifications_queue(p_limit integer)`, `public.registrar_envio_orcamento(p_quote_id uuid, p_canal text)`, `public.require_mfa_for_role()`, `public.sign_quote_public(_token text, _signer_name text, _signer_document text, _signature_hash text, _user_agent text)`, `public.sign_quote_response(_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text)`, `public.user_is_org_member(org_id uuid)`
+- **indexes** adicionado (1): `public.crm_deals_quote_id_unique`
+- **indexes** removido (1): `public.crm_deals_quote_id_key`
+- **migrations** adicionado (1): `20261227161000_crm_deals_negocio_sem_orcamento`
+- **tabelas** alterado (1): `public.crm_deals`
+- **triggers** adicionado (1): `public.crm_deals.trg_crm_deal_preserva_orcamento`
+
 ## 2026-12-26 22:52 UTC
 
 - **cron jobs** alterado (10): `332:cleanup-webhook-logs-daily`, `437:app_vitals_purge_weekly`, `547:cleanup-notifications`, `551:cleanup-skipped-backfill-items`, `557:dispatcher-log-cleanup`, `564:kill_switch_hits_purge_weekly`, `571:magazine-cleanup-nightly`, `580:pipeline-run-log-purge-weekly`, `617:frontend-telemetry-retention`, `766:ci-vitality-retention`

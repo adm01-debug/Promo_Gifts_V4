@@ -1,28 +1,28 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 3465,
- "arestas": 13693,
+ "nos": 3488,
+ "arestas": 13783,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 801
+   "importado_por": 805
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 691
+   "importado_por": 693
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 602
+   "importado_por": 603
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 585
+   "importado_por": 589
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 463
+   "importado_por": 465
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -30,35 +30,35 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 334
+   "importado_por": 335
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 320
+   "importado_por": 321
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 309
+   "importado_por": 311
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 277
+   "importado_por": 278
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 185
+   "importado_por": 187
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 175
+   "importado_por": 177
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 171
+   "importado_por": 172
   },
   {
    "arquivo": "src/components/seo/PageSEO.tsx",
-   "importado_por": 169
+   "importado_por": 170
   },
   {
    "arquivo": "src/hooks/products/index.ts",
@@ -70,19 +70,19 @@
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 113
+   "importado_por": 115
   },
   {
    "arquivo": "src/lib/supabase-untyped.ts",
-   "importado_por": 105
+   "importado_por": 108
   },
   {
    "arquivo": "src/types/product-catalog.ts",
-   "importado_por": 103
+   "importado_por": 104
   },
   {
    "arquivo": "src/lib/db/postgrest.ts",
-   "importado_por": 102
+   "importado_por": 103
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -93,11 +93,11 @@
    "importado_por": 93
   },
   {
-   "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 82
+   "arquivo": "src/lib/security/sanitize-error.ts",
+   "importado_por": 84
   },
   {
-   "arquivo": "src/lib/security/sanitize-error.ts",
+   "arquivo": "src/components/ui/switch.tsx",
    "importado_por": 82
   },
   {
@@ -114,7 +114,7 @@
   },
   {
    "arquivo": "src/lib/edge/safeInvokeCall.ts",
-   "importado_por": 74
+   "importado_por": 75
   },
   {
    "arquivo": "src/types/magazine.ts",
@@ -123,6 +123,10 @@
   {
    "arquivo": "src/types/stock.ts",
    "importado_por": 65
+  },
+  {
+   "arquivo": "src/hooks/quotes/index.ts",
+   "importado_por": 62
   },
   {
    "arquivo": "src/components/ui/ConfirmDialog.tsx",
@@ -135,10 +139,6 @@
   {
    "arquivo": "src/lib/format.ts",
    "importado_por": 61
-  },
-  {
-   "arquivo": "src/hooks/quotes/index.ts",
-   "importado_por": 60
   },
   {
    "arquivo": "src/utils/image-utils.ts",
@@ -158,7 +158,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 51
+   "importado_por": 52
   },
   {
    "arquivo": "src/components/ui/dropdown-menu.tsx",
@@ -661,7 +661,7 @@
   {
    "modulo": "utils",
    "depende_de": 13,
-   "importado_por": 42
+   "importado_por": 43
   },
   {
    "modulo": "components/products",
@@ -670,7 +670,7 @@
   },
   {
    "modulo": "pages/admin",
-   "depende_de": 45,
+   "depende_de": 46,
    "importado_por": 4
   },
   {
@@ -704,6 +704,11 @@
    "importado_por": 22
   },
   {
+   "modulo": "lib/edge",
+   "depende_de": 3,
+   "importado_por": 33
+  },
+  {
    "modulo": "components/quotes",
    "depende_de": 27,
    "importado_por": 8
@@ -712,11 +717,6 @@
    "modulo": "hooks/ui",
    "depende_de": 8,
    "importado_por": 27
-  },
-  {
-   "modulo": "lib/edge",
-   "depende_de": 3,
-   "importado_por": 32
   },
   {
    "modulo": "lib/telemetry",

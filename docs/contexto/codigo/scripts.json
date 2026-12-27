@@ -654,7 +654,7 @@
   {
    "arquivo": "scripts/check-edge-cors-headers.mjs",
    "descricao": "* CORS Headers Gate — Edge Functions",
-   "linhas": 191,
+   "linhas": 195,
    "env": [],
    "npm_scripts": [
     "check:edge-cors"
@@ -1655,7 +1655,7 @@
   {
    "arquivo": "scripts/check-supabase-linter.mjs",
    "descricao": "* Gate de CI: usa os Security Advisors da Management API e os gates de",
-   "linhas": 231,
+   "linhas": 277,
    "env": [
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_PROJECT_REF",
@@ -2885,7 +2885,7 @@
   {
    "arquivo": "scripts/preflight-migration-apply.mjs",
    "descricao": "* preflight-migration-apply.mjs",
-   "linhas": 607,
+   "linhas": 702,
    "env": [],
    "npm_scripts": [],
    "workflows": [
