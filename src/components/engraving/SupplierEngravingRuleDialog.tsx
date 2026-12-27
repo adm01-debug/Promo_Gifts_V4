@@ -40,6 +40,8 @@ interface SupplierEngravingRuleDialogProps {
   rules: readonly SupplyRule[];
   suppliers: ReadonlyArray<{ id: string; name: string }>;
   groups: ReadonlyArray<{ id: string; group_name: string }>;
+  /** Chave geral: desligada, a regra só pode ser salva desligada. */
+  enabled: boolean;
   initialSupplierId: string;
   initialProductName: string;
   saving: boolean;
@@ -64,6 +66,7 @@ export function SupplierEngravingRuleDialog({
   rules,
   suppliers,
   groups,
+  enabled,
   initialSupplierId,
   initialProductName,
   saving,
@@ -78,7 +81,7 @@ export function SupplierEngravingRuleDialog({
     setError(null);
   };
 
-  const parsed = parseRuleForm(form, rule?.is_active ?? true);
+  const parsed = parseRuleForm(form, enabled && (rule?.is_active ?? true));
   const draft = 'input' in parsed ? parsed.input : null;
   const selfId = rule?.id ?? null;
   const conflict = draft ? findConflictingRule(draft, rules, selfId) : null;
@@ -95,15 +98,27 @@ export function SupplierEngravingRuleDialog({
   const numberField = (
     id: string,
     label: string,
-    key: 'leadDays' | 'maxColors' | 'maxHeight' | 'maxWidth' | 'minQuantity' | 'pricePercent',
+    key:
+      | 'leadDays'
+      | 'maxColors'
+      | 'maxEngravings'
+      | 'maxHeight'
+      | 'maxWidth'
+      | 'minQuantity'
+      | 'pricePercent',
+    whenEmpty?: string,
   ) => (
     <Field id={id} label={label}>
       <Input
         id={id}
         inputMode="decimal"
+        placeholder={whenEmpty}
         value={form[key]}
         onChange={(e) => set({ [key]: e.target.value })}
       />
+      {whenEmpty && !form[key] && (
+        <p className="text-xs text-muted-foreground">Vazio: {whenEmpty}</p>
+      )}
     </Field>
   );
 
@@ -215,6 +230,7 @@ export function SupplierEngravingRuleDialog({
                 <Field id="rule-text" label="O que vem gravado (o vendedor lê)">
                   <Textarea
                     id="rule-text"
+                    placeholder="vazio: o texto que o fornecedor informa"
                     maxLength={300}
                     rows={2}
                     value={form.includedText}
@@ -247,11 +263,21 @@ export function SupplierEngravingRuleDialog({
             </>
           )}
 
-          {numberField('rule-min', 'Quantidade mínima', 'minQuantity')}
-          {numberField('rule-lead', 'Prazo do fornecedor (dias úteis)', 'leadDays')}
-          {numberField('rule-colors', 'Máximo de cores', 'maxColors')}
-          {numberField('rule-width', 'Largura máxima (cm)', 'maxWidth')}
-          {numberField('rule-height', 'Altura máxima (cm)', 'maxHeight')}
+          {form.mode === 'inclusa' && (
+            <>
+              {numberField('rule-engravings', 'Gravações inclusas', 'maxEngravings')}
+              {numberField('rule-min', 'Quantidade mínima', 'minQuantity', 'a do fornecedor')}
+              {numberField(
+                'rule-lead',
+                'Prazo do fornecedor (dias úteis)',
+                'leadDays',
+                'não informado',
+              )}
+              {numberField('rule-colors', 'Máximo de cores', 'maxColors', 'sem limite')}
+              {numberField('rule-width', 'Largura máxima (cm)', 'maxWidth', 'sem limite')}
+              {numberField('rule-height', 'Altura máxima (cm)', 'maxHeight', 'sem limite')}
+            </>
+          )}
           <Field id="rule-from" label="Vale a partir de">
             <Input
               id="rule-from"
@@ -279,6 +305,11 @@ export function SupplierEngravingRuleDialog({
           </div>
         </div>
 
+        {!enabled && (
+          <p className="text-xs text-warning">
+            A chave geral está desligada: a regra é salva desligada.
+          </p>
+        )}
         {conflict && (
           <p role="alert" className="text-sm text-destructive">
             Já existe uma regra ativa para o mesmo alvo e período: {describe(conflict)}. Edite ou

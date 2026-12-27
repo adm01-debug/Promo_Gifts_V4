@@ -6,7 +6,9 @@ import { SupplierEngravingPanel } from '../SupplierEngravingPanel';
 const h = vi.hoisted(() => ({
   isAdmin: true,
   rules: null as SupplyRule[] | null,
+  enabled: true,
   mutate: vi.fn(),
+  saveSettings: vi.fn(),
 }));
 
 const loaded = <T,>(data: T) => ({ data, isLoading: false, isError: false, refetch: vi.fn() });
@@ -20,6 +22,8 @@ vi.mock('@/hooks/gravacao/useSupplierEngravingRules', () => ({
     groups: loaded([]),
     productNames: loaded(new Map()),
     save: { mutate: h.mutate, isPending: false },
+    settings: loaded({ enabled: h.enabled, extra_multiplier: null }),
+    saveSettings: { mutate: h.saveSettings, isPending: false },
   }),
 }));
 
@@ -34,11 +38,12 @@ const rule = (patch: Partial<SupplyRule> = {}): SupplyRule => ({
   price_source: 'fornecedor',
   price_percent: null,
   min_quantity: null,
+  max_engravings: 1,
   supplier_lead_days: null,
   max_colors: null,
   max_width_cm: null,
   max_height_cm: null,
-  valid_from: null,
+  valid_from: '2026-12-01',
   valid_until: null,
   is_active: true,
   note: null,
@@ -48,7 +53,9 @@ const rule = (patch: Partial<SupplyRule> = {}): SupplyRule => ({
 beforeEach(() => {
   h.isAdmin = true;
   h.rules = [rule()];
+  h.enabled = true;
   h.mutate.mockClear();
+  h.saveSettings.mockClear();
 });
 
 describe('aba Gravação do fornecedor', () => {
@@ -59,18 +66,28 @@ describe('aba Gravação do fornecedor', () => {
     expect(screen.queryByRole('button', { name: 'Nova regra' })).toBeNull();
   });
 
-  it('quem não administra só lê', () => {
+  it('quem não administra não vê as regras nem a chave', () => {
     h.isAdmin = false;
     render(<SupplierEngravingPanel />);
-    expect(screen.getByText('Laser em 1 lado')).toBeInTheDocument();
+    expect(screen.getByText(/Só administrador vê e altera/)).toBeInTheDocument();
+    expect(screen.queryByText('Laser em 1 lado')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Nova regra' })).toBeNull();
-    expect(screen.getByRole('button', { name: /Histórico da regra/ })).toBeInTheDocument();
+  });
+
+  it('com a chave desligada, avisa do site novo e não liga regra', () => {
+    h.enabled = false;
+    h.rules = [rule({ is_active: false })];
+    render(<SupplierEngravingPanel />);
+    expect(screen.getByText('Ligue só depois que o site novo estiver no ar.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('switch', { name: /Regra ligada/ }));
+    expect(h.mutate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('switch', { name: 'Gravação do fornecedor ligada' }));
+    expect(h.saveSettings).toHaveBeenCalledWith({ enabled: true });
   });
 
   it('desligar grava só a situação', () => {
     render(<SupplierEngravingPanel />);
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(screen.getByRole('switch', { name: /Regra ligada/ }));
     expect(h.mutate).toHaveBeenCalledWith({ input: { is_active: false }, id: 'r1' });
   });
 
