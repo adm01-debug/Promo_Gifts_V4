@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Google Auth Flow', () => {
   test('clicar em "Continuar com Google" deve iniciar o fluxo OAuth', async ({ page }) => {
+    // O botão só aparece com o provedor ligado no servidor (SocialLoginSection).
+    await page.route('**/auth/v1/settings', (route) =>
+      route.fulfill({ json: { external: { email: true, google: true } } }),
+    );
     await page.goto('/login');
     
     // Intercepta a chamada de login do Supabase

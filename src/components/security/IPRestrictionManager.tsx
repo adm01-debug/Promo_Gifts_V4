@@ -43,6 +43,13 @@ export function IPRestrictionManager({
   const [newLabel, setNewLabel] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Só na própria conta: com a lista ativa e sem este IP, a próxima entrada é recusada.
+  const selfLockout =
+    !targetUserId &&
+    hasIPRestriction &&
+    Boolean(currentIP) &&
+    !allowedIPs.some((ip) => ip.is_active && ip.ip_address === currentIP);
+
   const handleAddCurrentIP = () => {
     if (currentIP) {
       setNewIP(currentIP);
@@ -155,6 +162,16 @@ export function IPRestrictionManager({
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
               A restrição por IP está ativa. Apenas os IPs listados abaixo podem acessar esta conta.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {selfLockout && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Seu IP atual ({currentIP}) não está na lista. Adicione-o antes de sair, ou a próxima
+              entrada nesta conta será recusada.
             </AlertDescription>
           </Alert>
         )}
