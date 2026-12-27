@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logRlsDenial } from '@/lib/security/rls-denial-logger';
+import { isVersionConflict } from '@/lib/db/version-conflict';
 import { logger } from '@/lib/logger';
 import {
   assertDiscountApprovalTransition,
@@ -32,7 +33,7 @@ function approvalDecisionErrorMessage(error: unknown): string {
   if (code === '23514' && /decisão terminal conflitante/i.test(message)) {
     return 'Esta solicitação já recebeu outra decisão. Atualize a fila antes de continuar.';
   }
-  if (code === '40001') {
+  if (isVersionConflict(error)) {
     return 'A solicitação mudou durante a decisão. Atualize a fila e tente novamente.';
   }
   if (code === 'P0002') {
@@ -42,7 +43,7 @@ function approvalDecisionErrorMessage(error: unknown): string {
 }
 
 // `expectedVersion` = version lida junto com a linha exibida — a RPC rejeita
-// (40001) se a solicitação mudou entre a leitura e a decisão.
+// (PT409) se a solicitação mudou entre a leitura e a decisão.
 export function createRespondToApproval({
   user,
   invalidateWidget,

@@ -18,6 +18,7 @@ import type {
   KitIdentity,
   KitType,
 } from '@/lib/kit-builder';
+import { isVersionConflict } from '@/lib/db/version-conflict';
 import { logger } from '@/lib/logger';
 import {
   buildKitPersistencePayload,
@@ -45,7 +46,7 @@ interface AutoSaveResult {
   autoSavedKitId: string | null;
   /** A visible, sanitized state — failed automatic saves must not be log-only. */
   autoSaveError: string | null;
-  /** True when the last save failed with a PostgreSQL 40001 serialization conflict. */
+  /** True when the last save failed because someone else saved this kit first. */
   isConflictError: boolean;
   /** Replays the most recent snapshot with the same optimistic revision rules. */
   retryLastSave: () => Promise<void>;
@@ -227,7 +228,7 @@ export function useKitAutoSave(
         setIsConflictError(false);
       }
     } catch (err) {
-      const isConflict = (err as { code?: string })?.code === '40001';
+      const isConflict = isVersionConflict(err);
       logger.warn('[auto-save] Failed:', err);
       setIsConflictError(isConflict);
       setAutoSaveError(
