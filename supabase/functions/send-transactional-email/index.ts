@@ -24,6 +24,24 @@ interface EmailRequest {
   data?: Record<string, unknown>;
 }
 
+function esc(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/** Itens da cotação no corpo do e-mail. Aceita só o formato que a tela de envio manda. */
+function quoteItemsTable(items: unknown): string {
+  if (!Array.isArray(items) || items.length === 0) return '';
+  const rows = items.slice(0, 200).map((raw) => {
+    const item = (raw ?? {}) as Record<string, unknown>;
+    return `<tr><td>${esc(item.name)}</td><td align="right">${esc(item.quantity)}</td><td align="right">R$ ${esc(item.total)}</td></tr>`;
+  });
+  return `<table cellpadding="6" style="border-collapse:collapse"><tr><th align="left">Produto</th><th align="right">Quantidade</th><th align="right">Total</th></tr>${rows.join('')}</table>`;
+}
+
 export function buildEmailContent(event: EmailRequest): { subject: string; html: string } {
   const name = event.recipient_name ?? 'Cliente';
   const data = event.data ?? {};
@@ -32,7 +50,12 @@ export function buildEmailContent(event: EmailRequest): { subject: string; html:
     case 'quote_sent':
       return {
         subject: `Cotação ${data.quote_number ?? ''} enviada — Promo Gifts`,
-        html: `<h2>Olá, ${name}!</h2><p>Sua cotação <strong>${data.quote_number ?? ''}</strong> foi enviada.</p><p>Valor total: <strong>R$ ${data.total ?? '—'}</strong></p>`,
+        html:
+          `<h2>Olá, ${esc(name)}!</h2><p>Segue a sua cotação <strong>${esc(data.quote_number)}</strong>.</p>` +
+          quoteItemsTable(data.items) +
+          `<p>Valor total: <strong>R$ ${esc(data.total ?? '—')}</strong></p>` +
+          (data.valid_until ? `<p>Válida até <strong>${esc(data.valid_until)}</strong>.</p>` : '') +
+          (data.seller_name ? `<p>${esc(data.seller_name)}<br>Promo Brindes</p>` : ''),
       };
     case 'quote_approved':
       return {
@@ -139,13 +162,14 @@ const serveHandler = async (req: Request): Promise<Response> => {
       );
     }
 
-    async function sendViaResend(apiKey: string, to: string, subj: string, htmlBody: string) {
+    async function sendViaResend(apiKey: string, to: string, subj: string, htmlBody: string, replyTo?: string) {
       const res = await fetchWithBreaker('resend', 'https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'Promo Gifts <noreply@promobrindes.com.br>',
           to: [to],
+          ...(replyTo ? { reply_to: replyTo } : {}),
           subject: subj,
           html: htmlBody,
         }),
@@ -157,7 +181,14 @@ const serveHandler = async (req: Request): Promise<Response> => {
       return res.json();
     }
 
-    const sendResult = await sendViaResend(resendKey, body.recipient_email, subject, html);
+    // Na cotação a resposta do cliente tem que chegar ao vendedor, não ao noreply.
+    // O endereço vem do cadastro de quem está logado, nunca do corpo do pedido.
+    let replyTo: string | undefined;
+    if (body.event_type === 'quote_sent') {
+      const { data: sender } = await adminClient.auth.admin.getUserById(user.id);
+      replyTo = sender?.user?.email ?? undefined;
+    }
+    const sendResult = await sendViaResend(resendKey, body.recipient_email, subject, html, replyTo);
     console.log('[send-transactional-email] sent via Resend', sendResult?.id);
 
     // Log activity (non-fatal)
