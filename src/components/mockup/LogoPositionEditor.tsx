@@ -141,13 +141,14 @@ export const LogoPositionEditor = memo(
       productBounds,
     ]);
 
+    const userScaleFactor = (logoScale || 100) / 100;
+
+    // O limite do arraste usa o tamanho que aparece na tela, com a escala do logo.
     const { handlePointerDown, handleKeyDown } = useLogoDrag(containerRef, positionX, positionY, onPositionChange, {
-      logoWidthPx: logoDisplay?.widthPx,
-      logoHeightPx: logoDisplay?.heightPx,
+      logoWidthPx: logoDisplay ? logoDisplay.widthPx * userScaleFactor : undefined,
+      logoHeightPx: logoDisplay ? logoDisplay.heightPx * userScaleFactor : undefined,
       rotationDeg: logoRotation,
     });
-
-    const userScaleFactor = (logoScale || 100) / 100;
 
     return (
       <Card>

@@ -257,3 +257,13 @@ export function withProvisionalLogo(
   const { id, logoPreview, logoFile } = source;
   return [{ ...first, id, logoPreview, logoFile: logoFile ?? null }, ...rest];
 }
+
+/** Limite (cm) que o editor usa: o da área; sem ele, o da técnica. */
+export function editorLimit(
+  area: LogoLimitArea | null | undefined,
+  technique: object | null | undefined,
+  key: 'maxHeight' | 'maxWidth',
+): number | null {
+  const fromArea = key === 'maxWidth' ? area?.maxWidthCm : area?.maxHeightCm;
+  return fromArea ?? techniqueLimit(technique, key);
+}

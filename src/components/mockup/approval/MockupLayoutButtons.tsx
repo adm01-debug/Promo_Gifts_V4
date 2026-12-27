@@ -17,7 +17,7 @@ import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { MockupClient } from '@/components/mockup/MockupConfigPanel';
 import type { DetectedColor } from '@/hooks/simulation';
 import { pantoneDocumentName } from '@/utils/pantoneLabel';
-import { mockupDocumentIdentity } from '@/lib/mockup-document';
+import { mockupDocumentIdentity, mockupRecordArea } from '@/lib/mockup-document';
 
 import { logger } from '@/lib/logger';
 interface MockupLayoutButtonsProps {
@@ -114,6 +114,9 @@ export function MockupLayoutButtons({
 
   const buildApprovalData = useCallback(
     (mockupUrl: string, mode: 'ai' | 'static'): MockupApprovalData => {
+      // Medidas da área que gerou ESTA imagem, não da área aberta agora.
+      const area = mockupRecordArea(mockupUrl) ?? activeArea;
+
       return {
         ...mockupDocumentIdentity(mockupUrl),
         client: {
@@ -142,9 +145,9 @@ export function MockupLayoutButtons({
         personalization: {
           techniqueName: technique?.name || '—',
           techniqueCode: technique?.code || undefined,
-          locationName: technique?.locationName || activeArea?.name || 'Frente',
-          widthCm: activeArea?.logoWidth || technique?.maxWidth || 0,
-          heightCm: activeArea?.logoHeight || technique?.maxHeight || 0,
+          locationName: technique?.locationName || area?.name || 'Frente',
+          widthCm: area?.logoWidth || technique?.maxWidth || 0,
+          heightCm: area?.logoHeight || technique?.maxHeight || 0,
           colorsCount,
         },
         pantoneColors: (pantoneColors || []).map((c) => ({
@@ -260,11 +263,8 @@ export function MockupLayoutButtons({
       const rotation = ((activeArea.logoRotation || 0) * Math.PI) / 180;
       const userScale = (activeArea.logoScale ?? 100) / 100;
 
-      // Parent container in editor uses overflow-hidden; replicate by clipping the area rect
+      // Como na prévia, o logo girado ou ampliado sai inteiro (só o quadro da foto corta).
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(areaX, areaY, areaW, areaH);
-      ctx.clip();
 
       // Transform around area center (same visual behavior as CSS transform on child image)
       ctx.translate(areaX + areaW / 2, areaY + areaH / 2);
