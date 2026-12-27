@@ -153,7 +153,7 @@ export function ProductVisualSearchPanel() {
           <input
             ref={inputRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             className="max-w-xs text-sm"
             aria-label="Imagem do produto"
             data-testid="input-imagem-busca"

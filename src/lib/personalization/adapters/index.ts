@@ -15,11 +15,6 @@ export {
 
 export { adaptCustomizationOptions } from './customization-options.adapter';
 
-export {
-  adaptPrintAreaRow,
-  adaptPrintAreaRows,
-  type NormalizedPrintAreaRow,
-} from './print-area.adapter';
 
 export {
   adaptTecnicaRow,
