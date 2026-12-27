@@ -1,4 +1,4 @@
--- Rollback de 20270103208000_conflito_de_versao_responde_409.sql
+-- Rollback de 20270103205700_conflito_de_versao_responde_409.sql
 -- Volta so o codigo; os textos corrigidos ficam. Atencao: com 40001 a API volta a repetir a chamada sem parar.
 do $$
 declare

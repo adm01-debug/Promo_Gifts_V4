@@ -1,12 +1,12 @@
 -- Salvar algo que outra pessoa acabou de mudar passa a responder na hora, com aviso claro.
 --
--- Rollback: supabase/rollbacks/20270103208000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103205700_rollback.sql
 --
 -- Causa: oito funcoes avisavam o conflito com o codigo 40001, que a API entende como "tente de novo" e repete a
 -- chamada sem parar. PT409 e o codigo que a API devolve como conflito (HTTP 409), uma vez so.
 -- Troca so o codigo, na definicao que estiver no banco. Em update_quote_transactional troca tambem o texto do aviso
 -- e recupera os acentos que chegaram quebrados. O site aceita os dois codigos.
--- Aplicar depois da 20270103207000, que redefine uma das oito. Nao muda dado nem permissao. Reaplicavel.
+-- Aplicar depois da 20270103205600, que redefine uma das oito. Nao muda dado nem permissao. Reaplicavel.
 
 do $$
 declare
