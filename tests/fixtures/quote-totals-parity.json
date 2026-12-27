@@ -1,0 +1,1253 @@
+[
+  {
+    "quote": {
+      "negotiation_markup_percent": 13,
+      "discount_percent": 0,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 0
+    },
+    "items": [{ "quantity": 7, "unit_price": 1.01, "personalizations": [] }],
+    "esperado": {
+      "subtotal": 7.98,
+      "realSubtotal": 7.07,
+      "discountAmount": 0,
+      "total": 7.98,
+      "realDiscountPercent": -12.87
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 45.71,
+      "discount_percent": 0,
+      "discount_amount": 0.33,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 70.42
+    },
+    "items": [
+      {
+        "quantity": 1339,
+        "unit_price": 3.78,
+        "personalizations": [{ "total_cost": 212.03 }, { "total_cost": 303.17 }]
+      },
+      { "quantity": 1116, "unit_price": 81.27, "personalizations": [] },
+      {
+        "quantity": 1629,
+        "unit_price": 53.92,
+        "personalizations": [
+          { "total_cost": 375.5 },
+          { "total_cost": 831.11 },
+          { "total_cost": 264.67 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 270419.64,
+      "realSubtotal": 185580.9,
+      "discountAmount": 0.33,
+      "total": 270489.73,
+      "realDiscountPercent": -45.72
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 4.94,
+      "discount_percent": 0,
+      "discount_amount": 2.59,
+      "shipping_type": "cif",
+      "shipping_cost": 155.77
+    },
+    "items": [
+      {
+        "quantity": 1972,
+        "unit_price": 70.06,
+        "personalizations": [
+          { "total_cost": 568.31 },
+          { "total_cost": 864 },
+          { "total_cost": 343.95 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 146845.44,
+      "realSubtotal": 139934.58,
+      "discountAmount": 2.59,
+      "total": 146842.85,
+      "realDiscountPercent": -4.94
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 2.2,
+      "discount_percent": 0,
+      "discount_amount": 0.71,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 59.81
+    },
+    "items": [
+      { "quantity": 1786, "unit_price": 49.31, "personalizations": [] },
+      {
+        "quantity": 1094,
+        "unit_price": 72.76,
+        "personalizations": [{ "total_cost": 840.82 }, { "total_cost": 130.92 }]
+      },
+      {
+        "quantity": 1569,
+        "unit_price": 48.26,
+        "personalizations": [
+          { "total_cost": 63.65 },
+          { "total_cost": 579.3 },
+          { "total_cost": 571.73 }
+        ]
+      },
+      { "quantity": 655, "unit_price": 61.29, "personalizations": [] }
+    ],
+    "esperado": {
+      "subtotal": 291993.18,
+      "realSubtotal": 285718.41,
+      "discountAmount": 0.71,
+      "total": 292052.28,
+      "realDiscountPercent": -2.2
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0.09,
+      "discount_percent": 0,
+      "discount_amount": 2.29,
+      "shipping_type": "cif",
+      "shipping_cost": 202.31
+    },
+    "items": [
+      {
+        "quantity": 539,
+        "unit_price": 34.17,
+        "personalizations": [
+          { "total_cost": 409.99 },
+          { "total_cost": 315.77 },
+          { "total_cost": 798.35 }
+        ]
+      },
+      {
+        "quantity": 406,
+        "unit_price": 20.41,
+        "personalizations": [{ "total_cost": 829.15 }, { "total_cost": 894.12 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 29978.68,
+      "realSubtotal": 29951.47,
+      "discountAmount": 2.29,
+      "total": 29976.39,
+      "realDiscountPercent": -0.08
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 7.53,
+      "discount_percent": 5.71,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 27.85
+    },
+    "items": [
+      {
+        "quantity": 338,
+        "unit_price": 16.93,
+        "personalizations": [{ "total_cost": 83.79 }, { "total_cost": 111.07 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 6361.13,
+      "realSubtotal": 5917.2,
+      "discountAmount": 363.22,
+      "total": 5997.91,
+      "realDiscountPercent": -1.36
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 35.55,
+      "discount_percent": 0,
+      "discount_amount": 2.77,
+      "shipping_type": "cif",
+      "shipping_cost": 120.45
+    },
+    "items": [
+      { "quantity": 756, "unit_price": 2.83, "personalizations": [{ "total_cost": 459.43 }] },
+      {
+        "quantity": 903,
+        "unit_price": 77.31,
+        "personalizations": [
+          { "total_cost": 285.57 },
+          { "total_cost": 115.42 },
+          { "total_cost": 611.44 }
+        ]
+      },
+      { "quantity": 327, "unit_price": 80.74, "personalizations": [] },
+      { "quantity": 1317, "unit_price": 74.75, "personalizations": [{ "total_cost": 397.89 }] },
+      {
+        "quantity": 1675,
+        "unit_price": 29.06,
+        "personalizations": [
+          { "total_cost": 445.81 },
+          { "total_cost": 490.29 },
+          { "total_cost": 154.95 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 336745.35,
+      "realSubtotal": 248434.44,
+      "discountAmount": 2.77,
+      "total": 336742.58,
+      "realDiscountPercent": -35.55
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 44.87,
+      "discount_percent": 3.58,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 199.18
+    },
+    "items": [
+      { "quantity": 744, "unit_price": 12.31, "personalizations": [{ "total_cost": 811.97 }] },
+      { "quantity": 1027, "unit_price": 15.55, "personalizations": [] },
+      {
+        "quantity": 516,
+        "unit_price": 43.37,
+        "personalizations": [
+          { "total_cost": 557.65 },
+          { "total_cost": 117.68 },
+          { "total_cost": 530.63 }
+        ]
+      },
+      {
+        "quantity": 1959,
+        "unit_price": 76.04,
+        "personalizations": [{ "total_cost": 353.2 }, { "total_cost": 786.57 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 289202.1,
+      "realSubtotal": 199627.47,
+      "discountAmount": 10353.44,
+      "total": 278848.66,
+      "realDiscountPercent": -39.68
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 9.41,
+      "discount_percent": 0,
+      "discount_amount": 4.9,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 216.97
+    },
+    "items": [
+      {
+        "quantity": 787,
+        "unit_price": 46.04,
+        "personalizations": [
+          { "total_cost": 739.08 },
+          { "total_cost": 29.27 },
+          { "total_cost": 695.02 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 41242.26,
+      "realSubtotal": 37696.85,
+      "discountAmount": 4.9,
+      "total": 41454.33,
+      "realDiscountPercent": -9.39
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 5.86,
+      "discount_percent": 0,
+      "discount_amount": 1.07,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 217.42
+    },
+    "items": [
+      { "quantity": 503, "unit_price": 15.27, "personalizations": [{ "total_cost": 330.86 }] },
+      { "quantity": 538, "unit_price": 46.46, "personalizations": [] },
+      {
+        "quantity": 901,
+        "unit_price": 14.14,
+        "personalizations": [
+          { "total_cost": 784.84 },
+          { "total_cost": 483.58 },
+          { "total_cost": 508.34 }
+        ]
+      },
+      { "quantity": 779, "unit_price": 73.47, "personalizations": [] }
+    ],
+    "esperado": {
+      "subtotal": 110897.04,
+      "realSubtotal": 104757.18,
+      "discountAmount": 1.07,
+      "total": 111113.39,
+      "realDiscountPercent": -5.86
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 13.68,
+      "discount_percent": 2.81,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 185.34
+    },
+    "items": [
+      {
+        "quantity": 34,
+        "unit_price": 78.99,
+        "personalizations": [
+          { "total_cost": 50.91 },
+          { "total_cost": 506.7 },
+          { "total_cost": 499.63 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 4255.07,
+      "realSubtotal": 3742.9,
+      "discountAmount": 119.57,
+      "total": 4135.5,
+      "realDiscountPercent": -10.49
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 21.18,
+      "discount_percent": 0,
+      "discount_amount": 1.35,
+      "shipping_type": "cif",
+      "shipping_cost": 164.2
+    },
+    "items": [
+      {
+        "quantity": 434,
+        "unit_price": 27.91,
+        "personalizations": [{ "total_cost": 400.62 }, { "total_cost": 106.79 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 15292.76,
+      "realSubtotal": 12620.35,
+      "discountAmount": 1.35,
+      "total": 15291.41,
+      "realDiscountPercent": -21.16
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 20.81,
+      "discount_percent": 0,
+      "discount_amount": 0.9,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 119.43
+    },
+    "items": [
+      { "quantity": 919, "unit_price": 68.35, "personalizations": [] },
+      {
+        "quantity": 660,
+        "unit_price": 6.97,
+        "personalizations": [
+          { "total_cost": 868.45 },
+          { "total_cost": 606.71 },
+          { "total_cost": 318.36 }
+        ]
+      },
+      { "quantity": 1655, "unit_price": 8.75, "personalizations": [] },
+      {
+        "quantity": 172,
+        "unit_price": 86.64,
+        "personalizations": [
+          { "total_cost": 293.35 },
+          { "total_cost": 746.88 },
+          { "total_cost": 439.51 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 120890.05,
+      "realSubtotal": 100070.44,
+      "discountAmount": 0.9,
+      "total": 121008.58,
+      "realDiscountPercent": -20.8
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 7.37,
+      "discount_percent": 7.11,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 150.79
+    },
+    "items": [
+      {
+        "quantity": 1335,
+        "unit_price": 13.93,
+        "personalizations": [{ "total_cost": 845.92 }, { "total_cost": 328.6 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 21232.68,
+      "realSubtotal": 19771.07,
+      "discountAmount": 1509.64,
+      "total": 19723.04,
+      "realDiscountPercent": 0.24
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 27.82,
+      "discount_percent": 0,
+      "discount_amount": 3.01,
+      "shipping_type": "cif",
+      "shipping_cost": 240.8
+    },
+    "items": [
+      { "quantity": 132, "unit_price": 16, "personalizations": [] },
+      {
+        "quantity": 1575,
+        "unit_price": 63.88,
+        "personalizations": [
+          { "total_cost": 864.15 },
+          { "total_cost": 858.37 },
+          { "total_cost": 401.27 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 134012.78,
+      "realSubtotal": 104846.79,
+      "discountAmount": 3.01,
+      "total": 134009.77,
+      "realDiscountPercent": -27.81
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 1.86,
+      "discount_percent": 0,
+      "discount_amount": 2.47,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 159.23
+    },
+    "items": [
+      { "quantity": 2000, "unit_price": 86.21, "personalizations": [] },
+      {
+        "quantity": 1940,
+        "unit_price": 16.11,
+        "personalizations": [
+          { "total_cost": 864.27 },
+          { "total_cost": 477.92 },
+          { "total_cost": 711.72 }
+        ]
+      },
+      { "quantity": 1323, "unit_price": 24.78, "personalizations": [] }
+    ],
+    "esperado": {
+      "subtotal": 242940.04,
+      "realSubtotal": 238511.25,
+      "discountAmount": 2.47,
+      "total": 243096.8,
+      "realDiscountPercent": -1.86
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 20.62,
+      "discount_percent": 14.83,
+      "discount_amount": 0,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 270.4
+    },
+    "items": [
+      { "quantity": 402, "unit_price": 42.96, "personalizations": [] },
+      { "quantity": 341, "unit_price": 33.94, "personalizations": [{ "total_cost": 428.99 }] },
+      { "quantity": 853, "unit_price": 16.56, "personalizations": [{ "total_cost": 581.17 }] },
+      { "quantity": 1990, "unit_price": 39.68, "personalizations": [{ "total_cost": 163.88 }] }
+    ],
+    "esperado": {
+      "subtotal": 148484.12,
+      "realSubtotal": 123106.38,
+      "discountAmount": 22020.19,
+      "total": 126734.33,
+      "realDiscountPercent": -2.73
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 12.85,
+      "discount_percent": 0,
+      "discount_amount": 4.33,
+      "shipping_type": "cif",
+      "shipping_cost": 2.24
+    },
+    "items": [
+      {
+        "quantity": 1091,
+        "unit_price": 69.2,
+        "personalizations": [{ "total_cost": 200.49 }, { "total_cost": 847.62 }]
+      },
+      { "quantity": 1329, "unit_price": 29.59, "personalizations": [{ "total_cost": 530.18 }] }
+    ],
+    "esperado": {
+      "subtotal": 131352.6,
+      "realSubtotal": 116400.6,
+      "discountAmount": 4.33,
+      "total": 131348.27,
+      "realDiscountPercent": -12.84
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 45.8,
+      "discount_percent": 11.9,
+      "discount_amount": 0,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 3.83
+    },
+    "items": [
+      { "quantity": 742, "unit_price": 47.29, "personalizations": [] },
+      {
+        "quantity": 501,
+        "unit_price": 16.26,
+        "personalizations": [{ "total_cost": 572.47 }, { "total_cost": 797.21 }]
+      },
+      {
+        "quantity": 1856,
+        "unit_price": 0.46,
+        "personalizations": [
+          { "total_cost": 499.92 },
+          { "total_cost": 34.47 },
+          { "total_cost": 770.58 }
+        ]
+      },
+      {
+        "quantity": 1667,
+        "unit_price": 49.81,
+        "personalizations": [
+          { "total_cost": 860.76 },
+          { "total_cost": 583.46 },
+          { "total_cost": 597 }
+        ]
+      },
+      {
+        "quantity": 1712,
+        "unit_price": 67.63,
+        "personalizations": [{ "total_cost": 162.78 }, { "total_cost": 541.18 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 362045.98,
+      "realSubtotal": 248324.86,
+      "discountAmount": 43083.47,
+      "total": 318966.34,
+      "realDiscountPercent": -28.45
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 27.17,
+      "discount_percent": 0.71,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 124.06
+    },
+    "items": [
+      {
+        "quantity": 651,
+        "unit_price": 29.67,
+        "personalizations": [
+          { "total_cost": 435.01 },
+          { "total_cost": 584.67 },
+          { "total_cost": 615.86 }
+        ]
+      },
+      { "quantity": 1130, "unit_price": 51.72, "personalizations": [] }
+    ],
+    "esperado": {
+      "subtotal": 100962.24,
+      "realSubtotal": 79394.31,
+      "discountAmount": 716.83,
+      "total": 100245.41,
+      "realDiscountPercent": -26.26
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 43.65,
+      "discount_percent": 0,
+      "discount_amount": 1.53,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 206.26
+    },
+    "items": [
+      { "quantity": 771, "unit_price": 80.16, "personalizations": [] },
+      { "quantity": 1980, "unit_price": 44.63, "personalizations": [{ "total_cost": 594.03 }] }
+    ],
+    "esperado": {
+      "subtotal": 216571.77,
+      "realSubtotal": 150764.79,
+      "discountAmount": 1.53,
+      "total": 216776.5,
+      "realDiscountPercent": -43.65
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 5.94,
+      "discount_percent": 8.86,
+      "discount_amount": 0,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 276.71
+    },
+    "items": [
+      { "quantity": 440, "unit_price": 76.7, "personalizations": [{ "total_cost": 243.07 }] },
+      { "quantity": 1855, "unit_price": 36.92, "personalizations": [{ "total_cost": 277.33 }] },
+      {
+        "quantity": 460,
+        "unit_price": 66.13,
+        "personalizations": [
+          { "total_cost": 701.51 },
+          { "total_cost": 802.12 },
+          { "total_cost": 197.76 }
+        ]
+      },
+      { "quantity": 1857, "unit_price": 10.75, "personalizations": [{ "total_cost": 835.13 }] },
+      {
+        "quantity": 1470,
+        "unit_price": 37.66,
+        "personalizations": [{ "total_cost": 72.44 }, { "total_cost": 246.63 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 223911.81,
+      "realSubtotal": 211353.34,
+      "discountAmount": 19838.59,
+      "total": 204349.93,
+      "realDiscountPercent": 3.44
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 6.78,
+      "discount_percent": 0,
+      "discount_amount": 1.2,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 104.69
+    },
+    "items": [
+      {
+        "quantity": 1177,
+        "unit_price": 66.04,
+        "personalizations": [
+          { "total_cost": 597.53 },
+          { "total_cost": 40.41 },
+          { "total_cost": 162.52 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 83856.77,
+      "realSubtotal": 78529.54,
+      "discountAmount": 1.2,
+      "total": 83960.26,
+      "realDiscountPercent": -6.78
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 29.52,
+      "discount_percent": 8.75,
+      "discount_amount": 0,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 78.02
+    },
+    "items": [{ "quantity": 864, "unit_price": 5.83, "personalizations": [] }],
+    "esperado": {
+      "subtotal": 6523.2,
+      "realSubtotal": 5037.12,
+      "discountAmount": 570.78,
+      "total": 6030.44,
+      "realDiscountPercent": -18.17
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 21.02,
+      "discount_percent": 0,
+      "discount_amount": 1.7,
+      "shipping_type": "cif",
+      "shipping_cost": 171.4
+    },
+    "items": [
+      {
+        "quantity": 371,
+        "unit_price": 51.1,
+        "personalizations": [{ "total_cost": 4.76 }, { "total_cost": 227.57 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 23223.81,
+      "realSubtotal": 19190.43,
+      "discountAmount": 1.7,
+      "total": 23222.11,
+      "realDiscountPercent": -21.01
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 41.61,
+      "discount_percent": 3.88,
+      "discount_amount": 0,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 239.88
+    },
+    "items": [
+      { "quantity": 767, "unit_price": 49.54, "personalizations": [] },
+      {
+        "quantity": 1664,
+        "unit_price": 73.22,
+        "personalizations": [{ "total_cost": 270.08 }, { "total_cost": 735.55 }]
+      },
+      {
+        "quantity": 1476,
+        "unit_price": 50.96,
+        "personalizations": [{ "total_cost": 378.77 }, { "total_cost": 797.42 }]
+      },
+      { "quantity": 731, "unit_price": 19.43, "personalizations": [] }
+    ],
+    "esperado": {
+      "subtotal": 356052.86,
+      "realSubtotal": 251437.37,
+      "discountAmount": 13814.85,
+      "total": 342477.89,
+      "realDiscountPercent": -36.11
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 29.61,
+      "discount_percent": 0,
+      "discount_amount": 2.34,
+      "shipping_type": "cif",
+      "shipping_cost": 31.47
+    },
+    "items": [
+      {
+        "quantity": 689,
+        "unit_price": 24,
+        "personalizations": [
+          { "total_cost": 410.31 },
+          { "total_cost": 664.08 },
+          { "total_cost": 685.76 }
+        ]
+      },
+      {
+        "quantity": 927,
+        "unit_price": 83.14,
+        "personalizations": [
+          { "total_cost": 724.62 },
+          { "total_cost": 466.29 },
+          { "total_cost": 305.82 }
+        ]
+      },
+      { "quantity": 855, "unit_price": 3.21, "personalizations": [] },
+      {
+        "quantity": 1213,
+        "unit_price": 6.86,
+        "personalizations": [{ "total_cost": 271.36 }, { "total_cost": 62.54 }]
+      },
+      { "quantity": 64, "unit_price": 2.62, "personalizations": [] }
+    ],
+    "esperado": {
+      "subtotal": 140540.28,
+      "realSubtotal": 108430.97,
+      "discountAmount": 2.34,
+      "total": 140537.94,
+      "realDiscountPercent": -29.61
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 24.08,
+      "discount_percent": 0,
+      "discount_amount": 0.77,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 161.57
+    },
+    "items": [
+      {
+        "quantity": 649,
+        "unit_price": 78.4,
+        "personalizations": [{ "total_cost": 515.53 }, { "total_cost": 818.15 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 64789.55,
+      "realSubtotal": 52215.28,
+      "discountAmount": 0.77,
+      "total": 64950.35,
+      "realDiscountPercent": -24.08
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 40.08,
+      "discount_percent": 0,
+      "discount_amount": 4.56,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 170.63
+    },
+    "items": [
+      {
+        "quantity": 1037,
+        "unit_price": 9.8,
+        "personalizations": [{ "total_cost": 819.3 }, { "total_cost": 468.45 }]
+      },
+      { "quantity": 1646, "unit_price": 0.8, "personalizations": [{ "total_cost": 641.96 }] },
+      {
+        "quantity": 232,
+        "unit_price": 37.9,
+        "personalizations": [{ "total_cost": 857.56 }, { "total_cost": 512.13 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 33020.21,
+      "realSubtotal": 23571.6,
+      "discountAmount": 4.56,
+      "total": 33186.28,
+      "realDiscountPercent": -40.07
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 22.49,
+      "discount_percent": 0,
+      "discount_amount": 0.93,
+      "shipping_type": "cif",
+      "shipping_cost": 179.73
+    },
+    "items": [
+      { "quantity": 959, "unit_price": 33.31, "personalizations": [{ "total_cost": 568.47 }] }
+    ],
+    "esperado": {
+      "subtotal": 39823.52,
+      "realSubtotal": 32512.76,
+      "discountAmount": 0.93,
+      "total": 39822.59,
+      "realDiscountPercent": -22.48
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 19.78,
+      "discount_percent": 9.17,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 297.7
+    },
+    "items": [
+      {
+        "quantity": 1278,
+        "unit_price": 16.27,
+        "personalizations": [{ "total_cost": 144.19 }, { "total_cost": 628.18 }]
+      },
+      {
+        "quantity": 1730,
+        "unit_price": 66.01,
+        "personalizations": [{ "total_cost": 305.32 }, { "total_cost": 658.94 }]
+      },
+      { "quantity": 1257, "unit_price": 37.52, "personalizations": [{ "total_cost": 530.59 }] },
+      {
+        "quantity": 1711,
+        "unit_price": 61.49,
+        "personalizations": [{ "total_cost": 796.94 }, { "total_cost": 256 }]
+      },
+      {
+        "quantity": 553,
+        "unit_price": 37.66,
+        "personalizations": [
+          { "total_cost": 381.99 },
+          { "total_cost": 626.03 },
+          { "total_cost": 695.57 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 375167.32,
+      "realSubtotal": 313212.12,
+      "discountAmount": 34402.84,
+      "total": 340764.48,
+      "realDiscountPercent": -8.8
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 9.97,
+      "discount_percent": 0,
+      "discount_amount": 0.65,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 278.66
+    },
+    "items": [
+      {
+        "quantity": 1522,
+        "unit_price": 89.24,
+        "personalizations": [
+          { "total_cost": 175.56 },
+          { "total_cost": 228.82 },
+          { "total_cost": 695.31 }
+        ]
+      },
+      {
+        "quantity": 844,
+        "unit_price": 57.77,
+        "personalizations": [{ "total_cost": 531.98 }, { "total_cost": 187.43 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 204988.86,
+      "realSubtotal": 186400.26,
+      "discountAmount": 0.65,
+      "total": 205266.87,
+      "realDiscountPercent": -9.97
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 39.68,
+      "discount_percent": 0,
+      "discount_amount": 4.5,
+      "shipping_type": "cif",
+      "shipping_cost": 128.38
+    },
+    "items": [
+      {
+        "quantity": 666,
+        "unit_price": 52.5,
+        "personalizations": [
+          { "total_cost": 784.69 },
+          { "total_cost": 542.46 },
+          { "total_cost": 558.42 }
+        ]
+      },
+      {
+        "quantity": 1056,
+        "unit_price": 34.67,
+        "personalizations": [{ "total_cost": 429.47 }, { "total_cost": 474.98 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 103876.95,
+      "realSubtotal": 74366.54,
+      "discountAmount": 4.5,
+      "total": 103872.45,
+      "realDiscountPercent": -39.68
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 0,
+      "discount_amount": 2.14,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 213.49
+    },
+    "items": [
+      {
+        "quantity": 484,
+        "unit_price": 66.08,
+        "personalizations": [{ "total_cost": 184.57 }, { "total_cost": 457.14 }]
+      },
+      {
+        "quantity": 875,
+        "unit_price": 46.44,
+        "personalizations": [
+          { "total_cost": 460.93 },
+          { "total_cost": 493.32 },
+          { "total_cost": 730.31 }
+        ]
+      },
+      { "quantity": 1259, "unit_price": 81.31, "personalizations": [] },
+      { "quantity": 1559, "unit_price": 62.24, "personalizations": [] }
+    ],
+    "esperado": {
+      "subtotal": 274345.44,
+      "realSubtotal": 274345.44,
+      "discountAmount": 2.14,
+      "total": 274556.79,
+      "realDiscountPercent": 0
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 0,
+      "discount_amount": 2.01,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 248.92
+    },
+    "items": [
+      {
+        "quantity": 356,
+        "unit_price": 25.03,
+        "personalizations": [
+          { "total_cost": 111.07 },
+          { "total_cost": 855.87 },
+          { "total_cost": 38.79 }
+        ]
+      },
+      { "quantity": 1474, "unit_price": 75.67, "personalizations": [{ "total_cost": 613.97 }] }
+    ],
+    "esperado": {
+      "subtotal": 122067.96,
+      "realSubtotal": 122067.96,
+      "discountAmount": 2.01,
+      "total": 122314.87,
+      "realDiscountPercent": 0
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 8.04,
+      "discount_amount": 0,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 50.89
+    },
+    "items": [
+      {
+        "quantity": 1648,
+        "unit_price": 9.57,
+        "personalizations": [{ "total_cost": 645.76 }, { "total_cost": 847.63 }]
+      },
+      {
+        "quantity": 89,
+        "unit_price": 64.56,
+        "personalizations": [{ "total_cost": 347.5 }, { "total_cost": 165.64 }]
+      },
+      {
+        "quantity": 1637,
+        "unit_price": 36.74,
+        "personalizations": [
+          { "total_cost": 81.82 },
+          { "total_cost": 307.76 },
+          { "total_cost": 557.54 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 84614.23,
+      "realSubtotal": 84614.23,
+      "discountAmount": 6802.98,
+      "total": 77862.14,
+      "realDiscountPercent": 8.04
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 0,
+      "discount_amount": 3.45,
+      "shipping_type": "cif",
+      "shipping_cost": 39.57
+    },
+    "items": [
+      {
+        "quantity": 1724,
+        "unit_price": 2.16,
+        "personalizations": [
+          { "total_cost": 314.14 },
+          { "total_cost": 665.44 },
+          { "total_cost": 608.82 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 5312.24,
+      "realSubtotal": 5312.24,
+      "discountAmount": 3.45,
+      "total": 5308.79,
+      "realDiscountPercent": 0.06
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 8,
+      "discount_amount": 0,
+      "shipping_type": "fob_pre",
+      "shipping_cost": 120.1
+    },
+    "items": [
+      {
+        "quantity": 1656,
+        "unit_price": 28.41,
+        "personalizations": [{ "total_cost": 295.45 }, { "total_cost": 506.32 }]
+      },
+      {
+        "quantity": 829,
+        "unit_price": 84.93,
+        "personalizations": [
+          { "total_cost": 808.15 },
+          { "total_cost": 804.47 },
+          { "total_cost": 296.33 }
+        ]
+      },
+      {
+        "quantity": 691,
+        "unit_price": 12.1,
+        "personalizations": [{ "total_cost": 532.46 }, { "total_cost": 315.17 }]
+      },
+      {
+        "quantity": 1637,
+        "unit_price": 38.52,
+        "personalizations": [{ "total_cost": 434.89 }, { "total_cost": 123.07 }]
+      },
+      {
+        "quantity": 1745,
+        "unit_price": 4.75,
+        "personalizations": [
+          { "total_cost": 837.3 },
+          { "total_cost": 148.71 },
+          { "total_cost": 776.22 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 203039.56,
+      "realSubtotal": 203039.56,
+      "discountAmount": 16243.16,
+      "total": 186916.5,
+      "realDiscountPercent": 8
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 11.25,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 63.96
+    },
+    "items": [
+      {
+        "quantity": 1054,
+        "unit_price": 43.62,
+        "personalizations": [{ "total_cost": 39.2 }, { "total_cost": 219.54 }]
+      },
+      {
+        "quantity": 1518,
+        "unit_price": 63.84,
+        "personalizations": [
+          { "total_cost": 184.16 },
+          { "total_cost": 377.59 },
+          { "total_cost": 540.61 }
+        ]
+      },
+      { "quantity": 703, "unit_price": 20.95, "personalizations": [{ "total_cost": 90.05 }] },
+      {
+        "quantity": 1037,
+        "unit_price": 65.39,
+        "personalizations": [
+          { "total_cost": 772.5 },
+          { "total_cost": 785.28 },
+          { "total_cost": 288.63 }
+        ]
+      }
+    ],
+    "esperado": {
+      "subtotal": 228719.44,
+      "realSubtotal": 228719.44,
+      "discountAmount": 25730.94,
+      "total": 202988.5,
+      "realDiscountPercent": 11.25
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 12.08,
+      "discount_amount": 0,
+      "shipping_type": "cif",
+      "shipping_cost": 39.53
+    },
+    "items": [
+      {
+        "quantity": 1704,
+        "unit_price": 87.76,
+        "personalizations": [
+          { "total_cost": 120.85 },
+          { "total_cost": 562.57 },
+          { "total_cost": 249.79 }
+        ]
+      },
+      {
+        "quantity": 594,
+        "unit_price": 50.38,
+        "personalizations": [{ "total_cost": 744.41 }, { "total_cost": 155.68 }]
+      },
+      {
+        "quantity": 1980,
+        "unit_price": 44.83,
+        "personalizations": [
+          { "total_cost": 447.73 },
+          { "total_cost": 770.89 },
+          { "total_cost": 344.73 }
+        ]
+      },
+      {
+        "quantity": 1259,
+        "unit_price": 31.95,
+        "personalizations": [{ "total_cost": 613.24 }, { "total_cost": 759.99 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 313227.09,
+      "realSubtotal": 313227.09,
+      "discountAmount": 37837.83,
+      "total": 275389.26,
+      "realDiscountPercent": 12.08
+    }
+  },
+  {
+    "quote": {
+      "negotiation_markup_percent": 0,
+      "discount_percent": 0,
+      "discount_amount": 0.5,
+      "shipping_type": "cif",
+      "shipping_cost": 279.57
+    },
+    "items": [
+      {
+        "quantity": 1621,
+        "unit_price": 86.86,
+        "personalizations": [{ "total_cost": 138.16 }, { "total_cost": 329.49 }]
+      },
+      {
+        "quantity": 336,
+        "unit_price": 63.24,
+        "personalizations": [{ "total_cost": 623.09 }, { "total_cost": 82.53 }]
+      }
+    ],
+    "esperado": {
+      "subtotal": 163221.97,
+      "realSubtotal": 163221.97,
+      "discountAmount": 0.5,
+      "total": 163221.47,
+      "realDiscountPercent": 0
+    }
+  }
+]
