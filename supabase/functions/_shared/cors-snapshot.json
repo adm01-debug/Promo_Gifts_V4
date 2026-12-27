@@ -1,8 +1,8 @@
 {
   "generated_at": "2026-12-22T10:27:27.097Z",
-  "total": 112,
+  "total": 111,
   "counts": {
-    "shared": 108,
+    "shared": 107,
     "inline": 0,
     "none": 4
   },
@@ -617,14 +617,6 @@
     },
     {
       "name": "mockup-assistant",
-      "mode": "shared",
-      "allowHeaders": [],
-      "exposeHeaders": [],
-      "allowMethods": null,
-      "allowOrigin": null
-    },
-    {
-      "name": "notify-quote-client-response",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

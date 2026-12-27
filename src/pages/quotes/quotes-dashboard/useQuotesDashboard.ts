@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { selectCrm } from '@/lib/crm-db';
-import { useQuotes, useQuoteFunnel, useQuoteViewedMap, type Quote } from '@/hooks/quotes';
+import { useQuotes, useQuoteFunnel, type Quote } from '@/hooks/quotes';
 import { format, differenceInHours, startOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 // jsPDF + jspdf-autotable são carregados sob demanda (dynamic import) dentro de
@@ -199,9 +199,8 @@ export function useQuotesDashboard() {
   }, [quotes, selectedPeriod, selectedClientId]);
 
   // Funil (tela + PDF) a partir de uma única fonte: useQuoteFunnel sobre as
-  // quotes já filtradas, com evidência real de visualização via tokens.
-  const viewedMap = useQuoteViewedMap();
-  const funnel = useQuoteFunnel(metrics.filteredQuotes, viewedMap);
+  // quotes já filtradas.
+  const funnel = useQuoteFunnel(metrics.filteredQuotes);
 
   const exportToPdf = useCallback(async () => {
     const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([

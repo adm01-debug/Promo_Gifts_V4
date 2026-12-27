@@ -177,40 +177,6 @@ describe('E2E Quotes — Filtering', () => {
   it('combined filters', () => expect(filterQuotes(sampleQuotes, { status: 'draft', minTotal: 500 })).toHaveLength(1));
 });
 
-// ============ Quote Approval Token ============
-describe('E2E Quotes — Approval Token', () => {
-  const token = {
-    id: 'tok-1', quote_id: 'q-1', token: 'abc123def456',
-    seller_id: 'u-1', client_name: 'Cliente Teste',
-    client_email: 'cliente@test.com', status: 'active',
-    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-    viewed_at: null, responded_at: null, response: null, response_notes: null,
-  };
-
-  it('token is active', () => expect(token.status).toBe('active'));
-  it('token has not expired', () => expect(new Date(token.expires_at) > new Date()).toBe(true));
-  it('token has not been viewed', () => expect(token.viewed_at).toBeNull());
-  it('token has no response', () => expect(token.response).toBeNull());
-  it('client email is valid', () => expect(token.client_email).toMatch(/@/));
-  
-  it('expired token detected', () => {
-    const expired = { ...token, expires_at: '2020-01-01T00:00:00Z' };
-    expect(new Date(expired.expires_at) < new Date()).toBe(true);
-  });
-
-  it('approved response updates token', () => {
-    const approved = { ...token, status: 'responded', response: 'approved', responded_at: new Date().toISOString() };
-    expect(approved.response).toBe('approved');
-    expect(approved.responded_at).not.toBeNull();
-  });
-
-  it('rejected response with notes', () => {
-    const rejected = { ...token, status: 'responded', response: 'rejected', response_notes: 'Preço muito alto' };
-    expect(rejected.response).toBe('rejected');
-    expect(rejected.response_notes).toBe('Preço muito alto');
-  });
-});
-
 // ============ Quote Templates ============
 describe('E2E Quotes — Templates', () => {
   const template = {

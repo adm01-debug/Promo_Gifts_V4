@@ -36,22 +36,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'public',
   },
   {
-    path: '/aprovar/:token',
-    label: 'Aprovação pública de orçamento',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
-    path: '/aprovacao/:token',
-    label: 'Portal público de aprovação de orçamento',
-    guard: 'public',
-    role: 'public',
-    mfaAal2: false,
-    category: 'public',
-  },
-  {
     path: '/r/:code',
     label: 'Revista digital enviada ao cliente (link por cliente)',
     guard: 'public',
