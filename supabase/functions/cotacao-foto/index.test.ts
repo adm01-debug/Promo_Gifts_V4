@@ -5,7 +5,8 @@ const SEGREDO = "segredo-entre-sistemas-de-teste-32-letras";
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "chave-de-servico-de-teste");
 const DA_LOGGI = "segredo-da-loggi-de-teste-com-32-letras-ok";
-Deno.env.set("PROMO_EVENTOS_WEBHOOK_SECRETS", JSON.stringify({ supply: { ativa: SEGREDO }, loggi: { ativa: DA_LOGGI } }));
+Deno.env.set("PROMO_EVENTOS_DE_SUPPLY", JSON.stringify({ ativa: SEGREDO }));
+Deno.env.set("PROMO_EVENTOS_WEBHOOK_SECRETS", DA_LOGGI);
 const { handler } = await import("./index.ts");
 
 const PEDIDO = {
