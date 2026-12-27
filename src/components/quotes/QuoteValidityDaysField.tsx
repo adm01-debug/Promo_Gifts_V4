@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { addDays, format } from 'date-fns';
 import { MAX_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import { Label } from '@/components/ui/label';
@@ -22,18 +21,6 @@ interface QuoteValidityDaysFieldProps {
  * de tamanho).
  */
 export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFieldProps) {
-  const max = useCommercialRules().rules.validityDays;
-  const choose = (dias: number) =>
-    onChange(String(dias), format(addDays(new Date(), dias), 'yyyy-MM-dd'));
-  const chooseRef = useRef(choose);
-  chooseRef.current = choose;
-
-  // O prazo da empresa pode chegar depois da tela, ou o rascunho ser antigo: corta no teto.
-  const acimaDoTeto = Number(value) > max;
-  useEffect(() => {
-    if (acimaDoTeto) chooseRef.current(max);
-  }, [acimaDoTeto, max]);
-
   return (
     <div className="space-y-1.5">
       <Label className="text-xs text-muted-foreground" htmlFor="quote-validity-days">

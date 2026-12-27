@@ -1,8 +1,30 @@
 {
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/claude/fix-gate19-filesize-241224-0825
   "generated_at": "2026-12-22T15:18:52.634Z",
   "total": 112,
+=======
+  "generated_at": "2026-12-26T13:34:20.516Z",
+  "total": 116,
+>>>>>>> origin/claude/feat-enviar-orcamento-cliente-261226
   "counts": {
     "shared": 110,
+=======
+  "generated_at": "2026-12-27T03:39:03.694Z",
+  "total": 117,
+  "counts": {
+    "shared": 111,
+>>>>>>> origin/claude/feat-orcamento-codigo-261227-0150
+=======
+  "generated_at": "2026-12-24T02:49:47.769Z",
+  "total": 113,
+  "counts": {
+    "shared": 109,
+>>>>>>> origin/claude/fix-contract-check-resgate-261218-0500
     "inline": 0,
     "none": 6
   },
