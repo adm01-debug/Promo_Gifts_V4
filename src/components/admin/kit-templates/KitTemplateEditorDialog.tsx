@@ -164,9 +164,10 @@ export function KitTemplateEditorDialog({
               />
             </div>
             <div className="flex flex-col space-y-1.5">
-              <Label>Ativo</Label>
+              <Label htmlFor="tpl-active">Ativo</Label>
               <div className="flex h-10 items-center">
                 <Switch
+                  id="tpl-active"
                   checked={editing.is_active}
                   onCheckedChange={(v) => setEditing({ ...editing, is_active: v })}
                 />
@@ -181,8 +182,10 @@ export function KitTemplateEditorDialog({
           />
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Cor</Label>
-            <div className="flex flex-wrap gap-2">
+            <Label id="tpl-color-label" className="text-xs">
+              Cor
+            </Label>
+            <div role="group" aria-labelledby="tpl-color-label" className="flex flex-wrap gap-2">
               {PRESET_COLORS.map((c) => (
                 <button
                   key={c}
@@ -202,8 +205,10 @@ export function KitTemplateEditorDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Ícone</Label>
-            <div className="grid grid-cols-6 gap-2">
+            <Label id="tpl-icon-label" className="text-xs">
+              Ícone
+            </Label>
+            <div role="group" aria-labelledby="tpl-icon-label" className="grid grid-cols-6 gap-2">
               {KIT_TEMPLATE_ICON_NAMES.map((name) => {
                 const Cmp = getKitTemplateIcon(name);
                 const active = editing.icon === name;
