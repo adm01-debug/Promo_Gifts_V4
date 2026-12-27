@@ -605,11 +605,7 @@ export default function MagazineListPage() {
                           <DropdownMenuItem onClick={() => handleDuplicate(m)}>
                             <Copy className="mr-2 h-3.5 w-3.5" /> Duplicar
                           </DropdownMenuItem>
-                          <MagazinePublishedMenuItems
-                            magazine={m}
-                            onSend={recipients.openSend}
-                            onWho={recipients.openWho}
-                          />
+                          <MagazinePublishedMenuItems magazine={m} {...recipients.menu} />
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
@@ -737,11 +733,7 @@ export default function MagazineListPage() {
                     <DropdownMenuItem onClick={() => handleDuplicate(m)}>
                       <Copy className="mr-2 h-3.5 w-3.5" /> Duplicar
                     </DropdownMenuItem>
-                    <MagazinePublishedMenuItems
-                      magazine={m}
-                      onSend={recipients.openSend}
-                      onWho={recipients.openWho}
-                    />
+                    <MagazinePublishedMenuItems magazine={m} {...recipients.menu} />
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       className="text-destructive focus:text-destructive"

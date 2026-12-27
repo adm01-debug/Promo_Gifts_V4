@@ -84,6 +84,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // ---------------- Autenticadas (JWT obrigatório) ----------------
   "quotes-lifecycle": { category: "authenticated", rationale: "Porta de servidor da conversão de orçamento em pedido (RPC service_role-only). Exige JWT válido (validado no Auth) e a RPC revalida dono/gestão em cada escrita. Rate-limit por IP", enforcedBy: "custom", skipAnonBypassTest: true },
   "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para o vendedor escolher no envio do orcamento; exige JWT valido via authenticateRequest e repassa a chave entre sistemas (QUOTE_SYNC_API_KEY) ao Champions — nada e gravado aqui" },
+  "envio-canais": { category: "authenticated", rationale: "Pergunta ao Zapp quais canais estão prontos para o vendedor logado; exige JWT válido via authenticateRequest, envia só o dp_colaborador_id dele, assinado" },
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
   "send-digest": { category: "authenticated", rationale: "Digest do próprio user" },
@@ -179,6 +180,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "mcp-query": { category: "public", rationale: "DESCOMISSIONADA 2026-09-05 — tombstone que devolve 410 Gone para qualquer chamada (verify_jwt=false)", enforcedBy: "custom" },
   "crm-db-bridge": { category: "scoped", rationale: "JWT + RBAC custom interno", enforcedBy: "custom" },
   "simulation-orchestrator": { category: "dev", rationale: "Orquestrador de simulacoes — JWT dev via authorize compartilhado", enforcedBy: "shared-authorize" },
+  "material-arquivo": { category: "scoped", rationale: "O Zapp busca o arquivo de um envio ao cliente — HMAC com a chave própria dele (MATERIAL_ARQUIVO_CHAVE_ZAPP), só o arquivo daquele envio, por 7 dias", enforcedBy: "custom", skipAnonBypassTest: true, skipAuthBypassTest: true },
   "receive-crm-callback": { category: "scoped", rationale: "Callback do CRM Promo Champions — x-api-key custom (timing-safe)", enforcedBy: "custom", skipAnonBypassTest: true, skipAuthBypassTest: true },
 
   // ---------------- Service (server-to-server) ----------------
