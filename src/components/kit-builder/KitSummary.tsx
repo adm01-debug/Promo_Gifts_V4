@@ -183,7 +183,7 @@ export function KitSummary({
             </Card>
           )}
           <KitConflictAlerts kitState={kitState} />
-          <DiscontinuedItemsAlert items={items} />
+          <DiscontinuedItemsAlert items={items} box={kitState.box} />
 
           {stockStatus === 'checking' && (
             <Card className="border-warning bg-warning/5">

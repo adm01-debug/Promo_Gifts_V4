@@ -1,67 +1,81 @@
 /**
  * Discontinued Items Alert
- * Checks if any items in a kit are marked inactive and alerts the user
+ * Avisa quando um item ou a caixa do kit saiu do catálogo.
  */
 
 import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import type { KitItem } from '@/lib/kit-builder';
+import type { KitBox, KitItem } from '@/lib/kit-builder';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { dbInvoke } from '@/lib/db/postgrest';
 
 interface DiscontinuedItemsAlertProps {
   items: KitItem[];
+  box?: KitBox | null;
 }
 
-export function DiscontinuedItemsAlert({ items }: DiscontinuedItemsAlertProps) {
-  const itemIds = items.map((i) => i.id);
+export function DiscontinuedItemsAlert({ items, box }: DiscontinuedItemsAlertProps) {
+  const lines = [...(box ? [box] : []), ...items];
+  const productIds = [...new Set(lines.map((line) => line.id))].sort();
 
-  const { data: discontinuedItems = [] } = useQuery({
-    queryKey: ['discontinued-check', itemIds.join(',')],
+  // Pergunta quem continua ativo: para o vendedor a linha desativada nem volta
+  // na consulta (RLS), então filtrar por "inativo" nunca encontrava nada.
+  const { data: activeIds, isError } = useQuery({
+    queryKey: ['discontinued-check', productIds.join(',')],
     queryFn: async () => {
-      if (itemIds.length === 0) return [];
-      try {
-        // REST native (bridge external-db-bridge foi descontinuada — 410 Gone)
-        const { data, error } = await supabase
-          .from('products' as never)
-          .select('id,name,sku')
-          .in('id', itemIds)
-          .eq('is_active', false)
-          .limit(50);
-        if (error || !data) return [];
-        return data as unknown as Array<{ id: string; name: string; sku: string }>;
-      } catch {
-        return [];
-      }
+      const result = await dbInvoke<{ id: string; active: boolean | null }>({
+        table: 'products',
+        operation: 'select',
+        select: 'id,active',
+        filters: { id: productIds },
+        limit: productIds.length,
+        countMode: 'none',
+      });
+      return result.records.filter((row) => row.active === true).map((row) => row.id);
     },
-    enabled: itemIds.length > 0,
+    enabled: productIds.length > 0,
     staleTime: 60_000,
   });
 
-  if (discontinuedItems.length === 0) return null;
+  if (isError) {
+    return (
+      <p role="status" className="text-xs text-muted-foreground">
+        Não foi possível conferir se os produtos do kit continuam no catálogo.
+      </p>
+    );
+  }
+
+  const available = new Set(activeIds);
+  const discontinued = activeIds
+    ? [...new Map(lines.map((line) => [line.id, line])).values()].filter(
+        (line) => !available.has(line.id),
+      )
+    : [];
+
+  if (discontinued.length === 0) return null;
 
   return (
-    <Card className="border-destructive/50 bg-destructive/5">
+    <Card role="alert" className="border-destructive/50 bg-destructive/5">
       <CardContent className="pt-4">
         <div className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-destructive" />
           <div className="flex-1 space-y-2">
             <h4 className="text-sm font-medium text-destructive">
-              {discontinuedItems.length}{' '}
-              {discontinuedItems.length === 1 ? 'item descontinuado' : 'itens descontinuados'}
+              {discontinued.length}{' '}
+              {discontinued.length === 1 ? 'produto fora do catálogo' : 'produtos fora do catálogo'}
             </h4>
             <p className="text-xs text-muted-foreground">
-              Os seguintes itens foram desativados no catálogo. Considere substituí-los.
+              Troque antes de gerar o orçamento: estes produtos não estão mais ativos.
             </p>
             <div className="space-y-1">
-              {discontinuedItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-2 text-sm">
+              {discontinued.map((line) => (
+                <div key={line.id} className="flex items-center gap-2 text-sm">
                   <Badge variant="destructive" className="text-[10px]">
-                    Descontinuado
+                    {line.id === box?.id ? 'Caixa' : 'Item'}
                   </Badge>
-                  <span className="font-medium">{item.name}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{item.sku}</span>
+                  <span className="font-medium">{line.name}</span>
+                  <span className="font-mono text-xs text-muted-foreground">{line.sku}</span>
                 </div>
               ))}
             </div>
