@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { extractMockupStoragePath } from '@/lib/mockup-storage';
 import {
   calculateTotalKitPrice,
   getKitItemLineId,
@@ -132,6 +133,14 @@ function itemPersonalizationCost(
   );
 }
 
+/** O orçamento guarda o arquivo do mockup: o endereço assinado vence em 7 dias. */
+function artworkRefs(config: { artworkUrl?: string; generatedMockupUrl?: string }): string[] {
+  const mockup = config.generatedMockupUrl;
+  return [config.artworkUrl, extractMockupStoragePath(mockup) ?? mockup].filter(
+    (ref): ref is string => Boolean(ref),
+  );
+}
+
 export function useKitBuilderQuote() {
   const { user, isSupervisorOrAbove } = useAuth();
   const navigate = useNavigate();
@@ -238,11 +247,7 @@ export function useKitBuilderQuote() {
           color_name: null,
           color_hex: null,
           kit_name: kitLabel,
-          artwork_urls: personRef.box.enabled
-            ? [personRef.box.artworkUrl, personRef.box.generatedMockupUrl].filter(
-                (url): url is string => Boolean(url),
-              )
-            : [],
+          artwork_urls: personRef.box.enabled ? artworkRefs(personRef.box) : [],
           personalization_cost: personRef.box.enabled
             ? (() => {
                 if (
@@ -288,9 +293,7 @@ export function useKitBuilderQuote() {
           artwork_urls: (() => {
             const configured = personRef.items[getKitItemLineId(item)] ?? personRef.items[item.id];
             if (!configured?.enabled) return [];
-            return [configured?.artworkUrl, configured?.generatedMockupUrl].filter(
-              (url): url is string => Boolean(url),
-            );
+            return artworkRefs(configured);
           })(),
           personalization_cost: itemPersonalizationCost(
             personRef.items[getKitItemLineId(item)] ?? personRef.items[item.id],
