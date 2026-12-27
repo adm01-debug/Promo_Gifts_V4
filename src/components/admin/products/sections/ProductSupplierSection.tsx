@@ -171,7 +171,12 @@ export function ProductSupplierSection({
           </div>
           {/* Primary supplier fiscal info */}
           {supplierId && productId && (
-            <SupplierFiscalInfo productId={productId} supplierId={supplierId} />
+            <SupplierFiscalInfo
+              // Trocar de fornecedor descarta a edição em aberto: ela não vale para o outro.
+              key={`${productId}:${supplierId}`}
+              productId={productId}
+              supplierId={supplierId}
+            />
           )}
         </div>
 

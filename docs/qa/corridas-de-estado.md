@@ -44,10 +44,10 @@ Resultado: **118 arquivos candidatos** — 15 em caminho de preço,
 
 | Arquivo | 1º `await` | `setState` no arquivo | Veredicto |
 | --- | --- | --- | --- |
-| `src/components/admin/products/SupplierFiscalInfo.tsx` | :181 | 161, 171, 175, 179, 184, 193, … | — a triar |
+| `src/components/admin/products/SupplierFiscalInfo.tsx` | :181 | 161, 171, 175, 179, 184, 193, … | Corrigido: a edição aberta valia para o fornecedor trocado; o painel agora reinicia por produto e fornecedor. |
 | `src/components/admin/products/new-supplier/useNewSupplierForm.ts` | :121 | 115, 116, 119, 130, 131, 133, … | — a triar |
 | `src/components/admin/suppliers-manager/useSuppliersManager.ts` | :87 | 81, 82, 85, 96, 97, 99, … | — a triar |
-| `src/components/inventory/VariantStockRowActions.tsx` | :50 | 60, 103, 105, 177, 198, 244 | — a triar |
+| `src/components/inventory/VariantStockRowActions.tsx` | :50 | 60, 103, 105, 177, 198, 244 | Corrigido: clique duplo em Orçamento buscava o preço e navegava duas vezes. |
 | `src/components/inventory/useStockSelection.ts` | :54 | 104, 113, 122, 125, 126 | Falso positivo: os `setState` são todos síncronos em `useCallback`; o `await` está no meio do arquivo. |
 
 ## Impacto: outro (98)
