@@ -1,37 +1,80 @@
 {
-  "_descricao": "Migrations da main que NÃO devem ser aplicadas: outra versão, já aplicada, entrega o mesmo e está mais nova. Lida por scripts/preflight-migration-apply.mjs (E194).",
+  "_descricao": "Migrations que NÃO devem ser aplicadas: outra versão, já aplicada, entrega o mesmo e está mais nova. O arquivo fica guardado no caminho de 'arquivo', fora de supabase/migrations. Lida por scripts/preflight-migration-apply.mjs (E194).",
   "versoes": {
     "20261225163000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261225163000_restaura_notification_templates_de_archive.sql",
       "por": ["20261227145000"],
       "motivo": "a tabela notification_templates já voltou de archive pela versão aplicada (comparado em 26/12/2026)"
     },
     "20261225240000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103182000_spot_harvest_janela_de_leitura_90min.sql",
       "por": ["20261227152000"],
       "motivo": "a janela de 90 min já está em produção pela versão aplicada, que cobre as derivas (comparado em 26/12/2026)"
     },
     "20261226120000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
       "por": ["20261227150000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
     "20261226130000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261226130000_modelos_de_notificacao_voltam_de_archive.sql",
       "por": ["20261227145000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
     "20261226143000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
       "por": ["20270101000000", "20270101000400"],
       "motivo": "o barramento está em produção pela 20270101000000 (kit mais novo) e o envio do orçamento pela 20270101000400; aplicar devolveria o corpo antigo de 5 funções (medido em 26/12/2026)"
     },
     "20261227090000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261227090000_linter_views_e_backups.sql",
       "por": ["20261227170000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
     "20261227140000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261227140000_fecha_backups_e_view_do_aviso_supabase.sql",
       "por": ["20261227154000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo, que ainda mantém o acesso do service_role (comparado em 26/12/2026)"
     },
     "20261227151000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261227151000_perf_rls_auth_uid_16_policies_vivas.sql",
       "por": ["20270102090000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
+    },
+    "20261227160500": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261227160500_dp_colaboradores_schema_real.sql",
+      "por": ["(banco do Departamento Pessoal)"],
+      "motivo": "o destino é o projeto do DP, não o do Gifts; aqui a tabela colaboradores não existe"
+    },
+    "20270103180000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103180000_mfa_aal2_supervisor_policies.sql",
+      "por": ["20261226103000"],
+      "motivo": "era 20261226090000, número da indice_hash_das_fotos_volta; o objetivo já está em produção pela versão aplicada, que é a que vale (comparado em 27/12/2026)"
+    },
+    "20270103181000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103181000_rotinas_que_falham_em_silencio.sql",
+      "por": ["20261225160000"],
+      "motivo": "era 20261227140000, número repetido; os mesmos itens já estão em produção pela versão aplicada, muda só a âncora usada para incluir CI_VITALITY_SECRET (comparado em 27/12/2026)"
+    },
+    "20270103182000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103182000_spot_harvest_janela_de_leitura_90min.sql",
+      "por": ["20261225100000", "20261227152000"],
+      "motivo": "era 20261225240000, com hora 24 inválida; mesmo SQL da 20261225100000, já registrada no banco (comparado em 27/12/2026)"
+    },
+    "20270103100000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103100000_regras_comerciais_do_orcamento.sql",
+      "por": ["20270103100100"],
+      "motivo": "nunca aplicada; a versão com o número novo é a aceita pelo aplicador oficial e traz a validade como parâmetro"
+    },
+    "20270103110000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103110000_envio_orcamento_com_cadencia.sql",
+      "por": ["20270103110100"],
+      "motivo": "nunca aplicada; a versão com o número novo é a aceita pelo aplicador oficial, com o mesmo comportamento"
+    },
+    "20270103120000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20270103120000_mfa_pendencias_legivel_pela_tela.sql",
+      "por": ["(sem efeito no banco real)"],
+      "motivo": "a permissão que ela dá já existe no banco e não faz a tela abrir: a visão roda com a permissão de quem lê (conferido em 27/12/2026)"
     }
   }
 }
