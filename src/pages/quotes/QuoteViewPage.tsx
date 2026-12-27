@@ -185,7 +185,11 @@ export default function QuoteViewPage() {
               />
             )}
 
-            <QuoteSendToClientButton status={quote.status} />
+            <QuoteSendToClientButton
+              quote={quote}
+              items={displayItems}
+              onSent={(patch) => setQuote((prev) => (prev ? { ...prev, ...patch } : prev))}
+            />
             <QuoteConvertToOrderButton quote={quote} />
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (
