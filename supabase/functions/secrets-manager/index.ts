@@ -1,6 +1,7 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 // Admin-only secrets manager for the Conexões hub.
 // Persists values in `integration_credentials` and never returns plaintext to the client.
+import { SEGUNDO_FATOR_MENSAGEM, segundoFatorEmDia } from "../_shared/segundo-fator.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { SecretsManagerBodySchema } from "../_shared/contracts/schemas/secrets-manager.ts";
 import { compatErrorResponse, parseJsonBody } from "../_shared/contracts/legacy-compat.ts";
@@ -134,6 +135,21 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({ ok: false, error: { code: "forbidden", message: "Apenas desenvolvedores (dev) podem gerenciar credenciais técnicas" } }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    // A partir daqui a função grava com a chave do servidor, que o banco não barra.
+    const segundoFator = await segundoFatorEmDia(userClient);
+    if (segundoFator !== "ok") {
+      await auditDenied(userData.user.id, segundoFator === "erro" ? "mfa_check_failed" : "mfa_required");
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: segundoFator === "erro"
+            ? { code: "mfa_check_failed", message: "Falha ao conferir o segundo fator" }
+            : { code: "forbidden", message: SEGUNDO_FATOR_MENSAGEM },
+        }),
+        { status: segundoFator === "erro" ? 500 : 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 

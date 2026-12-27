@@ -9,6 +9,7 @@ import { getOrCreateRequestId, REQUEST_ID_HEADER } from "../_shared/request-id.t
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
+import { SEGUNDO_FATOR_MENSAGEM, segundoFatorEmDia } from "../_shared/segundo-fator.ts";
 import { createRoleSchema } from "./authz.ts";
 
 const uuidSchema = z.string().uuid();
@@ -132,6 +133,17 @@ Deno.serve(async (req) => {
     ));
     if (sopErr || !isSupOrAbove) {
       return jsonRes(corsHeaders, { error: 'Apenas supervisores podem gerenciar usuários' }, 403);
+    }
+
+    // Daqui em diante a função grava com a chave do servidor, que o banco não barra. O segundo fator
+    // é conferido na sessão de quem chamou, com a mesma regra do banco; sem resposta, não segue.
+    const segundoFator = await segundoFatorEmDia(callerClient);
+    if (segundoFator === 'erro') {
+      log.error('falha ao conferir o segundo fator', { user_id: caller.id });
+      return jsonRes(corsHeaders, { error: 'Falha ao conferir o segundo fator' }, 500);
+    }
+    if (segundoFator === 'falta') {
+      return jsonRes(corsHeaders, { error: SEGUNDO_FATOR_MENSAGEM }, 403);
     }
 
     // Validate input with Zod

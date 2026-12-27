@@ -74,6 +74,7 @@ const RPC: Record<string, unknown> = {
   fn_check_login_allowed: { allowed: true },
   is_dev: true,
   has_role: true,
+  require_mfa_for_role: true,
   can_grant_mcp_full: true,
 };
 
