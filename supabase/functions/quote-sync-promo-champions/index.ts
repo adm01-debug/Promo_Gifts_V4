@@ -134,7 +134,7 @@ export async function handler(req: Request): Promise<Response> {
   const { data: itemRows, error: itemsErr } = await supabaseAdmin
     .from("quote_items")
     .select(
-      "id, product_id, product_variant_id, product_name, product_description, product_sku, product_image_url, quantity, unit_price, subtotal, color_name, color_hex, size_code, gender, notes, kit_group_id, kit_name, selected_packaging_id, selected_packaging_name, artwork_urls, mockup_urls, sort_order, engraving_source, product:products!quote_items_product_id_fkey(ncm_code, supply_mode), quote_item_personalizations(technique_id, technique_name, location_code, location_name, colors_count, positions_count, personalized_quantity, width_cm, height_cm, area_cm2, notes, supplier_engraved)",
+      "id, product_id, product_variant_id, product_name, product_description, product_sku, product_image_url, quantity, unit_price, subtotal, color_name, color_hex, size_code, gender, notes, kit_group_id, kit_name, selected_packaging_id, selected_packaging_name, artwork_urls, mockup_urls, sort_order, engraving_source, sourced_item_id, product:products!quote_items_product_id_fkey(ncm_code, supply_mode), quote_item_personalizations(technique_id, technique_name, location_code, location_name, colors_count, positions_count, personalized_quantity, width_cm, height_cm, area_cm2, notes, supplier_engraved)",
     )
     .eq("quote_id", q.quote_id)
     .order("sort_order", { ascending: true });
@@ -159,6 +159,14 @@ export async function handler(req: Request): Promise<Response> {
     if (areasErr) console.error("print_areas_fetch_failed", { quote_id: q.quote_id, error: areasErr.message });
     areas = (areaRows ?? []) as unknown as PrintAreaRow[];
   }
+
+  // Item fora do catálogo: o banco diz se Compras já confirmou o custo.
+  await Promise.all(itens.filter((i) => i.sourced_item_id).map(async (i) => {
+    const { data, error } = await supabaseAdmin.rpc("fn_item_fora_confirmacao", { p_quote_item_id: i.id });
+    // Sem resposta, nunca "confirmado": o Champions seguraria um pedido a mais, e não formaria um sem custo.
+    if (error) console.error("item_confirmacao_failed", { quote_id: q.quote_id, item_id: i.id, error: error.message });
+    i.confirmacao = error || typeof data !== "string" ? "falta_confirmar" : data;
+  }));
 
   const built = buildChampionsQuote(quote as QuoteRowForChampions, itens, areas);
   if (!built.ok) {
@@ -461,7 +469,26 @@ export interface QuoteItemRow {
   product?: { ncm_code: string | null; supply_mode: string | null } | null;
   /** "fornecedor": o preço do item já inclui a gravação dele. */
   engraving_source?: string | null;
+  /** Item fora do catálogo. */
+  sourced_item_id?: string | null;
+  /** fn_item_fora_confirmacao: confirmado, falta_custo, falta_confirmar ou custo_subiu. */
+  confirmacao?: string | null;
   quote_item_personalizations?: PersonalizationRow[] | null;
+}
+
+/** Contrato "item sem valor" com o Champions: o texto vai à tela e nunca traz custo. */
+const A_CONFIRMAR: Record<string, { codigo: string; texto: string }> = {
+  falta_custo: { codigo: "sem_valor", texto: "Valor em confirmação com Compras." },
+  falta_confirmar: { codigo: "falta_confirmar", texto: "Compras ainda vai confirmar este item." },
+  custo_subiu: { codigo: "custo_subiu", texto: "O preço mudou: o vendedor precisa enviar uma nova versão ao cliente." },
+};
+
+/** O pedido só nasce com todos os itens "confirmado"; pode haver preço e ainda faltar Compras. */
+function situacaoDoValor(it: QuoteItemRow): Record<string, string> {
+  if (!it.sourced_item_id) return (num(it.unit_price) ?? 0) > 0 ? { valor_situacao: "confirmado" } : {};
+  if (it.confirmacao === "confirmado") return { valor_situacao: "confirmado" };
+  const m = A_CONFIRMAR[it.confirmacao ?? ""] ?? A_CONFIRMAR.falta_confirmar;
+  return { valor_situacao: "a_confirmar", a_confirmar_motivo: m.codigo, a_confirmar_texto: m.texto };
 }
 
 export type BuildResult =
@@ -624,6 +651,7 @@ export function buildChampionsQuote(
       quantity: g.qty,
       unit_price: round4(net[i] / g.qty),
       subtotal: net[i],
+      ...situacaoDoValor(it),
       color_name: text(it.color_name),
       gifts_variante_id: text(it.product_variant_id),
       product_description: text(it.product_description),
@@ -656,6 +684,7 @@ export function buildChampionsQuote(
       unit_price: frete,
       subtotal: frete,
       gifts_tipo: "frete",
+      valor_situacao: "confirmado",
       gravacao_externa: false,
       personalizations: [],
     });
