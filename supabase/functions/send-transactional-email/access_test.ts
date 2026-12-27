@@ -13,7 +13,6 @@ const QUOTE = {
 const deps = (over: Partial<AccessDeps> = {}): AccessDeps => ({
   findQuote: () => Promise.resolve(QUOTE),
   findOrder: () => Promise.resolve(null),
-  hasApprovalToken: (quoteId, token) => Promise.resolve(quoteId === 'q-1' && token === 'tok1'),
   ...over,
 });
 
@@ -53,28 +52,6 @@ Deno.test('sem orçamento citado, pedido inexistente e código interno: recusa',
     [semRegistro, pedido, otp].map((r) => (r.ok ? 200 : r.status)),
     [422, 404, 403],
   );
-});
-
-Deno.test('link de aprovação: só o do próprio orçamento e de origem do app', async () => {
-  const send = (approval_url: string) =>
-    scopeToRecord(
-      request({
-        event_type: 'quote_approval_link',
-        data: { quote_number: 'ORC-1', approval_url },
-      }),
-      deps(),
-    );
-  const ok = await send('https://www.promogifts.com.br/aprovacao/tok1?utm=x');
-  assert(ok.ok);
-  assertEquals(ok.request.data?.approval_url, 'https://www.promogifts.com.br/aprovacao/tok1');
-  for (const url of [
-    'https://outro.example/aprovacao/tok1',
-    'https://www.promogifts.com.br/aprovacao/tok2',
-    'https://www.promogifts.com.br/login',
-    'nao-e-url',
-  ]) {
-    assertEquals((await send(url)).ok, false, url);
-  }
 });
 
 Deno.test('chamada interna: só com a chave de serviço exata', () => {

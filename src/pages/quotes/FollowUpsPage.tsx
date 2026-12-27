@@ -173,8 +173,7 @@ export default function FollowUpsPage() {
               Follow-ups
             </h1>
             <p className="text-sm text-muted-foreground">
-              Orçamentos enviados que o cliente não abriu ou não respondeu. Atualizado todo dia pela
-              manhã.
+              Orçamentos enviados que o cliente ainda não respondeu. Atualizado todo dia pela manhã.
             </p>
           </div>
           <Button

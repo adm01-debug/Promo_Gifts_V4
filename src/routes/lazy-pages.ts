@@ -246,7 +246,6 @@ export const MagazineEditorPage = lazyWithRetry(
   () => import('@/pages/magazine/MagazineEditorPage'),
 );
 export const MagazinePrintPage = lazyWithRetry(() => import('@/pages/magazine/MagazinePrintPage'));
-export const QuoteApprovalPage = lazyWithRetry(() => import('@/pages/public/QuoteApprovalPage'));
 export const PublicMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/PublicMagazineView'),
 );
@@ -254,16 +253,10 @@ export const PublicMagazineView = lazyWithRetry(
 export const RecipientMagazineView = lazyWithRetry(
   () => import('@/pages/magazine/RecipientMagazineView'),
 );
-// N02 — portal público de aprovação de orçamento (sem login).
-export const PublicQuoteApprovalPage = lazyWithRetry(
-  () => import('@/pages/quotes/PublicQuoteApprovalPage'),
-);
-// Kit compartilhado por token (/kit/:token) — sem login, só leitura.
 export const AdminPortaoPublicacaoPage = lazyWithRetry(
   () => import('@/pages/admin/AdminPortaoPublicacaoPage'),
 );
 
-export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
 export const PublicCollectionPage = lazyWithRetry(
   () => import('@/pages/collections/PublicCollectionPage'),
 );

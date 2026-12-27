@@ -75,9 +75,13 @@ describe('BoxSelector', () => {
     );
   });
 
-  it('keeps the commercial exit visible when no catalog box is available', () => {
+  it('explica o motivo e o que ajustar quando nenhuma caixa está disponível', () => {
     renderSelector([], [item()]);
-    expect(screen.getByRole('button', { name: /falar com o comercial/i })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Nenhuma caixa está disponível com os filtros atuais. Ajuste os filtros ou reveja os itens.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('explains an invalid dimension range instead of looking like an empty result', () => {
