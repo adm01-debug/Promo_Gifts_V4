@@ -207,8 +207,13 @@ export function EnviarAoClienteDialog({
             {CANAIS.map((canal) => {
               const impedimento = impedimentos.get(canal);
               return (
-                <Label key={canal} className="flex items-center gap-2 font-normal">
+                <Label
+                  key={canal}
+                  htmlFor={`envio-canal-${canal}`}
+                  className="flex items-center gap-2 font-normal"
+                >
                   <Checkbox
+                    id={`envio-canal-${canal}`}
                     checked={canais.includes(canal)}
                     disabled={!!impedimento || enviando}
                     onCheckedChange={(v) =>
