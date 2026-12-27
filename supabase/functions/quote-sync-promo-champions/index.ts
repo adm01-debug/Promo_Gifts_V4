@@ -100,7 +100,7 @@ export async function handler(req: Request): Promise<Response> {
   const { data: quote, error: quoteErr } = await supabaseAdmin
     .from("quotes")
     .select(
-      "id, quote_number, status, seller_id, client_id, client_name, client_email, client_phone, client_cnpj, client_company, subtotal, discount_percent, discount_amount, shipping_type, shipping_cost, notes, valid_until, created_at, total, updated_at, sent_at",
+      "id, quote_number, status, seller_id, client_id, contact_id, client_name, client_email, client_phone, client_cnpj, client_company, subtotal, discount_percent, discount_amount, shipping_type, shipping_cost, notes, valid_until, created_at, total, updated_at, sent_at",
     )
     .eq("id", q.quote_id)
     .maybeSingle();
@@ -374,6 +374,8 @@ export interface QuoteRowForChampions {
   id: string;
   quote_number: string | null;
   client_id: string | null;
+  /** Contato do CRM (Singu) escolhido no orçamento; ausente em orçamento antigo. */
+  contact_id?: string | null;
   client_name: string | null;
   client_email: string | null;
   client_phone: string | null;
@@ -569,6 +571,9 @@ export function buildChampionsQuote(
       // client_id do Gifts = empresa do CRM (Singu) escolhida no ClientPicker.
       client_id: clientId,
       singu_empresa_id: clientId,
+      // contact_id do Gifts = contato do CRM (Singu) escolhido no seletor de contato. O Champions
+      // precisa dele para publicar pedido.formalizado (o contrato exige empresa e contato).
+      ...omitNil({ singu_contato_id: quote.contact_id ? String(quote.contact_id) : null }),
       client_name: clientName,
       client_email: email,
       client_phone: phone,
