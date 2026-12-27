@@ -8,7 +8,46 @@
 -- Agora e como no estoque SPOT: envio de hora em hora (o catalogo so e baixado se o ultimo tiver mais de 20 horas) e
 -- colheita alguns minutos depois. Bronze, prata e ouro usam as mesmas funcoes de antes.
 -- Produto ausente do catalogo NAO e desativado: vira pedido em product_deactivation_requests, para uma pessoa decidir.
--- Um pedido por produto; se alguem recusou, a rotina nao pede de novo. Reaplicavel.
+-- Um pedido por produto; se alguem recusou, a rotina nao pede de novo; se o produto voltar, o pedido aberto e cancelado.
+-- Limites: no maximo 3 downloads do catalogo a cada 20 horas, mesmo com o fornecedor em erro (a cota dele e de 22 por
+-- dia), e 100 produtos promovidos por vez, com o que mudou em cada um gravado em spot_catalog_collect_log. Reaplicavel.
+
+-- promove um lote e registra o que mudou no cadastro (sem custo: este registro e legivel por qualquer logado)
+create or replace function public.fn_spot_catalog_promote_logged(p_run_id uuid, p_limite integer default 100)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, pg_temp
+as $$
+declare
+  v_sup uuid := public.fn_resolve_supplier('STRICKER');
+  v_antes jsonb;
+  v_res jsonb;
+  v_mudou jsonb;
+begin
+  select coalesce(jsonb_object_agg(p.supplier_reference, jsonb_build_object('nome', p.name, 'preco', p.sale_price,
+           'ativo', p.is_active, 'categoria', p.category_id, 'descricao', md5(coalesce(p.description, '')))), '{}')
+    into v_antes from public.products p where p.supplier_id = v_sup and p.supplier_reference is not null;
+
+  v_res := public.fn_spot_catalog_promote_pending(p_limite);
+
+  select coalesce(jsonb_agg(jsonb_build_object('ref', d.ref, 'campo', d.campo, 'de', d.de, 'para', d.para)), '[]')
+    into v_mudou
+    from (select p.supplier_reference as ref, n.key as campo, v_antes -> p.supplier_reference -> n.key as de, n.value as para
+            from public.products p
+            cross join lateral jsonb_each(jsonb_build_object('nome', p.name, 'preco', p.sale_price, 'ativo', p.is_active,
+                   'categoria', p.category_id, 'descricao', md5(coalesce(p.description, '')))) n
+           where p.supplier_id = v_sup and p.supplier_reference is not null
+             and v_antes -> p.supplier_reference -> n.key is distinct from n.value
+           order by 1, 2 limit 1000) d;
+
+  if coalesce((v_res ->> 'promovidos')::int, 0) > 0 or coalesce((v_res ->> 'erros')::int, 0) > 0 then
+    insert into public.spot_catalog_collect_log (run_id, phase, status, finished_at, items_count, result)
+    values (p_run_id, 'promote', 'ok', now(), jsonb_array_length(v_mudou), v_res || jsonb_build_object('mudou', v_mudou));
+  end if;
+  return v_res;
+end;
+$$;
 
 create or replace function public.fn_spot_catalog_collect_dispatch(p_force boolean default false)
 returns jsonb
@@ -33,7 +72,11 @@ begin
     from public.spot_catalog_collect_log where phase = 'ingest' and status = 'ok';
   if v_ultimo > now() - interval '20 hours' and not coalesce(p_force, false) then
     return jsonb_build_object('skipped', 'catalogo_fresco', 'ultimo_ok', v_ultimo,
-                              'promote', public.fn_spot_catalog_promote_pending(400));
+                              'promote', public.fn_spot_catalog_promote_logged(v_run));
+  end if;
+  if not coalesce(p_force, false) and 3 <= (select count(*) from public.spot_catalog_collect_log
+       where phase = 'fetch' and started_at > now() - interval '20 hours') then
+    return jsonb_build_object('skipped', 'limite_de_tentativas', 'ultimo_ok', v_ultimo);
   end if;
 
   v_key := public.fn_get_spot_access_key();
@@ -64,6 +107,7 @@ declare
   v_feed text[];
   v_base int;
   v_pedidos int;
+  v_cancelados int;
 begin
   if p_run_id is null or jsonb_typeof(p_items) is distinct from 'array' then
     raise exception 'fn_spot_catalog_deactivate_absent: p_run_id e p_items (array) sao obrigatorios';
@@ -77,6 +121,12 @@ begin
   if cardinality(v_feed) = 0 or cardinality(v_feed) < ceil(v_base * p_min_ratio) then
     return jsonb_build_object('skipped', 'feed_truncado', 'feed_refs', cardinality(v_feed), 'base_refs', v_base);
   end if;
+
+  update public.product_deactivation_requests
+     set status = 'cancelled', updated_at = now(), notes = concat_ws(' ', notes, 'Voltou ao catálogo da SPOT.')
+   where supplier_id = v_sup and status = 'pending' and requested_by_name = 'sistema (coleta SPOT)'
+     and supplier_reference = any (v_feed);
+  get diagnostics v_cancelados = row_count;
 
   with pedidos as (
     insert into public.product_deactivation_requests
@@ -97,13 +147,13 @@ begin
     returning 1
   )
   select count(*) into v_pedidos from registro;
-  return jsonb_build_object('pedidos', v_pedidos, 'feed_refs', cardinality(v_feed), 'base_refs', v_base);
+  return jsonb_build_object('pedidos', v_pedidos, 'cancelados', v_cancelados, 'feed_refs', cardinality(v_feed), 'base_refs', v_base);
 end;
 $$;
 comment on function public.fn_spot_catalog_deactivate_absent(uuid, jsonb, numeric) is
   'Produto SPOT que saiu do catalogo vira pedido de desativacao para uma pessoa decidir. Nao desativa nada.';
 
-create or replace function public.fn_spot_catalog_collect_harvest(p_promote integer default 400)
+create or replace function public.fn_spot_catalog_collect_harvest(p_promote integer default 100)
 returns jsonb
 language plpgsql
 security definer
@@ -179,8 +229,7 @@ begin
       continue;
     end;
     begin
-      insert into public.spot_catalog_collect_log (run_id, phase, status, finished_at, result)
-      values (r.run_id, 'promote', 'ok', now(), public.fn_spot_catalog_promote_pending(p_promote));
+      perform public.fn_spot_catalog_promote_logged(r.run_id, p_promote);
       insert into public.spot_catalog_collect_log (run_id, phase, status, finished_at, result)
       values (r.run_id, 'absent', 'ok', now(), public.fn_spot_catalog_deactivate_absent(r.run_id, v_itens, 0.9));
     exception when others then
@@ -211,7 +260,7 @@ do $$
 declare
   v_f text;
 begin
-  foreach v_f in array array['fn_spot_catalog_collect_dispatch(boolean)', 'fn_spot_catalog_collect_harvest(integer)',
+  foreach v_f in array array['fn_spot_catalog_promote_logged(uuid, integer)', 'fn_spot_catalog_collect_dispatch(boolean)', 'fn_spot_catalog_collect_harvest(integer)',
                              'fn_spot_catalog_deactivate_absent(uuid, jsonb, numeric)',
                              'fn_spot_catalog_collect_sync(boolean, integer)'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', v_f);
