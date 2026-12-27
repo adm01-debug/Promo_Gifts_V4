@@ -63,9 +63,7 @@ export const WEBHOOK_EVENTS_CATALOG: WebhookEventGroup[] = [
   {
     category: 'kit',
     label: 'Kits',
-    events: [
-      { key: 'kit.created', label: 'Criado', description: 'Novo kit personalizado salvo' },
-    ],
+    events: [{ key: 'kit.created', label: 'Criado', description: 'Novo kit personalizado salvo' }],
   },
 ];
 
