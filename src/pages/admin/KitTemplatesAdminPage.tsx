@@ -1,71 +1,51 @@
 /**
- * Admin: gerenciar templates de kits sugeridos pelo sistema.
+ * Admin: kits em destaque (vitrine do Kit Maker e aba "Sugeridos").
  */
 import { useMemo, useState } from 'react';
-import { Plus, Pencil, Trash2, EyeOff, Eye, Loader2, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  EyeOff,
+  Loader2,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+  Wrench,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { kitCoverOptions } from '@/components/admin/kit-templates/KitTemplateCoverPicker';
+import {
+  emptyKitTemplateForm,
+  KitTemplateEditorDialog,
+  type KitTemplateForm,
+} from '@/components/admin/kit-templates/KitTemplateEditorDialog';
+import { BLANK_SOURCE } from '@/components/admin/kit-templates/KitTemplateSourcePicker';
+import { useAuth } from '@/contexts/AuthContext';
+import { useKitSourceKits } from '@/hooks/admin/useKitSourceKits';
+import { buildTemplateContent } from '@/lib/kit-builder/template-showcase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useAdminKitTemplates } from '@/hooks/admin';
 import type { KitTemplateRow } from '@/hooks/kit-builder';
 import { formatCurrency } from '@/lib/kit-builder';
 import { cn } from '@/lib/utils';
-import {
-  getKitTemplateIcon,
-  KIT_TEMPLATE_ICON_NAMES,
-} from '@/components/kit-library/kit-template-icons';
+import { getKitTemplateIcon } from '@/components/kit-library/kit-template-icons';
 
-const PRESET_COLORS = [
-  '#3B82F6',
-  '#8B5CF6',
-  '#EC4899',
-  '#EF4444',
-  '#F59E0B',
-  '#10B981',
-  '#22C55E',
-  '#6366F1',
-];
-interface FormState {
-  id?: string;
-  name: string;
-  description: string;
-  category: string;
-  color: string;
-  icon: string;
-  tag: string;
-  total_price: number;
-  is_active: boolean;
-}
-
-const emptyForm: FormState = {
-  name: '',
-  description: '',
-  category: 'Geral',
-  color: '#3B82F6',
-  icon: 'Package',
-  tag: '',
-  total_price: 0,
-  is_active: true,
-};
+const hasContent = (t: KitTemplateRow) => Boolean(t.box_data || t.items_data?.length);
 
 export default function KitTemplatesAdminPage() {
-  const { templates, isLoading, upsert, isUpserting, remove, toggleActive } =
+  const { templates, isLoading, upsert, isUpserting, remove, toggleActive, canReorder, saveOrder } =
     useAdminKitTemplates();
-  const [editing, setEditing] = useState<FormState | null>(null);
+  const navigate = useNavigate();
+  const { user, isAdmin } = useAuth();
+  const [editing, setEditing] = useState<KitTemplateForm | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -77,7 +57,15 @@ export default function KitTemplatesAdminPage() {
     );
   }, [templates, search]);
 
-  const openCreate = () => setEditing({ ...emptyForm });
+  const sourceKits = useKitSourceKits(!!editing && !editing.id);
+  const categories = [...new Set(templates.map((t) => t.category))].sort();
+  const editedRow = templates.find((t) => t.id === editing?.id);
+  const coverOptions = kitCoverOptions(
+    editing?.content?.box_data ?? editedRow?.box_data,
+    editing?.content?.items_data ?? editedRow?.items_data,
+  );
+
+  const openCreate = () => setEditing({ ...emptyKitTemplateForm });
   const openEdit = (t: KitTemplateRow) =>
     setEditing({
       id: t.id,
@@ -89,11 +77,51 @@ export default function KitTemplatesAdminPage() {
       tag: t.tag ?? '',
       total_price: Number(t.total_price),
       is_active: t.is_active,
+      cover_image_url: t.cover_image_url ?? '',
+      source: BLANK_SOURCE,
     });
 
-  const handleSave = async () => {
+  const applySource = (source: string) => {
+    const [kind, id] = source.split(':');
+    const origin =
+      kind === 'kit'
+        ? sourceKits.data?.find((k) => k.id === id)
+        : templates.find((t) => t.id === id);
+    if (!origin) {
+      setEditing({ ...emptyKitTemplateForm });
+      return;
+    }
+    const content = buildTemplateContent(origin);
+    if (!content) {
+      toast.error('Este kit está incompleto e não pode virar destaque.');
+      return;
+    }
+    setEditing({
+      ...emptyKitTemplateForm,
+      source,
+      is_active: true,
+      name: kind === 'tpl' ? `${origin.name ?? 'Kit'} (cópia)` : (origin.name ?? ''),
+      description: origin.description ?? '',
+      color: origin.color ?? emptyKitTemplateForm.color,
+      icon: origin.icon ?? emptyKitTemplateForm.icon,
+      tag: origin.tag ?? '',
+      category: 'category' in origin ? String(origin.category) : emptyKitTemplateForm.category,
+      total_price: content.total_price,
+      content: { ...content, volume_usage_percent: Number(origin.volume_usage_percent ?? 0) },
+    });
+  };
+
+  const move = (index: number, offset: -1 | 1) => {
+    const ids = templates.map((t) => t.id);
+    const [moved] = ids.splice(index, 1);
+    if (!moved || !user) return;
+    ids.splice(index + offset, 0, moved);
+    saveOrder({ ids, userId: user.id });
+  };
+
+  const handleSave = async (openBuilder = false) => {
     if (!editing) return;
-    await upsert({
+    const id = await upsert({
       id: editing.id,
       name: editing.name,
       description: editing.description || null,
@@ -103,16 +131,18 @@ export default function KitTemplatesAdminPage() {
       tag: editing.tag || null,
       total_price: Number(editing.total_price) || 0,
       is_active: editing.is_active,
-      ...(editing.id ? {} : { items_data: [], personalization_data: {} }),
+      cover_image_url: editing.cover_image_url.trim() || null,
+      ...(editing.id ? {} : (editing.content ?? { items_data: [], personalization_data: {} })),
     });
     setEditing(null);
+    if (openBuilder) navigate(`/montar-kit?template=${id}`);
   };
 
   return (
     <>
       <PageSEO
-        title="Templates de Kits"
-        description="Gestão de templates sugeridos pelo sistema."
+        title="Kits em destaque"
+        description="Gestão dos kits em destaque do Kit Maker."
         path="/admin/kit-templates"
         noIndex
       />
@@ -123,20 +153,20 @@ export default function KitTemplatesAdminPage() {
               data-testid="page-title-kit-templates"
               className="flex items-center gap-2 font-display text-3xl font-bold tracking-tight"
             >
-              <Sparkles className="h-7 w-7 text-primary" /> Templates de Kits
+              <Sparkles className="h-7 w-7 text-primary" /> Kits em destaque
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Crie e mantenha o banco de kits sugeridos disponíveis para todos os vendedores.
+              Os kits ativos aparecem, nesta ordem, na vitrine do Kit Maker e em "Sugeridos".
             </p>
           </div>
           <Button onClick={openCreate} className="gap-2">
-            <Plus className="h-4 w-4" /> Novo template
+            <Plus className="h-4 w-4" /> Novo destaque
           </Button>
         </div>
 
         <Input
-        aria-label="Buscar template"
-          placeholder="Buscar template…"
+          aria-label="Buscar destaque"
+          placeholder="Buscar por nome ou categoria…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-md"
@@ -149,17 +179,30 @@ export default function KitTemplatesAdminPage() {
         ) : filtered.length === 0 ? (
           <Card>
             <CardContent className="py-16 text-center text-muted-foreground">
-              Nenhum template cadastrado.
+              {search ? 'Nenhum kit em destaque encontrado.' : 'Nenhum kit em destaque cadastrado.'}
             </CardContent>
           </Card>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((t) => {
+            {filtered.map((t, index) => {
               const Icon = getKitTemplateIcon(t.icon);
               return (
                 <Card key={t.id} className={cn('overflow-hidden', !t.is_active && 'opacity-60')}>
                   <div className="h-1.5 w-full" style={{ background: t.color }} />
                   <CardContent className="space-y-3 p-4">
+                    {t.cover_image_url && (
+                      <img
+                        src={t.cover_image_url}
+                        alt={`Capa de ${t.name}`}
+                        className="h-32 w-full rounded-md object-cover"
+                        loading="lazy"
+                      />
+                    )}
+                    {!hasContent(t) && (
+                      <p role="status" className="text-xs text-warning">
+                        Sem itens: não aparece para os vendedores.
+                      </p>
+                    )}
                     <div className="flex items-start gap-3">
                       <div
                         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border"
@@ -196,6 +239,39 @@ export default function KitTemplatesAdminPage() {
                         <p className="text-[10px] text-muted-foreground">{t.usage_count} uso(s)</p>
                       </div>
                       <div className="flex items-center gap-1">
+                        {isAdmin && !search.trim() && (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              disabled={!canReorder || index === 0}
+                              onClick={() => move(index, -1)}
+                              aria-label={`Subir ${t.name}`}
+                            >
+                              <ChevronUp className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              disabled={!canReorder || index === filtered.length - 1}
+                              onClick={() => move(index, 1)}
+                              aria-label={`Descer ${t.name}`}
+                            >
+                              <ChevronDown className="h-4 w-4" />
+                            </Button>
+                          </>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => navigate(`/montar-kit?template=${t.id}`)}
+                          aria-label={`Montar itens de ${t.name}`}
+                        >
+                          <Wrench className="h-4 w-4" />
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"
@@ -236,134 +312,27 @@ export default function KitTemplatesAdminPage() {
           </div>
         )}
 
-        {/* Editor */}
-        <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-          <DialogContent className="max-w-xl">
-            <DialogHeader>
-              <DialogTitle>{editing?.id ? 'Editar template' : 'Novo template'}</DialogTitle>
-              <DialogDescription>
-                Os dados detalhados (caixa e itens) podem ser preenchidos depois clonando o template
-                e editando como kit normal.
-              </DialogDescription>
-            </DialogHeader>
-            {editing && (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="col-span-2 space-y-1.5">
-                    <Label htmlFor="tpl-name">Nome</Label>
-                    <Input
-                      id="tpl-name"
-                      value={editing.name}
-                      onChange={(e) => setEditing({ ...editing, name: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="tpl-cat">Categoria</Label>
-                    <Input
-                      id="tpl-cat"
-                      value={editing.category}
-                      onChange={(e) => setEditing({ ...editing, category: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="tpl-tag">Etiqueta</Label>
-                    <Input
-                      id="tpl-tag"
-                      value={editing.tag}
-                      onChange={(e) => setEditing({ ...editing, tag: e.target.value })}
-                    />
-                  </div>
-                  <div className="col-span-2 space-y-1.5">
-                    <Label htmlFor="tpl-desc">Descrição</Label>
-                    <Textarea
-                      id="tpl-desc"
-                      value={editing.description}
-                      onChange={(e) => setEditing({ ...editing, description: e.target.value })}
-                      rows={3}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="tpl-price">Preço total estimado</Label>
-                    <Input
-                      id="tpl-price"
-                      type="number"
-                      step="0.01"
-                      value={editing.total_price}
-                      onChange={(e) =>
-                        setEditing({ ...editing, total_price: Number(e.target.value) })
-                      }
-                    />
-                  </div>
-                  <div className="flex flex-col space-y-1.5">
-                    <Label>Ativo</Label>
-                    <div className="flex h-10 items-center">
-                      <Switch
-                        checked={editing.is_active}
-                        onCheckedChange={(v) => setEditing({ ...editing, is_active: v })}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Cor</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {PRESET_COLORS.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        aria-label={c}
-                        onClick={() => setEditing({ ...editing, color: c })}
-                        className={cn(
-                          'h-7 w-7 rounded-full border-2',
-                          editing.color === c
-                            ? 'border-foreground ring-2 ring-primary/30'
-                            : 'border-border',
-                        )}
-                        style={{ background: c }}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Ícone</Label>
-                  <div className="grid grid-cols-6 gap-2">
-                    {KIT_TEMPLATE_ICON_NAMES.map((name) => {
-                      const Cmp = getKitTemplateIcon(name);
-                      const active = editing.icon === name;
-                      return (
-                        <button
-                          key={name}
-                          type="button"
-                          aria-label={name}
-                          onClick={() => setEditing({ ...editing, icon: name })}
-                          className={cn(
-                            'flex h-9 items-center justify-center rounded-md border',
-                            active
-                              ? 'border-primary bg-primary/10 text-primary'
-                              : 'border-border hover:bg-muted',
-                          )}
-                        >
-                          <Cmp className="h-4 w-4" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setEditing(null)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleSave} disabled={isUpserting || !editing?.name}>
-                {isUpserting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Salvar
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        {editing && (
+          <KitTemplateEditorDialog
+            editing={editing}
+            setEditing={setEditing}
+            categories={categories}
+            coverOptions={coverOptions}
+            kitSources={(sourceKits.data ?? []).map((k) => ({
+              value: `kit:${k.id}`,
+              label: k.name || 'Kit sem nome',
+            }))}
+            templateSources={templates
+              .filter(hasContent)
+              .map((t) => ({ value: `tpl:${t.id}`, label: t.name }))}
+            sourceError={sourceKits.isError}
+            onSourceChange={applySource}
+            isSaving={isUpserting}
+            onSave={(openBuilder) => {
+              handleSave(openBuilder).catch(() => undefined);
+            }}
+          />
+        )}
 
         {/* Delete */}
         <ConfirmDialog

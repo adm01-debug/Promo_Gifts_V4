@@ -26,6 +26,7 @@ import { KitLibraryStats } from '@/components/kit-library/KitLibraryStats';
 import { KitComparisonDialog, toComparisonKit } from '@/components/kit-builder/KitComparisonDialog';
 import { KitCompareBar, nextCompareSelection } from '@/components/kit-library/KitCompareBar';
 import { SharedKitsPanel, SharedKitsTab } from '@/components/kit-library/SharedKitsPanel';
+import { SeeTemplatesButton, SuggestedKitsTab } from '@/components/kit-library/SuggestedKitsEntry';
 import { getItemsCount, templateToCard } from '@/lib/kit-library/templateToCard';
 import {
   useCustomKitPersistence,
@@ -230,6 +231,8 @@ export default function KitLibraryPage() {
     cloneTemplate,
     isCloning,
   } = useKitTemplates();
+  // Sem destaque ativo a aba "Sugeridos" some (carregando ou com erro, ela fica).
+  const hasSuggested = loadingTemplates || !!templatesError || templates.length > 0;
   const mineError = mineQueryError ? sanitizeError(mineQueryError) : null;
 
   // Mutations
@@ -528,10 +531,7 @@ export default function KitLibraryPage() {
             <Library className="h-4 w-4" /> Meus Kits
             <span className="ml-1 text-[10px] opacity-60">({myKits.length})</span>
           </TabsTrigger>
-          <TabsTrigger value="suggested" className="gap-2">
-            <Sparkles className="h-4 w-4" /> Sugeridos
-            <span className="ml-1 text-[10px] opacity-60">({templates.length})</span>
-          </TabsTrigger>
+          {hasSuggested && <SuggestedKitsTab count={templates.length} />}
           <TabsTrigger value="favorites" className="gap-2">
             <Star className="h-4 w-4" /> Favoritos
             <span className="ml-1 text-[10px] opacity-60">
@@ -565,9 +565,7 @@ export default function KitLibraryPage() {
                   <Button onClick={() => navigate('/montar-kit')} className="gap-2">
                     <Plus className="h-4 w-4" /> Montar kit
                   </Button>
-                  <Button variant="outline" onClick={() => setTab('suggested')} className="gap-2">
-                    <Sparkles className="h-4 w-4" /> Ver templates
-                  </Button>
+                  {hasSuggested && <SeeTemplatesButton onClick={() => setTab('suggested')} />}
                 </div>
               }
             />

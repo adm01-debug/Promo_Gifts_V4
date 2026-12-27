@@ -180,10 +180,10 @@ export const adminGroup: NavGroup = {
     },
     {
       icon: Boxes,
-      label: 'Templates de Kits',
+      label: 'Kits em Destaque',
       href: '/admin/kit-templates',
       adminOnly: true,
-      tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
+      tooltip: 'Escolha os kits que aparecem na vitrine do Kit Maker e em "Sugeridos".',
     },
     {
       icon: Percent,

@@ -311,7 +311,7 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
   {
     path: '/admin/kit-templates',
-    label: 'Templates de Kit',
+    label: 'Kits em destaque',
     guard: 'AdminRoute',
     role: 'admin',
     mfaAal2: true,
