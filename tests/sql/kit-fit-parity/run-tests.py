@@ -56,11 +56,18 @@ def main() -> int:
         print(started.stderr, file=sys.stderr)
         return 1
     try:
-        for _ in range(60):
-            ready = docker('exec', name, 'pg_isready', '-U', 'postgres', '-d', 'parity')
-            if ready.returncode == 0:
-                break
-            subprocess.run(['sleep', '1'])
+        # GUARD: espera o initdb terminar. pg_isready responde no servidor
+        # TEMPORARIO do initdb, que o entrypoint derruba logo depois; migrar
+        # nesse instante pega "database system is shutting down".
+        marker = 'PostgreSQL init process complete; ready for start up.'
+        for _ in range(120):
+            logs = docker('logs', name)
+            if marker in logs.stdout + logs.stderr:
+                probe = docker('exec', name, 'psql', '-X', '-q', '-A', '-t',
+                               '-U', 'postgres', '-d', 'parity', '-c', 'SELECT 1')
+                if probe.returncode == 0 and probe.stdout.strip() == '1':
+                    break
+            subprocess.run(['sleep', '0.5'])
         else:
             print(docker('logs', name).stdout, file=sys.stderr)
             return 1

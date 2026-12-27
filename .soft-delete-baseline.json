@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T20:10:50.139Z",
+  "generatedAt": "2026-12-26T06:54:47.944Z",
   "description": "Tabelas criadas em migration sem coluna deleted_at/archived_at e sem marcação soft-delete-exempt (política em docs/db/POLITICA_SOFT_DELETE.md).",
   "tablesWithoutSoftDelete": 599,
   "counts": {

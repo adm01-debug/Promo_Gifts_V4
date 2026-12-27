@@ -4912,6 +4912,42 @@
         "manual"
       ],
       "reason": "Gerador one-off da carga R1 (PR 2 — proposta não aprovada em 13/12); o modo --check compara o SQL versionado com o doc 21 e não tem gatilho automático por decisão registrada. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "promo-tarefas-vendor",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "manual": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Reprova edicao local da copia vendor do promo-tarefas recalculando o hash de cada pasta contra .promo-tarefas.lock. A copia so muda por vendor-sync a partir de adm01-debug/promo-tarefas; roda sob demanda depois de receber uma copia nova. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "replay-migration-chain",
+      "kind": "legacy",
+      "files": [
+        "scripts/replay-migration-chain/bootstrap.sql",
+        "scripts/replay-migration-chain/chain.py",
+        "scripts/replay-migration-chain/extra.sql",
+        "scripts/replay-migration-chain/paths.py",
+        "scripts/replay-migration-chain/rebuild.py",
+        "scripts/replay-migration-chain/start-cluster.sh",
+        "scripts/replay-migration-chain/supply.py",
+        "scripts/replay-migration-chain/truth.py"
+      ],
+      "manual": [
+        "bash",
+        "scripts/replay-migration-chain/start-cluster.sh"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "replay local da cadeia de migrations em cluster descartavel; sem chamador no repo, uso manual"
     }
   ],
   "ci": [

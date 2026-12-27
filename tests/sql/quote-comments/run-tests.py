@@ -80,13 +80,22 @@ def run_cases(name: str, output: Path) -> int:
             prefix += f"SELECT set_config('request.jwt.claim.sub','{uid}',false);\n"
         return docker('exec', '-i', NAME, 'psql', '-X', '-q', '-A', '-t', '-U', 'postgres',
                       '-v', 'ON_ERROR_STOP=1', input=prefix + body)
-    deadline = time.monotonic() + 30
+    # GUARD: o entrypoint sobe um servidor TEMPORARIO durante o initdb e o derruba
+    # logo depois; pg_isready responde nele e o psql seguinte pega "database system
+    # is shutting down". Espera o marcador de conclusao e uma query real antes de
+    # aplicar qualquer SQL (mesmo padrao de tests/sql/kit-quote/run-tests.py).
+    marker = 'PostgreSQL init process complete; ready for start up.'
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
-        if docker('exec', NAME, 'pg_isready', '-U', 'postgres').returncode == 0:
-            break
+        logs = docker('logs', NAME)
+        if marker in logs.stdout + logs.stderr:
+            probe = docker('exec', NAME, 'psql', '-X', '-q', '-A', '-t',
+                           '-U', 'postgres', '-c', 'SELECT 1')
+            if probe.returncode == 0 and probe.stdout.strip() == '1':
+                break
         time.sleep(0.25)
     else:
-        raise RuntimeError('Disposable PostgreSQL did not become ready within 30 seconds.')
+        raise RuntimeError('Disposable PostgreSQL did not finish initialisation within 60 seconds.')
     for path in (HERE / 'fixture.sql', MIGRATION):
         result = sql('BEGIN;\n' + path.read_text() + '\nCOMMIT;')
         (OUTPUT / (path.name + '.log')).write_text(result.stdout + result.stderr)

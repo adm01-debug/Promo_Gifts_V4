@@ -4,13 +4,20 @@ import { Button } from '@/components/ui/button';
 import { Trash2, MapPin, Upload, RefreshCw, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { validarImagem } from '@/lib/security/file-validation';
 import type { PersonalizationArea } from './MultiAreaManager';
 
 // Regra única do logo do mockup (SVG fora: a edge generate-mockup rejeita SVG).
 // Mensagens idênticas às do arraste em MultiAreaManager.
 export const LOGO_ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const LOGO_ALLOWED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp'];
-export const LOGO_MAX_BYTES = 10 * 1024 * 1024;
+export const LOGO_MAX_MB = 10;
+export const LOGO_MAX_BYTES = LOGO_MAX_MB * 1024 * 1024;
+/** Allowlist do logo no formato que `validarImagem` espera (sem gif). */
+export const LOGO_FORMATOS = {
+  allowedExtensions: LOGO_ALLOWED_EXTENSIONS,
+  allowedMimeTypes: LOGO_ALLOWED_TYPES,
+};
 export const LOGO_FORMAT_ERROR = 'Formato não suportado. Use JPG, PNG ou WebP.';
 export const LOGO_SIZE_ERROR = 'Arquivo muito grande. Tamanho máximo: 10 MB.';
 
@@ -50,19 +57,25 @@ export const AreaCard = memo(
     onLogoRemove,
     onRemove,
   }: AreaCardProps) => {
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
       e.stopPropagation();
-      const file = e.target.files?.[0];
+      const input = e.target;
+      const file = input.files?.[0];
       if (file) {
         const invalid = validateLogoFile(file);
         if (invalid) {
           toast.error(invalid);
         } else {
-          onLogoUpload(file);
+          const { valid, error } = await validarImagem(file, LOGO_MAX_MB, LOGO_FORMATOS);
+          if (!valid) {
+            toast.error(error || LOGO_FORMAT_ERROR);
+          } else {
+            onLogoUpload(file);
+          }
         }
       }
       // Reset input so the same file can be re-selected
-      e.target.value = '';
+      input.value = '';
     };
 
     return (

@@ -3,8 +3,6 @@
  * Segue os princípios de Imutabilidade e SRP (Single Responsibility Principle).
  */
 
-import { roundMoney } from '@/lib/money';
-
 export interface QuoteItemCalculationParams {
   quantity: number;
   unitPrice: number;
@@ -16,7 +14,7 @@ export interface QuoteItemCalculationParams {
  */
 export const round2 = (n: number | null | undefined): number => {
   const v = typeof n === 'number' && Number.isFinite(n) ? n : 0;
-  return roundMoney(v);
+  return Math.round((v + Number.EPSILON) * 100) / 100;
 };
 
 /**

@@ -57,6 +57,8 @@ export interface AuthzEntry {
 export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // ---------------- Públicas por design ----------------
   "cors-audit": { category: "dev", rationale: "Auditoria CORS — dev only via shared-authorize" },
+  "eventos-inbox": { category: "public", rationale: "Receptor do barramento de eventos - assinatura HMAC, recusa POST sem assinatura valida", enforcedBy: "custom", skipAnonBypassTest: true },
+  "eventos-despachante": { category: "public", rationale: "Despachante do barramento de eventos - chamado por cron, autentica por segredo compartilhado", enforcedBy: "custom", skipAnonBypassTest: true },
   "image-proxy": { category: "public", rationale: "Proxy de imagens (anti-hotlink CDN externos)" },
   "cnpj-lookup": { category: "public", rationale: "Lookup CNPJ via API pública" },
   "health-check": { category: "public", rationale: "Health endpoint para uptime monitors" },

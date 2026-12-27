@@ -188,6 +188,14 @@ function deriveStatus(signals: CloudStatusSnapshot['signals']): CloudStatus {
     consecutiveFailures = 0;
     return 'healthy';
   }
+  // REST caindo atinge o catalogo do vendedor: sem categorias/produtos a tela
+  // fica vazia. Nesse caso o status precisa ser critico (banner visivel para
+  // todos), nao 'warming' (que so renderiza para devs). O 'warming' fica
+  // reservado a auth/bridge, que nao bloqueiam o catalogo.
+  if (!signals.rest.ok && okCount === 2) {
+    consecutiveFailures = 0;
+    return 'degraded';
+  }
   if (okCount === 2) {
     consecutiveFailures = 0;
     return 'warming';

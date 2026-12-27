@@ -273,7 +273,10 @@ function EmptyState({
   description: string;
 }) {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-16 text-center">
+    <div
+      className="mx-auto flex max-w-md flex-col items-center gap-3 px-6 py-16 text-center"
+      data-testid="app-not-found"
+    >
       {icon}
       <h1 className="text-lg font-semibold">{title}</h1>
       <p className="text-sm text-muted-foreground">{description}</p>

@@ -4,16 +4,9 @@ import * as OTPAuth from 'npm:otpauth@9.3.5';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
-import { z } from '../_shared/zod-validate.ts';
-
-// Tipos do body — falha de schema cai no mesmo 400 'Action desconhecida'
-// do fluxo atual (body vazio), preservando o contrato de erro.
-const bodySchema = z.object({
-  action: z.enum(['verify', 'disable']).optional(),
-  token: z.string().max(64).nullable().optional(),
-  target_user_id: z.string().uuid().optional(),
-  is_admin_bypass: z.boolean().optional(),
-}).passthrough();
+import { Verify2faTokenBodySchema } from '../_shared/contracts/schemas/verify-2fa-token.ts';
+import { compatErrorResponse, parseJsonBody } from '../_shared/contracts/legacy-compat.ts';
+import { zodErrorToFieldIssues } from '../_shared/contracts/errors.ts';
 
 /**
  * Edge Function: verify-2fa-token
@@ -73,22 +66,26 @@ Deno.serve(async (req: Request) => {
   }
 
   // Parse body
-  let body: Record<string, unknown>;
-  try {
-    const parsed = await req.json();
-    // Guard against non-object bodies (null, array, string, number) — any of
-    // these would throw when we do `body.action` below.
-    body = (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed))
-      ? (parsed as Record<string, unknown>)
-      : {};
-    if (!bodySchema.safeParse(body).success) body = {};
-  } catch {
-    return json({ success: false, error: 'Body JSON invalido' }, 400);
+  const read = parseJsonBody(await req.text().catch(() => ''));
+  if (!read.ok) {
+    return compatErrorResponse(read.code, corsHeaders, {
+      success: false, error: 'Body JSON invalido',
+    }, [], 'Body JSON inválido');
   }
+  const parsedBody = Verify2faTokenBodySchema.safeParse(read.body);
+  if (!parsedBody.success) {
+    return compatErrorResponse(
+      'validation_failed', corsHeaders,
+      { success: false, error: 'Dados invalidos' },
+      zodErrorToFieldIssues(parsedBody.error),
+      'Dados inválidos',
+    );
+  }
+  const body = parsedBody.data;
 
-  const action        = body.action as string | undefined;
-  const token         = body.token as string | undefined;
-  const targetUserId  = body.target_user_id as string | undefined;
+  const action        = body.action;
+  const token         = body.token ?? undefined;
+  const targetUserId  = body.target_user_id;
   const isAdminBypass = body.is_admin_bypass === true;
   const effectiveUserId = targetUserId || user.id;
 
@@ -200,7 +197,8 @@ Deno.serve(async (req: Request) => {
     return json({ success: true });
   }
 
-  return json({ success: false, error: `Action desconhecida: ${action}` }, 400);
+  // Inalcançável: o schema só aceita 'verify' e 'disable'.
+  return json({ success: false, error: 'Action desconhecida' }, 400);
 });
 
 /**

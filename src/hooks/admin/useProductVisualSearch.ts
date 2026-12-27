@@ -16,9 +16,18 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { supabase } from '@/integrations/supabase/client';
+import { validarImagem } from '@/lib/security/file-validation';
 
 /** Teto do contrato da edge function (`imageBase64.max(10_000_000)`). */
 export const MAX_BASE64_CHARS = 10_000_000;
+
+/**
+ * Teto do arquivo, em MiB, que cabe nesse contrato: o data URL tem ~4/3 do
+ * tamanho do arquivo, então 10M chars ≈ 7,15 MiB. 7,15 MiB vira ~10,0M chars e
+ * ainda entra — é o mesmo limite que a mensagem de erro promete. Arredondar
+ * para 7 recusaria fotos que a tela aceitava antes.
+ */
+const MAX_FILE_MB = 7.15;
 
 export type MatchType = 'exact_hash' | 'keyword' | 'visual_similar';
 
@@ -128,9 +137,14 @@ export function useProductVisualSearch() {
   return useMutation({
     mutationKey: ['product-visual-search'],
     mutationFn: async (file: File): Promise<VisualSearchResult> => {
+      const { valid, error: erroArquivo } = await validarImagem(file, MAX_FILE_MB);
+      if (!valid) throw new Error(erroArquivo || 'Arquivo inválido');
+
+      // Rede de segurança do contrato da função: com MAX_FILE_MB este teto não
+      // é alcançado, mas segue aqui caso o limite de arquivo mude.
       const imageBase64 = await lerArquivoComoBase64(file);
       if (imageBase64.length > MAX_BASE64_CHARS) {
-        throw new Error('Imagem grande demais (limite ~7 MB). Use uma foto menor.');
+        throw new Error('Imagem grande demais (limite ~7,15 MB). Use uma foto menor.');
       }
 
       const { data, error } = await supabase.functions.invoke('product-visual-search', {

@@ -193,6 +193,7 @@ export const DiscountApprovalsPage = lazyWithRetry(
   () => import('@/pages/admin/DiscountApprovalsPage'),
 );
 export const RlsDenialsAdminPage = lazyWithRetry(() => import('@/pages/admin/RlsDenialsAdminPage'));
+export const MfaPendenciasPage = lazyWithRetry(() => import('@/pages/admin/MfaPendenciasPage'));
 export const OwnershipAuditAdminPage = lazyWithRetry(
   () => import('@/pages/admin/OwnershipAuditAdminPage'),
 );
@@ -257,6 +258,10 @@ export const PublicQuoteApprovalPage = lazyWithRetry(
   () => import('@/pages/quotes/PublicQuoteApprovalPage'),
 );
 // Kit compartilhado por token (/kit/:token) — sem login, só leitura.
+export const AdminPortaoPublicacaoPage = lazyWithRetry(
+  () => import('@/pages/admin/AdminPortaoPublicacaoPage'),
+);
+
 export const PublicKitPage = lazyWithRetry(() => import('@/pages/kits/PublicKitPage'));
 export const PublicCollectionPage = lazyWithRetry(
   () => import('@/pages/collections/PublicCollectionPage'),

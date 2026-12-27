@@ -7,6 +7,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { validarImagem } from '@/lib/security/file-validation';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAriaLive } from '@/components/a11y';
@@ -16,10 +17,7 @@ import type { ScenePrompt } from '@/components/magic-up/PromptBank';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';
 import { useMagicUpGeneration } from '@/hooks/intelligence/useMagicUpGeneration';
 import { listFailedBatchLabels, summarizeBatchOutcome } from '@/lib/magic-up/batch-outcome';
-import {
-  brandKitSyncKey,
-  buildBrandKitFromClient,
-} from '@/hooks/intelligence/magicUpBrandKitSync';
+import { brandKitSyncKey, buildBrandKitFromClient } from '@/hooks/intelligence/magicUpBrandKitSync';
 import {
   DEFAULT_BRAND_KIT,
   DEFAULT_BRIEF,
@@ -698,7 +696,9 @@ CENÁRIO: ${effectivePrompt}`;
               : queued,
           ),
         );
-        announceStatus(ok ? `Variação gerada: ${variant.label}` : `Falha na variação: ${variant.label}`);
+        announceStatus(
+          ok ? `Variação gerada: ${variant.label}` : `Falha na variação: ${variant.label}`,
+        );
       }
       const outcome = summarizeBatchOutcome(labels, results);
       if (outcome.kind === 'success') {
@@ -731,15 +731,12 @@ CENÁRIO: ${effectivePrompt}`;
   );
 
   // ─── Handlers ──────────────────────────────────────────────────
-  const handleLogoUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Selecione uma imagem válida');
-      return;
-    }
-    if (file.size > 10 * 1024 * 1024) {
-      toast.error('Imagem muito grande (máx. 10MB)');
+    const { valid, error } = await validarImagem(file, 10);
+    if (!valid) {
+      toast.error(error || 'Arquivo inválido');
       return;
     }
     setLogoUploading(true);

@@ -119,6 +119,8 @@ interface SellerCartContextType {
   activeCart: SellerCart | null;
   activeCartId: string | null;
   isLoading: boolean;
+  /** true quando a query de carrinhos falhou (REST fora, 503, etc.) */
+  isError: boolean;
   totalItems: number;
   canCreateCart: boolean;
 
@@ -168,6 +170,7 @@ export function SellerCartProvider({ children }: { children: ReactNode }) {
   const {
     carts,
     isLoading,
+    isError,
     totalItems,
     canCreateCart,
     createCart: createCartMutation,
@@ -694,6 +697,7 @@ export function SellerCartProvider({ children }: { children: ReactNode }) {
       activeCart,
       activeCartId: resolvedActiveCartId,
       isLoading,
+      isError,
       totalItems,
       canCreateCart,
       setActiveCartId,
@@ -723,6 +727,7 @@ export function SellerCartProvider({ children }: { children: ReactNode }) {
       activeCart,
       resolvedActiveCartId,
       isLoading,
+      isError,
       totalItems,
       canCreateCart,
       setActiveCartId,

@@ -390,6 +390,11 @@ export const Sel = {
     toast: "[data-sonner-toast]",
     errorBanner: TID("app-error-banner"),
     notFound: TID("app-not-found"),
+    /** Banner de erro acionavel. O /auth usa app-access-denied para o aviso de
+     *  sessao/permissao (contrato de guard, nao e erro de backend), entao os P0
+     *  que exigem um erro acionavel contam os dois: um desvio por falta de
+     *  sessao tambem e' um estado visivel e acionavel, nunca tela muda. */
+    errorOrDenied: `${TID("app-error-banner")}, ${TID("app-access-denied")}`,
     accessDenied: TID("app-access-denied"),
     header: TID("app-header"),
     layout: {
