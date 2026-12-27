@@ -89,7 +89,7 @@ describe('componentes prontos continuam montados', () => {
     // O fallback do rótulo não pode voltar a um número solto: a validade
     // padrão é fonte única em `src/lib/quotes/validity.ts`.
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toContain('quoteValidityDays()');
     expect(hook).not.toContain("'30 dias'");
   });
 });
@@ -129,7 +129,7 @@ describe('portal público de aprovação de orçamento continua ligado', () => {
     // O fallback do rótulo não pode voltar a um número solto: a validade
     // padrão é fonte única em `src/lib/quotes/validity.ts`.
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toContain('quoteValidityDays()');
     expect(hook).not.toContain("'30 dias'");
   });
 
@@ -143,7 +143,7 @@ describe('portal público de aprovação de orçamento continua ligado', () => {
     // O fallback do rótulo não pode voltar a um número solto: a validade
     // padrão é fonte única em `src/lib/quotes/validity.ts`.
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toContain('quoteValidityDays()');
     expect(hook).not.toContain("'30 dias'");
   });
 
@@ -157,7 +157,7 @@ describe('portal público de aprovação de orçamento continua ligado', () => {
     // O fallback do rótulo não pode voltar a um número solto: a validade
     // padrão é fonte única em `src/lib/quotes/validity.ts`.
     const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
+    expect(hook).toContain('quoteValidityDays()');
     expect(hook).not.toContain("'30 dias'");
   });
 });

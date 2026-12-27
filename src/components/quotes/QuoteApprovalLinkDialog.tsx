@@ -70,10 +70,9 @@ export function QuoteApprovalLinkDialog({
     void (async () => {
       // create_quote_approval_link vem da migration 20261206160000 (aplicada em
       // producao em 06/12/2026) e agora tem tipo em types.ts.
-      const { data, error: rpcError } = await callQuotesLifecycle<{ token?: string }>(
-        'create_quote_approval_link',
-        { _quote_id: quoteId },
-      );
+      const { data, error: rpcError } = await callQuotesLifecycle('create_quote_approval_link', {
+        _quote_id: quoteId,
+      });
       if (cancelado) return;
       if (rpcError) {
         setError(
