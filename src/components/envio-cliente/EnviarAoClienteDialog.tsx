@@ -99,7 +99,7 @@ export function EnviarAoClienteDialog({
   const situacao = useSituacaoEnvios(tipo, materialId, open);
 
   const indisponivel = situacao.data === null;
-  const impedimentos = new Map(
+  const impedimentos = new Map<CanalEnvio, string | null>(
     CANAIS.map((c) => [c, impedimentoDoCanal(c, contato, doVendedor.data)]),
   );
   const canais = marcados.filter((c) => !impedimentos.get(c)).sort();
@@ -252,7 +252,7 @@ export function EnviarAoClienteDialog({
                 accept="application/pdf"
                 disabled={enviando}
                 onChange={(e) => {
-                  setPdf(e.target.files?.item(0) ?? null);
+                  setPdf(e.target.files?.[0] ?? null);
                   setAviso(null);
                 }}
               />

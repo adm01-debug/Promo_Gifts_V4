@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { DropdownMenu, DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { DEFAULT_MAGAZINE_CONTENT, type Magazine } from '@/types/magazine';
 import { MagazinePublishedMenuItems } from '../components/MagazineRecipientActions';
 
@@ -38,6 +42,7 @@ const rascunho: Magazine = {
 function menu(pode: boolean, onSendPdf = vi.fn()) {
   render(
     <DropdownMenu open>
+      <DropdownMenuTrigger>menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <MagazinePublishedMenuItems
           magazine={rascunho}
