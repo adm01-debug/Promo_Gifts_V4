@@ -161,7 +161,7 @@ Fornecedor Asia → supplier_products_raw (Bronze) → normalização (Silver) �
 
 - **7 dias corridos.** O vendedor pode reduzir, nunca aumentar (`src/lib/quotes/validity.ts:10` e `:24`).
 - A trava no banco (`fn_quotes_max_validity`, migration `20270103100000`, linha 137 em diante) está
-  pendente de aplicação: hoje o limite é garantido só pela tela.
+  pendente de aplicação.
 
 ### Pedido mínimo (valor)
 
