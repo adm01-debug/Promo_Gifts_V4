@@ -93,7 +93,7 @@ export function useQuoteBuilderState() {
   const [conflictInfo, setConflictInfo] = useState<ConflictInfo | null>(null);
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
-  const [validityDays, setValidityDays] = useState(String(quoteValidityDays()));
+  const [validityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
   const [validUntil, setValidUntil] = useQuoteValidUntil();
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);

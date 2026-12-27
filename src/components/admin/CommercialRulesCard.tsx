@@ -1,4 +1,4 @@
-/** Parâmetros gerais do orçamento: desconto padrão, pedido mínimo e validade. */
+/** Parâmetros gerais do orçamento: desconto padrão e pedido mínimo. */
 import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
@@ -23,45 +23,38 @@ export function CommercialRulesCard() {
   const [percent, setPercent] = useState('');
   const [minValue, setMinValue] = useState('');
   const [mode, setMode] = useState<MinOrderMode>('avisar');
-  const [validity, setValidity] = useState('');
 
   useEffect(() => {
     if (!saved) return;
     setPercent(String(saved.defaultDiscountPercent));
     setMinValue(String(saved.minOrderValue));
     setMode(saved.minOrderMode);
-    setValidity(String(saved.validityDays));
   }, [saved]);
 
   const next = {
     defaultDiscountPercent: Number(percent),
     minOrderValue: Number(minValue),
     minOrderMode: mode,
-    validityDays: Number(validity),
   };
   const valid =
     percent.trim() !== '' &&
     minValue.trim() !== '' &&
     next.defaultDiscountPercent >= 0 &&
     next.defaultDiscountPercent <= 100 &&
-    next.minOrderValue >= 0 &&
-    Number.isInteger(next.validityDays) &&
-    next.validityDays >= 1 &&
-    next.validityDays <= 90;
+    next.minOrderValue >= 0;
   const dirty =
     !!saved &&
     (next.defaultDiscountPercent !== saved.defaultDiscountPercent ||
       next.minOrderValue !== saved.minOrderValue ||
-      next.minOrderMode !== saved.minOrderMode ||
-      next.validityDays !== saved.validityDays);
+      next.minOrderMode !== saved.minOrderMode);
 
   return (
     <Card data-testid="commercial-rules-card">
       <CardHeader>
         <CardTitle className="text-base">Regras gerais do orçamento</CardTitle>
         <CardDescription>
-          O desconto padrão vale para todo vendedor sem exceção própria. Na validade da proposta, o
-          vendedor pode reduzir o prazo, nunca aumentar.
+          O desconto padrão vale para todo vendedor sem exceção própria. A validade da proposta é de
+          7 dias; o vendedor pode reduzir, nunca aumentar.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -105,19 +98,6 @@ export function CommercialRulesCard() {
                 className="w-36"
                 value={minValue}
                 onChange={(e) => setMinValue(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="rules-validity">Validade da proposta (dias)</Label>
-              <Input
-                id="rules-validity"
-                type="number"
-                min={1}
-                max={90}
-                step={1}
-                className="w-32"
-                value={validity}
-                onChange={(e) => setValidity(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">

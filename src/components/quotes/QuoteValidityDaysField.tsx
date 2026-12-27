@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { addDays, format } from 'date-fns';
-import { useCommercialRules } from '@/hooks/quotes/useCommercialRules';
-import { quoteValidityOptions } from '@/lib/quotes/validity';
+import { MAX_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -41,8 +40,11 @@ export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFie
         <span className="mr-1">📅</span>Validade | Proposta
       </Label>
       <Select
-        value={acimaDoTeto ? String(max) : value}
-        onValueChange={(val) => choose(parseInt(val, 10) || 1)}
+        // rascunho antigo pode trazer 15 ou 30 dias; a data já vem cortada em 7
+        value={Number(value) > MAX_QUOTE_VALIDITY_DAYS ? String(MAX_QUOTE_VALIDITY_DAYS) : value}
+        onValueChange={(val) =>
+          onChange(val, format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'))
+        }
       >
         <SelectTrigger
           id="quote-validity-days"
@@ -51,11 +53,9 @@ export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFie
           <SelectValue placeholder="Selecione" />
         </SelectTrigger>
         <SelectContent>
-          {quoteValidityOptions(max).map((d) => (
-            <SelectItem key={d} value={String(d)}>
-              {d === 1 ? '1 dia' : `${d} dias`}
-            </SelectItem>
-          ))}
+          <SelectItem value="1">1 dia</SelectItem>
+          <SelectItem value="3">3 dias</SelectItem>
+          <SelectItem value="7">7 dias</SelectItem>
         </SelectContent>
       </Select>
     </div>

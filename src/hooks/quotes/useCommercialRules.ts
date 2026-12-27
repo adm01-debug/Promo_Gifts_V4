@@ -5,7 +5,6 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { DEFAULT_QUOTE_VALIDITY_DAYS, setQuoteValidityDays } from '@/lib/quotes/validity';
 import { RlsDeniedError } from '@/lib/security/sanitize-error';
 
 export type MinOrderMode = 'avisar' | 'bloquear';
@@ -14,8 +13,6 @@ export interface CommercialRules {
   defaultDiscountPercent: number;
   minOrderValue: number;
   minOrderMode: MinOrderMode;
-  /** Teto da validade da proposta, em dias corridos. */
-  validityDays: number;
 }
 
 /** Valores iniciais decididos pelo dono; usados enquanto a leitura não chega. */
@@ -23,7 +20,6 @@ export const DEFAULT_COMMERCIAL_RULES: CommercialRules = {
   defaultDiscountPercent: 10,
   minOrderValue: 3500,
   minOrderMode: 'avisar',
-  validityDays: DEFAULT_QUOTE_VALIDITY_DAYS,
 };
 
 export const COMMERCIAL_RULES_KEY = ['quote-commercial-rules'] as const;
@@ -37,15 +33,13 @@ export function useCommercialRules() {
     queryFn: async (): Promise<CommercialRules> => {
       const { data, error } = await supabase
         .from('quote_commercial_rules')
-        .select('default_discount_percent, min_order_value, min_order_mode, validity_days')
+        .select('default_discount_percent, min_order_value, min_order_mode')
         .single();
       if (error) throw error;
-      setQuoteValidityDays(data.validity_days);
       return {
         defaultDiscountPercent: Number(data.default_discount_percent),
         minOrderValue: Number(data.min_order_value),
         minOrderMode: data.min_order_mode === 'bloquear' ? 'bloquear' : 'avisar',
-        validityDays: data.validity_days,
       };
     },
   });
@@ -58,7 +52,6 @@ export function useCommercialRules() {
           default_discount_percent: next.defaultDiscountPercent,
           min_order_value: next.minOrderValue,
           min_order_mode: next.minOrderMode,
-          validity_days: next.validityDays,
         })
         .eq('singleton', true)
         .select('singleton');
