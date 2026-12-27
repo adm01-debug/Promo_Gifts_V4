@@ -228,18 +228,18 @@ export default function AdminTelemetriaPage() {
           </Suspense>
         </SectionErrorBoundary>
 
-        {/* Blocos analíticos degradados (RLS / relação ausente / quota) — eventos
-             `intelligence_block_degraded` coletados na sessão atual. */}
+        {/* Blocos analíticos degradados (`intelligence_block_degraded`) desta sessão. */}
         <SectionErrorBoundary section="telemetry.DegradedBlocksCard" label="blocos degradados">
           <Suspense fallback={<CardSkeleton height={220} label="Carregando blocos degradados" />}>
             <DegradedBlocksCard />
           </Suspense>
         </SectionErrorBoundary>
 
-        {/* Painéis ao vivo (invokeEdgeSafe + bridges) — ver LiveSurfacesSection */}
-        <Suspense fallback={<CardSkeleton height={360} label="Carregando painéis ao vivo" />}>
-          <LiveSurfacesSection />
-        </Suspense>
+        <SectionErrorBoundary section="telemetry.LiveSurfacesSection" label="painéis ao vivo">
+          <Suspense fallback={<CardSkeleton height={360} label="Carregando painéis ao vivo" />}>
+            <LiveSurfacesSection />
+          </Suspense>
+        </SectionErrorBoundary>
 
         {/* Guardrail automático: interrompe regressões antes que afetem usuários */}
         <SectionErrorBoundary
