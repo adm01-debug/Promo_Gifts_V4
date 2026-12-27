@@ -158,7 +158,7 @@ export default function AdminConexoesPage() {
           <div className="mx-auto w-full max-w-[1920px] animate-fade-in space-y-3 px-3 py-3 pb-24 sm:space-y-4 sm:px-4 sm:py-4 md:pb-6 lg:px-6 xl:px-8">
             <PageSEO
               title="Conexões | Admin"
-              description="Hub central de integrações externas: Supabase, Promo Champions, n8n, MCP, Webhooks, AI Router."
+              description="Hub central de integrações externas: Supabase, n8n, MCP, Webhooks, Promo Champions, AI Router."
             />
 
             {/* Pulse Bar sticky + Timeline 72h + Incident Strip ficam fora das zonas */}
@@ -282,7 +282,7 @@ export default function AdminConexoesPage() {
                   id="zone-connections"
                   icon={Network}
                   title="Conexões"
-                  description="Visão consolidada de todas as integrações ativas e gestão por tipo (banco, Promo Champions, n8n, MCP, webhooks)."
+                  description="Visão consolidada de todas as integrações ativas e gestão por tipo (banco, n8n, MCP, webhooks)."
                   tone="neutral"
                   highlight={highlightZone === 'zone-connections'}
                   collapsed={collapsed.connections}
