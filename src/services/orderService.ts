@@ -13,6 +13,7 @@
  * `order_items.order_id` e `order_items.product_name` são nullable.
  */
 import { supabase } from '@/integrations/supabase/client';
+import { roundMoney } from '@/lib/money';
 
 export interface OrderLookupItem {
   id: string;
@@ -55,7 +56,7 @@ export interface OrderLookup {
 }
 
 /** Arredondamento monetário de 2 casas (half-up), igual ao usado em orçamentos. */
-const round2 = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+const round2 = roundMoney;
 
 export const orderService = {
   /**
