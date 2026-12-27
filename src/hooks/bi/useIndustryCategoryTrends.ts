@@ -2,8 +2,8 @@
  * useIndustryCategoryTrends — agrega top produtos do setor por CATEGORIA.
  *
  * Reaproveita o RPC `get_industry_top_products` (já usado em useIndustryTrends)
- * e dobra o resultado por categoria. Quando vazio, cai para mock derivado
- * de getMockIndustryTrends.
+ * e dobra o resultado por categoria. Sem vendas no ramo, devolve vazio;
+ * os dados simulados (getMockIndustryTrends) existem só no cliente demo.
  */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { selectCrm } from '@/lib/crm-db';
 import { resolveBICategory, type BICategorySlug } from '@/lib/bi/categoryResolver';
 import { getMockIndustryTrends } from '@/lib/bi/mockData';
+import { isDemoClient } from '@/lib/bi/demoClient';
 
 export interface IndustryCategoryAggregate {
   slug: BICategorySlug | 'outros';
@@ -85,27 +86,33 @@ function buildMockResult(ramo?: string | null): IndustryCategoryTrendsResult {
   return { isMock: true, companiesInRamo: 0, categories };
 }
 
-export function useIndustryCategoryTrends(ramoAtividade?: string | null) {
+const EMPTY_RESULT: IndustryCategoryTrendsResult = {
+  isMock: false,
+  companiesInRamo: 0,
+  categories: [],
+};
+
+export function useIndustryCategoryTrends(ramoAtividade?: string | null, clientId?: string | null) {
+  const isDemo = isDemoClient(clientId);
+  const fallback = useMemo(
+    () => (isDemo ? buildMockResult(ramoAtividade) : EMPTY_RESULT),
+    [isDemo, ramoAtividade],
+  );
   const query = useQuery<IndustryCategoryTrendsResult>({
     queryKey: ['bi-industry-category-trends', ramoAtividade],
-    enabled: !!ramoAtividade,
+    enabled: !!ramoAtividade && !isDemo,
     staleTime: 10 * 60 * 1000,
     queryFn: async () => {
-      if (!ramoAtividade) return buildMockResult(null);
+      if (!ramoAtividade) return EMPTY_RESULT;
 
-      let companyIds: string[];
-      try {
-        const companies = await selectCrm<{ id: string }>('companies', {
-          select: 'id',
-          filters: { ramo_atividade: ramoAtividade, deleted_at: null },
-          limit: 500,
-        });
-        companyIds = companies.map((c) => c.id).filter(Boolean);
-      } catch {
-        companyIds = [];
-      }
+      const companies = await selectCrm<{ id: string }>('companies', {
+        select: 'id',
+        filters: { ramo_atividade: ramoAtividade, deleted_at: null },
+        limit: 500,
+      });
+      const companyIds = companies.map((c) => c.id).filter(Boolean);
 
-      if (companyIds.length === 0) return buildMockResult(ramoAtividade);
+      if (companyIds.length === 0) return EMPTY_RESULT;
 
       const { data, error } = await supabase.rpc('get_industry_top_products', {
         _company_ids: companyIds,
@@ -113,9 +120,11 @@ export function useIndustryCategoryTrends(ramoAtividade?: string | null) {
         _limit: 50,
       });
 
-      const rows = (!error && Array.isArray(data) ? data : []) as IndustryRow[];
+      if (error) throw error;
+
+      const rows = (Array.isArray(data) ? data : []) as IndustryRow[];
       if (rows.length === 0) {
-        return { ...buildMockResult(ramoAtividade), companiesInRamo: companyIds.length };
+        return { ...EMPTY_RESULT, companiesInRamo: companyIds.length };
       }
 
       const byCat = new Map<string, IndustryCategoryAggregate>();
@@ -157,15 +166,5 @@ export function useIndustryCategoryTrends(ramoAtividade?: string | null) {
     },
   });
 
-  return useMemo(
-    () =>
-      query.data ?? {
-        isMock: true,
-        companiesInRamo: 0,
-        categories: [] as IndustryCategoryAggregate[],
-      },
-    [query.data],
-  ).categories.length === 0
-    ? { ...(query.data ?? buildMockResult(ramoAtividade)), isLoading: query.isLoading }
-    : { ...query.data!, isLoading: query.isLoading };
+  return { ...(query.data ?? fallback), isLoading: query.isLoading };
 }

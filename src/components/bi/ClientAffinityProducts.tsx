@@ -1,6 +1,6 @@
 /**
  * ClientAffinityProducts — Zona 2: "O que esse cliente gosta"
- * Usa dados reais de quote_items quando existem; fallback mock caso contrário.
+ * Dados reais de quote_items; simulados só no cliente demo.
  */
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function ClientAffinityProducts({ clientId }: Props) {
-  const { data, isLoading } = useClientAffinity(clientId);
+  const { data, isLoading, isError } = useClientAffinity(clientId);
   const { focusedSlug } = useBICategoryFocus();
 
   const visibleCategories = useMemo(() => {
@@ -41,9 +41,9 @@ export function ClientAffinityProducts({ clientId }: Props) {
             <div>
               <h2 className="font-display font-semibold">Produtos das categorias favoritas</h2>
               <p className="text-xs text-muted-foreground">
-                {data?.isMock
-                  ? 'Categorias preferidas + sugestões dentro de cada uma'
-                  : `Baseado em ${data?.realProductsCount} produtos já orçados · agrupados por categoria`}
+                {!data?.isMock && data?.realProductsCount
+                  ? `Baseado em ${data.realProductsCount} produtos já orçados · agrupados por categoria`
+                  : 'Categorias preferidas + sugestões dentro de cada uma'}
               </p>
             </div>
           </div>
@@ -55,14 +55,14 @@ export function ClientAffinityProducts({ clientId }: Props) {
               >
                 <Sparkles className="h-3 w-3" /> Simulado
               </Badge>
-            ) : (
+            ) : data.realProductsCount > 0 ? (
               <Badge
                 variant="outline"
                 className="gap-1 border-emerald-500/50 text-[10px] text-emerald-700 dark:text-emerald-300"
               >
                 <CheckCircle2 className="h-3 w-3" /> Dados reais
               </Badge>
-            ))}
+            ) : null)}
         </div>
 
         {isLoading ? (
@@ -71,6 +71,12 @@ export function ClientAffinityProducts({ clientId }: Props) {
               <Skeleton key={i} className="h-44 rounded-xl" />
             ))}
           </div>
+        ) : !visibleCategories.length ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            {isError
+              ? 'Não foi possível carregar as categorias favoritas.'
+              : 'Sem histórico: este cliente ainda não tem produtos orçados.'}
+          </p>
         ) : (
           <div className="space-y-5">
             {visibleCategories.map((cat) => (
