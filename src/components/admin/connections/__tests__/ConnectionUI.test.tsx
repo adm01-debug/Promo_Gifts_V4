@@ -55,7 +55,7 @@ describe('ConnectionsOverviewTable Interações e Acessibilidade', () => {
       status: 'active',
       env_key: 'promobrind',
     },
-    { id: '2', key: '2', type: 'bitrix24', name: 'CRM Beta', status: 'error', env_key: 'crm' },
+    { id: '2', key: '2', type: 'n8n', name: 'CRM Beta', status: 'error', env_key: 'crm' },
   ];
 
   beforeEach(() => {
