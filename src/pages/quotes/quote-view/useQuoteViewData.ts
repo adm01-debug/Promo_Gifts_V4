@@ -18,6 +18,7 @@ import {
 } from '@/pages/quotes/quote-view/QuoteActionHandlers';
 import { applyNegotiationMarkup } from '@/hooks/quotes/quoteMarkup';
 import { useQuoteIssuerCompany } from '@/hooks/quotes/useQuoteIssuerCompany';
+import { useQuoteSeller } from '@/hooks/quotes/useQuoteSeller';
 
 export const QUOTE_VIEW_LOAD_TIMEOUT_MS = 8_000;
 
@@ -47,7 +48,7 @@ async function withQuoteLoadTimeout<T>(promise: Promise<T>): Promise<T> {
 
 export function useQuoteViewData(id: string | undefined) {
   const { fetchQuote, logQuoteHistory, duplicateQuote, deleteQuote } = useQuotes();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
 
   const [quote, setQuote] = useState<Quote | null>(null);
   const [isLoadingQuote, setIsLoadingQuote] = useState(true);
@@ -56,6 +57,7 @@ export function useQuoteViewData(id: string | undefined) {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   // DD-133 (decisão do dono, 08/12/2026): empresa que fatura, escolhida no orçamento.
   const issuerCompany = useQuoteIssuerCompany(quote?.id);
+  const { name: sellerName, email: sellerEmail } = useQuoteSeller(quote?.seller_id);
   // Dois destinos proprios (o Bitrix24 saiu): CRM Promo e Promo Champions.
   const [syncingTarget, setSyncingTarget] = useState<'all' | 'crm' | 'pc' | null>(null);
   const isSyncing = syncingTarget !== null;
@@ -158,8 +160,8 @@ export function useQuoteViewData(id: string | undefined) {
         cnpj: clientCnpj,
       },
       seller: {
-        name: profile?.full_name || user?.email || 'Vendedor',
-        email: user?.email || undefined,
+        name: sellerName,
+        email: sellerEmail,
         // Profile has no signature URL field; left undefined until one exists.
         signatureUrl: undefined,
       },
@@ -206,7 +208,7 @@ export function useQuoteViewData(id: string | undefined) {
       // Sem empresa escolhida = null: o rodapé sai sem CNPJ e sem razão social.
       issuer: issuerCompany.issuer,
     };
-  }, [quote, user, profile, clientCnpj, issuerCompany.issuer]);
+  }, [quote, sellerName, sellerEmail, clientCnpj, issuerCompany.issuer]);
 
   // ── Action Handlers ──
   const handleDownloadPDF = async () => {
