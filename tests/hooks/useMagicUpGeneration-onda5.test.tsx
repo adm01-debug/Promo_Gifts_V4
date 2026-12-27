@@ -146,4 +146,17 @@ describe("useMagicUpGeneration Onda 5", () => {
       metadata: expect.objectContaining({ previous: "kept", curation: expect.objectContaining({ status: "sent-to-client" }) }),
     }));
   });
+
+  it("modo rápido grava o modo pedido e o prompt de cena enviado", async () => {
+    mocks.invokeMock
+      .mockResolvedValueOnce({ data: { imageUrl: "https://example.com/generated.png" }, error: null })
+      .mockResolvedValueOnce({ data: aiDiagnosis(90), error: null });
+    const { result } = renderHook(() => useMagicUpGeneration({ ...deps, imageModel: "fast" }), { wrapper });
+    await act(async () => { await result.current.handleGenerate(); });
+
+    expect(mocks.insertMock).toHaveBeenCalledWith(expect.objectContaining({
+      model: "magic-up-fast",
+      metadata: expect.objectContaining({ scenePrompt: "Cenário corporativo premium" }),
+    }));
+  });
 });

@@ -11,7 +11,7 @@ import { validarImagem } from '@/lib/security/file-validation';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAriaLive } from '@/components/a11y';
-import { useProductCustomizationOptionsForMockup } from '@/hooks/mockup';
+import { useProductCustomizationOptionsForMockup } from '@/hooks/mockup/useMockupTechniques';
 import { getCompanyDisplayName, type CrmCompany } from '@/types/crm';
 import type { ScenePrompt } from '@/components/magic-up/PromptBank';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';

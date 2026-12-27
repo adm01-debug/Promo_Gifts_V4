@@ -19,9 +19,9 @@ import { authorizeDispatcher } from "../_shared/dispatcher-auth.ts";
 import { assertSwitchEnabled } from "../_shared/kill_switch.ts";
 import { getCredential } from "../_shared/credentials.ts";
 import { getBreaker } from "../_shared/circuit-breaker.ts";
-// QA Etapa 043 (ACH-009): url-allowlist conectada em modo observador.
-// Registra would-block sem bloquear. Etapa 044 liga o bloqueio efetivo.
-import { validateExternalUrl } from "../_shared/url-allowlist.ts";
+// Destino do webhook e qualquer https publico; rede interna e barrada com DNS
+// conferido, e o redirect nao e seguido (um 302 levaria a entrega para dentro).
+import { assertSafeFetchTarget } from "../_shared/ssrf-guard.ts";
 // Métrica por tentativa → webhook_delivery_metrics (painel "Saúde da Aplicação").
 import { endpointHost, recordDeliveryMetric } from "../_shared/delivery-metrics.ts";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
@@ -173,30 +173,24 @@ Deno.serve(async (req) => {
       // fix_version=2026-07-09-webhook-header-compat: lê signature_header do registro (x-webhook-signature para Champions V2)
       const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
       if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
-      // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
-      const _allowlistCheckTest = validateExternalUrl(hook.url);
-      const _hostTest = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
-      if (!_allowlistCheckTest.ok) {
+      const destino = await assertSafeFetchTarget(hook.url);
+      if (!destino.ok) {
+        const host = endpointHost(hook.url);
         console.error(JSON.stringify({
-          level: "error", context: "allowlist", mode: "enforce",
-          verdict: "blocked", host: _hostTest,
-          reason: _allowlistCheckTest.reason, test_mode: true,
+          level: "error", context: "destination", verdict: "blocked", host, reason: destino.reason, test_mode: true,
         }));
         return new Response(JSON.stringify({
           ok: false,
-          error: "allowlist_blocked",
-          host: _hostTest,
-          reason: _allowlistCheckTest.reason,
-          message: `Destino bloqueado pela allowlist: ${_hostTest}. Adicione o host à allowlist para habilitar entregas.`,
+          error: "destination_blocked",
+          host,
+          reason: destino.reason,
+          message: `Destino bloqueado: ${destino.reason}. Use uma URL https pública.`,
         }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      } else {
-        console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
-          host: _hostTest, test_mode: true }));
       }
       const start = Date.now();
       try {
         const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
-          signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
+          redirect: "manual", signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
         const respText = (await res.text()).slice(0, 4000);
         return new Response(JSON.stringify({
           ok: true,
@@ -350,31 +344,24 @@ Deno.serve(async (req) => {
           const _sigHdr = ((hook as {signature_header?: string}).signature_header) ?? "X-Signature-256";
           if (secret) headers[_sigHdr] = "sha256=" + await hmacSign(bodyJson, secret);
 
-          // ACH-009 bloqueio efetivo: recusa destinos fora da allowlist
-          const _allowlistCheck = validateExternalUrl(hook.url);
-          const _host = (() => { try { return new URL(hook.url).hostname; } catch { return hook.url; } })();
-          if (!_allowlistCheck.ok) {
+          const destino = await assertSafeFetchTarget(hook.url);
+          if (!destino.ok) {
             console.error(JSON.stringify({
-              level: "error", context: "allowlist", mode: "enforce",
-              verdict: "blocked", host: _host,
-              reason: _allowlistCheck.reason, webhook_id: hook.id, event,
+              level: "error", context: "destination", verdict: "blocked",
+              host: metricEndpoint, reason: destino.reason, webhook_id: hook.id, event,
             }));
             await supabase.from("webhook_deliveries").insert({
               webhook_id: hook.id, event, payload: payload ?? null, payload_hash: phash,
-              status_code: null, response_body_truncated: `allowlist_blocked:${_host}`,
-              attempt, success: false,
-              error_message: `allowlist_blocked: host '${_host}' não está na allowlist. Adicione-o para habilitar entregas.`,
+              status_code: null, response_body_truncated: `destination_blocked:${metricEndpoint}`,
+              attempt, success: false, error_message: `destination_blocked: ${destino.reason}`,
             });
-            await track({ success: false, error_class: "AllowlistBlocked", error_message: `allowlist_blocked:${_host}` });
+            await track({ success: false, error_class: "DestinationBlocked", error_message: `destination_blocked:${destino.reason}` });
             break; // não tenta retry — a URL é a causa, não a rede
-          } else {
-            console.log(JSON.stringify({ level: "info", context: "allowlist", verdict: "pass",
-              host: _host, webhook_id: hook.id }));
           }
 
           const fetchStartedAt = performance.now();
           const res = await fetch(hook.url, { method: "POST", headers, body: bodyJson,
-            signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
+            redirect: "manual", signal: AbortSignal.timeout(WEBHOOK_FETCH_TIMEOUT_MS) });
           const respText = (await res.text()).slice(0, 4000);
           metricRecorded = true;
           await track({
