@@ -24,7 +24,8 @@ import { resolveCredential } from '../_shared/credentials.ts';
 import { safeErrorFields } from '../_shared/log-safety.ts';
 import { applyRateLimit, rateLimiters } from '../_shared/rate-limiter.ts';
 import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
-import { createStructuredLogger, getOrCreateRequestId } from '../_shared/structured-logger.ts';
+import { createStructuredLogger } from '../_shared/structured-logger.ts';
+import { getOrCreateRequestId } from '../_shared/request-id.ts';
 import { callAiWithTracking } from '../_shared/ai-usage.ts';
 
 const DEFAULT_MODEL = 'google/gemini-2.5-flash';

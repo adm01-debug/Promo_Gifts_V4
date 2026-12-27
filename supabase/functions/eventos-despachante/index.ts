@@ -10,7 +10,6 @@
 // Deploy com verify_jwt = false (a autenticação é o x-cron-secret).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { criarFilaSupabase, criarHandlerDespachante } from '../_shared/promo-tarefas/eventos.ts';
-import { createStructuredLogger, getOrCreateRequestId } from '../_shared/structured-logger.ts';
 
 // Só nomes com o prefixo do kit podem ser lidos como segredo de destino.
 const daEnv = (nome: string) => (nome.startsWith('PROMO_EVENTOS_') ? Deno.env.get(nome) : undefined);
@@ -22,7 +21,7 @@ if (import.meta.main) {
     auth: { persistSession: false },
   });
 
-  const handler = criarHandlerDespachante({
+  Deno.serve(criarHandlerDespachante({
     segredoCron: Deno.env.get('PROMO_EVENTOS_CRON_SECRET'),
     validarCron: async (token) => {
       const { data, error } = await supabase.rpc('eventos_cron_valido', { p_token: token });
@@ -38,31 +37,5 @@ if (import.meta.main) {
       const { data, error } = await supabase.rpc('eventos_segredo_destino', { p_nome: nome });
       return !error && typeof data === 'string' && data !== '' ? data : undefined;
     },
-  });
-
-  // O handler da malha não emite log estruturado: um lote rejeitado pelo cron
-  // ficaria invisível para consulta. Aqui a linha herda request_id e status e o
-  // resumo do lote (entregues/falhas) para achar destino travado em minutos.
-  Deno.serve(async (req) => {
-    const log = createStructuredLogger({
-      fn: 'eventos-despachante',
-      requestId: getOrCreateRequestId(req),
-      req,
-    });
-    const res = await handler(req);
-    if (!res.ok) {
-      log.warn('despacho_recusado', { status: res.status });
-      return log.respond(res);
-    }
-    const resumo = await res
-      .clone()
-      .json()
-      .catch(() => null);
-    log.info('despacho_ok', {
-      status: res.status,
-      entregues: (resumo as { entregues?: unknown } | null)?.entregues ?? null,
-      falhas: (resumo as { falhas?: unknown } | null)?.falhas ?? null,
-    });
-    return log.respond(res);
-  });
+  }));
 }

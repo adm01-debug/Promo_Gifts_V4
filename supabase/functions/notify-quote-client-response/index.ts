@@ -9,7 +9,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { z } from "npm:zod@3.23.8";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { resolveCredential } from "../_shared/credentials.ts";
-import { createStructuredLogger, getOrCreateRequestId, type StructuredLogger } from "../_shared/structured-logger.ts";
+import { createStructuredLogger, type StructuredLogger } from "../_shared/structured-logger.ts";
+import { getOrCreateRequestId } from "../_shared/request-id.ts";
 
 const cors = buildPublicCorsHeaders({ allowMethods: "POST, OPTIONS" });
 const CHAMPIONS_URL = "https://rapjswienfhkobhlamxb.supabase.co/functions/v1/receive-quote-sync";

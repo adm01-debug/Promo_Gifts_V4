@@ -12,7 +12,8 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
-import { createStructuredLogger, getOrCreateRequestId } from '../_shared/structured-logger.ts';
+import { createStructuredLogger } from '../_shared/structured-logger.ts';
+import { getOrCreateRequestId } from '../_shared/request-id.ts';
 
 const CHAMPIONS_CADENCES_URL_FALLBACK =
   'https://usyxfpqlsspldubptrdl.supabase.co/functions/v1/cadencias-para-gifts';
