@@ -4,7 +4,8 @@
  * atalho que reabria sempre o mesmo KitOnboardingTour genérico.
  */
 
-export type KitMakerGuideChapterId = 'ai' | 'box' | 'items' | 'personalization' | 'summary';
+export type KitMakerGuideChapterId =
+  'ai' | 'box' | 'estimate' | 'items' | 'paths' | 'personalization' | 'summary';
 
 export interface KitMakerGuideChapter {
   id: KitMakerGuideChapterId;
@@ -17,7 +18,8 @@ export const KIT_MAKER_GUIDE_CHAPTERS: KitMakerGuideChapter[] = [
     id: 'items',
     title: 'Itens',
     content:
-      'Busque produtos por nome ou SKU e use os filtros de categoria, material e preço para reduzir o catálogo. ' +
+      'Busque produtos por nome ou SKU e use os filtros de categoria, material, preço, personalizável e medidas conhecidas para reduzir o catálogo. ' +
+      'Produtos sem estoque continuam na lista, no fim dela. ' +
       'As sugestões inteligentes recomendam itens complementares à sua composição atual. ' +
       'Alterne entre grade e lista, e adicione ou remova produtos com um clique — a lateral mostra o kit sendo montado em tempo real.',
   },
@@ -42,6 +44,22 @@ export const KIT_MAKER_GUIDE_CHAPTERS: KitMakerGuideChapter[] = [
     content:
       'Confira a saúde da composição — compatibilidade, ocupação, margem e disponibilidade de estoque — antes de fechar o kit. ' +
       'Exporte um PDF para compartilhar ou envie a composição direto para um orçamento.',
+  },
+  {
+    id: 'paths',
+    title: 'Dois percursos',
+    content:
+      'Começar pelos itens: use quando o cliente já disse o que quer receber. Exemplo: escolha caderno, caneta e garrafa e depois veja quais caixas comportam o conjunto. ' +
+      'Começar pela caixa: use quando a embalagem já está definida. Exemplo: escolha a caixa presente e ligue "Apenas itens que cabem" para montar o conteúdo dentro dela.',
+  },
+  {
+    id: 'estimate',
+    title: 'Estimativa e confirmação',
+    content:
+      'Ocupação e compatibilidade são estimativas feitas com as medidas do catálogo, não um teste físico de encaixe: o selo PENDENTE pede conferência. ' +
+      'Exemplo: um item sem medidas cadastradas aparece como pendente mesmo que caiba na prática. ' +
+      'Preço e estoque são conferidos de novo ao reabrir um kit salvo e ao criar o orçamento, que nasce como rascunho. ' +
+      'Personalização sem preço fica como pendente, nunca como zero.',
   },
   {
     id: 'ai',

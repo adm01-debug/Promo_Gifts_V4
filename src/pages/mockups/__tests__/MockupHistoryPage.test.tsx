@@ -3,10 +3,10 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const { builder, deleteMock, auth } = vi.hoisted(() => {
+const { builder, deleteMock, restoreMock, auth } = vi.hoisted(() => {
   const queryBuilder: Record<string, unknown> = {};
   const authState: { user: { id: string } | null } = { user: { id: 'user-1' } };
-  return { builder: queryBuilder, deleteMock: vi.fn(), auth: authState };
+  return { builder: queryBuilder, deleteMock: vi.fn(), restoreMock: vi.fn(), auth: authState };
 });
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -18,6 +18,9 @@ vi.mock('@/hooks/mockup/mockupGenerationService', () => ({
   // P0 #5: a página re-assina mockup_url na leitura; o teste não cobre o bucket
   // privado, então devolve o valor como veio (equivalente a "assinatura ok").
   resolveMockupFieldUrl: (v: string | null | undefined) => Promise.resolve(v ?? null),
+}));
+vi.mock('@/hooks/mockup/mockupTrash', () => ({
+  restoreMockupFromDb: (...a: unknown[]) => restoreMock(...a),
 }));
 vi.mock('@/hooks/common', () => ({ useDebounce: (v: string) => v }));
 vi.mock('@/components/seo/PageSEO', () => ({ PageSEO: () => null }));
@@ -57,7 +60,8 @@ describe('MockupHistoryPage', () => {
     deleteMock.mockReset().mockResolvedValue(undefined);
     auth.user = { id: 'user-1' };
     vi.mocked(toast.error).mockClear();
-    for (const k of ['select', 'is', 'eq', 'order', 'range', 'or']) {
+    restoreMock.mockReset().mockResolvedValue(undefined);
+    for (const k of ['select', 'is', 'not', 'eq', 'order', 'range', 'or']) {
       builder[k] = vi.fn(() => builder);
     }
     builder.then = (resolve: (v: unknown) => unknown) =>
@@ -79,6 +83,19 @@ describe('MockupHistoryPage', () => {
     expect(deleteMock).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Excluir' }));
     await waitFor(() => expect(deleteMock).toHaveBeenCalledWith('m-1', 'user-1'));
+  });
+
+  it('a aba Lixeira lista os excluídos e restaura sem oferecer download', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Caneta');
+    await user.click(screen.getByRole('tab', { name: 'Lixeira' }));
+
+    await user.click(await screen.findByTestId('mockup-history-restore-btn'));
+
+    expect(builder.not).toHaveBeenCalledWith('deleted_at', 'is', null);
+    expect(screen.queryByTestId('mockup-history-download-btn')).not.toBeInTheDocument();
+    await waitFor(() => expect(restoreMock).toHaveBeenCalledWith('m-1', 'user-1'));
   });
 
   it('cancelar não exclui', async () => {

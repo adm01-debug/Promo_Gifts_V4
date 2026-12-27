@@ -362,6 +362,16 @@ export function useKitAutoSave(
     enabled,
   ]);
 
+  // Voltou a conexão: grava o que ficou pendente sem esperar uma nova edição.
+  useEffect(() => {
+    const resume = () => {
+      if (isConflictError || !hasUnsavedChangesRef.current || timerRef.current) return;
+      saveToDbRef.current?.().catch(() => undefined);
+    };
+    window.addEventListener('online', resume);
+    return () => window.removeEventListener('online', resume);
+  }, [isConflictError]);
+
   // Cleanup dedicado ao unmount -- cancela qualquer timer pendente
   useEffect(() => {
     return () => {

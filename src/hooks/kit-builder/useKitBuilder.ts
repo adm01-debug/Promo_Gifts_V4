@@ -34,6 +34,7 @@ import {
   replaceKitItemLine,
   carryPersonalizationToReplacement,
 } from '@/lib/kit-builder/replace-item';
+import { filterAndSortKitItems } from '@/lib/kit-builder/item-filters';
 import { mergeAICompositionIntoKit } from '@/lib/kit-builder/merge-ai-composition';
 import { useKitBuilderQueries } from '@/hooks/kit-builder/useKitBuilderQueries';
 import type { KitSnapshot } from '@/hooks/kit-builder/useKitUndoRedo';
@@ -723,55 +724,10 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     });
   }, [availableItems, selectedBox, selectedItems]);
 
-  const filteredItems = useMemo(() => {
-    let items = itemsWithCompatibility;
-
-    if (itemFilters.onlyFitting) {
-      items = items.filter((item) => item.compatibility?.fits !== false);
-    }
-
-    if (itemFilters.maxVolume) {
-      items = items.filter((item) => item.volume <= (itemFilters.maxVolume || Infinity));
-    }
-
-    if (itemFilters.category) {
-      const categoryFilter = itemFilters.category.toLowerCase();
-      items = items.filter((item) => item.category?.toLowerCase().includes(categoryFilter));
-    }
-
-    if (itemFilters.material) {
-      const materialFilter = itemFilters.material.toLocaleLowerCase('pt-BR');
-      items = items.filter((item) =>
-        item.material?.toLocaleLowerCase('pt-BR').includes(materialFilter),
-      );
-    }
-
-    if (Number.isFinite(itemFilters.minPrice)) {
-      items = items.filter((item) => item.price >= (itemFilters.minPrice ?? 0));
-    }
-    if (Number.isFinite(itemFilters.maxPrice)) {
-      items = items.filter((item) => item.price <= (itemFilters.maxPrice ?? Infinity));
-    }
-
-    if (itemFilters.sort === 'price-asc') {
-      items = [...items].sort(
-        (a, b) =>
-          a.price - b.price || a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id),
-      );
-    }
-    if (itemFilters.sort === 'price-desc') {
-      items = [...items].sort(
-        (a, b) =>
-          b.price - a.price || a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id),
-      );
-    }
-    if (itemFilters.sort === 'name')
-      items = [...items].sort(
-        (a, b) => a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id),
-      );
-
-    return items;
-  }, [itemsWithCompatibility, itemFilters]);
+  const filteredItems = useMemo(
+    () => filterAndSortKitItems(itemsWithCompatibility, itemFilters),
+    [itemsWithCompatibility, itemFilters],
+  );
 
   // ============================================
   // RETURN

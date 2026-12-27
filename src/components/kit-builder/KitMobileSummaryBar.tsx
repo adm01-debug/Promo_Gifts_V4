@@ -62,7 +62,7 @@ export function KitMobileSummaryBar({ kitState, kitQuantity, children }: KitMobi
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 lg:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/80 lg:hidden">
         <DrawerTrigger asChild>
           <button
             className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"

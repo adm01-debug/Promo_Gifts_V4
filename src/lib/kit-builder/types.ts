@@ -356,6 +356,8 @@ export interface ItemFilters {
   maxPrice?: number;
   maxVolume?: number;
   onlyFitting?: boolean;
+  onlyMeasured?: boolean;
+  onlyPersonalizable?: boolean;
   sort?: 'name' | 'price-asc' | 'price-desc' | 'relevance';
 }
 

@@ -14,7 +14,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Image, Search, Download, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Image,
+  Search,
+  Download,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+} from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -23,6 +32,7 @@ import { useDebounce } from '@/hooks/common';
 import { MockupHistorySkeleton } from '@/components/loading/ModernSkeletons';
 import { DiagnosticProfiler } from '@/components/dev/DiagnosticProfiler';
 import { deleteMockupFromDb, resolveMockupFieldUrl } from '@/hooks/mockup/mockupGenerationService';
+import { restoreMockupFromDb } from '@/hooks/mockup/mockupTrash';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,18 +69,20 @@ export default function MockupHistoryPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 400);
+  const [view, setView] = useState<'active' | 'trash'>('active');
+  const isTrash = view === 'trash';
   const pageSize = 20;
 
-  const { data, isLoading, refetch } = useQuery({
-    queryKey: ['mockup-history', userId, page, debouncedSearch],
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['mockup-history', userId, page, debouncedSearch, view],
     queryFn: async () => {
       if (!userId) return { mockups: [], totalCount: 0 };
       // `deleted_at` ainda não está nos types gerados: untypedFrom permite filtrar a lixeira (L1164).
-      let query = untypedFrom('generated_mockups')
-        .select('*', { count: 'exact' })
-        .is('deleted_at', null)
+      const base = untypedFrom('generated_mockups').select('*', { count: 'exact' });
+      const scoped = isTrash ? base.not('deleted_at', 'is', null) : base.is('deleted_at', null);
+      let query = scoped
         .eq('user_id', userId)
-        .order('created_at', { ascending: false })
+        .order(isTrash ? 'deleted_at' : 'created_at', { ascending: false })
         .range((page - 1) * pageSize, page * pageSize - 1);
 
       const term = sanitizeSearchTerm(debouncedSearch);
@@ -118,6 +130,37 @@ export default function MockupHistoryPage() {
 
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+
+  // Tirar o último item da última página não pode deixar `page` acima do novo
+  // total (tabela vazia e paginador oculto). Volta para a última página válida;
+  // se ela mudou, a nova queryKey já refaz a busca.
+  const refreshAfterRemoval = () => {
+    const nextTotalPages = Math.max(
+      1,
+      Math.ceil(Math.max(0, (data?.totalCount ?? 0) - 1) / pageSize),
+    );
+    const nextPage = Math.min(page, nextTotalPages);
+    if (nextPage !== page) setPage(nextPage);
+    else refetch();
+  };
+
+  const handleRestore = async (id: string) => {
+    if (!userId) {
+      toast.error('Sessão expirada. Entre novamente para restaurar o mockup.');
+      return;
+    }
+    setRestoringId(id);
+    try {
+      await restoreMockupFromDb(id, userId);
+      toast.success('Mockup restaurado');
+      refreshAfterRemoval();
+    } catch {
+      toast.error('Erro ao restaurar mockup');
+    } finally {
+      setRestoringId(null);
+    }
+  };
 
   const handleConfirmDelete = async () => {
     if (!pendingDeleteId) return;
@@ -130,17 +173,8 @@ export default function MockupHistoryPage() {
     setIsDeleting(true);
     try {
       await deleteMockupFromDb(pendingDeleteId, userId);
-      toast.success('Mockup removido');
-      // Reconciliação da página: excluir o último item da última página não pode
-      // deixar `page` acima do novo total (tabela vazia e paginador oculto). Volta
-      // para a última página válida; se ela mudou, a nova queryKey já refaz a busca.
-      const nextTotalPages = Math.max(
-        1,
-        Math.ceil(Math.max(0, (data?.totalCount ?? 0) - 1) / pageSize),
-      );
-      const nextPage = Math.min(page, nextTotalPages);
-      if (nextPage !== page) setPage(nextPage);
-      else refetch();
+      toast.success('Mockup movido para a lixeira');
+      refreshAfterRemoval();
     } catch {
       toast.error('Erro ao remover mockup');
     } finally {
@@ -171,6 +205,19 @@ export default function MockupHistoryPage() {
           <p className="text-muted-foreground">Todos os mockups gerados por você</p>
         </div>
 
+        <Tabs
+          value={view}
+          onValueChange={(value) => {
+            setView(value === 'trash' ? 'trash' : 'active');
+            setPage(1);
+          }}
+        >
+          <TabsList>
+            <TabsTrigger value="active">Ativos</TabsTrigger>
+            <TabsTrigger value="trash">Lixeira</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
         {/* Search */}
         <Card>
           <CardContent className="pt-6">
@@ -191,7 +238,9 @@ export default function MockupHistoryPage() {
           <Card>
             <CardContent className="pt-6 text-center">
               <p className="text-3xl font-bold text-primary">{data?.totalCount || 0}</p>
-              <p className="text-sm text-muted-foreground">Total de Mockups</p>
+              <p className="text-sm text-muted-foreground">
+                {isTrash ? 'Mockups na lixeira' : 'Total de Mockups'}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -199,7 +248,7 @@ export default function MockupHistoryPage() {
         {/* Table */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Mockups Gerados</CardTitle>
+            <CardTitle className="text-lg">{isTrash ? 'Lixeira' : 'Mockups Gerados'}</CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
@@ -222,10 +271,19 @@ export default function MockupHistoryPage() {
                       <MockupHistorySkeleton count={5} />
                     </TableCell>
                   </TableRow>
+                ) : isError ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="py-8 text-center text-destructive">
+                      Não foi possível carregar os mockups.{' '}
+                      <Button variant="link" className="h-auto p-0" onClick={() => refetch()}>
+                        Tentar novamente
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ) : !data?.mockups.length ? (
                   <TableRow>
                     <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
-                      Nenhum mockup gerado ainda
+                      {isTrash ? 'A lixeira está vazia' : 'Nenhum mockup gerado ainda'}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -281,29 +339,44 @@ export default function MockupHistoryPage() {
                         {format(new Date(m.created_at), 'dd/MM/yy HH:mm', { locale: ptBR })}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-1">
-                          {m.mockup_url && (
+                        {isTrash ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={restoringId !== null}
+                            onClick={() => {
+                              handleRestore(m.id).catch(() => undefined);
+                            }}
+                            data-testid="mockup-history-restore-btn"
+                          >
+                            <RotateCcw className="mr-1 h-4 w-4" />
+                            Restaurar
+                          </Button>
+                        ) : (
+                          <div className="flex gap-1">
+                            {m.mockup_url && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Download"
+                                onClick={() => m.mockup_url && window.open(m.mockup_url, '_blank')}
+                                data-testid="mockup-history-download-btn"
+                              >
+                                <Download className="h-4 w-4" />
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label="Download"
-                              onClick={() => m.mockup_url && window.open(m.mockup_url, '_blank')}
-                              data-testid="mockup-history-download-btn"
+                              aria-label="Excluir"
+                              onClick={() => setPendingDeleteId(m.id)}
+                              className="text-destructive hover:text-destructive"
+                              data-testid="mockup-history-delete-btn"
                             >
-                              <Download className="h-4 w-4" />
+                              <Trash2 className="h-4 w-4" />
                             </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Excluir"
-                            onClick={() => setPendingDeleteId(m.id)}
-                            className="text-destructive hover:text-destructive"
-                            data-testid="mockup-history-delete-btn"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                          </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -348,7 +421,7 @@ export default function MockupHistoryPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Excluir mockup?</AlertDialogTitle>
               <AlertDialogDescription>
-                Esta ação não pode ser desfeita. O mockup e suas imagens associadas serão removidos.
+                O mockup vai para a lixeira e pode ser restaurado depois.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

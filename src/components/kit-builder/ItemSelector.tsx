@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { SelectedItemsBadges } from './SelectedItemsBadges';
 import { ItemCard } from './ItemCard';
+import { KitItemFilterBar } from './KitItemFilterBar';
 import { KitSmartSuggestions } from './KitSmartSuggestions';
 import { shouldVirtualizeKitItems, VirtualizedKitItemList } from './VirtualizedKitItemList';
 import { Input } from '@/components/ui/input';
@@ -37,13 +38,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   getKitItemLineId,
   formatCurrency,
@@ -123,46 +117,11 @@ export function ItemSelector({
     }
   };
 
-  // Extract unique categories for filter
-  const facetSource = catalogItems ?? items;
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    facetSource.forEach((item) => {
-      if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    });
-    return counts;
-  }, [facetSource]);
-  const categories = useMemo(
-    () => Array.from(categoryCounts.keys()).sort((a, b) => a.localeCompare(b, 'pt-BR')),
-    [categoryCounts],
-  );
-  const materials = useMemo(
-    () =>
-      Array.from(
-        new Set(facetSource.map((item) => item.material).filter(Boolean) as string[]),
-      ).sort(),
-    [facetSource],
-  );
-
   const sortedItems = useMemo(
     () => ((filters.sort ?? 'relevance') === 'relevance' ? sortItemsByRelevance(items) : items),
     [items, filters.sort],
   );
   const useVirtualizedList = shouldVirtualizeKitItems(sortedItems.length);
-  const hasActiveFilters = Boolean(
-    filters.search ||
-    filters.category ||
-    filters.material ||
-    filters.minPrice !== undefined ||
-    filters.maxPrice !== undefined ||
-    filters.maxVolume !== undefined ||
-    filters.onlyFitting,
-  );
-
-  const clearFilters = () => {
-    onFiltersChange({ sort: filters.sort });
-  };
-
   const selectedItemsByProductId = new Map<string, KitItem>();
   selectedItems.forEach((item) => {
     if (!selectedItemsByProductId.has(item.id)) selectedItemsByProductId.set(item.id, item);
@@ -271,112 +230,13 @@ export function ItemSelector({
             </div>
           </div>
 
-          <div
-            className="flex flex-wrap gap-2 overflow-x-auto pb-1"
-            role="group"
-            aria-label="Categorias"
-          >
-            <Button
-              type="button"
-              variant={!filters.category ? 'default' : 'outline'}
-              size="sm"
-              className="h-auto whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium"
-              aria-pressed={!filters.category}
-              onClick={() => onFiltersChange({ ...filters, category: undefined })}
-            >
-              Todos <span className="ml-1 opacity-80">({facetSource.length})</span>
-            </Button>
-            {categories.map((cat) => (
-              <Button
-                key={cat}
-                type="button"
-                variant={filters.category === cat ? 'default' : 'outline'}
-                size="sm"
-                className="h-auto whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium"
-                aria-pressed={filters.category === cat}
-                onClick={() => onFiltersChange({ ...filters, category: cat })}
-              >
-                {cat} <span className="ml-1 opacity-80">({categoryCounts.get(cat) ?? 0})</span>
-              </Button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {materials.length > 0 && (
-              <Select
-                value={filters.material || 'all'}
-                onValueChange={(v) =>
-                  onFiltersChange({ ...filters, material: v === 'all' ? undefined : v })
-                }
-              >
-                <SelectTrigger className="w-[180px]" aria-label="Material">
-                  <SelectValue placeholder="Material" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os materiais</SelectItem>
-                  {materials.map((material) => (
-                    <SelectItem key={material} value={material}>
-                      {material}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            <Select
-              value={filters.sort || 'relevance'}
-              onValueChange={(value) =>
-                onFiltersChange({ ...filters, sort: value as NonNullable<typeof filters.sort> })
-              }
-            >
-              <SelectTrigger className="w-[180px]" aria-label="Ordenar">
-                <SelectValue placeholder="Ordenar" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="relevance">Mais relevantes</SelectItem>
-                <SelectItem value="name">Nome</SelectItem>
-                <SelectItem value="price-asc">Menor preço</SelectItem>
-                <SelectItem value="price-desc">Maior preço</SelectItem>
-              </SelectContent>
-            </Select>
-            <div className="flex items-center gap-2">
-              <Input
-                aria-label="Preço mínimo"
-                type="number"
-                min="0"
-                placeholder="Preço mín."
-                className="w-28"
-                value={filters.minPrice ?? ''}
-                onChange={(event) =>
-                  onFiltersChange({
-                    ...filters,
-                    minPrice: event.target.value ? Number(event.target.value) : undefined,
-                  })
-                }
-              />
-              <Input
-                aria-label="Preço máximo"
-                type="number"
-                min="0"
-                placeholder="Preço máx."
-                className="w-28"
-                value={filters.maxPrice ?? ''}
-                onChange={(event) =>
-                  onFiltersChange({
-                    ...filters,
-                    maxPrice: event.target.value ? Number(event.target.value) : undefined,
-                  })
-                }
-              />
-            </div>
-            <span className="ml-auto text-xs text-muted-foreground">
-              {items.length} de {totalCount ?? items.length} produtos
-            </span>
-            {hasActiveFilters && (
-              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>
-                Limpar filtros
-              </Button>
-            )}
-          </div>
+          <KitItemFilterBar
+            filters={filters}
+            onFiltersChange={onFiltersChange}
+            facetItems={catalogItems ?? items}
+            shownCount={items.length}
+            totalCount={totalCount ?? items.length}
+          />
 
           <KitSmartSuggestions
             selectedItems={selectedItems}

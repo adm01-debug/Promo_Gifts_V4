@@ -40,4 +40,35 @@ describe('BoxComparisonDialog', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it('explica quando não há vencedora e avisa carga excedida', () => {
+    const heavy = recommendation('A', 'inconclusive');
+    render(
+      <BoxComparisonDialog
+        open
+        onOpenChange={vi.fn()}
+        recommendations={[
+          { ...heavy, box: { ...heavy.box, maxWeight: 500 }, compositionWeight: 800 },
+        ]}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Sem vencedora/)).toBeInTheDocument();
+    expect(screen.getByText(/acima da carga/)).toBeInTheDocument();
+  });
+
+  it('declara o empate em ocupação e preço', () => {
+    render(
+      <BoxComparisonDialog
+        open
+        onOpenChange={vi.fn()}
+        recommendations={[recommendation('A', 'compatible'), recommendation('B', 'compatible')]}
+        recommendedBoxId="A"
+        onSelect={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Empate em ocupação e preço com Caixa B/)).toBeInTheDocument();
+  });
 });

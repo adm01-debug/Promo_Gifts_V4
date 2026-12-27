@@ -17,6 +17,24 @@ import {
 } from '@/lib/kit-builder';
 import { BoxStockWarning } from './BoxStockWarning';
 
+const formatGrams = (grams: number) =>
+  grams >= 1000 ? `${(grams / 1000).toLocaleString('pt-BR')} kg` : `${grams} g`;
+
+/** Empate real: mesma ocupação arredondada e mesmo preço que a vencedora. */
+function tiedNames(recommendations: BoxRecommendation[], winnerId: string): string[] {
+  const winner = recommendations.find((entry) => entry.box.id === winnerId);
+  if (!winner) return [];
+  return recommendations
+    .filter(
+      (entry) =>
+        entry.box.id !== winnerId &&
+        entry.status === winner.status &&
+        entry.box.price === winner.box.price &&
+        Math.round(entry.usagePercent) === Math.round(winner.usagePercent),
+    )
+    .map((entry) => entry.box.name);
+}
+
 interface BoxComparisonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -33,6 +51,7 @@ export function BoxComparisonDialog({
   recommendedBoxId,
   onSelect,
 }: BoxComparisonDialogProps) {
+  const ties = recommendedBoxId ? tiedNames(recommendations, recommendedBoxId) : [];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto">
@@ -42,9 +61,27 @@ export function BoxComparisonDialog({
             Compare medidas internas, material, preço e ocupação estimada antes de escolher.
           </DialogDescription>
         </DialogHeader>
+        {recommendations.length > 0 && !recommendedBoxId && (
+          <p
+            role="status"
+            className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm"
+          >
+            Sem vencedora: nenhuma das caixas comparadas tem compatibilidade confirmada pelos dados
+            do catálogo. Confira as medidas antes de escolher.
+          </p>
+        )}
+        {ties.length > 0 && (
+          <p role="status" className="rounded-md border bg-muted/40 p-3 text-sm">
+            Empate em ocupação e preço com {ties.join(', ')}: escolha pelo material ou acabamento.
+          </p>
+        )}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {recommendations.map(({ box, status, usagePercent, compatibility }) => {
+          {recommendations.map((recommendation) => {
+            const { box, status, usagePercent, compatibility, compositionWeight } = recommendation;
             const isRecommended = box.id === recommendedBoxId;
+            const overweight = Boolean(
+              box.maxWeight && compositionWeight && compositionWeight > box.maxWeight,
+            );
             return (
               <section
                 key={box.id}
@@ -97,8 +134,27 @@ export function BoxComparisonDialog({
                       <dd>{box.material || 'Não informado'}</dd>
                     </div>
                     <div className="flex justify-between gap-3">
+                      <dt className="text-muted-foreground">Acabamento</dt>
+                      <dd>{box.finish || 'Não informado'}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
                       <dt className="text-muted-foreground">Ocupação</dt>
                       <dd>{Math.round(usagePercent)}%</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-muted-foreground">Folga</dt>
+                      <dd>{Math.round(Math.max(0, 100 - usagePercent))}%</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-muted-foreground">Carga máxima</dt>
+                      <dd>{box.maxWeight ? formatGrams(box.maxWeight) : 'Não informada'}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-muted-foreground">Peso dos itens</dt>
+                      <dd className={overweight ? 'font-semibold text-destructive' : undefined}>
+                        {compositionWeight ? formatGrams(compositionWeight) : 'Incompleto'}
+                        {overweight ? ' (acima da carga)' : ''}
+                      </dd>
                     </div>
                     <div className="flex justify-between gap-3 font-semibold">
                       <dt>Preço unitário</dt>

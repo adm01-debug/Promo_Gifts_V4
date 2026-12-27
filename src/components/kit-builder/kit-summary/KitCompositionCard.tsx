@@ -20,6 +20,7 @@ interface KitCompositionCardProps {
   stockByProduct: Map<string, number>;
   /** Navigates back to the box step, preserving state. */
   onEditBox?: () => void;
+  onEditItems?: () => void;
 }
 
 export function KitCompositionCard({
@@ -27,6 +28,7 @@ export function KitCompositionCard({
   kitQuantity,
   stockByProduct,
   onEditBox,
+  onEditItems,
 }: KitCompositionCardProps) {
   const navigate = useNavigate();
   const { box, items, personalization } = kitState;
@@ -47,8 +49,13 @@ export function KitCompositionCard({
 
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 pb-3">
         <CardTitle className="text-lg">Composição do Kit</CardTitle>
+        {onEditItems && (
+          <Button variant="outline" size="sm" onClick={onEditItems}>
+            Alterar itens
+          </Button>
+        )}
       </CardHeader>
       <CardContent>
         {box && (
@@ -118,6 +125,12 @@ export function KitCompositionCard({
             {items.map((item) => {
               const itemP =
                 personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id];
+              const variant = [
+                item.selectedColor?.name && `Cor: ${item.selectedColor.name}`,
+                item.selectedSize && `Tamanho: ${item.selectedSize}`,
+              ]
+                .filter(Boolean)
+                .join(' · ');
               return (
                 <tr
                   key={getKitItemLineId(item)}
@@ -150,6 +163,7 @@ export function KitCompositionCard({
                             </Badge>
                           )}
                         </div>
+                        {variant && <p className="text-xs font-medium">{variant}</p>}
                         <div className="flex flex-wrap items-center gap-1">
                           <p className="text-xs text-muted-foreground">
                             <span className="font-mono">{item.sku}</span>
