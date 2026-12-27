@@ -4,6 +4,7 @@ import {
   engravingPayload,
   switchToPromoEngraving,
   syncEngravingPatch,
+  withItemEngraving,
   type EngravingItem,
 } from '../item';
 import type { ItemEngraving } from '../types';
@@ -81,5 +82,21 @@ describe('gravação do fornecedor no item', () => {
       engraving_rule_id: 'r1',
       engraving_reason: null,
     });
+  });
+
+  it('ao tirar a gravação da Promo, descarta o custo lido do banco, só no item escolhido', () => {
+    const stored = {
+      ...item({ personalizations: [{ technique_id: 't1' }] }),
+      has_personalization: true,
+      personalization_cost: 80,
+    };
+    const [changed, other] = withItemEngraving([stored, stored], 0, {
+      unit_price: 21.5,
+      personalizations: [],
+    });
+    expect(changed).toMatchObject({ unit_price: 21.5, personalizations: [] });
+    expect(changed?.personalization_cost).toBeUndefined();
+    expect(changed?.has_personalization).toBeUndefined();
+    expect(other).toBe(stored);
   });
 });

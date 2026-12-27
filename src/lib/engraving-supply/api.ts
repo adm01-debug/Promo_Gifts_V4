@@ -143,11 +143,11 @@ export async function fetchTechniqueGroup(printAreaTechniqueId: string): Promise
 
 const storedSchema = z.object({
   id: z.string(),
-  engraving_source: engravingSourceSchema.nullable(),
-  engraving_reason: engravingReasonSchema.nullable(),
-  engraving_reason_text: z.string().nullable(),
-  engraving_rule_id: z.string().nullable(),
-  engraving_sale_unit_extra: z.number().nullable(),
+  engraving_source: engravingSourceSchema.nullish(),
+  engraving_reason: engravingReasonSchema.nullish(),
+  engraving_reason_text: z.string().nullish(),
+  engraving_rule_id: z.string().nullish(),
+  engraving_sale_unit_extra: z.number().nullish(),
 });
 
 /** O que está gravado nos itens; sem as colunas no banco, devolve vazio. */

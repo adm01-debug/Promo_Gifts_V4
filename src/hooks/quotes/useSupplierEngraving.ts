@@ -1,5 +1,5 @@
 /** Gravação do fornecedor no orçamento: leitura por item e aplicação automática. */
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import {
   fetchItemEngraving,
@@ -10,6 +10,7 @@ import {
 import {
   engravingSignature,
   syncEngravingPatch,
+  withItemEngraving,
   type EngravingItem,
   type EngravingPatch,
 } from '@/lib/engraving-supply/item';
@@ -78,12 +79,17 @@ export function useItemEngraving(item: EngravingItem) {
 /**
  * Aplica a regra nos itens sem o vendedor abrir um por um. Item já salvo só é
  * reavaliado depois que quantidade, variação ou técnica mudam: orçamento pronto
- * não muda porque a regra mudou.
+ * não muda porque a regra mudou. Devolve a função que o aviso usa na troca.
  */
-export function useSupplierEngravingSync(
-  items: readonly EngravingItem[],
-  onPatch: (index: number, patch: EngravingPatch) => void,
+export function useSupplierEngravingSync<T extends EngravingItem>(
+  items: readonly T[],
+  setItems: (update: (prev: T[]) => T[]) => void,
 ) {
+  const apply = useCallback(
+    (index: number, patch: EngravingPatch) =>
+      setItems((prev) => withItemEngraving(prev, index, patch)),
+    [setItems],
+  );
   const firstSeen = useRef(new Map<string, string>());
   const touched = useRef(new Set<string>());
   const targets = items.flatMap((item, index) => {
@@ -113,7 +119,9 @@ export function useSupplierEngravingSync(
       const result = results[i]?.data;
       if (!result) return;
       const patch = syncEngravingPatch(target.item, result);
-      if (patch) onPatch(target.index, patch);
+      if (patch) apply(target.index, patch);
     });
   });
+
+  return apply;
 }

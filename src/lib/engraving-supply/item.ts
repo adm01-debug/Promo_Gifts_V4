@@ -87,6 +87,21 @@ export function syncEngravingPatch(
   return same ? null : applySupplierEngraving(item, result);
 }
 
+export function withItemEngraving<T extends EngravingItem>(
+  items: readonly T[],
+  index: number,
+  patch: EngravingPatch,
+): T[] {
+  return items.map((item, i) => {
+    if (i !== index) return item;
+    // Sem as gravações, o custo e o sinalizador lidos do banco ficam velhos.
+    const cleared = patch.personalizations
+      ? { has_personalization: undefined, personalization_cost: undefined }
+      : {};
+    return { ...item, ...cleared, ...patch };
+  });
+}
+
 /** Muda quando algo que entra na conta da gravação muda. */
 export function engravingSignature(item: EngravingItem): string {
   const techniques = (item.personalizations ?? []).map((p) => p.technique_id).sort();
