@@ -5,6 +5,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { calculateTotalKitPrice } from './price-calculator';
+import { withKitSnapshotVersion } from './snapshot/format';
 import { toSavedKitSnapshot } from './snapshot/read-draft';
 
 export const KIT_TEMPLATE_ORDER_KEY = 'kit_templates_order';
@@ -98,7 +99,7 @@ export function buildTemplateContent(source: TemplateSourceKit) {
   return {
     box_data: snapshot.box ? structuredClone(snapshot.box) : null,
     items_data: structuredClone(snapshot.items),
-    personalization_data: structuredClone(personalization),
+    personalization_data: withKitSnapshotVersion(structuredClone(personalization)),
     total_price: calculateTotalKitPrice(snapshot.box, snapshot.items, personalization, 1).total,
   };
 }

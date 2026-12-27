@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import type { KitState } from '@/lib/kit-builder';
+import { withKitSnapshotVersion } from '@/lib/kit-builder/snapshot/format';
 
 export interface SnapshotInput {
   kitState: KitState;
@@ -28,7 +29,7 @@ export function buildTemplatePersonalizationSnapshot(
     __draft?: unknown;
   };
   delete snapshot.__draft;
-  return snapshot;
+  return withKitSnapshotVersion(snapshot);
 }
 
 export function useTemplateSnapshot() {

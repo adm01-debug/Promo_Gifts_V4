@@ -8,6 +8,7 @@ import type {
   KitIdentity,
   KitType,
 } from '../types';
+import { isKitSnapshotSupported } from './format';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -198,6 +199,9 @@ type SavedKitSource = Omit<
 };
 
 export function toSavedKitSnapshot(row: SavedKitSource) {
+  // Versão mais nova que este código: não abre, para não regravar por cima.
+  if (!isKitSnapshotSupported(row.personalization_data)) return null;
+
   // NULL means the historical draft had no selection, not an operational
   // zero-price product. Parse the complete arrays: a malformed entry is never
   // silently dropped. Passthrough keeps future/partial JSON metadata intact.
