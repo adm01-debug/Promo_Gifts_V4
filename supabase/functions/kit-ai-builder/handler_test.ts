@@ -28,9 +28,12 @@ const { handler, calls } = await loadHandler(
     }
     if (url.pathname === '/rest/v1/user_roles') return [{ role: 'vendedor' }];
     if (url.pathname === '/rest/v1/rpc/check_edge_rate_limit') {
-      return [{ allowed: true, remaining: 9, reset_at: new Date(Date.now() + 60_000).toISOString() }];
+      return [
+        { allowed: true, remaining: 9, reset_at: new Date(Date.now() + 60_000).toISOString() },
+      ];
     }
-    if (url.pathname === '/rest/v1/rpc/acquire_ai_quota') return { allowed: true, log_id: 'reserva-1' };
+    if (url.pathname === '/rest/v1/rpc/acquire_ai_quota')
+      return { allowed: true, log_id: 'reserva-1' };
     if (url.hostname === 'ai.gateway.lovable.dev') {
       return new Response(
         JSON.stringify({
@@ -71,7 +74,10 @@ function it(name: string, fn: () => Promise<void>) {
 it('sucesso fecha a reserva e estilo longo é cortado em vez de virar 502', async () => {
   const r = await pedir();
   assertEquals(r.status, 200, JSON.stringify(r.json));
-  assertEquals(r.escritas.map((e) => [e.method, e.status]), [['PATCH', 'success']]);
+  assertEquals(
+    r.escritas.map((e) => [e.method, e.status]),
+    [['PATCH', 'success']],
+  );
   assert(r.provedor[0]?.body.includes('"maxLength":40'));
 });
 
@@ -90,5 +96,8 @@ it('circuito aberto não cria linha de uso', async () => {
   let r = await pedir();
   for (let i = 0; i < 10 && r.provedor.length > 0; i++) r = await pedir();
   assertEquals(r.provedor.length, 0, 'o circuito deveria estar aberto');
-  assertEquals(r.escritas.map((e) => [e.method, e.status]), [['PATCH', 'error']]);
+  assertEquals(
+    r.escritas.map((e) => [e.method, e.status]),
+    [['PATCH', 'error']],
+  );
 });

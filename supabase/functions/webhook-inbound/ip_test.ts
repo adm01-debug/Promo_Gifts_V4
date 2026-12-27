@@ -8,14 +8,16 @@ const { handler } = await loadHandler(
     if (url.pathname.endsWith('/rpc/check_rate_limit')) return { allowed: true };
     if (url.pathname.endsWith('/rpc/check_ip_access')) return null;
     if (url.pathname.endsWith('/inbound_webhook_endpoints')) {
-      return [{
-        id: '11111111-1111-4111-8111-111111111111',
-        slug: 'meu-hook',
-        source_system: 'origem',
-        hmac_secret_ref: 'WEBHOOK_HMAC_TESTE',
-        allowed_events: ['order.created'],
-        allowed_ips: ['203.0.113.7'],
-      }];
+      return [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          slug: 'meu-hook',
+          source_system: 'origem',
+          hmac_secret_ref: 'WEBHOOK_HMAC_TESTE',
+          allowed_events: ['order.created'],
+          allowed_ips: ['203.0.113.7'],
+        },
+      ];
     }
     return [];
   },

@@ -42,7 +42,11 @@ function it(name: string, fn: () => Promise<void>) {
 
 const pedir = () => chamar({ step: 'request', action: 'promote_dev' });
 const conferir = () =>
-  chamar({ step: 'verify_otp', challenge_id: '33333333-3333-4333-8333-333333333333', otp: '123456' });
+  chamar({
+    step: 'verify_otp',
+    challenge_id: '33333333-3333-4333-8333-333333333333',
+    otp: '123456',
+  });
 
 it('só o limite de pedidos responde 429; falha interna responde 500', async () => {
   erroDaRpc = 'rate_limited: too many step-up requests';

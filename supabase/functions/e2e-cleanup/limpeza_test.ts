@@ -69,7 +69,9 @@ it('lista o armazenamento até o fim e apaga em lotes de 1000', async () => {
 
 it('purga total só apaga orçamento marcado com [E2E]', async () => {
   await limpar({ dryRun: false });
-  const apagados = calls.filter((c) => c.method === 'DELETE' && c.url.pathname === '/rest/v1/quotes');
+  const apagados = calls.filter(
+    (c) => c.method === 'DELETE' && c.url.pathname === '/rest/v1/quotes',
+  );
   assertEquals(apagados.length, 1);
   assertEquals(apagados[0]?.url.searchParams.get('client_name'), 'like.[E2E]%');
   assertEquals(apagados[0]?.url.searchParams.get('seller_id'), `eq.${USER.id}`);

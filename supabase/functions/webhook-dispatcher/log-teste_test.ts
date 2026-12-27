@@ -67,5 +67,8 @@ it('o destino bloqueado também identifica o webhook e o evento', async () => {
   destino = 'https://127.0.0.1/entrada';
   const r = await testar();
   assertEquals(r.status, 403);
-  assertEquals(r.linhas.map((l) => [l.webhook_id, l.event]), [[HOOK, 'quote.created']]);
+  assertEquals(
+    r.linhas.map((l) => [l.webhook_id, l.event]),
+    [[HOOK, 'quote.created']],
+  );
 });
