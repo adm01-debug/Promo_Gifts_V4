@@ -115,11 +115,9 @@ export function ClientCategoryRadar({ clientId, ramoAtividade, clientName }: Pro
   const { focusedSlug, setFocus } = useBICategoryFocus();
 
   const rows = useMemo<MergedRow[]>(() => {
-    // Sem o setor não há comparação: nada vira "exclusivo do cliente".
-    if (industry.categories.length === 0) return [];
     const map = new Map<string, MergedRow>();
 
-    for (const c of client.categories) {
+    for (const c of industry.categories.length ? client.categories : []) {
       map.set(c.slug, {
         slug: c.slug,
         label: c.label,

@@ -102,6 +102,7 @@ export function transformToKitBox(product: ExternalProductForKit): KitBox | null
     material: resolveProductMaterial(product),
     materials: resolveAllProductMaterials(product),
     finish: product.packaging_finish || undefined,
+    stock: product.stock_quantity ?? undefined,
     weight: isKnownItemWeight(product.weight_g) ? product.weight_g : undefined,
     // D1 (2026-11-21): o limite estrutural da caixa de brinde vem do catálogo
     // (`products.box_weight_kg`), não de shipping_boxes (caixa de transporte do

@@ -31,6 +31,7 @@ import {
   withoutPriceFreshnessThreshold,
 } from '@/components/admin/products/priceFreshnessFallback';
 import { precosParaSalvar } from '@/components/admin/products/precosParaSalvar';
+import { toSafeCostPrice } from '@/components/admin/products/productPriceRounding';
 import { Loader2, ArrowLeft, History, Pencil, Copy, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -282,10 +283,7 @@ export default function AdminProductFormPage() {
       // sem isso, cost_price=0.001 passa na validação JS mas o banco arredonda
       // para 0.00 (numeric(10,2)) e falha o CHECK chk_cost_price_not_zero.
       // fix_version: safecostprice-round-20260627
-      const roundedCostPrice =
-        typeof data.cost_price === 'number' ? Math.round(data.cost_price * 100) / 100 : null;
-      const safeCostPrice =
-        roundedCostPrice !== null && roundedCostPrice > 0 ? roundedCostPrice : null;
+      const safeCostPrice = toSafeCostPrice(data.cost_price);
       const fitLen = (s: string | null | undefined, min: number, max: number): string | null => {
         const v = (s ?? '').toString().trim();
         return v.length >= min && v.length <= max ? v : null;

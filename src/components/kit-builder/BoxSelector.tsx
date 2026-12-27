@@ -52,6 +52,8 @@ import {
   buildCommercialInquiryUrl,
 } from '@/lib/kit-builder/commercial-inquiry';
 import { BoxComparisonDialog } from './BoxComparisonDialog';
+import { BoxStockWarning } from './BoxStockWarning';
+import { describeBestBox } from '@/lib/kit-builder/box-recommendations';
 import type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
 export type { BoxSelectorProps, BoxSortMode, BoxViewMode } from './BoxSelector.types';
 
@@ -224,25 +226,10 @@ export function BoxSelector({
 
   const compatibleRecommendations = recommendations.filter((r) => r.status !== 'incompatible');
   const bestRecommendation = compatibleRecommendations[0] ?? null;
-  const bestReasons = useMemo(() => {
-    if (!bestRecommendation) return [];
-    const reasons: string[] = [];
-    if (bestRecommendation.status === 'compatible') reasons.push('Comporta todos os itens');
-    const freeSpace = Math.max(0, 100 - bestRecommendation.usagePercent);
-    reasons.push(`Espaço livre de ${Math.round(freeSpace)}%`);
-    const isCheapest =
-      hasKnownKitPrice(bestRecommendation.box) &&
-      compatibleRecommendations.every(
-        (r) =>
-          r.box.id === bestRecommendation.box.id ||
-          !hasKnownKitPrice(r.box) ||
-          r.box.price >= bestRecommendation.box.price,
-      );
-    if (isCheapest && compatibleRecommendations.length > 1) {
-      reasons.push('Menor preço entre as compatíveis');
-    }
-    return reasons.slice(0, 3);
-  }, [bestRecommendation, compatibleRecommendations]);
+  const bestReasons = useMemo(
+    () => describeBestBox(bestRecommendation, compatibleRecommendations),
+    [bestRecommendation, compatibleRecommendations],
+  );
   const hasNoCompatibleBox =
     kitItems.length > 0 && (recommendations.length === 0 || compatibleRecommendations.length === 0);
 
@@ -372,6 +359,7 @@ export function BoxSelector({
               </div>
               <h3 className="truncate font-display text-lg font-semibold">{selectedBox.name}</h3>
               <p className="font-mono text-sm text-muted-foreground">{selectedBox.sku}</p>
+              <BoxStockWarning box={selectedBox} />
               <div className="mt-3 flex flex-wrap gap-3">
                 <div className="flex items-center gap-1.5 text-sm">
                   <Ruler className="h-4 w-4 text-muted-foreground" />
@@ -911,6 +899,7 @@ export function BoxSelector({
                         </div>
                         <div className="min-w-0 flex-1">
                           <h4 className="truncate text-sm font-medium">{box.name}</h4>
+                          <BoxStockWarning box={box} />
                           <p className="truncate text-xs text-muted-foreground">
                             {formatDimensions(
                               box.internalWidth,
@@ -993,6 +982,7 @@ export function BoxSelector({
                             {box.name}
                           </h4>
                           <p className="mb-2 font-mono text-xs text-muted-foreground">{box.sku}</p>
+                          <BoxStockWarning box={box} />
                           <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                             <span>
                               {formatDimensions(
@@ -1165,6 +1155,7 @@ export function BoxSelector({
                 <h3 className="font-display text-sm font-semibold">Nossa recomendação</h3>
               </div>
               <p className="text-sm font-medium">{bestRecommendation.box.name}</p>
+              <BoxStockWarning box={bestRecommendation.box} />
               <ul className="space-y-0.5">
                 {bestReasons.map((reason) => (
                   <li
