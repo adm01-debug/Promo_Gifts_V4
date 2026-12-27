@@ -83,6 +83,7 @@ alter table public.evento_destinos alter column max_tentativas set default 7;
 -- -----------------------------------------------------------------------------
 -- 2. Outbox: o evento nasce na MESMA transação do fato (um INSERT, barato).
 -- -----------------------------------------------------------------------------
+-- soft-delete-exempt: registro de saída dos eventos, nunca se apaga
 create table if not exists public.outbox (
   evento_id    uuid primary key default gen_random_uuid(),
   tipo         text not null check (tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'),
@@ -117,6 +118,7 @@ do $$ begin
 end $$;
 
 -- Uma linha por (evento, destino): um destino fora do ar não segura os outros.
+-- soft-delete-exempt: histórico das tentativas de entrega de cada evento
 create table if not exists public.outbox_entregas (
   evento_id            uuid not null references public.outbox(evento_id),
   destino              text not null references public.evento_destinos(nome),
@@ -153,6 +155,7 @@ create index if not exists outbox_entregas_destino_idx on public.outbox_entregas
 -- 3. Inbox genérica do recebedor (o inbox de tarefas tem a sua: tarefa_inbox).
 --    Cada sistema liga o que fazer com cada tipo por gatilho nesta tabela.
 -- -----------------------------------------------------------------------------
+-- soft-delete-exempt: registro de evento recebido, que impede aplicar o mesmo duas vezes
 create table if not exists public.evento_inbox (
   evento_id    uuid primary key,                      -- trava contra duplicata
   tipo         text not null,
@@ -171,6 +174,7 @@ create index if not exists evento_inbox_tipo_idx on public.evento_inbox (tipo, r
 --     entregas, erro nenhum, e o evento ficava lá para sempre. Agora a tentativa
 --     fica registrada aqui e a view evento_fila_saude a mostra.
 -- -----------------------------------------------------------------------------
+-- soft-delete-exempt: log de falha de publicação
 create table if not exists public.evento_publicacao_falha (
   id             bigserial primary key,
   evento_id      uuid,                                -- null: nem chegou à outbox
@@ -623,6 +627,7 @@ grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 -- =============================================================================
 -- PARTE 2 - envio do orcamento ao cliente
 -- =============================================================================
+-- soft-delete-exempt: histórico dos envios de orçamento ao cliente
 create table if not exists public.quote_client_sends (
   id              uuid primary key default gen_random_uuid(),
   -- o envio e historico: apagar o orcamento nao apaga o registro do envio
