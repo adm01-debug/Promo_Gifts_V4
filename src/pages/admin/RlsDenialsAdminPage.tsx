@@ -94,11 +94,28 @@ export default function RlsDenialsAdminPage() {
     };
   }, [data]);
 
+  // Sem os filtros: tirar a lista do resultado filtrado deixava só a tabela escolhida.
+  const { data: tableRows } = useQuery({
+    queryKey: ['rls-denials-tables', windowHours],
+    queryFn: async (): Promise<{ table_name: string }[]> => {
+      const since = new Date(Date.now() - Number(windowHours) * 3600 * 1000).toISOString();
+      const { data: rows, error } = await supabase
+        .from('rls_denial_log')
+        .select('table_name')
+        .gte('created_at', since)
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      return rows ?? [];
+    },
+    refetchInterval: 30_000,
+  });
+
   const tables = useMemo(() => {
-    const set = new Set<string>();
-    (data ?? []).forEach((r) => set.add(r.table_name));
+    const set = new Set((tableRows ?? []).map((r) => r.table_name));
+    if (tableFilter !== 'all') set.add(tableFilter);
     return [...set].sort();
-  }, [data]);
+  }, [tableRows, tableFilter]);
 
   const alertActive = stats.last24h >= ALERT_THRESHOLD_24H;
 
