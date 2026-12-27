@@ -1,4 +1,4 @@
--- Rollback de 20270103209000_leitura_de_arquivos_de_personalizacao.sql
+-- Rollback de 20270103205800_leitura_de_arquivos_de_personalizacao.sql
 drop policy if exists personalization_images_staff_insert on storage.objects;
 drop policy if exists personalization_images_owner_select on storage.objects;
 create policy personalization_images_owner_select on storage.objects for select to authenticated
