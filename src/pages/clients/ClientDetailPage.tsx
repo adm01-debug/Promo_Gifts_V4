@@ -3,7 +3,9 @@ import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useClientTopProducts, useCrmCompany } from '@/hooks/crm';
+import { ClientContactsCard } from '@/components/clients/ClientContactsCard';
 import { ClientDetailHeader } from '@/components/clients/ClientDetailHeader';
+import { ClientHistoryCard } from '@/components/clients/ClientHistoryCard';
 import { SalesAssistantCard } from '@/components/assistant';
 import { TrendingUp } from 'lucide-react';
 import { getCompanyDisplayName } from '@/types/crm';
@@ -55,6 +57,10 @@ export default function ClientDetailPage() {
           O de baixo fica, para quando o histórico de pedidos for ligado.
         */}
         <SalesAssistantCard clientId={id} />
+
+        <ClientContactsCard clientId={id} />
+
+        <ClientHistoryCard clientId={id} />
 
         <Card>
           <CardHeader>
