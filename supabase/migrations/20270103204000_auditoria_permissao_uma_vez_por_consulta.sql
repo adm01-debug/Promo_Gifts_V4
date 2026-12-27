@@ -5,18 +5,25 @@
 -- As regras de leitura chamavam as funcoes de papel em cada linha. Para quem nao ve tudo, abrir a lista percorria
 -- a tabela inteira (39 s com 21.556 linhas) e estourava o limite de 8 s. Dentro de (select ...) o banco calcula uma
 -- vez so: 12 ms, e 92 ms com 300 mil linhas. Quem ve o que continua igual. Nao muda dado. Reaplicavel.
+-- Apaga e recria na mesma transacao (e nao ALTER): e a forma que a conferencia de politicas do repositorio reconhece.
 
-alter policy "Admins can view audit logs" on public.admin_audit_log
+drop policy if exists "Admins can view audit logs" on public.admin_audit_log;
+create policy "Admins can view audit logs" on public.admin_audit_log for select to authenticated
   using ((select auth.jwt() ->> 'role') = any (array['admin', 'dev', 'supervisor']));
-alter policy admin_audit_log_read_admin_v5 on public.admin_audit_log
+drop policy if exists admin_audit_log_read_admin_v5 on public.admin_audit_log;
+create policy admin_audit_log_read_admin_v5 on public.admin_audit_log for select to authenticated
   using ((select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid())));
-alter policy admin_audit_log_read_v3 on public.admin_audit_log
+drop policy if exists admin_audit_log_read_v3 on public.admin_audit_log;
+create policy admin_audit_log_read_v3 on public.admin_audit_log for select to authenticated
   using ((select public.is_admin_strict(auth.uid())) or (select public.is_dev(auth.uid())) or user_id = (select auth.uid()));
-alter policy admin_audit_log_select_self on public.admin_audit_log
+drop policy if exists admin_audit_log_select_self on public.admin_audit_log;
+create policy admin_audit_log_select_self on public.admin_audit_log for select to authenticated
   using (user_id = (select auth.uid()));
-alter policy "Devs can read audit logs" on public.admin_audit_log
+drop policy if exists "Devs can read audit logs" on public.admin_audit_log;
+create policy "Devs can read audit logs" on public.admin_audit_log for select to authenticated
   using ((select public.can_view_audit_logs(auth.uid())));
-alter policy admin_audit_log_read_scoped on public.admin_audit_log
+drop policy if exists admin_audit_log_read_scoped on public.admin_audit_log;
+create policy admin_audit_log_read_scoped on public.admin_audit_log for select to authenticated
   using (
     (select public.is_admin_strict(auth.uid()))
     and (
