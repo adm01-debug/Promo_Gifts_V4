@@ -62,6 +62,8 @@ export interface ProposalItem {
   imageUrl?: string;
   material?: string;
   personalizations?: ProposalItemPersonalization[];
+  /** O fornecedor entrega a peça gravada; a proposta não diz quem é. */
+  engravingIncluded?: boolean;
   kit_group_id?: string | null;
   kit_name?: string | null;
 }
