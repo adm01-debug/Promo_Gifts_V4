@@ -13,7 +13,7 @@ These migrations were archived on 2026-07-16 during the Magazine DB audit
 ## `superadas/`
 
 Migrations que saíram de `supabase/migrations/` em 2026-12-27 sem nunca terem sido aplicadas:
-outra versão, já em produção, entrega o mesmo. Conteúdo idêntico ao original (sha256 abaixo).
+outra versão, já em produção, entrega o mesmo (exceção: `20261227100000`, cancelada por decisão do dono). Conteúdo idêntico ao original (sha256 abaixo).
 Não aplicar nem devolver a `supabase/migrations/`. Motivo e versão que vale:
 `scripts/migrations-superadas.json`.
 
@@ -24,6 +24,7 @@ Não aplicar nem devolver a `supabase/migrations/`. Motivo e versão que vale:
 | `20261226130000_modelos_de_notificacao_voltam_de_archive.sql` | `20261226130000` | `7e6047019c52c4c9aa5b8c6a2f81a1c13c0e5988842c1dcf2e327ed0fc6b7327` |
 | `20261226143000_barramento_eventos_e_envio_de_orcamento.sql` | `20261226143000` | `2146e7c8f63ead3deed26af8d07a844d3483a43a222fe96ce0381cbf80d9760e` |
 | `20261227090000_linter_views_e_backups.sql` | `20261227090000` | `6cc041ecc28dd7e00aec49baf8ece3979dcad6b3559afa3362f69ca4d6e868eb` |
+| `20261227100000_kit_publico_por_token.sql` | `20261227100000` | `03f5f82915fdd0e791dcebca49d7df1b3e32ed4a2a113799dec82e3bf147fdd2` |
 | `20261227140000_fecha_backups_e_view_do_aviso_supabase.sql` | `20261227140000` | `7eb8debc05b2503d04abe8bfe9bfb8fa8d60549863e77990d2953f14631463b7` |
 | `20261227151000_perf_rls_auth_uid_16_policies_vivas.sql` | `20261227151000` | `835bb4463c2158c6c9ccff1ad430028a50bb102c5479b3edc978206b0c4bb134` |
 | `20261227160500_dp_colaboradores_schema_real.sql` | `20261227160000` | `fdfd5ad0d27f5ad56376cc75df9af9521b8c4f469117647c730c548db713425f` |

@@ -31,6 +31,11 @@
       "por": ["20261227170000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
     },
+    "20261227100000": {
+      "arquivo": "qa/migrations-draft/_archived/superadas/20261227100000_kit_publico_por_token.sql",
+      "por": ["20270103215600"],
+      "motivo": "link público de kit encerrado por decisão do dono em 27/12/2026; nunca foi aplicada em produção"
+    },
     "20261227140000": {
       "arquivo": "qa/migrations-draft/_archived/superadas/20261227140000_fecha_backups_e_view_do_aviso_supabase.sql",
       "por": ["20261227154000"],
