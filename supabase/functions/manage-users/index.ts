@@ -11,6 +11,9 @@ import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { readJwtAal } from "../_shared/authorize.ts";
 import { createRoleSchema, decideManageUsersAccess } from "./authz.ts";
 
+/** Cerca de 100 anos: a API do Auth não aceita bloqueio sem prazo. */
+const BLOQUEIO_CONTA_DESATIVADA = '876000h';
+
 const uuidSchema = z.string().uuid();
 const emailSchema = z.string().email().max(255);
 // Hierarquia atual: dev > supervisor > vendedor (=agente). admin/manager
@@ -329,6 +332,24 @@ Deno.serve(async (req) => {
       // A RPC dev-only admin_revoke_user_sessions não serve aqui: exige papel
       // dev + aal=aal2, e quem desativa é supervisor+.
       let sessionsRevoked: boolean | null = null;
+      if (payload.is_active !== undefined) {
+        // `profiles.is_active` só é lido na tela de entrada. O bloqueio que vale no
+        // servidor é o do Auth, e reativar precisa desfazê-lo.
+        const { error: banErr } = await supabaseAdmin.auth.admin.updateUserById(payload.user_id, {
+          ban_duration: payload.is_active ? 'none' : BLOQUEIO_CONTA_DESATIVADA,
+        });
+        if (banErr) {
+          log.error('falha ao ajustar o bloqueio da conta', {
+            target_user_id: payload.user_id,
+            error: banErr.message,
+          });
+          return jsonRes(
+            corsHeaders,
+            { error: 'Perfil atualizado, mas o bloqueio da conta falhou. Tente de novo.' },
+            502,
+          );
+        }
+      }
       if (payload.is_active === false) {
         const { error: revokeErr } = await callerClient.rpc(
           'fn_revoke_sessions_on_deactivate',
