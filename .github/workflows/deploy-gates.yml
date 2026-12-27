@@ -540,6 +540,137 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/check-conflict-ledger.mjs --gate
 
+      # ═══════════════════════════════════════════════════════════════════════
+      # Static checks — absorvidos do workflow `Static Checks` (consolidacao
+      # 2026-12-26). Antes eram 2 workflows com os mesmos triggers e um
+      # `runs-on: ubuntu-24.04` inteiro por PR so para estes steps (~8 s de
+      # trabajo real): 2 runners para a mesma PR. Agora rodam aqui, no mesmo
+      # checkout `fetch-depth: 0` e no mesmo `npm ci` do Gate 1.
+      #
+      # `if: !cancelled()` mantem a semantica do workflow absorvido: todos os
+      # steps rodam e reportam mesmo se um anterior falhar, e o job fica
+      # vermelho se QUALQUER um falhar (nenhum usa continue-on-error).
+      # `steps.setup.outcome` virou `needs.changes.outputs.docs_only != 'true'`,
+      # que e condicao equivalente (o setup so roda quando nao e docs-only).
+      # ═══════════════════════════════════════════════════════════════════════
+
+      # ── ex-check-no-prod-leak.yml ──────────────────────────────────────────
+      - name: No prod leak em config de dev/teste
+        if: ${{ !cancelled() }}
+        run: node scripts/check-no-prod-leak.mjs
+
+      # ── ex-check-select-columns.yml ────────────────────────────────────────
+      - name: select() columns vs types.ts
+        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+        run: node scripts/check-select-columns.mjs
+
+      # ── ex-lint-untyped-from.yml ───────────────────────────────────────────
+      - name: untypedFrom × types.ts
+        if: ${{ !cancelled() }}
+        run: bash scripts/lint-untyped-from.sh
+
+      # ── ex-required-checks-guard.yml / ghost-check-guard (E71) ──────────────
+      # Todo nome em .github/required-checks.json precisa existir como `name:` de
+      # job em algum workflow (senao o check nunca reporta e trava o merge).
+      - name: Ghost required checks (required-checks.json × jobs)
+        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+        run: node scripts/check-required-checks.mjs
+
+      # Action de terceiro usada nos workflows precisa estar coberta por um padrao
+      # de .github/actions-policy.json. Fora da lista, o GitHub recusa a action na
+      # MONTAGEM do run: startup_failure, zero jobs, zero log — e em PR isso
+      # aparece como check ausente, nao vermelho. Foi assim que a CI inteira ficou
+      # ~7h parada em 2026-12-01 (politica em local_only); ver
+      # docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md.
+      # A comparacao com a politica VIVA do repo exige administration:read e esta
+      # no job actions-policy-guard de required-checks-guard.yml (cron diario).
+      - name: 'Actions allowlist (uses: × .github/actions-policy.json)'
+        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+        run: node scripts/check-actions-policy.mjs --static-only
+
+      # ── sitemap-production-preconditions.yml (pedaco sem rede) ─────────────
+      # A sonda de producao ficou agendada la; os testes do coletor sao do PR.
+      - name: Sitemap — testes do coletor sem rede
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -s tests/scripts -p test_production_sitemap_probe.py
+
+      # ── supabase-linter-gate.yml (modo PR: allowlist estatica) ─────────────
+      # O gate live (advisors) ficou la, em push/cron; em PR ele so fazia isto.
+      - name: Supabase linter — allowlist estatica lint-0029
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          ALLOWLIST=".security/lint-0029-allowlist.json"
+          if [ ! -f "$ALLOWLIST" ]; then
+            echo "::error::${ALLOWLIST} nao encontrado — allowlist ausente."
+            exit 1
+          fi
+          node --input-type=module <<'ALLOWLIST_EOF'
+            import { readFileSync } from 'fs';
+            const b = JSON.parse(readFileSync('.security/lint-0029-allowlist.json', 'utf8'));
+            if (!Array.isArray(b.functions)) {
+              console.error('❌ Allowlist inválida: campo functions ausente');
+              process.exit(1);
+            }
+            const at = b.description ?? 'N/A';
+            console.log(`✅ Allowlist estática válida: ${b.functions.length} funções documentadas (${at})`);
+          ALLOWLIST_EOF
+
+      # ── ex-automation-local.yml ────────────────────────────────────────────
+      # scripts/automation.config.json aponta para `.github/workflows/deploy-gates.yml`
+      # (o doctor exige gatilho PR + push em main e o comando abaixo numa linha `run:`).
+      - name: Automação local — perfis, aliases e encadeamentos
+        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+        run: node scripts/automation.mjs doctor --static
+      - name: Automação local — suites registradas
+        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+        run: node scripts/automation.mjs test
+
+      # ── ex-ui-visual-a11y.yml + ex-url-state-unit.yml ──────────────────────
+      # Tambem estao no `npm run test:quality` do ci.yml, mas la dividem o sinal
+      # com a suite inteira; aqui continuam com sinal proprio (~8 s).
+      - name: Unit — OptimizedImage + URL state (useListUrlState unit/fuzz, useQuotesListPage)
+        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
+        env:
+          TZ: America/Sao_Paulo
+        run: >-
+          npx vitest run
+          src/components/ui/__tests__/OptimizedImage.test.tsx
+          src/hooks/common/__tests__/useListUrlState.test.tsx
+          src/hooks/common/__tests__/useListUrlState.fuzz.test.tsx
+          src/pages/quotes/__tests__/useQuotesListPage.urlState.test.tsx
+
+      # ── ex-workflow-lint.yml ───────────────────────────────────────────────
+      # check-workflow-contracts.mjs --gate continua no Gate 1.11.
+      # O shellcheck roda dentro do actionlint em cada bloco run:.
+      # SC2129: falso positivo de estilo; aceito.
+      # run_started_at: propriedade valida do contexto github, ausente do schema
+      #   do actionlint v1.7.7 — ignorada ate o schema ser atualizado.
+      # TODOS os outros codigos SC sao erros reais (E91 — sem -ignore amplos).
+      # SHA256 do tarball verificado contra os checksums oficiais (E91 2026-10-14).
+      - name: actionlint + shellcheck
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          curl -sSL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" \
+            -ignore 'SC2129' \
+            -ignore 'property "run_started_at" is not defined'
+
+      # ── ex-migrations-sync-log-gate.yml ────────────────────────────────────
+      # O script compara origin/<base>...HEAD. Aqui nao precisa de `git fetch
+      # --unshallow`: este checkout ja usa fetch-depth: 0.
+      - name: Recibo de migration em MIGRATIONS_SYNC_LOG.md
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}" 2>/dev/null || true
+          node scripts/check-migrations-sync-log-gate.mjs
+
   unit-tests:
     name: Gate 2 - Unit Tests
     runs-on: ubuntu-24.04
