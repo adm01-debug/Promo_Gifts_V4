@@ -21,7 +21,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QuoteBuilderSummaryColumn } from "@/components/quotes/QuoteBuilderSummaryColumn";
 import type { QuoteItem } from "@/hooks/quotes";
 
-// Aviso de pedido mínimo lê a regra comercial por react-query; fora do que esta suíte prova.
 vi.mock("@/components/quotes/MinOrderNotice", () => ({ MinOrderNotice: () => null }));
 
 const FIXED_NOW = new Date("2026-04-24T12:00:00.000Z").getTime();

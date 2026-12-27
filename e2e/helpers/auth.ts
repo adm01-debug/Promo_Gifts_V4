@@ -227,7 +227,7 @@ function createNetworkLog(page: Page) {
   const label = (url: string, method: string): string | null => {
     const m = /\/(auth\/v1|functions\/v1|rest\/v1)\/([^?]*)/.exec(url);
     if (m) return `${method} ${m[1]}/${m[2]}`;
-    try { if (new URL(url).hostname === 'api.ipify.org') return `${method} ipify`; } catch {}
+    if (URL.canParse(url) && new URL(url).hostname === 'api.ipify.org') return `${method} ipify`;
     return null;
   };
   const onRequest = (req: Request) => {

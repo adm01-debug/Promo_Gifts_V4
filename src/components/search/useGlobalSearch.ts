@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { searchCache } from './searchCache';
+import { searchQuotes } from './searchQuotes';
 import { useQuickSuggestions } from './useQuickSuggestions';
 import { pushRecentSearch } from './EmptySearchState';
 import { useDebounce, useSearchHistory } from '@/hooks/common';
@@ -444,40 +445,13 @@ export function useGlobalSearch() {
 
       if (intent.type === 'quote' || intent.type === 'mixed') {
         try {
-          // Orçamentos ficam no banco do app (não no CRM externo); a RLS limita o escopo.
-          const safe = (v: string) => v.replace(/[%_\\(),*"]/g, '').trim();
-          // ilike isolado só precisa remover curingas; vírgula e parênteses fazem parte de nomes.
-          const clientName = String(intent.filters.clientName ?? '')
-            .replace(/[%_\\*]/g, '')
-            .trim();
-          // Numeração gerada: N/AA a partir de 10001. Menos que isso é medida ou ano.
-          const number = /\b\d{1,9}\/\d{2}\b|\b\d{5,9}\b/.exec(searchQuery)?.[0] ?? '';
-          const typed = intent.type === 'mixed' ? safe(searchQuery) : '';
-          // Busca mista sem texto aproveitável não lista orçamentos aleatórios.
-          if (intent.type === 'quote' || clientName || number || typed) {
-            let builder = supabase
-              .from('quotes') // rls-allow: quotes_select_scope limita vendedor aos próprios
-              .select('id, quote_number, client_name, status, total')
-              .order('created_at', { ascending: false })
-              .limit(5);
-            if (intent.filters.status)
-              builder = builder.eq('status', String(intent.filters.status));
-            if (number) builder = builder.ilike('quote_number', `%${number}%`);
-            else if (clientName) builder = builder.ilike('client_name', `%${clientName}%`);
-            else if (typed)
-              builder = builder.or(`quote_number.ilike.%${typed}%,client_name.ilike.%${typed}%`);
-            const { data, error } = await builder;
-            if (error) throw error;
-            (data ?? []).forEach((q) => {
-              allResults.push({
-                id: q.id,
-                title: q.quote_number,
-                subtitle: `${q.client_name || 'Sem cliente'} • ${q.status} • ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(q.total || 0)}`,
-                type: 'quote',
-                href: `/orcamentos/${q.id}`,
-              });
-            });
-          }
+          const found = await searchQuotes({
+            intentType: intent.type,
+            status: intent.filters.status,
+            clientName: intent.filters.clientName,
+            text: searchQuery,
+          });
+          allResults.push(...found);
         } catch (err) {
           logger.warn('[global-search] busca de orçamentos falhou:', err);
         }

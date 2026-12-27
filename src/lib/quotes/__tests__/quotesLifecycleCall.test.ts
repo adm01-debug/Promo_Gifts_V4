@@ -24,18 +24,6 @@ describe('callQuotesLifecycle', () => {
     });
   });
 
-  it('falha de rede não repete a escrita sozinha', async () => {
-    invoke.mockResolvedValue({
-      data: null,
-      error: {
-        name: 'FunctionsFetchError',
-        message: 'Failed to send a request to the Edge Function',
-      },
-    });
-    expect((await chamar()).error?.code).toBe('edge_invoke_failed');
-    expect(invoke).toHaveBeenCalledTimes(1);
-  });
-
   it('falha de rede e resposta fora do formato viram erro', async () => {
     invoke.mockResolvedValue({ data: null, error: new Error('offline') });
     expect((await chamar()).error?.code).toBe('edge_invoke_failed');

@@ -32,7 +32,8 @@ import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
-import { defaultQuoteValidUntil, quoteValidityDays } from '@/lib/quotes/validity';
+import { cleanPrefillUrl } from '@/lib/quotes/builderUrl';
+import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
 import { useDebounce } from '@/hooks/common';
@@ -93,7 +94,7 @@ export function useQuoteBuilderState() {
   const [conflictInfo, setConflictInfo] = useState<ConflictInfo | null>(null);
   const pendingSaveStatusRef = useRef<'draft' | 'pending_approval' | 'pending'>('draft');
   const pendingSellerNotesRef = useRef<string | undefined>(undefined);
-  const [validityDays, setValidityDays] = useState(String(quoteValidityDays()));
+  const [validityDays, setValidityDays] = useState(String(DEFAULT_QUOTE_VALIDITY_DAYS));
   const [validUntil, setValidUntil] = useQuoteValidUntil();
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('percent');
   const [discountValue, setDiscountValue] = useState(0);
@@ -548,7 +549,7 @@ export function useQuoteBuilderState() {
         `Produto "${productName}" adicionado ao orçamento${colorName ? ` — ${colorName}` : ''}`,
       );
     }
-    window.history.replaceState({}, document.title, location.pathname);
+    cleanPrefillUrl(location.pathname, productId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -936,7 +937,7 @@ export function useQuoteBuilderState() {
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
-    setValidityDays(String(quoteValidityDays()));
+    setValidityDays(String(DEFAULT_QUOTE_VALIDITY_DAYS));
     setValidUntil(defaultQuoteValidUntil());
     setActiveItemIndex(0);
     setExpandedItems(new Set());

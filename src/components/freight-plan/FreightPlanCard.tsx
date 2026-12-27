@@ -12,8 +12,10 @@
  */
 import { memo, useId, useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
+import { Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
+import { FreightQuotePanel } from '@/components/freight-plan/FreightQuotePanel';
 import { MixModeSelector, type MixModeProduct } from '@/components/freight-plan/MixModeSelector';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -39,6 +41,10 @@ export interface FreightPlanCardProps {
   /** Plano restaurado do banco ao abrir o orçamento em edição. O card mostra um
    *  aviso de "recalcular" se ele não bater com os itens/caixas atuais. */
   savedPlan?: FreightPlan | null;
+  /** Valor dos produtos do orçamento: valor declarado sugerido na cotação. */
+  declaredValue?: number;
+  /** Presente = o card oferece cotar com transportadora e levar o preço ao orçamento. */
+  onChooseFreight?: (priceBrl: number, label: string) => void;
 }
 
 function toLines(items: readonly FreightPlanCardItem[]): FreightPlanLine[] {
@@ -79,8 +85,12 @@ function FreightPlanCardBody({
   onShowToClientChange,
   onPlanChange,
   savedPlan,
+  declaredValue,
+  onChooseFreight,
 }: FreightPlanCardProps & { lines: readonly FreightPlanLine[] }) {
   const switchId = useId();
+  const [isQuoting, setIsQuoting] = useState(false);
+  const [destinationCep, setDestinationCep] = useState('');
   const hintId = useId();
   const { plan, products, unavailable, isLoading, error } = useFreightPlan({
     items: lines,
@@ -186,6 +196,21 @@ function FreightPlanCardBody({
         products={products}
         unavailable={unavailable}
       />
+      {onChooseFreight && plan?.status === 'ok' && !isQuoting && (
+        <Button type="button" variant="outline" size="sm" onClick={() => setIsQuoting(true)}>
+          <Truck className="mr-2 h-4 w-4" />
+          Cotar com transportadora
+        </Button>
+      )}
+      {onChooseFreight && isQuoting && (
+        <FreightQuotePanel
+          plan={plan}
+          destinationCep={destinationCep}
+          onDestinationCepChange={setDestinationCep}
+          suggestedDeclaredValue={declaredValue}
+          onChoose={onChooseFreight}
+        />
+      )}
       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="flex items-center gap-2">
           <Switch

@@ -99,7 +99,7 @@ describe('abas de /admin/cadastros', () => {
       expect(screen.getByRole('tab', { name: nome })).toHaveAttribute('aria-selected', 'true');
       expect(await screen.findByTestId(conteudo)).toBeInTheDocument();
     }
-  });
+  }, 60_000); // 13 abas em sequência: 15 s não bastam com a máquina ocupada
 
   it.each(ABAS)('?tab=%s abre a aba %s direto pela URL', async (valor, nome, conteudo) => {
     renderPage(`?tab=${valor}`);

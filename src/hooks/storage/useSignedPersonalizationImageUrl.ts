@@ -17,7 +17,20 @@ const LEGACY_PUBLIC_URL_RE = /\/storage\/v1\/object\/public\/personalization-ima
  */
 export function extractPersonalizationImagePath(value: string): string {
   const match = LEGACY_PUBLIC_URL_RE.exec(value);
-  return match ? match[1] : value;
+  return match?.[1] ?? value;
+}
+
+export async function signPersonalizationImageUrl(value: string | null | undefined) {
+  if (!value) return null;
+  const path = extractPersonalizationImagePath(value);
+  const { data: signed, error } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrl(path, SIGNED_URL_TTL_SECONDS);
+  if (error || !signed?.signedUrl) {
+    logger.warn('[useSignedPersonalizationImageUrl] Falha ao assinar imagem', { path, error });
+    return null;
+  }
+  return signed.signedUrl;
 }
 
 export async function signPersonalizationImageUrl(value: string | null | undefined) {

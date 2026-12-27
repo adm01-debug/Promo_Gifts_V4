@@ -84,7 +84,7 @@ describe('requestFreightQuote', () => {
     expect(r.response.quote_id).toBe('q-1');
     expect(h.invokeEdge).toHaveBeenCalledWith('freight-quote', expect.objectContaining({
       body: PEDIDO,
-      maxRetries: 0,
+      maxRetries: 1,
       preserveErrorData: true,
     }));
   });

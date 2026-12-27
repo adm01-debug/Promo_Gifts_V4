@@ -26,6 +26,27 @@ async function openSortAndPick(
 }
 
 /**
+ * Abre o sort da toolbar e escolhe uma opção.
+ *
+ * Abrir o sort já pode deixar a toolbar fora da viewport (o catálogo restaura a
+ * posição de scroll) — aí o `click` de ponteiro entra em retry até o timeout.
+ * Mesmo tratamento dado ao trigger do layout: scroll + foco + Enter.
+ */
+async function openSortAndPick(
+  page: import("@playwright/test").Page,
+  value: string,
+): Promise<void> {
+  const trigger = page.locator('[data-testid="catalog-sort-trigger"]');
+  const item = page.locator(`[data-testid="catalog-sort-item-${value}"]`);
+  if (!(await item.isVisible().catch(() => false))) {
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+  }
+  await item.click();
+}
+
+/**
  * Abre o catálogo no modo grid de forma determinística.
  *
  * `viewMode` vive na URL (useFiltersPageState FIX-9) e o `ProtectedRoute`

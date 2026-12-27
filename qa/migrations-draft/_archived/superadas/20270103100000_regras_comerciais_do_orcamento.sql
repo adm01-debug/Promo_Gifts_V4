@@ -15,8 +15,7 @@
 -- ---------------------------------------------------------------------------
 -- Parametros (uma linha so)
 -- ---------------------------------------------------------------------------
--- soft-delete-exempt: linha única de configuração
-create table if not exists public.quote_commercial_rules (
+create table if not exists public.quote_commercial_rules ( -- soft-delete-exempt: tabela de parametro com uma unica linha (`uma_linha_so`); nao ha exclusao de registro, so UPDATE do valor vigente — que por isso fica registrado em quote_commercial_rules_historico.
   id                      uuid primary key default gen_random_uuid(),
   singleton               boolean not null default true unique check (singleton),
   default_discount_percent numeric not null default 10

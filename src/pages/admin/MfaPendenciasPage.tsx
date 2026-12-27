@@ -11,6 +11,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -49,7 +50,7 @@ export default function MfaPendenciasPage() {
   const comExcecao = (data ?? []).filter((r) => r.tem_excecao).length;
 
   return (
-    <div className="container mx-auto space-y-6 p-4">
+    <div className="container mx-auto max-w-6xl space-y-6 p-4">
       <PageSEO
         title="Pendências de MFA"
         description="Supervisores sem autenticação em dois fatores"

@@ -432,6 +432,28 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     category: 'audit',
   },
   {
+    path: '/crm/negocios',
+    label: 'CRM — negócios',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    rlsHelper: 'RLS de crm_deals/crm_deal_items restringe a leitura por vendedor dono do negócio',
+    category: 'user',
+    notes:
+      'substituto do Bitrix24: negócios criados por fn_sync_quote_to_crm no envio do orçamento.',
+  },
+  {
+    path: '/crm/negocios/:dealId',
+    label: 'CRM — negócio (detalhe)',
+    guard: 'ProtectedRoute',
+    role: 'authenticated',
+    mfaAal2: false,
+    rlsHelper: 'RLS de crm_deals/crm_deal_items restringe a leitura por vendedor dono do negócio',
+    category: 'user',
+    notes:
+      'itens do negócio e link para o orçamento de origem; avanço de etapa via fn_update_crm_deal_stage.',
+  },
+  {
     path: '/admin/vinculos-vendedor-crm',
     label: 'Vínculos de vendedor (CRM)',
     guard: 'AdminRoute',
@@ -753,13 +775,13 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
   },
   {
     path: '/colecao-publica/:token',
-    label: 'Colecao publica por token',
+    label: 'Cole??o p?blica por token',
     guard: 'public',
     role: 'public',
     mfaAal2: false,
     category: 'public',
     notes:
-      'link publico gerado pelo dono da colecao; leitura por token, nada de dado de outro tenant.',
+      'link p?blico gerado pelo dono da cole??o; leitura por token, nada de dado de outro tenant.',
   },
   {
     path: '/kit/:token',
@@ -769,24 +791,6 @@ export const RBAC_ROUTES: RbacRouteEntry[] = [
     mfaAal2: false,
     category: 'public',
     notes: 'link publico do kit gerado pelo dono; leitura por token.',
-  },
-  {
-    path: '/crm/negocios',
-    label: 'CRM - Negocios',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    category: 'ops',
-    notes: 'lista de negocios do CRM proprio; RLS por organizacao.',
-  },
-  {
-    path: '/crm/negocios/:dealId',
-    label: 'CRM - Negocio',
-    guard: 'ProtectedRoute',
-    role: 'authenticated',
-    mfaAal2: false,
-    category: 'ops',
-    notes: 'detalhe do negocio; RLS por organizacao.',
   },
   {
     path: '/revista-publica/:token',
