@@ -297,7 +297,7 @@ CREATE OR REPLACE FUNCTION public.compute_quote_snapshot_hash(_quote_id uuid)
 AS $function$
   -- json inteiro: texto digitado num campo nao se passa por outro campo
   SELECT encode(extensions.digest(jsonb_build_object(
-    'orcamento', (SELECT jsonb_build_array(q.client_id, CASE WHEN q.client_id IS NULL THEN q.client_name END,
+    'orcamento', (SELECT jsonb_build_array(q.client_id, q.client_name,
                          coalesce(q.subtotal, 0), coalesce(q.discount_percent, 0), coalesce(q.discount_amount, 0),
                          coalesce(q.negotiation_markup_percent, 0), coalesce(q.total, 0))
                     FROM public.quotes q WHERE q.id = _quote_id),
