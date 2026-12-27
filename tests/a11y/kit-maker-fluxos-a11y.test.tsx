@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from './axe-helper';
 import { BoxSelector } from '@/components/kit-builder/BoxSelector';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { ItemSelector } from '@/components/kit-builder/ItemSelector';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
 
@@ -77,18 +78,20 @@ describe('Kit Maker — acessibilidade dos fluxos', () => {
 
   it.each([[[]], [[item]]])('etapa dos itens (%#)', async (selecionados) => {
     const { container } = render(
-      <ItemSelector
-        items={[item]}
-        selectedItems={selecionados}
-        isLoading={false}
-        filters={{}}
-        onFiltersChange={vi.fn()}
-        onAddItem={() => ({ fits: true })}
-        onRemoveItem={vi.fn()}
-        onUpdateQuantity={vi.fn()}
-        onUpdateVariant={vi.fn()}
-        boxSelected
-      />,
+      <TooltipProvider>
+        <ItemSelector
+          items={[item]}
+          selectedItems={selecionados}
+          isLoading={false}
+          filters={{}}
+          onFiltersChange={vi.fn()}
+          onAddItem={() => ({ fits: true })}
+          onRemoveItem={vi.fn()}
+          onUpdateQuantity={vi.fn()}
+          onUpdateVariant={vi.fn()}
+          boxSelected
+        />
+      </TooltipProvider>,
     );
     expect(await axe(container)).toHaveNoViolations();
   });
