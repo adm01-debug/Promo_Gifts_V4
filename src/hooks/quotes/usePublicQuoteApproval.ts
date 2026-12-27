@@ -149,12 +149,12 @@ export function useRespondPublicQuote(token: string) {
     mutationFn: async (input: { response: 'approved' | 'rejected'; notes?: string }) => {
       // Decisão do dono (13/12/2026): resposta por clique desligada (RN-24).
       assertQuoteStatusWritableInGifts(input.response);
-      const { data, error } = await callQuotesLifecycle<boolean>('submit_quote_response', {
+      const { data, error } = await callQuotesLifecycle('submit_quote_response', {
         _token: token,
         _response: input.response,
         _response_notes: input.notes ?? null,
       });
-      if (error) throw error;
+      if (error) throw new Error(error.message);
       return data === true;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: publicQuoteQueryKey(token) }),

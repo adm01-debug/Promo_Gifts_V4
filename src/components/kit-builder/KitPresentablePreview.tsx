@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { formatCurrency, getKitItemLineId, type KitState } from '@/lib/kit-builder';
 import type { ClientData } from '@/components/quotes/ClientPicker';
-import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { quoteValidityDays } from '@/lib/quotes/validity';
 
 interface KitPresentablePreviewProps {
   kitState: KitState;
@@ -58,7 +58,7 @@ export function KitPresentablePreview({
   const perKitPrice = kitQuantity > 0 ? grandTotal / kitQuantity : grandTotal;
   const validityDate = useMemo(() => {
     const d = new Date();
-    d.setDate(d.getDate() + DEFAULT_QUOTE_VALIDITY_DAYS);
+    d.setDate(d.getDate() + quoteValidityDays());
     return d.toLocaleDateString('pt-BR');
   }, []);
 

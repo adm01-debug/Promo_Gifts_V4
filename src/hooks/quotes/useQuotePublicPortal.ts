@@ -140,7 +140,7 @@ export async function signQuoteResponse(input: SignQuoteResponseInput): Promise<
   // Decisão do dono (13/12/2026): resposta por clique não vale (RN-24: só por
   // e-mail corporativo, registrada no Promo Champions).
   assertQuoteStatusWritableInGifts(input.response);
-  const { data, error } = await callQuotesLifecycle<boolean>('sign_quote_response', {
+  const { data, error } = await callQuotesLifecycle('sign_quote_response', {
     _token: input.token,
     _response: input.response,
     _response_notes: input.responseNotes ?? undefined,
@@ -148,7 +148,7 @@ export async function signQuoteResponse(input: SignQuoteResponseInput): Promise<
     _signer_document: input.signerDocument ?? undefined,
     _signature_hash: input.signatureHash ?? undefined,
   });
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return Boolean(data);
 }
 
