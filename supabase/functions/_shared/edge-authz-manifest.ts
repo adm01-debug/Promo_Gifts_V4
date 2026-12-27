@@ -81,6 +81,8 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "check-login": { category: "public", rationale: "Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn()", skipAnonBypassTest: true },
   "notify-quote-client-response": { category: "public", rationale: "Portal público de aprovação: recebe só o token de aprovação e só publica se ele já foi respondido; assina o envelope com HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET e não devolve dado sensível", enforcedBy: "custom", skipAnonBypassTest: true },
   // ---------------- Autenticadas (JWT obrigatório) ----------------
+  "quotes-lifecycle": { category: "public", rationale: "Porta de servidor das RPCs de orçamento service_role-only. Exige JWT válido (validate no Auth) em convert_quote_to_order/create_quote_approval_link; as ações do portal público (sign/submit_quote_response) provam pelo token de aprovação conferido na própria RPC, que também valida dono/gestão em cada escrita. Rate-limit por IP", enforcedBy: "custom", skipAnonBypassTest: true },
+  "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para o vendedor escolher no envio do orcamento; exige JWT valido via authenticateRequest e repassa a chave entre sistemas (QUOTE_SYNC_API_KEY) ao Champions — nada e gravado aqui" },
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
   "send-digest": { category: "authenticated", rationale: "Digest do próprio user" },
