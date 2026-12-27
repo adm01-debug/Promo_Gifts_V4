@@ -13,6 +13,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   VALOR_INDISPONIVEL,
+  calcPersonalizationTotalCost,
   itemTemplateEhCalculavel,
   textoDoSubtotalDoItem,
   textoDoTotal,
@@ -42,8 +43,15 @@ describe('totalDoTemplate', () => {
       discount_percent: 10,
       discount_amount: 0,
     });
-    // 100 (itens) + 10 (1×10) + 50 (setup) = 160; −10% = 144
-    expect(total).toBe(144);
+    // 100 (itens) + máx(1×10, setup 50) = 150; −10% = 135
+    expect(total).toBe(135);
+  });
+
+  it('cobra o maior entre gravação e setup, nunca a soma', () => {
+    const gravacao = { techniqueId: 't', techniqueName: 'Laser', unitCost: 2, setupCost: 50 };
+    expect(calcPersonalizationTotalCost(gravacao, 10)).toBe(50);
+    expect(calcPersonalizationTotalCost(gravacao, 100)).toBe(200);
+    expect(calcPersonalizationTotalCost({ unitCost: 0.335, setupCost: 0 }, 3)).toBe(1.01);
   });
 
   it('aplica desconto em valor quando o percentual é zero', () => {
