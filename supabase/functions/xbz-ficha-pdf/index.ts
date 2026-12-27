@@ -12,16 +12,16 @@
  */
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getDocumentProxy } from "npm:unpdf@1.4.0";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
+import { getOrCreateRequestId } from "../_shared/request-id.ts";
+import { createStructuredLogger } from "../_shared/structured-logger.ts";
 import { type ItemDeTexto, juntarLinhas, linhasDaPagina } from "./texto.ts";
 
 const HOST = "www.xbzbrindes.com.br";
 const LOTE = 10;
 const MAX_BYTES = 10 * 1024 * 1024;
 const PAUSA_MS = 500;
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 export async function lerFicha(url: string): Promise<string> {
   const alvo = new URL(url);
@@ -47,7 +47,17 @@ export async function lerFicha(url: string): Promise<string> {
 }
 
 export async function handler(req: Request): Promise<Response> {
-  const auth = await authorizeCron(req, { corsHeaders: {}, secretEnvName: "CRON_SECRET", headerName: "x-cron-secret" });
+  const corsHeaders = getCorsHeaders(req);
+  const requestId = getOrCreateRequestId(req);
+  const log = createStructuredLogger({ fn: "xbz-ficha-pdf", requestId, req });
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json", "x-request-id": requestId },
+    });
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const auth = await authorizeCron(req, { corsHeaders, secretEnvName: "CRON_SECRET", headerName: "x-cron-secret" });
   if (!auth.ok) return auth.response;
 
   const banco = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -55,7 +65,7 @@ export async function handler(req: Request): Promise<Response> {
   });
   const { data: fila, error } = await banco.rpc("fn_xbz_fichas_a_ler", { p_limite: LOTE });
   if (error) {
-    console.error("xbz_ficha_fila", error.message);
+    log.error("fila", { message: error.message });
     return json(500, { ok: false, error: "fila" });
   }
 
@@ -74,7 +84,7 @@ export async function handler(req: Request): Promise<Response> {
     }
     await new Promise((r) => setTimeout(r, PAUSA_MS));
   }
-  if (falhas.length > 0) console.error("xbz_ficha_falhas", JSON.stringify(falhas));
+  if (falhas.length > 0) log.error("fichas_nao_lidas", { falhas });
   // Todas falharam: a rotina parou de funcionar, e isso não pode parecer sucesso.
   return json(falhas.length > 0 && lidas === 0 ? 502 : 200, { ok: falhas.length === 0, lidas, pecas, falhas });
 }
