@@ -37,6 +37,8 @@ export function useLayoutCaptureRequest(
   const coresDaLogo = logoColorAnalysis.colors;
 
   return useMemo((): LayoutCaptureRequest | null => {
+    // A ficha é documento timbrado: só com cliente escolhido.
+    if (!selectedClient) return null;
     if (!lastSavedRecordId || !userId || !selectedProduct || !selectedTechnique) return null;
     const mockupUrl = lastSavedMockupUrl || generatedMockup || '';
     if (!mockupUrl) return null;
@@ -57,13 +59,9 @@ export function useLayoutCaptureRequest(
       documentNumber: docNumber,
       date: dateStr,
       client: {
-        name:
-          selectedClient?.nome_fantasia ||
-          selectedClient?.razao_social ||
-          selectedClient?.name ||
-          '—',
-        cnpj: selectedClient?.cnpj,
-        logoUrl: selectedClient?.logo_url || undefined,
+        name: selectedClient.nome_fantasia || selectedClient.razao_social || selectedClient.name,
+        cnpj: selectedClient.cnpj,
+        logoUrl: selectedClient.logo_url || undefined,
       },
       seller: { name: profile?.full_name || '—', email: profile?.email || undefined },
       product: {

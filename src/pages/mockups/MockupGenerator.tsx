@@ -336,8 +336,9 @@ export default function MockupGenerator() {
                   }}
                   onTechniqueSelect={handleTechniqueSelect}
                   onClientSelect={(client) => {
+                    // Escolher o cliente depois de gerar (para o documento) é o mesmo projeto.
+                    if (mg.selectedClient) mg.resetProjectIdentity();
                     mg.setSelectedClient(client);
-                    mg.resetProjectIdentity();
                   }}
                   onReset={mg.resetForm}
                   activeAreaId={mg.activeAreaId}

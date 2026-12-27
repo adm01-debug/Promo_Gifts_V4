@@ -167,13 +167,15 @@ export function MockupConfigPanel({
                 label="Empresa"
                 isCompleted={!!selectedClient}
                 summary={selectedClient?.name}
-                required
               >
                 <MockupClientSelector
                   selectedClient={selectedClient}
                   onClientSelect={onClientSelect}
                   onUseClientLogo={handleUseClientLogo}
                 />
+                <p className="text-xs text-muted-foreground">
+                  Opcional para gerar o mockup; obrigatória no documento timbrado.
+                </p>
               </MobileCollapsibleSection>
 
               {/* Step 2: Product Selection */}
