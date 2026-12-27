@@ -1686,6 +1686,7 @@ Após VACUUM ANALYZE executado pelos jobs temporários `vacuum-snapshots-now` e
 | `20270102090000` | `0868a8a18013ca6daf97f59a706af476e98bbc9e588103ceeb5e951115f04a52` | — | aplicada fora do workflow (MCP/dashboard) antes do recibo | reconhecida no ledger supabase_migrations.schema_migrations pelo gate migration-receipts (CI) | - | confirmada no ledger; hash do arquivo em supabase/migrations confere com o aplicado | aplicada |
 | `20270103229000` | `20270103229000_consertos_de_revisao.sql` | `01e594dd37869a60fa1f15a8ab82acfea0f5b3e92f867f906dfafb37d50c6a42` | pendente — aplicar via `db-apply-migration.yml` (`version=20270103229000`) depois da 20270102120000. |
 | `20270103229500` | `20270103229500_item_recolocado_no_orcamento.sql` | `d29b1e9ac61d572f0cbcd8551fd295bd95bd6172f51954f9f6b86aa38db9c842` | pendente — aplicar via `db-apply-migration.yml` (`version=20270103229500`) depois da 20270103223000. |
+| `20270103231000` | `20270103231000_bi_copilot_no_flash.sql` | `40d7e5456fe77c508e23db88373a9964cbb7711996aadcf0d480f40009bb2a4c` | pendente — aplicar via `db-apply-migration.yml` (`version=20270103231000`) a qualquer momento. |
 | `20270101000500` | `84a590ebbb7d090486efaea88af59051457d5b82a400966c048afb3032a843ee` | — | aplicada fora do workflow (MCP/dashboard) antes do recibo | reconhecida no ledger supabase_migrations.schema_migrations pelo gate migration-receipts (CI) | - | confirmada no ledger; arquivo resgatado da branch da PR #5904 | aplicada |
 ## 2026-11-08 — Reconciliação de `e2e_cleanup_audit`
 
