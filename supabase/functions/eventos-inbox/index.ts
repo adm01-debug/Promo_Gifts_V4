@@ -11,6 +11,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { lerModoAssinatura } from '../_shared/promo-tarefas/assinatura.ts';
 import { lerChaves, lerModoEnvelope, todasAsChaves } from '../_shared/promo-tarefas/envelope.ts';
 import { criarCaixaSupabase, criarHandlerRecebedor, lerModoContrato } from '../_shared/promo-tarefas/eventos.ts';
+import { createStructuredLogger, getOrCreateRequestId } from '../_shared/structured-logger.ts';
 
 // Dentro do guarda: assim o módulo pode ser importado em teste sem subir porta
 // nem exigir SUPABASE_URL (EX-03).
@@ -19,7 +20,7 @@ if (import.meta.main) {
     auth: { persistSession: false },
   });
 
-  Deno.serve(criarHandlerRecebedor({
+  const handler = criarHandlerRecebedor({
     segredos: todasAsChaves(lerChaves(Deno.env.get('PROMO_EVENTOS_WEBHOOK_SECRETS'))),
     caixa: criarCaixaSupabase(supabase),
     // PROMO_EVENTOS_CONTRATO: off (padrao, nada muda) | avisar (log) | exigir (422).
@@ -29,5 +30,20 @@ if (import.meta.main) {
     // PROMO_EVENTOS_ASSINATURA: estrito (padrao, nada muda) | transicao (aceita
     // tambem o dialeto sem carimbo, que e o que os emissores de hoje mandam).
     modoAssinatura: lerModoAssinatura(Deno.env.get('PROMO_EVENTOS_ASSINATURA')),
-  }));
+  });
+
+  // O handler da malha não emite log estruturado: cada entrega/rejeição ficaria
+  // invisível para consulta. Aqui a linha herda request_id e status, e a recusa
+  // traz o motivo que o emissor precisa para corrigir o contrato.
+  Deno.serve(async (req) => {
+    const log = createStructuredLogger({
+      fn: 'eventos-inbox',
+      requestId: getOrCreateRequestId(req),
+      req,
+    });
+    const res = await handler(req);
+    if (res.ok) log.info('evento_recebido', { status: res.status });
+    else log.warn('evento_recusado', { status: res.status });
+    return log.respond(res);
+  });
 }
