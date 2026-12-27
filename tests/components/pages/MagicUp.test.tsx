@@ -121,7 +121,7 @@ async function selectProduct(user: User) {
 /** Envia o logo pelo input real do card "Logo do Cliente". */
 async function uploadLogo() {
   const input = document.getElementById("magic-logo-upload") as HTMLInputElement;
-  const file = new File(["logo-bytes"], "logo.png", { type: "image/png" });
+  const file = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47]), "logo-bytes"], "logo.png", { type: "image/png" });
   Object.defineProperty(input, "files", { value: [file], configurable: true });
   fireEvent.change(input);
   // FileReader lê o arquivo e preenche o preview de forma assíncrona.
