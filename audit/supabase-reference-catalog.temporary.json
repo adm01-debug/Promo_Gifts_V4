@@ -346,6 +346,7 @@
     "enqueue_optimization",
     "ensure_default_favorite_list",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "eventos_cron_valido",
     "eventos_finalizar",
     "eventos_receber",
@@ -356,6 +357,11 @@
     "eventos_receber",
     "eventos_reservar_lote",
 >>>>>>> origin/claude/feat-bootstrap-idempotente-261216-1900
+=======
+    "eventos_finalizar",
+    "eventos_receber",
+    "eventos_reservar_lote",
+>>>>>>> origin/claude/feat-receptor-barramento-261216-1800
     "execute_role_migration_batch",
     "expert_chat_send_message",
     "extract_product_material",
