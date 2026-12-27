@@ -1,6 +1,6 @@
 -- Arquivos de personalizacao: cada um abre os que pode, e nao o deposito inteiro.
 --
--- Rollback: supabase/rollbacks/20270103209000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103205800_rollback.sql
 --
 -- Le: quem enviou; supervisor ou acima; o coordenador da mesma empresa; o dono e os colaboradores do kit em que o arquivo esta; e
 -- qualquer pessoa logada quando e foto de produto (pastas products e groups), que aparece no catalogo.
