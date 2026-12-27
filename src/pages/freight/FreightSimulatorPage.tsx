@@ -3,8 +3,8 @@
  *
  * Busca produtos do catálogo (mesma busca do orçamento), monta uma lista local
  * de itens com quantidade editável e calcula o plano de volumes com o motor de
- * frete (`useFreightPlan`). CEP de destino fica guardado no estado para o
- * bloco I (cotação); nesta fase só exibe "Cotação: disponível em breve".
+ * frete (`useFreightPlan`). O CEP de destino é compartilhado com o painel de
+ * cotação (`FreightQuotePanel`).
  *
  * "Levar para orçamento" grava um rascunho local (`quote_builder_autosave`)
  * com os itens e o `freightMixMode` escolhido e navega para o builder — o
@@ -362,7 +362,7 @@ export default function FreightSimulatorPage() {
                     )}
                     {!cepInvalid && cep.length > 0 && (
                       <p className="text-xs text-muted-foreground" data-testid="simulator-cep-hint">
-                        Cotação: disponível em breve.
+                        Este CEP já vale para a cotação de frete abaixo.
                       </p>
                     )}
                   </div>
@@ -378,7 +378,11 @@ export default function FreightSimulatorPage() {
                   unavailable={unavailable}
                 />
 
-                <FreightQuotePanel plan={plan} />
+                <FreightQuotePanel
+                  plan={plan}
+                  destinationCep={cep}
+                  onDestinationCepChange={setCep}
+                />
 
                 <Button
                   className="w-full"

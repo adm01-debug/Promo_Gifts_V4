@@ -1,6 +1,7 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Package, Gift, Palette, Scale } from 'lucide-react';
 import type { KitState } from '@/lib/kit-builder';
+import { summarizeKitWeight } from '@/lib/kit-builder/weight';
 
 interface KitStatsCardsProps {
   kitState: KitState;
@@ -15,6 +16,9 @@ export function KitStatsCards({
   itemsCount,
   personalizedCount,
 }: KitStatsCardsProps) {
+  // Peça ou caixa sem peso no cadastro não soma: o total mostrado é parcial.
+  const semPeso = summarizeKitWeight(kitState.items, kitState.box).unknownWeightCount;
+
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
       <Card>
@@ -53,7 +57,14 @@ export function KitStatsCards({
               ? `${(kitState.totalWeight / 1000).toFixed(1)}kg`
               : `${kitState.totalWeight}g`}
           </p>
-          <p className="text-sm text-muted-foreground">Peso estimado</p>
+          <p className="text-sm text-muted-foreground">
+            {semPeso > 0 ? 'Peso parcial' : 'Peso estimado'}
+          </p>
+          {semPeso > 0 && (
+            <p className="mt-1 text-xs text-warning" data-testid="kit-peso-parcial">
+              {semPeso === 1 ? '1 peça sem peso no cadastro' : `${semPeso} peças sem peso no cadastro`}
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -613,6 +613,11 @@ export default function QuoteBuilderPage() {
                       onShowToClientChange={s.setShowFreightPlanToClient}
                       onPlanChange={s.setFreightPlanValue}
                       savedPlan={s.freightPlanValue}
+                      declaredValue={s.realSubtotal}
+                      onChooseFreight={(price) => {
+                        s.setShippingType('fob_pre'); // a única modalidade que leva valor
+                        s.setShippingCost(price);
+                      }}
                     />
 
                     <ProductionLeadTimeCard

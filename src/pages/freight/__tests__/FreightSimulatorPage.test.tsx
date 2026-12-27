@@ -78,7 +78,7 @@ describe('FreightSimulatorPage', () => {
     expect(cep).toHaveValue('13015-000');
     expect(screen.queryByTestId('simulator-cep-error')).not.toBeInTheDocument();
     expect(screen.getByTestId('simulator-cep-hint')).toHaveTextContent(
-      'Cotação: disponível em breve.',
+      'Este CEP já vale para a cotação de frete abaixo.',
     );
 
     await userEvent.clear(cep);

@@ -40,6 +40,8 @@ let currentMock: MockConfig = {
   rateLimitMode: { kind: "allow", remaining: 9 },
 };
 
+let lastInsertBody = "";
+
 async function startMockServer(): Promise<{ url: string; shutdown: () => Promise<void> }> {
   const controller = new AbortController();
   const server = Deno.serve(
@@ -72,7 +74,7 @@ async function startMockServer(): Promise<{ url: string; shutdown: () => Promise
       if (url.pathname === "/rest/v1/login_attempts") {
         const m = currentMock.insertMode;
         // Drain body — o cliente Supabase espera o corpo consumido.
-        await req.text().catch(() => "");
+        lastInsertBody = await req.text().catch(() => "");
         switch (m.kind) {
           case "ok":
             return new Response("[]", { status: 201, headers: { "Content-Type": "application/json" } });
@@ -283,12 +285,12 @@ t("missing SUPABASE_SERVICE_ROLE_KEY → 200 fallback (missing_env OU internal_e
 });
 
 
-/* Matriz SQLSTATE — 15 códigos, todos devem virar 200 fallback db_insert_failed */
+/* Matriz SQLSTATE de INFRAESTRUTURA — todos viram 200 fallback db_insert_failed
+   e contam falha no breaker. Erro causado pelo payload do chamador fica na
+   matriz CLIENT_PAYLOAD_SQLSTATES abaixo (400, sem breaker). */
 const SQLSTATES = [
   { code: "23502", label: "not-null" },
-  { code: "23503", label: "FK" },
   { code: "23505", label: "unique" },
-  { code: "23514", label: "check" },
   { code: "23P01", label: "exclusion" },
   { code: "42501", label: "RLS" },
   { code: "42703", label: "undef col" },
@@ -316,6 +318,48 @@ for (const s of SQLSTATES) {
   });
 }
 
+
+/* Erro causado pelo payload do chamador → 400 e breaker INTACTO. Sem isso um
+   anônimo repetindo payload inválido abriria o breaker e derrubaria o registro
+   de tentativas de login de todo mundo. */
+const CLIENT_PAYLOAD_SQLSTATES = [
+  { code: "23503", label: "FK" },
+  { code: "23514", label: "check" },
+  { code: "22P02", label: "cast inválido" },
+];
+
+for (const s of CLIENT_PAYLOAD_SQLSTATES) {
+  t(`SQLSTATE ${s.code} (${s.label}) → 400 e não alimenta o breaker`, async () => {
+    withMock({
+      insertMode: { kind: "sqlstate", code: s.code, message: `simulated ${s.label}` },
+      rateLimitMode: { kind: "allow" },
+    });
+    // BREAKER_THRESHOLD(5) + 1 tentativas: se contassem como falha, a última
+    // viria 200 fallback breaker_open em vez de 400.
+    let last = { status: 0, body: null as unknown };
+    for (let i = 0; i < 6; i++) {
+      last = await callHandler(makeReq({ email: "u@e.com", success: true }));
+    }
+    assertEquals(last.status, 400);
+    assertEquals((last.body as { error: string }).error, "Payload rejeitado pelo banco");
+  });
+}
+
+/* \u0000 e surrogate solto (emoji cortado) são recusados pelo banco/PostgREST:
+   têm de ser limpos antes do insert, para a tentativa ser gravada. */
+t("texto com \\u0000 e surrogate solto é limpo antes do insert", async () => {
+  withMock({ insertMode: { kind: "ok" }, rateLimitMode: { kind: "allow" } });
+  const { status } = await callHandler(makeReq({
+    email: "u@e.com",
+    success: false,
+    failure_reason: "senha\u0000 errada \ud800",
+    user_agent: "ua\udc00\u0000 \ud83d\ude00",
+  }));
+  assertEquals(status, 200);
+  const row = JSON.parse(lastInsertBody);
+  assertEquals(row.failure_reason, "senha errada \ufffd");
+  assertEquals(row.user_agent, "ua\ufffd \ud83d\ude00");
+});
 
 t("PostgREST 500 → 200 fallback db_insert_failed", async () => {
   withMock({ insertMode: { kind: "http_5xx", status: 500 }, rateLimitMode: { kind: "allow" } });
