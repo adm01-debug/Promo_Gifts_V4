@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface QuoteSearchParams {
   /** `quote`: a pessoa pediu orçamento. `mixed`: texto livre que também procura orçamento. */
-  intentType: 'quote' | 'mixed';
+  intentType: 'mixed' | 'quote';
   status?: unknown;
   clientName?: unknown;
   /** Texto digitado. */
