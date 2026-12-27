@@ -95,6 +95,7 @@ export async function uploadLogoToStorage(
   userId: string,
   base64Data: string,
   fileName?: string,
+  folder = 'logos',
 ): Promise<string | null> {
   try {
     // Convert base64 to blob
@@ -110,9 +111,9 @@ export async function uploadLogoToStorage(
     const byteArray = Uint8Array.from(atob(base64Content), (c) => c.charCodeAt(0));
     const blob = new Blob([byteArray], { type: mimeType });
 
-    // Generate unique file path: userId/logos/timestamp-name.ext
+    // Generate unique file path: userId/folder/timestamp-name.ext
     const safeName = (fileName || 'logo').replace(/[^a-zA-Z0-9-_]/g, '_');
-    const filePath = `${userId}/logos/${Date.now()}-${safeName}.${extension}`;
+    const filePath = `${userId}/${folder}/${Date.now()}-${safeName}.${extension}`;
 
     const { error: uploadError } = await supabase.storage
       .from('mockup-assets')

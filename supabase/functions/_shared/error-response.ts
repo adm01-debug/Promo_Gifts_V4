@@ -45,7 +45,9 @@ export function safeErrorResponse(err: unknown, opts: SafeErrorOptions = {}): Re
   console.error(
     logLabel,
     requestId ? `[req_id=${requestId}]` : "",
-    err instanceof Error ? `${err.message}\n${err.stack ?? ""}` : String(err),
+    err instanceof Error
+      ? `${err.message}\n${err.stack ?? ""}`
+      : typeof err === "object" ? JSON.stringify(err) : String(err),
   );
 
   const fn = req?.url.split("?")[0]?.split("/").filter(Boolean).pop();
