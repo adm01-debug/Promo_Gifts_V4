@@ -6,7 +6,7 @@ export { use2FA } from './use2FA';
 export { useAccessSecurity } from './useAccessSecurity';
 export type {
   IpWhitelistEntry,
-  CountryWhitelistEntry,
+  CityWhitelistEntry,
   AccessBlockedLog,
   AccessSecuritySettings,
 } from './useAccessSecurity';

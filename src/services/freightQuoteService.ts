@@ -93,7 +93,7 @@ export async function requestFreightQuote(
     body: validado.data,
     timeoutMs: 25_000,
     // Cotação é leitura de preço: repetir um timeout só dobra a espera do vendedor.
-    maxRetries: 0,
+    maxRetries: 1,
     preserveErrorData: true,
     validate: zodValidator(quoteResponseSchema),
   });

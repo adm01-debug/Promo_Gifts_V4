@@ -24,6 +24,8 @@ import {
   type SafeAuthResult,
 } from '@/lib/auth/safeAuthCall';
 import { supabase } from '@/integrations/supabase/client';
+import { isColdStartSignal } from '@/lib/external-db/bridge-status-events';
+import { reportPlatformFailure } from '@/lib/telemetry/platformFailureReporter';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 import { newRequestId, REQUEST_ID_HEADER } from '@/lib/telemetry/requestId';
 import { recordInvokeEvent } from '@/lib/edge/invokeTelemetrySink';
@@ -219,6 +221,9 @@ export async function invokeEdgeSafe<T = unknown>(
   });
   recordInvokeEvent({ ts: startedAt, kind: 'start', fn: fnName, requestId });
 
+  let saw503 = false;
+  let sawColdStart = false;
+
   const call = async (): Promise<{ data: T | null; error: NormalizedError | null }> => {
     const supa = supabase;
     // `body` é `unknown` na nossa API pública; o cliente aceita apenas tipos
@@ -228,7 +233,12 @@ export async function invokeEdgeSafe<T = unknown>(
       headers: outboundHeaders,
     });
     if (error) {
-      return { data: null, error: await normalizeInvokeError(error) };
+      const normalized = await normalizeInvokeError(error);
+      const is503 = normalized.status === 503;
+      const isColdStart = normalized.status >= 500 && isColdStartSignal(normalized.message);
+      saw503 ||= is503;
+      sawColdStart ||= isColdStart;
+      return { data: null, error: normalized };
     }
     return { data: (data ?? null) as T | null, error: null };
   };
@@ -242,6 +252,19 @@ export async function invokeEdgeSafe<T = unknown>(
   })) as SafeAuthResult<T>;
 
   const latencyMs = Date.now() - startedAt;
+
+  // Falha de plataforma em qualquer tentativa (mesmo recuperada) -> painel /admin/telemetria.
+  if (saw503 || sawColdStart) {
+    reportPlatformFailure({
+      operation: op,
+      durationMs: latencyMs,
+      // A mensagem sanitizada: o corpo cru do servidor não vai para a tabela.
+      errorMessage: inner.kind === 'ok' ? undefined : inner.userMessage,
+      is503: saw503,
+      isColdStart: sawColdStart,
+      retryCount: Math.max(inner.attempts - 1, 0),
+    });
+  }
 
   if (inner.kind === 'ok') {
     edgeLog.info('edge_invoke_ok', {
