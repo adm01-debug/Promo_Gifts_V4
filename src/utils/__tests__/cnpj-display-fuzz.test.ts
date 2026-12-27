@@ -8,7 +8,7 @@
  *   P3 (500) — |maskCnpj(s)| ≤ 18 (máscara canônica)
  */
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { maskCnpj, normalizeCnpj } from '@/utils/masks';
 
 describe('B4.P1 — maskCnpj é total (nunca lança) [500 runs]', () => {

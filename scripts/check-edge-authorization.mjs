@@ -58,10 +58,7 @@ const entries = new Map();
 
 // 2) Lista funções no FS
 const fns = readdirSync(FN_DIR).filter((d) => {
-  if (d.startsWith("_")) return false;
-  // node_modules e criado pelo deno test (--node-modules-dir=auto) e por isso
-  // aparece localmente, mas nunca vai para o deploy nem para o repositorio.
-  if (d === "node_modules") return false;
+  if (d.startsWith("_") || d === "node_modules") return false;
   try {
     return statSync(join(FN_DIR, d)).isDirectory();
   } catch {
