@@ -109,144 +109,149 @@ export function KitCompositionCard({
             </div>
           </div>
         )}
-        <table className="w-full text-sm">
-          <caption className="sr-only">
-            Composição do kit: produto, quantidade por kit, preço unitário e total no kit
-          </caption>
-          <thead>
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              <th className="py-2 font-medium">Produto</th>
-              <th className="py-2 text-center font-medium">Qtd. por kit</th>
-              <th className="py-2 text-right font-medium">Preço unitário</th>
-              <th className="py-2 text-right font-medium">Total no kit</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => {
-              const itemP =
-                personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id];
-              const variant = [
-                item.selectedColor?.name && `Cor: ${item.selectedColor.name}`,
-                item.selectedSize && `Tamanho: ${item.selectedSize}`,
-              ]
-                .filter(Boolean)
-                .join(' · ');
-              return (
-                <tr
-                  key={getKitItemLineId(item)}
-                  data-testid="kit-summary-item"
-                  className="border-b border-border/40 hover:bg-secondary/30"
-                >
-                  <td className="py-2">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-secondary">
-                        {item.imageUrl ? (
-                          <img
-                            src={item.imageUrl}
-                            alt={item.name}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center">
-                            <Gift className="h-5 w-5 text-muted-foreground" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate">{item.name}</span>
-                          {itemP?.enabled && (
-                            <Badge variant="outline" className="flex-shrink-0 text-xs">
-                              <Palette className="mr-1 h-3 w-3" />
-                              {itemP.techniqueName}
-                            </Badge>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[32rem] text-sm">
+            <caption className="sr-only">
+              Composição do kit: produto, quantidade por kit, preço unitário e total no kit
+            </caption>
+            <thead>
+              <tr className="border-b text-left text-xs text-muted-foreground">
+                <th className="py-2 font-medium">Produto</th>
+                <th className="py-2 text-center font-medium">Qtd. por kit</th>
+                <th className="py-2 text-right font-medium">Preço unitário</th>
+                <th className="py-2 text-right font-medium">Total no kit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => {
+                const itemP =
+                  personalization.items[getKitItemLineId(item)] ?? personalization.items[item.id];
+                const variant = [
+                  item.selectedColor?.name && `Cor: ${item.selectedColor.name}`,
+                  item.selectedSize && `Tamanho: ${item.selectedSize}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                return (
+                  <tr
+                    key={getKitItemLineId(item)}
+                    data-testid="kit-summary-item"
+                    className="border-b border-border/40 hover:bg-secondary/30"
+                  >
+                    <td className="py-2">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-secondary">
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.name}
+                              className="h-full w-full object-cover"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                              <Gift className="h-5 w-5 text-muted-foreground" />
+                            </div>
                           )}
                         </div>
-                        {variant && <p className="text-xs font-medium">{variant}</p>}
-                        <div className="flex flex-wrap items-center gap-1">
-                          <p className="text-xs text-muted-foreground">
-                            <span className="font-mono">{item.sku}</span>
-                            {item.weight
-                              ? ` • ${item.weight >= 1000 ? `${(item.weight / 1000).toFixed(1)}kg` : `${item.weight}g`}`
-                              : ''}
-                            {item.material ? ` • ${item.material}` : ''}
-                            {item.isOptional && (
-                              <Badge variant="secondary" className="ml-1 px-1 py-0 text-[10px]">
-                                Opcional
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate">{item.name}</span>
+                            {itemP?.enabled && (
+                              <Badge variant="outline" className="flex-shrink-0 text-xs">
+                                <Palette className="mr-1 h-3 w-3" />
+                                {itemP.techniqueName}
                               </Badge>
                             )}
-                          </p>
-                          {(() => {
-                            const stockQty = stockByProduct.get(item.id);
-                            if (stockQty === undefined) return null;
-                            const enough = stockQty >= item.quantity * kitQuantity;
-                            return (
-                              <Badge
-                                variant={enough ? 'secondary' : 'destructive'}
-                                className="px-1.5 py-0 text-[10px]"
-                              >
-                                {enough ? `${stockQty} em estoque` : `⚠ ${stockQty} disponível`}
-                              </Badge>
-                            );
-                          })()}
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  aria-label="Imagem"
-                                  className="h-6 w-6 text-muted-foreground hover:text-primary"
-                                  onClick={() =>
-                                    handleOpenMockup(
-                                      item.id,
-                                      itemP?.enabled ? itemP.techniqueName : undefined,
-                                    )
-                                  }
+                          </div>
+                          {variant && <p className="text-xs font-medium">{variant}</p>}
+                          <div className="flex flex-wrap items-center gap-1">
+                            <p className="text-xs text-muted-foreground">
+                              <span className="font-mono">{item.sku}</span>
+                              {item.weight
+                                ? ` • ${item.weight >= 1000 ? `${(item.weight / 1000).toFixed(1)}kg` : `${item.weight}g`}`
+                                : ''}
+                              {item.material ? ` • ${item.material}` : ''}
+                              {item.isOptional && (
+                                <Badge variant="secondary" className="ml-1 px-1 py-0 text-[10px]">
+                                  Opcional
+                                </Badge>
+                              )}
+                            </p>
+                            {(() => {
+                              const stockQty = stockByProduct.get(item.id);
+                              if (stockQty === undefined) return null;
+                              const enough = stockQty >= item.quantity * kitQuantity;
+                              return (
+                                <Badge
+                                  variant={enough ? 'secondary' : 'destructive'}
+                                  className="px-1.5 py-0 text-[10px]"
                                 >
-                                  <Image className="h-3.5 w-3.5" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>Gerar Mockup</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+                                  {enough ? `${stockQty} em estoque` : `⚠ ${stockQty} disponível`}
+                                </Badge>
+                              );
+                            })()}
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Imagem"
+                                    className="h-6 w-6 text-muted-foreground hover:text-primary"
+                                    onClick={() =>
+                                      handleOpenMockup(
+                                        item.id,
+                                        itemP?.enabled ? itemP.techniqueName : undefined,
+                                      )
+                                    }
+                                  >
+                                    <Image className="h-3.5 w-3.5" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>Gerar Mockup</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    </td>
+                    <td className="py-2 text-center">{item.quantity}x</td>
+                    <td className="py-2 text-right">{formatKitLinePrice(item)}</td>
+                    <td className="py-2 text-right font-medium">
+                      {formatKitLinePrice(item, item.quantity)}
+                    </td>
+                  </tr>
+                );
+              })}
+              {personalizedCount > 0 && (
+                <tr className="border-b border-border/40 text-primary">
+                  <td className="py-2">
+                    Personalização ({personalizedCount} {personalizedCount === 1 ? 'item' : 'itens'}
+                    )
                   </td>
-                  <td className="py-2 text-center">{item.quantity}x</td>
-                  <td className="py-2 text-right">{formatKitLinePrice(item)}</td>
+                  <td className="py-2 text-center">{personalizedCount}x</td>
+                  <td className="py-2 text-right">—</td>
                   <td className="py-2 text-right font-medium">
-                    {formatKitLinePrice(item, item.quantity)}
+                    {personalizationPriced
+                      ? formatCurrency(personalizationPerKit)
+                      : 'Preço pendente'}
                   </td>
                 </tr>
-              );
-            })}
-            {personalizedCount > 0 && (
-              <tr className="border-b border-border/40 text-primary">
-                <td className="py-2">
-                  Personalização ({personalizedCount} {personalizedCount === 1 ? 'item' : 'itens'})
-                </td>
-                <td className="py-2 text-center">{personalizedCount}x</td>
-                <td className="py-2 text-right">—</td>
-                <td className="py-2 text-right font-medium">
-                  {personalizationPriced ? formatCurrency(personalizationPerKit) : 'Preço pendente'}
-                </td>
-              </tr>
-            )}
-            {box && (
-              <tr>
-                <td className="py-2">Caixa — {box.name}</td>
-                <td className="py-2 text-center">1x</td>
-                <td className="py-2 text-right">{formatKitLinePrice(box)}</td>
-                <td className="py-2 text-right font-medium">{formatKitLinePrice(box)}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+              {box && (
+                <tr>
+                  <td className="py-2">Caixa — {box.name}</td>
+                  <td className="py-2 text-center">1x</td>
+                  <td className="py-2 text-right">{formatKitLinePrice(box)}</td>
+                  <td className="py-2 text-right font-medium">{formatKitLinePrice(box)}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </CardContent>
     </Card>
   );

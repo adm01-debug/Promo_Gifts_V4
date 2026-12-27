@@ -40,7 +40,8 @@ export function useTemplateSnapshot() {
       const payload = {
         name: overrideName || kitState.name || 'Template sem nome',
         description: identity?.description ?? null,
-        category: category || 'Geral',
+        // Atualizar sem categoria informada mantém a que o modelo já tem.
+        ...(category || !templateId ? { category: category || 'Geral' } : {}),
         color: identity?.color ?? '#3B82F6',
         icon: identity?.icon ?? 'Package',
         tag: identity?.tag ?? null,
@@ -49,7 +50,7 @@ export function useTemplateSnapshot() {
         personalization_data: buildTemplatePersonalizationSnapshot(kitState.personalization),
         total_price: kitState.totalPrice,
         volume_usage_percent: kitState.volumeUsagePercent,
-        is_active: true,
+        ...(templateId ? {} : { is_active: true }),
         updated_at: new Date().toISOString(),
       };
 

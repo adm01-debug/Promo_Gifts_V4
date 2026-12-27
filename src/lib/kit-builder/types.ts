@@ -81,6 +81,8 @@ export interface KitItem {
   stock?: number | null;
   // Categoria do item
   category?: string;
+  /** Etiquetas do catálogo, usadas só na busca de itens. */
+  tags?: string[];
   // Material do item
   material?: string;
   // Cor selecionada
@@ -400,6 +402,7 @@ export interface ExternalProductForKit {
     | null;
   category_id?: string | null;
   category_name?: string | null;
+  tags?: string[] | null;
   colors?: ExternalColorEntry[] | null;
   materials?: (ExternalMaterialEntry | string)[] | null;
   // Tipo do produto (product, packaging, etc.)

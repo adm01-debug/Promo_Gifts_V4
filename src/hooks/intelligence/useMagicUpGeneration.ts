@@ -8,29 +8,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import type { TablesInsert } from '@/integrations/supabase/types';
 import { storeMagicUpImage, toJson, toJsonRecord } from '@/hooks/intelligence/magicUpPersistence';
-import {
-  type VariationItem,
-  type MagicUpProduct,
-  type Technique,
-  type SelectedClient,
-  type ProductColor,
-} from '@/hooks/intelligence/useMagicUpState';
+import type { VariationItem } from '@/hooks/intelligence/useMagicUpState';
+import type { GenerationDeps } from '@/hooks/intelligence/useMagicUpGeneration.types';
 import { magicUpShareFileName, prepareMagicUpShare } from '@/hooks/intelligence/magicUpShare';
-import type { ScenePrompt } from '@/components/magic-up/PromptBank';
 import type { GenerationHistoryItem } from '@/components/magic-up/AdImageResult';
 import {
   buildQualityDiagnosis,
   type MagicUpBatchVariant,
-  type MagicUpBrandKit,
   type MagicUpBrief,
-  type MagicUpCampaign,
-  type MagicUpCopyPack,
   type MagicUpCreativeControls,
   type MagicUpCurationStatus,
   type MagicUpGenerationResult,
   type MagicUpQualityDiagnosis,
-  type MagicUpQualityScore,
-  type MagicUpRefinement,
 } from '@/pages/magic-up/magicUpStrategy';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 
@@ -44,35 +33,7 @@ const IN_FLIGHT_MESSAGE =
   'Ja existe uma geracao em andamento — aguarde ou cancele antes de gerar de novo.';
 /** Cancelamento pedido pelo usuario (nao e falha do provedor). */
 const CANCELED_MESSAGE = 'Geracao cancelada.';
-
-interface GenerationDeps {
-  selectedProduct: MagicUpProduct | null;
-  currentImage: string | null;
-  logoPreview: string | null;
-  effectivePrompt: string;
-  selectedColor: ProductColor | null;
-  selectedTechnique: Technique | null;
-  selectedLocationName: string | null;
-  selectedScene: ScenePrompt | null;
-  selectedClient: SelectedClient | null;
-  userId: string | undefined;
-  brief: MagicUpBrief;
-  creativeControls: MagicUpCreativeControls;
-  qualityScore: MagicUpQualityScore;
-  copyPack: MagicUpCopyPack;
-  fullPromptPreview: string;
-  activeCampaign: MagicUpCampaign | null;
-  brandKit: MagicUpBrandKit;
-  brandNotes: string;
-  activeRefinement: MagicUpRefinement | null;
-  /**
-   * Magic Up modo de geração:
-   * - 'pro' (default): Gemini 3 Pro Image Preview, qualidade máxima
-   * - 'fast': Gemini 2.5 Flash Image Preview ("nano-banana"), mais rápido/barato
-   *   para iterações e refinamentos
-   */
-  imageModel?: 'fast' | 'pro';
-}
+const PRODUCT_CHANGED_MESSAGE = 'O produto mudou durante a geração.';
 
 export function useMagicUpGeneration(deps: GenerationDeps) {
   const queryClient = useQueryClient();
@@ -98,6 +59,10 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
   // AbortController da geracao em andamento: `cancelGeneration` aborta o
   // pedido, encerra o wrapper SEM retry (safeAuthCall) e descarta a imagem.
   const abortRef = useRef<AbortController | null>(null);
+  // Produto na tela agora: a geracao (e a fila em lote) guarda o produto de quando
+  // foi pedida e nao pode entregar resultado no produto escolhido depois.
+  const productIdRef = useRef(deps.selectedProduct?.id);
+  productIdRef.current = deps.selectedProduct?.id;
 
   /**
    * Cancela a geracao paga em andamento. Devolve `false` quando nao ha nada
@@ -165,6 +130,9 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
       }
       if (inFlightRef.current) {
         return { ok: false, error: IN_FLIGHT_MESSAGE };
+      }
+      if (productIdRef.current !== selectedProduct.id) {
+        return { ok: false, canceled: true, error: PRODUCT_CHANGED_MESSAGE };
       }
 
       const controller = new AbortController();
@@ -255,8 +223,6 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
           abortRef.current = null;
           let genId: string | null = null;
           const diagnosis = await analyzeQuality(data.imageUrl, variantBrief, variantControls);
-          setQualityDiagnosis(diagnosis);
-          setCurationStatus('draft');
           const image = await storeMagicUpImage(deps.userId, data.imageUrl);
           if (deps.userId) {
             const generationPayload: TablesInsert<'magic_up_generations'> = {
@@ -317,6 +283,15 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
             if (inserted) genId = inserted.id;
             queryClient.invalidateQueries({ queryKey: ['magic-up-history'] });
           }
+          if (productIdRef.current !== selectedProduct.id) {
+            log.info('generate_discarded_product_changed', { hasGenId: !!genId });
+            if (genId) {
+              toast.info(`A imagem de ${selectedProduct.name} ficou salva no histórico.`);
+            }
+            return { ok: false, canceled: true, error: PRODUCT_CHANGED_MESSAGE };
+          }
+          setQualityDiagnosis(diagnosis);
+          setCurationStatus('draft');
           const newVariation: VariationItem = {
             id: genId,
             imageUrl: image.url,

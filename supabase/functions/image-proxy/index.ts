@@ -1,6 +1,7 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
+import { readLimited } from '../_shared/limited-body.ts';
 import { z } from '../_shared/zod-validate.ts';
 
 // BUG-A04 FIX (26/05/2026): Expanded ALLOWED_DOMAINS to include all active suppliers.
@@ -67,6 +68,31 @@ function isAllowedReferer(referer: string | null): boolean {
   }
 }
 
+const IMAGE_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (compatible; ImageProxy/1.0)',
+  'Accept': 'image/*',
+};
+const MAX_REDIRECTS = 3;
+
+/** Segue redirecionamento só para domínio da lista; `null` = saiu dela ou deu voltas demais. */
+async function fetchAllowed(start: URL): Promise<Response | null> {
+  let current = start;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const response = await fetchWithBreaker('image-cdn', current.href, {
+      headers: IMAGE_HEADERS,
+      redirect: 'manual',
+    });
+    const location = response.headers.get('location');
+    if (response.status < 300 || response.status >= 400 || !location) return response;
+    await response.body?.cancel();
+    if (!URL.canParse(location, current)) return null;
+    current = new URL(location, current);
+    if (current.protocol !== 'https:' && current.protocol !== 'http:') return null;
+    if (!ALLOWED_DOMAINS.includes(current.hostname)) return null;
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
@@ -116,12 +142,13 @@ Deno.serve(async (req) => {
       });
     }
 
-    const imageResponse = await fetchWithBreaker("image-cdn", imageUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; ImageProxy/1.0)',
-        'Accept': 'image/*',
-      },
-    });
+    const imageResponse = await fetchAllowed(parsedUrl);
+    if (!imageResponse) {
+      return new Response(JSON.stringify({ error: 'Redirect not allowed' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     if (!imageResponse.ok) {
       return new Response(JSON.stringify({ error: 'Failed to fetch image', status: imageResponse.status }), {
@@ -151,10 +178,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    const imageBuffer = await imageResponse.arrayBuffer();
+    const imageBuffer = await readLimited(imageResponse, maxBytes);
 
-    if (imageBuffer.byteLength > maxBytes) {
-      console.warn(`[image-proxy] Blocking oversized buffer: ${imageBuffer.byteLength} bytes from ${imageUrl}`);
+    if (!imageBuffer) {
+      console.warn(`[image-proxy] Blocking oversized stream (> ${maxBytes} bytes) from ${imageUrl}`);
       return new Response(JSON.stringify({ error: 'Image too large' }), {
         status: 413,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -17,11 +17,9 @@ import {
   type BackupFullState,
 } from '@/hooks/kit-builder';
 import { useKitBuilderQuote, type KitQuoteClient } from '@/pages/kit-builder/useKitBuilderQuote';
-import {
-  calculateTotalKitPrice,
-  type KitAISuggestionBrief,
-  type KitAIComposition,
-} from '@/lib/kit-builder';
+import { calculateTotalKitPrice, type KitAISuggestionBrief } from '@/lib/kit-builder';
+import { useKitAISuggestions } from '@/hooks/kit-builder/useKitAISuggestions';
+import { useKitTemplateMode } from '@/hooks/kit-builder/useKitTemplateMode';
 import type { KitOrigin } from '@/lib/kit-builder/types';
 import { useKitCatalogPriceRefresh } from '@/hooks/kit-builder/useKitCatalogPriceRefresh';
 import { useKitOpenRevalidation } from '@/hooks/kit-builder/useKitOpenRevalidation';
@@ -40,6 +38,7 @@ export function useKitBuilderPageState() {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const kitIdParam = searchParams.get('kit');
+  const templateParam = kitIdParam ? null : searchParams.get('template');
   const productIdParam = searchParams.get('product');
   const originParam = searchParams.get('origin');
   const initialFlow =
@@ -119,6 +118,11 @@ export function useKitBuilderPageState() {
     [updateKitQuantity],
   );
 
+  const { templateId, isLoadingTemplate } = useKitTemplateMode(templateParam, (snapshot) => {
+    loadKit(snapshot);
+    setIsLanding(false);
+  });
+
   const { isSaving, saveKit, savedKits, isLoadingKits } = useCustomKitPersistence();
   useCustomKitsRealtime();
   useTemplateSnapshot();
@@ -143,7 +147,8 @@ export function useKitBuilderPageState() {
       setCurrentKitId(id);
       setCurrentRevision(revision);
     },
-    !isHydrating &&
+    !templateParam &&
+      !isHydrating &&
       !hydrationError &&
       !quantityNeedsConfirmation &&
       (!kitIdParam || hydratedScope === `${user?.id ?? 'anonymous'}:${kitIdParam}`),
@@ -413,57 +418,12 @@ export function useKitBuilderPageState() {
     [createQuote, quantityNeedsConfirmation, isHydrationBlocked, hydrationError],
   );
 
-  const applyAISuggestion = useCallback(
-    (
-      suggestion: KitAISuggestionBrief,
-      composition: KitAIComposition,
-      requestedQuantity?: number,
-    ) => {
-      applyAIComposition(composition, requestedQuantity);
-      if (
-        typeof requestedQuantity === 'number' &&
-        Number.isSafeInteger(requestedQuantity) &&
-        requestedQuantity > 0
-      ) {
-        setQuantityNeedsConfirmation(false);
-      }
-      setAIBriefing(suggestion);
-      toast.success('Composição da IA aplicada', {
-        description: 'Confira variantes, estoque, personalização e valores antes de continuar.',
-      });
-    },
-    [applyAIComposition],
-  );
-
-  const appendAISuggestion = useCallback(
-    (suggestion: KitAISuggestionBrief, composition: KitAIComposition) => {
-      const merged = appendAIComposition(composition);
-      setAIBriefing(suggestion);
-
-      const added = merged.applied.length;
-      const skipped = merged.skipped.length;
-
-      if (added === 0) {
-        toast.warning('Nenhum item da sugestão coube no kit atual', {
-          description: skipped
-            ? `${skipped} ${skipped === 1 ? 'item foi descartado' : 'itens foram descartados'} por falta de espaço. Ajuste a caixa ou remova itens.`
-            : 'A sugestão veio vazia.',
-        });
-        return merged;
-      }
-
-      toast.success(
-        `${added} ${added === 1 ? 'item adicionado' : 'itens adicionados'} ao kit atual`,
-        {
-          description: skipped
-            ? `${skipped} ${skipped === 1 ? 'item não coube' : 'itens não couberam'} e ${skipped === 1 ? 'ficou' : 'ficaram'} de fora. Confira estoque e valores.`
-            : 'Confira estoque, personalização e valores antes de continuar.',
-        },
-      );
-      return merged;
-    },
-    [appendAIComposition],
-  );
+  const { applyAISuggestion, appendAISuggestion } = useKitAISuggestions({
+    applyAIComposition,
+    appendAIComposition,
+    setAIBriefing,
+    onQuantityConfirmed: () => setQuantityNeedsConfirmation(false),
+  });
 
   const startFlow = useCallback(
     (flow: 'box-first' | 'items-first', origin?: KitOrigin) => {
@@ -536,7 +496,8 @@ export function useKitBuilderPageState() {
       itemError,
       refetchBoxes,
       refetchItems,
-      isHydrating,
+      isHydrating: isHydrating || isLoadingTemplate,
+      templateId,
       hydrationError,
       quantityNeedsConfirmation,
       isLanding,

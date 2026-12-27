@@ -404,7 +404,7 @@ export function KitBuilderHeader({
               </TooltipProvider>
             )}
 
-            {isAdmin && kitState && hasContent && (
+            {(isAdmin || templateId) && kitState && hasContent && (
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>

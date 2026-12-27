@@ -19,6 +19,10 @@ vi.mock('../CatalogAttributeBackfill', () => ({
   CatalogAttributeBackfill: () => null,
 }));
 
+vi.mock('../CatalogGapsPanel', () => ({
+  CatalogGapsPanel: () => null,
+}));
+
 import { CatalogQualityPanel } from '../CatalogQualityPanel';
 
 /** Payload real de fn_products_quality_dashboard() em 2026-12-06 (doufsxqlfjyuvxuezpln). */

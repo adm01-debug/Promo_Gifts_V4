@@ -114,6 +114,8 @@ export interface Quote {
   /** Desconto efetivo real vs real_subtotal (validado contra alçada). Somente leitura. */
   real_discount_percent?: number;
   internal_notes?: string;
+  /** Lista de etiquetas ou metadados do Montador de Kit; ler com `lerEtiquetas`. */
+  tags?: unknown;
   valid_until?: string;
   bitrix_deal_id?: string;
   bitrix_quote_id?: string;

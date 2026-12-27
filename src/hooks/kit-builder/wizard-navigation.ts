@@ -1,7 +1,7 @@
 /**
  * Ordem dos passos do Kit Builder e regra de navegação direta (P0 #49).
  */
-import type { KitBuilderFlow, KitBuilderStep } from '@/lib/kit-builder';
+import type { KitBuilderFlow, KitBuilderStep, KitState } from '@/lib/kit-builder';
 
 export function getWizardSteps(flow: KitBuilderFlow): KitBuilderStep[] {
   return flow === 'items-first'
@@ -66,5 +66,30 @@ export function canAdvanceFromStep(step: KitBuilderStep, context: StepAdvanceCon
       return !context.hasPersonalizationIssue;
     case 'summary':
       return !context.hasPersonalizationIssue && !context.hasNonPersonalizationIssue;
+  }
+}
+
+/** Por que o "Continuar" do passo está desabilitado, nas palavras do vendedor. */
+export function getStepBlockReason(
+  step: KitBuilderStep,
+  kit: Pick<KitState, 'items' | 'validationIssues' | 'volumeUsagePercent'>,
+): string {
+  const issues = kit.validationIssues ?? [];
+  switch (step) {
+    case 'box':
+      return 'Escolha uma caixa para continuar.';
+    case 'items': {
+      if (kit.items.length === 0) return 'Adicione pelo menos um item para continuar.';
+      if (kit.volumeUsagePercent > 100) {
+        return 'Os itens passam do volume da caixa: remova itens ou escolha uma caixa maior.';
+      }
+      const incompatible = issues.find((issue) => issue.code === 'item_incompatible');
+      return incompatible?.message ?? 'Há item que não cabe na caixa escolhida.';
+    }
+    case 'personalization':
+    case 'summary': {
+      const pending = issues.find((issue) => issue.target === 'personalization');
+      return pending?.message ?? 'Há pendências no kit para resolver.';
+    }
   }
 }

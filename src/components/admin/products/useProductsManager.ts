@@ -8,7 +8,7 @@
  *   BUG-10: handleFiltersChange inclui fetchProducts nas deps
  *   BUG-11: useEffect de searchTerm inclui fetchProducts nas deps (com nota)
  *   BUG-15: video_url extração segura — suporta string | {url:string}
- *   BUG-18: stats.isPageLevel sinaliza que os números são da página atual
+ *   BUG-18: indicadores em useProductKpis (isPageLevel = só a página atual)
  *
  * Sprint 3 fixes (26/05/2026):
  *   BUG-26: selectedOnPageLabel exposto no return para UX comunicar seleção por página
@@ -21,6 +21,8 @@ import { useNavigate } from 'react-router-dom';
 import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
 import { useProductDeactivationRequest } from './useProductDeactivationRequest';
+import { filtrosDoServidor, useProductKpis } from './useProductKpis';
+import { lerLista, salvarLista } from './productListSession';
 import type { ProductFilters } from '../products/ProductFiltersBar';
 import type { ExternalProduct } from '@/types/external-db';
 
@@ -140,14 +142,15 @@ function extractVideoUrl(videos: unknown): string | null {
 
 export function useProductsManager() {
   const navigate = useNavigate();
+  const [salva] = useState(lerLista);
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [advancedFilters, setAdvancedFilters] = useState<ProductFilters>({});
+  const [searchTerm, setSearchTerm] = useState(salva.searchTerm);
+  const [advancedFilters, setAdvancedFilters] = useState<ProductFilters>(salva.advancedFilters);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isBulkUpdating, setIsBulkUpdating] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(50);
+  const [currentPage, setCurrentPage] = useState(salva.currentPage);
+  const [pageSize, setPageSize] = useState<number>(salva.pageSize);
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -170,28 +173,7 @@ export function useProductsManager() {
           await import('@/lib/external-db');
         const offset = (page - 1) * size;
         const activeFilters = filtersOverride ?? advancedFilters;
-        const serverFilters: Record<string, unknown> = {};
-        if (activeFilters.category_id) serverFilters.category_id = activeFilters.category_id;
-        if (activeFilters.supplier_id) serverFilters.supplier_id = activeFilters.supplier_id;
-        if (activeFilters.is_active !== undefined && activeFilters.is_active !== 'all') {
-          serverFilters.is_active = activeFilters.is_active;
-          serverFilters.active = activeFilters.is_active;
-        }
-        // Pre?o e kit v?o na consulta: antes eram aplicados s? na p?gina carregada, ent?o o
-        // resultado e a contagem ignoravam o resto do cat?logo. `between` aceita piso/teto na
-        // mesma coluna; limite ausente n?o vira predicado daquele lado.
-        const priceMin =
-          typeof activeFilters.price_min === 'number' && activeFilters.price_min > 0
-            ? activeFilters.price_min
-            : null;
-        const priceMax =
-          typeof activeFilters.price_max === 'number' && activeFilters.price_max > 0
-            ? activeFilters.price_max
-            : null;
-        if (priceMin !== null || priceMax !== null) {
-          serverFilters.sale_price = { op: 'between', value: [priceMin, priceMax] };
-        }
-        if (activeFilters.is_kit) serverFilters.is_kit = true;
+        const serverFilters = filtrosDoServidor(activeFilters);
 
         const result = await fetchPromobrindProducts({
           search: search || undefined,
@@ -326,11 +308,14 @@ export function useProductsManager() {
     [currentPage, pageSize, advancedFilters],
   );
 
-  // BUG-29: empty deps intentional — this runs once on mount to load the initial page.
-  // pageSize=50 and searchTerm='' are initial values; stale-closure risk is negligible
-  // since any subsequent user interaction will call fetchProducts with explicit args.
   useEffect(() => {
-    fetchProducts(1, pageSize, searchTerm);
+    salvarLista({ searchTerm, advancedFilters, currentPage, pageSize });
+  }, [searchTerm, advancedFilters, currentPage, pageSize]);
+
+  // BUG-29: empty deps intentional — this runs once on mount to load the saved page.
+  // Any subsequent user interaction will call fetchProducts with explicit args.
+  useEffect(() => {
+    fetchProducts(currentPage, pageSize, searchTerm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -339,7 +324,11 @@ export function useProductsManager() {
   // (handleFiltersChange already fires immediately), the debounce timer acts as a natural
   // guard — the 400ms timeout is cancelled before it fires when a filter change immediately
   // triggers a re-render. Verified safe for typical usage patterns.
+  const ultimaBuscaRef = useRef(searchTerm);
   useEffect(() => {
+    // A carga inicial já busca; sem isto o mount carregava duas vezes e voltava à página 1.
+    if (searchTerm === ultimaBuscaRef.current) return;
+    ultimaBuscaRef.current = searchTerm;
     const timer = setTimeout(() => {
       setCurrentPage(1);
       setSelectedIds(new Set());
@@ -456,17 +445,7 @@ export function useProductsManager() {
     [selectedIds, currentPage, pageSize, searchTerm, fetchProducts],
   );
 
-  // BUG-18 FIX: isPageLevel flag indicates these stats are computed from the current page
-  // only (up to pageSize items), NOT from the full catalog. UI should label accordingly.
-  const stats = useMemo(() => {
-    const active = products.filter((p) => p.is_active).length;
-    const inactive = products.filter((p) => !p.is_active).length;
-    const noStock = products.filter((p) => (p.stock ?? 0) <= 0).length;
-    const avgPrice = products.length
-      ? products.reduce((sum, p) => sum + p.price, 0) / products.length
-      : 0;
-    return { active, inactive, noStock, avgPrice, isPageLevel: true };
-  }, [products]);
+  const stats = useProductKpis(products, searchTerm, advancedFilters);
 
   return {
     products: displayedProducts,

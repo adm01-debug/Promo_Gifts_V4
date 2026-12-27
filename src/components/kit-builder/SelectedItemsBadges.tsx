@@ -104,7 +104,7 @@ function SortableItemBadge({
         ref={setNodeRef}
         style={style}
         variant="secondary"
-        className="flex cursor-default items-center gap-1.5 py-1 pl-1 pr-1"
+        className="flex cursor-default flex-wrap items-center gap-1.5 py-1 pl-1 pr-1"
       >
         <span
           {...attributes}
@@ -149,7 +149,7 @@ function SortableItemBadge({
             onSelectVariant={onUpdateVariant}
           />
         ) : null}
-        {/* Alvos de toque de 20px com espaçamento de 2px não comportam a expansão de
+        {/* No celular os botões têm 44px. No desktop, alvos de 20px com espaçamento de 2px não comportam a expansão de
           `before:inset-[-12px]`: as áreas ficavam maiores que o botão e se sobrepunham
           (o clique em `-` acertava o `+`, que é renderizado depois). Mantém a área
           limitada a metade do gap em cada lado. */}
@@ -157,7 +157,7 @@ function SortableItemBadge({
           <Button
             variant="ghost"
             size="icon"
-            className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
+            className="relative h-11 w-11 before:absolute before:inset-[-1px] before:content-[''] sm:h-5 sm:w-5"
             onClick={() =>
               item.quantity <= 1
                 ? setRemoveConfirm(true)
@@ -170,7 +170,7 @@ function SortableItemBadge({
           <Button
             variant="ghost"
             size="icon"
-            className="relative h-5 w-5 before:absolute before:inset-[-1px] before:content-['']"
+            className="relative h-11 w-11 before:absolute before:inset-[-1px] before:content-[''] sm:h-5 sm:w-5"
             onClick={() => onUpdateQuantity(getKitItemLineId(item), item.quantity + 1)}
             aria-label="Aumentar quantidade"
           >
@@ -181,7 +181,7 @@ function SortableItemBadge({
             size="icon"
             aria-label="Fechar"
             data-testid="remove-kit-item"
-            className="relative h-5 w-5 text-destructive before:absolute before:inset-[-1px] before:content-[''] hover:text-destructive"
+            className="relative h-11 w-11 text-destructive before:absolute before:inset-[-1px] before:content-[''] hover:text-destructive sm:h-5 sm:w-5"
             onClick={() => onRemoveItem(getKitItemLineId(item))}
           >
             <X className="h-3 w-3" />
