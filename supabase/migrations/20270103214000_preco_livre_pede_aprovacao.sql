@@ -10,7 +10,6 @@
 -- do kit. Produto sem area de gravacao cadastrada nao pede aprovacao por isso. Quem e da gestao finaliza direto.
 -- Tambem: pedido aberto nao se resolve trocando o vendedor; o coordenador e avisado do pedido; so se pede aprovacao do
 -- proprio orcamento; e a quantidade minima vale para item marcado como parte de kit.
--- Orcamento criado antes desta migration nao entra na regra (free_price_since).
 -- Depende de 20270103100100, 20270103205600 e 20270103213000. Nao muda dado. Reaplicavel.
 
 do $$
@@ -27,10 +26,6 @@ alter table public.quote_commercial_rules add constraint quote_commercial_rules_
 grant update (free_price_mode) on public.quote_commercial_rules to authenticated;
 comment on column public.quote_commercial_rules.free_price_mode is
   'Item digitado a mao, gravacao sem custo ou fora da tabela oficial: livre, ou pede_aprovacao para finalizar.';
-
-alter table public.quote_commercial_rules add column if not exists free_price_since timestamptz not null default now();
-comment on column public.quote_commercial_rules.free_price_since is
-  'A regra de free_price_mode vale para orcamento criado a partir daqui.';
 
 alter table public.discount_approval_requests add column if not exists reasons text[] not null default '{}';
 comment on column public.discount_approval_requests.reasons is
@@ -63,8 +58,7 @@ declare
   v_preco jsonb;
   r record;
 begin
-  if not exists (select 1 from public.quote_commercial_rules c, public.quotes q
-                  where q.id = p_quote_id and c.free_price_mode = 'pede_aprovacao' and q.created_at >= c.free_price_since) then
+  if (select free_price_mode from public.quote_commercial_rules limit 1) = 'livre' then
     return v_motivos;
   end if;
   if exists (select 1 from public.quote_items where quote_id = p_quote_id and product_id is null) then
