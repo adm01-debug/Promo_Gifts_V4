@@ -81,7 +81,7 @@ function stripComments(src: string): string {
 
 function edgeDirs(): string[] {
   return readdirSync(FN_DIR).filter((d) => {
-    if (d.startsWith("_")) return false;
+    if (d.startsWith("_") || d === "node_modules") return false;
     try {
       return statSync(join(FN_DIR, d)).isDirectory();
     } catch {

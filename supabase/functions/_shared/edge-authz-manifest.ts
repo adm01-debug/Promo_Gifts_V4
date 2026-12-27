@@ -81,7 +81,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "check-login": { category: "public", rationale: "Pre-login security check — IP/city/lockout, chamada antes de supabase.auth.signIn()", skipAnonBypassTest: true },
   "notify-quote-client-response": { category: "public", rationale: "Portal público de aprovação: recebe só o token de aprovação e só publica se ele já foi respondido; assina o envelope com HMAC PROMO_CHAMPIONS_WEBHOOK_SECRET e não devolve dado sensível", enforcedBy: "custom", skipAnonBypassTest: true },
   // ---------------- Autenticadas (JWT obrigatório) ----------------
-  "quotes-lifecycle": { category: "public", rationale: "Porta de servidor das RPCs de orçamento service_role-only. Exige JWT válido (validate no Auth) em convert_quote_to_order/create_quote_approval_link; as ações do portal público (sign/submit_quote_response) provam pelo token de aprovação conferido na própria RPC, que também valida dono/gestão em cada escrita. Rate-limit por IP", enforcedBy: "custom", skipAnonBypassTest: true },
+  "quotes-lifecycle": { category: "authenticated", rationale: "Ações do vendedor no orçamento — JWT via helper compartilhado; dono, equipe e papel conferidos no banco em nome da pessoa da sessão", enforcedBy: "custom" },
   "champions-cadencias": { category: "authenticated", rationale: "Lista as cadencias de follow-up ativas do Promo Champions para o vendedor escolher no envio do orcamento; exige JWT valido via authenticateRequest e repassa a chave entre sistemas (QUOTE_SYNC_API_KEY) ao Champions — nada e gravado aqui" },
   "anonymize-user": { category: "authenticated", rationale: "LGPD — usuário anonimiza o PRÓPRIO perfil (JWT do dono via authorize + frase de confirmação)" },
   "send-notification": { category: "authenticated", rationale: "Notificação do próprio user" },
@@ -155,6 +155,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   "intelligence-substitute-applied": { category: "authenticated", rationale: "Telemetria de substituição — JWT obrigatório via helper compartilhado", enforcedBy: "custom" },
   "magazine-import-local": { category: "authenticated", rationale: "Import do próprio usuário com JWT e RLS", enforcedBy: "custom" },
   "product-visual-search": { category: "scoped", rationale: "JWT de usuário (bypass de simulação removido em T38)", enforcedBy: "custom" },
+  "champions-cadencias": { category: "authenticated", rationale: "Lista de cadências para o vendedor logado — JWT via helper compartilhado", enforcedBy: "custom" },
   "quote-sync-promo-champions": { category: "authenticated", rationale: "JWT e ownership do orçamento antes do sync", enforcedBy: "custom" },
 
   // Magazine pública: token público de alta entropia + validação in-function.
