@@ -3,7 +3,8 @@
 -- Rollback: supabase/rollbacks/20270103207000_rollback.sql
 --
 -- Le (so le) o orcamento da empresa dele que tem pedido de desconto, com itens, gravacoes, versoes, historico e linha do tempo.
--- Nao decide pedido de orcamento em que ele e vendedor, autor ou responsavel, e nao edita orcamento dos outros.
+-- Nao decide pedido de orcamento em que ele e vendedor, autor ou responsavel, nao passa esse orcamento a outro nem
+-- toma orcamento para si (o limite de desconto segue o vendedor), e nao edita orcamento dos outros.
 -- No aviso de margem ve apenas se a venda fica abaixo de 2x o custo, sem os numeros, e so enquanto o pedido esta aberto.
 -- Supervisor ou acima, custo, regras comerciais e demais telas: sem mudanca (is_coord_or_above continua igual).
 -- Depende de 20270103100100 (quote_margin_alert) e 20270103203000 (fn_quotes_seller_guard). Reaplicavel.
@@ -40,10 +41,11 @@ as $$
      and exists (select 1
                    from public.quotes q
                    join public.discount_approval_requests r on r.quote_id = q.id
-                  where q.id = p_quote_id and public.user_is_org_member(q.organization_id));
+                  where q.id = p_quote_id and public.user_is_org_member(q.organization_id)
+                    and r.seller_id is distinct from auth.uid());
 $$;
 comment on function public.coordenador_ve_orcamento(uuid) is
-  'Quem esta logado e coordenador, e o orcamento e da empresa dele e tem pedido de desconto?';
+  'Coordenador logado, orcamento da empresa dele e com pedido de desconto feito por outra pessoa?';
 
 create or replace function public.quote_trocar_vendedor(p_quote_id uuid, p_vendedor uuid)
 returns void
@@ -148,11 +150,11 @@ BEGIN
 
   -- O coordenador decide o pedido dos outros, da empresa dele. Quem vende ou edita o orcamento nao decide.
   IF NOT public.is_supervisor_or_above(_uid) THEN
-    IF NOT public.coordenador_ve_orcamento(_quote_id) THEN
-      RAISE EXCEPTION 'Solicitação não encontrada.' USING ERRCODE = 'P0002';
-    END IF;
     IF _uid IN (_q.seller_id, _q.created_by, _q.assigned_to, _request.seller_id) THEN
       RAISE EXCEPTION 'Este orçamento é seu: outra pessoa da gestão precisa decidir.' USING ERRCODE = '42501';
+    END IF;
+    IF NOT public.coordenador_ve_orcamento(_quote_id) THEN
+      RAISE EXCEPTION 'Solicitação não encontrada.' USING ERRCODE = 'P0002';
     END IF;
   END IF;
 
@@ -305,9 +307,11 @@ CREATE OR REPLACE FUNCTION public.fn_quotes_seller_guard()
  SET search_path TO 'pg_catalog', 'pg_temp'
 AS $function$
 begin
-  -- o coordenador troca o vendedor, nunca o autor do orcamento
+  -- O coordenador troca o vendedor do orcamento dos outros: nunca o autor, nunca o orcamento dele, nunca para si.
+  -- O limite de desconto segue o vendedor: sem isso ele escaparia da aprovacao.
   if auth.uid() is not null and not public.is_coord_or_above(auth.uid())
-     and (new.created_by is distinct from old.created_by or not public.is_gestao_comercial()) then
+     and (new.created_by is distinct from old.created_by or not public.is_gestao_comercial()
+          or coalesce(auth.uid() in (old.seller_id, old.created_by, old.assigned_to, new.seller_id), false)) then
     raise exception 'Só a gestão comercial pode trocar o vendedor de um orçamento.'
       using errcode = '42501', hint = 'vendedor_do_orcamento';
   end if;
