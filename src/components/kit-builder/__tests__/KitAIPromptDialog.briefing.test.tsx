@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toast } from 'sonner';
@@ -15,6 +17,13 @@ const suggestion = {
   target_price_brl: { min: 100, max: 150 },
   narrative: 'Uma composição corporativa equilibrada.',
 };
+
+const responseFixture = JSON.parse(
+  readFileSync(
+    resolve(process.cwd(), 'supabase/functions/kit-ai-builder/fixtures/response.v2.json'),
+    'utf8',
+  ),
+);
 
 const catalogItems: KitItem[] = ['Garrafa', 'Caderno', 'Caneta'].map((name, index) => ({
   id: `product-${index}`,
@@ -72,6 +81,19 @@ describe('KitAIPromptDialog: retorno da geração', () => {
     generate();
 
     expect(await screen.findByText(/não incluídos neste valor: gravação e frete/i)).toBeVisible();
+  });
+
+  it('aceita a resposta no formato registrado pela edge', async () => {
+    vi.mocked(invokeEdge).mockResolvedValue({
+      data: responseFixture,
+      error: null,
+      requestId: 'r1',
+    });
+    openDialog();
+    typePrompt('Kit de boas-vindas para novos colaboradores.');
+    generate();
+
+    expect(await screen.findByText(responseFixture.suggestion.description)).toBeInTheDocument();
   });
 
   it('mantém a sugestão, marca como desatualizada e permite cancelar a nova geração', async () => {
