@@ -1,4 +1,4 @@
--- So o que a migration 20270103110000 toca. A malha de eventos vem do kit real (20270101000000).
+-- So o que a migration 20270103110100 toca. A malha de eventos vem do kit real (20270101000000).
 create role anon; create role authenticated; create role service_role bypassrls;
 create schema auth;
 create function auth.uid() returns uuid language sql stable as
