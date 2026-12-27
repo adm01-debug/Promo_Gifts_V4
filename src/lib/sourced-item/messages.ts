@@ -75,3 +75,6 @@ export function sourcedSaveError(error: unknown): SourcedItemError | null {
   if (!hint?.startsWith('item_fora')) return null;
   return new SourcedItemError(HINT_MESSAGES[hint] ?? HINT_MESSAGES.item_fora, hint);
 }
+
+export const isSecondFactorRefusal = (error: unknown): boolean =>
+  field(error, 'hint') === 'segundo_fator';
