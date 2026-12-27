@@ -270,7 +270,8 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
               generated_image_url: image.saved,
               client_name: deps.selectedClient?.name || deps.activeCampaign?.clientName || null,
               prompt_text: deps.fullPromptPreview || deps.effectivePrompt,
-              model: data.model || 'magic-up-pro',
+              // A função não devolve o modelo: vale o modo pedido.
+              model: data.model || `magic-up-${deps.imageModel ?? 'pro'}`,
               channel: data.outputChannel || variantBrief.channel,
               aspect_ratio: data.aspectRatio || variantControls.aspectRatio,
               quality_score: diagnosis.total,
@@ -295,6 +296,7 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
                 brandNotes: deps.brandNotes,
                 refinement: deps.activeRefinement,
                 batch: batchVariant || null,
+                scenePrompt: variantPrompt,
                 functionResult: {
                   qualityMode: data.qualityMode,
                   aspectRatio: data.aspectRatio,
