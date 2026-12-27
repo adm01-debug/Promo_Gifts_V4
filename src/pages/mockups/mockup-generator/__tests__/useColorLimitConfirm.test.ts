@@ -57,4 +57,34 @@ describe('useColorLimitConfirm', () => {
     expect(generate).toHaveBeenCalledTimes(chamadas);
     expect(result.current.open).toBe(false);
   });
+
+  it('logo acima do limite da técnica também pede confirmação', async () => {
+    const generate = vi.fn().mockResolvedValue({ ok: true });
+    const base = generator(1, generate);
+    const { result } = renderHook(() =>
+      useColorLimitConfirm({
+        ...base,
+        selectedTechnique: { ...base.selectedTechnique, maxWidth: 5, maxHeight: 5 },
+        personalizationAreas: [
+          { name: 'Frente', logoWidth: 8, logoHeight: 3, logoPreview: 'logo.png' },
+        ],
+      }),
+    );
+
+    let pending: Promise<unknown> = Promise.resolve();
+    act(() => {
+      pending = result.current.generate();
+    });
+    expect(result.current.open).toBe(true);
+    expect(result.current.sizeWarnings).toEqual([
+      '"Frente": logo 8.0 cm excede o limite de 5 cm de largura.',
+    ]);
+    expect(generate).not.toHaveBeenCalled();
+
+    await act(async () => {
+      result.current.answer(false);
+      await pending;
+    });
+    expect(generate).not.toHaveBeenCalled();
+  });
 });

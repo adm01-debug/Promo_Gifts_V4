@@ -17,6 +17,7 @@ import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { MockupClient } from '@/components/mockup/MockupConfigPanel';
 import type { DetectedColor } from '@/hooks/simulation';
 import { pantoneDocumentName } from '@/utils/pantoneLabel';
+import { mockupDocumentIdentity } from '@/lib/mockup-document';
 
 import { logger } from '@/lib/logger';
 interface MockupLayoutButtonsProps {
@@ -74,7 +75,7 @@ interface MockupLayoutButtonsProps {
   onStaticGenerated?: (
     dataUrl: string,
     extra?: { locationName?: string; colorsCount?: number },
-  ) => void;
+  ) => Promise<void> | void;
   /** Callback when layout image is captured from the approval template */
   onLayoutCaptured?: (layoutDataUrl: string) => void;
   /** Trigger AI mockup generation (async). Pode devolver um resultado tipado
@@ -113,17 +114,8 @@ export function MockupLayoutButtons({
 
   const buildApprovalData = useCallback(
     (mockupUrl: string, mode: 'ai' | 'static'): MockupApprovalData => {
-      const now = new Date();
-      const dateStr = now.toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      });
-      const docNumber = `MK-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
-
       return {
-        documentNumber: docNumber,
-        date: dateStr,
+        ...mockupDocumentIdentity(mockupUrl),
         client: {
           name: client?.nome_fantasia || client?.razao_social || client?.name || '—',
           cnpj: client?.cnpj,
@@ -283,8 +275,8 @@ export function MockupLayoutButtons({
       ctx.restore();
 
       const dataUrl = canvas.toDataURL('image/png');
-      // Save to history automatically
-      onStaticGenerated?.(dataUrl, {
+      // A ficha leva número e data do registro: espera a gravação antes de montá-la.
+      await onStaticGenerated?.(dataUrl, {
         locationName: technique?.locationName || activeArea?.name || undefined,
         colorsCount,
       });

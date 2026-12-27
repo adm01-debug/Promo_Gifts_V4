@@ -45,6 +45,21 @@ describe('assistente de mockup pelo teclado', () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
+  it('não repete a imagem do resultado enquanto não se anota', async () => {
+    const user = userEvent.setup();
+    render(
+      <MockupAnnotations
+        imageUrl="x.png"
+        annotations={[{ id: 'n1', x: 50, y: 50, text: 'subir 1 cm' }]}
+        onAnnotationsChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('img', { name: 'Mockup com anotações' })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Ver marcações' }));
+    expect(screen.getByRole('img', { name: 'Mockup com anotações' })).toBeInTheDocument();
+  });
+
   it('dá para marcar uma anotação sem mouse e reabrir o marcador', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
