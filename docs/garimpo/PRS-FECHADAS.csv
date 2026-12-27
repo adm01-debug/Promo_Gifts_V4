@@ -1,0 +1,1487 @@
+pr,fechada_em,titulo,linhas_acrescentadas,fora_da_main_hoje,ja_estiveram_na_main,em_pr_aberta,itens_do_inventario
+5,2026-05-19,fix(quotes): alinhar shipping_type=fob vs fob_pre em UI/RPC/dados,47,0,5,0,
+15,2026-05-19,fix(ci): sync package-lock.json com package.json (quebra npm ci em todos os workflows),0,0,0,0,
+17,2026-05-19,fix(ci): regenerar package-lock.json após edições do Lovable bot em package.json,0,0,0,0,
+23,2026-05-22,fix(ci): destrava gates de lint/testes após refactor de pastas de hooks,1525,384,153,0,G0026 G0049 G0061 G0071 G0085 G0087 G0104 G0114 G0123 G0134 G0142 G0148
+24,2026-05-22,fix(ci): corrige causas-raiz dos jobs falhos do CI,763,134,74,0,G0085 G0104 G0141 G0165 G0352 G0353 G0364 G0368 G0383 G0389 G0400 G0414
+26,2026-05-22,"fix(ci): resolve falhas do pipeline (seller-scope, coverage gates, snapshots, imports de hooks, baseline ESLint)",296,71,18,0,G0274 G0341 G0353 G0380 G0408
+27,2026-05-21,"fix(ci): resolve falhas dos gates do GitHub Actions (gates estáticos, baselines, build, hooks, testes)",1561,353,214,0,G0001 G0049 G0061 G0104 G0141 G0142 G0187 G0194 G0198 G0199 G0200 G0203
+28,2026-05-22,fix(ci): resolver gates de CI e dívida de tipos/lint/testes do reorg,1992,154,153,3,G0001 G0003 G0033 G0059 G0060 G0085 G0114 G0165 G0335 G0380 G0390 G0394
+29,2026-05-22,fix: remove broken duplicate test file and stray null artifact,0,0,0,0,
+33,2026-05-22,test(ci): A+B + per-file test fixes (follow-up #30) + Header sidebarOpen fix,107,69,3,0,G0141 G0380 G0384 G0389 G0418 G0425 G0428 G0435 G0439
+44,2026-05-22,test(contracts): schema-validated contract tests + unified 422 envelope + v1/v2 versioning,1257,111,33,0,G0195 G0274 G0335
+53,2026-05-22,"chore(faxina): purga de arquivos órfãos, build:dev quebrado e micro-fixes",20,0,3,0,
+60,2026-05-22,"QA rodada 1 — RLS hardening, testes P0, hotspot simulator, scripts QA",308,11,5,0,G0300
+65,2026-05-22,QA: backdoor de auth removida + 4 hooks condicionais corrigidos + relatório completo,96,11,10,0,G0197 G0203 G0274
+66,2026-05-22,"fix: harden production gates — security, CORS, observability, lint",1359,120,170,0,G0033 G0049 G0059 G0064 G0101 G0104 G0129 G0141 G0158 G0197 G0203 G0235
+67,2026-05-22,feat(contracts): 422 standardized errors + v1/v2 versioning + Zod contract tests,924,781,12,0,G0193 G0195 G0299
+68,2026-05-22,feat(contracts): unified 422 envelope + v1/v2 versioning for webhooks,1166,984,18,0,G0153 G0187 G0188 G0193 G0195 G0198 G0199 G0200 G0247 G0274 G0299
+70,2026-05-22,"chore(qa): restaura pipeline — TS abaixo do baseline, gates 100% verdes",2487,74,252,0,G0028 G0094 G0114 G0131 G0134 G0141 G0164 G0349 G0390
+76,2026-05-22,"fix(ci): seller-scope, coverage gates, snapshots, hook imports, ESLint baseline (re-#26)",296,71,18,0,G0274 G0341 G0353 G0380 G0390 G0408
+77,2026-05-22,fix(ci): gates + reorg debt (re-#28),1992,154,153,3,G0001 G0003 G0033 G0059 G0060 G0085 G0114 G0165 G0335 G0380 G0390 G0394
+78,2026-05-22,test(ci): A+B + per-file fixes + Header sidebarOpen (re-#33),107,69,3,0,G0380 G0384 G0389 G0418 G0425 G0428 G0435 G0439
+79,2026-05-22,test(contracts): schema-validated tests + 422 envelope + v1/v2 (re-#44),1257,111,33,0,G0195 G0274 G0335
+80,2026-05-22,qa: auditoria exaustiva em 4 ondas (PR draft em construção),643,395,16,0,G0067 G0165 G0246 G0300
+82,2026-05-22,feat(contracts): versioned schema validation + contract tests for webhooks,1323,1057,30,0,G0195 G0267 G0274 G0299 G0390
+83,2026-05-22,"chore: code cleanup pass 1 — orphan files, broken script, stale docs",408,0,2,0,
+84,2026-05-22,"feat(contracts): schemas Zod, erro 422 unificado e versionamento v1/v2 para Edge Functions",1352,1014,52,1,G0191 G0193 G0194 G0195 G0196 G0299
+85,2026-05-22,test(e2e): bateria abrangente + relatório de auditoria 2026-05-22,311,4,21,0,
+86,2026-05-22,"fix: harden production gates — security, CORS, observability, lint (re-#66)",1359,120,170,0,G0033 G0049 G0059 G0064 G0101 G0104 G0129 G0141 G0158 G0197 G0235 G0260
+90,2026-05-22,chore(cleanup): auth + quote handlers hygiene (re-#81),241,0,117,0,
+91,2026-05-22,fix(layout): passar sidebarOpen para Header (corrige UI completa quebrada),192,0,40,0,
+92,2026-05-22,chore(faxina): rebased cleanup of dead files + lint drift (replaces #53),32,1,2,0,
+94,2026-05-22,test(e2e): bateria abrangente + relatório auditoria (re-#85),311,4,21,0,
+96,2026-05-22,"chore(faxina): cleanup rebaseado (re-#92, substitui #53)",32,1,2,0,
+97,2026-05-22,Feat/contracts validation zod 422 versioning,1726,0,73,0,
+98,2026-05-22,Claude/code qa review u uabl,464,42,12,0,G0300 G0380 G0414 G0418 G0425 G0439
+103,2026-05-23,fix(contracts): destravar deno check de 15 edge functions (TS2345 em parseContract),10,10,0,0,G0188
+116,2026-05-22,fix(contracts): infer V from versions keys to unblock Edge Deno typecheck,7,0,0,0,
+125,2026-05-23,"test: corrige 6 testes drifted pos-reimport (CurrencyInput, vi.hoisted/OOM, AuthBranding, schema)",95,44,2,0,G0353 G0373
+126,2026-05-23,"audit + fixes: forensic 2026-05-23 — 9 commits, 5 P0/P1 fixes, ESLint -34",847,366,73,0,G0203 G0373 G0380 G0381
+133,2026-05-23,fix(edge): migrate inline CORS to buildPublicCorsHeaders helper (#126…,632,340,3,0,
+138,2026-05-23,"fix(quality): exhaustive QA pass — all 6 gates green (TS, ESLint, tests, CORS, toast-leaks, T-FIX-5)",1101,141,97,0,G0014 G0017 G0033 G0049 G0059 G0064 G0096 G0128 G0129 G0158 G0159 G0179
+156,2026-05-24,ci(contracts): add Contract Tests pipeline (unit + smoke),0,0,0,0,
+159,2026-05-24,[CLOSED] TESTE 2 — PR de teste com base/head invertido,0,0,0,0,
+180,2026-05-24,fix(ci): [FECHADO/OBSOLETO] resolve regressões de typecheck pós #154–#176,186,12,17,0,G0083
+189,2026-05-24,[CLOSED] superseded by #190 — semantic search + credential migration,5,2,0,0,
+191,2026-05-24,[CLOSED] superseded by #190 — credential reset + semantic search,4,0,0,0,
+192,2026-05-24,[CLOSED] superseded by #193 — migration security + cron fix,1,0,0,0,
+207,2026-05-24,refactor(eslint): Etapas 14-16 — elimina top arquivos do baseline (442→177),412,0,103,0,
+214,2026-05-24,ci: guard que exige o gate de tipos como required status check (Ação B),36,18,4,0,G0273
+265,2026-05-24,fix(ts): Continue exhaustive TS error elimination — batch 2,3279,297,341,3,G0003 G0033 G0046 G0059 G0073 G0080 G0091 G0105 G0106 G0116 G0124 G0131
+267,2026-05-24,Codex/fix high priority bug in webhook contracts test,1452,146,40,0,G0195 G0274 G0335 G0353 G0380 G0418
+268,2026-05-24,Codex/fix high priority bug in webhook contracts test ekrhiw,1452,146,40,0,G0195 G0274 G0335 G0353 G0380 G0418
+271,2026-05-24,fix(lint): eliminate 3 ESLint regressions + update baseline (173→128),105,0,16,0,
+275,2026-05-24,TESTE 4,0,0,0,0,
+279,2026-05-24,fix: resolve all TSC and ESLint gate regressions,74,2,21,0,G0080
+296,2026-05-24,Claude/fix remaining ts errors,506,23,98,0,G0015 G0053 G0080 G0123 G0160
+302,2026-05-24,Fix/deploy gates smoke project,73,0,26,0,
+311,2026-05-24,feat(ux): banner global do kill-switch — última peça da integração back↔front,28,16,5,0,G0143
+312,2026-05-24,Claude/pensive fermat r jc el,2945,260,16,0,G0227
+323,2026-05-25,fix(supabase): realinha frontend ao schema ao vivo (regenera types.ts + restaura untypedFrom),19356,3,14219,2,G0143
+326,2026-05-25,"fix(ci): repair TypeScript gate (decode base64 supabase-untyped, distributive Omit)",12,4,2,0,G0144 G0361
+327,2026-05-25,"fix(db): replay resiliente — guards nos ALTER FUNCTION dos t37b1/b2 (Facet 2, classe funções)",891,156,63,0,G0227
+333,2026-05-25,fix(db): guard DDL on out-of-band (orphan) tables for clean replay,38,0,27,0,
+343,2026-05-25,chore(contracts): centralize Zod pinning via _shared/contracts barrel (closes #52),36,33,0,0,G0268
+382,2026-05-26,ci: lint-gate bloqueante com anotações ESLint legíveis no PR,21,7,4,0,G0243
+385,2026-05-26,ci: separar estágio rápido (lint/smoke) do estágio completo,13,4,5,0,
+391,2026-05-26,test(edge): padronizar matriz de status por endpoint,59,34,5,0,G0422
+455,2026-05-26,[SUPERSEDED] fix(mockup-generator): T2-T9,1,0,1,0,
+463,2026-05-26,[SUPERSEDED] Lovable sync 1779811626,116,33,5,0,G0123 G0125 G0128 G0160 G0161 G0407
+464,2026-05-26,[SUPERSEDED] Lovable sync 1779811437,117,23,5,0,G0123 G0125 G0128 G0160 G0161 G0407
+465,2026-05-26,Lovable sync 1779811798,0,0,0,0,
+472,2026-05-26,style: prettier --write repo-wide — rebased sobre HEAD atual (substitui #444),32162,0,3583,6,
+478,2026-05-26,[REBASED → #481] fix(mockup-generator): auditoria exaustiva — 10 bugs corrigidos,54,0,22,0,
+480,2026-05-26,[REBASED → #482] fix(super-filtro): BUG-15 a BUG-22 + BUG-VOZ,346,7,24,0,
+486,2026-05-27,fix(lint+tests): corrige 60 problemas ESLint pós-merge e 2 falhas de teste,5,0,1,0,
+501,2026-05-29,Fix ESLint/TypeScript regressions and stale test from Lovable sessions (2026-05-28),245,21,13,0,G0094 G0106 G0152 G0349 G0419
+504,2026-05-29,fix(cadastro): auditoria Produtos & Fornecedores — 30 bugs + migrations,495,414,9,0,G0008 G0045 G0047 G0221
+505,2026-05-29,feat(kit-builder): undo/redo + limpeza de código morto + fix de gates TS,84,0,13,0,
+506,2026-05-29,test(edge): matriz padronizada de status por endpoint,59,34,5,0,G0422
+507,2026-05-29,ci: estágio rápido (smoke + lint baseline) separado do completo,13,4,5,0,
+508,2026-05-29,ci: lint-gate bloqueante (prettier + typecheck + regras de projeto),21,7,4,0,G0243
+514,2026-05-29,Lovable sync 1780073202,99,1,20,0,G0138
+524,2026-05-30,PR#1 (C): escrita falha LOUD em vez de no-op silencioso,215,0,64,3,
+529,2026-05-30,PR#1 (C): escrita falha LOUD em vez de no-op silencioso (rebased no main),21,0,1,0,
+533,2026-05-30,[Etapa 4] REST-native WRITE path — acaba com o no-op silencioso de escrita,306,236,17,0,G0138 G0144 G0434
+536,2026-05-30,fix(build): close broken import in MarketIntelligenceChart,5,0,2,0,
+542,2026-05-31,fix: 20-step kill-switch corrections + observability improvements,314,16,58,0,G0140 G0227 G0417
+543,2026-05-31,fix(build): restore Vercel production build — validator + ESLint regressions,138,0,48,0,
+547,2026-05-31,Lovable sync 1780254909,53,0,10,0,
+549,2026-05-31,Lovable sync 1780254773,373,13,49,0,G0125 G0155 G0430
+550,2026-05-31,Lovable sync 1780254455,336,10,30,0,G0125 G0155 G0430
+551,2026-05-31,Lovable sync 1780254217,296,6,26,0,G0125
+552,2026-05-31,Lovable sync 1780253995,295,6,25,0,G0125
+558,2026-06-01,feat(migration): migrate top-20 callers from invokeExternalDb to PostgREST,1078,479,136,0,G0016 G0008 G0063 G0069 G0097 G0128 G0140 G0144 G0145 G0357 G0396
+564,2026-06-01,"fix(db): hardening pós-colapso — kill-switch, REVOKE anon, smoke cron, policies",215,0,5,0,
+565,2026-06-01,fix(build): restore Vercel production build — validator + TS + ESLint + test regressions,138,0,48,0,
+567,2026-06-01,fix(db): backfill 38 orphan prod migrations + fix smoke-test service_role auth,3004,260,16,0,G0227
+568,2026-06-01,ci: clear ESLint baseline drift + skip authed visual specs without creds,23,0,10,0,
+572,2026-06-01,feat(rest-native): migrate 6 hooks to direct PostgREST + smoke-test fixes,0,0,0,0,
+587,2026-06-01,perf: deep frontend performance optimization,256,73,22,0,G0062 G0141 G0158 G0160 G0161 G0350 G0390
+593,2026-06-02,fix: Dialog A11y warnings + navigation_analytics 400 error,12,1,0,0,G0164
+596,2026-06-02,fix: resolve 9 bugs from comprehensive technical audit,58,0,22,0,
+604,2026-06-02,fix: restore ProductsContext API + add missing query-config exports (unblocks production deploy),169,9,5,0,G0165
+607,2026-06-02,fix(qa): eliminate 56 TypeScript regressions + sync ESLint baseline,120,40,11,0,G0048 G0146 G0160 G0164 G0347 G0369 G0405
+610,2026-06-02,fix: TDZ crash in ProductTableView + sw.js Response clone bug (#490),8,1,5,0,G0264
+614,2026-06-02,"fix(qa): full QA cycle — 337 TS errors fixed, 11 bugs resolved, 47 new tests",976,3,125,0,
+634,2026-06-03,fix(qa): P0 build (index.html base64) + restaura gates TSC/ESLint verdes,116,10,9,0,G0048 G0435
+706,2026-06-11,fix(types): restore Product/Catalog fields dropped in #701 merge (main gate red),9,3,4,0,
+709,2026-06-11,"fix(ci): conserta regressões da main mesclada — JSX/sintaxe, tipos de teste e tabelas dropadas",1329,5,1059,0,G0342 G0349 G0402
+715,2026-06-11,fix(types+lint): resolve TS/ESLint regressions from Lovable commits,72,8,13,0,G0100 G0160 G0197
+761,2026-06-15,Lovable sync 1781527666,106,2,2,0,
+767,2026-06-15,Perf/deep optimization 2026,337,0,96,0,
+785,2026-06-16,feat(product-images): plano 10 etapas — score 59.7% → 72.5% (+12.8pp),0,0,0,0,
+815,2026-06-17,"refactor(quality): cn() cleanup, Array.from, template literals, code quality improvements",2435,156,234,1,G0025 G0034 G0058 G0059 G0078 G0095 G0122 G0131 G0141 G0158 G0160 G0163
+816,2026-06-17,fix(lint): no-fallthrough — useVariantStock switch intencional,0,0,0,0,
+822,2026-06-18,refactor(quality): nullish coalescing precision — replace || [] / || '' with ?? [] / ?? '',4126,1522,270,2,G0015 G0024 G0025 G0029 G0030 G0031 G0032 G0033 G0034 G0035 G0041 G0053
+846,2026-06-18,fix(cart): erros silenciosos em compensações e janela de corrida na migration,34,1,1,0,
+864,2026-06-18,fix(ts): zera typecheck (useOrgData + ssot-fallback) — build verde,6,3,0,0,G0328
+866,2026-06-18,"fix(cart): clampa qty em duplicateItemToCart INSERT, restoreItems e retry 23505",343,13,14,0,G0323
+914,2026-06-18,feat(super-filtro): FIX-7 — extrair applyVoiceFilters para função pura + 23 testes [SUBSTITUÍDO POR #915],484,0,16,0,
+926,2026-06-19,feat(quality): Batches 1–44 — code quality improvements toward 10/10,5348,2117,323,2,G0015 G0022 G0024 G0025 G0029 G0030 G0031 G0032 G0033 G0034 G0035 G0036
+958,2026-06-19,fix(eslint): restaura gate zero — 3 violações dos PRs #953/#954 [CI CRÍTICO],2,1,0,0,
+970,2026-06-19,fix(ci): atualizar baseline ESLint — 86 erros Lovable congelados como legado,0,0,0,0,
+977,2026-06-19,fix(novelties): restaura JSX correto em NoveltyCards — corrige 30+ erros TS parse,38,0,21,0,
+978,2026-06-19,feat(cf_recon): P7–P8 — close 135 stale remediations & fix v_divergence circular reference,248,0,0,0,
+979,2026-06-20,fix(types): resolve all 32 strict TypeScript errors in ci.yml quality-gate,17,9,1,2,G0095 G0411
+988,2026-06-20,fix(ci): restaura NoveltyCards JSX + consolida 26 test fixes pós-merge,77,13,10,0,G0434 G0435
+992,2026-06-20,fix(ci): re-aplica correções TS revertidas pelo Lovable + baseline → 0,61,32,4,0,G0125 G0385 G0425 G0428 G0433 G0434
+997,2026-06-20,chore(ci): aperta gate TSC baseline — 32 → 7 erros permitidos,0,0,0,0,
+998,2026-06-20,fix: null-safe images em FloatingCompareBar + corrige 3 falhas de testes,10,8,0,0,G0411
+999,2026-06-20,fix(migrations-draft): corrige 2 bugs no kit_dimensions_backfill + fecha GAP-A/C do Reposição,59,47,2,0,G0125
+1001,2026-06-20,feat(eslint): Batch 77 — 6 rules + JSX/duplicate-fn bug fixes in SortableCartItem,0,0,0,0,
+1002,2026-06-20,feat(eslint): Batch 78 — no-promise-executor-return (37 fixes) + 12 safety rules,0,0,0,0,
+1003,2026-06-20,feat(eslint): batch 79 — 6 standard code quality rules,0,0,0,0,
+1004,2026-06-20,feat(eslint): batch 80 — 7 standard code quality rules,0,0,0,0,
+1005,2026-06-20,feat(eslint): batch 81 — 10 security/correctness rules,0,0,0,0,
+1006,2026-06-20,feat(eslint): batch 82 — 5 zero-violation rules,0,0,0,0,
+1007,2026-06-20,feat(eslint): batch 83 — 10 zero-violation rules,0,0,0,0,
+1008,2026-06-20,feat(eslint): batch 84 — 9 zero-violation rules,0,0,0,0,
+1009,2026-06-20,feat(eslint): batch 85 — 11 zero-violation rules,0,0,0,0,
+1010,2026-06-20,feat(eslint): batch 86 — 11 zero-violation TypeScript + standard rules,0,0,0,0,
+1011,2026-06-20,feat(eslint): batch 87 — 11 zero-violation rules,0,0,0,0,
+1012,2026-06-20,feat(eslint): batch 88 — 11 zero-violation rules,0,0,0,0,
+1013,2026-06-20,feat(lint): Batch 89 — 10 zero-violation ESLint rules,0,0,0,0,
+1014,2026-06-20,feat(lint): Batch 90 — 12 zero-violation ESLint rules,0,0,0,0,
+1015,2026-06-20,feat(lint): Batch 91 — 8 zero-violation ESLint rules,0,0,0,0,
+1016,2026-06-20,feat(lint): Batch 92 — 6 zero-violation TypeScript ESLint rules,0,0,0,0,
+1017,2026-06-20,feat(lint): Batch 93 — 9 zero-violation ESLint rules,0,0,0,0,
+1018,2026-06-20,feat(lint): Batch 94 — 7 zero-violation ESLint rules,0,0,0,0,
+1019,2026-06-20,feat(lint): Batch 95 — 8 zero-violation ESLint rules,0,0,0,0,
+1021,2026-06-20,feat(lint): Batch 96 — 6 zero-violation ESLint rules,0,0,0,0,
+1022,2026-06-20,feat(lint): Batch 97 — 4 zero-violation ESLint rules,0,0,0,0,
+1023,2026-06-20,feat(lint): Batch 98 — 3 zero-violation ESLint rules,0,0,0,0,
+1025,2026-06-20,feat(lint): Batch 99 — 20 zero-violation ESLint rules,0,0,0,0,
+1026,2026-06-20,feat(lint): Batch 100 — 19 zero-violation ESLint rules,0,0,0,0,
+1027,2026-06-20,feat(lint): Batch 101 — 17 zero-violation ESLint rules,0,0,0,0,
+1028,2026-06-20,feat(lint): Batch 102 — 6 zero-violation ESLint rules,0,0,0,0,
+1029,2026-06-20,feat(lint): Batch 103 — 8 zero-violation ESLint rules,0,0,0,0,
+1030,2026-06-20,feat(lint): Batch 104 — 3 zero-violation ESLint rules,0,0,0,0,
+1031,2026-06-20,feat(lint): Batch 105 — 11 zero-violation ESLint rules,0,0,0,0,
+1032,2026-06-20,feat(lint): Batch 106 — 7 zero-violation ESLint rules,0,0,0,0,
+1033,2026-06-20,feat(lint): Batch 107 — 5 zero-violation ESLint rules,0,0,0,0,
+1034,2026-06-20,feat(lint): Batch 108 — 7 zero-violation ESLint rules,0,0,0,0,
+1035,2026-06-20,feat(lint): Batch 109 — 8 zero-violation ESLint rules,0,0,0,0,
+1036,2026-06-20,feat(lint): Batch 110 — 7 zero-violation ESLint rules,0,0,0,0,
+1037,2026-06-20,feat(lint): Batch 111 — 6 zero-violation ESLint rules,0,0,0,0,
+1038,2026-06-20,feat(lint): Batch 112 — 4 zero-violation ESLint rules,0,0,0,0,
+1039,2026-06-20,feat(lint): Batch 113 — 7 zero-violation ESLint rules,0,0,0,0,
+1040,2026-06-20,feat(lint): Batch 114 — 4 zero-violation TypeScript rules,0,0,0,0,
+1041,2026-06-20,fix(ts): reaplica correções TS/testes — baseline 0 erros + merge main,40,27,3,0,G0125 G0385 G0425 G0428 G0433
+1042,2026-06-20,feat(lint): Batch 115 — 5 zero-violation class/parameter rules,0,0,0,0,
+1044,2026-06-20,feat(eslint): Batch 78 — 4 zero-violation bug-prevention rules,4,0,0,0,
+1058,2026-06-20,ci(eslint): Batch 120 — 10 zero-violation rules,10,0,0,0,
+1066,2026-06-20,"feat(cart): 26+ melhorias de qualidade — bug fixes, a11y, performance, UX",0,0,0,0,
+1068,2026-06-20,ci(eslint): Batch 121 — 10 zero-violation rules + fix pre-existing violations,14,0,2,0,
+1069,2026-06-20,fix(quotes): audit exhaustivo módulo Novo Orçamento — 8 bugs corrigidos,0,0,0,0,
+1070,2026-06-20,chore(db): Faxina Tier 3 — arquiva 113 views + 11 funções mortas (reversível),123,0,0,0,
+1075,2026-06-20,fix(cart): WCAG a11y + exhaustive-deps + O(n+m) cart optimizations,0,0,0,0,
+1079,2026-06-20,audit(quotes): corrige 8 bugs no módulo Novo Orçamento — wave 4,0,0,0,0,
+1160,2026-06-21,feat(lint): Batch 117 — 3 zero-violation rules,0,0,0,0,
+1172,2026-06-21,merge: integração consolidada das 70 PRs abertas (resolução de conflitos + validação),6196,57,709,6,G0128 G0155 G0310 G0358 G0380 G0411 G0425 G0432
+1222,2026-06-21,fix(quotes+admin): BUG-032/034/040/045/046 — audit fixes for Novo Orçamento module,4,0,4,0,
+1225,2026-06-21,chore(eslint): Batch 230 — 5 zero-violation rules,0,0,0,0,
+1226,2026-06-21,fix(a11y): wave 4+5 — aria-hidden em todos os ícones decorativos do subsistema mockup,0,0,0,0,
+1228,2026-06-21,chore(eslint): Batch 231 — 5 zero-violation rules,0,0,0,0,
+1229,2026-06-21,fix(ci): corrige 3 erros TS Gate 1 + completa quote-status-config,14,0,3,0,
+1231,2026-06-21,"feat(eslint): Batches 126–128 — 26 new rules, continuous quality improvement",0,0,0,0,
+1232,2026-06-21,fix(auth): corrige bugs no fluxo MFA e no lazy Supabase client,19,15,0,0,G0004 G0144
+1233,2026-06-21,feat(eslint): Batch 233 — 5 zero-violation @typescript-eslint rules,0,0,0,0,
+1234,2026-06-21,"fix(orçamentos): correções críticas do módulo ""Novo Orçamento"" (auditoria sênior)",85,58,5,0,G0015 G0033 G0066 G0095 G0324
+1256,2026-06-21,fix(cadastro-produtos) pass-2 — SUPERSEDED by new PR,63,0,7,0,
+1261,2026-06-21,"feat(eslint): Batch 130 @typescript-eslint/require-await — FECHADO: 710 commits stale, violações pendentes",0,0,0,0,
+1262,2026-06-21,feat(eslint): Batch 238 — SUPERSEDED by #1279,0,0,0,0,
+1263,2026-06-21,fix(deps+types): lockfile + as-never casts — FULLY APPLIED via #1280 #1283,0,0,0,0,
+1265,2026-06-21,fix(catalog): bug sweep BUG-CMP/CS/KIT — SUPERSEDED by new PR,0,0,0,0,
+1266,2026-06-21,fix(quote-builder): BUG-005/008/011/016 — SUPERSEDED by new PR,15,0,2,0,
+1267,2026-06-21,fix(ts): corrige 11 regressões TypeScript — SUPERSEDED by new PR,4,0,0,0,
+1268,2026-06-21,feat(eslint): Batch 239 — SUPERSEDED by #1279,0,0,0,0,
+1269,2026-06-21,feat(eslint): Batch 240 — SUPERSEDED by #1279,0,0,0,0,
+1270,2026-06-21,"fix(tests): ci-core + 4 test fixes — FECHADO: 999 commits stale, aplicar causaria regressão",0,0,0,0,
+1272,2026-06-21,feat(eslint): Batch 241 — SUPERSEDED by #1279,0,0,0,0,
+1273,2026-06-21,feat(eslint): Batch 242 — SUPERSEDED by #1279,0,0,0,0,
+1274,2026-06-21,feat(eslint): Batch 243 — SUPERSEDED by #1279,4,0,0,0,
+1275,2026-06-21,fix(types): resolve TypeScript + lockfile — SUPERSEDED by new PR,19,1,10,0,
+1276,2026-06-21,feat(eslint): Batches 238-244 — 30 zero-violation rules [FECHADO: supersedido],29,0,0,0,
+1285,2026-06-21,fix(quotes+external-db): BUG-033/034/044/048 + upsert onConflict — Novo Orçamento audit,35,4,7,0,G0155
+1289,2026-06-21,"fix(catalog): exhaustive bug audit — null-safety, ESLint fixes, logic guards",0,0,0,0,
+1290,2026-06-21,fix(quotes): audit loop — BUG-033/034/039/044 + upsert onConflict wiring,52,20,7,0,G0015 G0067 G0155
+1293,2026-06-21,"fix(theme-loop): STORAGE_KEY mock, rm LOAD_DRAFT duplicate, unused imports",22,4,1,0,G0399
+1337,2026-06-22,fix(build+pwa): broken build + PWA manifest commented out [2 critical regressions],3,0,2,0,
+1338,2026-06-22,fix(build): CRITICO - desbloquear Vite: nested HTML comment + TS hyphen keys,4,1,2,0,
+1350,2026-06-23,"fix: abort signals em HEADs, watchdog roles, polling otimizado",75,8,5,0,G0104 G0141
+1641,2026-07-09,fix(_shared): bulk esm.sh→npm: em todos os 12 shared files,12,0,0,0,
+1720,2026-07-17,sec: code-audit — revoke anon/authenticated de schemas e objetos internos (mig 024-026),3613,5,12,0,G0181
+1726,2026-07-17,test(magazine): adversarial suite — closes 11 coverage gaps (Phase 3),851,196,31,0,G0171 G0181 G0273 G0274 G0305
+1746,2026-07-22,build(deps): bump js-yaml from 4.2.0 to 4.3.0 in the npm_and_yarn group across 1 directory,0,0,0,0,
+1910,2026-09-27,ci(governance): E42+E43+E52+E56 — hardening CI gates e branch protection,1059,8,479,0,G0264 G0390
+1920,2026-10-05,chore(deps)(deps): bump the production-minor-patch group with 29 updates,0,0,0,0,
+1931,2026-09-27,chore(ci): padroniza node-version para .nvmrc em todos os workflows (E18),67,0,0,0,
+1932,2026-09-27,fix(deps): override image-size ^2.0.4 — corrige HIGH CVEs GHSA-5p2g + GHSA-w3rx (E05),0,0,0,0,
+1933,2026-09-27,chore(ci): espalha crons Supabase — elimina colisões de minuto (E19),6,6,0,0,G0273
+1961,2026-10-01,fix(ci): E04 — corrige ledger-parity do db-schema-drift-check diário,4,3,0,0,G0274
+1964,2026-10-01,fix(ci): E18 — node-version-file .nvmrc em freight-quality-gates (R4),10,0,0,0,
+1966,2026-10-01,ci(e19): cron jitter — elimina :00/:30 e colisões SAT,77,18,0,0,G0273
+1967,2026-10-01,"ci(e13): migra deploy-gates, ci e quality-gate para ação composta setup-node-ci",12,0,0,0,
+1974,2026-10-02,feat(e2e): E21 — auth strict mode em CI (throw em vez de skip silencioso),6,3,0,0,G0334 G0390
+1975,2026-10-01,feat(ci): E23 — reusable _secrets-check + gate de mínimo de testes executados,35,1,10,0,
+1976,2026-10-01,"fix(ci): E26 — replenishment-quality env scope, timeout, remove continue-on-error",12,0,5,0,
+1983,2026-10-02,"fix(ci): E33 — freight-quality-gates thresholds reais, DRY_RUN explícito, sem duplicação",13,13,0,0,G0251 G0274
+1998,2026-10-02,E33: Freight Quality Gates — coverage thresholds + DRY_RUN hermético (v2),13,13,0,0,G0251 G0274
+2095,2026-10-09,fix: busca de cliente do mockup consulta o CRM com debounce,104,2,0,0,
+2096,2026-10-09,fix: remover atalhos de teclado destrutivos do gerador de mockup,43,28,0,0,G0307
+2103,2026-10-09,refactor: centralizar cores do documento timbrado em DOC_TOKENS e travar com teste,135,57,1,0,G0182
+2107,2026-10-09,fix: separa botões Gerar Mockup/Gerar documento e adiciona aviso de erro,135,1,2,0,
+2115,2026-10-11,fix: no-shadow em MockupHistoryPage.test.tsx (desbloqueia quality-gate),3,2,0,0,G0370
+2156,2026-10-18,chore(deps)(deps): bump the production-minor-patch group with 29 updates,0,0,0,0,
+2160,2026-10-15,docs: recibo de aplicação — 20261015120500 (E15),0,0,0,0,
+2161,2026-10-15,docs: recibo de aplicação — 20261015130000 (E15),0,0,0,0,
+2162,2026-10-15,docs: recibo de aplicação — 20261013180000 (E15),0,0,0,0,
+2164,2026-10-15,docs: recibo de aplicação — 20261015140000 (E15),0,0,0,0,
+2173,2026-10-18,chore(schema-snapshot): snapshot semanal 2026-W42,63069,26824,18,0,
+2176,2026-10-18,chore(deps)(deps): bump the production-minor-patch group across 1 directory with 35 updates,0,0,0,0,
+2178,2026-10-18,fix(e2e): E004 — regenera E2E_SMOKE_COVERAGE.md (Gate 3 sempre vermelho),20,0,1,0,
+2207,2026-10-18,fix(ci): remove timeout-minutes de jobs com uses: (reusable workflows),0,0,0,0,
+2208,2026-10-18,fix(security/ci): E010/E017/E018/E020/E021/E028/E030/E075 — 6 vulnerabilidades + ledger,895,19,125,0,G0233 G0250
+2217,2026-10-18,docs(migrations): remove entradas pendente duplicadas — E75,0,0,0,0,
+2220,2026-10-18,ci(edge-drift): abertura de issue só após 2 falhas consecutivas — E57,35,31,1,0,G0273
+2223,2026-10-18,"fix(ci): E74 — add ""Compare GitHub × Canonical"" to required-checks.json + E73 audit (0 violations)",91,0,1,0,
+2224,2026-10-18,fix(security/ci): E010/E017/E018/E020/E021/E028/E030/E043/E075 — 6 vulns + ledger + policy gates,471,8,65,0,G0250
+2228,2026-10-19,"security(P200-Onda4+5): RLS/policies fechamento anon+public, RESTRICTIVE PII, ledger migrations",21207,4,518,1,G0183
+2234,2026-10-19,fix(main): desred — TS2345 em useSalesHistoryMacro + baselines de ratchet stale,0,0,0,0,
+2243,2026-10-19,ci(e14): docs-only PRs pulam gates caros via dorny/paths-filter,34,22,4,0,
+2246,2026-10-18,fix(ci): E01 — atualiza baseline Gate 1.9 após refatoração .helpers.ts,0,0,0,0,
+2247,2026-10-19,fix(ci): atualiza allowlist C24 — npm install em ci-quotes-wizard.yml linha :359→:362,0,0,0,0,
+2250,2026-10-19,fix(ci): actionlint — secrets em if de step viram env de job + env duplicado unido,0,0,0,0,
+2251,2026-10-18,fix(ci): corrige secrets em if: e env duplicado — desbloqueia actionlint em todos os PRs,17,0,1,0,
+2252,2026-10-19,chore(security): baseline de RLS policies (2026-10-18),0,0,0,0,
+2269,2026-10-19,fix(e2e): usa E2E_USER_EMAIL como primário em smoke.spec.ts (Gate 3),2,0,0,0,
+2270,2026-10-19,fix(ci): corrige referência de linha na allowlist Gate 1.11 (C24 :359→:362),0,0,0,0,
+2271,2026-10-19,fix(ci): Gate 3 — E2E_MOCK_AUTH=1 bypass smoke público quando creds E2E inválidas,18,0,10,0,
+2285,2026-10-19,chore(deps)(deps): bump @tanstack/react-virtual from 3.14.20 to 3.14.21 in the production-minor-patch group,0,0,0,0,
+2287,2026-10-19,chore(deps)(deps-dev): bump the development-all group across 1 directory with 7 updates,0,0,0,0,
+2290,2026-10-23,chore(deps)(deps): bump @eslint/js from 9.39.5 to 10.0.1,0,0,0,0,
+2291,2026-10-19,chore(deps)(deps): bump tailwind-merge from 2.6.1 to 3.7.0,0,0,0,0,
+2292,2026-10-19,fix(deps): uuid override 11.1.1 — CVE-2026-41907,0,0,0,0,
+2293,2026-10-23,chore(deps)(deps): bump recharts from 2.15.4 to 3.10.1,0,0,0,0,
+2294,2026-10-19,chore(deps)(deps): bump the production-minor-patch group across 1 directory with 6 updates,0,0,0,0,
+2301,2026-10-19,fix(governance): recibo migration 20261019000000 + sincroniza package-lock.json,0,0,0,0,
+2302,2026-10-19,fix(migrations): recibo MIGRATIONS_SYNC_LOG 20261019000000 [SUBSTITUÍDO por #2305],4,0,2,0,
+2304,2026-10-19,fix(migrations): adiciona rollback header + arquivo rollback 20261019000000,4,2,0,0,
+2306,2026-10-19,fix(ci): Gate E23 — instalar binário gitleaks antes de executar,31,24,2,0,
+2310,2026-10-19,ci: corrige avisos shellcheck SC2010/SC2046/SC2086 em 3 workflows,3,1,1,0,G0250
+2312,2026-10-23,ci(e14): docs-only PRs pulam gates caros via dorny/paths-filter,21,14,1,0,
+2314,2026-10-23,fix(ci): atualiza baseline as-assertions — ProductFormFullscreen +2 (double-cast E83),0,0,0,0,
+2315,2026-10-23,chore(ci): E33 — remove E2E_USER_* de 11 workflows chromium-public (C25),0,0,0,0,
+2316,2026-10-23,fix(ci): registra contrato magazine-reader-state-read no CONTRACTS map (Gate 1.12),23,8,0,0,G0164 G0273
+2319,2026-10-23,Confirm repository access and workflow status,0,0,0,0,
+2320,2026-10-23,Align ESLint dependency ranges to resolve npm peer conflict in CI,0,0,0,0,
+2322,2026-10-23,Add GitHub Actions workflow for Node.js with Webpack,7,4,1,0,G0265
+2323,2026-10-23,Add Deno workflow for linting and testing,3,1,1,0,G0265
+2324,2026-10-23,Create CI workflow for Jekyll site with Docker,5,3,0,0,G0265
+2325,2026-10-23,Add npm publish workflow for Node.js package,9,3,0,0,G0265
+2326,2026-10-23,Add GitHub Actions workflow for npm package publishing,9,3,0,0,G0265
+2327,2026-10-23,Add Codacy security scan workflow,18,15,1,0,G0265
+2328,2026-10-23,Add Dependency Review GitHub Action,9,4,2,0,G0253
+2329,2026-10-23,Add GitHub Actions workflow for Python package publishing,17,12,2,0,G0265
+2330,2026-10-23,Add Node.js CI workflow for testing and building,7,4,1,0,G0265
+2331,2026-10-23,Add manual workflow for greeting,6,4,0,0,G0265
+2333,2026-10-23,Add GitHub Actions workflow for greetings,7,4,0,0,G0265
+2334,2026-10-23,Add GitHub Actions workflow for GitHub Pages deployment,11,6,2,0,G0265
+2335,2026-10-23,Add GitHub Actions workflow for Next.js deployment,34,25,4,0,G0265
+2336,2026-10-23,Create main.yml,0,0,0,0,
+2337,2026-10-23,Add Deno workflow for linting and testing,3,1,1,0,G0265
+2344,2026-10-22,"docs(auditoria): auditoria completa Supabase produção — 12 seções, 55+ achados",0,0,0,0,
+2357,2026-10-23,"security: revoga brechas E30/E40/E18 (external_connections, mockup_approval_links, mcp_kv_get)",16,0,0,0,
+2381,2026-10-24,ci(e2e): HUSKY=0 no commit de snapshots do E2E · Update Dialog snapshots,0,0,0,0,
+2404,2026-10-24,[FECHADO — substituído por #2416] fix(db): cast seguro em audit_security_definer_acl para roles removidas,57,1,0,0,
+2415,2026-10-25,fix(ci): P20 — exclui check-file-size-baseline.test.mjs do Vitest; roda via node --test,76,63,1,0,G0273
+2417,2026-10-25,fix: cors.ts wildcard via constante + 3 workflows cron (Gate E89),23,8,0,0,G0164 G0273
+2418,2026-10-25,fix(ci): substitui npx gitleaks por binary download + allowlist 44 falsos positivos,31,24,2,0,
+2419,2026-10-25,fix(ci): check-security-definer-acl passa em 504 após 3 retries (decisão de política),26,0,7,0,
+2420,2026-10-27,chore(db): adiciona rollback retroativo da migration 20261019000000,4,2,0,0,
+2422,2026-10-25,chore(docs): MIGRATIONS_SYNC_LOG receipt + PGPORT em SEGREDOS.md,4,0,2,0,
+2424,2026-10-24,fix(db): cast seguro em audit_security_definer_acl para roles removidas,57,1,0,0,
+2428,2026-10-25,fix(ci): .gitleaks.toml — allowlist mock tokens + paths fixtures (unificado),11,11,0,0,
+2432,2026-10-25,feat(qa): probe E184 — detecta refs legadas ao projeto proibido,11,0,9,0,
+2442,2026-10-24,"chore(análise): deliverables finais — 17/17 PRs analisados, 6 merges",0,0,0,0,
+2449,2026-10-25,chore(migrations): E99 mirrors repair-only — update_company_fields (20261022195616 e 20261022203935),38,0,0,0,
+2452,2026-10-25,fix(docs): remove prefixo supabase/migrations/ em PR-2441.md — Gate 1.3,0,0,0,0,
+2469,2026-10-25,fix(ci): e2e-personalization E42 skip ratio gate condicional ao auth,1,0,0,0,
+2482,2026-10-25,docs(analise-prs): deliverables finais rev4 — progresso.json + prs.json + RELATORIO_PRS.md,0,0,0,0,
+2492,2026-10-25,chore(e15-receipt): recibo migration 20261022100001 (P10 fn_cron_guard),0,0,0,0,
+2493,2026-10-25,chore(e15-receipt): recibo migration 20261024180001 (P02 fk_indexes),0,0,0,0,
+2494,2026-10-25,chore(e15-receipt): recibo migration 20261024180002 (P08 notifications idempotency),0,0,0,0,
+2495,2026-10-25,chore(e15-receipt): recibo migration 20261024180003 (P19 cron schedule),0,0,0,0,
+2496,2026-10-25,chore(e15-receipt): recibo migration 20261024190001 (P01+P12 cron auth),0,0,0,0,
+2497,2026-10-25,chore(e15-receipt): recibo migration 20261025002500 (P03 analyze tables),0,0,0,0,
+2503,2026-10-25,docs(ci): RELATORIO_CI Rev21 — Gate Final ✅ dcaa20da + tabela de prova,0,0,0,0,
+2520,2026-10-25,chore(main): release 1.0.0,0,0,0,0,
+2532,2026-10-25,docs: atualiza run refs P2b/P23/P61 + main HEAD d74b33fb,3,3,0,0,
+2557,2026-10-25,docs: RELATORIO_CI.md — P27/P66/P67/P68 + Gate Final 7d3bd4ba (E197),0,0,0,0,
+2562,2026-10-25,chore: registra bloqueios da produção em docs/estado/PENDENCIAS.md,12,10,1,0,
+2572,2026-10-27,"docs(analise-prs): rev23 — 40 PRs, 21 merges autônomos, Gate Final pendente CI",692,0,556,0,
+2579,2026-10-27,chore(main): release 1.0.0,0,0,0,0,
+2600,2026-10-28,docs(analise-prs): rev46 — análise completa 20 PRs (7 mergeadas),0,0,0,0,
+2605,2026-10-27,fix(tests): corrige 4 falhas unit tests e 1 threshold E2E,10,1,0,0,
+2612,2026-10-27,fix(test): aumenta waitFor timeout 15s→25s em useReplenishmentStats,0,0,0,0,
+2619,2026-10-27,fix(health-check): timeout 5s em getCredential() evita hang no uptime-monitor,8,0,2,0,
+2622,2026-10-27,fix(rollbacks): rollbacks para 9 migrations 20261027 do PR #2603,114,2,34,0,
+2631,2026-10-28,chore: atualiza PENDENCIAS §4 e RELATORIO_CI — bloqueio deploy confirmado,9,9,0,0,
+2645,2026-10-27,docs: recibo de aplicação — 20261027140000 (E15),0,0,0,0,
+2653,2026-10-27,docs(analise-prs): inventário final 17 PRs + regras-de-negocio.md,98,98,0,0,
+2663,2026-10-28,docs(ci): RELATORIO_CI.md + PENDENCIAS.md — baseline de falhas e deploy validate-access,334,329,1,0,G0393
+2668,2026-10-28,chore(analise-prs): inventário e relatório de todas as PRs abertas,0,0,0,0,
+2670,2026-10-28,fix: migra react-day-picker v8→v10 (classNames + Chevron + autoFocus),18,5,0,0,G0141
+2671,2026-10-28,chore(e2e): update calendar visual baselines (safe),0,0,0,0,
+2672,2026-10-28,chore(e2e): update calendar visual baselines (force),18,5,0,0,G0141
+2674,2026-10-29,docs(analise-prs): análise completa das 12 PRs abertas — veredictos e deliverables,0,0,0,0,
+2675,2026-10-28,"docs(audit): sessão session_012WyySbh2tj8vhRQLBf3mHo — relatório final rev63, 4 merges autônomos",135,0,124,0,
+2676,2026-10-28,docs(auditoria): corrige bugs C3/C8 e finaliza artefatos da auditoria Supabase,941,304,2,0,
+2677,2026-10-28,fix(tests): corrige seletores DOM para react-day-picker v10 (3 testes unitários quebrados),47,22,7,0,G0351
+2678,2026-10-28,fix(tests): atualiza seletores de calendário para react-day-picker v10,21,12,2,0,G0351
+2681,2026-10-28,fix(tests): atualiza seletores DOM para react-day-picker v10,73,6,21,0,
+2684,2026-10-28,fix(ci): adiciona seeds de cron jobs ausentes no REPLAY_CRON_SEED_SQL (Gate E40),30,18,1,0,G0241
+2685,2026-10-28,"chore(auditoria): relatório exaustivo Supabase — 33 achados, RLS matrix 11/11 PASS",973,331,2,0,
+2688,2026-10-29,fix(ci): torna migration 20261027120000 replay-safe — desbloqueia Deploy Gates R_SCHEMA_DRIFT,130,105,4,0,G0227 G0273 G0393
+2690,2026-10-28,"docs(auditoria): relatório final auditoria Supabase — 33 achados, 12 seções CONCLUÍDAS",1068,409,2,0,
+2691,2026-10-28,fix(migrations): torna migrations de cron replay-safe — Gate E40,0,0,0,0,
+2693,2026-10-29,docs(auditoria): relatório final auditoria Supabase doufsxqlfjyuvxuezpln — 34 achados,1068,409,2,0,
+2696,2026-10-28,docs(ci): PENDENCIAS.md — P11 drift confirmado + P14 Replenishment,21,5,0,0,G0351
+2701,2026-11-01,fix(ci): autentica integração Kit Coverage com usuário E2E,68,22,4,0,
+2710,2026-10-28,docs(ci): RELATORIO_CI.md — tabela de prova consolidada + baseline×final (#2710),21,5,0,0,G0351
+2711,2026-10-29,docs(ci): RELATORIO_CI.md v3 — tabela de prova consolidada + baseline×final,0,0,0,0,
+2714,2026-10-30,fix(db): reconciliar migrations pendentes com o canônico,126,21,1,0,
+2716,2026-10-29,docs(auditoria): atualiza estado de CI e sincronização canônica,26,26,0,0,
+2717,2026-10-30,fix(e2e): isola servidor Vite no CI de paridade,154,95,8,0,G0335 G0394
+2726,2026-10-29,chore(graphify): separar mapa SQL e referências TypeScript,350,301,0,0,G0259 G0329
+2729,2026-10-29,docs(analise-prs): relatório completo — 21 PRs analisadas,0,0,0,0,
+2731,2026-11-01,fix(db): protege kill_switch_hits contra INSERT anônimo sem limite,239,11,0,0,
+2743,2026-10-30,chore(audit): fixa Graphify e atualiza estado CI,521,0,3,0,
+2745,2026-10-30,ci(ratchet): evita SIGPIPE no relatório de diff,1,1,0,0,G0273
+2746,2026-10-30,docs(ci): auditoria completa de workflows com falha — 2026-10-29,83,78,0,0,
+2747,2026-10-30,fix(types): sincroniza idempotency_key de notificações,3,0,2,0,
+2749,2026-10-30,fix(ci): sentinel SHA allowlist + E2E PDF Dialog skip sem fixture [P-CI-H],31,0,0,0,
+2750,2026-10-30,docs(analise-prs): 7 novos dossiês + relatório 31 PRs (continuação sessão),0,0,0,0,
+2758,2026-11-01,fix(a11y): restaura foco visível no histórico de imagens,0,0,0,0,
+2764,2026-10-30,"docs(ci): PENDENCIAS.md + RELATORIO_CI.md — baseline sessão 2026-10-30, P18, PDF QG resolvido",48,46,0,0,
+2771,2026-10-30,docs(analise-prs): inventário completo de 19 PRs abertas — 2026-10-30,0,0,0,0,
+2772,2026-10-30,fix(ci): corrige foco acessível e baseline de policies órfãs,19,16,0,0,
+2776,2026-10-30,docs(ci): registra inventário atual das falhas da main,49,49,0,0,
+2779,2026-10-30,docs(relatorio-ci): Seção 10 — Gate Final 99b4f7fc attempt 2 = success,0,0,0,0,
+2789,2026-10-30,fix(ratchet): E125 — remove falso positivo 'as ' em TECHNIQUE_PROMPTS do ratchet as-assertions,18,1,2,0,
+2793,2026-10-30,fix(ci): registra status HTTP no monitor de uptime,103,0,1,0,
+2801,2026-10-30,fix(autoheal): ESLint --fix em 5edddfb,0,0,0,0,
+2802,2026-10-30,docs(ci): corrige CI Security cancelled + tabela baseline×final P21 (#XXXX),93,5,68,0,
+2805,2026-10-30,fix(lint): corrige dot-notation em badges-manager/types.ts (#P22),1,0,0,0,
+2811,2026-10-30,feat(e128): extrai usePromoFlixPlayer — PromoFlixPlayer.tsx 1512→699 linhas,422,0,1,0,
+2815,2026-10-30,docs(ci): baseline P23 + 33 stale runs cancelados — HEAD 420812919,0,0,0,0,
+2819,2026-10-30,fix(ci): corrige baseline indexed-access ratchet 867→872,17,17,0,0,
+2823,2026-11-01,fix(db): reconciliar migrations pendentes com o canônico,419,21,14,0,
+2824,2026-11-01,fix(e2e): isola servidor Vite no CI de paridade,343,95,35,0,G0335 G0394
+2827,2026-11-01,fix(ci): corrige erros TypeScript e persistência do tour de kits,140,123,1,0,
+2831,2026-11-01,docs(analise-prs): atualiza veredictos PRs 2799-2828 (sessão 2026-10-30),0,0,0,0,
+2838,2026-10-30,docs: RELATORIO_CI.md na raiz com baseline e prova de conclusão,0,0,0,0,
+2839,2026-11-01,fix(ci): endurece gates Supabase e governança,424,257,0,0,G0273 G0394 G0437
+2846,2026-11-01,fix(listas): normaliza filtros padrão após navegação POP,247,19,0,0,
+2847,2026-11-01,fix(ci-gates): endurece validação de credenciais e policies,96,14,6,0,
+2850,2026-11-01,fix(url-state): remove filtros default de deep-links,33,14,0,0,G0140
+2851,2026-11-01,test(quotes): corrige origem do teste de alinhamento,2,1,0,0,
+2852,2026-11-01,docs(ci): atualiza relatório e pendências da ponta main,0,0,0,0,
+2854,2026-11-01,fix(test+hook): corrige fuzz test E128 e bug URL-state defaults,140,121,2,0,G0140
+2855,2026-11-01,fix(ci): fuzz test E128 + bug URL-state defaults + race condition,153,131,2,0,G0140 G0273
+2856,2026-11-01,fix(edge-fn): autentica antes de consultar circuit breaker do CRM,40,26,0,0,
+2858,2026-11-01,fix(ci): autentica o teste de cobertura de kits,12,5,0,0,G0361
+2873,2026-10-31,docs(auditoria): reconciliação histórica de 4 sessões de auditoria,0,0,0,0,
+2877,2026-11-01,chore(analise-prs): atualiza RELATORIO_PRS e progresso.json — 6 merges sessão 2026-10-31,0,0,0,0,
+2883,2026-11-01,[SUPERSEDED by #2904] fix: migration 20261031000000 adiciona deleted_at para Gate 1.12,3,1,0,0,
+2885,2026-11-01,fix: recria migration stock_notes como 20261101140000 com deleted_at (Gate 1.12 e sync-log) [SUPERSEDED by #2904],5,0,0,0,
+2895,2026-11-01,"chore: remove AuditReport.tsx órfão — zero consumidores, risco de segurança",0,0,0,0,
+2900,2026-11-01,fix(gate): soft-delete-exempt em stock_notes — desbloqueia Gate 1.12 em todos os PRs,1,1,0,0,G0230
+2915,2026-11-01,fix(db): descarta migration 140002 e reescreve 140003 (índices CONCURRENTLY) com opt-out de transação,4,0,0,0,
+2941,2026-11-07,"fix(security): atualiza allowlist lint-0029 — remove mcp_kv_get stale, adiciona perf002_drop_unused_snapshot_indexes",152,100,0,0,G0135 G0274 G0436
+2942,2026-11-01,"docs(ci): RELATORIO_CI.md v4 — §3 baseline local, §8 tabela de prova consolidada",0,0,0,0,
+2945,2026-11-01,docs(auditoria): validação exaustiva final — 31 SQL checks em produção (2026-11-01),91,0,8,0,
+2948,2026-11-07,chore(migrations): rollback files para e38/e47/e37 (preflight gate),68,0,0,0,
+2950,2026-11-07,fix(routes): remove rotas públicas mortas lista/coleção/comparação,1,0,0,0,
+2951,2026-11-07,fix: adiciona -- Rollback: header e arquivo rollback da migration 20261031000000,2,0,0,0,
+2954,2026-11-01,fix(ci): documenta perf002 em lint-0029 e artefatos de rollback para migration 20261101202000,100,100,0,0,
+2956,2026-11-01,"docs(analise-prs): análise completa de 4 PRs abertas — 0 mergeadas, 2 DECISÃO HUMANA",0,0,0,0,
+2958,2026-11-07,feat(kit-maker): stat e filtro Publicados mapeiam status 'shared' (KMM-075),5,2,2,0,G0179
+2961,2026-11-07,fix(bi): badge 'Dados simulados' nos slides 2-5 do PPTX (FT-004),6,1,0,0,G0165
+2964,2026-11-01,chore(estado): adiciona backlogs O1/O3/O4/O5 nao rastreados,1204,0,489,0,
+2965,2026-11-07,"fix(front): FT-040/FT-083/FT-093 — progresso determinístico, landing peso, aviso sem cliente",3,1,0,0,G0182
+2966,2026-11-07,fix: adiciona 10 entradas de falsos-positivos ao allowlist do gitleaks,11,11,0,0,
+2967,2026-11-07,fix: gate E42 não executa check-min-tests quando auth-setup não tem credenciais,1,0,0,0,
+2968,2026-11-01,fix(bi): labels 'simulado' nos slides 3/4 do PPTX + seededRandom no gráfico,10,4,6,0,
+2969,2026-11-07,fix(security): REVOKE EXECUTE FROM PUBLIC em 106 funções trigger/internas (SEC-001),280,211,0,0,G0226
+2970,2026-11-07,fix(ux): confetti reduced-motion guard + AlertDialog no Limpar mockup,22,4,0,0,G0175
+2971,2026-11-07,"fix(ux): FT-134/FT-136/FT-173 — confirmação IA, erros distintos, maxColors",30,14,2,0,G0178
+2973,2026-11-07,"fix(ux): FT-167/306/309 — onLogoRemove, senha min 8, CNPJ copy consistente",10,2,1,0,
+2976,2026-11-07,fix(ux): FT-174/040/083/093/134/136/139 — UX batch6,19,1,2,0,
+2978,2026-11-07,fix(kit-builder): guarda prefers-reduced-motion antes do confete (FT-139),1,0,1,0,
+2980,2026-11-07,fix(mockup): onLogoRemove aceita areaId e limpa análise da área correta (FT-167),2,1,0,0,
+2982,2026-11-07,fix(mockup): aviso de prévia indicativa no resultado (FT-174),2,2,0,0,G0170
+2984,2026-11-01,fix: rollback compliance — stubs e headers em 85 migrations,0,0,0,0,
+2989,2026-11-01,docs(estado): adiciona arquivos de backlog O1/O3/O4/O5,1204,0,489,0,
+2997,2026-11-01,chore(migrations): E99 mirrors SQL — 20261022195616 e 20261022203935,8,8,0,0,G0227
+2998,2026-11-07,fix(hooks): corrige TS2339 em useRuptureAlerts.ts — cast no await,2,2,0,0,
+3001,2026-11-06,fix(ci): Gate E40 — +15 versões remote_only ao allowlist (2026-10-27/11-01),31,25,0,0,
+3003,2026-11-07,fix(security): FASE B P06+P15 — security_invoker views + revogar anon color_synonym_map,9,0,0,0,
+3004,2026-11-07,docs(analise-prs): rev88 — 79 PRs analisados; 8 merges rev88; main 78b32ddd5,192,0,6,0,
+3005,2026-11-01,docs(analise): §3 AGUARDANDO APROVAÇÃO + §12 inventário + §13 status — PO action required,41,0,17,0,
+3006,2026-11-07,docs(pendencias): registra itens 9-16 sessão 2026-11-01 (P35),82,82,0,0,
+3012,2026-11-07,docs(ci): RELATORIO_CI.md — inventário completo 19 workflows sessão 2026-11-01,0,0,0,0,
+3014,2026-11-07,docs(analise-prs): v5 — 45 PRs analisadas; 8 mergeadas; 3 aguardando CI,0,0,0,0,
+3015,2026-11-07,chore(migrations): arquivos espelho DRIFT CRON-001 — 20261101223908 e 20261101232022,30,21,0,0,
+3016,2026-11-07,fix(ci): corrige export job skipped quando drift-gate cancela com force_rotate,2,1,0,0,
+3019,2026-11-07,chore(analise-prs): relatório completo 40 PRs — sessão 2026-11-01/02,887,0,560,0,
+3022,2026-11-07,docs(ci): RELATORIO_CI.md — inventário 23 falhas + fix LEGACY_INFORMATIVO,1,1,0,0,
+3028,2026-11-02,"fix(ci,docs): corrige ESLint baseline, hooks, types, PENDENCIAS e RELATORIO CI",516,35,0,0,G0273 G0359
+3030,2026-11-07,chore(ci): métricas semanais 2026-W45,170,136,26,0,
+3032,2026-11-07,chore(deps)(deps): bump the production-minor-patch group across 1 directory with 8 updates,0,0,0,0,
+3034,2026-11-04,chore(deps)(deps-dev): bump the development-all group across 1 directory with 11 updates,0,0,0,0,
+3035,2026-11-07,chore(deps)(deps): bump framer-motion from 11.18.2 to 14.9.0,0,0,0,0,
+3036,2026-11-07,chore(deps)(deps): bump @hookform/resolvers from 5.9.1 to 7.0.1,0,0,0,0,
+3037,2026-11-07,chore(deps)(deps): bump sonner from 1.7.4 to 2.0.8,0,0,0,0,
+3040,2026-11-07,chore: grafo do código regenerado no commit atual,0,0,0,0,
+3042,2026-11-07,infra: workflow semanal refaz inventario/estado e abre PR sozinho,696,6,5,0,
+3043,2026-11-07,chore(main): release 1.8.0,0,0,0,0,
+3058,2026-11-07,chore(ci): gestão de workflows fase 2/C2 — matriz única e2e-modules.yml (16 → 1),261,141,24,0,G0248
+3060,2026-11-07,chore(deps)(deps-dev): bump the development-all group across 1 directory with 12 updates,0,0,0,0,
+3063,2026-11-04,fix(docs): adicionar marcadores legado em menções ao ID proibido nos planos,3,0,0,0,
+3067,2026-11-06,fix(ci): reativar E2E autenticado — remover E2E_MOCK_AUTH hardcoded,39,6,7,0,G0335
+3081,2026-11-05,chore(docs): RELATORIO_CI final — inventário SHAs 3654bd17/7f5632bb + prova final,0,0,0,0,
+3094,2026-11-06,fix: atualiza baseline snapshot quote-actions-menu-dark-mobile (128px),0,0,0,0,
+3095,2026-11-06,docs: RELATORIO_CI.md v4 — §3 Baseline Local + §8 Tabela de Prova,21,5,0,0,G0351
+3097,2026-11-07,fix: corrige 3 testes date-utils timezone-dependent,7,0,0,0,
+3098,2026-11-07,fix(health-check): aumenta timeout do DatabaseChecker para 5000ms (cold-start PostgREST),1,0,0,0,
+3099,2026-11-09,fix: corrige 3 smoke tests falhando no Gate 3 + PNG baseline corrompido,2,0,2,0,
+3100,2026-11-07,fix(health-check): aumenta PROBE_TIMEOUT_MS 1500→4000ms para cold-start PostgREST,4,3,0,0,G0203 G0335 G0390
+3101,2026-11-07,fix(e2e): corrige condição E21 em auth.setup — PENDENTE ausente na mensagem de erro,2,2,0,0,G0390
+3103,2026-11-07,fix(e2e): estabiliza troca de layout nos testes swatch,29,21,0,0,G0141 G0160 G0332 G0390
+3104,2026-11-06,fix(sentinel): audita todo o first-parent no intervalo do push,111,1,0,0,G0257
+3105,2026-11-07,fix: renderiza título do dashboard de orçamentos em todos os estados,22,0,0,0,
+3107,2026-11-07,infra: migra imports esm.sh para npm: specifiers nas edge functions,102,0,0,0,
+3108,2026-11-07,fix(orçamentos): mantém título e bloqueia PDF sem dados,25,0,0,0,
+3109,2026-11-06,chore(security): baseline de RLS policies (2026-11-06),0,0,0,0,
+3114,2026-11-07,chore(schema-snapshot): snapshot semanal 2026-W45,123346,53476,62,0,
+3117,2026-11-07,chore(schema-snapshot): snapshot semanal 2026-W45,62491,26879,44,0,
+3118,2026-11-07,test(auth): estabilizar callback SSO na suíte completa,30,0,0,0,
+3122,2026-11-07,docs: recibo de aplicação — 20261106232045 (E15),0,0,0,0,
+3123,2026-11-07,docs(db): registra recibos das migrations aplicadas,0,0,0,0,
+3124,2026-11-07,test(e2e): respeita estado degradado de autenticação nos tooltips,0,0,0,0,
+3125,2026-11-07,fix(ci): reduzir pressão dos E2E no Supabase,145,14,3,0,G0273
+3126,2026-11-07,fix(e2e): evita relogin após auth degradada,8,3,0,0,G0390
+3127,2026-11-09,fix(ci): estabiliza o núcleo E2E sem ocultar dívida de cobertura,220,93,2,0,G0273 G0330 G0331 G0338 G0339 G0390
+3129,2026-11-09,ci(e2e): reduzir pressão dos runners sem perder cobertura,105,43,0,0,G0238 G0273
+3134,2026-11-08,docs: recibo de deploy de edge function(s) — run 42367422517 (E66),1,0,0,0,
+3137,2026-11-09,fix(ci): impedir falso negativo no detector E2E compartilhado,296,30,0,0,G0273 G0387
+3138,2026-11-07,fix(ci): permite executar relevância no gate de reposição,1,0,0,0,
+3144,2026-11-08,"fix(db): reconciliar ledger, baseline e recibos Supabase",593,382,7,0,G0227 G0262 G0301
+3147,2026-11-08,docs(ci): RELATORIO_CI.md — atualização 2026-11-07 + confirmação PR #2378 em main,0,0,0,0,
+3148,2026-11-08,fix(edge-fn): corrigir ownership e autorização do CRM bridge,0,0,0,0,
+3150,2026-11-08,fix(db): liberar aplicação íntegra de migrations pendentes,331,192,0,0,G0236 G0241 G0273 G0274 G0281 G0436
+3153,2026-11-08,"fix(e2e): desbloqueia grid de novidades, imagem e tour do kit builder",41,0,1,0,
+3156,2026-11-07,fix(ci): continue-on-error no step Attest build provenance (Sigstore 500),23,22,0,0,
+3160,2026-11-08,fix: DB E15 (pg_temp + rollback) e PENDENCIAS causas exatas ##6/##13/##21/##22,162,1,20,0,G0231
+3166,2026-11-07,fix(ci): normaliza encoding cp1252+CRLF no download de edge functions do drift-check,0,0,0,0,
+3169,2026-11-07,[fechada] duplicata acidental,0,0,0,0,
+3170,2026-11-07,[fechada] duplicata acidental,0,0,0,0,
+3179,2026-11-12,fix: corrige preflight db-apply-migration (search_path + rollback),0,0,0,0,
+3194,2026-11-08,fix(scripts): corrige 9 scripts com falhas de runtime,1645,105,50,0,
+3202,2026-11-08,docs(ci): RELATORIO §33 — baseline sessão + fix §32,109,67,1,0,
+3203,2026-11-13,"fix: scripts — static-pass, exit codes e regressão TypeScript inert",1798,135,112,0,G0431
+3205,2026-11-08,fix(db): reversionar migration e2e_cleanup com rollback lógico,94,1,2,0,G0232
+3214,2026-11-13,fix(cron): CRON-001 — escalonar 4 cron jobs para eliminar job startup timeout,891,0,560,0,
+3215,2026-11-08,fix(migration): adiciona -- Rollback: em 20261108001500_reconcile_e2e_cleanup_audit.sql,0,0,0,0,
+3216,2026-11-08,fix(migrations): rollback header em 20261108001500 + PENDENCIAS.md + RELATORIO_CI.md,28,28,0,0,
+3224,2026-11-08,docs(ci): atualiza RELATORIO_CI.md para HEAD 93ae29d9 e Gate Final #42502537624,0,0,0,0,
+3230,2026-11-08,chore(pendencias): verifica P-05 e P-06 no HEAD atual — failure confirmada,16,6,8,0,
+3235,2026-11-08,"docs(ci): inventário final HEAD d8ae515 — P-08, stub eslint removido, comparação baseline×final",12,8,2,0,
+3246,2026-11-08,chore(migrations): RLS deny-all para 17 tabelas supplier_stricker,104,0,93,0,
+3247,2026-11-13,chore(ci): adiciona workflows de atualização de snapshots E2E e templates,796,6,439,0,G0256
+3258,2026-11-08,feat(migration): versiona cron jobs de relatórios agendados (FT-005),26,4,4,0,G0231 G0236
+3259,2026-11-08,feat(migration): cria view vw_products_min_quantity para qt. mínima efetiva (FT-079),13,4,0,0,G0231
+3260,2026-11-08,feat(migration): versiona fn_check_item_fits em migration (FT-088),35,14,1,0,G0231
+3267,2026-11-08,chore(graphify): atualiza GRAPH_REPORT pós-fix P-06,0,0,0,0,
+3270,2026-11-09,feat(kit-builder): FT-088 validação fn_check_item_fits antes de criar orçamento,39,2,6,0,
+3271,2026-11-09,fix(kit-builder): arredondamento de preço e assinatura onLogoRemove,82,4,9,0,G0179
+3277,2026-11-09,fix(ux): UX batch6 — FT-174/040/083/093/134/136/139,22,0,2,0,
+3283,2026-11-09,feat(kit-builder): backup completo no beforeunload + restore real (FT-119),53,0,5,0,
+3284,2026-11-13,chore(migrations): DRIFT mirror — arquivos espelho CRON-001 (versionar DDL aplicada out-of-band),7,0,0,0,
+3287,2026-11-09,chore(docs): P-14 — 220 índices out-of-band sistêmicos + fix E12 silencioso no PENDENCIAS.md,64,23,3,0,
+3288,2026-11-09,feat(kit-builder): confirmar substituição ao aplicar composição da IA (FT-134),39,0,16,0,
+3291,2026-11-09,docs(pendencias): P-14 — drift sistêmico 220 índices out-of-band + fix E12 PR #3290,98,12,1,0,
+3299,2026-11-09,docs: adiciona P-19 ao PENDENCIAS.md (drift de 220 índices out-of-band),98,12,1,0,
+3305,2026-11-09,feat(kit-builder): backup completo no beforeunload + restore real (FT-119) — supersede #3283,49,0,5,0,
+3321,2026-11-09,fix(kit-builder): remove bloco checkedBackupRef duplicado — supersede #3305,60,19,4,0,G0179
+3324,2026-11-09,docs(analise-prs): META CUMPRIDA sessão claude_04 — FT-119 + relatório P-16,0,0,0,0,
+3327,2026-11-13,chore(ci)(deps): bump github/codeql-action/upload-sarif from 4.39.1 to 4.39.3,1,0,1,0,
+3328,2026-11-13,chore(ci)(deps): bump github/codeql-action/analyze from 4.39.1 to 4.39.3,1,0,1,0,
+3329,2026-11-13,chore(ci)(deps): bump supabase/setup-cli from 3.0.1 to 3.2.0,11,0,0,0,
+3330,2026-11-13,chore(ci)(deps): bump github/codeql-action/init from 4.39.1 to 4.39.3,1,0,1,0,
+3331,2026-11-13,chore(deps)(deps): bump date-fns from 3.6.0 to 4.4.0,0,0,0,0,
+3332,2026-11-13,chore(deps)(deps-dev): bump the development-all group across 1 directory with 18 updates,0,0,0,0,
+3333,2026-11-14,chore(deps)(deps): bump framer-motion from 14.11.1 to 14.12.0,0,0,0,0,
+3334,2026-11-13,chore(deps)(deps): bump @sentry/react from 8.55.2 to 11.11.0,0,0,0,0,
+3335,2026-11-09,fix(ci): registrar objetos canônicos do Kit Builder,0,0,0,0,
+3338,2026-11-09,fix(ci): corrige falso positivo Gate 1.3 em analise-prs/*.json,0,0,0,0,
+3339,2026-11-15,test: alinhar regressões da suíte ao Kit Builder,105,13,0,0,
+3345,2026-11-09,fix(e2e): smoke tests 03b e magazine-preview sticky + snapshot baseline,2,0,2,0,
+3355,2026-11-13,"chore(analise-prs): auditoria completa 47 PRs — 4 mergeadas, entregáveis completos",0,0,0,0,
+3363,2026-11-11,fix(ci): corrige falhas de hooks tests e deno typecheck no ci.yml,99,58,0,0,G0199 G0201 G0383 G0432
+3364,2026-11-13,fix(ci): baseline incremental mode + remove imports TS2305 de CartUtilComponents,5,4,0,0,G0035 G0274
+3365,2026-11-09,fix(ci): guarda check-eslint-baseline contra crash antes de escrever output,1071,409,2,0,
+3368,2026-11-11,fix(cart): remover importações quebradas SmartSuggestions/ActionHistoryPanel/recordAction,0,0,0,0,
+3375,2026-11-12,"fix(edge): process-scheduled-reports manda o valor da chave ao Resend, não ""[object Object]""",0,0,0,0,
+3382,2026-11-13,"fix(scripts): check-workflow-contracts lê `- uses:`/`- run:`, pull_request_target e YAML inválido",82,12,0,0,G0274
+3384,2026-11-13,"docs(auditoria): cria auditorias-anteriores.md — reconciliação histórica 4 sessões
+
+Examina 7 documentos principais e 13",0,0,0,0,
+3389,2026-11-12,fix(ci): corrigir workflows Bridge e cobertura sem reduzir exigências,0,0,0,0,
+3390,2026-11-14,fix(app): restaurar contratos e preservar implementações do Gate 1,11557,2496,426,1,G0028 G0023 G0034 G0035 G0067 G0075 G0091 G0093 G0130 G0142 G0144 G0148
+3397,2026-11-12,"fix(edge): corrige erros de tipo em asia-ingestion, audit-suite e cleanup-novelties",0,0,0,0,
+3399,2026-11-13,fix(seo): remove sitemap.xml estático que esconde o sitemap dinâmico em produção,0,0,0,0,
+3400,2026-11-12,chore: integra 44 PRs revisadas (lotes A–F) sobre a quarentena da #3361,0,0,0,0,
+3405,2026-11-13,chore(claude): adiciona comando /merge-prs,66,0,0,0,
+3409,2026-11-13,fix(edge): emails saem pelo domínio verificado no Resend e relatórios agendados usam a chave correta,36,0,0,0,
+3411,2026-11-14,fix(db): P09 revisada não registra no ledger versões com objetos ausentes em produção,387,0,24,0,
+3412,2026-11-14,feat(db): índices nas FKs de estoque e índices de desempenho que faltam em produção,39,6,0,0,G0236
+3415,2026-11-12,fix(scripts): inventário de edges sem ripgrep e aposenta teste obsoleto do overlay,124,28,0,0,G0270 G0436
+3416,2026-11-14,chore(ci): repassa E2E_SELLER_EMAIL/PASSWORD aos specs de vendedor,6,6,0,0,
+3417,2026-11-15,chore(ci): update-snapshots gera baselines autenticados nos 3 navegadores,5,0,0,0,
+3418,2026-11-13,fix(db): devolve EXECUTE de get_sitemap_public para anon (sitemap 503),2,2,0,0,G0228 G0236
+3421,2026-11-13,docs: recibo de aplicação — 20261104100000 (E15),0,0,0,0,
+3422,2026-11-13,fix(docs): PENDENCIAS aponta para a migration renomeada de fn_get_rupture_alerts,1,1,0,0,
+3426,2026-11-13,docs: recibo de deploy de edge function(s) — run 43208862484 (E66),1,0,0,0,
+3427,2026-11-13,docs: recibo de deploy de edge function(s) — run 43220840669 (E66),1,0,0,0,
+3431,2026-11-13,docs: recibo de deploy de edge function(s) — run 43222359412 (E66),1,0,0,0,
+3432,2026-11-14,fix(db): corrige 11 telas que falham por permissão ou RPC ausente no banco,552,1,2,0,
+3433,2026-11-13,docs: recibo de deploy de edge function(s) — run 43225790050 (E66),1,0,0,0,
+3435,2026-11-13,Create deno.yml,3,1,1,0,G0265
+3436,2026-11-13,Create dependency-review.yml,9,4,2,0,G0253
+3437,2026-11-13,Create dependency-review.yml,9,4,2,0,G0253
+3438,2026-11-13,Create node.js.yml,7,4,1,0,G0265
+3439,2026-11-13,Create deno.yml,3,1,1,0,G0265
+3440,2026-11-13,docs: recibo de deploy de edge function(s) — run 43234420110 (E66),1,0,0,0,
+3441,2026-11-12,fix(mcp-server): usar SENTINEL_USER_ID no audit de chave ausente/inválida,17,0,0,0,
+3442,2026-11-12,fix(e2e): seletor addProductButton aponta para testid real do resumo,40,0,0,0,
+3443,2026-11-12,fix(catalogo): ações do card não bloqueiam cliques nas bolinhas de cor,37,0,0,0,
+3444,2026-11-12,fix(e2e): desambigua grade de reposição e roda redirect do mockup sem sessão,4,0,0,0,
+3445,2026-11-12,fix(sidebar): liga botão Solicitar Acesso do aviso de rota restrita,81,0,0,0,
+3446,2026-11-12,"fix(produto): botão ""Adicionar N un ao Orçamento"" da calculadora de preços abre o orçamento com a quantidade",106,5,0,0,G0349 G0373
+3447,2026-11-12,fix(produto): botões do comparador de fornecedores passam a trocar o produto,185,0,0,0,
+3448,2026-11-12,fix(busca): autocomplete não usa mais categorias/fornecedores mock,9,0,0,0,
+3449,2026-11-12,fix(bi): cliente sem pedidos mostra zeros em vez de dados simulados,123,0,0,0,
+3450,2026-11-12,fix(kit-builder): remove KitHealthCard e mock-data sem uso,11,0,0,0,
+3451,2026-11-12,fix(categorias): permitir editar e desativar categorias no admin,254,0,2,2,
+3452,2026-11-12,fix(edge): tira módulos legacy do external-db-bridge do pacote da função (drift-check),187,0,0,0,
+3454,2026-11-14,fix(e2e): spec de busca do estoque usa o estado vazio e a ordem de foco reais,13,0,0,0,
+3455,2026-11-13,fix(db): fecha a brecha perf002 — remove função que dropa índices (executável por authenticated),2,0,0,0,
+3456,2026-11-13,docs: recibo de deploy de edge function(s) — run 43249636867 (E66),1,0,0,0,
+3457,2026-11-14,fix(ci): fallback de E2E_SELLER_* para o usuário vendedor de E2E_USER,25,0,0,0,
+3459,2026-11-13,docs: recibo de deploy de edge function(s) — run 43269026701 (E66),1,0,0,0,
+3464,2026-11-13,docs: recibo de deploy de edge function(s) — run 43300457386 (E66),1,0,0,0,
+3466,2026-11-13,docs: recibo de aplicação — 20261112011000 (E15),0,0,0,0,
+3467,2026-11-13,docs: recibo de deploy de edge function(s) — run 43328063480 (E66),1,0,0,0,
+3470,2026-11-13,docs: recibo de aplicação — 20261108001500 (E15),0,0,0,0,
+3471,2026-11-13,docs: recibo de deploy de edge function(s) — run 43341490728 (E66),1,0,0,0,
+3473,2026-11-13,docs: recibo de deploy de edge function(s) — run 43353591555 (E66),1,0,0,0,
+3474,2026-11-13,docs: recibo de deploy de edge function(s) — run 43359241306 (E66),1,0,0,0,
+3476,2026-11-13,docs: recibo de deploy de edge function(s) — run 43361514625 (E66),1,0,0,0,
+3477,2026-11-13,docs: recibo de deploy de edge function(s) — run 43363888963 (E66),1,0,0,0,
+3478,2026-11-13,docs: recibo de deploy de edge function(s) — run 43365629888 (E66),1,0,0,0,
+3479,2026-11-13,docs: recibo de deploy de edge function(s) — run 43366856238 (E66),1,0,0,0,
+3481,2026-11-13,docs: recibo de deploy de edge function(s) — run 43367167195 (E66),1,0,0,0,
+3482,2026-11-13,docs: recibo de deploy de edge function(s) — run 43367365205 (E66),1,0,0,0,
+3483,2026-11-13,docs: recibo de deploy de edge function(s) — run 43367720509 (E66),1,0,0,0,
+3484,2026-11-13,docs: recibo de deploy de edge function(s) — run 43368069854 (E66),1,0,0,0,
+3485,2026-11-13,docs: recibo de deploy de edge function(s) — run 43368287488 (E66),1,0,0,0,
+3486,2026-11-13,docs: recibo de aplicação — 20261112130000 (E15),0,0,0,0,
+3487,2026-11-13,docs: recibo de deploy de edge function(s) — run 43368850157 (E66),1,0,0,0,
+3489,2026-11-13,chore(deps)(deps-dev): bump the development-all group across 1 directory with 19 updates,0,0,0,0,
+3490,2026-11-13,fix(security): documenta fn_get_rupture_alerts na allowlist do lint 0029,1,0,0,0,
+3491,2026-11-13,fix(db): allowlist do ledger inclui 20261104100000 aplicada em produção,0,0,0,0,
+3493,2026-11-13,docs(migrations): consolida 27 recibos E15/E66 pendentes,23,0,0,0,
+3494,2026-11-14,"test: reforça testes que deixavam mutantes vivos (ledger, migrations, live-client, audit-db, mockup)",179,0,0,0,
+3495,2026-11-13,chore(deps)(deps-dev): Bump the development-all group across 1 directory with 10 updates,0,0,0,0,
+3498,2026-11-13,fix(test): legacy-filters-escape importa o legacy-filters do novo caminho,1,0,0,0,
+3499,2026-11-13,docs: recibo de deploy de edge function(s) — run 43385403614 (E66),1,0,0,0,
+3501,2026-11-13,fix(edge): corrige domínio de e-mail Resend promogifts → promobrindes,3,0,0,0,
+3502,2026-11-13,docs: recibo de aplicação — 20261108223100 (E15),0,0,0,0,
+3503,2026-11-13,chore(main): release 1.2.0,0,0,0,0,
+3505,2026-11-13,feat(edge): cria módulo legacy-filters em external-db-bridge,17,14,0,0,G0199
+3506,2026-11-13,docs: recibo de deploy de edge function(s) — run 43388889562 (E66),1,0,0,0,
+3509,2026-11-13,fix(docs): documenta BRIDGE_PATH lido pelo teste de escopo do crm-db-bridge,1,1,0,0,
+3510,2026-11-13,docs: recibo de aplicação — 20260511235950 (E15),0,0,0,0,
+3512,2026-11-13,fix(ci): congela na baseline 4 referências históricas a migrations inexistentes,0,0,0,0,
+3513,2026-11-13,fix(test): legacy-filters-escape importa o módulo do novo caminho em functions/tests,1,0,0,0,
+3515,2026-11-13,docs: consolida recibos E15/E66 de 2026-11-13,2,0,0,0,
+3516,2026-11-14,test: reforça testes que deixavam mutantes vivos (porta da #3494 sem a baseline),179,0,0,0,
+3517,2026-11-14,"fix: resgata da #3390 o que ainda faltava na main (kit-builder, orçamentos, carrinho) e arquiva as edições legadas",2391,444,133,0,G0023 G0034 G0035 G0091 G0093 G0130 G0144 G0148 G0176 G0297 G0314 G0401
+3518,2026-11-14,fix(security): CRM — vendedor vê os dele + os sem dono,96,1,40,0,G0198
+3519,2026-11-13,docs: recibo de aplicação — 20261111191000 (E15),0,0,0,0,
+3520,2026-11-14,fix(ci): pula workflows em PRs criados por github-actions[bot],4,4,0,0,G0255 G0273
+3523,2026-11-14,chore(deps): atualiza framer-motion de 14.10.0 para 14.11.1,0,0,0,0,
+3524,2026-11-14,chore(main): release 1.2.0,0,0,0,0,
+3525,2026-11-16,"ci: enxuga workflows (checagens estáticas, agendados, quebrados e Lovable)",123,1,0,0,
+3526,2026-11-14,fix(catalog): aba Marketing grava nos vínculos reais e separa endomarketing,777,74,115,0,G0236
+3527,2026-11-14,docs: recibo de deploy de edge function(s) — run 43434568067 (E66),1,0,0,0,
+3530,2026-11-14,docs: recibo de deploy de edge function(s) — run 43453995769 (E66),1,0,0,0,
+3531,2026-11-14,fix(csp): libera o <style> fixo do vaul (gaveta do kit),21,1,0,0,G0264
+3532,2026-11-14,fix(csp): trava o fundo com modal ou menu aberto (trava de rolagem do Radix),64,1,0,0,G0264
+3533,2026-11-14,docs: recibo de deploy de edge function(s) — run 43456171090 (E66),1,0,0,0,
+3534,2026-11-14,"fix(simulador): busca clientes do CRM pelas colunas reais (ramo_atividade, nicho_cliente)",5,0,0,0,
+3535,2026-11-14,fix(busca): atalhos de teclado usam a lista que está na tela,2,0,0,0,
+3536,2026-11-13,docs: recibo de aplicação — 20261112140000 (E15),0,0,0,0,
+3537,2026-11-14,docs: recibo de deploy de edge function(s) — run 43467481887 (E66),1,0,0,0,
+3539,2026-11-14,docs: recibo de deploy de edge function(s) — run 43487464383 (E66),1,0,0,0,
+3542,2026-11-14,docs: recibo de deploy de edge function(s) — run 43494646104 (E66),1,0,0,0,
+3543,2026-11-14,"docs(prontidao): prod-readiness no main final, inventário regenerado e dossiês das PRs abertas",1385,1378,0,0,
+3544,2026-11-14,fix(db): revoga leitura de anon/authenticated nos schemas net e supabase_functions,36,0,0,0,
+3545,2026-11-14,docs: recibo de deploy de edge function(s) — run 43515934319 (E66),1,0,0,0,
+3547,2026-11-15,fix(edge-fn): remove BOM e CRLF de asia-ingestion/index.ts (drift permanente no canônico),1,0,0,0,
+3548,2026-11-17,fix(kit): resgate da #3390 com Gate 1 verde e sem código morto (supersede #3517),1998,209,47,0,G0023 G0034 G0091 G0093 G0148 G0176 G0401 G0425
+3551,2026-11-14,perf(catalog): primeiro carregamento do catálogo menor e sem re-divisão em timeout,83,61,0,0,G0164 G0312
+3558,2026-11-14,fix(components): atalhos de teclado da busca global usam a lista que está na tela (supersede #3535),0,0,0,0,
+3560,2026-11-14,docs: recibo de deploy de edge function(s) — run 43517789501 (E66),1,0,0,0,
+3561,2026-11-14,docs: recibo de deploy de edge function(s) — run 43528778543 (E66),1,0,0,0,
+3562,2026-11-14,docs: recibo de deploy de edge function(s) — run 43544404367 (E66),1,0,0,0,
+3563,2026-11-14,docs: recibo de aplicação — 20261113235000 (E15),0,0,0,0,
+3566,2026-11-17,chore(main): release 1.2.0,0,0,0,0,
+3567,2026-11-14,docs: recibo de deploy de edge function(s) — run 43547874394 (E66),1,0,0,0,
+3568,2026-11-14,docs: recibo de deploy de edge function(s) — run 43548077329 (E66),1,0,0,0,
+3570,2026-11-14,docs: recibo de aplicação — 20261114040000 (E15),0,0,0,0,
+3571,2026-11-14,docs: recibo de deploy de edge function(s) — run 43552937288 (E66),1,0,0,0,
+3573,2026-11-14,docs: recibo de aplicação — 20261113235800 (E15),0,0,0,0,
+3575,2026-11-14,docs: recibo de aplicação — 20261114003000 (E15),0,0,0,0,
+3580,2026-11-15,fix(catalog): aba Marketing grava nos vínculos reais e separa endomarketing (supersede #3526),777,63,115,0,
+3581,2026-11-14,fix(migrations): P09 registra no ledger só versões com objeto verificado em produção (supersede #3411),377,0,1,0,
+3582,2026-11-14,"fix(db): cria user_known_devices.is_trusted, usada pelo front e ausente em produção",10,0,0,0,
+3586,2026-11-14,fix(e2e): specs do catálogo usam os parâmetros reais da URL e medem só imagens carregadas,25,0,0,0,
+3587,2026-11-14,"fix(e2e): kit-builder avança pelo botão de próxima etapa, não por abas travadas",25,0,0,0,
+3588,2026-11-14,fix(e2e): comparador de fornecedores mocka o PostgREST em vez do bridge aposentado,64,0,0,0,
+3589,2026-11-14,fix(e2e): specs de ruptura seguem a UI atual e a fixture cobre mv_stock_velocity,102,0,0,0,
+3590,2026-11-14,docs: recibo de aplicação — 20261112120000 (E15),0,0,0,0,
+3591,2026-11-14,docs: recibo de aplicação — 20261112120100 (E15),0,0,0,0,
+3592,2026-11-14,docs: recibo de aplicação — 20261112120200 (E15),0,0,0,0,
+3593,2026-11-14,docs: recibo de aplicação — 20261112120300 (E15),0,0,0,0,
+3594,2026-11-14,docs: recibo de aplicação — 20261112120400 (E15),0,0,0,0,
+3595,2026-11-14,docs: recibo de aplicação — 20261112120500 (E15),0,0,0,0,
+3596,2026-11-14,docs: recibo de aplicação — 20261112120600 (E15),0,0,0,0,
+3597,2026-11-14,docs: recibo de aplicação — 20261112120700 (E15),0,0,0,0,
+3598,2026-11-14,docs: recibo de aplicação — 20261112120800 (E15),0,0,0,0,
+3599,2026-11-14,docs: recibo de aplicação — 20261112120900 (E15),0,0,0,0,
+3600,2026-11-14,fix(e2e): spec de recuperação de senha sem page.goto direto nem fill literal,4,0,0,0,
+3605,2026-11-14,chore: probe temporario da chave douf,43,34,0,0,G0266
+3609,2026-11-15,docs: recibo de deploy de edge function(s) — run 43608688979 (E66),1,0,0,0,
+3612,2026-11-15,chore(ci): E2E param de rodar em PR — tráfego de teste estava derrubando o Supabase de produção,5,0,1,0,
+3613,2026-11-14,fix(db): reaplica policy estrita de INSERT em workspace_notifications,11,0,0,0,
+3614,2026-11-14,fix(db): restaura escopo por seller_id nas policies RLS de orders/order_items,72,0,0,0,
+3624,2026-11-15,docs: recibo de aplicação — 20261114014500 (E15),0,0,0,0,
+3625,2026-11-15,docs: recibo de aplicação — 20261113225000 (E15),0,0,0,0,
+3626,2026-11-15,docs: recibo de aplicação — 20261114014100 (E15),0,0,0,0,
+3627,2026-11-15,docs: recibo de aplicação — 20261114031000 (E15),0,0,0,0,
+3632,2026-11-15,docs: recibo de aplicação — 20261114170845 (E15),0,0,0,0,
+3633,2026-11-15,docs: recibo de aplicação — 20261114170921 (E15),0,0,0,0,
+3637,2026-11-15,docs: recibo de aplicação — 20261107134429 (E15),0,0,0,0,
+3640,2026-11-15,"fix(mockup): quatro correções do gerador — histórico, restauração de seleção, logo do cliente e troca de variante",1394,0,5,0,
+3641,2026-11-15,"fix: três resgates — aviso de orçamento sem cliente, análise de cores da área errada e export de PDF em loading",133,0,3,0,
+3642,2026-11-15,fix(crm): remove ownership.ts órfão do crm-db-bridge (main vermelha + código da regra revogada),0,0,0,0,
+3643,2026-11-15,fix(migrations): grava os recibos de 20261114170845 e 20261114170921 (evita main vermelha às 17:08 UTC),0,0,0,0,
+3646,2026-11-15,feat(kit): substituição por-linha de item na personalização (FT-129),32,5,2,0,G0179
+3650,2026-11-15,docs: recibo de aplicação — 20260917061500 (E15),0,0,0,0,
+3651,2026-11-15,"fix(mockup): análise de cores limpa só a área dona, e conserta o ledger corrompido na main",50,37,0,0,G0170 G0177 G0373 G0411
+3652,2026-11-15,"fix(test): mock da busca global usa ramo_atividade, a coluna real do CRM",16,0,0,0,
+3654,2026-11-15,fix(edge-fn): remove BOM e CRLF de asia-ingestion/index.ts — drift permanente no canônico (supersede #3547),1,0,0,0,
+3655,2026-11-15,docs: recibo de deploy E66 do crm-db-bridge — run 43608688979 (supersede #3609),1,0,0,0,
+3656,2026-11-15,chore(ci): E2E para de rodar em PR — tráfego de teste estava derrubando o Supabase de produção (supersede #3612),5,0,1,0,
+3657,2026-11-15,chore(ci): update-snapshots gera baselines autenticados nos 3 navegadores (supersede #3417),5,0,0,0,
+3683,2026-11-17,feat(crm): vendedor com vínculo vê a carteira dele e os clientes sem dono,88,0,0,0,
+3685,2026-11-16,fix(db): colunas perdidas por CREATE TABLE IF NOT EXISTS no-op no replay,103,0,0,0,
+3687,2026-11-16,docs: recibo de aplicação — 20261115230000 (E15),0,0,0,0,
+3688,2026-11-16,docs: recibo de deploy de edge function(s) — run 43780066347 (E66),1,0,0,0,
+3692,2026-11-16,chore: ratchet semanal — baselines melhoradas,0,0,0,0,
+3695,2026-11-16,chore(deps)(deps-dev): bump the development-all group with 11 updates,0,0,0,0,
+3696,2026-11-17,chore(deps)(deps): bump @hookform/resolvers from 5.9.1 to 7.0.6,0,0,0,0,
+3703,2026-11-16,chore(deps)(deps-dev): bump the development-all group across 1 directory with 6 updates,0,0,0,0,
+3714,2026-11-16,docs: recibo de aplicação — 20261114120100 (E15),0,0,0,0,
+3719,2026-11-17,chore(deps)(deps-dev): bump the development-all group across 1 directory with 5 updates,0,0,0,0,
+3720,2026-11-17,fix(db): resgata e completa as migrations de segurança P06 e P15,28,3,0,0,G0236
+3750,2026-11-17,chore(deps)(deps-dev): bump the development-all group across 1 directory with 6 updates,0,0,0,0,
+3758,2026-11-17,docs: recibo de aplicação — 20261101000002 (E15),0,0,0,0,
+3788,2026-11-18,"feat(orçamentos): restauração de rascunho por decisão do vendedor, sem apagar rascunho corrompido",227,114,0,0,G0023 G0425
+3832,2026-11-19,fix(migrations): resgata a P06 da PR #3720 no escopo que não derruba o catálogo,11,1,0,0,
+3873,2026-11-19,docs: recibo de aplicação — 20261115034500 (E15),0,0,0,0,
+3884,2026-11-19,docs: recibo de aplicação — 20261113140000 (E15),0,0,0,0,
+3886,2026-11-19,"[NÃO APLICAR] fix(db): trigger de onboarding — premissa errada, aplicar criaria furo de segurança",15,0,0,0,
+3888,2026-11-19,docs: recibo de aplicação — 20261022000100 (E15),0,0,0,0,
+3891,2026-11-19,docs: recibo de aplicação — 20261022000100 (E15),0,0,0,0,
+3908,2026-11-19,docs: recibo de aplicação — 20261119213000 (E15),0,0,0,0,
+3909,2026-11-19,docs: recibo de aplicação — 20261119213100 (E15),0,0,0,0,
+3921,2026-11-20,docs: recibo de aplicação — 20261120013000 (E15),0,0,0,0,
+3927,2026-11-20,"feat(db): prazo de personalização por técnica e calendário de feriados (frete, Bloco H — DDL, etapa 71)",216,1,2,0,
+3929,2026-11-20,docs: recibo de aplicação — 20261120030000 (E15),0,0,0,0,
+3930,2026-11-20,docs: recibo de aplicação — 20261120030100 (E15),0,0,0,0,
+3934,2026-11-20,docs: recibo de aplicação — 20261118172500 (E15),0,0,0,0,
+3935,2026-11-20,docs: recibo de aplicação — 20261119103000 (E15),0,0,0,0,
+3947,2026-11-20,chore(security): baseline de RLS policies (2026-11-20),0,0,0,0,
+3968,2026-11-22,🔒 feat(compras): view v_compras_catalogo para o sistema de compras (PR 1.1),22,0,0,0,
+3969,2026-11-22,🔒 feat(compras): view v_compras_precos_faixa com preço por faixa (PR 1.2),20,0,0,0,
+3975,2026-11-22,docs: recibo de aplicação — 20261121223000 (E15),0,0,0,0,
+3993,2026-11-24,chore: generalizar normalizacao do Gate E40 para views/matviews/policies,103,16,0,0,G0241
+3995,2026-11-24,chore(ci): métricas semanais 2026-W48,55,48,4,0,
+3996,2026-11-24,chore: ratchet semanal — baselines melhoradas,0,0,0,0,
+3997,2026-11-25,chore(deps)(deps): bump the production-minor-patch group across 1 directory with 10 updates,0,0,0,0,
+3998,2026-11-25,chore(ci)(deps): bump actions/dependency-review-action from 5.0.0 to 5.0.1,1,0,0,0,
+3999,2026-11-25,chore(deps)(deps-dev): bump the development-all group across 1 directory with 15 updates,0,0,0,0,
+4000,2026-11-25,chore(deps)(deps): bump tailwind-merge from 2.6.1 to 3.7.1,0,0,0,0,
+4001,2026-11-25,chore(deps)(deps): bump @hookform/resolvers from 5.9.1 to 7.0.8,0,0,0,0,
+4002,2026-11-25,chore(deps)(deps): bump recharts from 2.15.4 to 3.11.0,0,0,0,0,
+4003,2026-11-24,docs(qa): etapa 001 — evidencia consumidores views v_compras_*,38,29,0,0,
+4004,2026-11-24,fix(security): etapa 002 — mascarar cost_price e campos sensíveis em v_compras_catalogo,52,12,0,0,G0205
+4005,2026-11-24,fix(security): etapa 003 — mascarar unit_cost e handling_cost em v_compras_precos_faixa,37,8,0,0,G0222
+4006,2026-11-24,fix(security): etapa 004 — revogar grant anon em v_compras_precos_variante,9,9,0,0,G0228 G0236
+4007,2026-11-24,fix(security): etapa 005 - gate de views publicas descobre view nova,12,4,0,0,G0438
+4009,2026-11-24,"fix(security): etapa 007 - view publica para tabela_preco_gravacao_oficial_faixa, revogar anon na tabela",20,20,0,0,G0155 G0223
+4021,2026-11-24,chore: inventário do estado real 2026-W48,0,0,0,0,
+4042,2026-11-24,docs: recibo de aplicação — 20261124140000 (E15),0,0,0,0,
+4071,2026-11-25,fix: fecha vetor de pg_temp no tripwire da revogacao anon (migration renumerada),150,8,0,0,
+4072,2026-11-25,chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates,0,0,0,0,
+4074,2026-11-25,chore: baseline de anon sem as 13 tabelas revogadas (destrava o gate E118i),0,0,0,0,
+4079,2026-11-25,fix: recibo de migration substitui linha existente de qualquer status (E75),51,0,0,0,
+4080,2026-11-25,"fix: corrige COMMENT da view de gravacao publica (custo fora, flags booleanas)",37,0,0,0,
+4082,2026-11-25,fix: gate E055 rejeita recibo com status nao-final (fail-open),56,0,0,0,
+4084,2026-11-25,fix: habilita RLS nas partições criadas pela E25,34,0,0,0,
+4085,2026-11-25,docs: recibo de aplicação — 20261115130100 (E15),0,0,0,0,
+4086,2026-11-25,docs: recibo de aplicação — 20261119110500 (E15),0,0,0,0,
+4087,2026-11-25,chore: registra approved-by na migration do indice de market-intel,0,0,0,0,
+4088,2026-11-25,docs(ledger): recibo da aplicacao de 20261125160000,0,0,0,0,
+4101,2026-11-25,chore(deps)(deps-dev): bump the development-all group across 1 directory with 12 updates,0,0,0,0,
+4109,2026-11-25,chore(deps)(deps-dev): bump the development-all group across 1 directory with 10 updates,0,0,0,0,
+4114,2026-11-25,docs: recibo de aplicação — 20261108230000 (E15),0,0,0,0,
+4119,2026-11-25,fix(db): habilita RLS nas particoes criadas pelo cron E25,0,0,0,0,
+4126,2026-11-25,fix: recibo de 20261120040000 passa a constar como aplicada (destrava o Gate 1 do repo),0,0,0,0,
+4128,2026-11-25,fix: registra recibo final da 20261120040000 no ledger (destrava gate E055),0,0,0,0,
+4174,2026-11-26,chore(security): baseline de RLS policies (2026-11-26),0,0,0,0,
+4192,2026-11-26,feat(admin): aba de classificacao sugerida em cadastros (resgate de branch orfa),878,4,0,2,G0086 G0087
+4193,2026-11-27,chore(ci): gate que cruza RPC service_role-only com consumidor em src (resgate de branch orfa),229,0,0,0,
+4203,2026-11-27,docs: recibo de aplicação — 20261127010000 (E15),0,0,0,0,
+4217,2026-11-28,fix(db): zera o drift do Gate E40 — tipo de retorno de get_catalog_bestseller_page,62,4,0,0,G0234 G0236
+4220,2026-11-28,fix(db): espelha em migrations o guard de segredo do mcp_kv que só existia em produção,57,7,1,0,G0234 G0236
+4223,2026-11-28,"fix(drift): espelha views, indices trgm e FKs acusados pelo Gate E40",49,45,0,0,G0234 G0236
+4228,2026-11-29,chore: registra apply da 20261129000600 e da 20261128120000 em producao,0,0,0,0,
+4235,2026-11-29,fix: auditoria recuperada nao quebra o gate de referencias de migration,1,0,0,0,
+4244,2026-11-29,chore(ci): roda os testes de unidade de _shared no pipeline,9,4,0,0,G0243
+4247,2026-11-30,fix(a11y): rotula o input de quantidade na toolbar de Estoque,1,0,0,0,
+4250,2026-12-01,fix(security): exige admin nas 6 RPCs analiticas sem guarda,38,0,0,0,
+4252,2026-12-01,fix(security): corrige SELECT auto-referente em 3 tabelas de catálogo,28,2,1,0,
+4254,2026-12-03,fix(security): valida preço do orçamento normal contra o catálogo,358,2,0,0,
+4270,2026-12-01,chore(deps)(deps-dev): bump the development-all group with 12 updates,0,0,0,0,
+4284,2026-12-01,docs: recibo de deploy de edge function(s) — run 46540964565 (E66),1,0,0,0,
+4285,2026-12-01,docs: recibo de deploy de edge function(s) — run 46542064813 (E66),1,0,0,0,
+4286,2026-12-01,docs: recibo de deploy de edge function(s) — run 46542126283 (E66),1,0,0,0,
+4287,2026-12-01,docs: recibo de deploy de edge function(s) — run 46542519375 (E66),1,0,0,0,
+4288,2026-12-01,docs: recibo de deploy de edge function(s) — run 46542803327 (E66),1,0,0,0,
+4289,2026-12-01,docs: recibo de deploy de edge function(s) — run 46543076781 (E66),1,0,0,0,
+4290,2026-12-01,docs: recibo de deploy de edge function(s) — run 46543528684 (E66),1,0,0,0,
+4291,2026-12-01,docs: recibo de deploy de edge function(s) — run 46543806047 (E66),1,0,0,0,
+4292,2026-12-01,docs: recibo de deploy de edge function(s) — run 46544090944 (E66),1,0,0,0,
+4294,2026-12-01,docs: recibo de deploy de edge function(s) — run 46544397430 (E66),1,0,0,0,
+4296,2026-12-01,docs: recibo de deploy de edge function(s) — run 46544716090 (E66),1,0,0,0,
+4297,2026-12-01,docs: recibo de deploy de edge function(s) — run 46545212784 (E66),1,0,0,0,
+4298,2026-12-01,docs: recibo de deploy de edge function(s) — run 46545760285 (E66),1,0,0,0,
+4299,2026-12-01,docs: recibo de deploy de edge function(s) — run 46546007994 (E66),1,0,0,0,
+4300,2026-12-01,docs: recibo de deploy de edge function(s) — run 46546428839 (E66),1,0,0,0,
+4301,2026-12-01,docs: recibo de deploy de edge function(s) — run 46546698495 (E66),1,0,0,0,
+4305,2026-12-01,docs: recibo de aplicação — 20261130020002 (E15),0,0,0,0,
+4306,2026-12-01,docs: recibo de aplicação — 20261129040000 (E15),0,0,0,0,
+4307,2026-12-01,docs: recibo de aplicação — 20261130015015 (E15),0,0,0,0,
+4308,2026-12-01,docs: recibo de aplicação — 20261130015420 (E15),0,0,0,0,
+4309,2026-12-01,docs: recibo de aplicação — 20261201010041 (E15),0,0,0,0,
+4316,2026-12-01,docs: recibo de aplicação — 20261201043221 (E15),0,0,0,0,
+4325,2026-12-01,chore(deps)(deps-dev): bump the development-all group across 1 directory with 13 updates,0,0,0,0,
+4326,2026-12-01,docs: recibo de aplicação — 20261201050001 (E15),0,0,0,0,
+4329,2026-12-01,docs: recibo de aplicação — 20261201050002 (E15),0,0,0,0,
+4331,2026-12-01,docs: recibo de aplicação — 20261201050003 (E15),0,0,0,0,
+4333,2026-12-01,docs: recibo de aplicação — 20261201050004 (E15),0,0,0,0,
+4334,2026-12-01,docs: recibo de aplicação — 20261201050005 (E15),0,0,0,0,
+4337,2026-12-01,docs: recibo de deploy de edge function(s) — run 46589742426 (E66),1,0,0,0,
+4339,2026-12-01,docs: recibo de deploy de edge function(s) — run 46590017751 (E66),1,0,0,0,
+4340,2026-12-01,docs: recibo de deploy de edge function(s) — run 46590298334 (E66),1,0,0,0,
+4341,2026-12-01,docs: recibo de deploy de edge function(s) — run 46590562720 (E66),1,0,0,0,
+4342,2026-12-01,docs: recibo de deploy de edge function(s) — run 46590847144 (E66),1,0,0,0,
+4343,2026-12-01,docs: recibo de deploy de edge function(s) — run 46591063206 (E66),1,0,0,0,
+4344,2026-12-01,docs: recibo de deploy de edge function(s) — run 46591336102 (E66),1,0,0,0,
+4345,2026-12-01,docs: recibo de deploy de edge function(s) — run 46591711418 (E66),1,0,0,0,
+4346,2026-12-01,docs: recibo de deploy de edge function(s) — run 46591976247 (E66),1,0,0,0,
+4347,2026-12-01,docs: recibo de deploy de edge function(s) — run 46592238871 (E66),1,0,0,0,
+4348,2026-12-01,docs: recibo de deploy de edge function(s) — run 46592483499 (E66),1,0,0,0,
+4349,2026-12-01,docs: recibo de deploy de edge function(s) — run 46592697959 (E66),1,0,0,0,
+4350,2026-12-01,docs: recibo de aplicação — 20261201060001 (E15),0,0,0,0,
+4351,2026-12-01,docs: recibo de deploy de edge function(s) — run 46592991138 (E66),1,0,0,0,
+4352,2026-12-01,docs: recibo de aplicação — 20261201060002 (E15),0,0,0,0,
+4353,2026-12-01,docs: recibo de deploy de edge function(s) — run 46593307775 (E66),1,0,0,0,
+4354,2026-12-01,docs: recibo de aplicação — 20261201060003 (E15),0,0,0,0,
+4355,2026-12-01,docs: recibo de deploy de edge function(s) — run 46593739141 (E66),1,0,0,0,
+4356,2026-12-01,docs: recibo de aplicação — 20261201060004 (E15),0,0,0,0,
+4357,2026-12-01,docs: recibo de deploy de edge function(s) — run 46594047272 (E66),1,0,0,0,
+4358,2026-12-01,docs: recibo de deploy de edge function(s) — run 46594271810 (E66),1,0,0,0,
+4360,2026-12-01,docs: recibo de deploy de edge function(s) — run 46594561103 (E66),1,0,0,0,
+4361,2026-12-01,docs: recibo de deploy de edge function(s) — run 46594825195 (E66),1,0,0,0,
+4362,2026-12-01,docs: recibo de deploy de edge function(s) — run 46595115923 (E66),1,0,0,0,
+4364,2026-12-01,docs: recibo de deploy de edge function(s) — run 46595787779 (E66),1,0,0,0,
+4372,2026-12-02,chore(deps)(deps-dev): bump the development-all group across 1 directory with 14 updates,0,0,0,0,
+4374,2026-12-01,docs: recibo de aplicação — 20261201090001 (E15),0,0,0,0,
+4383,2026-12-04,fix(rls): corrige SELECT auto-referente em 3 tabelas de catálogo,43,0,21,0,
+4384,2026-12-04,fix(security): valida preço do orçamento normal contra o catálogo,361,0,0,0,
+4385,2026-12-04,chore(ci): guarda a política de Actions do repo contra drift,294,0,0,0,
+4386,2026-12-04,fix(e2e): remove segredo do relatório de E2E antes de ele virar artefato,192,0,0,0,
+4387,2026-12-04,"fix(kit): desconto subtrai do total apurado no servidor, não soma",116,0,0,0,
+4391,2026-12-04,chore(db): regulariza as 3 migrations pendentes de set/out 2026,133,0,0,0,
+4392,2026-12-04,feat(ci): avisa quando um job de pg_cron está falhando ou parou de rodar,265,0,1,0,
+4395,2026-12-03,fix(migrations): destrava as 2 migrations seguras presas entre o gate de rollback e o de recibo,101,0,0,0,
+4398,2026-12-04,fix(security+quotes): UPDATE do orçamento confere preço e não prende mais o CNPJ anterior,432,0,0,0,
+4401,2026-12-04,chore(db): destrava o DROP das 14 tabelas de backup (autorizado),112,0,0,0,
+4402,2026-12-04,"fix(auth): OTP de step-up volta a ser enviado, e falha de envio falha",109,0,0,0,
+4403,2026-12-04,fix(security): fecha a escrita arbitrária no bucket recibos-entrega,55,0,1,0,
+4404,2026-12-04,fix(auth): desativar usuário passa a encerrar as sessões dele,119,0,0,0,
+4405,2026-12-04,feat(security): trava a invariante que mantém seguras as SECDEF com public no search_path,175,0,0,0,
+4407,2026-12-04,fix(db): excluir usuário deixa de falhar por chave estrangeira (18 das 19),381,0,0,0,
+4408,2026-12-03,fix(deps): fixar @eslint/js em 9.39.4 para restaurar o npm ci,0,0,0,0,
+4409,2026-12-04,fix: trata erro de carregamento no Kanban de orcamentos,36,0,0,0,
+4410,2026-12-04,fix: remove placeholder de cliente no orcamento de kit,8,0,0,0,
+4411,2026-12-04,feat(db): auditoria de alteracao em itens de orcamento,10,0,0,0,
+4412,2026-12-04,fix(db): revoga EXECUTE de anon nas funcoes do Kit Builder,6,0,0,0,
+4413,2026-12-04,fix(db): destrava exclusao de conta (LGPD) com SECURITY DEFINER no carrinho,1,0,0,0,
+4414,2026-12-04,fix: regulariza config de geo-blocking ausente em producao,32,2,0,0,G0003
+4415,2026-12-04,fix(db): restaura revogacao automatica de chave MCP ao remover papel,5,0,0,0,
+4416,2026-12-04,fix(db): publica kits e preferencias no realtime,14,0,0,0,
+4417,2026-12-04,fix(db): revoga execucao anonima de submit_quote_response,7,0,0,0,
+4418,2026-12-03,fix(deps): fixa @eslint/js em 9.39.4 e destrava o npm ci (fila de PRs),0,0,0,0,
+4419,2026-12-03,fix(deps): fixa @eslint/js em 9.39.4 e destrava o npm ci (fila de PRs),0,0,0,0,
+4426,2026-12-04,feat(db): banco passa a cobrar a matriz de transicao de status de orcamento (P0 #60),0,0,0,0,G0897
+4444,2026-12-04,docs: recibo de aplicação — 20261130013904 (E15),0,0,0,0,
+4445,2026-12-04,fix(ci): atualiza hash do contrato de create_quote_transactional no Gate 2.5,0,0,0,0,
+4450,2026-12-05,docs: recibo de aplicação — 20261204233000 (E15),0,0,0,0,
+4453,2026-12-05,docs: recibo de aplicação — 20261205013000 (E15),0,0,0,0,
+4455,2026-12-05,docs: recibo de aplicação — 20261205023000 (E15),0,0,0,0,
+4456,2026-12-05,chore(ci): probe temporario do log de deploy Vercel,7,5,0,0,G0266
+4474,2026-12-12,chore(estoque): remove dados ficticios do grafico de mercado e do risco,54,3,0,0,
+4478,2026-12-06,docs: recibo de aplicação — 20261205151500 (E15),0,0,0,0,
+4479,2026-12-05,E40: replay ignora a conferência de dados da migration de categoria (20261205151500),0,0,0,0,
+4509,2026-12-06,"Aba ""Cadastro incompleto"" em /admin/frete: produtos ativos sem dimensão ou peso",236,0,16,0,
+4523,2026-12-06,fix(quotes): sync de orçamento volta a alcançar o Promo Champions,7,6,0,0,G0190
+4525,2026-12-11,"Gravação: 7 tabelas ""a confirmar"" para o modelo de Squeeze | Garrafas",29,0,4,0,
+4531,2026-12-11,Produto que diz borossilicato ganha o material Vidro Borossilicado (28 produtos),80,0,0,0,
+4532,2026-12-11,"Desfaz o material ""Auto"" de 28/02 onde o nome do produto contradiz (31 produtos)",69,0,0,0,
+4533,2026-12-11,Biblioteca de peças de kit: técnica por tipo de peça + material (888 peças),142,0,0,0,
+4535,2026-12-11,Sublimação só em produto branco com texto do fornecedor (desliga em 238 de 240),44,0,0,0,
+4538,2026-12-11,"Material dos casos incertos do Auto de 28/02, pesquisados um a um (59 produtos; cria Juta e Percalux)",138,0,0,0,
+4547,2026-12-11,test: preserva o teste do banner de validade da #4519,31,0,0,0,
+4548,2026-12-11,chore: remove recibo 'pendente' duplicado de 20261205160000 (destrava migration-receipts de todas as PRs),0,0,0,0,
+4550,2026-12-12,E2E do estoque: 21 campos ganham rótulo acessível e o teste de 401 aceita a mensagem real,23,0,0,0,
+4553,2026-12-07,test(rest-native): trava o fail-loud de escrita com escopo array vazio (#537),29,0,6,0,
+4557,2026-12-07,perf(spot): índice em supplier_sku e preços STRICKER sem laço por item (#4274),53,0,0,0,
+4567,2026-12-12,chore(migrations): documenta quarentena da 20261203190000 (duplicata da matriz de transições),0,0,0,0,
+4570,2026-12-12,fix: fecha leitura irrestrita do catalogo entre organizacoes,50,0,0,0,
+4572,2026-12-07,fix(ui): alvos de toque do Kit Maker e validade única do orçamento,17,11,0,0,G0015 G0066 G0082 G0098
+4586,2026-12-12,Orçamento reabre no primeiro passo pendente,38,0,0,0,
+4589,2026-12-12,fix(ui): 3 telas param de estourar 42501 lendo `suppliers` direto,10,0,0,0,
+4590,2026-12-11,chore(deps)(deps): bump the production-minor-patch group with 9 updates,0,0,0,0,
+4591,2026-12-11,chore(deps)(deps-dev): bump the development-all group with 6 updates,0,0,0,0,
+4594,2026-12-11,"Tela ""Status da sincronização"" volta a carregar: metadado de credenciais por view (sem expor segredo)",52,1,3,0,
+4606,2026-12-11,"chore(docs): fecha a pendência do placeholder ""Cliente a definir""",3,0,1,0,
+4608,2026-12-12,feat(cadastros): painel de produtos sem propriedade na aba Qualidade,156,0,3,0,
+4633,2026-12-08,chore(migrations): recibo retroativo da 20261130011644 (destrava Gate 1/E055),0,0,0,0,
+4635,2026-12-12,fix(mockup): mockup salvo sem vínculo com o produto deixa de ser silencioso,11,0,0,0,
+4647,2026-12-12,feat(desconto): alcada por valor passa a exigir aprovacao (L95),282,62,16,0,G0022 G0236 G0302
+4653,2026-12-11,"Asia: 172 produtos ""PP"" duplicados vão para aprovação de desativação (nada é desativado sem uma pessoa aprovar)",232,0,0,0,
+4657,2026-12-11,Catálogo: de-para de categoria dos fornecedores fica com o destino mais específico e nunca rebaixa (etapa 5),299,0,0,0,
+4665,2026-12-11,Histórico do Bronze passa a ser arquivado em vez de apagado (cron purge-spr-history-daily),128,0,0,0,
+4667,2026-12-11,"Bronze: gatilho passa a gravar o ""visto agora"" (lote e data) e o estoque XBZ que só muda fora do hash",454,0,0,0,
+4670,2026-12-11,Produto novo da esteira só aparece no site quando tem imagem e preço,184,0,0,0,
+4674,2026-12-11,"Frescor por fornecedor e canal mede dado novo, não a rotina: Spot parada desde junho e raspagem XBZ/Só Marcas parada des",559,0,0,0,
+4684,2026-12-11,Esteira: rotinas automáticas declaram a origem da escrita (fim da trava falsa) e pendência de cadastro não some com esto,745,0,0,0,
+4686,2026-12-11,Esteira: trilha de edição humana de produto (product_edit_audit) e trava só com pessoa logada (F3.2),1593,0,1,0,
+4687,2026-12-12,feat(produtos): finaliza painel de qualidade de dimensões e peso (trabalho parcial órfão),481,5,1,0,G0164
+4688,2026-12-11,feat(frete): finaliza aba Cadastro incompleto recuperada da PR #4509,0,0,0,0,
+4689,2026-12-12,fix(kit-builder): corrige alvos de toque sobrepostos nos badges do kit,6,0,0,0,
+4693,2026-12-11,feat(favoritos): liga o seletor de lista (QuickListPicker) no catálogo,0,0,0,0,
+4695,2026-12-11,feat(orcamento): badge de margem aparente vs real no resumo de preco,16,0,7,0,
+4697,2026-12-11,feat(comparador): liga modo foco e painel de atalhos na barra de acoes,10,0,6,0,
+4701,2026-12-11,feat(carrinhos): liga a barra de tabs ricas no workspace de carrinhos,12,0,12,0,
+4702,2026-12-11,feat(estoque): barra completa de acoes por variacao na tabela,12,0,0,0,
+4703,2026-12-11,feat: liga o card de prazo de produção no construtor de orçamento,19,0,0,0,
+4704,2026-12-11,feat: admin ajusta a validade do preço pelo cabeçalho do produto,0,0,0,0,
+4705,2026-12-11,fix: logger redige token que vem dentro da mensagem,0,0,0,0,
+4706,2026-12-11,feat: resumo do kit sugere kits semelhantes por SKU,0,0,0,0,
+4707,2026-12-11,"feat: PDP mostra inteligência do produto (views, conversão, juntos)",0,0,0,0,
+4708,2026-12-09,feat: coração no catálogo abre escolha da lista de favoritos,38,24,0,0,G0120 G0140 G0317
+4709,2026-12-11,fix(voz): preço ditado por voz descarta NaN/null e faz clamp em zero,0,0,0,0,
+4710,2026-12-11,feat(comparar): zoom na miniatura e preço histórico de 30 dias na tabela,0,0,0,0,
+4719,2026-12-09,docs: recibo de aplicação — 20261205190000 (E15),0,0,0,0,
+4721,2026-12-11,"feat(orfaos): BI (funil, navegação, curva ABC) — lote 1",490,0,6,0,
+4723,2026-12-11,feat(orfaos): catálogo admin — lote 3,1430,0,5,5,
+4732,2026-12-11,feat(orfaos): catálogo admin — lote 1,817,0,1,2,
+4738,2026-12-12,feat(orfaos): notificações e compartilhamento — lote 1,585,0,1,0,
+4740,2026-12-11,feat(orfaos): catálogo admin — lote 7,357,0,4,0,
+4743,2026-12-09,feat(material): dicionário de material completo das peças de kit (supera #4462),157,0,0,0,
+4751,2026-12-11,fix(security): documenta fn_category_print_template_category na allowlist 0029 (Linter Gate da main),0,0,0,0,
+4757,2026-12-11,feat(catalog): calendário de datas comemorativas com os produtos de cada data,604,0,1,0,
+4768,2026-12-10,test(quotes): teste do banner de validade do orçamento,31,0,0,0,
+4770,2026-12-09,chore(migrations): remove recibo pendente duplicado de 20261205160000 (supera #4548),0,0,0,0,
+4771,2026-12-09,fix(recibo): 20261205140000 aplicada — destrava o Gate 1 (migration-receipts) de todas as PRs,0,0,0,0,
+4774,2026-12-09,docs: recibo de aplicação — 20261205140000 (E15),0,0,0,0,
+4777,2026-12-12,"Pedidos de desativação pendentes para os 248 fantasmas REFP da Asia e para o CPNP (249, F4c)",1748,0,3,0,
+4781,2026-12-11,feat(admin): tela /admin/diagnosticos com 30 relatórios de saúde do banco (supera #4551),410,0,3,0,
+4798,2026-12-11,fix(docs): saneia o ledger de migrations — recibo unico de 20261205140000 e status real de 20261205160000,0,0,0,0,
+4800,2026-12-11,feat(kit-builder): avisa quando preço ou estoque do kit mudou ao abrir,96,0,0,0,
+4802,2026-12-11,chore(deps): atualiza 5 devDependencies e mantém @eslint/js 9.39.4 (supera #4591),0,0,0,0,
+4803,2026-12-11,fix(migrations): recibos de 20261205140000 e 20261205140100 no log (destrava Static checks e migration-receipts de todas,0,0,0,0,
+4804,2026-12-11,"test(esteira): bateria SQL Bronze -> Prata -> Ouro (supera #4680, branch atualizada sobre a main)",0,0,0,0,
+4806,2026-12-11,feat(menu): links de Kits prontos e Métricas de kits no menu Admin (supera #4595),0,0,0,0,
+4807,2026-12-11,fix(quotes): prazo de produção volta do rascunho e ao reabrir o orçamento (supera #4593),0,0,0,0,
+4808,2026-12-11,feat(orcamentos): prazo de produção nas telas de leitura do orçamento e do kit,0,0,0,0,
+4812,2026-12-11,"feat(cadastros): aba Cadernos com especificação de papel, capa e encadernação (supera #4607)",0,0,0,0,
+4813,2026-12-11,fix(quotes): bloqueia envio e avanço com quantidade abaixo do mínimo do fornecedor (supera #4605),0,0,0,0,
+4817,2026-12-11,feat(cadastros): auditoria de classificação mostra as tags do catálogo,0,0,0,0,
+4819,2026-12-11,feat(categorias): painel de saúde da árvore de categorias (supera #4616),0,0,0,0,
+4821,2026-12-11,feat(seo): painel com a nota de SEO do catálogo em /admin/produtos-sem-foto (supera #4618),404,0,19,0,
+4822,2026-12-11,feat(estoque): painel de confiança do alerta de ruptura (supera #4620),394,0,0,0,
+4823,2026-12-11,feat(admin): painel de qualidade de dimensões e peso em /admin/descontinuados (supera #4627),517,9,1,0,G0164
+4828,2026-12-11,docs: recibo de aplicação — 20261205140100 (E15),0,0,0,0,
+4831,2026-12-11,fix(aprovacao): exigir a versão lida ao responder pedido de desconto (supera #4643),192,2,0,0,
+4832,2026-12-11,"feat(cnpj): aceita CNPJ alfanumérico no app, na edge e nas constraints (supera #4641)",121,23,1,0,G0374
+4833,2026-12-11,feat(catalog): categorias etapa 4 — 4.031 produtos na subcategoria final e 53 subcategorias novas (supera #4652),4254,0,0,0,
+4834,2026-12-11,fix(desconto): alçada por valor exige aprovação do coordenador (L95) — supera #4647,231,66,1,0,G0022 G0236 G0302
+4835,2026-12-11,"fix(asia): cópias ""PP"" viram pedidos de desativação para aprovação humana (supera #4653)",232,4,0,0,G0232 G0236
+4836,2026-12-11,fix(ci): destrava a main (recibos 140000/140100 + baseline de tamanho do QuoteBuilder),0,0,0,0,
+4838,2026-12-11,feat(catalogo): de-para de categoria fica com o destino mais específico e nunca rebaixa (supera #4657),301,0,0,0,
+4839,2026-12-11,"fix(catalog): ""Excluir"" produto vira pedido de desativação e banco recusa apagar produto (supera #4668)",204,4,1,0,
+4841,2026-12-11,"feat(proposta): rodapé mostra a empresa que vai faturar, escolhida no orçamento (DD-133)",349,9,2,1,
+4842,2026-12-11,fix(migrations): remove recibo duplicado de 20261205140000 no ledger,0,0,0,0,
+4851,2026-12-10,chore(ci): sincroniza .file-size-baseline.json com o estado real de main,0,0,0,0,
+4853,2026-12-10,fix(docs): funde recibo duplicado de 20261205140000 no MIGRATIONS_SYNC_LOG.md,0,0,0,0,
+4859,2026-12-10,"chore(migrations): recibo de 20261205140100 estava ""pendente"", já aplicada (E055)",0,0,0,0,
+4864,2026-12-11,feat(orcamento): aviso de validade da proposta na visualizacao (RN-05),11,0,0,0,
+4871,2026-12-11,feat(admin): liga a tela de limites de desconto no menu e na matriz RBAC,11,0,2,0,
+4874,2026-12-11,feat(audit): tela de qualidade de dimensões e peso em /admin/descontinuados,479,0,7,0,
+4882,2026-12-11,feat(orcamentos): tela de follow-ups mostra os lembretes que o cron já gerava (supersede #4755/#4512),348,0,0,0,
+4883,2026-12-11,feat(orcamentos): avisa vencimento da proposta na tela do orçamento (supersede #4760/#4519),4,0,1,0,
+4884,2026-12-11,feat(pages): tela de saúde fiscal do catálogo em /admin/saude-fiscal (supersede #4761),513,0,0,0,
+4885,2026-12-11,feat(admin): tela /admin/uso-do-catalogo mostra como a vitrine é usada (supersede #4762),526,0,2,0,
+4886,2026-12-11,feat(admin): promessas de reposição do fornecedor com datas prometidas e remarcadas (supersede #4765),582,0,0,0,
+4887,2026-12-11,feat(admin): tela /admin/diagnosticos com 30 relatórios de saúde do banco (supersede #4781),410,0,3,0,
+4888,2026-12-11,feat(kit-builder): sugestão da IA pode ser adicionada ao kit atual (supersede #4791),111,0,3,0,
+4889,2026-12-11,fix(kit-builder): trocar item do kit preserva quantidade e arte (supersede #4793),107,0,0,0,
+4890,2026-12-11,feat(quotes): orçamento reabre no primeiro passo pendente (supersede #4796),38,0,0,0,
+4891,2026-12-11,feat(magazine): revista reabre onde falta trabalho (supersede #4797),40,0,7,0,
+4892,2026-12-11,fix(quotes): prazo de produção volta do rascunho e ao reabrir o orçamento (supersede #4807),39,6,0,0,G0363
+4893,2026-12-11,fix(e2e): 21 inputs ganham rótulo acessível e 401 aceita tela de erro real (supersede #4773/#4550),23,0,0,0,
+4896,2026-12-11,fix(spot): harvest do estoque converte o retorno da importação em jsonb e registra falha no log,168,0,0,0,
+4898,2026-12-11,feat(spot): alerta no sino quando o estoque da SPOT passa de 3 h sem chegar,85,0,0,0,
+4900,2026-12-11,feat(estoque): alerta no sino quando o estoque da XBZ ou da Só Marcas passa do limite sem chegar,95,0,0,0,
+4902,2026-12-11,feat(admin): central de dados do backend (/admin/dados-backend) com 151 tabelas e views (supersede #4772/#4549),1109,0,1,0,
+4903,2026-12-11,feat(kit-builder): avisa quando preço ou estoque do kit mudou ao abrir (supersede #4800/#4585),96,0,0,0,
+4904,2026-12-11,fix(admin): liga Limites de Desconto no menu e na matriz RBAC (supersede #4750/#4487),11,0,2,0,
+4906,2026-12-11,fix(kit-builder): medida de gravação acima do limite avisa e bloqueia o orçamento (supersede #4598),156,0,4,0,
+4920,2026-12-11,[DDL] fix(seguranca): esconde o código do fornecedor de quem não tem login em v_products_public,979,0,0,0,
+4923,2026-12-11,chore(migrations): recibo E15 da 20261205140100 sem duplicar a version (supersede #4828),0,0,0,0,
+4931,2026-12-11,fix: integra 41 PRs de correcao (fix-pr*) sem perder nenhuma alteracao,10613,138,88,1,G0022 G0088 G0164 G0181 G0232 G0236 G0302 G0363 G0374
+4937,2026-12-11,feat(observabilidade): resgate do trabalho órfão da PR #4739,880,0,0,0,
+4945,2026-12-11,feat(observabilidade): resgate do trabalho órfão da PR #4728,593,0,3,0,
+4948,2026-12-11,feat(catalogo-admin): resgate do trabalho órfão da PR #4734,872,86,0,0,G0118 G0303 G0357
+4955,2026-12-11,feat(buckets-privados): resgate de trabalho órfão de outros agentes,1256,54,51,1,G0048 G0057 G0177 G0200 G0411 G0412
+4956,2026-12-11,feat(depara-cobertura): resgate de trabalho órfão de outros agentes,1623,1,3,0,
+5011,2026-12-13,chore(deps)(deps-dev): bump the development-all group across 1 directory with 9 updates,0,0,0,0,
+5012,2026-12-12,chore(deps)(deps): bump the production-minor-patch group across 1 directory with 36 updates,0,0,0,0,
+5013,2026-12-11,fix(migrations): rollback de 20261209110000 volta a ser o das 124 funcoes,24,2,4,0,
+5019,2026-12-12,Fecha o Gate 1 da main: contrato e autorização da edge run-workflow,16,2,0,0,G0390
+5030,2026-12-12,"Trem 1: consolida 10 PRs de escopo comum (front, lib, scripts, ledger)",150,0,7,0,
+5038,2026-12-12,fix(rotas): tira 9 rotas admin duplicadas e devolve 8 entradas de RBAC,46,0,0,0,
+5039,2026-12-12,"fix(e2e): assercoes de redirect aceitam /auth, a rota real dos guards",28,0,0,0,
+5040,2026-12-12,feat(menu): devolve ao menu lateral as 6 telas que ficaram inalcancaveis,19,0,1,0,
+5041,2026-12-12,fix(cnpj): cadastro de fornecedor e proposta voltam a aceitar CNPJ alfanumerico,8,0,0,0,
+5042,2026-12-12,feat: mostra o prazo de produção na tela de leitura do orçamento,8,1,0,0,
+5043,2026-12-12,fix: teste de integração da alçada de desconto passa a versão lida na decisão,5,0,0,0,
+5044,2026-12-12,feat: escolha da empresa que vai faturar na tela de leitura do orçamento (DD-133),10,0,0,0,
+5045,2026-12-12,feat: liga os diagnósticos de índice e ingestão na tela Infra do Banco,4,0,0,0,
+5046,2026-12-12,fix: nomeia os dois campos de busca sem rótulo acessível,2,0,0,0,
+5047,2026-12-12,fix: revista nova abre em Identidade para ganhar nome,7,0,0,0,
+5048,2026-12-12,chore(seguranca): declara as 2 funções dev de infra-ops no allowlist do lint 0029,0,0,0,0,
+5050,2026-12-12,fix(banco): restaura o back-link products.padronizacao_id na promoção,248,0,0,0,
+5051,2026-12-12,feat(descontos): alçada de desconto por valor (R$) no servidor,168,2,0,1,
+5052,2026-12-12,fix(log-migrations): tira conflito commitado e recibo repetido do log de migrations,0,0,0,0,
+5053,2026-12-12,"fix(segurança): visitante sem login deixa de ler código, custo e dados fiscais do fornecedor",979,0,0,0,
+5054,2026-12-12,"fix(migrations): desfaz as 14 colisões de versão, sem perder nenhuma migration",487,0,0,0,
+5055,2026-12-12,feat(estoque): alerta de estoque parado para XBZ e Só Marcas,95,0,0,0,
+5057,2026-12-12,"fix: revista recém-criada abre no passo de identidade, diagnósticos na infra e CNPJ alfanumérico no fornecedor",22,0,0,0,
+5058,2026-12-12,chore(trem7): consolida 13 PRs de front + fecha o Trem 5 (route-matrix e menu),219,2,3,0,
+5059,2026-12-12,fix(lint): zera a regressão do ratchet de eslint-disable que trava o Gate Final da main,1,1,0,0,
+5062,2026-12-12,fix(tipos): fecha os ratchets `as unknown as` e `as <Tipo>` sem tocar baseline,79,15,4,0,G0065 G0096 G0164
+5064,2026-12-12,fix(cadastros): devolve as abas Materiais ecológicos e Atributos em /admin/cadastros,16,0,0,0,
+5065,2026-12-12,fix(orçamento): contrato de alinhamento segue o campo Validade extraído,7,0,0,0,
+5066,2026-12-12,"feat(orçamento): liga Converter em pedido, Cancelar orçamento e a tela do pedido",24,0,0,0,
+5067,2026-12-12,feat(infra-ops): liga Diagnósticos e Reprocessar catálogo em /admin/infra-ops,7,0,0,0,
+5068,2026-12-12,feat(telemetry): liga Padrões de navegação e Comandos de voz em /admin/telemetria,54,0,0,0,
+5071,2026-12-12,"feat(catalog): liga ""Completar cor, capacidade e medidas pelo nome"" no painel de Qualidade",5,1,0,0,G0087
+5072,2026-12-12,feat(security): mostra as verificações step-up ao lado das tentativas bloqueadas,5,2,0,0,G0087
+5076,2026-12-12,"feat(orçamento): liga Converter em pedido, Cancelar orçamento e a tela do pedido (recria #5066)",24,0,0,0,
+5078,2026-12-12,fix(lint): zera a regressão do ratchet de eslint-disable adotando useInitialEditorStep,4,0,0,0,
+5081,2026-12-12,feat(favoritos): monta o QuickListPicker no catálogo (teste vermelho na main),15,5,0,0,G0120
+5084,2026-12-12,"feat(pages): dá rota, RBAC e menu à tela de Colaboradores (estava inalcançável)",11,0,0,0,
+5085,2026-12-12,fix(components): aceita CNPJ alfanumérico nas 4 telas de fornecedor,6,0,0,0,
+5088,2026-12-12,fix(test): destrava os 4 testes vermelhos do PackagingModal na main,31,0,0,0,
+5092,2026-12-12,fix(magazine): revista nova abre em Identidade para ganhar nome,7,0,0,0,
+5096,2026-12-12,fix(test): passa a versão lida no teste de aprovação de desconto (3 casos vermelhos na main),5,0,0,0,
+5108,2026-12-12,fix(segurança): documenta as 3 funções do portal público de aprovação na memória de allowlists,5,4,0,1,
+5139,2026-12-13,"fix(db): zera o gap de migrations pendentes (repo=3346, ledger=3357) e documenta 14 no-ops",413,327,8,0,
+5148,2026-12-12,chore(test): volta a guarda de montagem do prazo de produção e das ações do estoque,31,0,0,0,
+5152,2026-12-12,fix(ci): registra o teste da alçada de desconto no automation.config.json,0,0,0,0,
+5162,2026-12-13,[DDL] fix(db): restaura o search_path de 383 funções achatado em 12/12 e realinha o gate de orçamento,812,0,0,0,
+5190,2026-12-13,[DDL] fix(db): restaura o search_path de produto/XBZ que a 20261223130000 nao alcanca,25,0,0,0,
+5202,2026-12-13,"fix(test): destrava os 9 testes P0 vermelhos (copy de login, testids reais, espera e rota protegida)",37,0,6,0,
+5210,2026-12-13,fix(test): destrava o E2E Stock Matrix (E80) — baseline de rAF e alvo antes do Switch,24,0,0,0,
+5216,2026-12-13,feat(quotes): liga a visão Kanban de orçamentos (duas telas estavam inacessíveis),29,0,0,0,
+5219,2026-12-13,fix(kit): duplicar kit passa pela validação do servidor,16,0,0,0,
+5220,2026-12-13,"fix(kit): miniatura de arte salva volta a aparecer, com URL assinada",19,0,0,0,
+5228,2026-12-13,feat(pages): revista pública retoma marcadores e última página entre aparelhos,70,0,1,0,
+5231,2026-12-13,feat(components): cores e atributos da categoria no diálogo de edição,86,0,1,0,
+5233,2026-12-13,"feat(components): tela de carregamento no boot, em vez de tela preta",96,0,1,0,
+5237,2026-12-13,feat(security): valida RLS das tabelas críticas no boot da aplicação,112,0,1,0,
+5238,2026-12-13,feat(auth): mede a hidratação de perfil e papéis e avisa quando fica lenta,139,0,1,0,
+5240,2026-12-13,"feat(security): diálogos de MFA com timeout, retry e erro certo por tipo",220,0,1,0,
+5247,2026-12-13,feat(auth): valida as políticas de RLS no boot do app,16,9,0,0,G0418
+5250,2026-12-13,feat(auth): liga as métricas de hidratação do login,25,4,0,0,
+5252,2026-12-13,feat(security): MFA passa pelo wrapper resiliente safeMfaCall,81,19,0,0,G0009 G0418
+5325,2026-12-13,"[DDL] fix(db): ingestão e estoque da Asia por Bronze, Prata e Ouro (bloco 1.5, 20261220193000)",495,0,0,0,
+5329,2026-12-13,"fix(migrations): 3 migrations pendentes deixam de falhar ao aplicar (mockups, preço SPOT, view de embalagem)",3,0,0,0,
+5330,2026-12-13,[DDL] fix(stock): selo de frescor do estoque lê o Ouro e não o Bronze (Medallion 1.4),162,0,0,0,
+5337,2026-12-13,fix(ci): catálogo Supabase cobre as 29 referências novas da main (Gate 1),0,0,0,0,
+5343,2026-12-13,fix(e2e): teste de logout encerra só a própria sessão e para de derrubar o smoke,4,0,0,0,
+5390,2026-12-13,"fix(medallion): 185000 grava só as 4 funções ainda regredidas, sem desfazer a 1.3",0,0,0,0,
+5396,2026-12-13,feat(medallion): 4.3 selo Vídeo no card do catálogo,41,1,0,0,
+5397,2026-12-14,fix(db): Medallion 4.2b e 4.2c — anon sem giro de estoque; security_barrier nas views públicas,19,0,0,0,
+5399,2026-12-14,feat(db): recupera seed da personalizacao por grupo (Vision360),151,0,0,0,
+5400,2026-12-14,fix(db): supervisor deixa de passar como admin em is_admin() e nas policies de user_roles,244,0,0,0,G0104
+5412,2026-12-14,feat(quotes): cron expira pedidos de desconto vencidos (status expired era código morto),147,0,0,0,
+5413,2026-12-14,fix(seguranca): reaplica lockdown das 33 RPCs internas da esteira (regressao do pg_default_acl),96,0,0,0,
+5415,2026-12-14,fix(seguranca): views de custo e de saude exigem supervisor ou acima,55,0,0,0,
+5419,2026-12-14,"feat(db): seed da personalizacao por grupo (Vision360) chega ao banco, com recibo real",151,0,0,0,
+5431,2026-12-14,fix(ci): @eslint/js volta para a linha 9 e destrava o npm ci,0,0,0,0,
+5436,2026-12-26,chore(ci)(deps): bump github/codeql-action/upload-sarif from 4.39.5 to 4.39.6,1,1,0,0,
+5445,2026-12-16,fix(db): torna idempotentes 45 migrations antigas que abortavam em banco limpo,395,327,8,0,G0206 G0227
+5447,2026-12-16,fix(db): declara public.products.slug na cadeia de migrations (destrava replay/Supabase Preview),25,0,0,0,
+5453,2026-12-16,[DDL] fix(esteira): janela de leitura do harvest SPOT de 60 para 90 min (coleta falhava em ~58% das horas),15,0,0,0,
+5455,2026-12-16,fix(ledger): registra a 20261223150000 como remote_only conhecida (destrava o Ledger parity do Gate E40),0,0,0,0,
+5458,2026-12-16,feat(integracao): receptor do barramento de eventos do ecossistema,1936,29,0,0,
+5459,2026-12-16,[DDL] fix(rls): consolida INSERT de password_reset_requests e regenera o baseline de policies (destrava o Gate 1.13),27,0,0,0,
+5461,2026-12-15,fix(ci): destrava o Gate 1.13 — baseline assinado volta a ser a referência (repo inteiro vermelho),2,0,0,0,
+5465,2026-12-16,[DDL] fix(cron): três rotinas que falhavam em toda execução voltam a funcionar,23,0,0,0,
+5467,2026-12-16,"fix(ci): destrava o Gate 1 - baseline assinada, snapshot de crons e teste live do monitor",83,0,0,0,
+5468,2026-12-16,fix(ledger): allowlist da 20261223150000 destrava o Ledger parity do Gate E40,0,0,0,0,
+5469,2026-12-16,fix(gate-1.13): baseline de policies da main atualizada (1039 -> 1142),0,0,0,0,
+5472,2026-12-17,chore(schema-snapshot): snapshot semanal 2026-W51,158367,64277,36,0,
+5474,2026-12-16,fix(deps): semver corrigido destrava a auditoria de dependências,0,0,0,0,
+5477,2026-12-16,fix(db): devolver GRANT SELECT a authenticated em estoque e fornecedores,8,1,0,0,G0236
+5478,2026-12-17,docs: recibo de aplicação — 20261225120000 (E15),0,0,0,0,
+5479,2026-12-17,docs: recibo de aplicação — 20261224232000 (E15),0,0,0,0,
+5482,2026-12-17,docs: recibo de aplicação — 20261225150000 (E15),0,0,0,0,
+5483,2026-12-17,docs: recibo de aplicação — 20261225140000 (E15),0,0,0,0,
+5488,2026-12-17,docs: recibo de aplicação — 20261225210000 (E15),0,0,0,0,
+5490,2026-12-17,docs: recibo de aplicação — 20261225180000 (E15),0,0,0,0,
+5492,2026-12-17,docs: recibo de aplicação — 20261225170000 (E15),0,0,0,0,
+5493,2026-12-17,docs: recibo de aplicação — 20261225190000 (E15),0,0,0,0,
+5497,2026-12-18,docs: recibo de aplicação — 20261225200000 (E15),0,0,0,0,
+5500,2026-12-18,docs: recibo de aplicação — 20261225220000 (E15),0,0,0,0,
+5501,2026-12-18,docs: recibo de aplicação — 20261225230000 (E15),0,0,0,0,
+5504,2026-12-18,docs: recibo de aplicação — 20261226000100 (E15),0,0,0,0,
+5505,2026-12-18,docs: recibo de aplicação — 20261226010000 (E15),0,0,0,0,
+5507,2026-12-18,docs: recibo de aplicação — 20261226020100 (E15),0,0,0,0,
+5509,2026-12-18,docs: recibo de aplicação — 20261226030000 (E15),0,0,0,0,
+5513,2026-12-18,docs: recibo de aplicação — 20261226040000 (E15),0,0,0,0,
+5515,2026-12-18,docs: recibo de aplicação — 20261226050000 (E15),0,0,0,0,
+5516,2026-12-18,docs: recibo de aplicação — 20261226060000 (E15),0,0,0,0,
+5518,2026-12-25,fix(db): corrige rotina agendada que falha 100% e leitura SPOT que estoura por timeout,94,0,0,0,
+5519,2026-12-17,feat(integracao): receptor do barramento de eventos do ecossistema,1936,29,0,0,G0189 G0232
+5520,2026-12-18,fix(db): migrations antigas passam em banco limpo sem perder o corpo original,2331,356,8,0,G0232
+5521,2026-12-16,"feat(produto): foto da área de gravação nas posições do fornecedor, na cor escolhida",334,2,0,0,
+5525,2026-12-18,fix(authorize): rankOf local sombreava o SSOT e virava recursao infinita,0,0,0,0,
+5528,2026-12-25,infra(ci): liga as 10 suítes SQL de tests/sql ao gate de deploy,20,0,0,0,
+5531,2026-12-18,docs: recibo de aplicação — 20261226070000 (E15),0,0,0,0,
+5532,2026-12-18,feat(admin): item de menu para Badges de Inteligência,9,0,0,0,
+5533,2026-12-18,feat(admin): Conexões leva à tela de status da sincronização,10,0,0,0,
+5535,2026-12-24,fix(quotes): tela do orçamento usa os módulos extraídos em vez das cópias inline,0,0,0,0,
+5537,2026-12-18,feat(produto): recupera a foto da área de gravação no produto e no simulador (perdida nas #5521/#5523/#5530),445,0,0,0,
+5539,2026-12-17,chore(db): consolida os 19 recibos E15 pendentes no registro de migrations,0,0,0,0,
+5540,2026-12-17,fix(ci): teste LIVE da ci-vitality-monitor destrava o gate de cobertura,3,0,0,0,
+5542,2026-12-18,"fix(pages): sidebar pré-carrega a tela de Conexões, não a de status",8,0,0,0,
+5543,2026-12-17,chore(docs): dossiê de disposição das 61 branches e 42 PRs abertas,248,0,0,0,
+5544,2026-12-24,fix(db): 16 policies de tabela viva deixam de reavaliar auth.uid() por linha,69,0,0,0,
+5545,2026-12-23,fix(test): suites SQL de transição e desconto medem a regra real de produção,44,0,0,0,
+5547,2026-12-17,fix(seo): painel de auditoria lê a fonte viva em vez da tabela arquivada,79,7,0,0,G0164
+5548,2026-12-24,fix(test): mocka Nível 0 em useSimilarProducts — 6 de 7 testes falhavam,0,0,0,0,
+5549,2026-12-25,fix(db): corrige a função de colaboradores do DP para o schema real do banco,5,0,0,0,
+5550,2026-12-18,fix(ci): cria o teste live que faltava para ci-vitality-monitor,3,0,0,0,
+5551,2026-12-24,fix(components): coluna de cargo deixa de esconder a queda da ponte do RH,43,38,0,0,G0011 G0283
+5553,2026-12-24,chore(test): alinha snapshot do NegotiationMarkupCard ao Radix slider 1.6.4,0,0,0,0,
+5554,2026-12-17,docs(governance): registra o conflito entre #5520 e #5549 no arquivo do DP,1,0,0,0,
+5555,2026-12-17,fix(security): versão legada de 19 dígitos deixa de anular a tolerância do gate,1,0,0,0,
+5556,2026-12-18,fix(db): GRANT SELECT devolve fornecedores e historico de estoque ao vendedor,8,1,0,0,G0236
+5557,2026-12-17,fix(db): 3 rotinas agendadas que falham em 100% das execucoes voltam a funcionar,23,0,0,0,
+5558,2026-12-17,fix(db): janela da coleta de estoque SPOT sobe de 60 para 90 min,15,0,0,0,
+5559,2026-12-23,fix(db): declara na cadeia as 21 colunas de products que nunca nasceram de migration,25,0,0,0,
+5560,2026-12-26,fix(e2e): ativa os 12 fluxos P0 de degradação contra o código real,61,0,0,0,
+5561,2026-12-25,"feat(seguranca): supervisor+ passa a exigir MFA (aal2) no servidor, com excecao auditavel",162,8,0,1,G0051 G0440
+5564,2026-12-17,fix(produtos): bounds-check nas fotos de area de gravacao (destrava #5537),443,0,0,0,
+5565,2026-12-25,fix(escopo): tira da #5560 a migration de MFA que pertence a #5561,240,1,3,0,G0394
+5572,2026-12-18,feat(produto): recupera a foto da area de gravacao no produto e no simulador (#5537),441,2,0,0,
+5573,2026-12-26,"feat(admin): menu, Conexões, prefetch e cargo do RH + rankOf sem recursão (5 PRs)",49,38,0,0,G0011 G0283
+5576,2026-12-24,feat(produto): recupera a foto da area de gravacao no produto e no simulador (#5537),444,3,0,0,G0119
+5578,2026-12-25,fix(db): migrations antigas passam em banco limpo sem perder o corpo original,2331,356,8,0,G0206 G0227 G0232
+5579,2026-12-24,fix(test): destrava os 2 testes P0 do catálogo que nunca passaram desde a #5249,0,0,0,0,
+5581,2026-12-25,fix(admin): tira da Central de dados as 5 tabelas que foram arquivadas,0,0,0,0,
+5582,2026-12-24,fix(db): portal de aprovação e sitemap voltam a responder sem login,25,0,0,0,
+5583,2026-12-25,"fix(ux): prefetch aquece o chunk certo, botão de preview e página de status saem do limbo",5,4,0,0,
+5584,2026-12-25,docs(audit): inventário dos órfãos do banco com a decisão de cada um,516,0,0,0,
+5585,2026-12-25,feat(pages): tela do portão de publicação mostra o produto que está esperando foto ou preço,214,0,0,0,
+5586,2026-12-24,fix(db): modelos de notificação voltam de archive e o template_code da edge deixa de falhar,28,0,0,0,
+5587,2026-12-25,fix(fab): botão flutuante leva o produto da PDP para o orçamento,84,17,0,0,G0121 G0285
+5588,2026-12-25,"fix(edge): recupera a contract-check, que a #5260 renomeou e nunca criou",50,1,0,0,
+5589,2026-12-25,"feat(bi): liga a secao de oportunidades perdidas, a unica das 7 sem tela",105,0,0,0,
+5590,2026-12-26,fix(kit-builder): medida estimada ganha rótulo próprio e marca o card,36,27,0,0,G0168 G0284 G0336
+5591,2026-12-26,infra(ci): concurrency por job no Deploy Gates para a fila voltar a andar,181,19,0,0,
+5592,2026-12-25,feat(colecoes): entrega o compartilhamento publico que estava pela metade,352,0,2,48,
+5593,2026-12-25,chore(db): harness local que prova se a cadeia de migrations reconstrói o banco,451,0,0,0,
+5594,2026-12-24,fix(test): login do E2E tolera 5xx do gateway de auth,13,0,0,0,
+5595,2026-12-26,test(magicup): resgata o teste de tempo de vida da busca que ficou so na branch,39,0,0,0,
+5596,2026-12-24,fix(db): resgata e completa as 22 colunas de products do Copilot (destrava o Supabase Preview),28,1,0,0,G0227
+5598,2026-12-24,fix(crm): expert-chat deixa de filtrar companies por owner_id,105,0,0,0,
+5599,2026-12-25,feat(kit): link público do kit por token fecha o ciclo de kit_share_tokens,490,2,1,0,
+5601,2026-12-24,fix(security): consolida o INSERT de password_reset_requests numa policy só,14,0,0,0,
+5602,2026-12-25,fix(db): três rotinas agendadas que falham em toda execução voltam a funcionar,23,0,0,0,
+5603,2026-12-25,fix(db): janela de leitura do harvest SPOT de 60 para 90 min para o alerta parar de piscar,15,0,0,0,
+5606,2026-12-25,feat(edge-fn): gate de órfãos entre supabase/functions e produção,40,0,0,0,
+5607,2026-12-25,fix(ci): deploy de edge function deixa de cancelar o da função anterior,1,1,0,0,
+5608,2026-12-25,fix(db): número de pedido deixa de travar a criação de pedidos,24,1,0,0,G0236
+5609,2026-12-25,chore(db): catalogar as 5 funções de gatilho órfãs que faltavam,65,4,0,0,G0236
+5611,2026-12-25,chore(schema-snapshot): snapshot semanal 2026-W52,159735,63672,36,0,
+5612,2026-12-26,chore(ci): métricas semanais 2026-W52,57,53,4,0,
+5613,2026-12-23,chore: ratchet semanal — baselines melhoradas,0,0,0,0,
+5614,2026-12-26,chore(ci)(deps): bump github/codeql-action/init from 4.39.6 to 4.39.7,1,1,0,0,
+5616,2026-12-26,chore(ci)(deps): bump github/codeql-action/analyze from 4.39.6 to 4.39.7,1,1,0,0,
+5618,2026-12-23,chore(deps)(deps-dev): bump the development-all group with 9 updates,0,0,0,0,
+5622,2026-12-23,docs: recibo de aplicação — 20261226090000 (E15),0,0,0,0,
+5623,2026-12-22,feat(crm): orçamento vai só para o Promo Champions (Bitrix24 sai da tela),55,9,9,0,G0083 G0084
+5626,2026-12-25,feat(orcamento): orçamento enviado ao Champions leva o contato do Singu,8,2,0,6,G0190 G0294
+5627,2026-12-23,docs: recibo de aplicação — 20261226080000 (E15),0,0,0,0,
+5628,2026-12-22,feat(crm): envia orçamento ao CRM interno como substituto do Bitrix24,2097,20,16,2,G0062
+5629,2026-12-22,fix(test): destrava os 2 P0 do catálogo e o FAB leva o produto ao orçamento (resgate da #5579),82,8,0,0,G0416
+5632,2026-12-24,fix(security): fecha os ERROR do Supabase Linter e revisa as views com definer intencional,45,0,0,0,
+5633,2026-12-23,docs: recibo de aplicação — 20261226100000 (E15),0,0,0,0,
+5634,2026-12-26,fix(audit): scan de credenciais reconhece handler nomeado e baseline zera,39,27,0,0,G0245 G0290
+5635,2026-12-22,chore(bitrix): remove código morto de sincronização com o Bitrix24,19,16,0,0,G0298
+5636,2026-12-26,fix(test): login do E2E tenta 2ª vez só quando o gateway de auth devolve 5xx,13,0,0,0,
+5637,2026-12-25,"fix(catalogo): exibe ""Sob consulta"" quando o produto não tem preço",118,39,0,0,G0106 G0133 G0291
+5639,2026-12-22,feat(conexoes): tipo promo_champions no testador e aba Promo Champions,217,1,19,0,G0017
+5640,2026-12-24,fix(storage): arte de personalização só legível pelo próprio dono (#4584),44,0,4,0,G0610
+5642,2026-12-24,feat(orcamento): malha de eventos e registro de envio do orçamento ao cliente (E103),5822,84,3,0,G0261
+5648,2026-12-23,fix(catalogo): resgate da #5629 — P0 do catálogo destrava as PRs com src/,105,8,0,0,
+5651,2026-12-24,fix(security): fecha as 2 cópias de rollback e a view de saúde do aviso do Supabase,32,0,0,0,
+5654,2026-12-22,chore(bitrix): remove codigo morto e move transicao para sent ao Promo Champions,198,4,0,1,G0083
+5658,2026-12-23,"chore(bitrix): remover Bitrix24 do código, admin e CSP (E3/E4/E5)",47,22,0,0,
+5659,2026-12-23,fix(e2e): P0 valida detalhe do produto por ?pid= em /produtos,5,1,0,0,
+5661,2026-12-25,chore(deps)(deps-dev): bump the development-all group across 1 directory with 10 updates,0,0,0,0,
+5662,2026-12-26,docs: recibo de aplicação — 20261227130000 (E15),0,0,0,0,
+5667,2026-12-26,fix(ci): serializa o Gate 3 na conta — login E2E concorrente revogava a sessão,2,1,0,0,
+5668,2026-12-23,feat(bitrix): tira o Bitrix24 das telas e do testador de conexoes e preserva o Promo Champions (resgate da #5658),78,41,7,0,G0056 G0058 G0157 G0291 G0333
+5669,2026-12-24,"fix(edge-fn): recupera a contract-check, que a #5260 renomeou e nunca criou",53,0,0,0,
+5670,2026-12-25,feat(kit): link público do kit por token fecha o ciclo de kit_share_tokens,468,2,1,0,
+5671,2026-12-24,fix(crm): declara /crm/negocios no RBAC e destrava o teste de cobertura,9,2,0,0,
+5672,2026-12-24,fix(security): arte de personalização só legível pelo próprio dono,45,0,4,0,
+5675,2026-12-24,feat: barramento de eventos do orcamento e registro de envio ao cliente,5822,84,3,0,G0261
+5676,2026-12-24,fix(security): fecha os ERROR do Supabase Linter nas views e nos backups,37,0,0,0,
+5677,2026-12-23,fix(security): tira a view de saude do alcance da API (resgate da #5651),78,0,0,0,
+5678,2026-12-24,fix(security): consolida o INSERT de password_reset_requests numa policy so,18,0,0,0,
+5679,2026-12-24,fix(db): recria as 22 colunas de products que nunca nasceram de migration,7,1,0,0,G0227
+5680,2026-12-24,fix(db): modelos de notificacao voltam de archive e o template_code deixa de falhar,32,0,0,0,
+5681,2026-12-24,fix(db): 16 policies de tabela viva deixam de reavaliar auth.uid() por linha,73,0,0,0,
+5682,2026-12-24,fix(db): portal de aprovacao e sitemap voltam a responder sem login,29,0,0,0,
+5683,2026-12-23,chore(csp): remove origens bitrix24 do CSP de produção,3,2,0,0,
+5684,2026-12-25,fix(db): rotinas agendadas que falham 100% e janela de leitura da SPOT,38,0,0,0,
+5686,2026-12-23,chore(config): remove secrets e UI do Bitrix24 (etapa E3),28,19,0,0,G0089 G0318 G0319 G0320
+5687,2026-12-26,fix(ux): pre-carregamento de rota aquece a tela certa,10,5,0,0,G0418
+5690,2026-12-25,fix(ux): barra de ações do catálogo quebra linha em vez de sair da tela,11,9,1,0,G0122
+5691,2026-12-25,feat(security): trava AAL2 para supervisor + suite da fila de retry de webhook,321,2,19,0,G0394
+5693,2026-12-25,"docs: registro do conflito MFA AAL2 entre as PRs 5560, 5561 e 5565",3,1,2,0,
+5694,2026-12-25,fix(migrations): correcao de replay idempotente em 45 migrations (resgate da #5578),2334,356,11,0,G0206 G0227
+5695,2026-12-26,test(e2e): espera o catalogo assentar antes de exigir o checkbox de categoria,2,1,0,0,
+5696,2026-12-26,fix(quotes): botao flutuante de orcamento le o produto da URL,11,10,0,0,G0056
+5697,2026-12-26,test(e2e): isola o modo de visualizacao do catalogo entre specs,19,7,7,0,G0291 G0333
+5698,2026-12-24,chore(migrations): registra recibo das migrations do CRM proprio aplicadas fora do E15,0,0,0,0,
+5699,2026-12-24,feat(bitrix): tira o Bitrix24 das telas de configuracao e da CSP (E3/E4),48,24,0,0,G0058 G0157
+5700,2026-12-24,chore(bitrix): congela escrita das tabelas bitrix_* e fecha policy FOR ALL aberta (E6),40,0,0,0,
+5701,2026-12-25,fix(security): payload inválido não derruba o registro de tentativas de login,24,17,0,0,G0184 G0390
+5702,2026-12-23,"feat(produto): foto da area de gravacao nas posicoes do fornecedor, na cor escolhida",441,2,0,0,
+5703,2026-12-25,feat(services): resolver categoria do webhook sem depender do Bitrix,138,0,0,1,
+5704,2026-12-23,feat(integracao): receptor do barramento de eventos do ecossistema (eventos-inbox),1936,29,0,0,G0189 G0232
+5705,2026-12-25,fix(security): arquivo renomeado para .png deixa de passar nos uploads de imagem,143,44,0,0,G0166 G0291 G0346 G0390
+5707,2026-12-23,fix(cron): tres rotinas que falhavam em toda execucao voltam a funcionar,23,0,0,0,
+5708,2026-12-25,fix(lint): destrava o gate de ESLint baseline na main (1 linha),1,1,0,0,
+5709,2026-12-23,fix(migrations): normaliza ACL antes do post-check para o bootstrap nao abortar,395,327,8,0,
+5710,2026-12-24,feat(integracao): receptor do barramento de eventos + bootstrap idempotente (superset consolidado),2331,356,8,0,G0189 G0232
+5711,2026-12-23,chore(bitrix): remove secrets e UI do Bitrix24 na tela de Conexoes (E3/E4),28,19,0,0,G0089 G0318 G0319 G0320 G0390
+5712,2026-12-23,chore(csp): remove origens bitrix24 do CSP de producao,3,2,0,0,
+5713,2026-12-24,chore(config): remove a aba Bitrix24 de Conexoes e declara /crm/negocios na matriz RBAC,45,27,0,0,G0089 G0139 G0318 G0319 G0320
+5714,2026-12-23,fix(db): devolve GRANT SELECT a authenticated em estoque e fornecedores (6 telas quebradas),8,1,0,0,G0236
+5715,2026-12-23,fix(esteira): janela de leitura do harvest SPOT de 60 para 90 min (38 coletas com erro/dia),15,0,0,0,
+5716,2026-12-24,feat(bitrix): fecha a E3/E4 resgatando a aba e os filtros da #5686,56,30,0,0,G0320
+5717,2026-12-24,fix(rls): consolida o INSERT de password_reset_requests e remove a policy permissiva,14,0,0,0,
+5718,2026-12-23,fix(seo): painel de auditoria le a fonte viva em vez da tabela materializada,79,7,0,0,G0164
+5719,2026-12-23,fix(e2e): P0 valida detalhe do produto por ?pid= em /produto,5,1,0,0,
+5720,2026-12-24,fix(deps): semver corrigido destrava a auditoria de dependencias,0,0,0,0,
+5721,2026-12-23,chore(db): consolida os recibos E15 pendentes no registro de migrations,0,0,0,0,
+5722,2026-12-23,fix(db): alinha colunas de products no replay do catalogo,25,0,0,0,
+5723,2026-12-23,feat(crm): cotacao passa a sincronizar com o CRM nativo em vez do Bitrix (Promo Champions),55,9,9,0,G0083 G0084
+5724,2026-12-25,chore(ci): junta quatro suites num job so e para o p0-suites de empilhar,37,20,0,0,G0243
+5725,2026-12-24,"chore(bitrix): descomissiona Bitrix24 nas Conexoes, nas edges e no CSP (E3/E4/E5, superset)",78,41,7,0,
+5726,2026-12-23,fix(p0): clique real no catalogo — QuickQuoteFAB com productId e filtros alcancaveis na tela,105,8,0,0,
+5727,2026-12-24,fix(db): resgata a migration da #5559 — 21 colunas de products que nunca nasceram,25,0,0,0,
+5728,2026-12-23,feat(produto): foto da area de gravacao nas posicoes do fornecedor e no simulador,445,0,0,0,
+5729,2026-12-24,fix(db): resgata da #5558 a janela de 90 min do harvest de estoque SPOT,15,0,0,0,
+5730,2026-12-25,fix(auth): ajusta a identificação de origem no login,59,0,0,0,
+5731,2026-12-24,feat(produtos): foto da area de gravacao na PDP e no simulador (resgate da #5728),445,0,0,0,
+5732,2026-12-23,feat(produto): recupera a foto da area de gravacao no produto e no simulador (resgate #5572 + #5564),443,0,0,0,
+5733,2026-12-23,fix(db): GRANT SELECT em estoque e fornecedores para authenticated,8,1,0,0,G0236
+5734,2026-12-26,chore(deps): atualiza 7 dependencias de desenvolvimento (resgate #5618),1,1,0,0,
+5735,2026-12-24,chore(bitrix): E6 congela escrita das bitrix_* e fecha policy FOR ALL aberta (com rollback),75,12,0,0,G0236
+5736,2026-12-25,fix(db): colunas de products no replay do catalogo (timestamp novo + rollback guardado),51,1,0,0,G0236
+5737,2026-12-25,fix(rotinas): recupera itens vivos da #5707 — dead letters e CI_VITALITY_SECRET,48,0,0,0,
+5738,2026-12-25,chore(migrations): GRANT SELECT em estoque/fornecedores — libera o timestamp 20261227140000,13,1,0,0,G0236
+5739,2026-12-24,docs(conflitos): registra no ledger os merges semanticos das minhas PRs (destrava E188),4,0,0,0,
+5740,2026-12-24,chore(config): descomissiona o Bitrix24 (E3/E4/E6) e fecha as lacunas do CRM proprio,98,53,7,0,G0056 G0058 G0139 G0157 G0291 G0333 G0390
+5741,2026-12-25,test(e2e): isola o registro de login nos testes,4,0,0,0,
+5742,2026-12-25,resgate: WIP on copilot/fix-expert-chat-owner-id-181218-0820: cfa04a4269 fix(crm): expert-chat dei,115,1,0,0,
+5744,2026-12-24,chore(config): descomissiona o Bitrix24 (E3/E4/E6) e fecha as lacunas do CRM proprio,175,65,7,1,G0139 G0236 G0333 G0390
+5745,2026-12-25,fix(migrations): remove uma das duas copias da migration de products na #5736,26,1,0,0,G0236
+5746,2026-12-25,fix(rls): remove a policy INSERT insegura de password_reset_requests (resgate #5717),14,0,0,0,
+5747,2026-12-25,fix: arte da personalizacao no path por dono com edge function,48,0,4,0,G0441
+5748,2026-12-25,fix: fecha falhas do linter e do aviso de seguranca do Supabase,81,0,0,0,
+5749,2026-12-25,fix(db): linter de views e backups do Supabase com grant de service_role,78,0,0,0,
+5750,2026-12-24,chore(db): congela tabelas do Bitrix com rollback,75,12,0,0,G0236
+5751,2026-12-25,fix(security): arte de personalizacao legivel apenas pelo dono,45,0,4,0,G0441
+5752,2026-12-24,feat(integracao): receptor do barramento de eventos do ecossistema,1936,29,0,0,
+5753,2026-12-25,fix(db): devolve GRANT SELECT a authenticated em estoque e fornecedores,8,1,0,0,G0236
+5754,2026-12-25,fix(db): janela de 90 min do harvest de estoque SPOT,15,0,0,0,
+5755,2026-12-24,fix(db): modelos de notificacao voltam de archive e template_code deixa de falhar,28,0,0,0,
+5756,2026-12-24,fix(db): portal de aprovacao e sitemap voltam a responder sem login,25,0,0,0,
+5757,2026-12-24,fix(db): 16 policies de tabela viva deixam de reavaliar auth.uid() por linha,69,0,0,0,
+5758,2026-12-25,fix(db): torna idempotentes 45 migrations antigas que abortavam em banco limpo,395,327,8,0,
+5759,2026-12-25,feat: barramento de eventos e registro de envio do orcamento,5822,84,3,0,G0261
+5760,2026-12-24,feat(produto): foto da area de gravacao no produto e no simulador,443,0,0,0,
+5761,2026-12-25,"fix(db): portal do orcamento, notificacoes e perf de RLS voltam a funcionar",126,0,0,0,
+5763,2026-12-25,"feat(crm): negócio aberto direto no funil, sem orçamento",461,2,0,0,
+5764,2026-12-25,fix(ci): destrava o Gate 1.9 da #5744 — ratchet de file-size com as rotas do CRM,175,65,7,1,G0056 G0058 G0139 G0157 G0236 G0291 G0333 G0390
+5766,2026-12-25,fix(ci): catálogo aceita literal com cast e registra as relações que o parser escondia,2,0,0,2,G0274
+5767,2026-12-25,docs(bitrix): atualiza o plano E1-E8 com o que foi medido em 24/12,27,27,0,0,
+5768,2026-12-24,fix(e055): registra 16 recibos retroativos e destrava o gate de migrations,0,0,0,0,
+5769,2026-12-25,"fix(banco): faixa de preco do site passa a usar o preco do brinde, nunca R$ 0,00",52,0,0,0,
+5770,2026-12-25,fix(db): resgata as 22 colunas de products sem colisão de versão (destrava o Supabase Preview),25,0,0,0,
+5771,2026-12-25,docs(migrations): registro das 5 aplicadas em produção que deixavam a main vermelha,0,0,0,0,
+5772,2026-12-25,fix(edge): destrava o Gate 1.3 do resgate do expert-chat (users do CRM no catálogo),115,1,0,0,
+5773,2026-12-25,fix(eventos): destrava o Gate 1.3 do receptor do barramento (RPCs ainda nao aplicadas),2334,356,11,0,G0206 G0227 G0232
+5774,2026-12-25,docs: roteiro da migração de formato das chaves do Supabase,39,0,0,0,
+5775,2026-12-25,"ci(deploy-gates): reconecta suites orfas (hooks, price, cloud) ao gate e arquiva teste do bridge morto",85,7,0,0,G0238
+5777,2026-12-25,ci(deploy-gates): lighthouse deixa de gastar runner em PR docs-only,2,1,0,0,
+5779,2026-12-25,fix(ledger): traz a #5728 para cima da main resolvendo o conflito do ledger,445,0,0,0,
+5780,2026-12-25,ci(deploy-gates): static-checks deixa de abrir um 5o workflow por PR,77,18,0,0,G0238
+5781,2026-12-25,fix(ci): gate de recibos deixa de usar o nome da migration como data de aplicação,193,0,0,0,
+5782,2026-12-25,fix(cron): resgata da #5707 as tres rotinas que falhavam em toda execucao,29,1,0,0,G0236
+5783,2026-12-25,fix: resgata 9 migrations de producao perdidas em PRs fechadas sem merge,306,0,0,0,
+5786,2026-12-26,docs: recibo de aplicação — 20261223110000 (E15),0,0,0,0,
+5787,2026-12-25,feat(config): remove a integracao Bitrix24 da aplicacao (resgate da #5744),24,0,0,0,
+5788,2026-12-25,fix(gates): Gate 1.3 nao reprova mais docs/coordenacao,1,1,0,0,G0274
+5789,2026-12-26,chore(migrations): recupera 13 linhas do ledger da PR #5768,0,0,0,0,
+5790,2026-12-25,chore(config): declara eventos-inbox/eventos-despachante no manifest e documenta PROMO_EVENTOS_*,2716,0,0,0,
+5791,2026-12-25,fix(edge-fn): recria a edge contract-check que ficou fantasma na main,50,0,0,0,
+5792,2026-12-25,chore(bitrix): bitrix sai das telas de configuracao e do CSP (E3/E4),1,0,0,0,
+5793,2026-12-25,"ci(deploy-gates): static-checks rodam no Gate 1, nao num 2o workflow",56,12,0,0,G0238
+5794,2026-12-25,feat(eventos): adota o barramento promo-tarefas na versao 0.20.1 (resgate das #5694/#5773),444,0,0,0,
+5795,2026-12-25,chore(bitrix): bitrix sai das telas de configuracao e do CSP (E3/E4),14,13,0,0,
+5796,2026-12-25,"feat(eventos): traz o kit promo-tarefas completo - acessos, eventos, tarefas e chaves (resgate #5694/#5773)",3195,0,2,0,
+5797,2026-12-25,docs(bitrix): E3/E4 feitos e E5 confirmado completo na main,13,13,0,0,
+5798,2026-12-26,fix(expert-chat): resolve vendedor do CRM pelo vinculo canonico (resgate #5742/#5772),105,0,0,0,
+5799,2026-12-25,"feat(webhook): resgata E8 - resolve categoria sem Bitrix, sobre a main atual",138,0,0,1,
+5800,2026-12-25,feat(crm): resgata negocio sem orcamento - fecha a substituicao do Bitrix,461,2,0,0,
+5801,2026-12-25,fix(db): resgata 9 migrations de producao - inclui E6 do Bitrix,306,0,0,0,
+5802,2026-12-26,fix(migrations): resgata as 45 migrations idempotentes da #5578,395,327,8,0,G0206 G0227
+5803,2026-12-25,fix(ci): registra os 2 scripts novos no automation.config.json,5822,84,3,0,G0261
+5804,2026-12-25,feat(simulador): cartão de sugestão complementar leva ao catálogo,84,0,0,0,
+5805,2026-12-25,docs: resgata registro do conflito MFA AAL2 (#5693) sobre a main,4,2,2,0,
+5806,2026-12-25,fix(produtos): resgata foto da area de gravacao (#5779/#5728) sobre a main,447,0,2,0,
+5807,2026-12-25,fix(p0): resgata suite SQL da fila de webhooks e specs P0 (#5565) sobre a main,238,0,3,0,
+5808,2026-12-25,fix(ux): resgata prefetch do chunk certo (#5583) sobre a main,6,5,0,0,G0418
+5809,2026-12-25,fix(rotinas): resgata itens vivos da #5707 (#5737) sobre a main,48,0,0,0,
+5810,2026-12-25,fix(cron): resgata as tres rotinas da #5707 (#5782) sobre a main,29,1,0,0,G0236
+5811,2026-12-25,feat(eventos): resgata o barramento de eventos e envio de orcamento (#5759) sobre a main,5822,84,3,0,G0261
+5812,2026-12-25,"test(e2e): prova logada em produção da Configuração por categoria, com MFA via TOTP",44,25,0,0,G0240 G0390 G0394
+5813,2026-12-26,feat(kit): liga o link publico do kit e resgata a feature da 5670,28,21,0,0,G0179 G0344 G0371
+5815,2026-12-25,feat(colecoes): entrega o compartilhamento publico de colecao da 5592,298,2,2,48,G0128
+5816,2026-12-26,feat(security): entrega a tela de pendencias de MFA (resgate da 5561),180,9,0,0,G0051 G0139 G0440
+5817,2026-12-26,fix(catalogo): exibe Sob consulta quando o produto nao tem preco (resgate da 5637),118,39,0,0,G0106 G0133 G0291
+5818,2026-12-26,fix(db): consolida as 8 migrations de pendencias do Supabase (resgate de 5748/5761/5684/5738/5736),134,2,0,0,G0236
+5820,2026-12-26,fix(security): arte de personalizacao com path por dono (resgate de 5747/5751),29,0,0,0,
+5821,2026-12-25,feat(config): remove a integracao Bitrix24 da aplicacao - E7 (resgate da 5787),35,0,11,0,
+5822,2026-12-26,"feat(eventos): kit promo-tarefas completo - acessos, eventos, tarefas e chaves (resgate #5694/#5773)",127,0,0,0,
+5823,2026-12-26,feat(eventos): edges eventos-inbox/eventos-despachante e SDK promo-tarefas (resgate #5790),0,0,0,0,
+5824,2026-12-26,fix(security): upload de imagem valida assinatura binaria em todos os pontos (resgate #5705),143,44,0,0,G0166 G0291 G0346 G0390
+5825,2026-12-26,feat(collections): colecao publica por token (resgate da #5815),4,3,0,0,G0128
+5826,2026-12-26,fix(quotes): FAB da PDP preserva o produto na URL (resgate da #5587),84,17,0,0,G0121 G0285
+5827,2026-12-26,fix(db): consolida a policy de INSERT em password_reset_requests (resgate da #5746),0,0,0,0,
+5828,2026-12-26,feat(bitrix): E8 resolve categoria sem bitrix_id + E6 congela as tabelas legadas (resgate #5799 e #5801),142,0,0,1,
+5830,2026-12-25,feat(crm): negocio sem orcamento - fecha a substituicao do Bitrix no CRM (resgate #5800),461,2,0,0,
+5831,2026-12-26,feat(eventos): DDL + modelos SQL + lock do barramento de eventos (resgate #5811/#5803),3020,0,2,0,
+5832,2026-12-26,"fix(db): resgata 3 migrations quebradas em producao - vitality, dead letters e preco do brinde (5810/5809/5769)",78,1,0,0,G0236
+5833,2026-12-26,feat(produtos): foto da area de gravacao chega a PDP e ao simulador (resgate #5806),4,0,2,0,
+5834,2026-12-25,feat(simulador): upsell de produto complementar abre a busca do catalogo (#5804),84,0,0,0,
+5835,2026-12-26,"fix(ux): prefetch de /carrinhos aponta para a lista, nao para a tela de um carrinho (#5808, #5805)",6,5,0,0,G0418
+5836,2026-12-25,"test(p0): suite SQL da fila de webhooks, specs P0 e banner de status (#5807)",0,0,0,0,
+5837,2026-12-26,"ci(deploy-gates): reconecta suites orfas de hooks, price e cloud ao Gate 2.8 (#5775)",85,7,0,0,G0238
+5838,2026-12-26,"ci(deploy-gates): static-checks rodam no Gate 1, nao num segundo workflow (#5793)",56,12,0,0,G0238
+5839,2026-12-25,"fix(ci): gate de recibos usa a data real de aplicacao, nao o nome da migration (#5781)",193,0,0,0,
+5840,2026-12-26,fix(ci): catalogo aceita literal com cast e registra as relacoes que o parser escondia (#5766),2,0,0,2,G0274
+5841,2026-12-26,ci(deploy-gates): lighthouse deixa de gastar runner em PR docs-only (#5777),2,1,0,0,
+5842,2026-12-25,fix(bitrix): remove bitrix24 do tipo de conexao e destrava o ratchet de file-size (#5764),100,53,7,1,
+5843,2026-12-26,chore(ci): cancela execucao anterior em PR e junta quatro suites num job (#5724),37,20,0,0,G0243
+5844,2026-12-25,fix(ci): baseline de policies tolera versao marcada pendente no ledger (#5518),17,0,0,0,
+5845,2026-12-26,fix(edge-fn): recria a edge contract-check que ficou fantasma na main (#5588/#5791),50,0,0,0,
+5846,2026-12-26,fix(admin): tira da Central de dados as tabelas arquivadas e devolve notification_templates (#5581),28,0,0,0,
+5847,2026-12-26,test(e2e): login de teste nao grava tentativa real em producao (#5741),5,0,0,0,
+5848,2026-12-26,fix(lint): destrava o gate de ESLint baseline na main (1 linha),1,1,0,0,
+5849,2026-12-26,docs(bitrix): atualiza o plano E1-E8 com o que foi medido em 24/12 (#5767),27,27,0,0,
+5850,2026-12-26,docs: roteiro da migração de formato das chaves do Supabase (#5774),39,0,0,0,
+5851,2026-12-26,feat(orcamento): orçamento enviado ao Champions leva o contato do Singu (#5626),8,2,0,6,G0190 G0294
+5852,2026-12-26,"feat(bi): liga a seção de oportunidades perdidas, a única das 7 sem tela (#5589)",105,0,0,0,
+5853,2026-12-26,feat(pages): tela do portão de publicação mostra o produto preso na espera (#5585),214,0,0,0,
+5854,2026-12-26,"chore(db): fecha o catálogo das funções de gatilho órfãs, de 51 para 57 (#5609)",9,4,0,0,
+5855,2026-12-26,feat(testes): gate de órfãos entre as edge functions do repo e as do ar (#5606),40,0,0,0,
+5856,2026-12-26,fix(ci): grupo de concorrência do deploy de edge passa a incluir a função (#5607),1,1,0,0,
+5857,2026-12-26,feat(ci): as 10 suítes SQL de tests/sql entram no gate (#5528),0,0,0,0,
+5858,2026-12-26,fix(db): número de pedido deixa de repetir e de travar a criação (#5608),8,1,0,0,G0236
+5859,2026-12-26,docs(auditoria): registra os 49 achados de integridade e os órfãos do banco (#5584),516,0,0,0,
+5861,2026-12-26,fix(db): colaboradores do DP batem com o schema real do banco (#5549),14,0,0,0,
+5862,2026-12-26,chore(scripts): harness que mede se a cadeia de migrations reconstrói (#5593),60,60,0,0,G0244
+5863,2026-12-26,test(e2e): prova logada responde o desafio de MFA com TOTP (#5812),44,25,0,0,G0240 G0390 G0394
+5864,2026-12-25,fix: resgata 9 migrations de producao perdidas em PRs fechadas sem merge,306,0,0,0,
+5865,2026-12-26,"feat(bitrix): resgata o descomissionamento do Bitrix nas telas, rotas e matriz RBAC",66,44,7,1,G0056 G0058 G0157 G0291
+5866,2026-12-26,feat(eventos): barramento de orcamento - malha de eventos + registrar envio do orcamento,3026,0,2,0,
+5867,2026-12-25,feat(bitrix): E3 e E4 - sai a aba do Bitrix nas conexoes e sai o CSP *.bitrix24.com,16,15,0,0,
+5868,2026-12-25,"fix(auth): trava de login conta o IP real, nao o do proxy",59,0,0,0,
+5869,2026-12-25,feat(bitrix): E5 - sai do cofre de secrets e sai o teste de conexao,110,66,7,0,G0139 G0333 G0390
+5870,2026-12-25,chore(tests): resgata o suite do webhook_outbox que so existia em branch orfa,145,1,2,0,
+5871,2026-12-26,fix(ci): gate de recibos compara todas as migrations (sem LIMIT 200),5,0,0,0,
+5872,2026-12-26,fix(security): resgata view de saude e tabelas de backup fora do alcance da API (#5677),33,0,0,0,
+5874,2026-12-26,docs(plano): resultado das etapas E013 e E046,16,0,0,0,
+5877,2026-12-26,feat(observabilidade): envia erros ao Sentry online e aposenta o GlitchTip,339,0,0,0,
+5878,2026-12-26,docs(plano): E032 mede a config real de login e acha o Google OAuth desligado,408,0,0,0,
+5882,2026-12-26,chore(db): rollback da pausa de expurgo,76,0,0,3,
+5883,2026-12-26,fix(db): migrations antigas passam em banco limpo sem perder o corpo (#5578/#5520),405,330,8,0,
+5888,2026-12-26,"chore(docs): plano de 100 etapas — estoque no orçamento, histórico de preço, equivalentes e assistente",423,0,0,0,
+5889,2026-12-26,"fix(precos): produto sem preco mostra Sob consulta em vez de R$ 0,00",26,21,0,0,G0106 G0154 G0291
+5896,2026-12-26,docs(runbook): formato novo das chaves API do Supabase,39,0,0,0,
+5897,2026-12-25,chore(db): congela escrita das bitrix_* e fecha policy FOR ALL aberta (com rollback),75,12,0,0,G0236
+5899,2026-12-26,test(db): suite do registro de envio de orcamento em postgres descartavel,133,0,0,0,
+5900,2026-12-25,fix(db): link de aprovacao do orcamento e notificacoes por template voltam a funcionar,53,0,0,0,
+5901,2026-12-25,fix(db): fecha os ERRORs do linter do Supabase e devolve security_invoker a view de MOQ,77,0,0,0,
+5902,2026-12-26,fix(db): colaboradores do DP voltam a responder (funcao lia colunas que nao existem),14,0,0,0,
+5903,2026-12-26,"docs(auditoria): 49 achados de integridade do banco, triados com medicao em producao",516,0,0,0,
+5905,2026-12-26,fix(db): janela do harvest SPOT passa a 90min e para o falso alerta de estoque parado,15,0,0,0,
+5906,2026-12-26,"feat(edge): formato único de erro 422, contratos testados e v2 do retorno do CRM",1090,0,0,413,G0188 G0194 G0200 G0296 G0300 G0326 G0431
+5909,2026-12-26,chore(db): recupera o rollback das 5 migrations de 27/12,63,12,0,0,G0236
+5913,2026-12-26,fix(lint): usa optional chain no FreightQuotePanel,4,0,0,0,
+5914,2026-12-26,chore(security): baseline de policies reflete o kit promo-tarefas em producao,4,0,0,0,
+5915,2026-12-26,fix(security): upload de imagem valida assinatura binária em todas as telas,375,42,131,0,G0166 G0291 G0346
+5916,2026-12-26,fix(catálogo): exibe Sob consulta quando o produto não tem preço,0,0,0,0,
+5918,2026-12-26,feat(admin): tela do portão de publicação mostra o produto preso,230,0,0,0,
+5919,2026-12-26,fix: corrige o relatório de front-end e destrava os gates da main,1357,19,1,62,G0054 G0095 G0098 G0110 G0171 G0295 G0349 G0366 G0373 G0383
+5920,2026-12-26,fix(db): recupera a migration de perf RLS que se perdeu e nunca entrou no ledger,73,0,0,0,
+5921,2026-12-26,ci(fila): limita testes de PRs que só receberam a main,175,0,0,159,G0237
+5922,2026-12-26,[DDL] fix(db): estoque da Asia chega na Prata casando pela variante,28,0,0,0,
+5923,2026-12-26,"feat(edge): erro único 422 e testes de contrato em login, 2FA, usuários e segredos",729,0,0,0,
+5924,2026-12-26,chore(ci): registra o harness replay-migration-chain no catalogo de automacao,0,0,0,0,
+5925,2026-12-26,chore(crm): remove o adaptador morto CrmCompany -> BitrixClient,0,0,0,0,
+5926,2026-12-26,[DDL] fix(db): restringe privilégios de rotinas internas e do histórico de estoque,33,0,0,0,
+5927,2026-12-26,fix(ci): destrava os gates da main que reprovam toda PR,18,2,1,3,G0371
+5928,2026-12-26,fix(admin): cadastro de fornecedor devolve só o id ao gravar,7,5,0,0,G0043
+5929,2026-12-26,[DDL] fix(db): devolve a leitura por coluna em suppliers,9,0,0,0,
+5930,2026-12-26,fix(pages): abas de Cadastros deixam de voltar para Produtos,89,80,0,0,G0002 G0309
+5931,2026-12-26,fix(components): atributos da categoria aparecem legíveis no diálogo,69,61,0,0,G0010 G0282
+5932,2026-12-26,fix(kit): assinar a arte do bucket privado na prévia e no mockup do Kit Maker,80,45,3,0,G0097 G0167 G0277 G0380
+5933,2026-12-26,"fix(security): desafio MFA mostra carregando/erro e ""Código inválido"" só na verificação",88,69,2,0,G0004 G0005 G0278 G0326
+5934,2026-12-26,fix(security): validador de RLS passa a acusar falha real em vez de aceitar tudo,47,39,1,0,G0112 G0288
+5935,2026-12-26,fix(a11y): alça de reordenar coluna do comparador aparece no foco e no toque,8,6,0,0,G0111 G0286
+5936,2026-12-26,fix(components): cobertura do mapa de URLs da Só Marcas usa os números exibidos,9,9,0,0,G0113 G0287
+5937,2026-12-26,infra(ci): tira CodeQL e E2E de pull_request para a fila voltar a andar,0,0,0,0,
+5939,2026-12-26,docs: recibo de aplicação — 20261225160000 (E15),0,0,0,0,
+5940,2026-12-26,fix(ci): consolida o destrave dos gates da main (absorve #5927),4,0,0,3,
+5941,2026-12-26,fix(ci): recolhe o harness de replay de migrations e o ledger da #5768,60,60,0,0,G0244
+5942,2026-12-26,chore(deps): atualiza 7 dependencias de desenvolvimento (absorve #5734),0,0,0,0,
+5943,2026-12-26,fix(ci): catalogo aceita literal com cast e parentese (absorve #5840),2,0,0,2,G0274
+5946,2026-12-26,feat(admin): tela do portao de publicacao mostra o produto preso (absorve #5918),0,0,0,0,
+5947,2026-12-26,"feat(eventos): kit promo-tarefas completo - acessos, eventos, tarefas e chaves (absorve #5822)",130,3,0,0,
+5949,2026-12-26,feat(kit): liga o link publico do kit e resgata a feature da 5670 (absorve #5813),29,21,0,1,G0179 G0344 G0371
+5950,2026-12-26,"fix(db): resgata 3 migrations quebradas em producao - vitality, dead letters e preco do brinde (absorve #5832)",78,1,0,0,G0236
+5951,2026-12-26,fix(db): consolida as 8 migrations de pendencias do Supabase (resgate de 5748/5761/5684/5738/5736) (absorve #5818),134,2,0,0,G0236
+5952,2026-12-26,feat(crm): permite abrir negocio sem orcamento e fecha a substituicao do Bitrix (absorve #5911),457,0,0,0,
+5953,2026-12-26,"feat(bitrix): resgata o descomissionamento do Bitrix nas telas, rotas e RBAC (#5865)",57,41,7,1,G0056 G0058 G0157 G0291
+5955,2026-12-26,feat(eventos): barramento de orcamento - malha de eventos e envio do orcamento (#5866),3026,0,2,0,
+5956,2026-12-26,fix: relatorio de front-end e destrave dos gates da main (#5919),1351,18,0,62,G0054 G0085 G0095 G0098 G0110 G0171 G0295 G0349 G0366 G0371 G0373 G0383
+5957,2026-12-26,"fix(catalogo): produto sem preco mostra Sob consulta em vez de R$ 0,00 (#5889 e #5817)",102,74,0,0,G0106 G0133 G0154 G0291
+5958,2026-12-26,feat(orcamento): enviar ao cliente com cadência e aviso ao Champions,571,39,0,3,G0186 G0276
+5960,2026-12-26,fix(security): upload de imagem valida assinatura binaria em todos os pontos (#5824),69,42,0,0,G0166 G0291 G0346
+5961,2026-12-26,fix(db): migrations antigas passam em banco limpo sem perder o corpo (#5883),405,330,8,0,G0206 G0227
+5962,2026-12-26,docs(bitrix): plano E1-E8 com o que foi medido em 24/12 (#5849),27,27,0,0,
+5963,2026-12-26,fix(ci): reconcilia o resgate do #5813 com a main atual,0,0,0,0,
+5964,2026-12-26,fix(eventos): reconcilia o barramento de orcamento com a main atual,0,0,0,0,
+5965,2026-12-26,"feat(orcamento): validade de 7 dias, pedido mínimo e desconto padrão de 10%",757,61,1,1,G0302
+5967,2026-12-26,feat(orcamento): envia o orcamento ao cliente com cadencia e aviso ao Champions,571,39,0,3,G0186 G0276
+5968,2026-12-26,fix(ops): cobertura do mapa de URLs da So Marcas usa os numeros exibidos,9,9,0,0,G0113 G0287
+5969,2026-12-26,fix(a11y): alca de reordenar coluna do comparador aparece no foco e no toque,8,6,0,0,G0111 G0286
+5971,2026-12-26,"fix: lote de correcoes de seguranca, privacidade e a11y (#5934 #5933 #5932 #5931 #5930)",47,39,1,0,G0112 G0288
+5972,2026-12-26,"fix: arte privada do Kit Maker, atributos da categoria e abas de Cadastros (#5932 #5931 #5930)",238,186,3,0,G0002 G0010 G0097 G0167 G0277 G0282 G0309 G0380
+5973,2026-12-26,[DDL] fix(db): devolve a leitura por coluna em suppliers,9,0,0,0,
+5974,2026-12-26,fix(admin): cadastro de fornecedor devolve so o id ao gravar,7,5,0,0,G0043
+5975,2026-12-26,[DDL] fix(db): restringe privilegios de rotinas internas e do historico de estoque,33,0,0,0,
+5976,2026-12-26,chore(db): registra a origem das 4 migrations de 23/12 aplicadas fora do workflow,22,0,0,0,
+5977,2026-12-26,"feat(edge): erro unico 422 e testes de contrato em login, 2FA, usuarios e segredos",729,0,0,0,
+5978,2026-12-26,fix(busca): busca global volta a trazer orçamentos,70,45,0,0,G0105 G0275
+5980,2026-12-26,fix(voz): filtro de endomarketing ditado por voz volta a ser aplicado,6,6,0,0,G0291
+5981,2026-12-26,fix(onboarding): tour de boas-vindas não tampa mais o aceite dos termos,1,1,0,0,
+5982,2026-12-26,"feat(edge): formato unico de erro 422, contratos testados e v2 do retorno do CRM",1091,0,0,413,G0188 G0296 G0300 G0326 G0431
+5983,2026-12-26,[DDL] fix(db): colaboradores do DP batem com o schema real do banco,14,0,0,0,
+5984,2026-12-26,"ci(deploy-gates): reconecta suites orfas de hooks, price e cloud ao Gate 2.8",85,7,0,0,G0238
+5985,2026-12-26,fix(security): upload recusa RIFF que não é WEBP,14,12,0,0,G0006 G0291
+5987,2026-12-26,infra(ci): concurrency por job no Deploy Gates para a fila voltar a andar,181,19,0,0,
+5988,2026-12-26,chore(ci)(deps): bump codeql-action analyze/init e upload-sarif (#5616 #5614 #5436),1,1,0,0,
+5989,2026-12-26,fix(auth): payload do cliente não abre o circuit breaker do log de login,39,29,0,0,G0184 G0390
+5990,2026-12-26,chore: remove 86 arquivos sem uso de src/ e os testes que só os cobriam,0,0,0,0,
+5992,2026-12-26,"feat(orcamento): validade de 7 dias, pedido minimo e desconto padrao de 10%",757,61,1,1,G0302
+5993,2026-12-26,"fix: voz endomarketing, tour do onboarding, origem das migrations e assinatura WEBP do upload",43,19,0,0,G0006 G0291
+5995,2026-12-26,fix(busca): busca global volta a trazer orcamentos,70,45,0,0,G0105 G0275
+5997,2026-12-26,"fix: Sob consulta no lugar de R$ 0,00 e assinatura binaria do upload em todos os pontos (#5957 #5960)",171,116,0,0,G0106 G0133 G0154 G0166 G0291 G0346
+5998,2026-12-26,fix(auth): payload do cliente nao abre o circuit breaker do log de login (+docs Bitrix E1-E8),66,56,0,0,G0184 G0390
+5999,2026-12-26,chore: remove codigo sem uso de src/ e os testes que so o cobriam (preserva galerias em uso),1,1,0,0,
+6000,2026-12-26,"fix: migrations antigas sem perda de corpo, pendencias do Supabase e Bitrix fora de telas/rotas/RBAC (#5961 #5951 #5953)",466,373,15,1,G0236
+6002,2026-12-26,fix: relatorio de front-end e destrave dos gates da main (#5919),1351,18,0,62,G0054 G0085 G0095 G0098 G0110 G0171 G0295 G0349 G0366 G0371 G0373 G0383
+6003,2026-12-26,feat(crm): permite abrir negocio sem orcamento e fecha a substituicao do Bitrix (#5911),0,0,0,0,
+6004,2026-12-26,feat(telemetria): registra falhas 503/cold start das chamadas a edge functions,50,39,0,0,G0107 G0289
+6006,2026-12-26,fix(db): registro de falha 503 grava também para usuário comum [AGUARDANDO APROVAÇÃO],39,0,0,0,
+6007,2026-12-26,"fix: lote de 16 PRs antigas (FAB da PDP, colecao publica, MFA, CRM, prefetch, E2E)",463,138,7,0,G0011 G0051 G0121 G0168 G0232 G0245 G0283 G0284 G0285 G0290 G0336 G0418
+6008,2026-12-26,"fix: lote B de 18 PRs (telemetria, upload binario, rollbacks, docs e gates)",2147,93,130,3,G0107 G0166 G0236 G0239 G0242 G0289 G0280 G0291 G0346
+6010,2026-12-26,"feat: lote C de 15 PRs (E2E MFA TOTP, gates de orfaos, singu no orcamento, CI e docs)",794,71,0,6,G0190 G0236 G0238 G0243 G0240 G0242 G0294 G0390 G0394
+6011,2026-12-26,"feat: lote D de 21 PRs - migrations idempotentes, resgates de ledger/catalogo, a11y e fixes de merge",1958,674,12,421,G0002 G0010 G0043 G0097 G0111 G0112 G0113 G0167 G0186 G0188 G0244 G0274
+6013,2026-12-26,"fix: lote E de 7 PRs - privilegios de rotinas internas, leitura por coluna em suppliers, a11y do comparador e gates da m",28,20,0,3,G0043 G0111 G0113 G0286 G0287 G0371
+6017,2026-12-26,"fix(migrations): pausa do expurgo, trava de reaplicação antiga e gates da main",220,0,0,59,G0055 G0207 G0236 G0274 G0294
