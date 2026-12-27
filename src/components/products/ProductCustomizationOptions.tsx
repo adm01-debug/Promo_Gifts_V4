@@ -18,8 +18,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useProductCustomizationOptions } from '@/hooks/products/useProductCustomizationOptions';
-import { useCustomizationPriceCalculator } from '@/hooks/simulation/useCustomizationPrice';
 import { LocationPanel } from './customization/LocationPanel';
+import { useRepriceOnQuantity } from './customization/useRepriceOnQuantity';
 import type {
   CustomizationPriceResponseV6,
   GravacaoLocation,
@@ -143,70 +143,19 @@ export function ProductCustomizationOptions({
     }
   }, [initialPersonalizations, productId]);
 
-  const { calculatePrice } = useCustomizationPriceCalculator();
   const onSelectionChangeRef = useRef(onSelectionChange);
   onSelectionChangeRef.current = onSelectionChange;
 
-  // Gravações confirmadas com outra quantidade: recalcula o preço da faixa e reemite.
-  // Se o editor fechar antes do debounce, o recálculo pendente roda mesmo assim (abaixo).
-  const recalcGenRef = useRef(0);
-  const pendingRecalcRef = useRef<(() => Promise<void>) | null>(null);
-  useEffect(() => {
-    const gen = ++recalcGenRef.current;
-    pendingRecalcRef.current = null;
-    const stale = Array.from(pricesRef.current.values()).filter(
-      (item) => item.price?.quantidade !== undefined && item.price.quantidade !== quantity,
-    );
-    if (quantity <= 0 || stale.length === 0) return;
-
-    const run = async () => {
-      const results = await Promise.all(
-        stale.map(async (item) => ({
-          item,
-          price: await calculatePrice({
-            areaId: item.techniqueId,
-            quantidade: quantity,
-            numCores: item.numberOfColors,
-            larguraCm: item.width ?? null,
-            alturaCm: item.height ?? null,
-          }),
-        })),
-      );
-      if (recalcGenRef.current !== gen) return;
-
-      let changed = false;
-      results.forEach(({ item, price }) => {
-        const current = pricesRef.current.get(item.locationCode);
-        if (!price || current?.techniqueId !== item.techniqueId) return;
-        pricesRef.current.set(item.locationCode, { ...current, price });
-        changed = true;
-      });
-      if (!changed) return;
-
+  useRepriceOnQuantity({
+    quantity,
+    productId,
+    initialCount: initialPersonalizations.length,
+    pricesRef,
+    onRepriced: () => {
       forceTick((n) => n + 1);
       onSelectionChangeRef.current?.(Array.from(pricesRef.current.values()));
-    };
-    let fired = false;
-    const timer = setTimeout(() => {
-      fired = true;
-      void run();
-    }, 400);
-
-    return () => {
-      clearTimeout(timer);
-      if (!fired) pendingRecalcRef.current = run;
-    };
-  }, [quantity, productId, initialPersonalizations.length, calculatePrice]);
-
-  // Desmontagem (editor fechado): executa o recálculo que ainda estava no debounce.
-  useEffect(
-    () => () => {
-      const pending = pendingRecalcRef.current;
-      pendingRecalcRef.current = null;
-      if (pending) void pending();
     },
-    [],
-  );
+  });
 
   // Refs for scrolling and offset calculation
   const stickyHeaderRef = useRef<HTMLDivElement>(null);
