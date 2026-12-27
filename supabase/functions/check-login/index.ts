@@ -9,9 +9,13 @@
  * (SECURITY DEFINER — acessa access_security_settings mesmo sem JWT).
  *
  * POST /functions/v1/check-login
- * Body: { email: string, city?: string }
+ * Body: { email: string, turnstile_token?: string }
+ *   `turnstile_token` é obrigatório quando a edge tem TURNSTILE_SECRET_KEY.
  * Response 200: { allowed: true,  reason: 'allowed', ... }
  * Response 403: { allowed: false, reason: string, blocked_until?: string }
+ *   Recusas do Turnstile: 'turnstile_required' (sem token), 'turnstile_failed'
+ *   (token recusado) e 'turnstile_unavailable' (verificador fora do ar).
+ *   Sem conferir as regras: 'security_check_unavailable' e 'internal_error_fail_closed'.
  *
  * Implantada em 2026-06-15 como Peça 4 do enforcement de segurança.
  */

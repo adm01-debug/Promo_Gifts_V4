@@ -45,7 +45,9 @@ export interface CleanupConfig {
    * Quando definido, restringe DELETEs a recursos cujo nome começa com este
    * prefixo (ex.: "[E2E]"). Por padrão usa `getTestPrefix()` para evitar
    * apagar dados criados manualmente fora do escopo dos testes.
-   * Para purga total (sem filtro), defina E2E_CLEANUP_NO_NAME_FILTER=1.
+   * Para purga total do usuário de teste, defina E2E_CLEANUP_NO_NAME_FILTER=1.
+   * Exceção: mesmo na purga total, orçamentos só saem se o nome do cliente
+   * começar com "[E2E]".
    */
   nameFilterPrefix?: string | null;
 }
