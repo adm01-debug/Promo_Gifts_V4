@@ -15,10 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   Select,
   SelectContent,
@@ -26,26 +23,31 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Sparkles,
-  Loader2,
-  Wand2,
-  RotateCcw,
-  Users,
-  PackageCheck,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { Sparkles, Loader2, Wand2, RotateCcw, Users, PackageCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
+import { KitAISuggestionPreview } from '@/components/kit-builder/KitAISuggestionPreview';
 import {
-  formatCurrency,
+  applyChosenBudget,
+  buildStructuredPrompt,
+  KIT_AI_MIN_PROMPT_LENGTH,
+  mapKitAiErrorMessage,
+  parseKitQuantity,
+  type KitAIBriefingForm,
+} from '@/lib/kit-builder/ai-briefing';
+import {
   resolveKitAICompositions,
   type KitAIComposition,
   type KitAISuggestionBrief,
   type KitBox,
   type KitItem,
 } from '@/lib/kit-builder';
+
+export {
+  buildAlternativeTitle,
+  buildBriefDescription,
+  mapKitAiErrorMessage,
+} from '@/lib/kit-builder/ai-briefing';
 
 type Suggestion = KitAISuggestionBrief;
 
@@ -87,79 +89,6 @@ const BUDGETS = ['Até R$ 100', 'Até R$ 150', 'Até R$ 250', 'Acima de R$ 250']
 const STYLES = ['Moderno e sustentável', 'Executivo', 'Criativo', 'Premium'];
 const QUANTITIES = ['25 kits', '50 kits', '100 kits', '250 kits'];
 
-/** Presentation-only title built from the UI briefing — never fed back into the composition. */
-export function buildAlternativeTitle(
-  style: string,
-  audience: string,
-  index: number,
-  total: number,
-): string {
-  const parts = [style, audience].filter(Boolean);
-  const base = parts.length > 0 ? `Kit ${parts.join(' ')}` : 'Kit sugerido';
-  return total > 1 ? `${base} — Alternativa ${index + 1}` : base;
-}
-
-/**
- * Etapa 18: 3 erros de negócio distintos em vez do genérico "Erro ao gerar
- * sugestão" — o vendedor precisa saber se o problema é dele (esperar/tentar
- * de novo) ou da operação (falar com financeiro/TI).
- * `bodyErrorCode` distingue os dois casos que a edge function devolve com o
- * mesmo HTTP 503 (chave ausente vs. circuit breaker aberto) — sem ele os
- * dois cairiam na mesma mensagem por engano.
- */
-export function mapKitAiErrorMessage(
-  status: number | undefined,
-  errorKind: string | undefined,
-  bodyErrorCode?: string,
-): string {
-  if (bodyErrorCode === 'ai_not_configured') {
-    return 'IA não configurada neste ambiente. Fale com o TI.';
-  }
-  if (status === 402) {
-    return 'Créditos de IA esgotados. Fale com o financeiro para renovar.';
-  }
-  if (status === 429 || errorKind === 'timeout') {
-    return 'Muitas tentativas em pouco tempo. Tente novamente em 1 minuto.';
-  }
-  if (status === 503 || status === 504) {
-    return 'Serviço temporariamente indisponível. Tente novamente em alguns minutos.';
-  }
-  return 'Erro ao gerar sugestão. Tente novamente.';
-}
-
-/** One-sentence recap of the structured briefing fields the user actually chose. */
-export function buildBriefDescription(audience: string, budget: string, style: string): string {
-  const parts: string[] = [];
-  if (audience) parts.push(`para ${audience.toLowerCase()}`);
-  if (style) parts.push(`estilo ${style.toLowerCase()}`);
-  if (budget) parts.push(budget.toLowerCase());
-  return parts.length > 0 ? `Sugestão ${parts.join(', ')}.` : '';
-}
-
-function buildStructuredPrompt({
-  prompt,
-  audience,
-  budget,
-  style,
-  quantity,
-}: {
-  prompt: string;
-  audience: string;
-  budget: string;
-  style: string;
-  quantity: string;
-}) {
-  return [
-    prompt.trim(),
-    audience && `Público-alvo: ${audience}.`,
-    budget && `Faixa de preço por kit: ${budget}.`,
-    style && `Estilo desejado: ${style}.`,
-    quantity && `Quantidade estimada: ${quantity}.`,
-  ]
-    .filter(Boolean)
-    .join('\n');
-}
-
 export function KitAIPromptDialog({
   catalogItems = [],
   catalogBoxes = [],
@@ -174,7 +103,16 @@ export function KitAIPromptDialog({
   const [style, setStyle] = useState('');
   const [quantity, setQuantity] = useState('');
   const [loading, setLoading] = useState(false);
-  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
+  // Sugestão e o briefing que a gerou: ela fica na tela até a próxima chegar.
+  const [result, setResult] = useState<{
+    briefing: KitAIBriefingForm;
+    suggestion: Suggestion;
+  } | null>(null);
+  const suggestion = result?.suggestion ?? null;
+  const form: KitAIBriefingForm = { prompt, audience, budget, style, quantity };
+  const stale = !!result && buildStructuredPrompt(result.briefing) !== buildStructuredPrompt(form);
+  const promptTooShort =
+    prompt.trim().length > 0 && prompt.trim().length < KIT_AI_MIN_PROMPT_LENGTH;
   const [alternativeIndex, setAlternativeIndex] = useState(0);
   const generationInFlightRef = useRef(false);
   const latestGenerationRef = useRef(0);
@@ -192,7 +130,7 @@ export function KitAIPromptDialog({
   const [fitAcknowledged, setFitAcknowledged] = useState(false);
   useEffect(() => {
     setFitAcknowledged(false);
-  }, [alternativeIndex, suggestion]);
+  }, [alternativeIndex, result]);
   const fitVerified = activeAlternative?.fitStatus === 'compatible';
   const applyBlocked = !!activeAlternative && !fitVerified && !fitAcknowledged;
 
@@ -202,12 +140,24 @@ export function KitAIPromptDialog({
     setBudget('');
     setStyle('');
     setQuantity('');
-    setSuggestion(null);
+    setResult(null);
     setAlternativeIndex(0);
   };
 
+  /** Descarta a geração em andamento: a resposta que chegar depois é ignorada. */
+  const dropGeneration = () => {
+    latestGenerationRef.current += 1;
+    generationInFlightRef.current = false;
+    setLoading(false);
+  };
+
+  const cancelGeneration = () => {
+    dropGeneration();
+    toast.info('Geração cancelada.');
+  };
+
   const handleGenerate = async () => {
-    if (prompt.trim().length < 6) {
+    if (prompt.trim().length < KIT_AI_MIN_PROMPT_LENGTH) {
       toast.error('Descreva melhor o kit desejado');
       return;
     }
@@ -216,13 +166,13 @@ export function KitAIPromptDialog({
     const generation = latestGenerationRef.current + 1;
     latestGenerationRef.current = generation;
     setLoading(true);
-    setSuggestion(null);
+    const briefing = form;
     try {
       const { data, error } = await invokeEdge<{ error?: string; suggestion?: Suggestion }>(
         'kit-ai-builder',
         {
           body: {
-            prompt: buildStructuredPrompt({ prompt, audience, budget, style, quantity }),
+            prompt: buildStructuredPrompt(briefing),
           },
           // Sem isto, o corpo de um erro não-2xx some — e é ele que distingue
           // "sem chave" de "circuit breaker aberto" (ambos HTTP 503).
@@ -260,28 +210,28 @@ export function KitAIPromptDialog({
         .safeParse(data?.suggestion);
       if (!parsed.success) throw new Error('Sugestão indisponível');
       // Ignore a stale response if a newer generation has already started.
-      if (latestGenerationRef.current === generation) setSuggestion(parsed.data);
+      if (latestGenerationRef.current === generation) {
+        setResult({ briefing, suggestion: applyChosenBudget(parsed.data, briefing.budget) });
+        setAlternativeIndex(0);
+      }
     } catch (err) {
+      if (latestGenerationRef.current !== generation) return;
       // O servidor já devolve mensagens de negócio (sem chave/quota/timeout);
       // o normalizador em invokeEdge preserva esse texto em err.message.
       const message = err instanceof Error && err.message ? err.message : 'Erro ao gerar sugestão';
       toast.error(message);
     } finally {
-      generationInFlightRef.current = false;
-      if (latestGenerationRef.current === generation) setLoading(false);
+      if (latestGenerationRef.current === generation) {
+        generationInFlightRef.current = false;
+        setLoading(false);
+      }
     }
   };
 
   const handleApply = () => {
     if (!suggestion || !activeAlternative || applyBlocked) return;
-    const requestedQuantity = Number.parseInt(quantity, 10);
-    onApply(
-      suggestion,
-      activeAlternative,
-      Number.isSafeInteger(requestedQuantity) && requestedQuantity > 0
-        ? requestedQuantity
-        : undefined,
-    );
+    onApply(suggestion, activeAlternative, parseKitQuantity(result?.briefing.quantity ?? ''));
+    dropGeneration();
     setOpen(false);
     clearForm();
     toast.success('Composição aplicada — revise variantes, estoque e valores antes de continuar.');
@@ -290,6 +240,7 @@ export function KitAIPromptDialog({
   const handleAppend = () => {
     if (!suggestion || !activeAlternative || !onAppend || applyBlocked) return;
     onAppend(suggestion, activeAlternative);
+    dropGeneration();
     setOpen(false);
     clearForm();
   };
@@ -299,10 +250,8 @@ export function KitAIPromptDialog({
       // A response that arrives after closing the dialog belongs to a dead
       // interaction. Invalidate it before a user can reopen and generate a
       // new briefing, otherwise the old suggestion may overwrite the new one.
-      latestGenerationRef.current += 1;
-      generationInFlightRef.current = false;
-      setLoading(false);
-      setSuggestion(null);
+      dropGeneration();
+      setResult(null);
       setAlternativeIndex(0);
     }
     setOpen(nextOpen);
@@ -342,8 +291,17 @@ export function KitAIPromptDialog({
                 rows={5}
                 disabled={loading}
                 maxLength={500}
+                aria-invalid={promptTooShort}
+                aria-describedby={promptTooShort ? 'kit-ai-prompt-error' : undefined}
               />
-              <p className="text-right text-xs text-muted-foreground">{prompt.length}/500</p>
+              <div className="flex justify-between gap-2 text-xs">
+                <p id="kit-ai-prompt-error" role="alert" className="text-destructive">
+                  {promptTooShort
+                    ? `Descreva com pelo menos ${KIT_AI_MIN_PROMPT_LENGTH} caracteres.`
+                    : ''}
+                </p>
+                <p className="text-muted-foreground">{prompt.length}/500</p>
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -386,18 +344,18 @@ export function KitAIPromptDialog({
             </div>
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={clearForm}
-                disabled={loading}
-                className="gap-2"
-              >
-                <RotateCcw className="h-4 w-4" /> Limpar campos
-              </Button>
+              {loading ? (
+                <Button type="button" variant="outline" onClick={cancelGeneration}>
+                  Cancelar geração
+                </Button>
+              ) : (
+                <Button type="button" variant="outline" onClick={clearForm} className="gap-2">
+                  <RotateCcw className="h-4 w-4" /> Limpar campos
+                </Button>
+              )}
               <Button
                 onClick={handleGenerate}
-                disabled={loading || prompt.trim().length < 6}
+                disabled={loading || prompt.trim().length < KIT_AI_MIN_PROMPT_LENGTH}
                 className="gap-2"
               >
                 {loading ? (
@@ -415,194 +373,21 @@ export function KitAIPromptDialog({
             aria-live="polite"
             aria-label="Sugestão gerada pela IA"
           >
-            {suggestion ? (
-              <div className="animate-fade-in space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <Badge variant="outline" className="border-primary text-primary">
-                    {alternatives.length
-                      ? `Sugestão ${Math.min(alternativeIndex + 1, alternatives.length)} de ${alternatives.length}`
-                      : 'Sem composição compatível'}
-                  </Badge>
-                  {alternatives.length > 1 && (
-                    <div className="flex gap-1">
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="outline"
-                        aria-label="Sugestão anterior"
-                        onClick={() =>
-                          setAlternativeIndex(
-                            (current) => (current - 1 + alternatives.length) % alternatives.length,
-                          )
-                        }
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="outline"
-                        aria-label="Próxima sugestão"
-                        onClick={() =>
-                          setAlternativeIndex((current) => (current + 1) % alternatives.length)
-                        }
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
-                </div>
-                {activeAlternative ? (
-                  <>
-                    <div>
-                      <h3 className="text-lg font-semibold">
-                        {suggestion.title?.trim()
-                          ? activeAlternative.name
-                          : buildAlternativeTitle(
-                              style,
-                              audience,
-                              alternativeIndex,
-                              alternatives.length,
-                            )}
-                      </h3>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {activeAlternative.description?.trim() ||
-                          buildBriefDescription(audience, budget, style) ||
-                          activeAlternative.narrative}
-                      </p>
-                      {activeAlternative.styleTag && (
-                        <Badge variant="secondary" className="mt-2">
-                          {activeAlternative.styleTag}
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="overflow-hidden rounded-lg border bg-muted/20">
-                      <div className="flex gap-1.5 p-1.5">
-                        {activeAlternative.box.imageUrl && (
-                          <img
-                            src={activeAlternative.box.imageUrl}
-                            alt={activeAlternative.box.name}
-                            className="h-28 flex-1 rounded-md object-cover"
-                          />
-                        )}
-                        {activeAlternative.items.some((item) => item.imageUrl) && (
-                          <div className="grid w-24 shrink-0 grid-cols-2 gap-1">
-                            {activeAlternative.items
-                              .filter((item) => item.imageUrl)
-                              .slice(0, 4)
-                              .map((item) => (
-                                <img
-                                  key={item.lineId}
-                                  src={item.imageUrl!}
-                                  alt={item.name}
-                                  className="h-[54px] w-full rounded object-cover"
-                                />
-                              ))}
-                          </div>
-                        )}
-                      </div>
-                      <div className="space-y-3 p-3">
-                        <p className="text-sm font-medium">Caixa: {activeAlternative.box.name}</p>
-                        <ul className="space-y-2" aria-label="Itens da composição sugerida">
-                          {activeAlternative.items.map((item) => (
-                            <li key={item.lineId} className="flex items-center gap-2 text-sm">
-                              {item.imageUrl ? (
-                                <img
-                                  src={item.imageUrl}
-                                  alt=""
-                                  className="h-8 w-8 rounded bg-background object-contain"
-                                />
-                              ) : (
-                                <span className="h-8 w-8 rounded bg-muted" />
-                              )}
-                              <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                              <span>{formatCurrency(item.price)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {style && <Badge variant="outline">{style}</Badge>}
-                      <Badge variant="secondary">Tipo: {activeAlternative.kitType}</Badge>
-                      <Badge variant="outline">
-                        {activeAlternative.fitStatus === 'compatible'
-                          ? 'Encaixe verificado'
-                          : 'Encaixe requer conferência'}
-                      </Badge>
-                      <Badge variant="outline" className="border-primary text-primary">
-                        {formatCurrency(activeAlternative.unitPrice)}/kit
-                      </Badge>
-                    </div>
-                    {!fitVerified && (
-                      <Alert variant="default" className="border-warning/50 bg-warning/5">
-                        <AlertTitle className="text-sm">Encaixe não verificado</AlertTitle>
-                        <AlertDescription className="space-y-2 text-xs">
-                          <p>
-                            O catálogo não tem medidas ou peso suficientes para provar que esta
-                            composição cabe na caixa sugerida. Confira item por item antes de enviar
-                            ao cliente.
-                          </p>
-                          <label className="flex items-start gap-2 font-medium">
-                            <Checkbox
-                              checked={fitAcknowledged}
-                              onCheckedChange={(checked) => setFitAcknowledged(checked === true)}
-                              data-testid="kit-ai-fit-acknowledge"
-                            />
-                            <span>Estou ciente e quero usar esta composição assim mesmo</span>
-                          </label>
-                        </AlertDescription>
-                      </Alert>
-                    )}
-                    <div className="border-t pt-4">
-                      <p className="mb-3 text-xs text-muted-foreground">
-                        Estoque e preço comercial serão novamente validados antes do orçamento.
-                      </p>
-                      {hasExistingItems && (
-                        <p className="mb-2 text-xs font-medium text-warning">
-                          ⚠ O kit atual tem itens: escolha acrescentar ou substituir tudo.
-                        </p>
-                      )}
-                      {hasExistingItems && onAppend ? (
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          <Button onClick={handleAppend} className="w-full" disabled={applyBlocked}>
-                            Adicionar ao kit atual
-                          </Button>
-                          <Button
-                            onClick={handleApply}
-                            variant="outline"
-                            className="w-full"
-                            disabled={applyBlocked}
-                          >
-                            Substituir tudo
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button onClick={handleApply} className="w-full" disabled={applyBlocked}>
-                          {hasExistingItems
-                            ? 'Substituir e usar esta composição'
-                            : 'Usar esta composição'}
-                        </Button>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
-                    <p className="mb-2 font-medium">{suggestion.narrative}</p>
-                    Nenhuma combinação do catálogo atual cabe na faixa de preço e nas dimensões
-                    informadas. Ajuste o briefing ou monte manualmente.
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex min-h-[300px] flex-col items-center justify-center text-center text-muted-foreground">
-                <Sparkles className="mb-3 h-10 w-10 text-primary/70" />
-                <p className="font-medium text-foreground">Sua sugestão aparecerá aqui</p>
-                <p className="mt-1 max-w-xs text-sm">
-                  Descreva o kit e gere até três composições com itens reais do catálogo.
-                </p>
-              </div>
-            )}
+            <KitAISuggestionPreview
+              suggestion={suggestion}
+              briefing={result?.briefing ?? null}
+              alternatives={alternatives}
+              activeIndex={alternativeIndex}
+              onIndexChange={setAlternativeIndex}
+              loading={loading}
+              stale={stale}
+              fitAcknowledged={fitAcknowledged}
+              onFitAcknowledgedChange={setFitAcknowledged}
+              hasExistingItems={hasExistingItems}
+              canAppend={!!onAppend}
+              onApply={handleApply}
+              onAppend={handleAppend}
+            />
           </section>
         </div>
       </DialogContent>
