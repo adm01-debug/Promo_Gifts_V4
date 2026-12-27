@@ -568,7 +568,7 @@ export function FooterSection({ data }: { data: ProposalTemplateData }) {
             marginTop: '8px',
           }}
         >
-          adm01@promobrindes.com.br
+          {data.seller.email || 'adm01@promobrindes.com.br'}
         </div>
         <div style={{ position: 'absolute', top: '10px', right: '50px', textAlign: 'center' }}>
           <div
