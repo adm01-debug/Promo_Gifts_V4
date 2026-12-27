@@ -22,7 +22,7 @@ const { searchCrmMock, firstPages } = vi.hoisted(() => ({
   ],
 }));
 
-vi.mock('@/lib/crm-db', () => ({ searchCrm: searchCrmMock }));
+vi.mock('@/lib/crm-db', () => ({ invokeCrmDb: searchCrmMock }));
 vi.mock('@/hooks/crm', () => ({
   useCrmInfiniteCompanySelector: () => ({
     data: { pages: firstPages },
@@ -67,8 +67,8 @@ const farCompany = {
   deleted_at: null,
 };
 
-const findFar = (_t: string, column: string) =>
-  column === 'razao_social' ? [farCompany] : [];
+const findFar = ({ search }: { search: { column: string } }) =>
+  Promise.resolve({ data: search.column === 'razao_social' ? [farCompany] : [] });
 
 function type(term: string) {
   const input = screen.getByTestId('mockup-client-search-input');
@@ -91,10 +91,11 @@ describe('MockupClientSelector — busca remota', () => {
 
     expect(await screen.findByTestId('mockup-client-option-z99')).toBeTruthy();
     expect(searchCrmMock).toHaveBeenCalledWith(
-      'companies',
-      'razao_social',
-      'Zeta',
-      expect.any(Object),
+      expect.objectContaining({
+        table: 'companies',
+        search: { column: 'razao_social', term: 'Zeta' },
+        filters: { is_customer: true, deleted_at: null },
+      }),
     );
     expect(screen.queryByText('Nenhuma empresa encontrada')).toBeNull();
   });
@@ -113,11 +114,45 @@ describe('MockupClientSelector — busca remota', () => {
   });
 
   it('busca remota sem resultado mostra "Nenhuma empresa encontrada"', async () => {
-    searchCrmMock.mockResolvedValue([]);
+    searchCrmMock.mockResolvedValue({ data: [] });
     render(<MockupClientSelector selectedClient={null} onClientSelect={vi.fn()} />, { wrapper });
 
     type('Inexistente');
     expect(await screen.findByText('Nenhuma empresa encontrada')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('resposta degradada do CRM aparece como falha, não como "nenhuma encontrada"', async () => {
+    searchCrmMock.mockResolvedValue({ data: [], stale: true });
+    render(<MockupClientSelector selectedClient={null} onClientSelect={vi.fn()} />, { wrapper });
+
+    type('Zeta');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.queryByText('Nenhuma empresa encontrada')).toBeNull();
+  });
+
+  it('enquanto a busca do novo termo não responde, o resultado anterior não fica na lista', async () => {
+    searchCrmMock.mockImplementation(findFar);
+    render(<MockupClientSelector selectedClient={null} onClientSelect={vi.fn()} />, { wrapper });
+
+    type('Zeta');
+    expect(await screen.findByTestId('mockup-client-option-z99')).toBeTruthy();
+    type('Outra');
+    expect(screen.queryByTestId('mockup-client-option-z99')).toBeNull();
+  });
+
+  it('junta o achado local e busca o CNPJ quando o termo é um documento', async () => {
+    searchCrmMock.mockResolvedValue({ data: [] });
+    render(<MockupClientSelector selectedClient={null} onClientSelect={vi.fn()} />, { wrapper });
+
+    type('Alfa');
+    expect(await screen.findByTestId('mockup-client-option-a1')).toBeTruthy();
+
+    type('12.345');
+    await vi.waitFor(() =>
+      expect(searchCrmMock).toHaveBeenCalledWith(
+        expect.objectContaining({ search: { column: 'cnpj', term: '12345' } }),
+      ),
+    );
   });
 });
