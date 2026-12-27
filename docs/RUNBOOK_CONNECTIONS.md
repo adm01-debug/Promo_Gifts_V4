@@ -139,8 +139,10 @@ Se `current_setting(..., true)` retornar `NULL`, o cron vai falhar com erro de U
 
 ## 🩺 Endpoints de Diagnóstico do `crm-db-bridge`
 
-Todos com **bypass de auth** — operadores precisam diagnosticar mesmo com JWT
-quebrado ou breaker aberto.
+Todos exigem `Authorization: Bearer <token de usuário>` (sem credencial: 401) e
+papel de supervisor ou acima (`dev`, `admin`, `supervisor`, `manager`,
+`coordenador`). `creds_health` exige ainda sessão com MFA (AAL2). Respondem
+mesmo com o breaker aberto.
 
 ```
 GET  /functions/v1/crm-db-bridge?op=ping            → liveness

@@ -43,7 +43,7 @@ export const KitAiBuilderSuggestion = z
 
 /**
  * Etapa 2 (plano de 100 etapas, 2026-09-24): trunca os campos opcionais de
- * apresentação (title/description) antes do safeParse — um deles maior que
+ * apresentação (title/description/style_tag) antes do safeParse — um deles maior que
  * o limite não pode derrubar a sugestão inteira (kit_type/box_keywords/
  * item_keywords/narrative, que são o que o kit-builder realmente precisa)
  * com um 502 "Resposta da IA não pôde ser validada". O tool schema já pede
@@ -57,6 +57,9 @@ export function truncateKitAiBuilderPresentationFields(raw: unknown): unknown {
   }
   if (typeof draft.description === "string" && draft.description.length > 160) {
     draft.description = draft.description.slice(0, 160).trim();
+  }
+  if (typeof draft.style_tag === "string" && draft.style_tag.length > 40) {
+    draft.style_tag = draft.style_tag.slice(0, 40).trim();
   }
   return draft;
 }
