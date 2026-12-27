@@ -172,6 +172,7 @@ export function MockupConfigPanel({
                   selectedClient={selectedClient}
                   onClientSelect={onClientSelect}
                   onUseClientLogo={handleUseClientLogo}
+                  technique={selectedTechnique}
                 />
                 <p className="text-xs text-muted-foreground">
                   Opcional para gerar o mockup; obrigatória no documento timbrado.

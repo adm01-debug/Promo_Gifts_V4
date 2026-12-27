@@ -6,7 +6,7 @@
 import { useState, useRef, useEffect, useMemo, useId, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useClientFuzzySearch, useDebounce } from '@/hooks/common';
-import { X, Building2, Search, Loader2, AlertCircle, RefreshCw, ImagePlus } from 'lucide-react';
+import { X, Building2, Search, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { useReducedMotion } from '@/hooks/ui/useReducedMotion';
 import { maskCnpj } from '@/utils/masks';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ClientLogoButtons, prefersMonoLogo } from './ClientLogoButtons';
 import { CompanyAvatar } from './CompanyAvatar';
 import { searchCompaniesRemote } from './mockupClientSearch';
 import type { MockupClient } from './MockupConfigPanel';
@@ -25,6 +26,8 @@ interface MockupClientSelectorProps {
   onClientSelect: (client: MockupClient | null) => void;
   /** Aplica a logo do CRM na área ativa pelo mesmo caminho do upload manual. */
   onUseClientLogo?: (client: MockupClient) => void;
+  /** Técnica escolhida: no laser ou em uma cor a logo mono vem primeiro. */
+  technique?: { name: string; code?: string | null; maxColors?: unknown } | null;
 }
 
 const SEARCH_MIN_CHARS = 2;
@@ -33,6 +36,7 @@ export function MockupClientSelector({
   selectedClient,
   onClientSelect,
   onUseClientLogo,
+  technique,
 }: MockupClientSelectorProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -205,18 +209,12 @@ export function MockupClientSelector({
             setTimeout(() => inputRef.current?.focus(), 50);
           }}
         />
-        {selectedClient.logo_url && onUseClientLogo && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            data-testid="mockup-client-use-logo"
-            className="mt-2 w-full gap-2"
-            onClick={() => onUseClientLogo(selectedClient)}
-          >
-            <ImagePlus className="h-4 w-4" aria-hidden="true" />
-            Usar logo do cliente
-          </Button>
+        {onUseClientLogo && (
+          <ClientLogoButtons
+            client={selectedClient}
+            preferMono={prefersMonoLogo(technique)}
+            onUse={onUseClientLogo}
+          />
         )}
       </>
     );
