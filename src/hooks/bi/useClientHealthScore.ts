@@ -27,6 +27,8 @@ export interface HealthScoreBreakdown {
 
 export interface ClientHealthScoreResult {
   isLoading: boolean;
+  /** Alguma parcela da nota veio de dado simulado: não é um diagnóstico deste cliente. */
+  isMock: boolean;
   score: number; // 0-100
   tier: HealthTier;
   breakdown: HealthScoreBreakdown;
@@ -202,6 +204,7 @@ export function useClientHealthScore(
 
     return {
       isLoading,
+      isMock: bi.isMock || vs.isMock || seas.isMock,
       score: isLoading ? 0 : score,
       tier: isLoading ? 'unknown' : tier,
       breakdown: {

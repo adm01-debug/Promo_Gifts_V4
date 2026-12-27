@@ -36,7 +36,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Badge } from '@/components/ui/badge';
 import { ImageUploadButton } from '@/components/admin/ImageUploadButton';
-import { StorageImage } from '@/components/common/StorageImage';
+import { KitArtworkImage, withSignedArtwork } from '@/components/kit-builder/KitArtworkImage';
 import { cn } from '@/lib/utils';
 import { useDimensionDrafts } from '@/components/kit-builder/useDimensionDrafts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -896,7 +896,8 @@ export function PersonalizationPreview({
     generationRef.current = generation;
     setIsGenerating(true);
     try {
-      const result = await generateMockupApi(request);
+      const signed = await withSignedArtwork(request, personalization.artworkUrl);
+      const result = await generateMockupApi(signed);
       const generatedMockupUrl = result.singleUrl || result.batchResults[0]?.url;
       if (!generatedMockupUrl) throw new Error('O serviço não retornou uma imagem.');
       if (
@@ -954,10 +955,8 @@ export function PersonalizationPreview({
               transform: 'translate(-50%, -50%)',
             }}
           >
-            {/* personalization-images é bucket privado: a URL devolvida pelo
-                upload responde 400. StorageImage assina no render. */}
-            <StorageImage
-              src={personalization.artworkUrl}
+            <KitArtworkImage
+              value={personalization.artworkUrl}
               alt="Arte enviada para personalização"
               className="h-full w-full object-contain"
             />
@@ -980,7 +979,7 @@ export function PersonalizationPreview({
             sem espelhamento e diz explicitamente que a imagem ? ilustrativa. */}
         {!personalization.generatedMockupUrl && imageUrl && side === 'back' ? (
           <div className="absolute inset-x-[8%] bottom-[14%] rounded border border-dashed border-muted-foreground/50 bg-background/85 px-2 py-2 text-center text-[11px] font-medium text-muted-foreground backdrop-blur-sm">
-            Imagem ilustrativa: o cat?logo n?o tem foto do verso deste item
+            Imagem ilustrativa: o catálogo não tem foto do verso deste item
           </div>
         ) : null}
       </div>
