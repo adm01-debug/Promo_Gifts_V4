@@ -186,6 +186,13 @@ export const adminGroup: NavGroup = {
       tooltip: 'Crie e edite os templates de kit disponíveis para o vendedor montar.',
     },
     {
+      icon: Percent,
+      label: 'Desconto de Kits',
+      href: '/admin/desconto-kits',
+      adminOnly: true,
+      tooltip: 'Cadastre o desconto por quantidade de kits usado no montador e no orçamento.',
+    },
+    {
       icon: BarChart3,
       label: 'Métricas de Kits',
       href: '/admin/kit-templates/metricas',

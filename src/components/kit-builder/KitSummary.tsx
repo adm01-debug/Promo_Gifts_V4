@@ -24,7 +24,8 @@ import { FreightPlanPanel } from '@/components/freight-plan/FreightPlanPanel';
 import { ProductionLeadTimeCard } from '@/components/freight-plan/ProductionLeadTimeCard';
 import { useKitFreightPlan, type LeadTimeQuoteItemInput } from '@/hooks/freight';
 import type { FreightKit } from '@/lib/freight/fromKit';
-import type { FreightPlan } from '@/lib/freight';
+import { useKitQuantityDiscount } from '@/hooks/kit-builder/useKitQuantityDiscount';
+import type { KitPdfExtras } from '@/utils/kitPdfGenerator';
 import { KitIdentificationCard } from './kit-summary/KitIdentificationCard';
 import { KitStatsCards } from './kit-summary/KitStatsCards';
 import { KitCompositionCard } from './kit-summary/KitCompositionCard';
@@ -51,7 +52,7 @@ interface KitSummaryProps {
   onKitNameChange: (name: string) => void;
   onKitQuantityChange: (quantity: number) => void;
   onAddToQuote?: () => void;
-  onExportPDF?: (freightPlan?: FreightPlan | null) => void;
+  onExportPDF?: (extras?: KitPdfExtras) => void;
   isAddingToQuote?: boolean;
   currentKitId?: string;
   quoteClient?: Partial<ClientData>;
@@ -98,6 +99,13 @@ export function KitSummary({
   const { box, items, personalization } = kitState;
   const pricesKnown = hasKnownKitPrices(kitState);
   const pricing = calculateTotalKitPrice(box, items, personalization, kitQuantity);
+  const { discountFor, isError: discountError } = useKitQuantityDiscount(kitState.kitType);
+  const discount =
+    pricesKnown && pricing.personalizationPriced
+      ? discountFor(kitQuantity, pricing.subtotal)
+      : null;
+  const finalTotal = discount?.total ?? pricing.total;
+  const finalUnitPrice = discount ? finalTotal / (kitQuantity || 1) : pricing.unitPrice;
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const freightKit = useMemo<FreightKit>(
     () => ({
@@ -291,6 +299,7 @@ export function KitSummary({
             kitName={kitName}
             currentKitId={currentKitId}
             quoteClient={quoteClient}
+            discountAmount={discount?.amount}
           />
           <KitPersonalizationPreview kitState={kitState} />
           <KitPricingCard
@@ -298,6 +307,8 @@ export function KitSummary({
             kitQuantity={kitQuantity}
             onKitQuantityChange={onKitQuantityChange}
             priceRefresh={priceRefresh}
+            discountFor={discountFor}
+            discountError={discountError}
           />
           {pricesKnown && pricing.personalizationPriced && (
             <KitPriceHistoryCard
@@ -309,8 +320,8 @@ export function KitSummary({
           {/* Sem o preço da gravação, a margem seria simulada sobre um total incompleto. */}
           {pricesKnown && pricing.personalizationPriced && (
             <KitMarginSimulator
-              unitPrice={pricing.unitPrice}
-              totalPrice={pricing.total}
+              unitPrice={finalUnitPrice}
+              totalPrice={finalTotal}
               kitQuantity={kitQuantity}
             />
           )}
@@ -376,6 +387,7 @@ export function KitSummary({
           kitName={kitName}
           currentKitId={currentKitId}
           quoteClient={quoteClient}
+          discountAmount={discount?.amount}
           eagerImages
         />
       </div>
@@ -390,11 +402,13 @@ export function KitSummary({
           kitName={kitName}
           kitTag={kitState.identity?.tag}
           kitQuantity={kitQuantity}
-          unitPrice={pricing.unitPrice}
-          total={pricing.total}
+          unitPrice={finalUnitPrice}
+          total={finalTotal}
           items={items}
           onAddToQuote={onAddToQuote}
-          onExportPDF={onExportPDF ? () => onExportPDF(freightPlan.plan) : undefined}
+          onExportPDF={
+            onExportPDF ? () => onExportPDF({ freightPlan: freightPlan.plan, discount }) : undefined
+          }
           onSaveDraft={onSaveDraft}
           isSavingDraft={isSavingDraft}
         />

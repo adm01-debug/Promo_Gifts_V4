@@ -26,8 +26,7 @@ import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { getStepBlockReason } from '@/hooks/kit-builder/wizard-navigation';
 import { toast } from 'sonner';
-import { exportKitPdf } from '@/utils/kitPdfGenerator';
-import type { FreightPlan } from '@/lib/freight';
+import { exportKitPdf, type KitPdfExtras } from '@/utils/kitPdfGenerator';
 import { getKitItemLineId } from '@/lib/kit-builder';
 import { announceReplacementPrice } from '@/pages/kit-builder/announceReplacementPrice';
 
@@ -66,11 +65,12 @@ export default function KitBuilderPage() {
       kitQuantity={state.kitQuantity}
       isValid={state.kitState.isValid}
       hasContent={!!state.kitState.box || state.kitState.items.length > 0}
+      kitType={state.kitState.kitType}
     />
   );
 
-  const handleExportPDF = (freightPlan?: FreightPlan | null) => {
-    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, freightPlan });
+  const handleExportPDF = (extras?: KitPdfExtras) => {
+    exportKitPdf({ kitState: state.kitState, kitQuantity: state.kitQuantity, ...extras });
   };
 
   // Restore unsaved edits from beforeunload backup once hydration finishes.

@@ -26,6 +26,8 @@ interface KitPresentablePreviewProps {
    * fire before they load — set true on that copy to load eagerly instead.
    */
   eagerImages?: boolean;
+  /** Desconto por quantidade de kit, já descontado do investimento. */
+  discountAmount?: number;
 }
 
 function buildNarrative(kitState: KitState, kitName: string): string {
@@ -49,12 +51,13 @@ export function KitPresentablePreview({
   kitName,
   quoteClient,
   eagerImages,
+  discountAmount = 0,
 }: KitPresentablePreviewProps) {
   const narrative = useMemo(() => buildNarrative(kitState, kitName), [kitState, kitName]);
   // `totalPrice` already represents the complete lot. Multiplying by
   // `kitQuantity` again made client-facing previews overstate the total.
   const pricesKnown = hasKnownKitPrices(kitState);
-  const grandTotal = kitState.totalPrice;
+  const grandTotal = kitState.totalPrice - discountAmount;
   const perKitPrice = kitQuantity > 0 ? grandTotal / kitQuantity : grandTotal;
   const validityDate = useMemo(() => {
     const d = new Date();
@@ -207,6 +210,11 @@ export function KitPresentablePreview({
             <p className="font-display text-lg font-bold text-primary">
               {pricesKnown ? formatCurrency(grandTotal) : 'Não informado'}
             </p>
+            {pricesKnown && discountAmount > 0 && (
+              <p className="text-[10px] text-muted-foreground">
+                já com {formatCurrency(discountAmount)} de desconto por quantidade
+              </p>
+            )}
           </div>
         </div>
       </CardContent>

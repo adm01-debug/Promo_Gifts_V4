@@ -44,6 +44,7 @@ import {
   DevChallengeExamplesPage,
   ExternalDatabaseTest,
   KitTemplatesAdminPage,
+  KitQuantityDiscountsPage,
   KitTemplatesMetricsPage,
   OwnershipAuditAdminPage,
   PermissionsPage,
@@ -115,6 +116,7 @@ export const adminRoutes = (
       <Route path="/admin/video-variantes" element={<AdminVideoVariantsPage />} />
       <Route path="/admin/kit-templates" element={<KitTemplatesAdminPage />} />
       <Route path="/admin/kit-templates/metricas" element={<KitTemplatesMetricsPage />} />
+      <Route path="/admin/desconto-kits" element={<KitQuantityDiscountsPage />} />
       <Route path="/admin/embalagens" element={<AdminEmbalagensPage />} />
       <Route path="/admin/embalagens/ferramentas" element={<AdminEmbalagensFerramentasPage />} />
       <Route path="/admin/uso-do-catalogo" element={<AdminUsoCatalogoPage />} />
