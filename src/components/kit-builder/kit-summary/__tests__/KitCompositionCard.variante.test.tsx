@@ -55,13 +55,4 @@ describe('KitCompositionCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Alterar itens' }));
     expect(onEditItems).toHaveBeenCalledTimes(1);
   });
-
-  it('a tabela rola para o lado em tela estreita', () => {
-    render(
-      <MemoryRouter>
-        <KitCompositionCard kitState={kitState} kitQuantity={10} stockByProduct={new Map()} />
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole('table').parentElement).toHaveClass('overflow-x-auto');
-  });
 });

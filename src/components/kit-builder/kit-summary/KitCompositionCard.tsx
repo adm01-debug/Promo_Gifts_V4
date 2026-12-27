@@ -57,7 +57,7 @@ export function KitCompositionCard({
           </Button>
         )}
       </CardHeader>
-      <CardContent className="overflow-x-auto">
+      <CardContent>
         {box && (
           <div className="mb-3 space-y-2 rounded-lg bg-secondary/50 p-3">
             <div className="flex items-center gap-3">
@@ -109,7 +109,7 @@ export function KitCompositionCard({
             </div>
           </div>
         )}
-        <table className="w-full min-w-[30rem] text-sm">
+        <table className="w-full text-sm">
           <caption className="sr-only">
             Composição do kit: produto, quantidade por kit, preço unitário e total no kit
           </caption>
