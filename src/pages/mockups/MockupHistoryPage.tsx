@@ -423,6 +423,7 @@ export default function MockupHistoryPage() {
                     variant="outline"
                     size="sm"
                     disabled={page <= 1}
+                    aria-label="Página anterior"
                     onClick={() => setPage((p) => p - 1)}
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -431,6 +432,7 @@ export default function MockupHistoryPage() {
                     variant="outline"
                     size="sm"
                     disabled={page >= totalPages}
+                    aria-label="Próxima página"
                     onClick={() => setPage((p) => p + 1)}
                   >
                     <ChevronRight className="h-4 w-4" />
