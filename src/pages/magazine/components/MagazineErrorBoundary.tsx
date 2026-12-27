@@ -22,6 +22,7 @@ import { AlertTriangle, ArrowLeft, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { isChunkLoadError } from '@/lib/chunk-recovery';
 import { trackReactError } from '@/lib/telemetry/magazineMetrics';
+import { editorStepOf } from '@/pages/magazine/utils/editorStepStore';
 
 interface Props {
   children: ReactNode;
@@ -56,7 +57,7 @@ export class MagazineErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error): void {
     trackReactError(error, {
       magazineId: this.props.magazineId,
-      step: this.props.step,
+      step: this.props.step ?? editorStepOf(this.props.magazineId),
       pageCount: this.props.pageCount,
     });
   }

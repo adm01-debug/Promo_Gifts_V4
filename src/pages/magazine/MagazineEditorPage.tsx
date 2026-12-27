@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useInitialEditorStep } from '@/pages/magazine/hooks/useInitialEditorStep';
+import { useEditorStep, useInitialEditorStep } from '@/pages/magazine/hooks/useInitialEditorStep';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -105,7 +105,7 @@ export default function MagazineEditorPage() {
   useBluePremiumTheme();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [step, setStep] = useState<StepId>('identity');
+  const [step, setStep] = useEditorStep(id);
   const [previewIdx, setPreviewIdx] = useState(0);
   const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null);
   const [previewSheetOpen, setPreviewSheetOpen] = useState(false);
