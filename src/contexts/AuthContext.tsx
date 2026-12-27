@@ -39,6 +39,7 @@ import {
   evaluateLoginGate,
   GOTRUE_CAPTCHA_ENABLED,
 } from '@/lib/auth/checkLoginGate';
+import { recordLoginOutcome } from '@/lib/telemetry/navigationMetrics';
 
 // Tipos de role conforme app_role enum no banco.
 export type AppRole =
@@ -426,6 +427,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else if (!error) {
         clearLoginAttempts(email);
       }
+      if (!credentialRefused) recordLoginOutcome(!error);
 
       const attemptUserId = data?.user?.id ?? null;
       // Só falhas são logadas aqui — a linha success VERIFICADA é escrita
