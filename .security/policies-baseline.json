@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T20:42:40.000Z",
+  "generated_at": "2026-12-27T20:45:50.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "5adbfc92d8497e503ecfdba928208e9880404a10413363515b1fcad7c4a64410",
+  "sha256": "30667f2dd73b9638e57e4e185e1e9bfaf29e194d0e3e31b66352319e9684c1a4",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -3249,16 +3249,6 @@
     {
       "schemaname": "public",
       "tablename": "favorite_items",
-      "policyname": "fi_anon_via_shared_list",
-      "permissive": "PERMISSIVE",
-      "roles": "{anon}",
-      "cmd": "SELECT",
-      "qual": "(EXISTS ( SELECT 1\n   FROM favorite_lists l\n  WHERE ((l.id = favorite_items.list_id) AND (l.shared_token IS NOT NULL) AND ((l.shared_expires_at IS NULL) OR (l.shared_expires_at > now())) AND (l.is_archived = false))))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "favorite_items",
       "policyname": "fi_delete_own",
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
@@ -3324,16 +3314,6 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "((user_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid)) OR is_coord_or_above(( SELECT ( SELECT auth.uid() AS uid) AS uid)))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "favorite_lists",
-      "policyname": "fl_anon_select_via_token",
-      "permissive": "PERMISSIVE",
-      "roles": "{anon}",
-      "cmd": "SELECT",
-      "qual": "((shared_token IS NOT NULL) AND ((shared_expires_at IS NULL) OR (shared_expires_at > now())) AND (is_archived = false))",
       "with_check": ""
     },
     {
@@ -11071,9 +11051,9 @@
       "tablename": "user_comparisons",
       "policyname": "users_select_own_comparisons",
       "permissive": "PERMISSIVE",
-      "roles": "{public}",
+      "roles": "{authenticated}",
       "cmd": "SELECT",
-      "qual": "(((is_public = true) AND (share_token IS NOT NULL) AND ((share_expires_at IS NULL) OR (share_expires_at > now()))) OR (( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id))",
+      "qual": "(user_id = ( SELECT auth.uid() AS uid))",
       "with_check": ""
     },
     {
