@@ -275,11 +275,8 @@ describe('as miniaturas de arte salva do kit continuam com URL assinada', () => 
     // estava aqui nunca mostrava a miniatura; o componente que assina já
     // existia pronto e não era usado por ninguém.
     const config = ler('src/components/kit-builder/PersonalizationConfig.tsx');
-    expect(config).toContain('<KitArtworkLibrary');
-
-    const library = ler('src/components/kit-builder/KitArtworkLibrary.tsx');
-    expect(library).toContain("from '@/components/kit-builder/SavedArtworkThumbnail'");
-    expect(library).toContain('<SavedArtworkThumbnail');
+    expect(config).toContain("from '@/components/kit-builder/SavedArtworkThumbnail'");
+    expect(config).toContain('<SavedArtworkThumbnail');
 
     const thumb = ler('src/components/kit-builder/SavedArtworkThumbnail.tsx');
     expect(thumb).toContain('useSignedPersonalizationImageUrl(url)');

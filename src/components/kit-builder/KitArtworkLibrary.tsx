@@ -1,13 +1,14 @@
 /** Reaproveitar artes: as deste kit, as já enviadas antes e aplicar em outros itens. */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Copy, History, Images } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { KitArtworkHistory } from '@/components/kit-builder/KitArtworkHistory';
-import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
 
 interface KitArtworkLibraryProps {
   currentArtworkUrl?: string;
   savedArtworkUrls: string[];
+  /** Miniaturas das artes já usadas neste kit, uma por caminho salvo. */
+  children: ReactNode;
   onPick: (artworkUrl: string) => void;
   /** Quantos outros itens personalizados receberiam a arte atual. */
   otherTargetsCount?: number;
@@ -17,6 +18,7 @@ interface KitArtworkLibraryProps {
 export function KitArtworkLibrary({
   currentArtworkUrl,
   savedArtworkUrls,
+  children,
   onPick,
   otherTargetsCount = 0,
   onApplyToOthers,
@@ -30,17 +32,7 @@ export function KitArtworkLibrary({
           <p className="flex items-center gap-1 text-xs font-medium">
             <Images className="h-3.5 w-3.5" /> Artes usadas neste kit
           </p>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {/* `personalization-images` é bucket privado: a miniatura assina a URL. */}
-            {savedArtworkUrls.map((url) => (
-              <SavedArtworkThumbnail
-                key={url}
-                url={url}
-                selected={currentArtworkUrl === url}
-                onClick={() => onPick(url)}
-              />
-            ))}
-          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">{children}</div>
         </div>
       )}
       {currentArtworkUrl && onApplyToOthers && otherTargetsCount > 0 && (

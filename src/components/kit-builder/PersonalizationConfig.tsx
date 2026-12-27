@@ -103,6 +103,7 @@ import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { ArtworkColorPicker } from '@/components/kit-builder/ArtworkColorPicker';
 import { KitArtworkLibrary } from '@/components/kit-builder/KitArtworkLibrary';
+import { SavedArtworkThumbnail } from '@/components/kit-builder/SavedArtworkThumbnail';
 import {
   artworkRecipients,
   useApplyArtworkToTargets,
@@ -1107,7 +1108,19 @@ export function PersonalizationPreview({
         }
         otherTargetsCount={otherTargetsCount}
         onApplyToOthers={onApplyArtworkToOthers}
-      />
+      >
+        {/* Bucket privado: a miniatura assina a URL; <img> cru não mostra nada. */}
+        {savedArtworkUrls.map((url) => (
+          <SavedArtworkThumbnail
+            key={url}
+            url={url}
+            selected={personalization.artworkUrl === url}
+            onClick={() =>
+              onChange({ ...personalization, artworkUrl: url, generatedMockupUrl: undefined })
+            }
+          />
+        ))}
+      </KitArtworkLibrary>
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         Prévia indicativa. A arte, a área e a técnica serão validadas antes da produção.
