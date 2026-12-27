@@ -1,7 +1,8 @@
 CREATE OR REPLACE FUNCTION public.fn_calculate_sale_price(p_product_id uuid, p_quantity integer DEFAULT 1, p_price_list_id uuid DEFAULT NULL::uuid)
  RETURNS numeric
  LANGUAGE plpgsql
- SET search_path TO 'public'
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_cost_price NUMERIC;

@@ -194,5 +194,70 @@
 
 | role | privilégios |
 |---|---|
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+
+
+Grants por coluna:
+
+| coluna | role | privilégios |
+|---|---|---|
+| cest | authenticated | SELECT |
+| cfop | authenticated | SELECT |
+| cofins_rate | authenticated | SELECT |
+| csosn | authenticated | SELECT |
+| cst | authenticated | SELECT |
+| icms_rate | authenticated | SELECT |
+| id | authenticated | SELECT |
+| is_active | authenticated | SELECT |
+| is_preferred | authenticated | SELECT |
+| last_synced_at | authenticated | SELECT |
+| lead_time_days | authenticated | SELECT |
+| min_order_qty | authenticated | SELECT |
+| min_qty_1 | authenticated | SELECT |
+| min_qty_2 | authenticated | SELECT |
+| min_qty_3 | authenticated | SELECT |
+| min_qty_4 | authenticated | SELECT |
+| min_qty_5 | authenticated | SELECT |
+| next_date_1 | authenticated | SELECT |
+| next_date_2 | authenticated | SELECT |
+| next_date_3 | authenticated | SELECT |
+| next_date_4 | authenticated | SELECT |
+| next_date_5 | authenticated | SELECT |
+| next_date_6 | authenticated | SELECT |
+| next_quantity_1 | authenticated | SELECT |
+| next_quantity_2 | authenticated | SELECT |
+| next_quantity_3 | authenticated | SELECT |
+| next_quantity_4 | authenticated | SELECT |
+| next_quantity_5 | authenticated | SELECT |
+| next_quantity_6 | authenticated | SELECT |
+| operation_nature | authenticated | SELECT |
+| organization_id | authenticated | SELECT |
+| pack_quantity | authenticated | SELECT |
+| pis_rate | authenticated | SELECT |
+| price_updated_at | authenticated | SELECT |
+| priority | authenticated | SELECT |
+| quantity | authenticated | SELECT |
+| removed_at | authenticated | SELECT |
+| removed_from_api | authenticated | SELECT |
+| sale_multiplier | authenticated | SELECT |
+| source | authenticated | SELECT |
+| stock_main_warehouse | authenticated | SELECT |
+| stock_other_warehouses | authenticated | SELECT |
+| stock_reliability | authenticated | SELECT |
+| stock_synced_at | authenticated | SELECT |
+| supplier_availability_status | authenticated | SELECT |
+| supplier_branch_id | authenticated | SELECT |
+| supplier_color_code | authenticated | SELECT |
+| supplier_color_name | authenticated | SELECT |
+| supplier_id | authenticated | SELECT |
+| supplier_images | authenticated | SELECT |
+| supplier_ipi_rate | authenticated | SELECT |
+| supplier_product_id | authenticated | SELECT |
+| supplier_sku | authenticated | SELECT |
+| supplier_thumbnail | authenticated | SELECT |
+| supplier_videos | authenticated | SELECT |
+| sync_error | authenticated | SELECT |
+| sync_status | authenticated | SELECT |
+| updated_at | authenticated | SELECT |
+| variant_id | authenticated | SELECT |

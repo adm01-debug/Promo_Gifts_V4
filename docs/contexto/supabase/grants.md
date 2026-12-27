@@ -1306,7 +1306,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_xbz_ficha_parse_queue | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.variant_commemorative_dates | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.variant_commemorative_dates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.variant_supplier_sources | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| public.variant_supplier_sources | authenticated | DELETE, INSERT, REFERENCES, TRIGGER, UPDATE |
 | public.variant_supplier_sources | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.variation_types | authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | public.variation_types | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1494,7 +1494,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.vw_system_health_quick | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_thermal_products | authenticated | SELECT |
 | public.vw_thermal_products | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.vw_variant_sale_prices | authenticated | SELECT |
 | public.vw_variant_sale_prices | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.vw_xbz_products_by_category | authenticated | SELECT |
 | public.vw_xbz_products_by_category | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -1730,6 +1729,65 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.v_products_public.updated_at | anon | SELECT |
 | public.v_products_public.weight_g | anon | SELECT |
 | public.v_products_public.width_cm | anon | SELECT |
+| public.variant_supplier_sources.cest | authenticated | SELECT |
+| public.variant_supplier_sources.cfop | authenticated | SELECT |
+| public.variant_supplier_sources.cofins_rate | authenticated | SELECT |
+| public.variant_supplier_sources.csosn | authenticated | SELECT |
+| public.variant_supplier_sources.cst | authenticated | SELECT |
+| public.variant_supplier_sources.icms_rate | authenticated | SELECT |
+| public.variant_supplier_sources.id | authenticated | SELECT |
+| public.variant_supplier_sources.is_active | authenticated | SELECT |
+| public.variant_supplier_sources.is_preferred | authenticated | SELECT |
+| public.variant_supplier_sources.last_synced_at | authenticated | SELECT |
+| public.variant_supplier_sources.lead_time_days | authenticated | SELECT |
+| public.variant_supplier_sources.min_order_qty | authenticated | SELECT |
+| public.variant_supplier_sources.min_qty_1 | authenticated | SELECT |
+| public.variant_supplier_sources.min_qty_2 | authenticated | SELECT |
+| public.variant_supplier_sources.min_qty_3 | authenticated | SELECT |
+| public.variant_supplier_sources.min_qty_4 | authenticated | SELECT |
+| public.variant_supplier_sources.min_qty_5 | authenticated | SELECT |
+| public.variant_supplier_sources.next_date_1 | authenticated | SELECT |
+| public.variant_supplier_sources.next_date_2 | authenticated | SELECT |
+| public.variant_supplier_sources.next_date_3 | authenticated | SELECT |
+| public.variant_supplier_sources.next_date_4 | authenticated | SELECT |
+| public.variant_supplier_sources.next_date_5 | authenticated | SELECT |
+| public.variant_supplier_sources.next_date_6 | authenticated | SELECT |
+| public.variant_supplier_sources.next_quantity_1 | authenticated | SELECT |
+| public.variant_supplier_sources.next_quantity_2 | authenticated | SELECT |
+| public.variant_supplier_sources.next_quantity_3 | authenticated | SELECT |
+| public.variant_supplier_sources.next_quantity_4 | authenticated | SELECT |
+| public.variant_supplier_sources.next_quantity_5 | authenticated | SELECT |
+| public.variant_supplier_sources.next_quantity_6 | authenticated | SELECT |
+| public.variant_supplier_sources.operation_nature | authenticated | SELECT |
+| public.variant_supplier_sources.organization_id | authenticated | SELECT |
+| public.variant_supplier_sources.pack_quantity | authenticated | SELECT |
+| public.variant_supplier_sources.pis_rate | authenticated | SELECT |
+| public.variant_supplier_sources.price_updated_at | authenticated | SELECT |
+| public.variant_supplier_sources.priority | authenticated | SELECT |
+| public.variant_supplier_sources.quantity | authenticated | SELECT |
+| public.variant_supplier_sources.removed_at | authenticated | SELECT |
+| public.variant_supplier_sources.removed_from_api | authenticated | SELECT |
+| public.variant_supplier_sources.sale_multiplier | authenticated | SELECT |
+| public.variant_supplier_sources.source | authenticated | SELECT |
+| public.variant_supplier_sources.stock_main_warehouse | authenticated | SELECT |
+| public.variant_supplier_sources.stock_other_warehouses | authenticated | SELECT |
+| public.variant_supplier_sources.stock_reliability | authenticated | SELECT |
+| public.variant_supplier_sources.stock_synced_at | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_availability_status | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_branch_id | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_color_code | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_color_name | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_id | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_images | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_ipi_rate | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_product_id | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_sku | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_thumbnail | authenticated | SELECT |
+| public.variant_supplier_sources.supplier_videos | authenticated | SELECT |
+| public.variant_supplier_sources.sync_error | authenticated | SELECT |
+| public.variant_supplier_sources.sync_status | authenticated | SELECT |
+| public.variant_supplier_sources.updated_at | authenticated | SELECT |
+| public.variant_supplier_sources.variant_id | authenticated | SELECT |
 
 
 ## Sequences (roles da API)

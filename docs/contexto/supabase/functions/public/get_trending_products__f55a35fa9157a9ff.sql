@@ -5,20 +5,12 @@ CREATE OR REPLACE FUNCTION public.get_trending_products(p_limit integer DEFAULT 
  SET search_path TO 'public'
 AS $function$
 WITH product_prices AS (
-  -- Cadeia de preço segura: VSS tier1 → sale_price → suggested_price → 0
+  -- Só preço de venda: o custo de fornecedor não entra aqui (decisão do dono, 16/12/2026).
   SELECT
     p.id AS product_id,
-    COALESCE(
-      NULLIF(MIN(vss.cost_price_1), 0),
-      NULLIF(p.sale_price, 0),
-      NULLIF(p.suggested_price, 0),
-      0
-    ) AS min_price
+    COALESCE(NULLIF(p.sale_price, 0), NULLIF(p.suggested_price, 0), 0) AS min_price
   FROM products p
-  LEFT JOIN product_variants pv  ON pv.product_id = p.id  AND pv.is_active = true
-  LEFT JOIN variant_supplier_sources vss ON vss.variant_id = pv.id AND vss.is_active = true
   WHERE p.is_active = true AND p.deleted_at IS NULL
-  GROUP BY p.id, p.sale_price, p.suggested_price
 ),
 product_stock AS (
   SELECT

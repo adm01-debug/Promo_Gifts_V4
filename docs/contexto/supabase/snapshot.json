@@ -176008,11 +176008,11 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "270d3e510370aa14",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "definition_sha": "bf6f4ffe52256820",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -176022,7 +176022,7 @@
         "owner": "postgres",
         "returns": "numeric",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -182842,6 +182842,41 @@
         "security_definer": false,
         "strict": false,
         "volatility": "immutable"
+      },
+      {
+        "args": "p_product_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270102110000_fecha_custo_variant_supplier_sources.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Fontes de fornecimento de um produto com custo. Exige supervisor+; outros papeis recebem zero linha.",
+        "config": [
+          "search_path=pg_catalog, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "921c2cbb8a6ee9c2",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "fn_fontes_custo_produto",
+        "owner": "postgres",
+        "returns": "TABLE(variant_id uuid, supplier_id uuid, supplier_sku text, cost_price numeric, your_price numeric, list_price numeric, lead_time_days integer, min_order_qty integer, is_preferred boolean, is_active boolean, stock_main_warehouse integer, stock_other_warehouses integer)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "",
@@ -205038,11 +205073,11 @@
         },
         "comment": "Trigger que recalcula preço quando custo é inserido/atualizado. v1.0 - 30/01/2026",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "b78a9c5f54f9ae9c",
-        "execute_api_roles": "authenticated, service_role",
+        "definition_sha": "4bc53d87aeb8a4e0",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
@@ -205052,7 +205087,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -209205,10 +209240,10 @@
         },
         "comment": "Curva ABC do catalogo por faturamento, volume vendido ou valor imobilizado. O custo vem de variant_supplier_sources.cost_price (fonte ativa mais recente da variante) — product_variants nao tem coluna de preco.",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "6fd1db280c40bf94",
+        "definition_sha": "e8c4a92b1a881e7d",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -209219,7 +209254,7 @@
         "owner": "postgres",
         "returns": "TABLE(rank_position integer, product_id uuid, sku character varying, name character varying, metric_value numeric, percentage numeric, cumulative_percentage numeric, abc_class character, stock_quantity integer, stock_value numeric)",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "stable"
       },
@@ -210316,6 +210351,36 @@
         "security_definer": false,
         "strict": false,
         "volatility": "immutable"
+      },
+      {
+        "args": "p_token text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Leitura anônima de uma coleção compartilhada (/colecao-publica/:token). SECURITY DEFINER porque collections e collection_items não têm, nem devem ter, GRANT para anon. Devolve só as chaves escritas no jsonb: cliente e dono da coleção ficam de fora.",
+        "config": [
+          "search_path=pg_catalog, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "c231c47f8f546a83",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "get_colecao_publica",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "_weeks integer",
@@ -212978,7 +213043,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0c4ae5a33f99da77",
+        "definition_sha": "40390cf381710605",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -215190,6 +215255,7 @@
             "public.fn_system_alerts_list",
             "public.fn_system_health_overview",
             "public.fn_update_crm_deal_stage",
+            "public.get_abc_curve",
             "public.get_favorite_list_counts",
             "public.is_manager_or_admin",
             "public.reprocess_all_automations",
@@ -216503,6 +216569,7 @@
             "public.clear_user_token_revocations",
             "public.enable_step_up_for_user",
             "public.fn_create_crm_deal",
+            "public.fn_fontes_custo_produto",
             "public.fn_generated_mockups_guard_approval",
             "public.fn_get_rupture_alerts",
             "public.fn_get_supplier_reliability",
@@ -232396,6 +232463,419 @@
           "privileges": "SELECT",
           "schema": "public",
           "table": "v_products_public"
+        },
+        {
+          "column": "cest",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "cfop",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "cofins_rate",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "csosn",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "cst",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "icms_rate",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "is_active",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "is_preferred",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "last_synced_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "lead_time_days",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "min_order_qty",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "min_qty_1",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "min_qty_2",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "min_qty_3",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "min_qty_4",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "min_qty_5",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_date_1",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_date_2",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_date_3",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_date_4",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_date_5",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_date_6",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_quantity_1",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_quantity_2",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_quantity_3",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_quantity_4",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_quantity_5",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "next_quantity_6",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "operation_nature",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "organization_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "pack_quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "pis_rate",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "price_updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "priority",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "quantity",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "removed_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "removed_from_api",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "sale_multiplier",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "source",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "stock_main_warehouse",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "stock_other_warehouses",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "stock_reliability",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "stock_synced_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_availability_status",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_branch_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_color_code",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_color_name",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_images",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_ipi_rate",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_product_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_sku",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_thumbnail",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "supplier_videos",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "sync_error",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "sync_status",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "updated_at",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
+        },
+        {
+          "column": "variant_id",
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "variant_supplier_sources"
         }
       ],
       "default_privileges": [
@@ -241100,7 +241580,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE",
+          "privileges": "DELETE, INSERT, REFERENCES, TRIGGER, UPDATE",
           "schema": "public",
           "table": "variant_supplier_sources"
         },
@@ -242225,12 +242705,6 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "vw_thermal_products"
-        },
-        {
-          "grantee": "authenticated",
-          "privileges": "SELECT",
-          "schema": "public",
-          "table": "vw_variant_sale_prices"
         },
         {
           "grantee": "service_role",
@@ -266237,6 +266711,12 @@
         "severity": "ALTA"
       },
       {
+        "code": "view_security_definer",
+        "detail": "View em public sem security_invoker: executa como owner e ignora RLS das tabelas base.",
+        "object": "public.vw_variant_sale_prices",
+        "severity": "ALTA"
+      },
+      {
         "code": "no_primary_key",
         "detail": "Sem chave primária: Realtime/replicação e updates por linha ficam frágeis.",
         "object": "public._bkp_asia_pp_20261208",
@@ -267002,6 +267482,12 @@
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.fn_super_filtro_price_range(p_brands text[], p_category_slug text, p_target_audiences text[], p_is_textil boolean, p_is_thermal boolean, p_only_in_stock boolean)",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.get_colecao_publica(p_token text)",
         "severity": "INFO"
       },
       {
@@ -286734,6 +287220,18 @@
         "name": "perf_rls_auth_uid_16_policies_vivas",
         "statements": null,
         "version": "20270102090000"
+      },
+      {
+        "name": "colecao_publica_por_token",
+        "statements": 4,
+        "statements_sha": "945d16cbb42955ad",
+        "version": "20270102100000"
+      },
+      {
+        "name": "fecha_custo_variant_supplier_sources",
+        "statements": 17,
+        "statements_sha": "44dffe830c1ba777",
+        "version": "20270102110000"
       },
       {
         "name": "fecha_rpc_de_segredo_e_custo_no_estoque",
@@ -322191,12 +322689,12 @@
         "kind": "view",
         "name": "vw_variant_sale_prices",
         "options": [
-          "security_invoker=true"
+          "security_invoker=false"
         ],
         "owner": "postgres",
         "populated": null,
         "schema": "public",
-        "security_invoker": true
+        "security_invoker": false
       },
       {
         "comment": null,

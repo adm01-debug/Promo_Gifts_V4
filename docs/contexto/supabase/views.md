@@ -10283,8 +10283,8 @@ SELECT p.id,
 | campo | valor |
 |---|---|
 | owner | postgres |
-| security_invoker | sim |
-| opções | security_invoker=true |
+| security_invoker | não |
+| opções | security_invoker=false |
 | depende de | public.markup_configurations, public.product_variants, public.products, public.suppliers, public.variant_supplier_sources |
 | populada | n/a |
 | comentário |  |

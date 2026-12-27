@@ -1,7 +1,8 @@
 CREATE OR REPLACE FUNCTION public.fn_trigger_supplier_source_price()
  RETURNS trigger
  LANGUAGE plpgsql
- SET search_path TO 'public'
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_product_id UUID;

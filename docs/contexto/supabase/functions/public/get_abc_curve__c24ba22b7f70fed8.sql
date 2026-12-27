@@ -1,8 +1,8 @@
 CREATE OR REPLACE FUNCTION public.get_abc_curve(p_metric character varying DEFAULT 'revenue'::character varying, p_limit integer DEFAULT 100)
  RETURNS TABLE(rank_position integer, product_id uuid, sku character varying, name character varying, metric_value numeric, percentage numeric, cumulative_percentage numeric, abc_class character, stock_quantity integer, stock_value numeric)
  LANGUAGE sql
- STABLE
- SET search_path TO 'public'
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 WITH product_metrics AS (
     SELECT
@@ -61,6 +61,7 @@ WITH product_metrics AS (
         ) AS stock_value
     FROM products p
     WHERE p.is_active = true AND p.deleted_at IS NULL
+      AND ((SELECT public.is_admin_or_above((SELECT auth.uid()))) OR (SELECT auth.role()) = 'service_role')
 ),
 ranked_products AS (
     SELECT

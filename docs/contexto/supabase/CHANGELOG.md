@@ -2,6 +2,16 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 06:23 UTC
+
+- **functions** adicionado (2): `public.fn_fontes_custo_produto(p_product_id uuid)`, `public.get_colecao_publica(p_token text)`
+- **functions** alterado (6): `public.fn_calculate_sale_price(p_product_id uuid, p_quantity integer, p_price_list_id uuid)`, `public.fn_trigger_supplier_source_price()`, `public.get_abc_curve(p_metric character varying, p_limit integer)`, `public.get_trending_products(p_limit integer, p_days integer, p_category_slug character varying)`, `public.is_admin_or_above(_user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`
+- **grants** removido (1): `public.vw_variant_sale_prices:authenticated`
+- **grants** alterado (1): `public.variant_supplier_sources:authenticated`
+- **lints** adicionado (2): `rpc_anon_executable:public.get_colecao_publica(p_token text)`, `view_security_definer:public.vw_variant_sale_prices`
+- **migrations** adicionado (2): `20270102100000_colecao_publica_por_token`, `20270102110000_fecha_custo_variant_supplier_sources`
+- **views** alterado (1): `public.vw_variant_sale_prices`
+
 ## 2026-12-27 00:28 UTC
 
 - **colunas** adicionado (1): `public.crm_deals.quote_deleted_at`
