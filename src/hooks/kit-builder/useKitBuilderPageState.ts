@@ -104,6 +104,7 @@ export function useKitBuilderPageState() {
     setKitOrigin,
     loadKit,
     startNewFlow,
+    switchFlow,
   } = useKitBuilder({ initialFlow });
 
   const setKitQuantity = useCallback(
@@ -544,6 +545,7 @@ export function useKitBuilderPageState() {
       applyAISuggestion,
       appendAISuggestion,
       startFlow,
+      switchFlow,
       setKitOrigin,
       consumeUnloadBackup,
       persistUnloadBackup,

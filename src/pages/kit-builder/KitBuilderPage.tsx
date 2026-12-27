@@ -236,6 +236,9 @@ export default function KitBuilderPage() {
             aiCatalogBoxes={state.allAvailableBoxes}
             currentStep={state.wizardState.currentStep}
             templateId={state.templateId}
+            flow={state.wizardState.flow}
+            onSwitchFlow={actions.switchFlow}
+            onOpenGuide={() => openGuide(state.wizardState.currentStep)}
           />
 
           <div className="border-b bg-card/40 backdrop-blur-sm print:hidden">

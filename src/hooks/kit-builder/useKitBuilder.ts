@@ -590,6 +590,15 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     [resetReview],
   );
 
+  /** Muda só a ordem das etapas: caixa, itens e personalização ficam no kit. */
+  const switchFlow = useCallback((nextFlow: KitBuilderFlow) => {
+    setFlow(nextFlow);
+    setCurrentStep((step) => {
+      if (step !== 'box' && step !== 'items') return step;
+      return nextFlow === 'items-first' ? 'items' : 'box';
+    });
+  }, []);
+
   /** Load a saved kit (from custom_kits JSONB snapshots) into the wizard */
   const loadKit = useCallback(
     (data: {
@@ -777,6 +786,7 @@ export function useKitBuilder({ initialFlow = 'box-first' }: UseKitBuilderOption
     prevStep,
     resetKit,
     startNewFlow,
+    switchFlow,
     setKitOrigin,
     loadKit,
     restoreKitSnapshot,
