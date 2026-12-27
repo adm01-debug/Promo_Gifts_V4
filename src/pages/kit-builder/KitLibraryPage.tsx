@@ -81,6 +81,15 @@ function extractDraftClientName(personalizationData: unknown): string | null {
   return typeof name === 'string' && name.trim() ? name.trim() : null;
 }
 
+/** Busca de "Meus kits": nome, etiqueta ou cliente do rascunho (o que o card mostra). */
+export function matchesKitSearch(
+  kit: Pick<CustomKitRow, 'name' | 'personalization_data' | 'tag'>,
+  query: string,
+): boolean {
+  const client = extractDraftClientName(kit.personalization_data);
+  return [kit.name, kit.tag, client].some((value) => value?.toLowerCase().includes(query));
+}
+
 function applySort<
   T extends {
     name: string;
@@ -311,8 +320,7 @@ export default function KitLibraryPage() {
   // Filters
   const q = search.trim().toLowerCase();
   const matchKit = (k: CustomKitRow) => {
-    if (q && !(k.name.toLowerCase().includes(q) || (k.tag || '').toLowerCase().includes(q)))
-      return false;
+    if (q && !matchesKitSearch(k, q)) return false;
     if (selectedTag && k.tag !== selectedTag) return false;
     if (selectedColor && k.color !== selectedColor) return false;
     if (statusFilter === 'draft' && k.status !== 'draft') return false;
@@ -440,7 +448,7 @@ export default function KitLibraryPage() {
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Buscar por nome, etiqueta ou categoria…"
+          placeholder="Buscar por nome, cliente, etiqueta ou categoria…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"

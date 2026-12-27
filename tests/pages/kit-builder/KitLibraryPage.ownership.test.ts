@@ -51,6 +51,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 import {
   deleteOwnKit,
   fetchOwnKits,
+  matchesKitSearch,
   setOwnKitFavorite,
 } from '@/pages/kit-builder/KitLibraryPage';
 
@@ -80,5 +81,19 @@ describe('Kit Library ownership boundary', () => {
       { fn: 'set_custom_kit_favorite', args: { _kit_id: 'kit-1', _is_favorite: true } },
     ]);
     await expect(setOwnKitFavorite('', 'kit-1', true)).rejects.toThrow('Não autenticado');
+  });
+});
+
+describe('Kit Library — busca em Meus kits', () => {
+  const kit = {
+    name: 'Kit Verão',
+    tag: 'evento',
+    personalization_data: { __draft: { quoteClient: { client_name: 'Cooperativa Sul' } } },
+  };
+
+  it('acha por nome, etiqueta ou cliente do rascunho', () => {
+    for (const q of ['verão', 'even', 'cooperativa']) expect(matchesKitSearch(kit, q)).toBe(true);
+    expect(matchesKitSearch(kit, 'outro')).toBe(false);
+    expect(matchesKitSearch({ ...kit, personalization_data: null }, 'cooperativa')).toBe(false);
   });
 });
