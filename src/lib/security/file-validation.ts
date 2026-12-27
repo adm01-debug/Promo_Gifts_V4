@@ -56,12 +56,18 @@ export async function validateFile(
   }
 
   // 4. Verificação de Integridade (Magic Numbers)
-  // Lê os primeiros 4 bytes do arquivo para confirmar o tipo real
+  // Lê os primeiros 12 bytes do arquivo para confirmar o tipo real
   try {
     const signature = await getFileSignature(file);
     const expectedSignatures = MAGIC_NUMBERS[file.type];
 
-    if (expectedSignatures && !expectedSignatures.some((s) => signature.startsWith(s))) {
+    // WEBP é um contêiner RIFF, como WAV e AVI: o "WEBP" fica nos bytes 8–11.
+    const riffSemWebp = file.type === 'image/webp' && signature.slice(16, 24) !== '57454250';
+
+    if (
+      expectedSignatures &&
+      (riffSemWebp || !expectedSignatures.some((s) => signature.startsWith(s)))
+    ) {
       logger.error('File signature mismatch detected', {
         filename: file.name,
         reportedType: file.type,
@@ -85,7 +91,7 @@ export async function validateFile(
  * Lê os primeiros bytes de um arquivo e retorna em formato Hex.
  */
 async function getFileSignature(file: File): Promise<string> {
-  const slice = file.slice(0, 4);
+  const slice = file.slice(0, 12);
   const buffer = await slice.arrayBuffer();
   const view = new Uint8Array(buffer);
   return Array.from(view)
