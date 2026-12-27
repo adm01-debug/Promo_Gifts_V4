@@ -76,7 +76,7 @@ WITH (security_invoker = true) AS
     p.sku,
         CASE
             WHEN public.can_view_all_sales() THEN p.cost_price
-            ELSE NULL::numeric
+            ELSE NULL::numeric(10,2)
         END::numeric(10,2) AS cost_price,
     p.is_active,
     s.name AS supplier_name,
@@ -137,8 +137,8 @@ WITH (security_invoker = true) AS
     p.sale_price,
         CASE
             WHEN public.can_view_all_sales() THEN p.cost_price
-            ELSE NULL::numeric
-        END::numeric(10,2) AS cost_price,   -- mesmo tipo da coluna atual da view (CREATE OR REPLACE não muda tipo)
+            ELSE NULL::numeric(10,2)
+        END AS cost_price,
     p.category_id,
     c.name AS category_name,
     c.slug AS category_slug,
@@ -160,7 +160,8 @@ WITH (security_invoker = true) AS
    FROM products p
      LEFT JOIN categories c ON p.category_id = c.id
      LEFT JOIN v_suppliers_public s ON p.supplier_id = s.id
-  WHERE p.packing_classification::text = 'commercial'::text AND p.is_active = true;
+  WHERE p.packing_classification::text = 'commercial'::text AND p.is_active = true
+    AND public.can_view_all_sales();
 
 CREATE OR REPLACE VIEW public.vw_rupture_confidence_audit
 WITH (security_invoker = false) AS

@@ -1,7 +1,6 @@
 // Exporting all hooks from quotes
 export * from '@/hooks/quotes/useAutoSaveQuote';
 export * from '@/hooks/quotes/useDiscountApproval';
-export * from '@/hooks/quotes/useProdutoPersonalizacao';
 export * from '@/hooks/quotes/useQuoteBuilderState';
 
 export * from '@/hooks/quotes/useQuoteFunnel';

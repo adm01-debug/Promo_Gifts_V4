@@ -22,32 +22,47 @@
 --   WHERE schemaname='public' AND policyname LIKE '%coordinator read%'
 --   ORDER BY 1;
 
+DROP POLICY IF EXISTS "brand_kits_coordinator read" ON public.magic_up_brand_kits;
 CREATE POLICY "brand_kits_coordinator read" ON public.magic_up_brand_kits
   FOR SELECT TO authenticated
   USING (public.is_coord_or_above(auth.uid()));
 
+DROP POLICY IF EXISTS "campaigns_coordinator read" ON public.magic_up_campaigns;
 CREATE POLICY "campaigns_coordinator read" ON public.magic_up_campaigns
   FOR SELECT TO authenticated
   USING (public.is_coord_or_above(auth.uid()));
 
-CREATE POLICY "comments_coordinator read" ON public.magic_up_comments
-  FOR SELECT TO authenticated
-  USING (public.is_coord_or_above(auth.uid()));
+DO $g$ BEGIN
+  IF to_regclass('public.magic_up_comments') IS NULL THEN
+    RAISE NOTICE 'magic_up_comments ausente ? policy pulada';
+  ELSE
+    EXECUTE $q$DROP POLICY IF EXISTS "comments_coordinator read" ON public.magic_up_comments$q$;
+    EXECUTE $q$CREATE POLICY "comments_coordinator read" ON public.magic_up_comments FOR SELECT TO authenticated USING (public.is_coord_or_above(auth.uid()))$q$;
+  END IF;
+END $g$;
 
+DROP POLICY IF EXISTS "generations_coordinator read" ON public.magic_up_generations;
 CREATE POLICY "generations_coordinator read" ON public.magic_up_generations
   FOR SELECT TO authenticated
   USING (public.is_coord_or_above(auth.uid()));
 
-CREATE POLICY "public_shares_coordinator read" ON public.magic_up_public_shares
-  FOR SELECT TO authenticated
-  USING (public.is_coord_or_above(auth.uid()));
+DO $g$ BEGIN
+  IF to_regclass('public.magic_up_public_shares') IS NULL THEN
+    RAISE NOTICE 'magic_up_public_shares ausente ? policy pulada';
+  ELSE
+    EXECUTE $q$DROP POLICY IF EXISTS "public_shares_coordinator read" ON public.magic_up_public_shares$q$;
+    EXECUTE $q$CREATE POLICY "public_shares_coordinator read" ON public.magic_up_public_shares FOR SELECT TO authenticated USING (public.is_coord_or_above(auth.uid()))$q$;
+  END IF;
+END $g$;
 
+DROP POLICY IF EXISTS "reactions_coordinator read" ON public.magic_up_reactions;
 CREATE POLICY "reactions_coordinator read" ON public.magic_up_reactions
   FOR SELECT TO authenticated
   USING (public.is_coord_or_above(auth.uid()));
 
 -- generated_mockups fica no mesmo nivel: hoje so `is_admin_or_above` abre a
 -- leitura de mockup de outro vendedor, e coordenador nao e admin.
+DROP POLICY IF EXISTS "generated_mockups_coordinator read" ON public.generated_mockups;
 CREATE POLICY "generated_mockups_coordinator read" ON public.generated_mockups
   FOR SELECT TO authenticated
   USING (public.is_coord_or_above(auth.uid()));

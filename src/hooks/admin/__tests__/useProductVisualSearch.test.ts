@@ -23,9 +23,19 @@ import {
   type VisualSearchResult,
 } from '../useProductVisualSearch';
 
+/** Bytes iniciais de um JPEG real: o upload confere o magic number antes de enviar. */
+const BYTES_JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+
 /** File com leitura em base64 previsível, sem depender do FileReader do jsdom. */
-function arquivoFake(conteudo = 'imagem-fake'): File {
+function arquivoFake(conteudo: BlobPart = BYTES_JPEG): File {
   return new File([conteudo], 'foto.jpg', { type: 'image/jpeg' });
+}
+
+/** Mesmo File, com `size` forjado para exercitar o limite de tamanho. */
+function arquivoDeTamanho(bytes: number): File {
+  const file = arquivoFake();
+  Object.defineProperty(file, 'size', { value: bytes });
+  return file;
 }
 
 function extrairMutationFn(resultado: unknown): (f: File) => Promise<VisualSearchResult> {
@@ -121,5 +131,21 @@ describe('mutationFn', () => {
     const run = extrairMutationFn(useProductVisualSearch());
 
     await expect(run(arquivoFake())).rejects.toThrow(/429/);
+  });
+
+  it('recusa .jpg cujo conteúdo não é JPEG, sem chamar a função', async () => {
+    const run = extrairMutationFn(useProductVisualSearch());
+
+    await expect(run(arquivoFake('MZ\x90\x00'))).rejects.toThrow(/não corresponde/);
+    expect(invokeMock).not.toHaveBeenCalled();
+  });
+
+  it('aceita foto de 6 MB (teto da tela casa com o contrato de 10M chars)', async () => {
+    invokeMock.mockResolvedValue({ data: { products: [] }, error: null });
+    const run = extrairMutationFn(useProductVisualSearch());
+
+    await run(arquivoDeTamanho(6 * 1024 * 1024));
+
+    expect(invokeMock).toHaveBeenCalledTimes(1);
   });
 });

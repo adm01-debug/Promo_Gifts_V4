@@ -6,4 +6,3 @@ export * from '@/hooks/favorites/useFavoriteLists';
 export * from '@/hooks/favorites/useFavoriteQuickAdd';
 export * from '@/hooks/favorites/useFavorites';
 export * from '@/hooks/favorites/useFavoritesGlobalShortcuts';
-export * from '@/hooks/favorites/useFavoritesPageState';
