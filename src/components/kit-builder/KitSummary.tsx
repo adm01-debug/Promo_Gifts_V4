@@ -65,6 +65,7 @@ interface KitSummaryProps {
   onFixIssue?: (target: KitValidationTarget) => void;
   /** Troca uma linha que saiu do catálogo. */
   onReplaceLine?: (line: { isBox: boolean; lineId: string }) => void;
+  onRemoveItem?: (lineId: string) => void;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
   priceRefresh?: KitPriceRefresh;
@@ -93,6 +94,7 @@ export function KitSummary({
   onEditBox,
   onFixIssue,
   onReplaceLine,
+  onRemoveItem,
   onSaveDraft,
   isSavingDraft,
   priceRefresh,
@@ -175,6 +177,8 @@ export function KitSummary({
             stockByProduct={stockByProduct}
             onEditBox={onEditBox}
             onEditItems={onFixIssue && (() => onFixIssue('items'))}
+            onReplaceItem={onReplaceLine && ((lineId) => onReplaceLine({ isBox: false, lineId }))}
+            onRemoveItem={onRemoveItem}
           />
           {onNotesChange && (
             <Card>

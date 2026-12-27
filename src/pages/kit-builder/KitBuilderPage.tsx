@@ -371,6 +371,7 @@ export default function KitBuilderPage() {
                         onNotesChange={actions.setNotes}
                         onEditBox={() => actions.goToStep('box')}
                         onFixIssue={actions.goToStep}
+                        onRemoveItem={actions.removeItem}
                         onReplaceLine={({ isBox, lineId }) => {
                           if (!isBox) setReplaceItemTarget(lineId);
                           actions.goToStep(isBox ? 'box' : 'items');
