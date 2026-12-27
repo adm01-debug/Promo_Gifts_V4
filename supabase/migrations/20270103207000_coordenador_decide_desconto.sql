@@ -60,8 +60,9 @@ begin
     raise exception 'Orçamento não encontrado ou fora do seu acesso.' using errcode = '42501';
   end if;
   if not exists (select 1 from public.user_organizations o
+                   join public.profiles p on p.user_id = o.user_id and p.is_active
                   where o.user_id = p_vendedor and o.organization_id = v_quote.organization_id) then
-    raise exception 'O novo vendedor não é da empresa deste orçamento.' using errcode = '23514';
+    raise exception 'O novo vendedor não é da empresa deste orçamento ou está desativado.' using errcode = '23514';
   end if;
   if v_quote.seller_id = p_vendedor then
     return;
@@ -75,7 +76,27 @@ begin
 end;
 $$;
 
+-- Nomes para a fila e para a troca. Sem e-mail nem telefone: o coordenador nao le a tabela de perfis.
+create or replace function public.quote_vendedores()
+returns table (user_id uuid, nome text, ativo boolean)
+language sql
+stable
+security definer
+set search_path = pg_catalog, pg_temp
+as $$
+  select p.user_id, p.full_name, coalesce(p.is_active, false)
+    from public.profiles p
+   where public.is_gestao_comercial()
+     and exists (select 1 from public.user_organizations o
+                  where o.user_id = p.user_id and public.user_is_org_member(o.organization_id))
+   order by p.full_name;
+$$;
+comment on function public.quote_vendedores() is
+  'Nome de quem e da empresa de quem esta logado, para a gestao comercial. Vazio para os demais.';
+
 revoke all on function public.is_gestao_comercial() from public, anon;
+revoke all on function public.quote_vendedores() from public, anon;
+grant execute on function public.quote_vendedores() to authenticated, service_role;
 revoke all on function public.coordenador_ve_orcamento(uuid) from public, anon;
 revoke all on function public.quote_trocar_vendedor(uuid, uuid) from public, anon;
 grant execute on function public.is_gestao_comercial() to authenticated, service_role;

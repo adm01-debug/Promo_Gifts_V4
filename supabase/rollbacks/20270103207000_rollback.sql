@@ -193,6 +193,7 @@ drop policy if exists coordenador_le on public.quote_versions;
 drop policy if exists coordenador_le on public.quote_history;
 drop policy if exists coordenador_le on public.discount_approval_requests;
 drop policy if exists coordenador_le on public.quote_item_personalizations;
+drop function if exists public.quote_vendedores();
 drop function if exists public.quote_trocar_vendedor(uuid, uuid);
 drop function if exists public.coordenador_ve_orcamento(uuid);
 drop function if exists public.is_gestao_comercial();
