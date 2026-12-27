@@ -18,6 +18,7 @@ import {
   KitSummary,
 } from '@/components/kit-builder';
 import { KitBuilderHeader } from '@/components/kit-builder/KitBuilderHeader';
+import { KitSaveAnnouncer } from '@/components/kit-builder/KitSaveAnnouncer';
 import { KitHeroPricingCard } from '@/components/kit-builder/KitHeroPricingCard';
 import { KitShortcutsDialog } from '@/components/kit-builder/KitShortcutsDialog';
 import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBar';
@@ -206,6 +207,12 @@ export default function KitBuilderPage() {
               </Button>
             </div>
           )}
+          <KitSaveAnnouncer
+            isSaving={meta.isSaving || meta.isAutoSaving}
+            lastSavedAt={meta.lastSavedAt}
+            autoSaveError={meta.autoSaveError}
+            isConflictError={meta.isConflictError}
+          />
           <KitBuilderHeader
             kitName={state.kitState.name}
             onKitNameChange={actions.setKitName}
