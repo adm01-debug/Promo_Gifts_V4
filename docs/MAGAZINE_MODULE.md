@@ -1,6 +1,6 @@
 # Magazine Module — Architecture & Engineering Reference
 
-> **Status:** Production-ready (última rodada QA: 2026-07-15)
+> **Status:** em implantação. Última rodada de QA registrada: 2026-07-15 (números abaixo são daquela data). Banco e segurança conferidos em 27/12/2026.
 > **Owner:** Promo Brindes Engineering
 > **Quality Gate:** 291 testes verdes, score global 95/100. Ver `qa/reports/magazine-exhaustive-validation-2026-07-15.md`.
 
@@ -118,11 +118,18 @@ const itemCount = (m.items ?? []).length; // null-safe
 
 ### Tables Used
 
-| Table | Purpose | RLS |
-|---|---|---|
-| `discount_approval_requests` | Discount approval workflow | ✅ Scoped to `seller_id = auth.uid()` |
-| `workspace_notifications` | User notification badges | ✅ Scoped to `user_id = auth.uid()` |
-| `user_roles` | Role-based access control | Used by RLS functions |
+| Table | Purpose |
+|---|---|
+| `magazines`, `magazine_items` | A revista e seus produtos (exclusão é lógica: `deleted_at`) |
+| `magazine_templates`, `magazine_templates_catalog` | Modelos |
+| `magazine_duplicate_requests` | Idempotência da duplicação |
+| `magazine_recipient_links`, `magazine_recipient_opens`, `magazine_recipient_open_network` | Link por cliente e aberturas |
+| `magazine_public_view_events` (particionada por mês), `magazine_view_rollup_watermark` | Visualizações públicas |
+| `magazine_public_reactions`, `magazine_reader_state` | Reações e estado do leitor |
+
+Todas com RLS ligada. Escrita só pelas RPCs `magazine_*_v2` chamadas por `src/services/magazineService.ts`.
+`magazines` e `magazine_items` têm só policy de `SELECT` (dono, admin ou membro da organização). O acesso público
+passa pelas edges `magazine-public-view`, `magazine-public-react` e `magazine-reader-state-*`.
 
 ### Indexes Applied (2026-07-12)
 
@@ -168,7 +175,7 @@ Triggers: push to `main` + PRs touching `src/pages/magazine/**`
 | XSS via clientLogoUrl | `sanitizeUrl()` blocks `javascript:`, `data:` URIs |
 | JWT leak in logs | `stripTokens()` in `token-audit.ts` |
 | Branding color injection | Hex pattern validation in `validateBranding()` |
-| RLS bypass | All tables use `auth.uid()` in USING clause |
+| RLS bypass | RLS em todas as tabelas; escrita só por RPC `SECURITY DEFINER` |
 
 ---
 
