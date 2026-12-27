@@ -65,16 +65,6 @@ export const WEBHOOK_EVENTS_CATALOG: WebhookEventGroup[] = [
     label: 'Kits',
     events: [
       { key: 'kit.created', label: 'Criado', description: 'Novo kit personalizado salvo' },
-      {
-        key: 'kit.shared',
-        label: 'Compartilhado',
-        description: 'Link público gerado para cliente',
-      },
-      {
-        key: 'kit.viewed',
-        label: 'Visualizado',
-        description: 'Cliente abriu o link compartilhado',
-      },
     ],
   },
 ];
