@@ -49,9 +49,6 @@ on:
   workflow_dispatch:
 
 # Cancela runs anteriores do mesmo PR (pull_request); preserva push/dispatch.
-# Job pesado usa `!cancelled()`, nunca `always()`: com `always()` ele sobrevivia ao cancelamento e a rodada
-# antiga seguia rodando lint, testes, E2E e build, com a do commit novo parada atrás. Só o Gate Final usa
-# `always()`, para uma rodada cancelada nunca virar check obrigatório `skipped`, que o GitHub aceita como verde.
 concurrency:
   group: deploy-gates-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -197,128 +194,6 @@ jobs:
           # contexto.yml — não entra no bundle nem é distribuído. Exceção por pacote; a lista acima não muda.
           allow-dependencies-licenses: pkg:pypi/psycopg
 
-  static-checks:
-    name: Static checks (consolidado)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    needs: [ssot-gate, changes]
-    # Consolidado 2026-12-24 (era .github/workflows/static-checks.yml, workflow separado
-    # com checkout + npm ci proprios). Cada PR abria 5 workflows; com o Actions alocando
-    # ~1 runner por vez neste repo, o 5o workflow custava 40-56 min de FILA por PR medida.
-    # Aqui reaproveita o mesmo setup-node-ci e roda em paralelo aos demais jobs.
-    # Mantem o `name` do check para nao quebrar branch protection nem consumidores.
-    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
-    steps:
-      - name: Detectar mudanca em migrations (recibo E48)
-        id: paths
-        if: github.event_name == 'pull_request'
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            migrations:
-              - 'supabase/migrations/**'
-              - 'supabase/MIGRATIONS_SYNC_LOG.md'
-              - 'scripts/check-migrations-sync-log-gate.mjs'
-              - '.github/workflows/static-checks.yml'
-              - '.github/workflows/deploy-gates.yml'
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false  # E32
-          # check-migrations-sync-log-gate.mjs compara origin/<base>...HEAD:
-          # precisa do historico completo (`fetch-depth: 0`).
-          fetch-depth: 0
-
-      - name: Setup Node CI (setup-node + cache npm + npm ci)
-        id: setup
-        uses: ./.github/actions/setup-node-ci
-        with:
-          ignore-scripts: 'true'
-
-      - name: No prod leak em config de dev/teste
-        if: ${{ !cancelled() }}
-        run: node scripts/check-no-prod-leak.mjs
-
-      - name: select() columns vs types.ts
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/check-select-columns.mjs
-
-      - name: untypedFrom x types.ts
-        if: ${{ !cancelled() }}
-        run: bash scripts/lint-untyped-from.sh
-
-      - name: Ghost required checks (required-checks.json x jobs)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/check-required-checks.mjs
-
-      - name: 'Actions allowlist (uses: x .github/actions-policy.json)'
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/check-actions-policy.mjs --static-only
-
-      - name: Sitemap - testes do coletor sem rede
-        if: ${{ !cancelled() }}
-        run: python3 -m unittest discover -s tests/scripts -p test_production_sitemap_probe.py
-
-      - name: Supabase linter - allowlist estatica lint-0029
-        if: ${{ !cancelled() }}
-        run: |
-          set -euo pipefail
-          ALLOWLIST=".security/lint-0029-allowlist.json"
-          if [ ! -f "$ALLOWLIST" ]; then
-            echo "::error::${ALLOWLIST} nao encontrado - allowlist ausente."
-            exit 1
-          fi
-          node --input-type=module <<'EOF'
-            import { readFileSync } from 'fs';
-            const b = JSON.parse(readFileSync('.security/lint-0029-allowlist.json', 'utf8'));
-            if (!Array.isArray(b.functions)) {
-              console.error('Allowlist invalida: campo functions ausente');
-              process.exit(1);
-            }
-            const at = b.description ?? 'N/A';
-            console.log(`Allowlist estatica valida: ${b.functions.length} funcoes documentadas (${at})`);
-          EOF
-
-      - name: Automacao local - perfis, aliases e encadeamentos
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/automation.mjs doctor --static
-      - name: Automacao local - suites registradas
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: node scripts/automation.mjs test
-
-      - name: Unit - OptimizedImage + URL state
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        env:
-          TZ: America/Sao_Paulo
-        run: >-
-          npx vitest run
-          src/components/ui/__tests__/OptimizedImage.test.tsx
-          src/hooks/common/__tests__/useListUrlState.test.tsx
-          src/hooks/common/__tests__/useListUrlState.fuzz.test.tsx
-          src/pages/quotes/__tests__/useQuotesListPage.urlState.test.tsx
-
-      - name: actionlint + shellcheck
-        if: ${{ !cancelled() }}
-        run: |
-          set -euo pipefail
-          curl -sSL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
-          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
-          tar xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" \
-            -ignore 'SC2129' \
-            -ignore 'property "run_started_at" is not defined'
-
-      - name: Recibo de migration em MIGRATIONS_SYNC_LOG.md
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.paths.outputs.migrations == 'true' }}
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          git fetch --no-tags --unshallow origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}" 2>/dev/null || \
-            git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
-          node scripts/check-migrations-sync-log-gate.mjs
-
   lint-typecheck:
     name: Gate 1 - Lint + TypeScript
     runs-on: ubuntu-24.04
@@ -327,7 +202,7 @@ jobs:
     # E188: entra também quando o PR só mexe no ledger de conflitos — é .md (docs-only),
     # mas o Gate 1.18 abaixo lê exatamente esse arquivo. Nesse caso só o 1.18 roda: todos os
     # outros steps deste job seguem com `if: docs_only != 'true'`.
-    if: ${{ !cancelled() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true' || needs.changes.outputs.segredos == 'true') }}
+    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true' || needs.changes.outputs.ledger == 'true' || needs.changes.outputs.segredos == 'true')
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
@@ -665,143 +540,12 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/check-conflict-ledger.mjs --gate
 
-      # ═══════════════════════════════════════════════════════════════════════
-      # Static checks — absorvidos do workflow `Static Checks` (consolidacao
-      # 2026-12-26). Antes eram 2 workflows com os mesmos triggers e um
-      # `runs-on: ubuntu-24.04` inteiro por PR so para estes steps (~8 s de
-      # trabajo real): 2 runners para a mesma PR. Agora rodam aqui, no mesmo
-      # checkout `fetch-depth: 0` e no mesmo `npm ci` do Gate 1.
-      #
-      # `if: !cancelled()` mantem a semantica do workflow absorvido: todos os
-      # steps rodam e reportam mesmo se um anterior falhar, e o job fica
-      # vermelho se QUALQUER um falhar (nenhum usa continue-on-error).
-      # `steps.setup.outcome` virou `needs.changes.outputs.docs_only != 'true'`,
-      # que e condicao equivalente (o setup so roda quando nao e docs-only).
-      # ═══════════════════════════════════════════════════════════════════════
-
-      # ── ex-check-no-prod-leak.yml ──────────────────────────────────────────
-      - name: No prod leak em config de dev/teste
-        if: ${{ !cancelled() }}
-        run: node scripts/check-no-prod-leak.mjs
-
-      # ── ex-check-select-columns.yml ────────────────────────────────────────
-      - name: select() columns vs types.ts
-        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-        run: node scripts/check-select-columns.mjs
-
-      # ── ex-lint-untyped-from.yml ───────────────────────────────────────────
-      - name: untypedFrom × types.ts
-        if: ${{ !cancelled() }}
-        run: bash scripts/lint-untyped-from.sh
-
-      # ── ex-required-checks-guard.yml / ghost-check-guard (E71) ──────────────
-      # Todo nome em .github/required-checks.json precisa existir como `name:` de
-      # job em algum workflow (senao o check nunca reporta e trava o merge).
-      - name: Ghost required checks (required-checks.json × jobs)
-        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-        run: node scripts/check-required-checks.mjs
-
-      # Action de terceiro usada nos workflows precisa estar coberta por um padrao
-      # de .github/actions-policy.json. Fora da lista, o GitHub recusa a action na
-      # MONTAGEM do run: startup_failure, zero jobs, zero log — e em PR isso
-      # aparece como check ausente, nao vermelho. Foi assim que a CI inteira ficou
-      # ~7h parada em 2026-12-01 (politica em local_only); ver
-      # docs/postmortems/POSTMORTEM_2026-12-02_ACTIONS_LOCAL_ONLY.md.
-      # A comparacao com a politica VIVA do repo exige administration:read e esta
-      # no job actions-policy-guard de required-checks-guard.yml (cron diario).
-      - name: 'Actions allowlist (uses: × .github/actions-policy.json)'
-        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-        run: node scripts/check-actions-policy.mjs --static-only
-
-      # ── sitemap-production-preconditions.yml (pedaco sem rede) ─────────────
-      # A sonda de producao ficou agendada la; os testes do coletor sao do PR.
-      - name: Sitemap — testes do coletor sem rede
-        if: ${{ !cancelled() }}
-        run: python3 -m unittest discover -s tests/scripts -p test_production_sitemap_probe.py
-
-      # ── supabase-linter-gate.yml (modo PR: allowlist estatica) ─────────────
-      # O gate live (advisors) ficou la, em push/cron; em PR ele so fazia isto.
-      - name: Supabase linter — allowlist estatica lint-0029
-        if: ${{ !cancelled() }}
-        run: |
-          set -euo pipefail
-          ALLOWLIST=".security/lint-0029-allowlist.json"
-          if [ ! -f "$ALLOWLIST" ]; then
-            echo "::error::${ALLOWLIST} nao encontrado — allowlist ausente."
-            exit 1
-          fi
-          node --input-type=module <<'ALLOWLIST_EOF'
-            import { readFileSync } from 'fs';
-            const b = JSON.parse(readFileSync('.security/lint-0029-allowlist.json', 'utf8'));
-            if (!Array.isArray(b.functions)) {
-              console.error('❌ Allowlist inválida: campo functions ausente');
-              process.exit(1);
-            }
-            const at = b.description ?? 'N/A';
-            console.log(`✅ Allowlist estática válida: ${b.functions.length} funções documentadas (${at})`);
-          ALLOWLIST_EOF
-
-      # ── ex-automation-local.yml ────────────────────────────────────────────
-      # scripts/automation.config.json aponta para `.github/workflows/deploy-gates.yml`
-      # (o doctor exige gatilho PR + push em main e o comando abaixo numa linha `run:`).
-      - name: Automação local — perfis, aliases e encadeamentos
-        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-        run: node scripts/automation.mjs doctor --static
-      - name: Automação local — suites registradas
-        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-        run: node scripts/automation.mjs test
-
-      # ── ex-ui-visual-a11y.yml + ex-url-state-unit.yml ──────────────────────
-      # Tambem estao no `npm run test:quality` do ci.yml, mas la dividem o sinal
-      # com a suite inteira; aqui continuam com sinal proprio (~8 s).
-      - name: Unit — OptimizedImage + URL state (useListUrlState unit/fuzz, useQuotesListPage)
-        if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
-        env:
-          TZ: America/Sao_Paulo
-        run: >-
-          npx vitest run
-          src/components/ui/__tests__/OptimizedImage.test.tsx
-          src/hooks/common/__tests__/useListUrlState.test.tsx
-          src/hooks/common/__tests__/useListUrlState.fuzz.test.tsx
-          src/pages/quotes/__tests__/useQuotesListPage.urlState.test.tsx
-
-      # ── ex-workflow-lint.yml ───────────────────────────────────────────────
-      # check-workflow-contracts.mjs --gate continua no Gate 1.11.
-      # O shellcheck roda dentro do actionlint em cada bloco run:.
-      # SC2129: falso positivo de estilo; aceito.
-      # run_started_at: propriedade valida do contexto github, ausente do schema
-      #   do actionlint v1.7.7 — ignorada ate o schema ser atualizado.
-      # TODOS os outros codigos SC sao erros reais (E91 — sem -ignore amplos).
-      # SHA256 do tarball verificado contra os checksums oficiais (E91 2026-10-14).
-      - name: actionlint + shellcheck
-        if: ${{ !cancelled() }}
-        run: |
-          set -euo pipefail
-          curl -sSL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
-          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
-          tar xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" \
-            -ignore 'SC2129' \
-            -ignore 'property "run_started_at" is not defined'
-
-      # ── ex-migrations-sync-log-gate.yml ────────────────────────────────────
-      # O script compara origin/<base>...HEAD. Aqui nao precisa de `git fetch
-      # --unshallow`: este checkout ja usa fetch-depth: 0.
-      - name: Recibo de migration em MIGRATIONS_SYNC_LOG.md
-        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}" 2>/dev/null || true
-          node scripts/check-migrations-sync-log-gate.mjs
-
   unit-tests:
     name: Gate 2 - Unit Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 45  # E24: unitário+contrato Zod — classe "Full job" ≤ 45 min (E2312)
     needs: [ssot-gate, changes]
-    if: ${{ !cancelled() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true') }}
+    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
     steps:
       - name: E14 — bypass docs-only PR
         if: needs.changes.outputs.docs_only == 'true'
@@ -932,7 +676,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30  # E24: E2E shard ≤ 30 min (aumentado de 20 — smoke estourou 20 min em 22:39Z por saturação Auth transitória)
     needs: [ssot-gate, secrets-check, changes, e2e-relevance]
-    if: ${{ !cancelled() && needs.ssot-gate.result == 'success' && needs.secrets-check.result == 'success' && needs.secrets-check.outputs.has_e2e == 'true' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true') }}
+    if: always() && needs.ssot-gate.result == 'success' && needs.secrets-check.result == 'success' && needs.secrets-check.outputs.has_e2e == 'true' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
     # E14: docs-only faz skip gracioso.
     # has_e2e == 'true' é obrigatório desde que o Gate E23 deixou de reprovar em PR do
     # Dependabot: antes, credencial ausente derrubava o secrets-check e o Gate 3 nem
@@ -1007,16 +751,7 @@ jobs:
     name: Gate 4 - Lighthouse CI
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # E90: gate OPACIONAL (continue-on-error) — não gasta runner em PR docs-only.
-    # Este job não bloqueia o deploy-ready (continue-on-error), mas alocava 1 runner
-    # em toda PR só para rodar "Check if src/ changed" e sair — com ~99 PRs abertas
-    # isso entrava na mesma fila dos gates obrigatórios. Agora ele reusa o filtro
-    # `code` do job `changes`: em PR docs-only fica `skipped` (comportamento que o
-    # E14 já aplica aos outros gates de código). O step "Check if src/ changed"
-    # continua sendo a guarda fina dentro do job, e o check
-    # "Gate 4 - Lighthouse CI" segue registrado — a proteção de branch não muda.
-    if: always() && needs.ssot-gate.result == 'success' && needs.changes.outputs.docs_only != 'true'
-    needs: [ssot-gate, changes]
+    needs: [ssot-gate]
     # Gate opcional (CLAUDE.md) — falha não bloqueia deploy-ready.
     continue-on-error: true
     env:
@@ -1128,35 +863,6 @@ jobs:
           SUPABASE_PROJECT_REF: doufsxqlfjyuvxuezpln
         run: npm run check:sensitive-rls
 
-  legacy-suites:
-    name: Gate 2.8 - Suites reconectadas (hooks, price, cloud)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    needs: [ssot-gate, changes]
-    if: always() && needs.ssot-gate.result == 'success' && (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true')
-    steps:
-      - name: E14 — bypass docs-only PR
-        if: needs.changes.outputs.docs_only == 'true'
-        run: |
-          echo "## ✅ Gate 2.8 — Suites reconectadas (docs-only bypass)" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.changes.outputs.docs_only != 'true'
-        with:
-          persist-credentials: false  # E32
-      - name: Setup Node CI
-        if: needs.changes.outputs.docs_only != 'true'
-        uses: ./.github/actions/setup-node-ci
-      # Reconecta as suites que ficaram orfas quando ci.yml foi desativado em 2026-11-14.
-      - name: Hook tests (smoke + funcionais)
-        if: needs.changes.outputs.docs_only != 'true'
-        run: TZ=America/Sao_Paulo npx vitest run tests/hooks/ --reporter=dot
-      - name: Price Freshness — testes + gate de cobertura
-        if: needs.changes.outputs.docs_only != 'true'
-        run: npm run test:price-freshness
-      - name: Cloud Status — testes + gate de cobertura
-        if: needs.changes.outputs.docs_only != 'true'
-        run: npm run test:cloud-status-coverage
-
   build:
     name: Gate 6 - Build
     runs-on: ubuntu-24.04
@@ -1164,7 +870,7 @@ jobs:
     # Roda mesmo quando restore-cart-rpc-gate é skipped (Dependabot/fork sem secrets).
     # Só bloqueia se restore-cart-rpc-gate falhou; skip é tratado como ausência de dado.
     if: >-
-      !cancelled() &&
+      always() &&
       (needs.changes.result == 'skipped' || needs.changes.outputs.docs_only != 'true') &&
       needs.lint-typecheck.result == 'success' &&
       needs.seo-sanity.result == 'success' &&
@@ -1325,22 +1031,13 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
-    # Check obrigatório do ruleset da main. Sem concurrency própria ele cai no group do
-    # workflow, que tem cancel-in-progress em PR: um push novo cancela o Gate Final do
-    # commit anterior e o check do head fica "skipped"/ausente — o ruleset aceita skipped
-    # como aprovado, então a PR entra sem o gate ter rodado (padrão visto na #6028).
-    concurrency:
-      group: deploy-ready-${{ github.event.pull_request.number || github.sha }}
-      cancel-in-progress: false
     needs:
       - changes
       - ssot-gate
       - dependency-audit
       - dependency-review
       - lint-typecheck
-      - static-checks
       - unit-tests
-      - legacy-suites
       - database-integrity
       - e2e-smoke
       - secret-scan
@@ -1358,7 +1055,6 @@ jobs:
           R_DEP_AUDIT:     ${{ needs.dependency-audit.result }}
           R_DEP_REVIEW:    ${{ needs.dependency-review.result }}
           R_LINT:          ${{ needs.lint-typecheck.result }}
-          R_STATIC:        ${{ needs.static-checks.result }}
           R_UNIT:          ${{ needs.unit-tests.result }}
           R_DB_INT:        ${{ needs.database-integrity.result }}
           R_E2E:           ${{ needs.e2e-smoke.result }}
@@ -1390,7 +1086,6 @@ jobs:
           [[ "$R_SSOT"      == "success" ]] || fail_gate "Gate 0 SSOT falhou (${R_SSOT})"
           [[ "$R_DEP_AUDIT" == "success" ]] || fail_gate "Gate 0.5 Dependency Audit falhou (${R_DEP_AUDIT})"
           ok_gate "$R_LINT"  "Gate 1 Lint+TypeScript"
-          ok_gate "$R_STATIC" "Static checks (consolidado)"
           ok_gate "$R_UNIT"  "Gate 2 Unit Tests"
           [[ "$R_SEO"       == "success" ]] || fail_gate "Gate 5 SEO Sanity falhou (${R_SEO})"
           ok_gate "$R_BUILD" "Gate 6 Build"

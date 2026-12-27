@@ -52,6 +52,7 @@ import {
   QAPage,
   RateLimitDashboard,
   RlsDenialsAdminPage,
+  MfaPendenciasPage,
   RolePermissionsPage,
   RolesPage,
   SellerDiscountLimitsAdminPage,
