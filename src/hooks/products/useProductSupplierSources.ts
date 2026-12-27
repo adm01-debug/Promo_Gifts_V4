@@ -7,7 +7,7 @@
  *   - WRITE sent a shape (product_id/supplier_name/sale_price/notes…) whose columns don't
  *     exist and omitted the required `variant_id`/`organization_id` → every insert failed.
  *
- * Reads now follow the canonical variant-join pattern (see useVariantSupplierSources) and
+ * Reads go through the RPC `fn_fontes_custo_produto` (supervisor+, cost is not column-readable) and
  * aggregate the per-variant rows into a product-level summary per supplier. Manual per-product
  * writes are intentionally disabled (fail-loud): hand-writing rows into a sync-managed,
  * per-variant table from a product-level form would conflict with / be clobbered by the sync.
@@ -16,6 +16,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dbInvoke } from '@/lib/db/postgrest';
+import { untypedRpc } from '@/lib/supabase-untyped';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 
@@ -53,10 +54,6 @@ interface RawSource {
   stock_other_warehouses: number | null;
 }
 
-interface VariantRow {
-  variant_supplier_sources?: RawSource[] | null;
-}
-
 const MANUAL_WRITE_MESSAGE =
   'Fontes de fornecimento são geridas por variante e sincronizadas com o fornecedor (XBZ/Bitrix). ' +
   'A edição manual por produto está indisponível.';
@@ -75,51 +72,46 @@ export function useProductSupplierSources(productId?: string) {
     const token = ++fetchTokenRef.current;
     setIsLoading(true);
     try {
-      // Per-variant sources joined through the product's variants (canonical pattern).
-      const { records } = await dbInvoke<VariantRow>({
-        table: 'product_variants',
-        operation: 'select',
-        select:
-          'id, variant_supplier_sources(supplier_id, supplier_sku, cost_price, your_price, list_price, lead_time_days, min_order_qty, is_preferred, is_active, stock_main_warehouse, stock_other_warehouses)',
-        filters: { product_id: productId, is_active: true },
-        limit: 200,
+      // Custo só sai do banco por esta RPC, que devolve zero linha abaixo de supervisor.
+      const { data, error } = await untypedRpc('fn_fontes_custo_produto', {
+        p_product_id: productId,
       });
+      if (error) throw error;
+      const rows: RawSource[] = Array.isArray(data) ? data : [];
 
       // Aggregate the per-variant rows into one summary row per supplier.
       const bySupplier = new Map<string, SupplierSource>();
-      for (const variant of records) {
-        for (const raw of variant.variant_supplier_sources ?? []) {
-          if (!raw.supplier_id) continue;
-          const stock = (raw.stock_main_warehouse ?? 0) + (raw.stock_other_warehouses ?? 0);
-          const rawCost = raw.cost_price ?? Number.POSITIVE_INFINITY;
-          const existing = bySupplier.get(raw.supplier_id);
-          if (existing) {
-            existing.cost_price = Math.min(existing.cost_price, rawCost);
-            existing.stock_quantity += stock;
-            existing.is_preferred ||= !!raw.is_preferred;
-            existing.is_active ||= !!raw.is_active;
-            if (existing.lead_time_days === null && raw.lead_time_days !== null) {
-              existing.lead_time_days = raw.lead_time_days;
-            }
-          } else {
-            bySupplier.set(raw.supplier_id, {
-              id: raw.supplier_id,
-              product_id: productId,
-              supplier_id: raw.supplier_id,
-              supplier_name: raw.supplier_id, // resolved below
-              supplier_sku: raw.supplier_sku ?? null,
-              cost_price: rawCost,
-              sale_price: raw.your_price ?? raw.list_price ?? 0,
-              lead_time_days: raw.lead_time_days ?? null,
-              stock_quantity: stock,
-              min_order_quantity: raw.min_order_qty ?? 1,
-              is_preferred: !!raw.is_preferred,
-              is_active: !!raw.is_active,
-              notes: null,
-              created_at: '',
-              updated_at: '',
-            });
+      for (const raw of rows) {
+        if (!raw.supplier_id) continue;
+        const stock = (raw.stock_main_warehouse ?? 0) + (raw.stock_other_warehouses ?? 0);
+        const rawCost = raw.cost_price ?? Number.POSITIVE_INFINITY;
+        const existing = bySupplier.get(raw.supplier_id);
+        if (existing) {
+          existing.cost_price = Math.min(existing.cost_price, rawCost);
+          existing.stock_quantity += stock;
+          existing.is_preferred ||= !!raw.is_preferred;
+          existing.is_active ||= !!raw.is_active;
+          if (existing.lead_time_days === null && raw.lead_time_days !== null) {
+            existing.lead_time_days = raw.lead_time_days;
           }
+        } else {
+          bySupplier.set(raw.supplier_id, {
+            id: raw.supplier_id,
+            product_id: productId,
+            supplier_id: raw.supplier_id,
+            supplier_name: raw.supplier_id, // resolved below
+            supplier_sku: raw.supplier_sku ?? null,
+            cost_price: rawCost,
+            sale_price: raw.your_price ?? raw.list_price ?? 0,
+            lead_time_days: raw.lead_time_days ?? null,
+            stock_quantity: stock,
+            min_order_quantity: raw.min_order_qty ?? 1,
+            is_preferred: !!raw.is_preferred,
+            is_active: !!raw.is_active,
+            notes: null,
+            created_at: '',
+            updated_at: '',
+          });
         }
       }
 

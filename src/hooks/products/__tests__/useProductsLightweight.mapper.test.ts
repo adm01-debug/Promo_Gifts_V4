@@ -56,10 +56,10 @@ describe('mapLightweightToProduct', () => {
     expect(product.sale_price).toBe(19.9);
   });
 
-  it('não inventa sale_price quando somente cost_price está disponível', () => {
+  it('nunca mostra o custo como preço quando só cost_price está disponível', () => {
     const product = mapLightweightToProduct({ ...baseProduct, sale_price: null, cost_price: 8 });
 
-    expect(product.price).toBe(8);
+    expect(product.price).toBe(0);
     expect(product.sale_price).toBeUndefined();
   });
 

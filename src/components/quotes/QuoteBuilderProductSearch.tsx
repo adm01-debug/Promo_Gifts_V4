@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { AlertTriangle, Package, PackageCheck, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getCdnUrl } from '@/utils/image-utils';
+import { formatProductPrice } from '@/lib/format';
 import { QuoteProductColorSelector } from '@/components/quotes/QuoteProductColorSelector';
 import type { ExternalVariantStock } from '@/hooks/products';
 
@@ -214,7 +215,7 @@ export function QuoteBuilderProductSearch({
                           </div>
                           <div className="shrink-0 space-y-0.5 pl-2 text-right">
                             <p className="text-sm font-semibold tabular-nums text-primary">
-                              {formatCurrency(product.price)}
+                              {formatProductPrice(product.price, formatCurrency)}
                             </p>
                             {isOutOfStock ? (
                               <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-destructive">

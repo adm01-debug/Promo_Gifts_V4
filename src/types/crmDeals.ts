@@ -24,7 +24,8 @@ export type CrmDealStageSource = 'manual' | 'quote';
 
 export interface CrmDeal {
   id: string;
-  quote_id: string;
+  /** Null quando o negócio foi aberto direto no CRM (avulso, `source = 'manual'`). */
+  quote_id: string | null;
   deal_number: number | null;
   organization_id: string | null;
   title: string;

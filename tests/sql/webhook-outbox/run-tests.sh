@@ -25,12 +25,20 @@ docker create --name "${name}" --label promo.suite=webhook-outbox \
   -v "${root}:/suite:ro" "${image}" >/dev/null
 
 # 1) inicializa o data dir (o entrypoint sobe, cria o banco e derruba)
+# GUARD: pg_isready responde no servidor TEMPORARIO do initdb, que e derrubado
+# logo depois. Espera o marcador de conclusao e uma query real, senao o psql
+# seguinte pega "database system is shutting down".
 docker start "${name}" >/dev/null
-for _ in $(seq 1 60); do
-  if docker exec "${name}" pg_isready -U postgres -d outbox_test &>/dev/null; then break; fi
-  sleep 1
+ready=0
+for _ in $(seq 1 120); do
+  if docker logs "${name}" 2>&1 | grep -q 'PostgreSQL init process complete; ready for start up.'; then
+    if [ "$(docker exec "${name}" psql -X -q -A -t -U postgres -d outbox_test -c 'SELECT 1' 2>/dev/null)" = "1" ]; then
+      ready=1; break
+    fi
+  fi
+  sleep 0.5
 done
-docker exec "${name}" pg_isready -U postgres -d outbox_test >/dev/null
+if [ "$ready" != "1" ]; then echo "PostgreSQL descartavel nao inicializou em 60s" >&2; exit 1; fi
 
 # 2) carrega a fixture (espelho minimo do schema real) e roda as checagens
 # Um unico psql: fixture e checagens na MESMA sessao (a temp table do

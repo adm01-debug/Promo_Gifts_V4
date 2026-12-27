@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getCdnUrl } from '@/utils/image-utils';
+import { formatProductPrice } from '@/lib/format';
 import {
   Dialog,
   DialogContent,
@@ -468,7 +469,7 @@ export function MockupProductSelector({
                                     {product.sku}
                                   </span>
                                   <p className="text-sm font-bold tabular-nums text-foreground">
-                                    {formatCurrency(product.price)}
+                                    {formatProductPrice(product.price, formatCurrency)}
                                   </p>
                                 </div>
                               </div>
