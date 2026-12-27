@@ -6,7 +6,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { sanitizeError } from '@/lib/security/sanitize-error';
-import type { Json, TablesInsert } from '@/integrations/supabase/types';
+import type { TablesInsert } from '@/integrations/supabase/types';
+import { storeMagicUpImage, toJson, toJsonRecord } from '@/hooks/intelligence/magicUpPersistence';
 import {
   type VariationItem,
   type MagicUpProduct,
@@ -35,7 +36,6 @@ import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
-const toJson = (value: unknown): Json => value as Json;
 const GENERATION_BLOCKED_MESSAGE =
   'Geração indisponível no momento — verifique limites de uso e tente de novo.';
 const MISSING_PRODUCT_OR_LOGO_MESSAGE = 'Selecione o produto e envie o logo antes de gerar.';
@@ -44,10 +44,6 @@ const IN_FLIGHT_MESSAGE =
   'Ja existe uma geracao em andamento — aguarde ou cancele antes de gerar de novo.';
 /** Cancelamento pedido pelo usuario (nao e falha do provedor). */
 const CANCELED_MESSAGE = 'Geracao cancelada.';
-const toJsonRecord = (value: Json | null | undefined): Record<string, Json> =>
-  value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, Json>)
-    : {};
 
 interface GenerationDeps {
   selectedProduct: MagicUpProduct | null;
@@ -261,6 +257,7 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
           const diagnosis = await analyzeQuality(data.imageUrl, variantBrief, variantControls);
           setQualityDiagnosis(diagnosis);
           setCurationStatus('draft');
+          const image = await storeMagicUpImage(deps.userId, data.imageUrl);
           if (deps.userId) {
             const generationPayload: TablesInsert<'magic_up_generations'> = {
               user_id: deps.userId,
@@ -270,7 +267,7 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
               product_sku: selectedProduct.sku,
               scene_title: deps.selectedScene?.title || null,
               scene_category: deps.selectedScene?.category || batchVariant?.id || 'custom',
-              generated_image_url: data.imageUrl,
+              generated_image_url: image.saved,
               client_name: deps.selectedClient?.name || deps.activeCampaign?.clientName || null,
               prompt_text: deps.fullPromptPreview || deps.effectivePrompt,
               model: data.model || 'magic-up-pro',
@@ -320,7 +317,7 @@ export function useMagicUpGeneration(deps: GenerationDeps) {
           }
           const newVariation: VariationItem = {
             id: genId,
-            imageUrl: data.imageUrl,
+            imageUrl: image.url,
             isFavorite: false,
             qualityScore: diagnosis.total,
             qualityDiagnosis: diagnosis,
