@@ -594,6 +594,7 @@ export function buildChampionsQuote(
   const championsItems: Record<string, unknown>[] = gross.map((g, i) => {
     const it = g.it;
     const gravacoes = it.quote_item_personalizations ?? [];
+    const gravadasPeloFornecedor = gravacoes.filter((p) => p.supplier_engraved === true).length;
     const personalizations = gravacoes.map((p) => {
       const area = acharArea(areas, text(it.product_id), p);
       return omitNil({
@@ -640,9 +641,11 @@ export function buildChampionsQuote(
       embalagem: text(it.selected_packaging_name),
       artwork_urls: textos(it.artwork_urls),
       mockup_urls: textos(it.mockup_urls),
-      // Quem grava, no nome do kit de eventos (pedido.formalizado@2): true = fornecedor, em todas as gravações;
-      // false com gravação = nós; false sem gravação = nenhuma. Ausente = não informado: Compras confere.
-      gravacao_externa: gravacoes.length > 0 && gravacoes.every((p) => p.supplier_engraved === true),
+      // Quem grava, no nome do kit de eventos (pedido.formalizado@2): true = fornecedor; false com gravação = nós;
+      // false sem gravação = nenhuma. Parte de cada um: ausente aqui, e vale o de cada gravação.
+      gravacao_externa: gravadasPeloFornecedor === 0
+        ? false
+        : gravadasPeloFornecedor === gravacoes.length ? true : null,
       personalizations,
     });
   });

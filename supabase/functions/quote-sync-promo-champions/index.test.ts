@@ -1099,7 +1099,7 @@ Deno.test("buildChampionsQuote: cada item diz quem grava (fornecedor, nós, nenh
   const dividida = itens(
     envia({ engraving_source: "fornecedor", quote_item_personalizations: [doFornecedor, silk] }),
   )[0];
-  assertEquals(dividida.gravacao_externa, false, "só é do fornecedor quando todas são");
+  assertEquals("gravacao_externa" in dividida, false, "parte de cada um: vale o de cada gravação");
   assertEquals(dividida.personalizations.map((p) => p.gravacao_externa), [true, false]);
 });
 
