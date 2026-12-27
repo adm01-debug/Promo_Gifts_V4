@@ -8,8 +8,9 @@
  * sem necessidade de clicar em "Adicionar" — evitando perda de dados.
  */
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ProductCustomizationOptions } from '@/components/products/ProductCustomizationOptions';
+import { hasSublimationConflict } from '@/lib/customization/sublimationRule';
 import type { QuoteItemPersonalization } from '@/hooks/quotes';
 import type { PersonalizationItem, CustomizationPriceResponseV6 } from '@/types/customization';
 
@@ -30,6 +31,7 @@ export function QuoteProductCustomization({
 }: QuoteProductCustomizationProps) {
   // Use ref to hold current personalizations to avoid stale closures
   const personalizationsRef = useRef<QuoteItemPersonalization[]>(existingPersonalizations);
+  const [recusada, setRecusada] = useState(false);
 
   // Keep ref in sync if parent changes existingPersonalizations (e.g. on load)
   useEffect(() => {
@@ -82,8 +84,19 @@ export function QuoteProductCustomization({
         }
       });
 
-      personalizationsRef.current = updated;
-      onPersonalizationsChange(updated);
+      // Combinação inválida: fica o que já estava; o que entrou agora é recusado.
+      const antes = personalizationsRef.current;
+      const invalida = hasSublimationConflict(updated) && !hasSublimationConflict(antes);
+      const aceitas = invalida
+        ? updated.flatMap((p) => {
+            const anterior = antes.find((q) => q.location_code === p.location_code);
+            return anterior ? [anterior] : [];
+          })
+        : updated;
+      setRecusada(invalida);
+
+      personalizationsRef.current = aceitas;
+      onPersonalizationsChange(aceitas);
     },
     [quantity, onPersonalizationsChange],
   );
@@ -130,6 +143,16 @@ export function QuoteProductCustomization({
         }))}
         onSelectionChange={handleSelectionChange}
       />
+
+      {recusada && (
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/5 p-2 text-xs text-destructive"
+        >
+          Sublimação é exclusiva: não combina com outras técnicas na mesma peça. A última gravação
+          não entrou no orçamento. Remova a outra para trocar.
+        </p>
+      )}
 
       {confirmed.length === 0 && (
         <p className="text-center text-[11px] text-muted-foreground/70">
