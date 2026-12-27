@@ -44,9 +44,11 @@ import { useRuptureKpiSummary } from '@/hooks/stock/useRuptureKpiSummary';
 import { useSupplierRiskBreakdown } from '@/hooks/stock/useSupplierRiskBreakdown';
 import { RuptureLevelBadge } from './RuptureLevelBadge';
 import { RuptureSparkline } from './RuptureSparkline';
+import { useRuptureViewSync, type RuptureTableFilters } from './useRuptureViewSync';
 import { PurchaseOrderModal } from '@/components/inventory/PurchaseOrderModal';
 
-const LEVEL_ORDER: RuptureLevel[] = ['RUPTURA', 'CRÍTICO', 'ALERTA', 'ATENÇÃO', 'OK'];
+// Sem "OK": a consulta traz só o que está em risco.
+const LEVEL_ORDER: RuptureLevel[] = ['RUPTURA', 'CRÍTICO', 'ALERTA', 'ATENÇÃO'];
 
 const CONFIDENCE_STYLE = {
   ALTA: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30',
@@ -123,14 +125,17 @@ function OptInEmpty() {
 
 interface Props {
   focusedLevel?: string | null;
+  /** View salva sendo aplicada; troque o objeto para aplicar de novo. */
+  applied?: RuptureTableFilters | null;
+  onFiltersChange?: (filters: RuptureTableFilters) => void;
 }
 
-export function RupturePanelEma({ focusedLevel }: Props = {}) {
+export function RupturePanelEma(props: Props = {}) {
   if (!isFeatureEnabled('useEmaRupture')) return <OptInEmpty />;
-  return <RupturePanelEmaInner focusedLevel={focusedLevel} />;
+  return <RupturePanelEmaInner {...props} />;
 }
 
-function RupturePanelEmaInner({ focusedLevel }: Props) {
+function RupturePanelEmaInner({ focusedLevel, applied, onFiltersChange }: Props) {
   const { alerts, isLoading, error } = useRuptureAlerts();
   const kpiQuery = useRuptureKpiSummary(false);
   const kpis = kpiQuery.data;
@@ -153,6 +158,16 @@ function RupturePanelEmaInner({ focusedLevel }: Props) {
       setActiveLevels(new Set(['RUPTURA', 'CRÍTICO', 'ALERTA']));
     }
   }, [focusedLevel]);
+
+  useRuptureViewSync({
+    order: LEVEL_ORDER,
+    activeLevels,
+    setActiveLevels,
+    supplierFilter,
+    setSupplierFilter,
+    applied,
+    onFiltersChange,
+  });
 
   const suppliers = useMemo(() => {
     const map = new Map<string, string>();
@@ -208,7 +223,7 @@ function RupturePanelEmaInner({ focusedLevel }: Props) {
   return (
     <div className="space-y-4">
       {/* Chips de nível */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {LEVEL_ORDER.map((lvl) => {
           const count = kpiByLevel.get(lvl) ?? 0;
           const active = activeLevels.has(lvl);
@@ -331,6 +346,7 @@ function RupturePanelEmaInner({ focusedLevel }: Props) {
       </Card>
 
       <PurchaseOrderModal
+        key={poRow?.variant_id ?? 'fechado'}
         open={poRow !== null}
         onOpenChange={(o) => {
           if (!o) setPoRow(null);
