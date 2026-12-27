@@ -22,6 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { sanitizeError } from '@/lib/security/sanitize-error';
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
@@ -78,7 +79,7 @@ export function ShareCollectionPublicDialog({
       });
     } catch (error) {
       toast.error('Não foi possível publicar a coleção', {
-        description: sanitizeError(error) || 'Tente novamente.',
+        description: sanitizeError(error),
       });
     } finally {
       setSaving(false);
@@ -96,7 +97,7 @@ export function ShareCollectionPublicDialog({
       onOpenChange(false);
     } catch (error) {
       toast.error('Não foi possível despublicar', {
-        description: sanitizeError(error) || 'Tente novamente.',
+        description: sanitizeError(error),
       });
     } finally {
       setSaving(false);

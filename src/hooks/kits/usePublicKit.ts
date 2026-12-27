@@ -83,7 +83,7 @@ export const publicKitQueryKey = (token: string) => ['public-kit', token] as con
 export async function fetchPublicKit(token: string): Promise<PublicKitPayload | null> {
   const { data, error } = await untypedRpc('get_kit_public_by_token', { _token: token });
   if (error) throw error;
-  const payload: PublicKitPayload | null = (data as PublicKitPayload | null) ?? null;
+  const payload: PublicKitPayload | null = data ?? null;
   return payload;
 }
 
