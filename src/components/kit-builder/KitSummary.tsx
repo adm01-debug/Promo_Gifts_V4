@@ -63,6 +63,8 @@ interface KitSummaryProps {
   onEditBox?: () => void;
   /** Navega ao passo onde a pendência do checklist é corrigida. */
   onFixIssue?: (target: KitValidationTarget) => void;
+  /** Troca uma linha que saiu do catálogo. */
+  onReplaceLine?: (line: { isBox: boolean; lineId: string }) => void;
   onSaveDraft?: () => void;
   isSavingDraft?: boolean;
   priceRefresh?: KitPriceRefresh;
@@ -90,6 +92,7 @@ export function KitSummary({
   onNotesChange,
   onEditBox,
   onFixIssue,
+  onReplaceLine,
   onSaveDraft,
   isSavingDraft,
   priceRefresh,
@@ -192,7 +195,7 @@ export function KitSummary({
             </Card>
           )}
           <KitConflictAlerts kitState={kitState} />
-          <DiscontinuedItemsAlert items={items} box={kitState.box} />
+          <DiscontinuedItemsAlert items={items} box={kitState.box} onReplace={onReplaceLine} />
           <KitStockCheckedAt
             checkedAt={stockCheckedAt}
             isRefreshing={isRefreshingStock}
