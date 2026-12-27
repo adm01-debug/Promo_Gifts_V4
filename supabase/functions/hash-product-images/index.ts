@@ -6,7 +6,7 @@
 // Throughput: 80 images/invocation × 12/hour ≈ 960 hashes/hour.
 // At 72,047 verified images: ~75 hours to full coverage.
 // After completion, duplicates become detectable via GROUP BY content_hash.
-import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2.49.4'
 import { authorizeCron } from '../_shared/dispatcher-auth.ts'
 import { createStructuredLogger } from '../_shared/structured-logger.ts';
 import { getOrCreateRequestId } from '../_shared/request-id.ts';
