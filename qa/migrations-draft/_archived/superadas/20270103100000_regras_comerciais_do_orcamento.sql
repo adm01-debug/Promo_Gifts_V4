@@ -2,7 +2,8 @@
 --
 -- Rollback: supabase/rollbacks/20270103100000_rollback.sql
 --
--- 1. Validade da proposta: 7 dias corridos. O vendedor pode reduzir, nunca aumentar.
+-- 1. Validade da proposta: parametro em tela, valor inicial 7 dias corridos. O vendedor pode
+--    reduzir, nunca aumentar.
 -- 2. Pedido minimo: parametro em tela, valor inicial R$ 3.500. O dono ainda nao disse o que
 --    acontece abaixo dele; por isso o modo nasce em 'avisar' (nada trava) e pode virar 'bloquear'.
 -- 3. Desconto que o vendedor da sozinho: padrao geral de 10%, com excecao por vendedor.
@@ -14,13 +15,15 @@
 -- ---------------------------------------------------------------------------
 -- Parametros (uma linha so)
 -- ---------------------------------------------------------------------------
-create table if not exists public.quote_commercial_rules ( -- soft-delete-exempt: tabela de parametro com uma unica linha (`uma_linha_so`); nao ha exclusao de registro, so UPDATE do valor vigente — que por isso fica registrado em quote_commercial_rules_historico.
+-- soft-delete-exempt: linha única de configuração
+create table if not exists public.quote_commercial_rules (
   id                      uuid primary key default gen_random_uuid(),
   singleton               boolean not null default true unique check (singleton),
   default_discount_percent numeric not null default 10
     check (default_discount_percent >= 0 and default_discount_percent <= 100),
   min_order_value         numeric not null default 3500 check (min_order_value >= 0),
   min_order_mode          text not null default 'avisar' check (min_order_mode in ('avisar', 'bloquear')),
+  validity_days           integer not null default 7 check (validity_days between 1 and 90),
   updated_by              uuid references public.profiles(user_id) on delete set null,
   updated_at              timestamptz not null default now()
 );
@@ -29,6 +32,8 @@ comment on table public.quote_commercial_rules is
   'Parametros comerciais do orcamento (linha unica). Editado pelo Coordenador Comercial e administradores.';
 comment on column public.quote_commercial_rules.default_discount_percent is
   'Desconto que o vendedor da sozinho quando nao tem excecao propria em seller_discount_limits.';
+comment on column public.quote_commercial_rules.validity_days is
+  'Validade maxima da proposta, em dias corridos. Vale para orcamento novo, reaberto ou com data trocada.';
 comment on column public.quote_commercial_rules.min_order_mode is
   'avisar = so mostra o aviso; bloquear = abaixo do minimo so a gestao comercial envia ao cliente.';
 
@@ -38,7 +43,7 @@ on conflict (singleton) do nothing;
 alter table public.quote_commercial_rules enable row level security;
 revoke all on public.quote_commercial_rules from public, anon, authenticated;
 grant select on public.quote_commercial_rules to authenticated;
-grant update (default_discount_percent, min_order_value, min_order_mode)
+grant update (default_discount_percent, min_order_value, min_order_mode, validity_days)
   on public.quote_commercial_rules to authenticated;
 grant all on public.quote_commercial_rules to service_role;
 
@@ -56,7 +61,7 @@ create or replace function public.fn_quote_commercial_rules_stamp()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 begin
   new.updated_by := coalesce(auth.uid(), new.updated_by);
@@ -91,7 +96,7 @@ create or replace function public.fn_seller_discount_limit_default()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   v_padrao numeric;
@@ -122,7 +127,7 @@ create or replace function public.fn_propagate_default_discount()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 begin
   update public.seller_discount_limits
@@ -145,7 +150,7 @@ create or replace function public.fn_ensure_seller_discount_limit()
 returns trigger
 language plpgsql
 security definer
-set search_path to 'public'
+set search_path to 'public', 'pg_temp'
 as $function$
 begin
   if new.role = 'vendedor'::public.app_role then
@@ -179,17 +184,17 @@ update public.seller_discount_limits
  where approval_required_above = 10;
 
 -- ---------------------------------------------------------------------------
--- Validade da proposta: no maximo 7 dias corridos
+-- Validade da proposta: no maximo quote_commercial_rules.validity_days dias corridos
 -- ---------------------------------------------------------------------------
 create or replace function public.fn_quotes_max_validity()
 returns trigger
 language plpgsql
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
-  c_dias    constant integer := 7;
+  v_dias    integer := coalesce((select r.validity_days from public.quote_commercial_rules r), 7);
   v_hoje    date := (now() at time zone 'America/Sao_Paulo')::date;
-  v_teto    date := (now() at time zone 'America/Sao_Paulo')::date + c_dias;
+  v_teto    date := (now() at time zone 'America/Sao_Paulo')::date + v_dias;
   v_mudou   boolean := true;
   v_entrou  boolean := true;
 begin
@@ -211,7 +216,7 @@ begin
 
   if new.valid_until > v_teto then
     raise exception 'A validade da proposta é de no máximo % dias (até %). O vendedor pode reduzir, nunca aumentar.',
-      c_dias, to_char(v_teto, 'DD/MM/YYYY')
+      v_dias, to_char(v_teto, 'DD/MM/YYYY')
       using errcode = '23514', hint = 'validade_maxima';
   end if;
 
@@ -242,7 +247,7 @@ create or replace function public.fn_quotes_min_order()
 returns trigger
 language plpgsql
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   v_regra  public.quote_commercial_rules%rowtype;
@@ -305,7 +310,7 @@ returns jsonb
 language plpgsql
 stable
 security definer
-set search_path = ''
+set search_path = pg_catalog, pg_temp
 as $$
 declare
   v_quote     public.quotes%rowtype;
