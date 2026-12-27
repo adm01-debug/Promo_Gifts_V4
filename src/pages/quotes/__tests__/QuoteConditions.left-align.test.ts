@@ -11,12 +11,15 @@ import { resolve } from 'node:path';
 const SOURCE = readFileSync(resolve(__dirname, '../QuoteBuilderPage.tsx'), 'utf8');
 
 /**
- * O campo "Validade | Proposta" foi extraído da página para
- * `QuoteValidityDaysField`; o contrato acompanha o arquivo que hoje tem o
- * markup. Forma e Prazo seguem inline na página.
+ * "Validade | Proposta" e "Forma | Pagamento" foram extraídos da página; o contrato
+ * acompanha o arquivo que hoje tem o markup. Prazo segue inline na página.
  */
 const VALIDITY_SOURCE = readFileSync(
   resolve(__dirname, '../../../components/quotes/QuoteValidityDaysField.tsx'),
+  'utf8',
+);
+const PAYMENT_METHOD_SOURCE = readFileSync(
+  resolve(__dirname, '../components/QuotePaymentMethodField.tsx'),
   'utf8',
 );
 
@@ -35,7 +38,7 @@ describe('QuoteBuilder — Condições · alinhamento à esquerda', () => {
   it('SelectTrigger de Forma | Pagamento tem text-left no SelectValue', () => {
     const match =
       /Forma \| Pagamento[\s\S]{0,1600}?data-testid="payment-method-select"[\s\S]{0,400}?className=\{cn\(\s*'([^']+)'/.exec(
-        SOURCE,
+        PAYMENT_METHOD_SOURCE,
       );
     expect(match, 'SelectTrigger de Forma não encontrado').toBeTruthy();
     expect(match![1]).toMatch(/\[&>span\]:flex-1/);
@@ -60,14 +63,14 @@ describe('QuoteBuilder — Condições · alinhamento à esquerda', () => {
       'payment-terms-select',
     ];
     for (const id of ids) {
-      const occurrences = SOURCE.split(`data-testid="${id}"`).length - 1;
+      const occurrences = (SOURCE + PAYMENT_METHOD_SOURCE).split(`data-testid="${id}"`).length - 1;
       expect(occurrences, `data-testid "${id}" deve aparecer exatamente 1x`).toBe(1);
     }
   });
 
   it('labels "Validade | Proposta", "Forma | Pagamento" e "Prazo | Pagamento" não estão duplicados', () => {
     expect(VALIDITY_SOURCE.split('Validade | Proposta').length - 1).toBeLessThanOrEqual(2);
-    expect(SOURCE.split('Forma | Pagamento').length - 1).toBeLessThanOrEqual(2);
+    expect(PAYMENT_METHOD_SOURCE.split('Forma | Pagamento').length - 1).toBeLessThanOrEqual(2);
     expect(SOURCE.split('Prazo | Pagamento').length - 1).toBeLessThanOrEqual(2);
   });
 });
