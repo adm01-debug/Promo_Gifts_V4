@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T17:18:03.000Z",
+  "generated_at": "2026-12-27T17:35:59.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "60f05684d5c358437d156bf71902ff0fc4f6aeb2b914abe04cb5aa4dfe0f00bb",
+  "sha256": "525e1f509ff86f3144dd90657d0b6de23abe2faac00808b6f624287c17bf2ba8",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -804,16 +804,6 @@
       "roles": "{authenticated}",
       "cmd": "SELECT",
       "qual": "((( SELECT auth.uid() AS uid) = user_id) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
-      "with_check": ""
-    },
-    {
-      "schemaname": "public",
-      "tablename": "ai_usage_logs",
-      "policyname": "Authenticated users can view own usage",
-      "permissive": "PERMISSIVE",
-      "roles": "{authenticated}",
-      "cmd": "SELECT",
-      "qual": "true",
       "with_check": ""
     },
     {
