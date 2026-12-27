@@ -271,7 +271,8 @@ export function summarizeBlockedAccess(
       if (ts >= nowMs - dayMs) last24h += 1;
       if (ts >= nowMs - 7 * dayMs) last7d += 1;
     }
-    if (row.ip_address !== '') ips.add(row.ip_address);
+    // 'unknown' é o marcador de IP não identificado, não um endereço.
+    if (row.ip_address !== '' && row.ip_address !== 'unknown') ips.add(row.ip_address);
     if (row.email !== null && row.email !== '') emails.add(row.email);
     if (describeBlockReason(row.block_reason).severity === 'critico') critical += 1;
 
