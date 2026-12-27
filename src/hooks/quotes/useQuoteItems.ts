@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { type QuoteItem, type QuoteItemPersonalization } from '@/hooks/quotes';
 import { type ExternalVariantStock } from '@/hooks/products';
+import type { EngravingPatch } from '@/lib/engraving-supply/item';
 
 interface Product {
   id: string;
@@ -157,6 +158,19 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
     [],
   );
 
+  const updateItemEngraving = useCallback((index: number, patch: EngravingPatch) => {
+    setItems((prev) =>
+      prev.map((item, idx) => {
+        if (idx !== index) return item;
+        // Sem as gravações, o custo e o sinalizador lidos do banco ficam velhos.
+        const cleared = patch.personalizations
+          ? { has_personalization: undefined, personalization_cost: undefined }
+          : {};
+        return { ...item, ...cleared, ...patch };
+      }),
+    );
+  }, []);
+
   const handleMockupUrlsChange = useCallback((index: number, mockupUrls: string[]) => {
     setItems((prev) =>
       prev.map((item, idx) =>
@@ -188,6 +202,7 @@ export function useQuoteItems(initialItems: QuoteItem[] = []) {
     removeItem,
     handlePersonalizationsChange,
     handleMockupUrlsChange,
+    updateItemEngraving,
     confirmItemPrice,
   };
 }

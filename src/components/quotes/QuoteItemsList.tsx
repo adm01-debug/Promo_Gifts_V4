@@ -19,7 +19,9 @@ import { cn } from '@/lib/utils';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { showUndoToast } from '@/utils/undoToast';
 
+import { SupplierEngravingNotice } from './SupplierEngravingNotice';
 import { type QuoteItem } from '@/hooks/quotes/quoteTypes';
+import type { EngravingPatch } from '@/lib/engraving-supply/item';
 import { findItemsBelowMinQuantity } from '@/lib/validations';
 
 interface QuoteItemsListProps {
@@ -30,6 +32,8 @@ interface QuoteItemsListProps {
   onRestore?: (item: QuoteItem, index: number) => void;
   onTogglePersonalization?: (index: number) => void;
   onConfirmPrice?: (index: number) => void;
+  /** Liga o aviso e a troca da gravação feita pelo fornecedor. */
+  onEngravingChange?: (index: number, patch: EngravingPatch) => void;
   expandedItems?: Set<number>;
   renderPersonalization?: (item: QuoteItem, index: number) => React.ReactNode;
   formatCurrency: (value: number) => string;
@@ -44,6 +48,7 @@ interface QuoteItemRowProps {
   onRemove: () => void;
   onTogglePersonalization?: () => void;
   onConfirmPrice?: () => void;
+  onEngravingChange?: (patch: EngravingPatch) => void;
   renderPersonalization?: () => React.ReactNode;
   formatCurrency: (value: number) => string;
 }
@@ -57,6 +62,7 @@ function QuoteItemRow({
   onRemove,
   onTogglePersonalization: _onTogglePersonalization,
   onConfirmPrice,
+  onEngravingChange,
   renderPersonalization,
   formatCurrency,
 }: QuoteItemRowProps) {
@@ -198,6 +204,12 @@ function QuoteItemRow({
             </p>
           ))}
 
+          {onEngravingChange && (
+            <div className="mt-2 empty:hidden">
+              <SupplierEngravingNotice item={item} onChange={onEngravingChange} />
+            </div>
+          )}
+
           {/* Inputs Row — single line, compact on mobile */}
           <div
             className="mt-2 grid grid-cols-[auto_1fr_auto] items-end gap-x-3 min-[360px]:gap-x-4"
@@ -309,6 +321,7 @@ export function QuoteItemsList({
   onRestore,
   onTogglePersonalization,
   onConfirmPrice,
+  onEngravingChange,
   expandedItems = new Set(),
   renderPersonalization,
   formatCurrency,
@@ -356,6 +369,9 @@ export function QuoteItemsList({
               onTogglePersonalization ? () => onTogglePersonalization(index) : undefined
             }
             onConfirmPrice={onConfirmPrice ? () => onConfirmPrice(index) : undefined}
+            onEngravingChange={
+              onEngravingChange ? (patch) => onEngravingChange(index, patch) : undefined
+            }
             renderPersonalization={
               renderPersonalization ? () => renderPersonalization(item, index) : undefined
             }
