@@ -34,7 +34,6 @@ vi.mock('../lazy-pages', async () => {
     // Sem estas entradas o mock fica incompleto e `publicRoutes` monta
     // `React.createElement(undefined)` no import: o arquivo inteiro falhava
     // antes de rodar um único teste.
-    PublicKitPage: () => React.createElement('div', { 'data-testid': 'kit-publico' }, 'Kit'),
     PublicCollectionPage: () =>
       React.createElement('div', { 'data-testid': 'public-collection' }, 'Colecao publica'),
     MagazinePrintPage: () =>

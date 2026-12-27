@@ -10,8 +10,8 @@
  * do Deploy Gates roda `--project=chromium-public --grep @smoke`, e é assim
  * que esta rota ganha cobertura em PR. Antes dela, `e2e/routes/public/**` não
  * era executado por nenhum workflow — foi por isso que as specs das rotas
- * `/kit/:token`, `/dossie/:token` e `/approve/:token` nunca acusaram que as
- * páginas não existiam.
+ * `/dossie/:token` e `/approve/:token` nunca acusaram que as páginas não
+ * existiam.
  */
 import { test, expect } from '../../fixtures/test-base';
 import { basicA11yChecks, setMobileViewport } from '../_shared';
