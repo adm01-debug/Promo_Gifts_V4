@@ -10,6 +10,7 @@
     "audit-suite",
     "backfill-image-dimensions",
     "bi-copilot",
+    "bitrix-sync",
     "block-ip-temporarily",
     "bulk-random-passwords",
     "categories-api",
@@ -80,6 +81,7 @@
     "product-visual-search",
     "product-webhook",
     "quote-followup-reminders",
+    "quote-sync",
     "quote-sync-promo-champions",
     "rate-limit-check",
     "receive-crm-callback",
@@ -96,6 +98,7 @@
     "simulation-orchestrator",
     "step-up-verify",
     "sync-external-db",
+    "sync-quote-bitrix",
     "test-inventory-orchestrator",
     "trends-insights",
     "validate-access",
@@ -116,21 +119,13 @@
     "cart-concurrency": "Renomeada de test-cart-concurrency em 2026-12-13; producao ainda roda o nome antigo. Deployar e depois apagar o test-*.",
     "cart-limit": "Renomeada de test-cart-limit em 2026-12-13; producao ainda roda o nome antigo. Deployar e depois apagar o test-*.",
     "cart-rls": "Renomeada de test-cart-rls em 2026-12-13; producao ainda roda o nome antigo. Deployar e depois apagar o test-*.",
-    "notify-quote-client-response": "Mergeada na #4963 e nunca deployada. Sem consumidor no codigo — decidir entre ligar na UI ou remover.",
-    "contract-check": "Gate de contrato entre edges; nasceu no kit de eventos e ainda nao subiu (deploy so por workflow_dispatch + portao Production).",
-    "eventos-despachante": "Despachante do kit de eventos (E077-E085); fonte no repo, aguardando deploy manual.",
-    "eventos-inbox": "Receptor do kit de eventos; fonte no repo, aguardando deploy manual.",
-    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual."
+    "notify-quote-client-response": "Mergeada na #4963 e nunca deployada. Sem consumidor no codigo — decidir entre ligar na UI ou remover."
   },
   "vivas_sem_fonte": {
     "test-cart-concurrency": "Nome antigo de cart-concurrency. Apagar de producao depois que cart-concurrency subir.",
     "test-cart-limit": "Nome antigo de cart-limit. Apagar de producao depois que cart-limit subir.",
     "test-cart-rls": "Nome antigo de cart-rls. Apagar de producao depois que cart-rls subir.",
     "test-contract-orchestrator": "Fonte apagada de proposito da main (PR mergeada). Apagar de producao.",
-    "xbz-image-uploader": "Fonte apagada de proposito da main (PR mergeada). Apagar de producao.",
-    "bitrix-sync": "Removida pela substituicao do Bitrix24 (docs/integracoes/BITRIX24-SUBSTITUICAO.md, etapa E5). Zero chamadores, zero cron (docs/estado/11_INTEGRACOES §13). Apagar de producao.",
-    "quote-sync": "Removida pela substituicao do Bitrix24 (etapa E5). Era duplicata do n8n de orcamento; o CRM interno (quote-sync-promo-champions) assumiu. Apagar de producao.",
-    "sync-quote-bitrix": "Removida pela substituicao do Bitrix24 (etapa E5). Ponte n8n -> Bitrix; o CRM interno assumiu. Apagar de producao."
-  },
-  "atualizado_em": "2027-01-03"
+    "xbz-image-uploader": "Fonte apagada de proposito da main (PR mergeada). Apagar de producao."
+  }
 }
