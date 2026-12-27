@@ -134,7 +134,7 @@ export async function handler(req: Request): Promise<Response> {
   const { data: itemRows, error: itemsErr } = await supabaseAdmin
     .from("quote_items")
     .select(
-      "id, product_id, product_variant_id, product_name, product_description, product_sku, product_image_url, quantity, unit_price, subtotal, color_name, color_hex, size_code, gender, notes, kit_group_id, kit_name, selected_packaging_id, selected_packaging_name, artwork_urls, mockup_urls, sort_order, product:products!quote_items_product_id_fkey(ncm_code, supply_mode), quote_item_personalizations(technique_id, technique_name, location_code, location_name, colors_count, positions_count, personalized_quantity, width_cm, height_cm, area_cm2, notes)",
+      "id, product_id, product_variant_id, product_name, product_description, product_sku, product_image_url, quantity, unit_price, subtotal, color_name, color_hex, size_code, gender, notes, kit_group_id, kit_name, selected_packaging_id, selected_packaging_name, artwork_urls, mockup_urls, sort_order, engraving_source, product:products!quote_items_product_id_fkey(ncm_code, supply_mode), quote_item_personalizations(technique_id, technique_name, location_code, location_name, colors_count, positions_count, personalized_quantity, width_cm, height_cm, area_cm2, notes, supplier_engraved)",
     )
     .eq("quote_id", q.quote_id)
     .order("sort_order", { ascending: true });
@@ -170,7 +170,9 @@ export async function handler(req: Request): Promise<Response> {
         ok: false,
         error: "quote_incomplete",
         missing: built.missing,
-        hint: "O Promo Champions exige ao menos 1 item, nome do cliente e e-mail ou telefone do cliente.",
+        hint: built.missing.some((m) => m.endsWith(".gravacao_do_fornecedor"))
+          ? "Informe a técnica e o local da gravação que o fornecedor vai fazer."
+          : "O Promo Champions exige ao menos 1 item, nome do cliente e e-mail ou telefone do cliente.",
       },
       422,
     );
@@ -423,6 +425,8 @@ interface PersonalizationRow {
   area_cm2?: number | string | null;
   /** "<local> — <CÓDIGO DA TABELA> | <L>×<A>cm" (QuoteProductCustomization.tsx) */
   notes?: string | null;
+  /** O fornecedor já entrega com esta gravação. */
+  supplier_engraved?: boolean | null;
 }
 
 export interface PrintAreaRow {
@@ -455,6 +459,8 @@ export interface QuoteItemRow {
   artwork_urls?: unknown;
   mockup_urls?: unknown;
   product?: { ncm_code: string | null; supply_mode: string | null } | null;
+  /** "fornecedor": o preço do item já inclui a gravação dele. */
+  engraving_source?: string | null;
   quote_item_personalizations?: PersonalizationRow[] | null;
 }
 
@@ -551,6 +557,14 @@ export function buildChampionsQuote(
     if (!text(g.it.product_name)) missing.push(`items[${i}].product_name`);
     if (!(g.qty > 0)) missing.push(`items[${i}].quantity`);
     if (g.value < 0) missing.push(`items[${i}].subtotal`);
+    // Sem técnica e local, Compras pediria a peça lisa ou com a gravação errada.
+    const doFornecedor = (g.it.quote_item_personalizations ?? []).filter((p) => p.supplier_engraved === true);
+    if (
+      (g.it.engraving_source === "fornecedor" && doFornecedor.length === 0) ||
+      doFornecedor.some((p) => !text(p.technique_name) || !text(p.location_name))
+    ) {
+      missing.push(`items[${i}].gravacao_do_fornecedor`);
+    }
   });
   if (missing.length > 0) return { ok: false, missing };
 
@@ -579,7 +593,8 @@ export function buildChampionsQuote(
 
   const championsItems: Record<string, unknown>[] = gross.map((g, i) => {
     const it = g.it;
-    const personalizations = (it.quote_item_personalizations ?? []).map((p) => {
+    const gravacoes = it.quote_item_personalizations ?? [];
+    const personalizations = gravacoes.map((p) => {
       const area = acharArea(areas, text(it.product_id), p);
       return omitNil({
         gifts_tecnica_id: p.technique_id,
@@ -595,6 +610,7 @@ export function buildChampionsQuote(
         width_cm: num(p.width_cm),
         height_cm: num(p.height_cm),
         area_cm2: num(p.area_cm2),
+        gravacao_externa: p.supplier_engraved === true,
       });
     });
     const supply = text(it.product?.supply_mode);
@@ -624,6 +640,9 @@ export function buildChampionsQuote(
       embalagem: text(it.selected_packaging_name),
       artwork_urls: textos(it.artwork_urls),
       mockup_urls: textos(it.mockup_urls),
+      // Quem grava, no nome do kit de eventos (pedido.formalizado@2): true = fornecedor, em todas as gravações;
+      // false com gravação = nós; false sem gravação = nenhuma. Ausente = não informado: Compras confere.
+      gravacao_externa: gravacoes.length > 0 && gravacoes.every((p) => p.supplier_engraved === true),
       personalizations,
     });
   });
@@ -634,6 +653,7 @@ export function buildChampionsQuote(
       unit_price: frete,
       subtotal: frete,
       gifts_tipo: "frete",
+      gravacao_externa: false,
       personalizations: [],
     });
   }

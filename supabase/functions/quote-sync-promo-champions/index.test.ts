@@ -1073,3 +1073,44 @@ Deno.test("buildChampionsQuote: item vai completo (variante, tamanho, NCM, forne
   // custo de gravação e de fornecedor nunca saem
   assertEquals(/cost|custo/i.test(JSON.stringify(r.quote)), false);
 });
+
+Deno.test("buildChampionsQuote: cada item diz quem grava (fornecedor, nós, nenhuma)", () => {
+  const [caneca, caneta] = defaultItems();
+  const silk = caneca.quote_item_personalizations[0];
+  const doFornecedor = { ...silk, supplier_engraved: true };
+  const envia = (item: Record<string, unknown>) =>
+    buildChampionsQuote({ ...defaultQuoteRow(), shipping_type: "fob_pre", shipping_cost: 10 }, [
+      { ...caneca, ...item } as never,
+      caneta,
+    ]);
+  const itens = (r: ReturnType<typeof buildChampionsQuote>) => {
+    assert(r.ok, JSON.stringify(r));
+    return (r.quote as { items: { gravacao_externa?: boolean; personalizations: { gravacao_externa?: boolean }[] }[] }).items;
+  };
+
+  const inclusa = itens(envia({ engraving_source: "fornecedor", quote_item_personalizations: [doFornecedor] }));
+  assertEquals(inclusa[0].gravacao_externa, true);
+  assertEquals(inclusa[0].personalizations[0].gravacao_externa, true);
+  assertEquals(inclusa[1].gravacao_externa, false, "sem gravação: nenhuma, e não 'não informado'");
+  assertEquals(inclusa[2].gravacao_externa, false, "frete não vira tarefa de Compras");
+
+  assertEquals(itens(envia({}))[0].gravacao_externa, false, "gravação nossa");
+
+  const dividida = itens(
+    envia({ engraving_source: "fornecedor", quote_item_personalizations: [doFornecedor, silk] }),
+  )[0];
+  assertEquals(dividida.gravacao_externa, false, "só é do fornecedor quando todas são");
+  assertEquals(dividida.personalizations.map((p) => p.gravacao_externa), [true, false]);
+});
+
+Deno.test("buildChampionsQuote: fornecedor grava, mas falta a técnica ou o local → não envia", () => {
+  const [caneca] = defaultItems();
+  const silk = caneca.quote_item_personalizations[0];
+  for (const gravacoes of [[], [silk], [{ ...silk, supplier_engraved: true, location_name: null }]]) {
+    const r = buildChampionsQuote(defaultQuoteRow(), [
+      { ...caneca, engraving_source: "fornecedor", quote_item_personalizations: gravacoes } as never,
+    ]);
+    assertEquals(r.ok, false);
+    if (!r.ok) assertEquals(r.missing, ["items[0].gravacao_do_fornecedor"]);
+  }
+});
