@@ -7,16 +7,38 @@ import { renderHook, act } from '@testing-library/react';
 import { useCatalogState } from '@/hooks/products/useCatalogState';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ProductsProvider } from '@/contexts/ProductsContext';
-import { AuthProvider } from '@/contexts/AuthContext';
-import { ThemeProvider } from '@/contexts/ThemeContext';
 import type React from 'react';
 
-// Mock @/hooks/products como módulo SINTÉTICO (sem importActual — Supabase
-// clients e queries fazem worker OOM). Todos os hooks que useCatalogState
-// importa do barrel ficam aqui.
-vi.mock('@/hooks/products', () => ({
-  useProductsCatalog: vi.fn(() => ({
+// Cada dependência é mockada pelo caminho que o hook realmente importa. Mockar o barrel
+// @/hooks/products não interceptava nada e o worker estourava de memória.
+const vazio = () => ({ data: undefined, isLoading: false });
+const porFiltro = () => ({ productIds: [], hasFilter: false, isLoading: false });
+vi.mock('@/hooks/products/useCatalogRealStats', () => ({ useCatalogRealStats: () => vazio() }));
+vi.mock('@/hooks/products/useColorEnrichment', () => ({
+  useColorEnrichment: () => ({ data: new Map() }),
+}));
+vi.mock('@/hooks/products/useExternalCategoriesQuery', () => ({
+  useExternalCategoriesQuery: () => ({ data: [] }),
+}));
+vi.mock('@/hooks/products/useProductFuzzySearch', () => ({
+  useProductFuzzySearch: () => ({ results: [], hasSearch: false }),
+}));
+vi.mock('@/hooks/products/useProductsByCategory', () => ({
+  useProductsByCategory: () => porFiltro(),
+}));
+vi.mock('@/hooks/products/useProductsByMaterial', () => ({
+  useProductsByMaterial: () => porFiltro(),
+}));
+vi.mock('@/hooks/products/useProductsByColor', () => ({ useProductsByColor: () => porFiltro() }));
+vi.mock('@/hooks/products/useProductsByMetadata', () => ({
+  useProductsByMetadata: () => porFiltro(),
+}));
+vi.mock('@/hooks/products/useProductsBySize', () => ({ useProductsBySize: () => porFiltro() }));
+vi.mock('@/hooks/products/useProductsByTechnique', () => ({
+  useProductsByTechnique: () => porFiltro(),
+}));
+vi.mock('@/hooks/products/useProductsLightweight', () => ({
+  useProductsCatalog: () => ({
     data: { pages: [{ products: [], totalEstimate: 0 }] },
     isLoading: false,
     isFetching: false,
@@ -24,43 +46,56 @@ vi.mock('@/hooks/products', () => ({
     hasNextPage: false,
     fetchNextPage: vi.fn(),
     refetch: vi.fn(),
-  })),
-  useProductsByMaterial: vi.fn(() => ({ productIds: [], hasFilter: false, isLoading: false })),
-  useProductsByCategory: vi.fn(() => ({ productIds: [], hasFilter: false, isLoading: false })),
-  useExternalCategoriesQuery: vi.fn(() => ({ data: [] })),
-  useCatalogRealStats: vi.fn(() => ({ data: null })),
-  useSupplierSalesRanking: vi.fn(() => ({ data: new Map() })),
-  useColorEnrichment: vi.fn(() => ({ data: new Map() })),
-  useProductFuzzySearch: vi.fn(() => ({ results: [], hasSearch: false })),
-  noveltyToProduct: vi.fn(),
+  }),
 }));
-
-// useCatalogState importa useCatalogFiltering por path direto, não pelo barrel.
+vi.mock('@/hooks/products/useCatalogFullScanPrefetch', () => ({
+  catalogNeedsFullScan: () => false,
+  useCatalogFullScanPrefetch: () => ({}),
+}));
+vi.mock('@/hooks/products/useSupplierSalesRanking', () => ({
+  useSupplierSalesRanking: () => ({ data: new Map() }),
+}));
+vi.mock('@/hooks/products/useCatalogFavoriteHandlers', () => ({
+  useCatalogFavoriteHandlers: () => ({
+    handleFavoriteProduct: vi.fn(),
+    handleToggleFavorite: vi.fn(),
+    handleShareProduct: vi.fn(),
+  }),
+}));
 vi.mock('@/hooks/products/useCatalogFiltering', () => ({
-  useCatalogFiltering: vi.fn((args: { realProducts?: unknown[] }) => args.realProducts || []),
+  useCatalogFiltering: (args: { realProducts?: unknown[] }) => args.realProducts ?? [],
 }));
-
-vi.mock('@/hooks/common', () => ({
-  useSearch: vi.fn(() => ({
+vi.mock('@/hooks/products/useCatalogPreferences', () => ({
+  useCatalogPreferences: () => ({ preferences: null, savePreferences: vi.fn() }),
+}));
+vi.mock('@/hooks/products/useProductAnalytics', () => ({
+  useProductAnalytics: () => ({ trackSearch: vi.fn(), trackProductView: vi.fn() }),
+}));
+vi.mock('@/contexts/ProductsContext', () => ({
+  useProductsContext: () => ({ products: [], registerProducts: vi.fn(), getProductById: vi.fn() }),
+}));
+vi.mock('@/hooks/common/useDebounce', () => ({ useDebounce: <T,>(value: T) => value }));
+vi.mock('@/hooks/common/useSearch', () => ({
+  useSearch: () => ({
     suggestions: [],
     quickSuggestions: [],
     history: [],
     addToHistory: vi.fn(),
     clearHistory: vi.fn(),
-  })),
-  useDebounce: vi.fn(<T,>(value: T) => value),
+  }),
 }));
-
-vi.mock('@/hooks/intelligence', () => ({
-  usePromoSalesRanking: vi.fn(() => ({ data: new Map() })),
-}));
-
 vi.mock('@/hooks/favorites', () => ({
-  useFavoriteQuickAdd: vi.fn(() => ({
+  useFavoriteQuickAdd: () => ({
     handleFavoriteClick: vi.fn(),
     defaultList: null,
     addToList: vi.fn(),
-  })),
+  }),
+}));
+vi.mock('@/hooks/intelligence/usePromoSalesRanking', () => ({
+  usePromoSalesRanking: () => ({ data: new Map() }),
+}));
+vi.mock('@/hooks/intelligence/usePromoSales90dByProduct', () => ({
+  usePromoSales90dByProduct: () => ({ data: new Map() }),
 }));
 
 // Mock Supabase
@@ -98,14 +133,7 @@ global.IntersectionObserver = class IntersectionObserver {
   }
 } as unknown as typeof IntersectionObserver;
 
-// TODO: hook cresceu demais — cascata de imports (Supabase + ProductsContext +
-// favorites/comparison stores + intelligence) estoura memória do worker vitest
-// (ERR_WORKER_OUT_OF_MEMORY após 121s). Mockar TUDO é frágil. Para reabilitar:
-// 2026-06-11: --pool=forks também foi testado e NÃO resolve (worker trava e é
-// terminado por timeout após ~254s). A única saída é extrair as deps via
-// DI/injection no próprio hook. Mantendo skip explícito até refactor dedicado
-// para não esconder sob baseline.
-describe.skip('useCatalogState', () => {
+describe('useCatalogState', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
@@ -121,13 +149,7 @@ describe.skip('useCatalogState', () => {
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <ThemeProvider>
-          <AuthProvider>
-            <ProductsProvider>{children}</ProductsProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </BrowserRouter>
+      <BrowserRouter>{children}</BrowserRouter>
     </QueryClientProvider>
   );
 

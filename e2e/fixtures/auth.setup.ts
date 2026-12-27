@@ -12,6 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 import { loginViaUI, dismissOnboardingTour } from '../helpers/auth';
+import { prSemSecrets } from '../helpers/fork-pr';
 
 const STORAGE = path.resolve(__dirname, '../.auth/storageState.json');
 
@@ -47,8 +48,7 @@ setup('authenticate', async ({ page }) => {
     // E21 — modo estrito: em CI sem mock, credentials ausentes = falha imediata.
     // Exceção: pull_request de fork — o GitHub retém secrets intencionalmente;
     // nesses casos, degradar graciosamente em vez de quebrar o workflow inteiro.
-    const isForkPR = process.env.CI && process.env.GITHUB_EVENT_NAME === 'pull_request';
-    if (process.env.CI && !isForkPR) {
+    if (process.env.CI && !prSemSecrets(process.env)) {
       throw new Error(
         '[auth.setup] E21 — modo estrito: E2E_USER_EMAIL/E2E_USER_PASSWORD ausentes em CI.\n' +
           'Configure os secrets em Settings → Secrets and variables → Actions.\n' +

@@ -19,7 +19,7 @@ function TestComponent() {
 // durante SSR mesmo quando isDev=true e useAuth retornou isDev:true.
 // Provavelmente useSyncExternalStore.getServerSnapshot() não respeita o fallback.
 // Não é o escopo deste fix (escopo: eliminar 88 failures). Fixar em PR separado.
-describe.skip('useDevGate SSR', () => {
+describe('useDevGate SSR', () => {
   it('should use fallback value during SSR when isDev is false', () => {
     (useAuth as any).mockReturnValue({ isDev: false });
     

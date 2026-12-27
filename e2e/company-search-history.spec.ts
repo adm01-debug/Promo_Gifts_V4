@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Company Search Dropdown - History & Prioritization', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to a page that uses CompanySearchDropdown (e.g., Quote Builder Step 1)
-    await page.goto('/quotes/new');
+    await page.goto('/orcamentos/novo');
     
     // Ensure we are on Step 1
     await expect(page.getByText('CLIENTE')).toBeVisible();

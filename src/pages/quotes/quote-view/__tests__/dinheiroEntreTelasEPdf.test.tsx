@@ -42,7 +42,11 @@ const item = (
   color_name: 'Azul',
   quantity,
   unit_price,
-  personalizations: persTotals.map((total_cost) => ({ technique_name: 'Laser', total_cost })),
+  personalizations: persTotals.map((total_cost, i) => ({
+    technique_name: 'Laser',
+    location_name: `Face ${i + 1}`,
+    total_cost,
+  })),
 });
 
 interface Caso {
@@ -67,6 +71,14 @@ const CASOS: Caso[] = [
     desconto: 0,
     total: 68.43,
     linhas: [68.43],
+  },
+  {
+    nome: 'duas gravações no mesmo item',
+    items: [item('A', 3, 7.99, [12.5, 0.99])],
+    subtotal: 37.46,
+    desconto: 0,
+    total: 37.46,
+    linhas: [37.46],
   },
   {
     nome: 'duas linhas com centavos quebrados',
@@ -153,6 +165,9 @@ describe('dinheiro do orçamento entre gravação, tela e PDFs', () => {
       expect(pdf).toContain(`Subtotal:${brl(subtotal)}`);
       expect(pdf).toContain(`Total:${brl(total)}`);
       if (desconto > 0) expect(pdf).toContain(brl(desconto));
+      for (const p of items.flatMap((i) => i.personalizations ?? [])) {
+        expect(pdf).toContain(p.location_name);
+      }
     }
   });
 });
