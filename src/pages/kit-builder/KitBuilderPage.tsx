@@ -25,6 +25,7 @@ import { KitMobileSummaryBar } from '@/components/kit-builder/KitMobileSummaryBa
 import { KitOnboardingTour } from '@/components/kit-builder/KitOnboardingTour';
 import { useKitMakerGuide } from '@/components/kit-builder/KitMakerGuideHost';
 import { useKitBoxSwapConfirm } from '@/components/kit-builder/KitBoxSwapConfirm';
+import { useKitItemSwapConfirm } from '@/components/kit-builder/KitItemSwapConfirm';
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { getStepBlockReason } from '@/hooks/kit-builder/wizard-navigation';
@@ -54,6 +55,14 @@ export default function KitBuilderPage() {
     state.kitState.items,
     state.wizardState.currentStep,
   );
+  const itemSwap = useKitItemSwapConfirm(state.kitState, (oldItemId, newItem) => {
+    const previous = state.kitState.items.find((item) => getKitItemLineId(item) === oldItemId);
+    const result = actions.replaceItem(oldItemId, newItem);
+    setReplaceItemTarget(null);
+    if (result.fits) announceReplacementPrice(previous, newItem);
+    actions.goToStep('personalization');
+    return result;
+  });
 
   const blockReason = state.wizardState.canProceed
     ? null
@@ -155,6 +164,7 @@ export default function KitBuilderPage() {
       />
       {!state.isLanding && <KitShortcutsDialog />}
       {boxSwap.confirmDialog}
+      {itemSwap.confirmDialog}
       <KitOnboardingTour open={tourOpen} onOpenChange={setTourOpen} />
       {guideDialog}
 
@@ -315,16 +325,7 @@ export default function KitBuilderPage() {
                         canProceed={state.wizardState.canProceed}
                         blockReason={blockReason}
                         replaceTarget={replaceTarget}
-                        onReplaceItem={(oldItemId, newItem) => {
-                          const previous = state.kitState.items.find(
-                            (item) => getKitItemLineId(item) === oldItemId,
-                          );
-                          const result = actions.replaceItem(oldItemId, newItem);
-                          setReplaceItemTarget(null);
-                          if (result.fits) announceReplacementPrice(previous, newItem);
-                          actions.goToStep('personalization');
-                          return result;
-                        }}
+                        onReplaceItem={itemSwap.handleReplaceItem}
                       />
                     )}
                     {state.wizardState.currentStep === 'personalization' && (
