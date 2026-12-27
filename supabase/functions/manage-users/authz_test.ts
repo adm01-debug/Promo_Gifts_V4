@@ -80,6 +80,7 @@ let handler: Handler | null = null;
 let callerRole = "supervisor";
 let createUserCalls = 0;
 let roleWrites: unknown[] = [];
+let papelGravado = true;
 
 async function loadHandler(): Promise<Handler> {
   if (handler) return handler;
@@ -118,7 +119,7 @@ async function loadHandler(): Promise<Handler> {
     }
     if (url.pathname === "/rest/v1/user_roles") {
       roleWrites.push(await req.json());
-      return json([]);
+      return json(papelGravado ? [{ user_id: NEW_USER_ID }] : []);
     }
     if (url.pathname === "/auth/v1/admin/users" && req.method === "POST") {
       createUserCalls++;
@@ -183,6 +184,26 @@ Deno.test({
     assertEquals(body, { success: true, user_id: NEW_USER_ID });
     assertEquals(createUserCalls, 1);
     assertEquals(roleWrites, [{ role: "supervisor" }]);
+  },
+});
+
+Deno.test({
+  name: "handler: papel que não foi gravado não vira sucesso",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  fn: async () => {
+    const h = await loadHandler();
+    callerRole = "admin";
+    papelGravado = false;
+    try {
+      const res = await h(createAdminRequest());
+      const body = await res.json();
+      assertEquals(res.status, 502);
+      assertEquals(body.success, undefined);
+      assertEquals(body.user_id, NEW_USER_ID);
+    } finally {
+      papelGravado = true;
+    }
   },
 });
 
