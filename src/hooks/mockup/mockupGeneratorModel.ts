@@ -6,6 +6,7 @@
  */
 import { dbInvoke } from '@/lib/db/postgrest';
 import { adaptTabelaPrecoRows } from '@/lib/personalization/adapters';
+import type { PersonalizationArea } from '@/components/mockup/MultiAreaManager';
 import type { Product } from '@/hooks/products';
 import type { Technique } from '@/hooks/mockup/mockupGenerationService';
 
@@ -238,4 +239,21 @@ export function failedAreaErrors(
     if (!okIds.has(a.id)) errs[a.id] = 'Falha ao gerar esta área. Tente regerar só ela.';
   }
   return errs;
+}
+
+/**
+ * A logo enviada antes de o produto ser escolhido passa para a primeira área dele,
+ * com o mesmo id (é o dono da análise de cores).
+ */
+export function withProvisionalLogo(
+  areas: PersonalizationArea[],
+  /** Produto dono das áreas atuais; vazio enquanto elas são provisórias. */
+  currentOwnerId: string | null,
+  current: PersonalizationArea[],
+): PersonalizationArea[] {
+  const source = currentOwnerId ? undefined : current.find((area) => area.logoPreview);
+  const [first, ...rest] = areas;
+  if (!source || !first) return areas;
+  const { id, logoPreview, logoFile } = source;
+  return [{ ...first, id, logoPreview, logoFile: logoFile ?? null }, ...rest];
 }

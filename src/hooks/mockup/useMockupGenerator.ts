@@ -61,6 +61,7 @@ import {
   logoLimitWarnings,
   saveBatchResults,
   failedAreaErrors,
+  withProvisionalLogo,
   type BatchMockupResult,
   type MockupGenerationOutcome,
 } from '@/hooks/mockup/mockupGeneratorModel';
@@ -168,9 +169,9 @@ export function useMockupGenerator() {
   );
   const missingDimensions = !!selectedProduct && !hasRealProductDimensions(productDimensions);
   const filteredTechniques = useFilteredTechniques(techniques, selectedProduct);
-  const { data: customizationOptions } = useProductCustomizationOptionsForMockup(
-    selectedProduct?.id,
-  );
+  const customization = useProductCustomizationOptionsForMockup(selectedProduct?.id);
+  // Trocando de produto, a consulta ainda devolve o cadastro do anterior: não serve.
+  const customizationOptions = customization.isPlaceholderData ? undefined : customization.data;
   const hasLogo = personalizationAreas.some((a) => !!a.logoPreview);
   useEffect(() => () => generationAbortRef.current?.abort(), [productSelection]);
 
@@ -214,12 +215,13 @@ export function useMockupGenerator() {
         isCurved: loc.isCurved,
         techniquesAvailable: loc.techniquesAvailable,
       }));
-    if (newAreas.length > 0) {
-      setPersonalizationAreas(newAreas);
-      setActiveAreaId(newAreas[0].id);
+    const areas = withProvisionalLogo(newAreas, areasProductIdRef.current, personalizationAreas);
+    if (areas[0]) {
+      setPersonalizationAreas(areas);
+      setActiveAreaId(areas[0].id);
       areasProductIdRef.current = productId;
     }
-  }, [productLocations, hasDraftRestored, selectedProduct]);
+  }, [productLocations, hasDraftRestored, selectedProduct, personalizationAreas]);
 
   useEffect(() => {
     if (!activeAreaId && personalizationAreas.length > 0)
