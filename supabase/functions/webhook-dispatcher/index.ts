@@ -13,6 +13,7 @@
 import { crypto } from "https://deno.land/std@0.224.0/crypto/mod.ts";
 import { encodeHex } from "https://deno.land/std@0.224.0/encoding/hex.ts";
 import { parseContract } from "../_shared/contracts/index.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 import { WebhookDispatcherSchemas } from "../_shared/contracts/schemas/webhook-dispatcher.ts";
 import { buildPublicCorsHeaders } from "../_shared/cors.ts";
 import { authorizeDispatcher, constantTimeEqual } from "../_shared/dispatcher-auth.ts";
@@ -472,9 +473,6 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro desconhecido";
-    return new Response(JSON.stringify({ error: msg }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível disparar o webhook.', logLabel: '[webhook-dispatcher]' });
   }
 });

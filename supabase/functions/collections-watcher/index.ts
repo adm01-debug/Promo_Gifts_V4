@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // collections-watcher: cron diário que detecta quedas de preço em itens de coleções
 // e gera workspace_notifications (categoria "collections") com dedupe 24h.
@@ -161,11 +162,6 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "unknown";
-    console.error("[collections-watcher]", msg);
-    return new Response(JSON.stringify({ ok: false, error: msg }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return safeErrorResponse(e, { corsHeaders: corsHeaders, req, publicMessage: 'collections_watcher_failed', logLabel: '[collections-watcher]', extra: { ok: false } });
   }
 });

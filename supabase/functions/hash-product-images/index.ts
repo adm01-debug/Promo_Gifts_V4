@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
 
   if (selectErr) {
     console.error('hash-product-images: select_failed', { message: selectErr.message })
-    return new Response(JSON.stringify({ error: 'select_failed', detail: selectErr.message }), {
+    return new Response(JSON.stringify({ error: 'select_failed' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

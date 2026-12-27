@@ -1,4 +1,5 @@
 import { getRealClientIp } from '../_shared/client-ip.ts';
+import { safeErrorResponse } from '../_shared/error-response.ts';
 import { publicCorsHeaders } from '../_shared/cors.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker } from '../_shared/external-fetch.ts';
@@ -59,7 +60,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       { status: 200, headers }
     );
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'Internal error';
-    return new Response(JSON.stringify({ error: msg }), { status: 500, headers });
+    return safeErrorResponse(error, { corsHeaders: headers, req, publicMessage: 'internal_error', logLabel: '[get-visitor-info]' });
   }
 });

@@ -104,7 +104,6 @@ Deno.serve(async (req) => {
 
     return jsonRes({ success: errors === 0, signed_out: totalSignedOut, errors });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Erro interno";
-    return jsonRes({ error: msg }, 500);
+    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível encerrar as sessões.', logLabel: '[force-global-logout]' });
   }
 });

@@ -1,4 +1,5 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { safeErrorResponse } from '../_shared/error-response.ts';
 import { authenticateRequest, requireRole, authErrorResponse } from '../_shared/auth.ts';
 import { parseContract } from '../_shared/contracts/index.ts';
 import { BiCopilotSchemas } from '../_shared/contracts/schemas/bi-copilot.ts';
@@ -130,7 +131,6 @@ ${JSON.stringify(body.context, null, 2)}`;
   } catch (e) {
     if (e instanceof CircuitOpenError) return circuitOpenResponse(e, corsHeaders);
     log.error('unhandled_error', safeErrorFields(e));
-    return new Response(JSON.stringify({ error: (e as Error).message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return safeErrorResponse(e, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível responder agora. Tente novamente.', logLabel: '[bi-copilot]' });
   }
 });

@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { safeErrorResponse } from "../_shared/error-response.ts";
 /**
  * ownership-repair — executa a tentativa de reparo dos órfãos detectados
  * pelo último relatório de `ownership-audit`. Apenas admins/devs.
@@ -66,7 +67,7 @@ Deno.serve(async (req) => {
     }));
     if (rpcErr) {
       console.error("[ownership-repair] rpc error", rpcErr);
-      return json({ error: rpcErr.message }, 400);
+      return safeErrorResponse(rpcErr, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível executar o reparo.', logLabel: '[ownership-repair]', status: 400 });
     }
 
     // Carrega os logs gerados (mesmo report_id e mesmo dry_run, últimos N segundos)
