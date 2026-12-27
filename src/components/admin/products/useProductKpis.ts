@@ -54,10 +54,13 @@ export function useProductKpis(
 ) {
   const [servidor, setServidor] = useState<{ ativos: number; semEstoque: number } | null>(null);
   const pedidoRef = useRef(0);
+  const criteriosRef = useRef({ busca, filtros });
+  criteriosRef.current = { busca, filtros };
 
   // Recontar quando chega uma página nova: busca e filtros só valem depois dela.
   useEffect(() => {
     const pedido = ++pedidoRef.current;
+    const { busca, filtros } = criteriosRef.current;
     const base = filtrosDoServidor(filtros);
     // A consulta de contagem não aplica faixa de preço; nesse caso vale só a página.
     if (base.sale_price) {
@@ -77,7 +80,6 @@ export function useProductKpis(
         logger.warn('[useProductKpis] contagem no servidor indisponível', err);
         if (pedido === pedidoRef.current) setServidor(null);
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [produtos]);
 
   return useMemo(() => {
