@@ -5,7 +5,8 @@
 -- 1) 112 funcoes sem tela entram na lista esteira_rpcs_protegidas (20261214140000), que as fecha agora e de novo sempre que
 --    alguem as recriar.
 -- 2) Funcao nova deixa de nascer liberada para o usuario logado: quem precisa dela na tela concede na propria migration.
--- 3) scripts/check-internal-functions-closed.mjs confere a lista e o padrao em toda PR e em toda entrada na main.
+-- 3) integration_credentials volta a leitura por coluna da 20261201050001: a tela le nome, sufixo e datas, nao o valor.
+-- 4) scripts/check-internal-functions-closed.mjs confere tudo isto em toda PR e em toda entrada na main.
 -- Nenhuma tela, funcao de borda, visao, politica ou gatilho chama estas funcoes com o acesso do usuario. Reaplicavel.
 
 insert into public.esteira_rpcs_protegidas (assinatura, motivo)
@@ -127,6 +128,12 @@ select s, 'rotina interna, sem tela (20270102145000)'
 on conflict do nothing;
 
 alter default privileges for role postgres in schema public revoke execute on functions from authenticated;
+
+revoke select on public.integration_credentials from anon, authenticated;
+grant select (
+  id, provider, secret_name, description, credential_type, metadata, is_active, expires_at, created_by, created_at,
+  updated_at, notes, updated_by, masked_suffix, length
+) on public.integration_credentials to authenticated;
 
 do $$
 declare

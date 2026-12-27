@@ -28,6 +28,8 @@ describe('migrations', () => {
     ['pelo padrão', 'alter default privileges in schema public grant execute on functions to authenticated;'],
     ['tirando da lista', "delete from public.esteira_rpcs_protegidas where assinatura = 'x';"],
     ['derrubando o gatilho', 'drop event trigger if exists evt_relock_esteira_rpcs_internas;'],
+    ['o valor das credenciais, tabela toda', 'grant select on table public.integration_credentials to authenticated;'],
+    ['o valor das credenciais, por coluna', 'grant select (id, secret_value) on public.integration_credentials to authenticated;'],
     ['desligando o gatilho', 'alter event trigger evt_relock_esteira_rpcs_internas disable;'],
   ])('reprova reabrir %s', (_, sql) => {
     expect(nova(sql)).toHaveLength(1);
@@ -36,6 +38,7 @@ describe('migrations', () => {
   it.each([
     ['para o servidor', 'grant execute on function public.rotina_a(uuid, integer) to service_role;'],
     ['de função que não é interna', 'grant execute on function public.outra() to authenticated;'],
+    ['de leitura sem o valor', 'grant select (id, secret_name) on public.integration_credentials to authenticated;'],
     ['só em comentário', '-- grant execute on function public.rotina_b() to authenticated;'],
     ['fechando', 'revoke execute on function public.rotina_b() from authenticated;'],
     ['em outro esquema', 'grant execute on all functions in schema extensions to authenticated;'],

@@ -5,9 +5,10 @@
  * Funções internas (lista `public.esteira_rpcs_protegidas`) só podem ser executadas pelo
  * servidor. Reprova quando:
  *   1. uma migration nova concede EXECUTE delas ao navegador, concede em massa, devolve o
- *      padrão "função nova nasce liberada" ou desmonta a trava (estático, sempre);
- *   2. no banco, alguma está aberta, o padrão voltou, a lista encolheu ou o gatilho que as
- *      fecha de novo está desligado (ao vivo, com SUPABASE_ACCESS_TOKEN).
+ *      padrão "função nova nasce liberada", desmonta a trava ou deixa ler o valor das
+ *      credenciais (estático, sempre);
+ *   2. no banco, qualquer uma dessas coisas já aconteceu, a lista encolheu ou o gatilho que
+ *      as fecha de novo está desligado (ao vivo, com SUPABASE_ACCESS_TOKEN).
  *
  * Roda dentro do Gate 1.13.1 (check-rls-no-policy-drift.mjs) e também sozinho.
  * Exit codes: 0 (passou), 1 (reabertura), 2 (não deu para conferir).
@@ -60,6 +61,10 @@ export function findStaticReopenings(files, names) {
           }
         }
       }
+      const read = /\bgrant (?:all(?: privileges)?|select)(?: \((.*?)\))? on (?:table )?(.*?) to (.+)$/i.exec(statement);
+      if (read && BROWSER_ROLES.test(read[3]) && /\bintegration_credentials\b/i.test(read[2]) && (!read[1] || /\bsecret_value\b/i.test(read[1]))) {
+        problems.push(`${file}: deixa o navegador ler o valor das credenciais`);
+      }
       if (new RegExp(`\\b(delete from|truncate(?: table)?|drop table(?: if exists)?|update) (?:public\\.)?${LIST_TABLE}\\b`, 'i').test(statement)
         || /\b(drop|alter) event trigger (?:if exists )?evt_relock_esteira_rpcs_internas\b/i.test(statement)) {
         problems.push(`${file}: desmonta a trava das funções internas`);
@@ -77,6 +82,11 @@ export const LIVE_SQL = `
   UNION ALL
   SELECT 'lista protegida com menos de ${LIST_FLOOR} funções'
   WHERE (SELECT count(*) FROM public.${LIST_TABLE}) < ${LIST_FLOOR}
+  UNION ALL
+  SELECT 'valor de credencial legível pelo navegador'
+  WHERE (has_column_privilege('authenticated', 'public.integration_credentials', 'secret_value', 'SELECT')
+      OR has_column_privilege('anon', 'public.integration_credentials', 'secret_value', 'SELECT'))
+    AND EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations WHERE version = '${SINCE}')
   UNION ALL
   SELECT 'gatilho que fecha de novo está desligado'
   WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_event_trigger
