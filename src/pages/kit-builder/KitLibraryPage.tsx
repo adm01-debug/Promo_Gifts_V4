@@ -751,10 +751,11 @@ export default function KitLibraryPage() {
 
       <KitComparisonDialog open={compareOpen} onOpenChange={setCompareOpen} kits={selectedKits} />
 
+      {/* Link público do kit (/kit/:token) — o token nasce em kit_share_tokens. */}
       <ShareKitDialog
         kitId={shareKit?.id ?? null}
         kitName={shareKit?.name ?? null}
-        clientName={shareKit ? toCard(shareKit).clientName : null}
+        clientName={shareKit ? extractDraftClientName(shareKit.personalization_data) : null}
         open={!!shareKit}
         onOpenChange={(o) => !o && setShareKit(null)}
       />
