@@ -562,51 +562,53 @@ Relatório semanal em `docs/ci/METRICAS_SEMANAIS.md` (gerado por `ci-metrics-wee
 
 ## Tabela de crons — CI (E89)
 
-> Regra E89: workflows com `SUPABASE_ACCESS_TOKEN` (PAT) devem ter ≥ 20 min de intervalo.
-> Gerado por `scripts/ci-cron-table.mjs`. Atualizar ao adicionar/alterar crons.
+> Regra E89: workflows com token privilegiado devem ter intervalo mínimo entre si.
+> A tabela lê o YAML: vários destes workflows estão **desligados** no GitHub (`gh workflow list --all`).
+> Gerado por `scripts/ci-cron-table.mjs`. Espaçamento mínimo privilegiado: **20 min**.
 
-| Horário UTC | Dia | Arquivo | Usa PAT |
-|---|---|---|---|
-| `a cada 10min (xx:03)` | diário | `contexto.yml` |  |
-| `a cada 30min` | diário | `uptime-monitor.yml` |  |
-| `a cada 6h (xx:15)` | diário | `quote-number-hardening-verify.yml` | ✓ PAT |
-| `02:00` | Seg | `e2e-focused.yml` |  |
-| `02:43` | diário | `nightly-full.yml` |  |
-| `03:09` | Seg | `stock-dashboard-stress.yml` |  |
-| `03:17` | diário | `stock-filter-stress.yml` |  |
-| `03:41` | diário | `kit-coverage-integration.yml` |  |
-| `04:11` | diário | `stock-rupture-fuzz.yml` |  |
-| `04:15` | Seg | `e2e-quote-view-no-presentation-mode.yml` |  |
-| `04:22` | Seg | `e2e-quote-view-sticky.yml` |  |
-| `04:28` | Seg | `e2e-quote-freight-block.yml` |  |
-| `04:34` | Seg | `e2e-quotes-responsive.yml` |  |
-| `04:44` | Seg | `e2e-pdf-print-cross-browser.yml` |  |
-| `04:50` | Seg | `e2e-quote-item-editor-sheet.yml` |  |
-| `05:12` | Seg | `auth-fuzz-weekly.yml` |  |
-| `05:55` | Seg | `ci-security-drift.yml` | ✓ PAT |
-| `06:12` | diário | `daily-flows-simulation.yml` |  |
-| `06:17` | Seg | `log-login-fuzz-weekly.yml` |  |
-| `06:18` | Seg | `magazine-flakiness.yml` |  |
-| `06:20` | diário | `e2e-crm-callback-approved.yml` |  |
-| `06:25` | Seg | `security.yml` |  |
-| `06:27` | Seg | `magazine-mutation.yml` |  |
-| `06:36` | Seg | `schema-snapshot-export.yml` | ✓ PAT |
-| `06:41` | Seg | `url-state-unit.yml` |  |
-| `06:44` | diário | `gitleaks-history-audit.yml` |  |
-| `06:47` | Seg | `ts-unused-ratchet.yml` |  |
-| `06:57` | diário | `supabase-linter-gate.yml` | ✓ PAT |
-| `07:11` | Seg | `cache-prune.yml` |  |
-| `07:15` | Seg | `ci-metrics-weekly.yml` |  |
-| `08:08` | Seg | `ddl-out-of-band-detector.yml` | ✓ PAT |
-| `08:45` | diário | `required-checks-guard.yml` | ✓ PAT |
-| `08:54` | Seg | `ratchet-weekly.yml` |  |
-| `09:06` | diário | `edge-functions-drift-check.yml` | ✓ PAT |
-| `09:29` | diário | `db-schema-drift-check.yml` | ✓ PAT |
-| `09:33` | Seg | `codeql.yml` |  |
-| `09:49` | diário | `restore-seller-cart-rpc.yml` | ✓ PAT |
-| `10:09` | diário | `security-definer-acl-multi-env.yml` | ✓ PAT |
-| `10:30` | Seg | `policies-baseline.yml` | ✓ PAT |
+| Workflow | Expressão | Horário (UTC) | Cadência | Priv. |
+|---|---|---|---|:---:|
+| `uptime-monitor.yml` | `*/30 * * * *` | 00:00 | diário |  |
+| `contexto.yml` | `7 * * * *` | 00:07 | diário |  |
+| `quote-number-hardening-verify.yml` | `15 */6 * * *` | 00:15 | diário | ✓ |
+| `cron-failure-report.yml` | `25 1,7,13,19 * * *` | 01:25 | diário | ✓ |
+| `nightly-full.yml` | `43 2 * * *` | 02:43 | diário |  |
+| `kit-coverage-integration.yml` | `41 3 * * *` | 03:41 | diário |  |
+| `stock-rupture-fuzz.yml` | `11 4 * * *` | 04:11 | diário |  |
+| `p0-suites.yml` | `17 4 * * *` | 04:17 | diário |  |
+| `e2e-stock.yml` | `27 4 * * *` | 04:27 | diário |  |
+| `wraparound-monitor-report.yml` | `19 5 * * *` | 05:19 | diário | ✓ |
+| `daily-flows-simulation.yml` | `12 6 * * *` | 06:12 | diário |  |
+| `e2e-crm-callback-approved.yml` | `20 6 * * *` | 06:20 | diário |  |
+| `gitleaks-history-audit.yml` | `44 6 * * *` | 06:44 | diário |  |
+| `supabase-linter-gate.yml` | `57 6 * * *` | 06:57 | diário | ✓ |
+| `required-checks-guard.yml` | `45 8 * * *` | 08:45 | diário | ✓ |
+| `edge-functions-drift-check.yml` | `6 9 * * *` | 09:06 | diário | ✓ |
+| `db-schema-drift-check.yml` | `29 9 * * *` | 09:29 | diário | ✓ |
+| `security-definer-acl-multi-env.yml` | `9 10 * * *` | 10:09 | diário | ✓ |
+| `stale.yml` | `16 11 * * *` | 11:16 | diário |  |
+| `sitemap-production-preconditions.yml` | `17 11 * * *` | 11:17 | diário |  |
+| `e2e-focused.yml` | `7 2 * * 1` | 02:07 | semanal (Seg) |  |
+| `auth-fuzz-weekly.yml` | `12 5 * * 1` | 05:12 | semanal (Seg) |  |
+| `ci-security-drift.yml` | `55 5 * * 1` | 05:55 | semanal (Seg) | ✓ |
+| `log-login-fuzz-weekly.yml` | `17 6 * * 1` | 06:17 | semanal (Seg) |  |
+| `magazine-flakiness.yml` | `18 6 * * 1` | 06:18 | semanal (Seg) |  |
+| `security.yml` | `25 6 * * 1` | 06:25 | semanal (Seg) |  |
+| `magazine-mutation.yml` | `27 6 * * 1` | 06:27 | semanal (Seg) |  |
+| `schema-snapshot-export.yml` | `36 6 * * 1` | 06:36 | semanal (Seg) | ✓ |
+| `ts-unused-ratchet.yml` | `47 6 * * 1` | 06:47 | semanal (Seg) |  |
+| `cache-prune.yml` | `11 7 * * 1` | 07:11 | semanal (Seg) |  |
+| `ci-metrics-weekly.yml` | `15 7 * * 1` | 07:15 | semanal (Seg) |  |
+| `ddl-out-of-band-detector.yml` | `8 8 * * 1` | 08:08 | semanal (Seg) | ✓ |
+| `ratchet-weekly.yml` | `54 8 * * 1` | 08:54 | semanal (Seg) |  |
+| `dr-drill-reminder.yml` | `7 9 1-7 1,4,7,10 1` | 09:07 | semanal (Seg) |  |
+| `codeql.yml` | `33 9 * * 1` | 09:33 | semanal (Seg) |  |
+| `pgss-slo-report.yml` | `52 10 * * 1` | 10:52 | semanal (Seg) | ✓ |
+| `capacity-growth-report.yml` | `12 11 * * 1` | 11:12 | semanal (Seg) | ✓ |
+| `policies-baseline.yml` | `34 11 * * 1` | 11:34 | semanal (Seg) | ✓ |
+| `inventario-estado-semanal.yml` | `41 12 * * 1` | 12:41 | semanal (Seg) | ✓ |
+| `db-data-backup.yml` | `40 6 * * 4` | 06:40 | semanal (Qui) |  |
 
-✅ Nenhuma colisão de PAT detectada (intervalo mínimo: 20 min).
+**Total:** 40 crons • 15 privilegiados
 
-Para verificar: `node scripts/ci-cron-table.mjs --check`
+✅ **0 colisões** — todos os crons privilegiados estão separados por ≥20 min.
