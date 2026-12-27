@@ -14,7 +14,7 @@ test.describe("Auth Stability & Supabase Connection", () => {
     await expectAuthenticated(page);
 
     // 2. Verifica se a rota de admin carrega dados (indicando que a conexão Supabase está OK e RLS permitiu)
-    await gotoAndSettle(page, "/admin/dashboard");
+    await gotoAndSettle(page, "/dashboard");
     
     // Procura por elementos que dependem de dados reais do banco
     // Se a conexão estivesse "travada" no projeto errado, isso falharia ou ficaria em loading infinito.

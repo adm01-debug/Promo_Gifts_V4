@@ -196,7 +196,7 @@ test.describe("Fluxo: Orçamento + Frete", () => {
 
   test("Simulação de erro na API de Frete (KitBuilder) — fallback gracioso", async ({ page }) => {
     // Intercepta a chamada de estimativa e retorna erro
-    await page.route("**/functions/v1/shipping-estimate**", route => {
+    await page.route("**/functions/v1/freight-quote**", route => {
       route.fulfill({ status: 500, body: JSON.stringify({ error: "Internal Server Error" }) });
     });
 

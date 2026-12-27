@@ -12,8 +12,8 @@ test.describe('Main System Flows Exhaustive', () => {
   });
 
   test('Public Catalog Navigation and Search', async ({ page }) => {
-    await page.goto('/catalogo');
-    await expect(page).toHaveURL(/.*catalogo/);
+    await page.goto('/produtos');
+    await expect(page).toHaveURL(/.*produtos/);
     
     // Check if products are visible
     const productGrid = page.locator('.product-grid, .grid');
@@ -84,7 +84,7 @@ test.describe('Main System Flows Exhaustive', () => {
 
   test('Interactive Elements Stress (Buttons and Toggles)', async ({ page }) => {
     // Test common UI interactions
-    await page.goto('/catalogo');
+    await page.goto('/produtos');
     
     // Toggle view mode (grid vs list) if present
     const viewToggle = page.locator('[aria-label*="view"], .view-toggle').first();
