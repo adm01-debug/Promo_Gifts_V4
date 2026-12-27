@@ -129,8 +129,7 @@ export const quoteService = {
               it.product_category_name = c.cname;
             }
             // Custo do produto também é runtime-only, e só chega para quem pode ver custo.
-            const custo = custos.get(it.product_id);
-            if (custo) it.product_cost = custo;
+            it.product_cost = custos.get(it.product_id);
           }
         }
       } catch (err) {
@@ -258,9 +257,7 @@ export const quoteService = {
         trigger_strategy: 'max_plus_one_no_lock', // SSOT: docs/QUOTE_NUMBERING.md
       });
     } catch (err) {
-      log.warn('quote_numbering_telemetry_failed', {
-        error: err instanceof Error ? err.message : String(err),
-      }); // nunca quebra a criação
+      log.warn('quote_numbering_telemetry_failed', { error: err instanceof Error ? err.message : String(err) }); // nunca quebra a criação
     }
 
     return { ...(created as Quote), items: validItems } as Quote;

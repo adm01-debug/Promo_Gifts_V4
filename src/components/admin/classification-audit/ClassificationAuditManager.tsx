@@ -174,12 +174,15 @@ export function ClassificationAuditManager() {
               />
             </div>
             <div className="w-[190px]">
-              <Label className="text-xs">Mínimo de matches</Label>
+              <Label className="text-xs" htmlFor="classification-min-matches">Mínimo de matches</Label>
               <Select
                 value={String(minMatches)}
                 onValueChange={(valor) => setMinMatches(Number(valor))}
               >
-                <SelectTrigger data-testid="classification-min-matches">
+                <SelectTrigger
+                  id="classification-min-matches"
+                  data-testid="classification-min-matches"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

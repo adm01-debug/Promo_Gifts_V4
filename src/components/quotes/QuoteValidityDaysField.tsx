@@ -37,14 +37,17 @@ export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFie
 
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">
+      <Label className="text-xs text-muted-foreground" htmlFor="quote-validity-days">
         <span className="mr-1">📅</span>Validade | Proposta
       </Label>
       <Select
         value={acimaDoTeto ? String(max) : value}
         onValueChange={(val) => choose(parseInt(val, 10) || 1)}
       >
-        <SelectTrigger className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none">
+        <SelectTrigger
+          id="quote-validity-days"
+          className="h-8 text-xs [&>span]:flex-1 [&>span]:text-left [&>span]:leading-none"
+        >
           <SelectValue placeholder="Selecione" />
         </SelectTrigger>
         <SelectContent>

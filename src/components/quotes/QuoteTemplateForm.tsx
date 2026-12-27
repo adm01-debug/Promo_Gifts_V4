@@ -160,12 +160,13 @@ export function QuoteTemplateForm({
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Template Padrão</Label>
+              <Label htmlFor="quote-template-default">Template Padrão</Label>
               <p className="text-sm text-muted-foreground">
                 Será sugerido automaticamente ao criar novos orçamentos
               </p>
             </div>
             <Switch
+              id="quote-template-default"
               checked={formData.is_default}
               onCheckedChange={(checked) => updateField('is_default', checked)}
             />

@@ -25,11 +25,11 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-const item = (quote_id: string, product_id: string, unit_price: number) => ({
-  quote_id,
-  product_id,
+const item = (quoteId: string, productId: string, preco: number) => ({
+  quote_id: quoteId,
+  product_id: productId,
   quantity: 10,
-  unit_price,
+  unit_price: preco,
   personalization_cost: 0,
   selected_packaging_unit_cost: null,
 });
