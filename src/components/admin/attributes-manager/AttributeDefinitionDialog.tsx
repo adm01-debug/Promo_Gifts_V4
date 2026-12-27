@@ -151,9 +151,9 @@ export function AttributeDefinitionDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="attr-def-group">Grupo</Label>
+              <Label>Grupo</Label>
               <Select value={values.group_id} onValueChange={(v) => set('group_id', v)}>
-                <SelectTrigger id="attr-def-group">
+                <SelectTrigger>
                   <SelectValue placeholder="Escolha um grupo" />
                 </SelectTrigger>
                 <SelectContent>
@@ -168,14 +168,14 @@ export function AttributeDefinitionDialog({
               {errors.group_id && <p className="text-xs text-destructive">{errors.group_id}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="attr-def-data-type">Tipo de valor</Label>
+              <Label>Tipo de valor</Label>
               <Select
                 value={values.data_type}
                 onValueChange={(v) => {
                   if (isAttributeDataType(v)) set('data_type', v);
                 }}
               >
-                <SelectTrigger id="attr-def-data-type">
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -28,7 +28,7 @@ const BASELINE_PATH = '.orphan-labels-baseline.json';
 const UPDATE = process.env.UPDATE_BASELINE === '1';
 const LIST = process.argv.includes('--list');
 
-const SKIP_DIRS = new Set(['__tests__', 'tests', '__mocks__', 'stories', 'node_modules', 'recovery']);
+const SKIP_DIRS = new Set(['__tests__', 'tests', '__mocks__', 'stories', 'node_modules']);
 
 function walk(dir) {
   let entries;
@@ -152,18 +152,10 @@ if (UPDATE) {
 }
 
 const baselineKeys = new Set();
-const baselineSnippets = new Map();
 if (existsSync(BASELINE_PATH)) {
   try {
     const b = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
-    for (const e of b.entries ?? []) {
-      baselineKeys.add(`${e.file}::${e.hash}`);
-      // Identidade por conteúdo: o hash cru embute o número da linha, então
-      // qualquer edição acima do <Label> (mesmo fora dele) fabricava uma
-      // "nova" violação e a original virava "corrigida" na mesma passada.
-      if (!baselineSnippets.has(e.file)) baselineSnippets.set(e.file, new Set());
-      baselineSnippets.get(e.file).add(e.snippet);
-    }
+    for (const e of b.entries ?? []) baselineKeys.add(`${e.file}::${e.hash}`);
   } catch (e) {
     console.error(`❌ Falha ao ler ${BASELINE_PATH}: ${e.message}`);
     process.exit(1);
@@ -175,17 +167,8 @@ if (existsSync(BASELINE_PATH)) {
   process.exit(1);
 }
 
-/** Legado = mesmo arquivo com o MESMO trecho `<Label ...>`, independente da linha. */
-const isBaselineEntry = (v) => baselineSnippets.get(v.file)?.has(v.snippet) ?? false;
-
-const regressions = violations.filter((v) => !isBaselineEntry(v));
-const fixed = violations.filter((v) => isBaselineEntry(v)).length > 0
-  ? [...baselineSnippets].flatMap(([file, snips]) =>
-      [...snips]
-        .filter((s) => !violations.some((v) => v.file === file && v.snippet === s))
-        .map((s) => `${file}::${s}`),
-    )
-  : [];
+const regressions = violations.filter((v) => !baselineKeys.has(`${v.file}::${v.hash}`));
+const fixed = [...baselineKeys].filter((k) => !currentKeys.has(k));
 
 if (regressions.length > 0) {
   console.error(

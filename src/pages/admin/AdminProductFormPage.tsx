@@ -30,7 +30,6 @@ import {
   isMissingPriceFreshnessThresholdColumn,
   withoutPriceFreshnessThreshold,
 } from '@/components/admin/products/priceFreshnessFallback';
-import { precosParaSalvar } from '@/components/admin/products/precosParaSalvar';
 import { Loader2, ArrowLeft, History, Pencil, Copy, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -323,7 +322,8 @@ export default function AdminProductFormPage() {
         supplier_id: data.supplier_id || null,
         supplier_reference: data.supplier_reference || null,
         sale_price: data.sale_price ?? 0,
-        ...precosParaSalvar(isEdit, safeCostPrice, data.suggested_price),
+        cost_price: safeCostPrice,
+        suggested_price: data.suggested_price ?? null,
         stock_quantity: data.stock_quantity ?? 0,
         product_type: data.product_type || 'product',
         is_kit: data.product_type === 'kit',

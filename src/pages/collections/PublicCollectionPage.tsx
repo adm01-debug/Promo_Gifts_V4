@@ -1,7 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { CalendarClock, Link2Off, Package } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { PageSEO } from '@/components/seo/PageSEO';
@@ -14,12 +13,12 @@ import { ptBR } from 'date-fns/locale';
  * Colecao compartilhada — `/colecao-publica/:token`.
  *
  * Acessivel sem login (rota em `public-routes`). Todo o estado vem do banco e
- * a autorizacao e a RPC `get_colecao_publica`; a pagina nao confia em nada que
+ * a autorizacao e a RLS por `share_token`; a pagina nao confia em nada que
  * venha da URL alem do proprio token.
  */
 export default function PublicCollectionPage() {
   const { token } = useParams<{ token: string }>();
-  const { data, isLoading, isError, refetch } = usePublicCollection(token);
+  const { data, isLoading, isError } = usePublicCollection(token);
 
   if (isLoading) {
     return (
@@ -34,19 +33,7 @@ export default function PublicCollectionPage() {
     );
   }
 
-  if (isError) {
-    return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-3 p-8 text-center">
-        <h1 className="text-xl font-semibold">Não foi possível abrir a coleção</h1>
-        <p className="text-sm text-muted-foreground">
-          Verifique a sua conexão com a internet e tente novamente.
-        </p>
-        <Button onClick={() => refetch()}>Tentar novamente</Button>
-      </div>
-    );
-  }
-
-  if (!data) {
+  if (isError || !data) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-3 p-8 text-center">
         <div className="rounded-full bg-muted p-4">
@@ -106,7 +93,7 @@ export default function PublicCollectionPage() {
               {item.thumbnailUrl ? (
                 <img
                   src={item.thumbnailUrl}
-                  alt={item.productName ?? 'Produto da coleção'}
+                  alt={`Produto ${item.productId}`}
                   loading="lazy"
                   className="aspect-square w-full object-cover"
                 />
@@ -116,8 +103,8 @@ export default function PublicCollectionPage() {
                 </div>
               )}
               <CardContent className="space-y-1.5 p-3">
-                <p className="line-clamp-2 text-sm font-medium">
-                  {item.productName ?? 'Produto indisponível'}
+                <p className="truncate font-mono text-xs text-muted-foreground">
+                  {item.productId}
                 </p>
                 {item.colorName && (
                   <div className="flex items-center gap-1.5 text-xs">

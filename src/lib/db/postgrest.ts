@@ -17,7 +17,6 @@ import { GOLD_READ_ALIASES } from '@/integrations/supabase/gold-relations';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { logger } from '@/lib/logger';
 import { reportSilentEmpty } from '@/lib/external-db/silent-empty-report';
-import { writeReturning } from './write-returning';
 
 export type Operation = 'batch_insert' | 'delete' | 'insert' | 'select' | 'update' | 'upsert';
 
@@ -356,24 +355,23 @@ async function dbInvokeWrite<T>(options: InvokeOptions): Promise<InvokeResult<T>
   };
 
   const base = untypedFrom(table) as unknown as WriteBuilder;
-  const returning = writeReturning(table);
   const payload = remapWriteData(table, options.data);
   let builder: WriteBuilder;
   switch (op) {
     case 'insert':
     case 'batch_insert':
-      builder = base.insert(payload).select(returning);
+      builder = base.insert(payload).select();
       break;
     case 'upsert':
       builder = base
         .upsert(payload, options.onConflict ? { onConflict: options.onConflict } : undefined)
-        .select(returning);
+        .select();
       break;
     case 'update':
-      builder = applyScope(base.update(payload)).select(returning);
+      builder = applyScope(base.update(payload)).select();
       break;
     case 'delete':
-      builder = applyScope(base.delete()).select(returning);
+      builder = applyScope(base.delete()).select();
       break;
     default:
       throw new Error(`[postgrest] unsupported write operation '${String(op)}'`);

@@ -9,7 +9,6 @@ import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
-import { renewQuoteValidUntil } from '@/lib/quotes/validity';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -28,6 +27,7 @@ type QuoteHistoryOptions = {
   newValue?: unknown;
   metadata?: Record<string, unknown>;
 };
+
 
 function getErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Erro desconhecido';
@@ -80,10 +80,7 @@ export function useQuotes() {
       )
       .subscribe((status, err) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          createClientLogger('useQuotes').warn('realtime_channel_error', {
-            status,
-            err: String(err),
-          });
+          createClientLogger('useQuotes').warn('realtime_channel_error', { status, err: String(err) });
           logger.warn('[useQuotes] realtime channel error — falling back to poll', { status, err });
           invalidateAll();
         }
@@ -325,7 +322,7 @@ export function useQuotes() {
           freight_mix_mode: original.freight_mix_mode,
           show_freight_plan_to_client: original.show_freight_plan_to_client,
           // internal_notes removido: campo descontinuado na UI (apenas observações vão na proposta).
-          valid_until: renewQuoteValidUntil(original.valid_until),
+          valid_until: original.valid_until,
         },
         items,
       );
@@ -336,6 +333,7 @@ export function useQuotes() {
       return null;
     }
   };
+
 
   const logQuoteHistory = async (
     quoteId: string,

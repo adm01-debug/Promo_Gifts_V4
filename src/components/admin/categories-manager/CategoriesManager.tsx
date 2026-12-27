@@ -226,13 +226,9 @@ export function CategoriesManager() {
               />
             </div>
             <div>
-              <Label className="text-xs font-semibold" htmlFor="category-edit-parent">Categoria Pai</Label>
+              <Label className="text-xs font-semibold">Categoria Pai</Label>
               <Select value={editParent} onValueChange={setEditParent}>
-                <SelectTrigger
-                  id="category-edit-parent"
-                  className="mt-1.5 h-9"
-                  aria-label="Categoria Pai"
-                >
+                <SelectTrigger className="mt-1.5 h-9" aria-label="Categoria Pai">
                   <SelectValue placeholder="Nenhuma (raiz)" />
                 </SelectTrigger>
                 <SelectContent>

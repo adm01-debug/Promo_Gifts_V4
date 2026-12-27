@@ -124,13 +124,9 @@ function ColorsTab({ dateId, canWrite }: { dateId: string; canWrite: boolean }) 
       {canWrite && (
         <div className="grid max-w-2xl gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_auto_6rem_auto] sm:items-end">
           <div>
-            <Label className="text-xs font-semibold" htmlFor="datas-com-grupo-cor">Grupo de cor</Label>
+            <Label className="text-xs font-semibold">Grupo de cor</Label>
             <Select value={groupId} onValueChange={setGroupId}>
-              <SelectTrigger
-                id="datas-com-grupo-cor"
-                className="mt-1.5 h-9"
-                aria-label="Grupo de cor"
-              >
+              <SelectTrigger className="mt-1.5 h-9" aria-label="Grupo de cor">
                 <SelectValue placeholder="Escolha uma cor" />
               </SelectTrigger>
               <SelectContent>
@@ -341,9 +337,9 @@ export default function AdminDatasComemorativasPage() {
       ) : (
         <>
           <div className="max-w-sm">
-            <Label className="text-xs font-semibold" htmlFor="datas-com-data-selecionada">Data</Label>
+            <Label className="text-xs font-semibold">Data</Label>
             <Select value={selected} onValueChange={setDateId}>
-              <SelectTrigger id="datas-com-data-selecionada" className="mt-1.5" aria-label="Data comemorativa">
+              <SelectTrigger className="mt-1.5" aria-label="Data comemorativa">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -24,7 +24,6 @@ import {
   CHAMPIONS_OWNERSHIP_MESSAGE,
   isChampionsOwnedQuoteStatus,
 } from '@/lib/quotes/champions-ownership';
-import { callQuotesLifecycle } from '@/lib/quotes/quotesLifecycleCall';
 
 interface QuoteApprovalLinkDialogProps {
   quoteId: string | null;
@@ -71,10 +70,9 @@ export function QuoteApprovalLinkDialog({
     void (async () => {
       // create_quote_approval_link vem da migration 20261206160000 (aplicada em
       // producao em 06/12/2026) e agora tem tipo em types.ts.
-      const { data, error: rpcError } = await callQuotesLifecycle<{ token?: string }>(
-        'create_quote_approval_link',
-        { _quote_id: quoteId },
-      );
+      const { data, error: rpcError } = await supabase.rpc('create_quote_approval_link', {
+        _quote_id: quoteId,
+      });
       if (cancelado) return;
       if (rpcError) {
         setError(

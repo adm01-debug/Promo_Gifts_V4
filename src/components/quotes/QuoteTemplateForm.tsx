@@ -14,7 +14,7 @@ import {
 } from '@/hooks/quotes/useQuoteTemplates';
 import { Save, X } from 'lucide-react';
 import { textoDoSubtotalDoItem, textoDoTotal } from '@/lib/quotes/templateTotal';
-import { DEFAULT_QUOTE_VALIDITY_DAYS, MAX_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 
 interface QuoteTemplateFormProps {
   template?: QuoteTemplate | null;
@@ -46,10 +46,8 @@ export function QuoteTemplateForm({
     internal_notes: template?.internal_notes ?? initialValues?.internal_notes ?? '',
     payment_terms: template?.payment_terms ?? initialValues?.payment_terms ?? '',
     delivery_time: template?.delivery_time ?? initialValues?.delivery_time ?? '',
-    validity_days: Math.min(
+    validity_days:
       template?.validity_days ?? initialValues?.validity_days ?? DEFAULT_QUOTE_VALIDITY_DAYS,
-      MAX_QUOTE_VALIDITY_DAYS,
-    ),
   });
 
   const isEditing = !!template;
@@ -133,15 +131,12 @@ export function QuoteTemplateForm({
                 id="validity"
                 type="number"
                 min={1}
-                max={MAX_QUOTE_VALIDITY_DAYS}
+                max={365}
                 value={formData.validity_days}
                 onChange={(e) =>
                   updateField(
                     'validity_days',
-                    Math.min(
-                      parseInt(e.target.value) || DEFAULT_QUOTE_VALIDITY_DAYS,
-                      MAX_QUOTE_VALIDITY_DAYS,
-                    ),
+                    parseInt(e.target.value) || DEFAULT_QUOTE_VALIDITY_DAYS,
                   )
                 }
               />
@@ -161,13 +156,12 @@ export function QuoteTemplateForm({
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="quote-template-default">Template Padrão</Label>
+              <Label>Template Padrão</Label>
               <p className="text-sm text-muted-foreground">
                 Será sugerido automaticamente ao criar novos orçamentos
               </p>
             </div>
             <Switch
-              id="quote-template-default"
               checked={formData.is_default}
               onCheckedChange={(checked) => updateField('is_default', checked)}
             />
