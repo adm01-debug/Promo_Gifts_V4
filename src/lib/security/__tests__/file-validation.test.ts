@@ -63,4 +63,21 @@ describe('validateFile', () => {
     expect(result.valid).toBe(false);
     expect(result.error).toBe('Extensão de arquivo não permitida.');
   });
+
+  it('recusa RIFF que não é WEBP (WAV/AVI renomeado)', async () => {
+    const wav = new TextEncoder().encode('RIFF$\0\0\0WAVEfmt ');
+    const renamed = new File([wav], 'foto.webp', { type: 'image/webp' });
+
+    const result = await validateFile(renamed);
+
+    expect(result.valid).toBe(false);
+    expect(result.error).toContain('possível arquivo malicioso');
+  });
+
+  it('aceita WEBP de verdade (RIFF + WEBP nos bytes 8–11)', async () => {
+    const webp = new TextEncoder().encode('RIFF$\0\0\0WEBPVP8 ');
+    const real = new File([webp], 'foto.webp', { type: 'image/webp' });
+
+    await expect(validateFile(real)).resolves.toEqual({ valid: true });
+  });
 });
