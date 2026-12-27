@@ -6,6 +6,9 @@
 -- mapeamento explícito e auditável por origem.
 --
 -- Aditiva e idempotente: não altera nem remove nada existente.
+-- Renumerada de 20261227140000, que colidia com 20261227140000_fecha_backups_e_view_do_aviso_supabase.sql.
+--
+-- Rollback: supabase/rollbacks/20270103121000_rollback.sql
 
 CREATE TABLE IF NOT EXISTS public.category_external_aliases ( -- soft-delete-exempt: mapeamento chave-externa -> categories.id; remover o alias e a operacao correta quando a origem muda de nome, e category_id ja tem ON DELETE CASCADE.
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -10,7 +10,7 @@
  * determinísticas (mesmo seed sempre; fast-check imprime o seed em falhas).
  */
 import { describe, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { normalizeQty, MIN_QTY, MAX_QTY } from '../PopoverQtyInput';
 
 const NUM_RUNS = 500;

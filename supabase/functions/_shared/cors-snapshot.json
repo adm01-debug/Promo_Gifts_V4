@@ -728,6 +728,14 @@
       "allowOrigin": null
     },
     {
+      "name": "quotes-lifecycle",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "rate-limit-check",
       "mode": "shared",
       "allowHeaders": [],
