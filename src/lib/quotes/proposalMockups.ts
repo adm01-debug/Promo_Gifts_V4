@@ -6,7 +6,6 @@
  * Anexo que não abre fica de fora; a proposta sai do mesmo jeito.
  */
 import type { ProposalTemplateData } from '@/components/pdf/ProposalHtmlTemplate';
-import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { extractMockupStoragePath, MOCKUP_ASSETS_BUCKET } from '@/lib/mockup-storage';
 
@@ -18,6 +17,10 @@ export async function signProposalMockup(value: string): Promise<string | null> 
   if (value.startsWith('data:image/')) return value;
   const path = extractMockupStoragePath(value);
   if (!path) return null;
+  // Import tardio: o client do Supabase registra o evento `init` no logger ao ser
+  // carregado, e quem importa este módulo (componentes do PDF) não deve disparar
+  // essa inicialização só por existir.
+  const { supabase } = await import('@/integrations/supabase/client');
   try {
     const { data, error } = await supabase.storage
       .from(MOCKUP_ASSETS_BUCKET)

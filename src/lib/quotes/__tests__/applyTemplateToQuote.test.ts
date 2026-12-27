@@ -285,7 +285,11 @@ describe('round-trip: personalização de template chega em calculateQuoteTotals
 
     const { subtotal } = calculateQuoteTotals({}, quoteItems);
 
-    // totalDoTemplate: 10*20 + (1.5*10 + 50) = 200 + 65 = 265
-    expect(subtotal).toBe(265);
+    // Regra de faturamento mínimo (fn_get_customization_price, passo 11):
+    // a gravação vira piso — cobra-se o maior entre gravação (1,5 x 10 = 15)
+    // e setup (50), nunca a soma. totalDoTemplate: 10*20 + max(15, 50) = 200 + 50 = 250.
+    expect(subtotal).toBe(250);
+    // O setup vira piso de faturamento, não taxa adicional.
+    expect(quoteItems[0].personalizations?.[0].total_cost).toBe(50);
   });
 });
