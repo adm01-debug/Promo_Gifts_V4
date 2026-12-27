@@ -937,7 +937,7 @@ export function useQuoteBuilderState() {
     setDiscountType('percent');
     setDiscountValue(0);
     setNegotiationMarkup(0);
-    setValidityDays(String(quoteValidityDays()));
+    setValidityDays(String(DEFAULT_QUOTE_VALIDITY_DAYS));
     setValidUntil(defaultQuoteValidUntil());
     setActiveItemIndex(0);
     setExpandedItems(new Set());

@@ -4,7 +4,7 @@ import {
   formatDeliveryTime,
   formatShipping,
 } from '../ProposalHtmlTemplate';
-import { quoteValidityDays } from '@/lib/quotes/validity';
+import { DEFAULT_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
 
 export function ProposalNotes({ data }: { data: ProposalTemplateData }) {
   const paymentLabel = formatPaymentTerms(data.paymentTerms);
@@ -140,7 +140,7 @@ export function ProposalNotes({ data }: { data: ProposalTemplateData }) {
                 <div
                   style={{ fontSize: '10px', color: '#333', fontWeight: 600, lineHeight: '1.4' }}
                 >
-                  {data.validUntil || `${quoteValidityDays()} dias`}
+                  {data.validUntil || `${DEFAULT_QUOTE_VALIDITY_DAYS} dias`}
                 </div>
               </td>
             </tr>

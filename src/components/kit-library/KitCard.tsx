@@ -64,8 +64,6 @@ interface Props {
   /** Abre o diálogo do link público (`/kit/:token`). Só em variant="mine". */
   onShare?: () => void;
   onUseTemplate?: () => void;
-  /** Gera/copia o link p?blico do kit (`/kit/:token`). */
-  onShare?: () => void;
   isBusy?: boolean;
 
   /** Seleção múltipla para comparar kits lado a lado. */
@@ -85,7 +83,6 @@ export function KitCard({
   onToggleArchive,
   onShare,
   onUseTemplate,
-  onShare,
   isBusy,
   selectable,
   selected,

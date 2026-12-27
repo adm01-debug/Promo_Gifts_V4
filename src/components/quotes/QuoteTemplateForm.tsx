@@ -34,7 +34,6 @@ export function QuoteTemplateForm({
 }: QuoteTemplateFormProps) {
   const { createTemplate, updateTemplate } = useQuoteTemplates();
   const [saving, setSaving] = useState(false);
-  const validityMax = useCommercialRules().rules.validityDays;
 
   const [formData, setFormData] = useState<CreateTemplateInput>({
     name: template?.name || '',

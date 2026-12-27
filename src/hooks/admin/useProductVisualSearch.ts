@@ -15,7 +15,7 @@
  */
 import { useMutation } from '@tanstack/react-query';
 
-import { supabase } from '@/integrations/supabase/client';
+import { invokeEdge } from '@/lib/edge/safeInvokeCall';
 import { validarImagem } from '@/lib/security/file-validation';
 
 /** Teto do contrato da edge function (`imageBase64.max(10_000_000)`). */
