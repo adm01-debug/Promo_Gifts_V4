@@ -28,7 +28,7 @@ documento é não ter que decidir o processo no meio do incidente.
 3. **Mitigar primeiro, entender depois**:
    - Frontend quebrado após deploy → **rollback Vercel** (1 clique no deployment anterior `isRollbackCandidate`, ou `vercel rollback`). Tempo: < 5 min.
    - Integração externa instável → **kill switch** em `system_kill_switches` (`UPDATE ... SET enabled=false WHERE switch_name='edge_<fn>'`); circuit breakers já degradam com 503 + `Retry-After`.
-   - Banco: migration ruim → migration compensatória (política forward-only, `docs/MANIFESTO_MIGRATIONS_FORWARD_ONLY_2026-08-26.md`); nunca `DROP` em produção sem backup `_backup_*_YYYYMMDD`.
+   - Banco: migration ruim → migration compensatória (política forward-only, `docs/db/POLITICA_DDL.md`); nunca `DROP` em produção sem backup `_backup_*_YYYYMMDD`.
    - Segredo vazado → rotacionar imediatamente (`docs/RUNBOOKS/CREDENTIAL_ROTATION.md`) e registrar em `secret_rotation_log`.
 4. **Confirmar** com o mesmo sinal que detectou (uptime verde, smoke 38/38, Sentry silencioso).
 5. **Comunicar** no canal operacional (WhatsApp/Bitrix24) em uma linha: o que quebrou, desde quando, o que foi feito, próximo passo.

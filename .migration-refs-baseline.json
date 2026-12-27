@@ -22,10 +22,6 @@
       "ref": "supabase/migrations/x6"
     },
     {
-      "file": "docs/adr/0006-migration-baseline.md",
-      "ref": "supabase/migrations/README.md"
-    },
-    {
       "file": "docs/arquitetura/products-padronizacao-recomendacoes.md",
       "ref": "supabase/migrations/20260602120000_"
     },

@@ -44,4 +44,4 @@ Reconsiderar Opção B quando: (a) Lovable passar a ter integração nativa com 
 
 - Issue #153 — diagnóstico completo
 - `docs/redeploy/REDEPLOY-T3-MIGRATIONS-AUDIT.md` — auditoria das 332 migrations
-- `supabase/migrations/README.md` — aviso operacional
+- `docs/db/POLITICA_DDL.md` — aviso operacional

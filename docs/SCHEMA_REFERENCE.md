@@ -370,7 +370,7 @@ WHERE n.nspname='public' AND p.prosecdef
 > **falso positivo**. Rodada real em 2026-09-17: a query antiga achou 57
 > jobs, mas só **6 tinham statements internos genuinamente múltiplos**
 > (os outros 51 eram wrapped-single-statement). Ver
-> `docs/E37_CRON_MULTISTATEMENT_2026-09-17.md`.
+> `docs/arquivo/2026-09/E37_CRON_MULTISTATEMENT_2026-09-17.md`.
 
 ```sql
 -- Query corrigida: para jobs "wrapped" em fn_cron_safe_run, conta quantas
