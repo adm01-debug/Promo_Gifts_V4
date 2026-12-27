@@ -27,6 +27,21 @@ describe('Pantone detectado é sugestão', () => {
     expect(onPantoneChange).toHaveBeenCalledWith(0, '185 C');
   });
 
+  it('separa o código confirmado do informado pelo vendedor', () => {
+    const view = (selectedPantone: string) => (
+      <LogoColorAnalyzer
+        colors={[{ ...color, selectedPantone, confirmed: true }]}
+        isAnalyzing={false}
+        error={null}
+        onPantoneChange={vi.fn()}
+      />
+    );
+    const { rerender } = render(view('185 C'));
+    expect(screen.getByText('Confirmado')).toBeInTheDocument();
+    rerender(view('286 C'));
+    expect(screen.getByText('Informado pelo vendedor')).toBeInTheDocument();
+  });
+
   it('só imprime o código puro no documento depois de confirmado', () => {
     expect(pantoneDocumentName(color)).toBe('185 C (sugestão)');
     expect(pantoneDocumentName({ ...color, confirmed: true })).toBe('185 C');
