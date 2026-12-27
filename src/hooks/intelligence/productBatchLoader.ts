@@ -14,7 +14,7 @@ interface Waiter<T> {
 
 /** Consulta de um lote. Quem chama escreve o nome da tabela, para o catálogo de referências conferir. */
 type ConsultaDeLote<T> = (query: {
-  filters: { product_id: string | string[] };
+  filters: { product_id: string[] | string };
   limit: number;
 }) => Promise<{ records: T[] }>;
 
