@@ -154,6 +154,20 @@ describe('estado inicial com usuario autenticado', () => {
   });
 });
 
+// ── Escopo da lista ───────────────────────────────────────────────────────────
+describe('escopo da lista por papel', () => {
+  it.each([
+    ['vendedor', 'self'],
+    ['coordenador', 'team'],
+  ])('%s busca com escopo %s', async (papel, escopo) => {
+    vi.mocked(useAuth).mockReturnValue({ user: mockUser, roles: [papel] } as never);
+    renderHook(() => useQuotes(), { wrapper: makeWrapper() });
+    await waitFor(() =>
+      expect(quoteService.fetchQuotes).toHaveBeenLastCalledWith(mockUser.id, escopo),
+    );
+  });
+});
+
 // ── user=null ─────────────────────────────────────────────────────────────────
 describe('user=null — queries desabilitadas', () => {
   it('nao inicia Realtime subscription quando user=null', async () => {
