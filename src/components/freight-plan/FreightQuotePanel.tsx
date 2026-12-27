@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFreightQuote, type RankedQuotes } from '@/hooks/freight/useFreightQuote';
+import { useFreightSettings } from '@/hooks/freight/useFreightSettings';
 import type { FreightPlan } from '@/lib/freight';
 
 export interface FreightQuotePanelProps {
@@ -24,9 +25,17 @@ export interface FreightQuotePanelProps {
   /** CEP de destino é o mesmo campo do simulador: digitou em um, vale nos dois. */
   destinationCep: string;
   onDestinationCepChange: (cep: string) => void;
+  /** Valor dos produtos, sugerido como valor declarado enquanto a pessoa não digitar outro. */
+  suggestedDeclaredValue?: number;
+  /** Presente = cada opção ganha o botão que leva o preço para quem abriu o painel. */
+  onChoose?: (priceBrl: number, label: string) => void;
 }
 
 const CEP_RE = /^\d{5}-\d{3}$/;
+const VALOR = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /** `03377000` -> `03377-000`; texto parcial continua editável. */
@@ -63,10 +72,17 @@ export function FreightQuotePanel({
   plan,
   destinationCep: destino,
   onDestinationCepChange: setDestino,
+  suggestedDeclaredValue = 0,
+  onChoose,
 }: FreightQuotePanelProps) {
   const { state, quoteFreight } = useFreightQuote();
-  const [origem, setOrigem] = useState('');
-  const [valor, setValor] = useState('');
+  const { row: settings } = useFreightSettings();
+  // `null` = ninguém digitou: vale o CEP de Configurações de frete e o valor sugerido.
+  const [origemDigitada, setOrigem] = useState<string | null>(null);
+  const [valorDigitado, setValor] = useState<string | null>(null);
+  const origem = origemDigitada ?? formatCep(settings?.origin_cep ?? '');
+  const valor =
+    valorDigitado ?? (suggestedDeclaredValue > 0 ? VALOR.format(suggestedDeclaredValue) : '');
   const [prontidao, setProntidao] = useState(hojeEmSaoPaulo);
   const [dataPedida, setDataPedida] = useState('');
 
@@ -215,6 +231,7 @@ export function FreightQuotePanel({
                     <th className="py-1 pr-2">Preço</th>
                     <th className="py-1 pr-2">Prazo</th>
                     <th className="py-1">Chega em</th>
+                    {onChoose && <th className="py-1 text-right">Orçamento</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -245,6 +262,21 @@ export function FreightQuotePanel({
                           <span className="text-amber-600"> (atrasado)</span>
                         ) : null}
                       </td>
+                      {onChoose && (
+                        <td className="py-1 text-right">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            aria-label={`Usar ${option.carrier} ${option.service} no orçamento`}
+                            onClick={() =>
+                              onChoose(option.price_brl, `${option.carrier} ${option.service}`)
+                            }
+                          >
+                            Usar
+                          </Button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
