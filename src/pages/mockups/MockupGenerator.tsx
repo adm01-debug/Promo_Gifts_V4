@@ -21,6 +21,7 @@ import {
   type ClientBrandDisposition,
 } from '@/pages/mockups/mockup-generator/MockupToolbar';
 import { MockupEmptyState } from '@/pages/mockups/mockup-generator/MockupEmptyState';
+import { MockupBatchGrid } from '@/pages/mockups/mockup-generator/MockupBatchGrid';
 import { useKeyboardShortcuts } from '@/components/mockup/KeyboardShortcuts';
 import { GeneratingOverlay } from '@/components/mockup/GeneratingOverlay';
 import { MockupSwitchNotice, useMockupKillSwitch } from '@/components/mockup/MockupSwitchNotice';
@@ -201,6 +202,7 @@ export default function MockupGenerator() {
         isVisible={mg.isLoading}
         productName={mg.selectedProduct?.name}
         techniqueName={mg.selectedTechnique?.name}
+        onCancel={mg.cancelGeneration}
       />
 
       <div className="mx-auto -mt-3 w-full max-w-[1920px] animate-fade-in space-y-2 px-3 pb-24 pb-3 pt-0 sm:-mt-4 sm:space-y-3 sm:px-4 sm:pb-4 sm:pt-0 md:pb-6 lg:-mt-6 lg:px-6 xl:px-8">
@@ -523,35 +525,9 @@ export default function MockupGenerator() {
                     projectResetCount={mg.projectResetCount}
                   />
 
-                  {/* A grade "Todas as áreas" é um anexo do preview: o lote sempre
-                      vem junto de generatedMockup (useMockupGenerator.ts:613-614).
-                      Sem amarrar as duas coisas, limpar a marca ao trocar de cliente
-                      deixava na tela os PNGs com a marca do cliente anterior. */}
-                  {mg.generatedMockup && mg.generatedBatchMockups.length > 1 && (
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium text-muted-foreground">
-                        Todas as áreas ({mg.generatedBatchMockups.length})
-                      </p>
-                      <div className="grid grid-cols-2 gap-2">
-                        {mg.generatedBatchMockups.map((batch, idx) => (
-                          <div
-                            key={batch.areaId ?? idx}
-                            className="overflow-hidden rounded-lg border border-border/30 bg-card"
-                          >
-                            <img
-                              src={batch.url}
-                              alt={batch.areaName}
-                              className="aspect-square w-full object-contain"
-                              loading="lazy"
-                            />
-                            <div className="p-2 text-center">
-                              <p className="truncate text-[10px] font-medium">{batch.areaName}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  {/* O lote sempre vem junto de generatedMockup: sem amarrar os dois, limpar
+                      a marca ao trocar de cliente deixava os PNGs do anterior na tela. */}
+                  {mg.generatedMockup && <MockupBatchGrid mockups={mg.generatedBatchMockups} />}
 
                   <AIMockupAssistant
                     productName={mg.selectedProduct?.name}

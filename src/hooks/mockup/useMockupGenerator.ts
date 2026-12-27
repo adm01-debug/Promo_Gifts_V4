@@ -628,6 +628,8 @@ export function useMockupGenerator() {
     savedProject,
   ]);
 
+  const cancelGeneration = useCallback(() => generationAbortRef.current?.abort(), []);
+
   const deleteMockup = useCallback(async () => {
     if (!mockupToDelete) return;
     try {
@@ -790,6 +792,7 @@ export function useMockupGenerator() {
       generationError,
       setGenerationError,
       generateMockup,
+      cancelGeneration,
       downloadMockup,
       mockupAnnotations,
       setMockupAnnotations,
@@ -851,6 +854,7 @@ export function useMockupGenerator() {
       isLoading,
       generationError,
       generateMockup,
+      cancelGeneration,
       downloadMockup,
       mockupAnnotations,
       beforeImage,

@@ -458,7 +458,7 @@ export async function generateMockupApi(
   if (batchResults.length === 0) {
     throw new Error('Nenhum mockup gerado: todas as áreas falharam.');
   }
-  if (failures > 0) {
+  if (failures > 0 && !params.signal?.aborted) {
     toast.warning(
       `${failures} área(s) não puderam ser geradas. Mostrando as ${batchResults.length} que deram certo.`,
     );
