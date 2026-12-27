@@ -1,5 +1,6 @@
 import { dbInvokeDelete } from '@/lib/db/postgrest';
 import { untypedFrom } from '@/lib/supabase-untyped';
+import { comMargens, margemParaSalvar } from './supplierMargins';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { applyPixMask, validatePixKey } from '@/utils/pixMask';
 import { searchCrm } from '@/lib/crm-db';
@@ -37,6 +38,7 @@ import {
  */
 export function useSuppliersManager() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [margensLidas, setMargensLidas] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'engraving' | 'product'>('all');
@@ -158,7 +160,7 @@ export function useSuppliersManager() {
       for (let page = 0; page < maxPages; page++) {
         const { data: records, error } = await untypedFrom<Supplier>('suppliers')
           .select(
-            'id, name, code, cnpj, contact_name, email, phone, address, active, created_at, website, contact_person, payment_terms, delivery_time_days, minimum_order_value, notes, updated_at, organization_id, trading_name, api_type, api_base_url, min_order_value, shipping_terms, default_markup_percent, is_product_supplier, is_engraving_supplier, sync_enabled, sync_interval_minutes, last_full_sync_at, last_sync_status, last_sync_error, api_rate_limit_per_hour, priority, api_requests_current_hour, api_requests_reset_at, state_uf, tax_regime, inscricao_estadual, phone2, logo_url',
+            'id, name, code, cnpj, contact_name, email, phone, address, active, created_at, website, contact_person, payment_terms, delivery_time_days, minimum_order_value, notes, updated_at, organization_id, trading_name, api_type, api_base_url, min_order_value, shipping_terms, is_product_supplier, is_engraving_supplier, sync_enabled, sync_interval_minutes, last_full_sync_at, last_sync_status, last_sync_error, api_rate_limit_per_hour, priority, api_requests_current_hour, api_requests_reset_at, state_uf, tax_regime, inscricao_estadual, phone2, logo_url',
           )
           .order('name', { ascending: true })
           .range(page * pageSize, page * pageSize + pageSize - 1);
@@ -169,7 +171,9 @@ export function useSuppliersManager() {
         all.push(...(records as unknown as Supplier[]));
         if (records.length < pageSize) break; // last page
       }
-      setSuppliers(all);
+      const { lista, conhecidas } = await comMargens(all);
+      setMargensLidas(conhecidas);
+      setSuppliers(lista);
     } catch {
       toast.error('Erro ao carregar fornecedores');
     } finally {
@@ -468,7 +472,7 @@ export function useSuppliersManager() {
         phone2: assertPersistablePhoneBr(foneFixo2.trim() || null),
         address: addressParts,
         website: es.website?.trim() || null,
-        default_markup_percent: es.default_markup_percent ?? null,
+        ...margemParaSalvar(es.default_markup_percent, isNew || margensLidas),
         min_order_value: es.min_order_value ?? null,
         // BUG-13 FIX: removed deprecated minimum_order_value column
         delivery_time_days: es.delivery_time_days ?? null,
