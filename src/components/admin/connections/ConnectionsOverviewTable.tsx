@@ -483,7 +483,7 @@ export function ConnectionsOverviewTable({ refreshSignal }: ConnectionsOverviewT
               </TableHeader>
               <TableBody>
                 {filtered.map((row) => {
-                  const meta = CONNECTION_TYPE_META[row.type] ?? { label: row.type, Icon: Plug };
+                  const meta = TYPE_META[row.type] ?? { label: row.type, Icon: Plug };
                   const Icon = meta.Icon;
                   const isTesting = testingKeys.has(row.key);
                   const message = row.last_test_message;
