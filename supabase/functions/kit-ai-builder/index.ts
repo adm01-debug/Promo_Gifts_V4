@@ -10,6 +10,7 @@ import { safeErrorFields } from '../_shared/log-safety.ts';
 import { resolveAiApiKey, aiNotConfiguredResponse } from '../_shared/ai-credentials.ts';
 import { fetchWithBreaker, CircuitOpenError, circuitOpenResponse } from '../_shared/external-fetch.ts';
 import { acquireAiQuota, logAiUsage, extractTokensFromResponse } from '../_shared/ai-usage.ts';
+import { reportServerError } from '../_shared/error-report.ts';
 // ============================================================
 // EDGE FUNCTION: kit-ai-builder
 // Recebe um prompt natural e devolve uma sugestão estruturada de kit
@@ -238,6 +239,12 @@ Use português do Brasil. Seja conciso e prático.`;
         issues: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')),
       });
       await logCall({ status: 'error', errorMessage: 'schema_validation_failed' });
+      reportServerError({
+        fn: 'kit-ai-builder',
+        status: 502,
+        error: new Error('resposta da IA não pôde ser validada'),
+        extra: { campos: parsedSuggestion.error.issues.map((issue) => issue.path.join('.')) },
+      });
       return new Response(JSON.stringify({ error: 'Resposta da IA não pôde ser validada' }), {
         status: 502,
         headers: { ...corsHeaders, ...responseHeaders, 'Content-Type': 'application/json' },
