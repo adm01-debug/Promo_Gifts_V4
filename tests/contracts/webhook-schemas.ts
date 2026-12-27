@@ -827,7 +827,55 @@ export const FreightQuoteSchemaV1 = z.object({
   ready_date: z.string().regex(DATA_ISO_BR, "ready_date deve estar no formato AAAA-MM-DD").optional(),
 });
 
+/**
+ * Espelho do `Body` de `supabase/functions/quotes-lifecycle/index.ts:42-74`.
+ * Discriminated union por `op`: cada ação tem o seu conjunto exato de parâmetros,
+ * e `params` com nome errado é recusado em vez de virar chamada de RPC vazia.
+ */
+export const QuotesLifecycleSchemaV1 = z.discriminatedUnion("op", [
+  z.object({
+    op: z.literal("convert_quote_to_order"),
+    params: z.object({
+      p_quote_id: z.string().uuid(),
+      p_seller_id: z.string().uuid(),
+      p_organization_id: z.string().uuid().nullish(),
+    }),
+  }),
+  z.object({
+    op: z.literal("create_quote_approval_link"),
+    params: z.object({ _quote_id: z.string().uuid() }),
+  }),
+  z.object({
+    op: z.literal("sign_quote_response"),
+    params: z.object({
+      _token: z.string().min(8).max(512),
+      _response: z.string().min(1).max(64),
+      _response_notes: z.string().max(4000).nullish(),
+      _signer_name: z.string().max(200).nullish(),
+      _signer_document: z.string().max(64).nullish(),
+      _signature_hash: z.string().max(256).nullish(),
+    }),
+  }),
+  z.object({
+    op: z.literal("submit_quote_response"),
+    params: z.object({
+      _token: z.string().min(8).max(512),
+      _response: z.string().min(1).max(64),
+      _response_notes: z.string().max(4000).nullish(),
+    }),
+  }),
+]);
+
 export const CONTRACTS: Record<string, ContractDefinition> = {
+  "quotes-lifecycle": {
+    endpoint: "quotes-lifecycle",
+    description:
+      "As 4 RPCs de orçamento que só o service_role pode executar " +
+      "(convert_quote_to_order | create_quote_approval_link | sign_quote_response | submit_quote_response)",
+    versions: { v1: QuotesLifecycleSchemaV1 },
+    defaultVersion: "v1",
+  },
+
   "run-workflow": {
     endpoint: "run-workflow",
     description: "Executa um workflow de agentes (steps agent/condition/output/tool)",
