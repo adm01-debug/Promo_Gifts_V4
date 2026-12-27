@@ -25,7 +25,7 @@ import {
 } from '@/lib/freight';
 import { trackFreightPlanComputed } from '@/lib/freight/telemetry';
 import type { FreightKit } from '@/lib/freight/fromKit';
-import type { UseFreightPlanResult } from './useFreightPlan';
+import type { UnavailableProduct, UseFreightPlanResult } from './useFreightPlan';
 
 const NO_UNAVAILABLE: UseFreightPlanResult['unavailable'] = [];
 
@@ -98,8 +98,19 @@ export function useKitFreightPlan(kit: FreightKit, kitQuantity: number): UseFrei
         unavailable: NO_UNAVAILABLE,
       };
     }
+    // Produto que o banco não devolve não é cadastro incompleto.
+    const unavailable: UnavailableProduct[] = [
+      ...(kit.box ? [{ productId: kit.box.id, name: kit.box.name }] : []),
+      ...kit.items
+        .filter((item) => item.quantity > 0)
+        .map((item) => ({ productId: item.id, name: item.name })),
+    ].filter((line) => !measures.has(line.productId));
+
     if (resultado.status === 'incomplete') {
-      return { plan: planInsuficiente(resultado.missing, [], base), unavailable: NO_UNAVAILABLE };
+      const missing = resultado.missing.filter(
+        (item) => !unavailable.some((line) => line.productId === item.productId),
+      );
+      return { plan: planInsuficiente(missing, [], base), unavailable };
     }
 
     return {

@@ -66,6 +66,12 @@ export function useCustomKitPersistence() {
   // conta também incrementa: a resposta em voo da conta anterior não anuncia
   // nada nem invalida a chave da conta nova.
   const pinSeqRef = useRef(0);
+  // Salvamento sem resposta: repetir manda a mesma operação, sem criar outro kit.
+  const unansweredRef = useRef<{
+    key: string;
+    requestId: string;
+    payload: ReturnType<typeof buildKitPersistencePayload>;
+  } | null>(null);
   useEffect(() => {
     pinSeqRef.current += 1;
   }, [user?.id]);
@@ -95,23 +101,34 @@ export function useCustomKitPersistence() {
       kitState,
       kitQuantity,
       expectedRevision,
-      requestId,
       context,
     }: {
       kitId?: string;
       kitState: KitState;
       kitQuantity: number;
       expectedRevision?: number | null;
-      requestId: string;
       context?: KitDraftContext;
     }) => {
       if (!user?.id) throw new Error('Usuário não autenticado');
 
       const payload = buildKitPersistencePayload(user.id, kitState, kitQuantity, context);
+      // `updated_at` muda a cada tentativa e não faz parte do que se quer gravar.
+      const key = JSON.stringify([kitId, expectedRevision, { ...payload, updated_at: null }]);
+      const operation =
+        unansweredRef.current?.key === key
+          ? unansweredRef.current
+          : { key, requestId: globalThis.crypto.randomUUID(), payload };
+      unansweredRef.current = operation;
 
-      return persistCustomKitAtomically({ kitId, expectedRevision, payload, requestId });
+      return persistCustomKitAtomically({
+        kitId,
+        expectedRevision,
+        payload: operation.payload,
+        requestId: operation.requestId,
+      });
     },
     onSuccess: () => {
+      unansweredRef.current = null;
       queryClient.invalidateQueries({ queryKey });
       invalidateSavedKitViews(queryClient);
       toast.success('Kit salvo com sucesso!');
@@ -157,7 +174,6 @@ export function useCustomKitPersistence() {
         kitState,
         kitQuantity,
         expectedRevision,
-        requestId: globalThis.crypto.randomUUID(),
         context,
       }),
     [saveMutation],
@@ -201,11 +217,12 @@ export function useCustomKitPersistence() {
           _kit_id: kitId,
           _is_pinned: value,
         });
+        // O que já gravou atualiza a lista, mesmo com outro pedido na frente.
+        if (!pinErr) queryClient.invalidateQueries({ queryKey });
         // Resposta obsoleta: outro toggle (ou uma troca de conta) aconteceu
         // depois desta chamada. Quem decide o que a tela diz é a última.
         if (seq !== pinSeqRef.current) return;
         if (pinErr) throw new Error(pinErr.message || 'Não foi possível alterar o destaque');
-        queryClient.invalidateQueries({ queryKey });
         toast.success(value ? 'Kit fixado em destaque' : 'Kit desafixado');
       } catch (err) {
         if (seq !== pinSeqRef.current) return;
