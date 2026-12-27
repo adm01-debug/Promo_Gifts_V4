@@ -5,7 +5,7 @@
  * O preview A4 não é coluna permanente nesta etapa — abre pelo drawer.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { paginateMagazine } from '../../pagination';
 import { productToSnapshot } from '@/services/magazineService';
@@ -49,7 +49,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useProducts } from '@/hooks/products/useProducts';
+import { useMagazineCatalog, type CatalogSort } from '../../hooks/useMagazineCatalog';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/types/product-catalog';
 import type { Magazine, MagazineItem } from '@/types/magazine';
@@ -80,8 +80,6 @@ interface Props {
   onGoToDesign?: () => void;
 }
 
-type SortMode = 'name' | 'price-asc' | 'price-desc';
-
 const FAMILY_LABEL: Record<'catalog' | 'corporate' | 'editorial', string> = {
   editorial: 'Editorial',
   catalog: 'Catálogo',
@@ -89,7 +87,6 @@ const FAMILY_LABEL: Record<'catalog' | 'corporate' | 'editorial', string> = {
 };
 
 const MAX_VISIBLE_CATEGORIES = 7;
-const PRODUCT_RENDER_PAGE_SIZE = 48;
 
 function productPrice(p: Product): number | undefined {
   return p.sale_price ?? p.price;
@@ -113,63 +110,35 @@ export function ProductsStep({
   const [category, setCategory] = useState<string | null>(null);
   const [onlyPersonalizable, setOnlyPersonalizable] = useState(false);
   const [hideAdded, setHideAdded] = useState(true);
-  const [sort, setSort] = useState<SortMode>('name');
+  const [sort, setSort] = useState<CatalogSort>('name');
   const [confirmClear, setConfirmClear] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
-  const [visibleProductCount, setVisibleProductCount] = useState(PRODUCT_RENDER_PAGE_SIZE);
   const { favorites, toggleFavorite } = useMagazineProductFavorites(user?.id ?? 'anonymous');
-
-  const {
-    data: products = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useProducts(
-    {
-      search: query,
-      // Sem `limit`, o bridge pagina o catálogo com hard cap e time budget.
-      // Isso permite ordenar por `sale_price ?? price` sobre o conjunto
-      // integral, em vez de prometer uma ordem global para apenas 80 itens.
-      sortBy: sort === 'price-asc' || sort === 'price-desc' ? 'name' : sort,
-    },
-    { throwOnError: false },
-    { requireComplete: true, enrichment: 'base' },
-  );
 
   const items = useMemo(() => magazine.items ?? [], [magazine.items]);
 
   const alreadyAdded = useMemo(() => new Set(items.map((i) => i.productId)), [items]);
+  const excludedIds = useMemo(
+    () => (hideAdded ? alreadyAdded : new Set<string>()),
+    [hideAdded, alreadyAdded],
+  );
 
-  const categoryOptions = useMemo(() => {
-    const set = new Map<string, number>();
-    for (const p of products) {
-      const c = p.category_name ?? null;
-      if (!c) continue;
-      set.set(c, (set.get(c) ?? 0) + 1);
-    }
-    return [...set.entries()].sort(([a], [b]) => a.localeCompare(b));
-  }, [products]);
+  const {
+    products,
+    total,
+    isLoading,
+    isError,
+    refetch,
+    hasMore,
+    loadMore,
+    isLoadingMore,
+    categoryOptions,
+    searchTotal,
+  } = useMagazineCatalog({ search: query, category, onlyPersonalizable, sort, excludedIds });
 
-  const filtered = useMemo(() => {
-    const out = products.filter((p) => {
-      if (hideAdded && alreadyAdded.has(p.id)) return false;
-      if (category && p.category_name !== category) return false;
-      if (onlyPersonalizable && !p.hasPersonalization) return false;
-      return true;
-    });
-    return [...out].sort((a, b) => {
-      if (sort === 'name') return a.name.localeCompare(b.name, 'pt-BR');
-      const pa = productPrice(a) ?? 0;
-      const pb = productPrice(b) ?? 0;
-      return sort === 'price-asc' ? pa - pb : pb - pa;
-    });
-  }, [products, hideAdded, alreadyAdded, category, onlyPersonalizable, sort]);
-
-  useEffect(() => {
-    setVisibleProductCount(PRODUCT_RENDER_PAGE_SIZE);
-  }, [query, category, onlyPersonalizable, hideAdded, sort]);
-
-  const visibleProducts = filtered.slice(0, visibleProductCount);
+  // O servidor já filtra e ordena; aqui só somem os adicionados depois da consulta.
+  const visibleProducts = hideAdded ? products.filter((p) => !alreadyAdded.has(p.id)) : products;
+  const filteredTotal = total === null ? null : total - (products.length - visibleProducts.length);
 
   const toggle = (product: Product) => {
     const id = product.id;
@@ -337,7 +306,7 @@ export function ProductsStep({
               aria-label="Buscar produtos"
             />
           </div>
-          <Select value={sort} onValueChange={(v) => setSort(v as SortMode)}>
+          <Select value={sort} onValueChange={(v) => setSort(v as CatalogSort)}>
             <SelectTrigger
               className={cn(PG_SELECT, 'h-11 w-[200px]')}
               aria-label="Ordenar produtos"
@@ -369,7 +338,7 @@ export function ProductsStep({
             aria-pressed={category === null}
             className={pgPill(category === null, 'h-10')}
           >
-            Todos ({products.length})
+            Todos{searchTotal === null ? '' : ` (${searchTotal})`}
           </button>
           {visibleCategories.map(([cat, count]) => {
             const active = category === cat;
@@ -561,14 +530,13 @@ export function ProductsStep({
                 </Button>
               </div>
             )}
-            {!isError && !isLoading && filtered.length === 0 && (
+            {!isError && !isLoading && visibleProducts.length === 0 && (
               <div className="col-span-full rounded-md border border-dashed border-border-strong p-8 text-center text-[13px] text-muted-foreground">
                 Nenhum produto corresponde aos filtros.
               </div>
             )}
             {!isError &&
               isLoading &&
-              filtered.length === 0 &&
               Array.from({ length: 8 }, (_, i) => (
                 <div
                   key={i}
@@ -583,17 +551,17 @@ export function ProductsStep({
                 </div>
               ))}
           </div>
-          {!isError && !isLoading && visibleProducts.length < filtered.length && (
+          {!isError && hasMore && (
             <div className="flex justify-center pt-4">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() =>
-                  setVisibleProductCount((current) => current + PRODUCT_RENDER_PAGE_SIZE)
-                }
-                aria-label={`Mostrar mais produtos. ${filtered.length - visibleProducts.length} restantes`}
+                disabled={isLoadingMore}
+                onClick={() => {
+                  loadMore().catch(() => toast.error('Não foi possível carregar mais produtos.'));
+                }}
               >
-                Mostrar mais ({filtered.length - visibleProducts.length})
+                {isLoadingMore ? 'Carregando…' : 'Mostrar mais'}
               </Button>
             </div>
           )}
@@ -605,7 +573,7 @@ export function ProductsStep({
               ? 'Catálogo indisponível'
               : isLoading
                 ? 'Carregando…'
-                : `${visibleProducts.length} de ${filtered.length} produto${filtered.length === 1 ? '' : 's'} · ${selected.size} selecionado${selected.size === 1 ? '' : 's'}`}
+                : `${visibleProducts.length} de ${filteredTotal ?? visibleProducts.length} produto${filteredTotal === 1 ? '' : 's'} · ${selected.size} selecionado${selected.size === 1 ? '' : 's'}`}
           </span>
           <Button
             size="sm"
