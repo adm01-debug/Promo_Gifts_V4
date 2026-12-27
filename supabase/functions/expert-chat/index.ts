@@ -751,7 +751,7 @@ Deno.serve(async (req) => {
           const { data: authUser } = await auth.localServiceClient.auth.admin.getUserById(userId);
           const res = await resolveCrmSellerId(
             auth.localServiceClient,
-            () => crmClient,
+            crmClient,
             userId,
             authUser?.user?.email ?? null,
           );
