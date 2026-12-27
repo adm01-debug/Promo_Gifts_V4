@@ -15,6 +15,7 @@ import { MockupApprovalPreview } from './MockupApprovalPreview';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { MockupClient } from '@/components/mockup/MockupConfigPanel';
 import type { DetectedColor } from '@/hooks/simulation';
+import { pantoneDocumentName } from '@/utils/pantoneLabel';
 
 import { logger } from '@/lib/logger';
 interface MockupLayoutButtonsProps {
@@ -154,7 +155,7 @@ export function MockupLayoutButtons({
           colorsCount,
         },
         pantoneColors: (pantoneColors || []).map((c) => ({
-          name: c.selectedPantone || c.pantoneMatch?.pantoneCode || c.name,
+          name: pantoneDocumentName(c),
           hex: c.hex,
         })),
         mockupImageUrl: mockupUrl,

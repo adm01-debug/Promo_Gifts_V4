@@ -126,12 +126,29 @@ function ColorRow({ color, index, onPantoneChange }: ColorRowProps) {
       </div>
 
       {/* Pantone dropdown */}
-      <PantoneDropdown
-        selectedCode={color.selectedPantone}
-        pantoneHex={color.pantoneMatch.pantoneHex}
-        deltaE={color.pantoneMatch.deltaE}
-        onChange={(code) => onPantoneChange(index, code)}
-      />
+      <div className="space-y-1">
+        <PantoneDropdown
+          selectedCode={color.selectedPantone}
+          pantoneHex={color.pantoneMatch.pantoneHex}
+          deltaE={color.pantoneMatch.deltaE}
+          onChange={(code) => onPantoneChange(index, code)}
+        />
+        {color.confirmed ? (
+          <p className="px-1 text-[10px] text-success">Confirmado</p>
+        ) : (
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-[10px] text-warning">Sugestão</span>
+            <button
+              type="button"
+              className="text-[10px] font-semibold text-primary underline"
+              aria-label={`Confirmar Pantone ${color.selectedPantone}`}
+              onClick={() => onPantoneChange(index, color.selectedPantone)}
+            >
+              Confirmar
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

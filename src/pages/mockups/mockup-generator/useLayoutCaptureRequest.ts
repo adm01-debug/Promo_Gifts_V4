@@ -8,6 +8,7 @@ import type { useMockupGenerator } from '@/hooks/mockup';
 import type { Profile } from '@/contexts/AuthContext';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { LayoutCaptureRequest } from '@/components/mockup/approval/OffscreenLayoutCapture';
+import { pantoneDocumentName } from '@/utils/pantoneLabel';
 
 type MockupGeneratorState = ReturnType<typeof useMockupGenerator>;
 
@@ -90,7 +91,7 @@ export function useLayoutCaptureRequest(
         colorsCount: techniqueColorConfig?.colorCount,
       },
       pantoneColors: (coresDaLogo || []).map((c) => ({
-        name: c.selectedPantone || c.pantoneMatch?.pantoneCode || c.name || '',
+        name: pantoneDocumentName(c),
         hex: c.hex,
       })),
       mockupImageUrl: mockupUrl,
