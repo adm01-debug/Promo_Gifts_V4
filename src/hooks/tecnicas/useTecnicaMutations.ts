@@ -1,14 +1,14 @@
 /**
- * Hook: Mutations de T?cnicas
+ * Hook: Mutations de Técnicas
  *
- * Respons?vel por: CRUD operations (create, update, delete, toggle)
+ * Responsável por: CRUD operations (create, update, delete, toggle)
  *
- * FIX (cat?logo anexo A, item L37): as mutations gravavam em
+ * FIX (catálogo anexo A, item L37): as mutations gravavam em
  * `personalization_techniques`, mas a listagem (`useTecnicasList`) e a
  * precifica??o leem `tabela_preco_gravacao_oficial` (bridge `tecnica_gravacao`).
- * Resultado: o admin salvava a edi??o numa tabela que o cat?logo nunca l? e o
- * valor antigo continuava valendo no or?amento. Agora toda escrita vai para a
- * tabela de pre?o, com as colunas traduzidas por `toTecnicaPriceTablePatch`.
+ * Resultado: o admin salvava a edição numa tabela que o catálogo nunca lê e o
+ * valor antigo continuava valendo no orçamento. Agora toda escrita vai para a
+ * tabela de preço, com as colunas traduzidas por `toTecnicaPriceTablePatch`.
  */
 import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +33,7 @@ function warnUnsupported(unsupported: string[]): void {
 }
 
 /**
- * Todas as mutations para t?cnicas em um ?nico hook
+ * Todas as mutations para técnicas em um único hook
  */
 export function useTecnicaMutations() {
   const queryClient = useQueryClient();
@@ -54,10 +54,10 @@ export function useTecnicaMutations() {
     },
     onSuccess: (_, { ativo }) => {
       invalidate();
-      toast.success(ativo ? 'T?cnica ativada!' : 'T?cnica desativada!');
+      toast.success(ativo ? 'Técnica ativada!' : 'Técnica desativada!');
     },
     onError: () => {
-      toast.error('Erro ao alterar status da t?cnica');
+      toast.error('Erro ao alterar status da técnica');
     },
   });
 
@@ -70,14 +70,14 @@ export function useTecnicaMutations() {
       warnUnsupported(patch.unsupported);
       const codigo = String(patch.data.codigo ?? '').trim();
       if (!codigo) {
-        throw new Error('C?digo da t?cnica ? obrigat?rio.');
+        throw new Error('Código da técnica é obrigatório.');
       }
       await dbInvokeSingle({
         table: TECNICA_WRITE_TABLE,
         operation: 'insert',
         data: {
           ...patch.data,
-          // codigo_tabela ? NOT NULL na tabela de pre?o.
+          // codigo_tabela é NOT NULL na tabela de preço.
           codigo_tabela: codigo,
           nome: patch.data.nome ?? codigo,
         },
@@ -85,7 +85,7 @@ export function useTecnicaMutations() {
     },
     onSuccess: () => {
       invalidate();
-      toast.success('T?cnica criada!');
+      toast.success('Técnica criada!');
     },
     onError: (error: Error) => {
       logger.error('[useTecnicaMutations] falha ao criar técnica', error);
@@ -108,10 +108,10 @@ export function useTecnicaMutations() {
     },
     onSuccess: () => {
       invalidate();
-      toast.success('T?cnica atualizada!');
+      toast.success('Técnica atualizada!');
     },
     onError: () => {
-      toast.error('Erro ao atualizar t?cnica');
+      toast.error('Erro ao atualizar técnica');
     },
   });
 
@@ -126,10 +126,10 @@ export function useTecnicaMutations() {
     },
     onSuccess: () => {
       invalidate();
-      toast.success('T?cnica removida!');
+      toast.success('Técnica removida!');
     },
     onError: () => {
-      toast.error('Erro ao remover t?cnica');
+      toast.error('Erro ao remover técnica');
     },
   });
 

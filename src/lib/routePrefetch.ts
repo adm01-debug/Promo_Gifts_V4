@@ -13,7 +13,10 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
   '/novidades': () => import('@/pages/products/NoveltiesPage'),
   '/favoritos': () => import('@/pages/products/FavoritesPage'),
   '/comparar': () => import('@/pages/products/ComparePage'),
-  '/carrinhos': () => import('@/pages/products/SellerCartsPage'),
+  // `/carrinhos` renderiza CartsListPage (src/routes/product-routes.tsx:41);
+  // SellerCartsPage é de `/carrinhos/:cartId` (:42). Apontar para ela aquecia o
+  // chunk errado, então o clique ainda esperava o download do chunk certo.
+  '/carrinhos': () => import('@/pages/products/CartsListPage'),
   '/colecoes': () => import('@/pages/collections/CollectionsHubPage'),
   '/orcamentos': () => import('@/pages/quotes/QuotesListPage'),
   '/orcamentos/novo': () => import('@/pages/quotes/QuoteBuilderPage'),
@@ -35,6 +38,8 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
   '/admin/telemetria': () => import('@/pages/admin/AdminTelemetriaPage'),
   '/admin/cadastros': () => import('@/pages/admin/AdminCadastrosPage'),
   '/admin/frete': () => import('@/pages/admin/AdminFreteSettingsPage'),
+  // `/admin/conexoes` renderiza AdminConexoesPage (src/routes/admin-routes.tsx:193);
+  // AdminConexoesStatusPage é de `/admin/conexoes/status` (:194).
   '/admin/conexoes': () => import('@/pages/admin/AdminConexoesPage'),
   '/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage'),
 };

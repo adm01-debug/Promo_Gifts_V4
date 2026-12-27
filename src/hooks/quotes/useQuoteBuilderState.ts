@@ -32,6 +32,7 @@ import { useFreightPlanOptions } from '@/hooks/quotes/useFreightPlanOptions';
 import { toStoredFreightPlan } from '@/lib/freight/planSchema';
 import type { FreightPlan } from '@/lib/freight';
 import { applyRestoredDraft } from '@/lib/quotes/applyRestoredDraft';
+import { cleanPrefillUrl } from '@/lib/quotes/builderUrl';
 import { DEFAULT_QUOTE_VALIDITY_DAYS, defaultQuoteValidUntil } from '@/lib/quotes/validity';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ExternalVariantStock } from '@/hooks/products';
@@ -548,7 +549,7 @@ export function useQuoteBuilderState() {
         `Produto "${productName}" adicionado ao orçamento${colorName ? ` — ${colorName}` : ''}`,
       );
     }
-    window.history.replaceState({}, document.title, location.pathname);
+    cleanPrefillUrl(location.pathname, productId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
