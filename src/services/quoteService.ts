@@ -24,6 +24,7 @@ import { QuoteStatusTransitionError } from '@/lib/quotes/status-transition';
 import { sanitizeQuoteStatus } from './quoteService.status';
 import { assertQuoteStatusWritableInGifts } from '@/lib/quotes/champions-ownership';
 import { sendTransactionalEmail, type EmailEventType } from '@/hooks/common/useTransactionalEmail';
+import { lerCustosVisiveis } from '@/lib/quotes/productCosts';
 import { logger } from '@/lib/logger';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
 const log = createClientLogger('quotes_service');
@@ -106,10 +107,10 @@ export const quoteService = {
     );
     if (productIds.length > 0) {
       try {
-        const { data: prodCats } = await supabase
-          .from('products')
-          .select('id, category_id, category_name')
-          .in('id', productIds);
+        const [{ data: prodCats }, custos] = await Promise.all([
+          supabase.from('products').select('id, category_id, category_name').in('id', productIds),
+          lerCustosVisiveis(productIds),
+        ]);
         if (prodCats) {
           const catById = new Map(
             prodCats.map((p) => [
@@ -117,7 +118,6 @@ export const quoteService = {
               {
                 cid: (p as { category_id?: string | null }).category_id ?? null,
                 cname: (p as { category_name?: string | null }).category_name ?? null,
-                cost: Number((p as { cost_price?: number | null }).cost_price) || 0,
               },
             ]),
           );
@@ -128,8 +128,9 @@ export const quoteService = {
               it.product_category_id = c.cid;
               it.product_category_name = c.cname;
             }
-            // Custo do produto também é runtime-only: vem do catálogo, não de quote_items.
-            if (c && c.cost > 0) it.product_cost = c.cost;
+            // Custo do produto também é runtime-only, e só chega para quem pode ver custo.
+            const custo = custos.get(it.product_id);
+            if (custo) it.product_cost = custo;
           }
         }
       } catch (err) {
@@ -257,7 +258,9 @@ export const quoteService = {
         trigger_strategy: 'max_plus_one_no_lock', // SSOT: docs/QUOTE_NUMBERING.md
       });
     } catch (err) {
-      log.warn('quote_numbering_telemetry_failed', { error: err instanceof Error ? err.message : String(err) }); // nunca quebra a criação
+      log.warn('quote_numbering_telemetry_failed', {
+        error: err instanceof Error ? err.message : String(err),
+      }); // nunca quebra a criação
     }
 
     return { ...(created as Quote), items: validItems } as Quote;
