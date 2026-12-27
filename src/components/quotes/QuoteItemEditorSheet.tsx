@@ -101,7 +101,8 @@ export function QuoteItemEditorSheet({
           // input elements may absorb ESC without propagating to Radix's layer system.
           // Portal dialogs (ConfirmDialog etc.) são filhos React deste painel, então a
           // captura passa por aqui ANTES deles: Esc dentro de outro diálogo é dele.
-          const dialogo = (e.target as HTMLElement).closest('[role="dialog"],[role="alertdialog"]');
+          const alvo = e.target instanceof Element ? e.target : null;
+          const dialogo = alvo?.closest('[role="dialog"],[role="alertdialog"]');
           if (dialogo && dialogo !== e.currentTarget) return;
           if (e.key === 'Escape' && hasUnsavedChanges) {
             e.stopPropagation();
