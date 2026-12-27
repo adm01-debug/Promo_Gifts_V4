@@ -57,6 +57,19 @@ const LEGACY_ALLOWLIST = new Set([
 
 const SNAPSHOT_SIZE = 81; // +3: cart-concurrency/limit/rls (utilitarios de dev, Lovable 2026-06-19)
 
+/**
+ * Edge que só monta o handler de um kit vendorizado (promo-tarefas) não escreve
+ * log próprio: quem registra é `_shared/promo-tarefas/http.ts`, que não pode
+ * importar o logger deste repositório. O adaptador mora no mesmo arquivo.
+ */
+function isVendorShim(name) {
+  const p = join(FN_ROOT, name, "index.ts");
+  if (!existsSync(p)) return false;
+  const src = readFileSync(p, "utf8");
+  return /from\s+["']\.\.\/_shared\/promo-tarefas\//.test(src) &&
+         !/console\.(log|info|warn|error)\s*\(/.test(src);
+}
+
 function listEdgeFunctions() {
   let entries;
   try {
@@ -93,6 +106,7 @@ function main() {
   // 1) novas edges precisam usar o logger
   for (const name of fns) {
     if (LEGACY_ALLOWLIST.has(name)) continue;
+    if (isVendorShim(name)) continue;
     if (!indexHasLogger(name)) {
       violations.push(name);
     }
