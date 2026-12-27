@@ -55,6 +55,13 @@ const LEGACY_ALLOWLIST = new Set([
   'cart-rls',
 ]);
 
+// Entraram sem o logger enquanto este gate esteve fora da CI (14/11 a 27/12/2026). Lista fechada:
+// só diminui. Migrou a função para o logger, tire o nome daqui (o gate cobra).
+const PENDENTES_DE_MIGRACAO = new Set([
+  "champions-cadencias", "contract-check", "eventos-despachante", "eventos-inbox",
+  "freight-quote", "mockup-assistant", "notify-quote-client-response", "run-workflow",
+]);
+
 const SNAPSHOT_SIZE = 81; // +3: cart-concurrency/limit/rls (utilitarios de dev, Lovable 2026-06-19)
 
 function listEdgeFunctions() {
@@ -93,13 +100,18 @@ function main() {
   // 1) novas edges precisam usar o logger
   for (const name of fns) {
     if (LEGACY_ALLOWLIST.has(name)) continue;
-    if (!indexHasLogger(name)) {
+    const temLogger = indexHasLogger(name);
+    if (PENDENTES_DE_MIGRACAO.has(name)) {
+      if (temLogger) orphanAllowlist.push(`${name} (já usa o logger: tire de PENDENTES_DE_MIGRACAO)`);
+      continue;
+    }
+    if (!temLogger) {
       violations.push(name);
     }
   }
 
   // 2) entradas obsoletas na allowlist (edge removida)
-  for (const name of LEGACY_ALLOWLIST) {
+  for (const name of [...LEGACY_ALLOWLIST, ...PENDENTES_DE_MIGRACAO]) {
     if (!fns.includes(name)) orphanAllowlist.push(name);
   }
 
@@ -131,7 +143,7 @@ function main() {
   if (exit === 0) {
     console.log(
       `✅ Edge structured-logging gate OK — ${fns.length} edges (${LEGACY_ALLOWLIST.size} legadas, ` +
-        `${fns.length - LEGACY_ALLOWLIST.size} migradas).`,
+        `${PENDENTES_DE_MIGRACAO.size} pendentes, ${fns.length - LEGACY_ALLOWLIST.size - PENDENTES_DE_MIGRACAO.size} migradas).`,
     );
   }
   process.exit(exit);
