@@ -6,7 +6,8 @@
 import { useMemo } from 'react';
 import { Card } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/format';
-import type { Quote, QuoteStatus } from '@/types/quote';
+import type { Quote } from '@/hooks/quotes';
+import type { QuoteStatus } from '@/types/quote';
 
 const WON: ReadonlyArray<QuoteStatus> = ['approved', 'converted'];
 const OPEN: ReadonlyArray<QuoteStatus> = ['pending', 'pending_approval', 'sent', 'viewed'];
