@@ -121,10 +121,6 @@ export function ProductsStep({
   const items = useMemo(() => magazine.items ?? [], [magazine.items]);
 
   const alreadyAdded = useMemo(() => new Set(items.map((i) => i.productId)), [items]);
-  const excludedIds = useMemo(
-    () => (hideAdded ? alreadyAdded : new Set<string>()),
-    [hideAdded, alreadyAdded],
-  );
 
   const {
     products,
@@ -137,7 +133,13 @@ export function ProductsStep({
     isLoadingMore,
     categoryOptions,
     searchTotal,
-  } = useMagazineCatalog({ search: query, category, onlyPersonalizable, sort, excludedIds });
+  } = useMagazineCatalog({
+    search: query,
+    category,
+    onlyPersonalizable,
+    sort,
+    excludedIds: hideAdded ? alreadyAdded : null,
+  });
 
   // O servidor já filtra e ordena; aqui só somem os adicionados depois da consulta.
   const visibleProducts = hideAdded ? products.filter((p) => !alreadyAdded.has(p.id)) : products;

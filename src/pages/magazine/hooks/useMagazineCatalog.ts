@@ -34,8 +34,8 @@ export interface MagazineCatalogFilters {
   category: string | null;
   onlyPersonalizable: boolean;
   sort: CatalogSort;
-  /** Ids que o servidor deve deixar de fora (já adicionados à revista). */
-  excludedIds: ReadonlySet<string>;
+  /** Ids já adicionados à revista, para o servidor deixar de fora; `null` mostra todos. */
+  excludedIds: ReadonlySet<string> | null;
 }
 
 interface CatalogPage {
@@ -106,21 +106,15 @@ export function useMagazineCatalog({
   excludedIds,
 }: MagazineCatalogFilters) {
   const term = useDebounce(search.trim(), 300);
-  const filtersKey = JSON.stringify([
-    term,
-    category,
-    onlyPersonalizable,
-    sort,
-    excludedIds.size > 0,
-  ]);
+  const filtersKey = JSON.stringify([term, category, onlyPersonalizable, sort, !excludedIds]);
   const takeSnapshot = () => ({
     key: filtersKey,
-    ids: excludedIds.size > MAX_EXCLUDED_IDS ? [] : [...excludedIds].sort(),
+    ids: !excludedIds || excludedIds.size > MAX_EXCLUDED_IDS ? [] : [...excludedIds].sort(),
   });
   // A lista excluída só muda junto com os filtros (ou quando um item sai da
   // revista): adicionar um produto não pode devolver a grade para a 1ª página.
   const [snapshot, setSnapshot] = useState(takeSnapshot);
-  if (snapshot.key !== filtersKey || snapshot.ids.some((id) => !excludedIds.has(id))) {
+  if (snapshot.key !== filtersKey || snapshot.ids.some((id) => !excludedIds?.has(id))) {
     setSnapshot(takeSnapshot());
   }
 
