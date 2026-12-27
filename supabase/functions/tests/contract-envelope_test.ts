@@ -75,6 +75,7 @@ const RPC: Record<string, unknown> = {
   is_dev: true,
   is_supervisor_or_above: true,
   has_role: true,
+  require_mfa_for_role: true,
   can_grant_mcp_full: true,
 };
 

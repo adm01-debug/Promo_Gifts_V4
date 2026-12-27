@@ -3,6 +3,7 @@
 select cron.unschedule(jobid) from cron.job where jobname in ('spot-catalog-dispatch', 'spot-catalog-harvest');
 drop function if exists public.fn_spot_catalog_collect_harvest(integer);
 drop function if exists public.fn_spot_catalog_collect_dispatch(boolean);
+drop function if exists public.fn_spot_catalog_promote_logged(uuid, integer);
 CREATE OR REPLACE FUNCTION public.fn_spot_catalog_deactivate_absent(p_run_id uuid, p_items jsonb, p_min_ratio numeric DEFAULT 0.9)
  RETURNS jsonb
  LANGUAGE plpgsql
