@@ -125,3 +125,4 @@ begin
   end loop;
 end $$;
 alter default privileges for role postgres in schema public grant execute on functions to authenticated;
+grant select on public.integration_credentials to authenticated;
