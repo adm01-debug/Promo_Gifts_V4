@@ -141,7 +141,21 @@ const RECONCILED_MANIFEST = path.join(
   'docs/MANIFESTO_MIGRATIONS_RECONCILIADAS_2026-09-11.json',
 );
 const POLICY_STMT_RE =
-  /(create|drop|alter)\s+policy\s+(?:if\s+(?:not\s+)?exists\s+)?["']?([\w\s-]+?)["']?\s+on\s+(?:["']?(\w+)["']?\.)?["']?(\w+)["']?/gi;
+  /\b(create|drop|alter)\s+policy\s+(?:if\s+(?:not\s+)?exists\s+)?(?:"((?:[^"]|"")+)"|(\w+))\s+on\s+(?:"?(\w+)"?\s*\.\s*)?"?(\w+)"?/gi;
+/** O que cada parte do ALTER POLICY pode mudar; comando e permissiva ele nunca muda. */
+const ALTER_CAMPOS = [
+  ['roles', /^\s*to\b/i],
+  ['qual', /\busing\s*\(/i],
+  ['with_check', /\bwith\s+check\s*\(/i],
+];
+
+/** Comentário e texto entre aspas simples não executam: saem antes de procurar comandos. */
+function semComentarioNemTexto(sql) {
+  return sql.replace(/'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"]|"")*"/g, (t) => {
+    if (t[0] === '"') return t;
+    return t[0] === "'" ? "''" : ' ';
+  });
+}
 
 /**
  * Versão remota (ledger) de um arquivo de migration: prefixo
@@ -205,7 +219,7 @@ function loadPendingLedgerVersions() {
   }
   return pending;
 }
-function plannedPolicyKeys(appliedVersions) {
+function plannedPolicyKeys(appliedVersions, ledgerReal = true) {
   const planned = new Set();
   if (!(appliedVersions instanceof Set)) return planned;
   let maxApplied = null;
@@ -243,7 +257,7 @@ function plannedPolicyKeys(appliedVersions) {
     // No modo --from-file `appliedVersions` recebe TODAS as versões do repo
     // (não há ledger real) — o `pendente` do log é a única evidência de que a
     // migration ainda não rodou, então ele vence o `has()`.
-    if (appliedVersions.has(version) && !isLedgerPending) continue;
+    if (appliedVersions.has(version) && (ledgerReal || !isLedgerPending)) continue;
     // Sem ledger legível (maxApplied null — ex.: --from-file) mantém a
     // tolerância; com ledger, só versão futura em relação à última aplicada
     // (ou explicitamente pendente no log — ver acima).
@@ -251,12 +265,12 @@ function plannedPolicyKeys(appliedVersions) {
     if (!isFuture && !isLedgerPending) {
       continue;
     }
-    const sql = readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
+    const sql = semComentarioNemTexto(readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8'));
     for (const stmt of sql.matchAll(POLICY_STMT_RE)) {
       const op = stmt[1].toLowerCase();
-      const name = stmt[2].trim();
-      const schema = stmt[3] ?? 'public';
-      const table = stmt[4];
+      const name = stmt[2] ? stmt[2].replaceAll('""', '"') : stmt[3].toLowerCase();
+      const schema = stmt[4] ?? 'public';
+      const table = stmt[5];
       if (schema === 'public') {
         const baseKey = `public.${table}.${name}`;
         if (op === 'create') {
@@ -283,7 +297,9 @@ function plannedPolicyKeys(appliedVersions) {
           }
         } else if (op === 'alter') {
           // ALTER POLICY só muda a regra: tolera a alteração, nunca criação nem remoção.
-          planned.add(`alter:${baseKey}`);
+          const resto = sql.slice(stmt.index + stmt[0].length).split(';')[0];
+          for (const [campo, re] of ALTER_CAMPOS)
+            if (re.test(resto)) planned.add(`alter:${campo}:${baseKey}`);
         } else {
           // DROP POLICY: não tem cmd — chave base para tolerar remoção
           planned.add(baseKey);
@@ -421,7 +437,7 @@ async function main() {
         if (m) allVersions.add(m[1]);
       }
     } catch (_) { /* pasta ausente — allVersions vazio, equivale ao comportamento anterior */ }
-    plannedKeys = plannedPolicyKeys(allVersions);
+    plannedKeys = plannedPolicyKeys(allVersions, false);
   } else {
     const live = await fetchLive();
     if (live.kind !== 'live') {
@@ -574,8 +590,14 @@ async function main() {
     return base && hashPolicies([base]) !== hashPolicies([p]);
   });
   // Idem para alterações: migration pendente recria a policy (drop+create) ou a altera (ALTER POLICY).
-  const isChangedPlanned = (p) =>
-    plannedKeys.has(policyKey(p)) || plannedKeys.has(`alter:${policyKey(p)}`);
+  // ALTER só tolera o que o comando cita: papel, USING ou WITH CHECK.
+  const isChangedPlanned = (p) => {
+    const k = policyKey(p);
+    if (plannedKeys.has(k)) return true;
+    const b = baselineByKey.get(k);
+    return ['permissive', 'cmd', 'roles', 'qual', 'with_check'].every(
+      (c) => p[c] === b[c] || plannedKeys.has(`alter:${c}:${k}`));
+  };
   const changed = changedAll.filter((p) => !isChangedPlanned(p));
   const plannedChanged = changedAll.filter(isChangedPlanned);
 
