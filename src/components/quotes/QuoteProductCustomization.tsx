@@ -11,6 +11,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ProductCustomizationOptions } from '@/components/products/ProductCustomizationOptions';
 import { hasSublimationConflict } from '@/lib/customization/sublimationRule';
+import { notesWithTone, toneFromNotes } from '@/lib/customization/laserTone';
+import { LaserToneSelect } from '@/components/quotes/LaserToneSelect';
 import type { QuoteItemPersonalization } from '@/hooks/quotes';
 import type { PersonalizationItem, CustomizationPriceResponseV6 } from '@/types/customization';
 
@@ -74,6 +76,10 @@ export function QuoteProductCustomization({
         const existingIdx = updated.findIndex((m) => m.location_code === newP.location_code);
         if (existingIdx >= 0) {
           const previous = updated[existingIdx];
+          // Recalcular o preço também não apaga o tom do laser escolhido.
+          if (previous?.technique_id === newP.technique_id) {
+            newP.notes = notesWithTone(newP.notes, toneFromNotes(previous.notes));
+          }
           // Recalcular o preço não desfaz de quem é a gravação; trocar a técnica, sim.
           updated[existingIdx] =
             previous?.technique_id === newP.technique_id && previous.supplier_engraved !== undefined
@@ -153,6 +159,14 @@ export function QuoteProductCustomization({
           não entrou no orçamento. Remova a outra para trocar.
         </p>
       )}
+
+      <LaserToneSelect
+        personalizations={confirmed}
+        onChange={(next) => {
+          personalizationsRef.current = next;
+          onPersonalizationsChange(next);
+        }}
+      />
 
       {confirmed.length === 0 && (
         <p className="text-center text-[11px] text-muted-foreground/70">
