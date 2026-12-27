@@ -77,9 +77,28 @@ describe('Supabase Security Advisors gate', () => {
   it('exige sucesso das cinco consultas ao catálogo, incluindo views públicas', () => {
     const spawn = vi.fn(() => ({ status: 0 }));
     expect(runCatalogChecks({ spawn, logger: logger() })).toBe(0);
-    expect(spawn).toHaveBeenCalledTimes(5);
+    expect(spawn).toHaveBeenCalledTimes(7);
     expect(spawn.mock.calls.every(([, args]) => args.includes('--require-live'))).toBe(true);
     spawn.mockImplementationOnce(() => ({ status: 2 }));
     expect(runCatalogChecks({ spawn, logger: logger() })).toBe(2);
+  });
+
+  it('roda todas as conferências mesmo depois de uma reprovar, e nomeia as que falharam', () => {
+    const spawn = vi.fn((_, [caminho]) => ({
+      status: /lint-0029/.test(caminho) ? 2 : /secdef-anon/.test(caminho) ? 1 : 0,
+    }));
+    const saida = logger();
+    expect(runCatalogChecks({ spawn, logger: saida })).toBe(1);
+    expect(spawn).toHaveBeenCalledTimes(7);
+    expect(saida.error.mock.calls.at(-1)[0]).toMatch(/2 de 7 .*lint-0029.*secdef-anon/);
+  });
+
+  it('ERROR não revisado dos Advisors não impede as conferências do catálogo', async () => {
+    const catalogRunner = vi.fn(() => 0);
+    expect(await runLinter({
+      token: 'test-token', ref: 'doufsxqlfjyuvxuezpln', catalogRunner, logger: logger(),
+      fetcher: async () => response(200, [{ name: 'security_definer_view', level: 'ERROR', metadata: { schema: 'public', name: 'new_view' } }]),
+    })).toBe(1);
+    expect(catalogRunner).toHaveBeenCalledOnce();
   });
 });

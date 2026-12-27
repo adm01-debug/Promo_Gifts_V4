@@ -69,6 +69,26 @@
     {
       "fn": "public.mark_kit_viewed(_token text)",
       "reason": "SECDEF necessario: carimba kit_share_tokens.viewed_at na primeira abertura do link, coluna que anon nao atualiza. search_path fixo (public, pg_temp), parametro unico tipado, efeito idempotente (so viewed_at IS NULL), devolve apenas boolean. Migration 20261227100000."
+    },
+    {
+      "fn": "public.get_quote_public_by_token(_token text)",
+      "reason": "SECDEF necessario: a pagina do link de orcamento nao tem sessao e anon nao le quote_approval_tokens nem quotes. So devolve o orcamento do token recebido, nao vencido, sem as notas internas. search_path fixo (public). Migration 20261227150000. Prazo: o dono decidiu em 27/12/2026 encerrar os links de orcamento; a migration 20270103215600 retira o acesso e esta entrada sai junto com ela."
+    },
+    {
+      "fn": "public.mark_quote_viewed(_token text)",
+      "reason": "SECDEF necessario: carimba viewed_at na primeira abertura do link, coluna que anon nao atualiza. Exige token valido e nao vencido, efeito idempotente, devolve apenas boolean. search_path fixo (public). Migration 20261227150000. Prazo: o dono decidiu em 27/12/2026 encerrar os links de orcamento; a migration 20270103215600 retira o acesso e esta entrada sai junto com ela."
+    },
+    {
+      "fn": "public.sign_quote_public(_token text, _signer_name text, _signer_document text, _signature_hash text, _user_agent text)",
+      "reason": "SECDEF necessario: registra a assinatura do cliente no link de orcamento, tabela que anon nao grava. Exige token ativo e nao vencido, valida nome, documento e hash, nao sobrescreve assinatura existente. search_path fixo (public). Migration 20261227150000. Prazo: o dono decidiu em 27/12/2026 encerrar os links de orcamento; a migration 20270103215600 retira o acesso e esta entrada sai junto com ela."
+    },
+    {
+      "fn": "public.magazine_recipient_open(p_code text, p_slug text, p_device_fp text, p_ip text, p_user_agent text, p_device_type text, p_browser text, p_os text, p_city text, p_region text, p_country text, p_referer_host text)",
+      "reason": "SECDEF necessario: registra a abertura da revista pelo link proprio do cliente, que nao tem sessao; anon nao acessa as tabelas de link e abertura. Exige codigo de 10 caracteres existente e nao revogado, e revista publicada. search_path fixo (pg_catalog, public, pg_temp). Migration 20261223180000. Sem prazo: o link da revista continua."
+    },
+    {
+      "fn": "public.magazine_recipient_progress(p_code text, p_open_id uuid, p_page_index integer)",
+      "reason": "SECDEF necessario: grava a pagina mais avancada da abertura registrada por magazine_recipient_open. So altera a abertura do proprio codigo, nao revogado, com pagina entre 0 e 10000; devolve apenas boolean. search_path fixo (pg_catalog, public, pg_temp). Migration 20261223180000. Sem prazo: o link da revista continua."
     }
   ]
 }

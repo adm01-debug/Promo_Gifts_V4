@@ -36,6 +36,8 @@ const CATALOG_CHECKS = [
   "check-secdef-anon-drift.mjs",
   "check-anon-write-grants.mjs",
   "check-public-views-drift.mjs",
+  "check-security-definer-audit.mjs",
+  "check-secdef-search-path-safety.mjs",
 ];
 
 // pg_catalog confirmou security_invoker=false e comentários de intenção para
@@ -118,7 +120,11 @@ const REVIEWED_SECURITY_DEFINER_VIEWS = new Set([
 // exige public.is_admin_or_above(auth.uid()). Uma view nova continua bloqueando.
 const REVIEWED_AUTH_USERS_VIEWS = new Set(["public.v_system_health_dashboard"]);
 
+// Roda todas, mesmo depois de uma reprovar: de 14/12 a 27/12/2026 a segunda da lista
+// falhou todo dia e as três seguintes (função aberta sem login, gravação sem login e
+// colunas das visões públicas) deixaram de rodar sem ninguém perceber.
 export function runCatalogChecks({ spawn = spawnSync, logger = console } = {}) {
+  const falhas = [];
   for (const script of CATALOG_CHECKS) {
     const result = spawn(process.execPath, [resolve("scripts", script), "--require-live"], {
       env: process.env,
@@ -127,8 +133,12 @@ export function runCatalogChecks({ spawn = spawnSync, logger = console } = {}) {
     });
     if (result.error || result.status !== 0) {
       logger.error(`❌ Auditoria pg_catalog falhou em ${script}.`);
-      return result.status === 1 ? 1 : 2;
+      falhas.push({ script, codigo: result.status === 1 ? 1 : 2 });
     }
+  }
+  if (falhas.length) {
+    logger.error(`❌ ${falhas.length} de ${CATALOG_CHECKS.length} verificações live falharam: ${falhas.map((f) => f.script).join(', ')}.`);
+    return falhas.some((f) => f.codigo === 1) ? 1 : 2;
   }
   logger.log(`✅ Auditoria pg_catalog: ${CATALOG_CHECKS.length} verificações live concluídas.`);
   return 0;
@@ -267,8 +277,9 @@ export async function runLinter({
   for (const finding of unreviewed) {
     logger.error(`❌ ${finding.name}: ${finding.metadata?.schema || "?"}.${finding.metadata?.name || "?"}`);
   }
-  if (unreviewed.length) return 1;
-  return catalogRunner();
+  // ERROR não revisado também não pode esconder as conferências do catálogo.
+  const catalogo = catalogRunner();
+  return unreviewed.length ? 1 : catalogo;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
