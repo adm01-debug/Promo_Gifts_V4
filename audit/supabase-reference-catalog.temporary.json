@@ -298,15 +298,7 @@
     "webhook_delivery_metrics",
     "webhook_dispatcher_log",
     "workspace_notifications",
-    "xbz_gallery_staging",
-    "saved_trends_views",
-    "v_variant_sale_prices_public",
-    "quote_commercial_rules",
-    "quote_commercial_rules_historico",
-    "v_mfa_pendencias",
-    "optimization_queue",
-    "webhook_request_nonces",
-    "category_external_aliases"
+    "xbz_gallery_staging"
   ],
   "rpcs": [
     "acquire_ai_quota",
@@ -327,6 +319,7 @@
     "check_rate_limit",
     "check_telemetry_regression",
     "check_video_health",
+    "claim_next_optimization",
     "claim_webhook_delivery",
     "classify_kit_executivo",
     "classify_porta_caneta",
@@ -337,6 +330,7 @@
     "cleanup_old_logs",
     "cleanup_old_notifications",
     "compare_product_ai_versions",
+    "complete_optimization",
     "confirm_notifications_dispatched",
     "consume_step_up_token",
     "convert_quote_to_order",
@@ -344,7 +338,9 @@
     "create_quote_approval_link",
     "create_quote_transactional",
     "e2e_cleanup_check_rate_limit",
+    "enqueue_optimization",
     "ensure_default_favorite_list",
+    "enviar_orcamento_ao_cliente",
     "eventos_cron_valido",
     "eventos_finalizar",
     "eventos_receber",
@@ -363,6 +359,7 @@
     "fn_admin_discover_packagings",
     "fn_admin_link_crm_seller",
     "fn_admin_list_crm_seller_links",
+    "fn_admin_list_publication_holds",
     "fn_admin_mockup_credits_ajustar",
     "fn_admin_mockup_credits_definir_limites",
     "fn_admin_mockup_credits_painel",
@@ -395,6 +392,7 @@
     "fn_check_item_fits",
     "fn_check_login_allowed",
     "fn_count_products_by_packing",
+    "fn_create_crm_deal",
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
@@ -553,6 +551,8 @@
     "mark_quote_viewed",
     "mark_step_up_password_verified",
     "process_notifications_queue",
+    "quote_commercial_rules",
+    "quote_margin_alert",
     "record_app_vital",
     "record_consent",
     "record_dev_route_telemetry",
@@ -568,6 +568,7 @@
     "request_discount_approval_transactional",
     "request_password_reset",
     "request_step_up_challenge",
+    "reset_optimization_queue",
     "respond_discount_approval_transactional",
     "restore_favorite_from_trash",
     "restore_seller_cart",
@@ -590,23 +591,7 @@
     "tarefas_api_listar",
     "tarefas_processar_evento",
     "validate_mcp_key",
-    "verify_step_up_otp",
-    "quote_margin_alert",
-    "fn_margens_fornecedor",
-    "quote_trocar_vendedor",
-    "get_colecao_publica",
-    "fn_create_crm_deal",
-    "fn_fontes_custo_produto",
-    "fn_admin_list_publication_holds",
-    "quote_vendedores",
-    "enviar_orcamento_ao_cliente",
-    "fn_gravar_custo_importado",
-    "fn_custos_visiveis",
-    "enqueue_optimization",
-    "reset_optimization_queue",
-    "claim_next_optimization",
-    "complete_optimization",
-    "quote_acao_do_vendedor"
+    "verify_step_up_otp"
   ],
   "relation_aliases": {
     "customization_price_tables": {
@@ -638,6 +623,14 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC do banco do Departamento Pessoal, não do Gifts: a edge supabase/functions/dp-colaboradores-bridge/index.ts chama via cliente externo (EXTERNAL_DP_URL), e a definição está em supabase/migrations/20261206140000_dp_promo_colaboradores_publicos.sql, marcada no ledger para aplicar no banco do DP. Nunca vai existir no pg_catalog do Gifts; remover esta exceção quando a migration sair da pasta do Gifts e o scanner reconhecer o cliente externo."
+    },
+    {
+      "kind": "relation",
+      "name": "users",
+      "file": "supabase/functions/_shared/crm-seller-identity.ts",
+      "occurrences": 2,
+      "stage": 60,
+      "reason": "Tabela existente no banco (ver migrations antigas); catalogo estatico nao resolve o literal."
     }
   ],
   "dynamic_baseline": [
@@ -1064,6 +1057,30 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
+    },
+    {
+      "kind": "relation",
+      "name": "saved_trends_views",
+      "file": "src/components/intelligence/SavedViewsManager.tsx",
+      "occurrences": 3,
+      "stage": 60,
+      "reason": "Objeto de guarda/observabilidade existente no banco; catalogo estatico nao resolve o literal."
+    },
+    {
+      "kind": "relation",
+      "name": "optimization_queue",
+      "file": "src/pages/admin/telemetry/useOptimizationQueue.ts",
+      "occurrences": 3,
+      "stage": 60,
+      "reason": "Objeto de guarda/observabilidade existente no banco; catalogo estatico nao resolve o literal."
+    },
+    {
+      "kind": "relation",
+      "name": "webhook_request_nonces",
+      "file": "supabase/functions/product-webhook/index.ts",
+      "occurrences": 1,
+      "stage": 60,
+      "reason": "Objeto de guarda/observabilidade existente no banco; catalogo estatico nao resolve o literal."
     }
   ]
 }

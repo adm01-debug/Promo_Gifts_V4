@@ -62,7 +62,7 @@ const CRM_FULL: SecretImpact = {
   ],
   flows: [
     'Busca de empresas/contatos no carrinho e orçamento',
-    'Sincronização de orçamento com Promo Champions',
+    'Sincronização de orçamento com Bitrix24/SalesPro',
     'Aprovação pública e assinatura eletrônica (lookup de cliente)',
   ],
   severity: 'high',
@@ -85,10 +85,47 @@ export const SECRET_IMPACT_MAP: Readonly<Record<string, SecretImpact>> = {
   EXTERNAL_CRM_SERVICE_ROLE_KEY: CRM_FULL,
   EXTERNAL_CRM_ANON_KEY: CRM_READONLY,
 
-  // Promo Champions (CRM interno)
+  // Bitrix24 (sync de orçamentos)
+  BITRIX24_WEBHOOK_URL: {
+    system: 'Bitrix24 — webhook de sincronização',
+    screens: [
+      '/orcamentos (status sync)',
+      '/orcamentos/:id (push para Bitrix)',
+      '/admin/conexoes → aba Bitrix24',
+    ],
+    flows: [
+      'Push de orçamentos aprovados como deals',
+      'Atualização de status no funil',
+      'Notificação de assinatura eletrônica',
+    ],
+    severity: 'high',
+  },
+  BITRIX24_DOMAIN: {
+    system: 'Bitrix24 — base URL',
+    screens: ['/orcamentos', '/admin/conexoes → aba Bitrix24'],
+    flows: ['Resolução de URL para todas as chamadas Bitrix'],
+    severity: 'high',
+  },
+  BITRIX24_USER_ID: {
+    system: 'Bitrix24 — autenticação',
+    screens: ['/orcamentos', '/admin/conexoes → aba Bitrix24'],
+    flows: ['Autenticação de webhooks; deals criados sem owner correto'],
+    severity: 'medium',
+  },
+  BITRIX24_TOKEN: {
+    system: 'Bitrix24 — autenticação',
+    screens: ['/orcamentos', '/admin/conexoes → aba Bitrix24'],
+    flows: ['Validação de webhook; sync falha em 401'],
+    severity: 'high',
+  },
+
+  // Promo Champions (CRM interno, sucessor do Bitrix24)
   PROMO_CHAMPIONS_QUOTE_WEBHOOK_URL: {
     system: 'Promo Champions — recepção de orçamentos',
-    screens: ['/orcamentos/:id (Enviar ao CRM)', '/admin/conexoes → aba Promo Champions'],
+    screens: [
+      '/orcamentos/:id (Enviar ao CRM)',
+      '/admin/conexoes → aba Promo Champions',
+    ],
     flows: [
       'Envio do orçamento (cliente, itens, gravações) ao Promo Champions',
       'Criação/atualização da cotação e da venda no CRM interno',
