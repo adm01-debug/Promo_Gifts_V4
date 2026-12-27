@@ -38,4 +38,10 @@ describe('applyItemStock', () => {
 
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it('recarga que falha mantém o estoque que já estava na tela', () => {
+    const result = applyItemStock(items, [variant('p1', 5), variant('p2', 0)], true);
+
+    expect(result.map((i) => i.stock)).toEqual([5, 0]);
+  });
 });

@@ -67,7 +67,8 @@ export function AnonAccessAuditPanel() {
           <p className="text-sm text-muted-foreground">
             Varredura ao vivo dos catálogos do banco: tabela com RLS sem policy, função em policy
             sem EXECUTE para <code className="text-xs">anon</code>, view interna exposta e tabela de
-            badge sem grant. Zero achados = ambiente saudável.
+            badge sem grant. A de views olha só a lista fixa da auditoria: zero achados vale para o
+            que ela confere.
           </p>
         </div>
         <Button

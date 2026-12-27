@@ -426,10 +426,15 @@ describe('as telas de admin de permissão e propriedade continuam no menu', () =
     expect(rotas).toContain('path="/admin/auditoria-propriedade"');
 
     // Nenhuma das duas é dev-only: se entrarem na lista, o sidebar volta a
-    // esconder o link do admin.
+    // esconder o link do admin. (A de propriedade é só de admin, em outra lista.)
     const restritas = ler('src/lib/navigation/restricted-routes.ts');
-    expect(restritas).not.toContain("'/admin/rls-denials'");
-    expect(restritas).not.toContain("'/admin/auditoria-propriedade'");
+    const soDev = restritas.slice(
+      restritas.indexOf('DEV_ONLY_ROUTE_PREFIXES = ['),
+      restritas.indexOf('export const ADMIN_ONLY_ROUTE_PREFIXES'),
+    );
+    expect(soDev).toContain("'/admin/qa'");
+    expect(soDev).not.toContain("'/admin/rls-denials'");
+    expect(soDev).not.toContain("'/admin/auditoria-propriedade'");
   });
 });
 

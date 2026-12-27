@@ -34,9 +34,9 @@ export default function Index() {
     [catalog.filters.colorGroups, catalog.filters.colorVariations],
   );
 
-  const { navigate: catalogNavigate, setFilters, handleSearch } = catalog;
+  const { navigate: catalogNavigate, setFilters, handleSearch, resetFilters } = catalog;
   // Filtros ditados por voz (ponte voiceFilterBridge) aplicados no FilterState real.
-  useVoiceFilterApply(setFilters);
+  useVoiceFilterApply(setFilters, { onClear: resetFilters, onUnmatched: handleSearch });
   const handleHeaderSelect = useCallback(
     (result: { type: string; id: string; label: string }) => {
       if (result.type === 'product') {

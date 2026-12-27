@@ -14,6 +14,9 @@ const fixtures = vi.hoisted(() => ({
   lastFilters: undefined as Record<string, unknown> | undefined,
   lastCrmOptions: undefined as Record<string, unknown> | undefined,
 }));
+vi.mock('@/hooks/favorites/useFavoriteBulkAdd', () => ({
+  useFavoriteBulkAdd: () => ({ addMany: vi.fn(), removeAll: vi.fn() }),
+}));
 vi.mock('../../hooks/useMagazineCatalog', () => ({
   useMagazineCatalog: (filters: { search: string }) => {
     fixtures.lastFilters = filters;

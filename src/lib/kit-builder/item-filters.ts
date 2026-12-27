@@ -16,7 +16,7 @@ export function filterAndSortKitItems<
       (!filters.onlyPersonalizable || item.allowsPersonalization === true) &&
       (!filters.onlyMeasured || item.dimensionsKnown !== false) &&
       (!maxVolume || item.volume <= maxVolume) &&
-      (!category || Boolean(item.category?.toLowerCase().includes(category))) &&
+      (!category || item.category?.toLowerCase() === category) &&
       (!material || Boolean(item.material?.toLocaleLowerCase('pt-BR').includes(material))) &&
       (minPrice === undefined || !Number.isFinite(minPrice) || item.price >= minPrice) &&
       (maxPrice === undefined || !Number.isFinite(maxPrice) || item.price <= maxPrice),

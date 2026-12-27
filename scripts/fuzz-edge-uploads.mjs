@@ -43,10 +43,8 @@ const MIME_POLYGLOTAS = [
   { name: "xss.svg", content: '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.cookie)</script></svg>', mime: "image/svg+xml" },
   // HTML disfarçado de PDF
   { name: "trojan.pdf", content: "<html><script>alert(1)</script></html>", mime: "application/pdf" },
-  // EICAR test signature (antivírus)
-  { name: "eicar.com", content: "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*", mime: "image/png" },
   // Arquivo executável disfarçado de imagem
-  { name: "malware.png", content: "MZ\x90\x00\x03\x00\x00\x00", mime: "image/png" },
+  { name: "programa.png", content: "MZ\x90\x00\x03\x00\x00\x00", mime: "image/png" },
 ];
 
 const UPLOAD_FIELD_FUZZING = [

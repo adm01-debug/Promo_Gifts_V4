@@ -22,14 +22,17 @@ afterEach(() => {
 });
 
 describe("useIPValidation", () => {
-  it("fetchCurrentIP retorna o IP do ipify", async () => {
+  it("fetchCurrentIP usa só a nossa função, sem consultar serviço de terceiro", async () => {
+    mockFunctionsInvoke({ data: { ip: "1.2.3.4" }, error: null });
     const { result } = renderHookWithProviders(() => useIPValidation());
     let ip: string | null = null;
     await act(async () => { ip = await result.current.fetchCurrentIP(); });
     expect(ip).toBe("1.2.3.4");
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("validateIPForUser retorna allowed=true (validação real é pós-login)", async () => {
+    mockFunctionsInvoke({ data: { ip: "1.2.3.4" }, error: null });
     const { result } = renderHookWithProviders(() => useIPValidation());
     let r: Awaited<ReturnType<typeof result.current.validateIPForUser>> | null = null;
     await act(async () => { r = await result.current.validateIPForUser("a@b.com"); });

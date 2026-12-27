@@ -19,6 +19,8 @@ import {
   type NoveltySupplierBreakdown,
   type UseNoveltiesOptions,
 } from './useNovelties.helpers';
+import { dedupePriceVariants } from './priceVariants';
+import { statsFromList } from './noveltyListStats';
 
 export {
   toNovelty,
@@ -41,7 +43,8 @@ export function useNoveltiesWithDetails(options: UseNoveltiesOptions = {}) {
   return useQuery<NoveltyWithDetails[]>({
     queryKey: ['novelties-details', limit ?? 'all', onlyHighlighted],
     enabled, // BUG-HEAD-1 FIX: propaga guard para react-query
-    queryFn: () => fetchNoveltiesWithDetails({ limit, onlyHighlighted }),
+    queryFn: async () =>
+      dedupePriceVariants(await fetchNoveltiesWithDetails({ limit, onlyHighlighted })),
     staleTime: 2 * 60 * 1000,
     retry: 2,
   });
@@ -54,7 +57,7 @@ export function useNoveltiesWithDetails(options: UseNoveltiesOptions = {}) {
 export function useExpiringNovelties(maxDays = 7) {
   return useQuery<NoveltyWithDetails[]>({
     queryKey: ['expiring-novelties', maxDays],
-    queryFn: () => fetchExpiringNovelties(maxDays),
+    queryFn: async () => dedupePriceVariants(await fetchExpiringNovelties(maxDays)),
     // ISSUE-40 FIX: expiração iminente — staletime curto garante que um produto
     // que cruzou o limite de `maxDays` saia do widget antes do cleanup cron rodar.
     staleTime: 60 * 1000,
@@ -100,11 +103,12 @@ export function useNoveltyStats() {
     const top = supplierBreakdown[0];
     return {
       ...query.data,
+      ...statsFromList(allNovelties, query.data.totalProducts),
       topSupplierName: top?.name ?? null,
       topSupplierCount: top?.count ?? 0,
       supplierBreakdown,
     };
-  }, [query.data, supplierBreakdown]);
+  }, [query.data, supplierBreakdown, allNovelties]);
 
   return { ...query, data };
 }
@@ -120,7 +124,8 @@ export function useNovelties(
 
   return useQuery({
     queryKey: ['novelties-rpc', supplierCode, limit, maxDays],
-    queryFn: () => fetchNovelties({ supplierCode, limit, maxDays }),
+    queryFn: async () =>
+      dedupePriceVariants(await fetchNovelties({ supplierCode, limit, maxDays })),
     staleTime: 2 * 60 * 1000,
     retry: 2,
   });
