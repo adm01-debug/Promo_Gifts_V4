@@ -1,11 +1,16 @@
 /**
  * Regressão dos falsos negativos/positivos do preflight (E063/E066/E067) reproduzidos na revisão.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   detectBlockingDdl,
   detectExtensionWithoutSchema,
+  detectOldReapply,
   detectSecurityDefinerWithoutPgTemp,
+  extractReplaceableObjects,
+  findMigrationFiles,
+  loadMigrationsByVersion,
 } from '../../scripts/preflight-migration-apply.mjs';
 
 describe('E063 detectBlockingDdl', () => {
@@ -78,5 +83,67 @@ describe('E067 detectExtensionWithoutSchema', () => {
     ['CREATE EXTENSION pg_trgm WITH SCHEMA public;', 'pg_trgm'],
   ])('reprova sem schema extensions %#', (sql, name) => {
     expect(detectExtensionWithoutSchema(sql)).toEqual([name]);
+  });
+});
+
+// ── E194: reaplicação antiga ──────────────────────────────────────────────────
+
+describe('detectOldReapply (E194)', () => {
+  const antiga = 'CREATE OR REPLACE FUNCTION public.f_teste(x int) RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;';
+  const nova = {
+    version: '20270101000000',
+    sqlContent: 'create or replace function f_teste(x int) returns int language sql as $$ select 2 $$;',
+  };
+
+  it('bloqueia quando versão mais nova aplicada já define a mesma função', () => {
+    const p = detectOldReapply({ version: '20261226143000', sqlContent: antiga, newerApplied: [nova] });
+    expect(p).toHaveLength(1);
+    expect(p[0]).toContain('função public.f_teste');
+    expect(p[0]).toContain('20270101000000');
+  });
+
+  it('libera só com o cabeçalho que cita a versão mais nova', () => {
+    const base = { version: '20261226143000', newerApplied: [nova] };
+    expect(
+      detectOldReapply({ ...base, sqlContent: `-- reaplica-sobre: 20270101000000\n${antiga}` }),
+    ).toEqual([]);
+    expect(
+      detectOldReapply({ ...base, sqlContent: `-- reaplica-sobre: 20260101000000\n${antiga}` }),
+    ).toHaveLength(1);
+  });
+
+  it('ignora objeto diferente e objeto citado só em comentário', () => {
+    const outra = { version: '20270101000000', sqlContent: '-- create function public.f_teste(x int)\nselect 1;' };
+    expect(detectOldReapply({ version: '1', sqlContent: antiga, newerApplied: [outra] })).toEqual([]);
+  });
+
+  it('reconhece view, policy e trigger, com e sem schema', () => {
+    expect([
+      ...extractReplaceableObjects(`
+        create or replace view v_a as select 1;
+        create policy "minha p" on public.t for select using (true);
+        create trigger tg before insert or update on t for each row execute function public.g();
+      `),
+    ]).toEqual(['view public.v_a', 'policy minha p@public.t', 'trigger tg@public.t']);
+  });
+
+  it('bloqueia versão registrada como superada mesmo sem objeto em comum', () => {
+    const p = detectOldReapply({
+      version: '20261226143000',
+      sqlContent: 'select 1;',
+      superadas: { 20261226143000: { por: ['20270101000000'], motivo: 'kit mais novo' } },
+    });
+    expect(p).toEqual(['versão 20261226143000 está superada por 20270101000000: kit mais novo']);
+  });
+
+  it('o caso real: 20261226143000 é barrada pelas versões em produção mesmo fora da lista', () => {
+    const [arquivo] = findMigrationFiles('20261226143000');
+    const p = detectOldReapply({
+      version: '20261226143000',
+      sqlContent: readFileSync(`supabase/migrations/${arquivo}`, 'utf8'),
+      newerApplied: loadMigrationsByVersion(['20270101000000', '20270101000400']),
+    });
+    expect(p.join(' ')).toContain('função public.eventos_publicar');
+    expect(p.join(' ')).toContain('função public.registrar_envio_orcamento');
   });
 });

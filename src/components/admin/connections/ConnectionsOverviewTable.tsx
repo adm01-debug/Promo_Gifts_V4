@@ -23,7 +23,19 @@ import {
 import { toast } from 'sonner';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 import { supabase } from '@/integrations/supabase/client';
-import { RefreshCw, Plug, Loader2, PlayCircle, Clock, Info, AlertTriangle, X } from 'lucide-react';
+import {
+  RefreshCw,
+  Database,
+  Workflow,
+  Plug,
+  Webhook,
+  Loader2,
+  PlayCircle,
+  Clock,
+  Info,
+  AlertTriangle,
+  X,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ConnectionStatusBadge } from './ConnectionStatusBadge';
 import { LatencyBadge } from './LatencyBadge';
@@ -42,7 +54,13 @@ import { useConsecutiveFailures } from '@/hooks/common';
 import { CONSECUTIVE_FAILURE_THRESHOLD } from '@/lib/connections-config';
 import { useSecretsManager } from '@/hooks/admin';
 import { ConnectionRowSourceBadge } from './ConnectionRowSourceBadge';
-import { CONNECTION_TYPE_META } from './connectionTypeMeta';
+
+const TYPE_META: Record<string, { label: string; Icon: typeof Database }> = {
+  supabase: { label: 'Banco', Icon: Database },
+  n8n: { label: 'n8n', Icon: Workflow },
+  mcp: { label: 'MCP', Icon: Plug },
+  webhook_outbound: { label: 'Webhook', Icon: Webhook },
+};
 
 interface BulkProgress {
   total: number;

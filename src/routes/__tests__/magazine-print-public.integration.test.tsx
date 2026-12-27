@@ -33,16 +33,16 @@ vi.mock('../lazy-pages', async () => {
     RecipientMagazineView: () => React.createElement('div', null, 'Revista por cliente'),
     QuoteApprovalPage: () =>
       React.createElement('div', { 'data-testid': 'quote-approval' }, 'Aprovacao'),
-    // Sem estas entradas o mock fica incompleto e `publicRoutes` monta
+    // Sem estas duas o mock fica incompleto e `publicRoutes` monta
     // `React.createElement(undefined)` no import: o arquivo inteiro falhava
     // antes de rodar um único teste.
     PublicQuoteApprovalPage: () =>
       React.createElement('div', { 'data-testid': 'public-quote-approval' }, 'Aprovacao publica'),
     PublicKitPage: () => React.createElement('div', { 'data-testid': 'kit-publico' }, 'Kit'),
-    PublicCollectionPage: () =>
-      React.createElement('div', { 'data-testid': 'public-collection' }, 'Colecao publica'),
     MagazinePrintPage: () =>
       React.createElement('div', { 'data-testid': 'magazine-print' }, 'Impressao'),
+    PublicKitPage: () => React.createElement('div', null, 'Kit publico'),
+    PublicQuoteApprovalPage: () => React.createElement('div', null, 'Aprovacao publica'),
   };
 });
 

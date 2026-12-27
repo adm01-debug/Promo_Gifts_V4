@@ -1,17 +1,11 @@
 /**
- * Porta para as RPCs de orçamento que o navegador NÃO pode executar direto.
+ * Porta para as ações de orçamento que rodam no servidor (edge `quotes-lifecycle`).
  *
- * `convert_quote_to_order`, `create_quote_approval_link`, `sign_quote_response` e
- * `submit_quote_response` têm EXECUTE só para `service_role` no baseline de grants.
- * Chamadas de `src/` rodam como `authenticated` e voltavam `permission denied` —
- * ou seja, conversão em pedido, link de aprovação e resposta do cliente estavam
- * quebradas na interface.
- *
- * Aqui a chamada sai pela edge `quotes-lifecycle`, que guarda a credencial de
- * serviço no servidor e mantém a autorização: JWT obrigatório nas ações do
- * vendedor (as RPCs ainda revalidam dono/gestão) e token de aprovação no portal.
+ * As rotinas do banco são só do servidor; a edge tira a pessoa da sessão e o banco
+ * confere dono, equipe e papel em nome dela. Nada de vendedor ou empresa no corpo.
  */
-import { invokeEdge, newIdempotencyKey } from '@/lib/edge/safeInvokeCall';
+import { z } from 'zod';
+import { supabase } from '@/integrations/supabase/client';
 
 export type QuotesLifecycleOp =
   | 'convert_quote_to_order'
@@ -25,39 +19,42 @@ export interface QuotesLifecycleError {
   code?: string;
 }
 
-export interface QuotesLifecycleResult<T> {
-  data: T | null;
+export interface QuotesLifecycleResult {
+  /** Retorno do banco sem tipo: quem chama confere o formato. */
+  data: unknown;
   error: QuotesLifecycleError | null;
 }
 
-interface Resposta {
-  data?: unknown;
+interface Resposta<T> {
+  data?: T | null;
   error?: { code?: string; message?: string } | null;
 }
 
 /**
- * Chama a RPC pela edge e devolve o mesmo formato de `supabase.rpc()`.
+ * Chama a ação e devolve o mesmo formato de `supabase.rpc()`.
  * Falha de rede/HTTP vira `error.message`, nunca exceção silenciosa.
  */
-export async function callQuotesLifecycle<T>(
+export async function callQuotesLifecycle(
   op: QuotesLifecycleOp,
   params: Record<string, unknown>,
-): Promise<QuotesLifecycleResult<T>> {
-  const { data, error } = await invokeEdge<Resposta>('quotes-lifecycle', {
+): Promise<QuotesLifecycleResult> {
+  const { data, error } = await supabase.functions.invoke('quotes-lifecycle', {
     body: { op, params },
     op: `quotes-lifecycle.${op}`,
   });
-
   if (error) {
     return { data: null, error: { message: error.message, code: 'edge_invoke_failed' } };
   }
 
-  const resposta = (data ?? {}) as Resposta;
+  const resposta: Resposta<T> = data ?? {};
   if (resposta.error) {
     return {
       data: null,
-      error: { message: resposta.error.message ?? 'Falha ao executar a ação', code: resposta.error.code },
+      error: {
+        message: resposta.error.message ?? 'Falha ao executar a ação',
+        code: resposta.error.code,
+      },
     };
   }
-  return { data: (resposta.data ?? null) as T | null, error: null };
+  return { data: resposta.data ?? null, error: null };
 }

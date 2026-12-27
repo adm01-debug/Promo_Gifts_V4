@@ -10,7 +10,7 @@ import { renderHook, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import React, { type ReactNode } from 'react';
 
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { QUOTE_STATUSES } from '@/types/quote';
 
 // eslint-disable-next-line @typescript-eslint/require-await -- assinatura assíncrona intencional (mock/interface Promise)
