@@ -1,6 +1,6 @@
 -- Gravacao do item: valor nunca negativo e, por qualquer caminho, o da tabela oficial.
 --
--- Rollback: supabase/rollbacks/20270103206000_rollback.sql
+-- Rollback: supabase/rollbacks/20270103205500_rollback.sql
 --
 -- A conferencia (fn_quote_assert_personalization_price) ja existe nas rotinas de criar e editar que a tela usa.
 -- Passa a valer tambem para quem grava direto nas tabelas, inclusive ao mudar so a quantidade do item. Roda no fim
