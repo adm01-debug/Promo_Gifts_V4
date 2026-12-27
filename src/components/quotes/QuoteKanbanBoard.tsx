@@ -389,6 +389,7 @@ export function QuoteKanbanBoard({ quotes }: QuoteKanbanBoardProps) {
           // 🎉 Celebration when quote is approved
           if (targetStatus === 'approved') {
             confetti({
+              disableForReducedMotion: true,
               particleCount: 80,
               spread: 60,
               origin: { y: 0.7 },
