@@ -20,7 +20,8 @@ import { useInventoryHealth } from '@/hooks/stock/useInventoryHealth';
 
 const integer = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
-function formatCurrencyCompact(value: number, currency: string) {
+function formatCurrencyCompact(value: number | null, currency: string) {
+  if (value == null) return '—';
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: currency || 'BRL',
@@ -29,7 +30,8 @@ function formatCurrencyCompact(value: number, currency: string) {
   }).format(value);
 }
 
-function formatCurrencyFull(value: number, currency: string) {
+function formatCurrencyFull(value: number | null, currency: string) {
+  if (value == null) return '—';
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: currency || 'BRL',

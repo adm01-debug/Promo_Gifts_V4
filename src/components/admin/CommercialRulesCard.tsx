@@ -14,7 +14,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { type MinOrderMode, useCommercialRules } from '@/hooks/quotes/useCommercialRules';
+import {
+  DEFAULT_COMMERCIAL_RULES,
+  type MinOrderMode,
+  useCommercialRules,
+} from '@/hooks/quotes/useCommercialRules';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
 export function CommercialRulesCard() {
@@ -36,7 +40,7 @@ export function CommercialRulesCard() {
     minOrderValue: Number(minValue),
     minOrderMode: mode,
     // O prazo de validade é editado aqui; o cartão não muda ele.
-    validityDays: saved.validityDays,
+    validityDays: saved?.validityDays ?? DEFAULT_COMMERCIAL_RULES.validityDays,
   };
   const valid =
     percent.trim() !== '' &&
