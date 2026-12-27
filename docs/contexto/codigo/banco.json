@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 3492,
+ "migrations": 3482,
  "seeds": [
   "tests/sql/promo-code/seed.sql"
  ],
  "avisos": [
-  "380 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "374 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "http",
@@ -14010,6 +14010,13 @@
      "default": "now()",
      "ref": null
     },
+    "deleted_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": "NULL",
+     "ref": null
+    },
     "external_key": {
      "tipo": "text",
      "nn": true,
@@ -14070,16 +14077,14 @@
    "fks": [
     "category_id->categories"
    ],
-   "criada_em": "20261227140000_category_external_aliases.sql",
+   "criada_em": "20270103121000_category_external_aliases.sql",
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "product-webhook"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "category_external_aliases_set_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "category_icons": {
    "colunas": {
@@ -21392,13 +21397,6 @@
      "default": "'ativa'",
      "ref": null
     },
-    "projeto_ref": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
     "segredo_env": {
      "tipo": "text",
      "nn": true,
@@ -21432,7 +21430,7 @@
    ],
    "indices": [],
    "fks": [],
-   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+   "criada_em": "20270101000000_promo_eventos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -21515,7 +21513,7 @@
     }
    ],
    "fks": [],
-   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+   "criada_em": "20270101000000_promo_eventos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
@@ -21704,7 +21702,7 @@
     }
    ],
    "fks": [],
-   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+   "criada_em": "20270101000000_promo_eventos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -29761,7 +29759,7 @@
    "fks": [
     "user_id->auth"
    ],
-   "criada_em": "20261226090000_mfa_aal2_supervisor_policies.sql",
+   "criada_em": "20261226103000_mfa_aal2_supervisor_policies.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -33829,7 +33827,7 @@
     }
    ],
    "fks": [],
-   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+   "criada_em": "20270101000000_promo_eventos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -33925,7 +33923,7 @@
     "destino->evento_destinos",
     "evento_id->outbox"
    ],
-   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+   "criada_em": "20270101000000_promo_eventos.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -45981,7 +45979,7 @@
     "organization_id->organizations",
     "quote_id->quotes"
    ],
-   "criada_em": "20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
+   "criada_em": "20270101000400_quote_client_sends.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -46181,7 +46179,7 @@
     "updated_by->profiles"
    ],
    "criada_em": "20270103100000_regras_comerciais_do_orcamento.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
     "trg_audit_quote_commercial_rules",
@@ -46189,7 +46187,7 @@
     "trg_quote_commercial_rules_stamp"
    ],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "quote_drafts": {
    "colunas": {},
@@ -63077,7 +63075,17 @@
    "usada_em": 4
   },
   {
+   "nome": "convert_quote_to_order",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "create_kit_quote_transactional",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "create_quote_approval_link",
    "definida": true,
    "usada_em": 1
   },
@@ -63095,11 +63103,6 @@
    "nome": "ensure_default_favorite_list",
    "definida": true,
    "usada_em": 3
-  },
-  {
-   "nome": "enviar_orcamento_ao_cliente",
-   "definida": true,
-   "usada_em": 1
   },
   {
    "nome": "eventos_cron_valido",
@@ -63782,11 +63785,6 @@
    "usada_em": 1
   },
   {
-   "nome": "quote_margin_alert",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
    "nome": "record_app_vital",
    "definida": true,
    "usada_em": 1
@@ -63912,7 +63910,17 @@
    "usada_em": 1
   },
   {
+   "nome": "sign_quote_response",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "soft_delete_quote",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "submit_quote_response",
    "definida": true,
    "usada_em": 1
   },

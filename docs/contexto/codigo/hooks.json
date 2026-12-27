@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 811,
+ "total": 810,
  "hooks": [
   {
    "arquivo": "_resgate/2026-12-14/useSecurityLevels.ts",
@@ -6574,7 +6574,7 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 239,
+   "usado_por": 238,
    "usado_por_arquivos": [
     "docs/agentes/resgates/quote-comments/codigo/QuoteCommentsSection.tsx",
     "docs/agentes/resgates/quote-comments/codigo/useQuoteComments.ts",
@@ -9802,10 +9802,9 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    "src/components/quotes/QuoteSendToClientButton.tsx",
     "src/hooks/common/index.ts",
     "src/services/quoteService.ts"
    ],
@@ -11669,7 +11668,7 @@
     "useStockDailySummary",
     "useStockVelocity"
    ],
-   "linhas": 293,
+   "linhas": 296,
    "dominio": "hooks/intelligence",
    "tabelas": [],
    "rpcs": [],
@@ -15523,32 +15522,6 @@
    "coberto_por_testes": 9
   },
   {
-   "arquivo": "src/hooks/quotes/useCommercialRules.ts",
-   "hooks_exportados": [
-    "useCommercialRules"
-   ],
-   "linhas": 75,
-   "dominio": "hooks/quotes",
-   "tabelas": [
-    "quote_commercial_rules"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 3,
-   "usado_por_arquivos": [
-    "src/components/admin/CommercialRulesCard.tsx",
-    "src/components/quotes/MinOrderNotice.tsx",
-    "src/pages/admin/SellerDiscountLimitsAdminPage.tsx"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/hooks/quotes/useDiscountApproval.ts",
    "hooks_exportados": [
     "useDiscountApproval"
@@ -16170,28 +16143,6 @@
     "src/hooks/quotes/index.ts"
    ],
    "coberto_por_testes": 4
-  },
-  {
-   "arquivo": "src/hooks/quotes/useSendQuoteToClient.ts",
-   "hooks_exportados": [
-    "useChampionsCadences"
-   ],
-   "linhas": 80,
-   "dominio": "hooks/quotes",
-   "tabelas": [],
-   "rpcs": [
-    "enviar_orcamento_ao_cliente"
-   ],
-   "edges": [],
-   "hooks_internos": [
-    "useQuery"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/quotes/QuoteSendToClientButton.tsx"
-   ],
-   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/security/useAnonAccessAudit.ts",
@@ -18951,6 +18902,27 @@
    "edges": [],
    "hooks_internos": [
     "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/quotes/QuoteViewPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/pages/quotes/quote-view/useQuoteApprovalRequest.ts",
+   "hooks_exportados": [
+    "useQuoteApprovalRequest"
+   ],
+   "linhas": 20,
+   "dominio": "pages/quotes",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useDiscountApproval",
+    "useEffect"
    ],
    "canais_realtime": [],
    "usado_por": 1,

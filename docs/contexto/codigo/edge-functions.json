@@ -3160,14 +3160,13 @@
    "nome": "product-webhook",
    "entrada": "supabase/functions/product-webhook/index.ts",
    "arquivos": 3,
-   "linhas": 835,
+   "linhas": 809,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "categories",
-    "category_external_aliases",
     "product_sync_logs",
     "products",
     "webhook_request_nonces"
@@ -3269,13 +3268,18 @@
    "nome": "quotes-lifecycle",
    "entrada": "supabase/functions/quotes-lifecycle/index.ts",
    "arquivos": 1,
-   "linhas": 172,
+   "linhas": 186,
    "verify_jwt": true,
    "metodos": [
     "POST"
    ],
    "tabelas": [],
-   "rpcs": [],
+   "rpcs": [
+    "convert_quote_to_order",
+    "create_quote_approval_link",
+    "sign_quote_response",
+    "submit_quote_response"
+   ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"

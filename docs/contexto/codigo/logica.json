@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 450,
+ "total": 453,
  "por_camada": {
   "api": 5,
   "config": 1,
   "data": 2,
   "integrations": 8,
-  "lib": 348,
+  "lib": 351,
   "python": 15,
   "services": 27,
   "stores": 9,
@@ -882,7 +882,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 534,
+   "usado_por": 530,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -1123,7 +1123,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 66452,
+   "linhas": 66462,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3401,7 +3401,7 @@
     "shouldRetry"
    ],
    "export_default": null,
-   "linhas": 609,
+   "linhas": 601,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3410,7 +3410,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 85,
+   "usado_por": 84,
    "usado_por_modulos": [
     "components/admin",
     "components/expert",
@@ -3441,13 +3441,36 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/db/strip-accents.ts",
+   "camada": "lib",
+   "exports": [
+    "stripAccents"
+   ],
+   "export_default": null,
+   "linhas": 9,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib/db"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/db/write-returning.ts",
    "camada": "lib",
    "exports": [
     "writeReturning"
    ],
    "export_default": null,
-   "linhas": 8,
+   "linhas": 13,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3728,7 +3751,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 73,
+   "usado_por": 72,
    "usado_por_modulos": [
     "components/admin",
     "components/ai",
@@ -3748,7 +3771,6 @@
     "hooks/kit-builder",
     "hooks/mockup",
     "hooks/products",
-    "hooks/quotes",
     "hooks/simulation",
     "hooks/voice",
     "lib",
@@ -3911,7 +3933,7 @@
     "sanitizeImportRow"
    ],
    "export_default": null,
-   "linhas": 313,
+   "linhas": 292,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4417,6 +4439,31 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/external-db/rest-native-types.ts",
+   "camada": "lib",
+   "exports": [
+    "RestNativeClient",
+    "RestQuery",
+    "RestQueryResult"
+   ],
+   "export_default": null,
+   "linhas": 29,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib/external-db"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/external-db/rest-native.ts",
    "camada": "lib",
    "exports": [
@@ -4433,7 +4480,7 @@
     "tryExecuteRestNativeWrite"
    ],
    "export_default": null,
-   "linhas": 819,
+   "linhas": 793,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9204,7 +9251,7 @@
     "callQuotesLifecycle"
    ],
    "export_default": null,
-   "linhas": 64,
+   "linhas": 69,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9219,7 +9266,7 @@
     "hooks/quotes",
     "services"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -9321,15 +9368,40 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/rbac/route-matrix.ts",
+   "arquivo": "src/lib/rbac/route-matrix-audit.ts",
    "camada": "lib",
    "exports": [
-    "RBAC_ROUTES",
     "findInconsistencies",
     "summarizeRoutes"
    ],
    "export_default": null,
-   "linhas": 1417,
+   "linhas": 37,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [
+    "admin",
+    "dev"
+   ],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages/admin"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/rbac/route-matrix.ts",
+   "camada": "lib",
+   "exports": [
+    "RBAC_ROUTES"
+   ],
+   "export_default": null,
+   "linhas": 1384,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -9343,8 +9415,9 @@
     "dev",
     "public"
    ],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
+    "lib/rbac",
     "pages/admin"
    ],
    "coberto_por_testes": 1,
@@ -9368,7 +9441,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
     "lib/rbac"
    ],
@@ -9747,7 +9820,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 79,
+   "usado_por": 77,
    "usado_por_modulos": [
     "components/admin",
     "components/audit",
@@ -9801,12 +9874,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 6,
    "usado_por_modulos": [
     "components/errors",
-    "components/quotes",
     "components/search",
-    "hooks/quotes",
     "lib/auth",
     "lib/security",
     "services"
@@ -10257,7 +10328,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 105,
+   "usado_por": 104,
    "usado_por_modulos": [
     "components/admin",
     "components/mockup",
@@ -10280,7 +10351,6 @@
     "hooks/ui",
     "lib",
     "lib/db",
-    "lib/external-db",
     "pages/admin",
     "pages/bi",
     "pages/mockups",
@@ -11337,7 +11407,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 687,
+   "usado_por": 686,
    "usado_por_modulos": [
     "components",
     "components/admin",
@@ -11660,11 +11730,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "usado_por_modulos": [
     "components/bi",
-    "components/products",
-    "components/quotes"
+    "components/products"
    ],
    "coberto_por_testes": 1,
    "orfao": false

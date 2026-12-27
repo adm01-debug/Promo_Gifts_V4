@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-27 22:34 UTC
+
+- **functions** alterado (24): `public.convert_quote_to_order(p_quote_id uuid, p_seller_id uuid, p_organization_id uuid)`, `public.create_quote_approval_link(_quote_id uuid, _client_name text, _client_email text, _validity_days integer)`, `public.current_aal()`, `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `public.eventos_republicar_sem_destino(p_tipo text, p_limite integer)`, `public.eventos_reservar_lote(p_limite integer)`, `public.fn_apply_crm_callback(p_quote_id uuid, p_event_type text, p_occurred_at timestamp with time zone, p_approved_by text, p_rejection_reason text, p_order_id uuid, p_order_number text)`, `public.fn_check_dead_letters(_window_hours integer)`, `public.get_edge_function_secret(_name text)`, `public.get_quote_public_by_token(_token text)`, `public.get_quote_public_portal(_token text)`, `public.get_sitemap_public(p_limit integer, p_offset integer)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_coord_or_above(_user_id uuid)`, `public.is_supervisor_or_above(_user_id uuid)`, `public.mark_quote_token_viewed(_token text)`, `public.mark_quote_viewed(_token text)`, `public.process_notifications_queue(p_limit integer)`, `public.registrar_envio_orcamento(p_quote_id uuid, p_canal text)`, `public.require_mfa_for_role()`, `public.sign_quote_public(_token text, _signer_name text, _signer_document text, _signature_hash text, _user_agent text)`, `public.sign_quote_response(_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text)`, `public.submit_quote_response(_token text, _response text, _response_notes text)`, `public.user_is_org_member(org_id uuid)`
+
 ## 2026-12-27 14:50 UTC
 
 - **functions** alterado (1): `public.fn_spot_stock_collect_harvest()`

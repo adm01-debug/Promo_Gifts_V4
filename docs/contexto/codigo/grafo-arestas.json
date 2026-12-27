@@ -2117,16 +2117,6 @@
    "src/lib/ops/capacity-forecast.ts",
    "src/lib/to-error-message.ts"
   ],
-  "src/components/admin/CommercialRulesCard.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/select.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/hooks/quotes/useCommercialRules.ts",
-   "src/lib/security/sanitize-error.ts"
-  ],
   "src/components/admin/CostPriceFreshnessPanel.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -2181,7 +2171,6 @@
   "src/components/admin/DiscountApprovalQueue.tsx": [
    "src/components/admin/DiscountApprovalAuditTrail.tsx",
    "src/components/admin/DiscountApprovalFilterBar.tsx",
-   "src/components/admin/DiscountMarginAlert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2207,10 +2196,6 @@
    "src/hooks/quotes/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts",
-   "src/lib/utils.ts"
-  ],
-  "src/components/admin/DiscountMarginAlert.tsx": [
-   "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
   ],
   "src/components/admin/DiscountNotificationFilterPanel.tsx": [
@@ -9962,10 +9947,6 @@
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts"
   ],
-  "src/components/quotes/MinOrderNotice.tsx": [
-   "src/hooks/quotes/useCommercialRules.ts",
-   "src/lib/utils.ts"
-  ],
   "src/components/quotes/NegotiationMarkupCard.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/slider.tsx",
@@ -10024,7 +10005,6 @@
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
    "src/hooks/common/useTransactionalEmail.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/quotes/champions-ownership.ts",
    "src/lib/quotes/quotesLifecycleCall.ts",
    "src/services/quoteService.ts"
@@ -10099,7 +10079,6 @@
   ],
   "src/components/quotes/QuoteBuilderSummaryPricing.tsx": [
    "src/components/quotes/MarginInsightBadge.tsx",
-   "src/components/quotes/MinOrderNotice.tsx",
    "src/components/quotes/NegotiationMarkupCard.tsx",
    "src/components/ui/currency-input.tsx",
    "src/components/ui/select.tsx",
@@ -10285,16 +10264,7 @@
   ],
   "src/components/quotes/QuoteSendToClientButton.tsx": [
    "src/components/ui/button.tsx",
-   "src/components/ui/checkbox.tsx",
-   "src/components/ui/dialog.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/select.tsx",
-   "src/contexts/AuthContext.tsx",
-   "src/hooks/common/useTransactionalEmail.ts",
-   "src/hooks/quotes/index.ts",
-   "src/hooks/quotes/useSendQuoteToClient.ts",
-   "src/lib/security/sanitize-message.ts",
-   "src/lib/zapp-web.ts"
+   "src/hooks/quotes/index.ts"
   ],
   "src/components/quotes/QuoteSignaturePad.tsx": [
    "src/components/ui/button.tsx",
@@ -12369,9 +12339,6 @@
   "src/hooks/intelligence/magicUpBrandKitSync.ts": [
    "src/pages/magic-up/magicUpStrategy.ts"
   ],
-  "src/hooks/intelligence/productBatchLoader.ts": [
-   "src/lib/db/postgrest.ts"
-  ],
   "src/hooks/intelligence/useAIRecommendations.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -13535,10 +13502,6 @@
   "src/hooks/quotes/useAutoSaveQuote.ts": [
    "src/lib/logger.ts"
   ],
-  "src/hooks/quotes/useCommercialRules.ts": [
-   "src/integrations/supabase/client.ts",
-   "src/lib/security/sanitize-error.ts"
-  ],
   "src/hooks/quotes/useDiscountApproval.ts": [
    "src/contexts/AuthContext.tsx",
    "src/hooks/quotes/discountApprovalResponder.ts",
@@ -13702,11 +13665,6 @@
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
-  ],
-  "src/hooks/quotes/useSendQuoteToClient.ts": [
-   "src/integrations/supabase/client.ts",
-   "src/lib/edge/safeInvokeCall.ts",
-   "src/lib/security/sanitize-message.ts"
   ],
   "src/hooks/security/useAnonAccessAudit.ts": [
    "src/lib/security/anonAccessAudit.ts",
@@ -14277,6 +14235,7 @@
   ],
   "src/lib/db/postgrest.ts": [
    "src/integrations/supabase/gold-relations.ts",
+   "src/lib/db/strip-accents.ts",
    "src/lib/db/write-returning.ts",
    "src/lib/external-db/silent-empty-report.ts",
    "src/lib/logger.ts",
@@ -14313,8 +14272,7 @@
   ],
   "src/lib/external-db/batch-import.ts": [
    "src/lib/db/postgrest.ts",
-   "src/lib/logger.ts",
-   "src/lib/supabase-untyped.ts"
+   "src/lib/logger.ts"
   ],
   "src/lib/external-db/bridge.ts": [
    "src/lib/external-db/kill-switch-client.ts",
@@ -14403,6 +14361,7 @@
    "src/lib/db/write-returning.ts",
    "src/lib/external-db/bridge.ts",
    "src/lib/external-db/rest-native-errors.ts",
+   "src/lib/external-db/rest-native-types.ts",
    "src/lib/external-db/silent-empty-report.ts",
    "src/lib/logger.ts",
    "src/lib/telemetry/bridgeCallMetrics.ts",
@@ -14882,6 +14841,10 @@
   ],
   "src/lib/quotes/templateTotal.ts": [
    "src/hooks/quotes/useQuoteTemplates.ts"
+  ],
+  "src/lib/rbac/route-matrix-audit.ts": [
+   "src/lib/rbac/route-matrix.ts",
+   "src/lib/rbac/route-matrix.types.ts"
   ],
   "src/lib/rbac/route-matrix.ts": [
    "src/lib/rbac/route-matrix.types.ts"
@@ -15609,6 +15572,7 @@
    "src/components/ui/select.tsx",
    "src/components/ui/table.tsx",
    "src/contexts/AuthContext.tsx",
+   "src/lib/rbac/route-matrix-audit.ts",
    "src/lib/rbac/route-matrix.ts"
   ],
   "src/pages/admin/AdminSaudeBancoPage.tsx": [
@@ -15826,7 +15790,6 @@
   ],
   "src/pages/admin/DiscountRequestDetailPage.tsx": [
    "src/components/admin/DiscountApprovalAuditTrail.tsx",
-   "src/components/admin/DiscountMarginAlert.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -16002,7 +15965,6 @@
    "src/components/ui/textarea.tsx"
   ],
   "src/pages/admin/SellerDiscountLimitsAdminPage.tsx": [
-   "src/components/admin/CommercialRulesCard.tsx",
    "src/components/seo/PageSEO.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -16010,7 +15972,6 @@
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/contexts/AuthContext.tsx",
-   "src/hooks/quotes/useCommercialRules.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/security/sanitize-error.ts",
    "src/pages/admin/SellerDiscountLimitRow.tsx"
@@ -17655,6 +17616,7 @@
    "src/pages/quotes/QuoteNumberSubtitle.tsx",
    "src/pages/quotes/components/DeliveryModeToggle.tsx",
    "src/pages/quotes/components/QuoteBuilderNotesCard.tsx",
+   "src/pages/quotes/components/QuotePaymentMethodField.tsx",
    "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx"
   ],
   "src/pages/quotes/QuoteNumberSubtitle.tsx": [
@@ -17704,6 +17666,7 @@
    "src/pages/quotes/quote-view/QuoteViewLoadingState.tsx",
    "src/pages/quotes/quote-view/quoteStatusBadge.ts",
    "src/pages/quotes/quote-view/useFreightPlanView.ts",
+   "src/pages/quotes/quote-view/useQuoteApprovalRequest.ts",
    "src/pages/quotes/quote-view/useQuoteViewData.ts",
    "src/utils/undoToast.tsx"
   ],
@@ -17759,6 +17722,11 @@
    "src/hooks/quotes/quoteTypes.ts",
    "src/hooks/quotes/useQuoteTemplates.ts"
   ],
+  "src/pages/quotes/components/QuotePaymentMethodField.tsx": [
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/lib/utils.ts"
+  ],
   "src/pages/quotes/components/QuoteProductionLeadTimeSection.tsx": [
    "src/components/freight-plan/ProductionLeadTimeCard.tsx",
    "src/hooks/quotes/quoteTypes.ts"
@@ -17807,6 +17775,9 @@
    "src/components/freight-plan/FreightMissingActions.tsx",
    "src/hooks/quotes/index.ts",
    "src/lib/freight/index.ts"
+  ],
+  "src/pages/quotes/quote-view/useQuoteApprovalRequest.ts": [
+   "src/hooks/quotes/index.ts"
   ],
   "src/pages/quotes/quote-view/useQuoteViewData.ts": [
    "src/components/pdf/ProposalHtmlTemplate.tsx",

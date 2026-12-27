@@ -168091,6 +168091,10 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/quotes-lifecycle/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260620190500_faxina_tier3b_archive_dead_functions_bulk.sql",
               "hits": 1
             },
@@ -168103,7 +168107,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -168328,8 +168332,13 @@
       {
         "args": "_quote_id uuid, _client_name text, _client_email text, _validity_days integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/quotes-lifecycle/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -168534,15 +168543,11 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.require_mfa_for_role"
@@ -169600,10 +169605,6 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
-              "hits": 2
-            },
-            {
               "file": "supabase/migrations/20270101000000_promo_eventos.sql",
               "hits": 1
             },
@@ -169620,7 +169621,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.eventos_republicar_sem_destino",
@@ -169786,15 +169787,11 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20270101000000_promo_eventos.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -169827,13 +169824,9 @@
             {
               "file": "supabase/functions/_shared/promo-tarefas/eventos.ts",
               "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
-              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -172263,15 +172256,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.fn_quotes_block_champions_owned_status"
@@ -176779,15 +176768,11 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261227140000_rotinas_que_falham_em_silencio.sql",
-              "hits": 2
-            },
-            {
               "file": "supabase/migrations/20261227180000_rotinas_que_falham_em_silencio_itens_vivos.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 3,
           "cron": [
             "533:check-dead-letters-daily"
           ],
@@ -210842,7 +210827,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 33,
+          "code_total_files": 32,
           "cron": [
             "209:connections-health-check",
             "211:connections-auto-test",
@@ -212425,15 +212410,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -212468,15 +212449,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -212736,15 +212713,11 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-              "hits": 2
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -214145,7 +214118,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 206,
+          "code_total_files": 205,
           "cron": [],
           "db": [
             "public._can_act_on_behalf_of_others",
@@ -215505,7 +215478,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 48,
+          "code_total_files": 47,
           "cron": [],
           "db": [
             "public.can_access_quote",
@@ -216554,7 +216527,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 70,
+          "code_total_files": 68,
           "cron": [],
           "db": [
             "public.assert_quote_discount_integrity",
@@ -219335,15 +219308,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -219378,15 +219347,11 @@
               "hits": 1
             },
             {
-              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -220830,15 +220795,11 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261227140000_rotinas_que_falham_em_silencio.sql",
-              "hits": 2
-            },
-            {
               "file": "supabase/migrations/20261227230000_pausa_rotinas_de_expurgo.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222341,10 +222302,6 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261226143000_barramento_eventos_e_envio_de_orcamento.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20270101000400_quote_client_sends.sql",
               "hits": 1
             },
@@ -222353,7 +222310,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -222793,10 +222750,6 @@
         "callers": {
           "code": [
             {
-              "file": "supabase/migrations/20261226090000_mfa_aal2_supervisor_policies.sql",
-              "hits": 2
-            },
-            {
               "file": "supabase/migrations/20261226103000_mfa_aal2_supervisor_policies.sql",
               "hits": 2
             },
@@ -222805,7 +222758,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -224456,15 +224409,11 @@
               "hits": 2
             },
             {
-              "file": "supabase/migrations/20261226120000_rpc_publica_volta_a_responder_sem_login.sql",
-              "hits": 1
-            },
-            {
               "file": "supabase/migrations/20261227150000_rpc_publica_volta_a_responder_sem_login.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -224493,8 +224442,13 @@
       {
         "args": "_token text, _response text, _response_notes text, _signer_name text, _signer_document text, _signature_hash text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/quotes-lifecycle/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -225160,6 +225114,10 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/quotes-lifecycle/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260524214000_revoke_unsafe_secdef_grants.sql",
               "hits": 1
             },
@@ -225176,7 +225134,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -230518,7 +230476,7 @@
               "hits": 4
             }
           ],
-          "code_total_files": 38,
+          "code_total_files": 37,
           "cron": [],
           "db": [
             "public.can_access_quote",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "22504659d630f223ada0dc3fc1093064e6bf0508",
+  "commit": "5235461a719a41293600208181ff3b22ccc6d1f0",
   "branch": "main",
-  "data_commit": "2026-12-27T09:42:26-03:00",
+  "data_commit": "2026-12-27T18:23:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Gifts_V4",
   "ultimos_commits": [
+   {
+    "sha": "5235461a",
+    "data": "2026-12-27",
+    "assunto": "fix: volta a instalar e tira da main o que reprovava o Gate Final (#6029)"
+   },
    {
     "sha": "22504659",
     "data": "2026-12-27",
@@ -126,18 +131,13 @@
     "sha": "5985e86d",
     "data": "2026-12-26",
     "assunto": "chore(config): remove o Bitrix24 das telas de configuracao (E3/E4) (#5966)"
-   },
-   {
-    "sha": "fced3daf",
-    "data": "2026-12-26",
-    "assunto": "feat(quotes): barramento de eventos e envio de orcamento (#5959)"
    }
   ],
-  "arquivos_mudados_7d": 628,
+  "arquivos_mudados_7d": 655,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/admin",
-    "mudancas": 555
+    "mudancas": 559
    },
    {
     "pasta": "recovery/src-legacy/src",
@@ -153,15 +153,15 @@
    },
    {
     "pasta": "src/components/quotes",
-    "mudancas": 151
+    "mudancas": 158
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 144
+    "mudancas": 145
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 137
+    "mudancas": 142
    },
    {
     "pasta": "tests/edge-functions/live",
@@ -177,19 +177,19 @@
    },
    {
     "pasta": "src/hooks/quotes",
-    "mudancas": 100
+    "mudancas": 105
    },
    {
     "pasta": "src/components/inventory",
     "mudancas": 96
    },
    {
-    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "pasta": "src/pages/quotes",
+    "mudancas": 95
    },
    {
-    "pasta": "src/pages/quotes",
-    "mudancas": 90
+    "pasta": "supabase/MIGRATIONS_SYNC_LOG.md",
+    "mudancas": 92
    },
    {
     "pasta": "src/components/mockup",
@@ -199,39 +199,39 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/MIGRATIONS_SYNC_LOG.md",
-    "mudancas": 91
+    "mudancas": 92
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-c-mudancas-de-status.md",
-    "mudancas": 42
+    "mudancas": 41
    },
    {
     "arquivo": "docs/auditoria-planejado-nao-implementado-2026-11-28/revalidacao-2026-12-05/anexo-a-pendentes-p0-p1.md",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "package.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "audit/supabase-reference-catalog.temporary.json",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "docs/coordenacao/conflitos-semanticos.md",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "src/lib/rbac/route-matrix.ts",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/_shared/edge-authz-manifest.ts",
@@ -243,14 +243,26 @@
    },
    {
     "arquivo": "supabase/baseline/20261224231000_cron_jobs.json",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 5
    },
    {
+    "arquivo": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/quotes/QuoteViewPage.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/routes/public-routes.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/services/quoteService.ts",
     "mudancas": 5
    },
    {
@@ -282,19 +294,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/quotes/QuoteApprovalLinkDialog.tsx",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/hooks/products/useProductsLightweight.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/hooks/quotes/useQuotes.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/admin/AdminConexoesPage.tsx",
     "mudancas": 4
    }
   ],
@@ -314,19 +314,19 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 13390,
+  "arquivos_total": 13392,
   "arquivos_codigo": 6716,
-  "linhas_codigo": 1222819,
+  "linhas_codigo": 1222017,
   "rotas": 181,
   "rotas_http_backend": 13,
   "vistas_por_id": 0,
   "itens_menu": 228,
   "modulos": 205,
-  "componentes": 1488,
-  "hooks": 811,
+  "componentes": 1486,
+  "hooks": 810,
   "edge_functions": 118,
   "tabelas": 660,
-  "migrations": 3492,
+  "migrations": 3482,
   "cron_jobs": 195,
   "testes": 3228,
   "workflows": 94,
@@ -2007,8 +2007,8 @@
    "linhas": 133
   },
   "src/components": {
-   "arquivos": 1786,
-   "linhas": 336253
+   "arquivos": 1782,
+   "linhas": 335537
   },
   "src/config": {
    "arquivos": 1,
@@ -2031,28 +2031,28 @@
    "linhas": 7
   },
   "src/hooks": {
-   "arquivos": 767,
-   "linhas": 124060
+   "arquivos": 765,
+   "linhas": 123910
   },
   "src/integrations": {
    "arquivos": 11,
-   "linhas": 67795
+   "linhas": 67805
   },
   "src/lib": {
-   "arquivos": 573,
-   "linhas": 83404
+   "arquivos": 577,
+   "linhas": 83432
   },
   "src/logic": {
    "arquivos": 5,
-   "linhas": 888
+   "linhas": 887
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 72
   },
   "src/pages": {
-   "arquivos": 498,
-   "linhas": 105958
+   "arquivos": 500,
+   "linhas": 105959
   },
   "src/routes": {
    "arquivos": 19,
@@ -2084,7 +2084,7 @@
   },
   "supabase/functions": {
    "arquivos": 347,
-   "linhas": 62868
+   "linhas": 62858
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2164,7 +2164,7 @@
   },
   "tests/contracts": {
    "arquivos": 29,
-   "linhas": 6310
+   "linhas": 6346
   },
   "tests/db": {
    "arquivos": 13,
@@ -2390,7 +2390,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 66452
+   "linhas": 66462
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -2418,7 +2418,7 @@
   },
   {
    "arquivo": "src/lib/rbac/route-matrix.ts",
-   "linhas": 1417
+   "linhas": 1384
   },
   {
    "arquivo": "src/pages/tools/VisualSearchPage.tsx",
@@ -2495,7 +2495,7 @@
   "ts_ignore": 0,
   "eslint_disable": 24,
   "todos": 102,
-  "arquivos_acima_500_linhas": 189
+  "arquivos_acima_500_linhas": 188
  },
  "todos": [
   {
