@@ -27,7 +27,8 @@ export const KIT_MAKER_GUIDE_CHAPTERS: KitMakerGuideChapter[] = [
     id: 'box',
     title: 'Caixa',
     content:
-      'As caixas recomendadas consideram compatibilidade de dimensões, ocupação estimada e peso da sua composição. ' +
+      'As caixas recomendadas consideram compatibilidade de dimensões e ocupação estimada da sua composição. ' +
+      'A carga que cada caixa suporta não é informada no catálogo: confira o peso antes de fechar. ' +
       'Filtros avançados (dimensões, preço, tipo, acabamento e material) ajudam a restringir a busca a embalagens compatíveis. ' +
       'Compare até 3 caixas lado a lado antes de decidir, ou avance sem escolher uma agora e volte depois.',
   },

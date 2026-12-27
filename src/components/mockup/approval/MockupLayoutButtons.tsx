@@ -15,6 +15,7 @@ import { MockupApprovalPreview } from './MockupApprovalPreview';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { MockupClient } from '@/components/mockup/MockupConfigPanel';
 import type { DetectedColor } from '@/hooks/simulation';
+import { pantoneDocumentName } from '@/utils/pantoneLabel';
 
 import { logger } from '@/lib/logger';
 interface MockupLayoutButtonsProps {
@@ -154,7 +155,7 @@ export function MockupLayoutButtons({
           colorsCount,
         },
         pantoneColors: (pantoneColors || []).map((c) => ({
-          name: c.selectedPantone || c.pantoneMatch?.pantoneCode || c.name,
+          name: pantoneDocumentName(c),
           hex: c.hex,
         })),
         mockupImageUrl: mockupUrl,
@@ -166,10 +167,10 @@ export function MockupLayoutButtons({
 
   // "Gerar documento": abre o papel timbrado só a partir de um mockup já pronto.
   const handleGenerateDocument = useCallback(() => {
-    if (!generatedMockup) return;
+    if (!generatedMockup || !client) return;
     setApprovalData(buildApprovalData(generatedMockup, 'ai'));
     setPreviewOpen(true);
-  }, [generatedMockup, buildApprovalData]);
+  }, [generatedMockup, client, buildApprovalData]);
 
   // "Gerar Mockup": só compõe a imagem — NÃO abre o documento (nem quando o mockup chega).
   const handleGenerateMockup = useCallback(async () => {
@@ -282,8 +283,12 @@ export function MockupLayoutButtons({
         locationName: technique?.locationName || activeArea?.name || undefined,
         colorsCount,
       });
-      const data = buildApprovalData(dataUrl, 'static');
-      setApprovalData(data);
+      // O documento timbrado exige cliente; a imagem já ficou salva no histórico.
+      if (!client) {
+        toast.info('Layout salvo. Selecione a empresa para abrir o documento timbrado.');
+        return;
+      }
+      setApprovalData(buildApprovalData(dataUrl, 'static'));
       setPreviewOpen(true);
     } catch (err) {
       logger.error('Static composition error:', err);
@@ -298,6 +303,7 @@ export function MockupLayoutButtons({
     productHeightCm,
     productWidthCm,
     buildApprovalData,
+    client,
     onStaticGenerated,
     colorsCount,
   ]);
@@ -346,7 +352,7 @@ export function MockupLayoutButtons({
                 size="sm"
                 variant="outline"
                 onClick={handleGenerateDocument}
-                disabled={!generatedMockup || !!isGeneratingMockup}
+                disabled={!generatedMockup || !client || !!isGeneratingMockup}
                 className="w-full gap-1.5 font-semibold disabled:cursor-not-allowed disabled:!opacity-40"
               >
                 <FileText aria-hidden="true" className="h-3.5 w-3.5" />
@@ -354,9 +360,13 @@ export function MockupLayoutButtons({
               </Button>
             </span>
           </TooltipTrigger>
-          {!generatedMockup && (
+          {(!generatedMockup || !client) && (
             <TooltipContent side="bottom">
-              <p>Gere o mockup primeiro</p>
+              <p>
+                {generatedMockup
+                  ? 'Selecione a empresa para gerar o documento timbrado'
+                  : 'Gere o mockup primeiro'}
+              </p>
             </TooltipContent>
           )}
         </Tooltip>

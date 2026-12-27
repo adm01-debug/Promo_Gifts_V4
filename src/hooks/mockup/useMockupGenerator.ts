@@ -500,8 +500,9 @@ export function useMockupGenerator() {
     // that slips through before the isLoading-driven `disabled` re-render commits.
     if (isGeneratingRef.current) return;
     const areasWithLogos = personalizationAreas.filter((a) => a.logoPreview);
-    if (!selectedClient || !productSelection || !selectedTechnique || areasWithLogos.length === 0) {
-      toast.error('Selecione empresa, produto, técnica e faça upload de pelo menos um logo');
+    // Cliente é opcional para gerar: só o documento timbrado exige.
+    if (!productSelection || !selectedTechnique || areasWithLogos.length === 0) {
+      toast.error('Selecione produto, técnica e faça upload de pelo menos um logo');
       return;
     }
     if (areasWithLogos.length > MAX_BATCH_AREAS) {
@@ -596,7 +597,6 @@ export function useMockupGenerator() {
       isGeneratingRef.current = false;
     }
   }, [
-    selectedClient,
     productSelection,
     selectedTechnique,
     personalizationAreas,

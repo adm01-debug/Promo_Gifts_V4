@@ -16,6 +16,9 @@ vi.mock('@/hooks/kit-builder', () => ({
     stockStatus: 'available',
   }),
 }));
+vi.mock('@/hooks/kit-builder/useKitQuantityDiscount', () => ({
+  useKitQuantityDiscount: () => ({ discountFor: () => null, isError: false }),
+}));
 vi.mock('@/hooks/freight', () => ({
   useKitFreightPlan: () => ({ plan: null, isLoading: false, error: null, products: [] }),
   // ProductionLeadTimeCard.tsx:96 lê useProductionLeadTime do mesmo índice;
