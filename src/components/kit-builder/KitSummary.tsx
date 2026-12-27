@@ -163,6 +163,7 @@ export function KitSummary({
             kitQuantity={kitQuantity}
             stockByProduct={stockByProduct}
             onEditBox={onEditBox}
+            onEditItems={onFixIssue && (() => onFixIssue('items'))}
           />
           {onNotesChange && (
             <Card>
