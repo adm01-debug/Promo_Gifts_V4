@@ -64,7 +64,7 @@ function post(body: unknown, origin = ORIGIN): Promise<Response> {
   return serveMockupAssistant(new Request(URL_EDGE, { method: "POST", headers, body: JSON.stringify(body) }));
 }
 
-/** POST com corpo CRU — para provar EMPTY_BODY e INVALID_JSON pelo codigo real. */
+/** POST com corpo CRU — para provar missing_body e invalid_json pelo codigo real. */
 function postRaw(body: string | null, origin = ORIGIN): Promise<Response> {
   const headers = { "Content-Type": "application/json", Authorization: "Bearer test.jwt.user", origin };
   return serveMockupAssistant(new Request(URL_EDGE, { method: "POST", headers, body }));
@@ -89,7 +89,7 @@ describe("mockup-assistant — entrada, custo e CORS (handler real)", () => {
     expect(h.aiCalls).toHaveLength(validos.length);
   });
 
-  it("um acima do limite ou tipo errado é 422 VALIDATION_FAILED e não gasta IA", async () => {
+  it("um acima do limite ou tipo errado é 422 validation_failed e não gasta IA", async () => {
     const invalidos: unknown[] = [
       { message: text(2001) },
       { message: "   " },
@@ -106,9 +106,9 @@ describe("mockup-assistant — entrada, custo e CORS (handler real)", () => {
       const res = await post(body);
       expect(res.status).toBe(422);
       // O header X-Error-Code deixa a tela distinguir "voce preencheu errado" de
-      // "o sistema caiu" sem abrir o corpo (supabase/functions/_shared/zod-validate.ts:82).
-      expect(res.headers.get("x-error-code")).toBe("VALIDATION_FAILED");
-      expect((await res.json()).code).toBe("VALIDATION_FAILED");
+      // "o sistema caiu" sem abrir o corpo (supabase/functions/_shared/contracts/errors.ts).
+      expect(res.headers.get("x-error-code")).toBe("validation_failed");
+      expect((await res.json()).code).toBe("validation_failed");
     }
     expect(h.aiCalls).toHaveLength(0);
   });
@@ -120,7 +120,7 @@ describe("mockup-assistant — entrada, custo e CORS (handler real)", () => {
 
     expect(res.status).toBe(422);
     const corpo = (await res.json()) as { code: string; fields?: Array<Record<string, unknown>> };
-    expect(corpo.code).toBe("VALIDATION_FAILED");
+    expect(corpo.code).toBe("validation_failed");
     expect(Array.isArray(corpo.fields)).toBe(true);
     expect(corpo.fields!.length).toBeGreaterThan(0);
     for (const campo of corpo.fields!) {
@@ -133,16 +133,16 @@ describe("mockup-assistant — entrada, custo e CORS (handler real)", () => {
     expect(h.aiCalls).toHaveLength(0);
   });
 
-  it("corpo vazio e 400 EMPTY_BODY; JSON quebrado e 400 INVALID_JSON — nunca 500", async () => {
+  it("corpo vazio e 400 missing_body; JSON quebrado e 400 invalid_json — nunca 500", async () => {
     const vazio = await postRaw(null);
     expect(vazio.status).toBeLessThan(500);
-    expect(vazio.headers.get("x-error-code")).toBe("EMPTY_BODY");
-    expect((await vazio.json()).code).toBe("EMPTY_BODY");
+    expect(vazio.headers.get("x-error-code")).toBe("missing_body");
+    expect((await vazio.json()).code).toBe("missing_body");
 
     const quebrado = await postRaw("{ isso nao e json");
     expect(quebrado.status).toBeLessThan(500);
-    expect(quebrado.headers.get("x-error-code")).toBe("INVALID_JSON");
-    expect((await quebrado.json()).code).toBe("INVALID_JSON");
+    expect(quebrado.headers.get("x-error-code")).toBe("invalid_json");
+    expect((await quebrado.json()).code).toBe("invalid_json");
 
     expect(h.aiCalls).toHaveLength(0);
   });
