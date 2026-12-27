@@ -7,7 +7,7 @@
 --
 -- Aditiva e idempotente: não altera nem remove nada existente.
 
-CREATE TABLE IF NOT EXISTS public.category_external_aliases (
+CREATE TABLE IF NOT EXISTS public.category_external_aliases ( -- soft-delete-exempt: mapeamento chave-externa -> categories.id; remover o alias e a operacao correta quando a origem muda de nome, e category_id ja tem ON DELETE CASCADE.
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   source text NOT NULL,
   external_key text NOT NULL,
