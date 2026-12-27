@@ -35,8 +35,8 @@ Repositório público: itens de segurança e acesso aparecem sem detalhe. A vers
 | Banco vivo x código e funções publicadas | 7 | 5 | 8 | 0 | 13 | 2 | 8 | 9 | 52 |
 | Issues, fila e mural | 8 | 0 | 12 | 2 | 6 | 0 | 22 | 5 | 55 |
 | Commits soltos | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 1 | 3 |
-| Planejado P2/P3 (PLANEJADO-P2-P3.csv) | 36 | 0 | 658 | 232 | 0 | 0 | 1 | 2501 | 3428 |
-| **Total** | **461** | **199** | **838** | **241** | **159** | **19** | **208** | **2522** | **4647** |
+| Planejado P2/P3 (PLANEJADO-P2-P3.csv) | 482 | 216 | 605 | 128 | 571 | 83 | 1288 | 55 | 3428 |
+| **Total** | **907** | **415** | **785** | **137** | **730** | **102** | **1495** | **76** | **4647** |
 
 ## O que foi varrido
 
@@ -68,11 +68,20 @@ Nenhuma tem migration. Todas esperam a #6029, que destrava a instalação da `ma
 
 Coluna "Entrega" dos itens C e D: número da PR, `em curso` (PR aberta de outro agente), `passado ao Claude do banco`, `espera o dono` ou `pendente` (ninguém pegou ainda).
 
+## Segunda varredura, do zero (27/12, tarde)
+
+Método diferente do primeiro. A primeira comparou linhas; esta comparou o que o usuário vê e o que o sistema chama: textos de tela, rotas, nomes exportados, funções, tabelas e portas de servidor. Base: a `main` mais todos os lotes do garimpo.
+
+| Fonte | Lido | Sinal relevante ausente hoje | Já no inventário | Restante |
+|---|---:|---:|---:|---|
+| Código que nunca entrou (PRs, ramos, resgates, autosave, reflog) | 6.769 versões de arquivo | 291 arquivos | 227 | 64: 16 são migrations de hoje do chat do banco; os outros 48 tiveram a origem conferida: trabalho de hoje, versão antiga de arquivo vivo, ou substituído. **Nenhum item novo** |
+| Tudo que a `main` já teve | 21.081 versões de arquivo | 388 arquivos | 264 | 124: os 21 com cara de função de tela foram abertos e continuam vivos ou estão em curso em outro ramo; os demais foram julgados pela lista de textos e nomes (texto reescrito, demonstração, dado simulado retirado). **Nenhum item novo** |
+| Banco vivo contra o código | 1.643 funções, 714 tabelas e visões | 0 chamada a objeto inexistente fora do que espera migration | | **Nenhum item novo** |
+
 ## O que este inventário não prova
 
-- P2 e P3 do planejado: 2.501 itens estão como NV. O arquivo citado mudou depois de 05/12 ou a prova não cita arquivo. Precisam de releitura.
-- Funções do banco sem chamador: classificadas por família e nome; as famílias marcadas NV não foram comparadas uma a uma.
-- A segunda varredura completa, do zero, ainda não foi feita.
+- 76 itens seguem como NV, cada um com o motivo na coluna de evidência: pedem navegador, produção ou a suíte inteira.
+- Itens F (sem valor) foram julgados por leitura, não por teste.
 
 ## Itens
 
