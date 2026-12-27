@@ -4,6 +4,7 @@ import {
   calculateVolumeUsagePercent,
   checkItemFits,
 } from './volume-calculator';
+import { hasKnownKitPrice } from './pricing-availability';
 import type { CompatibilityResult, KitBox, KitItem } from './types';
 
 export type BoxRecommendationStatus = 'compatible' | 'incompatible' | 'inconclusive';
@@ -92,9 +93,15 @@ const STATUS_RANK: Record<BoxRecommendationStatus, number> = {
   incompatible: 2,
 };
 
+/** Estoque desconhecido não é estoque zero: só o zero confirmado conta. */
+export function isBoxOutOfStock(box: KitBox): boolean {
+  return typeof box.stock === 'number' && box.stock <= 0;
+}
+
 /**
- * Order recommendations deterministically: verified fits first, then
- * incomplete data, and finally incompatible options. Within a status:
+ * Order recommendations deterministically: incompatible options last, then
+ * boxes without stock below the ones that can be shipped (they stay listed),
+ * then verified fits before incomplete data. Within a status:
  *
  * 1. a box whose useful load covers the composition wins over one that does not
  *    (an over-ceiling box is a recommendation the seller cannot ship);
@@ -104,8 +111,7 @@ const STATUS_RANK: Record<BoxRecommendationStatus, number> = {
  * Weight is a tie-breaker only: a box without a registered ceiling is not
  * demoted, so missing data never pretends to be a negative fact.
  *
- * Stock is NOT part of the ranking because `KitBox` carries no stock field. The
- * catalogue stock check happens later, in `useKitStockValidation`, at the moment
+ * The quantity-aware stock check still happens in `useKitStockValidation`, when
  * the seller confirms the kit.
  */
 export function rankBoxesForItems(boxes: KitBox[], items: KitItem[]): BoxRecommendation[] {
@@ -122,6 +128,10 @@ export function rankBoxesForItems(boxes: KitBox[], items: KitItem[]): BoxRecomme
   return boxes
     .map((box) => evaluateBoxForItems(box, items))
     .sort((left, right) => {
+      const availabilityDifference =
+        Number(left.status === 'incompatible') - Number(right.status === 'incompatible') ||
+        Number(isBoxOutOfStock(left.box)) - Number(isBoxOutOfStock(right.box));
+      if (availabilityDifference !== 0) return availabilityDifference;
       const statusDifference = STATUS_RANK[left.status] - STATUS_RANK[right.status];
       if (statusDifference !== 0) return statusDifference;
       const weightDifference = weightRank(left.box) - weightRank(right.box);
@@ -133,4 +143,22 @@ export function rankBoxesForItems(boxes: KitBox[], items: KitItem[]): BoxRecomme
         left.box.price - right.box.price || left.box.name.localeCompare(right.box.name, 'pt-BR')
       );
     });
+}
+
+/** Motivos exibidos junto da caixa recomendada. */
+export function describeBestBox(
+  best: BoxRecommendation | null,
+  compatible: BoxRecommendation[],
+): string[] {
+  if (!best) return [];
+  const reasons: string[] = [];
+  if (best.status === 'compatible') reasons.push('Comporta todos os itens');
+  reasons.push(`Espaço livre de ${Math.round(Math.max(0, 100 - best.usagePercent))}%`);
+  const isCheapest =
+    hasKnownKitPrice(best.box) &&
+    compatible.every(
+      (r) => r.box.id === best.box.id || !hasKnownKitPrice(r.box) || r.box.price >= best.box.price,
+    );
+  if (isCheapest && compatible.length > 1) reasons.push('Menor preço entre as compatíveis');
+  return reasons.slice(0, 3);
 }
