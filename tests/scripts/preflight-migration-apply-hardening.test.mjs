@@ -2,6 +2,7 @@
  * Regressão dos falsos negativos/positivos do preflight (E063/E066/E067) reproduzidos na revisão.
  */
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   detectBlockingDdl,
@@ -85,7 +86,7 @@ describe('E067 detectExtensionWithoutSchema', () => {
 
 describe('E194 versões retiradas', () => {
   const { versoes } = JSON.parse(
-    readFileSync(new URL('../../scripts/migrations-superadas.json', import.meta.url), 'utf8'),
+    readFileSync(join(import.meta.dirname, '../../scripts/migrations-superadas.json'), 'utf8'),
   );
 
   it.each(['20261227100000', '20270103100000', '20270103110000', '20270103120000'])(
