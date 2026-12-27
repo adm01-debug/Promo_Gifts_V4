@@ -14,6 +14,7 @@ export const CRM_SEARCH_MIN_CHARS = 2;
 const SEARCH_DEBOUNCE_MS = 300;
 const PER_QUERY_LIMIT = 30;
 const SELECT = 'id, razao_social, nome_fantasia, cnpj, ramo_atividade, logo_url';
+const NO_RESULTS: CrmCompanySearchResult[] = [];
 
 export interface CrmCompanySearchResult {
   id: string;
@@ -123,7 +124,7 @@ export function useCrmCompanySearch(term: string) {
 
   return {
     isSearching,
-    results: enabled ? (query.data ?? []) : [],
+    results: enabled ? (query.data ?? NO_RESULTS) : NO_RESULTS,
     isPending: isSearching && (!enabled || query.isFetching),
     isError: enabled && query.isError,
     refetch: query.refetch,

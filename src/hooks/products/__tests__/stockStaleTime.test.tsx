@@ -6,7 +6,7 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: useQueryMock,
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
-vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
+vi.mock('@/lib/db/postgrest', () => ({ dbInvoke: vi.fn() }));
 vi.mock('@/hooks/stock/stockFetcher', () => ({ fetchAndProcessStockData: vi.fn() }));
 
 import { useExternalVariantStock } from '../useExternalVariantStock';
