@@ -24,6 +24,7 @@ import {
   type FeatureGroup,
   type Severity,
 } from './keysValidationGroups';
+import { UploadScanKeyCard } from './UploadScanKeyCard';
 
 type EvalRow = {
   group: FeatureGroup;
@@ -167,6 +168,7 @@ export function KeysValidationTab() {
         </Button>
       </div>
 
+      <UploadScanKeyCard />
 
       {/* KPIs */}
       <div className="grid gap-3 md:grid-cols-4">
