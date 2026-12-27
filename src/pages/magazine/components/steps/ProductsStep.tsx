@@ -56,6 +56,8 @@ import type { Magazine, MagazineItem } from '@/types/magazine';
 import { getTemplate } from '../templates/TemplateRegistry';
 import { formatPrice, resolveItemImage } from '../templates/shared';
 import { VariantColorSelect } from '../VariantColorSelect';
+import { CardColorPicker } from '../CardColorPicker';
+import { withChosenColor } from '../../utils/chosenColor';
 import { useMagazineProductFavorites } from '../../useMagazineProductFavorites';
 import { useAuth } from '@/contexts/AuthContext';
 import { MagazinePageRenderer } from '../MagazinePageRenderer';
@@ -105,6 +107,7 @@ export function ProductsStep({
   const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Map<string, Product>>(new Map());
+  const [cardColors, setCardColors] = useState<ReadonlyMap<string, string>>(new Map());
   const adding = useRef(false);
   const [isAdding, setIsAdding] = useState(false);
   const [category, setCategory] = useState<string | null>(null);
@@ -155,7 +158,7 @@ export function ProductsStep({
     adding.current = true;
     setIsAdding(true);
     try {
-      await onAdd(toAdd);
+      await onAdd(toAdd.map((p) => withChosenColor(p, cardColors.get(p.id))));
       setSelected((prev) => {
         const next = new Map(prev);
         for (const product of toAdd) next.delete(product.id);
@@ -204,7 +207,7 @@ export function ProductsStep({
       id: `pending-${p.id}`,
       productId: p.id,
       productSnapshot: productToSnapshot(p),
-      variantColorName: null,
+      variantColorName: cardColors.get(p.id) ?? null,
       position: totalItems + index,
       pageNumber: null,
       overrides: {},
@@ -395,9 +398,9 @@ export function ProductsStep({
               visibleProducts.map((p) => {
                 const isIn = alreadyAdded.has(p.id);
                 const isSel = selected.has(p.id);
-                const image = p.primary_image_url || p.image_url;
-                const swatches = (p.colors ?? []).slice(0, 3);
-                const extraSwatches = Math.max(0, (p.colors ?? []).length - swatches.length);
+                const colorName = cardColors.get(p.id);
+                const colorImage = p.colors?.find((c) => c.name === colorName)?.image;
+                const image = colorImage || p.primary_image_url || p.image_url;
                 return (
                   <div
                     key={p.id}
@@ -472,32 +475,13 @@ export function ProductsStep({
                       <span className="text-[14px] font-semibold text-primary">
                         {formatPrice(productPrice(p))}
                       </span>
-                      <span
-                        className="flex items-center gap-1"
-                        role="img"
-                        aria-label={
-                          swatches.length > 0
-                            ? `Cores disponíveis: ${swatches.map((c) => c.name).join(', ')}${
-                                extraSwatches > 0 ? ` e mais ${extraSwatches}` : ''
-                              }`
-                            : 'Sem cores cadastradas'
-                        }
-                      >
-                        {swatches.map((c) => (
-                          <span
-                            key={c.name}
-                            className="h-3.5 w-3.5 rounded-full ring-1 ring-border-strong"
-                            style={{ background: c.hex }}
-                            title={c.name}
-                            aria-hidden
-                          />
-                        ))}
-                        {extraSwatches > 0 && (
-                          <span className="text-[10px] text-muted-foreground" aria-hidden>
-                            +{extraSwatches}
-                          </span>
-                        )}
-                      </span>
+                      <CardColorPicker
+                        productName={p.name}
+                        colors={p.colors ?? []}
+                        selected={colorName}
+                        disabled={isIn}
+                        onSelect={(name) => setCardColors((prev) => new Map(prev).set(p.id, name))}
+                      />
                       <button
                         type="button"
                         onClick={() => handleQuickAdd(p)}
