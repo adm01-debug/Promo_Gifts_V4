@@ -4,13 +4,13 @@
  * Compras, no Supply, abre a foto do orçamento do fornecedor que o vendedor anexou ao pedido
  * de cotação. O arquivo não sai do Gifts: a resposta é um endereço que vale 2 minutos.
  *
- * POST assinado como os avisos entre sistemas (HMAC, janela de 5 min), com a mesma chave da
- * eventos-inbox: { gifts_item_id, revisao, foto_ref, dp_colaborador_id } → { url, expira_em }.
+ * POST assinado como os avisos entre sistemas (HMAC, janela de 5 min), com a chave de nome
+ * "supply" da eventos-inbox: { gifts_item_id, revisao, foto_ref, dp_colaborador_id } → { url, expira_em }.
  * Só abre a foto do pedido informado; qualquer outra referência responde 404.
  */
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getOrCreateRequestId } from "../_shared/request-id.ts";
-import { lerChaves, todasAsChaves } from "../_shared/promo-tarefas/envelope.ts";
+import { lerChaves } from "../_shared/promo-tarefas/envelope.ts";
 import { json, lerPostAssinado, UUID } from "../_shared/promo-tarefas/http.ts";
 import { createStructuredLogger } from "../_shared/structured-logger.ts";
 
@@ -19,7 +19,10 @@ const VALIDADE_S = 120;
 
 export async function handler(req: Request): Promise<Response> {
   const log = createStructuredLogger({ fn: "cotacao-foto", requestId: getOrCreateRequestId(req), req });
-  const lido = await lerPostAssinado(req, todasAsChaves(lerChaves(Deno.env.get("PROMO_EVENTOS_WEBHOOK_SECRETS"))));
+  // Só a chave do Supply: a foto mostra custo, e as dos outros sistemas não abrem.
+  const chaves = Object.entries(lerChaves(Deno.env.get("PROMO_EVENTOS_WEBHOOK_SECRETS")));
+  const doSupply = chaves.filter(([nome]) => nome.split(".")[0] === "supply").map(([, chave]) => chave);
+  const lido = await lerPostAssinado(req, doSupply);
   if ("resposta" in lido) return lido.resposta;
 
   const { gifts_item_id: item, foto_ref: foto, dp_colaborador_id: pessoa, revisao } = lido.corpo;

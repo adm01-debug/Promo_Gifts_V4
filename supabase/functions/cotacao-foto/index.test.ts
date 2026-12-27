@@ -4,7 +4,8 @@ import { cabecalhosAssinados } from "../_shared/promo-tarefas/assinatura.ts";
 const SEGREDO = "segredo-entre-sistemas-de-teste-32-letras";
 Deno.env.set("SUPABASE_URL", "https://teste.supabase.co");
 Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "chave-de-servico-de-teste");
-Deno.env.set("PROMO_EVENTOS_WEBHOOK_SECRETS", SEGREDO);
+const DA_LOGGI = "segredo-da-loggi-de-teste-com-32-letras-ok";
+Deno.env.set("PROMO_EVENTOS_WEBHOOK_SECRETS", JSON.stringify({ supply: { ativa: SEGREDO }, loggi: { ativa: DA_LOGGI } }));
 const { handler } = await import("./index.ts");
 
 const PEDIDO = {
@@ -56,6 +57,7 @@ Deno.test({ name: "assinatura errada ou pedido incompleto: recusa antes do banco
   const m = mundo("u1/a.jpg");
   try {
     assertEquals((await chama(PEDIDO, "outra-chave-qualquer-de-teste-32-letras")).status, 401);
+    assertEquals((await chama(PEDIDO, DA_LOGGI)).status, 401, "a chave de outro sistema não abre foto");
     assertEquals((await chama({ ...PEDIDO, foto_ref: "../a.jpg" })).status, 400);
     assertEquals((await chama({ ...PEDIDO, dp_colaborador_id: undefined })).status, 400);
     assertEquals(m.chamadas, []);

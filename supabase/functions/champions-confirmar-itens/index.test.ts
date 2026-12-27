@@ -6,7 +6,7 @@ Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "chave-de-servico-de-teste");
 Deno.env.set("QUOTE_SYNC_API_KEY", "chave-de-envio-de-teste-com-32-letras");
 const { handler, montarAviso } = await import("./index.ts");
 
-const A = { quote_id: "11111111-1111-4111-8111-111111111111", itens: ["i1", "i2"], event_at: "2026-12-27T20:00:00Z" };
+const A = { quote_id: "11111111-1111-4111-8111-111111111111", itens: ["i1", "i2"], event_at: "2026-12-27T20:00:00Z", faltam: 0 };
 const B = { ...A, quote_id: "22222222-2222-4222-8222-222222222222", itens: ["i3"] };
 
 function mundo(fila: unknown[], champions: (corpo: { quote_id: string }) => Response) {
@@ -60,6 +60,14 @@ Deno.test({ name: "um aceito e um recusado: registra cada um; o recusado volta p
       { p_quote_id: A.quote_id, p_itens: A.itens, p_erro: null },
       { p_quote_id: B.quote_id, p_itens: B.itens, p_erro: "http_422 fora do contrato" },
     ]);
+  } finally { m.volta(); }
+} });
+
+Deno.test({ name: "200 com mais itens a confirmar do que faltam aqui: não é aceite", ...opts, fn: async () => {
+  const m = mundo([A, { ...B, faltam: 1 }], () => new Response(JSON.stringify({ itens_a_confirmar: 1, pedido_criado: false })));
+  try {
+    assertEquals((await (await chama()).json()).falhas, 1);
+    assertEquals(m.registros.map((r) => r.p_erro), ["champions_espera_1_e_aqui_faltam_0", null]);
   } finally { m.volta(); }
 } });
 

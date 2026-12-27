@@ -52,13 +52,16 @@ $$;
 revoke all on function public.fn_confirmacao_na_fila(uuid) from public, anon, authenticated;
 
 create or replace function public.fn_confirmacoes_a_enviar(p_limite integer default 20)
-returns table (quote_id uuid, itens uuid[], event_at timestamptz)
+returns table (quote_id uuid, itens uuid[], event_at timestamptz, faltam integer)
 language sql
 stable
 security definer
 set search_path = pg_catalog, public, pg_temp
 as $$
-  select c.quote_id, array_agg(c.quote_item_id order by c.quote_item_id), max(c.confirmed_at)
+  -- faltam: itens do orcamento que o Gifts ainda nao confirmou. Se o Champions disser que faltam mais, ele nao reconheceu algum
+  select c.quote_id, array_agg(c.quote_item_id order by c.quote_item_id), max(c.confirmed_at),
+         (select count(*)::integer from quote_items i
+           where i.quote_id = c.quote_id and i.sourced_item_id is not null and fn_item_fora_confirmacao(i.id) is distinct from 'confirmado')
     from quote_item_confirmations c
    where c.sent_at is null and c.next_try_at <= now()
    group by c.quote_id
@@ -125,8 +128,9 @@ begin
   select coalesce(a.dp_colaborador_id, a.colaborador_id)::text into v_dp
     from acesso_usuario a where v_q.vendedor in (a.auth_user_id, a.user_id) and a.ativo is not false limit 1;
   if v_dp is null then
-    -- O Supply recusa pedido sem o vendedor. Quem pede na tela fica sabendo na hora; no automatico, a gestao.
-    if auth.uid() is not null then
+    -- O Supply recusa pedido sem o vendedor. Quem pediu na tela fica sabendo na hora; no automatico (requested_by nulo), a
+    -- gestao, e a aprovacao do cliente segue.
+    if new.requested_by is not null then
       raise exception 'O acesso do vendedor ainda não está ligado ao Departamento Pessoal. Peça ao administrador.'
         using errcode = '23514', hint = 'item_fora_vendedor_sem_dp';
     end if;
