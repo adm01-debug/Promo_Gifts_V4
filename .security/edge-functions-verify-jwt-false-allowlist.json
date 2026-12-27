@@ -125,6 +125,11 @@
       "reason": "Escrita do estado do leitor pseudonimizado por token+fingerprint — sem login."
     },
     {
+      "slug": "material-arquivo",
+      "category": "scoped",
+      "reason": "Servidor a servidor: o Zapp assina com HMAC (MATERIAL_ARQUIVO_CHAVE_ZAPP, x-timestamp + x-webhook-signature) e nao tem sessao JWT deste projeto. Sem a chave a funcao recusa tudo."
+    },
+    {
       "slug": "mcp-server",
       "category": "scoped",
       "reason": "Autenticação custom via token MCP com escopos read/write/admin, validada in-function — não é o JWT do Supabase Auth."

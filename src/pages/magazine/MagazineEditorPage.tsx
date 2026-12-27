@@ -820,11 +820,8 @@ export default function MagazineEditorPage() {
           {layout === 'three' && (
             <aside className="hidden min-w-0 xl:block" data-testid="magazine-pages-rail">
               <PagesRail
-                magazine={magazine}
-                pages={pages}
-                activeIdx={safePreviewIdx}
-                onSelect={setPreviewIdx}
-                highlightedItemId={highlightedItemId}
+                {...previewProps}
+                onPageOrderChange={isReadOnly ? undefined : editor.setPageOrder}
                 className="sticky top-2 max-h-[calc(100vh-24px)]"
               />
             </aside>

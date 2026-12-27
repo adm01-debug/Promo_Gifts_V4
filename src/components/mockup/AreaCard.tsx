@@ -92,6 +92,8 @@ export const AreaCard = memo(
         data-testid={`mockup-area-card-${area.id}`}
         aria-pressed={isActive}
         onKeyDown={(e) => {
+          // Enter nos botões de dentro (ex.: "Remover logo") é deles, não do card.
+          if (e.target !== e.currentTarget) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             onSelect();

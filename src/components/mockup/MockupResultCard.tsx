@@ -69,6 +69,7 @@ interface MockupResultCardProps {
   onRetryGenerate?: () => void;
   /** Persistência do projeto. `done` só com gravação CONFIRMADA — a imagem não conta como salvo. */
   projectSave?: MockupCompletionState;
+  sheet?: MockupCompletionState;
   /** Contador de reset do projeto: muda ⇒ o resultado anterior preservado é descartado. */
   projectResetCount?: number;
 }
@@ -88,6 +89,7 @@ export const MockupResultCard = memo(
     generationError,
     onRetryGenerate,
     projectSave,
+    sheet,
     projectResetCount,
   }: MockupResultCardProps) => {
     const [zoom, setZoom] = useState(1);
@@ -258,6 +260,7 @@ export const MockupResultCard = memo(
               imageError={generationError}
               onRetryImage={onRetryGenerate}
               projectSave={projectSave}
+              sheet={sheet}
             />
 
             {/* Before/After toggle */}

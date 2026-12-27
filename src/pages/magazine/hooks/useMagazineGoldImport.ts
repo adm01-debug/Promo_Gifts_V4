@@ -22,10 +22,11 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { createClientLogger } from '@/lib/telemetry/structuredLogger';
+import { logger } from '@/lib/logger';
 import type { Magazine } from '@/types/magazine';
 
 // Telemetria pré-remoção: ver docs/plans/magazine-gold-import-removal.md.
-// Painel /admin/telemetria filtra por scope='magazine.gold-import'.
+// Os desfechos ficam em frontend_telemetry, com name 'magazine.gold-import:<evento>'.
 // Critério de remoção: 14 dias consecutivos com zero eventos '..._success'.
 const log = createClientLogger('magazine.gold-import');
 
@@ -80,6 +81,25 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
       },
     );
   });
+}
+
+/** Desfecho consultável em frontend_telemetry. Só contagens e códigos; nunca lança. */
+async function recordImportOutcome(
+  userId: string,
+  event: 'error' | 'failed' | 'incomplete' | 'success',
+  metadata: Record<string, number | string | null>,
+): Promise<void> {
+  try {
+    const { error } = await supabase.from('frontend_telemetry').insert({
+      event_type: 'interaction',
+      name: `magazine.gold-import:${event}`,
+      metadata,
+      user_id: userId,
+    });
+    if (error) logger.warn('[magazine.gold-import] telemetria recusada', error.message);
+  } catch (err) {
+    logger.warn('[magazine.gold-import] telemetria não gravada', err);
+  }
 }
 
 function toImportPayload(m: Magazine) {
@@ -187,6 +207,11 @@ export function useMagazineGoldImport(userId: string | undefined): {
               error_code: bodyErrorCode,
               batchOffset: offset,
             });
+            await recordImportOutcome(userId, 'failed', {
+              status: res.status,
+              error_code: bodyErrorCode,
+              batch_offset: offset,
+            });
             allComplete = false;
             break;
           }
@@ -221,6 +246,10 @@ export function useMagazineGoldImport(userId: string | undefined): {
           totalCount: localMagazines.length,
           complete,
         });
+        await recordImportOutcome(userId, complete ? 'success' : 'incomplete', {
+          ok_count: okCount,
+          total_count: localMagazines.length,
+        });
 
         if (okCount > 0) {
           toast.success(
@@ -235,6 +264,9 @@ export function useMagazineGoldImport(userId: string | undefined): {
       } catch (err) {
         log.warn('magazine_import_local_error', {
           message: err instanceof Error ? err.message : String(err),
+        });
+        await recordImportOutcome(userId, 'error', {
+          message: err instanceof Error ? err.message.slice(0, 200) : 'desconhecido',
         });
         // Timeout/rede — silencioso, tenta de novo na próxima sessão
         if (!cancelled) setImporting(false);

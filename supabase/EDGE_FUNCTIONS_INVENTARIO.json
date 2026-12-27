@@ -122,7 +122,9 @@
     "eventos-despachante": "Despachante do kit de eventos (E077-E085); fonte no repo, aguardando deploy manual.",
     "eventos-inbox": "Receptor do kit de eventos; fonte no repo, aguardando deploy manual.",
     "voice-transcribe": "Transcricao de voz do assistente (src/hooks/voice/transcribeAudio.ts); sem ela a tela usa o reconhecimento do navegador.",
-    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual."
+    "champions-cadencias": "Chamada por src/hooks/quotes/useSendQuoteToClient.ts:72 — cadencias de follow-up do orcamento. Fonte no repo, aguardando deploy manual.",
+    "material-arquivo": "O Zapp busca o arquivo de um envio ao cliente (imagem e revista). Depende da tabela envios_cliente e do segredo MATERIAL_ARQUIVO_CHAVE_ZAPP; fonte no repo, aguardando deploy manual.",
+    "envio-canais": "Chamada por src/lib/envio-cliente/consultas.ts — canais do vendedor no Zapp antes de enviar. Depende da função vendedor-canais do Zapp e de ZAPP_CANAIS_URL/ZAPP_CANAIS_CHAVE; fonte no repo, aguardando deploy manual."
   },
   "vivas_sem_fonte": {
     "test-cart-concurrency": "Nome antigo de cart-concurrency. Apagar de producao depois que cart-concurrency subir.",

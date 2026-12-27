@@ -10,6 +10,8 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { toast } from 'sonner';
 import { needsConversion, ensureSupportedFormat } from '@/lib/image-converter';
+import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
+import { areaPhoto } from '@/components/mockup/areaPhoto';
 import { getCdnUrl } from '@/utils/image-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -48,6 +50,7 @@ import { useMockupAreaRetry } from '@/hooks/mockup/useMockupAreaRetry';
 import { useMockupEntryParams } from '@/hooks/mockup/useMockupEntryParams';
 import { useMockupTechniquesLoad } from '@/hooks/mockup/useMockupTechniquesLoad';
 import { useSavedMockupProject } from '@/hooks/mockup/useSavedMockupProject';
+import { usePersistMockupAnnotations } from '@/hooks/mockup/usePersistMockupAnnotations';
 import {
   MAX_BATCH_AREAS,
   MISSING_DIMENSIONS_MESSAGE,
@@ -115,6 +118,7 @@ export function useMockupGenerator() {
   const [mockupToDelete, setMockupToDelete] = useState<string | null>(null);
   // Registro gravado do resultado exibido (id, URL, modo, ÁREA) + identidade do projeto.
   const savedProject = useSavedMockupProject();
+  const { rememberRecord } = savedProject;
   const [hasDraftRestored, setHasDraftRestored] = useState(false);
   const [showDraftRestoredNotice, setShowDraftRestoredNotice] = useState(false);
   const isRestoringDraft = useRef(false);
@@ -436,13 +440,14 @@ export function useMockupGenerator() {
     [logoColorAnalysis],
   );
 
-  const getProductImage = useCallback((): string | null => {
-    if (productSelection?.imageUrl) {
-      const url = productSelection.imageUrl;
-      return getCdnUrl(url, 'public');
-    }
-    return selectedProduct?.images?.[0] || null;
-  }, [productSelection, selectedProduct]);
+  const getProductImage = useCallback(
+    (area?: PersonalizationArea | null): string | null => {
+      const url = productSelection?.imageUrl;
+      const base = url ? getCdnUrl(url, 'public') : selectedProduct?.images?.[0] || null;
+      return areaPhoto(area, base) ?? base;
+    },
+    [productSelection, selectedProduct],
+  );
 
   const saveMockupToHistory = useCallback(
     async (
@@ -458,15 +463,24 @@ export function useMockupGenerator() {
         client: selectedClient,
         area,
         mockupUrl,
-        annotations: mockupAnnotations,
         extra,
       });
       // Histórico sem coluna para variante/foto: guarda a seleção junto do registro.
-      mockupSelection.saveForHistory(user.id, recordId, mockupSelection.snapshot(productSelection));
+      const areaImage = areaPhoto(area, getCdnUrl(productSelection?.imageUrl, 'public'));
+      const selection = mockupSelection.snapshot(productSelection, areaImage);
+      mockupSelection.saveForHistory(user.id, recordId, selection);
+      if (recordId) rememberRecord(mockupUrl, recordId);
       return recordId;
     },
-    [user, selectedProduct, selectedTechnique, selectedClient, mockupAnnotations, productSelection],
+    [user, selectedProduct, selectedTechnique, selectedClient, rememberRecord, productSelection],
   );
+  // O insert não leva anotações: elas pertencem à imagem já exibida e são gravadas aqui.
+  usePersistMockupAnnotations({
+    recordId: savedProject.recordIds.get(generatedMockup ?? '') ?? null,
+    userId: user?.id,
+    imageUrl: generatedMockup,
+    annotations: mockupAnnotations,
+  });
 
   const downloadMockup = useCallback(
     async (url?: string) => {
@@ -500,8 +514,9 @@ export function useMockupGenerator() {
     // that slips through before the isLoading-driven `disabled` re-render commits.
     if (isGeneratingRef.current) return;
     const areasWithLogos = personalizationAreas.filter((a) => a.logoPreview);
-    if (!selectedClient || !productSelection || !selectedTechnique || areasWithLogos.length === 0) {
-      toast.error('Selecione empresa, produto, técnica e faça upload de pelo menos um logo');
+    // Cliente é opcional para gerar: só o documento timbrado exige.
+    if (!productSelection || !selectedTechnique || areasWithLogos.length === 0) {
+      toast.error('Selecione produto, técnica e faça upload de pelo menos um logo');
       return;
     }
     if (areasWithLogos.length > MAX_BATCH_AREAS) {
@@ -518,8 +533,8 @@ export function useMockupGenerator() {
       return { ok: false, error: MISSING_DIMENSIONS_REFUSAL };
     }
     const productImage = getProductImage();
-    if (!productImage) {
-      toast.error('O produto selecionado não possui imagem');
+    if (!isRealProductPhoto(productImage)) {
+      toast.error(NO_REAL_PHOTO_MESSAGE);
       return;
     }
     // BUG-NO-DIM-VALIDATION FIX: avisa (sem bloquear) logo acima do limite da técnica/área.
@@ -534,7 +549,7 @@ export function useMockupGenerator() {
     setAreaErrors({});
     setGenerationError(null);
     setMockupAnnotations([]);
-    setBeforeImage(productImage);
+    setBeforeImage(getProductImage(areasWithLogos[0]));
     const controller = new AbortController();
     generationAbortRef.current = controller;
     try {
@@ -596,7 +611,6 @@ export function useMockupGenerator() {
       isGeneratingRef.current = false;
     }
   }, [
-    selectedClient,
     productSelection,
     selectedTechnique,
     personalizationAreas,

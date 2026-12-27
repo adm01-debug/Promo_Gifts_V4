@@ -230,7 +230,7 @@ export function TechniqueSLACard({
                               {sla.icon}
                               {technique.estimated_days
                                 ? `${technique.estimated_days} dias`
-                                : 'N/A'}
+                                : 'sem prazo cadastrado'}
                             </Badge>
                           </TooltipTrigger>
                           <TooltipContent>

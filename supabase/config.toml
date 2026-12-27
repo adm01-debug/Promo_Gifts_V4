@@ -199,3 +199,8 @@ verify_jwt = false
 # dentro da função.
 [functions.site-watch]
 verify_jwt = false
+
+# material-arquivo: o Zapp busca o arquivo do envio ao cliente servidor a servidor,
+# com assinatura HMAC da chave dele (MATERIAL_ARQUIVO_CHAVE_ZAPP); sem JWT.
+[functions.material-arquivo]
+verify_jwt = false

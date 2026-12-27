@@ -1,11 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { untypedFrom } from '@/lib/supabase-untyped';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Table,
   TableBody,
@@ -14,15 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Image,
-  Search,
-  Download,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-} from 'lucide-react';
+import { Image, Download, Trash2, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -30,6 +21,12 @@ import { toast } from 'sonner';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { useDebounce } from '@/hooks/common';
 import { MockupHistorySkeleton } from '@/components/loading/ModernSkeletons';
+import {
+  historyPeriodStart,
+  MockupHistoryFilters,
+  type HistoryPeriod,
+} from '@/pages/mockups/MockupHistoryFilters';
+import { MockupHistoryPreview } from '@/pages/mockups/MockupHistoryPreview';
 import { DiagnosticProfiler } from '@/components/dev/DiagnosticProfiler';
 import { deleteMockupFromDb, resolveMockupFieldUrl } from '@/hooks/mockup/mockupGenerationService';
 import { restoreMockupFromDb } from '@/hooks/mockup/mockupTrash';
@@ -48,6 +45,11 @@ import {
 // (mesma regra do useGlobalSearch): % _ \ ( ) , . *
 const sanitizeSearchTerm = (raw: string) => raw.replace(/[%_\\(),.*]/g, '').trim();
 
+const annotationTexts = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? value.flatMap((note) => (typeof note?.text === 'string' && note.text ? [note.text] : []))
+    : [];
+
 interface GeneratedMockup {
   id: string;
   product_name: string | null;
@@ -60,6 +62,7 @@ interface GeneratedMockup {
   logo_height_cm: number | null;
   mockup_url: string | null;
   layout_url: string | null;
+  annotations: string[];
   created_at: string;
 }
 
@@ -69,12 +72,16 @@ export default function MockupHistoryPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 400);
+  const [client, setClient] = useState('');
+  const debouncedClient = useDebounce(client, 400);
+  const [period, setPeriod] = useState<HistoryPeriod>('all');
+  const [preview, setPreview] = useState<GeneratedMockup | null>(null);
   const [view, setView] = useState<'active' | 'trash'>('active');
   const isTrash = view === 'trash';
   const pageSize = 20;
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['mockup-history', userId, page, debouncedSearch, view],
+    queryKey: ['mockup-history', userId, page, debouncedSearch, debouncedClient, period, view],
     queryFn: async () => {
       if (!userId) return { mockups: [], totalCount: 0 };
       // `deleted_at` ainda não está nos types gerados: untypedFrom permite filtrar a lixeira (L1164).
@@ -87,13 +94,20 @@ export default function MockupHistoryPage() {
 
       const term = sanitizeSearchTerm(debouncedSearch);
       if (term) {
-        // BUG-400 FIX (2026-06-01): removed client_name.ilike filter — client_name is
-        // not a column on generated_mockups (it lives in area_config JSONB). Using it
-        // in an .or() filter causes PostgREST HTTP 400.
         query = query.or(
           `product_name.ilike.%${term}%,product_sku.ilike.%${term}%,technique_name.ilike.%${term}%`,
         );
       }
+
+      // Registros antigos só têm o nome do cliente dentro de area_config.
+      const clientTerm = sanitizeSearchTerm(debouncedClient);
+      if (clientTerm) {
+        query = query.or(
+          `client_name.ilike.%${clientTerm}%,area_config->>clientName.ilike.%${clientTerm}%`,
+        );
+      }
+      const since = historyPeriodStart(period);
+      if (since) query = query.gte('created_at', since);
 
       const { data: queryData, error, count } = await query;
       if (error) throw error;
@@ -103,16 +117,20 @@ export default function MockupHistoryPage() {
       const mockups = await Promise.all(
         (queryData ?? []).map(async (row) => {
           const cfg = (row.area_config ?? {}) as Record<string, unknown>;
-          const mockupUrl = await resolveMockupFieldUrl(row.mockup_url);
+          const [mockupUrl, layoutUrl] = await Promise.all([
+            resolveMockupFieldUrl(row.mockup_url),
+            resolveMockupFieldUrl(row.layout_url),
+          ]);
           return {
             ...row,
             mockup_url: mockupUrl ?? row.mockup_url,
-            client_name: (cfg.clientName as string | null) ?? null,
+            client_name: row.client_name ?? (cfg.clientName as string | null) ?? null,
             location_name: row.area_name ?? null,
             logo_width_cm: (cfg.logoWidth as number | null) ?? null,
             logo_height_cm: (cfg.logoHeight as number | null) ?? null,
             colors_count: (cfg.colorsCount as number | null) ?? null,
-            layout_url: null,
+            layout_url: layoutUrl,
+            annotations: annotationTexts(cfg.annotations),
           } as unknown as GeneratedMockup;
         }),
       );
@@ -122,11 +140,7 @@ export default function MockupHistoryPage() {
     staleTime: 1000 * 60 * 5, // 5 minutos
   });
 
-  // Memoize search field change to avoid re-renders on every keystroke
-  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
-    setPage(1);
-  }, []);
+  const hasFilters = !!(search || client || period !== 'all');
 
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -218,20 +232,23 @@ export default function MockupHistoryPage() {
           </TabsList>
         </Tabs>
 
-        {/* Search */}
-        <Card>
-          <CardContent className="pt-6">
-            <div className="relative max-w-md">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Buscar por produto, SKU ou técnica..."
-                value={search}
-                onChange={handleSearchChange}
-                className="pl-9"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <MockupHistoryFilters
+          search={search}
+          onSearchChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          client={client}
+          onClientChange={(value) => {
+            setClient(value);
+            setPage(1);
+          }}
+          period={period}
+          onPeriodChange={(value) => {
+            setPeriod(value);
+            setPage(1);
+          }}
+        />
 
         {/* Stats */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -283,7 +300,11 @@ export default function MockupHistoryPage() {
                 ) : !data?.mockups.length ? (
                   <TableRow>
                     <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
-                      {isTrash ? 'A lixeira está vazia' : 'Nenhum mockup gerado ainda'}
+                      {hasFilters
+                        ? 'Nenhum mockup com esses filtros'
+                        : isTrash
+                          ? 'A lixeira está vazia'
+                          : 'Nenhum mockup gerado ainda'}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -291,18 +312,26 @@ export default function MockupHistoryPage() {
                     <TableRow key={m.id} data-testid="mockup-history-item">
                       <TableCell>
                         {m.mockup_url ? (
-                          <img
-                            src={m.mockup_url}
-                            alt="Mockup"
-                            className="h-12 w-12 rounded border object-cover"
-                            loading="lazy"
-                            data-testid="mockup-history-preview"
-                          />
+                          <button
+                            type="button"
+                            aria-label={`Ampliar mockup de ${m.product_name || 'produto'}`}
+                            className="block rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            onClick={() => setPreview(m)}
+                          >
+                            <img
+                              src={m.mockup_url}
+                              alt="Mockup"
+                              className="h-12 w-12 rounded border object-cover"
+                              loading="lazy"
+                              data-testid="mockup-history-preview"
+                            />
+                          </button>
                         ) : (
                           <div className="flex h-12 w-12 items-center justify-center rounded bg-muted">
                             <Image className="h-5 w-5 text-muted-foreground" />
                           </div>
                         )}
+                        {m.layout_url && <Badge variant="outline">Ficha</Badge>}
                       </TableCell>
                       <TableCell>
                         <div>
@@ -394,6 +423,7 @@ export default function MockupHistoryPage() {
                     variant="outline"
                     size="sm"
                     disabled={page <= 1}
+                    aria-label="Página anterior"
                     onClick={() => setPage((p) => p - 1)}
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -402,6 +432,7 @@ export default function MockupHistoryPage() {
                     variant="outline"
                     size="sm"
                     disabled={page >= totalPages}
+                    aria-label="Próxima página"
                     onClick={() => setPage((p) => p + 1)}
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -411,6 +442,7 @@ export default function MockupHistoryPage() {
             )}
           </CardContent>
         </Card>
+        {preview && <MockupHistoryPreview mockup={preview} onClose={() => setPreview(null)} />}
         <AlertDialog
           open={pendingDeleteId !== null}
           onOpenChange={(open) => {
