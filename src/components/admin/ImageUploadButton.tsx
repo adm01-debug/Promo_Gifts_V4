@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Loader2, Upload, X, Image as ImageIcon } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { validarImagem } from '@/lib/security/file-validation';
+import { validateFile } from '@/lib/security/file-validation';
 
 import { logger } from '@/lib/logger';
 import { invokeEdge } from '@/lib/edge/safeInvokeCall';
@@ -39,12 +39,14 @@ export function ImageUploadButton({
     if (!file) return;
 
     // 🛡️ Camada de Segurança V2.0: Validação de integridade e tipo real
-    const { valid, error: erroArquivo } = await validarImagem(file, 5, {
+    const validation = await validateFile(file, {
+      maxSizeMb: 5,
       allowedExtensions: ['.jpg', '.jpeg', '.png', '.webp'],
       allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     });
-    if (!valid) {
-      toast.error(erroArquivo || 'Arquivo inválido');
+
+    if (!validation.valid) {
+      toast.error(validation.error || 'Arquivo inválido');
       return;
     }
 

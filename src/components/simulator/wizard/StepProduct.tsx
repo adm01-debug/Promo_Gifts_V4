@@ -17,7 +17,7 @@ import { useExternalProductSearch } from '@/hooks/simulation';
 import type { UseSimulatorWizardReturn } from '@/hooks/simulator/useSimulatorWizard';
 import { ProductColorGrid } from './ProductColorGrid';
 import { useWizardDrafts } from '@/hooks/simulator/useWizardDrafts';
-import { formatCurrency, formatProductPrice } from '@/lib/format';
+import { formatCurrency } from '@/lib/format';
 
 interface StepProductProps {
   wizard: UseSimulatorWizardReturn;
@@ -321,7 +321,7 @@ export function StepProduct({ wizard }: StepProductProps) {
                         {/* Price & Check */}
                         <div className="shrink-0 text-right">
                           <p className="text-base font-bold text-primary">
-                            {formatProductPrice(product.price)}
+                            {formatCurrency(product.price)}
                           </p>
                           {isSelected && (
                             <div className="ml-auto mt-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary">
