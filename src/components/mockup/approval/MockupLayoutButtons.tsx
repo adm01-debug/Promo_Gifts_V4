@@ -11,13 +11,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { toast } from 'sonner';
 import { detectProductBounds } from '@/lib/product-bounds-detector';
 import { cmParaPx } from '@/lib/mockup-geometry';
+import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 import { MockupApprovalPreview } from './MockupApprovalPreview';
 import type { MockupApprovalData } from '@/types/mockup-approval';
 import type { MockupClient } from '@/components/mockup/MockupConfigPanel';
 import type { DetectedColor } from '@/hooks/simulation';
 
 import { logger } from '@/lib/logger';
-import { isRealProductPhoto, NO_REAL_PHOTO_MESSAGE } from '@/components/mockup/mockupVariantPhotos';
 interface MockupLayoutButtonsProps {
   /** The AI-generated mockup URL */
   generatedMockup: string | null;

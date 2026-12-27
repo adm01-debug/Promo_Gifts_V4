@@ -17,7 +17,7 @@ const area = {
 };
 
 describe('assistente de mockup pelo teclado', () => {
-  it('a área é escolhida pelo nome, e Enter em "Remover logo" remove o logo', async () => {
+  it('a área é escolhida com Enter, e Enter em "Remover logo" remove o logo', async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     const onLogoRemove = vi.fn();
@@ -35,7 +35,7 @@ describe('assistente de mockup pelo teclado', () => {
         onRemove={vi.fn()}
       />,
     );
-    screen.getByRole('button', { name: /^Frente/ }).focus();
+    screen.getByTestId('mockup-area-card-a1').focus();
     await user.keyboard('{Enter}');
     expect(onSelect).toHaveBeenCalledTimes(1);
 

@@ -87,7 +87,18 @@ export const AreaCard = memo(
             : 'border-border/30 hover:border-primary/40 hover:bg-muted/50',
         )}
         onClick={onSelect}
+        role="button"
+        tabIndex={0}
         data-testid={`mockup-area-card-${area.id}`}
+        aria-pressed={isActive}
+        onKeyDown={(e) => {
+          // Enter nos botões de dentro (ex.: "Remover logo") é deles, não do card.
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect();
+          }
+        }}
       >
         {/* Step number */}
         <div
@@ -104,16 +115,7 @@ export const AreaCard = memo(
         {/* Area name */}
         <div className="min-w-0 flex-1">
           {isReadOnly ? (
-            // Controle de seleção próprio: o card tem botões dentro e não pode ser um botão.
-            <button
-              type="button"
-              aria-pressed={isActive}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect();
-              }}
-              className="block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
+            <>
               <span className={cn('block truncate text-sm', isActive && 'font-medium')}>
                 {area.name}
               </span>
@@ -140,7 +142,7 @@ export const AreaCard = memo(
                   {area.isCurved ? <> · curvo</> : null}
                 </span>
               )}
-            </button>
+            </>
           ) : (
             <Input
               value={area.name}
@@ -149,7 +151,6 @@ export const AreaCard = memo(
                 onNameChange(e.target.value);
               }}
               onClick={(e) => e.stopPropagation()}
-              onFocus={onSelect}
               className={cn(
                 'h-7 border-0 bg-transparent p-0 text-sm focus-visible:ring-0',
                 isActive && 'font-medium',
