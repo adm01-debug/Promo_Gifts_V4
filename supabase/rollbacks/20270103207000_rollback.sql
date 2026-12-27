@@ -187,12 +187,51 @@ begin
 end;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.fn_audit_discount_approval()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE v_event text; v_actor_role text;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    v_event := 'requested'; v_actor_role := 'seller';
+    INSERT INTO public.discount_approval_audit(request_id, quote_id, actor_id, actor_role, event, requested_discount_percent, max_allowed_percent, seller_notes)
+    VALUES (NEW.id, NEW.quote_id, NEW.seller_id, v_actor_role, v_event, NEW.requested_discount_percent, NEW.max_allowed_percent, NEW.seller_notes);
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.status IS DISTINCT FROM OLD.status THEN
+    IF NEW.status IN ('approved','rejected','expired') THEN  -- somente status terminais aceitos pelo CHECK de discount_approval_requests
+      v_event := NEW.status;
+      v_actor_role := CASE
+        WHEN NEW.admin_id IS NOT NULL AND public.has_role(NEW.admin_id, 'supervisor'::app_role) THEN 'supervisor'
+        WHEN NEW.admin_id IS NOT NULL THEN 'admin' ELSE 'system' END;
+      INSERT INTO public.discount_approval_audit(request_id, quote_id, actor_id, actor_role, event, requested_discount_percent, max_allowed_percent, admin_notes, seller_notes)
+      VALUES (NEW.id, NEW.quote_id, NEW.admin_id, v_actor_role, v_event, NEW.requested_discount_percent, NEW.max_allowed_percent, NEW.admin_notes, NEW.seller_notes);
+    END IF;
+  END IF;
+  RETURN NEW;
+END; $function$;
+
+-- a regra antiga volta; se ja houver decisao de coordenador, vale so para registro novo (nada e apagado)
+alter table public.discount_approval_audit drop constraint if exists discount_approval_audit_actor_role_check;
+alter table public.discount_approval_audit add constraint discount_approval_audit_actor_role_check
+  check (actor_role = any (array['seller'::text, 'admin'::text, 'supervisor'::text, 'system'::text])) not valid;
+do $$
+begin
+  if not exists (select 1 from public.discount_approval_audit where actor_role = 'coordenador') then
+    alter table public.discount_approval_audit validate constraint discount_approval_audit_actor_role_check;
+  end if;
+end $$;
+
 drop policy if exists coordenador_le on public.quotes;
 drop policy if exists coordenador_le on public.quote_items;
 drop policy if exists coordenador_le on public.quote_versions;
 drop policy if exists coordenador_le on public.quote_history;
 drop policy if exists coordenador_le on public.discount_approval_requests;
 drop policy if exists coordenador_le on public.quote_item_personalizations;
+drop policy if exists coordenador_le on public.discount_approval_audit;
 drop function if exists public.quote_vendedores();
 drop function if exists public.quote_trocar_vendedor(uuid, uuid);
 drop function if exists public.coordenador_ve_orcamento(uuid);
