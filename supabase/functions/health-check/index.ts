@@ -212,8 +212,16 @@ Deno.serve(async (req) => {
 
   log.info(snap.status === "healthy" ? "health_ok" : "health_degraded", responseBody);
 
+  // Endpoint público: a mensagem do banco fica só no log acima.
+  const checks = Object.fromEntries(
+    Object.entries(snap.results).map(([name, r]) => [
+      name,
+      r.error && r.status !== "skipped" ? { ...r, error: "check_failed" } : r,
+    ]),
+  );
+
   return log.respond(
-    new Response(JSON.stringify(responseBody), {
+    new Response(JSON.stringify({ ...responseBody, checks }), {
       status: snap.status === "unhealthy" ? 503 : 200,
       headers: corsHeaders,
     }),

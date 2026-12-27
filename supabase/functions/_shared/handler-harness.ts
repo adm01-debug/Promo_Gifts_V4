@@ -32,7 +32,7 @@ export async function loadHandler(
     calls.push(call);
     const out = route(call);
     if (out instanceof Response) return out;
-    return new Response(JSON.stringify(out ?? []), {
+    return new Response(JSON.stringify(out === undefined ? [] : out), {
       headers: { 'Content-Type': 'application/json' },
     });
   };

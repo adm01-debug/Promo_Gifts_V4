@@ -91,7 +91,12 @@ export function reportServerError(input: ServerError): void {
       reported.add(input.requestId);
     }
     const { error } = input;
-    const detail = error instanceof Error ? `${error.name}: ${error.message}` : error;
+    // Erro do PostgREST é objeto simples: vale a `message` dele.
+    const detail = error instanceof Error
+      ? `${error.name}: ${error.message}`
+      : typeof error === 'object' && error && 'message' in error
+        ? error.message
+        : error;
     const pending = send(dsn, {
       logger: input.fn,
       level: 'error',
