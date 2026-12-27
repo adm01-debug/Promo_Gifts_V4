@@ -14,6 +14,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // react-router-dom exports `Router` as a component value, not a type. Derive the
 // data-router type from the factory's return instead.
 type Router = ReturnType<typeof createMemoryRouter>;
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { SidebarReorganized } from '../../SidebarReorganized';
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -47,7 +48,9 @@ function setupRouter(initialEntries: string[], initialIndex = 0): Router {
   );
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
+      <TooltipProvider>
+        <RouterProvider router={router} />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
   return router;

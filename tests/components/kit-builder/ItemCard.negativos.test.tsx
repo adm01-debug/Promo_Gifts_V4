@@ -1,6 +1,7 @@
 /** Cartão de item do kit: o que não cabe não entra, incerteza fica à vista e favoritar não adiciona. */
 import { fireEvent, render, screen } from '../../test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { ItemCard } from '@/components/kit-builder/ItemCard';
 import { useFavoritesStore } from '@/stores/useFavoritesStore';
 import type { CompatibilityResult, KitItem } from '@/lib/kit-builder';
@@ -26,14 +27,16 @@ function montar(
 ) {
   const onAdd = vi.fn();
   render(
-    <ItemCard
-      item={{ ...base, ...extra, compatibility }}
-      isSelected={false}
-      boxSelected
-      view={view}
-      onAdd={onAdd}
-      onRemove={vi.fn()}
-    />,
+    <TooltipProvider>
+      <ItemCard
+        item={{ ...base, ...extra, compatibility }}
+        isSelected={false}
+        boxSelected
+        view={view}
+        onAdd={onAdd}
+        onRemove={vi.fn()}
+      />
+    </TooltipProvider>,
   );
   return onAdd;
 }

@@ -166,7 +166,10 @@ describe('dinheiro do orçamento entre gravação, tela e PDFs', () => {
       'org',
       totals,
     );
-    fetchQuote.mockResolvedValue({ ...gravado, id: 'q1', items });
+    // Ao inserir os itens o banco grava o desconto em reais, também quando é percentual
+    // (trg_quotes_recalc_from_items): é essa linha que a tela lê.
+    const linha = { ...gravado, discount_amount: totals.discountAmount };
+    fetchQuote.mockResolvedValue({ ...linha, id: 'q1', items });
     const { result } = renderHook(() => useQuoteViewData('q1'));
     await waitFor(() => expect(result.current.proposalData).not.toBeNull());
     const data = result.current.proposalData!;
@@ -176,8 +179,8 @@ describe('dinheiro do orçamento entre gravação, tela e PDFs', () => {
     const tela = render(
       <QuoteTotalsSummary
         items={applyNegotiationMarkup(items, quote.negotiation_markup_percent)}
-        discountPercent={gravado.discount_percent ?? 0}
-        discountAmount={gravado.discount_amount ?? 0}
+        discountPercent={linha.discount_percent ?? 0}
+        discountAmount={linha.discount_amount ?? 0}
         shippingType={gravado.shipping_type ?? undefined}
         shippingCost={gravado.shipping_cost ?? 0}
       />,

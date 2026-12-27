@@ -11,18 +11,54 @@ import type React from 'react';
 
 // Cada dependência é mockada pelo caminho que o hook realmente importa. Mockar o barrel
 // @/hooks/products não interceptava nada e o worker estourava de memória.
-const vazio = () => ({ data: undefined, isLoading: false });
-const porFiltro = () => ({ productIds: [], hasFilter: false, isLoading: false });
+// Referências estáveis: objeto novo a cada render faria os efeitos do hook rodarem sem parar.
+const { vazio, porFiltro, mapa, lista, catalogo, busca, difusa, produtos, favorito } = vi.hoisted(
+  () => {
+    const semDados = { data: undefined, isLoading: false };
+    const semFiltro = { productIds: [], hasFilter: false, isLoading: false };
+    const comMapa = { data: new Map() };
+    const comLista = { data: [] };
+    const paginas = {
+      data: { pages: [{ products: [], totalEstimate: 0 }] },
+      isLoading: false,
+      isFetching: false,
+      isFetchingNextPage: false,
+      hasNextPage: false,
+      fetchNextPage: () => undefined,
+      refetch: () => undefined,
+    };
+    const nada = () => undefined;
+    const historico = {
+      suggestions: [],
+      quickSuggestions: [],
+      history: [],
+      addToHistory: nada,
+      clearHistory: nada,
+    };
+    const semBusca = { results: [], hasSearch: false };
+    const contexto = { products: [], registerProducts: nada, getProductById: nada };
+    const atalho = { handleFavoriteClick: nada, defaultList: null, addToList: nada };
+    return {
+      busca: () => historico,
+      difusa: () => semBusca,
+      produtos: () => contexto,
+      favorito: () => atalho,
+      vazio: () => semDados,
+      porFiltro: () => semFiltro,
+      mapa: () => comMapa,
+      lista: () => comLista,
+      catalogo: () => paginas,
+    };
+  },
+);
 vi.mock('@/hooks/products/useCatalogRealStats', () => ({ useCatalogRealStats: () => vazio() }));
 vi.mock('@/hooks/products/useColorEnrichment', () => ({
-  useColorEnrichment: () => ({ data: new Map() }),
+  useColorEnrichment: mapa,
 }));
 vi.mock('@/hooks/products/useExternalCategoriesQuery', () => ({
-  useExternalCategoriesQuery: () => ({ data: [] }),
+  useExternalCategoriesQuery: lista,
 }));
-vi.mock('@/hooks/products/useProductFuzzySearch', () => ({
-  useProductFuzzySearch: () => ({ results: [], hasSearch: false }),
-}));
+vi.mock('@/hooks/products/useProductFuzzySearch', () => ({ useProductFuzzySearch: difusa }));
 vi.mock('@/hooks/products/useProductsByCategory', () => ({
   useProductsByCategory: () => porFiltro(),
 }));
@@ -37,65 +73,40 @@ vi.mock('@/hooks/products/useProductsBySize', () => ({ useProductsBySize: () => 
 vi.mock('@/hooks/products/useProductsByTechnique', () => ({
   useProductsByTechnique: () => porFiltro(),
 }));
-vi.mock('@/hooks/products/useProductsLightweight', () => ({
-  useProductsCatalog: () => ({
-    data: { pages: [{ products: [], totalEstimate: 0 }] },
-    isLoading: false,
-    isFetching: false,
-    isFetchingNextPage: false,
-    hasNextPage: false,
-    fetchNextPage: vi.fn(),
-    refetch: vi.fn(),
-  }),
-}));
+vi.mock('@/hooks/products/useProductsLightweight', () => ({ useProductsCatalog: catalogo }));
 vi.mock('@/hooks/products/useCatalogFullScanPrefetch', () => ({
   catalogNeedsFullScan: () => false,
   useCatalogFullScanPrefetch: () => ({}),
 }));
 vi.mock('@/hooks/products/useSupplierSalesRanking', () => ({
-  useSupplierSalesRanking: () => ({ data: new Map() }),
+  useSupplierSalesRanking: mapa,
 }));
 vi.mock('@/hooks/products/useCatalogFavoriteHandlers', () => ({
   useCatalogFavoriteHandlers: () => ({
+    favoritePicker: null,
     handleFavoriteProduct: vi.fn(),
-    handleToggleFavorite: vi.fn(),
-    handleShareProduct: vi.fn(),
+    handleFavoriteAdd: vi.fn(),
+    handleFavoriteProductRef: { current: vi.fn() },
   }),
 }));
 vi.mock('@/hooks/products/useCatalogFiltering', () => ({
   useCatalogFiltering: (args: { realProducts?: unknown[] }) => args.realProducts ?? [],
 }));
 vi.mock('@/hooks/products/useCatalogPreferences', () => ({
-  useCatalogPreferences: () => ({ preferences: null, savePreferences: vi.fn() }),
+  useCatalogPreferences: () => ({ preferences: null, updatePreferences: vi.fn() }),
 }));
 vi.mock('@/hooks/products/useProductAnalytics', () => ({
-  useProductAnalytics: () => ({ trackSearch: vi.fn(), trackProductView: vi.fn() }),
+  useProductAnalytics: () => ({ trackSearch: vi.fn(), trackSort: vi.fn() }),
 }));
-vi.mock('@/contexts/ProductsContext', () => ({
-  useProductsContext: () => ({ products: [], registerProducts: vi.fn(), getProductById: vi.fn() }),
-}));
+vi.mock('@/contexts/ProductsContext', () => ({ useProductsContext: produtos }));
 vi.mock('@/hooks/common/useDebounce', () => ({ useDebounce: <T,>(value: T) => value }));
-vi.mock('@/hooks/common/useSearch', () => ({
-  useSearch: () => ({
-    suggestions: [],
-    quickSuggestions: [],
-    history: [],
-    addToHistory: vi.fn(),
-    clearHistory: vi.fn(),
-  }),
-}));
-vi.mock('@/hooks/favorites', () => ({
-  useFavoriteQuickAdd: () => ({
-    handleFavoriteClick: vi.fn(),
-    defaultList: null,
-    addToList: vi.fn(),
-  }),
-}));
+vi.mock('@/hooks/common/useSearch', () => ({ useSearch: busca }));
+vi.mock('@/hooks/favorites', () => ({ useFavoriteQuickAdd: favorito }));
 vi.mock('@/hooks/intelligence/usePromoSalesRanking', () => ({
-  usePromoSalesRanking: () => ({ data: new Map() }),
+  usePromoSalesRanking: mapa,
 }));
 vi.mock('@/hooks/intelligence/usePromoSales90dByProduct', () => ({
-  usePromoSales90dByProduct: () => ({ data: new Map() }),
+  usePromoSales90dByProduct: mapa,
 }));
 
 // Mock Supabase

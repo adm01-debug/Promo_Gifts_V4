@@ -1,6 +1,7 @@
 /** Catálogo de itens ligado ao estado real do kit: cliques repetidos não duplicam linha nem perdem unidade. */
 import { fireEvent, render, screen } from '../../test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { ItemSelector } from '@/components/kit-builder/ItemSelector';
 import { useKitBuilder } from '@/hooks/kit-builder/useKitBuilder';
 import type { KitBox, KitItem } from '@/lib/kit-builder';
@@ -85,7 +86,11 @@ describe('ItemSelector — cliques repetidos', () => {
   });
 
   it.each([false, true])('com caixa escolhida: %s', (comCaixa) => {
-    render(<Montagem comCaixa={comCaixa} />);
+    render(
+      <TooltipProvider>
+        <Montagem comCaixa={comCaixa} />
+      </TooltipProvider>,
+    );
     if (comCaixa) fireEvent.click(screen.getByRole('button', { name: 'usar caixa' }));
     const cartao = screen.getByTestId('item-option');
 
