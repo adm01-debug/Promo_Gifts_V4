@@ -6,7 +6,9 @@
 
 import { useEffect, useState } from 'react';
 import { Play, X } from 'lucide-react';
+import { StorageImage } from '@/components/common/StorageImage';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { useSignedStorageUrl } from '@/lib/storage/signed-url';
 import { cn } from '@/lib/utils';
 import {
   extractCloudflareStreamId,
@@ -79,7 +81,8 @@ export function GalleryVideoPlayer({
 
   const cloudflareId = extractCloudflareStreamId(v?.url_stream);
   const hlsUrl = v?.url_hls ?? getCloudflareHlsUrl(v?.url_stream);
-  const directUrl = v?.url_original ?? null;
+  const originalUrl = v?.url_original ?? null;
+  const directUrl = useSignedStorageUrl(originalUrl);
   const youtubeId = v?.source_youtube_id ?? null;
 
   // Fallback embed: usa source_youtube_id quando Cloudflare falha.
@@ -91,12 +94,12 @@ export function GalleryVideoPlayer({
       : `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0`
     : null;
 
+  const signedThumbnail = useSignedStorageUrl(v?.url_thumbnail);
   const posterUrl =
-    getCloudflareThumbnailUrl(v?.url_stream, { time: '1s', height: 720 }) ??
-    v?.url_thumbnail ??
-    null;
+    getCloudflareThumbnailUrl(v?.url_stream, { time: '1s', height: 720 }) ?? signedThumbnail;
 
   const playerSrc = hlsUrl ?? directUrl;
+  const isSigning = !playerSrc && Boolean(originalUrl);
   const isHls = Boolean(hlsUrl);
 
   return (
@@ -163,7 +166,7 @@ export function GalleryVideoPlayer({
               </div>
             ) : (
               <div className="flex aspect-video w-full items-center justify-center text-sm text-white/60">
-                Vídeo indisponível
+                {isSigning ? 'Carregando vídeo…' : 'Vídeo indisponível'}
               </div>
             )}
           </div>
@@ -188,7 +191,7 @@ export function GalleryVideoPlayer({
                     )}
                   >
                     {thumbnailUrl ? (
-                      <img
+                      <StorageImage
                         src={thumbnailUrl}
                         alt={pv.title || `Vídeo ${idx + 1}`}
                         className="h-full w-full object-cover"
