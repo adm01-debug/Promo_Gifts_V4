@@ -56,6 +56,10 @@ const SERVER_ONLY_ALLOWLIST = new Set([
   "hash-product-images",
   "generate-blurhashes",
   "xbz-image-uploader",
+  // Recebedores da malha de eventos: chamados por emissor servidor-a-servidor
+  // (HMAC), nunca por navegador — nao ha preflight. A autenticacao e a assinatura.
+  "eventos-inbox",
+  "eventos-despachante",
   // Tombstone (410 Gone) — decommissioned in PR #1837; no browser should call it.
   "mcp-query",
 ]);
