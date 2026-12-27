@@ -109,3 +109,25 @@ export function useKitStepUrl({
     location.state,
   ]);
 }
+
+/**
+ * "Novo kit" não pode continuar apontando para o kit, o modelo ou o produto da
+ * URL. Mantém a chave do editor, para não remontar a tela.
+ */
+export function useKitUrlCleanup() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  return () => {
+    const next = new URLSearchParams(searchParams);
+    for (const key of ['kit', 'origin', 'product', 'template']) next.delete(key);
+    if (next.toString() === searchParams.toString()) return;
+    const state: unknown = location.state;
+    setSearchParams(next, {
+      replace: true,
+      state: {
+        ...(typeof state === 'object' ? state : null),
+        [KIT_EDITOR_KEY_STATE]: readKitEditorKey(state) ?? location.key,
+      },
+    });
+  };
+}

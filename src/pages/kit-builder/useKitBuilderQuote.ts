@@ -141,6 +141,24 @@ function artworkRefs(config: { artworkUrl?: string; generatedMockupUrl?: string 
   );
 }
 
+/** Comentário do orçamento: só a equipe vê, e não entra na proposta. */
+async function copyInternalNote(quoteId: string, userId: string, note: string) {
+  // Nunca lança: o orçamento já existe, e repetir a criação o duplicaria.
+  try {
+    const { error } = await supabase.from('quote_comments').insert({
+      quote_id: quoteId,
+      user_id: userId,
+      content: `Observação interna do kit: ${note}`,
+    });
+    if (error) throw error;
+  } catch (error) {
+    logger.warn('[Kit Quote] Internal note was not copied:', error);
+    toast.warning(
+      'O orçamento foi criado, mas a observação interna não foi copiada para os comentários. Ela continua salva no kit.',
+    );
+  }
+}
+
 export function useKitBuilderQuote() {
   const { user, isSupervisorOrAbove } = useAuth();
   const navigate = useNavigate();
@@ -174,9 +192,8 @@ export function useKitBuilderQuote() {
       const kitMetadataNote = kitState.identity?.tag
         ? `[${kitState.identity.tag}] ${kitLabel}`
         : kitLabel;
-      const kitObservationNote = kitState.notes?.trim()
-        ? `${kitMetadataNote} — Obs.: ${kitState.notes.trim()}`
-        : kitMetadataNote;
+      // Recado da equipe: nunca vai em `notes`, que sai na proposta do cliente.
+      const internalNote = kitState.notes?.trim();
 
       const boxRef = kitState.box;
       const itemsRef = kitState.items;
@@ -213,8 +230,7 @@ export function useKitBuilderQuote() {
         discount_amount: discount?.amount ?? 0,
         total: discount?.total ?? pricing.total,
         negotiation_markup_percent: 0,
-        notes: `Kit: ${kitObservationNote}`,
-        // internal_notes removido: campo descontinuado na UI.
+        notes: `Kit: ${kitMetadataNote}`,
         tags: {
           source: 'kit-builder',
           kit_name: kitLabel,
@@ -459,11 +475,12 @@ export function useKitBuilderQuote() {
 
       retryableRequestRef.current = null;
       clearRetryReceipt(operation.fingerprint);
+      if (internalNote) await copyInternalNote(quote.id, user.id, internalNote);
       toast.success(`Orçamento criado com sucesso!`);
       // O payload grava cliente vazio quando nenhum cliente foi escolhido (a
       // lista e o PDF já tratam o vazio). Sem este aviso no momento do
       // salvamento, o vendedor só descobre depois, na lista.
-      if (!client.client_name?.trim()) {
+      if (!client.client_name?.trim() && !client.client_id) {
         toast.warning(
           'Orçamento salvo sem cliente definido. Edite o orçamento para associar um cliente.',
         );

@@ -183,13 +183,14 @@ export function KitSummary({
           {onNotesChange && (
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Observações</CardTitle>
+                <CardTitle className="text-base">Observação interna</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1">
                 <Textarea
                   value={notes}
                   maxLength={NOTES_MAX_LENGTH}
-                  placeholder="Informações adicionais para o time de orçamento..."
+                  aria-label="Observação interna"
+                  placeholder="Recado para a equipe: não sai na proposta do cliente."
                   onChange={(e) => onNotesChange(e.target.value.slice(0, NOTES_MAX_LENGTH))}
                 />
                 <p className="text-right text-xs text-muted-foreground">
@@ -411,6 +412,7 @@ export function KitSummary({
           }
           onSaveDraft={onSaveDraft}
           isSavingDraft={isSavingDraft}
+          isFreightLoading={freightPlan.isLoading}
         />
       </div>
     </div>

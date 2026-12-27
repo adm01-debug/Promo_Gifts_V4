@@ -12,24 +12,13 @@ import {
   Redo2,
   Check,
   Sparkles,
-  Package,
-  Gift,
-  Heart,
-  Star,
-  Crown,
-  Briefcase,
-  Coffee,
-  Laptop,
-  Leaf,
-  Trophy,
-  Users,
   AlertTriangle,
-  type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { KitCollaborationDialog } from '@/components/kit-builder/KitCollaborationDialog';
 import { Button } from '@/components/ui/button';
+import { getKitTemplateIcon } from '@/components/kit-library/kit-template-icons';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -80,22 +69,6 @@ const STEP_LABELS: Record<KitBuilderStep, string> = {
   summary: 'Resumo',
 };
 
-/** Lookup estático dos ícones do PRESET_ICONS — evita namespace import. */
-const ICON_MAP: Record<string, LucideIcon | undefined> = {
-  Package,
-  Gift,
-  Heart,
-  Star,
-  Crown,
-  Sparkles,
-  Briefcase,
-  Coffee,
-  Laptop,
-  Leaf,
-  Trophy,
-  Users,
-};
-
 interface KitBuilderHeaderProps {
   kitName: string;
   onKitNameChange: (name: string) => void;
@@ -106,11 +79,13 @@ interface KitBuilderHeaderProps {
   autoSaveError?: string | null;
   /**
    * True when the last autosave failed with a PostgreSQL serialization
-   * conflict (another user saved the same kit first). The retry replays the
-   * pending snapshot against the revision the database now holds.
+   * conflict (another user saved the same kit first). Reenviar repetiria o
+   * conflito: o caminho é recarregar o kit.
    */
   isConflictError?: boolean;
   onRetryAutoSave?: () => Promise<void> | void;
+  /** Recarrega o kit na versão que o banco tem (conflito de edição). */
+  onReloadKit?: () => void;
   hasContent: boolean;
   isExistingKit: boolean;
   canUndo: boolean;
@@ -154,6 +129,7 @@ export function KitBuilderHeader({
   autoSaveError,
   isConflictError = false,
   onRetryAutoSave,
+  onReloadKit,
   hasContent,
   isExistingKit,
   canUndo,
@@ -185,7 +161,7 @@ export function KitBuilderHeader({
 
   const identityColor = identity?.color || '#3B82F6';
   const identityIconName = identity?.icon || 'Package';
-  const IdentityIcon = ICON_MAP[identityIconName] ?? Package;
+  const IdentityIcon = getKitTemplateIcon(identityIconName);
 
   return (
     <header className="sticky top-0 z-30 border-b bg-card/80 backdrop-blur-md">
@@ -291,7 +267,8 @@ export function KitBuilderHeader({
                   size="sm"
                   className="h-5 gap-1 border-warning/40 px-1.5 text-[10px] text-warning hover:text-warning"
                   onClick={() => {
-                    onRetryAutoSave?.();
+                    if (isConflictError) onReloadKit?.();
+                    else onRetryAutoSave?.();
                   }}
                   title={
                     isConflictError
@@ -300,7 +277,7 @@ export function KitBuilderHeader({
                   }
                   aria-label={
                     isConflictError
-                      ? 'Conflito de edição: tentar salvar novamente'
+                      ? 'Conflito de edição: recarregar o kit'
                       : 'Rascunho não salvo: tentar salvar novamente'
                   }
                   data-testid={
@@ -309,7 +286,8 @@ export function KitBuilderHeader({
                 >
                   {isConflictError ? (
                     <>
-                      <AlertTriangle className="h-2.5 w-2.5" /> Conflito de edição — tentar novamente
+                      <AlertTriangle className="h-2.5 w-2.5" /> Conflito de edição — recarregar o
+                      kit
                     </>
                   ) : (
                     <>

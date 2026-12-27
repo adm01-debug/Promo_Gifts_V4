@@ -11,7 +11,8 @@ type StockData = Parameters<typeof evaluateKitStock>[0];
  * `stock` ficaria `undefined` (lido como "carregando") para sempre.
  */
 export function applyItemStock(items: KitItem[], data: StockData, errored: boolean): KitItem[] {
-  if (errored) {
+  // Recarga que falha mantém o que já estava na tela.
+  if (errored && !data) {
     logger.warn('[KitBuilder] Estoque desconhecido: a consulta falhou', {
       product_count: items.length,
     });
