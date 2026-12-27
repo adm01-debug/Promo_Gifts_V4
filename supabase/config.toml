@@ -177,6 +177,7 @@ verify_jwt = true
 verify_jwt = true
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Barramento de eventos do ecossistema (kit promo-tarefas).
 # eventos-inbox nao usa JWT: recusa qualquer POST sem assinatura HMAC valida
 # (PROMO_EVENTOS_WEBHOOK_SECRETS).
@@ -193,3 +194,9 @@ verify_jwt = false
 >>>>>>> origin/claude/feat-barramento-orcamento-enviado-261221-1430
 [functions.eventos-despachante]
 verify_jwt = false
+=======
+# Barramento de eventos do ecossistema (kit promo-tarefas). A entrada nao usa JWT:
+# recusa qualquer POST sem assinatura HMAC valida (PROMO_EVENTOS_WEBHOOK_SECRETS).
+[functions.eventos-inbox]
+verify_jwt = false
+>>>>>>> origin/claude/feat-bootstrap-idempotente-261216-1900

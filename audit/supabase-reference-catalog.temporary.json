@@ -337,11 +337,17 @@
     "create_quote_transactional",
     "e2e_cleanup_check_rate_limit",
     "ensure_default_favorite_list",
+<<<<<<< HEAD
     "eventos_cron_valido",
     "eventos_finalizar",
     "eventos_receber",
     "eventos_reservar_lote",
     "eventos_segredo_destino",
+=======
+    "eventos_finalizar",
+    "eventos_receber",
+    "eventos_reservar_lote",
+>>>>>>> origin/claude/feat-bootstrap-idempotente-261216-1900
     "execute_role_migration_batch",
     "expert_chat_send_message",
     "extract_product_material",
