@@ -2,7 +2,7 @@ import { assert } from 'jsr:@std/assert@1';
 import { SendTransactionalEmailSchemas } from '../_shared/contracts/schemas/send-transactional-email.ts';
 
 Deno.test('orçamento não sai por link público: o evento antigo é recusado', () => {
-  const recusado = Object.values(SendTransactionalEmailSchemas).every(
+  const recusado = Object.values(SendTransactionalEmailSchemas.versions).every(
     (schema) =>
       !schema.safeParse({
         event_type: 'quote_approval_link',
