@@ -21,7 +21,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, XCircle, ShieldAlert } from 'lucide-react';
 import { DiscountApprovalAuditTrail } from './DiscountApprovalAuditTrail';
-import { DiscountMarginAlert } from './DiscountMarginAlert';
 import {
   DiscountApprovalFilterBar,
   EMPTY_FILTERS,
@@ -264,7 +263,6 @@ export function DiscountApprovalQueue() {
                 {req.seller_notes && (
                   <p className="rounded bg-muted/40 p-2 text-sm">📝 {req.seller_notes}</p>
                 )}
-                {req.status === 'pending' && <DiscountMarginAlert quoteId={quoteId} />}
                 <Textarea
                   placeholder="Notas (opcional)"
                   value={notes[req.id] ?? ''}
