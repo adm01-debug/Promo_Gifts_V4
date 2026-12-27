@@ -4,7 +4,8 @@
 --
 -- 1) Compras: v_compras_catalogo mostrava, na linha de cada cor, o identificador do produto no lugar do da variante. Na XBZ isso
 --    atinge 9.623 das 14.245 linhas, e e por esse numero que o Supply poe a peca no carrinho do fornecedor. Conferido com o
---    retorno do fornecedor: o da variante casa com a referencia da cor.
+--    retorno do fornecedor: o da variante casa com a referencia da cor. A cor sem identificador proprio fica sem nenhum, em vez
+--    de mostrar o de outra (37 linhas hoje, todas sem estoque): o carrinho do Supply nao aceita linha sem ele.
 -- 2) Previsao de ruptura: contava como futura a que ja aconteceu (5.041 de 7.978 em 30 dias), e dava por resolvida com qualquer
 --    entrega, mesmo de uma peca.
 -- 3) Mensagens com acento quebrado em fn_revoke_sessions_on_deactivate.
@@ -27,7 +28,9 @@ SELECT p.id AS pim_product_id,
     s.code AS supplier_code,
     s.name AS supplier_name,
     COALESCE(v.supplier_sku, p.supplier_reference) AS supplier_reference,
-    COALESCE(v.supplier_external_id, p.supplier_external_id) AS supplier_external_id,
+    COALESCE(v.supplier_external_id, CASE WHEN NOT EXISTS (
+        SELECT 1 FROM product_variants o WHERE o.product_id = p.id AND o.supplier_external_id = p.supplier_external_id AND o.id <> v.id
+      ) THEN p.supplier_external_id END) AS supplier_external_id,
     (c_.cost_price)::numeric(10,2) AS cost_price,
     p.sale_price,
     p.suggested_price,
