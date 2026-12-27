@@ -2,6 +2,7 @@ import { MessageSquare } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SaveAsTemplateButton } from '@/components/quotes/SaveAsTemplateButton';
+import { baseUnitPrice } from '@/lib/engraving-supply/item';
 import type { QuoteItem } from '@/hooks/quotes/quoteTypes';
 import type { QuoteTemplateItem } from '@/hooks/quotes/useQuoteTemplates';
 
@@ -16,7 +17,8 @@ export function toTemplateItems(items: QuoteItem[]): QuoteTemplateItem[] {
     productName: item.product_name,
     productImageUrl: item.product_image_url,
     quantity: item.quantity,
-    unitPrice: item.unit_price,
+    // O modelo não guarda a origem da gravação: vai o preço sem o acréscimo.
+    unitPrice: baseUnitPrice(item),
     colorName: item.color_name,
     colorHex: item.color_hex,
     personalizations: item.personalizations?.map((p) => ({
