@@ -13,7 +13,7 @@ import { dbInvokeSingle } from '@/lib/db/postgrest';
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { FREIGHT_QUERY_KEYS } from '@/hooks/freight/keys';
+import { invalidateProductCaches } from '@/hooks/products/productCacheInvalidation';
 import {
   fetchPromobrindProductById,
   getProductImageUrl,
@@ -480,7 +480,7 @@ export default function AdminProductFormPage() {
         }
 
         // Medidas em cache (plano de volumes do orçamento) ficariam velhas por até 5 min.
-        void queryClient.invalidateQueries({ queryKey: FREIGHT_QUERY_KEYS.productMeasuresAll });
+        invalidateProductCaches(queryClient);
         toast.success('Produto atualizado com sucesso');
         const refreshed = await fetchPromobrindProductById(product.id);
         // a view v_products_public não traz ships_separately: mantém o valor salvo
@@ -506,7 +506,7 @@ export default function AdminProductFormPage() {
           );
         }
 
-        void queryClient.invalidateQueries({ queryKey: FREIGHT_QUERY_KEYS.productMeasuresAll });
+        invalidateProductCaches(queryClient);
         if (newProduct) {
           await logAction({
             action: 'INSERT',

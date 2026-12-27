@@ -16,7 +16,9 @@
  *   BUG-29: comentário no useEffect inicial com [] documenta a intencionalidade
  */
 import { dbInvokeSingle } from '@/lib/db/postgrest';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useContext, useMemo, useRef } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
+import { invalidateProductCaches } from '@/hooks/products/productCacheInvalidation';
 import { useNavigate } from 'react-router-dom';
 import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
@@ -141,6 +143,8 @@ function extractVideoUrl(videos: unknown): string | null {
 }
 
 export function useProductsManager() {
+  // Contexto direto: o hook também roda sem provider (testes).
+  const queryClient = useContext(QueryClientContext);
   const navigate = useNavigate();
   const [salva] = useState(lerLista);
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -434,6 +438,7 @@ export function useProductsManager() {
           );
         }
         setSelectedIds(new Set());
+        if (queryClient && succeeded > 0) invalidateProductCaches(queryClient);
         fetchProducts(currentPage, pageSize, searchTerm);
       } catch (error: unknown) {
         logger.error('Bulk update error:', error);
@@ -442,7 +447,7 @@ export function useProductsManager() {
         setIsBulkUpdating(false);
       }
     },
-    [selectedIds, currentPage, pageSize, searchTerm, fetchProducts],
+    [selectedIds, currentPage, pageSize, searchTerm, fetchProducts, queryClient],
   );
 
   const stats = useProductKpis(products, searchTerm, advancedFilters);
