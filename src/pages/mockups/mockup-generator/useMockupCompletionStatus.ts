@@ -14,12 +14,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { useMockupGenerator } from '@/hooks/mockup';
-import type { MockupCompletionStatus } from '@/components/mockup/MockupCompletionStates';
+import type {
+  MockupCompletionState,
+  MockupCompletionStatus,
+} from '@/components/mockup/MockupCompletionStates';
 import { usePreservedMockupResult } from '@/components/mockup/usePreservedMockupResult';
 
 type MockupGeneratorState = ReturnType<typeof useMockupGenerator>;
 
 export function useMockupCompletionStatus(mg: MockupGeneratorState): {
+  projectSave: MockupCompletionState;
   projectSaveStatus: MockupCompletionStatus;
   handleLayoutCaptured: () => void;
   handleLayoutFailed: (recordId: string) => void;
@@ -33,6 +37,9 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
     setLastSavedRecordId,
     setLastSavedMockupUrl,
     fetchHistory,
+    saveFailure,
+    recordSave,
+    saveMockupToHistory,
   } = mg;
   // A MESMA identidade que o card exibe (mesmas entradas, mesmo resultado).
   const { displayedMockup } = usePreservedMockupResult({
@@ -92,8 +99,36 @@ export function useMockupCompletionStatus(mg: MockupGeneratorState): {
     [setLastSavedRecordId, setLastSavedMockupUrl],
   );
 
-  const projectSaveStatus: MockupCompletionStatus =
-    !!displayedMockup && savedMockupUrl === displayedMockup ? 'done' : 'idle';
+  const [isRetryingSave, setIsRetryingSave] = useState(false);
+  const retryProjectSave = useCallback(async () => {
+    if (!saveFailure || isRetryingSave) return;
+    setIsRetryingSave(true);
+    try {
+      const { url, area } = saveFailure;
+      const recordId = await saveMockupToHistory(url, area);
+      recordSave(url, area, recordId);
+      if (recordId) fetchHistory();
+    } finally {
+      setIsRetryingSave(false);
+    }
+  }, [saveFailure, isRetryingSave, saveMockupToHistory, recordSave, fetchHistory]);
 
-  return { projectSaveStatus, handleLayoutCaptured, handleLayoutFailed };
+  const projectSave = ((): MockupCompletionState => {
+    if (!displayedMockup) return { status: 'idle' };
+    if (savedMockupUrl === displayedMockup) return { status: 'done' };
+    if (saveFailure?.url !== displayedMockup) return { status: 'idle' };
+    if (isRetryingSave) return { status: 'running' };
+    return {
+      status: 'error',
+      error: 'A imagem está pronta, mas não entrou no histórico.',
+      onRetry: () => void retryProjectSave(),
+    };
+  })();
+
+  return {
+    projectSave,
+    projectSaveStatus: projectSave.status,
+    handleLayoutCaptured,
+    handleLayoutFailed,
+  };
 }

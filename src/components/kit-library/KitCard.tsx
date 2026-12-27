@@ -64,6 +64,10 @@ interface Props {
   /** Abre o diálogo do link público (`/kit/:token`). Só em variant="mine". */
   onShare?: () => void;
   onUseTemplate?: () => void;
+  /** Kit de um colega: não oferece excluir. */
+  shared?: boolean;
+  /** Kit de um colega com permissão só de ver: não oferece abrir para editar. */
+  readOnly?: boolean;
   isBusy?: boolean;
 
   /** Seleção múltipla para comparar kits lado a lado. */
@@ -83,6 +87,8 @@ export function KitCard({
   onToggleArchive,
   onShare,
   onUseTemplate,
+  shared,
+  readOnly,
   isBusy,
   selectable,
   selected,
@@ -277,15 +283,17 @@ export function KitCard({
           <div className="flex items-center gap-1">
             {variant === 'mine' ? (
               <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="gap-1 text-primary hover:text-primary"
-                  onClick={onEdit}
-                >
-                  {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
+                {!readOnly && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1 text-primary hover:text-primary"
+                    onClick={onEdit}
+                  >
+                    {data.isDraft ? 'Continuar edição' : 'Abrir kit'}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                )}
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -337,15 +345,17 @@ export function KitCard({
                     )}
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive"
-                  onClick={onDelete}
-                  aria-label="Excluir"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {!shared && !readOnly && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-destructive hover:text-destructive"
+                    onClick={onDelete}
+                    aria-label="Excluir"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </>
             ) : (
               <Button size="sm" onClick={onUseTemplate} disabled={isBusy} className="gap-1">

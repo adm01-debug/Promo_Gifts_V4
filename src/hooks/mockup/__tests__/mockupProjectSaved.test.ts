@@ -253,3 +253,48 @@ describe('ficha de aprovação que falha: avisa o vendedor e libera o pedido', (
     );
   });
 });
+
+describe('useMockupCompletionStatus: gravação que falhou', () => {
+  const area = AREAS[0];
+  const falhou = (over: Record<string, unknown> = {}) =>
+    generatorState({
+      lastSavedRecordId: null,
+      lastSavedMockupUrl: null,
+      saveFailure: { url: 'u1', area },
+      recordSave: vi.fn(),
+      saveMockupToHistory: vi.fn().mockResolvedValue('rec-novo'),
+      ...over,
+    });
+
+  it('mostra o erro da imagem exibida e repete só a gravação', async () => {
+    const mg = falhou();
+    const { result } = statusHook(mg);
+    expect(result.current.projectSave.status).toBe('error');
+
+    await act(async () => {
+      result.current.projectSave.onRetry?.();
+    });
+
+    expect(mg.saveMockupToHistory).toHaveBeenCalledWith('u1', area);
+    expect(mg.recordSave).toHaveBeenCalledWith('u1', area, 'rec-novo');
+    expect(mg.fetchHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('repetição que falha de novo mantém o botão e não recarrega o histórico', async () => {
+    const mg = falhou({ saveMockupToHistory: vi.fn().mockResolvedValue(null) });
+    const { result } = statusHook(mg);
+
+    await act(async () => {
+      result.current.projectSave.onRetry?.();
+    });
+
+    expect(mg.recordSave).toHaveBeenCalledWith('u1', area, null);
+    expect(mg.fetchHistory).not.toHaveBeenCalled();
+    expect(result.current.projectSave.status).toBe('error');
+  });
+
+  it('falha de OUTRA imagem não marca a exibida', () => {
+    const { result } = statusHook(falhou({ saveFailure: { url: 'outra', area } }));
+    expect(result.current.projectSave.status).toBe('idle');
+  });
+});
