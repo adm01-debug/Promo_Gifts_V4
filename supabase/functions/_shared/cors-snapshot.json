@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-27T16:43:40.414Z",
-  "total": 117,
+  "generated_at": "2026-12-27T16:45:08.458Z",
+  "total": 118,
   "counts": {
-    "shared": 110,
+    "shared": 111,
     "inline": 0,
     "none": 7
   },
@@ -321,6 +321,14 @@
     },
     {
       "name": "ema-pipeline-health",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "envio-canais",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],

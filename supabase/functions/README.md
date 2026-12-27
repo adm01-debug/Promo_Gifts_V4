@@ -51,7 +51,7 @@ _Total potencialmente órfãs: **7**_
 | `verify-email`        | Verificação de email no signup público       |  77 | — (não chamada do front por design) |
 | `visual-search`       | Busca por imagem (anônima)                   | 221 |                                   1 |
 
-## 🔐 Autenticadas (qualquer user logado) (25)
+## 🔐 Autenticadas (qualquer user logado) (26)
 
 | Função                         | Propósito                                                                                                                                  |  LOC | Callers (front) |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---: | --------------: |
@@ -60,6 +60,7 @@ _Total potencialmente órfãs: **7**_
 | `comparison-ai-advisor`        | Conselheiro IA na comparação                                                                                                               |  146 |               1 |
 | `elevenlabs-scribe-token`      | Token TTS do user                                                                                                                          |   74 |               1 |
 | `elevenlabs-tts`               | TTS do user                                                                                                                                |  137 |        **0 ⚠️** |
+| `envio-canais`                 | Canais do vendedor no Zapp antes de enviar                                                                                                 |  110 |               1 |
 | `expert-chat`                  | Chat IA do user                                                                                                                            | 1302 |        **0 ⚠️** |
 | `external-db-bridge`           | Bridge para BD externo (RBAC interno)                                                                                                      | 1909 |              89 |
 | `force-global-logout`          | Logout global do próprio user                                                                                                              |  109 |               1 |
