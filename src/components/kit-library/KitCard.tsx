@@ -64,6 +64,8 @@ interface Props {
   /** Abre o diálogo do link público (`/kit/:token`). Só em variant="mine". */
   onShare?: () => void;
   onUseTemplate?: () => void;
+  /** Gera/copia o link p?blico do kit (`/kit/:token`). */
+  onShare?: () => void;
   isBusy?: boolean;
 
   /** Seleção múltipla para comparar kits lado a lado. */
@@ -83,6 +85,7 @@ export function KitCard({
   onToggleArchive,
   onShare,
   onUseTemplate,
+  onShare,
   isBusy,
   selectable,
   selected,
@@ -312,12 +315,13 @@ export function KitCard({
                           size="icon"
                           className="h-8 w-8"
                           onClick={onShare}
+                          disabled={isBusy}
                           aria-label="Compartilhar kit"
                         >
                           <Share2 className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
-                      <TooltipContent>Compartilhar kit com o cliente</TooltipContent>
+                      <TooltipContent>Compartilhar kit</TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
                 )}
