@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import type { NavGroup } from './SidebarNavGroup';
 import { cadastrosNavItems } from './cadastros-nav-items';
+import { adminHiddenItems } from './adminHiddenItems';
 
 /**
  * Grupo "Admin" do menu lateral.
@@ -367,5 +368,6 @@ export const adminGroup: NavGroup = {
       devOnly: true,
       tooltip: 'Visualize relatórios de auditoria e rastreamento de ações no sistema.',
     },
+    ...adminHiddenItems,
   ],
 };
