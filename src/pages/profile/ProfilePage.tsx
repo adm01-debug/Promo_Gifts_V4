@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
+import { DoNotDisturbCard } from '@/components/notifications/DoNotDisturbCard';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { resetPasswordSchema, type ResetPasswordFormData } from '@/lib/validations/authSchema';
@@ -199,6 +200,8 @@ export default function ProfilePage() {
         ) : (
           <ProfileDataCard />
         )}
+
+        <DoNotDisturbCard />
 
         <PasswordCard />
 
