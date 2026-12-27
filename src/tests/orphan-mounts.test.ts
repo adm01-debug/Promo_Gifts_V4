@@ -553,7 +553,6 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
     expect(mapa).toContain(
       "'/admin/conexoes/status': () => import('@/pages/admin/AdminConexoesStatusPage')",
     );
-  })
   });
 
   it('/carrinhos pré-carrega CartsListPage, não a tela de um carrinho', () => {
@@ -562,5 +561,4 @@ describe('o pre-carregamento da sidebar aponta para a tela certa', () => {
     const mapa = ler('src/lib/routePrefetch.ts');
     expect(mapa).toContain("'/carrinhos': () => import('@/pages/products/CartsListPage')");
   });
-;
 });
