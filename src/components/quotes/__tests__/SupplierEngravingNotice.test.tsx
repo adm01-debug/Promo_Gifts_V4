@@ -4,19 +4,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngravingItem } from '@/lib/engraving-supply/item';
 import { SupplierEngravingNotice } from '../SupplierEngravingNotice';
 
-const h = vi.hoisted(() => ({ fetchItem: vi.fn(), fetchRule: vi.fn() }));
+const h = vi.hoisted(() => ({ fetchItem: vi.fn(), fetchGroup: vi.fn() }));
 
 vi.mock('@/lib/engraving-supply/api', () => ({
   fetchItemEngraving: h.fetchItem,
-  fetchSupplyRule: h.fetchRule,
-  fetchTechniqueGroup: vi.fn(),
+  fetchTechniqueGroup: h.fetchGroup,
 }));
 
 const result = {
   mode: 'inclusa',
   included_text: 'Laser em 1 lado',
+  technique_groups: ['LASER'],
   supplier_lead_days: 10,
   min_quantity: 50,
+  max_engravings: 1,
+  max_colors: null,
+  max_width_cm: null,
+  max_height_cm: null,
   sale_unit_extra: 1.5,
   rule_id: 'r1',
   origem: 'fornecedor',
@@ -29,6 +33,15 @@ const item: EngravingItem = {
   engraving_source: 'fornecedor',
   engraving_rule_id: 'r1',
   engraving_sale_unit_extra: 1.5,
+  engraving_included_text: 'Laser em 1 lado',
+  engraving_terms: {
+    technique_groups: ['LASER'],
+    max_engravings: 1,
+    max_colors: null,
+    max_width_cm: null,
+    max_height_cm: null,
+    supplier_lead_days: 10,
+  },
 };
 
 function renderNotice(current: EngravingItem, onChange = vi.fn()) {
@@ -43,7 +56,7 @@ function renderNotice(current: EngravingItem, onChange = vi.fn()) {
 
 beforeEach(() => {
   h.fetchItem.mockReset().mockResolvedValue(result);
-  h.fetchRule.mockReset().mockResolvedValue(null);
+  h.fetchGroup.mockReset().mockResolvedValue('BORDADO');
 });
 
 describe('aviso de gravação do fornecedor', () => {
@@ -70,6 +83,22 @@ describe('aviso de gravação do fornecedor', () => {
         unit_price: 20,
       }),
     );
+  });
+
+  it('avisa quando a gravação marcada como do fornecedor vai pedir aprovação', async () => {
+    const { onChange } = renderNotice({
+      ...item,
+      personalizations: [
+        { technique_id: 't1', technique_name: 'Bordado', supplier_engraved: true },
+      ],
+    });
+    expect(
+      await screen.findByText(/aprovação do Coordenador: o fornecedor não faz esta técnica/),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(onChange).toHaveBeenCalledWith({
+      personalizations: [expect.objectContaining({ supplier_engraved: false })],
+    });
   });
 
   it('diz o motivo do bloqueio em português', async () => {

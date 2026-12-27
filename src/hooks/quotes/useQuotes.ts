@@ -11,7 +11,7 @@ import { invalidateQuoteCaches } from '@/hooks/quotes/quoteCacheInvalidation';
 import { quoteService } from '@/services/quoteService';
 import { fetchTodosOrcamentos } from '@/services/quoteListService';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
-import { engravingPayload } from '@/lib/engraving-supply/item';
+import { engravingPayload, personalizationEngravingPayload } from '@/lib/engraving-supply/item';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -301,6 +301,7 @@ export function useQuotes() {
             unit_cost: p.unit_cost,
             total_cost: p.total_cost,
             notes: p.notes,
+            ...personalizationEngravingPayload(p),
           })),
         })) ?? [];
 

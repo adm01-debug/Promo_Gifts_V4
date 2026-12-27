@@ -18,6 +18,7 @@ import { QuoteItemsList } from './QuoteItemsList';
 import { QuoteProductCustomization } from './QuoteProductCustomization';
 import { QuoteItemMockups } from './QuoteItemMockups';
 import type { QuoteItem, QuoteItemPersonalization } from '@/hooks/quotes/quoteTypes';
+import type { EngravingPatch } from '@/lib/engraving-supply/item';
 
 interface QuoteItemEditorSheetProps {
   open: boolean;
@@ -35,6 +36,8 @@ interface QuoteItemEditorSheetProps {
    * Opcional para não quebrar callers que não gerenciam mockups.
    */
   onMockupUrlsChange?: (index: number, paths: string[]) => void;
+  /** Gravação feita pelo fornecedor: aviso no item e troca para gravar por fora. */
+  onEngravingChange?: (index: number, patch: EngravingPatch) => void;
   /** Cliente do orçamento — habilita o seletor de mockups salvos. */
   clientId?: string | null;
   clientName?: string | null;
@@ -65,6 +68,7 @@ export function QuoteItemEditorSheet({
   onConfirmPrice,
   onPersonalizationsChange,
   onMockupUrlsChange,
+  onEngravingChange,
   clientId,
   clientName,
   formatCurrency,
@@ -157,6 +161,9 @@ export function QuoteItemEditorSheet({
                 }}
                 onRestore={onRestore ? (it) => onRestore(it, index) : undefined}
                 onConfirmPrice={() => onConfirmPrice(index)}
+                onEngravingChange={
+                  onEngravingChange ? (_, patch) => onEngravingChange(index, patch) : undefined
+                }
                 onTogglePersonalization={() => {
                   /* sempre aberto dentro do sheet */
                 }}

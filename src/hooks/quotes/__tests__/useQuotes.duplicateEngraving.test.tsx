@@ -41,6 +41,7 @@ describe('duplicar orçamento com gravação do fornecedor', () => {
           engraving_source: 'fornecedor',
           engraving_rule_id: 'r1',
           engraving_sale_unit_extra: 1.5,
+          personalizations: [{ technique_id: 't1', total_cost: 0, supplier_engraved: true }],
         },
       ],
     });
@@ -51,11 +52,14 @@ describe('duplicar orçamento com gravação do fornecedor', () => {
       await result.current.duplicateQuote('q1');
     });
 
-    expect(h.createQuote.mock.calls[0]?.[1]?.[0]).toMatchObject({
+    const [copied] = h.createQuote.mock.calls[0]?.[1] ?? [];
+    expect(copied).toMatchObject({
       unit_price: 21.5,
       engraving_source: 'fornecedor',
-      engraving_rule_id: 'r1',
-      engraving_sale_unit_extra: 1.5,
+      personalizations: [expect.objectContaining({ supplier_engraved: true })],
     });
+    // Regra e acréscimo quem preenche é o servidor.
+    expect(copied).not.toHaveProperty('engraving_rule_id');
+    expect(copied).not.toHaveProperty('engraving_sale_unit_extra');
   });
 });
