@@ -1,5 +1,5 @@
 import { addDays, format } from 'date-fns';
-import { MAX_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { quoteValidityDays } from '@/lib/quotes/validity';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -28,7 +28,7 @@ export function QuoteValidityDaysField({ value, onChange }: QuoteValidityDaysFie
       </Label>
       <Select
         // rascunho antigo pode trazer 15 ou 30 dias; a data já vem cortada em 7
-        value={Number(value) > MAX_QUOTE_VALIDITY_DAYS ? String(MAX_QUOTE_VALIDITY_DAYS) : value}
+        value={Number(value) > quoteValidityDays() ? String(quoteValidityDays()) : value}
         onValueChange={(val) =>
           onChange(val, format(addDays(new Date(), parseInt(val, 10) || 1), 'yyyy-MM-dd'))
         }

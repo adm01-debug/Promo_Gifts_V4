@@ -14,7 +14,7 @@ import {
 } from '@/hooks/quotes/useQuoteTemplates';
 import { Save, X } from 'lucide-react';
 import { textoDoSubtotalDoItem, textoDoTotal } from '@/lib/quotes/templateTotal';
-import { DEFAULT_QUOTE_VALIDITY_DAYS, MAX_QUOTE_VALIDITY_DAYS } from '@/lib/quotes/validity';
+import { DEFAULT_QUOTE_VALIDITY_DAYS, quoteValidityDays } from '@/lib/quotes/validity';
 
 interface QuoteTemplateFormProps {
   template?: QuoteTemplate | null;
@@ -48,7 +48,7 @@ export function QuoteTemplateForm({
     delivery_time: template?.delivery_time ?? initialValues?.delivery_time ?? '',
     validity_days: Math.min(
       template?.validity_days ?? initialValues?.validity_days ?? DEFAULT_QUOTE_VALIDITY_DAYS,
-      MAX_QUOTE_VALIDITY_DAYS,
+      quoteValidityDays(),
     ),
   });
 
@@ -133,14 +133,14 @@ export function QuoteTemplateForm({
                 id="validity"
                 type="number"
                 min={1}
-                max={MAX_QUOTE_VALIDITY_DAYS}
+                max={quoteValidityDays()}
                 value={formData.validity_days}
                 onChange={(e) =>
                   updateField(
                     'validity_days',
                     Math.min(
                       parseInt(e.target.value) || DEFAULT_QUOTE_VALIDITY_DAYS,
-                      MAX_QUOTE_VALIDITY_DAYS,
+                      quoteValidityDays(),
                     ),
                   )
                 }
