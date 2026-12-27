@@ -26,7 +26,7 @@ import {
   type ProposalItem,
   type ProposalTemplateData,
 } from './ProposalHtmlTemplate';
-import { formatPersonalizationSummary } from '@/lib/quotes/personalizationSummary';
+import { proposalEngravingLines } from '@/lib/quotes/personalizationSummary';
 
 /* ─── Header ─── */
 export function HeaderSection({ data }: { data: ProposalTemplateData }) {
@@ -323,9 +323,9 @@ export function ProductRow({ item }: { item: ProposalItem }) {
             {item.description}
           </span>
         )}
-        {(item.personalizations ?? []).map((p, i) => (
+        {proposalEngravingLines(item).map((line, i) => (
           <span key={i} style={gravacaoStyle}>
-            {formatPersonalizationSummary(p)}
+            {line}
           </span>
         ))}
         {item.color && (

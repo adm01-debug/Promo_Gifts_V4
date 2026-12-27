@@ -104,3 +104,14 @@ export const PERSONALIZATION_JOIN_SEPARATOR = ' · ';
 export function formatPersonalizationsList(items: PersonalizationSummaryInput[]): string {
   return items.map(formatPersonalizationSummary).join(PERSONALIZATION_JOIN_SEPARATOR);
 }
+
+export const ENGRAVING_INCLUDED_LABEL = 'Gravação inclusa';
+
+/** Linhas de gravação de um item na proposta que o cliente vê. */
+export function proposalEngravingLines(item: {
+  engravingIncluded?: boolean;
+  personalizations?: PersonalizationSummaryInput[];
+}): string[] {
+  const included = item.engravingIncluded ? [ENGRAVING_INCLUDED_LABEL] : [];
+  return [...included, ...(item.personalizations ?? []).map(formatPersonalizationSummary)];
+}

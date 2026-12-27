@@ -100,3 +100,19 @@ describe('QuoteBuilderNotesCard', () => {
     ]);
   });
 });
+
+describe('modelo a partir de item com gravação do fornecedor', () => {
+  it('guarda o preço sem o acréscimo, para a regra não somar duas vezes', () => {
+    const [saved] = toTemplateItems([
+      {
+        product_id: 'p1',
+        product_name: 'Garrafa',
+        quantity: 100,
+        unit_price: 21.5,
+        engraving_source: 'fornecedor',
+        engraving_sale_unit_extra: 1.5,
+      },
+    ]);
+    expect(saved?.unitPrice).toBe(20);
+  });
+});

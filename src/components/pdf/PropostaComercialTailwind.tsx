@@ -145,7 +145,7 @@ function estimateItemHeight(item: ProposalItem): number {
   const descLen = item.description ? Math.min(item.description.length, 120) : 0;
   const descLines = descLen > 0 ? Math.max(1, Math.ceil(descLen / DESC_CPL)) : 0;
   const hasColor = Boolean(item.color);
-  const hasGrav = (item.personalizations?.length ?? 0) > 0;
+  const hasGrav = (item.personalizations?.length ?? 0) > 0 || !!item.engravingIncluded;
   const textStack =
     nameLines * NAME_LH +
     NAME_MB +

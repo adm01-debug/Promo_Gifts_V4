@@ -1,11 +1,21 @@
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Clock, Palette, Settings, DollarSign, FolderOpen, Layers, Package } from 'lucide-react';
+import {
+  Clock,
+  Palette,
+  Settings,
+  DollarSign,
+  FolderOpen,
+  Layers,
+  Package,
+  Stamp,
+} from 'lucide-react';
 import { EngravingHealthHeader } from '@/components/engraving/EngravingHealthHeader';
 import { TechniquesPanel } from '@/components/engraving/TechniquesPanel';
 import { PricingPanel } from '@/components/engraving/PricingPanel';
 import { OfficialPriceTablesPanel } from '@/components/engraving/OfficialPriceTablesPanel';
 import { EngravingLeadTimesPanel } from '@/components/engraving/EngravingLeadTimesPanel';
+import { SupplierEngravingPanel } from '@/components/engraving/SupplierEngravingPanel';
 import { ProductGroupsManager } from '@/components/admin/ProductGroupsManager';
 import { GroupPersonalizationManager } from '@/components/admin/GroupPersonalizationManager';
 import { ProductPersonalizationManager } from '@/components/admin/personalization-manager';
@@ -25,7 +35,7 @@ export function EngravingRegistrationContent() {
       />
       <EngravingHealthHeader />
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full max-w-4xl grid-cols-7">
+        <TabsList className="grid w-full max-w-5xl grid-cols-8">
           <TabsTrigger value="techniques" className="flex items-center gap-2">
             <Settings className="h-4 w-4" />
             <span className="hidden sm:inline">Técnicas</span>
@@ -37,6 +47,10 @@ export function EngravingRegistrationContent() {
           <TabsTrigger value="lead-times" className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
             <span className="hidden sm:inline">Prazos</span>
+          </TabsTrigger>
+          <TabsTrigger value="supplier-engraving" className="flex items-center gap-2">
+            <Stamp className="h-4 w-4" />
+            <span className="sr-only sm:not-sr-only sm:truncate">Gravação do fornecedor</span>
           </TabsTrigger>
           <TabsTrigger value="groups" className="flex items-center gap-2">
             <FolderOpen className="h-4 w-4" />
@@ -67,6 +81,10 @@ export function EngravingRegistrationContent() {
 
         <TabsContent value="lead-times">
           <EngravingLeadTimesPanel />
+        </TabsContent>
+
+        <TabsContent value="supplier-engraving">
+          <SupplierEngravingPanel />
         </TabsContent>
 
         <TabsContent value="groups">

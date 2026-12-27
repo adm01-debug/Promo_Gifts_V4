@@ -7,6 +7,7 @@ import { useQuotes, type Quote } from '@/hooks/quotes/useQuotes';
 import { logger } from '@/lib/logger';
 import { hasIds } from '@/lib/supabase/empty-in-guard';
 import { renewQuoteValidUntil } from '@/lib/quotes/validity';
+import { engravingPayload } from '@/lib/engraving-supply/item';
 export interface QuoteVersion {
   id: string;
   quote_number: string;
@@ -180,6 +181,7 @@ export function useQuoteVersions(quoteId?: string) {
             product_image_url: item.product_image_url,
             quantity: item.quantity,
             unit_price: item.unit_price,
+            ...engravingPayload(item),
             color_name: item.color_name,
             color_hex: item.color_hex,
             notes: item.notes,

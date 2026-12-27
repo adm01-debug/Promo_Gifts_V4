@@ -345,6 +345,11 @@ export function QuoteBuilderSummaryItems({
                                     {formatCurrency(item.quantity * item.unit_price)}
                                   </span>
                                 </div>
+                                {item.engraving_source === 'fornecedor' && (
+                                  <p className="pt-0.5 text-[10px] text-primary">
+                                    Gravação inclusa pelo fornecedor
+                                  </p>
+                                )}
                                 {(item.price_updated_at || item.price_confirmed_at) && (
                                   <div
                                     onClick={(e) => e.stopPropagation()}

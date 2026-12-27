@@ -9,7 +9,7 @@
 import React, { useEffect, useState } from 'react';
 import type { ProposalItem } from '../ProposalHtmlTemplate';
 import { processLogoTransparent } from './LogoWithTransparentBg';
-import { formatPersonalizationSummary } from '@/lib/quotes/personalizationSummary';
+import { proposalEngravingLines } from '@/lib/quotes/personalizationSummary';
 import { getProposalImageUrl } from '@/utils/image-utils';
 import { PDF_TOKENS } from '../ProposalStyles';
 
@@ -172,10 +172,7 @@ export function ProposalProductTable({ items, showHeader = true, startIndex = 0 
               const lineTotal = item.quantity * item.unitPrice + persTotal - itemDiscount;
               const isEven = globalIdx % 2 === 0;
 
-              const personalizations = item.personalizations ?? [];
-              const gravacaoBadges = personalizations
-                .map((p) => formatPersonalizationSummary(p))
-                .filter((s): s is string => Boolean(s && s.trim().length > 0));
+              const gravacaoBadges = proposalEngravingLines(item);
 
               return (
                 <tr
