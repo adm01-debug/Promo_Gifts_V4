@@ -26,7 +26,7 @@ import {
   type ProposalItem,
   type ProposalTemplateData,
 } from './ProposalHtmlTemplate';
-import { formatPersonalizationsList } from '@/lib/quotes/personalizationSummary';
+import { formatPersonalizationSummary } from '@/lib/quotes/personalizationSummary';
 
 /* ─── Header ─── */
 export function HeaderSection({ data }: { data: ProposalTemplateData }) {
@@ -209,7 +209,17 @@ export function ClientBar({
   );
 }
 
-/* ─── Product Row ─── */
+/* ─── Product Row (marca de gravação igual à do PDF: uma faixa por personalização) ─── */
+const gravacaoStyle = {
+  display: 'table',
+  marginTop: '3px',
+  padding: '1px 7px',
+  borderLeft: '3px solid #00796b',
+  backgroundColor: '#e0f2f1',
+  color: '#00796b',
+  fontSize: '11px',
+  fontWeight: 600,
+} as const;
 export function ProductRow({ item }: { item: ProposalItem }) {
   const persUnitCost =
     item.personalizations?.reduce((sum, p) => {
@@ -221,8 +231,6 @@ export function ProductRow({ item }: { item: ProposalItem }) {
   // BUG-048c: use p.total_cost directly for line total to avoid double-rounding
   const persTotal = item.personalizations?.reduce((s, p) => s + (p.total_cost || 0), 0) || 0;
   const total = item.quantity * item.unitPrice + persTotal - itemDiscount * item.quantity;
-
-  const gravacao = formatPersonalizationsList(item.personalizations ?? []);
 
   return (
     <tr style={{ borderBottom: '1px solid #f0f0f0' }}>
@@ -315,20 +323,12 @@ export function ProductRow({ item }: { item: ProposalItem }) {
             {item.description}
           </span>
         )}
-        {gravacao && (
-          <span
-            style={{
-              display: 'block',
-              fontSize: '13px',
-              color: '#555',
-              marginTop: '4px',
-              lineHeight: '1.5',
-            }}
-          >
-            Gravação: {gravacao}
+        {(item.personalizations ?? []).map((p, i) => (
+          <span key={i} style={gravacaoStyle}>
+            {formatPersonalizationSummary(p)}
           </span>
-        )}
-        {!gravacao && item.color && (
+        ))}
+        {item.color && (
           <span style={{ display: 'block', fontSize: '13px', color: '#555', marginTop: '4px' }}>
             Cor: {item.color}
             {item.size && ` | Tam: ${item.size}`}

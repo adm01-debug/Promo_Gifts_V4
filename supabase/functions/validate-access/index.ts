@@ -2,6 +2,7 @@ import { getRealClientIp } from "../_shared/client-ip.ts";
 import { getCorsHeaders, handleCorsPreflightIfNeeded } from '../_shared/cors.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { countryAllowed, ipAllowed, parseGeoBlocking } from '../_shared/access-rules.ts';
+import { ipGeoUrl, parseIpGeo, type IpGeo } from '../_shared/ip-geo.ts';
 import { z } from "npm:zod@3.23.8";
 import {
   invalidJsonResponse,
@@ -16,30 +17,12 @@ const AccessBodySchema = z.object({
 // CORS headers are now dynamic — use getCorsHeaders(req) inside the handler
 // See _shared/cors.ts for the centralized configuration
 
-interface GeoInfo {
-  ip: string;
-  city: string;
-  region: string;
-  country: string;
-  org: string;
-}
+type GeoInfo = IpGeo;
 
 async function getGeoInfo(ip: string): Promise<GeoInfo | null> {
   try {
-    // Usa ip-api.com (gratuito para uso não-comercial, 45 req/min)
-    const response = await fetch(`http://ip-api.com/json/${ip}?fields=status,city,regionName,countryCode,org,query`);
-    const data = await response.json();
-
-    if (data.status === "success") {
-      return {
-        ip: data.query || ip,
-        city: data.city || "Desconhecida",
-        region: data.regionName || "",
-        country: data.countryCode || "",
-        org: data.org || "",
-      };
-    }
-    return null;
+    const response = await fetch(ipGeoUrl(ip), { signal: AbortSignal.timeout(3000) });
+    return parseIpGeo(await response.json(), ip);
   } catch (e) {
     console.error("Erro ao buscar geolocalização:", e);
     return null;

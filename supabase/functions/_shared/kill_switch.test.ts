@@ -88,3 +88,28 @@ Deno.test("fail-open: HTTP 5xx → null", async () => {
     restoreFetch();
   }
 });
+
+Deno.test("desligamento parcial: 0% não barra, 100% barra e o meio depende do chamador", async () => {
+  const comPercentual = (rollout_percentage: number) =>
+    stubFetch(() => Response.json([{ enabled: false, legacy_message: null, rollout_percentage }]));
+  const de = (ip: string) =>
+    new Request("https://edge.test/x", { method: "POST", headers: { "cf-connecting-ip": ip } });
+  try {
+    comPercentual(0);
+    assertEquals(await assertSwitchEnabled("sw_rollout_0", de("203.0.113.1")), null);
+
+    comPercentual(100);
+    assertEquals((await assertSwitchEnabled("sw_rollout_100", de("203.0.113.1")))?.status, 410);
+
+    comPercentual(50);
+    const barrados: boolean[] = [];
+    for (let i = 1; i <= 40; i++) {
+      barrados.push((await assertSwitchEnabled("sw_rollout_50", de(`203.0.113.${i}`))) !== null);
+    }
+    assert(barrados.includes(true) && barrados.includes(false), "metade: uns sim, outros não");
+    const repetido = (await assertSwitchEnabled("sw_rollout_50", de("203.0.113.1"))) !== null;
+    assertEquals(repetido, barrados[0]);
+  } finally {
+    restoreFetch();
+  }
+});

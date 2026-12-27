@@ -45,7 +45,7 @@ interface VariantStockRowActionsProps {
   variant: VariantStock;
 }
 
-type PendingAction = 'copy' | 'share' | null;
+type PendingAction = 'copy' | 'quote' | 'share' | null;
 
 export async function safeCopyText(text: string): Promise<boolean> {
   try {
@@ -112,6 +112,9 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
   };
 
   const handleQuote = async () => {
+    // Clique repetido enquanto o preço carrega abria o orçamento duas vezes.
+    if (pending === 'quote') return;
+    setPending('quote');
     try {
       const prices = await fetchQuoteSalePrices([product.productId]);
       const params = new URLSearchParams({
@@ -129,6 +132,8 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
       navigate(`/orcamentos/novo?${params.toString()}`);
     } catch {
       toast.error('Não foi possível abrir o orçamento. Tente novamente.');
+    } finally {
+      setPending(null);
     }
   };
 
@@ -241,6 +246,7 @@ export function VariantStockRowActions({ product, variant }: VariantStockRowActi
             label="Orçamento"
             icon={FileText}
             onClick={handleQuote}
+            disabled={pending === 'quote'}
             testId="stock-row-quote"
           />
           <IconAction

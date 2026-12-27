@@ -1,8 +1,9 @@
 /**
  * Feature Flags — Controle de rollout de funcionalidades.
  *
- * Flags são definidas centralmente aqui. Para ativar/desativar,
- * basta alterar o valor default ou configurar via Supabase.
+ * Flags são definidas centralmente aqui. Para ativar/desativar, altere o valor
+ * default (vale no próximo deploy). Nenhuma leitura de flag vem do banco:
+ * desligamento sem deploy é em `system_kill_switches`.
  *
  * Usage:
  *   import { isFeatureEnabled } from '@/lib/feature-flags';
@@ -147,12 +148,11 @@ const FLAG_REGISTRY: Record<FeatureFlag, FlagConfig> = {
     description:
       'Módulo Magazine (/magazine) — cria revistas de produtos com 10 ' +
       'templates de design, branding do cliente CRM, PDF via print e link ' +
-      'público /revista-publica/:token. v1 persiste em localStorage; ' +
-      'schema Gold em qa/migrations-draft/2026-07-12_magazines.sql.',
+      'público /revista-publica/:token. Persiste no banco (tabelas magazines*).',
   },
 };
 
-// Runtime overrides (can be set via Supabase or localStorage in dev)
+// Runtime overrides (setFeatureFlag; em dev também `localStorage.ff_<flag>`)
 const runtimeOverrides = new Map<FeatureFlag, boolean>();
 
 /**

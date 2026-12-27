@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { withRequestLog } from "../_shared/with-request-log.ts";
 import { safeErrorResponse } from "../_shared/error-response.ts";
 import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // connections-health-check: cron-driven (every 15min). Re-tests every active
@@ -9,6 +10,8 @@ import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 // `set_connection_failure_window_minutes`, default 30min) to suppress flapping.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
+import { staleSecretNames } from "./stale-secrets.ts";
+import { quotaBlockedSummary } from "./quota-blocks.ts";
 
 const DEDUPE_WINDOW_HOURS = 4;
 const STALE_SECRET_DAYS = 90;
@@ -19,6 +22,7 @@ interface IncidentKey {
   title: string;
   message: string;
   type: "warning" | "error";
+  actionUrl?: string;
 }
 
 async function alreadyNotified(
@@ -51,14 +55,14 @@ async function notifyAdmins(
       message: incident.message,
       type: incident.type,
       category: "integrations",
-      action_url: "/admin/conexoes",
+      action_url: incident.actionUrl ?? "/admin/conexoes",
       metadata: { incident_key: incident.key, source: "connections-health-check" },
       is_read: false,
     });
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withRequestLog("connections-health-check", async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
@@ -104,19 +108,30 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 2) Stale secrets (>90d sem rotação)
+    // 2) Stale secrets (>90d sem rotação): registro de rotação + credenciais salvas
     const cutoff = new Date(Date.now() - STALE_SECRET_DAYS * 24 * 60 * 60 * 1000).toISOString();
-    const { data: stale } = await service
-      .from("secret_rotation_log")
-      .select("secret_name, rotated_at")
-      .lt("rotated_at", cutoff);
-    // Aggregate by secret_name (most recent rotation per name)
-    const lastBySecret = new Map<string, string>();
-    for (const s of stale ?? []) {
-      const prev = lastBySecret.get(s.secret_name);
-      if (!prev || s.rotated_at > prev) lastBySecret.set(s.secret_name, s.rotated_at);
-    }
-    for (const [secret_name] of lastBySecret) {
+    const [{ data: rotations }, { data: credentials }] = await Promise.all([
+      service
+        .from("secret_rotation_log")
+        .select("secret_name, rotated_at")
+        .order("rotated_at", { ascending: false })
+        .limit(1000),
+      service
+        .from("integration_credentials")
+        .select("secret_name, updated_at")
+        .eq("is_active", true),
+    ]);
+    const secretDates = [
+      ...(rotations ?? []).map((r: { secret_name: string; rotated_at: string }) => ({
+        secret_name: r.secret_name,
+        changed_at: r.rotated_at,
+      })),
+      ...(credentials ?? []).map((c: { secret_name: string; updated_at: string | null }) => ({
+        secret_name: c.secret_name,
+        changed_at: c.updated_at,
+      })),
+    ];
+    for (const secret_name of staleSecretNames(secretDates, cutoff)) {
       incidents.push({
         key: `stale_secret:${secret_name}`,
         title: "Secret precisa ser rotacionado",
@@ -187,6 +202,25 @@ Deno.serve(async (req) => {
       }
     }
 
+    // 4) Pedidos de IA barrados por cota na última hora
+    const { data: quotaBlocks } = await service
+      .from("ai_usage_logs")
+      .select("user_id")
+      .eq("status", "error")
+      .eq("error_message", "quota_blocked")
+      .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString())
+      .limit(1000);
+    const quotaSummary = quotaBlockedSummary(quotaBlocks ?? []);
+    if (quotaSummary) {
+      incidents.push({
+        key: "ai_quota_blocked",
+        title: "Cota de IA barrando pedidos",
+        message: quotaSummary,
+        type: "warning",
+        actionUrl: "/admin/consumo-ia",
+      });
+    }
+
     let notified = 0;
     for (const inc of incidents) {
       const before = notified;
@@ -207,4 +241,4 @@ Deno.serve(async (req) => {
   } catch (err) {
     return safeErrorResponse(err, { corsHeaders, req, publicMessage: "internal_error", logLabel: "connections-health-check error:" });
   }
-});
+}));

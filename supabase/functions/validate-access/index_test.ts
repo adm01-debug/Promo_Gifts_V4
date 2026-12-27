@@ -26,11 +26,11 @@ async function load(): Promise<Handler> {
   globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => {
     const req = new Request(input, init);
     const url = new URL(req.url);
-    if (url.hostname === "ip-api.com") {
+    if (url.hostname === "ipapi.co") {
       geoCalls++;
       return visitorCountry
-        ? json({ status: "success", query: "203.0.113.9", city: "Campinas", regionName: "São Paulo", countryCode: visitorCountry })
-        : json({ status: "fail" });
+        ? json({ ip: "203.0.113.9", city: "Campinas", region: "São Paulo", country_code: visitorCountry })
+        : json({ error: true });
     }
     switch (url.pathname) {
       case "/auth/v1/user":

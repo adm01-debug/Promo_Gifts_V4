@@ -23,6 +23,7 @@ import { CartCompanyPickerDialog } from '@/components/cart/CartCompanyPickerDial
 import { CartEmptyStateSmart } from '@/components/cart/CartEmptyStateSmart';
 import { SortableCartItem } from '@/components/cart/SortableCartItem';
 import { SellerCartTabsBar } from './seller-carts/SellerCartTabsBar';
+import { SellerCartsEmptyState } from './seller-carts/SellerCartsEmptyState';
 import {
   getStatusCfg,
   STATUS_CONFIG,
@@ -41,7 +42,6 @@ import {
 
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/common/EmptyState';
 import { DeleteConfirmDialog, ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { AnimatePresence } from 'framer-motion';
@@ -659,12 +659,7 @@ function SellerCartsContent() {
           </div>
         </div>
       ) : s.carts.length === 0 ? (
-        <EmptyState
-          variant="cart"
-          title="Monte o carrinho perfeito para seu cliente"
-          description="Crie carrinhos vinculados a empresas, adicione produtos do catálogo e gere orçamentos profissionais em segundos."
-          action={{ label: 'Criar Primeiro Carrinho', onClick: () => s.setShowNewCart(true) }}
-        />
+        <SellerCartsEmptyState isError={s.isError} onCreate={() => s.setShowNewCart(true)} />
       ) : s.activeCart ? (
         <>
           {/* Cart header fundido — sem card, direto no fundo da página */}

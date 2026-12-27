@@ -8,6 +8,7 @@ import { showUndoToast } from '@/utils/undoToast';
 import { sanitizeError } from '@/lib/security/sanitize-error';
 
 import { logger } from '@/lib/logger';
+import { FAVORITES_KEY, favoritesBelongToOther } from '@/stores/favoritesOwner';
 import { createRestoreLogger } from '@/lib/telemetry/restoreLogger';
 
 // Logger estruturado do fluxo restaurar-da-lixeira em favoritos.
@@ -565,15 +566,14 @@ export function useLegacyFavoritesMigration() {
   const [migrated, setMigrated] = useState(false);
 
   const run = useCallback(async () => {
-    if (!user || !defaultList || migrated) return;
-    const KEY = 'product-favorites';
+    if (!user || !defaultList || migrated || favoritesBelongToOther(user.id)) return;
     const FLAG = `favorites-migrated-${user.id}`;
     if (localStorage.getItem(FLAG)) {
       setMigrated(true);
       return;
     }
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(FAVORITES_KEY);
       if (!raw) {
         localStorage.setItem(FLAG, '1');
         setMigrated(true);

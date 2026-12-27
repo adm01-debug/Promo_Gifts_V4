@@ -13,6 +13,7 @@ import {
   SendTransactionalEmailSchemas,
 } from '../_shared/contracts/schemas/send-transactional-email.ts';
 import { parseContract } from '../_shared/contracts/index.ts';
+import { assertSwitchEnabled } from '../_shared/kill_switch.ts';
 import { authenticateRequest, authErrorResponse } from '../_shared/auth.ts';
 import { resolveCredential } from '../_shared/credentials.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
@@ -106,6 +107,9 @@ const serveHandler = async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const killed = await assertSwitchEnabled('edge_send_transactional_email', req, corsHeaders);
+  if (killed) return killed;
 
   // `userId` nulo = chamada interna (service role), que não passa pelo escopo.
   const authHeader = req.headers.get('Authorization');

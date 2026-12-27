@@ -1,4 +1,6 @@
 import { getRealClientIp } from '../_shared/client-ip.ts';
+import { safeErrorResponse } from '../_shared/error-response.ts';
+import { ipGeoUrl, parseIpGeo } from '../_shared/ip-geo.ts';
 import { publicCorsHeaders } from '../_shared/cors.ts';
 import { runBotProtection } from '../_shared/bot-protection.ts';
 import { fetchWithBreaker } from '../_shared/external-fetch.ts';
@@ -40,14 +42,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (ip && ip !== 'unknown') {
       try {
         // E097: fetchWithBreaker para registrar falhas no circuit breaker
-        const geoRes = await fetchWithBreaker(
-          'ip-api',
-          `https://ip-api.com/json/${ip}?fields=city,countryCode`,
-        );
+        const geoRes = await fetchWithBreaker('ip-geo', ipGeoUrl(ip));
         if (geoRes.ok) {
-          const geo = await geoRes.json();
-          city = geo.city || null;
-          countryCode = geo.countryCode || null;
+          const geo = parseIpGeo(await geoRes.json(), ip);
+          city = geo?.city ?? null;
+          countryCode = geo?.country ?? null;
         }
       } catch {
         // Geo lookup failed, still return IP
@@ -59,7 +58,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
       { status: 200, headers }
     );
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'Internal error';
-    return new Response(JSON.stringify({ error: msg }), { status: 500, headers });
+    return safeErrorResponse(error, { corsHeaders: headers, req, publicMessage: 'internal_error', logLabel: '[get-visitor-info]' });
   }
 });
