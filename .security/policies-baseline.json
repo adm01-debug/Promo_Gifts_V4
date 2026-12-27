@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pending_seed": false,
-  "generated_at": "2026-12-27T15:40:47.000Z",
+  "generated_at": "2026-12-27T16:30:46.000Z",
   "project_ref": null,
   "schemas_checked": [
     "public",
@@ -14,7 +14,7 @@
     "supplier_stricker",
     "ops"
   ],
-  "sha256": "54f1a46690272f81158d3e16694dfc67e8e51572b0c64ba48f6848ee8931ea49",
+  "sha256": "3c58a37c2e735e2b53d7f05163550ac0fc1d56c4da73a721243420526b31f8fd",
   "policies": [
     {
       "schemaname": "cf_recon",
@@ -3024,7 +3024,7 @@
       "roles": "{authenticated}",
       "cmd": "INSERT",
       "qual": "",
-      "with_check": "(seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))"
+      "with_check": "((seller_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM quotes q\n  WHERE ((q.id = discount_approval_requests.quote_id) AND ((q.seller_id = ( SELECT auth.uid() AS uid)) OR (q.created_by = ( SELECT auth.uid() AS uid)))))))"
     },
     {
       "schemaname": "public",
@@ -4153,8 +4153,8 @@
       "permissive": "PERMISSIVE",
       "roles": "{authenticated}",
       "cmd": "ALL",
-      "qual": "(seller_id = ( SELECT auth.uid() AS uid))",
-      "with_check": "((seller_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1\n   FROM custom_kits k\n  WHERE ((k.id = kit_share_tokens.kit_id) AND ((k.user_id = ( SELECT auth.uid() AS uid)) OR is_kit_editor(k.id, ( SELECT auth.uid() AS uid)))))))"
+      "qual": "(seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))",
+      "with_check": "(seller_id = ( SELECT ( SELECT auth.uid() AS uid) AS uid))"
     },
     {
       "schemaname": "public",
