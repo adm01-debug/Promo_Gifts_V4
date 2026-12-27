@@ -13,11 +13,13 @@ import {
   CalendarClock,
   CheckCircle2,
   ExternalLink,
+  Plus,
   RefreshCw,
   RotateCcw,
   Trash2,
 } from 'lucide-react';
 
+import { NewFollowUpDialog } from '@/components/quotes/NewFollowUpDialog';
 import { PageSEO } from '@/components/seo/PageSEO';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -136,6 +138,7 @@ export default function FollowUpsPage() {
   const { data, isLoading, error, isFetching } = useFollowUpReminders();
   const qc = useQueryClient();
   const [aba, setAba] = useState<Aba>('atrasados');
+  const [novoAberto, setNovoAberto] = useState(false);
 
   const reminders = useMemo(() => data ?? [], [data]);
   const resumo = useMemo(() => summarize(reminders), [reminders]);
@@ -176,16 +179,22 @@ export default function FollowUpsPage() {
               Orçamentos enviados que o cliente ainda não respondeu. Atualizado todo dia pela manhã.
             </p>
           </div>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isFetching}
-            onClick={() => qc.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY })}
-          >
-            <RefreshCw className={`mr-1 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-            Atualizar
-          </Button>
+          <div className="flex shrink-0 gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isFetching}
+              onClick={() => qc.invalidateQueries({ queryKey: FOLLOW_UP_QUERY_KEY })}
+            >
+              <RefreshCw className={`mr-1 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+            <Button size="sm" onClick={() => setNovoAberto(true)}>
+              <Plus className="mr-1 h-3.5 w-3.5" /> Novo lembrete
+            </Button>
+          </div>
         </div>
+        {novoAberto && <NewFollowUpDialog open onOpenChange={setNovoAberto} />}
 
         <div className="grid gap-3 sm:grid-cols-3">
           <Card>
