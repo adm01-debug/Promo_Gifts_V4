@@ -89,6 +89,35 @@ export function toComparisonKit(k: {
   };
 }
 
+function formatVolumes(freight: KitForComparison['freight']): string {
+  const byCode = freight?.boxesByCode;
+  if (!byCode || Object.keys(byCode).length === 0) return '—';
+  const summary = Object.entries(byCode)
+    .sort(([codeA], [codeB]) => codeA.localeCompare(codeB))
+    .map(([code, quantas]) => `${quantas}× ${code}`)
+    .join(' + ');
+  const grossG = freight?.grossWeightG;
+  if (typeof grossG !== 'number') return summary;
+  const peso = grossG >= 1000 ? `${(grossG / 1000).toFixed(1)}kg` : `${grossG}g`;
+  return `${summary} · ${peso}`;
+}
+
+/** Kit salvo não guarda o plano de volumes: calcula ao abrir a comparação. */
+function ComputedVolumes({ kit }: { kit: KitForComparison }) {
+  const freightKit = useMemo<FreightKit>(
+    () => ({
+      box: kit.box_data?.id ? { id: kit.box_data.id, name: kit.box_data.name ?? 'Caixa' } : null,
+      items: (kit.items_data ?? []).flatMap((item) =>
+        item.id ? [{ id: item.id, name: item.name ?? 'Item', quantity: item.quantity || 1 }] : [],
+      ),
+    }),
+    [kit],
+  );
+  const { plan, isLoading } = useKitFreightPlan(freightKit, kit.kit_quantity || 1);
+  if (isLoading) return <>Calculando…</>;
+  return <>{formatVolumes(plan?.status === 'ok' ? plan.totals : undefined)}</>;
+}
+
 interface KitComparisonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -152,18 +181,8 @@ export function KitComparisonDialog({ open, onOpenChange, kits }: KitComparisonD
     {
       label: 'Volumes',
       icon: null,
-      getValue: (k: KitForComparison) => {
-        const byCode = k.freight?.boxesByCode;
-        if (!byCode || Object.keys(byCode).length === 0) return '—';
-        const summary = Object.entries(byCode)
-          .sort(([codeA], [codeB]) => codeA.localeCompare(codeB))
-          .map(([code, quantas]) => `${quantas}× ${code}`)
-          .join(' + ');
-        const grossG = k.freight?.grossWeightG;
-        if (typeof grossG !== 'number') return summary;
-        const peso = grossG >= 1000 ? `${(grossG / 1000).toFixed(1)}kg` : `${grossG}g`;
-        return `${summary} · ${peso}`;
-      },
+      getValue: (k: KitForComparison) =>
+        k.freight ? formatVolumes(k.freight) : <ComputedVolumes kit={k} />,
     },
     { label: 'Qtd Kits', icon: null, getValue: (k: KitForComparison) => `${k.kit_quantity}` },
     {

@@ -5,8 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  buildAlternativeTitle,
   buildBriefDescription,
+  resolveAlternativeTitle,
   type KitAIBriefingForm,
 } from '@/lib/kit-builder/ai-briefing';
 import { formatCurrency } from '@/lib/kit-builder/price-calculator';
@@ -121,9 +121,13 @@ export function KitAISuggestionPreview({
         <>
           <div>
             <h3 className="text-lg font-semibold">
-              {suggestion.title?.trim()
-                ? active.name
-                : buildAlternativeTitle(style, audience, activeIndex, alternatives.length)}
+              {resolveAlternativeTitle(
+                suggestion.title,
+                active.name,
+                briefing,
+                activeIndex,
+                alternatives.length,
+              )}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
               {active.description?.trim() ||

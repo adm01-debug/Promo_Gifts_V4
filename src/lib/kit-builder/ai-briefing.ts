@@ -118,3 +118,15 @@ export function applyChosenBudget(
       : { min: range.min ?? min, max: Math.max(max, (range.min ?? min) * 2) };
   return { ...suggestion, target_price_brl: target };
 }
+
+/** Nome da alternativa na tela e no kit aplicado: o mesmo nos dois. */
+export function resolveAlternativeTitle(
+  suggestedTitle: string | undefined,
+  composedName: string,
+  briefing: KitAIBriefingForm | null,
+  index: number,
+  total: number,
+): string {
+  if (suggestedTitle?.trim()) return composedName;
+  return buildAlternativeTitle(briefing?.style ?? '', briefing?.audience ?? '', index, total);
+}

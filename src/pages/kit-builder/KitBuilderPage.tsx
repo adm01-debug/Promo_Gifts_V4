@@ -29,6 +29,9 @@ import { useKitItemSwapConfirm } from '@/components/kit-builder/KitItemSwapConfi
 import { SimilarKitsWidget } from '@/components/kit-builder/SimilarKitsWidget';
 import { useKitWizardShortcuts } from '@/hooks/kit-builder/useKitWizardShortcuts';
 import { getStepBlockReason } from '@/hooks/kit-builder/wizard-navigation';
+import { useKitUrlCleanup } from '@/hooks/kit-builder/useKitStepUrl';
+import { KitFavoritesProvider } from '@/components/kit-builder/KitFavorites';
+import { KitReviewButton } from '@/components/kit-builder/KitReviewButton';
 import { exportKitPdf, type KitPdfExtras } from '@/utils/kitPdfGenerator';
 import { getKitItemLineId } from '@/lib/kit-builder';
 import { announceReplacementPrice } from '@/pages/kit-builder/announceReplacementPrice';
@@ -62,6 +65,14 @@ export default function KitBuilderPage() {
     actions.goToStep('personalization');
     return result;
   });
+
+  const clearKitUrl = useKitUrlCleanup();
+  const { setReplaceLineId } = actions;
+  const replaceLineId = replaceTarget?.itemId ?? null;
+  useEffect(() => {
+    setReplaceLineId?.(replaceLineId);
+  }, [replaceLineId, setReplaceLineId]);
+  const savedKitId = state.currentKitId ?? state.autoSavedKitId;
 
   const blockReason = state.wizardState.canProceed
     ? null
@@ -175,6 +186,8 @@ export default function KitBuilderPage() {
           aiCatalogItems={state.allAvailableItems}
           aiCatalogBoxes={state.allAvailableBoxes}
           onOpenTutorial={() => openGuide('paths')}
+          onRequestCatalog={actions.requestCatalog}
+          isLoadingCatalog={state.isLoadingItems || state.isLoadingBoxes}
           onApplyAISuggestion={(suggestion, composition, requestedQuantity) => {
             actions.startFlow('items-first', 'ai');
             actions.applyAISuggestion(suggestion, composition, requestedQuantity);
@@ -244,7 +257,13 @@ export default function KitBuilderPage() {
             onSave={actions.handleSaveKit}
             onUndo={actions.undo}
             onRedo={actions.redo}
-            onReset={actions.resetKit}
+            onReset={() => {
+              actions.resetKit();
+              clearKitUrl();
+            }}
+            onReloadKit={() => {
+              if (savedKitId) window.location.assign(`/montar-kit?kit=${savedKitId}`);
+            }}
             kitState={state.kitState}
             onAIApply={actions.applyAISuggestion}
             onAIAppend={actions.appendAISuggestion}
@@ -275,57 +294,61 @@ export default function KitBuilderPage() {
                 <Card className="overflow-hidden rounded-2xl border-border/60 shadow-sm">
                   <CardContent className="p-6">
                     {state.wizardState.currentStep === 'box' && (
-                      <BoxSelector
-                        selectedBox={state.kitState.box}
-                        kitItems={state.kitState.items}
-                        onSelect={boxSwap.handleSelectBox}
-                        onClear={actions.clearBox}
-                        boxes={state.availableBoxes}
-                        allBoxes={state.allAvailableBoxes}
-                        isLoading={state.isLoadingBoxes}
-                        errorMessage={state.boxError}
-                        onRetry={() => {
-                          state.refetchBoxes().catch(() => undefined);
-                        }}
-                        filters={state.boxFilters}
-                        onFiltersChange={
-                          state.setBoxFilters as (f: typeof state.boxFilters) => void
-                        }
-                        onEditItems={() => actions.goToStep('items')}
-                        onOpenGuide={() => openGuide('box')}
-                      />
+                      <KitFavoritesProvider>
+                        <BoxSelector
+                          selectedBox={state.kitState.box}
+                          kitItems={state.kitState.items}
+                          onSelect={boxSwap.handleSelectBox}
+                          onClear={actions.clearBox}
+                          boxes={state.availableBoxes}
+                          allBoxes={state.allAvailableBoxes}
+                          isLoading={state.isLoadingBoxes}
+                          errorMessage={state.boxError}
+                          onRetry={() => {
+                            state.refetchBoxes().catch(() => undefined);
+                          }}
+                          filters={state.boxFilters}
+                          onFiltersChange={
+                            state.setBoxFilters as (f: typeof state.boxFilters) => void
+                          }
+                          onEditItems={() => actions.goToStep('items')}
+                          onOpenGuide={() => openGuide('box')}
+                        />
+                      </KitFavoritesProvider>
                     )}
                     {state.wizardState.currentStep === 'items' && (
-                      <ItemSelector
-                        selectedItems={state.kitState.items}
-                        onAddItem={actions.addItem}
-                        onRemoveItem={actions.removeItem}
-                        onUpdateQuantity={actions.updateItemQuantity}
-                        onUpdateVariant={actions.updateItemVariant}
-                        onReorder={actions.reorderItems}
-                        items={state.availableItems}
-                        catalogItems={state.allAvailableItems}
-                        isLoading={state.isLoadingItems}
-                        errorMessage={state.itemError}
-                        onRetry={() => {
-                          state.refetchItems().catch(() => undefined);
-                        }}
-                        filters={state.itemFilters}
-                        onFiltersChange={
-                          state.setItemFilters as (f: typeof state.itemFilters) => void
-                        }
-                        onClearAll={actions.clearItems}
-                        boxSelected={!!state.kitState.box}
-                        totalCount={state.allAvailableItems.length}
-                        flow={state.wizardState.flow}
-                        kitQuantity={state.kitQuantity}
-                        volumeUsagePercent={state.kitState.volumeUsagePercent}
-                        onNext={actions.nextStep}
-                        canProceed={state.wizardState.canProceed}
-                        blockReason={blockReason}
-                        replaceTarget={replaceTarget}
-                        onReplaceItem={itemSwap.handleReplaceItem}
-                      />
+                      <KitFavoritesProvider>
+                        <ItemSelector
+                          selectedItems={state.kitState.items}
+                          onAddItem={actions.addItem}
+                          onRemoveItem={actions.removeItem}
+                          onUpdateQuantity={actions.updateItemQuantity}
+                          onUpdateVariant={actions.updateItemVariant}
+                          onReorder={actions.reorderItems}
+                          items={state.availableItems}
+                          catalogItems={state.allAvailableItems}
+                          isLoading={state.isLoadingItems}
+                          errorMessage={state.itemError}
+                          onRetry={() => {
+                            state.refetchItems().catch(() => undefined);
+                          }}
+                          filters={state.itemFilters}
+                          onFiltersChange={
+                            state.setItemFilters as (f: typeof state.itemFilters) => void
+                          }
+                          onClearAll={actions.clearItems}
+                          boxSelected={!!state.kitState.box}
+                          totalCount={state.allAvailableItems.length}
+                          flow={state.wizardState.flow}
+                          kitQuantity={state.kitQuantity}
+                          volumeUsagePercent={state.kitState.volumeUsagePercent}
+                          onNext={actions.nextStep}
+                          canProceed={state.wizardState.canProceed}
+                          blockReason={blockReason}
+                          replaceTarget={replaceTarget}
+                          onReplaceItem={itemSwap.handleReplaceItem}
+                        />
+                      </KitFavoritesProvider>
                     )}
                     {state.wizardState.currentStep === 'personalization' && (
                       <PersonalizationConfig
@@ -425,9 +448,11 @@ export default function KitBuilderPage() {
           </div>
           <KitMobileSummaryBar kitState={state.kitState} kitQuantity={state.kitQuantity}>
             {heroPricing}
-            <Button className="w-full" onClick={() => actions.goToStep('summary')}>
-              Abrir revisão do kit
-            </Button>
+            <KitReviewButton
+              flow={state.wizardState.flow}
+              kitState={state.kitState}
+              onOpen={() => actions.goToStep('summary')}
+            />
           </KitMobileSummaryBar>
         </>
       )}
