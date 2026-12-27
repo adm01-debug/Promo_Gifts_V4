@@ -69,7 +69,11 @@ Deno.serve(async (req) => {
     while (true) {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage });
       if (error) {
-        return safeErrorResponse(error, { corsHeaders, logLabel: "[force-global-logout] listUsers error", publicMessage: "db_error" });
+        return safeErrorResponse(error, {
+          corsHeaders: { ...corsHeaders, ...contractResponseHeaders },
+          logLabel: "[force-global-logout] listUsers error",
+          publicMessage: "db_error",
+        });
       }
 
       const users = data?.users || [];
@@ -104,6 +108,6 @@ Deno.serve(async (req) => {
 
     return jsonRes({ success: errors === 0, signed_out: totalSignedOut, errors });
   } catch (err) {
-    return safeErrorResponse(err, { corsHeaders: corsHeaders, req, publicMessage: 'Não foi possível encerrar as sessões.', logLabel: '[force-global-logout]' });
+    return safeErrorResponse(err, { corsHeaders: { ...corsHeaders, ...contractResponseHeaders }, req, publicMessage: 'Não foi possível encerrar as sessões.', logLabel: '[force-global-logout]' });
   }
 });
