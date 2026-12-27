@@ -24,6 +24,8 @@ export interface Supplier {
   address: string | null;
   website: string | null;
   default_markup_percent: number | null;
+  /** A leitura da margem foi permitida: só então um campo vazio significa "sem margem". */
+  margem_conhecida?: boolean;
   min_order_value: number | null;
   minimum_order_value: number | null;
   delivery_time_days: number | null;
