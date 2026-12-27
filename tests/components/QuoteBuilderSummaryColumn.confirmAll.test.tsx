@@ -14,6 +14,8 @@ import { useState } from "react";
 import { QuoteBuilderSummaryColumn } from "@/components/quotes/QuoteBuilderSummaryColumn";
 import type { QuoteItem } from "@/hooks/quotes";
 
+// Aviso de pedido mínimo lê a regra comercial por react-query; fora do que esta suíte prova.
+vi.mock("@/components/quotes/MinOrderNotice", () => ({ MinOrderNotice: () => null }));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
