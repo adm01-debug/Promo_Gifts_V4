@@ -128,7 +128,16 @@ export function MultiAreaManager({
       <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
         <CardHeader className="pb-3">
           <CollapsibleTrigger asChild>
-            <div className="flex cursor-pointer items-center justify-between hover:opacity-80">
+            <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                setIsExpanded((open) => !open);
+              }}
+              className="flex cursor-pointer items-center justify-between rounded-sm hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
               <div className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
                 <CardTitle className="text-base">Áreas de Personalização</CardTitle>

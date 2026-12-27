@@ -35,13 +35,8 @@ export function MockupAnnotations({
   const [editText, setEditText] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleClick = useCallback(
-    (e: React.MouseEvent) => {
-      if (!isAnnotating || !containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-
+  const addPin = useCallback(
+    (x: number, y: number) => {
       const newAnnotation: Annotation = {
         id: crypto.randomUUID(),
         x: Math.round(x * 10) / 10,
@@ -53,7 +48,19 @@ export function MockupAnnotations({
       setEditText('');
       setIsAnnotating(false);
     },
-    [isAnnotating, annotations, onAnnotationsChange],
+    [annotations, onAnnotationsChange],
+  );
+
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (!isAnnotating || !containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+      addPin(x, y);
+    },
+    [isAnnotating, addPin],
   );
 
   const saveAnnotationText = () => {
@@ -83,11 +90,18 @@ export function MockupAnnotations({
           variant={isAnnotating ? 'default' : 'outline'}
           size="sm"
           onClick={() => setIsAnnotating(!isAnnotating)}
+          aria-pressed={isAnnotating}
           className="gap-1.5"
         >
           <MessageSquarePlus aria-hidden="true" className="h-3.5 w-3.5" />
           {isAnnotating ? 'Clique na imagem...' : 'Anotar'}
         </Button>
+        {isAnnotating && (
+          // Sem mouse não há como clicar num ponto da imagem.
+          <Button variant="ghost" size="sm" onClick={() => addPin(50, 50)}>
+            Marcar no centro
+          </Button>
+        )}
         {annotations.length > 0 && (
           <Badge variant="secondary" className="text-xs">
             {annotations.length} {annotations.length === 1 ? 'nota' : 'notas'}
@@ -122,15 +136,17 @@ export function MockupAnnotations({
           >
             {/* Pin */}
             <div className="relative">
-              <div
-                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-lg"
+              <button
+                type="button"
+                aria-label={`Editar anotação ${idx + 1}${ann.text ? `: ${ann.text}` : ''}`}
+                className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 onClick={() => {
                   setEditingId(ann.id);
                   setEditText(ann.text);
                 }}
               >
                 {idx + 1}
-              </div>
+              </button>
               {/* Tooltip */}
               {ann.text && editingId !== ann.id && (
                 <div className="pointer-events-none absolute bottom-full left-1/2 mb-1 max-w-[200px] -translate-x-1/2 whitespace-pre-wrap rounded-md border bg-background/95 px-2 py-1 text-xs opacity-0 shadow-md backdrop-blur-sm transition-opacity group-hover:opacity-100">
