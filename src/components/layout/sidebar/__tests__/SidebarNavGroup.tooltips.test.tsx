@@ -23,7 +23,7 @@ import { SidebarNavGroup, type NavGroup } from '../SidebarNavGroup';
 const _routerCtx = UNSAFE_DataRouterContext;
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ isAdmin: true, isDev: true, user: { id: 'u1' } }),
+  useAuth: () => ({ isAdmin: true, isSupervisorOrAbove: true, isDev: true, user: { id: 'u1' } }),
 }));
 vi.mock('@/hooks/auth', () => ({
   useRBAC: () => ({ hasPermission: () => true }),
