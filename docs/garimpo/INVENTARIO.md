@@ -35,8 +35,8 @@ Repositório público: itens de segurança e acesso aparecem sem detalhe. A vers
 | Banco vivo x código e funções publicadas | 7 | 5 | 8 | 0 | 13 | 2 | 8 | 9 | 52 |
 | Issues, fila e mural | 8 | 0 | 12 | 2 | 6 | 0 | 22 | 5 | 55 |
 | Commits soltos | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 1 | 3 |
-| Planejado P2/P3 (PLANEJADO-P2-P3.csv) | 353 | 160 | 580 | 138 | 387 | 46 | 435 | 1329 | 3428 |
-| **Total** | **778** | **359** | **760** | **147** | **546** | **65** | **642** | **1350** | **4647** |
+| Planejado P2/P3 (PLANEJADO-P2-P3.csv) | 470 | 216 | 688 | 148 | 530 | 83 | 1238 | 55 | 3428 |
+| **Total** | **895** | **415** | **868** | **157** | **689** | **102** | **1445** | **76** | **4647** |
 
 ## O que foi varrido
 
