@@ -68,7 +68,6 @@ interface AuthContextType {
   isSupervisor: boolean;
   isAgente: boolean;
   isSupervisorOrAbove: boolean;
-  /** Igual a `public.is_admin()`: dev, admin ou manager. Supervisor NÃO (migration 20261224230000). */
   isAdmin: boolean;
   isManager: boolean;
   isSeller: boolean;
@@ -484,9 +483,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isSupervisor: userRoles.some((r) => ['supervisor', 'admin', 'manager'].includes(r)),
       isAgente: userRoles.some((r) => ['agente', 'vendedor'].includes(r)),
       isSupervisorOrAbove,
-      // Alinhado a public.is_admin() (migration 20261224230000): supervisor fica de fora.
-      // Para "supervisor ou acima" use isSupervisorOrAbove / canManage.
-      isAdmin: userRoles.some((r) => ['dev', 'admin', 'manager'].includes(r)),
+      isAdmin: userRoles.some((r) => ['dev', 'admin', 'manager'].includes(r)), // = public.is_admin(), sem supervisor
       isManager: userRoles.includes('manager'),
       isSeller: userRoles.some((r) => ['agente', 'vendedor'].includes(r)),
       canManage: isSupervisorOrAbove,
