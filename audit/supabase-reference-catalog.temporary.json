@@ -200,6 +200,7 @@
     "query_telemetry",
     "quote_approval_tokens",
     "quote_comments",
+    "quote_commercial_rules",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -276,6 +277,7 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
     "variant_supplier_sources",
     "variation_types",
     "video_types",
@@ -339,6 +341,7 @@
     "create_quote_transactional",
     "e2e_cleanup_check_rate_limit",
     "ensure_default_favorite_list",
+    "enviar_orcamento_ao_cliente",
     "eventos_cron_valido",
     "eventos_finalizar",
     "eventos_receber",
@@ -357,6 +360,7 @@
     "fn_admin_discover_packagings",
     "fn_admin_link_crm_seller",
     "fn_admin_list_crm_seller_links",
+    "fn_admin_list_publication_holds",
     "fn_admin_mockup_credits_ajustar",
     "fn_admin_mockup_credits_definir_limites",
     "fn_admin_mockup_credits_painel",
@@ -389,6 +393,7 @@
     "fn_check_item_fits",
     "fn_check_login_allowed",
     "fn_count_products_by_packing",
+    "fn_create_crm_deal",
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
@@ -432,6 +437,7 @@
     "fn_get_supplier_mappings",
     "fn_get_supplier_reliability",
     "fn_global_search",
+    "fn_gravar_custo_importado",
     "fn_insights_cache_count",
     "fn_list_deactivation_requests",
     "fn_log_search_analytics",
@@ -549,6 +555,7 @@
     "mark_quote_viewed",
     "mark_step_up_password_verified",
     "process_notifications_queue",
+    "quote_margin_alert",
     "record_app_vital",
     "record_consent",
     "record_dev_route_telemetry",
@@ -620,6 +627,14 @@
       "occurrences": 1,
       "stage": 103,
       "reason": "RPC do banco do Departamento Pessoal, não do Gifts: a edge supabase/functions/dp-colaboradores-bridge/index.ts chama via cliente externo (EXTERNAL_DP_URL), e a definição está em supabase/migrations/20261206140000_dp_promo_colaboradores_publicos.sql, marcada no ledger para aplicar no banco do DP. Nunca vai existir no pg_catalog do Gifts; remover esta exceção quando a migration sair da pasta do Gifts e o scanner reconhecer o cliente externo."
+    },
+    {
+      "kind": "relation",
+      "name": "users",
+      "file": "supabase/functions/_shared/crm-seller-identity.ts",
+      "occurrences": 2,
+      "stage": 53,
+      "reason": "`users` aqui não é tabela do Gifts: resolveCrmSellerId recebe o client do CRM externo (pgxfvjmuubtbowutlide) por parâmetro — o único chamador, supabase/functions/expert-chat/index.ts:747, passa createClient(CRM_URL, CRM_KEY). O detector marca o receiver canônico porque o nome do parâmetro é crm, não porque a URL seja do Gifts. remover quando o scanner reconhecer client recebido por parâmetro cuja origem externa está no call site."
     }
   ],
   "dynamic_baseline": [
@@ -1046,6 +1061,38 @@
       "occurrences": 1,
       "stage": 104,
       "reason": "readSource() recebe a tabela por parametro tipado (SecuritySource['table']) e filtra created_at; inventariado na etapa 104. Se o tipo deixar de ser uniao literal, revisar o contrato."
+    },
+    {
+      "kind": "relation",
+      "file": "src/hooks/intelligence/productBatchLoader.ts",
+      "receiver": "dbInvoke",
+      "occurrences": 1,
+      "reason": "createProductBatchLoader exportado recebe o nome da tabela por parâmetro (table: string): não há literal a conferir no arquivo. O contrato fica no chamador.",
+      "stage": 53
+    },
+    {
+      "kind": "relation",
+      "file": "src/pages/admin/MfaPendenciasPage.tsx",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "reason": "`v_mfa_pendencias` existe (supabase/migrations/20270103120000_mfa_pendencias_legivel_pela_tela.sql) mas o cast `as never` faz o scanner classificar como despacho dinâmico em vez de literal. remover quando o cast virar nome de view tipado.",
+      "stage": 53
+    },
+    {
+      "kind": "relation",
+      "file": "supabase/functions/product-webhook/index.ts",
+      "receiver": "supabase",
+      "occurrences": 1,
+      "reason": "`category_external_aliases` existe (supabase/migrations/20261227140000_category_external_aliases.sql) e o alias é usado para a tabela ainda não aplicada em algum ambiente. remover quando o cast `as never` sair e o nome virar literal tipado.",
+      "stage": 53
+    },
+    {
+      "kind": "rpc",
+      "file": "supabase/functions/quotes-lifecycle/index.ts",
+      "receiver": "servico",
+      "occurrences": 1,
+      "reason": "chamada genérica `servico.rpc(op, params)`: o nome da RPC é o `op` do corpo, restrito a 4 valores por discriminated union (`Body`, index.ts:42-74), e as 4 (convert_quote_to_order, create_quote_approval_link, sign_quote_response, submit_quote_response) estão no catálogo. remover quando a chamada virar switch com literal por op.",
+      "stage": 53
     }
   ]
 }
