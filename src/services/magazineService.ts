@@ -387,10 +387,10 @@ interface PublicViewPayload {
   }>;
 }
 
-async function callPublicView(token: string): Promise<PublicViewPayload | null> {
+async function callPublicView(token: string): Promise<PublicViewPayload | 'unavailable' | null> {
   const base = (import.meta.env.VITE_SUPABASE_URL as string) ?? '';
   const anonKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string) ?? '';
-  if (!base) return null;
+  if (!base) return 'unavailable';
   try {
     const url = `${base}/functions/v1/magazine-public-view?token=${encodeURIComponent(token)}`;
     const res = await fetch(url, {
@@ -402,12 +402,13 @@ async function callPublicView(token: string): Promise<PublicViewPayload | null> 
     });
     if (!res.ok) {
       await res.text().catch(() => '');
-      return null;
+      // 429/5xx = falha momentânea; os demais 4xx = link inválido, expirado ou despublicado.
+      return res.status === 429 || res.status >= 500 ? 'unavailable' : null;
     }
     return (await res.json()) as PublicViewPayload;
   } catch (err) {
     logger.warn('[magazineService] callPublicView failed:', err);
-    return null;
+    return 'unavailable';
   }
 }
 
@@ -485,8 +486,15 @@ export const magazineService = {
   },
 
   async getByToken(token: string): Promise<Magazine | null> {
+    const result = await this.loadPublicByToken(token);
+    return result === 'unavailable' ? null : result;
+  },
+
+  /** Como `getPublicByToken`, mas separa link inválido (null) de falha momentânea. */
+  async loadPublicByToken(token: string): Promise<Magazine | 'unavailable' | null> {
     const payload = await callPublicView(token);
-    return payload ? publicPayloadToMagazine(token, payload) : null;
+    if (payload === null || payload === 'unavailable') return payload;
+    return publicPayloadToMagazine(token, payload);
   },
 
   /** Alias explícito — leitura pública SEMPRE vai pela edge. */
