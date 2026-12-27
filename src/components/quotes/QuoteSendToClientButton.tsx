@@ -229,8 +229,9 @@ function QuoteSendDialog({
         <div className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-medium">Por onde enviar</legend>
-            <Label className="flex items-center gap-2 font-normal">
+            <Label className="flex items-center gap-2 font-normal" htmlFor="send-channel-whatsapp">
               <Checkbox
+                id="send-channel-whatsapp"
                 checked={channels.includes('whatsapp')}
                 disabled={!zappUrl || sending}
                 onCheckedChange={(v) => toggle('whatsapp', v === true)}
@@ -238,8 +239,9 @@ function QuoteSendDialog({
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               {zappUrl ? `WhatsApp (${quote.client_phone})` : 'WhatsApp: cliente sem telefone'}
             </Label>
-            <Label className="flex items-center gap-2 font-normal">
+            <Label className="flex items-center gap-2 font-normal" htmlFor="send-channel-email">
               <Checkbox
+                id="send-channel-email"
                 checked={channels.includes('email')}
                 disabled={!quote.client_email || sending}
                 onCheckedChange={(v) => toggle('email', v === true)}
