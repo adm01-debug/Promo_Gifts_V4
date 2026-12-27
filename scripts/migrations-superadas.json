@@ -32,6 +32,10 @@
     "20261227151000": {
       "por": ["20270102090000"],
       "motivo": "mesmo conteúdo já aplicado com o número novo (comparado em 26/12/2026)"
+    },
+    "20261227160500": {
+      "por": ["(banco do Departamento Pessoal)"],
+      "motivo": "o destino é o projeto do DP, não o do Gifts; aqui a tabela colaboradores não existe"
     }
   }
 }
