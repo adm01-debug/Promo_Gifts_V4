@@ -6,7 +6,7 @@ export type ConnectionType = "supabase" | "promo_champions" | "n8n" | "mcp" | "w
 /** Per-type defaults (ms). Tuned to real-world latency expectations. */
 export const DEFAULT_TIMEOUTS_MS: Record<ConnectionType, number> = {
   supabase: 6000,           // PostgREST direto, deve responder rápido
-  promo_champions: 12000,   // CRM interno (sucessor do Bitrix), mesma ordem de latência
+  promo_champions: 12000,   // CRM interno, mesma ordem de latência
   n8n: 10000,               // automação self-hosted, médio
   mcp: 8000,                // chamada interna ao próprio backend
   webhook_outbound: 15000,  // webhooks arbitrários de terceiros
