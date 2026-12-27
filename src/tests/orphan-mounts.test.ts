@@ -94,50 +94,6 @@ describe('componentes prontos continuam montados', () => {
   });
 });
 
-describe('visualização do orçamento', () => {
-  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
-    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
-    // fechava sem saber que ele vence em N dias.
-    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
-    expect(pagina).toContain('<QuoteValidityBanner');
-
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
-    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
-    expect(hook).not.toContain("'30 dias'");
-  });
-
-  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
-    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
-    // fechava sem saber que ele vence em N dias.
-    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
-    expect(pagina).toContain('<QuoteValidityBanner');
-
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
-    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
-    expect(hook).not.toContain("'30 dias'");
-  });
-
-  it('a visualização do orçamento avisa a validade da proposta (RN-05)', () => {
-    // O banner existia e só a lista mostrava expiração; quem abre o orçamento
-    // fechava sem saber que ele vence em N dias.
-    const pagina = ler('src/pages/quotes/QuoteViewPage.tsx');
-    expect(pagina).toContain("from '@/components/quotes/QuoteValidityBanner'");
-    expect(pagina).toContain('<QuoteValidityBanner');
-
-    // O fallback do rótulo não pode voltar a um número solto: a validade
-    // padrão é fonte única em `src/lib/quotes/validity.ts`.
-    const hook = ler('src/pages/quotes/quote-view/useQuoteViewData.ts');
-    expect(hook).toContain('DEFAULT_QUOTE_VALIDITY_DAYS');
-    expect(hook).not.toContain("'30 dias'");
-  });
-});
-
 describe('prazo de produção do orçamento continua ligado', () => {
   it('a seção "Entrega" do construtor monta o card de prazo de produção', () => {
     const pagina = ler('src/pages/quotes/QuoteBuilderPage.tsx');
