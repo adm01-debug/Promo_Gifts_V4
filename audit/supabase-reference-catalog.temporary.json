@@ -200,6 +200,8 @@
     "query_telemetry",
     "quote_approval_tokens",
     "quote_comments",
+    "quote_commercial_rules",
+    "quote_commercial_rules_historico",
     "quote_history",
     "quote_item_personalizations",
     "quote_items",
@@ -264,6 +266,7 @@
     "v_kill_switch_hits_summary",
     "v_kit_component_complete",
     "v_kit_component_print_areas_public",
+    "v_mfa_pendencias",
     "v_pipeline_progress",
     "v_product_compositions_public",
     "v_product_tags_public",
@@ -276,6 +279,7 @@
     "v_suppliers_public",
     "v_tabela_preco_gravacao_oficial_public",
     "v_tags_public",
+    "v_variant_sale_prices_public",
     "variant_supplier_sources",
     "variation_types",
     "video_types",
@@ -298,9 +302,7 @@
     "webhook_delivery_metrics",
     "webhook_dispatcher_log",
     "workspace_notifications",
-    "xbz_gallery_staging",
-    "v_mfa_pendencias",
-    "v_variant_sale_prices_public"
+    "xbz_gallery_staging"
   ],
   "rpcs": [
     "acquire_ai_quota",
@@ -339,6 +341,7 @@
     "create_quote_transactional",
     "e2e_cleanup_check_rate_limit",
     "ensure_default_favorite_list",
+    "enviar_orcamento_ao_cliente",
     "eventos_cron_valido",
     "eventos_finalizar",
     "eventos_receber",
@@ -357,6 +360,7 @@
     "fn_admin_discover_packagings",
     "fn_admin_link_crm_seller",
     "fn_admin_list_crm_seller_links",
+    "fn_admin_list_publication_holds",
     "fn_admin_mockup_credits_ajustar",
     "fn_admin_mockup_credits_definir_limites",
     "fn_admin_mockup_credits_painel",
@@ -389,6 +393,8 @@
     "fn_check_item_fits",
     "fn_check_login_allowed",
     "fn_count_products_by_packing",
+    "fn_create_crm_deal",
+    "fn_custos_visiveis",
     "fn_definir_categoria_produto",
     "fn_depara_cobertura",
     "fn_depara_codigos_sem_mapeamento",
@@ -432,6 +438,7 @@
     "fn_get_supplier_mappings",
     "fn_get_supplier_reliability",
     "fn_global_search",
+    "fn_gravar_custo_importado",
     "fn_insights_cache_count",
     "fn_list_deactivation_requests",
     "fn_log_search_analytics",
@@ -549,6 +556,8 @@
     "mark_quote_viewed",
     "mark_step_up_password_verified",
     "process_notifications_queue",
+    "quote_acao_do_vendedor",
+    "quote_margin_alert",
     "record_app_vital",
     "record_consent",
     "record_dev_route_telemetry",
@@ -586,9 +595,7 @@
     "tarefas_api_listar",
     "tarefas_processar_evento",
     "validate_mcp_key",
-    "verify_step_up_otp",
-    "fn_admin_list_publication_holds",
-    "fn_create_crm_deal"
+    "verify_step_up_otp"
   ],
   "relation_aliases": {
     "customization_price_tables": {
