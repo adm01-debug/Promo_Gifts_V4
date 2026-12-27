@@ -1033,10 +1033,12 @@ jobs:
     timeout-minutes: 2
     # Check obrigatório do ruleset da main. Sem concurrency própria ele cai no group do
     # workflow, que tem cancel-in-progress em PR: um push novo cancela o Gate Final do
-    # commit anterior e o check do head fica "skipped"/ausente — o ruleset aceita skipped
-    # como aprovado, então a PR entra sem o gate ter rodado (padrão visto na #6028).
+    # commit anterior e o check do head fica "cancelled" — o contexto exigido nunca fica
+    # verde e a PR não entra (padrão visto na #6028).
+    # O run_id no group evita que pushes sucessivos empilhem runs presos no mesmo group
+    # (cancel-in-progress: false), que nesta saturacao de fila travaria o proprio Gate.
     concurrency:
-      group: deploy-ready-${{ github.event.pull_request.number || github.sha }}
+      group: deploy-ready-${{ github.event.pull_request.number || github.sha }}-${{ github.run_id }}
       cancel-in-progress: false
     needs:
       - changes
