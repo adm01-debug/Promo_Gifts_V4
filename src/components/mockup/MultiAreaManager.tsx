@@ -19,6 +19,8 @@ export interface PersonalizationArea {
   logoRotation?: number;
   logoScale?: number;
   logoPreview: string | null;
+  /** Recebeu a logo de outra área e o tamanho ainda não foi conferido. */
+  needsSizeCheck?: boolean;
   /** File handle for the logo (used during upload, before persistence). */
   logoFile?: File | null;
   /** Vista própria da área; `base` é a foto da seleção em que ela foi escolhida. */
@@ -78,6 +80,11 @@ export function MultiAreaManager({
         ...a,
         logoPreview: activeArea.logoPreview,
         logoFile: activeArea.logoFile ?? null,
+        // Só a marca é copiada: tamanho e técnica de cada área continuam os dela.
+        needsSizeCheck:
+          a.id !== activeArea.id && a.logoPreview !== activeArea.logoPreview
+            ? true
+            : a.needsSizeCheck,
       })),
     );
     toast.success(`Logo aplicado em ${areas.length} áreas`);
@@ -149,7 +156,7 @@ export function MultiAreaManager({
           <CardDescription className="text-xs">
             {isDraggingOver
               ? '🎯 Solte a imagem para aplicar como logo'
-              : areas.some((a) => a.maxWidthCm !== null || a.techniquesAvailable !== null)
+              : areas.some((a) => a.maxWidthCm != null || a.techniquesAvailable != null)
                 ? `${areas.length} ${areas.length === 1 ? 'área oficial do produto' : 'áreas oficiais do produto'}`
                 : `${areas.length} ${areas.length === 1 ? 'local configurado' : 'locais configurados'} para este produto`}
           </CardDescription>
@@ -167,7 +174,13 @@ export function MultiAreaManager({
                   isActive={activeAreaId === area.id}
                   isReadOnly
                   canRemove={false}
-                  onSelect={() => onActiveAreaChange(area.id)}
+                  onSelect={() => {
+                    onActiveAreaChange(area.id);
+                    if (!area.needsSizeCheck) return;
+                    onAreasChange(
+                      areas.map((a) => (a.id === area.id ? { ...a, needsSizeCheck: false } : a)),
+                    );
+                  }}
                   onNameChange={() => {}}
                   onLogoUpload={(file) => onLogoUpload(area.id, file)}
                   onLogoRemove={() => {
