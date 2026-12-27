@@ -10,6 +10,7 @@ import { authorizeCron } from "../_shared/dispatcher-auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { staleSecretNames } from "./stale-secrets.ts";
+import { quotaBlockedSummary } from "./quota-blocks.ts";
 
 const DEDUPE_WINDOW_HOURS = 4;
 const STALE_SECRET_DAYS = 90;
@@ -20,6 +21,7 @@ interface IncidentKey {
   title: string;
   message: string;
   type: "warning" | "error";
+  actionUrl?: string;
 }
 
 async function alreadyNotified(
@@ -52,7 +54,7 @@ async function notifyAdmins(
       message: incident.message,
       type: incident.type,
       category: "integrations",
-      action_url: "/admin/conexoes",
+      action_url: incident.actionUrl ?? "/admin/conexoes",
       metadata: { incident_key: incident.key, source: "connections-health-check" },
       is_read: false,
     });
@@ -197,6 +199,25 @@ Deno.serve(async (req) => {
           type: "error",
         });
       }
+    }
+
+    // 4) Pedidos de IA barrados por cota na última hora
+    const { data: quotaBlocks } = await service
+      .from("ai_usage_logs")
+      .select("user_id")
+      .eq("status", "error")
+      .eq("error_message", "quota_blocked")
+      .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString())
+      .limit(1000);
+    const quotaSummary = quotaBlockedSummary(quotaBlocks ?? []);
+    if (quotaSummary) {
+      incidents.push({
+        key: "ai_quota_blocked",
+        title: "Cota de IA barrando pedidos",
+        message: quotaSummary,
+        type: "warning",
+        actionUrl: "/admin/consumo-ia",
+      });
     }
 
     let notified = 0;
