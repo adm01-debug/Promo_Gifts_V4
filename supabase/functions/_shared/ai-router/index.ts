@@ -440,7 +440,8 @@ export async function callAiForFunction(opts: CallOpts): Promise<RouterCallResul
       model: last ? `${last.providerSlug}/${last.modelName}` : "router-pending",
       durationMs: Date.now() - t0,
       status: "error",
-      errorMessage: `router_all_failed:${outcomes.at(-1)?.error_kind ?? "unknown"}`,
+      // Leva o status do provedor ("HTTP 402"): o monitor avisa quando falta saldo.
+      errorMessage: `router_all_failed:${outcomes.at(-1)?.error_kind ?? "unknown"} ${outcomes.at(-1)?.error_message ?? ""}`,
       metadata: { attempts: outcomes.length, request_id: opts.requestId },
     });
   }

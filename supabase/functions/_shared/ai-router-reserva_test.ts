@@ -1,4 +1,4 @@
-import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assert, assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { callAiForFunction, clearRouterCache } from './ai-router/index.ts';
 
 let primario = 'deepseek-v4-flash';
@@ -103,6 +103,13 @@ it('falha do provedor também fecha a reserva, como erro', async () => {
   const escritas = escritasDeUso();
   assertEquals(escritas.map((c) => c.method), ['PATCH']);
   assertEquals(JSON.parse(escritas[0]?.body ?? '{}').status, 'error');
+});
+
+it('provedor sem saldo fica registrado com o status 402', async () => {
+  statusDoProvedor = 402;
+  await assertRejects(() => chamar('assistente'));
+  const linha = JSON.parse(escritasDeUso()[0]?.body ?? '{}');
+  assert(linha.error_message.includes('HTTP 402'), linha.error_message);
 });
 
 it('modelo fora da família da função não reserva cota nem chama o provedor', async () => {

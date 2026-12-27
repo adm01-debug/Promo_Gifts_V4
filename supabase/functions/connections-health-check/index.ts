@@ -12,6 +12,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { castRpcResult } from "../_shared/supabase-client-adapter.ts";
 import { staleSecretNames } from "./stale-secrets.ts";
 import { quotaBlockedSummary } from "./quota-blocks.ts";
+import { providerNoCreditSummary } from "./provider-credit.ts";
 
 const DEDUPE_WINDOW_HOURS = 4;
 const STALE_SECRET_DAYS = 90;
@@ -217,6 +218,25 @@ Deno.serve(withRequestLog("connections-health-check", async (req) => {
         title: "Cota de IA barrando pedidos",
         message: quotaSummary,
         type: "warning",
+        actionUrl: "/admin/consumo-ia",
+      });
+    }
+
+    // 5) Provedor de IA sem saldo (HTTP 402) na última hora
+    const { data: noCredit } = await service
+      .from("ai_usage_logs")
+      .select("function_name")
+      .eq("status", "error")
+      .ilike("error_message", "%HTTP 402%")
+      .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString())
+      .limit(1000);
+    const noCreditSummary = providerNoCreditSummary(noCredit ?? []);
+    if (noCreditSummary) {
+      incidents.push({
+        key: "ai_provider_no_credit",
+        title: "Provedor de IA sem saldo",
+        message: noCreditSummary,
+        type: "error",
         actionUrl: "/admin/consumo-ia",
       });
     }
