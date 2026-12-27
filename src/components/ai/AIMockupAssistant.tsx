@@ -26,6 +26,7 @@ interface Message {
   content: string;
   timestamp: Date;
   suggestions?: QuickAction[];
+  position?: { x: number; y: number };
 }
 
 interface QuickAction {
@@ -67,6 +68,9 @@ const QUICK_ACTION_TIPS: Record<string, string> = {
   tips: 'Peça ao fornecedor a área de impressão em mm antes de criar a arte. Entregue sempre em vetor (AI/EPS/SVG) e confirme se a técnica aceita degradê ou só cor plana.',
 };
 
+// Centro da área, em percentual (mesma unidade de positionX/positionY do editor).
+const CENTER_POSITION = { x: 50, y: 50 };
+
 // Exibida quando o provedor de IA falha ou está fora do ar — o texto livre
 // é respondido pela edge mockup-assistant (Matheus), nunca por conteúdo fixo.
 const ASSISTANT_UNAVAILABLE_MSG =
@@ -87,6 +91,7 @@ export function AIMockupAssistant({
   productName,
   techniqueName,
   hasLogo,
+  onApplySuggestion,
   className,
 }: AIMockupAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -170,6 +175,7 @@ export function AIMockupAssistant({
         role: 'assistant',
         content: tip,
         timestamp: new Date(),
+        position: action.id === 'position' ? CENTER_POSITION : undefined,
       },
     ]);
   };
@@ -223,9 +229,6 @@ export function AIMockupAssistant({
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-sm font-semibold">Matheus — Expert em Layouts</h3>
-          {!isMinimized && (
-            <p className="truncate text-xs text-muted-foreground">Em desenvolvimento</p>
-          )}
         </div>
         <Badge variant="secondary" className="text-[10px]">
           Beta
@@ -277,6 +280,18 @@ export function AIMockupAssistant({
                       )}
                     >
                       <p className="text-sm">{message.content}</p>
+
+                      {message.position && onApplySuggestion && hasLogo && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="mt-2 h-7 gap-1 px-2 text-xs"
+                          onClick={() => onApplySuggestion({ position: message.position })}
+                        >
+                          <Target className="h-3 w-3" />
+                          Centralizar logo
+                        </Button>
+                      )}
 
                       {/* Quick actions */}
                       {message.suggestions && message.suggestions.length > 0 && (
