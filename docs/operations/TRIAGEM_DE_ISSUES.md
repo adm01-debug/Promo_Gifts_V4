@@ -15,13 +15,13 @@ Uma vez por mês, ou quando houver mais de 20 abertas:
 
 ## Primeira rodada (27/12/2026, 14 abertas; nada foi fechado)
 
-| Issue | Situação | Próximo passo |
-|---|---|---|
-| #6038, #5428, #4928, #4622, #4610 | automáticas e recentes ou de prioridade alta | manter; tratar |
-| #5451, #5448, #4623 | automáticas, prioridade baixa | manter |
-| #4582 | fila parada em 07/12; houve execuções concluídas depois | candidata a fechar |
-| #5638 | token respondia 401 em 21/12; o próprio comentário diz que voltou | candidata a fechar |
-| #5762 | consolidação de PRs de 24/12 | conferir o que resta |
-| #4584 | ainda aberta de verdade | manter |
-| #4576 | decisão do dono | manter |
-| #264 | plano de 05/2026 com poucas pendências | conferir e fechar |
+| Issue                             | Situação                                                          | Próximo passo        |
+| --------------------------------- | ----------------------------------------------------------------- | -------------------- |
+| #6038, #5428, #4928, #4622, #4610 | automáticas e recentes ou de prioridade alta                      | manter; tratar       |
+| #5451, #5448, #4623               | automáticas, prioridade baixa                                     | manter               |
+| #4582                             | fila parada em 07/12; houve execuções concluídas depois           | candidata a fechar   |
+| #5638                             | token respondia 401 em 21/12; o próprio comentário diz que voltou | candidata a fechar   |
+| #5762                             | consolidação de PRs de 24/12                                      | conferir o que resta |
+| #4584                             | ainda aberta de verdade                                           | manter               |
+| #4576                             | decisão do dono                                                   | manter               |
+| #264                              | plano de 05/2026 com poucas pendências                            | conferir e fechar    |

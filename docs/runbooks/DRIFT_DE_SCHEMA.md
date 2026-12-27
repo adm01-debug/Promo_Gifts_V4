@@ -15,10 +15,10 @@ Projeto: `doufsxqlfjyuvxuezpln`. Política: `docs/db/POLITICA_DDL.md`.
 
 ## Correção
 
-| Caso | O que fazer |
-|---|---|
-| Objeto existe no banco e é desejado | migration idempotente que o reproduz, mesma PR, `db-apply-migration.yml` em modo `repair-only` |
-| Objeto não deveria existir | migration compensatória (com o dono, se apagar dado) |
-| Migration no repositório e fora do ledger | aplicar pelo `db-apply-migration.yml` (`apply`) |
+| Caso                                      | O que fazer                                                                                    |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Objeto existe no banco e é desejado       | migration idempotente que o reproduz, mesma PR, `db-apply-migration.yml` em modo `repair-only` |
+| Objeto não deveria existir                | migration compensatória (com o dono, se apagar dado)                                           |
+| Migration no repositório e fora do ledger | aplicar pelo `db-apply-migration.yml` (`apply`)                                                |
 
 Nunca: empurrar o schema pelo CLI (REGRA #8), `migration repair --status reverted` em lote, ajuste pelo painel.

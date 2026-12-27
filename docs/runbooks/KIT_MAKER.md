@@ -26,9 +26,9 @@ Remoção de coluna ou mudança de assinatura vai em uma entrega posterior, depo
 
 ## Recuperação
 
-| Caso | O que fazer |
-|---|---|
-| Vendedor perdeu edição não salva | o site guarda cópia no navegador (`kit-builder-unload-backup-…`): reabrir o kit no mesmo navegador, sem limpar os dados do site |
-| Erro "kit alterado em outra sessão" | recarregar a página e refazer a última alteração |
-| Kit apagado | não há lixeira: recuperar do backup do banco (PITR), só com o dono |
-| Fila de automação do kit parada (`kit-ficha-*`, `kit-component-*`) | `CRON_TRAVADO.md` |
+| Caso                                                               | O que fazer                                                                                                                     |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Vendedor perdeu edição não salva                                   | o site guarda cópia no navegador (`kit-builder-unload-backup-…`): reabrir o kit no mesmo navegador, sem limpar os dados do site |
+| Erro "kit alterado em outra sessão"                                | recarregar a página e refazer a última alteração                                                                                |
+| Kit apagado                                                        | não há lixeira: recuperar do backup do banco (PITR), só com o dono                                                              |
+| Fila de automação do kit parada (`kit-ficha-*`, `kit-component-*`) | `CRON_TRAVADO.md`                                                                                                               |

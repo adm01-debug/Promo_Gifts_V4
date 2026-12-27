@@ -2,10 +2,10 @@
 
 Projeto: `doufsxqlfjyuvxuezpln`. Tabelas particionadas por mês e quem cria as partições:
 
-| Tabela | Cron | Função |
-|---|---|---|
-| `supplier_products_raw_history` | `supplier-history-partition-maintenance` (04:00 UTC) | `fn_ensure_history_partitions(3)` |
-| `magazine_public_view_events` | `magazine-partition-maintenance` (04:00 UTC) | `magazine_ensure_view_event_partitions(3)` |
+| Tabela                          | Cron                                                 | Função                                     |
+| ------------------------------- | ---------------------------------------------------- | ------------------------------------------ |
+| `supplier_products_raw_history` | `supplier-history-partition-maintenance` (04:00 UTC) | `fn_ensure_history_partitions(3)`          |
+| `magazine_public_view_events`   | `magazine-partition-maintenance` (04:00 UTC)         | `magazine_ensure_view_event_partitions(3)` |
 
 As duas têm partição `DEFAULT`: a gravação não para, mas a linha cai no lugar errado.
 
