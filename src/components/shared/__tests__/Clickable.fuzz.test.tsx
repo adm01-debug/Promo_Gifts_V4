@@ -4,7 +4,7 @@
  * Ver plano em qa/CLICKABLE_EXHAUSTIVE_AUDIT.md.
  */
 import { describe, it, expect, vi } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import { Clickable } from '../Clickable';
 
