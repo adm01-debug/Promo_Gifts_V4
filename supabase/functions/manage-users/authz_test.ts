@@ -145,13 +145,13 @@ function createAdminRequest(): Request {
       email: "novo@ex.com",
       password: "Senha-forte-123",
       full_name: "Conta Nova",
-      role: "admin",
+      role: "supervisor",
     }),
   });
 }
 
 Deno.test({
-  name: "handler: supervisor recebe 403 ao criar conta admin e nada é criado",
+  name: "handler: supervisor recebe 403 ao criar conta e nada é criado",
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
@@ -169,7 +169,7 @@ Deno.test({
 });
 
 Deno.test({
-  name: "handler: admin cria conta admin (200) e o papel é gravado",
+  name: "handler: admin cria conta de supervisor (200) e o papel é gravado",
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
@@ -182,7 +182,7 @@ Deno.test({
     assertEquals(res.status, 200);
     assertEquals(body, { success: true, user_id: NEW_USER_ID });
     assertEquals(createUserCalls, 1);
-    assertEquals(roleWrites, [{ role: "admin" }]);
+    assertEquals(roleWrites, [{ role: "supervisor" }]);
   },
 });
 
