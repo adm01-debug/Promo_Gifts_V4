@@ -41,6 +41,8 @@ interface KitMakerLandingProps {
     requestedQuantity?: number,
   ) => void;
   onOpenTutorial?: () => void;
+  onRequestCatalog?: () => void;
+  isLoadingCatalog?: boolean;
 }
 
 interface FeaturedProduct {
@@ -187,6 +189,8 @@ export function KitMakerLanding({
   aiCatalogItems,
   aiCatalogBoxes,
   onOpenTutorial,
+  onRequestCatalog,
+  isLoadingCatalog,
 }: KitMakerLandingProps) {
   const navigate = useNavigate();
   const {
@@ -396,7 +400,7 @@ export function KitMakerLanding({
               </p>
             </div>
             <Button variant="link" className="px-0" asChild>
-              <Link to="/meus-kits">
+              <Link to="/meus-kits?tab=suggested">
                 Ver todos <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
@@ -548,6 +552,8 @@ export function KitMakerLanding({
             catalogItems={aiCatalogItems}
             catalogBoxes={aiCatalogBoxes}
             onApply={onApplyAISuggestion}
+            onOpen={onRequestCatalog}
+            catalogLoading={isLoadingCatalog}
           />
         </CardContent>
       </Card>

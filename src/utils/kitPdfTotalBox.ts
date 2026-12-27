@@ -16,6 +16,11 @@ export function drawKitTotalBox(
   const extra = applied ? 6 : 0;
   const total = applied ? applied.total : pricing.total;
   const unitPrice = kitQuantity > 0 ? total / kitQuantity : 0;
+  // A caixa inteira (com a frase abaixo dela) precisa caber antes do rodapé.
+  if (top + 32 + extra > doc.internal.pageSize.getHeight() - 15) {
+    doc.addPage();
+    top = 20;
+  }
 
   doc.setFillColor(245, 247, 250);
   doc.roundedRect(110, top, 86, 24 + extra, 2, 2, 'F');

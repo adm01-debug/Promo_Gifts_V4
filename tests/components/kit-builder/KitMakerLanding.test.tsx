@@ -173,6 +173,16 @@ describe('KitMakerLanding', () => {
     expect(onStart).toHaveBeenNthCalledWith(2, 'box-first', 'manual');
   });
 
+  it('"Ver todos" dos destaques abre os modelos, não a biblioteca pessoal', async () => {
+    vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });
+    renderLanding();
+
+    expect(await screen.findByRole('link', { name: /ver todos/i })).toHaveAttribute(
+      'href',
+      '/meus-kits?tab=suggested',
+    );
+  });
+
   it('hides the showcase when there is no active featured kit', async () => {
     templateState.templates = [];
     vi.mocked(dbInvoke).mockResolvedValue({ records: [], count: 0 });

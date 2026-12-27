@@ -14,10 +14,10 @@ import {
   useKitBuilder,
   useKitUndoRedo,
   useTemplateSnapshot,
-  type BackupFullState,
 } from '@/hooks/kit-builder';
 import { useKitBuilderQuote, type KitQuoteClient } from '@/pages/kit-builder/useKitBuilderQuote';
 import { calculateTotalKitPrice, type KitAISuggestionBrief } from '@/lib/kit-builder';
+import { useKitRestoreBackup } from '@/hooks/kit-builder/useKitRestoreBackup';
 import { useKitAISuggestions } from '@/hooks/kit-builder/useKitAISuggestions';
 import { useKitTemplateMode } from '@/hooks/kit-builder/useKitTemplateMode';
 import type { KitOrigin } from '@/lib/kit-builder/types';
@@ -55,9 +55,17 @@ export function useKitBuilderPageState() {
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const [isHydrating, setIsHydrating] = useState(Boolean(kitIdParam));
   const hydratedKitIdRef = useRef<string | null>(null);
+  // Cada "Novo kit" abre outra sessão: resposta da anterior não religa o kit antigo.
+  const draftSessionRef = useRef(0);
+  const keepEditorRef = useRef(false);
+  const backupRestoredRef = useRef(false);
+  const [catalogRequested, setCatalogRequested] = useState(false);
 
   useEffect(() => {
-    setIsLanding(isKitMakerLandingRoute(kitIdParam, productIdParam));
+    // "Novo kit" tira `?kit=` da URL, mas fica no editor.
+    const keepEditor = keepEditorRef.current;
+    keepEditorRef.current = false;
+    if (!keepEditor) setIsLanding(isKitMakerLandingRoute(kitIdParam, productIdParam));
   }, [kitIdParam, productIdParam]);
 
   const {
@@ -105,7 +113,8 @@ export function useKitBuilderPageState() {
     loadKit,
     startNewFlow,
     switchFlow,
-  } = useKitBuilder({ initialFlow });
+    setReplaceLineId,
+  } = useKitBuilder({ initialFlow, catalogEnabled: !isLanding || catalogRequested });
 
   const setKitQuantity = useCallback(
     (quantity: Parameters<typeof updateKitQuantity>[0]) => {
@@ -136,6 +145,8 @@ export function useKitBuilderPageState() {
     isConflictError,
     retryLastSave,
     cancelPendingSave,
+    detach: detachAutoSave,
+    resumeOperation,
     acknowledgeManualSave,
     consumeUnloadBackup,
     persistUnloadBackup,
@@ -154,6 +165,7 @@ export function useKitBuilderPageState() {
       !quantityNeedsConfirmation &&
       (!kitIdParam || hydratedScope === `${user?.id ?? 'anonymous'}:${kitIdParam}`),
     { quoteClient, flow: wizardState.flow, step: wizardState.currentStep, aiBriefing },
+    { awaitingConfirmation: quantityNeedsConfirmation, manualSaveInFlight: isSaving },
   );
   const {
     pushSnapshot,
@@ -161,6 +173,7 @@ export function useKitBuilderPageState() {
     redo: redoSnapshot,
     canUndo,
     canRedo,
+    reset: resetHistory,
     isRestoring,
   } = useKitUndoRedo();
   useDuplicateKitDetector();
@@ -326,7 +339,13 @@ export function useKitBuilderPageState() {
     setQuoteClient,
   ]);
 
-  useKitProductParam(productIdParam, kitIdParam, addItem, setKitName);
+  useKitProductParam(
+    productIdParam,
+    kitIdParam,
+    addItem,
+    setKitName,
+    () => backupRestoredRef.current,
+  );
   useKitValidConfetti(kitState.isValid, kitState.items.length, kitState.identity?.color);
 
   const pricing = calculateTotalKitPrice(
@@ -372,6 +391,7 @@ export function useKitBuilderPageState() {
       return;
     }
     cancelPendingSave();
+    const session = draftSessionRef.current;
     try {
       const kitId = currentKitId || autoSavedKitId || undefined;
       const saved = await saveKit(kitState, kitQuantity, kitId, kitId ? currentRevision : null, {
@@ -380,6 +400,7 @@ export function useKitBuilderPageState() {
         step: wizardState.currentStep,
         aiBriefing,
       });
+      if (session !== draftSessionRef.current) return;
       acknowledgeManualSave(saved.id, saved.revision);
       setCurrentKitId(saved.id);
       setCurrentRevision(saved.revision);
@@ -428,14 +449,24 @@ export function useKitBuilderPageState() {
     onQuantityConfirmed: () => setQuantityNeedsConfirmation(false),
   });
 
+  const detachDraft = useCallback(() => {
+    draftSessionRef.current += 1;
+    detachAutoSave();
+    resetHistory();
+    setCurrentKitId(undefined);
+    setCurrentRevision(null);
+  }, [detachAutoSave, resetHistory]);
+
   const startFlow = useCallback(
     (flow: 'box-first' | 'items-first', origin?: KitOrigin) => {
+      // Só há kit a soltar quando já se passou por um; a primeira escolha não tem.
+      if (currentKitId || autoSavedKitId) detachDraft();
       startNewFlow(flow, origin);
       setQuoteClient({});
       setAIBriefing(undefined);
       setIsLanding(false);
     },
-    [startNewFlow],
+    [startNewFlow, currentKitId, autoSavedKitId, detachDraft],
   );
 
   const selectOccasion = useCallback(
@@ -454,32 +485,24 @@ export function useKitBuilderPageState() {
   );
 
   const resetKitAndQuoteClient = useCallback(() => {
+    keepEditorRef.current = Boolean(kitIdParam || productIdParam);
+    detachDraft();
     resetKit();
     setQuoteClient({});
     setAIBriefing(undefined);
     setOccasion(null);
-  }, [resetKit]);
+  }, [resetKit, detachDraft, kitIdParam, productIdParam]);
 
-  const restoreFromBackup = useCallback(
-    // `flowOverride`: quem acabou de chamar startFlow() no mesmo tick passa o fluxo novo,
-    // porque wizardState.flow desta closure ainda é o anterior (evita flow 'box-first' + passo 'items').
-    (fullState: BackupFullState, flowOverride?: 'box-first' | 'items-first') => {
-      restoreKitSnapshot({
-        name: fullState.name,
-        kitType: fullState.kitType,
-        box: fullState.box,
-        items: fullState.items,
-        personalization: fullState.personalization,
-        kitQuantity: fullState.qty,
-        identity: fullState.identity ?? undefined,
-        notes: fullState.notes,
-        flow: flowOverride ?? wizardState.flow,
-        aiBriefing,
-      });
-      setKitQuantity(fullState.qty);
-    },
-    [restoreKitSnapshot, setKitQuantity, wizardState.flow, aiBriefing],
-  );
+  const restoreFromBackup = useKitRestoreBackup({
+    restoreKitSnapshot,
+    setKitQuantity,
+    setQuoteClient,
+    setAIBriefing,
+    resumeOperation,
+    restoredRef: backupRestoredRef,
+    flow: wizardState.flow,
+    aiBriefing,
+  });
 
   return {
     state: {
@@ -551,6 +574,8 @@ export function useKitBuilderPageState() {
       persistUnloadBackup,
       restoreFromBackup,
       refreshCatalogPrices: priceRefresh.refresh,
+      setReplaceLineId,
+      requestCatalog: () => setCatalogRequested(true),
     },
     meta: {
       isSaving,

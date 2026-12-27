@@ -14,10 +14,12 @@ export function useKitProductParam(
   kitIdParam: string | null,
   addItem: (item: KitItemInput) => void,
   setKitName: (name: string) => void,
+  /** Um rascunho recuperado já traz a composição: o produto da URL não entra em cima. */
+  draftRestored?: () => boolean,
 ) {
   // Ref: o efeito só deve rodar quando o produto/kit da URL muda, não a cada novo callback.
-  const actions = useRef({ addItem, setKitName });
-  actions.current = { addItem, setKitName };
+  const actions = useRef({ addItem, setKitName, draftRestored });
+  actions.current = { addItem, setKitName, draftRestored };
   useEffect(() => {
     if (productIdParam && !kitIdParam) {
       (async () => {
@@ -28,6 +30,7 @@ export function useKitProductParam(
             filters: { id: productIdParam },
             limit: 1,
           });
+          if (actions.current.draftRestored?.()) return;
           const product = result.records?.[0];
           if (!product) {
             toast.error('Produto indisponível', {
