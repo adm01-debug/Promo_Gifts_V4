@@ -141,7 +141,7 @@ const RECONCILED_MANIFEST = path.join(
   'docs/MANIFESTO_MIGRATIONS_RECONCILIADAS_2026-09-11.json',
 );
 const POLICY_STMT_RE =
-  /(create|drop)\s+policy\s+(?:if\s+(?:not\s+)?exists\s+)?["']?([\w\s-]+?)["']?\s+on\s+(?:["']?(\w+)["']?\.)?["']?(\w+)["']?/gi;
+  /(create|drop|alter)\s+policy\s+(?:if\s+(?:not\s+)?exists\s+)?["']?([\w\s-]+?)["']?\s+on\s+(?:["']?(\w+)["']?\.)?["']?(\w+)["']?/gi;
 
 /**
  * Versão remota (ledger) de um arquivo de migration: prefixo
@@ -174,7 +174,7 @@ function loadReconciledVersions() {
 }
 
 /**
- * Policies que migrations ainda não aplicadas criam ou removem. O drift do
+ * Policies que migrations ainda não aplicadas criam, alteram ou removem. O drift do
  * baseline vs live é tolerado nessas chaves: a migration é a fonte da
  * mudança planejada e o live só converge depois do db-apply.
  *
@@ -281,6 +281,9 @@ function plannedPolicyKeys(appliedVersions) {
           } else {
             planned.add(baseKey); // sem FOR explícito: chave legada (backward compat)
           }
+        } else if (op === 'alter') {
+          // ALTER POLICY só muda a regra: tolera a alteração, nunca criação nem remoção.
+          planned.add(`alter:${baseKey}`);
         } else {
           // DROP POLICY: não tem cmd — chave base para tolerar remoção
           planned.add(baseKey);
@@ -570,9 +573,11 @@ async function main() {
     const base = baselineByKey.get(policyKey(p));
     return base && hashPolicies([base]) !== hashPolicies([p]);
   });
-  // Idem para alterações: migration pendente recria a policy (drop+create).
-  const changed = changedAll.filter((p) => !plannedKeys.has(policyKey(p)));
-  const plannedChanged = changedAll.filter((p) => plannedKeys.has(policyKey(p)));
+  // Idem para alterações: migration pendente recria a policy (drop+create) ou a altera (ALTER POLICY).
+  const isChangedPlanned = (p) =>
+    plannedKeys.has(policyKey(p)) || plannedKeys.has(`alter:${policyKey(p)}`);
+  const changed = changedAll.filter((p) => !isChangedPlanned(p));
+  const plannedChanged = changedAll.filter(isChangedPlanned);
 
   const plannedAll = [...plannedAdded, ...plannedRemoved, ...plannedChanged];
   if (plannedAll.length) {
