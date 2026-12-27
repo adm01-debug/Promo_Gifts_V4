@@ -55,15 +55,7 @@ export function AdminRoute({ children }: AdminRouteProps) {
   }
 
   if (!user) {
-    // `accessDenied` e' o sinal que o /auth usa para explicar o desvio; sem ele
-    // o usuario cai num formulario de login sem contexto e a tela fica muda.
-    return (
-      <Navigate
-        to="/auth"
-        state={{ from: location, accessDenied: { reason: 'unauthenticated' } }}
-        replace
-      />
-    );
+    return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
   if (!canManage) {

@@ -9,7 +9,6 @@ import { Crown, X, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useComparisonScore } from '@/hooks/comparison';
 import { leadTimeProxy, leadTimeLabel } from '@/lib/comparison-utils';
-import { formatProductPrice } from '@/lib/format';
 import type { Product } from '@/types/product-catalog';
 
 interface Props {
@@ -81,9 +80,7 @@ export function ComparisonDuelView({ products, formatCurrency, onRemove, onProdu
     const vb = row.raw(b);
     let aWin = false,
       bWin = false;
-    // Preço ausente (0/nulo) não é "melhor preço": fica neutro.
-    const hasValue = row.key !== 'price' || (va > 0 && vb > 0);
-    if (va !== vb && hasValue) {
+    if (va !== vb) {
       if (row.better === 'lower') {
         aWin = va < vb;
         bWin = vb < va;
@@ -103,9 +100,7 @@ export function ComparisonDuelView({ products, formatCurrency, onRemove, onProdu
             aWin && 'font-bold text-success',
           )}
         >
-          {row.key === 'price'
-            ? formatProductPrice(row.raw(a), formatCurrency)
-            : row.format(a)}
+          {row.key === 'price' ? formatCurrency(row.raw(a)) : row.format(a)}
           {aWin && <Check className="ml-1.5 inline h-3.5 w-3.5" />}
         </div>
         <div className="px-2 text-center text-xs uppercase tracking-wide text-muted-foreground">
@@ -118,9 +113,7 @@ export function ComparisonDuelView({ products, formatCurrency, onRemove, onProdu
           )}
         >
           {bWin && <Check className="mr-1.5 inline h-3.5 w-3.5" />}
-          {row.key === 'price'
-            ? formatProductPrice(row.raw(b), formatCurrency)
-            : row.format(b)}
+          {row.key === 'price' ? formatCurrency(row.raw(b)) : row.format(b)}
         </div>
       </div>
     );
@@ -157,9 +150,7 @@ export function ComparisonDuelView({ products, formatCurrency, onRemove, onProdu
         {p.name}
       </h3>
       <p className="text-2xl font-bold tabular-nums text-primary">
-        {Number.isFinite(Number(p.price)) && Number(p.price) > 0
-          ? formatCurrency(Number(p.price))
-          : 'Sob consulta'}
+        {formatCurrency(Number(p.price ?? 0))}
       </p>
       {p.supplier?.name && <p className="text-xs text-muted-foreground">por {p.supplier.name}</p>}
     </div>

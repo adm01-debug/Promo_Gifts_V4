@@ -66,7 +66,8 @@ export function FreightQuotePanel({ plan }: FreightQuotePanelProps) {
 
   const cepsValidos = CEP_RE.test(origem) && CEP_RE.test(destino);
   const cotando = state.kind === 'quoting';
-  const podeCotar = plan?.status === 'ok' && cepsValidos && valor.trim().length > 0 && !cotando;
+  const podeCotar =
+    plan !== null && plan.status === 'ok' && cepsValidos && valor.trim().length > 0 && !cotando;
 
   const cotar = () => {
     if (plan === null) return;
@@ -230,14 +231,10 @@ export function FreightQuotePanel({ plan }: FreightQuotePanelProps) {
                       </td>
                       <td className="py-1 pr-2">{option.service}</td>
                       <td className="py-1 pr-2 tabular-nums">{MOEDA.format(option.price_brl)}</td>
-                      <td className="py-1 pr-2 tabular-nums">
-                        {option.transit_business_days} dias úteis
-                      </td>
+                      <td className="py-1 pr-2 tabular-nums">{option.transit_business_days} dias úteis</td>
                       <td className="py-1 tabular-nums">
                         {dataBR(arrivalDate)}
-                        {onTime === false ? (
-                          <span className="text-amber-600"> (atrasado)</span>
-                        ) : null}
+                        {onTime === false ? <span className="text-amber-600"> (atrasado)</span> : null}
                       </td>
                     </tr>
                   ))}

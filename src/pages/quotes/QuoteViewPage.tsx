@@ -54,7 +54,6 @@ import { QuoteApprovalLinkDialog } from '@/components/quotes/QuoteApprovalLinkDi
 import { useQuoteViewData } from '@/pages/quotes/quote-view/useQuoteViewData';
 import { QuoteViewActionsMenu } from '@/components/quotes/QuoteViewActionsMenu';
 import { QuoteConvertToOrderButton } from '@/components/quotes/QuoteConvertToOrderButton';
-import { QuoteSendToClientButton } from '@/components/quotes/QuoteSendToClientButton';
 import { QuoteUnavailableState } from '@/pages/quotes/quote-view/QuoteUnavailableState';
 import { QuotePdfPreviewTrigger } from '@/pages/quotes/quote-view/QuotePdfPreviewTrigger';
 import { QuoteViewLoadingState } from '@/pages/quotes/quote-view/QuoteViewLoadingState';
@@ -195,11 +194,6 @@ export default function QuoteViewPage() {
               />
             )}
 
-            <QuoteSendToClientButton
-              quote={quote}
-              items={displayItems}
-              onSent={(patch) => setQuote((prev) => (prev ? { ...prev, ...patch } : prev))}
-            />
             <QuoteConvertToOrderButton quote={quote} />
 
             {quote.status !== 'pending_approval' && quote.status !== 'draft' && (

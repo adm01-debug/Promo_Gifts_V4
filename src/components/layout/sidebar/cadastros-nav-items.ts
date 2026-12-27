@@ -11,7 +11,6 @@ import {
   PackageX,
   FolderOpen,
   Database,
-  ShieldCheck,
 } from 'lucide-react';
 import type { NavItem } from './SidebarNavGroup';
 
@@ -46,13 +45,6 @@ export const cadastrosNavItems: NavItem[] = [
     label: 'Categoria a revisar',
     href: '/admin/categoria-a-revisar',
     tooltip: 'Escolha a subcategoria final dos produtos parados em categoria-mãe.',
-  },
-  {
-    icon: ShieldCheck,
-    label: 'Portão de publicação',
-    href: '/admin/portao-publicacao',
-    tooltip:
-      'Veja os produtos novos do fornecedor que estão fora do site por falta de foto ou preço.',
   },
   {
     icon: Boxes,

@@ -14,7 +14,6 @@ import { CategoryRanking } from '@/components/intelligence/CategoryRanking';
 import { SupplierSales } from '@/components/intelligence/SupplierSales';
 import { TopClients } from '@/components/intelligence/TopClients';
 import { SegmentAnalysis } from '@/components/intelligence/SegmentAnalysis';
-import { Opportunities } from '@/components/intelligence/Opportunities';
 import { GoldSyncBadge } from '@/components/intelligence/GoldSyncBadge';
 import { ZeroResultDiagnosisCallout } from '@/components/intelligence/ZeroResultDiagnosisCallout';
 import { SectionErrorBoundary } from '@/components/errors/SectionErrorBoundary';
@@ -331,18 +330,6 @@ export default function CommercialIntelligencePage() {
               days={filters.days}
               categoryId={filters.categoryId}
               supplierId={filters.supplierId}
-            />
-          </SectionErrorBoundary>
-        </div>
-
-        {/* 8. Oportunidades Perdidas */}
-        <div className="animate-fade-in" style={{ animationDelay: '450ms' }}>
-          <SectionErrorBoundary section="opportunities" label="as oportunidades perdidas">
-            <Opportunities
-              days={filters.days}
-              categoryId={filters.categoryId}
-              supplierId={filters.supplierId}
-              productId={filters.productId}
             />
           </SectionErrorBoundary>
         </div>
