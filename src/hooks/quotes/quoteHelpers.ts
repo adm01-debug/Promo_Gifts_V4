@@ -3,7 +3,13 @@
  */
 import type { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { roundMoney, sumMoney } from '@/lib/money';
+import {
+  clampNegotiationMarkup,
+  MAX_NEGOTIATION_MARKUP_PERCENT,
+} from '@/lib/quotes/negotiationMarkup';
 import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
+
+export { clampNegotiationMarkup };
 
 /**
  * Hard limit on negotiation markup (%). Attempting to exceed this is a user
@@ -12,8 +18,6 @@ import type { Quote, QuoteItem } from '@/hooks/quotes/quoteTypes';
  * BUG-NEW-03 FIX: previously Math.min(50,...) clamped silently, causing
  * persisted totals to differ from what the user entered with no error shown.
  */
-const MARKUP_MAX_PERCENT = 50;
-
 /** Half-up rounding to 2 decimals — SSOT for monetary persistence */
 export const round2 = (n: number | null | undefined): number => {
   const v = typeof n === 'number' && Number.isFinite(n) ? n : 0;
@@ -21,14 +25,13 @@ export const round2 = (n: number | null | undefined): number => {
 };
 
 /**
- * Markup persistido sempre dentro de [0, MARKUP_MAX_PERCENT].
+ * Markup persistido sempre dentro de [0, MAX_NEGOTIATION_MARKUP_PERCENT].
  * O banco agora REJEITA (CHECK valid_negotiation_markup_range) markup fora de faixa em vez de
  * clampar em silêncio; calculateQuoteTotals já lança erro acima do teto, mas markup negativo
  * escapava e seria gravado cru. Este clamp garante que o valor enviado nunca dispare o CHECK
  * e que o markup gravado seja exatamente o usado no cálculo.
  */
-const clampMarkup = (v: number | null | undefined): number =>
-  round2(Math.max(0, Math.min(MARKUP_MAX_PERCENT, v || 0)));
+const clampMarkup = (v: number | null | undefined): number => round2(clampNegotiationMarkup(v));
 
 export function validateDiscount(
   quote: Partial<Quote>,
@@ -60,7 +63,7 @@ export function validateDiscount(
  * por calculateQuoteTotals (persistido) e pelo resumo do builder (exibido).
  */
 export function calculateMarkedSubtotal(items: QuoteItem[], markupPercent: number): number {
-  const factor = 1 + Math.max(0, Math.min(MARKUP_MAX_PERCENT, markupPercent || 0)) / 100;
+  const factor = 1 + clampNegotiationMarkup(markupPercent) / 100;
   return sumMoney(
     items.map((item) => {
       const unit = roundMoney((item.unit_price || 0) * factor);
@@ -98,9 +101,9 @@ export function calculateQuoteTotals(quote: Partial<Quote>, items: QuoteItem[]) 
   // BUG-NEW-03 FIX: previously used Math.min(50, ...) which silently clamped
   // values above 50% without any feedback to the user. Now throws explicitly
   // so the UI can show a proper validation message.
-  if (rawMarkup > MARKUP_MAX_PERCENT) {
+  if (rawMarkup > MAX_NEGOTIATION_MARKUP_PERCENT) {
     throw new Error(
-      `Margem de negociação não pode exceder ${MARKUP_MAX_PERCENT}%. Valor informado: ${rawMarkup}%.`,
+      `Margem de negociação não pode exceder ${MAX_NEGOTIATION_MARKUP_PERCENT}%. Valor informado: ${rawMarkup}%.`,
     );
   }
   const markup = Math.max(0, rawMarkup);

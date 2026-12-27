@@ -43,7 +43,7 @@ import type {
 } from '@/components/quotes/CompanyContactSelector';
 import { getPriceFreshness } from '@/utils/price-freshness';
 import * as QuoteCalc from '@/logic/quotes/calculations';
-import { calculateMarkedSubtotal } from './quoteHelpers';
+import { calculateMarkedSubtotal, clampNegotiationMarkup } from './quoteHelpers';
 import { isValidQuoteTransition, getQuoteStatusLabel } from '@/lib/quote-status-config';
 import type { QuoteStatus } from '@/types/quote';
 import { logger } from '@/lib/logger';
@@ -783,7 +783,7 @@ export function useQuoteBuilderState() {
           status: effectiveStatus,
           discount_percent: discountType === 'percent' ? discountValue : 0,
           discount_amount: discountType === 'amount' ? discountAmount : 0,
-          negotiation_markup_percent: Math.min(50, Math.max(0, negotiationMarkup || 0)),
+          negotiation_markup_percent: clampNegotiationMarkup(negotiationMarkup),
           notes: notes || undefined,
           valid_until: validUntil || undefined,
           payment_method: paymentMethod || undefined,
