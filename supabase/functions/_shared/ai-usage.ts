@@ -396,7 +396,11 @@ export async function callAiWithTracking(options: {
       estimatedCostUsd: cost,
       durationMs,
       status: response.ok ? "success" : "error",
-      errorMessage: response.ok ? undefined : body?.error?.message || `HTTP ${response.status}`,
+      errorMessage: response.ok
+        ? undefined
+        : response.status === 402
+        ? "HTTP 402"
+        : body?.error?.message || `HTTP ${response.status}`,
       metadata: { via: "legacy" },
     });
   } catch {
