@@ -30,10 +30,10 @@ const EMBUTIDOS: Partial<Record<CampoComLacuna, string>> = {
 
 /** Produtos ativos com a lacuna; `colunas` são as de `products` que voltam. */
 function consultar(campo: CampoComLacuna | null, colunas: string, somenteContar: boolean) {
-  const embutido: string = (campo && EMBUTIDOS[campo]) || '';
+  const selecao: string = `${colunas}${(campo && EMBUTIDOS[campo]) || ''}`;
   const consulta = supabase
     .from('products')
-    .select(`${colunas}${embutido}`, { count: 'exact', head: somenteContar })
+    .select(selecao, { count: 'exact', head: somenteContar })
     .eq('is_active', true);
   if (campo === 'area') {
     return consulta.eq('print_area_techniques.is_active', true).is('print_area_techniques', null);
