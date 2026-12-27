@@ -191,3 +191,8 @@ verify_jwt = false
 # validam o JWT dentro da função.
 [functions.web-push]
 verify_jwt = false
+
+# site-watch: o cron chama `run` com x-cron-secret (sem JWT); `status` exige JWT de dev
+# dentro da função.
+[functions.site-watch]
+verify_jwt = false
