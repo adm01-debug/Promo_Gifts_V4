@@ -298,7 +298,15 @@
     "webhook_delivery_metrics",
     "webhook_dispatcher_log",
     "workspace_notifications",
-    "xbz_gallery_staging"
+    "xbz_gallery_staging",
+    "saved_trends_views",
+    "v_variant_sale_prices_public",
+    "quote_commercial_rules",
+    "quote_commercial_rules_historico",
+    "v_mfa_pendencias",
+    "optimization_queue",
+    "webhook_request_nonces",
+    "category_external_aliases"
   ],
   "rpcs": [
     "acquire_ai_quota",
@@ -582,7 +590,23 @@
     "tarefas_api_listar",
     "tarefas_processar_evento",
     "validate_mcp_key",
-    "verify_step_up_otp"
+    "verify_step_up_otp",
+    "quote_margin_alert",
+    "fn_margens_fornecedor",
+    "quote_trocar_vendedor",
+    "get_colecao_publica",
+    "fn_create_crm_deal",
+    "fn_fontes_custo_produto",
+    "fn_admin_list_publication_holds",
+    "quote_vendedores",
+    "enviar_orcamento_ao_cliente",
+    "fn_gravar_custo_importado",
+    "fn_custos_visiveis",
+    "enqueue_optimization",
+    "reset_optimization_queue",
+    "claim_next_optimization",
+    "complete_optimization",
+    "quote_acao_do_vendedor"
   ],
   "relation_aliases": {
     "customization_price_tables": {
