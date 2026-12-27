@@ -12,6 +12,7 @@ create table if not exists public.sm_sitemap_paginas (
   slug       text not null,
   codigo     text,
   req_id     bigint,
+  pedido_em  timestamptz,
   tentativas integer not null default 0,
   visto_em   timestamptz not null default now(),
   lido_em    timestamptz
@@ -65,6 +66,10 @@ create or replace function public.fn_sm_paginas_pedir(p_limite integer default 5
 returns integer language plpgsql security definer set search_path to 'pg_catalog', 'public', 'net', 'pg_temp' as $fn$
 declare r record; v_n integer := 0;
 begin
+  -- a resposta fica guardada 6 h e some se o banco reinicia: o pedido perdido volta para a fila e nao conta como tentativa
+  update sm_sitemap_paginas s set req_id = null, tentativas = greatest(s.tentativas - 1, 0)
+   where s.req_id is not null and s.pedido_em < now() - interval '1 hour'
+     and not exists (select 1 from net._http_response h where h.id = s.req_id);
   for r in
     select s.site_id, s.slug from sm_sitemap_paginas s
     where s.codigo is null and s.req_id is null and s.tentativas < 3
@@ -74,7 +79,7 @@ begin
     update sm_sitemap_paginas
        set req_id = net.http_get(url := format('https://www.somarcas.com.br/%s/produto/%s', r.site_id, r.slug),
                                  timeout_milliseconds := 30000),
-           tentativas = tentativas + 1
+           pedido_em = now(), tentativas = tentativas + 1
      where site_id = r.site_id;
     v_n := v_n + 1;
   end loop;
@@ -128,16 +133,36 @@ revoke all on function public.fn_sm_sitemap_pedir(), public.fn_sm_sitemap_colher
 grant execute on function public.fn_sm_sitemap_pedir(), public.fn_sm_sitemap_colher(), public.fn_sm_paginas_pedir(integer),
   public.fn_sm_paginas_colher(integer), public.fn_sm_codigo_da_pagina(text) to service_role;
 
+-- XBZ: ficha que nao abriu nao pode travar as outras: vai para o fim da fila e para na quinta falha
+create table if not exists public.xbz_ficha_falhas (
+  product_sku text primary key,
+  tentativas  integer not null default 1,
+  ultimo_erro text,
+  ultima_em   timestamptz not null default now()
+);
+alter table public.xbz_ficha_falhas enable row level security;
+revoke all on public.xbz_ficha_falhas from public, anon, authenticated, service_role;
+grant select on public.xbz_ficha_falhas to service_role;
+
+create or replace function public.fn_xbz_ficha_falhou(p_sku text, p_erro text)
+returns void language sql security definer set search_path to 'pg_catalog', 'public', 'pg_temp' as $fn$
+  insert into xbz_ficha_falhas (product_sku, ultimo_erro) values (p_sku, left(p_erro, 300))
+  on conflict (product_sku) do update set tentativas = xbz_ficha_falhas.tentativas + 1, ultimo_erro = excluded.ultimo_erro, ultima_em = now()
+$fn$;
+revoke all on function public.fn_xbz_ficha_falhou(text, text) from public, anon, authenticated;
+grant execute on function public.fn_xbz_ficha_falhou(text, text) to service_role;
+
 -- XBZ: kits sem medida por peca que ainda nao tiveram a ficha lida
 create or replace function public.fn_xbz_fichas_a_ler(p_limite integer default 10)
 returns table (product_sku text, url text)
 language sql stable security definer set search_path to 'pg_catalog', 'public', 'pg_temp' as $fn$
   select q.product_sku::text, q.ficha_pdf_url
     from v_xbz_ficha_parse_queue q
-   where q.prioridade = 1 and q.ficha_pdf_url is not null
+    left join xbz_ficha_falhas f on f.product_sku = q.product_sku
+   where q.prioridade = 1 and q.ficha_pdf_url is not null and coalesce(f.tentativas, 0) < 5
      and not exists (select 1 from kit_component_ficha_staging s
                       where s.product_sku = q.product_sku and s.source in ('xbz_ficha_pdf', 'xbz_ficha_pdf_jina', 'xbz_site_jina'))
-   order by q.n_dim_heuristicas desc, q.product_sku
+   order by coalesce(f.tentativas, 0), q.n_dim_heuristicas desc, q.product_sku
    limit greatest(1, least(p_limite, 30))
 $fn$;
 

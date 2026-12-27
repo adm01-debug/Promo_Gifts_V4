@@ -5,8 +5,8 @@
  * peça. Substitui a leitura por serviço externo que `fn_xbz_ficha_run_batch` fazia.
  *
  * O banco diz o que falta (`fn_xbz_fichas_a_ler`) e guarda o resultado
- * (`fn_xbz_ficha_registrar`), inclusive "ficha sem medidas", para não reler. Falha de rede
- * não é registrada: o produto volta na próxima rodada.
+ * (`fn_xbz_ficha_registrar`), inclusive "ficha sem medidas", para não reler. A que não abriu
+ * vai para o fim da fila (`fn_xbz_ficha_falhou`) e para na quinta falha.
  *
  * Auth: cron, `x-cron-secret` = CRON_SECRET do cofre.
  */
@@ -23,19 +23,37 @@ const LOTE = 10;
 const MAX_BYTES = 10 * 1024 * 1024;
 const PAUSA_MS = 500;
 
+/** Corpo da resposta, parando de baixar quando passa do limite. */
+async function lerAte(res: Response, limite: number): Promise<Uint8Array> {
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  for await (const parte of res.body ?? []) {
+    total += parte.length;
+    if (total > limite) throw new Error("pdf_grande"); // sair do laço cancela o download
+    partes.push(parte);
+  }
+  const tudo = new Uint8Array(total);
+  let i = 0;
+  for (const parte of partes) {
+    tudo.set(parte, i);
+    i += parte.length;
+  }
+  return tudo;
+}
+
 export async function lerFicha(url: string): Promise<string> {
   const alvo = new URL(url);
   if (alvo.protocol !== "https:" || alvo.hostname !== HOST) throw new Error("endereco_fora_da_xbz");
   const res = await fetch(alvo, {
     headers: { "user-agent": "PromoGifts-catalogo/1.0" },
     signal: AbortSignal.timeout(30_000),
+    redirect: "error", // o endereço conferido é o que vale; desvio não é seguido
   });
   if (!res.ok) {
     await res.body?.cancel();
     throw new Error(`http_${res.status}`);
   }
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  if (bytes.length > MAX_BYTES) throw new Error("pdf_grande");
+  const bytes = await lerAte(res, MAX_BYTES);
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Error("nao_e_pdf");
   const pdf = await getDocumentProxy(bytes);
   const paginas: string[] = [];
@@ -80,7 +98,10 @@ export async function handler(req: Request): Promise<Response> {
       lidas++;
       pecas += Number(data ?? 0);
     } catch (e) {
-      falhas.push({ sku, motivo: e instanceof Error ? e.message : String(e) });
+      const motivo = e instanceof Error ? e.message : String(e);
+      falhas.push({ sku, motivo });
+      const { error: erroRegistro } = await banco.rpc("fn_xbz_ficha_falhou", { p_sku: sku, p_erro: motivo });
+      if (erroRegistro) log.error("registro_de_falha", { sku, message: erroRegistro.message });
     }
     await new Promise((r) => setTimeout(r, PAUSA_MS));
   }

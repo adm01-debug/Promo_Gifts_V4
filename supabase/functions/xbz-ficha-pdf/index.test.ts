@@ -71,6 +71,8 @@ const SEGREDO = "segredo-do-cron-de-teste-com-32-letras";
 function banco(fila: { product_sku: string; url: string }[], ficha: () => Response) {
   const original = globalThis.fetch;
   const registros: unknown[] = [];
+  const falhas: unknown[] = [];
+  const modos: unknown[] = [];
   const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { "content-type": "application/json" } });
   // deno-lint-ignore require-await
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -81,9 +83,14 @@ function banco(fila: { product_sku: string; url: string }[], ficha: () => Respon
       registros.push(JSON.parse(String(init?.body)));
       return json(3);
     }
+    if (url.includes("/rpc/fn_xbz_ficha_falhou")) {
+      falhas.push(JSON.parse(String(init?.body)));
+      return json(null);
+    }
+    modos.push(init?.redirect);
     return ficha();
   }) as typeof fetch;
-  return { registros, volta: () => (globalThis.fetch = original) };
+  return { registros, falhas, modos, volta: () => (globalThis.fetch = original) };
 }
 const chama = (segredo = SEGREDO) =>
   handler(new Request("https://x/xbz-ficha-pdf", { method: "POST", headers: { "x-cron-secret": segredo } }));
@@ -95,6 +102,8 @@ Deno.test({ name: "página de erro no lugar do PDF: não registra e responde fal
     const r = await chama();
     assertEquals(r.status, 502);
     assertEquals((await r.json()).falhas, [{ sku: "1", motivo: "nao_e_pdf" }]);
+    assertEquals(b.falhas, [{ p_sku: "1", p_erro: "nao_e_pdf" }], "vai para o fim da fila");
+    assertEquals(b.modos, ["error"], "desvio para outro site não é seguido");
     assertEquals(b.registros.length, 0);
   } finally { b.volta(); }
 } });
@@ -111,4 +120,15 @@ Deno.test({ name: "fila vazia: certo, sem ler nada", ...opts, fn: async () => {
 Deno.test({ name: "senha errada: recusa", ...opts, fn: async () => {
   const b = banco([], () => new Response());
   try { assertEquals((await chama("outra-senha-qualquer-de-teste-32-letr")).status, 401); } finally { b.volta(); }
+} });
+
+Deno.test({ name: "arquivo grande demais: para de baixar no limite", ...opts, fn: async () => {
+  let enviados = 0;
+  const infinito = () =>
+    new Response(new ReadableStream({ pull(c) { enviados++; c.enqueue(new Uint8Array(1024 * 1024)); } }));
+  const b = banco([], infinito);
+  try {
+    await assertRejects(() => lerFicha("https://www.xbzbrindes.com.br/getPdfProduto/1"), Error, "pdf_grande");
+    assertEquals(enviados < 15, true, `baixou ${enviados} MB`);
+  } finally { b.volta(); }
 } });

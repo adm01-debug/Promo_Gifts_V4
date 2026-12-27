@@ -451,6 +451,18 @@
       "reason": "Deny-all por desenho: corpo original das views antes do gate por papel (migration 20261214130000). Usado pelo rollback e por fn_gate_view_admin; anon e authenticated sem SELECT, conferido em producao em 15/12/2026.",
       "secdef_fn": "fn_gate_view_admin",
       "cron_job": null
+    },
+    {
+      "table": "public.sm_sitemap_paginas",
+      "reason": "Deny-all por desenho: fila de leitura do mapa do site da Só Marcas (migration 20270103224000). Só as rotinas agendadas leem e gravam; anon e authenticated sem privilégio.",
+      "secdef_fn": "fn_sm_paginas_pedir",
+      "cron_job": "sm-paginas-pedir"
+    },
+    {
+      "table": "public.xbz_ficha_falhas",
+      "reason": "Deny-all por desenho: fichas da XBZ que não abriram (migration 20270103224000). Só a função xbz-ficha-pdf, com service_role, grava por fn_xbz_ficha_falhou; anon e authenticated sem privilégio.",
+      "secdef_fn": "fn_xbz_ficha_falhou",
+      "cron_job": "xbz-ficha-pdf"
     }
   ]
 }
