@@ -62,6 +62,8 @@ const SERVER_ONLY_ALLOWLIST = new Set([
   // (HMAC), nunca por preflight de browser.
   "eventos-inbox",
   "eventos-despachante",
+  // Supply -> Gifts, POST assinado (HMAC): nunca chamada pelo navegador
+  "cotacao-foto",
 ]);
 
 function listFunctionDirs() {

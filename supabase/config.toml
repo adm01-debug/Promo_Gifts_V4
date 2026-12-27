@@ -113,6 +113,14 @@ verify_jwt = false
 [functions.crm-callback-alerts]
 verify_jwt = false
 
+# Avisa o Champions de que Compras confirmou o custo (confirm_quote_items): cron, x-cron-secret.
+[functions.champions-confirmar-itens]
+verify_jwt = false
+
+# Foto do pedido de cotação para Compras, no Supply: POST assinado (HMAC), como a eventos-inbox.
+[functions.cotacao-foto]
+verify_jwt = false
+
 [functions.word-magic]
 verify_jwt = true
 

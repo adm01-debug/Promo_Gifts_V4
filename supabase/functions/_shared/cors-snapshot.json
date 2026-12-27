@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-22T10:27:27.097Z",
-  "total": 112,
+  "generated_at": "2026-12-27T20:20:10.346Z",
+  "total": 119,
   "counts": {
-    "shared": 108,
+    "shared": 112,
     "inline": 0,
-    "none": 4
+    "none": 7
   },
   "functions": [
     {
@@ -120,6 +120,22 @@
       "allowOrigin": null
     },
     {
+      "name": "champions-cadencias",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "champions-confirmar-itens",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "check-login",
       "mode": "shared",
       "allowHeaders": [],
@@ -224,8 +240,24 @@
       "allowOrigin": null
     },
     {
+      "name": "contract-check",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
       "name": "cors-audit",
       "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "cotacao-foto",
+      "mode": "none",
       "allowHeaders": [],
       "exposeHeaders": [],
       "allowMethods": null,
@@ -306,6 +338,22 @@
     {
       "name": "ema-pipeline-health",
       "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "eventos-despachante",
+      "mode": "none",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "eventos-inbox",
+      "mode": "none",
       "allowHeaders": [],
       "exposeHeaders": [],
       "allowMethods": null,
@@ -689,6 +737,14 @@
     },
     {
       "name": "quote-sync-promo-champions",
+      "mode": "shared",
+      "allowHeaders": [],
+      "exposeHeaders": [],
+      "allowMethods": null,
+      "allowOrigin": null
+    },
+    {
+      "name": "quotes-lifecycle",
       "mode": "shared",
       "allowHeaders": [],
       "exposeHeaders": [],
