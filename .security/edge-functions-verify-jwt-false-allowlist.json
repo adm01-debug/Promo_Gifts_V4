@@ -180,6 +180,11 @@
       "reason": "Dispatcher de webhooks — autenticação verificada in-function (shared-authorize), não pelo gateway."
     },
     {
+      "slug": "xbz-ficha-pdf",
+      "category": "service",
+      "reason": "Lê a ficha técnica dos kits no site da XBZ, disparada por cron — x-cron-secret (CRON_SECRET), validado in-function por authorizeCron."
+    },
+    {
       "slug": "webhook-inbound",
       "category": "public",
       "reason": "Webhook inbound de sistema externo — validado por assinatura HMAC inline; o remetente não possui JWT do Supabase."

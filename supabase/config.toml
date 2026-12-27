@@ -113,6 +113,10 @@ verify_jwt = false
 [functions.crm-callback-alerts]
 verify_jwt = false
 
+# Lê a ficha técnica (PDF) dos kits novos direto do site da XBZ: cron, x-cron-secret.
+[functions.xbz-ficha-pdf]
+verify_jwt = false
+
 [functions.word-magic]
 verify_jwt = true
 

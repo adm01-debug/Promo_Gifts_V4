@@ -1,0 +1,82 @@
+/**
+ * xbz-ficha-pdf
+ * --------------------------------------------------------------
+ * Lê direto do site da XBZ a ficha técnica (PDF) dos kits novos e guarda a medida de cada
+ * peça. Substitui a leitura por serviço externo que `fn_xbz_ficha_run_batch` fazia.
+ *
+ * O banco diz o que falta (`fn_xbz_fichas_a_ler`) e guarda o resultado
+ * (`fn_xbz_ficha_registrar`), inclusive "ficha sem medidas", para não reler. Falha de rede
+ * não é registrada: o produto volta na próxima rodada.
+ *
+ * Auth: cron, `x-cron-secret` = CRON_SECRET do cofre.
+ */
+import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { getDocumentProxy } from "npm:unpdf@1.4.0";
+import { authorizeCron } from "../_shared/dispatcher-auth.ts";
+import { type ItemDeTexto, juntarLinhas, linhasDaPagina } from "./texto.ts";
+
+const HOST = "www.xbzbrindes.com.br";
+const LOTE = 10;
+const MAX_BYTES = 10 * 1024 * 1024;
+const PAUSA_MS = 500;
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+export async function lerFicha(url: string): Promise<string> {
+  const alvo = new URL(url);
+  if (alvo.protocol !== "https:" || alvo.hostname !== HOST) throw new Error("endereco_fora_da_xbz");
+  const res = await fetch(alvo, {
+    headers: { "user-agent": "PromoGifts-catalogo/1.0" },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error(`http_${res.status}`);
+  }
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > MAX_BYTES) throw new Error("pdf_grande");
+  if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new Error("nao_e_pdf");
+  const pdf = await getDocumentProxy(bytes);
+  const paginas: string[] = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const conteudo = await (await pdf.getPage(n)).getTextContent();
+    paginas.push(linhasDaPagina(conteudo.items as ItemDeTexto[]));
+  }
+  return juntarLinhas(paginas.join("\n"));
+}
+
+export async function handler(req: Request): Promise<Response> {
+  const auth = await authorizeCron(req, { corsHeaders: {}, secretEnvName: "CRON_SECRET", headerName: "x-cron-secret" });
+  if (!auth.ok) return auth.response;
+
+  const banco = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false },
+  });
+  const { data: fila, error } = await banco.rpc("fn_xbz_fichas_a_ler", { p_limite: LOTE });
+  if (error) {
+    console.error("xbz_ficha_fila", error.message);
+    return json(500, { ok: false, error: "fila" });
+  }
+
+  const falhas: { sku: string; motivo: string }[] = [];
+  let lidas = 0;
+  let pecas = 0;
+  for (const { product_sku: sku, url } of (fila ?? []) as { product_sku: string; url: string }[]) {
+    try {
+      const texto = await lerFicha(url);
+      const { data, error: erro } = await banco.rpc("fn_xbz_ficha_registrar", { p_sku: sku, p_texto: texto, p_url: url });
+      if (erro) throw new Error(erro.message);
+      lidas++;
+      pecas += Number(data ?? 0);
+    } catch (e) {
+      falhas.push({ sku, motivo: e instanceof Error ? e.message : String(e) });
+    }
+    await new Promise((r) => setTimeout(r, PAUSA_MS));
+  }
+  if (falhas.length > 0) console.error("xbz_ficha_falhas", JSON.stringify(falhas));
+  // Todas falharam: a rotina parou de funcionar, e isso não pode parecer sucesso.
+  return json(falhas.length > 0 && lidas === 0 ? 502 : 200, { ok: falhas.length === 0, lidas, pecas, falhas });
+}
+
+if (import.meta.main) Deno.serve(handler);

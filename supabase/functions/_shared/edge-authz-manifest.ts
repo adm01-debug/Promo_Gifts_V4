@@ -182,6 +182,7 @@ export const EDGE_AUTHZ_MANIFEST: Record<string, AuthzEntry> = {
   // ---------------- Service (server-to-server) ----------------
   "sync-external-db": { category: "service", rationale: "Sync DB externo — service_role_key server-to-server", enforcedBy: "custom" },
   "crm-callback-alerts": { category: "service", rationale: "Cron de alertas — Bearer service_role em comparação constante", enforcedBy: "custom" },
+  "xbz-ficha-pdf": { category: "service", rationale: "Ficha técnica dos kits da XBZ — cron via authorizeCron (x-cron-secret: CRON_SECRET)", enforcedBy: "custom" },
   "asia-ingestion": { category: "service", rationale: "Sync paginado catálogo ASIA — cron/service via x-cron-secret (ASIA_INGESTION_CRON_SECRET)", enforcedBy: "custom" },
   "backfill-image-dimensions": { category: "service", rationale: "Backfill dimensões product_images — cron via x-cron-secret (BACKFILL_DIM_CRON_SECRET)", enforcedBy: "custom" },
   "generate-blurhashes": { category: "service", rationale: "Gera blurhashes — cron via authorizeCron (service_role + x-cron-secret)", enforcedBy: "custom" },
