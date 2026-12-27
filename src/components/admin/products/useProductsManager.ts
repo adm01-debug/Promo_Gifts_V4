@@ -8,7 +8,7 @@
  *   BUG-10: handleFiltersChange inclui fetchProducts nas deps
  *   BUG-11: useEffect de searchTerm inclui fetchProducts nas deps (com nota)
  *   BUG-15: video_url extração segura — suporta string | {url:string}
- *   BUG-18: stats.isPageLevel sinaliza que os números são da página atual
+ *   BUG-18: indicadores em useProductKpis (isPageLevel = só a página atual)
  *
  * Sprint 3 fixes (26/05/2026):
  *   BUG-26: selectedOnPageLabel exposto no return para UX comunicar seleção por página
@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import { type PromobrindProduct } from '@/lib/external-db';
 import { toast } from 'sonner';
 import { useProductDeactivationRequest } from './useProductDeactivationRequest';
+import { filtrosDoServidor, useProductKpis } from './useProductKpis';
 import type { ProductFilters } from '../products/ProductFiltersBar';
 import type { ExternalProduct } from '@/types/external-db';
 
@@ -170,28 +171,7 @@ export function useProductsManager() {
           await import('@/lib/external-db');
         const offset = (page - 1) * size;
         const activeFilters = filtersOverride ?? advancedFilters;
-        const serverFilters: Record<string, unknown> = {};
-        if (activeFilters.category_id) serverFilters.category_id = activeFilters.category_id;
-        if (activeFilters.supplier_id) serverFilters.supplier_id = activeFilters.supplier_id;
-        if (activeFilters.is_active !== undefined && activeFilters.is_active !== 'all') {
-          serverFilters.is_active = activeFilters.is_active;
-          serverFilters.active = activeFilters.is_active;
-        }
-        // Pre?o e kit v?o na consulta: antes eram aplicados s? na p?gina carregada, ent?o o
-        // resultado e a contagem ignoravam o resto do cat?logo. `between` aceita piso/teto na
-        // mesma coluna; limite ausente n?o vira predicado daquele lado.
-        const priceMin =
-          typeof activeFilters.price_min === 'number' && activeFilters.price_min > 0
-            ? activeFilters.price_min
-            : null;
-        const priceMax =
-          typeof activeFilters.price_max === 'number' && activeFilters.price_max > 0
-            ? activeFilters.price_max
-            : null;
-        if (priceMin !== null || priceMax !== null) {
-          serverFilters.sale_price = { op: 'between', value: [priceMin, priceMax] };
-        }
-        if (activeFilters.is_kit) serverFilters.is_kit = true;
+        const serverFilters = filtrosDoServidor(activeFilters);
 
         const result = await fetchPromobrindProducts({
           search: search || undefined,
@@ -456,17 +436,7 @@ export function useProductsManager() {
     [selectedIds, currentPage, pageSize, searchTerm, fetchProducts],
   );
 
-  // BUG-18 FIX: isPageLevel flag indicates these stats are computed from the current page
-  // only (up to pageSize items), NOT from the full catalog. UI should label accordingly.
-  const stats = useMemo(() => {
-    const active = products.filter((p) => p.is_active).length;
-    const inactive = products.filter((p) => !p.is_active).length;
-    const noStock = products.filter((p) => (p.stock ?? 0) <= 0).length;
-    const avgPrice = products.length
-      ? products.reduce((sum, p) => sum + p.price, 0) / products.length
-      : 0;
-    return { active, inactive, noStock, avgPrice, isPageLevel: true };
-  }, [products]);
+  const stats = useProductKpis(products, searchTerm, advancedFilters);
 
   return {
     products: displayedProducts,
