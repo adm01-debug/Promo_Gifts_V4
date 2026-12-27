@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { EyeOff, BarChart3, Info, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/format';
+import { MARKUP_MAX_PERCENT } from '@/hooks/quotes/quoteMarkup';
 
 interface Props {
   /** Markup atual em % (0–50) */
@@ -38,8 +39,6 @@ interface Props {
    */
   hidePriceComparison?: boolean;
 }
-
-const MAX_MARKUP = 50;
 
 interface PriceComparisonProps {
   realSubtotal: number;
@@ -63,10 +62,7 @@ export function NegotiationPriceComparison({
   className,
 }: PriceComparisonProps) {
   return (
-    <div
-      data-testid="negotiation-price-grid"
-      className={cn('flex flex-col gap-1.5', className)}
-    >
+    <div data-testid="negotiation-price-grid" className={cn('flex flex-col gap-1.5', className)}>
       <div
         data-testid="price-card-real"
         className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-2.5 py-1.5"
@@ -135,7 +131,7 @@ export function NegotiationMarkupCard({
   }, [value]);
 
   const presentedSubtotal = realSubtotal * (1 + value / 100);
-  
+
   const isOverLimit = maxDiscountPercent !== null && realDiscountPercent > maxDiscountPercent;
   const realFitsLimit = maxDiscountPercent !== null && realDiscountPercent <= maxDiscountPercent;
 
@@ -169,9 +165,9 @@ export function NegotiationMarkupCard({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top">
-                Infla o subtotal apresentado ao cliente para criar a sensação de um desconto
-                maior, mantendo o desconto real dentro da sua alçada. Não aparece no PDF, e-mail
-                ou link público.
+                Infla o subtotal apresentado ao cliente para criar a sensação de um desconto maior,
+                mantendo o desconto real dentro da sua alçada. Não aparece no PDF, e-mail ou link
+                público.
               </TooltipContent>
             </Tooltip>
             <Badge
@@ -211,18 +207,17 @@ export function NegotiationMarkupCard({
                 id="negotiation-markup-slider"
                 value={[value]}
                 min={0}
-                max={MAX_MARKUP}
+                max={MARKUP_MAX_PERCENT}
                 step={1}
                 onValueChange={(v) => onChange(v[0] ?? 0)}
                 aria-label="Margem de negociação em porcentagem"
-                
               />
               <div
                 className="flex justify-between text-[9px] text-muted-foreground/60"
                 aria-hidden="true"
               >
                 <span>0%</span>
-                <span>{MAX_MARKUP}%</span>
+                <span>{MARKUP_MAX_PERCENT}%</span>
               </div>
             </div>
 
@@ -260,7 +255,6 @@ export function NegotiationMarkupCard({
               ) : null)}
           </>
         )}
-
       </div>
     </TooltipProvider>
   );

@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { differenceInCalendarDays, format, parseISO, subDays } from 'date-fns';
 import { Loader2, Mail, MessageCircle, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import { sanitizeMessage } from '@/lib/security/sanitize-message';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -35,6 +34,7 @@ import {
   useChampionsCadences,
 } from '@/hooks/quotes/useSendQuoteToClient';
 import { buildZappConversaUrl } from '@/lib/zapp-web';
+import { sanitizeMessage } from '@/lib/security/sanitize-message';
 
 const DEFAULT_CADENCE = 'padrao';
 const SENDABLE = ['pending', 'sent', 'viewed'];
@@ -207,7 +207,7 @@ function QuoteSendDialog({
       toast.error(
         dispatched ? 'A mensagem saiu, mas o envio não foi registrado' : 'Envio não concluído',
         {
-          description: err instanceof Error ? sanitizeMessage(err) : undefined,
+          description: sanitizeMessage(err, { fallback: 'Tente novamente em instantes.' }),
         },
       );
     } finally {

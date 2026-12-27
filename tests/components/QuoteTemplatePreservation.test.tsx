@@ -27,6 +27,10 @@ import type {
   QuoteTemplateItem,
 } from '@/hooks/quotes/useQuoteTemplates';
 
+vi.mock('@/hooks/quotes/useCommercialRules', () => ({
+  useCommercialRules: () => ({ rules: { validityDays: 7 } }),
+}));
+
 const hook = vi.hoisted(() => ({
   templates: [] as QuoteTemplate[],
   allTemplates: [] as QuoteTemplate[],

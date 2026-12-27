@@ -95,6 +95,20 @@ describe('postgrest write path', () => {
     expect(row).toEqual({ id: 'new-123', sku: 'SKU-1' });
   });
 
+  it('fornecedor devolve só colunas legíveis, ao criar e ao trocar o logo', async () => {
+    await dbInvokeSingle({ table: 'suppliers', operation: 'insert', data: { name: 'F' } });
+    await dbInvokeSingle({
+      table: 'suppliers',
+      operation: 'update',
+      filters: { id: 's1' },
+      data: { logo_url: 'https://x/l.png' },
+    });
+    expect(opsByName('select').map((o) => o.args[0])).toEqual([
+      'id, name, updated_at',
+      'id, name, updated_at',
+    ]);
+  });
+
   it('UPDATE scopes by id and issues .update(payload).eq("id", id).select()', async () => {
     resolveValue = { data: [{ id: 'p1', is_active: false }], error: null };
 
