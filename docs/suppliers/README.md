@@ -19,13 +19,15 @@ Documentação dos pipelines de ingestão de dados de cada fornecedor ativo na p
 
 ## Fornecedores ativos
 
+Status conferido em 27/12/2026 pela última gravação em `supplier_products_raw`.
+
 | Fornecedor | supplier_id | Processador | Fontes | Status |
 |---|---|---|:---:|---|
 | [XBZ Brindes](./xbz-fontes-de-dados.md) | `d6718a29-…` | `fn_process_staged_product` | **4** | ✅ Ativo |
 | [Spot / Stricker](./spot-fontes-de-dados.md) | `bcfc0d02-…` | `fn_process_raw_v2` | **3** | ✅ Ativo |
 | [Só Marcas](./somarcas-fontes-de-dados.md) | `841cd690-…` | `fn_process_raw_v2` + Jina Pipeline | **5** | ✅ Ativo |
-| [Asia Import](./asia-import-fontes-de-dados.md) | `d2734e23-…` | `fn_process_staged_product` | **5** | ⚠️ Parcial (C1 inativo) |
-| 88 Brindes | — | — | — | ❌ Fora de escopo (manual) |
+| [Asia Import](./asia-import-fontes-de-dados.md) | `d2734e23-…` | `fn_process_staged_product` | **5** | ✅ Ativo (API oficial grava em `api_oficial`) |
+| 88 Brindes | — | — | — | ❌ Fora de escopo (manual; linhas antigas em `legacy`, sem atualização desde 06/2026) |
 
 ## Convenção de `source_channel`
 
